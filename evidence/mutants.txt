@@ -1,0 +1,24 @@
+SURVIVED NULL
+KILLED card_field_arrow   <- ["FAIL card_dead_definitions D7-k1-25: class-field arrow == ['_a']  [got []]"]
+SURVIVED layering_annassign_dyn
+KILLED common_yieldfrom_arm   <- ['FAIL hub_solve_writes D7-k1-15: contextmanager yield from == 1  [got 0]']
+SURVIVED common_get_values
+KILLED payload_param_harvest   <- ['FAIL untyped_payload_keys D7-k1-26: _publish_uncycled helper == 1  [got 0]']
+SURVIVED payload_fromkeys
+SURVIVED family_augassign
+KILLED card_span_exclusion   <- ["FAIL card_dead_definitions D7-k1-24: recursive member == ['_u']  [got []]"]
+KILLED layering_dynamic_expr   <- ['FAIL unused_boundary_imports D7-k1-22: discarded import_module == 1  [got 0]']
+SURVIVED layering_walrus_dyn
+SURVIVED common_cm_return
+KILLED common_nested_seed   <- ['FAIL hub_solve_writes D7-k1-13: nested def == 1  [got 0]']
+KILLED payload_dyn_fallthrough   <- ["FAIL untyped_payload_keys D7-k1-18: unfollowed expr fails closed into dynamic_key_sites  [got {'produced_keys': 0, 'typed_keys': 0, 'typeddict_classes': 0, 'dynamic_key_s"]
+SURVIVED family_double_assign
+SURVIVED family_mutator_call
+KILLED card_private_member   <- ["FAIL card_dead_definitions D7-k1-25: ES2022 private method == ['#p']  [got ['p']]"]
+KILLED layering_annotation_only   <- ['FAIL unused_boundary_imports D7-k1-23: string constant outside annotation == 1  [got 0]']
+KILLED common_yield_arm   <- ['FAIL hub_solve_writes D7-k1-15: contextmanager yield == 1  [got 0]']
+SURVIVED common_role_class_inst
+SURVIVED common_shadow
+SURVIVED payload_boolop
+SURVIVED family_nested_assign
+SURVIVED c7_operator_setitem

@@ -1,0 +1,30 @@
+  ok   5a4e6ff9 (GOOD) classifies as recorded
+  ok   8281f544 (GOOD) classifies as recorded
+  ok   d04ed89f (GOOD) classifies as recorded
+  ok   0f9eb71a (GOOD) classifies as recorded
+  ok   52d38d95 (GOOD) classifies as recorded
+  ok   8bc4c661 (GOOD) classifies as recorded
+  ok   0323c5b8 (GOOD) classifies as recorded
+  ok   69781076 (GOOD) classifies as recorded
+  ok   ec263d82 (GOOD) classifies as recorded
+  ok   137b6d59 (GOOD) classifies as recorded
+  ok   33cedffa (GOOD) classifies as recorded
+  ok   043ed159 (GOOD) classifies as recorded
+  ok   56cb0027 (GOOD) classifies as recorded
+  ok   2a451021 (GOOD) classifies as recorded
+  ok   3e9f1878 (GOOD) classifies as recorded
+  ok   ff30236d (GOOD) classifies as recorded
+  ok   3bae92d9 (GOOD) classifies as recorded
+  ok   c2a0448d (GOOD) classifies as recorded
+  ok   5395394d (GOOD) classifies as recorded
+  ok   no weight perturbation moves a verdict beyond what is recorded
+  ok   coord_footprint reads a packed statement as the plain statements it spells (every packing shape)
+  ok   coord_footprint control: an unpacked body and a single destructuring read one statement each
+  ok   a vector with one metric nudged up changes the verdict
+
+ALL 199 ARCHITECTURE SCORE CHECKS PASSED
+
+real	0m0.637s
+user	0m0.484s
+sys	0m0.093s
+rc=0

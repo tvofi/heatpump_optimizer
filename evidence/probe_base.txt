@@ -1,0 +1,90 @@
+MISS hub 13 kw partial got 0 want 1
+MISS hub 13 to_thread got 0 want 1
+MISS hub 13 nested def via executor got 0 want 1
+ok   hub 13 nested closure via executor got 1 want 1
+MISS hub 13 nested calls helper w/ param got 0 want 1
+MISS hub 13 executor(partial(f,cfg)) got 0 want 1
+MISS hub 13 func alias got 0 want 1
+MISS hub 13 lambda calling helper got 0 want 1
+ok   hub 13 executor lambda got 1 want 1
+MISS hub 14 holder via executor got 0 want 1
+MISS hub 14 dict loop .values() got 0 want 1
+MISS hub 14 dict loop .items() got 0 want 1
+MISS hub 14 enumerate(list) got 0 want 1
+MISS hub 14 list.append(hub) got 0 want 1
+MISS hub 14 d[k]=hub got 0 want 1
+MISS hub 14 dict(c=hub) got 0 want 1
+MISS hub 14 list((hub,)) got 0 want 1
+MISS hub 14 unpack var got 0 want 1
+MISS hub 14 d.pop got 0 want 1
+MISS hub 14 container passed to helper got 0 want 1
+MISS hub 15 plain generator loop got 0 want 1
+MISS hub 15 next(gen) got 0 want 1
+MISS hub 16 bound wrapper object got 0 want 1
+ok   hub 16 partial got 1 want 1
+MISS hub 16 walrus/kw got 0 want 1
+ok   hub 16 null uncalled nested got 0 want 0
+ok   hub null rebinding param got 0 want 0
+ok   hub null returned element not shared got 0 want 0
+MISS payload and (0, [])
+MISS payload OrderedDict (0, [])
+MISS payload ChainMap (0, [])
+ok   payload dictcomp (0, ['coordinator.py:5'])
+MISS payload dict(gen) (0, [])
+MISS payload dict(zip) (0, [])
+MISS payload d.__or__ (0, [])
+MISS payload match/subscript (0, [])
+MISS payload dict(pairs var) (0, [])
+ok   payload setdefault (1, [])
+ok   payload update kw (1, [])
+MISS payload update pairs (0, [])
+MISS payload operator.setitem (0, [])
+MISS payload for-bound (0, [])
+MISS payload with-bound (0, [])
+MISS override aug |= {}
+MISS override if-nested {}
+MISS override tuple target {}
+MISS override alias mutation {}
+MISS override src mutated before {}
+MISS override imported {}
+MISS override dict comp {}
+MISS override operator.setitem {}
+MISS override walrus {}
+MISS boundary __import__ 0
+MISS boundary aliased 0
+MISS boundary tuple discard 0
+MISS boundary tuple bind 0
+MISS boundary attr discard 0
+MISS boundary if test 0
+MISS boundary assert 0
+MISS boundary find_spec 0
+   boundary string via cast / TypeVar (null 0): 0 0 alias str 0
+DIFF card private getter [] want ['#p']
+DIFF card static private [] want ['#p']
+DIFF card async private arrow [] want ['#p']
+ok   card generator ['g'] want ['g']
+DIFF card field no semi arrow then method [] want ['_a', '_b']
+DIFF card field arrow referencing next [] want ['_a']
+DIFF card string key member ['S'] want ['s']
+DIFF card field w/ wrapped fn [] want ['_a']
+DIFF card const wrapped recursion [] want ['g']
+ok   card null call in field init [] want []
+ok   card default-param shadow null ['r'] want ['r']
+DIFF card class expr [] want ['_z']
+DIFF card class self-ref ['m'] want ['Dead', 'm']
+ok   C7 augassign 1
+MISS C7 setattr class attr 0
+MISS C7 tuple target 0
+MISS C7 with/for bound 0
+MISS C7 walrus 0
+MISS C7 rebind load 0
+MISS C7 bare load 0
+ok   C7 del 1
+MISS C7 bound method alias 0
+MISS C7 name collides w/ attr 0
+MISS C7 function attr 0
+MISS C7 dunder 0
+MISS C7 public class attr 0
+MISS C7 heapq.heappush 0
+MISS C7 extend in fn 0
+MISS C7 import decl 0
