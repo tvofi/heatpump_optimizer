@@ -1,0 +1,5 @@
+rc=0 8s: python3 tests/case_select.py --self-test
+  re-run the gate that owns this file before pushing
+  ok   the ledgermerge driver routes tests/case_closures.json to merge_tables
+  ok   the committed table indexes only inside its own `files` (a hand prune shifts and overruns them); null control: a span past the end, a header past the end and a negative header are each refused
+CASE-SELECT SELF-TEST: PASSED (89 checks)

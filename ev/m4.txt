@@ -1,0 +1,3 @@
+selftest_scope self-test: 185 checks, 0 failed
+rc=0
+selftest_scope static: 134 gated step(s), 0 problem(s)

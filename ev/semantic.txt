@@ -1,0 +1,5 @@
+files 617 615 removed {'.claude/workflows/audit-fix.js', '.claude/workflows/audit-wave.js'} added set()
+keys equal True 660
+diff ('tests/entities.py', 'Nightly leftover A6/A11/A12/A13') {'.claude/workflows/audit-fix.js', '.claude/workflows/audit-wave.js'} expected
+other top-level equal True
+RESULT unexpected 0

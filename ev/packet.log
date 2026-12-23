@@ -1,0 +1,5 @@
+review_packet: REFUSE head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4866's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
+review_packet: REFUSE red-unanswered: concluded red check `arch-score / arch-score` is not named in ## Red checks
+review_packet: REFUSE required-red: required context `gate` concluded failure at ac2eec04b10bfed7b1deb2d5ae143d806c7b79a0 (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4866's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
+review-packet: ~/review-packet.md
+packet rc=1

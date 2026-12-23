@@ -1,0 +1,5 @@
+rc=0 26s: python3 tests/structure.py
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED

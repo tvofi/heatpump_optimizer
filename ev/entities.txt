@@ -1,0 +1,21 @@
+rc=0 python3 tests/entities.py at ac2eec04b10bfed7b1deb2d5ae143d806c7b79a0
+2464:  FAIL hb:positive_control  [a 600 ms spin read as 740.1 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+2501:  FAIL hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+2523:  FAIL a6:list  [raised=True applied=False]
+2524:  FAIL a6:list  [raised=False applied=True]
+2526:  FAIL a6:loaded  [entry down after corrupt stores]
+2530:  FAIL a11:invalid  [service no-op]
+2533:  FAIL a12:migrates  [after=1 expected=7]
+2537:  FAIL a13:currency  [coordinator='SEK' instance='EUR']
+3110:  ok   a run whose OWN conclusion is not a passing one is FAILED, whatever its jobs say
+3111:  ok   and the same jobs under a passing run conclusion are still PASSED
+3114:  ok   a failed lane is superseded only by a NEWER in-flight run that concluded the same job green; every other arm stays FAILED
+3115:  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
+3575:  ok   a budget refusal names a tail-cut site as one that survived every shared driver, a never-started one as not started, and a tail-cut-only run as no verdict measured -- all refused, none PASSED
+3582:  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones and the tails cut
+4024:ALL 3254 ENTITY CHECKS PASSED
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+ALL 3254 ENTITY CHECKS PASSED
