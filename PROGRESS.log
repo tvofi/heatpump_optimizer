@@ -6,3 +6,4 @@
 1798005879 INBOX acked through 2
 1798006071 CKPT REST calls so far: about 7500, bulk fetch of check runs, stopped 06:07Z; none before 06:45:51Z; harnesses written, measuring from cache snapshot 9d13bd99ca7a
 1798006184 HB alive
+1798006230 CKPT measured from cache; about 7500 REST calls so far, all before 06:08Z; waiting for the 06:45:51Z reset, then at most 290 calls for 132 unread merged heads; checkpoint pushed snapshot 100041fa8dde
