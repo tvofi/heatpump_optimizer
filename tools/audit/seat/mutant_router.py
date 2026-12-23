@@ -265,8 +265,6 @@ def _classify(rec: MutantRecord, inputs: Inputs, ledger: dict[str, dict]) -> str
     marked = rec.site in inputs.triaged and (rec.mutated is None or rec.anchor is not None)
     if rec.equivalent or marked:
         return "equivalent"
-    if rec.anchor is None:
-        return "keep"
     mut = {"anchor": rec.anchor, "old": rec.old}
     if mutation_table.triaged_equivalent(ledger["survivor_triage"], mut):
         return "equivalent"
@@ -287,11 +285,11 @@ def _merge_record(dst: MutantRecord, src: MutantRecord) -> None:
 def route(
     inputs: Inputs,
     *,
-    changed_files: set[str] | None = None,
-    top: int = DEFAULT_TOP,
-    repo_root: Path = ROOT,
-    ledger_dir: Path | None = None,
-    check_stale: bool = True,
+    changed_files: set[str] | None,
+    top: int,
+    repo_root: Path,
+    ledger_dir: Path | None,
+    check_stale: bool,
 ) -> dict[str, Any]:
     """Deduplicate, filter, rank, and emit top-N briefs per owning module."""
     norm_changed = (
@@ -391,8 +389,6 @@ def render_markdown(result: dict[str, Any]) -> str:
     ]
     if notes:
         lines.append("Counts: " + ", ".join(notes))
-    if not result["briefs"]:
-        return "\n".join(lines) + "\n"
     for brief in result["briefs"]:
         lines.append("")
         shown = len(brief["survivors"])
@@ -502,12 +498,8 @@ def _run_cli(argv: list[str]) -> int:
 
 def _capture(argv: list[str]) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    old_out, old_err = sys.stdout, sys.stderr
-    try:
-        sys.stdout, sys.stderr = out, err
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         rc = _run_cli(argv)
-    finally:
-        sys.stdout, sys.stderr = old_out, old_err
     return rc, out.getvalue(), err.getvalue()
 
 
@@ -830,6 +822,20 @@ def _self_test() -> int:
         ret = f"SURVIVED {mod_a}:4 CONST_SWAP  y = 1\n"
         t("an operator only mutant_run draws keeps its source line", routed(ret)[2] == [(4, "CONST_SWAP", "        y = 0")])
 
+        # The text's first `<` ends a comparison begun a line up; the table draws only the second.
+        mod_e = "custom_components/heatpump_optimizer/epsilon.py"
+        eps = "def k(a, b, c, d):\n    return (a\n            < b and c < d)\n"
+        (repo / mod_e).write_text(eps, encoding="utf-8")
+        site = next(s for s in mutation_table.anchor_sites(eps, list(mutation_table.candidates(
+            ROOT / mod_e, mutation_table.LISTED, eps))) if s["kind"] == "CMP_BOUND")
+        tri_f.write_text(json.dumps({"anchor": site["anchor"], "verdict": "equivalent", "old": site["old"]}),
+                         encoding="utf-8")
+        t("null control: the table's own row there is equivalent", routed(f"  LIVES {mod_e}:3 CMP_BOUND\n")[2] == [])
+        t("a --diff edit the table does not make is not excused by the table's triage",
+          routed(f"SURVIVED {mod_e}:3 CMP_BOUND  <= b and c < d)\n")[2]
+          == [(3, "CMP_BOUND", "            < b and c < d)")])
+        tri_f.unlink()
+
         # (k) A line record whose operator has no such site on that line is stale.
         for name, text in (("a table operator", f"{mod_a}:4 GUARD_OFF\n"),
                            ("a --diff row of another text", f"SURVIVED {mod_a}:8 CMP_BOUND  if x <= OTHER:\n"),
@@ -837,12 +843,14 @@ def _self_test() -> int:
             _, summ, got = routed(text)
             t(f"stale: {name}", got == [] and summ.get("stale") == 1)
         t("null control: --no-stale-check keeps it", len(routed(f"{mod_a}:4 GUARD_OFF\n", "--no-stale-check")[2]) == 1)
+        t("null control: an operator no producer here draws cannot be judged stale",
+          routed(f"{mod_a}:4 OTHER_OP\n")[2] == [(4, "OTHER_OP", "        y = 0")])
         t("a spec-mode survivor names no site, so it is refused", routed("SURVIVED ret_hi\n")[0] == 2)
         t("every operator either producer draws has a rank",
           set(mutation_table.LISTED) | set(mutant_run.OPERATORS) <= set(KIND_RISK))
 
         # (l) The rendered brief, whole: rank, tie-breaks, merged fields, cut text and counts.
-        long_src = "def h(v):\n    if v == " + "1" * 90 + ":\n        v = `x`\n    return v\n".replace("`", "'")
+        long_src = "def h(v):\n    if v == " + "1" * 72 + ":\n        v = 0\n    if v == " + "1" * 71 + ":\n        v = 1\n    return v\n"
         mod_d = "custom_components/heatpump_optimizer/delta.py"
         (repo / mod_d).write_text(long_src, encoding="utf-8")
         (tmp / "old.json").write_text(json.dumps({
@@ -851,10 +859,11 @@ def _self_test() -> int:
         (tmp / "new.json").write_text(json.dumps({
             g8["anchor"]: {"old": g8["old"], "since": "2026-12-11"}}), encoding="utf-8")
         brief_f = tmp / "brief.txt"
-        brief_f.write_text(diff8 + f"  LIVES {mod_a}:3 GUARD_OFF\n  LIVES {mod_d}:2 GUARD_OFF\n"
+        brief_f.write_text(f"  LIVES {mod_d}:4 GUARD_OFF\n  LIVES {mod_d}:2 GUARD_OFF\n" + diff8
+                           + f"  LIVES {mod_a}:3 GUARD_OFF\n"
                            f"  SKIP  {mod_a}:10 RETURN_DEL  -- skip-budget\n", encoding="utf-8")
         rc, out, _ = _capture([str(brief_f), str(tmp / "old.json"), str(tmp / "new.json"), "--repo-root", str(repo)])
-        want = f"""# Mutant Survivor Briefs (2 module(s), 5/5 survivor(s) shown)
+        want = f"""# Mutant Survivor Briefs (2 module(s), 6/6 survivor(s) shown)
 Counts: deduped=2, unmeasured=1
 
 ## `{mod_a}` (4/4 shown)
@@ -863,8 +872,9 @@ Counts: deduped=2, unmeasured=1
 - [P100 guard] `{mod_a}:6` `GUARD_OFF` | `if x and y:`
 - [P85 boundary] `{mod_a}:8` `CMP_BOUND` | `if x < LIMIT:` | mutated to `if x <= LIMIT:`
 
-## `{mod_d}` (1/1 shown)
+## `{mod_d}` (2/2 shown)
 - [P100 guard] `{mod_d}:2` `GUARD_OFF` | `if v == {"1" * 69}...`
+- [P100 guard] `{mod_d}:4` `GUARD_OFF` | `if v == {"1" * 71}:`
 """
         t("the markdown brief is exactly this", rc == 0 and out == want)
         _, out, _ = _capture([str(brief_f), str(tmp / "old.json"), "--repo-root", str(repo), "--format", "json"])
