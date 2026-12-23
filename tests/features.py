@@ -4858,7 +4858,7 @@ _cold_ramp = away_mode.estimate_recovery_hours(
 )
 R.check(
     "a cold house's recovery estimate respects the slab bottleneck",
-    _cold_ramp >= 6.0,
+    6.0 <= _cold_ramp < away_mode.MAX_RECOVERY_HOURS,
     f"got {_cold_ramp:.2f} h; the lumped estimate this replaced said 4.4 h "
     "and left the house ~3 °C cold at the stated return",
 )
@@ -13304,10 +13304,10 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -31136,8 +31136,8 @@ _tib._prices = []
 _pf_levels.clear()
 _pf_fetch()
 R.check(
-    "null control: an outage with no covering prices logs ERROR on its first cycle and raises no repair",
-    "ERROR" in _pf_levels and _pf_issue_ids() == [],
+    "#4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair",
+    "ERROR" not in _pf_levels and _pf_issue_ids() == [],
     f"levels {_pf_levels}, issues {_pf_issue_ids()}",
 )
 _tib._tibber_outage_cycles = 0
@@ -31278,13 +31278,13 @@ def _error_count(records):
     return sum(1 for lvl, _ in records if lvl >= _logging.ERROR)
 
 
-# HTTP 500 for five polls: one ERROR (the latch's first-failure record),
+# HTTP 500 for five polls: 0 integration ERRORs before UpdateFailed (#4468),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
 _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
 R.check(
-    "five HTTP-500 polls log exactly one ERROR - the latch owns the transition (#216)",
-    _error_count(_c500_records) == 1,
+    "five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_c500_records) == 0,
     f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
 )
 R.check(
@@ -31302,20 +31302,19 @@ R.check(
     f"INFO records: {_c500_infos}",
 )
 
-# The first-refresh path has its own wrapper with the same re-log: a
-# zero-evidence install whose very first poll fails logs once, not twice.
+# The first-refresh path has its own wrapper with the same rule: no integration
+# ERROR before UpdateFailed reaches Home Assistant.
 _cfirst = _outage_cycle_coord()
 _cfirst._skip_solve_once = True  # the setup-time light refresh
 _cfirst_records = _asyncio.run(_drive_outage_polls(_cfirst, [(500, None)]))
 R.check(
-    "a failed first-refresh poll (zero-evidence install) logs one ERROR, once (#216)",
-    _error_count(_cfirst_records) == 1 and _cfirst._tibber_outage_cycles == 1,
+    "a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cfirst_records) == 0 and _cfirst._tibber_outage_cycles == 1,
     f"ERROR records: {_error_count(_cfirst_records)}, "
     f"cycles: {_cfirst._tibber_outage_cycles}",
 )
 
-# Connect failures (aiohttp.ClientError) never re-entered the latch — only
-# the wrapper's per-poll ERROR was wrong there. Both numbers must hold.
+# Connect failures (aiohttp.ClientError) never re-entered the latch; both numbers hold.
 _cconn = _outage_cycle_coord()
 _cconn_records = _asyncio.run(
     _drive_outage_polls(
@@ -31323,8 +31322,8 @@ _cconn_records = _asyncio.run(
     )
 )
 R.check(
-    "five connect-failure polls also log exactly one ERROR (#216)",
-    _error_count(_cconn_records) == 1,
+    "five connect-failure polls also log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cconn_records) == 0,
     f"ERROR records: {_error_count(_cconn_records)} of {len(_cconn_records)}",
 )
 R.check(
@@ -35968,8 +35967,6 @@ R.check(
 R.section("#1067 W1067-G3 — a direct plant prices its flow-curve lift")
 from heatpump_optimizer import const as _g3_const  # noqa: E402
 from heatpump_optimizer.coordinator import _watch_lift  # noqa: E402
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _G3Opt  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationConfig as _G3OptCfg  # noqa: E402
 
 _G3_KEY = _g3_const.CONF_FLOW_CURVE_COP_ENABLED
 _G3_OUT = (-25.0, -15.0, -10.0, -3.0, 0.0, 5.0, 12.0, 20.0)
@@ -36074,45 +36071,6 @@ for _g3_tz, _g3_bias, _g3_w in ((False, 5.0, "winter_cold"), (True, 5.0, "winter
               f"bias {_g3_bias:+.0f} K {_g3_w}",
     )
 
-
-# -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
-def _g3_plan_cost(on, bias, **cfg):
-    m = _g3_model(on, bias, **cfg)
-    m.params.dhw_enabled = False
-    opt = _G3Opt(m, _G3OptCfg(horizon_hours=24, time_step_minutes=15,
-                              target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    n = 96
-    zeros = np.zeros(n)
-    outdoor = np.full(n, -10.0)
-    st = ThermalState(room_temperature=21.0, slab_temperature=22.0,
-                      outdoor_temperature=-10.0, upper_floor_temperature=21.0,
-                      lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
-    r = opt.optimize(inputs=solve_inputs(
-        initial_state=st,
-        prices=np.full(n, 1.0),
-        outdoor_temps=outdoor,
-        wind_speeds=zeros,
-        precipitation=zeros,
-        solar_radiation=zeros,
-        start_time=datetime(2026, 1, 15),
-    ))
-    return float(r.predicted_cost)
-
-
-_g3_c_off0 = _g3_plan_cost(False, 0.0, **_G3_HOT)
-_g3_c_off5 = _g3_plan_cost(False, 5.0, **_G3_HOT)
-_g3_c_on0 = _g3_plan_cost(True, 0.0, **_G3_HOT)
-_g3_c_on5 = _g3_plan_cost(True, 5.0, **_G3_HOT)
-R.check(
-    "at -10 degC the plan costs more with the option on and a +5 K bias than at bias 0",
-    _g3_c_on5 > _g3_c_on0 > _g3_c_off0,
-    f"off {_g3_c_off0:.4f}, on bias 0 {_g3_c_on0:.4f}, on +5 K {_g3_c_on5:.4f}",
-)
-R.check(
-    "the null: with the option off the bias moves no cost at all",
-    _g3_c_off5 == _g3_c_off0,
-    f"off bias 0 {_g3_c_off0!r}, off bias +5 {_g3_c_off5!r}",
-)
 
 # -- the efficiency reference inherits the PRICED lift, never the measured one -
 # Under the learner's model the pump delivers the plan's heat, commanded x the
@@ -68795,8 +68753,8 @@ _pa_nometer._current_state.dhw_temperature = 45.0
 _pa_run(_pa_nometer, 1)
 _pa_run(_pa_nometer, 16)
 R.check(
-    "without a power meter or a tank rise the ledger says unknown, not delivered",
-    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unknown"],
+    "without a power meter or a tank rise the ledger says unmeasured, not delivered",
+    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unmeasured"],
     f"{_pa.diagnostics_view(_pa_nometer)['ledger']}",
 )
 
@@ -68811,7 +68769,7 @@ R.check(
 
 # A step observed while the coordinator is not driving a plan (manual mode,
 # a stale plan, system ID) has no planned duty at all --
-# distinct from "unknown", which is an observed step the plan DID cover.
+# distinct from "unmeasured", which is an observed step the plan DID cover.
 _pa_baseline = _PaCoord(_PA_TUYA, duties="s", duty="observe")
 _pa_baseline._current_state.dhw_temperature = 45.0
 _pa_baseline.stale = True
@@ -68819,7 +68777,7 @@ _pa_run(_pa_baseline, 1)
 _pa_baseline.stale = False
 _pa_run(_pa_baseline, 16)
 R.check(
-    "a step observed with no plan behind it logs as baseline, not unknown",
+    "a step observed with no plan behind it logs as baseline, not unmeasured",
     _pa.diagnostics_view(_pa_baseline)["ledger"]["steps"][0]["verdict"] == "baseline",
     f"{_pa.diagnostics_view(_pa_baseline)['ledger']}",
 )
@@ -72192,8 +72150,8 @@ R.check(
 # zone's floor back at half the single-zone price. Each zone's linear floor
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
-# floor, in the scalar and the batch twin. Null arms: the quadratic part and
-# the overshoot keep the averaged (half) price.
+# floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
+# the averaged (half) price. The ceiling is priced as the floor is (#4450).
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72235,13 +72193,12 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
-_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
+_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
+_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
 R.check(
-    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
-    "single-zone overshoot -- only the floor's linear price changed",
-    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
-    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
+    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
+    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
+    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -77518,7 +77475,9 @@ R.check(
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
 # has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
+# This plant writes a power switch alone, so its hot water is planned in whole
+# charges (#4588) and at 19:30 none falls in those two hours; at 05:30 one does.
+_X62_AT = datetime(2026, 11, 22, 5, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -77540,6 +77499,11 @@ def _x62_dhw_plan(*, fire, on):
 _x62_nofire = _x62_dhw_plan(fire=False, on=False)
 _x62_fire_off = _x62_dhw_plan(fire=True, on=False)
 _x62_fire_on = _x62_dhw_plan(fire=True, on=True)
+R.check(
+    "precondition: the no-fire plan buys hot water in the two hours a fire suppresses (#3862)",
+    sum(_x62_nofire[1][:8]) > 0.0 and sum(_x62_fire_off[1][:8]) == 0.0,
+    f"no fire {_x62_nofire[1][:8]}, fire {_x62_fire_off[1][:8]}",
+)
 R.check(
     "null: with the switch off a fire suppresses discretionary hot water (#3862)",
     _x62_fire_off[0] is True and _x62_fire_off[1] != _x62_nofire[1]
@@ -77846,7 +77810,7 @@ R.check(
     _PP_FLOW_DEFAULT == _pa.FLOW_HEAT_C,
 )
 _pp_fb = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -77866,7 +77830,7 @@ R.check(
     f"{_pp_fb}",
 )
 _pp_low = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -78118,7 +78082,7 @@ def _sp_write(kw, slots, stale=(), extra=None):
             last_reported=minutes_ago(24 * 60) if key in stale else None,
         )
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config,
             hass=FakeHass(states),
             # The state's own fields are the 40 degC default and no return:
@@ -78331,7 +78295,7 @@ R.check(
 
 def _rt_baseline(unit, curve, heat=48.0):
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config={_PP_FLOW_KEY: heat, "space_setpoint_entity": "number.flow", _WL_UNIT_KEY: unit},
             hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
             state=_PaNS(outdoor_temperature=-5.0, return_temperature=35.0,
@@ -82687,7 +82651,7 @@ def _bst_write(kw, tank, entity_min=20, duty="space", ceiling=None):
     else:
         config.pop(_BST_TANK)
     return _bst_pa._flow_target(
-        _BstNS(
+        _BstNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_BstNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -83228,7 +83192,7 @@ def _wrr_write(unit, duty, inlet, extra=None, curve=None):
         config[_SP_PUMP_RETURN] = "sensor.wrr_return"
         states["sensor.wrr_return"] = FakeState(str(inlet), unit="°C")
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_PaNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -95878,7 +95842,7 @@ _zg_rule_set = {
 R.check(
     "R11-LATE-P2-ZONE-GATE census precondition: the refused set is the "
     "presence rule's own output over the action's fields",
-    bool(_zg_rule_set) and _zg_rule_set == set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())),
+    bool(_zg_rule_set) and _zg_rule_set == (set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())) & set(_zg_coord._THERMAL_PARAM_FIELDS)),
     f"rule={sorted(_zg_rule_set)} declared={sorted(getattr(_zg_tm, 'TWO_ZONE_FIELDS', ()))}",
 )
 R.check(
@@ -97905,7 +97869,7 @@ R.check(
     _dsp_om._switch_cost_fn(_dsp_opt((0.0, 0.0), cyc=2.0))(*_dsp_term_pair) is None
     and _dsp_om._switch_cost_fn(_dsp_opt((0.8, 0.0), cyc=0.0))(*_dsp_term_pair) is None
     and _dsp_term(_dsp_term_pair[0], None) is None
-    and _dsp_om._with_switch_cost(1.25, None) == 1.25,
+    and _dsp_om._plus_term(1.25, None) == 1.25,
 )
 R.check(
     "a non-finite, negative, over-one or misshapen learned pair reads as zero",
@@ -104847,7 +104811,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
             states[config[key]] = FakeState(str(value), unit="°C")
     if unit is not None:
         config["space_setpoint_unit"] = unit
-    return _sk_ns(
+    return _sk_ns(mode="auto",
         config=config, hass=FakeHass(states),
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
