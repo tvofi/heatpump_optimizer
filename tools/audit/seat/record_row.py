@@ -826,7 +826,8 @@ def automerge_check(repo: str, number: int, head: str, token: str,
                     hold: bool, moved: bool = False,
                     green: bool = False) -> list[str]:
     """`automerge_refusals` over the live API; `hold` adds the required-check
-    reds, which decide whether a beat may leave an open pull request alone.
+    reds, which decide whether a beat may leave an open pull request alone
+    (a `gate` red while a ci.yml run is still judging is `pending:` instead).
     `green` adds every required context not yet passed at the head, each as
     a `pending:` line, which decide whether the beat may merge now.
     `moved` is for replaying a pull request older than the row directory's
@@ -861,7 +862,18 @@ def automerge_check(repo: str, number: int, head: str, token: str,
                     for c in r["parameters"]["required_status_checks"]}
         runs = _api(repo, f"/commits/{pr['head']['sha']}/check-runs?per_page=100",
                     token)["check_runs"]
-        why += [f"required check {n} failed" for n in failed_required(runs, required)]
+        red = failed_required(runs, required)
+        if "gate" in red:
+            # A deferred gate red is a wait, read as merge_train reads it.
+            import merge_train  # noqa: PLC0415  it imports this module lazily
+            ci = _api(repo, "/actions/workflows/ci.yml/runs?head_sha="
+                      f"{pr['head']['sha']}&per_page=100", token)["workflow_runs"]
+            busy = (merge_train.gate_busy(ci, runs)
+                    or merge_train.gate_rerunning(ci, runs))
+            if busy:
+                red.remove("gate")
+                why.append(f"pending: gate deferred to run(s) {list(busy)}")
+        why += [f"required check {n} failed" for n in red]
         if green and not why:
             why += [f"pending: {n}" for n in not_green(runs, required)]
     return why
@@ -869,7 +881,7 @@ def automerge_check(repo: str, number: int, head: str, token: str,
 
 def automerge_rc(why: list[str]) -> int:
     """`--automerge-check`'s exit: 0 nothing stands in the way, 3 only
-    required contexts not yet passed (the beat waits, keeping its review),
+    required contexts not yet passed or a deferred gate (the beat waits, keeping its review),
     1 anything else -- a refusal beside a pending context is still a refusal,
     which nightly.yml's record beat answers by dismissing its approval."""
     pending = [w for w in why if w.startswith("pending: ")]
@@ -1676,6 +1688,72 @@ def self_test() -> int:
        "alone 3, nothing 0",
        [_rc(["pending: a", "required check b failed"]), _rc(["pending: a"]),
         _rc([])] == [1, 3, 0])
+    # A deferred gate red (merge_train's reading: a ci.yml run at the head is
+    # still adding a source) is a wait, under --hold and --require-green.
+    def _gate_api(live, files=_good, other="success"):
+        def _api_stub(repo, path, token):
+            if path == "/rules/branches/main":
+                return [{"type": "required_status_checks", "parameters": {
+                    "required_status_checks": [{"context": "gate"},
+                                               {"context": "closures"}]}}]
+            if "/check-runs" in path:
+                return {"check_runs": [
+                    {"id": 1, "name": "gate", "status": "completed",
+                     "conclusion": "failure", "check_suite": {"id": 11}},
+                    {"id": 2, "name": "closures", "status": "completed",
+                     "conclusion": other, "check_suite": {"id": 11}}]}
+            if path == ("/actions/workflows/ci.yml/runs?head_sha=" + "b" * 40
+                        + "&per_page=100"):
+                return {"workflow_runs": [
+                    {"id": 101, "status": "completed", "check_suite_id": 11},
+                    {"id": 202, "status": live, "check_suite_id": 22}]}
+            if path.startswith("/pulls/2002/files"):
+                return list(files)
+            return _fake_api(repo, path, token)
+        return _api_stub
+
+    # gate_busy reads nothing here: run 202 owes only units its suite lists as
+    # done, so it is judging, and only gate_rerunning names it.
+    def _rerun_api(live):
+        inner = _gate_api(live)
+
+        def _api_stub(repo, path, token):
+            got = inner(repo, path, token)
+            if "/check-runs" in path:
+                got["check_runs"] += [
+                    {"id": i, "name": n, "status": "completed",
+                     "conclusion": c, "check_suite": {"id": 22}}
+                    for i, (n, c) in enumerate((
+                        ("arch-score", "success"), ("pr-contract", "success"),
+                        ("budget-raise-gate", "success"), ("gate", "failure")), 3)]
+            if "ci.yml/runs" in path:
+                got["workflow_runs"][1]["display_title"] = (
+                    "CI edit pr=2002 base=main sha=-")
+            return got
+        return _api_stub
+    def _gate_rc(hold, green, stub=_gate_api, **kw):
+        globals()["_api"] = stub(**kw)
+        try:
+            return automerge_rc(automerge_check(
+                DEFAULT_REPO, 2002, "b" * 40, "t", hold, green=green))
+        finally:
+            globals()["_api"] = _real_api
+    _arms = ((True, False), (False, True))
+    for _live, _want in (("in_progress", 3), ("queued", 3), ("completed", 1)):
+        _rcs = [_gate_rc(*a, live=_live) for a in _arms]
+        ok(f"deferred gate: red beside a {_live} run exits {_want} under "
+           f"--hold and --require-green (got {_rcs})", _rcs == [_want] * 2)
+    for _live, _want in (("in_progress", 3), ("completed", 1)):
+        _rcs = [_gate_rc(*a, stub=_rerun_api, live=_live) for a in _arms]
+        ok(f"deferred gate: a judging re-run that is {_live} exits {_want} "
+           f"(got {_rcs})", _rcs == [_want] * 2)
+    _rcs = [_gate_rc(*a, live="in_progress", other="failure") for a in _arms]
+    ok(f"deferred gate: another required failure still refuses (got {_rcs})",
+       _rcs == [1, 1])
+    _rcs = [_gate_rc(*a, live="in_progress", files=_good + [
+        dict(_good[0], filename="README.md")]) for a in _arms]
+    ok(f"deferred gate: a pending gate beside a refusal exits 1 (got {_rcs})",
+       _rcs == [1, 1])
     ok("failed_required ignores a red that is not required",
        failed_required([{"name": "delivery-status", "conclusion": "failure"},
                         {"name": "fast (3.14)", "conclusion": "success"}],
