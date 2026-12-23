@@ -1493,7 +1493,7 @@ class Engine:
         receiver = [call.func.value] if isinstance(call.func, ast.Attribute) else []
 
         def bare(x: ast.AST) -> ast.AST:
-            return x.value if isinstance(x, (ast.keyword, ast.Starred)) else x
+            return x.value if isinstance(x, ast.keyword) else x
 
         def item(x: ast.AST) -> ast.AST:
             return ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load())
