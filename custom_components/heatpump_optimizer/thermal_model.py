@@ -2758,9 +2758,12 @@ def _step_two_zone_excess(
     pump_heat_kw: float, upper_c: float, slab_c: float, dt_hours: float,
 ) -> tuple[float, float]:
     """:func:`_direct_two_zone_excess` for one scalar step: nothing on a
-    metered one, nor where ``direct_limits`` certifies the whole heat."""
+    metered one or from a pump at rest, nor where ``direct_limits`` certifies
+    the whole heat."""
+    if metered or not pump_heat_kw:
+        return 0.0, 0.0
     limits = limits or direct_limits(p, dt_hours)
-    if metered or pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):
+    if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):
         return 0.0, 0.0
     return _direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)
 
@@ -3825,7 +3828,7 @@ class ThermalModel:
         q_loss = u_eff * (state.room_temperature - outdoor_temp)
         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
 
-        if not throttled and measured_heat_kw is None:
+        if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to refuse
             ua, ceiling_c, _ = limits or direct_limits(p, dt_hours)
             self._step_buffer_refused = direct_excess_kw(
                 pump_heat_kw, state.slab_temperature, ua, ceiling_c, p.slab_thermal_mass, dt_hours)
@@ -4137,19 +4140,21 @@ class ThermalModel:
         two_zone = self.params.two_zone_enabled
         q_solar = None if two_zone else self.compute_solar_gain(solar_radiation)
         cop = None if two_zone or n_sub == 1 else self.compute_cop(outdoor_temp, humidity=humidity)
+        if limits is None and electrical_power and n_sub > 1:
+            limits = direct_limits(self.params, dt_hours)
         refused = wood_refused = source_kw = 0.0
         dt = dt_hours / n_sub
-        air = (outdoor_temp, wind_speed, precipitation, solar_radiation, dt, external_heat_kw)
-        kept: dict[str, Any] = {
-            "humidity": humidity, "hour_of_day": hour_of_day, "valve_target": valve_target, "source": source,
-            "measured_heat_kw": measured_heat_kw, "room_heat_kw": room_heat_kw, "level_kw": level_kw, "limits": limits}
         for _ in range(n_sub):
             exo_kw = buffer_exo_kw if buffer_exo_kw >= 0.0 else float(
                 combi_net_floored_kw(self.params.dhw_store, state.buffer_tank_temperature, buffer_exo_kw, dt))
             state = self._simulate_step_two_zone(
-                state, electrical_power, *air, buffer_exo_kw=exo_kw, _loss=(u_first, u_second), **kept,
+                state, electrical_power, outdoor_temp, wind_speed, precipitation, solar_radiation, dt, external_heat_kw,
+                valve_target, humidity, hour_of_day, measured_heat_kw, exo_kw, (u_first, u_second), source,
+                room_heat_kw, level_kw, limits,
             ) if two_zone else self._simulate_step_single(
-                state, electrical_power, *air, buffer_exo_kw=exo_kw, _cop=cop, _u_eff=u_first, _q_solar=q_solar, **kept)
+                state, electrical_power, outdoor_temp, wind_speed, precipitation, solar_radiation, dt, external_heat_kw,
+                humidity, hour_of_day, measured_heat_kw, valve_target, exo_kw, source,
+                cop, u_first, q_solar, room_heat_kw, level_kw, limits)
             refused += self._step_buffer_refused
             wood_refused += self._step_wood_refused
             source_kw += self._step_source_kw

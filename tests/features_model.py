@@ -6501,6 +6501,22 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         repr((_ct_n, len(_ct_calls), float(_ct_gated[5].max()))),
     )
 
+# A step called on its own, as the experiment calls it: a pump at rest reads no
+# limit, and a subdivided step reads them once for all its sub-steps.
+for _tz_on in (False, True):
+    _rl_m = _hm_tm.ThermalModel(replace(
+        _hm_tm.ThermalParameters(), mixing_valve_mode="none", two_zone_enabled=_tz_on, slab_heat_transfer=60.0))
+    _rl_n: list[int] = []
+    for _rl_kw in (0.0, 4.0):
+        with mock.patch.object(_hm_tm, "direct_limits", side_effect=_hm_tm.direct_limits) as _rl_seen:
+            _rl_m.simulate_step(_hm_tm.ThermalState(), _rl_kw, 0.0, external_heat_kw=3.0)
+        _rl_n.append(_rl_seen.call_count)
+    R.check(
+        f"a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone={_tz_on})",
+        _rl_m._substeps_and_loss(0.0, 0.0, 0.25)[0] > 1 and _rl_n == [0, 1],
+        repr((_rl_m._substeps_and_loss(0.0, 0.0, 0.25)[0], _rl_n)),
+    )
+
 R.check(
     "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
     _hm_tm.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
