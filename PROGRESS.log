@@ -5,3 +5,4 @@
 1798062051 CKPT STOP received: finishing gate in hand, then publish result snapshot 1f1d7d5e6347
 1798062509 CKPT gate still running snapshot a978b4f519c3
 1798063106 CKPT result published VERDICT FAIL snapshot b02904f374f1
+1798063109 DONE ciproxy-4899 scoped CI: gate rc=0, static rc=0, bus self-test not run after STOP; VERDICT FAIL
