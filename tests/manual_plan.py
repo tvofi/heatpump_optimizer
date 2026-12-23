@@ -2160,14 +2160,14 @@ def test_fixed_modes(R: Results) -> None:
     # The power guard's floor hold reads the same tank rule: a combi store under
     # the temperature that delivers the tap minimum, a separate tank under it.
     holds = {}
-    for combi, dhw in ((True, 45.0), (True, 60.0), (False, 45.0), (False, 41.0)):
+    for combi, dhw in ((True, 45.0), (True, 60.0), (False, 42.0), (False, 41.0)):
         c = _coord(MODE_AUTO, dhw=dhw)
         if combi:
             c._thermal_params = _replace(c._thermal_params, **COMBI)
         holds[combi, dhw] = c._guard_floor_hold()
     R.check(
         "the power guard's floor hold judges a combi store against its delivered tap minimum",
-        holds == {(True, 45.0): True, (True, 60.0): False, (False, 45.0): False, (False, 41.0): True},
+        holds == {(True, 45.0): True, (True, 60.0): False, (False, 42.0): False, (False, 41.0): True},
         f"{holds!r}",
     )
 
