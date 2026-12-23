@@ -1,0 +1,184 @@
+pill_ok | external_heat_entity unavailable -> problems []
+pill_ok | valve_outlet_temp_entity unavailable -> problems []
+pill_ok | wood_tank_top_entity unavailable -> problems []
+pill_ok control: indoor unavailable -> | [[('age_minutes', None), ('entity_id', 'sensor.indoor')]]
+below_floor | settled with planned kWh as actual (no meter): reason= below_meter_floor actual_line_kwh= 60.0 est= True
+fuel_unpriced | wood configured from month start reason= None unpriced_meta= [] wood_cost= estimated
+fuel_unpriced | wood enabled after first settlement reason= fuel_unpriced unpriced_meta= [] wood_cost= not_counted
+model_lower | scale=0.8 ratio=1.2 effective/configured=0.960 card compares ratio 1.2
+model_lower | scale=1.2 ratio=0.9 effective/configured=1.080 card compares ratio 0.9
+model_lower | scale=0.8 ratio=1.0 effective/configured=0.800 card compares ratio 1.0
+model_lower | scale=1.0 ratio=1.2 effective/configured=1.200 card compares ratio 1.2
+learner_frozen | space block only, no boost: space_learning_frozen= True freeze_end= 2026-01-10 14:00:00+00:00 boost until= {}
+learner_frozen | freeze reason constant boost_space set from space_learning_frozen: True
+frozen_other | ventilation -> frozen ventilation
+eta | counting counting 4.0
+eta | at the gate settling progress 0.0
+cop_obs | power -> not_measurable
+cop_obs | power+heat_energy -> no_electric_meter
+cop_obs | power+thermal -> heat_metered
+cop_obs | heat_energy+elec_energy -> heat_metered
+cop_obs | energy only -> no_electric_meter
+cop_obs | energy+thermal -> no_electric_meter
+cop_obs | power+cop_sensor(measured) -> sensor
+sensor_estimate | learning off: refusal= cop_learning_off fold calls= 0
+sensor_estimate | obs still = sensor
+cop_map | map 3.0, scale 1, includes_defrost False, derate 0.8 -> priced 2.4000000000000004
+cop_map | cop_learning_enabled=False: defrost factor before 1.0 after 40 settles 0.737
+duty_floor | asked 0 drawn 2.0 -> duty_floor | asked 2 drawn 2 -> None
+draw_off_ask | experiment asked=drawn=2 -> draw_off_ask | approach -> draw_off_ask
+rollover | step +1000 kWh in 1 h -> counter_rollover | step -1000 (wrap) -> counter_reset
+model_lower | executed effective_heat_loss_coefficient / configured = 0.96
+pump_dhw | no vvc configured: parts= ['dhw_tank', 'diverter']
+heat_note | ['cop_partload_derate'] at max power: bare cop [4.0] divisor used [2.8]
+heat_note | coordinator passes partload_factor: True
+dhw_band_note | sigma at lead 1,3,6,12,24,36 h = [0.9, 0.9, 0.5, 0.5, 0.3, 0.3]
+space_blocked | space_blocked=False: planned space kWh= 36.26 room trace end= 19.87
+space_blocked | space_blocked=True: planned space kWh= 0.0 room trace end= 15.82
+preheat_weather | windy first 8 steps then calm, flat temperature: reasons[0..2]= ['preheat_weather', 'preheat_weather', 'preheat_weather'] reasons[20]= cheap_price
+preheat_weather | calm now, wind in the last 8 steps: reasons[0]= cheap_price
+sub_other | hot-water idle, tank 55 (floor 45), space draws 0.3 kW under 5 kW cap -> idle_other_channel
+pinned | _apply_pins_to_bounds ['bounds', 'pins', 'min_on_power'] forced-on pin with ceiling 0 -> (0.0, 0.0) | with ceiling 3 -> (0.5, 3.0)
+pinned | full solve: all steps pinned on, space blocked: space kWh= 0.0 released= {'manual_released_space': [], 'manual_released_dhw': []}
+shared_order | stop_probability(dir0,dir1)= (0.0, 0.0) -> LegRule(first='dhw', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.0, 0.5) -> LegRule(first='dhw', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.5, 0.0) -> LegRule(first='space', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.5, 0.5) -> LegRule(first='dhw', extra=3.0, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+refit_wait | days=8.3 pairs=10 dt=.25 -> None | days=8.3 pairs=200 -> 3.0 need 3.0
+feedback | no sensor -> ['power', 'energy', 'frequency', 'flow']
+feedback | energy meter only -> []
+feedback | energy only: measured_power= False cop_electric= False
+feedback | energy only: coordinator measured power= None
+advisor_candidates | optional temperature candidates= ['indoor_temp_entity', 'outdoor_temp_entity', 'floor_return_temp_entity', 'lower_floor_temp_entity', 'dhw_temp_entity', 'buffer_tank_temp_entity']
+dhw_covers | no candidate covers -> highest recommended: True
+replay_cost | 2 of 24 intervals recorded: measured cumulative cost= [1.0, 2.0] n= 2
+no_meter | metered day with no recorded sample -> None
+wood_note | added after first settlement: cost= not_counted
+hybrid_note | added after first settlement: cost= not_counted
+drv_cheap | falling day, buys 13-18 (all above mean 12.5) day mean 12.5 kwh_lo= 6.0 of 6.0 bought at 13 - 18
+drv_dear | rising day, buys six cheapest hours: kwh_lo= 0 drivers= {'cheap_hours': 0.0, 'dear_hours': 50.0}
+drv_typical | bought at 22.5 vs mean 12.5: grade= 0.0 drivers= {'cheap_hours': 0.0, 'dear_hours': -0.0} published= [('cheap_hours', 0.0), ('dear_hours', -0.0), ('earlier_days', 0.0)]
+score_title | house 5 machine 100 operation 100 -> overall 100.0 envelope 5.0
+part_machine | cop sensor+power cop_measured= True measured_heat= False
+part_machine | heat_energy+power cop_measured= False measured_heat= True
+part_machine | heat_energy+energy cop_measured= True measured_heat= True
+part_machine | thermal+power cop_measured= True measured_heat= True
+narrative_total | group_by_reason cost= 4.0 group_by_reason params= ['powers', 'prices', 'reasons', 'dt_hours']
+tiles_cost | plan view total_cost = sum(power*price): True
+pv_cost | surplus covers all: predicted_cost= 4.6 sum(power*import price)= 45.97
+rate_limited | no held answer: {'rate_limited': True}
+basis_schedule | live 10 sim 11 kWh, mean price 1.0, realised 0.3, wood extra -0.9: {'monthly_steady_cost_delta': 3.04, 'monthly_steady_cost_delta_shifted': -18.24}
+cap | DHW_MIN_TEMP_SETPOINT_MARGIN= 5.0 DHW_MIN_TEMP default 45.0
+min_dhw | _sim_dhw_low with no tank trajectory: None
+dearer | reference_day mentions wood/external heat: False
+external_heat | flue entity on, no valve/tank sensors: suppressing= True free_heat forecast= 0.0
+external_heat | no-DHW solve space kWh with flag False/True= [39.764, 39.764]
+wood | no valve, combi=False: two_tank=False coil_active=False combi_active=False (buffer,slab,room) after 2h at 0 kW vs 8 kW wood: [(30.0, 21.67, 20.601), (30.0, 24.47, 20.798)]
+wood | no valve, combi=True: two_tank=False coil_active=False combi_active=False (buffer,slab,room) after 2h at 0 kW vs 8 kW wood: [(30.0, 21.67, 20.601), (30.0, 24.47, 20.798)]
+wood | with valve combi: two_tank= False buffer_is_store= True combi_active= True coil_active= False
+wood | with valve combi: buffer after 2h, 0 vs 8 kW wood: [23.28, 39.29]
+unobservable | replay_freeze(unmetered, thermal meter, 3 kW measured) -> None | without meter -> unmetered_power
+price_help | fee series with a configured grid fee: [np.float64(0.5), np.float64(0.5), np.float64(0.5)] | added to plan prices: True
+actioned | action sensor state reads current_action mode: True | reads a measured draw: False
+fallback | comfort mode, no solve: optimization_result= None plan_view= None | service calls= ["('switch', 'turn_on', {'entity_id': 'switch.hp'})"]
+ heatpump-optimizer-card  v11.0.5 
+charging | 2 kW measured, plan says dhw, no supply probe (duty entity not read): {"hp":true,"house":null,"dhw":true,"burning":null,"vvc":null} title: process.charging_hot_water
+charging | duty entity state 'space' -> processOn = null
+pill_ok | All inputs fresh
+savings_wait | below_meter_floor This month's reference is under half the metered energy, so no saving is stated
+savings_wait | fuel_unpriced A heat source's fuel has no price this month, so no saving is stated
+learn_accuracy | accuracy sensor unavailable -> Still learning Prediction accuracy Waiting for the first scored interval
+model_lower | ratio 1.2 Lower floor Learned from 50 samples. The lower floor loses heat 20 % faster than the settings estimated.
+model_lower | ratio 0.9 Lower floor Learned from 50 samples. The lower floor loses heat 10 % slower than the settings estimated.
+model_lower | ratio 1 Lower floor Learned from 50 samples. The lower floor loses heat as the settings estimated.
+unobservable | thermal power meter, no power meter, house learned -> What the model has learned House heat loss Not observable without a power meter. 150 W/K
+check_control | space_setpoint assigned, no switch -> data-check="control" data-done="false"
+learner_frozen | block freeze -> Paused after a boost until 02:00 AM.
+learner_frozen_other | ventilation -> Paused until its inputs are usable again.
+learner_eta | Learning: 30 % of the samples it needs. About 4 days until learned. | at gate: Settling on its value: 0 %.
+cop:not_measurable | COP cannot be measured on this install: it has no heat reading, and without one the efficiency shown is the model's own. A heat energy meter or a thermal power meter covering the heating circuit, hot water included, would measure it.
+cop:sensor_estimate_off | COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.
+cop:no_electric | Needs a power or energy meter on the heat pump.
+cop:map_learns | No sign of degradation. Measured by the heat meter. A performance map is in force: what is learned is one correction factor on it, the COP scale.
+cop:map_fixed | Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and nothing is learned.
+cop:duty_floor | The heat pump ran too little in the interval to judge.
+cop:off_ask | The power draw departed from what the plan asked for.
+cop:rollover | The heat meter's counter rolled over.
+advisor.empty | sensor_advisor attribute missing -> true inbox_empty also: true
+inbox_empty | no advisor entities -> false
+optin | wood already configured -> wood row under heading: true More advice, once turned on
+dhw_detail | covers_heaviest_window=false -> ["Cheapest setpoint that still covers your heaviest draw."]
+refit | ["Predictions are drifting. A refit needs 3 settled days of evidence; 8.3 so far."]
+feedback | Add a heat pump power, energy, frequency or flow sensor Without one the planner cannot see what the pump really draws, and no reliable estimate exists without it. Any one is enough: power (heat_pump_power_entity), energy (heat_pump_energy_entity). Configure → Sensors & heat pump → Power and solar sensors Open settings Dismiss
+assistant | No usable suggestion: all 1 were refused (listed below).
+savings_notes | The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing. || The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.
+replay | 2 samples of 24: undefined
+replay | cost null: true
+band_note | Dashed: the model's expected error, which widens further ahead. Absent until there is enough history.
+band_note | Dashed: the model's expected error, which widens further ahead. Inside a demand window the lower edge is floored at the window minimum. Absent until there is enough history.
+space_blocked_text | No space heating in the pump's current mode: the house trace is the plan's promise, not what the pump is executing.
+shared | Shared step: the pump alternates circuits — hot water first. Combined 3 kW stays under the pump's maximum.
+why_other | the other channel has the capacity
+whatif_hint | no dhw setpoint/plan -> hint shown: false dhw slider shown: false cap_no_setpoint shown: no
+clamped | dhwMin() seeds min(saved, ceiling): 45
+clamped_src | ["clamped = null;","clamped = draft.dhwMin;"]
+same | delta 0, shifted +48 -> About the same cost as the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+cheaper | delta -24, shifted +24 -> 24 less per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+dearer | delta +3.04, shifted -18.24 -> 3–18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+min_dhw | min_dhw_temperature null -> Coldest the house gets: 20.0 °C · Lowest tank temperature: 0.0 °C
+rate | rate_limited only -> (previous estimate; simulations are rate-limited)
+no_plan | published plan with 0 planned & edited -> No plan data to compare against yet.
+setup_click | HARNESS-ERR this.closePicker is not a function
+fold_hide | one of 2 keys open: label Hide the 2 unset inputs | click opens(true)/closes(false): true toggle uses every(): true
+score_title | How well the whole installation is set up and running, 0–100.
+typical | dear_hours -0, cheap 0 -> bought at the day's flat mean price
+narr | line
+pill | HARNESS-ERR plan.manualOverride is not a function
+lane | slot covers middle: indexAt(mid)= 0 -> menu offers remove only; aria: Heating lane. Press Enter to add a slot.
+actions | band from recorded action mode: [{"start":0,"end":3600000,"mode":"heating"}]
+history | catch -> unavailable: true note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+history | HARNESS-ERR this.host.renderForced is not a function
+ heatpump-optimizer-card  v11.0.5 
+whatif_hint | topology dhw=false: hint mentions tank: true 'Both are priced': true dhw slider: false
+cap_no_setpoint | space sensor unavailable, dhw setpoint 45 on the hot-water sensor: ceiling= 45 text: Capped at 45 °C, far enough below the hot water setpoint to leave the tank a band to work in.
+clamped | saved 42, dragged 48 unsaved, ceiling drops 50->45: Your saved minimum of 48 °C is above that limit, so the slider shows 45 °C. Saving will store the lower value.
+click | non-admin openPicker returns false | hint text: Click any sensor to assign it, or to clear it.
+click | HARNESS-ERR Card is not defined
+history | recorder call rejects (HTTP 500): unavailable= true note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+fallback | both plan sensors 'no plan', marker absent/expired: Fallback: pump's own curve | The integration has no plan yet, so the pump runs on its own curve.
+replay | 2 samples: It cost 2.00 SEK against 3.00 SEK promised.
+narr | summary: 2.0 kWh · 2.00 SEK in total
+tiles_src | cost tile reads attribute total_cost: false What the current plan's electricity costs over its horizon.
+fold_toggle | every(): true
+fold_hide | one of 2 open (box labelled 'Hide'), after click open set= ["a","b"]
+replay | 10 h gap in samples: It cost 2.00 SEK against 13.00 SEK promised.
+inbox_empty | no advisor entities (disabled/missing) -> true
+== EN /second heat source/: 10 keys
+  entity.sensor.hybrid_source.name | en: Second Heat Source | sv: Extra värmekälla | de: Zweite Wärmequelle | fi: Toinen lämmönlähde | nb: Ekstra varmekilde | da: Ekstra varmekilde
+  entity.switch.hybrid_source.name | en: Second Heat Source | sv: Extra värmekälla | de: Zweite Wärmequelle | fi: Toinen lämmönlähde | nb: Ekstra varmekilde | da: Ekstra varmekilde
+  options.step.building.sections.hybrid.name | en: Second heat source (boiler) | sv: Extra värmekälla (panna) | de: Zweiter Wärmeerzeuger (Kessel) | fi: Toinen lämmönlähde (kattila) | nb: Ekstra varmekilde (kjel) | da: Ekstra varmekilde (kedel)
+  entity.switch.hybrid_manual.name | en: Second Heat Source Manual Control | sv: Extra värmekälla: manuell styrning | de: Zweite Wärmequelle: manuelle Steuerung | fi: Toinen lämmönlähde: käsiohjaus | nb: Ekstra varmekilde: manuell styring | da: Ekstra varmekilde: manuel styring
+== EN /external heat/: 4 keys
+  entity.binary_sensor.external_heat_source.name | en: External Heat Source | sv: Extern värmekälla | de: Externe Wärmequelle | fi: Ulkoinen lämmönlähde | nb: Ekstern varmekilde | da: Ekstern varmekilde
+  entity.switch.external_heat_ignore_block.name | en: External Heat Block Override | sv: Extern värme: åsidosätt blockering | de: Externe Wärme: Sperre übersteuern | fi: Ulkoisen lämmön eston ohitus | nb: Ekstern varme: overstyring av blokkering | da: Ekstern varme: tilsidesættelse af blokering
+  options.step.building.sections.wood.data_description.external_heat_decay_minutes | en: How long detected external heat is assumed to keep contributing after the evidence fades. Longer holds the plan back further after a fire burns down. | sv: Hur länge upptäckt extern värme antas fortsätta bidra efter att bevisen klingat av. Längre tid håller tillbaka planen längre efter att en brasa brunnit ut. | de: Wie lange erkannte Fremdwärme nach dem Abklingen des Hinweises weiter als Beitrag angenommen wird. Länger hält den Plan nach dem Herunterbrennen eines Feuers weiter zurück. | fi: Kuinka kauan havaitun ulkoisen lämmön oletetaan jatkavan vaikutustaan todisteiden hälvettyä. Pidempi aika pidättelee suunnitelmaa pidempään tulen palettua loppuun. | nb: Hvor lenge oppdaget ekstern varme antas å fortsette å bidra etter at beviset forsvinner. Lengre holder planen tilbake lenger etter at et bål har brent ned. | da: Hvor længe registreret ekstern varme antages at blive ved med at bidrage, efter at tegnene aftager. Længere holder planen mere tilbage, efter at et bål er brændt ned.
+== EN /heat (energy )?meter/: 11 keys
+  options.step.entities_metering.sections.meters.data.heat_pump_heat_energy_entity | en: Heat pump heat energy meter (optional) | sv: Värmemängdsmätare för värmepumpen (valfritt) | de: Wärmemengenzähler der Wärmepumpe (optional) | fi: Lämpöpumpun lämpöenergiamittari (valinnainen) | nb: Varmeenergimåler for varmepumpen (valgfritt) | da: Varmeenergimåler for varmepumpen (valgfri)
+  options.error.cop_entity_needs_power | en: A COP sensor needs the heat pump power meter or a heat energy meter to weigh its readings. Set one, or clear the COP sensor. | sv: En COP-givare behöver värmepumpens effektmätare eller en värmemängdsmätare för att väga sina avläsningar. Ange en, eller töm COP-givaren. | de: Ein COP-Sensor braucht den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler, um seine Werte zu gewichten. Lege einen fest oder entferne den COP-Sensor. | fi: COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi. | nb: En COP-sensor trenger varmepumpens effektmåler eller en varmeenergimåler for å vekte avlesningene sine. Sett en, eller tøm COP-sensoren. | da: En COP-sensor kræver varmepumpens effektmåler eller en varmeenergimåler for at vægte sine aflæsninger. Sæt en, eller ryd COP-sensoren.
+  options.step.entities_metering.sections.meters.data_description.heat_meter_sees_dhw | en: Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, hot-water runs record no measured COP. | sv: Slå på bara om värmeavläsningen även mäter värmen till varmvattenberedaren: värmemängdsmätaren, annars värmeeffektmätaren, annars flödesgivaren, placerad före växelventilen. Avstängd ger varmvattenkörningar ingen uppmätt COP. | de: Nur einschalten, wenn der Wärmewert auch die Wärme für den Warmwasserspeicher erfasst: der Wärmemengenzähler, sonst der thermische Leistungsmesser, sonst der Wasserdurchflusssensor, vor dem Umschaltventil eingebaut. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP. | fi: Ota käyttöön vain, jos lämpölukema mittaa myös käyttövesivaraajaan lähetetyn lämmön: lämpöenergiamittari, muuten lämpötehomittari, muuten vesivirtausanturi, sijoitettuna kääntöventtiilin eteen. Pois päältä lämpimän veden ajot eivät tallenna mitattua COP:ia. | nb: Slå på bare hvis varmeavlesningen også måler varmen som sendes til varmtvannstanken: varmeenergimåleren, ellers den termiske effektmåleren, ellers vannstrømsensoren, plassert foran omkoblingsventilen. Av registrerer varmtvannskjøringer ingen målt COP. | da: Slå kun til, hvis varmemålingen også måler den varme, der sendes til varmtvandsbeholderen: varmeenergimåleren, ellers den termiske effektmåler, ellers vandflowsensoren, placeret foran omskifterventilen. Slået fra registrerer kørsler med varmt vand ingen målt COP.
+== EN /(power|supply) switch|heat pump switch/: 3 keys
+  issues.dhw_disinfection_reverted.description | en: The optimizer turned on {entity_id} for an anti-legionella cycle, and the heat pump switched it back off or did not accept it, twice in this cycle. Many pumps only accept their disinfection program while their operating mode makes hot water. Check the pump's operating mode during the cycle; the optimizer will try again at the next cycle. | sv: Optimeraren slog på {entity_id} för en anti-legionella-cykel, och värmepumpen slog av den igen eller godtog den inte, två gånger i denna cykel. Många pumpar godtar bara sitt desinfektionsprogram medan driftläget producerar varmvatten. Kontrollera pumpens driftläge under cykeln; optimeraren försöker igen i nästa cykel. | de: Der Optimierer hat {entity_id} für einen Legionellen-Zyklus eingeschaltet, und die Wärmepumpe hat ihn wieder ausgeschaltet oder nicht angenommen, zweimal in diesem Zyklus. Viele Pumpen akzeptieren ihr Desinfektionsprogramm nur, solange ihre Betriebsart Warmwasser bereitet. Prüfen Sie die Betriebsart der Pumpe während des Zyklus; der Optimierer versucht es im nächsten Zyklus erneut. | fi: Optimoija kytki päälle kohteen {entity_id} legionellasyklia varten, ja lämpöpumppu kytki sen takaisin pois tai ei hyväksynyt sitä, kahdesti tässä syklissä. Monet pumput hyväksyvät desinfiointiohjelmansa vain, kun niiden käyttötila tuottaa lämmintä käyttövettä. Tarkista pumpun käyttötila syklin aikana; optimoija yrittää uudelleen seuraavassa syklissä. | nb: Optimaliseringen slo på {entity_id} for en anti-legionella-syklus, og varmepumpen slo den av igjen eller godtok den ikke, to ganger i denne syklusen. Mange pumper godtar bare desinfeksjonsprogrammet sitt mens driftsmodusen lager varmtvann. Sjekk pumpens driftsmodus under syklusen; optimaliseringen prøver igjen i neste syklus. | da: Optimeringen tændte {entity_id} til en anti-legionella-cyklus, og varmepumpen slukkede den igen eller accepterede den ikke, to gange i denne cyklus. Mange pumper accepterer kun deres desinfektionsprogram, mens deres driftstilstand producerer varmt vand. Kontrollér pumpens driftstilstand under cyklussen; optimeringen prøver igen i næste cyklus.
+  options.step.thermal_model.data_description.compressor_modulation | en: Whether the compressor can run below the min power above. On/off: every planned step is either off or between min and max power, with hot water and space heating sharing that one compressor. Modulating: a level below min power is planned as an average the pump reaches by running part of the step. Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating. | sv: Om kompressorn kan gå under min effekt ovan. Av/på: varje planerat steg är antingen avstängt eller mellan min- och maxeffekt, och varmvatten och rumsvärme delar den enda kompressorn. Modulerande: en nivå under min effekt planeras som ett medelvärde som pumpen når genom att gå en del av steget. Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat som modulerande. | de: Ob der Verdichter unterhalb der oben angegebenen Mindestleistung laufen kann. Ein/Aus: Jeder geplante Schritt ist entweder aus oder liegt zwischen Mindest- und Maximalleistung, wobei sich Warmwasser und Raumheizung diesen einen Verdichter teilen. Modulierend: Eine Stufe unterhalb der Mindestleistung wird als Mittelwert geplant, den die Wärmepumpe erreicht, indem sie nur während eines Teils des Schritts läuft. Automatisch entscheidet anhand der zugeordneten Entitäten: Ein Ein/Aus-Schalter plus ein Sollwert ohne Frequenz-Entität gilt als Ein/Aus, alles andere als modulierend. | fi: Voiko kompressori käydä yllä olevan vähimmäistehon alla. Päälle/pois: jokainen suunniteltu askel on joko pois tai vähimmäis- ja enimmäistehon välillä, ja lämmin vesi ja tilalämmitys jakavat saman kompressorin. Modulointi: vähimmäistehon alapuolinen taso suunnitellaan keskiarvona, jonka pumppu saavuttaa käymällä osan askeleesta. Automaattinen päättää yhdistetyistä entiteeteistä: virtakytkin sekä asetusarvo ilman taajuusentiteettiä lasketaan päälle/pois-tyypiksi, kaikki muu moduloivaksi. | nb: Om kompressoren kan gå under minste effekt ovenfor. På/av: hvert planlagte trinn er enten av eller mellom minste og største effekt, der varmtvann og romoppvarming deler den ene kompressoren. Modulerende: et nivå under minste effekt planlegges som et gjennomsnitt pumpen når ved å gå en del av trinnet. Automatisk avgjør ut fra de tilordnede entitetene: en strømbryter pluss et settpunkt og ingen frekvensentitet regnes som på/av, alt annet som modulerende. | da: Om kompressoren kan køre under min. effekt ovenfor. Til/fra: hvert planlagt trin er enten slukket eller mellem min. og maks. effekt, hvor varmt vand og rumopvarmning deler den ene kompressor. Modulerende: et niveau under min. effekt planlægges som et gennemsnit, pumpen når ved at køre en del af trinnet. Automatisk afgør ud fra de tilknyttede entiteter: en effektkontakt plus et setpunkt og ingen frekvensentitet tæller som til/fra, alt andet som modulerende.
+  options.step.entities.sections.indoor.data_description.frost_hold | en: On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze. | sv: På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder. | de: Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren. | fi: Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä. | nb: På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse. | da: Til som standard; virker kun, hvor en effektkontakt til varmepumpen er konfigureret. Ved et hviletrin under tærsklen nedenfor eller mens udendørsmålingen er forældet eller mangler (uden udendørssensor: vejrprognosen) lades effektkontakten stå tændt og tændes igen, hvis den viser slukket, så pumpen kan afrime og beskytte sig selv; den slukkes igen, når målingen er 1 K over tærsklen. Med Pumpens driftsstyring sat til Styr holdes rumsetpunktet på pumpens eget minimum; ellers kører pumpen efter sin egen kurve, mens frostbeskyttelsen er aktiv, hvilket kan bruge energi, som planen ikke prissætter, og indlæringen sættes på pause for de kørsler (for hele frostbeskyttelsen uden en effektsensor). Slå det fra for at fortsætte med at slukke pumpen ved hviletrin. Advarsel: med det slået fra kan pumpen stå slukket i timevis i frostvejr, og varmepumpen og de vandfyldte rør kan fryse.
+== EN /(room|floor).{0,15}lift|lift.{0,20}(floor|room)/: 1 keys
+  entity.sensor.plan_narrative.state.room_floor | en: Lifting the floor for a room below its target | sv: Lyfter golvet för ett rum under sin måltemperatur | de: Untergrenze für einen Raum unter seiner Zieltemperatur angehoben | fi: Nostetaan lattiaa tavoitteensa alapuolella olevan huoneen vuoksi | nb: Løfter gulvet for et rom under målet | da: Hæver gulvet, fordi et rum er under sit mål
+== EN /minimum temperature|temperature floor|comfort floor/: 16 keys
+  services.simulate_plan.fields.min_temp.name | en: Minimum temperature | sv: Lägsta temperatur | de: Mindesttemperatur | fi: Alin lämpötila | nb: Minimumstemperatur | da: Minimumstemperatur
+  services.set_thermal_parameters.fields.dhw_min_temperature.name | en: DHW Minimum Temperature | sv: Lägsta varmvattentemperatur | de: Warmwasser-Mindesttemperatur | fi: Käyttöveden vähimmäislämpötila | nb: Minimumstemperatur for varmtvann | da: Minimumstemperatur for varmt vand
+  services.set_thermal_parameters.fields.dhw_idle_min_temperature.name | en: DHW Idle Minimum Temperature | sv: Lägsta varmvattentemperatur i vila | de: Warmwasser-Mindesttemperatur im Leerlauf | fi: Käyttöveden joutotilan vähimmäislämpötila | nb: Minimumstemperatur for varmtvann i hvile | da: Minimumstemperatur for varmt vand i hvile
+en heat-meter words: []
+sv heat-meter words: ['Värmeeffektmätare', 'Värmemängdsmätare', 'värmeeffektmätare', 'värmeeffektmätaren', 'värmemängdsmätare', 'värmemängdsmätaren', 'värmemätare', 'värmemätares']
+de heat-meter words: ['Wärmemengenzähler', 'Wärmemengenzählers', 'Wärmezähler']
+fi heat-meter words: ['Huonelämpömittareita', 'Huonelämpömittarit', 'Lämpömittaria', 'lämpöenergiamittari', 'lämpöenergiamittarin', 'lämpömittari', 'lämpömittaria', 'lämpömittarin', 'lämpömittarista', 'lämpötehomittari', 'lämpötehomittarin', 'ulkolämpömittari']
+nb heat-meter words: ['Varmeenergimåler', 'varmeenergimåler', 'varmeenergimåleren', 'varmemåler', 'varmemålers']
+da heat-meter words: ['Varmeenergimåler', 'varmeenergimåler', 'varmeenergimåleren', 'varmemåler', 'varmemålers']

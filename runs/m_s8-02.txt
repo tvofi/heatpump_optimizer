@@ -1,0 +1,51 @@
+{'tag': 'v11.0.5', 'line': 1, 'stated': 12, 'prev': 'v11.0.4', 'prevtag': 'v11.0.4', 'merged': 12, 'foreign': [], 'omitted': [], 'tokens': 7, 'absent': []}
+{'tag': 'v11.0.4', 'line': 27, 'stated': 2, 'prev': 'v11.0.3', 'prevtag': 'v11.0.3', 'merged': 2, 'foreign': [], 'omitted': [], 'tokens': 3, 'absent': []}
+{'tag': 'v11.0.3', 'line': 41, 'stated': 4, 'prev': 'v11.0.2', 'prevtag': 'v11.0.2', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 5, 'absent': []}
+{'tag': 'v11.0.2', 'line': 57, 'stated': 5, 'prev': 'v11.0.1', 'prevtag': 'v11.0.1', 'merged': 6, 'foreign': [], 'omitted': [], 'tokens': 6, 'absent': []}
+{'tag': 'v11.0.1', 'line': 73, 'stated': 15, 'prev': 'v11.0.0', 'prevtag': 'v11.0.0', 'merged': 15, 'foreign': [], 'omitted': [], 'tokens': 4, 'absent': []}
+{'tag': 'v11.0.0', 'line': 100, 'stated': 30, 'prev': 'v10.4.22', 'prevtag': 'v10.4.22', 'merged': 31, 'foreign': [], 'omitted': [], 'tokens': 21, 'absent': []}
+{'tag': 'v10.4.22', 'line': 135, 'stated': 1, 'prev': 'v10.4.21', 'prevtag': 'v10.4.21', 'merged': 1, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.21', 'line': 145, 'stated': 1, 'prev': 'v10.4.20', 'prevtag': 'v10.4.20', 'merged': 1, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.20', 'line': 155, 'stated': 1, 'prev': 'v10.4.19', 'prevtag': 'v10.4.19', 'merged': 1, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.19', 'line': 165, 'stated': 1, 'prev': 'v10.4.18', 'prevtag': 'v10.4.18', 'merged': 1, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.18', 'line': 175, 'stated': 3, 'prev': 'v10.4.17', 'prevtag': 'v10.4.17', 'merged': 3, 'foreign': [], 'omitted': [], 'tokens': 2, 'absent': []}
+{'tag': 'v10.4.17', 'line': 187, 'stated': 15, 'prev': 'v10.4.16', 'prevtag': 'v10.4.16', 'merged': 15, 'foreign': [], 'omitted': [], 'tokens': 15, 'absent': []}
+{'tag': 'v10.4.16', 'line': 214, 'stated': 3, 'prev': 'v10.4.15', 'prevtag': 'v10.4.15', 'merged': 3, 'foreign': [], 'omitted': [], 'tokens': 3, 'absent': []}
+{'tag': 'v10.4.15', 'line': 230, 'stated': 4, 'prev': 'v10.4.14', 'prevtag': 'v10.4.14', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 3, 'absent': []}
+{'tag': 'v10.4.14', 'line': 246, 'stated': 4, 'prev': 'v10.4.13', 'prevtag': 'v10.4.13', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 2, 'absent': []}
+{'tag': 'v10.4.13', 'line': 262, 'stated': 4, 'prev': 'v10.4.12', 'prevtag': 'v10.4.12', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 2, 'absent': []}
+{'tag': 'v10.4.12', 'line': 277, 'stated': 8, 'prev': 'v10.4.11', 'prevtag': 'v10.4.11', 'merged': 8, 'foreign': [], 'omitted': [], 'tokens': 8, 'absent': []}
+{'tag': 'v10.4.11', 'line': 299, 'stated': 8, 'prev': 'v10.4.10', 'prevtag': 'v10.4.10', 'merged': 9, 'foreign': [], 'omitted': [], 'tokens': 10, 'absent': []}
+{'tag': 'v10.4.10', 'line': 323, 'stated': 4, 'prev': 'v10.4.9', 'prevtag': 'v10.4.9', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 4, 'absent': []}
+{'tag': 'v10.4.9', 'line': 339, 'stated': 2, 'prev': 'v10.4.8', 'prevtag': 'v10.4.8', 'merged': 2, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.8', 'line': 353, 'stated': 2, 'prev': 'v10.4.7', 'prevtag': 'v10.4.7', 'merged': 2, 'foreign': [], 'omitted': [], 'tokens': 4, 'absent': []}
+{'tag': 'v10.4.7', 'line': 364, 'stated': 4, 'prev': 'v10.4.6', 'prevtag': 'v10.4.6', 'merged': 4, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.4.6', 'line': 380, 'stated': 13, 'prev': 'v10.4.5', 'prevtag': 'v10.4.5', 'merged': 13, 'foreign': [], 'omitted': [], 'tokens': 16, 'absent': []}
+{'tag': 'v10.4.5', 'line': 405, 'stated': 6, 'prev': 'v10.4.4', 'prevtag': 'v10.4.4', 'merged': 6, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.4.4', 'line': 420, 'stated': 9, 'prev': 'v10.4.3', 'prevtag': 'v10.4.3', 'merged': 9, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.4.3', 'line': 441, 'stated': 6, 'prev': 'v10.4.2', 'prevtag': 'v10.4.2', 'merged': 6, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.4.2', 'line': 459, 'stated': 6, 'prev': 'v10.4.1', 'prevtag': 'v10.4.1', 'merged': 6, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.4.1', 'line': 477, 'stated': 8, 'prev': 'v10.4.0', 'prevtag': 'v10.4.0', 'merged': 8, 'foreign': [], 'omitted': [], 'tokens': 4, 'absent': []}
+{'tag': 'v10.4.0', 'line': 500, 'stated': 3, 'prev': 'v10.3.1', 'prevtag': 'v10.3.1', 'merged': 3, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.3.1', 'line': 515, 'stated': 16, 'prev': 'v10.3.0', 'prevtag': 'v10.3.0', 'merged': 16, 'foreign': [], 'omitted': [], 'tokens': 9, 'absent': []}
+{'tag': 'v10.3.0', 'line': 543, 'stated': 21, 'prev': 'v10.2.6', 'prevtag': 'v10.2.6', 'merged': 21, 'foreign': [], 'omitted': [], 'tokens': 3, 'absent': []}
+{'tag': 'v10.2.6', 'line': 576, 'stated': 12, 'prev': 'v10.2.5', 'prevtag': 'v10.2.5', 'merged': 11, 'foreign': [4207], 'omitted': [], 'tokens': 9, 'absent': []}
+{'tag': 'v10.2.5', 'line': 599, 'stated': 13, 'prev': 'v10.2.4', 'prevtag': 'v10.2.4', 'merged': 13, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.2.4', 'line': 624, 'stated': 15, 'prev': 'v10.2.3', 'prevtag': 'v10.2.3', 'own': 15, 'merged': 15, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.2.3', 'line': 650, 'stated': 14, 'prev': 'v10.2.2', 'prevtag': 'v10.2.2', 'own': 14, 'merged': 14, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.2.2', 'line': 676, 'stated': 24, 'prev': 'v10.2.1', 'prevtag': 'v10.2.1', 'own': 24, 'merged': 24, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.2.1', 'line': 706, 'stated': 8, 'prev': 'v10.2.0', 'prevtag': 'v10.2.0', 'own': 8, 'merged': 8, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.2.0', 'line': 731, 'stated': 37, 'prev': 'v10.1.18', 'prevtag': 'v10.1.18', 'own': 37, 'merged': 37, 'foreign': [], 'omitted': [], 'tokens': 4, 'absent': []}
+{'tag': 'v10.1.18', 'line': 782, 'stated': 17, 'prev': 'v10.1.17', 'prevtag': 'v10.1.17', 'own': 17, 'merged': 17, 'foreign': [], 'omitted': [], 'tokens': 5, 'absent': []}
+{'tag': 'v10.1.17', 'line': 816, 'stated': 23, 'prev': 'v10.1.16', 'prevtag': 'v10.1.16', 'own': 23, 'merged': 23, 'foreign': [], 'omitted': [], 'tokens': 17, 'absent': []}
+{'tag': 'v10.1.16', 'line': 857, 'stated': 6, 'prev': 'v10.1.15', 'prevtag': 'v10.1.15', 'own': 6, 'merged': 6, 'foreign': [], 'omitted': [], 'tokens': 14, 'absent': []}
+{'tag': 'v10.1.15', 'line': 882, 'stated': 8, 'prev': 'v10.1.14', 'prevtag': 'v10.1.14', 'own': 8, 'merged': 8, 'foreign': [], 'omitted': [], 'tokens': 5, 'absent': []}
+{'tag': 'v10.1.14', 'line': 909, 'stated': 5, 'prev': 'v10.1.13', 'prevtag': 'v10.1.13', 'own': 5, 'merged': 5, 'foreign': [], 'omitted': [], 'tokens': 0, 'absent': []}
+{'tag': 'v10.1.13', 'line': 927, 'stated': 14, 'prev': 'v10.1.12', 'prevtag': 'archive/handoff-wip/r11-dhw-candidate-stage', 'own': 14, 'merged': 14, 'foreign': [], 'omitted': [], 'tokens': 1, 'absent': []}
+{'tag': 'v10.1.12', 'line': 953, 'stated': 8, 'prev': 'v10.1.11', 'prevtag': 'archive/handoff/r11-ci-case-select-p3', 'own': 8, 'merged': 8, 'foreign': [], 'omitted': [], 'tokens': 5, 'absent': []}
+RESULT releases=45 count
+RESULT wrong_count=4 count
+RESULT foreign_pr=1 count
+RESULT omitted_pr=0 count
+RESULT absent_token=0 count
+RESULT load1=10.12

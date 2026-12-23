@@ -1,0 +1,248 @@
+8	435ad70c50	true	card processSwitchHtml: only the process tab carries the pv-beta BETA badge
+8	d074f31057	true	card processSwitchHtml: only the process tab carries the pv-beta BETA badge
+8	9b0918dd31	true	card CSS tokens, VALUE_LABEL_CLEAR_EM, readingOrderBoxes row-major, editor computeHelper
+8	d637d0c6fd	true	card sp-setpoint step=any, parseConfig currency, wrong plan entity warning, tempToCelsius in advisorRow
+8	fe71e5699b	true	coordinator._apply_result_payload dhw_power rows; optimizer predicted_cost on heat_space; single-zone valved combi store not double counted
+8	9884bc2643	true	removed symbols absent; claims.py in commit 3fa62434a2 (reads _OPTION_PAGES)
+8	d724d18a5e	true	SRC: sysid AR(1) drift F gate and held equilibrium; coordinator adopt-refit awaits store read (admission)
+8	5368cf8f7a	true	valve_store coupling flux and taper, flow_lift.ChargeOffset learning, apply_topology plumbing stored
+8	66160d4a70	true	tag v11.0.0 card: Process view (processNetwork) plus plumbing answers in it; model couples joined tanks
+8	aa18ea5882	true	setup_slots.ASSIGNED_ONLY has ten roles, each with an options-flow picker of the same domains, drawn once assigned
+8	2f4fc3921e	true	topology.describe_setup unmoved by scenario price entity; tests/entities.py P2 section pins it
+8	948d7c2f6e	true	SRC: scenario_savings flow steps name no other project; circulation restorer baselines the pump's own reading
+8	1ac182e9a4	true	#4784 merge changes the three docs; exceptions.assistant_bad_format changed in all six translations
+8	33c1e26ea6	true	room_source.specs/fold_coefficient/_fold_tau: learned values clamped to COEFF_RANGE and TAU_RANGE_H; two-zone slot pair weights upper
+8	d1fe8de0b7	true	setup_slots.SLOTS/topology.describe_setup: six room-source roles drawn as slots, labels differ per language
+8	69a691c22a	true	away.delivered_floor_c lowers with setback, equals configured otherwise; pump_schedule.space_pump_should_run runs below 0 C
+8	6e644736bc	true	card assistant busy state, assistantOutcomeText, scrollIntoView; assistant_flow.sole_ai_task_entity / assistant_source refusal
+8	1fffcafaab	true	solve_gate.reads_ahead true when reading_ok changes; coordinator publishes before solving
+8	a92e9892f0	true	comfort_band.errors: holiday pair inside the newly submitted band is accepted though outside the old one
+8	21f7cafa30	true	config_flow._OPTION_FIELDS picker domains equal setup_slots.ASSIGNABLE_KEYS; room thermometer picker uses _entity_of
+8	ee62c31ae9	true	room_source.specs: two independent slots, each with its own option fields; no hydronic loop entity
+8	071b80e9e1	true	config_flow._MENU_NODES: one root index, every submenu reachable and ending in Back
+8	d45ade03c2	true	topology.describe_setup: additive 'plant' key with parts, ports, pipes
+8	5564848371	true	card startupPhase/startupText: ha_starting and first_solve strings
+8	8cfe8d20ab	true	SRC: legionella._follow_boost keeps a boost open while _program_held (switch ON, not yet credited)
+8	ba04e9ac6a	true	sensor.MonthlySavingsSensor.available true with closed rows and no open saving
+8	5f2ed2caa8	true	SRC: scenario_offer's unload callback _drop is a sync @callback with no return value
+8	18c8027a5b	true	heat_price.space_heat_cops derated by partload: used by hybrid_source, wood_fuel and chart heat_price (dhw too)
+8	2540f29c1d	true	heat_price.space_heat_cops derated by partload: used by hybrid_source, wood_fuel and chart heat_price (dhw too)
+8	c9252d179f	true	SRC: scenario_savings baseline/actual ledger lines, backfill_from_hourly, scenario_offer discovery offer
+8	30834de504	true	setup_slots table is separate from control roles: all entity roles published as slots or listed unpublished with a reason
+8	2a0ce00be6	true	SRC: coordinator debouncer background=True, first refresh returns _async_first_refresh_light, solve launched as entry background task
+8	abb5ab2e4f	true	generate_data only reached from assistant_flow/services with a chosen entity; empty submit refused
+8	296dffcbc4	true	SRC: assistant_flow asks an AI Task entity from the options page and the setup step, beside paste
+8	d9ce587a21	true	valve_store.priced_source drops unpriced steps; fuel_report books source fuel; hybrid_source.settlement_step
+8	3570792f36	true	sensor.HybridSourceSensor with attributes/summary (hybrid_source.sensor_attrs, setup_summary); card heat_source price series
+8	84cc429720	true	assistant_flow.build_entry_brief exports a brief; assistant.parse_tuning_answer turns a reply into suggestions
+8	1b876cb581	true	optimizer._coopt_due skips _co_optimize for descended coil arms (both/operand/unpriced); _self_priced_rounds
+8	65f9d60af5	true	SRC: heat_energy.unplanned_charge barrier read by the hot-water learner consumers; plus its RCA record file
+8	6a24f5d08b	true	replay_doc.parse_pv_forecast_attributes (Solcast/watts/forecast), pv_forecast.map_to_grid partial cover, diagnostics, translations
+8	70c9e5746d	true	replay_doc.parse_pv_forecast_attributes (Solcast/watts/forecast), pv_forecast.map_to_grid partial cover, diagnostics, translations
+8	c9681c0d0f	true	fabric_learning.carried_lower_zone/opening_lower_interval, ThermalModel.lower_zone_at_rest
+8	3dae60d484	true	CONF_BUFFER_ROOM_TEMP_ENTITY picker; coordinator._live_sensor_fields -> ThermalParameters.buffer_room_temp falls back to tank_room_temp
+8	5ac628d165	true	optimizer._dhw_space_starts: seven two-zone starts, smooth guess first, thermostat-reference energies
+8	ccd085747f	true	optimizer._dhw_space_starts holds a 0.20x-of-guess-energy start (two-zone); #921 check re-derived in tests/optimality.py
+8	c65194ce4b	true	no _off_breaches_hot_water helper left in optimizer (sentence truncates the name to _off_breaches_)
+8	3938ab7cbf	true	card shows COP source rows under a performance map (cop_basis); sensor publishes basis
+8	116fc00424	true	config_flow._SAVES['building'] is _registry_save with finish=_building_finish
+8	bb05fc3d74	true	hybrid options (cost, availability entity), card health labels in six languages, offered() reachable
+8	9bc26d04af	true	open_meteo request coordinates 2 dp; away entity redaction; replay export MySQL URL split; hash-pinned installs in seat_venv.sh
+8	f7ff117715	true	const CONF_COP_ENTITY/SOURCE(auto|meter|estimate)/SEES_DHW; COP learning option; flow_meter.learns_cop
+8	2e9e4b179c	true	optimizer._better_objective and _hot_water_better add dhw_breach_cost
+8	18adbfdd16	true	tag v10.4.6: _off_breaches_hot_water withdraws all-off iff off shortfall > _OFF_DHW_SHORTFALL_K(0.05) >= descended
+8	493b93e125	true	silent_mode.no_level_left refuses windows under an on/off floor; _capacity_caps floored at run_floor_kw; fold counts nameplate only
+8	99b153448c	true	heat_energy.observed_duty ranks the served duty over the mode; pump_arbiter._disinfecting keeps an own charge when dhw_enabled False
+8	c7f58650f7	true	settings_index.matches by name; render puts 'label [key]: value' under the page heading; find/all_settings steps translated in six
+8	4f43419b49	true	off_restore: UNLOAD_GRACE_S=300, _KEEPS deferred unless final (disabled_by); async_remove_entry expires at once
+8	59f74c7df1	true	off_restore: UNLOAD_GRACE_S=300, _KEEPS deferred unless final (disabled_by); async_remove_entry expires at once
+8	e0a02f0ca5	true	heat_energy.observed_duty: served actual-duty reading decides before mode select
+8	5631e4775c	true	fabric_learning.carried_lower_zone keeps the modelled lower zone when no lower sensor
+8	34c8cf2f5e	true	runs.off_under_floor turns a step capped under the floor off; optimizer reports the shortfall
+8	84164fa0c2	true	power_guard.has_lever / dormant_reason; options rows gated on has_lever; warn_if_dormant logs why
+8	d1354a0fa4	true	slab_seed.kept advances the stored slab toward the zone over offline time, refuses older than KEPT_MAX_AGE_TAU*tau or future stamps
+8	5203ecaf15	true	slab_seed.loop_stopped/refusal: floor return ignored while the space circulation pump reads off
+8	083a03d890	true	supply_hold/coordinator key repairs per ModeCapability.text_key; pump-mode repair texts differ from English in the other five languages
+8	11236efb16	true	switch.HybridSourceSwitch/HybridManualSwitch named Second Heat Source (+ Manual Control); hybrid store and learning-freeze rows
+8	727adab787	true	tag v10.4.4: no options flow row offers hybrid_source_enabled
+8	59f6966bcd	true	dhw_schedule.binding_windows floors 13:40 to the 13:30 step it opens in
+8	4835ba3217	true	draw_range.meter_on_kw raises the threshold above learned idle draw, capped at min_electrical_power
+8	c5d2f1efdf	true	coordinator curve comfort/restore gated on heat_curve.commanded (ECL110 topic or curve entity)
+8	f96a3c4178	false	tag v10.4.2 duty_legs.entry_rule: minimum = max(configured, approach), NOT raised BY the approach (10 min with 6 min approach stays 10)
+8	0448abb171	true	duty_legs.entry_rule: with mode_leg_dhw_min_minutes 0 the approach is ignored; no approach leaves the minimum
+8	3530c77943	true	duty_legs.entry_rule: with mode_leg_dhw_min_minutes 0 the approach is ignored; no approach leaves the minimum
+8	ed7ec62e25	true	price_model.PriceFailure kinds translated (en sv de da fi nb exceptions); RAW keeps English behind 'technical detail'
+8	2548872fd8	true	price_model.PriceFailure kinds translated (en sv de da fi nb exceptions); RAW keeps English behind 'technical detail'
+8	2132cc2448	true	duty_switch._kept_leg with observed duty (Duty under way role) keeps a young hot-water charge against heating, releases once sensor leaves
+8	fdbd22d6db	true	duty_switch._kept_leg with observed duty (Duty under way role) keeps a young hot-water charge against heating, releases once sensor leaves
+8	670277cc89	true	duty_switch._current_leg: no observed duty (no sensor) keeps nothing
+8	765fd3f42b	true	dhw_learning.UnflaggedCharge: heat counter energy balance keeps only the drawn share; heat None books as before
+8	e3789eeba4	true	dhw_learning.UnflaggedCharge: heat counter energy balance keeps only the drawn share; heat None books as before
+8	a27ee37ed7	true	optimizer._zone_setpoints: lower-zone setpoint maps into [min_temp, max_temp], never above max
+8	83e8b1df48	true	SRC: _zone_setpoints only feeds the published setpoint series, not the power plan
+8	720a60a987	true	services._simulate_refused: every what-if refusal carries a translation key, solve failure -> simulate_plan_failed; card localizes it
+8	5416cf9096	true	valve_store.priced_source: a step with no finite non-negative cost gets no capacity
+8	3422251227	true	coordinator external-heat probe passes InputReader's converted probe.value to external_heat.reading_of
+8	c49badee94	true	tag v10.4.0: config_flow offers no hybrid source option
+8	088cbaec6a	true	sysid.ARM_REFUSAL_KEYS each a system_identification_not_armed_<key> exception in six languages
+8	ffdc7e8440	true	translations fi/nb/da carry every strings.json key; narrative/topology tables hold fi, nb, da
+8	e1da1d63f2	true	ledger.MonthlyLedger restore drops one malformed line and keeps the month
+8	84d20a4a82	true	topology/narrative name a non-store buffer 'System water' when buffer_is_store is false
+8	c11b7d79d7	true	coordinator house learner gated on learner_room_unread; no lower-floor learning without indoor sensor
+8	39a210b6fd	true	SRC: silent_mode step-cap guard has tests (tests reference silent_mode)
+8	4c61f0d40e	true	mutation ledger holds config_flow.py pins; #4233 removed an options-flow view
+8	82496c1371	true	card heat_space/heat_dhw series hiddenByDefault; house flow meter option is optional
+8	e3c8cd0aba	true	heat_price.heat_prices = price/COP, None while cooling
+8	2e487198e9	true	card draws heat_space/heat_dhw, hiddenByDefault, on the price axis
+8	9740def633	true	three house flow-meter option slots; flow_meter.read_house_heat_kw; SRC: replay takes it and sysid books measured heat
+8	1ebddecdbe	true	wood_fuel.saving_wood_cost 'estimated' at configured price; optimizer savings subtract sum(fuel_cost)
+8	4a35d28091	true	SRC: draw_range.is_plan_idle_reading folds an idle-planned interval as idle draw, not space draw
+8	f8346dba75	true	mutation ledger holds coordinator.py and repairs.py pins
+8	02b79ffdbf	true	services._refuse_presence_without_tank raises for dhw_windows/volume on a tankless entry, before writes; schema takes entry_id
+8	b595447701	true	window refusals fall back to catalogue English; 'System water' for non-store buffer
+8	7bf053e946	true	buffer probe descriptions in strings.json/en/sv/de name the heat-pump side of the wood mix without two tanks
+8	3829cc1f1e	true	hybrid_source module: availability/cost, switches, sensor
+8	8443045f13	true	services apply_schedule/set_thermal_parameters store no hot-water key without hot water (_refuse_dhw / hot_water_keys)
+8	c2d1fc532e	true	flow_meter measured heat feeds cop_evidence for the COP learner
+8	20efc525e4	true	runs.Approach prices a space run's learned approach to the floor (draw_range.solve_approach)
+8	f9addad927	true	SRC: supply_hold keeps the supply write held during a heat block and reports it on the block panel
+8	2d91885115	true	ThermalParameters.tank_room_temp/buffer_room_temp used for tank standing loss
+8	83b68a8a94	true	topology names the buffer by buffer_is_store
+8	c2d511f872	true	card pastOfPlan keeps only history fields the published plan carries
+8	104eb5a870	true	optimizer._dhw_space_starts seeds anchored on thermostat reference demand
+8	4c3d865b85	false	tag diff of #4170 (v10.2.5): only whole= declarations and a night-register bound in store.py/arbiter_record.py; no def moved, no module added
+8	e3c0f4a445	true	cop_law.map_from_config('') is None and ThermalParameters.cop_map defaults to None
+8	6588d71001	true	cop_law.map_from_config('') is None and ThermalParameters.cop_map defaults to None
+8	d5c6d8e74d	true	cop_law.parse_map reads outdoor axis line then supply + COPs; CONF_COP_MAP on the thermal_model page
+8	3036355089	true	cop_law.priced interpolates the map, times cop_scale, floor 1.0
+8	9e87b66fa7	true	cop_law.map_cop above the top supply row = top row COP * carnot_ratio
+8	cc5680e65e	true	const.DEFAULT_COP_MAP_INCLUDES_DEFROST True; priced applies defrost derate only when map excludes it
+8	5e79581677	true	cop_law.map_errors names unreadable/ragged/out-of-range maps on the field
+8	98120f5e48	true	cop_law.law_moved restarts COP scale when map text/defrost flag change; diagnostics cop_basis: map
+8	6ac7d117d3	true	docs/configuration.md has a Performance map section
+8	2510a8996e	true	performance-map option labelled in en, de, sv translations
+8	65a45f584d	true	#4002 part 2 observed-COP sensor exists (sensor.ObservedCOPSensor); part 1 map
+8	0ffc0892e3	true	optimizer combi store: space heat drawn from the DHW tank (combi_dhw_fraction splits hot-water mode draw)
+8	47f4e31ac0	true	tag v10.2.0: no combi split, DHW cost sensors count all hot-water-mode energy
+8	86f1a45641	true	heat_energy.combi_dhw_fraction = tap share of tank draw; sensors publish dhw_split on combi stores
+8	79d8ac410e	true	SRC: combi_dhw_fraction only feeds reporting split, not predicted_cost/savings
+8	2e062f84e7	true	entity.dhw_split_attributes states nothing for a separate tank
+8	ed4eaad7fc	true	SRC: no store migration recounts lifetime DHW accumulators by the combi split
+8	dfc93e460a	true	SRC: tag v10.2.0 pump_duty ledger store has a version and a migrate hook
+8	d53d71b84b	true	sensor.DutyStepSensor (diagnostic) with duty_ledger.VERDICTS; state labels in en
+8	7d3fb56c5c	true	duty_ledger verdict no-rise labelled 'Hot water without a tank rise' (flat tank)
+8	9f5beb348e	true	SRC: pump_arbiter saves closed ledger rows and restores them via duty_ledger.restored_row
+8	073991c403	true	tag v10.2.0 duty_legs: cut run starts over from a stopped compressor (stopped => not merged with idle-step leg)
+8	c09a485104	true	tag v10.2.0 duty_legs: cut run starts over from a stopped compressor (stopped => not merged with idle-step leg)
+8	3da18b31af	true	duty_switch.solve_fields: stopped only when running_now is False; unknown signal is not stopped
+8	4fdb73f5fd	true	strings config step user description carries experimental/no-warranty/own-risk notice
+8	b37b696f93	true	en translations say no 'guarantee' for hot water; option label 'Only plan hot water for set times'
+8	3568251388	true	legionella help texts cite local guidance/installer and state no temperatures or health facts
+8	2510a8996e.1	true	hot-water schedule label exists in en, de, sv
+8	40b0788c3f	true	tag v10.1.18 imports vol.UNDEFINED (the alias the warning names)
+8	a658d621dc	true	no production module imports UNDEFINED
+8	5414c1eb63	true	SRC: nightly workflow runs the declared minimum HA and latest stable
+8	681d1ab587	true	optimizer._lowest_arm ships the lowest of the both arm and each arm alone by _better_objective
+8	ad8a55b00c	true	release workflow zips LICENSE and NOTICE; docs site carries mermaid licence
+8	6319de2d73	true	documentation-site dompurify >= 3.5.1; not shipped in the integration
+8	4519b38850	true	README and docs/configuration.md link esphome-heating-monitor
+8	1c7d287d75	true	tag v10.1.17: plan views' active_now read the last solve's first step, not the live action
+8	7fc97b6d55	true	entity.action_heating_channels(running action) feeds both plan active_now; climate uses action_heating
+8	5204118e37	true	sensor._next_slot_start reads plan slots/forecast, never the action
+8	60c7d8cfac	true	tag v10.1.17 sysid: probe/fit hold not re-derived per cycle
+8	4fdace4f1e	true	sysid gate sets experiment.held = sweep refusal else None on every call, all kinds
+8	3d6057b4b1	true	README and DISCLAIMER: experimental hobby project, no warranty/support, not safety device or overcurrent protection
+8	fa136caa57	true	DISCLAIMER covers storage temperature, commissioned settings, affiliation/trademarks, donation
+8	3aa611e446	true	README has a 'Data and privacy' section listing outbound calls
+8	887d246d86	true	docs/CONTRIBUTING.md MIT contribution term; NOTICE names bundled fonts and scripts
+8	1d2dbd97c0	true	tag diff of #4050 touches no custom_components code
+8	cf70dc88eb	true	tag v10.1.17 hacs.json homeassistant 2025.6.0 (v10.1.16: 2025.2.0)
+8	0e93c4e671	true	tag v10.1.17 hacs.json homeassistant 2025.6.0 (v10.1.16: 2025.2.0)
+8	81978c0dc7	true	tag v10.1.17 services.py: exactly the eight named actions use async_register_admin_service
+8	b6237763f9	true	tag v10.1.17 services.py: exactly the eight named actions use async_register_admin_service
+8	91f9384da1	true	tag v10.1.17 services.py: the other eight use plain async_register
+8	9df6afcbb7	true	card isAdmin hides admin-action buttons (what-if Save etc.); admin registration refuses non-admin
+8	d52a11f634	true	SRC: admin services registered via HA's async_register_admin_service, which admits calls with no user
+8	70fb4764e2	true	card: isAdmin gates what-if Save, inbox admin acts (ADMIN_ACTS), setup picker/tank bar/editor, health debug row
+8	53ca3bf524	true	DEFAULT_NO_COOLING_CIRCUIT False; option on entities_pump (Heat pump telemetry) shown only with a mode entity
+8	9a5646932c	true	pump_mode.heating_for maps Cooling -> Heating, Cooling + DHW -> Heating + DHW; supply_hold.return_heating writes it
+8	ca5fd3e3a0	true	RETRY_MINUTES == 5; return_heating refuses when off, released or fault-held
+8	a27e6f4bae	true	repair pump_mode_cooling_kept titled 'The heat pump stays in cooling after the optimizer wrote a heating mode'
+8	c4bed99bca	true	return_heating returns False without no_cooling_circuit; note_cooling raises the set-a-heating-mode notice
+8	fb154e9202	true	pump_signals.with_dhw_under_way: reported stop (running False) clears the charge; unobserved mode keeps it while running
+8	b031e19ddd	true	pump_signals.with_dhw_under_way: reported stop (running False) clears the charge; unobserved mode keeps it while running
+8	d1838d85a5	true	coordinator._whatif_solve takes duty_switch.solved_fields: the charge flag the last scheduled solve (solve_fields) was solved with
+8	ac8ef97ba8	true	boost.BoostState.set without a duration runs boost.BOOST_HOURS = 2 h; service passes the same default
+8	c351cca8d8	true	card BOOST_PILL_HOURS [2,4,6,8]; running row countdown, bar, +1 h, Stop
+8	d81372aedd	true	SERVICE_SCHEMA_SET_BOOST fields; boost.BOOST_MIN/MAX 15..480 minutes
+8	a8f19010ba	true	switch publishes started_at, finishes_at, duration while a boost is on
+8	db4fffb5f0	false	boost.restore_boost holds a restored BOOST to its OWN length (a 6 h boost stays 6 h); only a restored BLOCK is held to 2 h (also true at tag v10.1.16)
+8	d28ce70b55	true	card boost strip lines boost.held (block) and boost.mode_on (global boost mode) per channel
+8	97c25d945d	true	card _refused settles the pending 'starting' and stores the reason
+8	0db765a430	true	boost.settle_tail grows with the boost's real length
+8	aa283e8981	true	sysid._reading_noise_attenuation in the adoption interval; flat room series refused
+8	22ad79dc70	true	store.Domain has order_free field used for draw/idle lists
+8	dc682ed748	true	tag diff of #4011: only store.py declarations changed in production
+8	46ba8d87b2	true	DEFAULT_FAULT_HOLD True; holding() acts only with a fault entity and fault_hold on
+8	3c0ea39953	true	fault_hold.FAULT_HOLD_AFTER 10 min; gate drops OFF writes while consulting the hold
+8	c3c4686a08	true	repair pump_fault_hold text says to turn Optimizer active off first
+8	7d733d60ca	true	fault_hold.holding: unreadable reading moves nothing; off / option off clears latch
+8	8862ab9346	true	duty_ledger verdict 'device-fault' for held passes
+8	6a0c474d52	true	fault entity help (en) and docs/configuration.md name the hold and 10 minutes
+8	1e27f98898	true	only PowerResponseSweepButton arms a sweep (_sweep True); armed reason states cost bound; last_sweep keeps energy
+8	c7d4f419c7	true	debugger trace: one row per minute, columns keyed by the entry's config key (not entity id)
+8	93fbb2a23f	true	debugger.trace_cell keeps numbers and on/off / selector words; DEBUG ring seven days
+8	99a71845da	true	diagnostics passes INLINE_CAP_BYTES - debugger.rest_bytes(sections) to the bundle; capped() summarizes when over
+8	17662356cc	true	debug_collect option description (en, de, sv) mentions the once-a-minute readings
+8	d883f7418a	true	pump_arbiter registers a 1-minute step tick (_TICK) re-cutting the action at plan steps
+8	44b5ccdc28	true	SRC: coordinator builds no bare InputReader; all reads via entry_reader (watchdog + age scale)
+8	5d72fca68e	true	const.INPUT_MAX_AGE_MINUTES expires defrost/online flags; inputs.PUSHED_FLAG_KEYS marks a quiet pushed flag not stale
+8	589e4a0bab	true	SRC: coordinator ECL110 state parse maps a JSON bool to None
+8	78237338e9	true	SRC: handle_set_away raises away_invalid_return_time for an unparseable return time
+8	17701f4e68	true	SRC: handle_set_away raises away_invalid_return_time for an unparseable return time
+8	fc863fe66a	true	tag v10.1.11 has no dhw_charges commit (LP without start term or lower level); v10.1.12 adds it
+8	cad723a397	true	runs.realizable/commit: finished plan committed only if every charge at floor and start rule accepts; no runs -> unchanged
+8	1dd65bd750	true	runs.realizable/commit: finished plan committed only if every charge at floor and start rule accepts; no runs -> unchanged
+8	4ede556e0e	true	tag v10.1.11 optimizer: two-zone half-price continuation replaced the first plain start
+8	63a00a2f43	true	SRC: refined continuation start joins the starts beside the plain one (one more solve, two-zone only)
+8	4a1727135d	true	SRC: refined continuation start joins the starts beside the plain one (one more solve, two-zone only)
+8	7b5757375b	true	log_latch.log_held logs ERROR once per outage then on recovery; persist handlers share store.save_held
+8	7b68c8a64b	true	coordinator._fail_update_held uses log_held for update failures
+8	0ce7e4a8ca	true	manifest quality_scale gold; quality_scale.yaml strict-typing todo citing threadpoolctl
+8	fa7d35b0dd	unverifiable	that docs were verified against every merge since 2f8bf998 is a review act; only the docs and 03-menu.png changes are visible
+8	5e65d8bc18	unverifiable	whether an upgrade needs no user action is a release judgement, not one code path
+8	5e65d8bc18.1	unverifiable	whether an upgrade needs no user action is a release judgement, not one code path
+8	5e65d8bc18.2	unverifiable	whether an upgrade needs no user action is a release judgement, not one code path
+8	5e65d8bc18.3	unverifiable	whether an upgrade needs no user action is a release judgement, not one code path
+8	5e65d8bc18.4	unverifiable	whether an upgrade needs no user action is a release judgement, not one code path
+8	18f961453e	unverifiable	provenance of an outside pull request is a GitHub fact
+8	3923656b1d	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	28daef70f1	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	0796faee7a	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	c769d31799	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	402d74dfdb	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	b31169d098	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	dd669c5131	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	b5a9a39786	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	7563da942c	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	de945cb52d	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	742a14051d	unverifiable	behaviour needs a driven coordinator cycle not built here; no check asserted
+8	47dcaf918a	unverifiable	the change is in the release's diff; its behaviour was not driven. tag range: #4166 changes the unload reap (coordinator.py/__init__.py)
+8	e3dfab38b0	unverifiable	the change is in the release's diff; its behaviour was not driven. tag range: #4136 changes production learners for installs without indoor sensor
+8	1fdc96e0a2	unverifiable	the change is in the release's diff; its behaviour was not driven. SRC: #4169 card change to charge slot flooring
+8	03c3bf8d97	unverifiable	the change is in the release's diff; its behaviour was not driven. SRC: catalogue texts (the #4104 fixes) — see tag diff
+8	c0d82b5637	unverifiable	the change is in the release's diff; its behaviour was not driven. tag diff of #4051 adds guard pins in the mutation ledger/tests
+8	10d8da6f02	unverifiable	the change is in the release's diff; its behaviour was not driven. tag diff of #3845 adds _LOGGER records in broad except handlers
+8	fdc591b6df	unverifiable	the change is in the release's diff; its behaviour was not driven. SRC: #4070 descent smooths the capacity threshold; final score on the exact threshold
+8	66de8e23ac	unverifiable	the change is in the release's diff; its behaviour was not driven. tag diff of #4009 harness-only additions plus sysid/learners (checked: closed-loop mode in harness)
+8	cd82ca02d8	no-claim	thanks
+8	c22c5ed2b2	no-claim	thanks
+8	cd9c723c70	no-claim	thanks
+8	cd9c723c70.1	no-claim	thanks
+8	32444e7c7d	no-claim	thanks
+8	7a7d3a098f	no-claim	instruction
+RESULT false=3 count
+RESULT no-claim=6 count
+RESULT true=208 count
+RESULT unverifiable=26 count
+RESULT load1=7.99

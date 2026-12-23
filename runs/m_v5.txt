@@ -1,0 +1,193 @@
+0	D6-s5-01	.claude/skills/steward/SKILL.md:17	present	HOLDS	untouched claim file: passes=True; edited file keeping list: passes=False
+1	D6-s5-01	.claude/skills/steward/SKILL.md:21	present	HOLDS	autofix_report rc changed+survivor / changed: 1 0 (repair pushed yet red)
+2	D6-s5-01	.claude/skills/steward/SKILL.md:27	present	HOLDS	autofix_report rc changed+survivor / changed: 1 0 (repair pushed yet red)
+3	D6-s5-01	.claude/skills/steward/SKILL.md:39	present	HOLDS	PR not touching claim file vs main that moved it: merge-tree rc=0
+4	D6-s5-01	.claude/skills/steward/SKILL.md:57	present	HOLDS	branch-moved check in stamp.py=0; refusal in pr-contract=2; bump_base('99.0.0') -> 99.0.0 (accepted, no refusal)
+5	D6-s5-01	.claude/skills/steward/SKILL.md:70	present	HOLDS	lease wrapper commands in dev/audit/README.md: 0
+6	D6-s5-01	.claude/skills/steward/SKILL.md:102	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+7	D6-s5-01	.claude/skills/steward/SKILL.md:102	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+8	D6-s5-01	.claude/skills/steward/SKILL.md:105	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+9	D6-s5-01	.claude/skills/steward/SKILL.md:108	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+10	D6-s5-02	.claude/workflows/web-fragments.md:10	gone	HOLDS	jobs running tests/run.sh: ['fast', 'arch-instrument'] (not closures/browser); governance --self-test lines=194
+11	D6-s5-02	.claude/workflows/web-fragments.md:152	present	NOT	hard-coded /home/user/wt=5, but section says the Mac session substitutes by hand with no script change=True: 'parameter' = substitution
+12	D6-s5-03	CLAUDE.md:59	gone	HOLDS	'author is' refusals: {'mallory': 1, 'dependabot[bot]': 0, 'bankaifan': 0, 'app/hpo-author': 0}
+13	D6-s5-03	CLAUDE.md:68	gone	HOLDS	RULINGS says below policy=True; CLAUDE.md itself says not policy=True
+14	D6-s5-03	CLAUDE.md:134	present	NOT	D16 drafted by seat=True, but owner ruling counts mandate-written wording as his own words=True
+15	D6-s5-03	CLAUDE.md:160	present	HOLDS	owner_criteria keys ['D4', 'D5', 'D7', 'D9', 'D10']; CLAUDE.md lists ['D4', 'D5', 'D9', 'D10'] (D7's file is decision 0015)
+16	D6-s5-03	CLAUDE.md:165	present	HOLDS	gate-check files in .claude/workflows / tools/policy: ['0', '3']
+17	D6-s5-03	CLAUDE.md:176	present	HOLDS	'as recorded' (words not kept) 29; orchestrator reading/context 1
+18	D6-s5-04	dev/README.md:13	present	HOLDS	marker accepted for R10/R11/R12 group: [True, False, False] wave-r10-groups.json
+19	D6-s5-04	dev/README.md:37	present	HOLDS	tree entries missing: ['programme/designs']
+20	D6-s5-04	dev/README.md:77	present	HOLDS	18 contracts, row omits 9: ['architect-planner', 'evaluator', 'plan-review', 'proposal-triage', 'standing', 'standing-dispatch', 'standing-merge', 'standing-roster', 'standing-tick']
+21	D6-s5-04	dev/README.md:186	present	HOLDS	ci.yml jobs include refresh=False, cancel-superseded=True, sweep-self=True
+22	D6-s5-04	dev/README.md:268	present	HOLDS	round_branch(newest roster) = handoff/audit-r11-roster; README draws r10
+23	D6-s5-04	dev/README.md:460	present	HOLDS	figure edges from jobs: ['plan', 'docs', 'rq', 'opr', 'post'] (plan+docs = plan-beat, rq = roster-drain, opr = opener, post = postmerge-drain)
+24	D6-s5-04	dev/README.md:499	present	HOLDS	round_branch(newest roster) = handoff/audit-r11-roster; README draws r10
+25	D6-s5-04	dev/README.md:519	present	HOLDS	figure has orchestrator landing row=True; rule 'No seat writes a per-PR row'=True; nightly record-autofix lines=6
+26	D6-s5-05	dev/audit/README.md:13	present	HOLDS	14 seat instruments without a self-test: ['a1_dispatch_arms.sh', 'ancestry_calls.sh', 'autofix_statuses.sh', 'ci_predict_replay.sh']
+27	D6-s5-05	dev/audit/README.md:29	present	HOLDS	RECORD_ISSUE=3394
+28	D6-s5-05	dev/audit/README.md:33	present	HOLDS	standing-roster.md head says retired=True
+29	D6-s5-05	dev/audit/README.md:38	present	HOLDS	RECORD_ISSUE=3394
+30	D6-s5-05	dev/audit/README.md:156	present	HOLDS	round_branch(wave-r11) = handoff/audit-r11-roster
+31	D6-s5-05	dev/audit/README.md:185	present	HOLDS	harness.py builds every sys.path insert from abspath(__file__)
+32	D6-s5-05	dev/audit/README.md:216	present	HOLDS	exclusive lease covers ('tests/stress.py', 'tests/harness_headers.py')
+33	D6-s5-05	dev/audit/README.md:234	present	HOLDS	coordinator_scenarios()=6
+34	D6-s5-05	dev/audit/README.md:239	present	HOLDS	sweep_combinations()=54
+35	D6-s5-05	dev/audit/README.md:241	present	HOLDS	tests/optimality.py binds setup=True, evaluate=False
+36	D6-s5-05	dev/audit/README.md:265	present	HOLDS	sleep(0.002)=3, sleep(0) yields=1, _gil_yield uses=3
+37	D6-s5-05	dev/audit/README.md:314	present	HOLDS	sweep_combinations()=54
+38	D6-s5-05	dev/audit/README.md:315	present	NC	needs git history: the checkout is shallow, 95dfc3eb41 and 613bff1b are absent
+39	D6-s5-06	dev/governance/rules/brief-citations.md:19	present	HOLDS	'nothing/__init__.py' errors=0 with 10 same-named files
+40	D6-s5-06	dev/governance/rules/brief-citations.md:20	present	HOLDS	range 1-999999 errors=0
+41	D6-s5-06	dev/governance/rules/brief-citations.md:21	present	HOLDS	min_ink_gap errors=0; absent control errors=1
+42	D6-s5-06	dev/governance/rules/brief-citations.md:22	present	HOLDS	quoted literal errors=0
+43	D6-s5-06	dev/governance/rules/brief-citations.md:24	present	HOLDS	arrow a->live: ['ERROR [arrow] version: VERSION 1.0.0 cited; live VERSION is 11.0.5']
+44	D6-s5-06	dev/governance/rules/brief-citations.md:26	present	HOLDS	bare snake errors=1; backticked camelCase errors=0
+45	D6-s5-06	dev/governance/rules/brief-citations.md:36	present	NOT	phrase at line 26960, not 7305; but the block is a shape illustration (GOOD/BAD), a fair reader does not take it as a live pin
+46	D6-s5-07	dev/governance/rules/ci-autofix.md:40	present	HOLDS	unrelated failure, nothing claimable -> skip-moves-nothing-claimable, not skip-not-inherited
+47	D6-s5-07	dev/governance/rules/ci-autofix.md:52	present	HOLDS	planted phantom -> status, job rc = skip-manual-repair-owed 1 (red, not green)
+48	D6-s5-07	dev/governance/rules/ci-autofix.md:74	present	HOLDS	umbrella dispatch gated on token push AND no run approved=True
+49	D6-s5-08	dev/governance/rules/claim-files.md:23	present	HOLDS	PR not touching claim file vs main that moved it: merge-tree rc=0
+50	D6-s5-09	dev/governance/rules/defect-root-cause.md:4	present	HOLDS	glob tools/audit/briefs/** matches 0
+51	D6-s5-09	dev/governance/rules/defect-root-cause.md:23	present	HOLDS	edit-time hooks naming no-copies=0; prepr.sh step=3
+52	D6-s5-10	dev/governance/rules/gate-scoping.md:21	present	HOLDS	prepr.sh calls: gate_lock.py slot-release gate_lock.py slot-take
+53	D6-s5-10	dev/governance/rules/gate-scoping.md:48	present	HOLDS	--partial is the default=True, --scripts-from/--cases merge passes it=True
+54	D6-s5-11	dev/governance/rules/ratchet-budgets.md:8	present	HOLDS	tools/audit/README.md absent
+55	D6-s5-12	dev/programme/HANDOVER.md:21	present	HOLDS	VERSION=11.0.5; round-11 closeout stamp in notes=1: the round-11 orchestrator is no longer the reader
+56	D6-s5-12	dev/programme/HANDOVER.md:29	present	HOLDS	'## v10.0.0' / '## v7.*' sections in RELEASE_NOTES.md: 0
+57	D6-s5-12	dev/programme/HANDOVER.md:90	present	HOLDS	doc itself: #3599 is a production hotfix that followed #3532/#3481 (listed as after the tag), yet absent from the list (git order not checkable: shallow)
+58	D6-s5-12	dev/programme/HANDOVER.md:94	present	HOLDS	the named record '## v10.0.0' in RELEASE_NOTES.md: 0
+59	D6-s5-12	dev/programme/HANDOVER.md:125	present	NOT	RCA process-state line in the round-10 record of #3599; describes the process at the defect (check added later: 1)
+60	D6-s5-12	dev/programme/HANDOVER.md:125	present	HOLDS	features.py _vr_reference_digests defs=1: the check it says 'must be measured before it is built' is built
+61	D6-s5-12	dev/programme/HANDOVER.md:169	present	HOLDS	head -3 shows claims-for lines=0 (it is at line 68); '## v10.0.0' present=0
+62	D6-s5-12	dev/programme/HANDOVER.md:184	present	HOLDS	r11 roster cut over from s/wave-r10-groups.json; r10 open groups=62
+63	D6-s5-12	dev/programme/HANDOVER.md:184	present	HOLDS	closeout --apply without --orch-root: rc=2 refused
+64	D6-s5-12	dev/programme/HANDOVER.md:283	present	NOT	inside 'Known red at closure' of the round-10 record: states what the stamp read then (stamp.py now reads PRODUCT jobs)
+65	D6-s5-12	dev/programme/HANDOVER.md:347	present	NOT	CADENCE carry marked moved-to-intake=1, part-2 marks=4; HANDOVER defines a moved mark as adding to intake=True
+66	D6-s5-12	dev/programme/HANDOVER.md:362	present	HOLDS	R11-PRE groups after R10-CATALOG-PR: 1 of 20
+67	D6-s5-12	dev/programme/HANDOVER.md:374	present	HOLDS	after-edges among R11-PRE groups: 5
+68	D6-s5-12	dev/programme/HANDOVER.md:423	present	HOLDS	CLAUDE.md editors ['R11-PRE-RULINGS-FILE', 'R11-PRE-OBJECTIVE-FUNCTION', 'R11-PRE-NEW-DIMENSIONS']; orchestrator.md editors ['R11-PRE-TOOLCHAIN-PIN', 'R11-PRE-RULINGS-FILE', 'R11-PRE-OBJECTIVE-FUNCTION', 'R11-PRE-PARALLEL-PIPELINE']
+69	D6-s5-12	dev/programme/HANDOVER.md:499	present	HOLDS	roster issues [2389, 2731, 2999, 3313, 3314, 3369]
+70	D6-s5-12	dev/programme/HANDOVER.md:530	present	HOLDS	CADENCE in audit-find.js: 0
+71	D6-s5-12	dev/programme/HANDOVER.md:636	present	HOLDS	delivery/3602.md records #3602 merged
+72	D6-s5-12	dev/programme/HANDOVER.md:679	present	HOLDS	answer keywords in resume.note: [] (note 1841 chars)
+73	D6-s5-12	dev/programme/HANDOVER.md:679	present	HOLDS	README already records it ruled out=True
+74	D6-s5-12	dev/programme/HANDOVER.md:702	present	NOT	sentence is conditional ('Until R11-PRE-RULINGS-FILE merges ...'); it merged (RULINGS.md exists=True), so the condition lapsed, nothing false asserted
+75	D6-s5-12	dev/programme/HANDOVER.md:852	present	HOLDS	closeout has no default --orch-root (rc=2)
+76	D6-s5-12	dev/programme/HANDOVER.md:887	present	HOLDS	standing.md: 'Binds `standing-merge.md` and `standing-dispatch.md`.'; proposal-triage.md cites standing.md 0 times
+77	D6-s5-12	dev/programme/HANDOVER.md:1048	present	HOLDS	stamp rule 2 reads PRODUCT jobs; machinery-only red stamps (MACHINERY_JOBS ['governance / env-matrix', 'governance / instrument-self-te)
+78	D6-s5-12	dev/programme/HANDOVER.md:1048	present	HOLDS	merge of branch claim over emptying stamp -> '# claims-for: 1.0.1\nbeta # mine\n'
+79	D6-s5-12	dev/programme/HANDOVER.md:1081	present	HOLDS	stamp rule 2 reads PRODUCT jobs; machinery-only red stamps (MACHINERY_JOBS ['governance / env-matrix', 'governance / instrument-self-te)
+80	D6-s5-12	dev/programme/HANDOVER.md:1105	present	HOLDS	structure.py prices coordinator helpers like methods (coordinator_helpers() call sites=5)
+81	D6-s5-12	dev/programme/HANDOVER.md:1200	present	HOLDS	--apply with default --orch-root: rc=2, deletes nothing
+82	D6-s5-12	dev/programme/HANDOVER.md:1200	present	HOLDS	step_local at 316, main at 906; --orch-root default empty=True
+83	D6-s5-12	dev/programme/HANDOVER.md:1200	present	HOLDS	--apply with default --orch-root: rc=2, deletes nothing
+84	D6-s5-12	dev/programme/HANDOVER.md:1225	present	HOLDS	update_pr.sh frees non-instrument holder trees with no live process (arms=2)
+85	D6-s5-12	dev/programme/HANDOVER.md:1225	present	HOLDS	update_pr.sh frees non-instrument holder trees with no live process (arms=2)
+86	D6-s5-12	dev/programme/HANDOVER.md:1247	present	HOLDS	the quoted command prints 0 chars
+87	D6-s5-12	dev/programme/HANDOVER.md:1309	present	HOLDS	3 tips, 1 missing: ages read for 2 (not 0)
+88	D6-s5-12	dev/programme/HANDOVER.md:1309	present	NC	needs tags v7.1.17/v10.0.0 and history; absent in the shallow checkout
+89	D6-s5-12	dev/programme/HANDOVER.md:1442	present	HOLDS	merge_pr.sh admits UNSTABLE after classify=True
+90	D6-s5-12	dev/programme/HANDOVER.md:1458	present	HOLDS	layout arm runs by default=True; body_push calls predictor=1
+91	D6-s5-12	dev/programme/HANDOVER.md:1472	present	HOLDS	shared restore helper exists=True ('owes' is false; the general trap clause still holds)
+92	D6-s5-12	dev/programme/HANDOVER.md:1487	present	HOLDS	detached worktree at an open PR head, dry run: remove on-remote
+93	D6-s5-12	dev/programme/HANDOVER.md:1508	present	HOLDS	governance.yml pull_request triggers=0; [edited] is on ci.yml=2
+94	D6-s5-12	dev/programme/HANDOVER.md:1546	present	HOLDS	RCA and harness in tree=True
+95	D6-s5-12	dev/programme/HANDOVER.md:1546	present	HOLDS	R11-PRE-RCA-LATCH-CLAUSES stage=done
+96	D6-s5-12	dev/programme/HANDOVER.md:1559	present	HOLDS	transfer item already amended=True; soak step unchanged=True (half true); R10-PLAYBOOK-ROUND-START stage=done
+97	D6-s5-12	dev/programme/HANDOVER.md:1559	present	HOLDS	POLICY_GLOBS match=true; CODEOWNERS @tvofi=1
+98	D6-s5-12	dev/programme/HANDOVER.md:1593	present	HOLDS	dependabot github-actions entries=1 (weekly staleness reader of uses: pins)
+99	D6-s5-12	dev/programme/HANDOVER.md:1613	present	NOT	row is marked 'owned by R11-PRE-ACK-COMPLETION' in a list that says owned items need no triage; the owner then built it (tick UNDISPATCHED=7)
+100	D6-s5-12	dev/programme/HANDOVER.md:1620	present	HOLDS	--design-requested flag and departure regex: True True
+101	D6-s5-12	dev/programme/HANDOVER.md:1621	present	HOLDS	stale-checkout refusals: cloud_relay=11, train.sh=2
+102	D6-s5-12	dev/programme/HANDOVER.md:1626	present	HOLDS	pending self-test is advisory, not a hold: True True
+103	D6-s5-12	dev/programme/HANDOVER.md:1627	present	HOLDS	per-repository non-blocking flock present: True True
+104	D6-s5-12	dev/programme/HANDOVER.md:1628	present	HOLDS	refused body judged by ref_privacy before keeping: 1
+105	D6-s5-12	dev/programme/HANDOVER.md:1629	present	HOLDS	merge of branch claim over emptying stamp -> '# claims-for: 1.0.1\nbeta # mine\n'
+106	D6-s5-12	dev/programme/HANDOVER.md:1632	present	HOLDS	ledger.py emits MERGE-READY: True
+107	D6-s5-12	dev/programme/HANDOVER.md:1639	present	NOT	dated reading pinned to origin/main a77d71fb75 (2026-11-14) with the command that printed it then; rc today without --orch-root=2
+108	D6-s5-12	dev/programme/HANDOVER.md:1652	present	HOLDS	tests.yml matrices ['["3.14"]']
+109	D6-s5-13	dev/programme/RULINGS.md:27	present	HOLDS	'Current mandate ... until 2026-12-15T12:00Z'=True; baseline commit 2026-12-22; later successor in RULINGS: none
+110	D6-s5-14	tests/README.md:3	present	HOLDS	threadpoolctl: manifest=True, lock=1, importing files=1; absent from the README list
+111	D6-s5-14	tests/README.md:28	present	HOLDS	card change selects 9, frontend.py in it=False
+112	D6-s5-14	tests/README.md:28	present	HOLDS	scope=auto for every non-push event (merge_group, dispatch) and for a light push: True True
+113	D6-s5-14	tests/README.md:84	present	HOLDS	widening rules also cover card_drift.mjs (PRODUCERS) and features.py<-dst_checks.py: 265:PRODUCERS = { 266- "tests/card.mjs": ["tests/plan_view.py"], 267- # The markup gate renders both sides against the s
+114	D6-s5-14	tests/README.md:84	present	HOLDS	custom_components card change selects env_drift.py=False
+115	D6-s5-14	tests/README.md:108	present	NOT	selects 5 now (row says 3); table is a dated measurement and says 'Script counts move as lanes are added; select prints the live selection'
+116	D6-s5-14	tests/README.md:109	present	NOT	selects 9 now (row says 5); same stated condition (counts move; use select)
+117	D6-s5-14	tests/README.md:110	present	NOT	selects 24 now (row says 4); same stated condition
+118	D6-s5-14	tests/README.md:111	present	NOT	selects 38 of 44 now (row says 14); row is the same dated measurement; its point (solver change reaches almost all) holds
+119	D6-s5-14	tests/README.md:180	present	HOLDS	closures job if: ${{ !cancelled() }}; fast arm on skip=True -> success, not skipped
+120	D6-s5-14	tests/README.md:180	present	HOLDS	closures job if: ${{ !cancelled() }}; fast arm on skip=True -> success, not skipped
+121	D6-s5-14	tests/README.md:228	present	HOLDS	DIVERGENT entries and their issues: 7 ['#577']
+122	D6-s5-14	tests/README.md:285	present	HOLDS	plan scenarios, coordinator captures, total (with config_flow) = 50 6 57; README: 49/5/55
+123	D6-s5-14	tests/README.md:376	present	HOLDS	other Node harnesses with a default fallback: {'card_browser.mjs': 1, 'card_drift.mjs': 1, 'setup_qa_render.mjs': 1}
+124	D6-s5-14	tests/README.md:438	present	HOLDS	'tests / browser' (runs card_browser.mjs) in gate REQUIRED['pr']=True
+125	D6-s5-14	tests/README.md:452	present	HOLDS	browser job stand-down condition present=1
+126	D6-s5-15	tools/audit/archscore/ABOUT.md:37	present	HOLDS	switches: ['C1', 'C11', 'C14', 'C15', 'C16', 'C16b', 'C17', 'C18', 'C19', 'C1b', 'C2', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C3', 'C4', 'C5', 'C6', 'C6b', 'C7']
+127	D6-s5-15	tools/audit/archscore/ABOUT.md:166	present	NOT	inside dated change record 'What ... part 2 moved' (heading line 164): 'Today' is that change's tree
+128	D6-s5-15	tools/audit/archscore/ABOUT.md:174	present	NOT	inside dated change record 'What ... part 2 moved' (heading line 164): 'Today' is that change's tree
+129	D6-s5-15	tools/audit/archscore/ABOUT.md:268	present	HOLDS	code files containing 'dynamic:computed': 0
+130	D6-s5-15	tools/audit/archscore/ABOUT.md:273	present	HOLDS	line 275 is 'qual = f"{qual}@{node.lineno}"'; the check is at [263]
+131	D6-s5-15	tools/audit/archscore/ABOUT.md:395	present	HOLDS	score duplication_copies=8, ratchet budget=2 (doc: 59 read 87 'at origin/main')
+132	D6-s5-15	tools/audit/archscore/ABOUT.md:397	present	HOLDS	expected.json rt_04b*: [('rt_04b_dup_pass_interleave', {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict':
+133	D6-s5-15	tools/audit/archscore/ABOUT.md:403	present	HOLDS	expected.json a1_G2_dedupe: [('a1_G2_dedupe', {'admissible': True, 'label': 'GOOD', 'set': 'planted', 'verdict': 'IMPROVES'})]
+134	D6-s5-15	tools/audit/archscore/ABOUT.md:418	present	HOLDS	expected.json a1_G2_dedupe: [('a1_G2_dedupe', {'admissible': True, 'label': 'GOOD', 'set': 'planted', 'verdict': 'IMPROVES'})]
+135	D6-s5-16	tools/audit/seat/INSTRUMENTS.md:9	present	HOLDS	409 of 414 harnesses not named in README; index command there=False
+136	D6-s5-16	tools/audit/seat/INSTRUMENTS.md:71	present	HOLDS	handoff_push.sh sources/calls delivery_row.sh: 0
+137	D6-s5-16	tools/audit/seat/INSTRUMENTS.md:75	present	HOLDS	instruments calling gh without gh_read: ['verdict_audit.py', 'run_twins.py', 'pulse.py', 'pr_cap.py']
+138	D6-s5-16	tools/audit/seat/INSTRUMENTS.md:151	present	HOLDS	check unions a third rule doc_sites (hits on a planted heredoc-in-$(): 1 0 0)
+139	D6-s5-16	tools/audit/seat/INSTRUMENTS.md:155	present	HOLDS	origin/main merged only when DIRTY or merge-tree conflicts
+140	D6-s5-17	tools/audit/seat/instruments/app_push.sh.md:3	present	HOLDS	row_only_verdict accepts a modified row: True True
+141	D6-s5-18	tools/audit/seat/instruments/beat_jobs.py.md:3	present	HOLDS	rows missing from page: ['loop-cwd', 'cp-owed']; page says 'roster_queue.py run', code pass calls=1
+142	D6-s5-18	tools/audit/seat/instruments/beat_jobs.py.md:3	present	HOLDS	digest lines for a refused push: ['OWED selftest-absorb 1 read(s) 2 step(s) on handoff/selftest-absorb']
+143	D6-s5-19	tools/audit/seat/instruments/body_push.sh.md:3	present	NOT	a second trailer (Prepr:, appended=True) can follow Code: in the same trailer block; the commit does end with its trailers and Code: is what consumers read: positional reading is pedantic
+144	D6-s5-19	tools/audit/seat/instruments/body_push.sh.md:21	present	HOLDS	plain 'exit 1' refusals after the body exists (no keep_refused): 5
+145	D6-s5-20	tools/audit/seat/instruments/bus.sh.md:3	present	HOLDS	train_add with the PR held: BUS train-add 7 held (cloud-handoff-hold, rc=0)
+146	D6-s5-20	tools/audit/seat/instruments/bus.sh.md:3	present	HOLDS	append sites to the registry=4; from the 5th round the Re-cut note no longer admits (k<4 test=1)
+147	D6-s5-20	tools/audit/seat/instruments/bus.sh.md:62	present	HOLDS	row reads in dispatch()=0, dependabot mentions in bus.sh=0
+148	D6-s5-20	tools/audit/seat/instruments/bus.sh.md:62	present	HOLDS	cloud_relay.sh topic_verdict reads the topic: record=True
+149	D6-s5-21	tools/audit/seat/instruments/ci_probe.py.md:3	present	HOLDS	unlisted subcommands: ['sarif-upload', 'dismiss-alert', 'workflow-disable']
+150	D6-s5-22	tools/audit/seat/instruments/cloud_dispatch.py.md:3	present	HOLDS	flags refused with --group: ['brief', 'design', 'env_id', 'out', 'publish', 'repo', 'topic']
+151	D6-s5-22	tools/audit/seat/instruments/cloud_dispatch.py.md:96	present	HOLDS	dispatch_group admits a design role below L via design_requested=True
+152	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	NOT	the guard writes the ledger only when review/<pr> already holds this verdict's tree (guard appends=1), i.e. after a push that succeeded; a re-push with new content relays
+153	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	log after a posted and an unposted confirm: 'POSTED 2026-12-23T22:00:38Z 1 abc'
+154	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	confirm_arm contains 'gh pr list' x1
+155	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	line in the log / in events.tsv: False True
+156	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	a handoff ahead of its head with no body ref prints HELD-NOBODY and is owed on the level=True
+157	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	handoff_level line 789, update loop ends 906, body-unapplied published 910
+158	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	update runs detached, own group, outside the relay tree: the loop's reap does not reach it=True
+159	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:3	present	HOLDS	handoff_level also drops merged-PR and state refs=True
+160	D6-s5-23	tools/audit/seat/instruments/cloud_relay.sh.md:234	present	HOLDS	RED holds (rc 75) up to 21600 s; moved head carried on CARRY=True
+161	D6-s5-24	tools/audit/seat/instruments/delivery_row.sh.md:3	present	HOLDS	handoff_push.sh sources/calls delivery_row.sh: 0
+162	D6-s5-25	tools/audit/seat/instruments/head_ready.py.md:3	present	NOT	ruling recorded=True; review/verdict cells: waive waive
+163	D6-s5-26	tools/audit/seat/instruments/hooks_setup.py.md:12	present	HOLDS	git_identity with a non-directory checkout prints: 'UNREADABLE git-identity user.name\nUNREADABLE git-identity user.email'
+164	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	a structure_budgets change that the merge grades does not force serial=True
+165	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	default train flags: overlap logs a red main and proceeds=True; moved main is re-proved=True (page states both exceptions further down)
+166	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	a post-merge Stop is skipped per entry; only step 'main' re-raises: True True
+167	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	critical-path arriving before outside drains as [1, 2] (one tier, not outside first)
+168	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	NOT	in the contract check the sentence describes, an unread contract parks cls=OUTSIDE naming the fork=True
+169	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	same-verdict skip of class CI timeout re-admitted: None | TIMEOUT MAIN-MOVED HEAD-MOVED PRE-FLIGHT
+170	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	the wait loop continues past polls while a deciding run is inside its deadline=True
+171	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	introduced() takes CI's merge commit as base first=True; merge-base only as fallback
+172	D6-s5-27	tools/audit/seat/instruments/merge_train.py.md:3	present	HOLDS	ci_merge adds 3 calls (run-title API, fetch, rev-parse) on a red head
+173	D6-s5-28	tools/audit/seat/instruments/mutant_run.py.md:3	present	HOLDS	seconds come from tests/closures_recorded/; closures.json keys ['_comment', 'closures', 'inert_reads']
+174	D6-s5-29	tools/audit/seat/instruments/orchestrator_tick.py.md:3	present	HOLDS	tick driven by detached tick_loop.sh at 300 s default (tools/audit/seat/instruments/tick_loop.sh.md:1 tools/audit/seat/tick_loop.sh:0 tools/audit/seat/orchestrator_tick.py:0)
+175	D6-s5-30	tools/audit/seat/instruments/owner_only.py.md:19	present	HOLDS	MONKEY/X_NPEM/X_COMPAT credential-named: [True, False, False] (PEM, PAT only as whole segment)
+176	D6-s5-31	tools/audit/seat/instruments/plan_page.py.md:3	present	HOLDS	template: swimlanes at 146824 precede phases+issues chart at 148510: issues is not first
+177	D6-s5-31	tools/audit/seat/instruments/plan_page.py.md:36	present	HOLDS	phases below swimlanes=True; discovery scoped to the plan's round=True
+178	D6-s5-32	tools/audit/seat/instruments/probe_bridge.py.md:3	present	NOT	probe-bridge self-test step is scoped and the job stands down on product-only PRs=False
+179	D6-s5-33	tools/audit/seat/instruments/regret_oracle.py.md:3	present	HOLDS	tests.yml mentions=0; governance.yml runs it=1
+180	D6-s5-34	tools/audit/seat/instruments/review_carry.py.md:3	present	HOLDS	cloud_relay.sh call sites of review_carry --verdict-only: 2
+181	D6-s5-35	tools/audit/seat/instruments/review_packet.py.md:3	present	HOLDS	refusals build() appends beyond the listed: ['figure-lint', 'moved-head']
+182	D6-s5-36	tools/audit/seat/instruments/roster_lib.py.md:3	present	HOLDS	'brief-lines x y' is a second CLI: rc=0 'unreadable: RosterNotFound'
+183	D6-s5-36	tools/audit/seat/instruments/roster_lib.py.md:3	present	HOLDS	'brief_lines' -> usage text (1119 chars); 'brief-lines' -> 'unreadable: RosterNotFound'
+184	D6-s5-37	tools/audit/seat/instruments/scorecard.py.md:8	present	HOLDS	success run with no job listing: A_gate 1/1 read = 100% (unread 0 of 1; window a .. a)
+185	D6-s5-38	tools/audit/seat/instruments/toolchain.py.md:3	present	HOLDS	ref name repeated in cloud_relay.sh=1; seat paths in tick_loop.sh=1
+186	D6-s5-39	tools/audit/seat/sweep_template.md:35	present	HOLDS	DEFAULT_CAPS slots=20
+187	D6-s5-39	tools/audit/seat/sweep_template.md:36	present	HOLDS	DEFAULT_CAPS seats=20
+188	D6-s5-39	tools/audit/seat/sweep_template.md:55	present	HOLDS	the documented form 'accept until=...': ['GANTT-ACK-STALE LATE:G accept carries no value=: not honoured'] {}
+189	D6-s5-39	tools/audit/seat/sweep_template.md:68	present	HOLDS	open-PR cap, WIP-group cap = 20 6 (sentence: 6 to 10 open PRs, per 2026-10-28)
+190	D6-s5-39	tools/audit/seat/sweep_template.md:68	present	NOT	sections 5/5b carry 'handoff with no PR gets an opener, never a fresh implementer'=True and the ready-group dispatch rule=True: fair paraphrase
+191	D6-s5-39	tools/audit/seat/sweep_template.md:78	present	HOLDS	replan failure: ['tools/plan/replan.py'] ['plan-beat: PLAN UNAVAILABLE replan rc=2: boom']
+RESULT load1=5.10 load

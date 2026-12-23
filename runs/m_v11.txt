@@ -1,0 +1,117 @@
+wood_yes_records_settings FALSE yes-vs-no config diff={'wood_furnace_enabled': True}
+fire_planning_needs_valve FALSE valve none: external-heat forecast handed to solve=[2.0, 2.0, 2.0]
+quick_path_prefill_without_device FALSE no registry device: quick path shows step_id='device_prefill'
+storing_window_turns_on_dhw FALSE window stored: dhw_enabled with explicit False=False, without key=True; quick setup 'no tank' stores dhw_enabled=False
+circulation_any_room FALSE one-zone: main room 21, other readings 12 -> run=False (provably idle and warm; trimming pump losses); room-list readings not passed
+room_source_rated_bound FALSE rated 0.5 kW, stored 12 kWh, last release 3 kW: forecast max=2.91 kW
+margins_exact_error FALSE expected error 0.6 K at trust 0.5 -> floor raised 0.30 K
+price_tiles_every_solve FALSE 12 scheduled turns at 30 min: 4 price no tile
+thermal_only_setup FALSE thermal_model page fields=13; absent from every setup-flow step: ['CONF_HEAT_PUMP_MAX_OUTLET_TEMP', 'CONF_COMPRESSOR_MODULATION', 'CONF_HEAT_PUMP_COP_PARTLOAD_DERATE', 'CONF_COP_MAP', 'CONF_COP_MAP_INCLUDES_DEFROST', 'CONF_COP_LEARNING_ENABLED']
+zone_value_arms_two_zone FALSE auto: floor losses saved->two_zone=False, area ratio->False, floor mass->True
+buffer_learns_when_set FALSE cooling folds per valve mode={'none': 1, 'manual': 0, 'smart_write': 0}
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+mode_read_only_unless_control FALSE 'No cooling circuit' on, select Cooling: writes by duty mode={'off': ['heat'], 'observe': ['heat']}
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+off_observe_never_write FALSE writes off/observe={'off': ['heat'], 'observe': ['heat']}; control no_cooling_circuit off=[]
+feedback_off_inlet_plus_lift FALSE feedback off uses flow_setpoint_for_level: planned 1/2/5 kW (floor 30, ceiling 55) -> [30.0, 36.2, 55.0]
+low_limit_only_feedback FALSE feedback off, frost-hold set-point without/with the low-limit sensor=[15.0, 28.0]
+heat_split_by_mode FALSE no mode entity (unobserved), plan=space only: tank rise 0 K -> read as space 3.0 kW; a charge with rise<= 1.0 K or no tank probe is not detected (unplanned_charge(None)=False)
+house_heat_replaces_delivery FALSE metered house heat: runs of the step per valve mode={'none': [1], 'manual': [1, 1, 1, 1, 1]} (1 unforced run = reading not applied)
+fault_text_any_other_recorded FALSE texts other than OK/normal/idle-word that are not recorded: ['heating', 'running', 'active', 'heat', 'stopped', 'none', 'standby']
+cap_breach_on_sensors FALSE occurrences={'sensor.py': 0, 'binary_sensor.py': 0, 'climate.py': 0, 'payload.py': 0, 'coordinator.py': 3, 'www/heatpump-optimizer-card.js': 0, 'narrative.py': 0}; coordinator uses=['breach = float(simulated.get("power_cap_breach_c") or 0.0)', '"power_cap_breach_c": simulated.predictive_info.get(', '"power_cap_breach_c", 0.0']
+economy_never_below_15 FALSE min->(day floor,night floor) in Economy={19.0: (17.5, 17.0), 16.0: (15.0, 14.5), 14.0: (15.0, 14.5)}
+max_priced_like_min FALSE penalty per step below vs above, 0.1/0.5/1 K: [0.30000000000000004, 3.5, 12.0] vs [0.05, 1.25, 5.0] (L1=2.0, under weight 10, over 5)
+holiday_grammar_same FALSE 'Mo 06:00-07:00': holiday field -> [(6.0, 7.0)] (no day kept); normal field day-aware parse -> None
+recovery_bought_cheapest FALSE window opens at estimate+margin (args ['state', 'return_time', 'now', 'comfort_temp', 'estimate_recovery']); 6 h before return floor=19.0 (full, from step 0), 40 h before=16.0 with no return term
+toggle_until_turned_off FALSE override with a set return time passed -> active=False
+observe_state_on_sensor_attributes FALSE 56 sensor classes rendered; classes publishing the switch state=[]
+elastic_day_or_two FALSE interval 30 (selector 1..30), min interval default 5.0: may run 25.0 days early; default 7 -> 2.0
+block_all_with_length FALSE all+duration blocks ('dhw', 'space'); all+extend with no live block blocks ()
+dso_edit_survives FALSE resave with edited rule '= 0.99' and product still selected -> '= 0.07'
+outage_first_kw FALSE recovery window: threshold with no peak -> 0.0; with a recorded 6 kW peak -> 6.0
+aperture FALSE clip=0.3..2.0 (text says a third)
+reset_fresh_state FALSE stores/keys voided by a reset=['thermal_learning', 'dhw_profile', 'dhw_draws', 'price_model', 'accuracy', 'duty_switch']; not voided: ['savings', 'ledger', 'energy', 'peak_tracker']
+run_opt_pipeline FALSE off/comfort/boost refresh adopts the fixed action instead of the plan: {'off': {'heat_pump_on': False, 'power_kw': None, 'mode': 'off', 'reason': None}, 'comfort': {'heat_pump_on': True, 'power_kw': None, 'mode': 'comfort', 'reason': None}}
+house_mass_guidance FALSE 100 m2 timber+slab: radiators house/slab=7.5/0.2, floor heating=2.0/10.0
+restore_all_learners FALSE snapshot holds ['thermal_learning', 'dhw_profile', 'dhw_draws', 'price_model', 'accuracy', 'comfort', 'defrost']; duty_switch learner absent
+solve_count FALSE interval->(stale limit min, plan age at 3rd failure)={15: (90.0, 45), 30: (90, 90), 60: (180, 180)}
+solve_suspects FALSE solve with no price data returns 'no_prices'; solve-failure count=0
+worker_each_time FALSE in-process rerun refused after 3 consecutive cycles (UpdateFailed, no solve)
+The disinfection switch switch.x did not read back on after turn_on
+switch_refused_call FALSE service call accepted by HA, switch still reads off -> write_failed=True
+switch_retried_every_update FALSE 6 cycles of one boost with a failing ON: 2 write attempts
+The anti-legionella cycle has been due for 1 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+The anti-legionella cycle has been due for 2 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+blocked_days FALSE hours overdue -> published overdue_days {-1.0: 1, -25.0: 2}
+currency_labels FALSE instance SEK, feed sensor.p: money fields labelled EUR
+lower_assign_page FALSE options pages carrying the lower-floor thermometer=['entities'] (zones page is thermal_model_zones)
+dhw_setpoint_writes_at_least FALSE entity max 55, configured 60: issue active=True, text target=60, Fix writes 55.0
+fault_manual_off_within_minute FALSE plan keeps ON, pump switched off by hand: supply writes from 5 ticks over 30 min=[]
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+cooling_rewrite_every_5_min FALSE 30 min between cycles, minutes at which the mode is re-written={'no power switch': [0], 'switch.hp': [0, 5, 10, 15, 20, 25]}
+prefill_empty_device_in_options FALSE options route: empty device falls to the Modbus-prefix branch on the same page (no setup to continue)
+ai_unavailable_while_others_exist FALSE one entity's call raising ServiceValidationError -> transport error 'unavailable' (text: no AI Task entity available)
+fee_tenths_per_currency FALSE bound at which the text shows, per currency={'SEK': 10.0, 'HUF': 500.0, 'JPY': 200.0}
+reset_not_loaded_nothing_to_reset FALSE abort=factory_reset_not_loaded, entry still stores target 23.5
+Factory reset (both) not applied: Home Assistant refused to unload the entry
+reset_menu_not_applied_nothing_changed FALSE refused unload: applied=False; snapshot ring 0->1; restore service's target is now the undo point=True
+state_preheat_weather FALSE emitted on wind/rain factor >1.1x mean; factor takes wind and rain only, no temperature, not 'before' anything
+state_solar_surplus FALSE emitted for a running step whose PV surplus exceeds 1e-6 kW (no comparison with the step's draw)
+state_not_below_configured FALSE reason covers any learned top >= 0.85x configured, e.g. 8 kW vs 5 kW configured
+state_freeze_refused_unmodelled FALSE refused layout under manual/stale source -> 'refused_unmodelled'/'refused_unmodelled' although the text says the source is available
+n_price FALSE raised=['price_feed_stale'] ; same instance cleared=[]; fresh instance after success leaves ['price_feed_stale']
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability
+n_mode FALSE raised=['pump_mode_unreadable']; after reload, mode readable: ['pump_mode_unreadable']
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+n_cooling FALSE raised=['pump_mode_cooling']; fresh arbiter state, mode not cooling: ['pump_mode_cooling']
+The anti-legionella cycle has been due for 1 day(s) but the heat pump's mode makes no hot water, so it cannot be planned
+n_blocked FALSE raised=['dhw_legionella_mode_blocked']; fresh guard with the cycle turned off: ['dhw_legionella_mode_blocked']
+n_off_step FALSE fresh instance, condition ended: ['dhw_legionella_off_step']
+zone_curve FALSE one zone True: curve default=24.99, floor losses 0.25=34.29, house loss 0.4=24.99
+fee_newline FALSE second line opens with a digit: refused 3/3; otherwise refused 0/6
+layout_english FALSE nb install, refusal placeholders=('single_tank_valve', {'layout': 'One tank behind a valve', 'requirement': 'a throttling mixing valve'})
+off_overlap FALSE {'handle_set_thermal_params': 'accepted', 'handle_set_thermal_params:stored': '07:00-09:00', 'handle_apply_schedule': 'accepted', 'handle_apply_schedule:stored': '07:00-09:00'}; control (quiet field sent)=refused
+silent_floor_text TRUE the form that shows the refusal bounds the fraction to >= 0.6 (selector min), so 'fraction x max' equals ceiling_kw for every enterable value: 3.0 = 3.0
+silent_measured FALSE fraction 0.9 of 4 kW: no meter cap 3.6; meter idle 0.02 kW cap 2.4; meter 3.9 kW (not in silent mode) cap 3.9
+wizard_source FALSE wizard uses register-prefix route=False; table scales={1.0}; reachable={'r404': True, 'r405': True, 'r406': True, 'unit_capacity': True, 'compressor_freq_sensor': True, 'heat_pump_capacity_limited_entity': True}; suggestions at scale 1={'dhw_setpoint': 55.0, 'dhw_legionella_temperature': 60.0, 'dhw_min_temperature': 45.0, 'heat_pump_max_power': 3.4, 'compressor_freq_sensor': 'sensor.zzz_frequency', 'heat_pump_capacity_limited_entity': 'binary_sensor.zzz_night'}
+r_runopt_no_prices FALSE The optimization did not run for e0, e1: fewer than four electricity price steps were available
+r_runopt_auth FALSE refused token raises ConfigEntryAuthFailed key=tibber_auth_failed -> reason 'solve_failed', no solve ran
+r_sim_no_plan FALSE The what-if simulation could not run for e0, e1: no plan exists yet, so there is nothing to compare against; wait for the first optimization to complete
+r_sim_no_prices FALSE The what-if simulation could not run for e0, e1: fewer than four electricity price steps were available
+r_restore_undo FALSE No learner snapshot qualifies for restore for e0: a snapshot needs healthy inputs and in-band accuracy at its capture time
+sy_minutes FALSE interval option 10..120; at 60 min cycles armed text='armed the power-response sweep: up to 6.2 kWh (5 levels of 30 minutes at the 2.5 kW band top); the metered energy follows in the draw diagnostics'; 3 commands lasting 60 min each
+sy_held FALSE commands sent=[1.0, 2.0, 2.5]; published='power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics'
+sy_probe FALSE 2 commands x 90 min = 3.0 h; published='ceiling probe ran 2.0 h at 2.50 kW'
+sy_warm FALSE ceiling 40 C configured, no water reading: band=5.0 K -> 'the water is too warm for a sweep'
+sy_drift FALSE exact sensors, one settle power sample off by kW: {0.0: 'ok', -2.0: 'sensor drift collapsed into heat-loss', 2.0: 'sensor drift collapsed into heat-loss'}
+Invalid DHW window configuration '7 till 9' (Invalid window '7 till 9' (expected HH:MM-HH:MM)); falling back to always-available hot water
+dhw_fallback FALSE warning logged=True; planner then plans [(6.0, 10.0), (17.0, 22.0)] (learned=True)
+Persisted quarter factors hold a bin outside what the learner writes; clipped to [0.25, 4.0] and renormalised
+Persisted price shape has a non-finite or unreadable bin; restarting it
+st_row FALSE quarter_factors: one cell 50.0 changes 4/96 cells of the row (sentence: the whole row); unreadable shape cell: both rows flat=True
+st_pair FALSE unreadable day count: days=[0, 0], warnings=[]
+st_receipt FALSE unreadable total_sek: receipt kept=True, total_sek=2.0
+Defrost derate: 1 stored bucket value(s) were unreadable or outside what the learner writes; those buckets restart unlearned and the rest are kept
+Defrost derate: 1 stored bucket value(s) were unreadable or outside what the learner writes; those buckets restart unlearned and the rest are kept
+st_bucket FALSE grids restarted by one unreadable cell: {'factors': ['factors', 'counts'], 'duty': ['duty', 'duty_counts', 'duty_events']}
+st_window FALSE accumulators restarted per bad cell: {'window_sum': ['window_sum', 'window_samples'], 'window_samples': ['window_sum', 'window_samples'], 'window_wsum': ['window_wsum', 'window_weight'], 'window_weight': ['window_wsum', 'window_weight'], 'window_factor': ['window_factor']}
+st_message FALSE one undeclared field: ["heatpump_optimizer_e_energy: 2 stored field(s) off their declared domain: ['bogus', 'bogus']"]
+combi_heading FALSE dhw_source=combi; heading lines={'en': ['Hot water tank', '  - Hot water temperature: not configured', '  - Hot water circulation pump: not configured'], 'sv': ['Varmvattentank', '  - Varmvattentemperatur: inte konfigurerad', '  - Varmvattencirkulationspump: inte konfigurerad'], 'nb': ['Varmtvannsbereder', '  - Varmtvannstemperatur: ikke konfigurert', '  - Sirkulasjonspumpe for varmtvann: ikke konfigurert'], 'da': ['Varmtvandsbeholder', '  - Cirkulationspumpe til varmt vand: ikke konfigureret'], 'de': ['Warmwasserspeicher', '  - Warmwassertemperatur: nicht konfiguriert', '  - Warmwasser-Zirkulationspumpe: nicht konfiguriert'], 'fi': ['Käyttövesivaraaja']}
+state_preheat_weather FALSE step 20 (only its own wind/rain factor 1.3, flat afterwards) -> 'preheat_weather'
+state_solar_surplus FALSE 2 kW step, 0.001 kW surplus -> 'solar_surplus'
+state_not_below_configured FALSE learned 8 kW vs configured 5 kW -> max_kw=5.0 reason=not_below_configured
+worker_each_time FALSE 5 consecutive cycles with a dead worker: ['solved in process', 'solved in process', 'solved in process', 'UpdateFailed:process_worker_unusable', 'UpdateFailed:process_worker_unusable']
+prefill_empty_device_in_options FALSE options page, empty device: prefix route run with 'hp', step_id='modbus_prefill' errors={}
+storing_window_turns_on_dhw FALSE prefill save of a window over dhw_enabled=False: result=menu dhw_enabled after=False
+cap_breach_on_sensors FALSE 137 entity reads, 0 carry the breach; a capped step 4 K under the floor reads reason 'comfort_floor'
+fire_planning_needs_valve FALSE mixing_valve none: planned kWh without/with a 2 h 6 kW free-heat forecast=31.25/28.75; first 2 h 0.00/0.00
+target_is_held FALSE mean planned room at target_temperature 19/23 (comfort temps 21/19.5) = 19.34/19.57; with comfort temps 23 = 19.66
+setpoint_is_heating_target FALSE (litres, l/day, setpoint)->max planned tank temp={(200, 150, 55): 55.0, (200, 150, 65): 65.0, (500, 50, 65): 52.8}

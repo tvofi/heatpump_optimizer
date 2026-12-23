@@ -1,0 +1,54 @@
+01	dev/governance/dimensions/D0.md	`_solve_space`'s DHW seed set is unguarded:	HOLDS	optimality.py races _SEED_CELLS and R.checks it: True
+02	dev/governance/dimensions/D1.md	lists every `self._*` the solve thread reads	HOLDS	census functions ['_hybrid_replayed', '_recovery_off_loop', '_replay_interval', '_sysid_step_off_loop', 'async_run_optimization', 'coord._current_weather', 'coord._flow_bias', 'coord._thermal_model', 'coord.hass', 'experiment', 'model', 'solve_optimizer'] run on the loop; passed to an executor 0 times
+02	dev/governance/dimensions/D1.md	Each line of `enumerate.py d1-parsers` that parses input the integration did not produce	NOT	d1-parsers prints ['_parse_ecl110_state', 'parse_bool', '_tibber_post', '_parse_block', 'parse_pv_forecast_attributes']; pump_signals reads via read_bool->parse_bool: True
+03	dev/governance/dimensions/D11.md	The merge enumerator reads a free-text subject suffix (#677):	NOT	enumerateMerges(no API) -> {"mode":"subject","prs":[{"pr":"7","subject":"x (#7)","sha":"a"}]}: reads the suffix in offline mode; sentence sits under 'What has fooled people before'
+04	dev/governance/dimensions/D12.md	The universe is `python3 tools/audit/check_scopes.py --repo . --population`	GONE	words absent
+04	dev/governance/dimensions/D12.md	`heat_loss_kw_per_c` is (U+L), below the effective UA in a two-zone house whose ratio left 1.	GONE	words absent
+05	dev/governance/dimensions/D13.md	no rule in the tree exempts record pull requests today.	HOLDS	nightly.yml carries a no-review-seat record predicate: True
+05	dev/governance/dimensions/D13.md	its change-failure rate is per *workflow*.	HOLDS	dora_keys.cfr_by_name -> {'fast': [0.5, 0.5]}: per check-run name exists
+05	dev/governance/dimensions/D13.md	a JSON file beside `policy_budgets.json` that your first round creates	HOLDS	cfr_exclusions.json already present, 6 keys
+05	dev/governance/dimensions/D13.md	`policy_lint.mjs`'s `fetchWindow` reads issue comments only.	HOLDS	fetchWindow requests: /repos/o/r/pulls/5 /repos/o/r/issues/5/comments?per_page=100 /repos/o/r/pulls/5/reviews?per_page=100
+05	dev/governance/dimensions/D13.md	A verdict posted as a pull-request review is invisible to it and to that endpoint;	HOLDS	fetchWindow requests: /repos/o/r/pulls/5 /repos/o/r/issues/5/comments?per_page=100 /repos/o/r/pulls/5/reviews?per_page=100
+06	dev/governance/dimensions/D14.md	a class's `status` is `open`, `detector` (a command lists seams) or `barriered` (a CI check).	HOLDS	statuses in ledger ['barriered', 'detector', 'open', 'prototype-only']
+07	dev/governance/dimensions/D15.md	`Cusum` and `SnapshotRing.observe_bias` against the recorded `accuracy_drift` latch.	NOT	instruction to re-run two monitors against the latch; asserts no wiring (Cusum in snapshots.py: False; Cusum class exists in the package)
+08	dev/governance/dimensions/D17.md	the away step's weekend and holiday comfort fields, an `option` line (pull request 3013).	HOLDS	away step has [], comfort sections ['weekend', 'holiday'], away weekend option lines 0
+09	dev/governance/dimensions/D2.md	the confidence gate versus the bias it admits;	NOT	adoption gate = 95% profile-likelihood half-width (a confidence-interval gate): True
+10	dev/governance/dimensions/D3.md	The universe is the unpinned sites and surviving mutants `python3 tests/mutation_table.py --scope full` prints	HOLDS	--max default 8; site keys printed only on refusal, first 20; d3-sites lists 10783
+10	dev/governance/dimensions/D3.md	a mutant that moves any golden is caught there even when every assertion passes.	HOLDS	may-drift fixture plan diff exempt: 1; flat_prices may-drift: True
+10	dev/governance/dimensions/D3.md	Per-script wall and CPU from the gate table	HOLDS	gate table formats ['  %6ss  %s\\n', '  %6ss  TOTAL (%s lane(s))\\n']
+11	dev/governance/dimensions/D4.md	`language` row of `python3 tools/audit/check_scopes.py --repo . --population`	HOLDS	export (no .git): check_scopes --repo . --population rc=1
+12	dev/governance/dimensions/D5.md	`tools/audit/text_ledger.py` run with `--seat <your seat> --repo . --ref <baseline>`	HOLDS	export: text_ledger outline --repo . rc=1
+12	dev/governance/dimensions/D5.md	`heat_loss_kw_per_c` is (U+L), below the effective UA (`house_heat_loss_effective`) once the ratio leaves 1.	HOLDS	ratio 0.5: U+L=0.150 effective=0.115
+13	dev/governance/dimensions/D6.md	is checked on each level of `python3 tools/audit/check_scopes.py --repo . --population` that decides it.	GONE	words absent
+14	dev/governance/dimensions/D7.md	Step responses of `ThermalModel`'s three presets, fitted first-order (production) and two-exponential	HOLDS	stress.BUILDINGS has 3 presets (so 'three presets' is findable there); production fits identify_slab (two-state), not first-order: True
+14	dev/governance/dimensions/D7.md	the terminal cost through `last_buffer_trajectory`.	HOLDS	package files naming it: 0
+14	dev/governance/dimensions/D7.md	`CoordinatorContext` is documented write-once	NOT	tests/entities.py pins 'write-once hubs': True; async_update rebinds _ctx: True
+15	dev/governance/dimensions/D8.md	`HeatpumpOptimizerSensorBase.__init_subclass__` scrubs	HOLDS	classes of that spelling: 0
+16	dev/governance/dimensions/D9.md	the zero-range-bounds fallback (a manual pin; a DHW block consuming the whole cap)	HOLDS	pinned var takes no fallback: free=[np.False_, np.True_]; carve-out removed
+16	dev/governance/dimensions/D9.md	(round 2's at `d5d8c4a`; see `dev/audit/README.md`)	HOLDS	d5d8c4a D9 *.py=['h8_single_scenario.py', 'h9_basin_coverage.py', 'j5_gil.py']; 757e164 has 0
+16	dev/governance/dimensions/D9.md	Every Pi statement scales its M1 number by `D9-criteria.md`'s F.	HOLDS	F is defined against the seat's host, not an M1: True (ambiguity: 'M1' could be read as step D9.M1)
+16	dev/governance/dimensions/D9.md	The two existing `sleep(0.002)` yields sit between L-BFGS starts and between the DHW and space stages	HOLDS	sleep(0.002) calls: 3
+17	dev/governance/dimensions/criteria/D10-criteria.md	The tier is the owner's and `manifest.json` already declares it;	HOLDS	manifest quality_scale=gold; page quotes owner asking platinum
+18	dev/governance/roles/COMMON.md	Your tree is an export of the baseline SHA named in your task	HOLDS	isolated dims get a git worktree: ['D0', 'D3', 'D9', 'D11', 'D13', 'D14', 'D15', 'D16']
+18	dev/governance/roles/COMMON.md	It has no `.git`.	HOLDS	worktrees have .git for 8 dims
+18	dev/governance/roles/COMMON.md	read GitHub (D11 excepted)	HOLDS	API_DIMS=['D11', 'D13']
+18	dev/governance/roles/COMMON.md	or GitHub (D11), record it under `exposure`.	HOLDS	API_DIMS=['D11', 'D13']
+18	dev/governance/roles/COMMON.md	an isolated worktree for that purpose (D3, D11, D16, and D0/D9 when instrumenting).	HOLDS	driver isolates ['D14', 'D15'] for production mutation; list omits them
+19	dev/governance/roles/designer.md	by step 17's rules and `tests/seam_map.json`	HOLDS	designer.md steps max 9; fixer.md has 17: True
+20	dev/governance/roles/fix-review.md	Any head move but our automatic merge of main voids the verdict.	HOLDS	we never merge a fork: True; a fork head's merge of main still carries: True
+21	dev/governance/roles/fixer.md	`docs/decisions/0011-app-authored-identity.md`	HOLDS	path absent
+21	dev/governance/roles/fixer.md	answers each line it prints from the D12 matrix check	HOLDS	d12/matrix-check hits in prepr, ci_predict, policy_lint: 0
+21	dev/governance/roles/fixer.md	a round's `D*/*.py` harnesses stay out of the tree	HOLDS	tracked round D*/ *.py at baseline: 1287
+21	dev/governance/roles/fixer.md	a method added outside that *class*, not file (`coordinator.py` holds several; `CoordinatorContext` additions), moves none of the first group.	NOT	mutants on a temp copy; class-measured rows (seam_cut_total, max_class_loc) moved: False; {'ctx_method_plain': "{'dead_methods': ('0', '1'), 'module_excess_loc': ('21504', '21507')}", 'ctx_method_writes_coord': "{'coordinator_attrs': ('132', '133'), 'coordinator_private_reach': ('0', '3'), 'dead_methods': ('0', '1'), 'module_excess_loc': ('21504', '21507')}"}
+22	dev/governance/roles/orchestrator.md	*a fixer who measures with a harness they wrote is measuring themselves*	HOLDS	quoted words absent from fix-review.md step 2
+22	dev/governance/roles/orchestrator.md	`docs/decisions/0010-merge-commits-on-main.md`	HOLDS	path absent
+22	dev/governance/roles/orchestrator.md	**Two standing seats do the routine work, never you inline**	HOLDS	RULINGS.md (2026-11-15) retires standing seats; line written 2026-11-11
+22	dev/governance/roles/orchestrator.md	ACCEPTs are built before the next round's finders, others refused with numbers.	HOLDS	triage also rules DEFER and LOG
+22	dev/governance/roles/orchestrator.md	**Dispatch a fix's reviewer when the fixer pushes**, not when CI settles	HOLDS	ruling: once CI green; bus.sh mints none while pending
+22	dev/governance/roles/orchestrator.md	**only the orchestrator moves the head**	HOLDS	fixer.md names three movers
+22	dev/governance/roles/orchestrator.md	`tools/audit/seat/merge_train.py batch` (tvofi, 2026-10-07), the only bypass:	HOLDS	ruling permits merge_pr.sh (gh pr merge)
+22	dev/governance/roles/orchestrator.md	**Any red check on the branch is answered in the body**	HOLDS	rule: only required-check reds owed
+22	dev/governance/roles/orchestrator.md	Take it only when `MODE: FULL` or `scope.run` names `tests/stress.py`	HOLDS	gate_lock.MACHINE_MEASURING=('tests/stress.py', 'tests/harness_headers.py')
+23	dev/governance/roles/standing.md	Read it with `tools/audit/seat/failure_logs.sh` or	HOLDS	failure_logs.sh lists completed failures only (queued/in_progress invisible): True
+25	docs/CONTRIBUTING.md	Each is content or `n/a: <reason>`, except `## Head`	HOLDS	licenceProblems('n/a: ...') -> 2 refusals rc=0
+25	docs/CONTRIBUTING.md	the push to `main` always runs the CodeQL analysis	HOLDS	docs-only push light=True legs={'actions': 'skip', 'javascript-typescript': 'skip', 'python': 'skip'}

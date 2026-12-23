@@ -1,0 +1,9 @@
+RESULT false_tank_headings=6 count
+RESULT null_separate_tank=0 count
+RESULT combi_store_is_the_dhw_store=1 bool
+Hot water tank
+  - Hot water temperature: not configured
+  - Hot water circulation pump: not configured
+RESULT thread_factor=1.000
+RESULT load1=8.19
+RESULT swapins=0

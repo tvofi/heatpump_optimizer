@@ -1,0 +1,11 @@
+  l drift_collapsed_without_drift no sensor drift in any series; settle power bumped by kW [-1.0, 1.0, -2.0, 2.0] publishes the drift text: {0.0: 'ok', -1.0: 'sensor drift collapsed into heat-loss', 1.0: 'sensor drift collapsed into heat-loss', -2.0: 'sensor drift
+  l probe_ran_long_interval 2 commands of 90 min = 3.0 h, published 'ceiling probe ran 2.0 h at 2.50 kW'
+  l sweep_held_count 60-min cycles: 3 distinct commands [1.0, 2.0, 2.5], published 'power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics'
+  l sweep_unit_minutes armed text='armed the power-response sweep: up to 6.2 kWh (5 levels of 30 minutes at the 2.5 kW band top); the metered energy follows in the draw diagnostics'; interval 60 min (option allows 10-120): each command lasts 60 min, com
+  l water_too_warm heating ceiling 40 C, no inlet temperature configured: band=5.0 K, published hold='the water is too warm for a sweep'
+RESULT false_sysid=5 count
+RESULT probes=5 count
+RESULT errored=0 count
+RESULT thread_factor=1.000
+RESULT load1=7.35
+RESULT swapins=0

@@ -1,0 +1,92 @@
+   ok    D5-ua dev/governance/dimensions/D5.md
+   ok    D12-ua dev/governance/dimensions/D12.md
+   ok    D4-population dev/governance/dimensions/D4.md
+   ok    D6-population dev/governance/dimensions/D6.md
+   ok    D12-population dev/governance/dimensions/D12.md
+   ok    D0-seedcells dev/governance/dimensions/D0.md
+   ok    D1-parsers dev/governance/dimensions/D1.md
+   ok    D3-universe dev/governance/dimensions/D3.md
+   ok    D3-cpu dev/governance/dimensions/D3.md
+   ok    D5-ledgerrepo dev/governance/dimensions/D5.md
+   ok    D7-presets dev/governance/dimensions/D7.md
+   ok    D7-buffer dev/governance/dimensions/D7.md
+   ok    D7-writeonce dev/governance/dimensions/D7.md
+   ok    D2-gate dev/governance/dimensions/D2.md
+   ok    D11-subject dev/governance/dimensions/D11.md
+   ok    D8-class dev/governance/dimensions/D8.md
+   ok    D9-yields dev/governance/dimensions/D9.md
+   ok    D9-round2 dev/governance/dimensions/D9.md
+   ok    D13-record dev/governance/dimensions/D13.md
+   ok    D13-cfr dev/governance/dimensions/D13.md
+   ok    D13-excl dev/governance/dimensions/D13.md
+   ok    D13-fetch dev/governance/dimensions/D13.md
+   ok    D13-invisible dev/governance/dimensions/D13.md
+   ok    D14-status dev/governance/dimensions/D14.md
+   ok    D15-cusum dev/governance/dimensions/D15.md
+   ok    D17-away dev/governance/dimensions/D17.md
+   ok    D10c-tier dev/governance/dimensions/criteria/D10-criteria.md
+   ok    COMMON-export dev/governance/roles/COMMON.md
+   ok    COMMON-nogit dev/governance/roles/COMMON.md
+   ok    COMMON-github dev/governance/roles/COMMON.md
+   ok    COMMON-exposure dev/governance/roles/COMMON.md
+   ok    COMMON-worktree dev/governance/roles/COMMON.md
+   ok    designer-17 dev/governance/roles/designer.md
+   ok    fixreview-fork dev/governance/roles/fix-review.md
+   ok    standing-read dev/governance/roles/standing.md
+   ok    fixer-0011 dev/governance/roles/fixer.md
+   ok    fixer-d12line dev/governance/roles/fixer.md
+   ok    fixer-harness dev/governance/roles/fixer.md
+   ok    fixer-class dev/governance/roles/fixer.md
+   ok    orch-quote dev/governance/roles/orchestrator.md
+   ok    orch-0010 dev/governance/roles/orchestrator.md
+   ok    orch-seats dev/governance/roles/orchestrator.md
+   ok    orch-verdicts dev/governance/roles/orchestrator.md
+   ok    orch-when dev/governance/roles/orchestrator.md
+   ok    orch-head dev/governance/roles/orchestrator.md
+   ok    orch-anyred dev/governance/roles/orchestrator.md
+   ok    orch-lease dev/governance/roles/orchestrator.md
+   ok    orch-merge dev/governance/roles/orchestrator.md
+   ok    contrib-body docs/CONTRIBUTING.md
+   ok    contrib-codeql docs/CONTRIBUTING.md
+   ok    plan-register dev/programme/plan-2026-09-open-issues.md
+   ok    plan-fixer dev/programme/plan-2026-09-open-issues.md
+   ok    plan-review dev/programme/plan-2026-09-open-issues.md
+   ok    plan-waveend dev/programme/plan-2026-09-open-issues.md
+   ok    plan-handover dev/programme/plan-2026-09-open-issues.md
+   ok    plan-standdown dev/programme/plan-2026-09-open-issues.md
+   ok    plan-wave4 dev/programme/plan-2026-09-open-issues.md
+   ok    plan-row dev/programme/plan-2026-09-open-issues.md
+   ok    plan-budgetraise dev/programme/plan-2026-09-open-issues.md
+   ok    plan-stamp dev/programme/plan-2026-09-open-issues.md
+   ok    plan-771 dev/programme/plan-2026-09-open-issues.md
+   ok    plan-303 dev/programme/plan-2026-09-open-issues.md
+RESULT false[dev/governance/dimensions/D0.md]=0 count
+RESULT false[dev/governance/dimensions/D1.md]=0 count
+RESULT false[dev/governance/dimensions/D11.md]=0 count
+RESULT false[dev/governance/dimensions/D12.md]=0 count
+RESULT false[dev/governance/dimensions/D13.md]=0 count
+RESULT false[dev/governance/dimensions/D14.md]=0 count
+RESULT false[dev/governance/dimensions/D15.md]=0 count
+RESULT false[dev/governance/dimensions/D17.md]=0 count
+RESULT false[dev/governance/dimensions/D2.md]=0 count
+RESULT false[dev/governance/dimensions/D3.md]=0 count
+RESULT false[dev/governance/dimensions/D4.md]=0 count
+RESULT false[dev/governance/dimensions/D5.md]=0 count
+RESULT false[dev/governance/dimensions/D6.md]=0 count
+RESULT false[dev/governance/dimensions/D7.md]=0 count
+RESULT false[dev/governance/dimensions/D8.md]=0 count
+RESULT false[dev/governance/dimensions/D9.md]=0 count
+RESULT false[dev/governance/dimensions/criteria/D10-criteria.md]=0 count
+RESULT false[dev/governance/roles/COMMON.md]=0 count
+RESULT false[dev/governance/roles/designer.md]=0 count
+RESULT false[dev/governance/roles/fix-review.md]=0 count
+RESULT false[dev/governance/roles/fixer.md]=0 count
+RESULT false[dev/governance/roles/orchestrator.md]=0 count
+RESULT false[dev/governance/roles/standing.md]=0 count
+RESULT false[dev/programme/plan-2026-09-open-issues.md]=0 count
+RESULT false[docs/CONTRIBUTING.md]=0 count
+RESULT false_total=0 count
+RESULT control_false=0 count
+RESULT thread_factor=1.000
+RESULT load1=8.55
+RESULT swapins=0

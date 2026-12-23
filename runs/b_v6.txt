@@ -1,0 +1,163 @@
+## h_comfort
+RESULT min_above_target: variants=['min_above_target', 'day_outside_band', 'night_outside_band'] band=22.0..23.0 room=21.50..22.32 below=35 above=0 of 97
+RESULT max_below_target: variants=['max_below_target'] band=17.0..20.0 room=17.75..20.01 below=0 above=0 of 97
+RESULT night_above_day: variants=['night_above_day'] band=17.0..23.0 room=17.89..21.00 below=0 above=0 of 97
+RESULT day_window_empty: variants=['day_window_empty'] band=17.0..23.0 room=18.56..21.00 below=0 above=0 of 97
+RESULT day_outside_band: variants=['day_outside_band'] band=17.0..23.0 room=20.74..23.00 below=0 above=0 of 97
+RESULT night_outside_band: variants=['night_above_day', 'night_outside_band'] band=17.0..23.0 room=20.74..23.01 below=0 above=0 of 97
+## h_de
+RESULT tibber_query: quarter query used first: session, token, tibber_query_body(TIBBER_PRICE_QUERY_QUARTER)
+RESULT max_temp_penalty: 1K under costs 12.0 vs 1K over 5.0 (weight 1); formula present at optimizer.py line 3879
+RESULT wood_quick_setup: derive() wood keys=['wood_furnace_enabled']
+RESULT fire_without_valve_plan: valve_mode=none plan_steps_changed_by_fire=5 steps0-7 0.00->0.00 kW-sum; forecast gates on valve=False
+RESULT dhwset_scale: tuya DHWSET=('r404', 1.0) ; modbus 404 tenths=True; scaled(50 raw,scale1)=None
+RESULT prefill_unreadable_already_set: mapped entity with value: suggestions when unset={'outdoor_temp_entity': 'sensor.t'} when already set={} (empty => unreadable error)
+RESULT prefill_options_empty_device: type=form step=modbus_prefill errors={} data_keys=[]
+RESULT open_loop_off_value: (level,target) heat=55 floor=35: [(0.5, 35.0), (3.0, 43.0), (6.0, 55.0)]
+RESULT low_limit_readers: _setpoint_limits_c callers=['_feedback_bounds', '_hold_floor_c', '_space_limit_c']; _feedback start-hold returns base unbounded=True
+RESULT circulation_room_rail: zone_temps reads [21.0] (params: ['state', 'two_zone']) run=(False, 'provably idle and warm; trimming pump losses')
+RESULT price_tiles_turn: turns: [None, 'deg', None, 'deg', None]
+RESULT fault_words: {'OK': None, 'normal': None, 'idle': None, 'running': None, 'heating': None, 'stopped': None, 'off': None, 'offline': None, 'disconnected': None, 'none': None, 'E5': 'E5'}
+RESULT elastic_window: defaults interval=7.0 min=5.0; selectors interval 1-30, min 1-14 => interval 14 min 5 allows 9 days early
+RESULT dso_rewrite: type=create_entry errors=None typed '00:00-06:00 = 0.01' stored '= 0.07'
+RESULT outage_threshold: guard: 'if self._outage_recovery_active(now) and not np.isfinite(threshold):'; recorded threshold 4.2 kW stays 4.2, inf -> 0.0
+RESULT internal_gains_pull: configured=0.3 start 3x, 500 zero-residual folds -> 0.900; 500 positive -> 0.900
+RESULT aperture_bounds: 0.3..2.0
+RESULT factory_reset_keeps: kept=['heat_pump_fault_entity', 'indoor_temp_entity', 'wood_tank_top_entity'] dropped=['heat_pump_fault_text_entities']; room_source store in _FACTORY_VOID=False
+RESULT solve_failures_on_lost_inputs: 4 cycles with price entity and weather entity missing: (_solve_failures, raised)=(0, ['UpdateFailed', 'UpdateFailed', 'UpdateFailed', 'UpdateFailed'])
+RESULT disinfection_refusal_vs_readback: accepted calls, switch keeps reading off: results=[(False, True), (False, True), (False, True), (False, True), (False, True), (False, True)] on_writes=2
+RESULT currency_label: HA currency EUR, feed SEK: field label currency=SEK
+RESULT lower_floor_page: ['entities'] group=['plant'] zone page keys include it=False
+RESULT boost_extend_all: extend all with no live block writes channels (); duration writes ('dhw', 'space')
+RESULT preset_radiator_mass: (emitter,house_mass,slab_mass) 100 m2 timber/slab: [('radiators', 7.5, 0.2), ('floor', 2.0, 10.0)]
+RESULT return_hold_and_boost: _as_target(return,35)=30.0 boost writes entity max -> 70.0
+RESULT backup_heater_interval: (backup heater on, interval space power): [(False, None), (True, None)]
+RESULT weather_only_lost: weather entity missing, prices good: ('solved', 0)
+RESULT backup_heater_interval2: (backup heater on, interval space power kW): [(False, 2.0), (True, None)]
+RESULT prefill_options_empty_device2: first page keys=['prefill_device', 'modbus_prefill_prefix', 'prefill_offer'] after empty submit keys=['after_save'] n=1
+RESULT max_temp_penalty_called: penalty term at 1 K under min 240.000 vs 1 K over max 100.000
+## h_flow
+RESULT hotwater_page create_entry None windows_stored 06:00-08:00 dhw_on False
+RESULT hotwater_page_null_nostored dhw_on True
+RESULT zones_upper_floor_heat_loss stored=True two_zone=False type=create_entry err=None
+RESULT zones_lower_floor_heat_loss stored=True two_zone=False type=create_entry err=None
+RESULT zones_upper_floor_area_ratio stored=True two_zone=False type=create_entry err=None
+RESULT zones_upper_floor_thermal_mass stored=True two_zone=True type=create_entry err=None
+RESULT fee_per_line_digit_then_time type=form errors={'grid_fee_rules': 'invalid_grid_fee_rules'} problem=invalid_grid_fee_rules
+RESULT fee_docs_example type=create_entry errors=None problem=None
+RESULT fee_two_lines_dayfirst type=create_entry errors=None problem=None
+RESULT fee_integer_then_time type=form errors={'grid_fee_rules': 'invalid_grid_fee_rules'} problem=invalid_grid_fee_rules
+RESULT two_tank zone_mode=off modelled=False
+RESULT two_tank zone_mode=auto modelled=False
+RESULT two_tank zone_mode=on modelled=True
+## h_misc
+RESULT s04 flow_curve_cop=False dhw_kwh 6.342 -> 7.243 steps_changed=13
+RESULT s04 predicted_cost 30.390 -> 31.546
+RESULT s07 max=50 disinfection=65.0 stated=65 written=[50] notice_left=False
+RESULT s07 max=55 disinfection=60.0 stated=60 written=[55] notice_left=False
+RESULT s07 max=70 disinfection=60.0 stated=60 written=[60] notice_left=False
+err OptimizationModeSensor 'OptimizationModeSensor' object has no attribute 'extra_state_attributes'
+err PredictedCostSensor 'PredictedCostSensor' object has no attribute 'extra_state_attributes'
+err BaselineCostSensor 'BaselineCostSensor' object has no attribute 'extra_state_attributes'
+err CurrentPriceSensor 'CurrentPriceSensor' object has no attribute 'extra_state_attributes'
+err CurrentCOPSensor 'CurrentCOPSensor' object has no attribute 'extra_state_attributes'
+err SlabTempSensor 'SlabTempSensor' object has no attribute 'extra_state_attributes'
+err NextOptimizationSensor 'NextOptimizationSensor' object has no attribute 'extra_state_attributes'
+err LastOptimizationSensor 'LastOptimizationSensor' object has no attribute 'extra_state_attributes'
+err ScheduleStepsSensor 'ScheduleStepsSensor' object has no attribute 'extra_state_attributes'
+err LowerFloorTempSensor 'LowerFloorTempSensor' object has no attribute 'extra_state_attributes'
+err FloorReturnTempSensor 'FloorReturnTempSensor' object has no attribute 'extra_state_attributes'
+err BufferTankTempSensor 'BufferTankTempSensor' object has no attribute 'extra_state_attributes'
+err ECL110DisplaceSensor 'ECL110DisplaceSensor' object has no attribute 'extra_state_attributes'
+RESULT s12 entities,errors,dhw_named,hits (68, 13, 8, [])
+RESULT s10 'Steuerung der Pumpenaufgabe' exact_label=False substring_of=[] cited_in=['heat_pump_mode_entity', 'heat_pump_mode_entity']
+RESULT s10 'Wärmepumpen-Betriebssteuerung' exact_label=False substring_of=[] cited_in=['frost_hold', 'space_setpoint_power_feedback']
+RESULT s10 'Model Restart Advisor' exact_label=False substring_of=[] cited_in=['description']
+RESULT s10 'schließt Warmwasser ein' exact_label=False substring_of=['Der COP-Sensor schließt Warmwasser ein', 'Der Wärmewert (Zähler oder Durchflusssensor) schließt Warmwasser ein'] cited_in=['heat_meter_sees_dhw', 'heat_pump_cop_sees_dhw', 'flow_meter_entity']
+RESULT s10 'Typ Verschiebung' exact_label=False substring_of=[] cited_in=['heat_curve_displace_entity']
+## h_narr
+RESULT calm_preheat_kwh=0.00 steps=0 first=[] last=[] wind_during=[] max_wind_after_last=None
+RESULT burst_then_calm_preheat_kwh=20.53 steps=14 first=[8] last=[27] wind_during=[12.0] max_wind_after_last=12.0
+    pre-heating 20.5 kWh before colder weather (20.55 SEK)
+RESULT nosun_solar_told=0.00 covered_at_most=0.00 steps=0
+RESULT sun0.15_solar_told=3.03 covered_at_most=1.20 steps=32
+    3.0 kWh covered by solar surplus (4.07 SEK)
+T preheat_weather da forvarmning med {kwh} kWh før koldere vejr ({cost} {currency})
+T preheat_weather de Vorheizen von {kwh} kWh vor kälterem Wetter ({cost} {currency})
+T preheat_weather en pre-heating {kwh} kWh before colder weather ({cost} {currency})
+T preheat_weather fi esilämmitys {kwh} kWh ennen kylmenevää säätä ({cost} {currency})
+T preheat_weather nb forvarming med {kwh} kWh før kaldere vær ({cost} {currency})
+T preheat_weather sv förvärmning med {kwh} kWh inför kallare väder ({cost} {currency})
+T solar_surplus da {kwh} kWh dækket af solcelleoverskud ({cost} {currency})
+T solar_surplus de {kwh} kWh durch Solarüberschuss gedeckt ({cost} {currency})
+T solar_surplus en {kwh} kWh covered by solar surplus ({cost} {currency})
+T solar_surplus fi {kwh} kWh katettu aurinkoylijäämällä ({cost} {currency})
+T solar_surplus nb {kwh} kWh dekket av solcelleoverskudd ({cost} {currency})
+T solar_surplus sv {kwh} kWh täckta av solöverskott ({cost} {currency})
+T room_floor da at løfte gulvet for et rum under sin måltemperatur kostede {kwh} kWh ({cost} {currency})
+T room_floor de das Anheben der Untergrenze für einen Raum unter seiner Zieltemperatur kostete {kwh} kWh ({cost} {currency})
+T room_floor en lifting the floor for a room below its target took {kwh} kWh ({cost} {currency})
+T room_floor fi lattian nosto huoneelle, jonka lämpötila oli tavoitetta alempi, kulutti {kwh} kWh ({cost} {currency})
+T room_floor nb å løfte gulvet for et rom under måltemperaturen tok {kwh} kWh ({cost} {currency})
+T room_floor sv att lyfta golvet för ett rum under sin måltemperatur tog {kwh} kWh ({cost} {currency})
+T idle_coasting da hviletilstand i {hours} h, over gulvet og kører på oplagret varme
+T idle_coasting de {hours} h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme
+T idle_coasting en idle for {hours} h, above the floor and coasting
+T idle_coasting fi lepotilassa {hours} h, alarajan yläpuolella ja lämpö riittää
+T idle_coasting nb hviler i {hours} h, over gulvet og går på lagret varme
+T idle_coasting sv viloläge i {hours} h, över golvet och i medgång
+T idle_fuse da hviletilstand i {hours} h, begrænset af sikringen
+T idle_fuse de {hours} h im Leerlauf, durch die Sicherung begrenzt
+T idle_fuse en idle for {hours} h, capped by the fuse
+T idle_fuse fi lepotilassa {hours} h, sulake rajoittaa
+T idle_fuse nb hviler i {hours} h, begrenset av sikringen
+T idle_fuse sv viloläge i {hours} h, begränsat av säkringen
+codes ['cheap_price', 'comfort_floor', 'dhw_preheat', 'dhw_ready', 'dhw_window', 'idle', 'idle_capacity', 'idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_silent_mode', 'idle_solar', 'legionella', 'manual_plan', 'preheat_weather', 'pump_mode', 'room_floor', 'scheduled', 'solar_surplus', 'terminal_value', 'untagged']
+## h_py
+RESULT worker_alive_rc_none: process worker exited rc=None: invalid load key, 'n'. ; worker then killed=True
+RESULT worker_fallback_counts_calls_and_cap: calls(n, result, solve, 'solving in this process' logged)=[(1, 'ok', 'in_process_ran', True), (2, 'ok', 'in_process_ran', True), (3, 'ok', 'in_process_ran', True), (4, 'UpdateFailed: The optimization worker failed for 4 consecutive cycles; the last plan stays in effect', 'NOT_run', True)]; no cycle counter involved: what-if path uses same _await_optimize=True
+RESULT tibber_recovered_on_entity: entity install log: ['Tibber prices recovered after 1 failed cycle(s)']
+RESULT weather_no_last_forecast: forecast_len_before_and_after=0 log=['No forecast data returned for weather.gone. Plans continue on the last forecast, marked stale.']
+RESULT weather_one_row: log=['Fetched 1 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)'] outage=0
+RESULT immersion_release_over_nameplate: nameplate=5.0: immersion_over(1.10x, commanded nameplate)=False (1.4x)=True (1.4x, no heat commanded)=False
+RESULT skip_reason_no_baseline: interval builder=None on first cycle (power readable, no hot water) returns '?'
+RESULT stale_plan_consumers: ['off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint, cooling=True)', 'off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True)']
+RESULT off_restore_pump_unreadable: circulation registers: eading, restored=_pump_restored, write_unread=True, unread_value=1.0, ) if entity_id else None off_restore.register_consumer(pump, restorer, stale=stale, cooling=cooling) | restore uses: key, restorer, reason)     value = None if restorer is None else next(         (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)     if restorer is not None and value is not None:         return await 
+RESULT buffer_cap_count: changed only if new_cap<cap: True; printed count is count_nonzero(refused>1e-9): True
+RESULT dhw_lp_second_pass: [('raise', 'call1', 3, ['DHW cost LP raised boom; using greedy planner']), ('raise', 'call2', 4, ['DHW cost LP raised boom; using greedy planner']), ('fail', 'call1', 3, ['DHW cost LP did not solve (nope); using greedy planner']), ('fail', 'call2', 4, ['DHW cost LP did not solve (nope); using greedy planner'])]; 'best' initial None: False
+RESULT factory_kept_reasons: reason strings read by nothing; DEFAULT_MAIN_FUSE_A=0; radiation read gated on source=False; default source=weather
+RESULT preset_warning_pages: [('off', 'thermal_model', 'warning_shown', 'named_fields_absent=0'), ('off', 'thermal_model_zones', 'warning_shown', 'named_fields_absent=4'), ('on', 'thermal_model', 'warning_shown', 'named_fields_absent=2'), ('on', 'thermal_model_zones', 'warning_shown', 'named_fields_absent=4')] languages={'en': True, 'sv': True, 'de': True, 'fi': True, 'nb': True, 'da': True}
+RESULT dhw_lp_second_pass_return: (linprog call that raises, planner returns, 'using greedy planner' logged)=[('fail_call1', ['None', 'plan'], True), ('fail_call2', ['plan', 'plan'], True)]
+RESULT skip_reason_first_cycle: _close_fabric_interval on first cycle -> None (no baseline, though nothing about hot water, heater or power)
+RESULT radiation_read_with_default_source: source=weather solar_radiation read=321.0
+## h_reload
+RESULT price_feed_stale_left=1
+RESULT pump_mode_unreadable_left=1
+RESULT dhw_legionella_off_step_left=1
+RESULT dhw_legionella_overdue_left=1
+RESULT dhw_legionella_mode_blocked_left=1
+RESULT dhw_disinfection_write_failed_left=1
+RESULT pump_mode_cooling_left=1
+RESULT pump_mode_cooling_kept_left=1
+RESULT pump_write_ignored_left=1
+RESULT solve_failures_left=0
+RESULT healthy_last_update_success True
+RESULT left_of_nine=9 count
+## h_timing
+RESULT off_at=1 plan=s minutes_to_on=29
+RESULT off_at=1 plan=- minutes_to_on=None
+RESULT off_at=8 plan=s minutes_to_on=22
+RESULT off_at=8 plan=- minutes_to_on=None
+RESULT off_at=17 plan=s minutes_to_on=13
+RESULT off_at=17 plan=- minutes_to_on=None
+RESULT nofault_off_at=8 minutes_to_on 22
+RESULT kept_cooling duty=off switch=True plan=s mode_writes=13 at=[0, 5, 10, 15]
+RESULT kept_cooling duty=off switch=False plan=s mode_writes=3 at=[0, 30, 60]
+RESULT kept_cooling duty=off switch=True plan=- mode_writes=3 at=[0, 30, 60]
+RESULT kept_cooling duty=observe switch=True plan=s mode_writes=13 at=[0, 5, 10, 15]
+RESULT kept_cooling duty=observe switch=False plan=s mode_writes=3 at=[0, 30, 60]
+RESULT kept_cooling duty=observe switch=True plan=- mode_writes=3 at=[0, 30, 60]
+RESULT kept_cooling duty=control switch=True plan=s mode_writes=13 at=[0, 5, 10, 15]
+RESULT kept_cooling duty=control switch=False plan=s mode_writes=3 at=[0, 30, 60]
+RESULT kept_cooling duty=control switch=True plan=- mode_writes=3 at=[0, 30, 60]
+RESULT null_no_cooling_circuit_off writes 0

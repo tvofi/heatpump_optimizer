@@ -1,0 +1,6 @@
+RESULT contradicted_texts=58 texts
+RESULT contradicted_finnish_only=12 texts
+RESULT ledger_false_or_stale_texts=67 texts
+RESULT thread_factor=1.00
+RESULT load1=8.56
+RESULT swapins=0

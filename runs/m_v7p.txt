@@ -1,0 +1,87 @@
+HOLDS 36db6eb3b3 L10 #2 The audit register stays `docs/audit-2026- | docs/audit-2026-09.md exists=False
+HOLDS e7cae009c5 L14 #3 **Session:** `tvofi-claude-web`, label `ow | dev/programme/plan-2026-09-open-issues.md says 'since 2026-09-06 it is also literally the runner': True
+HOLDS e0ffd79814 L24 #4 Five principles decide it, each a measured | numbered principles=6
+HOLDS 6f647e81e2 L150 #6 Updated as the program lands; each row na | 152 of 155 bullet rows name no release
+HOLDS 572e02b9f1 L150 #7 Where this record — the frozen table plus | docs/delivery exists=False
+HOLDS f64cfb720f L154 #8 A pull request now writes its row as `doc | docs/delivery exists=False
+HOLDS 4c814088ba L169 #9 | 1b half I | gate instruments, suite gap | roster W1-G10=['247', '248', '249', '250', '252']
+HOLDS c642074532 L177 #10 | UX | the UX programme: **34 items in f | .claude/workflows/wave-ux-groups.json exists=False
+HOLDS dfa14f5056 L345 #16 Spec/plan `docs/superpowers/{specs,plans | docs/superpowers exists=False
+HOLDS 2c08ceacdb L346 #17 Spec/plan `docs/superpowers/{specs,plans | docs/superpowers exists=False
+HOLDS 4d011170d7 L348 #18 Spec/plan `docs/superpowers/{specs,plans | docs/superpowers exists=False
+HOLDS 2acb6e0733 L354 #19 Roster: `.claude/workflows/wave-4-groups | .claude/workflows/wave-4-groups.json exists=False
+HOLDS 935212d298 L375 #20 Roster: `.claude/workflows/wave-5-groups | .claude/workflows/wave-5-groups.json exists=False
+HOLDS 289e79881b L409 #23 Its evidence is `tools/audit/round4/`; ` | tools/audit/round4/RESUME.md exists=False
+HOLDS 9bf370e02e L440 #25 ``` gh pr list --state merged --limit 30 | docs/plan-2026-09-open-issues.md exists=False
+HOLDS 6b626b60af L452 #26 **The scope boundary, stated so the chec | dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+HOLDS b430286bf7 L452 #27 Run that check rather than reading its a | dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+HOLDS 9e30b2741c L535 #41 **Re-measure, do not carry**: the shares | .claude/workflows/figure_census.mjs exists=False
+HOLDS 3f02e38e31 L705 #70 **The narrower true rule, which is what  | tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+HOLDS cb6e80e441 L705 #71 What makes this work is **one serialisin | tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+HOLDS b1e65d81fa L705 #72 `checkRecord` tests only that the number | tools/policy/policy_lint.mjs says 'speaksFor': True
+HOLDS b2d2079341 L705 #73 **That closes the window for the pull re | dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+HOLDS acad432466 L736 #88 **Why a disposition may precede its merg | tools/policy/policy_lint.mjs says 'speaksFor': True
+HOLDS 89be1699d0 L746 #89 - **A row is added by a branch that must | tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+HOLDS b6950c2e04 L746 #90 Two record pull requests open together s | tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+HOLDS cb6e80e441.1 L746 #91 What makes this work is **one serialis | tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+HOLDS b143e45c53 L749 #92 Any pull request merging without a row r | dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+HOLDS d7b0776dcf L755 #93 The trade is deliberate: a false row is  | dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+HOLDS ff93cf1119 L844 #103 - [#769](https://github.com/tvofi/heatp | PR 769 as merged: 'optimizer.py to zero', max_cc 48->50 in the same commit
+HOLDS 71b78834bf L844 #104 **The residual of 4 is refused by caps, | PR 769 as merged: 'optimizer.py to zero', max_cc 48->50 in the same commit
+HOLDS 4022117501 L845 #106 - [#770](https://github.com/tvofi/heatp | PR 770 merge subject: typing(#303 W5-G4): coordinator.py to zero -- #303's census reads 0, f
+HOLDS 10b44841bc L845 #107 W5-G3 and W5-G4 both flip to `done`. | roster at 770: G3=done G4=in-review
+HOLDS b9c8c7eeda L845 #108 **#303 stays open on the residual of 4* | PR 770 merge subject: typing(#303 W5-G4): coordinator.py to zero -- #303's census reads 0, f
+HOLDS 14fd96e73e L846 #109 - [#771](https://github.com/tvofi/heatp | rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+HOLDS e3962cfd79.1 L846 #110 The annotations were **paid for, not  | rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+HOLDS 25c2a1458e.1 L846 #111 One bug this branch wrote is in its o | rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+HOLDS 10b44841bc.1 L846 #112 W5-G3 and W5-G4 both flip to `done`. | rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+HOLDS b9c8c7eeda.1 L846 #113 **#303 stays open on the residual of  | rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+HOLDS a3be7f9114 L847 #114 W5-G10's `resume` flips to `done` (#771 | not done at 772: ['W5-G4', 'W5-G7', 'W5-G8']
+HOLDS d85f7fc0a5 L1105 #133 **How HACS eats an image, measured — t | hacs.json keys=['name', 'homeassistant', 'zip_release', 'filename']
+HOLDS 0041a8fbe5 L1115 #134 **The rewriter's lookahead `(?!.*?://) | absolute URL earlier on the line, link still rewritten: True
+HOLDS cd3a3f83b0 L1124 #136 Rule 3 is **not covered by the pin B1  | tests/entities.py says '_HACS_LINK.finditer': True
+HOLDS 1c1359a2a1 L1320 #140 They are **not** in the Delivery-statu | docs/delivery exists=False
+HOLDS 5b8b890703 L1320 #141 This section is the destination `deliv | item 5 has no re-check or grep
+HOLDS 4c2d5762bc L1327 #142 **No instrument reads this section, an | docs/delivery exists=False
+HOLDS ebf78db7d9 L1327 #143 Whether an instrument **should** read  | docs/HANDOVER.md exists=False
+HOLDS b3f850f654 L1607 #153 No wave owns this: UX lane F is the on | dev/programme/plan-2026-09-open-issues.md says '**B, C, D, E and F are all on': True
+HOLDS 1da26389a8 L1617 #154 - **Nothing measures a numbered list's | .claude/workflows/policy_lint.mjs exists=False
+HOLDS 312d641a87 L1617 #155 **A numbering check must not renumber* | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS b464dad256 L1780 #166 `web-fix-wave.js` reads `body.split('\ | .claude/workflows/web-fix-wave.js says 'verdict unreadable': True
+HOLDS 09eeb194ef L1851 #169 - **`docs/HANDOVER.md` cannot accept a | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS 28151c3330 L1851 #170 **Runway, re-derived at this head — an | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS 6350188ab9 L1851 #171 **Four** have a mechanical detector on | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS c45a238162 L1851 #172 A **fifth**, trap 8 (one CI runner is  | policy_lint_envmatrix.mjs exists
+HOLDS 2fd4610c79 L1851 #173 Two more that the same draft counted d | tools/audit/preflight.sh exists=False
+HOLDS 1053e2d513 L1851 #174 Splitting the traps into a second file | is_handover('docs/traps.md')=False
+HOLDS a5756f54aa L1917 #177 **The fix is not in any branch's hands | ci-autofix at the line's commit forbids hand-EMPTYING, nothing about restoring
+HOLDS acae6e8d90 L1986 #184 Second: **the mutation proof is execut | mutation kill files in tree: 128
+HOLDS 6473ba97c3 L1986 #185 Both are policy edits at zero cap head | (lines, cap)={'fix-review': (134, 140), 'fixer': (312, 315)}
+HOLDS 8ee9511ff8 L2024 #186 Unchanged from the repository's own pr | CLAUDE.md says 'an agent may approve a raise once no payment improving the architecture exists': True
+HOLDS f7a0a38d73 L2027 #187 These belong in `docs/HANDOVER.md` and | docs/HANDOVER.md exists=False
+HOLDS 3736246491 L2040 #188 Together those two rules mean the livi | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS f3abf3e1c2 L2040 #189 **Resolving this is owed work and need | handover: highest list number 7 (no 25-trap list), per-file caps []
+HOLDS 330fc72e5e L2040 #190 Until then, a session's durable findin | CLAUDE.md says 'dev/programme/HANDOVER.md': True
+HOLDS 0ccbdb78eb L2054 #191 - **Fixer** (`tools/audit/briefs/fixer | tools/audit/briefs/fixer.md exists=False
+HOLDS 9cc82d419d L2078 #192 A raise additionally **requires the re | CLAUDE.md says 'an agent may approve a raise once no payment improving the architecture exists': True
+HOLDS 289df67935 L2098 #193 - **Every fix PR body**: `Closes #N`,  | dev/programme/RULINGS.md says '#3394': True
+HOLDS 0f53525d8a L2103 #194 Every seat in this programme — orchest | .claude/workflows/audit-find.js says 'const BOXES': True
+NOT fb4d7962cd L2103 #195 `claude-web` (label `owner:claude-web` | CLAUDE.md says '`hpo-author` App': False
+HOLDS 623946266a L2109 #196 The orchestrator seat is this session' | dev/governance/roles/orchestrator.md says 'standing-merge.md': True
+HOLDS f15a2772e5 L2109 #197 Workers are Claude Code subagents: | .claude/workflows/audit-find.js says 'const BOXES': True
+HOLDS 20eacd853d L2123 #198 | stamp | scripted `stamp.py` via `web | .claude/workflows/web-stamp.js says "model: 'opus', effort: 'high', label: 'stamp'": True
+HOLDS 2e9aaf761d L2131 #199 **Fable 5.1 is deliberately routed now | rosters carry 19 fable tokens
+HOLDS e05cbffb6c L2135 #200 The tokens do not need editing. | rosters carry 19 fable tokens; web-fix-wave const RANK = { haiku: 0, sonnet: 1, opus: 2 }
+HOLDS 0da5c28cc4 L2144 #201 **An architectural reviewer on the sam | tools/audit/briefs/fix-review.md exists=False
+HOLDS bf7c945768 L2164 #202 - at most two agents run at once, and  | dev/governance/rules/gate-scoping.md says '`$HPO_HEAVY_SLOTS` (four)': True
+HOLDS 5f2d838dcc L2196 #204 **Never `--allow-red` to get a stamp o | dev/governance/roles/orchestrator.md says '`--allow-red` only when': True
+HOLDS 1cb476cb1b L2213 #205 | wave end | this file's Delivery stat | docs/audit-2026-09.md exists=False
+HOLDS 08af4eaa6a L2214 #206 | a merge that settles a decision, cor | docs/HANDOVER.md exists=False
+HOLDS 08b91c46bc L2215 #207 | stand-down | a #201 comment — runnin | dev/programme/RULINGS.md says '#3394': True
+HOLDS b32d7a8630 L2215 #208 Durable state is already in `docs/HAND | docs/HANDOVER.md exists=False
+HOLDS 0027f93799 L2217 #209 Wave 4 is `.claude/workflows/wave-4-gr | .claude/workflows/wave-4-groups.json exists=False
+HOLDS bf6b3144fc L2236 #210 Relative image paths, and alt text on  | README <img src='./a.png'> (relative) passes the pin: relative images are not forbidden
+HOLDS ac6b9c13af L2269 #211 **Figure generators live in `docs/img/ | make_model_figures.py appears in 3 closures
+HOLDS fb6b744f97 L2269 #212 Under `tools/` a generator is an orpha | tests/closure.py says '"tools/audit/",': True
+HOLDS f6c3ab3d09 L2275 #213 Its cause is the "first `(` of the mat | matched span ends at the LINK target: 'g)](LICENSE)'
+RESULT rows=213 {'NOT': 128, 'HOLDS': 85}

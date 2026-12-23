@@ -1,0 +1,5 @@
+custom_components/heatpump_optimizer/translations/sv.json {'-': 1228, 'true': 1784, 'unverifiable': 168, 'false': 70}
+RESULT sv.json_false=70 units
+RELEASE_NOTES.md {'true': 497, '-': 109, 'false': 7, 'unverifiable': 30}
+RESULT RELEASE_NOTES.md_false=7 units
+RESULT load1=13.43

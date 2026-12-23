@@ -1,0 +1,12 @@
+'Steuerung der Pumpenaufgabe' in ['config/step/user_sensors/data_description/heat_pump_mode_entity'] | label: True | meant 'Steuerung der Pumpenfunktion': True
+'Wärmepumpen-Betriebssteuerung' in ['options/step/entities/sections/indoor/data_description/frost_hold'] | label: True | meant 'Steuerung der Pumpenfunktion': True
+'Wärmepumpen-Betriebssteuerung' in ['options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback'] | label: True | meant 'Steuerung der Pumpenfunktion': True
+'Model Restart Advisor' in ['issues/accuracy_drift_rolled_back/description'] | label: True | meant 'Modellneustart-Ratgeber': True
+'schließt Warmwasser ein' in ['options/step/entities_metering/sections/compressor/data_description/flow_meter_entity'] | label: True | meant 'Der Wärmewert (Zähler oder Durchflusssensor) schließt Warmwasser ein': True
+'Typ Verschiebung' in ['options/step/heat_curve/data_description/heat_curve_displace_entity'] | label: True | meant 'Offset (0 ist neutral, flüchtig)': True
+RESULT cited_in_text=6 of 6 count
+RESULT cited_absent=0 count
+RESULT null_meant_absent=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.90 load
+RESULT swapins=0 count

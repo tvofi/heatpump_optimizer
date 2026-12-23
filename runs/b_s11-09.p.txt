@@ -1,0 +1,10 @@
+  l runopt_no_prices run_optimization_no_prices with e2 reason solve_failed: 'The optimization did not run for e1, e2: fewer than four electricity price steps were available'
+  l runopt_solve_failed_auth refused token: refresh error=tibber_auth_failed, solves run=0, reason=solve_failed, text="The optimization did not run for e1: the solve failed; the error is in the integration's log"
+  l simulate_no_plan_multi one='The what-if simulation could not run for e1: no plan exists yet, so there is nothing to compare against; wait for the first optimization to complete'; e2 failed on a solve error, text='The what-if simulation could not run for
+  l simulate_no_prices_multi e2 failed on a solve error, text='The what-if simulation could not run for e1, e2: fewer than four electricity price steps were available'
+RESULT false_services=4 count
+RESULT probes=5 count
+RESULT errored=0 count
+RESULT thread_factor=1.000
+RESULT load1=7.35
+RESULT swapins=0

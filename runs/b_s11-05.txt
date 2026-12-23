@@ -1,0 +1,7 @@
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+RESULT mode_writes=2 count
+RESULT perturbed_cooling_circuit=0 count
+RESULT thread_factor=1.000
+RESULT load1=7.14
+RESULT swapins=0

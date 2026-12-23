@@ -1,0 +1,59 @@
+  a fire_planning_needs_valve mixing_valve_mode='none' (not throttling): suppressing=True free-heat forecast=[0.58, 0.44, 0.29, 0.15] handed to the solve with no valve gate
+  a quick_path_prefill_without_device page 'device_prefill' shown with 0 qualifying heat pump devices in the install
+  a storing_window_turns_on_dhw entry with dhw_enabled=False (quick setup 'DHW tank' off) after keeping the window: windows=05:30-07:00 dhw planning=False
+  a wood_yes_records_settings created entry's wood keys after 'yes' = ['wood_furnace_enabled'] (no wood type/packing/efficiency)
+  b circulation_any_room source: rails get zone_temps(state) = [22.0] only; the room list is not passed
+  b margins_exact_error expected error 0.6 K, trust 0.5 -> margin 0.30 K; cap 0.8
+  b price_tiles_every_solve 6 solves 30 min apart: 2 priced no tile (cap tile held by its 6.0 h clock)
+  b room_source_rated_bound rated 0.5 kW, stored 30 kWh releasing 3 kW: forecast peak 2.96 kW
+  b thermal_only_setup page fields never asked at setup: ['compressor_modulation', 'cop_learning_enabled', 'heat_pump_cop_map', 'heat_pump_cop_map_includes_defrost', 'heat_pump_cop_partload_derate', 'heat_pump_max_outlet_temp']
+  b zone_value_arms_two_zone save one zone value in Automatic -> two-zone: {'upper_floor_heat_loss': False, 'lower_floor_heat_loss': False, 'upper_floor_thermal_mass': True, 'lower_floor_thermal_mass': True, 'inter_zone_heat_transfer': True}
+  c buffer_learns_when_set folds: no valve=1; with a throttling valve={'smart_write': 0, 'smart_read': 0, 'manual': 0}
+  c cap_breach_on_sensors the solve computes power_cap_breach_c=True; occurrences in entity modules/card: {'sensor.py': 0, 'binary_sensor.py': 0, 'climate.py': 0, 'payload.py': 0, 'narrative.py': 0, 'plan_slots.py': 0, 'www/heatpump-optimizer-card.js': 0}
+  c fault_text_any_other_recorded OK/normal/idle words healthy=[None, None, None, None]; other texts recorded={'heating': None, 'running': None, 'active': None, 'heat': None, 'stopped': None, 'none': None}
+  c feedback_off_inlet_plus_lift feedback off, inlet 30 lift 5: written per planned kW {1.0: 35.0, 3.0: 45.0, 5.0: 55.0} (inlet+lift=35)
+  c heat_split_by_mode mode seen: 2.0 of 4; combined/no entity with planned DHW->None; pump-own charge, plan space only, no tank probe->4.0 (tank rise 3 K->None)
+  c house_heat_replaces_delivery state change from a metered 12 kW house reading, by valve mode: {'none': 0.0, 'smart_write': 4.5181, 'smart_read': 4.5181, 'manual': 4.5181}
+  c low_limit_only_feedback feedback option off: frost-hold set-point with lower-limit sensor=33.0, without=5.0
+  d block_all_with_length single={'dhw': 120} all+duration60={'dhw': 60, 'space': 60} all+extend60 (nothing blocked)={} single+duration refused=True
+  d economy_never_below_15 (configured min, economy day floor, night floor)=[(19.0, 17.5, 17.0), (16.0, 15.0, 14.5), (14.0, 15.0, 14.5)]; selector min=(14, 25)
+  d elastic_day_or_two cheap price, 5.1 days since last: interval->(cycle planned, days early)={7: (True, 2), 14: (True, 9), 30: (True, 25)}; interval range=(1, 30)
+  d holiday_grammar_same 'Mo 06:00-07:00' accepted=True; Saturday as ordinary windows=[], as holiday windows=[(6.0, 7.0)]
+  d max_priced_like_min penalty 0.1/0.5/1 K below min=[1.5, 17.5, 60.0] above max=[0.25, 6.25, 25.0]
+  d observe_state_on_sensor_attributes DHW sensors tried=['DHWTemperatureSensor', 'DHWScheduleSensor', 'DHWHeatingCostSensor', 'DHWSetpointAdvisorSensor', 'DHWHeavyDaySensor']; with disinfection attr=[]; source: payload key named only in ['disinfection.py']
+  d recovery_bought_cheapest 30h left: floor 16.0; 9h left (est 8+1): floor 19.0 from step 0; recovery solve: 30.0 kWh in dear 00-06 vs 15.0 kWh in cheap 06-09
+  d setpoint_is_heating_target peak planned tank temp with setpoint 55/65 at 50 L/day = [55.0, 61.0] (min 45): charged to the need, not to the setpoint
+  d target_is_held mean planned room with target 19 / 23 (comfort temps 21) = [20.44, 20.72]
+  d toggle_until_turned_off override after return time passed=False; with no return time=True
+  e dso_edit_survives submitted rules '= 0.11' with product still selected, stored '= 0.07'
+  e outage_first_kw month with 6 kW peaks: threshold used during recovery = 6.0 kW (source: zeroed only when infinite)
+  e reset_fresh_state a full reset keeps the ['ledger', 'energy', 'peaks', 'mode'] state (savings history, energy totals, billed peaks, operation mode)
+  f house_mass_guidance radiator timber-on-slab 100 m2 preset: house_thermal_mass=7.5 (includes the 5.5 kWh/C heavy floor) slab_thermal_mass=0.2 (radiator water); crawlspace house_mass=2.0
+  f restore_all_learners restore returned True; DutySwitchLearner (feeds the plan via duty_switch.planner_fields) is in the snapshot payloads: False; left as it was after restore: True
+  f run_opt_pipeline horizon 24.0 h, button uses async_optimize_now, fetches prices+weather; BUT in comfort/boost/off the call order is ['solve', 'refresh'] and the refresh then adopts the fixed-mode action (source _async_update_data: True; off action
+  g blocked_days overdue by 1 h and by 25 h prints 'due ['1', '2'] day(s) ago' (rounded up)
+  g cooling_rewrite_every_5_min 14 one-minute ticks: gate calls=0; return_heating only via ['supply_write', 'cycle_pass'], i.e. the cycle (default 30 min)
+  g currency_labels HA=SEK, feed=NOK: money field units ['NOK/kWh', 'NOK/m³']
+  g dhw_setpoint_writes_at_least entity max 55, configured 60: page says 'at least 60', Fix writes 55
+  g fault_manual_off_within_minute 3 one-minute ticks after a manual off: supply writes=[]; arbiter pass returns on a pump read off: True
+  g lower_assign_page field 'Temperatursensor for nedre etasje' is on page(s) ['entities'] ('Sensorer og entiteter'), not on the zone page 'Tosonemodell'
+  g solve_count raised {'count': '3', 'last_success': '2026-12-23 21:13+00:00'}; at 15-min interval the 45-min-old plan is still acted on (stale only past 90 min), text says 'until recently acted on'
+  g solve_suspects lost price -> ['no_prices', 'no_prices', 'no_prices', 'no_prices']; lost weather swallowed; _solve_failures=0, so neither raises this notice
+  g switch_refused_call HA did not refuse (call returned), yet failed=True raises 'HA refused the call'
+  g switch_retried_every_update 6 updates in one boost -> 2 writes (ON_ATTEMPTS_PER_BOOST=2)
+  g worker_each_time 5 cycles -> 3 in-process solves, ['plan', 'plan', 'plan', 'UpdateFailed', 'UpdateFailed']
+  h ai_unavailable_while_others_exist capable entities=['ai_task.good'], chosen one refused -> assistant_ai_task_unavailable
+  h fee_tenths_per_currency HUF bound 500.0/kWh, a 20 HUF/kWh fee is accepted as normal=True; refusal shown says: ger på noen tideler per kWh, så en verdi av denne størrelsen er nesten alltid øre eller cent skrevet inn der hele HUF var ment — 25 i stedet for
+  h prefill_empty_device_in_options options flow, empty device: step=modbus_prefill keys=1 (prefix preview, not skipped); config flow step=finish_setup; same_text=True; title=Forhåndsutfyll fra en varmepumpeenhet
+  h reset_menu_not_applied_nothing_changed source: async_factory_reset takes and saves an undo snapshot before the unload; a full ring of 8 drops its oldest (2026-01-01T00:00:00+00:00 -> 2026-01-08T00:00:00+00:00) and the newest is the undo point
+  h reset_not_loaded_nothing_to_reset abort=factory_reset_not_loaded while the not-running entry still holds stored settings {'target_temperature': 23.5, 'max_temperature': 25.0} (learned stores live on disk)
+  j state_freeze_refused_unmodelled refused layout + manual control: freeze_reason=refused_unmodelled, availability_reason=manual
+  j state_not_below_configured configured 5 kW, measured 8 kW -> reason not_below_configured (agrees=False)
+  j state_preheat_weather only step 10 has 1.5x wind/rain loss: step9=cheap_price step10=preheat_weather; loss factor reads temperature=False (wind/precip only, source: _weather_loss_factors)
+  j state_solar_surplus draw 2.0 kW, surplus 0.01 kW -> reason solar_surplus
+RESULT false_text=53 count
+RESULT probes=54 count
+RESULT errored=0 count
+RESULT thread_factor=1.000
+RESULT load1=8.55
+RESULT swapins=0

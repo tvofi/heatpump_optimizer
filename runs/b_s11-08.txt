@@ -1,0 +1,13 @@
+  a package_compressor_sensor setup wizard (device pick only, no package) suggests sensor.pump_compressor_frequency, a name-matched device sensor
+  a wizard_capacity_register setup-wizard suggests 3.4 = 12/3.5 from a NAME-matched power sensor, not the pump's register: _eco); unit_capacity -> Pump Unit capacity (sensor.pump_unit_capacity)
+  a wizard_dhw_min_register setup-wizard suggests 44.0 from name-matched number 'DHW economic setpoint' state 44 (not register 0196H times 0.1)
+  a wizard_dhw_setpoint_register setup-wizard field suggests 50.0 from number.pump_dhwset state 50 (scale 1.0; no register 0194H, not times 0.1)
+  a wizard_legionella_register setup-wizard suggests 62.0 from name-matched number state 62 (not register 0195H times 0.1)
+  a wizard_night_mode_active_sensor setup wizard suggests switch.pump_night, the Tuya Night Mode control switch, not an 'active' sensor
+RESULT false_wizard=6 count
+RESULT probes=6 count
+RESULT errored=0 count
+RESULT null_package_registers_scaled=0 count
+RESULT thread_factor=1.000
+RESULT load1=7.21
+RESULT swapins=0

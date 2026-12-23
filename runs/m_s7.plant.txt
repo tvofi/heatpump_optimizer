@@ -1,0 +1,11 @@
+   open dev/governance/dimensions/D12.md
+   open dev/governance/dimensions/D16.md
+   open dev/governance/dimensions/D6.md
+   open dev/governance/dimensions/DX0.md
+   open dev/governance/roles/fixer.md
+   open dev/governance/roles/orchestrator.md
+RESULT files_closed=30 count
+RESULT files_open=6 count
+RESULT thread_factor=1.000
+RESULT load1=8.55
+RESULT swapins=0

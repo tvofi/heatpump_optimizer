@@ -1,0 +1,1270 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text. As for the earlier r12 judge refs, duplicates and refuted ids are not rows; they are listed here so the plan can account for every id. `describes` names the behaviour or file each standing text describes, so a fix is placed after the groups that change it.",
+ "verdicts": [
+  {
+   "id": "D6-s4-01",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-03",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-06",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-17",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-18",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-19",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-20",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-21",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-22",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-23",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-24",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-25",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-26",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-27",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-28",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-29",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-30",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-31",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-32",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-34",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-35",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-36",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-37",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-38",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-39",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-04",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-10",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-11",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-12",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-13",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-14",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-04",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-12",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-13",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-18",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-19",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-20",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-21",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-22",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-23",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-24",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-25",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s8-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s8-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s9-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s9-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s10-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-04",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "N-untranslated-splice"
+  },
+  {
+   "id": "D6-s11-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-09",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-10",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-12",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  }
+ ],
+ "duplicates": {
+  "D6-s5-11": [
+   4539
+  ],
+  "D6-s5-33": [
+   4542
+  ],
+  "D6-s6-09": [
+   4533
+  ],
+  "D6-s7-06": [
+   4538
+  ],
+  "D6-s7-08": [
+   4538
+  ],
+  "D6-s7-15": [
+   4538
+  ],
+  "D6-s7-17": [
+   4538
+  ],
+  "D6-s11-05": [
+   4533
+  ]
+ },
+ "refuted": [],
+ "carry": {
+  "D6-s4-01": "R12-TEXT-product-strings",
+  "D6-s5-01": "R12-TEXT-dev-docs",
+  "D6-s5-02": "R12-TEXT-dev-docs",
+  "D6-s5-03": "R12-TEXT-dev-docs",
+  "D6-s5-04": "R12-TEXT-dev-docs",
+  "D6-s5-05": "R12-TEXT-dev-docs",
+  "D6-s5-06": "R12-TEXT-dev-docs",
+  "D6-s5-07": "R12-TEXT-dev-docs",
+  "D6-s5-08": "R12-TEXT-dev-docs",
+  "D6-s5-09": "R12-TEXT-dev-docs",
+  "D6-s5-10": "R12-TEXT-dev-docs",
+  "D6-s5-12": "R12-TEXT-dev-docs",
+  "D6-s5-13": "R12-TEXT-dev-docs",
+  "D6-s5-14": "R12-TEXT-dev-docs",
+  "D6-s5-15": "R12-TEXT-dev-docs",
+  "D6-s5-16": "R12-TEXT-dev-docs",
+  "D6-s5-17": "R12-TEXT-dev-docs",
+  "D6-s5-18": "R12-TEXT-dev-docs",
+  "D6-s5-19": "R12-TEXT-dev-docs",
+  "D6-s5-20": "R12-TEXT-dev-docs",
+  "D6-s5-21": "R12-TEXT-dev-docs",
+  "D6-s5-22": "R12-TEXT-dev-docs",
+  "D6-s5-23": "R12-TEXT-dev-docs",
+  "D6-s5-24": "R12-TEXT-dev-docs",
+  "D6-s5-25": "dismissed: corrected at main",
+  "D6-s5-26": "R12-TEXT-dev-docs",
+  "D6-s5-27": "R12-TEXT-dev-docs",
+  "D6-s5-28": "R12-TEXT-dev-docs",
+  "D6-s5-29": "R12-TEXT-dev-docs",
+  "D6-s5-30": "R12-TEXT-dev-docs",
+  "D6-s5-31": "R12-TEXT-dev-docs",
+  "D6-s5-32": "dismissed: true at main",
+  "D6-s5-34": "R12-TEXT-dev-docs",
+  "D6-s5-35": "R12-TEXT-dev-docs",
+  "D6-s5-36": "R12-TEXT-dev-docs",
+  "D6-s5-37": "R12-TEXT-dev-docs",
+  "D6-s5-38": "R12-TEXT-dev-docs",
+  "D6-s5-39": "R12-TEXT-dev-docs",
+  "D6-s6-04": "R12-TEXT-product-strings",
+  "D6-s6-08": "R12-TEXT-product-strings",
+  "D6-s6-10": "R12-TEXT-product-strings",
+  "D6-s6-11": "R12-TEXT-product-strings",
+  "D6-s6-12": "R12-TEXT-product-strings",
+  "D6-s6-13": "R12-TEXT-product-strings",
+  "D6-s6-14": "R12-TEXT-product-strings",
+  "D6-s7-01": "R12-TEXT-dev-docs",
+  "D6-s7-02": "R12-TEXT-dev-docs",
+  "D6-s7-04": "dismissed: corrected at main",
+  "D6-s7-05": "R12-TEXT-dev-docs",
+  "D6-s7-07": "R12-TEXT-dev-docs",
+  "D6-s7-10": "R12-TEXT-dev-docs",
+  "D6-s7-11": "R12-TEXT-dev-docs",
+  "D6-s7-12": "R12-TEXT-dev-docs",
+  "D6-s7-13": "dismissed: corrected at main",
+  "D6-s7-14": "R12-TEXT-dev-docs",
+  "D6-s7-16": "R12-TEXT-dev-docs",
+  "D6-s7-18": "R12-TEXT-dev-docs",
+  "D6-s7-19": "R12-TEXT-dev-docs",
+  "D6-s7-20": "R12-TEXT-dev-docs",
+  "D6-s7-21": "R12-TEXT-dev-docs",
+  "D6-s7-22": "R12-TEXT-dev-docs",
+  "D6-s7-23": "R12-TEXT-dev-docs",
+  "D6-s7-24": "R12-TEXT-dev-docs",
+  "D6-s7-25": "R12-TEXT-docs-setup",
+  "D6-s8-01": "R12-TEXT-product-strings",
+  "D6-s8-02": "R12-TEXT-dev-docs",
+  "D6-s9-01": "R12-TEXT-product-strings",
+  "D6-s9-02": "R12-TEXT-docs-mechanics",
+  "D6-s10-01": "R12-TEXT-product-strings",
+  "D6-s11-04": "R12-SEAM-services-repairs-F",
+  "D6-s11-08": "R12-TEXT-product-strings",
+  "D6-s11-09": "R12-SEAM-services-repairs-F",
+  "D6-s11-10": "R12-SEAM-learners-sysid-F",
+  "D6-s11-11": "R12-TEXT-product-strings",
+  "D6-s11-12": "R12-TEXT-product-strings",
+  "D6-s11-13": "R12-TEXT-product-strings",
+  "D6-s11-14": "R12-TEXT-product-strings"
+ },
+ "describes": {
+  "D6-s4-01": [
+   "www/heatpump-optimizer-card.js",
+   "coordinator.py plan view",
+   "narrative.py",
+   "ledger.py",
+   "driving_grade.py",
+   "optimizer.py"
+  ],
+  "D6-s5-01": [
+   "tools/release/stamp.py",
+   "dev/audit/README.md",
+   ".github/workflows/pr-contract.yml"
+  ],
+  "D6-s5-02": [
+   "tests/run.sh",
+   ".github/workflows/tests.yml",
+   ".github/workflows/governance.yml",
+   ".claude/workflows/web-fix-wave.js"
+  ],
+  "D6-s5-03": [
+   "tools/policy/policy_lint.mjs",
+   "dev/programme/RULINGS.md",
+   "dev/governance/dimensions/D16.md",
+   "dev/audit/config/objective.json",
+   "tools/policy/brief_lint.mjs"
+  ],
+  "D6-s5-04": [
+   "dev/governance/config/policy_known_bad.json",
+   "dev/audit/config/rotation.json",
+   ".github/workflows/ci.yml",
+   "dev/governance/rules/delivery-status-tracking.md"
+  ],
+  "D6-s5-05": [
+   "tools/audit/seat/wt_sync.sh",
+   "tools/policy/budget_raise_gate.py",
+   "dev/governance/roles/standing-roster.md",
+   "tools/audit/seat/roster_edit.py",
+   "dev/programme/rosters/critical-path.json",
+   "tools/audit/seat/record_beat.py",
+   "tests/harness.py",
+   "tests/golden.py",
+   "tests/stress.py",
+   "tests/harness_headers.py",
+   "tests/gate_lock.py",
+   "tests/optimality.py",
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "D6-s5-06": [
+   "tools/policy/brief_lint.mjs",
+   "tests/entities.py"
+  ],
+  "D6-s5-07": [
+   "tests/env_drift.py",
+   "tests/open_meteo.py",
+   ".github/workflows/tests.yml"
+  ],
+  "D6-s5-08": [
+   "tests/env_drift.py (the claim-file merge driver)"
+  ],
+  "D6-s5-09": [
+   ".claude/settings.json hooks",
+   "the rule's own path globs"
+  ],
+  "D6-s5-10": [
+   "tools/pr/prepr.sh",
+   "tests/derive_closures.sh"
+  ],
+  "D6-s5-12": [
+   "RELEASE_NOTES.md",
+   "tests/features.py",
+   "tests/golden/claimed_drift.txt",
+   "dev/programme/rosters/wave-r11-groups.json",
+   "tools/audit/seat/closeout.py",
+   "tools/release/stamp.py",
+   "dev/programme/rosters/wave-r10-groups.json",
+   "CLAUDE.md",
+   ".claude/workflows/audit-find.js",
+   "dev/audit/README.md",
+   "dev/programme/RULINGS.md",
+   "dev/governance/roles/standing.md",
+   "dev/governance/roles/proposal-triage.md",
+   "tests/entities.py",
+   "tests/structure.py",
+   "tools/audit/seat/update_pr.sh",
+   "tools/ci/sweep_selftest.py",
+   "tools/audit/seat/prune_refs.py",
+   "tools/audit/seat/merge_pr.sh",
+   "tools/audit/seat/body_push.sh",
+   "dev/audit/harnesses/mutant_guard.py",
+   "tools/audit/seat/mutant_run.py",
+   "tools/audit/worktree_gc.sh",
+   ".github/workflows/ci.yml",
+   ".github/workflows/governance.yml",
+   "dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md",
+   "dev/audit/harnesses/r10_rca_setpoint_latch.py",
+   "tools/policy/policy_lint.mjs",
+   "/dev/audit/README.md",
+   ".github/dependabot.yml",
+   "tools/audit/seat/orchestrator_tick.py",
+   "tools/audit/seat/cloud_dispatch.py",
+   "tools/audit/seat/cloud_relay.sh",
+   "tools/audit/seat/train.sh",
+   "tools/audit/seat/review_packet.py",
+   "tools/audit/seat/merge_train.py",
+   "tools/audit/seat/ledger.py",
+   ".github/workflows/tests.yml"
+  ],
+  "D6-s5-13": [
+   "the budget-raise mandate (tools/policy/budget_raise_gate.py)"
+  ],
+  "D6-s5-14": [
+   "tests/features.py",
+   "custom_components/heatpump_optimizer/manifest.json",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   ".github/workflows/tests.yml",
+   "tests/dst_checks.py",
+   "tests/plan_view.py",
+   "hacs.json",
+   "tests/env_drift.py",
+   "tests/card.mjs",
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/strings.json",
+   "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/translations/sv.json",
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "tests/card_browser.mjs",
+   "tests/card_drift.mjs",
+   "tests/setup_qa_render.mjs"
+  ],
+  "D6-s5-15": [
+   "tools/audit/archscore/vector.py",
+   "tests/arch_score_head.py",
+   "tools/audit/archscore/metrics/layering.py",
+   "tools/audit/archscore/metrics/common.py",
+   "tests/structure_budgets.json"
+  ],
+  "D6-s5-16": [
+   "dev/audit/README.md",
+   "tools/audit/seat/handoff_push.sh",
+   "tools/audit/seat/bare_array.py",
+   "tools/audit/seat/update_pr.sh"
+  ],
+  "D6-s5-17": [
+   "tools/pr/app_push.sh"
+  ],
+  "D6-s5-18": [
+   "tools/audit/seat/beat_jobs.py",
+   "tools/audit/seat/selftest_absorb.py"
+  ],
+  "D6-s5-19": [
+   "tools/audit/seat/body_push.sh"
+  ],
+  "D6-s5-20": [
+   "tools/audit/seat/bus.sh",
+   "tools/audit/seat/cloud_relay.sh"
+  ],
+  "D6-s5-21": [
+   "tools/audit/seat/ci_probe.py"
+  ],
+  "D6-s5-22": [
+   "tools/audit/seat/cloud_dispatch.py"
+  ],
+  "D6-s5-23": [
+   "tools/audit/seat/cloud_relay.sh",
+   "tools/audit/seat/ledger.py"
+  ],
+  "D6-s5-24": [
+   "tools/audit/seat/handoff_push.sh"
+  ],
+  "D6-s5-25": [
+   "tools/audit/seat/head_ready.py",
+   "dev/programme/RULINGS.md"
+  ],
+  "D6-s5-26": [
+   "tools/audit/seat/hooks/git_identity.py"
+  ],
+  "D6-s5-27": [
+   "tools/audit/seat/merge_train.py",
+   "tools/audit/merge_fastpath.py"
+  ],
+  "D6-s5-28": [
+   "tools/audit/seat/mutant_run.py"
+  ],
+  "D6-s5-29": [
+   "tools/audit/seat/instruments/tick_loop.sh.md",
+   "tools/audit/seat/tick_loop.sh"
+  ],
+  "D6-s5-30": [
+   "tools/audit/seat/owner_only.py"
+  ],
+  "D6-s5-31": [
+   "tools/audit/seat/plan_page.py"
+  ],
+  "D6-s5-32": [
+   ".github/workflows/governance.yml"
+  ],
+  "D6-s5-34": [
+   "tools/audit/seat/review_carry.py",
+   "tools/audit/seat/cloud_relay.sh"
+  ],
+  "D6-s5-35": [
+   "tools/audit/seat/review_packet.py"
+  ],
+  "D6-s5-36": [
+   "tools/audit/seat/roster_lib.py"
+  ],
+  "D6-s5-37": [
+   "tools/audit/seat/scorecard.py"
+  ],
+  "D6-s5-38": [
+   "tools/audit/seat/tick_loop.sh",
+   "tools/audit/seat/cloud_relay.sh"
+  ],
+  "D6-s5-39": [
+   "dev/governance/roles/orchestrator.md",
+   "tools/audit/seat/beat_jobs.py"
+  ],
+  "D6-s6-04": [
+   "thermal_model.py marginal_cop (charge offset priors)",
+   "options text of the supply temperature sensor"
+  ],
+  "D6-s6-08": [
+   "pump_arbiter.py supply_tick",
+   "supply_hold.py return_heating"
+  ],
+  "D6-s6-10": [
+   "translations/de.json labels"
+  ],
+  "D6-s6-11": [
+   "narrative.py TEMPLATES"
+  ],
+  "D6-s6-12": [
+   "coordinator.py dhw_disinfection_switch block",
+   "sensor.py hot-water temperature sensor"
+  ],
+  "D6-s6-13": [
+   "config_flow.py",
+   "pump_schedule.py",
+   "coordinator.py",
+   "entry_config.py",
+   "pump_arbiter.py"
+  ],
+  "D6-s6-14": [
+   "coordinator.py",
+   "config_flow.py",
+   "dhw_planner.py",
+   "entry_config.py",
+   "off_restore.py",
+   "optimizer.py"
+  ],
+  "D6-s7-01": [
+   "tests/optimality.py"
+  ],
+  "D6-s7-02": [
+   "tools/audit/enumerate.py",
+   "custom_components/heatpump_optimizer/pump_signals.py"
+  ],
+  "D6-s7-04": [
+   "tools/audit/enumerate.py",
+   "thermal_model.py heat loss"
+  ],
+  "D6-s7-05": [
+   "tools/policy/policy_lint.mjs fetchWindow",
+   "dev/governance/config/cfr_exclusions.json"
+  ],
+  "D6-s7-07": [
+   "snapshots.py SnapshotRing.observe_bias",
+   "Cusum"
+  ],
+  "D6-s7-10": [
+   "tools/audit/enumerate.py",
+   "mutation sampling",
+   "the gate table"
+  ],
+  "D6-s7-11": [
+   "tools/audit/enumerate.py"
+  ],
+  "D6-s7-12": [
+   "tools/audit/enumerate.py",
+   "thermal_model.py heat_loss_kw_per_c"
+  ],
+  "D6-s7-13": [
+   "tools/audit/enumerate.py"
+  ],
+  "D6-s7-14": [
+   "thermal_model.py",
+   "optimizer.py terminal cost"
+  ],
+  "D6-s7-16": [
+   "optimizer.py GIL yields"
+  ],
+  "D6-s7-18": [
+   ".claude/workflows/audit-find.js"
+  ],
+  "D6-s7-19": [
+   "dev/governance/roles/fixer.md"
+  ],
+  "D6-s7-20": [
+   "dev/governance/decisions/0017"
+  ],
+  "D6-s7-21": [
+   "tools/pr/prepr.sh",
+   "tests/structure.py"
+  ],
+  "D6-s7-22": [
+   "dev/governance/roles/",
+   "dev/programme/RULINGS.md",
+   "tests/gate_lock.py"
+  ],
+  "D6-s7-23": [
+   "failure_logs.sh"
+  ],
+  "D6-s7-24": [
+   "the moved tools/ and dev/ paths"
+  ],
+  "D6-s7-25": [
+   "tools/policy/policy_lint.mjs licence section",
+   ".github/workflows (CodeQL on light pushes)"
+  ],
+  "D6-s8-01": [
+   "disinfection.py",
+   "currency.py",
+   "legionella.py",
+   "pump_arbiter.py",
+   "quiet_windows.py",
+   "assistant_flow.py",
+   "coordinator.py"
+  ],
+  "D6-s8-02": [
+   "tools/release/stamp.py",
+   "RELEASE_NOTES.md against the release tags"
+  ],
+  "D6-s9-01": [
+   "config_flow.py",
+   "currency.py",
+   "disinfection.py",
+   "entry_config.py",
+   "manual_plan.py",
+   "coordinator.py"
+  ],
+  "D6-s9-02": [
+   "currency.py figure_currency",
+   "docs/index.html"
+  ],
+  "D6-s10-01": [
+   "away.py",
+   "config_flow.py",
+   "pump_arbiter.py",
+   "coordinator.py",
+   "legionella.py",
+   "thermal_model.py"
+  ],
+  "D6-s11-04": [
+   "services.py handle_apply_topology",
+   "topology.py LAYOUTS"
+  ],
+  "D6-s11-08": [
+   "config_flow.py async_step_device_prefill",
+   "device_prefill.py"
+  ],
+  "D6-s11-09": [
+   "services.py run_optimization, simulate_plan and restore handlers"
+  ],
+  "D6-s11-10": [
+   "sysid.py SystemIdentification"
+  ],
+  "D6-s11-11": [
+   "thermal_model.py ThermalParameters.from_config"
+  ],
+  "D6-s11-12": [
+   "store.py DOMAINS"
+  ],
+  "D6-s11-13": [
+   "topology.py render_text_summary"
+  ],
+  "D6-s11-14": [
+   "config_flow.py",
+   "away.py",
+   "coordinator.py",
+   "entry_config.py",
+   "pump_arbiter.py"
+  ]
+ },
+ "behaviours": [
+  {
+   "id": "D6-s4-01/whatif-sign",
+   "severity": "medium",
+   "class": "P2",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/pv-surplus-cost",
+   "severity": "medium",
+   "class": "P2",
+   "carry": "Carry: R12-SEAM-money-settlement"
+  },
+  {
+   "id": "D6-s4-01/tank-minimum-null",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/lower-floor-percent",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/replay-partial-cost",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/unavailable-input-pill",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-inputs-freshness-F"
+  },
+  {
+   "id": "D6-s4-01/fuel-added-midmonth",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-money-settlement"
+  },
+  {
+   "id": "D6-s4-01/advisor-setpoint",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/cheap-hours-mean",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-money-scenario-hybrid-F"
+  },
+  {
+   "id": "D6-s4-01/fallback-pill",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/pins-dropped",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-modes"
+  },
+  {
+   "id": "D6-s4-01/unobservable-hidden",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/charging-state",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/history-one-failure",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/small-card-rows",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s6-13/cold-room-circulation",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-actuation-release-F"
+  },
+  {
+   "id": "D6-s10-01/start-hold-low-limit",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-actuation-feedback"
+  },
+  {
+   "id": "D6-s10-01/windows-without-planning",
+   "severity": "medium",
+   "carry": "Carry: R12-SEAM-config-flow-input"
+  },
+  {
+   "id": "D6-s11-14/duty-learner-not-restored",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-learners-admission-F"
+  },
+  {
+   "id": "D6-s11-14/refused-reset-undo",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-entry-config-F"
+  },
+  {
+   "id": "D6-s6-13/fault-text-reset",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-entry-config-F"
+  },
+  {
+   "id": "D6-s11-14/away-recovery-peak",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-modes"
+  },
+  {
+   "id": "D6-s9-01/expiry-clamped",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-modes"
+  },
+  {
+   "id": "D6-s8-01/auth-as-solve-failure",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  {
+   "id": "D6-s8-01/assistant-refused-only",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-config-validation"
+  },
+  {
+   "id": "D6-s6-14/circulation-restore",
+   "severity": "low",
+   "carry": "Carry: R12-SEAM-actuation-release-F"
+  },
+  {
+   "id": "D6-s6-13/dso-overwrites-edit",
+   "severity": "as the issue",
+   "carry": "Carry: #4440"
+  },
+  {
+   "id": "D6-s8-01/fee-rule-lines",
+   "severity": "as the issue",
+   "carry": "Carry: #4439"
+  },
+  {
+   "id": "D6-s9-01/cleared-field",
+   "severity": "as the issue",
+   "carry": "Carry: #4442"
+  },
+  {
+   "id": "D6-s10-01/economy-14",
+   "severity": "as the issue",
+   "carry": "Carry: #4430"
+  },
+  {
+   "id": "D6-s10-01/room-source-reset",
+   "severity": "as the issue",
+   "carry": "Carry: #4444"
+  }
+ ]
+}

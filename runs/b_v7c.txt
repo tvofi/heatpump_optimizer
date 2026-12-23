@@ -1,0 +1,2 @@
+['not self._snapshots_loaded', 'not changed', 'not self._snapshot_ring.alarmed', 'self._snapshot_ring.observe_bias( now, self._accuracy.temperature_bias(), healthy )']
+RESULT deciding_expressions=4 reading_a_cusum=0 reading_observe_bias=1

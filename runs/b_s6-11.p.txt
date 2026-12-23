@@ -1,0 +1,17 @@
+sv room_floor ok | att lyfta GRENS för ett rum under sin måltemperatur tog 2.0 kWh (3.00 SEK)
+sv idle_coasting ok | viloläge i 4.0 h, över GRENS och i medgång
+nb room_floor ok | å løfte GRENS for et rom under måltemperaturen tok 2.0 kWh (3.00 SEK)
+nb idle_coasting ok | hviler i 4.0 h, over GRENS og går på lagret varme
+da room_floor ok | at løfte GRENS for et rum under sin måltemperatur kostede 2.0 kWh (3.00 SEK)
+da idle_coasting ok | hviletilstand i 4.0 h, over GRENS og kører på oplagret varme
+fi room_floor ok | GRENS nosto huoneelle, jonka lämpötila oli tavoitetta alempi, kulutti 2.0 kWh (3.00 SEK)
+fi idle_coasting ok | lepotilassa 4.0 h, alarajan yläpuolella ja lämpö riittää
+en room_floor ok | lifting the floor for a room below its target took 2.0 kWh (3.00 SEK)
+en idle_coasting ok | idle for 4.0 h, above the floor and coasting
+de room_floor ok | das Anheben der Untergrenze für einen Raum unter seiner Zieltemperatur kostete 2.0 kWh (3.00 SEK)
+de idle_coasting ok | 4.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme
+RESULT physical_floor=0 templates
+RESULT null_en_de=0 templates
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.90 load
+RESULT swapins=0 count

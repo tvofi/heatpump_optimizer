@@ -1,0 +1,59 @@
+CONTRADICTED custom_components/heatpump_optimizer/coordinator.py#42f6f5f915 true False
+CONTRADICTED custom_components/heatpump_optimizer/coordinator.py#d4bcd29916 true False
+CONTRADICTED custom_components/heatpump_optimizer/entry_config.py#95bf2934c9 false True
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#7769421a9e true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#6224f15c76 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#8b5c0f5c6d true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#99a750ae81 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#6224f15c76.1 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#92f456df66 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#0410f2a45b true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#9d15c53f63 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#c6d70b7807 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#0c708a4cd0 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#df6c43a832 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#466e243b0f true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#466e243b0f.1 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#d44193a392 true False
+CONTRADICTED custom_components/heatpump_optimizer/translations/de.json#d5ab27b622 true False
+RESULT __init__.py:true=6 rows
+RESULT circulation.py:true=1 rows
+RESULT climate.py:true=2 rows
+RESULT config_flow.py:false=6 rows
+RESULT config_flow.py:true=47 rows
+RESULT coordinator.py:false=9 rows
+RESULT coordinator.py:true=148 rows
+RESULT de.json:false=88 rows
+RESULT de.json:stale=4 rows
+RESULT de.json:true=2898 rows
+RESULT de.json:unverifiable=35 rows
+RESULT dhw_planner.py:false=2 rows
+RESULT entry_config.py:false=2 rows
+RESULT entry_config.py:true=29 rows
+RESULT external_heat.py:true=7 rows
+RESULT fabric_learning.py:true=3 rows
+RESULT flow_meter.py:true=1 rows
+RESULT mixing_valve.py:true=3 rows
+RESULT narrative.py:false=20 rows
+RESULT narrative.py:true=108 rows
+RESULT off_restore.py:false=1 rows
+RESULT off_restore.py:true=8 rows
+RESULT optimizer.py:false=1 rows
+RESULT optimizer.py:true=16 rows
+RESULT pump_signals.py:true=4 rows
+RESULT refuted:config_flow.py=6 rows
+RESULT refuted:coordinator.py=11 rows
+RESULT refuted:de.json=107 rows
+RESULT refuted:dhw_planner.py=2 rows
+RESULT refuted:entry_config.py=1 rows
+RESULT refuted:narrative.py=20 rows
+RESULT refuted:off_restore.py=1 rows
+RESULT refuted:optimizer.py=1 rows
+RESULT refuted_total=149 rows
+RESULT claims=3449 rows
+RESULT distinct_checks=1789 count
+RESULT false_or_stale=133 rows
+RESULT contradicted=18 rows
+RESULT thread_factor=4.639 ratio
+RESULT load1=9.87 load
+RESULT swapins=0 count

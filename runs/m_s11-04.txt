@@ -1,0 +1,7 @@
+RESULT english_placeholders=21 count
+RESULT placeholders=21 count
+shown to a Norwegian user: Dette systemet kan ikke bruke oppsettet One tank behind a valve: det trenger a throttling mixing valve
+RESULT null_english_install=0 count
+RESULT thread_factor=1.000
+RESULT load1=9.04
+RESULT swapins=0

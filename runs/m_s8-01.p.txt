@@ -1,0 +1,5 @@
+turned true: ['fa157cfb46'] turned false: []
+RESULT false_part1=10 sentences
+RESULT false_part1_perturbed=9 sentences
+RESULT thread_factor=1.0
+RESULT load1=10.22

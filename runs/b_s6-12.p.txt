@@ -1,0 +1,15 @@
+RESULT entities_set_up=84 count
+RESULT payload_block_off={'entity_id': 'switch.pump_disinfect', 'mode': 'observe', 'state': False, 'turned_on_by_optimizer': False, 'write_failed': False, 'reverted': False} dict
+RESULT payload_block_on={'entity_id': 'switch.pump_disinfect', 'mode': 'observe', 'state': True, 'turned_on_by_optimizer': False, 'write_failed': False, 'reverted': False} dict
+RESULT null_control_payload_keys_changed=2 keys ['dhw_disinfection_switch', 'solve_time_ms']
+RESULT same_input_noise=1 entities ['sensor.test_entry_optimization_status']
+RESULT entities_changing_on_flip=1 entities ['sensor.test_entry_dhw_temperature']
+RESULT entities_containing_switch_block=1 entities ['sensor.test_entry_dhw_temperature']
+RESULT partial_entities_naming_switch_id_healthy=3 entities ['sensor.test_entry_dhw_heating_plan', 'sensor.test_entry_dhw_temperature', 'sensor.test_entry_space_heating_plan']
+RESULT partial_entities_naming_switch_when_unavailable=4 entities ['binary_sensor.test_entry_input_health', 'sensor.test_entry_dhw_heating_plan', 'sensor.test_entry_dhw_temperature', 'sensor.test_entry_space_heating_plan']
+RESULT issues_on=0 count
+RESULT partial_diagnostics_download_has_block=0 bool
+RESULT card_reads_switch_block=0 occurrences
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.15 load
+RESULT swapins=0 count

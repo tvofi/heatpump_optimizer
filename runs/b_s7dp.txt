@@ -1,0 +1,25 @@
+RESULT dev/governance/dimensions/D5.md base=2 edit=ERR:REFUSE D5-ua: its claim is not a unit of dev/governance/dimensions/D5.md fact=ERR:AttributeError: module 'text_ledger' has no attribute 'prose_units' blanked=1
+RESULT dev/governance/dimensions/D12.md base=2 edit=ERR:REFUSE D12-ua: its claim is not a unit of dev/governance/dimensions/D12.md fact=1 blanked=1
+RESULT dev/governance/dimensions/D4.md base=1 edit=ERR:REFUSE D4-population: its claim is not a unit of dev/governance/dimensions/D4.md fact=0 blanked=1
+RESULT dev/governance/dimensions/D6.md base=1 edit=ERR:REFUSE D6-population: its claim is not a unit of dev/governance/dimensions/D6.md fact=0 blanked=1
+RESULT dev/governance/dimensions/D0.md base=1 edit=ERR:REFUSE D0-seedcells: its claim is not a unit of dev/governance/dimensions/D0.md fact=0 blanked=1
+RESULT dev/governance/dimensions/D1.md base=1 edit=ERR:REFUSE D1-parsers: its claim is not a unit of dev/governance/dimensions/D1.md fact=0 blanked=1
+RESULT dev/governance/dimensions/D3.md base=2 edit=ERR:REFUSE D3-universe: its claim is not a unit of dev/governance/dimensions/D3.md fact=0 blanked=2
+RESULT dev/governance/dimensions/D7.md base=3 edit=ERR:REFUSE D7-presets: its claim is not a unit of dev/governance/dimensions/D7.md fact=nofiles blanked=0
+RESULT dev/governance/dimensions/D2.md base=1 edit=ERR:REFUSE D2-gate: its claim is not a unit of dev/governance/dimensions/D2.md fact=nofiles blanked=0
+RESULT dev/governance/dimensions/D11.md base=1 edit=ERR:REFUSE D11-subject: its claim is not a unit of dev/governance/dimensions/D11.md fact=0 blanked=1
+RESULT dev/governance/dimensions/D8.md base=1 edit=ERR:REFUSE D8-class: its claim is not a unit of dev/governance/dimensions/D8.md fact=nofiles blanked=0
+RESULT dev/governance/dimensions/D9.md base=2 edit=ERR:REFUSE D9-yields: its claim is not a unit of dev/governance/dimensions/D9.md fact=1 blanked=1
+RESULT dev/governance/dimensions/D13.md base=ERR:FileNotFoundError: [Errno 2] No such file or directory: 'dev/audit/rounds/round4/D11/dora_ edit=ERR:REFUSE D13-record: its claim is not a unit of dev/governance/dimensions/D13.md fact=ERR:FileNotFoundError: [Errno 2] No such file or directory: 'dev/audit/rounds/round4/D11/dora_ blanked=2
+RESULT dev/governance/dimensions/D14.md base=1 edit=ERR:REFUSE D14-status: its claim is not a unit of dev/governance/dimensions/D14.md fact=nofiles blanked=0
+RESULT dev/governance/dimensions/D15.md base=1 edit=ERR:REFUSE D15-cusum: its claim is not a unit of dev/governance/dimensions/D15.md fact=nofiles blanked=0
+RESULT dev/governance/dimensions/D17.md base=1 edit=ERR:REFUSE D17-away: its claim is not a unit of dev/governance/dimensions/D17.md fact=1 blanked=1
+RESULT dev/governance/dimensions/criteria/D10-criteria.md base=1 edit=ERR:REFUSE D10c-tier: its claim is not a unit of dev/governance/dimensions/criteria/D10-criter fact=nofiles blanked=0
+RESULT dev/governance/roles/COMMON.md base=5 edit=ERR:REFUSE COMMON-export: its claim is not a unit of dev/governance/roles/COMMON.md fact=3 blanked=1
+RESULT dev/governance/roles/designer.md base=1 edit=ERR:REFUSE designer-17: its claim is not a unit of dev/governance/roles/designer.md fact=nofiles blanked=0
+RESULT dev/governance/roles/fix-review.md base=1 edit=ERR:REFUSE fixreview-fork: its claim is not a unit of dev/governance/roles/fix-review.md fact=nofiles blanked=0
+RESULT dev/governance/roles/standing.md base=1 edit=ERR:REFUSE standing-read: its claim is not a unit of dev/governance/roles/standing.md fact=0 blanked=1
+RESULT dev/governance/roles/fixer.md base=4 edit=ERR:REFUSE fixer-0011: its claim is not a unit of dev/governance/roles/fixer.md fact=3 blanked=4
+RESULT dev/governance/roles/orchestrator.md base=9 edit=ERR:REFUSE orch-quote: its claim is not a unit of dev/governance/roles/orchestrator.md fact=4 blanked=6
+RESULT docs/CONTRIBUTING.md base=2 edit=ERR:REFUSE contrib-body: its claim is not a unit of docs/CONTRIBUTING.md fact=1 blanked=2
+RESULT dev/programme/plan-2026-09-open-issues.md base=12 edit=ERR:REFUSE plan-register: its claim is not a unit of dev/programme/plan-2026-09-open-issues.md fact=10 blanked=2

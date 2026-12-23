@@ -1,0 +1,17 @@
+sv room_floor PHYSICAL FLOOR | att lyfta golvet för ett rum under sin måltemperatur tog 2.0 kWh (3.00 SEK)
+sv idle_coasting PHYSICAL FLOOR | viloläge i 4.0 h, över golvet och i medgång
+nb room_floor PHYSICAL FLOOR | å løfte gulvet for et rom under måltemperaturen tok 2.0 kWh (3.00 SEK)
+nb idle_coasting PHYSICAL FLOOR | hviler i 4.0 h, over gulvet og går på lagret varme
+da room_floor PHYSICAL FLOOR | at løfte gulvet for et rum under sin måltemperatur kostede 2.0 kWh (3.00 SEK)
+da idle_coasting PHYSICAL FLOOR | hviletilstand i 4.0 h, over gulvet og kører på oplagret varme
+fi room_floor PHYSICAL FLOOR | lattian nosto huoneelle, jonka lämpötila oli tavoitetta alempi, kulutti 2.0 kWh (3.00 SEK)
+fi idle_coasting ok | lepotilassa 4.0 h, alarajan yläpuolella ja lämpö riittää
+en room_floor ok | lifting the floor for a room below its target took 2.0 kWh (3.00 SEK)
+en idle_coasting ok | idle for 4.0 h, above the floor and coasting
+de room_floor ok | das Anheben der Untergrenze für einen Raum unter seiner Zieltemperatur kostete 2.0 kWh (3.00 SEK)
+de idle_coasting ok | 4.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme
+RESULT physical_floor=7 templates
+RESULT null_en_de=0 templates
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.78 load
+RESULT swapins=0 count

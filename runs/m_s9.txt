@@ -1,0 +1,36 @@
+FALSE da economy_floor: night floor: text says '>= 15.0', code gives 14.5
+FALSE da max_priced_like_min: penalty 1 K under / 1 K over: text says 1.0, code gives 2.4
+FALSE da two_tank_needs_two_zones: two_tank_modelled with probe+valve, one zone: text says True, code gives False
+Could not turn_on the disinfection switch switch.d: refused
+Could not turn_on the disinfection switch switch.d: refused
+FALSE da disinfection_retry: turn_on writes over 6 updates: text says 6, code gives 2
+The disinfection switch switch.d did not read back on after turn_on
+FALSE da disinfection_not_refused: failed after an accepted call: text says False, code gives True
+FALSE da money_label: money-field currency, instance DKK, feed EUR: text says 'DKK', code gives 'EUR'
+FALSE da freq_reporter: reported Hz ({entity}=number.f reads 50): text says 50.0, code gives 80.0
+FALSE da expiry_cap: override ends, hours ahead, asked 40: text says 40.0, code gives 20.0
+FALSE da night_above_day_in_band: targets outside the band when ['night_above_day'] is raised: text says True, code gives False
+FALSE da coupling_other_layout: tank_coupling accepted on another layout (limit unstated): text says True, code gives False
+FALSE da legionella_retry: retry hours without a tank sensor: text says 24.0, code gives 168.0
+FALSE da rated_is_no_bound: stored forecast peak kW, rated 2.0: text says '<= 2.0', code gives 4.9
+FALSE da flow_lift: lift K, configured 2.0, pump start hysteresis 6.0: text says 2.0, code gives 6.0
+FALSE da sysid_needs_power_not_flow: armed with a power meter and no water-flow meter: text says False, code gives True
+FALSE da prefill_scale: device pre-fill scale: text says 0.1, code gives 1.0
+FALSE da tibber_resolution: first Tibber query: text says 'hourly', code gives 'quarter-hourly'
+FALSE da restart_wait: ON written 1 min after a hand switch-off (minimum pause 10 min): text says True, code gives None
+FALSE da modelled_series_name: Danish series name on the card: text says 'Nederste etage (modelleret)', code gives 'Underetage (modelleret)'
+FALSE da reset_keeps_entities: assigned entities a settings reset drops: text says [], code gives ['heat_pump_fault_text_entities']
+FALSE da dso_edits_kept: peak_tariff_window_minutes after an edit and a save (ellevio_villa_effekt_2026): text says 61, code gives 60
+FALSE da margin_scaled: floor raise K, expected error 0.4 and trust 0.75: text says 0.4, code gives 0.1
+FALSE html page_currency: money-field currency, instance DKK, feed EUR: text says 'DKK', code gives 'EUR'
+FALSE html heavy_day_after_one: heavy-day sensor available after 1 occurrence: text says False, code gives True
+FALSE html snapshot_coverage: learned stores absent from the weekly snapshot: text says [], code gives ['duty_switch']
+FALSE html mqtt_payload: payloads on the offset topic: text says 'on/off and shift', code gives ['3']
+FALSE html recovery_ignores_price: comfort target 12 h before return (recovery starts 5 h before, price inputs []): text says 21.0, code gives 16.0
+FALSE html automation_examples: entities and services not created here: text says [], code gives ['notify.mobile_app_phone', 'notify.persistent_notification', 'switch.ev_charger']
+RESULT probes_run=27 count
+RESULT da_false_rows=21 count
+RESULT html_false_rows=6 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.87 load
+RESULT swapins=0 count

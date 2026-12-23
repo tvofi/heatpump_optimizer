@@ -1,0 +1,2295 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D6"
+ ],
+ "job": "judge-d5d6-late-b",
+ "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "main": "6f5190171170a8d1baa83fdc7af25b21aa07b300",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "verify": {
+   "D6": "adcd13e8ca7a85a730946e2daa8b6a8b998bd084"
+  },
+  "gaps": "743b33fa1c05355412c31b0fedde20507d366e67",
+  "find": {
+   "D6-s4": "eb23ab5c372be7bda4d3f82e743648827ca485d1",
+   "D6-s5": "ea9d5a4884a682a0896ce67a612c970228ecef01",
+   "D6-s6": "dcba24530538f5faef67e741193199dbe0d9e8bf",
+   "D6-s7": "4f57f5763ea0c8b21ee2b76e5a562257fdace40b",
+   "D6-s8": "5199fbd7e800acfd2aa62351b9e41b1fcfd7e520",
+   "D6-s9": "3a0997aa7b4a96292b9a79374d61031fa30231d3",
+   "D6-s10": "0df41ea800a084646d1b4a31cb7420a075093cb8",
+   "D6-s11": "1d903ae03197a70cb84fb8bff22a15b406c84a16"
+  }
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 49,
+  "weakened": 24,
+  "baseline-only": 4,
+  "duplicate": 8,
+  "refuted": 0,
+  "void": 0,
+  "unreproduced": 0
+ },
+ "method": {
+  "trees": "each finder harness ran at the baseline and at main, with only the round files laid over the tree",
+  "own_perturbation": "s5's own switch cannot fail, so harness/docpert.py edits a sentence on disk and blanks the files read: 39 of 39 documents move. s7: 62 of 62 claims fall by one when corrected alone (harness/fixeach.py)",
+  "sentences": "no sampling: every harness was run for every finding. Truth per sentence is the verifier's own check, run again here in both trees with the recorded verdicts; I read every s5 sentence with its evidence. For s4, s6 and s8 to s11 I read the claims, the votes and the results, not each sentence",
+  "box": "4 CPUs, load1 0.9 to 13",
+  "thread_factor": "1.00 for the single-process harnesses; 1.03 to 6.1 for run_probes.py and run_ledger.py, which start processes. They count and time nothing, so it is accepted",
+  "dedup": "against the full text of the named D6 issues and the first 900 characters of all 340 open issues from #4363, read by delegated workers; the eight full duplicates were checked against the issue text"
+ },
+ "not_done": [
+  "One of the 86 false rows in the plan file ledger (fb4d7962cd) reads true at main because CLAUDE.md changed; I did not match it to one of the 12 claims of D6-s7-24.",
+  "A verifier script committed the tree onto the detached heads of my two scratch worktrees. The files did not change, nothing was pushed, and both heads were reset.",
+  "partial_overlap names the issues; which sentences they share was read by a worker and not checked again.",
+  "Rows that are true at the baseline and read false at main (15 German, 2 coordinator.py) were not examined.",
+  "The Finnish verifier script was not repeated: it needs an argument I did not give. The finder harness was.",
+  "The mixed-sign range was fed to the card; that production sends one rests on the verifier's run (+3.04 and -18.24)."
+ ],
+ "findings": {
+  "D6-s4-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(medium); judge: 107 card texts by the harness; 102 count; votes: D6 verifier: weaken (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (medium)",
+   "my_number": "107 card texts by the harness; 102 count",
+   "perturbation": "tank minimum null-safe and one Swedish label swapped: 107 -> 105",
+   "null_control": "control_misleads = 0",
+   "at_main": "106 at main: the circulation pump row is fixed",
+   "describes": [
+    "www/heatpump-optimizer-card.js",
+    "coordinator.py plan view",
+    "narrative.py",
+    "ledger.py",
+    "driving_grade.py",
+    "optimizer.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The five others are fair generalisations. It stays medium for the card behaviour listed apart; the text rows alone are low.",
+   "partial_overlap": [
+    4527,
+    4544
+   ]
+  },
+  "D6-s5-01": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 10 counted by the finder's harness; 10 of 10 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "10 counted by the finder's harness; 10 of 10 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 10 -> 9; the files the deciding commands read blanked, 10 -> 6. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 10; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/release/stamp.py",
+    "dev/audit/README.md",
+    ".github/workflows/pr-contract.yml"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-02": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 2 counted by the finder's harness; 1 of 2 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "2 counted by the finder's harness; 1 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 0; the files the deciding commands read blanked, 2 -> 1. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tests/run.sh",
+    ".github/workflows/tests.yml",
+    ".github/workflows/governance.yml",
+    ".claude/workflows/web-fix-wave.js"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "1 of 2 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-03": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 6 counted by the finder's harness; 5 of 6 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "6 counted by the finder's harness; 5 of 6 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 6 -> 5; the files the deciding commands read blanked, 6 -> 2. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "two of the five were rewritten in CLAUDE.md at main and still say the same thing; all five still hold",
+   "describes": [
+    "tools/policy/policy_lint.mjs",
+    "dev/programme/RULINGS.md",
+    "dev/governance/dimensions/D16.md",
+    "dev/audit/config/objective.json",
+    "tools/policy/brief_lint.mjs"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "5 of 6 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-04": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 8 counted by the finder's harness; 8 of 8 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "8 counted by the finder's harness; 8 of 8 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 8 -> 7; the files the deciding commands read blanked, 8 -> 6. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 8; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "dev/governance/config/policy_known_bad.json",
+    "dev/audit/config/rotation.json",
+    ".github/workflows/ci.yml",
+    "dev/governance/rules/delivery-status-tracking.md"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-05": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 13 counted by the finder's harness; 13 of 13 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "13 counted by the finder's harness; 13 of 13 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 13 -> 12; the files the deciding commands read blanked, 13 -> 2. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 13; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/wt_sync.sh",
+    "tools/policy/budget_raise_gate.py",
+    "dev/governance/roles/standing-roster.md",
+    "tools/audit/seat/roster_edit.py",
+    "dev/programme/rosters/critical-path.json",
+    "tools/audit/seat/record_beat.py",
+    "tests/harness.py",
+    "tests/golden.py",
+    "tests/stress.py",
+    "tests/harness_headers.py",
+    "tests/gate_lock.py",
+    "tests/optimality.py",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-06": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 7 counted by the finder's harness; 6 of 7 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "7 counted by the finder's harness; 6 of 7 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 7 -> 6; the files the deciding commands read blanked, 7 -> 1. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 6; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/policy/brief_lint.mjs",
+    "tests/entities.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "6 of 7 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-07": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 3 counted by the finder's harness; 3 of 3 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "3 counted by the finder's harness; 3 of 3 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 3 -> 2; the files the deciding commands read blanked, 3 -> 1. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 3; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tests/env_drift.py",
+    "tests/open_meteo.py",
+    ".github/workflows/tests.yml"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-08": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tests/env_drift.py (the claim-file merge driver)"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-09": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    ".claude/settings.json hooks",
+    "the rule's own path globs"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-10": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/pr/prepr.sh",
+    "tests/derive_closures.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s5-11": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4539; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "the rule's own path globs (a file that no longer exists)"
+   ],
+   "carry": "Carry: #4539",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "The one sentence is a path glob for a deleted file, and the issue already names it.",
+   "policy": "the owner approves this text before the merge",
+   "duplicate_of": [
+    4539
+   ]
+  },
+  "D6-s5-12": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 54 counted by the finder's harness; 48 of 54 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "54 counted by the finder's harness; 48 of 54 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 54 -> 53; the files the deciding commands read blanked, 54 -> 17. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 53; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "RELEASE_NOTES.md",
+    "tests/features.py",
+    "tests/golden/claimed_drift.txt",
+    "dev/programme/rosters/wave-r11-groups.json",
+    "tools/audit/seat/closeout.py",
+    "tools/release/stamp.py",
+    "dev/programme/rosters/wave-r10-groups.json",
+    "CLAUDE.md",
+    ".claude/workflows/audit-find.js",
+    "dev/audit/README.md",
+    "dev/programme/RULINGS.md",
+    "dev/governance/roles/standing.md",
+    "dev/governance/roles/proposal-triage.md",
+    "tests/entities.py",
+    "tests/structure.py",
+    "tools/audit/seat/update_pr.sh",
+    "tools/ci/sweep_selftest.py",
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/merge_pr.sh",
+    "tools/audit/seat/body_push.sh",
+    "dev/audit/harnesses/mutant_guard.py",
+    "tools/audit/seat/mutant_run.py",
+    "tools/audit/worktree_gc.sh",
+    ".github/workflows/ci.yml",
+    ".github/workflows/governance.yml",
+    "dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md",
+    "dev/audit/harnesses/r10_rca_setpoint_latch.py",
+    "tools/policy/policy_lint.mjs",
+    "/dev/audit/README.md",
+    ".github/dependabot.yml",
+    "tools/audit/seat/orchestrator_tick.py",
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/cloud_relay.sh",
+    "tools/audit/seat/train.sh",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/seat/ledger.py",
+    ".github/workflows/tests.yml"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "48 of 54 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-13": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "the budget-raise mandate (tools/policy/budget_raise_gate.py)"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-14": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 16 counted by the finder's harness; 12 of 16 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "16 counted by the finder's harness; 12 of 16 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 16 -> 15; the files the deciding commands read blanked, 16 -> 9. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 15; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tests/features.py",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    ".github/workflows/tests.yml",
+    "tests/dst_checks.py",
+    "tests/plan_view.py",
+    "hacs.json",
+    "tests/env_drift.py",
+    "tests/card.mjs",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/card_browser.mjs",
+    "tests/card_drift.mjs",
+    "tests/setup_qa_render.mjs"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "12 of 16 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-15": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 9 counted by the finder's harness; 7 of 9 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "9 counted by the finder's harness; 7 of 9 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 9 -> 8; the files the deciding commands read blanked, 9 -> 4. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 8; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/archscore/vector.py",
+    "tests/arch_score_head.py",
+    "tools/audit/archscore/metrics/layering.py",
+    "tools/audit/archscore/metrics/common.py",
+    "tests/structure_budgets.json"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "7 of 9 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-16": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 5 counted by the finder's harness; 5 of 5 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "5 counted by the finder's harness; 5 of 5 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 5 -> 4; the files the deciding commands read blanked, 5 -> 2. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 3; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "dev/audit/README.md",
+    "tools/audit/seat/handoff_push.sh",
+    "tools/audit/seat/bare_array.py",
+    "tools/audit/seat/update_pr.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-17": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/pr/app_push.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-18": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/beat_jobs.py",
+    "tools/audit/seat/selftest_absorb.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-19": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 2 counted by the finder's harness; 1 of 2 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "2 counted by the finder's harness; 1 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/body_push.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "1 of 2 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-20": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 4 counted by the finder's harness; 4 of 4 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "4 counted by the finder's harness; 4 of 4 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 4 -> 3; the files the deciding commands read blanked, 4 -> 1. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 4; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/bus.sh",
+    "tools/audit/seat/cloud_relay.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-21": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/ci_probe.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-22": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/cloud_dispatch.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-23": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 9 counted by the finder's harness; 8 of 9 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "9 counted by the finder's harness; 8 of 9 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 9 -> 8; the files the deciding commands read blanked, 9 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 8; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/cloud_relay.sh",
+    "tools/audit/seat/ledger.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "8 of 9 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-24": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/handoff_push.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-25": {
+   "ruling": "baseline-only",
+   "verdict_line": "baseline-only; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "the sentence is gone or true at main, so nothing is left to fix",
+   "describes": [
+    "tools/audit/seat/head_ready.py",
+    "dev/programme/RULINGS.md"
+   ],
+   "carry": "Carry: dismissed: corrected at main",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-26": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/hooks/git_identity.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-27": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 9 counted by the finder's harness; 8 of 9 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "9 counted by the finder's harness; 8 of 9 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 9 -> 8; the files the deciding commands read blanked, 9 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 9; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/merge_train.py",
+    "tools/audit/merge_fastpath.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "8 of 9 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s5-28": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/mutant_run.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-29": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/instruments/tick_loop.sh.md",
+    "tools/audit/seat/tick_loop.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-30": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/owner_only.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-31": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/plan_page.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-32": {
+   "ruling": "baseline-only",
+   "verdict_line": "baseline-only; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "true at main: the self-test step now runs on every pull request, so nothing is left to fix",
+   "describes": [
+    ".github/workflows/governance.yml"
+   ],
+   "carry": "Carry: dismissed: true at main",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-33": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4542; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    ".github/workflows/tests.yml",
+    "tests/run.sh",
+    ".github/workflows/governance.yml"
+   ],
+   "carry": "Carry: #4542",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "The issue already states that the page names the wrong CI job for the regret self-test.",
+   "duplicate_of": [
+    4542
+   ]
+  },
+  "D6-s5-34": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/cloud_relay.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-35": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/review_packet.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-36": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 counted by the finder's harness; 2 of 2 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 counted by the finder's harness; 2 of 2 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 2 -> 1; the files the deciding commands read blanked, 2 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 2; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/roster_lib.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-37": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/scorecard.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-38": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 counted by the finder's harness; 1 of 1 sentences are false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 counted by the finder's harness; 1 of 1 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 1 -> 0; the files the deciding commands read blanked, 1 -> 0. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 1; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "tools/audit/seat/tick_loop.sh",
+    "tools/audit/seat/cloud_relay.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user."
+  },
+  "D6-s5-39": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 6 counted by the finder's harness; 5 of 6 sentences are false; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "6 counted by the finder's harness; 5 of 6 sentences are false",
+   "perturbation": "judge's own: one sentence rewritten on disk, 6 -> 4; the files the deciding commands read blanked, 6 -> 5. The finder's --corrected switch subtracts the counted rows, so it reaches 0 whatever the tree says and is not used",
+   "at_main": "harness reads 6; the verifier's sentence checks, re-run here at main, give the same verdicts",
+   "describes": [
+    "dev/governance/roles/orchestrator.md",
+    "tools/audit/seat/beat_jobs.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "null_control": "the document's other ledger rows are not counted",
+   "reason": "5 of 6 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user."
+  },
+  "D6-s6-04": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 10 of 10 cells move, COP -10.7 % to -23.9 %; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "10 of 10 cells move, COP -10.7 % to -23.9 %",
+   "perturbation": "--no-prior: 10 -> 0 cells",
+   "null_control": "0 cells with both offset priors at 0",
+   "at_main": "same number at main",
+   "describes": [
+    "thermal_model.py marginal_cop (charge offset priors)",
+    "options text of the supply temperature sensor"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The plan change is real and is what the charging model intends. Only the help text, which says the sensor just records, is wrong."
+  },
+  "D6-s6-08": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 27 minutes from a manual off to on; mode rewritten every 30 minutes, not 5; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "27 minutes from a manual off to on; mode rewritten every 30 minutes, not 5",
+   "perturbation": "DEFAULT_OPTIMIZATION_INTERVAL=15: 27 -> 12 minutes",
+   "null_control": "27 minutes with no fault, so the interval and not the fault sets the time",
+   "at_main": "same number at main",
+   "describes": [
+    "pump_arbiter.py supply_tick",
+    "supply_hold.py return_heating"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The one-minute and five-minute promises hold only where a power switch and a heat plan exist; elsewhere the cycle decides."
+  },
+  "D6-s6-09": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4533; judge: 13 mode writes in 60 minutes under Observe; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "duplicate_of": [
+    4533
+   ],
+   "carry": "Carry: #4533",
+   "reason": "Same fact as the issue: Off and Observe are said never to write the mode, and No cooling circuit does. The issue covers every language's text.",
+   "my_number": "13 mode writes in 60 minutes under Observe",
+   "perturbation": "the mode select reads Heating: 13 -> 0",
+   "null_control": "0 writes with the select on Heating",
+   "at_main": "same number at main",
+   "describes": [
+    "supply_hold.py return_heating"
+   ]
+  },
+  "D6-s6-10": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 6 cited names without a label; 5 count; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "6 cited names without a label; 5 count",
+   "perturbation": "--rename: 6 -> 0",
+   "null_control": "0 of the meant labels are missing",
+   "at_main": "same number at main",
+   "describes": [
+    "translations/de.json labels"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The sixth quotes the end of a real label and can be found by it. #4532 already carries four of the sentences (pump duty control under two wrong names); the restart advisor and the offset type are new.",
+   "partial_overlap": [
+    4532
+   ]
+  },
+  "D6-s6-11": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 7 of 12 templates by the harness; 3 count (two Danish, one Finnish); votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "7 of 12 templates by the harness; 3 count (two Danish, one Finnish)",
+   "perturbation": "--fix: 7 -> 0",
+   "null_control": "0 in English and German",
+   "at_main": "same number at main",
+   "describes": [
+    "narrative.py TEMPLATES"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "Swedish and Norwegian already use the same word for the comfort floor elsewhere in the interface, so those four read correctly."
+  },
+  "D6-s6-12": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 0 of 84 entities change when the switch flips; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "0 of 84 entities change when the switch flips",
+   "perturbation": "--publish: 0 -> 1",
+   "null_control": "the payload block itself does change",
+   "at_main": "same number at main",
+   "describes": [
+    "coordinator.py dhw_disinfection_switch block",
+    "sensor.py hot-water temperature sensor"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The coordinator holds the state and nothing publishes it. Either the sensor gets the attribute or the text drops the promise."
+  },
+  "D6-s6-13": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 92 German units refuted by the harness; 37 of the 45 not covered by other findings hold; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "92 German units refuted by the harness; 37 of the 45 not covered by other findings hold",
+   "perturbation": "SOLAR_APERTURE_MIN=0.3334: 92 -> 90",
+   "null_control": "no row contradicted without the edit",
+   "at_main": "107 at main: the 15 extra rows were true at the baseline and were not examined",
+   "describes": [
+    "config_flow.py",
+    "pump_schedule.py",
+    "coordinator.py",
+    "entry_config.py",
+    "pump_arbiter.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The other eight are loose wording. The behaviour behind five of the rows is listed apart.",
+   "partial_overlap": [
+    4531,
+    4532
+   ]
+  },
+  "D6-s6-14": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 21 literals refuted by the harness; 20 confirmed; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "21 literals refuted by the harness; 20 confirmed",
+   "perturbation": "DEFAULT_MAIN_FUSE_A=16: total 133 -> 132",
+   "null_control": "no row contradicted without the edit",
+   "at_main": "23 at main: coordinator.py reads 11 rows, not 9; the two extra were not examined",
+   "describes": [
+    "coordinator.py",
+    "config_flow.py",
+    "dhw_planner.py",
+    "entry_config.py",
+    "off_restore.py",
+    "optimizer.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The optimizer.py buffer-cap line was checked in the source only, so it is not counted. #4545 already carries the two entry_config.py reasons.",
+   "partial_overlap": [
+    4545
+   ]
+  },
+  "D6-s7-01": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D0-seedcells 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tests/optimality.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-02": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 1 of 1 claims by the finder's harness; 1 of 2 hold; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 2 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D1-parsers 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/audit/enumerate.py",
+    "custom_components/heatpump_optimizer/pump_signals.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "1 of 2 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-04": {
+   "ruling": "baseline-only",
+   "verdict_line": "baseline-only; judge: 2 of 2 claims by the finder's harness; 2 of 2 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 of 2 claims by the finder's harness; 2 of 2 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D12-ua 2 -> 1, D12-population 2 -> 1",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "both sentences are gone from D12.md, so nothing is left to fix",
+   "describes": [
+    "tools/audit/enumerate.py",
+    "thermal_model.py heat loss"
+   ],
+   "carry": "Carry: dismissed: corrected at main",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-05": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 5 of 5 claims by the finder's harness; 5 of 5 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "5 of 5 claims by the finder's harness; 5 of 5 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D13-record 5 -> 4, D13-cfr 5 -> 4, D13-excl 5 -> 4, D13-fetch 5 -> 4, D13-invisible 5 -> 4",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/policy/policy_lint.mjs fetchWindow",
+    "dev/governance/config/cfr_exclusions.json"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-06": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4538; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D14-status 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "dev/audit/config/bugclasses.json"
+   ],
+   "carry": "Carry: #4538",
+   "reason": "The issue already quotes this sentence on the class statuses.",
+   "policy": "the owner approves this text before the merge",
+   "duplicate_of": [
+    4538
+   ]
+  },
+  "D6-s7-07": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D15-cusum 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "snapshots.py SnapshotRing.observe_bias",
+    "Cusum"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "The step replays two monitors against one latch, and only SnapshotRing.observe_bias feeds that latch. The verifier's row file marks this sentence as an instruction that asserts nothing; its vote says verify. I side with the vote: followed as written, the step compares Cusum with a latch it never drives.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-08": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4538; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D17-away 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "config_flow.py comfort step"
+   ],
+   "carry": "Carry: #4538",
+   "reason": "The issue already quotes this sentence on the owed away cell.",
+   "policy": "the owner approves this text before the merge",
+   "duplicate_of": [
+    4538
+   ]
+  },
+  "D6-s7-10": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 claims by the finder's harness; 3 of 3 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 of 2 claims by the finder's harness; 3 of 3 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D3-universe 2 -> 1, D3-cpu 2 -> 1",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/audit/enumerate.py",
+    "mutation sampling",
+    "the gate table"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-11": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D4-population 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/audit/enumerate.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "The command fails in an export without .git, and D4 and D5 seats get such an export: audit-find.js gives a worktree only to D0, D3, D9, D11, D13, D14, D15 and D16.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-12": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 claims by the finder's harness; 2 of 2 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 of 2 claims by the finder's harness; 2 of 2 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D5-ua 2 -> 1, D5-ledgerrepo 2 -> 1",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/audit/enumerate.py",
+    "thermal_model.py heat_loss_kw_per_c"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "The command fails in an export without .git, and D4 and D5 seats get such an export: audit-find.js gives a worktree only to D0, D3, D9, D11, D13, D14, D15 and D16. heat_loss_kw_per_c reads above the effective UA at a ratio under 1 (0.150 against 0.115 at 0.5).",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-13": {
+   "ruling": "baseline-only",
+   "verdict_line": "baseline-only; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D6-population 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "the sentence is gone from D6.md, so nothing is left to fix",
+   "describes": [
+    "tools/audit/enumerate.py"
+   ],
+   "carry": "Carry: dismissed: corrected at main",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-14": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 3 of 3 claims by the finder's harness; 2 of 3 hold; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "3 of 3 claims by the finder's harness; 2 of 3 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D7-presets 3 -> 2, D7-buffer 3 -> 2, D7-writeonce 3 -> 2",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "thermal_model.py",
+    "optimizer.py terminal cost"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "2 of 3 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-15": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4538; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D8-class 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "sensor.py HeatPumpOptimizerSensorBase"
+   ],
+   "carry": "Carry: #4538",
+   "reason": "The issue already quotes the misspelled class name.",
+   "policy": "the owner approves this text before the merge",
+   "duplicate_of": [
+    4538
+   ]
+  },
+  "D6-s7-16": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 claims by the finder's harness; 4 of 4 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 of 2 claims by the finder's harness; 4 of 4 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D9-yields 2 -> 1, D9-round2 2 -> 1",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "optimizer.py GIL yields"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-17": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4538; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: D10c-tier 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "custom_components/heatpump_optimizer/manifest.json"
+   ],
+   "carry": "Carry: #4538",
+   "reason": "The issue already quotes this sentence on the declared tier.",
+   "policy": "the owner approves this text before the merge",
+   "duplicate_of": [
+    4538
+   ]
+  },
+  "D6-s7-18": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 5 of 5 claims by the finder's harness; 5 of 5 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "5 of 5 claims by the finder's harness; 5 of 5 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: COMMON-export 5 -> 4, COMMON-nogit 5 -> 4, COMMON-github 5 -> 4, COMMON-exposure 5 -> 4, COMMON-worktree 5 -> 4",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    ".claude/workflows/audit-find.js"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-19": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: designer-17 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "dev/governance/roles/fixer.md"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-20": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: fixreview-fork 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "dev/governance/decisions/0017"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-21": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 4 of 4 claims by the finder's harness; 3 of 4 hold; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "4 of 4 claims by the finder's harness; 3 of 4 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: fixer-0011 4 -> 3, fixer-d12line 4 -> 3, fixer-harness 4 -> 3, fixer-class 4 -> 3",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/pr/prepr.sh",
+    "tests/structure.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "3 of 4 sentences hold up; the rest are dated, conditional or a fair paraphrase. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-22": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 9 of 9 claims by the finder's harness; 9 of 9 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "9 of 9 claims by the finder's harness; 9 of 9 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: orch-quote 9 -> 8, orch-0010 9 -> 8, orch-seats 9 -> 8, orch-verdicts 9 -> 8, orch-when 9 -> 8, orch-head 9 -> 8, orch-anyred 9 -> 8, orch-lease 9 -> 8, orch-merge 9 -> 8",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "dev/governance/roles/",
+    "dev/programme/RULINGS.md",
+    "tests/gate_lock.py"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-23": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 1 claims by the finder's harness; 1 of 1 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "1 of 1 claims by the finder's harness; 1 of 1 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: standing-read 1 -> 0",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "failure_logs.sh"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s7-24": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 12 of 12 claims by the finder's harness; 12 of 12 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "12 of 12 claims by the finder's harness; 12 of 12 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: plan-register 12 -> 11, plan-fixer 12 -> 11, plan-review 12 -> 11, plan-waveend 12 -> 11, plan-handover 12 -> 11, plan-standdown 12 -> 11, plan-wave4 12 -> 11, plan-row 12 -> 11, plan-budgetraise 12 -> 11, plan-stamp 12 -> 11, plan-771 12 -> 11, plan-303 12 -> 11",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "the moved tools/ and dev/ paths"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "All 12 claims hold. A fix must follow the finding and not the seat's ledger: 127 of the ledger's 213 rows are dated records that were true when written."
+  },
+  "D6-s7-25": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 claims by the finder's harness; 2 of 2 hold; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "2 of 2 claims by the finder's harness; 2 of 2 hold",
+   "perturbation": "each claim corrected alone, count falls by exactly 1: contrib-body 2 -> 1, contrib-codeql 2 -> 1",
+   "null_control": "control_false = 0 (true claims of the same shape)",
+   "at_main": "same verdicts at main",
+   "describes": [
+    "tools/policy/policy_lint.mjs licence section",
+    ".github/workflows (CodeQL on light pushes)"
+   ],
+   "carry": "Carry: R12-TEXT-docs-setup",
+   "reason": "Every sentence is contradicted by the file it describes. It misleads a seat, not a user.",
+   "policy": "the owner approves this text before the merge"
+  },
+  "D6-s8-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 47 false rows by the harness (46 distinct); 40 sentences hold; votes: D6 verifier: weaken (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (medium)",
+   "my_number": "47 false rows by the harness (46 distinct); 40 sentences hold",
+   "perturbation": "ON_ATTEMPTS_PER_BOOST unbounded: part 1 reads 10 -> 9",
+   "null_control": "1234 rows of the same checks read true",
+   "at_main": "46 rows at main",
+   "describes": [
+    "disinfection.py",
+    "currency.py",
+    "legionella.py",
+    "pump_arbiter.py",
+    "quiet_windows.py",
+    "assistant_flow.py",
+    "coordinator.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The behaviour behind the medium rows is listed apart or already has an issue. What is left here is text, so the severity is low. One sentence holds stray Chinese characters: its statement is true, and the characters must still go.",
+   "partial_overlap": [
+    4531,
+    4532,
+    4533
+   ]
+  },
+  "D6-s8-02": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 3 of 41 sections miscount; one pull request in the wrong release; 3 change notes false; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "3 of 41 sections miscount; one pull request in the wrong release; 3 change notes false",
+   "perturbation": "v11.0.0 stated as 31 in a copy: 3 -> 2",
+   "null_control": "38 of 41 sections count right",
+   "at_main": "4 of 45 sections: v11.0.2 miscounts too",
+   "describes": [
+    "tools/release/stamp.py",
+    "RELEASE_NOTES.md against the release tags"
+   ],
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "reason": "#4524 already has the v10.2.6 and v10.4.11 counts and #4207. New here: v11.0.0, v11.0.2 and the change notes of v10.1.16, v10.4.2 and v10.2.5. The change notes rest on the verifier's run.",
+   "partial_overlap": [
+    4524
+   ]
+  },
+  "D6-s9-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 21 probed facts false; 52 of 57 facts hold; votes: D6 verifier: weaken (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (medium)",
+   "my_number": "21 probed facts false; 52 of 57 facts hold",
+   "perturbation": "the two named symbols patched: 21 -> 19",
+   "null_control": "two patches move two rows and no other",
+   "at_main": "same number at main",
+   "describes": [
+    "config_flow.py",
+    "currency.py",
+    "disinfection.py",
+    "entry_config.py",
+    "manual_plan.py",
+    "coordinator.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The behaviour behind the medium rows is listed apart or already has an issue. What is left here is text, so the severity is low.",
+   "partial_overlap": [
+    4531,
+    4532
+   ]
+  },
+  "D6-s9-02": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 6 probed facts false; 8 of 9 facts hold; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "6 probed facts false; 8 of 9 facts hold",
+   "perturbation": "feed_currency returns None: 6 -> 5",
+   "null_control": "the other five do not move",
+   "at_main": "same number at main",
+   "describes": [
+    "currency.py figure_currency",
+    "docs/index.html"
+   ],
+   "carry": "Carry: R12-TEXT-docs-mechanics",
+   "reason": "The ninth leaves out a fourth control path and is still true. #4520 names a different sentence of the same page."
+  },
+  "D6-s10-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 67 texts by the harness; 54 count, 47 false and 7 that miss a fact the English states; votes: D6 verifier: weaken (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (medium)",
+   "my_number": "67 texts by the harness; 54 count, 47 false and 7 that miss a fact the English states",
+   "perturbation": "start_flow_min_lift_k returns the configured lift: 67 -> 66; nine corrected Finnish texts: 67 -> 58",
+   "null_control": "the code change leaves the 21 Finnish-only texts alone",
+   "at_main": "same number at main",
+   "describes": [
+    "away.py",
+    "config_flow.py",
+    "pump_arbiter.py",
+    "coordinator.py",
+    "legionella.py",
+    "thermal_model.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The behaviour behind the medium rows is listed apart or already has an issue. What is left here is text, so the severity is low.",
+   "partial_overlap": [
+    4531,
+    4532,
+    4533
+   ]
+  },
+  "D6-s11-04": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 19 of 19 placeholders in English on a Norwegian install; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-untranslated-splice",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "19 of 19 placeholders in English on a Norwegian install",
+   "perturbation": "--fix: 19 -> 0",
+   "null_control": "0 on an English install",
+   "at_main": "21 of 21 at main",
+   "describes": [
+    "services.py handle_apply_topology",
+    "topology.py LAYOUTS"
+   ],
+   "carry": "Carry: R12-SEAM-services-repairs-F",
+   "reason": "The refusal splices the English label and requirement into the translated message. Every language but English is affected."
+  },
+  "D6-s11-05": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4533; judge: 2 settings of 2 write the mode; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "duplicate_of": [
+    4533
+   ],
+   "carry": "Carry: #4533",
+   "reason": "Same fact as the issue: Off and Observe are said never to write the mode, and No cooling circuit does. The issue covers every language's text. D6-s6-09 is the same fact in German.",
+   "my_number": "2 settings of 2 write the mode",
+   "perturbation": "No cooling circuit off: 2 -> 0",
+   "null_control": "0 writes with a cooling circuit",
+   "at_main": "same number at main",
+   "describes": [
+    "supply_hold.py return_heating"
+   ]
+  },
+  "D6-s11-08": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 6 of 6 field texts; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "6 of 6 field texts",
+   "perturbation": "name_match drops the compressor frequency role: 6 -> 5",
+   "null_control": "0 for the package route, where the registers are real",
+   "at_main": "same number at main",
+   "describes": [
+    "config_flow.py async_step_device_prefill",
+    "device_prefill.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The wizard fills the fields from device entities and has no register route. #4531 already carries the hot-water set-point text.",
+   "partial_overlap": [
+    4531
+   ]
+  },
+  "D6-s11-09": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 5 of 5 refusals name a cause that was not the injected one; votes: D6 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (low)",
+   "my_number": "5 of 5 refusals name a cause that was not the injected one",
+   "perturbation": "the restore refusal reworded: 5 -> 4",
+   "null_control": "each case injects one known cause",
+   "at_main": "same number at main",
+   "describes": [
+    "services.py run_optimization, simulate_plan and restore handlers"
+   ],
+   "carry": "Carry: R12-SEAM-services-repairs-F",
+   "reason": "Four of the five need two entries or an undo point, and the call is refused either way. The user is sent to the wrong cause, so low."
+  },
+  "D6-s11-10": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 5 of 5 texts; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "5 of 5 texts",
+   "perturbation": "the sweep reason names the narrow band: 5 -> 4",
+   "null_control": "the levels and hours come from the commands sent",
+   "at_main": "same number at main",
+   "describes": [
+    "sysid.py SystemIdentification"
+   ],
+   "carry": "Carry: R12-SEAM-learners-sysid-F",
+   "reason": "Above a 30-minute interval the texts give minutes, levels and hours that differ from the commands sent."
+  },
+  "D6-s11-11": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 4 of 4 unreadable windows; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "4 of 4 unreadable windows",
+   "perturbation": "the hot-water schedule switched off: 4 -> 0",
+   "null_control": "with the schedule off the warning is true",
+   "at_main": "same number at main",
+   "describes": [
+    "thermal_model.py ThermalParameters.from_config"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The log promises always-available hot water while limited windows are planned."
+  },
+  "D6-s11-12": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 6 of 6 reasons; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "6 of 6 reasons",
+   "perturbation": "the off-domain message counts distinct paths: 6 -> 5",
+   "null_control": "each cell is driven through the real loader",
+   "at_main": "same number at main",
+   "describes": [
+    "store.py DOMAINS"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The reasons are read by developers, and one appears in a debug line."
+  },
+  "D6-s11-13": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 6 of 6 languages; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: verify (low)",
+   "my_number": "6 of 6 languages",
+   "perturbation": "combi tank off: 6 -> 0",
+   "null_control": "0 with a separate tank",
+   "at_main": "same number at main",
+   "describes": [
+    "topology.py render_text_summary"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "A combi install has no hot-water tank of its own."
+  },
+  "D6-s11-14": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 54 probes false; 42 of the 54 statements count; votes: D6 verifier: weaken (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "votes": "D6 verifier: weaken (medium)",
+   "my_number": "54 probes false; 42 of the 54 statements count",
+   "perturbation": "SOLAR_APERTURE_MIN 0.3 -> 1/3: 54 -> 53",
+   "null_control": "one patch moves one row and no other",
+   "at_main": "same number at main",
+   "describes": [
+    "config_flow.py",
+    "away.py",
+    "coordinator.py",
+    "entry_config.py",
+    "pump_arbiter.py"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "reason": "The behaviour behind the medium rows is listed apart or already has an issue. What is left here is text, so the severity is low.",
+   "partial_overlap": [
+    4531
+   ]
+  }
+ },
+ "behaviours": [
+  {
+   "id": "D6-s4-01/whatif-sign",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A monthly cost range with ends of different sign is shown as one direction: ends +3 and -18 read \"3–18 more per month\". The signs are dropped and one end picks the word.",
+   "module": "www/heatpump-optimizer-card.js WhatIfPanel.summary",
+   "how": "measured here: harness/whatif_sign.mjs, 6 of 6 mixed cases wrong, 4 of 4 same-sign cases right, both trees",
+   "carry": "Carry: R12-SEAM-card-visual-F",
+   "verifier_severity": "high",
+   "why": "An estimate in a preview; it steers a choice and commands nothing.",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s4-01/pv-surplus-cost",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "The plan cost on the tile and in the narrative prices kWh covered by PV surplus at the import price: 50.00 shown where the optimizer planned 5.00.",
+   "module": "coordinator.py plan view; narrative.py group_by_reason",
+   "how": "measured here: harness/pv_plan_cost.py; 50.00 against 5.00 with full cover, 39.85 against 18.26 with part cover, 33.74 against 33.74 without surplus, both trees",
+   "carry": "Carry: R12-SEAM-money-settlement",
+   "verifier_severity": "high",
+   "why": "A display figure; the plan itself is priced right. #4664 is the same mistake in the settlement, a different seam.",
+   "related": [
+    4664
+   ],
+   "class": "P2"
+  },
+  {
+   "id": "D6-s4-01/tank-minimum-null",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A missing tank minimum is shown as 0.0 °C.",
+   "module": "card WhatIfPanel.summary",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/lower-floor-percent",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "The learned percentage of the lower floor leaves out the house scale.",
+   "module": "card healthModelHtml",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/replay-partial-cost",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A partly measured cost is set against a full-day promise.",
+   "module": "accuracy.py measured_since; card replayHtml",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/unavailable-input-pill",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "Unavailable inputs are never published as a problem, so the health pill reads OK.",
+   "module": "coordinator.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-inputs-freshness-F"
+  },
+  {
+   "id": "D6-s4-01/fuel-added-midmonth",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A heat source added in mid-month withholds that month's saving.",
+   "module": "ledger.py fuel basis",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-money-settlement"
+  },
+  {
+   "id": "D6-s4-01/advisor-setpoint",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A set-point that does not cover the demand is recommended without saying so.",
+   "module": "card advisorRows",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/cheap-hours-mean",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "Cheap and dear hours are split on a running mean, not the day mean.",
+   "module": "driving_grade.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-money-scenario-hybrid-F"
+  },
+  {
+   "id": "D6-s4-01/fallback-pill",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "The status says the pump follows its own curve while comfort or boost writes it.",
+   "module": "card statusPill",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/pins-dropped",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "Forced-on pins can be dropped without a report.",
+   "module": "optimizer.py _apply_pins_to_bounds",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-modes"
+  },
+  {
+   "id": "D6-s4-01/unobservable-hidden",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "A learned value is hidden on thermal-meter installs.",
+   "module": "card healthModelHtml",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/charging-state",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "The duty entity's space or hot-water answer is ignored.",
+   "module": "card processRunState",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/history-one-failure",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "medium",
+   "what": "One failed call turns history off for the session.",
+   "module": "card HistorySource.fetchChunk",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s4-01/small-card-rows",
+   "found_in": [
+    "D6-s4-01"
+   ],
+   "severity": "low",
+   "what": "Seven low card rows: set-point control not counted, configured features offered as off, missing ranking read as nothing to add, Hide opens, an estimate announced that is absent, a draft called saved, a clipped grade described as the mean.",
+   "module": "card",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-card-visual-F"
+  },
+  {
+   "id": "D6-s6-13/cold-room-circulation",
+   "found_in": [
+    "D6-s6-13"
+   ],
+   "severity": "medium",
+   "what": "A cold listed room does not hold the circulation pump on.",
+   "module": "pump_schedule.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-actuation-release-F"
+  },
+  {
+   "id": "D6-s10-01/start-hold-low-limit",
+   "found_in": [
+    "D6-s10-01",
+    "D6-s8-01",
+    "D6-s6-13"
+   ],
+   "severity": "medium",
+   "what": "The start hold writes 35 under a controller low limit of 45.",
+   "module": "pump_arbiter.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-actuation-feedback"
+  },
+  {
+   "id": "D6-s10-01/windows-without-planning",
+   "found_in": [
+    "D6-s10-01",
+    "D6-s11-14"
+   ],
+   "severity": "medium",
+   "what": "Saving hot-water windows leaves hot-water planning off when it was stored off.",
+   "module": "config_flow.py; thermal_model.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-config-flow-input"
+  },
+  {
+   "id": "D6-s11-14/duty-learner-not-restored",
+   "found_in": [
+    "D6-s11-14",
+    "D6-s8-01"
+   ],
+   "severity": "low",
+   "what": "The snapshot restore leaves out the duty-switch learner.",
+   "module": "coordinator.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-learners-admission-F"
+  },
+  {
+   "id": "D6-s11-14/refused-reset-undo",
+   "found_in": [
+    "D6-s11-14"
+   ],
+   "severity": "low",
+   "what": "A refused reset leaves an undo point that the restore action then uses.",
+   "module": "coordinator.py; entry_config.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-entry-config-F"
+  },
+  {
+   "id": "D6-s6-13/fault-text-reset",
+   "found_in": [
+    "D6-s6-13",
+    "D6-s9-01"
+   ],
+   "severity": "low",
+   "what": "A settings reset drops the fault text entities.",
+   "module": "entry_config.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-entry-config-F",
+   "related": [
+    4443
+   ]
+  },
+  {
+   "id": "D6-s11-14/away-recovery-peak",
+   "found_in": [
+    "D6-s11-14"
+   ],
+   "severity": "low",
+   "what": "Away recovery buys at the peak price while cheap hours before the return stay unused.",
+   "module": "away.py solve_bands",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-modes",
+   "related": [
+    4438
+   ]
+  },
+  {
+   "id": "D6-s9-01/expiry-clamped",
+   "found_in": [
+    "D6-s9-01"
+   ],
+   "severity": "low",
+   "what": "A manual plan's expiry is clamped without a word.",
+   "module": "manual_plan.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-modes"
+  },
+  {
+   "id": "D6-s8-01/auth-as-solve-failure",
+   "found_in": [
+    "D6-s8-01"
+   ],
+   "severity": "low",
+   "what": "A sign-in failure is reported as a solve failure.",
+   "module": "solve gate",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  {
+   "id": "D6-s8-01/assistant-refused-only",
+   "found_in": [
+    "D6-s8-01"
+   ],
+   "severity": "low",
+   "what": "An assistant reply that only refuses is reported as unreadable.",
+   "module": "assistant_flow.py",
+   "how": "verifier; its script repeated here with the same result",
+   "carry": "Carry: R12-SEAM-config-validation"
+  },
+  {
+   "id": "D6-s6-14/circulation-restore",
+   "found_in": [
+    "D6-s6-14"
+   ],
+   "severity": "low",
+   "what": "A circulation pump that could not be read is switched on by the restore.",
+   "module": "off_restore.py",
+   "how": "source read by the verifier only; not run by anyone",
+   "carry": "Carry: R12-SEAM-actuation-release-F"
+  },
+  {
+   "id": "D6-s6-13/dso-overwrites-edit",
+   "found_in": [
+    "D6-s6-13",
+    "D6-s9-01",
+    "D6-s11-14"
+   ],
+   "severity": "as the issue",
+   "what": "An edited grid-fee rule is overwritten by the chosen product at the next save. Already an issue.",
+   "module": "see the issue",
+   "how": "matched by a delegated reading of the issue text",
+   "carry": "Carry: #4440",
+   "duplicate_of": [
+    4440
+   ]
+  },
+  {
+   "id": "D6-s8-01/fee-rule-lines",
+   "found_in": [
+    "D6-s8-01"
+   ],
+   "severity": "as the issue",
+   "what": "Fee rules on separate lines are refused. Already an issue.",
+   "module": "see the issue",
+   "how": "matched by a delegated reading of the issue text",
+   "carry": "Carry: #4439",
+   "duplicate_of": [
+    4439
+   ]
+  },
+  {
+   "id": "D6-s9-01/cleared-field",
+   "found_in": [
+    "D6-s9-01"
+   ],
+   "severity": "as the issue",
+   "what": "A cleared field keeps its old value. Already an issue.",
+   "module": "see the issue",
+   "how": "matched by a delegated reading of the issue text",
+   "carry": "Carry: #4442",
+   "duplicate_of": [
+    4442
+   ]
+  },
+  {
+   "id": "D6-s10-01/economy-14",
+   "found_in": [
+    "D6-s10-01",
+    "D6-s11-14"
+   ],
+   "severity": "as the issue",
+   "what": "Economy raises a 14 °C minimum to 15. Already an issue.",
+   "module": "see the issue",
+   "how": "matched by a delegated reading of the issue text",
+   "carry": "Carry: #4430",
+   "duplicate_of": [
+    4430
+   ]
+  },
+  {
+   "id": "D6-s10-01/room-source-reset",
+   "found_in": [
+    "D6-s10-01"
+   ],
+   "severity": "as the issue",
+   "what": "A learned-values reset keeps the room-source learning. Already an issue.",
+   "module": "see the issue",
+   "how": "matched by a delegated reading of the issue text",
+   "carry": "Carry: #4444",
+   "duplicate_of": [
+    4444
+   ]
+  }
+ ]
+}

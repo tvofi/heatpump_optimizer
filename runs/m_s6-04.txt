@@ -1,0 +1,16 @@
+outdoor=-15.0 tank=35.0 cop_without=1.575 cop_with=1.355 change=-14.0%
+outdoor=-15.0 tank=50.0 cop_without=1.271 cop_with=1.135 change=-10.7%
+outdoor=-5.0 tank=35.0 cop_without=2.450 cop_with=2.024 change=-17.4%
+outdoor=-5.0 tank=50.0 cop_without=1.869 cop_with=1.630 change=-12.8%
+outdoor=0.0 tank=35.0 cop_without=2.887 cop_with=2.319 change=-19.7%
+outdoor=0.0 tank=50.0 cop_without=2.120 cop_with=1.821 change=-14.1%
+outdoor=7.0 tank=35.0 cop_without=3.500 cop_with=2.663 change=-23.9%
+outdoor=7.0 tank=50.0 cop_without=2.390 cop_with=1.999 change=-16.4%
+outdoor=15.0 tank=35.0 cop_without=4.200 cop_with=3.195 change=-23.9%
+outdoor=15.0 tank=50.0 cop_without=2.868 cop_with=2.399 change=-16.4%
+RESULT cells_moved=10 of 10 count
+RESULT cop_change_min=-23.92 percent
+RESULT cop_change_max=-10.65 percent
+RESULT thread_factor=1.000 ratio
+RESULT load1=9.66 load
+RESULT swapins=0 count

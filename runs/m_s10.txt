@@ -1,0 +1,73 @@
+  	20fa8b79da	false	contradicted	c1_floor_never_below_15	EN: floor can go below 15: min 16 + Economy gives day 15.0, night 14.5 (away.py:435 clamps the day floor only; optimizer.py:3083 then subtracts 0.5); field allows min 14..25
+  	aa3fc07a14	false	contradicted	c1_max_priced_like_min	EN: ceiling is not priced like the floor: 1 K under costs 60, 1 K over 25 (weight 5); floor has 10x quadratic + 2.0 linear, ceiling 5x quadratic only (optimizer.py:3878-3883)
+  	5ee9f4c534	false	contradicted	m_tr_per_degree_slab	TR: "Asteeseen varastoitunut lämpö" says heat stored into a degree; the value is heat stored per degree (kWh/°C): "astetta kohti varastoituva lämpö"
+  	331f6fa977	false	contradicted	m_tr_per_degree_upper	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+  	7eb641bbe2	false	contradicted	m_tr_per_degree_lower	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+  	569e434431	false	contradicted	c1_mode_written_without_control	EN: the mode entity is also written with duty control off: with "no cooling circuit" on and the pump reading cooling, supply_hold.return_heating writes the heating option (supply_hold.py:293-323, called from coordinator.py:6655); it has no duty-mode check
+  	9ae054e77c	false	contradicted	c2_qs_wood_settings_recorded	EN: quick setup writes only wood_furnace_enabled; no wood type, packing, price or efficiency is recorded (quick_setup.py:214-240)
+  	06d22ae0cb	false	contradicted	c2_qs_two_tank_needs_only_probe_and_valve	EN: two-tank model also needs two zones; one-zone house with probe and throttling valve stays single_tank_valve (thermal_model.py:415, const.py:485-486)
+  	5351f6891b	false	contradicted	c2_device_dhw_setpoint_is_register_times_tenth	EN: this wizard page reads only a device (config_flow.py:2862-2875); DHW setpoint comes from the Tuya DHWSET number or a name match, scale 1.0, not register 0194H times 0.1 (device_prefill.py:128, name_match). Register route is the options page only
+  	83e251d25b	false	contradicted	c2_device_dhw_min_is_register_times_tenth	EN: on this wizard page the value can only be a name-matched number entity at scale 1.0, not register 0196H times 0.1
+  	e8926e37b0	false	contradicted	c2_prefill_windows_turns_dhw_on	EN: with dhw_enabled stored False (quick setup 'no hot water') saving a window leaves hot water off (thermal_model.py:1219-1220, config_flow.py:2547); also the wizard page cannot suggest windows (device route)
+  	8650cafb96	false	contradicted	c2_device_legionella_is_register_times_tenth	EN: on this wizard page the value can only be a name-matched number at scale 1.0, not register 0195H times 0.1
+  	623b045e36	false	contradicted	c3_edited_value_becomes_restore	EN: a hand edit made between writes is adopted as the restore baseline (pump_arbiter.py:1552 _edited, 1723 _adopt), and one set while off is captured at the next arm; off writes back that, not the value read before the first write
+  	fa768ecadf	false	contradicted	m_tr_weather_curve	TR: "weather curve" is rendered "säännöllinen käyrä" (regular curve), not sää-/säätökäyrä; the English is true
+  	4f7ee36b0d	false	contradicted	c3_lift_raised_by_hysteresis	EN: lift is max(flow_min_lift_k, space-hysteresis reading) (thermal_model.py:1934-1947), so with a hysteresis entity reading above the lift the write is inlet + hysteresis
+  	093fba28ca	false	contradicted	c3_off_is_not_inlet_plus_lift	EN: with the option off the write follows the planned level between inlet+lift and the ceiling (thermal_model.py:1842 flow_setpoint_for_level, pump_arbiter.py:850); inlet+lift only at the modulation floor
+  	8d1b7c921c	false	contradicted	c3_start_hold_below_low_limit	EN: the loop's first 5 minutes (and passes with no power/stopped) write the open-loop base without the low limit (pump_arbiter.py _feedback, returns base; bounds apply only later)
+  	844d124f82	false	contradicted	c3_low_limit_used_by_hold	EN: the frost hold also raises its space set-point to this sensor, with the option off (pump_arbiter.py:1232-1238 _hold_floor_c)
+  	b1062cb926	stale	contradicted	c4_fi_rs_kind_list	TR: omits what the English states: the examples of what counts (masonry stove, wood stove, fireplace, air-to-air heat pump, direct electric heater)
+  	d8a74ee3e5	stale	contradicted	c4_fi_rs_prefilled	TR: omits what the English states: pre-filled from the chosen kind
+  	27e012edf8	stale	contradicted	c4_fi_rs_prefilled	TR: omits what the English states: pre-filled from the chosen kind
+  	5ca9d1d95d	stale	contradicted	c4_fi_rs_prefilled	TR: omits what the English states: that it is a cooling constant, and pre-filled from the chosen kind
+  	d7dfb509d8	stale	contradicted	c4_fi_rs_factor	TR: omits what the English states: the 1.0 and ~3.0 figures
+  	c7955459be	false	contradicted	c4_rs_rated_bound	EN: rated_kw never bounds stored peaks (step cap is max(release, rated) and release already bounds each step, room_source.py:649,636) and a stored kind with only a flag ignores it (firing_kwh/burn_hours used); it is the fallback for instant kinds only (room_source.py:417)
+  	6f143d1737	false	contradicted	c4_tiles_every_solve	EN: not every scheduled optimization prices a tile: the power-cap turn solves nothing unless 6 h passed since the last one (price_tiles.py take, STEADY_REFRESH_HOURS)
+  	4cc8150dfb	false	contradicted	c4_sweep_dhw	EN: the sweep does not pause hot water throughout: a pass with the tank below the pump start temperature serves hot water (pump_arbiter.py _experiment_duty/_sweep_tank_cold)
+  	0f5bae794c	false	contradicted	c5_tr_cop_ratio	TR: EN true. FI 'mitattu lämpö mitatun tehon yli' says heat exceeding/over the power, not heat divided by power ('jaettuna mitatulla teholla')
+  	a0e69476a9	false	contradicted	c5_tr_auto_label	TR: option is labelled 'Auto' (selector.meter_source) but FI calls it 'Automaattinen'; EN 'Auto' is true
+  	c26bbacfa8	false	contradicted	c5_duty_off_writes_mode	EN: with 'No cooling circuit' on and the mode reading cooling, supply_hold.return_heating (supply_hold.py:296-323) writes Heating to the mode entity at duty Off; set-points are not written
+  	fd8bbaa0d2	false	contradicted	c5_duty_off_writes_mode	EN: 'writes none either' has the same exception (supply_hold.py:296-323, No cooling circuit); the 24 h ledger part is true
+  	a79f04c139	false	contradicted	c5_control_hold_return	EN: for a Return temperature set-point the no-reading floor and the not-in-charge hold are 30 °C (curve minus 5 K), not 35 °C: pump_arbiter.py:406-422 _as_target, :895-898 _floor_on_c, :852-860 _flow_target; rest of the row not contradicted
+  	1bd1f03401	false	contradicted	c5_gate_dhw_30	EN: hot-water gate is min(30, tank + start hysteresis), so under 30 °C with a cold tank (pump_arbiter.py:1845-1851); 30 only with a warmer or unread tank
+  	0c4f2c1ed3	false	contradicted	c5_tr_verdict_labels	TR: FI names the duty-step states 'ei-käynnistettäväksi' and 'joutoa-sen-sijaan-tilaksi'; their fi.json labels are 'Varaaja liian lämmin käynnistykseen' and 'Joutotila sen sijaan'
+  	4445441722	false	contradicted	c5_backup_house_learners	EN: with a heat pump power meter, _interval_space_power returns None while the backup heater or booster is on (coordinator.py:5086-5092), so the house heat-loss interval is skipped (coordinator.py:5668-5678)
+  	832a1aab17	false	contradicted	c5_tr_helper	TR: 'helper' rendered 'apu' (means aid/help); Home Assistant helper is 'apuri' as used in the COP sensor text. EN true
+  	1d759ba365	false	contradicted	c5_disinfection_attr	EN: no sensor shows the switch state; dhw_disinfection_switch is in the coordinator data (coordinator.py:7738) but DHWTemperatureSensor (sensor.py:1277-1303) and every other entity omit it. Control half true
+  	7764e7b384	false	contradicted	c5_tr_headroom_label	TR: headroom sensor rendered 'varaustilaanturi' (state-of-charge sensor); its label is 'Kustannus: tehomarginaali'. EN true
+  	12f2e7096a	false	contradicted	c5_fuse_breach_on_sensors	EN: the breach figure power_cap_breach_c (optimizer.py:5194-5207) is read only by the fuse advisor and simulate (coordinator.py:8759, 10957); no entity publishes it, capped steps only get the idle_fuse reason
+  	b8e7acc0e7	false	contradicted	c6_open_window_relax_amount	EN: floor is applied as max(15, min-1): with a configured minimum of 14 C (form allows 14-25) an open window RAISES the floor to 15 C (away.py:434-435)
+  	ee17fdb1ad	false	contradicted	c6_outage_first_kw	EN: threshold is forced to 0 only when it is infinite, i.e. no peak recorded this month (coordinator.py:6138); otherwise the recorded peak threshold stands, not "from the first kW". 2 h / 45 min / low-tank exception are right
+  	f54fe98e80	false	contradicted	c6_reset_settings_all	EN: solar forecast source and the heat-curve MQTT topic/QoS/retain survive a settings reset (entry_config.py:503-535) and are not in the kept list
+  	363a29a850	false	contradicted	c6_reset_kept_learned	EN: the room-heat-source learned surface coefficient and decay time (room_source store) are not forgotten: _FACTORY_VOID (coordinator.py:1544-1556) omits that store
+  	bde2106c9d	false	contradicted	c6_freq_entity_named	EN: {entity} is the number entity, but with an actual-frequency sensor configured the reported value comes from that sensor (freq_control.py:98-125, coordinator.py:10530)
+  	1ef3b58967	false	contradicted	c6_solve_failures_let_go	EN: notice fires at 3 failures; plan goes stale only past max(3 x interval, 90 min), so at short intervals the plan is still being acted on, not "until recently" (coordinator.py:804-818, 676)
+  	611635ea91	false	contradicted	c7_switch_write_failed_means_refused	EN: also raised when the call succeeds but the switch does not read back (disinfection.py _write), and on a failed OFF
+  	d58f6daf40	false	contradicted	c7_switch_write_retried_every_update	EN: ON is written at most twice per boost (ON_ATTEMPTS_PER_BOOST); not retried every update
+  	f7cf551342	false	contradicted	c7_mode_block_days_ago	EN: overdue_days = int(-due//24)+1, so one hour overdue reads '1 day(s) ago' (legionella.py check_mode_block)
+  	0265fc37be	false	contradicted	m_tr_step_count	TR: 'ottaa vain {step} askelia' says it accepts only {step} steps (e.g. 5 steps); meant '{step} °C:n askelin'. EN is correct
+  	0e9a621812	false	contradicted	c7_retry_without_probe	EN: with no tank sensor the retry is the whole interval (168 h), not about a day (legionella.py _retry_hours)
+  	91500646da	false	contradicted	c7_off_step_clears_after_fix_by_options	EN: an options save reloads; the new OffStepNotice has signature None and never clears, unload deletes no issue; stays until HA restart
+  	525017e6ea	false	contradicted	c7_money_labels_currency	EN: money fields are labelled with the feed's currency (config_flow.py:525-532 _money uses figure_currency), not {configured}
+  	bbd26174e1	false	contradicted	c7_fee_scale_text	EN: in HUF/JPY-like currencies fees are tens per kWh (bound scaled x50, grid_fee.py:79-84); 'a few tenths' and '25 instead of 0.25' are SEK-sized
+  	09624f73d9	stale	contradicted	c7_floor_return_past_tense	EN: a reading this warm is refused before it seeds the slab (slab_seed.py seed), so it cannot have made the plan believe the slab full
+  	0857ffb0db	false	contradicted	c7_lower_field_page	EN: the field is on the 'Sensors and entities' page (Anturit ja entiteetit), not zone options; only the clearing half is true
+  	95b2ef1755	false	contradicted	m_tr_set_as_pump	TR: 'Aseta pumpuksi {target} °C' means 'set as pump'; should be 'Aseta pumppuun {target} °C'
+  	40fecc347d	false	contradicted	c7_dhw_fix_at_least	EN: Fix writes the floor bounded by the entity max and tank hard max (setpoint_check.py _dhw); entity max 55 with 60 required writes 55
+  	b41acce847	false	contradicted	c7_on_again_within_minute	EN: a stopped pump is held off MIN_PAUSE = 10 min (supply_hold.py hold_supply, runs.py:39), and not restarted at all on a planned-off step
+  	9bd46ea329	false	contradicted	m_tr_no_circuit_on	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+  	04e3db554e	false	contradicted	c7_cooling_return_every_5_min	EN: 5 min is only the minimum spacing; without a power switch the write is retried only on the cycle (default 30 min)
+  	71cc0b6bd0	false	contradicted	m_tr_no_circuit_on_dhw	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+  	9381257442	false	contradicted	m_tr_floor_is_a_limit	TR: 'floor' is the minimum-temperature bound (comfort_floor.py mark_room_floor); 'lattiaa' means the physical floor; should be 'Nostetaan alarajaa ...'
+  	e912d9a70b	false	contradicted	c7_max_agrees	EN: reason not_below_configured also covers a measured maximum far above the configured one (6 vs 4 kW), draw_range.py solve_band; Finnish 'samaa mieltä' is also unidiomatic
+  	d693561dde	false	contradicted	c8_boost_scope	EN: the action is not limited to one heat pump; with entry_id omitted it starts/stops the boost on every loaded entry (services.py handle_set_boost -> _loaded_entries)
+  	a3143a0091	false	contradicted	c8_house_mass_radiator	EN: in a one-zone radiator house the heavy floor is added to house_thermal_mass, not slab_thermal_mass (presets.py derive: house_mass += slow_mass); the options page data_description says so too
+  	0dc0c8a2bb	false	contradicted	c8_wood_currency	EN: the price is in the house currency, not SEK: the options field unit is f"{currency}/m3" from figure_currency (config_flow.py _money, 525-532, 1766); key name wood_price_sek_m3 is only historical
+  	d5568e01df	stale	contradicted	c8_fi_omits	TR: omits what the English states: the two_tank_4way layout it applies to, and omit to leave it as it is
+  	f572336731	stale	contradicted	c8_fi_omits	TR: omits what the English states: omit to leave it as it is
+RESULT contradicted_texts=67 texts
+RESULT contradicted_finnish_only=21 texts
+RESULT ledger_false_or_stale_texts=67 texts
+RESULT thread_factor=1.00
+RESULT load1=9.04
+RESULT swapins=0
