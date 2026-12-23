@@ -17289,7 +17289,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       }
     }
     check("process view vessels: readings reach 4.5:1 on every temperature's tint in both themes", low.length === 0, low.join(" | "));
-    const flat = css.replace(/\$\{[^}]*\}/g, "0");
+    const flat = css.replace(/\$\{[\s\S]*?\}/g, "0");
     check("process view CSS: every rule closes once", !/\}\s*;/.test(flat) && (flat.match(/\{/g) || []).length === (flat.match(/\}/g) || []).length);
     const gaps = [];
     for (const c of pvCells) {
