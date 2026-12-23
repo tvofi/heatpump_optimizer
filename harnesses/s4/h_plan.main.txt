@@ -49,3 +49,4 @@ wood | with valve combi: buffer after 2h, 0 vs 8 kW wood: [23.28, 39.29]
 unobservable | replay_freeze(unmetered, thermal meter, 3 kW measured) -> None | without meter -> unmetered_power
 price_help | fee series with a configured grid fee: [np.float64(0.5), np.float64(0.5), np.float64(0.5)] | added to plan prices: True
 actioned | action sensor state reads current_action mode: True | reads a measured draw: False
+fallback | comfort mode, no solve: optimization_result= None plan_view= None | service calls= ["('switch', 'turn_on', {'entity_id': 'switch.hp'})"]

@@ -259,3 +259,19 @@ def fee():
     src = inspect.getsource(S)
     out("actioned", "action sensor state reads current_action mode:", 'current_action' in src and 'get("mode"' in src, "| reads a measured draw:", "measured" in src)
 guard("price_help", fee)
+def comfort():
+    from heatpump_optimizer import const as K
+    c = C(FakeHass({"sensor.indoor": FakeState("21.0", unit="°C"), "switch.hp": FakeState("off")}),
+          FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "heat_pump_switch_entity": "switch.hp"}))
+    c._mode = K.MODE_COMFORT
+    async def go():
+        await c._update_current_state()
+        from heatpump_optimizer import boost
+        boost.adopt_plan(c, c._fixed_mode_action())
+        await c._apply_action()
+        return c._build_data_dict()
+    d = asyncio.run(go())
+    calls = getattr(c.hass.services, "calls", None)
+    out("fallback", "comfort mode, no solve: optimization_result=", c._optimization_result, "plan_view=", (d.get("plan_view") or d.get("plans") or None),
+        "| service calls=", [str(x)[:90] for x in (calls or [])][:3])
+guard("fallback", comfort)

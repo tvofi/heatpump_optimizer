@@ -77,3 +77,8 @@ await guard("replay_gap", async () => {
   const st = { attributes: { plan_replay: { step_minutes: 60, start: "2026-01-14T00:00:00", room: Array(24).fill(21), cost: Array.from({ length: 24 }, (_, i) => i + 1), measured: { t: [1, 12], room: [21, 21], cost: [1, 2] } } } };
   out("replay", "10 h gap in samples:", strip(call("replayHtml", st, "SEK")).match(/It cost .*?promised\./)?.[0]);
 });
+await guard("inbox", async () => {
+  const c = build(states({ price_tiles: null }));
+  const h = strip(call("advisorInboxHtml", c));
+  out("inbox_empty", "no advisor entities (disabled/missing) ->", String(h.includes(L("advisor.inbox_empty"))));
+});

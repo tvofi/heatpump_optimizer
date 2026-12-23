@@ -2156,11 +2156,15 @@
    },
    {
     "attack": "private-function drive",
-    "outcome": "finder calls the classifier with a hand-made power array; reproduced through optimize()"
+    "outcome": "the finder calls the classifier with a hand-made power array; reproduced through optimize()"
    },
    {
     "attack": "null control",
-    "outcome": "calm / no sun: neither sentence"
+    "outcome": "calm weather and no sun: neither sentence appears"
+   },
+   {
+    "attack": "fair reading",
+    "outcome": "the weather half is the weaker one: the plan heats before a burst of wind, which is a rise in heat loss, but the outdoor temperature is constant, so 'colder' is wrong; the solar half (3.03 kWh told against 1.20 kWh coverable) needs no reading"
    }
   ],
   "sentences_total": 12,
@@ -2938,13 +2942,9 @@
   "finder_number": 67,
   "my_number": "54 of 67 statements (47 false, 7 true but missing a fact the English states)",
   "my_number_split": {
-   "false": 50,
+   "false": 47,
    "lost_fact_fi_still_true": 7,
-   "false_fi_only": 5,
-   "false_also_in_en": 45,
-   "lost_fi_only": 7,
-   "not_holding": 10,
-   "behaviour_rows": 8
+   "not_holding": 13
   },
   "metric_definition": "of the 67 quoted fi sentences present in fi.json, those an executed check (or a file assertion, for wording) finds contradicted by the code (false), or omitting a fact en states and the code bears out (lost)",
   "method": "fi_check.py: one row per sentence; drivers of verifier seats s8/s9/s11 for shared facts, probe_x.py for the rest; wording rows are my judgement over asserted labels",
@@ -3062,7 +3062,7 @@
    "the finder's 85-units-of-3253 figure"
   ],
   "still_at_main": "yes",
-  "still_at_main_detail": "57 of 57 holding rows hold at main; no verdict differs; fi.json and en.json are identical",
+  "still_at_main_detail": "54 of 54 holding rows hold at main; fi.json and en.json are identical to the baseline",
   "kind": "both",
   "behaviour_rows": [
    {
@@ -3818,8 +3818,7 @@
    "restore_all_learners: coordinator snapshot omits the duty-switch learner (low)",
    "reset_menu_not_applied_nothing_changed: a refused reset leaves an undo point that the restore action then targets (low)",
    "storing_window_turns_on_dhw: options pre-fill save leaves dhw_enabled False (low)",
-   "cooling_rewrite_every_5_min: without a power switch the mode is rewritten once per cycle only (low)",
-   "block_all_with_length: all+extend with no live block does nothing (low)"
+   "cooling_rewrite_every_5_min: without a power switch the mode is rewritten once per cycle only (low)"
   ],
   "owner_module": "translations; behaviour rows below",
   "duplicate_of": null

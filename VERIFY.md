@@ -2,7 +2,61 @@
 
 Baseline 3b7bae2f, re-checked at main d61fb33c. 73 of 99 findings voted: {'verify': 50, 'weaken': 23}.
 
-Checkpoint: work in progress.
+Signed by one verifier; the sentence-level work was split per seat and each harness was run again by the lead. Harnesses are under
+`harnesses/<seat>/`, one row per sentence in its `rows.tsv`. Run them from an export of the tree with the seat directories overlaid and
+`PYTHONPATH=tests/hastub:tests:custom_components`.
+
+## First: s6-01 and s6-02, both verified, high, both still true at main
+
+- **s6-01, fuse guard.** One real coordinator cycle in each of 10 cells (five house loads, two outdoor temperatures, flat price). The plan
+  falls more than 0.5 C under the comfort floor in 4 cells (0.53, 2.92, 5.50 and 2.97 C), and in none of them does any of 84 entities or any
+  notice say so. With the guard off the lowest planned room is 19.37 C or more. Control: planting the number in one entity is seen in 4 of 4.
+  Seen by the user today: only a falling number in the plan's room series. It needs a house load near the fuse, so it is rare.
+- **s6-02, stale plan.** Whole coordinator cycles with a failing solver. One good plan writes +3 K; at 240 minutes all three output kinds are
+  still at +3 K and nothing was written after 90 minutes. Mode Off restores all three. With both heat-curve consumers registered
+  `stale=True`, all three are written back at 120 minutes. The supply set-point, compressor frequency, valve target and space circulation
+  already do this; the heat curve is the exception.
+
+## What differed
+
+- **s8-02** needed full history (the harness prints 0 on a shallow clone, which is not a refutation). On full history: 3 of 41 counts wrong,
+  #4207 in the wrong release, and the three change notes false at their own tags. Main's v11.0.2 repeats the miscount (5 stated, 6 merged).
+- **s5** harness: `--corrected` removes the counted rows, so it reaches 0 whatever the tree says. It is not a perturbation. The votes rest on
+  the verifier's own row checks. On a shallow clone the finder's count for two documents is lower (12 and 49 for 13 and 54).
+- **s10** mixes two things: 47 sentences are false, 7 are true but miss a fact the English states, 13 do not hold.
+- **s6-04**: the plan does change, but as the charging model intends; only the help text is wrong, so low.
+- **s11-05 and s6-09** are one fact. The write is opted into and described on the `no_cooling_circuit` field, so low.
+- One ruling for one fact in every language. Not counted as false: a stated necessary condition; hot water served below the pump's start
+  temperature during a sweep (a safety exception); "until recently" in `solve_failures` (true at the default interval); whole-day rounding.
+
+## Behaviour behind the language findings, by module
+
+The translation findings repeat the same code facts. Fix each once.
+
+| behaviour | module | severity | seen in |
+|---|---|---|---|
+| cap breach of the comfort floor is published nowhere | `optimizer.py`, `sensor.py`, `issues.py` | high | s6-01, s10-01, s11-14 |
+| stale plan leaves the heat curve displaced | `heat_curve.py` | high | s6-02 |
+| an edited grid-fee rule is overwritten by the chosen product at the next save | `config_flow.py` `_apply_dso_catalog` | medium | s6-13, s9-01, s11-14 |
+| fee rules one per line refused when a line starts with an hour | `grid_fee.py` `parse_rules` | medium | s8-03, s11-03, s6-06 |
+| notices that "clear by themselves" stay after a reload | `coordinator.py`, `legionella.py`, `supply_hold.py`, `pump_arbiter.py` | medium | s6-03, s11-01, s8-01, s10-01 |
+| the disinfection repair writes the entity's maximum, says the target, and clears | `setpoint_check.py`, `repairs.py` | medium | s6-07 |
+| the narrative credits solar and coming cold the plan does not contain | `narrative.py`, `optimizer.py` | medium | s6-05 |
+| one-zone curve uses the two-zone floor losses | `thermal_model.py` | medium | s11-02 |
+| hot-water windows saved over an off window | `services.py` | medium | s11-06 |
+| the silent-mode ceiling follows the live draw | `quiet_windows.py` | medium | s11-07, s8-01 |
+| Economy raises a 14 C minimum to 15 | `away.py` | medium | s10-01, s11-14 |
+| away recovery is bought at the peak price | `away.py` | medium | s11-14 |
+| a cleared option field keeps its old value | `config_flow.py` | medium | s9-01 |
+| the start hold writes under the controller's low limit | `pump_arbiter.py` | medium | s10-01, s8-01, s6-13 |
+| a cold listed room does not hold the circulation pump on | `pump_schedule.py` | medium | s6-13 |
+| a learned-values reset keeps the room-source learning | `coordinator.py` | medium | s10-01 |
+| a settings reset drops the fault text entities | `entry_config.py` | low | s6-13, s9-01 |
+| refusals that name the wrong cause | `services.py` | low | s11-09 |
+| the disinfection switch state is on no entity | `sensor.py` | low | s6-12, s10-01 |
+
+Overlap that is partial, so not marked `duplicate_of`: the five language findings s4-01, s8-01, s9-01, s10-01 and s11-14 (with s6-13) share
+many English source sentences; s6-06's fee-rule rows are s8-03; s10-01 row 38 and s11-14's cap row are s6-01.
 
 ## Votes
 

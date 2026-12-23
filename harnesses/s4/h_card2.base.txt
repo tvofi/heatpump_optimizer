@@ -12,3 +12,4 @@ tiles_src | cost tile reads attribute total_cost: false What the current plan's 
 fold_toggle | every(): true
 fold_hide | one of 2 open (box labelled 'Hide'), after click open set= ["a","b"]
 replay | 10 h gap in samples: It cost 2.00 SEK against 13.00 SEK promised.
+inbox_empty | no advisor entities (disabled/missing) -> true
