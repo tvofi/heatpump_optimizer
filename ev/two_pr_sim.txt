@@ -1,0 +1,13 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+RESULT PR 1, recorded_at only: structure.py rc=0
+RESULT module_excess_loc=21519 count
+  ok   module_excess_loc 21519 <= 21519
+STRUCTURE RATCHET PASSED
+RESULT PR 2 on that main, +260 lines: structure.py rc=0
+RESULT module_excess_loc=21779 count
+  ok   module_excess_loc 21779 <= 21779 [landed at 59b17e97ae1b, not re-recorded since; the table says 21519]
+STRUCTURE RATCHET PASSED
+RESULT control: PR 2 without PR 1: structure.py rc=1
+RESULT module_excess_loc=21779 count
+FAIL module_excess_loc 21779 > 21519 (+260)
+1 STRUCTURE BUDGET(S) BREACHED

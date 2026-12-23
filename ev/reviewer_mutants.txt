@@ -1,0 +1,2 @@
+RESULT branch_recorded_at_decides: 58 checks, failed: ['rollback: a row main settled stays settled whatever recorded_at says', 'rollback: --record refuses that growth too', 'roll-forward: recorded_at alone does not settle a landed row at its number', "main unrecorded: with main's recorded_at unreadable, main's numbers are the caps", "broken: the repair holds the row at main's own measure"]
+RESULT seam_map_not_switched: 58 checks, failed: ['a revision is measured with its own seam map']

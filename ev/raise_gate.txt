@@ -1,0 +1,2 @@
+RESULT PR 1, budget_raise_gate on a body with no raise section: the diff raises no cap, and the body has no raise section to judge rc=0
+RESULT PR 2, budget_raise_gate on a body with no raise section: the diff raises no cap, and the body has no raise section to judge rc=0
