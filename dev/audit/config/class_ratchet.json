@@ -642,6 +642,69 @@
     {
      "args": [
       "--perturb",
+      "alias-twice"
+     ],
+     "expect": 2
+    },
+    {
+     "args": [
+      "--perturb",
+      "partial-alias-twice"
+     ],
+     "expect": 2
+    },
+    {
+     "args": [
+      "--perturb",
+      "attribute-alias-twice"
+     ],
+     "expect": 2
+    },
+    {
+     "args": [
+      "--perturb",
+      "exported-alias"
+     ],
+     "expect": 2
+    },
+    {
+     "args": [
+      "--perturb",
+      "subpackage"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "not-the-entry"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "local-registry"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "entry-handed-on"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "spawner-kept"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
       "entry-namesake"
      ],
      "base": "null"
