@@ -13,3 +13,4 @@
 1798052749 HB gate scripts running in parallel
 1798053106 HB alive
 1798053710 HB alive
+1798053789 CKPT features_plan ok; entities running at both the pinned commit and the final head 886198c5; stress and harness_headers next under the lease snapshot a26abc6107c2
