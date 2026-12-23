@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from . import hybrid_source, room_source
+from . import hybrid_source, pump_mode, room_source
 from .const import (
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
@@ -162,7 +162,9 @@ def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
 
 def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, places: set[str]) -> None:
     """The heat pump, its series source, the buffer and the wood tank with its boiler."""
-    b.part("heat_pump", "heat_pump", ("out", "in"))
+    # The mode words that mean cooling, so the card reads the entity by the mode table's own vocabulary.
+    words = {"cooling_modes": pump_mode.cooling_spellings()} if config.get(CONF_HEAT_PUMP_MODE_ENTITY) else {}
+    b.part("heat_pump", "heat_pump", ("out", "in"), **words)
     if hybrid_source.configured(config):
         b.part("hybrid_source", "hybrid_source", ("in", "out"))
     presence = buffer_presence(config, p)

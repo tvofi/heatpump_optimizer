@@ -6738,6 +6738,19 @@ R.check(
     },
     str(_pv_volumes),
 )
+# The visual review of 2026-12-23: the card reads the mode entity by the mode table's own cooling words, and only where one is configured.
+from heatpump_optimizer import pump_mode as _pv_mode  # noqa: E402
+_pv_cooling = {
+    mode: next(part for part in _pv_topo.describe_setup({**_pv_two_tank, **mode_config})["plant"]["parts"] if part["id"] == "heat_pump").get("cooling_modes")
+    for mode, mode_config in {"mode entity": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"}, "no mode entity": {}}.items()
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: the heat pump part publishes the folded words of the cooling modes, and none without a mode entity",
+    _pv_cooling["no mode entity"] is None and _pv_cooling["mode entity"] == sorted(
+        word for word, key in _pv_mode._ALIASES.items() if _pv_mode.MODES[key].cooling)
+    and {"cool", "cooling", "cooldhw"} <= set(_pv_cooling["mode entity"]) and not {"heat", "dhw", "heatdhw"} & set(_pv_cooling["mode entity"]),
+    str(_pv_cooling),
+)
 _pv_hosted = {
     part["id"]: (part.get("host"), part.get("role"))
     for config in (
