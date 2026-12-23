@@ -6448,6 +6448,18 @@ for _tz_on in (False, True):
 
 # A step so long, or a store so light, that the conductance alone would pass
 # the ceiling is held to what the store can take in it.
+# One sub-step is taken without a ceiling division up to the monotone bound and
+# never past it: the count at just under and just over each multiple of it.
+_ss_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters(), two_zone_enabled=False, mixing_valve_mode="none"))
+_ss_worst = max((_ss_m._substeps_and_loss(0.0, 0.0, 0.25)[1] + _ss_m.params.slab_heat_transfer) / _ss_m.params.room_thermal_mass,
+                _ss_m.params.slab_heat_transfer / _ss_m.params.slab_thermal_mass)
+_ss_dt = _hm_tm.EULER_MONOTONE_MAX_RATIO / _ss_worst
+R.check(
+    "the stability count is 1 up to the monotone bound, and one more past each multiple of it",
+    [_ss_m._substeps_and_loss(0.0, 0.0, k * _ss_dt)[0] for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)] == [1, 1, 2, 2, 2, 3],
+    repr([_ss_m._substeps_and_loss(0.0, 0.0, k * _ss_dt)[0] for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)]),
+)
+
 # A trajectory takes the limits once and skips the law where they certify the
 # heat: bit for bit the walk that asks it at every step, and no call at all on a
 # house that never nears the ceiling. Two-zone runs cover each circuit alone.
