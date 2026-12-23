@@ -4,3 +4,4 @@
 1798055927 CKPT doc_claims green on merged tree and main; entities running snapshot 9ac69f0f74c8
 1798056020 HB alive
 1798056623 HB alive
+1798057206 CKPT gate GREEN on PR merged with d92805c8, no change; re-running the stand-in's exact tree snapshot 494ee323bc36
