@@ -843,7 +843,7 @@ def _cr_retry_run():
     global _cr_up
     _cr_update_run()
     first = _cr_up
-    _cr_aio.run(first.async_shutdown())  # a failed setup shuts its coordinator down, forgetting hass's latches
+    _cr_aio.run(first.async_shutdown())
     _cr_up = Coord(first.hass, first.entry)
     for _name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
                   "_async_learn_price_shape"):
@@ -870,18 +870,84 @@ def _cr_recover_run():
 
 _cr_rec_log = _cr_logged(_cr_recover_run)
 R.check(
-    "D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup "
-    "retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and "
-    "every retry), each a translated UpdateFailed; the "
-    "refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: "
-    "the transition is still reported)",
+    "D1-s3-06 / #4468: an unexpected failure logs its traceback at DEBUG and emits no WARNING/ERROR "
+    "before raising translated UpdateFailed (Home Assistant logs the failure once and recovery once)",
     _cr_up_outcomes[:4] == ["update_failed"] * 4
-    and _cr_up_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 1
-    and len(_cr_up_log.above_debug()) == 1
+    and len(_cr_up_log.above_debug()) == 0
+    and _cr_up_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 4
     and isinstance(_cr_up_outcomes[4], dict) and _cr_up_outcomes[4].get("recovered") is True
-    and _cr_rec_log.count("INFO", "Resolved: update failed") == 1
-    and _cr_rec_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down") == 1,
+    and len(_cr_rec_log.above_debug()) == 0
+    and _cr_rec_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 3,
     f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
+)
+
+
+class _CrHaLog(_cr_logging.Handler):
+    """The integration's and Home Assistant's own records above DEBUG, by level."""
+
+    def __init__(self):
+        super().__init__(_cr_logging.INFO)
+        self.levels = []
+
+    def emit(self, record):
+        self.levels.append(record.levelname)
+
+
+def _cr_refresh_levels(coord, fail, recover):
+    """The levels logged by two failed ``async_refresh`` calls, then by the one that succeeds."""
+    for name in ("_fetch_weather_forecast", "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _cr_noop)
+    coord._build_data_dict = lambda: {"recovered": True}
+    log, package = _CrHaLog(), _cr_logging.getLogger("heatpump_optimizer")
+    before = package.level
+    package.addHandler(log)
+    package.setLevel(_cr_logging.INFO)
+    try:
+        fail()
+        for _ in range(2):
+            coord._skip_solve_once = True
+            _cr_aio.run(coord.async_refresh())
+        loss, log.levels = log.levels, []
+        recover()
+        coord._skip_solve_once = True
+        _cr_aio.run(coord.async_refresh())
+        return loss, log.levels, coord.last_update_success
+    finally:
+        package.removeHandler(log)
+        package.setLevel(before)
+
+
+_cr_bus = _cr_coord()
+_cr_bus._fetch_tibber_prices = _cr_noop
+_cr_price = Coord(FakeHass(), _CrEntry(data={**_CR_CFG, **_FL_LC_DATA}))
+_cr_price._update_current_state = _cr_noop
+_cr_refreshed = {
+    "unexpected": _cr_refresh_levels(
+        _cr_bus, lambda: setattr(_cr_bus, "_update_current_state", _cr_broken),
+        lambda: setattr(_cr_bus, "_update_current_state", _cr_noop)),
+    "price": _cr_refresh_levels(
+        _cr_price, lambda: None, lambda: _fl_seed_prices(_cr_price.hass)),
+}
+# The recovered source fails again while its last prices still cover now.
+def _cr_price_repairs():
+    return [issue[1] for issue in _cr_price.hass.issues if issue[1] == "price_feed_stale"]
+
+
+_cr_standing = []
+_cr_bridged = _cr_refresh_levels(
+    _cr_price, lambda: _cr_price.hass.states.set("sensor.prices", FakeState("unavailable")),
+    lambda: (_cr_standing.extend(_cr_price_repairs()), _fl_seed_prices(_cr_price.hass)))
+R.check(
+    "#4468: an outage the published prices bridge never fails the refresh, so the integration itself "
+    "logs one WARNING and one recovery INFO, and the repair it raised is gone with the outage",
+    _cr_bridged == (["WARNING"], ["INFO"], True)
+    and _cr_standing == ["price_feed_stale"] and _cr_price_repairs() == [],
+    f"{_cr_bridged!r} standing={_cr_standing} after={_cr_price_repairs()}",
+)
+R.check(
+    "#4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to "
+    "a price source with nothing published, log one ERROR, and the recovery one INFO",
+    all(got == (["ERROR"], ["INFO"], True) for got in _cr_refreshed.values()), f"{_cr_refreshed!r}",
 )
 
 # -- D1-s3-07: a broad handler that swallows leaves a record ------------------
@@ -3937,6 +4003,19 @@ async def _tk_worker_down():
 
 _tk_coord = _tk_entry.runtime_data
 _tk_coord.async_diagnose_interval = _tk_worker_down
+_tk_dg_logs = []
+
+
+class _TkDgCap(_cr_logging.Handler):
+    def emit(self, record):
+        _tk_dg_logs.append((record.levelname, record.getMessage()))
+
+
+_tk_dg_cap = _TkDgCap()
+_tk_dg_logger = _cr_logging.getLogger("heatpump_optimizer")
+_tk_dg_lvl = _tk_dg_logger.level
+_tk_dg_logger.addHandler(_tk_dg_cap)
+_tk_dg_logger.setLevel(_cr_logging.DEBUG)
 try:
     _fl_aio.run(_tk_hass.services.async_call(
         "heatpump_optimizer", "diagnose_interval", {}, blocking=True, return_response=True))
@@ -3945,6 +4024,8 @@ except Exception as _tk_err:  # noqa: BLE001 - the refusal IS the measurement
     _tk_action = _tk_err
 finally:
     del _tk_coord.async_diagnose_interval
+    _tk_dg_logger.removeHandler(_tk_dg_cap)
+    _tk_dg_logger.setLevel(_tk_dg_lvl)
 R.check(
     "the diagnose_interval action refuses a worker failure as diagnose_interval_failed "
     "with no worker text in its placeholders or its English fallback (#3798)",
@@ -3954,6 +4035,213 @@ R.check(
     and "tk-planted" not in str(_tk_action),
     f"raised {type(_tk_action).__name__}: key={getattr(_tk_action, 'translation_key', None)!r} "
     f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
+)
+R.check(
+    "#4467: handle_diagnose_interval raises without logging WARNING/ERROR first "
+    "(cause chained, worker text kept at DEBUG)",
+    isinstance(_tk_action, _AdHomeAssistantError)
+    and isinstance(_tk_action.__cause__, _TkWorkerDown)
+    and not [r for r in _tk_dg_logs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
+    and any(r[0] == "DEBUG" and "tk-planted" in r[1] for r in _tk_dg_logs),
+    f"logs={_tk_dg_logs!r} cause={getattr(_tk_action, '__cause__', None)!r}",
+)
+
+# -- #4470: a repair asks for something -----------------------------------------
+_s4470_text = _fl_json.loads((_CR_PKG / "strings.json").read_text(encoding="utf-8"))[
+    "issues"]["accuracy_drift_rolled_back"]["description"]
+R.check(
+    "#4470: the accuracy_drift_rolled_back repair says what to check instead of that nothing is required",
+    "Nothing is required" not in _s4470_text and "Check that sensors read sensibly" in _s4470_text,
+    f"{_s4470_text!r}",
+)
+
+# -- #4453: apply_topology validates layout after its own dhw/wood toggles -----
+_t4453_base = {
+    **_FL_LC_DATA,
+    "two_zone_mode": "on",
+    "lower_floor_temp_entity": "sensor.lower",
+    "mixing_valve_mode": "manual",
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+_t4453_cases = [
+    (False, {"layout": "two_tank_4way", "wood": True}, True),
+    (True, {"layout": "valve_upper_direct_slab", "wood": False}, True),
+    (True, {"layout": "two_tank_4way", "wood": False}, False),
+    (False, {"layout": "two_tank_4way"}, False),  # null control: wood omitted stays off
+]
+_t4453_got = []
+_t4453_saved_le = _cr_svc._loaded_entries
+try:
+    for _t_wood, _t_call, _t_want in _t4453_cases:
+        _t_entry = _CrEntry(data={**_t4453_base, "wood_furnace_enabled": _t_wood}, options={})
+        _t_written = []
+        _t_hass = _CrNS(config_entries=_CrNS(
+            async_update_entry=lambda entry, options, _w=_t_written: _w.append(dict(options))))
+        _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_t_entry: [_e]
+        try:
+            _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+            _t_ok = True
+        except _CrSVE as _t_err:
+            _t_ok = False if _t_err.translation_key == "apply_topology_unsupported" else "wrong_key"
+        _t4453_got.append((_t_wood, _t_call, _t_ok))
+finally:
+    _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: apply_topology validates layout against data | options | this call's toggles "
+    "(and refuses when wood stays off)",
+    _t4453_got == [(w, c, want) for w, c, want in _t4453_cases],
+    f"got={_t4453_got!r}",
+)
+
+# The card's tank bar names no layout: each toggle keeps the stored choice, so
+# switching a tank off and on again returns every setup to where it started.
+_t4453_two_tank = {**_t4453_base, "wood_furnace_enabled": True}
+_t4453_setups = {
+    "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
+    "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
+    "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+                   "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
+    "separate tanks, layout derived": _t4453_two_tank,
+    "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
+    "hybrid": {**_t4453_two_tank, "hybrid_source_enabled": True, "topology_layout": "single_tank_valve"},
+}
+
+
+def _t4453_bar(data, field):
+    """The model's layout before, and after the bar's ``field`` goes the other way and back;
+    beside the stored layout keys the two calls left in the options."""
+    entry = _CrEntry(data=data, options={})
+    hass = _CrNS(config_entries=_CrNS(
+        async_update_entry=lambda e, options: setattr(e, "options", dict(options))))
+    seen = [_cr_svc.ThermalParameters.from_config(dict(data))]
+    on = seen[0].dhw_enabled if field == "dhw" else data.get("wood_furnace_enabled", True)
+    _cr_svc._loaded_entries = lambda hass, target_entry=None: [entry]
+    try:
+        for value in (not on, on):
+            call = _cr_svc.SERVICE_SCHEMA_APPLY_TOPOLOGY({field: value})
+            _cr_aio.run(_cr_svc.handle_apply_topology(hass, _CrNS(data=call)))
+            seen.append(_cr_svc.ThermalParameters.from_config({**data, **entry.options}))
+    except (_cr_svc.vol.Invalid, _CrSVE, KeyError) as err:
+        return f"refused: {type(err).__name__} {err}"
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+    return seen[0].topology_layout, seen[-1].topology_layout, entry.options.get("topology_layout")
+
+
+_t4453_trips = {(name, field): _t4453_bar(data, field)
+                for name, data in _t4453_setups.items() for field in ("dhw", "wood")}
+R.check(
+    "#4453: a tank toggle naming no layout is accepted on every supported setup, writes no layout, "
+    "and off-and-on again returns the layout the setup started from",
+    all(isinstance(t, tuple) and t[0] == t[1] and t[2] is None for t in _t4453_trips.values()),
+    f"{_t4453_trips!r}",
+)
+R.check(
+    "#4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)",
+    len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4
+    and [n for n, d in _t4453_setups.items()
+         if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ["combi tank"],
+    f"{_t4453_trips!r}",
+)
+# A plumbing answer with no layout named is judged on the layout the toggles leave.
+_t4453_plumb = []
+for _t_data, _t_call in (
+    (_t4453_two_tank, {"tank_coupling": "joined"}),
+    (_t4453_two_tank, {"tank_coupling": "joined", "wood": False}),
+    (_t4453_two_tank, {}),
+):
+    _t_wrote = []
+    _t_hass = _CrNS(config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
+    _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_CrEntry(data=_t_data, options={}): [_e]
+    try:
+        _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+        _t4453_plumb.append(len(_t_wrote))
+    except (_CrSVE, KeyError) as _t_err:
+        _t4453_plumb.append(getattr(_t_err, "translation_key", type(_t_err).__name__))
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: with no layout named, a plumbing answer is accepted on the two-tank layout in force, "
+    "refused once the same call's toggle leaves it, and a call naming nothing writes nothing",
+    _t4453_plumb == [1, "apply_topology_plumbing_layout", 0],
+    f"{_t4453_plumb!r}",
+)
+
+# -- #4694: services.py uses _float_range and shared hour/fraction validators --
+_s4694_tree = _cr_ast.parse((_CR_PKG / "services.py").read_text(encoding="utf-8"))
+_s4694_inline = [
+    n.lineno
+    for n in _cr_ast.walk(_s4694_tree)
+    if isinstance(n, _cr_ast.Call)
+    and isinstance(n.func, _cr_ast.Attribute)
+    and n.func.attr == "All"
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Coerce"
+        and any(isinstance(ca, _cr_ast.Name) and ca.id == "float" for ca in a.args)
+        for a in n.args
+    )
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Range"
+        for a in n.args
+    )
+]
+# Only the single definition inside _float_range may spell vol.All(vol.Coerce(float), vol.Range(...)).
+_s4694_sim = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SIMULATE_PLAN.schema.items()}
+_s4694_sch = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE.schema.items()}
+_s4694_th = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema.items()}
+R.check(
+    "#4694: services.py defines vol.All(vol.Coerce(float), vol.Range(...)) once in _float_range "
+    "and shares one validator per hour and silent-fraction setting across schemas",
+    len(_s4694_inline) == 1
+    and _s4694_sim["day_start_hour"] is _s4694_sch["day_start_hour"]
+    and _s4694_sim["day_end_hour"] is _s4694_sch["day_end_hour"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_sch["silent_mode_power_fraction"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_th["silent_mode_power_fraction"],
+    f"inline={_s4694_inline}",
+)
+
+
+def _s4694_ends(schema, field, low, high, step):
+    """Whether ``field`` takes both ends of its range and refuses ``step`` beyond each."""
+    took = []
+    for value in (low, high, low - step, high + step):
+        try:
+            schema({field: value})
+            took.append(True)
+        except _cr_svc.vol.Invalid:
+            took.append(False)
+    return took == [True, True, False, False]
+
+
+_s4694_thermal = _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS
+_s4694_schedule = _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE
+_s4694_ranges = [
+    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 0, 24, 1),
+    (_s4694_schedule, "silent_mode_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "radiator_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "solar_heat_gain_coefficient", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "heat_pump_cop_nominal", 1.0, 8.0, 0.1),
+    (_s4694_thermal, "dhw_min_temperature", 10, 70, 0.5),
+    (_s4694_thermal, "dhw_idle_min_temperature", 5, 60, 0.5),
+    (_s4694_thermal, "dhw_legionella_temperature", 55, 70, 0.5),
+    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 2.0, 0.01),
+    (_s4694_thermal, "ecl110_displace_min", -30, 0, 0.5),
+    (_s4694_thermal, "ecl110_displace_max", 0, 30, 0.5),
+]
+_s4694_moved = [field for schema, field, *ends in _s4694_ranges if not _s4694_ends(schema, field, *ends)]
+_s4694_valve = {_k: _v for _k, _v in _cr_svc.SERVICE_SCHEMA_ASSIGN_ENTITY.schema.items()
+                if _k == "manual_setpoint"}
+if not _s4694_ends(_cr_svc.vol.Schema(_s4694_valve), "manual_setpoint", 0, 30, 0.5):
+    _s4694_moved.append("manual_setpoint")
+R.check(
+    "#4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each",
+    _s4694_moved == [], f"moved={_s4694_moved}",
 )
 
 import json as _tk_json  # noqa: E402
@@ -6534,12 +6822,25 @@ def _pv_problems(config, setup):
         "lower_zone": p.two_zone_enabled,
         "wood_boiler": any("wood_tank" in e for e in edges),
         "pump_boiler": any("wood_tank" in e for e in edges),
-        "pump_dhw": p.dhw_enabled,
+        "pump_dhw": p.dhw_enabled and bool(config.get(_pv_c.CONF_VVC_PUMP_ENTITY)),
         "pump_space": True,
     }
     for part_id, want in expected.items():
         if (part_id in parts) != want:
             problems.append(f"part {part_id} present={part_id in parts}, expected {want}")
+    has_vvc = bool(config.get(_pv_c.CONF_VVC_PUMP_ENTITY))
+    if "dhw_tank" in parts:
+        has_recirc = "recirc_in" in parts["dhw_tank"]["ports"]
+        if has_recirc != has_vvc or ("pump_dhw" in parts) != has_recirc:
+            problems.append(f"dhw_tank recirc_in={has_recirc} pump_dhw={'pump_dhw' in parts} vvc={has_vvc}")
+    import json as _pv_json
+    non_rooms = _pv_json.dumps({k: v for k, v in plant.items() if k != "rooms"})
+    for key, val in config.items():
+        if not (key.endswith("_entity") or key.endswith("_entities")):
+            continue
+        for item in val if isinstance(val, list) else [val]:
+            if isinstance(item, str) and "." in item and item in non_rooms:
+                problems.append(f"entity id {item} ({key}) leaked into plant")
     return problems
 
 
@@ -6572,16 +6873,35 @@ R.check(
 
 
 def _pv_charge_legs(plant):
-    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+    """Whether the diverter's legs meet the plant as the hydraulic reference has them.
 
-    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
-    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
-    inlet, never the bottom pipe's T. None where the plant has no diverter."""
+    On non-``two_tank_4way`` layouts, the A leg lands on the buffer's top/supply port
+    and the exchanger return lands on ``heat_pump.in`` (four tagged legs). On
+    ``two_tank_4way`` (D-2 Option B), the A leg lands on ``j_buf_mid`` (joining
+    ``buffer_tank.mid``/``supply`` into ``mixing_valve.b``), the exchanger return lands
+    on ``j_ret_hp`` (``joining_pipe``) or ``j_hp_return`` (``buffer_bottom``), and the
+    combined return enters ``heat_pump.in`` untagged (three tagged legs). None where the
+    plant has no diverter."""
     if not any(part["id"] == "diverter" for part in plant["parts"]):
         return None
     buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
-    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
     legs = [(pipe["side"], pipe.get("leg"), pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"] if pipe.get("leg")]
+    coupling = plant["templates"].get("coupling")
+    if coupling:
+        buf_mid = "buffer_tank.mid" if "mid" in buffer["ports"] else "buffer_tank.supply"
+        joining = coupling.get("inlet") == _pv_c.PUMP_INLET_JOINING_PIPE
+        ret_tee = "j_ret_hp" if joining else "j_hp_return"
+        hp_ret_from = "j_inlet" if joining else "j_hp_return"
+        pipes = {(p["side"], p["from_port"], p["to_port"]): p for p in plant["pipes"]}
+        hp_ret = pipes.get(("return", hp_ret_from, "heat_pump.in"))
+        return (("supply", "a", "heat_pump.out", "j_buf_mid") in legs
+                and ("supply", "b", "heat_pump.out", "dhw_tank.coil_in") in legs
+                and ("return", "b", "dhw_tank.coil_out", ret_tee) in legs
+                and ("supply", buf_mid, "j_buf_mid") in pipes
+                and ("supply", "j_buf_mid", "mixing_valve.b") in pipes
+                and hp_ret is not None and hp_ret.get("leg") is None
+                and len(legs) == 3)
+    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
     return (("supply", "a", "heat_pump.out", top) in legs and ("return", "b", "dhw_tank.coil_out", "heat_pump.in") in legs
             and len(legs) == 4)
 
@@ -6590,8 +6910,8 @@ _pv_legs = {label: _pv_charge_legs(plant) for label, plant in _pv_plants.items()
 _pv_legs_two_tank = [label for label, ok in _pv_legs.items()
                      if ok is not None and _pv_plants[label]["templates"].get("coupling")]
 R.check(
-    "R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on "
-    f"the heat pump inlet, in every cell with a diverter ({sum(ok is not None for ok in _pv_legs.values())} cells, "
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / "
+    f"combined untagged return into heat_pump.in) ({sum(ok is not None for ok in _pv_legs.values())} cells, "
     f"{len(_pv_legs_two_tank)} two-tank)",
     all(ok is not False for ok in _pv_legs.values()) and len(_pv_legs_two_tank) > 0,
     str([label for label, ok in _pv_legs.items() if ok is False][:3]),
@@ -6684,7 +7004,7 @@ R.check(
 _pv_hosted = {
     part["id"]: (part.get("host"), part.get("role"))
     for config in (
-        {**_pv_two_tank, **_PV_TOGGLES["pv"], **_PV_TOGGLES["cooling"]},
+        {**_pv_two_tank, **_PV_TOGGLES["pv"], **_PV_TOGGLES["cooling"], **_PV_TOGGLES["vvc pump"]},
         _PV_TOGGLES["room heat"],
     )
     for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"]
@@ -6795,14 +7115,17 @@ _pv_graphs = {
 }
 _pv_want = {
     "two tank": ([("mixing_valve", 4, ["a", "b", "c", "ab"])], [
-        "supply heat_pump.out -> buffer_tank.top via diverter", "return buffer_tank.bottom -> heat_pump.in",
-        "supply buffer_tank.mid -> mixing_valve.b", "return j_return_mixing_valve -> mixing_valve.c",
-        "return j_return_mixing_valve -> buffer_tank.bottom", "supply wood_tank.mid -> mixing_valve.a",
+        "supply heat_pump.out -> j_buf_mid via diverter", "return j_buf_bot -> j_hp_return",
+        "return j_hp_return -> heat_pump.in",
+        "supply buffer_tank.mid -> j_buf_mid", "supply j_buf_mid -> mixing_valve.b",
+        "return j_return_mixing_valve -> mixing_valve.c",
+        "return j_return_mixing_valve -> j_buf_bot", "return j_buf_bot -> buffer_tank.bottom",
+        "supply wood_tank.mid -> mixing_valve.a",
         "return j_return_mixing_valve -> wood_tank.bottom",
         "supply mixing_valve.ab -> j_supply_mixing_valve via pump_space",
         "supply j_supply_mixing_valve -> upper_zone.in", "return upper_zone.out -> j_return_mixing_valve",
         "supply j_supply_mixing_valve -> lower_zone.in", "return lower_zone.out -> j_return_mixing_valve",
-        "supply heat_pump.out -> dhw_tank.coil_in via diverter", "return dhw_tank.coil_out -> heat_pump.in",
+        "supply heat_pump.out -> dhw_tank.coil_in via diverter", "return dhw_tank.coil_out -> j_hp_return",
     ]),
     "no valve, two zones, no buffer": ([], [
         "supply heat_pump.out -> buffer_tank.supply", "return buffer_tank.return -> heat_pump.in",
@@ -6850,10 +7173,149 @@ R.check(
     "R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid",
     _pv_tank_draws == {
         "3-way, 300 L": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.top -> mixing_valve.a"],
-        "4-way": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.mid -> mixing_valve.b",
-                  "supply wood_tank.mid -> mixing_valve.a"],
+        "4-way": ["supply buffer_tank.mid -> j_buf_mid", "supply wood_tank.mid -> mixing_valve.a"],
     },
     str(_pv_tank_draws),
+)
+# R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B, D-3, and PR 1 census preconditions.
+_pv_two_tank_join = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+})["plant"]
+_pv_two_tank_join_combi = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+    _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+})["plant"]
+_pv_two_tank_join_nodhw = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+    _pv_c.CONF_DHW_ENABLED: False,
+})["plant"]
+_pv_two_tank_bot_combi = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+})["plant"]
+_pv_two_tank_bot_nodhw = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_DHW_ENABLED: False,
+})["plant"]
+_pv_two_tank_join_absent = _pv_topo.describe_setup({
+    **{k: v for k, v in _pv_two_tank.items() if k != _pv_c.CONF_BUFFER_TANK_VOLUME},
+    _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+})["plant"]
+_pv_join_want = sorted([
+    "supply heat_pump.out -> j_buf_mid via diverter",
+    "return j_inlet -> heat_pump.in",
+    "return j_inlet -> j_bottom_buf",
+    "supply buffer_tank.mid -> j_buf_mid",
+    "supply j_buf_mid -> mixing_valve.b",
+    "return j_return_mixing_valve -> j_ret_hp",
+    "return j_ret_hp -> j_inlet",
+    "return j_bottom_buf -> buffer_tank.bottom",
+    "return j_bottom_buf -> j_c",
+    "return j_c -> mixing_valve.c",
+    "supply wood_tank.mid -> mixing_valve.a",
+    "return j_c -> wood_tank.bottom",
+    "supply mixing_valve.ab -> j_supply_mixing_valve via pump_space",
+    "supply j_supply_mixing_valve -> upper_zone.in",
+    "return upper_zone.out -> j_return_mixing_valve",
+    "supply j_supply_mixing_valve -> lower_zone.in",
+    "return lower_zone.out -> j_return_mixing_valve",
+    "supply heat_pump.out -> dhw_tank.coil_in via diverter",
+    "return dhw_tank.coil_out -> j_ret_hp",
+])
+
+
+def _pv_single_stub_ports(plant):
+    """Every vessel port and ``heat_pump.in`` has degree 1 on ``two_tank_4way``."""
+    from collections import Counter as _Ctr
+    deg = _Ctr()
+    for pipe in plant["pipes"]:
+        for ref in (pipe["from_port"], pipe["to_port"]):
+            if "." in ref:
+                deg[ref] += 1
+    vessels = {pt["id"] for pt in plant["parts"] if pt["kind"] in ("buffer", "wood_tank", "dhw_tank")}
+    return {ref: n for ref, n in deg.items() if n != 1 and (ref == "heat_pump.in" or ref.split(".")[0] in vessels)}
+
+
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1",
+    sorted(_pv_runs(_pv_two_tank_join)) == _pv_join_want
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_join_combi)
+    and "return dhw_tank.coil_out -> j_return_mixing_valve" in _pv_runs(_pv_two_tank_join_combi)
+    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_combi)
+    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_nodhw)
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_nodhw)
+    and "supply buffer_tank.supply -> j_buf_mid" in _pv_runs(_pv_two_tank_join_absent)
+    and "return j_bottom_buf -> buffer_tank.return" in _pv_runs(_pv_two_tank_join_absent)
+    and not any(_pv_single_stub_ports(pl) for pl in (
+        _pv_two_tank_join, _pv_two_tank_join_combi, _pv_two_tank_join_nodhw,
+        _pv_two_tank_bot_combi, _pv_two_tank_bot_nodhw, _pv_two_tank_join_absent,
+        _pv_graphs["two tank"],
+    ))
+    and not any(_pv_single_stub_ports(pl) for pl in _pv_plants.values() if pl["templates"].get("coupling")),
+    f"join={sorted(_pv_runs(_pv_two_tank_join))!r} stubs={_pv_single_stub_ports(_pv_two_tank_join)!r}",
+)
+_pv_vvc_matrix = {}
+for _v_name, _v_base in (
+    ("none", {}),
+    ("separate", {_pv_c.CONF_DHW_ENABLED: True}),
+    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+               _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}),
+    ("two_tank", _pv_two_tank),
+):
+    for _v_key, _v_extra in (("unset", {}), ("empty", {_pv_c.CONF_VVC_PUMP_ENTITY: ""}),
+                             ("set", {_pv_c.CONF_VVC_PUMP_ENTITY: "switch.vvc"})):
+        _v_plant = _pv_topo.describe_setup({**_v_base, **_v_extra})["plant"]
+        _v_parts = {pt["id"]: pt for pt in _v_plant["parts"]}
+        _pv_vvc_matrix[(_v_name, _v_key)] = (
+            "dhw_tank" in _v_parts,
+            "recirc_in" in _v_parts.get("dhw_tank", {}).get("ports", ()),
+            "pump_dhw" in _v_parts,
+        )
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-3: recirc_in and pump_dhw are emitted iff dhw_tank exists and vvc_pump_entity is set",
+    _pv_vvc_matrix == {
+        ("none", "unset"): (False, False, False),
+        ("none", "empty"): (False, False, False),
+        ("none", "set"): (False, False, False),
+        ("separate", "unset"): (True, False, False),
+        ("separate", "empty"): (True, False, False),
+        ("separate", "set"): (True, True, True),
+        ("combi", "unset"): (True, False, False),
+        ("combi", "empty"): (True, False, False),
+        ("combi", "set"): (True, True, True),
+        ("two_tank", "unset"): (True, False, False),
+        ("two_tank", "empty"): (True, False, False),
+        ("two_tank", "set"): (True, True, True),
+    },
+    str(_pv_vvc_matrix),
+)
+# Census preconditions: verify all 5 PR 1 census gaps are live in tests/plant_cells.py.
+_pv_cell_list = list(_pv_cells())
+_pv_cell_setups = [(lbl, cfg, _pv_topo.describe_setup(dict(cfg))) for lbl, cfg in _pv_cell_list]
+_pv_has_jacket = any(
+    pt.get("exchanger") == "jacket"
+    for _l, _c, st in _pv_cell_setups for pt in st["plant"]["parts"] if pt["id"] == "dhw_tank"
+)
+_pv_valve_modes = {st.get("valve_mode") for _l, _c, st in _pv_cell_setups}
+_pv_has_vvc = any(
+    "pump_dhw" in {pt["id"] for pt in st["plant"]["parts"]}
+    and "recirc_in" in next(pt["ports"] for pt in st["plant"]["parts"] if pt["id"] == "dhw_tank")
+    for _l, _c, st in _pv_cell_setups
+)
+_pv_has_cop = any(bool(cfg.get(_pv_c.CONF_COP_ENTITY)) for _l, cfg, _st in _pv_cell_setups)
+_pv_emitter_pairs = {
+    tuple(pt.get("emitter") for pt in st["plant"]["parts"] if pt["kind"] == "zone")
+    for _l, _c, st in _pv_cell_setups
+    if len([pt for pt in st["plant"]["parts"] if pt["kind"] == "zone"]) == 2
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL §6: plant_cells covers jacket, smart_read/smart_write, vvc, cop, and all 4 2-zone emitter combos",
+    _pv_has_jacket
+    and {"smart_read", "smart_write"}.issubset(_pv_valve_modes)
+    and _pv_has_vvc
+    and _pv_has_cop
+    and {("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")}.issubset(_pv_emitter_pairs),
+    f"jacket={_pv_has_jacket} modes={_pv_valve_modes!r} vvc={_pv_has_vvc} cop={_pv_has_cop} emitters={_pv_emitter_pairs!r}",
 )
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
@@ -7054,5 +7516,20 @@ R.check(
     f"en={_rss_en} sv={_rss_sv}",
 )
 
+R.section("notifier.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)")
+from heatpump_optimizer import notifier as _kt_not_mod  # noqa: E402
+_kt_n_t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc)
+_kt_n_probs = [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}]
+_, _kt_n_at = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES),
+)
+_, _kt_n_in = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES, seconds=-1),
+)
+R.check(
+    "R12-SEAM-kernel-time notifier floor_return_silence boundary",
+    _kt_n_at is not None and _kt_n_in is None,
+    f"at={_kt_n_at!r} in={_kt_n_in!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
