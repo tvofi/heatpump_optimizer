@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta, tzinfo
+import math
 from typing import Any
 
 from . import heat_price
-from .drift import utc_elapsed_seconds, utc_instant
+from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .const import (
     CONF_DHW_WOOD_COIL_ENABLED,
@@ -244,17 +245,17 @@ def cheaper_windows(
 
     today = day(timestamps[0])
     # One step's length, read off the plan's own grid.
-    step = timestamps[1] - timestamps[0]
+    step = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
     out: list[tuple[datetime, datetime]] = []
     for ts, cheap in zip(timestamps, cheaper, strict=False):
         if day(ts) != today:
             break
         if not cheap:
             continue
-        if out and out[-1][1] == ts:
-            out[-1] = (out[-1][0], ts + step)
+        if out and utc_instant(out[-1][1]) == utc_instant(ts):
+            out[-1] = (out[-1][0], utc_shift(ts, step))
         else:
-            out.append((ts, ts + step))
+            out.append((ts, utc_shift(ts, step)))
     return out
 
 
@@ -266,7 +267,7 @@ def lighting_window(
     Opens ``lead_minutes`` before the window and closes at its start; never
     opens before ``now``, so a window already open means "light now".
     """
-    return max(first_start - timedelta(minutes=lead_minutes), now), first_start
+    return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start
 
 
 def _scan_wood_night(
@@ -277,13 +278,13 @@ def _scan_wood_night(
     wood_sek: float,
     n: int,
 ) -> tuple[int | None, bool]:
-    horizon_end = timestamps[0] + timedelta(hours=48)
+    horizon_end = utc_shift(timestamps[0], timedelta(hours=48))
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
     for i in range(n):
         when = timestamps[i]
-        if when < now or when >= horizon_end:
+        if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
             continue
         cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
         if cop <= 0.0:
@@ -342,23 +343,28 @@ def _iso(ts: object) -> str:
 
 
 def _as_dt(raw: object, stamps: Sequence[datetime]) -> datetime | None:
-    if raw is None:
-        return None
-    if isinstance(raw, datetime):
-        ts = raw
-    else:
-        try:
-            ts = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-        except (TypeError, ValueError):
-            return None
     if not stamps:
-        return ts
+        return stored_instant(raw, naive_zone=None)
     ref = stamps[0]
-    if ts.tzinfo is None and ref.tzinfo is not None:
-        return ts.replace(tzinfo=ref.tzinfo)
-    if ts.tzinfo is not None and ref.tzinfo is None:
-        return ts.replace(tzinfo=None)
-    return ts
+    return comparable_ts(raw, ref, naive_zone=ref.tzinfo)
+
+
+def _slot_liters_and_hours(
+    slot: Any, timestamps: Sequence[datetime]
+) -> tuple[float, datetime, datetime, float] | None:
+    """Validated ``(liters, start, end, hours)`` for one wood slot, or ``None``."""
+    if not isinstance(slot, dict):
+        return None
+    liters = finite_float(slot.get("liters"))
+    start = _as_dt(slot.get("start"), timestamps)
+    end = _as_dt(slot.get("end"), timestamps)
+    if liters is None or liters <= 0.0 or start is None or end is None:
+        return None
+    try:
+        hours = utc_elapsed_seconds(end, start) / 3600.0
+    except OverflowError:
+        return None
+    return (liters, start, end, hours) if hours > 0.0 else None
 
 
 def wood_slots_to_kw(
@@ -369,25 +375,20 @@ def wood_slots_to_kw(
     packing: str,
     efficiency: float,
 ) -> list[float]:
-    """kW-thermal per step. liters<=0 or hours<=0 skipped (caller may refuse)."""
+    """kW-thermal per step. Invalid slots or hours<=0 skipped (caller may refuse)."""
     n = len(timestamps)
     out = [0.0] * n
     step = timedelta(hours=float(dt_hours))
     for slot in slots:
-        try:
-            liters = float(slot.get("liters") or 0.0)
-        except (TypeError, ValueError, AttributeError):
+        parsed = _slot_liters_and_hours(slot, timestamps)
+        if parsed is None:
             continue
-        start = _as_dt(slot.get("start") if isinstance(slot, dict) else None, timestamps)
-        end = _as_dt(slot.get("end") if isinstance(slot, dict) else None, timestamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
-            continue
-        hours = utc_elapsed_seconds(end, start) / 3600.0
-        if hours <= 0.0:
-            continue
+        liters, start, end, hours = parsed
+        start_u, end_u = utc_instant(start), utc_instant(end)
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
-            if ts < end and ts + step > start:
+            ts_u = utc_instant(ts)
+            if ts_u < end_u and ts_u + step > start_u:
                 out[i] += rate
     return out
 
@@ -403,17 +404,8 @@ def _wood_slots_error(slots: object, stamps: Sequence[datetime]) -> str | None:
     """:data:`INVALID_WOOD_SLOTS` or None. Empty list is allowed (no fires)."""
     if not isinstance(slots, list):
         return INVALID_WOOD_SLOTS
-    for slot in slots:
-        if not isinstance(slot, dict):
-            return INVALID_WOOD_SLOTS
-        try:
-            liters = float(slot.get("liters") or 0.0)
-        except (TypeError, ValueError, OverflowError):
-            return INVALID_WOOD_SLOTS
-        start = _as_dt(slot.get("start"), stamps)
-        end = _as_dt(slot.get("end"), stamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
-            return INVALID_WOOD_SLOTS
+    if any(_slot_liters_and_hours(slot, stamps) is None for slot in slots):
+        return INVALID_WOOD_SLOTS
     return None
 
 
@@ -423,23 +415,22 @@ def _wood_override_fuel(
     """Type, packing, price, efficiency — or None when not computable."""
     wtype = overrides.get(CONF_WOOD_TYPE, config.get(CONF_WOOD_TYPE))
     packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))
-    try:
-        price = float(
-            overrides[CONF_WOOD_PRICE_SEK_M3]
-            if CONF_WOOD_PRICE_SEK_M3 in overrides
-            else (config.get(CONF_WOOD_PRICE_SEK_M3) or 0.0)
-        )
-        eff = float(
-            overrides[CONF_WOOD_FURNACE_EFFICIENCY]
-            if CONF_WOOD_FURNACE_EFFICIENCY in overrides
-            else (config.get(CONF_WOOD_FURNACE_EFFICIENCY) or 0.0)
-        )
-    except (TypeError, ValueError):
-        return None
+    price = finite_float(
+        overrides[CONF_WOOD_PRICE_SEK_M3]
+        if CONF_WOOD_PRICE_SEK_M3 in overrides
+        else config.get(CONF_WOOD_PRICE_SEK_M3)
+    )
+    eff = finite_float(
+        overrides[CONF_WOOD_FURNACE_EFFICIENCY]
+        if CONF_WOOD_FURNACE_EFFICIENCY in overrides
+        else config.get(CONF_WOOD_FURNACE_EFFICIENCY)
+    )
     if (
         wtype not in WOOD_KWH_M3
         or packing not in WOOD_KWH_M3["birch"]
+        or price is None
         or price <= 0.0
+        or eff is None
         or not (10.0 <= eff <= 95.0)
     ):
         return None
@@ -457,9 +448,7 @@ def simulate_wood_slots(
     if "wood_slots" not in overrides:
         return None, None, 0.0
     slots = overrides.get("wood_slots")
-    stamps = [
-        anchor + timedelta(hours=i * dt_hours) for i in range(n_steps)
-    ]
+    stamps = utc_step_starts(anchor, n_steps, timedelta(hours=dt_hours))
     err = _wood_slots_error(slots, stamps)
     if err:
         return err, None, 0.0
@@ -472,6 +461,8 @@ def simulate_wood_slots(
     wtype, packing, price, eff = fuel
     kw = wood_slots_to_kw(typed_slots, stamps, dt_hours, wtype, packing, eff)
     wood_sek = price * sum(finite_float(slot.get("liters"), 0.0) for slot in typed_slots) / 1000.0
+    if not math.isfinite(wood_sek) or not all(math.isfinite(v) for v in kw):
+        return INVALID_WOOD_SLOTS, None, 0.0
     return None, kw, wood_sek
 
 
@@ -484,7 +475,7 @@ def detected_wood_slots(
     dt = None
     if len(timestamps) >= 2:
         try:
-            dt = timestamps[1] - timestamps[0]
+            dt = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
         except TypeError:
             dt = None
     out: list[WoodSlot] = []
@@ -505,7 +496,7 @@ def detected_wood_slots(
             run_start = None
     if run_start is not None:
         last = timestamps[n - 1]
-        end_ts = last + dt if dt is not None else last
+        end_ts = utc_shift(last, dt) if dt is not None else last
         out.append(
             {
                 "start": _iso(timestamps[run_start]),
