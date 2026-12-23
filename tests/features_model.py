@@ -6254,6 +6254,64 @@ R.check(
 )
 
 
+# The same dropout read off publish's answer, which the coordinator records: a due write that never
+# went out is owed at the next step boundary, for either kind (#4744, #4406).
+def _w3_owed(make, entity, arm):
+    """(publish's answers, values sent first, values sent at the boundary) under ``arm``."""
+    coord = make(f"w3_owed_{make.__name__}_{arm}")
+    back = coord.hass.states.get(entity)
+    restore, services = _w3_hc.off_restore, coord.hass.services
+    real_arm, real_publish, answers = restore.async_arm, _w3_hc.publish, []
+    busy = asyncio.run(restore._armed_record(coord.hass, coord.entry)).busy
+
+    async def publish(*args, **kw):
+        answers.append(await real_publish(*args, **kw))
+        return answers[-1]
+
+    async def lose(hass, entry, config, key, **kw):
+        done = await real_arm(hass, entry, config, key, **kw)
+        if key == _w3_hc.CONSUMER:
+            hass.states.set(entity, FakeState("unavailable", unit=back.attributes.get("unit_of_measurement")))
+        return done
+
+    _w3_hc.publish = publish
+    if arm == "drop":
+        restore.async_arm = lose
+    elif arm == "raise":
+        coord.hass.services = _W3Raising()
+    elif arm == "refused":  # a restore of the entity is in flight: the real arm refuses the write
+        busy.add(_w3_hc.CONSUMER)
+    try:
+        _w3_pub(coord, 2.0)
+        restore.async_arm, coord.hass.services = real_arm, services
+        busy.clear()
+        first = list(_w3_sent(coord))
+        coord.hass.states.set(entity, back)
+        asyncio.run(coord.async_publish_ecl110_command(2.0, True, boundary=True))
+    finally:
+        restore.async_arm, _w3_hc.publish = real_arm, real_publish
+    return answers, first, _w3_sent(coord)[len(first):]
+
+
+_w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
+            for kind, make, entity in (("offset", _w3_offset, _W3_OFFSET), ("stored", _w3_stored, _W3_STORED))
+            for arm in ("null", "drop", "refused", "raise")}
+for _w3_kind, _w3_value in (("offset", 2), ("stored", 24)):
+    R.check(
+        f"kind {_w3_kind}: publish answers False for an entity gone while the arm saves, and for a write the arm "
+        "refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)",
+        _w3_owes[_w3_kind, "null"] == ([True], [_w3_value], [])
+        and _w3_owes[_w3_kind, "drop"] == ([False, True], [], [_w3_value])
+        and _w3_owes[_w3_kind, "refused"] == ([False, True], [], [_w3_value]),
+        f"{_w3_owes!r}",
+    )
+R.check(
+    "a call that raises is owed too: the offset kind resends at the boundary, the stored kind keeps its dwell (#4406)",
+    _w3_owes["offset", "raise"] == ([False, True], [], [2]) and _w3_owes["stored", "raise"] == ([False, True], [], []),
+    f"{_w3_owes!r}",
+)
+
+
 
 R.section("R12-SEAM-learners-sysid")
 import logging as _r12_log  # noqa: E402
