@@ -1,0 +1,18 @@
+== mutants
+KILLED common_get_values   <- ['FAIL hub_solve_writes the default of get is handed back == 1  [got 0]']
+KILLED common_next_default   <- ['FAIL hub_solve_writes the default of next is handed back == 1  [got 0]']
+SURVIVED NULL
+KILLED common_cm_return   <- ["FAIL hub_solve_writes a context manager's return value reaches nobody == 0  [got 1]"]
+KILLED common_shadow   <- ["FAIL hub_solve_writes a nested def's parameter shadows an outer hub == 0  [got 1]"]
+KILLED c7_operator_setitem   <- ["FAIL hub_solve_writes corpus: every container program over a hub reads 1  [21 of 609: [('operator.setitem', 'loop'), ('operator.setitem', 'subscript'), ('operator.setitem"]
+KILLED layering_read_names   <- ['FAIL unused_boundary_imports D7-k1-22 null: used bound import_module == 0  [got 1]']
+KILLED common_role_class_inst   <- ["FAIL hub_solve_writes corpus: every binding program over a hub reads 1  [2 of 22: ['with', 'returned by a method']]"]
+KILLED payload_boolop   <- ['FAIL untyped_payload_keys: a followed expression reads its key and no dynamic site  [{"dict.fromkeys((\'p\',))": (1, 0), \'None or d\': (0, 1), \'d.copy()\': (1, 0), \'_CONST\': ']
+KILLED payload_fromkeys   <- ['FAIL untyped_payload_keys: a followed expression reads its key and no dynamic site  [{"dict.fromkeys((\'p\',))": (0, 1), \'None or d\': (1, 0), \'d.copy()\': (1, 0), \'_CONST\': ']
+KILLED layering_bound_walker   <- ['FAIL unused_boundary_imports D7-k1-22: unread bound import_module == 1  [got 0]']
+KILLED payload_bound_dyn   <- ["FAIL untyped_payload_keys corpus: every binding form reads the key or a dynamic site  [{'e, n = pair': (0, 0), 'with x() as e:\\n            pass': (0, 0), 'for e in xs:\\n"]
+KILLED family_direct_only   <- ['KeyError: 140483171410512']
+KILLED event_inst   <- ["FAIL event_roots corpus: every adapted callback is a root  [12 of 60: [('wrapper object', 'positional'), ('wrapper object', 'keyword'), ('wrapper object', 'in a container"]
+KILLED family_elsewhere   <- ['FAIL family_splits.overrides corpus: a table another module writes is refused  [[{}, {}, {}, {}, {}]]']
+KILLED family_single_mention   <- ['FAIL family_splits.overrides D7-k1-21: unreadable spelling #1 raises ValueError']
+RESULT mutants 15 killed 1 survived (NULL included) []

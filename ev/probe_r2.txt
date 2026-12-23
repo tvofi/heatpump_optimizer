@@ -1,0 +1,92 @@
+== probe_head
+ok   hub 13 kw partial got 1 want 1
+ok   hub 13 to_thread got 1 want 1
+ok   hub 13 nested def via executor got 1 want 1
+ok   hub 13 nested closure via executor got 1 want 1
+ok   hub 13 nested calls helper w/ param got 1 want 1
+ok   hub 13 executor(partial(f,cfg)) got 1 want 1
+ok   hub 13 func alias got 1 want 1
+ok   hub 13 lambda calling helper got 1 want 1
+ok   hub 13 executor lambda got 1 want 1
+ok   hub 14 holder via executor got 1 want 1
+ok   hub 14 dict loop .values() got 1 want 1
+ok   hub 14 dict loop .items() got 1 want 1
+ok   hub 14 enumerate(list) got 1 want 1
+ok   hub 14 list.append(hub) got 1 want 1
+ok   hub 14 d[k]=hub got 1 want 1
+ok   hub 14 dict(c=hub) got 1 want 1
+ok   hub 14 list((hub,)) got 1 want 1
+ok   hub 14 unpack var got 1 want 1
+ok   hub 14 d.pop got 1 want 1
+ok   hub 14 container passed to helper got 1 want 1
+ok   hub 15 plain generator loop got 1 want 1
+ok   hub 15 next(gen) got 1 want 1
+ok   hub 16 bound wrapper object got 1 want 1
+ok   hub 16 partial got 1 want 1
+ok   hub 16 walrus/kw got 1 want 1
+ok   hub 16 null uncalled nested got 0 want 0
+ok   hub null rebinding param got 0 want 0
+ok   hub null returned element not shared got 0 want 0
+ok   payload and (0, ['coordinator.py:5'])
+ok   payload OrderedDict (0, ['coordinator.py:5'])
+ok   payload ChainMap (0, ['coordinator.py:5'])
+ok   payload dictcomp (0, ['coordinator.py:5'])
+ok   payload dict(gen) (0, ['coordinator.py:5'])
+ok   payload dict(zip) (0, ['coordinator.py:5'])
+ok   payload d.__or__ (0, ['coordinator.py:5'])
+ok   payload match/subscript (0, ['coordinator.py:5'])
+ok   payload dict(pairs var) (0, ['coordinator.py:4'])
+ok   payload setdefault (1, [])
+ok   payload update kw (1, [])
+ok   payload update pairs (1, [])
+ok   payload operator.setitem (1, [])
+ok   payload for-bound (1, [])
+ok   payload with-bound (0, ['coordinator.py:0'])
+ok   override aug |= EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   override if-nested EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   override tuple target EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   override alias mutation EXC ValueError: ENTITY_FAMILY_OVERRIDES reads _O, a mutable constant const.py names elsewhere too
+ok   override src mutated before EXC ValueError: ENTITY_FAMILY_OVERRIDES reads _O, a mutable constant const.py names elsewhere too
+ok   override imported EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   override dict comp EXC ValueError: unsupported expression DictComp in ENTITY_FAMILY_OVERRIDES
+ok   override operator.setitem EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   override walrus EXC ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment
+ok   boundary __import__ 1
+ok   boundary aliased 1
+ok   boundary tuple discard 1
+ok   boundary tuple bind 1
+ok   boundary attr discard 1
+MISS boundary if test 0
+MISS boundary assert 0
+MISS boundary find_spec 0
+   boundary string via cast / TypeVar (null 0): 1 1 alias str 1
+ok   card private getter ['#p'] want ['#p']
+ok   card static private ['#p'] want ['#p']
+ok   card async private arrow ['#p'] want ['#p']
+ok   card generator ['g'] want ['g']
+ok   card field no semi arrow then method ['_a', '_b'] want ['_a', '_b']
+ok   card field arrow referencing next ['_a'] want ['_a']
+DIFF card string key member ['S'] want ['s']
+DIFF card field w/ wrapped fn [] want ['_a']
+DIFF card const wrapped recursion [] want ['g']
+ok   card null call in field init [] want []
+ok   card default-param shadow null ['r'] want ['r']
+DIFF card class expr [] want ['_z']
+ok   card class self-ref ['Dead', 'm'] want ['Dead', 'm']
+ok   C7 augassign 1
+MISS C7 setattr class attr 0
+ok   C7 tuple target 2
+ok   C7 with/for bound 1
+ok   C7 walrus 1
+ok   C7 rebind load 1
+ok   C7 bare load 1
+ok   C7 del 1
+ok   C7 bound method alias 1
+MISS C7 name collides w/ attr 0
+MISS C7 function attr 0
+MISS C7 dunder 0
+MISS C7 public class attr 0
+ok   C7 heapq.heappush 1
+ok   C7 extend in fn 1
+MISS C7 import decl 0
+rc=0 0s

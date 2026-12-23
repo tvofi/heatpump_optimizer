@@ -1,0 +1,48 @@
+== rv_boundary
+RESULT unused_boundary_imports [baseline] = 0
+RESULT unused_boundary_imports [control_unread_import] = 1
+RESULT unused_boundary_imports [tuple_bound_unread] = 1
+RESULT unused_boundary_imports [tuple_discarded] = 1
+rc=0 31s
+== rv_c7
+RESULT unread_private_globals [baseline] = 0
+RESULT unread_private_globals [control_tuple] = 1
+RESULT unread_private_globals [tuple_target] = 2
+RESULT unread_private_globals [walrus] = 1
+RESULT unread_private_globals [self_rebind] = 1
+rc=0 15s
+== rv_event
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_by_reference] = 1
+RESULT hub_solve_writes [bound_wrapper_object] = 1
+rc=0 58s
+== rv_hub_control_direct_nested_def_calls_helper
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_direct] = 1
+RESULT hub_solve_writes [nested_def_calls_helper] = 1
+rc=0 50s
+== rv_hub_dict_items_enumerate
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [dict_items] = 1
+RESULT hub_solve_writes [enumerate] = 1
+rc=0 50s
+== rv_hub_list_append_dict_store
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [list_append] = 1
+RESULT hub_solve_writes [dict_store] = 1
+rc=0 50s
+== rv_override
+RESULT family_orphan_overrides [baseline] = 0
+RESULT family_orphan_overrides [control_literal_entry] = 2
+metric error: {'_family_orphan_overrides_error': 'ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment'}
+rc=1 8s
+== rv_payload
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_return_d] = 1
+RESULT untyped_payload_keys [for_bound] = 1
+RESULT untyped_payload_keys [dict_comprehension] = 0
+rc=0 59s
+== rv_override_operator_setitem
+RESULT family_orphan_overrides [baseline] = 0
+metric error: {'_family_orphan_overrides_error': 'ValueError: ENTITY_FAMILY_OVERRIDES must be named once in const.py, by one direct module-level assignment'}
+rc=1 6s

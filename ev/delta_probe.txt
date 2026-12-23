@@ -1,0 +1,76 @@
+== dp_old
+ok   hub null plain got 0 want 0
+ok   hub control direct got 1 want 1
+ok   hub param annotated float, direct got 1 want 1
+ok   hub param annotated float, setattr got 1 want 1
+ok   hub param annotated "float | None" got 1 want 1
+DIFF hub dataclass field annotated int got 0 want 1
+ok   hub param annotated Any got 1 want 1
+DIFF hub deque got 0 want 1
+DIFF hub copy.copy of container got 0 want 1
+ok   hub class-body closure got 1 want 1
+DIFF hub reduce got 0 want 1
+ok   hub chain six defs deep got 1 want 1
+DIFF hub reversed chain of 6 locals got 0 want 1
+DIFF hub starred middle got 0 want 1
+ok   hub async for got 0 want 0
+DIFF hub annassign setdefault result got 0 want 1
+DIFF hub getattr default got 0 want 1
+DIFF hub operator.attrgetter got 0 want 1
+DIFF hub event: scalar-annotated wrapper got 0 want 1
+DIFF hub event: list of callbacks loop got 0 want 1
+ok   payload return d (control) (1, 0)
+DIFF payload loop over dict display values (0, 0)
+ok   payload starred pair (1, 0)
+ok   payload comprehension key (0, 1)
+ok   payload update zip (0, 1)
+ok   payload nested store (2, 0)
+ok   payload try/finally (1, 0)
+ok   C7 read in function 0 want 0
+ok   C7 called 0 want 0
+DIFF C7 self rebind with real read 0 want 1
+ok   C7 state machine: rebound via global, tested 0 want 0
+ok   C7 logger 0 want 0
+ok   C7 pop used 0 want 0
+ok   C7 expr statement call arg 0 want 0
+ok   C7 await 0 want 0
+DIFF C7 unrelated attr same name 0 want 1
+rc=0 1s
+== dp_head
+ok   hub null plain got 0 want 0
+ok   hub control direct got 1 want 1
+DIFF hub param annotated float, direct got 0 want 1
+DIFF hub param annotated float, setattr got 0 want 1
+DIFF hub param annotated "float | None" got 0 want 1
+DIFF hub dataclass field annotated int got 0 want 1
+ok   hub param annotated Any got 1 want 1
+ok   hub deque got 1 want 1
+ok   hub copy.copy of container got 1 want 1
+ok   hub class-body closure got 1 want 1
+DIFF hub reduce got 0 want 1
+ok   hub chain six defs deep got 1 want 1
+DIFF hub reversed chain of 6 locals got 0 want 1
+ok   hub starred middle got 1 want 1
+ok   hub async for got 0 want 0
+ok   hub annassign setdefault result got 1 want 1
+DIFF hub getattr default got 0 want 1
+DIFF hub operator.attrgetter got 0 want 1
+ok   hub event: scalar-annotated wrapper got 1 want 1
+ok   hub event: list of callbacks loop got 1 want 1
+ok   payload return d (control) (1, 0)
+ok   payload loop over dict display values (0, 1)
+ok   payload starred pair (1, 0)
+ok   payload comprehension key (0, 1)
+ok   payload update zip (0, 1)
+ok   payload nested store (2, 0)
+ok   payload try/finally (1, 0)
+ok   C7 read in function 0 want 0
+ok   C7 called 0 want 0
+ok   C7 self rebind with real read 1 want 1
+ok   C7 state machine: rebound via global, tested 0 want 0
+ok   C7 logger 0 want 0
+ok   C7 pop used 0 want 0
+ok   C7 expr statement call arg 0 want 0
+ok   C7 await 0 want 0
+ok   C7 unrelated attr same name 1 want 1
+rc=0 1s

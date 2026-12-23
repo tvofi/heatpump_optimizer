@@ -1,0 +1,36 @@
+== sc_base_control
+RESULT hub_solve_writes [control] = 1
+rc=0 8s
+== sc_base_reduce
+RESULT hub_solve_writes [reduce] = 0
+rc=0 7s
+== sc_base_scalar_optional_param
+RESULT hub_solve_writes [scalar_optional_param] = 1
+rc=0 8s
+== sc_base_scalar_param
+RESULT hub_solve_writes [scalar_param] = 1
+rc=0 8s
+== sc_head_control
+RESULT hub_solve_writes [control] = 1
+rc=0 14s
+== sc_head_reduce
+RESULT hub_solve_writes [reduce] = 0
+rc=0 14s
+== sc_head_scalar_optional_param
+RESULT hub_solve_writes [scalar_optional_param] = 0
+rc=0 13s
+== sc_head_scalar_param
+RESULT hub_solve_writes [scalar_param] = 0
+rc=0 15s
+== sc_old_control
+RESULT hub_solve_writes [control] = 1
+rc=0 10s
+== sc_old_reduce
+RESULT hub_solve_writes [reduce] = 0
+rc=0 8s
+== sc_old_scalar_optional_param
+RESULT hub_solve_writes [scalar_optional_param] = 1
+rc=0 9s
+== sc_old_scalar_param
+RESULT hub_solve_writes [scalar_param] = 1
+rc=0 8s
