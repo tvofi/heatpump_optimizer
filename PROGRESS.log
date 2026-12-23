@@ -6,3 +6,4 @@
 1797998079 HB alive
 1797998092 CKPT code head pushed to handoff snapshot 7d33a26d24ae
 1797998682 HB alive
+1797999233 DONE returned: handoff 225d5deb5b, body e37d17ac68; one entities.py check failed once, not reproduced
