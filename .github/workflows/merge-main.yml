@@ -1,6 +1,7 @@
 # The merge-main bot (R9-CI-2b; tvofi, 2026-10-08): after every push to main,
 # merge main into each open pull request GitHub reports DIRTY whose only
-# conflicts the repository's merge drivers resolve, and push it as
+# conflicts the repository's merge drivers resolve and whose head has no green
+# or active `CI` run, no verdict and no running pin chain, and push it as
 # `ci: merge main`. GitHub runs no merge driver, so without this a merge that
 # touched tests/closures.json (or another `.gitattributes` `merge=` file) left
 # every pull request that touched it too DIRTY, and a DIRTY pull request runs
@@ -17,9 +18,10 @@
 # CLOSURES_PUSH_TOKEN when set, else GITHUB_TOKEN, whose pull_request runs
 # GitHub holds `action_required`. Those are approved as the Actions-only App,
 # and a branch whose pushed SHA had no `CI` run approved -- absent secrets, a
-# refused approval, none held in the poll window -- gets one dispatch of the
-# umbrella (`ci.yml -f pr= -f base=`, R10-CI-LAYOUT P2b unit U10): one full run
-# per pushed head (CI-1, owner 2026-11-21). `pushed.txt` carries the branch,
+# refused approval, none held in the poll window -- and that has no green or
+# active `CI` run (`ci-present.txt`) gets one dispatch of the umbrella
+# (`ci.yml -f pr= -f base=`, R10-CI-LAYOUT P2b unit U10): one full run per
+# pushed head (CI-1, owner 2026-11-21). `pushed.txt` carries the branch,
 # the pushed SHA, the PR number and its base ref, which the umbrella's prelude
 # verifies; `approved.txt` the `branch sha` pairs whose CI run was approved.
 #
@@ -175,10 +177,32 @@ jobs:
           done < "$RUNNER_TEMP/pushed.txt"
           echo "$approved held run(s) approved by the Actions-only App" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # Owner 2026-12-22: never dispatch a duplicate ci.yml run when the same
+      # SHA already has a green or active (non-held) CI run. Fail-open on API
+      # errors so a transient failure never leaves a newly pushed head unrun.
+      - name: Skip dispatch where a green or active CI run already exists
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          USED_PAT: ${{ secrets.CLOSURES_PUSH_TOKEN != '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/ci-present.txt"
+          test -s "$RUNNER_TEMP/pushed.txt" || { echo "nothing pushed"; exit 0; }
+          if [ "$DRY_RUN" != "true" ] && [ "$USED_PAT" = "true" ]; then
+            exit 0
+          fi
+          python3 -I tools/pr/merge_main_bot.py existing-ci --repo "$REPO" \
+            --pushed-file "$RUNNER_TEMP/pushed.txt" \
+            --out "$RUNNER_TEMP/ci-present.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # The umbrella for each pushed branch whose `CI` run the step above did
-      # not approve (CI-1): one dispatch naming the PR and its base (U0c's
-      # inputs); its gate judges every unit at that head. !cancelled(): a
-      # failed approve step still dispatches, so no pushed head is left unrun.
+      # not approve (CI-1) and that has no green/active CI run at the same SHA:
+      # one dispatch naming the PR and its base (U0c's inputs); its gate judges
+      # every unit at that head. !cancelled(): a failed approve or check step
+      # still dispatches, so no pushed head is left unrun.
       - name: Dispatch the checks a token push leaves holding
         if: ${{ !cancelled() }}
         env:
@@ -195,6 +219,8 @@ jobs:
           while read -r branch sha pr base; do
             if grep -qxF "$branch $sha" "$RUNNER_TEMP/approved.txt" 2>/dev/null; then
               echo "$branch: its held CI run at $sha was approved; not dispatching" | tee -a "$GITHUB_STEP_SUMMARY"
+            elif grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt" 2>/dev/null; then
+              echo "$branch: a green or active CI run already exists at $sha; not dispatching" | tee -a "$GITHUB_STEP_SUMMARY"
             elif [ "$DRY_RUN" = "true" ]; then
               echo "gh workflow run ci.yml --ref $branch -f pr=$pr -f base=$base" | tee -a "$GITHUB_STEP_SUMMARY"
             else
