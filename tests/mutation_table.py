@@ -209,9 +209,16 @@ def _indent(s: str) -> str:
 # `-5.0 <= value` could tighten to `<` and the ledger still read that line as
 # accounted for. tvofi priced it and ruled "enable now" (2026-10-02): every
 # diff that adds or edits a one-line ordering comparison now owes a pin.
+# EXCEPT_OFF and WHILE_OFF (#4574) sit in LISTED first to price stock (271 and
+# 23 sites at 8178ae9f36) without raising max_unpinned_sites before the owner
+# rules on promotion to RATCHETED.
+# Declared not-reached list: multiline `except (...)` headers (0 at 8178ae9f36)
+# and `ast.Assert` (22 total, 19 dark: 14 `is not None` -- 13 narrowing plus
+# assistant.py:231 -- and 5 construction/schema invariants at
+# assistant.py:228,234,240, pv_forecast.py:289, replay_doc.py:442).
 RATCHETED = frozenset(("CLAMP_DROP", "GUARD_OFF", "RAISE_DEL", "RETURN_DEL",
                        "BOOLOP", "CONST", "CMP_BOUND"))
-LISTED = RATCHETED
+LISTED = RATCHETED | frozenset(("EXCEPT_OFF", "WHILE_OFF"))
 _BOUND_FLIP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"),
                ast.Gt: (">", ">="), ast.GtE: (">=", ">")}
 
@@ -234,19 +241,38 @@ def _bound_mutants(node: ast.Compare, line: str):
         left = right
 
 
+def _except_off_line(node: ast.ExceptHandler, line: str, ln: int,
+                     lines: list[str]) -> str | None:
+    """Replace a single-line except header's type with `()`, keeping `as err`."""
+    raw = line.encode()
+    if node.type is None:
+        m = re.match(rb"^(\s*except)(\s*:)", raw)
+        if not m:
+            return None
+        return (m.group(1) + b" ()" + raw[m.end(1):]).decode()
+    if not _one_line(node.type, lines) or node.type.lineno != ln:
+        return None
+    return (raw[:node.type.col_offset] + b"()"
+            + raw[node.type.end_col_offset:]).decode()
+
+
 def candidates(path: Path, kinds: frozenset = RATCHETED, src: str | None = None):
     """Single-line mutants of one production file, of the operators in `kinds`.
 
     Seven ratcheted operators, each a change a careless edit could really make:
     a clamp dropped, a guard switched off, a raise or a return removed, a
     conjunction weakened, a module constant doubled, a comparison bound moved
-    by one.
+    by one. `EXCEPT_OFF` and `WHILE_OFF` are generated only when named in
+    `kinds` (listed only until promoted to `RATCHETED`).
     """
-    return (m for m in _generate(path, "CMP_BOUND" in kinds, src)
+    return (m for m in _generate(path, "CMP_BOUND" in kinds, src,
+                                 except_off="EXCEPT_OFF" in kinds,
+                                 while_off="WHILE_OFF" in kinds)
             if m["kind"] in kinds)
 
 
-def _generate(path: Path, bounds: bool, src: str | None = None):
+def _generate(path: Path, bounds: bool, src: str | None = None,
+              except_off: bool = False, while_off: bool = False):
     src = path.read_text() if src is None else src
     lines = src.splitlines()
     try:
@@ -254,11 +280,17 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
     except SyntaxError:
         return
     sole = set()
+    trailing_reraise: set[int] = set()
     for node in ast.walk(tree):
         for field in ("body", "orelse", "finalbody"):
             body = getattr(node, field, None)
             if isinstance(body, list) and len(body) == 1:
                 sole.add(body[0].lineno)
+        if isinstance(node, ast.Try) and node.handlers:
+            last = node.handlers[-1]
+            if (len(last.body) == 1 and isinstance(last.body[0], ast.Raise)
+                    and last.body[0].exc is None):
+                trailing_reraise.add(id(last))
 
     try:
         rel = str(path.relative_to(ROOT))
@@ -297,6 +329,19 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
             yield dict(kind="GUARD_OFF", file=rel, line=ln, old=line,
                        new=_indent(line) + kw + " False"
                        + line[node.test.end_col_offset:])
+        if (except_off and isinstance(node, ast.ExceptHandler)
+                and id(node) not in trailing_reraise):
+            new = _except_off_line(node, line, ln, lines)
+            if new is not None:
+                yield dict(kind="EXCEPT_OFF", file=rel, line=ln, old=line,
+                           new=new)
+        if (while_off and isinstance(node, ast.While)
+                and _one_line(node.test, lines) and node.test.lineno == ln
+                and kw == "while"):
+            raw = line.encode()
+            yield dict(kind="WHILE_OFF", file=rel, line=ln, old=line,
+                       new=(raw[:node.test.col_offset] + b"False"
+                            + raw[node.test.end_col_offset:]).decode())
         if isinstance(node, (ast.Raise, ast.Return)) and _one_line(node, lines):
             if ln in sole:
                 continue

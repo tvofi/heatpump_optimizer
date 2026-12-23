@@ -8644,6 +8644,16 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
     _full = topology.describe_setup(
         {**_cfg, **{k: f"sensor.{k}" for k in _ADDED_SLOT_KEYS}}
     )
+    _full_non_vvc = topology.describe_setup(
+        {
+            **_cfg,
+            **{
+                k: f"sensor.{k}"
+                for k in _ADDED_SLOT_KEYS
+                if k != const.CONF_VVC_PUMP_ENTITY
+            },
+        }
+    )
     _strip = lambda d: {  # noqa: E731
         **d,
         "slots": [
@@ -8651,7 +8661,31 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
             for sl in d["slots"]
         ],
     }
-    if _strip(_full) != _bare:
+    _strip_d3 = lambda d: {  # noqa: E731
+        **d,
+        "plant": {
+            **d["plant"],
+            "parts": [
+                {**pt, "ports": [po for po in pt["ports"] if po != "recirc_in"]}
+                if pt["id"] == "dhw_tank"
+                else pt
+                for pt in d["plant"]["parts"]
+                if pt["id"] != "pump_dhw"
+            ],
+        },
+    }
+    if _strip(_full_non_vvc) != _bare:
+        _d12_bad.append(f"{_cell}: assigning the non-VVC added keys moved more than their slots")
+    if _dhw:
+        _sfull = _strip(_full)
+        _has_pump = any(pt["id"] == "pump_dhw" for pt in _full["plant"]["parts"])
+        _has_recirc = any(
+            pt["id"] == "dhw_tank" and "recirc_in" in pt["ports"]
+            for pt in _full["plant"]["parts"]
+        )
+        if _strip_d3(_sfull) != _bare or not (_has_pump and _has_recirc):
+            _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots and D-3 VVC")
+    elif _strip(_full) != _bare:
         _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots")
     for sl in _full["slots"]:
         if sl["key"] in _ADDED_SLOT_KEYS and sl["entity"] != f"sensor.{sl['key']}":
@@ -14816,11 +14850,14 @@ R.check(
 )
 
 
-# The receipt event leaves the package for the notifications blueprint, whose
-# Monthly receipt message states the same saving to the user, so it carries the
-# same statement, guarded by the event's saving_includes_wood and worded as the
-# card's savings.wood_note. A source pin, not a render: CI's interpreter has no
-# jinja2. The guard is the null leg -- a house without wood gets no statement.
+# The notifications blueprint states the receipt event's saving to the user.
+# Guard the wood-not-counted sentence on saving_includes_wood and
+# saving_wood_cost == 'not_counted' (#4460), not saving_sek is not none, which
+# ledger.py nulls under the same unpriced flag. The words match the card's
+# savings.wood_note. The source pin runs where CI's interpreter has no jinja2;
+# the render block below runs wherever jinja2 is installed. The guard is the
+# null leg -- a house without wood, or a priced wood month with saving_sek
+# null, gets no statement.
 class _SavBpLoader(yaml.SafeLoader):
     pass
 
@@ -14854,7 +14891,7 @@ R.check(
     and re.search(
         r"\{%-? if data\.saving_sek is not none and data\.saving_wood_cost == 'estimated' %\}\s*"
         + re.escape(_sav_bp_est)
-        + r"\s*\{%-? elif data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
+        + r"\s*\{%-? elif data\.saving_includes_wood and data\.saving_wood_cost == 'not_counted' %\}\s*"
         + re.escape(_sav_bp_note) + r"\s*\{%-? endif %\}",
         _sav_bp_msg,
     ) is not None,
@@ -14878,6 +14915,238 @@ R.check(
     ) is not None,
     _sav_bp_msg,
 )
+
+# #4461: an input_stale event with age_minutes None (future stamp) must render
+# cleanly under Home Assistant's round filter rather than raising.
+_stale_bp_msg = next(
+    option["sequence"][0]["data"]["message"]
+    for step in _sav_bp["action"] if "choose" in step
+    for option in step["choose"] if option.get("alias") == "Input gone stale"
+)
+R.check(
+    "The notifications blueprint's input_stale message branches on unknown age_minutes "
+    "and supplies a default wherever it rounds age",
+    re.search(r"is\s+none", _stale_bp_msg) is not None
+    and re.search(r"\bage(?:_minutes)?\s*\|\s*round\(0\)", _stale_bp_msg) is None
+    and re.search(r"\|\s*round\(0,\s*default=", _stale_bp_msg) is not None,
+    _stale_bp_msg,
+)
+
+try:
+    from jinja2 import Environment as _BpEnv
+except ImportError:
+    _BpEnv = None
+if _BpEnv is not None:
+    from heatpump_optimizer import ledger as _bp_ledger
+    from heatpump_optimizer import wood_fuel as _bp_wood
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _BpCoord
+
+    _BP_NO_DEFAULT = object()
+
+    def _bp_round(value, precision=0, method="common", default=_BP_NO_DEFAULT):
+        try:
+            v = round(float(value), int(precision))
+            return int(v) if int(precision) == 0 else v
+        except (TypeError, ValueError):
+            if default is not _BP_NO_DEFAULT:
+                return default
+            raise ValueError(f"round got invalid input {value!r} but no default was specified")
+
+    _bp_env = _BpEnv()
+    _bp_env.filters["round"] = _bp_round
+
+    def _bp_receipt_render(cfg):
+        led = _bp_ledger.MonthlyLedger()
+        start = datetime(2026, 12, 1, tzinfo=UTC)
+        for h in range(31 * 24):
+            when = start + timedelta(hours=h)
+            led.add(when, "spot", kwh=1.5, sek=1.5)
+            pending = {
+                "baseline_kw": 2.0,
+                "power": 1.6,
+                **_bp_wood.wood_settlement(cfg, h % 6 == 0, 3.0),
+            }
+            led.observe_spot_and_settle_savings(when, 1.0, pending, 1.5, 1.0)
+        report = _bp_ledger.freeze_month_report(led, "2026-12", compressor_starts=0, contract_comparison={})
+        rows = led.savings_months(datetime(2027, 1, 2, tzinfo=UTC), wood_configured=_bp_wood.wood_furnace_on(cfg))
+        payload = {
+            "insight": {"monthly_report": report},
+            "savings_months": rows,
+            "currency": "SEK",
+            "wood_fuel": {"show_whatif": _bp_wood.wood_furnace_on(cfg)},
+            **_bp_wood.wood_fuel_price(cfg),
+        }
+        hass = FakeHass()
+        fired = []
+        hass.bus.async_fire = lambda ev, data: fired.append((ev, data))
+        ntf = _sav_notifier.Notifier(hass, "entry1", lambda coro: coro.close())
+        ntf._baseline = False
+        ntf.handle(payload)
+        ev = next(d for e, d in fired if e == _sav_notifier.EVENT_MONTHLY_RECEIPT)
+        return ev, " ".join(_bp_env.from_string(_sav_bp_msg).render(data=ev).split())
+
+    _bp_ev_unp, _bp_txt_unp = _bp_receipt_render({const.CONF_WOOD_FURNACE_ENABLED: True})
+    _bp_ev_est, _bp_txt_est = _bp_receipt_render({
+        const.CONF_WOOD_FURNACE_ENABLED: True,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wt",
+        const.CONF_EXTERNAL_HEAT_ENABLED: True,
+        const.CONF_WOOD_TYPE: "birch",
+        const.CONF_WOOD_PACKING: "packed",
+        const.CONF_WOOD_PRICE_SEK_M3: 800.0,
+        const.CONF_WOOD_FURNACE_EFFICIENCY: 75.0,
+        const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vo",
+    })
+    _bp_ev_none, _bp_txt_none = _bp_receipt_render({})
+    _bp_txt_est_null = " ".join(
+        _bp_env.from_string(_sav_bp_msg).render(
+            data={**_bp_ev_est, "saving_sek": None, "saving_pct": None, "saving_old_basis": True}
+        ).split()
+    )
+    _bp_ev_norow = {k: v for k, v in _bp_ev_unp.items() if k != "saving_wood_cost"}
+    _bp_txt_norow = " ".join(_bp_env.from_string(_sav_bp_msg).render(data=_bp_ev_norow).split())
+    R.check(
+        "The notifications blueprint renders the wood-not-counted sentence when saving_wood_cost is "
+        "not_counted, the estimated sentence when estimated and stated, and neither otherwise (#4460)",
+        _bp_ev_unp.get("saving_sek") is None
+        and _bp_ev_unp.get("saving_wood_cost") == "not_counted"
+        and _sav_bp_note in _bp_txt_unp and _sav_bp_est not in _bp_txt_unp
+        and _bp_ev_est.get("saving_sek") is not None
+        and _bp_ev_est.get("saving_wood_cost") == "estimated"
+        and _sav_bp_est in _bp_txt_est and _sav_bp_note not in _bp_txt_est
+        and _sav_bp_note not in _bp_txt_est_null and _sav_bp_est not in _bp_txt_est_null
+        and _sav_bp_note not in _bp_txt_none and _sav_bp_est not in _bp_txt_none
+        and _sav_bp_note not in _bp_txt_norow and _sav_bp_est not in _bp_txt_norow,
+        repr((_bp_txt_unp, _bp_txt_est, _bp_txt_est_null, _bp_txt_none, _bp_txt_norow)),
+    )
+
+    _bp_now = datetime(2026, 1, 15, 6, tzinfo=UTC)
+
+    def _bp_stale_event(stamp):
+        hass = FakeHass()
+        hass.states.set("sensor.indoor", FakeState("21.0", last_updated=stamp))
+        hass.states.set("sensor.outdoor", FakeState("-3.0", last_updated=_bp_now - timedelta(minutes=1)))
+        ent = FakeEntry(data={
+            const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+            const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        })
+        coord = _BpCoord(hass, ent)
+        dt_util.freeze(_bp_now)
+        try:
+            asyncio.run(coord._update_current_state())
+            payload = coord._build_data_dict()
+        finally:
+            dt_util.freeze(None)
+        fired = []
+        hass.bus.async_fire = lambda ev, d: fired.append((ev, d))
+        ntf = _sav_notifier.Notifier(hass, ent.entry_id, lambda coro: coro.close())
+        ntf.handle(payload)
+        return next(
+            d for e, d in fired
+            if e == _sav_notifier.EVENT_INPUT_STALE and d.get("input") == const.CONF_INDOOR_TEMP_ENTITY
+        )
+
+    def _bp_stale_render(event_data):
+        try:
+            return " ".join(_bp_env.from_string(_stale_bp_msg).render(data=event_data).split())
+        except ValueError as err:
+            return f"<render error: {err}>"
+
+    _bp_stale_old = _bp_stale_event(_bp_now - timedelta(hours=8))
+    _bp_stale_ahead = _bp_stale_event(_bp_now + timedelta(minutes=10))
+    _bp_stale_old_txt = _bp_stale_render(_bp_stale_old)
+    _bp_stale_ahead_txt = _bp_stale_render(_bp_stale_ahead)
+    _bp_stale_bad_txt = _bp_stale_render({**_bp_stale_old, "age_minutes": "unknown"})
+    _bp_stale_zero_txt = _bp_stale_render({**_bp_stale_old, "age_minutes": 0.0})
+    R.check(
+        "The notifications blueprint renders input_stale for a future timestamp (null age), "
+        "a normal stale age, zero age, and a non-numeric age without raising (#4461)",
+        _bp_stale_ahead.get("age_minutes") is None
+        and "ahead of the clock" in _bp_stale_ahead_txt
+        and "limit 360 min" in _bp_stale_ahead_txt
+        and "has not updated for 480 min (limit 360 min)" in _bp_stale_old_txt
+        and "has not updated for 0 min (limit 360 min)" in _bp_stale_zero_txt
+        and "has not updated for ? min (limit 360 min)" in _bp_stale_bad_txt,
+        repr((_bp_stale_ahead_txt, _bp_stale_old_txt, _bp_stale_zero_txt, _bp_stale_bad_txt)),
+    )
+
+# #4428: every blueprint entity input whose default is an entity registered by
+# this integration must filter its picker by integration: heatpump_optimizer.
+def _bp_iter_inputs(inp):
+    for name, spec in (inp or {}).items():
+        if isinstance(spec, dict) and "input" in spec and "selector" not in spec:
+            yield from _bp_iter_inputs(spec.get("input"))
+        else:
+            yield name, spec
+
+
+def _bp_entity_filters(sconf):
+    raw = sconf.get("filter")
+    if isinstance(raw, dict):
+        return [raw]
+    if isinstance(raw, list) and raw:
+        return [item for item in raw if isinstance(item, dict)]
+    return [sconf]
+
+
+_bp_reg_hass = FakeHass()
+_bp_reg_entry = FakeEntry(data={
+    const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+    const.CONF_WOOD_FURNACE_ENABLED: True,
+    const.CONF_MAIN_FUSE_A: 20,
+})
+_bp_reg_entry.runtime_data = FakeCoordinator(_ATTR_RICH)
+_bp_registered_ids: set[str] = set()
+for _bp_plat in integration.PLATFORM_LIST:
+    _bp_mod = _importlib.import_module(f"heatpump_optimizer.{_bp_plat}")
+    _bp_added = []
+
+    def _bp_add(ents, *_a, **_k):
+        for ent in ents:
+            ent.hass = _bp_reg_hass
+        _bp_added.extend(ents)
+
+    asyncio.run(_bp_mod.async_setup_entry(_bp_reg_hass, _bp_reg_entry, _bp_add))
+    _bp_registered_ids.update(ent.entity_id for ent in _bp_added if getattr(ent, "entity_id", None))
+
+_bp_integ_checked: list[str] = []
+_bp_integ_unfiltered: list[str] = []
+_bp_integ_domain_bad: list[str] = []
+_bp_foreign_skipped: list[str] = []
+for _bp_path in sorted((_sav_bp_root / "blueprints/automation").glob("*.yaml")):
+    _bp_doc = yaml.load(_bp_path.read_text(), Loader=_SavBpLoader)
+    for _bp_name, _bp_spec in _bp_iter_inputs(_bp_doc["blueprint"].get("input")):
+        _bp_sel = _bp_spec.get("selector") or {}
+        if "entity" not in _bp_sel:
+            continue
+        _bp_sconf = _bp_sel.get("entity") or {}
+        _bp_dflt = _bp_spec.get("default")
+        if _bp_dflt not in _bp_registered_ids:
+            _bp_foreign_skipped.append(f"{_bp_path.name}:{_bp_name}")
+            continue
+        _bp_integ_checked.append(f"{_bp_path.name}:{_bp_name}")
+        _bp_filters = _bp_entity_filters(_bp_sconf)
+        if not all(f.get("integration") == const.DOMAIN for f in _bp_filters):
+            _bp_integ_unfiltered.append(f"{_bp_path.name}:{_bp_name}")
+        _bp_dflt_dom = str(_bp_dflt).split(".")[0]
+        if not all(
+            (dom := f.get("domain") or _bp_sconf.get("domain")) in (None, _bp_dflt_dom)
+            or (isinstance(dom, list) and _bp_dflt_dom in dom)
+            for f in _bp_filters
+        ):
+            _bp_integ_domain_bad.append(f"{_bp_path.name}:{_bp_name}={_bp_dflt}")
+
+R.check(
+    "Every blueprint entity selector defaulting to an integration entity carries "
+    "integration: heatpump_optimizer and matches its default's domain; foreign entity inputs are left unfiltered (#4428)",
+    len(_bp_integ_checked) >= 4
+    and len(_bp_foreign_skipped) >= 2
+    and not _bp_integ_unfiltered
+    and not _bp_integ_domain_bad,
+    f"checked={_bp_integ_checked} unfiltered={_bp_integ_unfiltered} "
+    f"domain_bad={_bp_integ_domain_bad} foreign_skipped={_bp_foreign_skipped}",
+)
+
 
 
 #: The one publisher whose attribute KEYS are data rather than API:
@@ -24782,9 +25051,11 @@ _rs_root = str(_closure.ROOT)
     f'105 openat(AT_FDCWD, "tests/harness.py", O_RDONLY) = 3<{_rs_root}/tests/harness.py>\n'
     # An INERT path stays out: the list is the classification.
     f'105 openat(AT_FDCWD, "LICENSE", O_RDONLY) = 3<{_rs_root}/LICENSE>\n'
-    # A node child is its own lane's recording, and reads the policy corpus.
+    # A node child's non-INERT reads count in the closure (#4573), while its
+    # INERT reads stay out of `inert_reads` so policy linters do not flood it.
     f'106 execve("/usr/bin/node", ["node", "x.mjs"], 0x7f /* 9 vars */) = 0\n'
-    f'106 openat(AT_FDCWD, "tests/card.mjs", O_RDONLY) = 3<{_rs_root}/tests/card.mjs>\n')
+    f'106 openat(AT_FDCWD, "tests/card.mjs", O_RDONLY) = 3<{_rs_root}/tests/card.mjs>\n'
+    f'106 openat(AT_FDCWD, "dev/governance/rules/claim-files.md", O_RDONLY) = 3<{_rs_root}/dev/governance/rules/claim-files.md>\n')
 (_rs_dir / "r.json").write_text(json.dumps(
     {"files": ["tests/deployment_shape.py"], "how": "audithook+sys.modules"}))
 _RS_INERT = None
@@ -24802,9 +25073,10 @@ _rs_shutil.rmtree(_rs_dir, ignore_errors=True)
 _RS_SRC = _inspect.getsource(_closure.record)
 R.check(
     "the closure recorder unions a traced child's repo reads into the record "
-    "(R9 D14-s5-01)",
-    _RS_GOT == (["tests/harness.py", "tests/hastub/homeassistant/core.py"],
-                ["tests/deployment_shape.py", "tests/harness.py",
+    "(R9 D14-s5-01, #4573)",
+    _RS_GOT == (["tests/card.mjs", "tests/harness.py",
+                 "tests/hastub/homeassistant/core.py"],
+                ["tests/card.mjs", "tests/deployment_shape.py", "tests/harness.py",
                  "tests/hastub/homeassistant/core.py"],
                 "audithook+sys.modules+strace", False)
     and '"strace", "-f"' in _RS_SRC and '"-y"' in _RS_SRC
@@ -24815,7 +25087,8 @@ R.check(
 R.check(
     "the recorder files a traced Python child's INERT reads apart from the closure "
     "(R9-F10.9d): LICENSE is in inert_reads and in no file list",
-    _RS_INERT == (["LICENSE"], ["LICENSE"]) and "LICENSE" not in _RS_GOT[1],
+    _RS_INERT == (["LICENSE"], ["LICENSE"]) and "LICENSE" not in _RS_GOT[1]
+    and "dev/governance/rules/claim-files.md" not in _RS_INERT[0],
     f"(inert seen, record's inert_reads) -> {_RS_INERT}; merge_fastpath.py reads these "
     "to tell a docs/delivery row from a doc harness_headers.py opens",
 )
@@ -27568,19 +27841,44 @@ R.check(
     "the stamp deleted it and the branch rewrote it: no rule says which holds",
 )
 _CM_STAMPED_WITH_CLAIM = _CM_STAMPED + "wood_only # claimed after the stamp\n"
+_CM_POST_STAMP_DISJOINT = _env_drift.merge_claim_file(
+    _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM)
 R.check(
-    "a stamped side that holds a claim keeps the different-stamps refusal",
-    _env_drift.merge_claim_file(
-        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM) is None
-    and "different\n'claims-for:' stamps" in _env_drift.merge_claim_refusal(
-        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM),
-    "a claim written after the stamp is another release's claim",
+    "a stamped side holding only post-stamp claims merges per scenario (#4555)",
+    _CM_POST_STAMP_DISJOINT is not None
+    and _env_drift._parse_claims(_CM_POST_STAMP_DISJOINT)[0] == "6.3.17"
+    and _env_drift.parse_claim_map(_CM_POST_STAMP_DISJOINT)
+    == {"wood_only": ["claimed after the stamp"],
+        "everything_on": ["this branch's own measured drift"]},
+    f"merged={_CM_POST_STAMP_DISJOINT!r}",
 )
+_CM_POST_STAMP_DISJOINT_REV = _env_drift.merge_claim_decision(
+    _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_CLAIM, _CM_OURS_OVER_HELD)
 R.check(
-    "the branch's side stamped and holding a claim keeps the refusal too",
+    "the branch's side stamped with only post-stamp claims merges alike (#4555)",
+    _CM_POST_STAMP_DISJOINT_REV[0] is not None
+    and not _CM_POST_STAMP_DISJOINT_REV[1]
+    and set(_CM_POST_STAMP_DISJOINT_REV[0]) == {"wood_only", "everything_on"},
+    f"decision={_CM_POST_STAMP_DISJOINT_REV!r}",
+)
+_CM_STAMPED_WITH_BASE_CLAIM = _CM_STAMPED + "valve_storage_small_tank # kept from base\n"
+R.check(
+    "a stamped side retaining a base claim keeps the different-stamps refusal",
+    _env_drift.merge_claim_file(
+        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_BASE_CLAIM) is None
+    and "different\n'claims-for:' stamps" in _env_drift.merge_claim_refusal(
+        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_BASE_CLAIM)
+    and _env_drift.merge_claim_decision(
+        _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_BASE_CLAIM, _CM_OURS_OVER_HELD) == (None, []),
+    "a base claim still present under the new stamp is not a clean release stamp",
+)
+_CM_OURS_SAME_POST_CLAIM = _CM_OURS_OVER_HELD + "wood_only # branch wrote differently\n"
+R.check(
+    "conflicting post-stamp edits to one new scenario stay refused (#4555)",
     _env_drift.merge_claim_decision(
-        _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_CLAIM, _CM_OURS_OVER_HELD) == (None, []),
-    "the rule is one side's shape, not main's side alone",
+        _CM_BASE_HELD_CLAIM, _CM_OURS_SAME_POST_CLAIM, _CM_STAMPED_WITH_CLAIM)
+    == (None, ["wood_only"]),
+    "per-key refusal must catch conflicting edits to a post-stamp scenario",
 )
 # The two below are asked of the DECISION: the file-level merge refuses them
 # further down as well (the stamp key both sides rewrote; a result with no
@@ -40916,6 +41214,74 @@ R.check(
     == [False, False, True, True, True],
     f"unpinned with no ledger / with line 2 pinned: "
     f"{[_u for _s, _u in _CB_ROWS]}",
+)
+
+# EXCEPT_OFF and WHILE_OFF (#4574): header-level operators sitting in LISTED
+# until owner decision 2 promotes them to RATCHETED.
+_EW_FILE = _mut_write(_MUT_DIR / "handlers.py", (
+    "def f(x):\n"
+    "    try:\n"
+    "        return 1 / x\n"
+    "    except ZeroDivisionError as err:\n"
+    "        y = str(err)\n"
+    "        raise ValueError(y)\n"
+    "    except TypeError:\n"
+    "        raise\n"
+    "    except:\n"
+    "        raise\n\n\n"
+    "def g(xs):\n"
+    "    while xs:\n"
+    "        xs.pop()\n"
+    "    while (step := xs.pop()):\n"
+    "        pass\n"
+    "    while (\n"
+    "        len(xs) > 1\n"
+    "    ):\n"
+    "        xs.pop()\n"))
+_EW_LINES = _EW_FILE.read_text().splitlines(True)
+
+
+def _ew_parses(m: dict) -> bool:
+    _l = list(_EW_LINES)
+    _l[m["line"] - 1] = m["new"] + "\n"
+    try:
+        ast.parse("".join(_l))
+    except SyntaxError:
+        return False
+    return True
+
+
+_EW_LISTED = getattr(_mut, "LISTED", frozenset())
+_EW_GOT = [m for m in _mut.candidates(_EW_FILE, kinds=_EW_LISTED)
+           if m["kind"] in ("EXCEPT_OFF", "WHILE_OFF")]
+_EW_EXC = sorted(m["new"] for m in _EW_GOT if m["kind"] == "EXCEPT_OFF")
+_EW_WHL = sorted(m["new"] for m in _EW_GOT if m["kind"] == "WHILE_OFF")
+R.check(
+    "EXCEPT_OFF mutates single-line headers (including bare except and non-trailing bare raise) and skips trailing sole bare raise (#4574)",
+    {"EXCEPT_OFF", "WHILE_OFF"} <= _EW_LISTED
+    and not ({"EXCEPT_OFF", "WHILE_OFF"} & _mut.RATCHETED)
+    and _EW_EXC == [
+        "    except () as err:",
+        "    except ():",
+    ]
+    and _EW_WHL == ["    while (False):", "    while False:"]
+    and all(_ew_parses(m) for m in _EW_GOT)
+    and not [m for m in _mut.candidates(_EW_FILE) if m["kind"] in ("EXCEPT_OFF", "WHILE_OFF")],
+    f"exc={_EW_EXC} whl={_EW_WHL}",
+)
+# Also verify optimizer.py's walrus while header (dr-11) parses when mutated.
+_OPT_PATH = _closure.ROOT / "custom_components/heatpump_optimizer/optimizer.py"
+_OPT_WHL = [m for m in _mut.candidates(_OPT_PATH, kinds=frozenset(("WHILE_OFF",)))
+            if ":=" in m["old"]]
+_OPT_LINES = _OPT_PATH.read_text().splitlines(True)
+R.check(
+    "WHILE_OFF handles optimizer.py's walrus while header cleanly (dr-11)",
+    len(_OPT_WHL) >= 1 and all(
+        (lambda _l: (_l.__setitem__(m["line"] - 1, m["new"] + "\n") or ast.parse("".join(_l))))(
+            list(_OPT_LINES)) is not None
+        for m in _OPT_WHL
+    ),
+    f"walrus while mutants={_OPT_WHL}",
 )
 
 # The deterministic inventory + completeness ledger + exact-count ratchet

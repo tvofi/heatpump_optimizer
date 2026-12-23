@@ -14,12 +14,13 @@ countable. Five readings are compared with ``tests/cycle_budgets.json``:
     solves      entries to optimizer._multi_start_minimize; FAIL above record
     payload_b   bytes of json.dumps(returned dict); FAIL above 1.5 x record
     retained_b_per_cycle
-                tracemalloc current after gc.collect(), mean consecutive
-                difference after warm-up; FAIL above max(1.5 x record,
-                RETAIN_FLOOR_B)
+                least-squares slope of tracemalloc current after gc.collect()
+                over TRACE_MEASURED cycles after TRACE_WARMUP cycles; FAIL
+                above max(1.5 x record, RETAIN_FLOOR_B)
     yields      optimizer sleep calls; FAIL below record / 1.5
-    loop_calls  Python calls in coordinator.py frames, solve excluded;
-                FAIL above 1.5 x record
+    loop_calls  Python calls in heatpump_optimizer package frames, solve
+                excluded (sys.setprofile misses C/numpy calls); FAIL above
+                1.5 x record
 
 Every channel is a count or bytes, never a time, so the lane is
 contention-immune and runs with the parallel lanes. The clock is frozen at
@@ -40,6 +41,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ.setdefault(_v, "1")
 
 import argparse  # noqa: E402
+import array  # noqa: E402
 import asyncio  # noqa: E402
 import contextlib  # noqa: E402
 import copy  # noqa: E402
@@ -71,6 +73,10 @@ ARMS = ("clean", "solves2x", "payload2x", "retain", "noyield")
 OWN_CHANNEL = {"solves2x": "solves", "payload2x": "payload_b",
                "retain": "retained_b_per_cycle", "noyield": "yields"}
 WARMUP, MEASURED = 1, 4
+# Traced coordinator pass (#4591): accuracy.py caps lead_pending at 512
+# entries (5/cycle under FROZEN_NOW -> saturates at cycle 103). At 8178ae9f36,
+# 150 warm-up + 60 measured cycles read 41.5-89.2 B/cycle across all 5 labels.
+TRACE_WARMUP, TRACE_MEASURED = 150, 60
 #: Every cycle runs at this instant. Unfrozen, the readings follow the wall
 #: clock, which places the price and forecast series and the DHW draw hours.
 #: On one M1, ``winter/2z/dhw`` read 2 solves frozen at 2026-11-19 00:57 and
@@ -79,14 +85,13 @@ WARMUP, MEASURED = 1, 4
 #: read 2 against a record of 1 made at another time of day.
 FROZEN_NOW = datetime(2026, 1, 15, 12, 7, tzinfo=timezone.utc)
 RATIO = 1.5
-# Set from the maximum of five clean runs plus the record run, 1184-3393
-# B/cycle here; percycle's own clean arms read up to 8406. The floor is 2x the
-# larger of those, so a clean run never flaps; the `retain` arm reads ~190
-# kB/cycle.
-RETAIN_FLOOR_B = 16384
+# Clean slopes after 150 warm-up cycles read 41.5-89.2 B/cycle at 8178ae9f36.
+# 512 B/cycle leaves 5.7x headroom above 89.2 and sits at 2.57x B4 (199.5).
+RETAIN_FLOOR_MAX_B4_FACTOR = 3.0
+RETAIN_FLOOR_B = 512
 
 _C = {"msm": 0, "yield": 0, "calls": 0, "in_solve": False, "noyield": False,
-      "replay": None, "record": []}
+      "replay": None, "replay_idx": 0, "record": []}
 _LEAK: list = []
 _real_sleep = time.sleep
 
@@ -101,18 +106,60 @@ def _sleep(s):
     _real_sleep(s)
 
 
+_PKG_PREFIX = os.path.dirname(os.path.abspath(cm.__file__)).replace("\\", "/").rstrip("/") + "/"
+
+
 def _profile(frame, event, _arg):
     if (event == "call" and not _C["in_solve"]
-            and frame.f_code.co_filename.endswith("coordinator.py")):
+            and frame.f_code.co_filename.replace("\\", "/").startswith(_PKG_PREFIX)):
         _C["calls"] += 1
+
+
+def check_profile_filter() -> None:
+    """Regression check (#4592): exclude checkout paths named heatpump_optimizer."""
+    saved_calls, saved_in_solve = _C["calls"], _C["in_solve"]
+
+    class _Code:
+        def __init__(self, filename: str):
+            self.co_filename = filename
+
+    class _Frame:
+        def __init__(self, filename: str):
+            self.f_code = _Code(filename)
+
+    pkg_dir = os.path.dirname(os.path.abspath(cm.__file__))
+    repo_root = os.path.dirname(os.path.dirname(pkg_dir))
+    cases = (
+        ("/ci/work/heatpump_optimizer/heatpump_optimizer/tests/hastub/homeassistant/util/dt.py", False, 0),
+        (os.path.join(repo_root, "tests", "hastub", "homeassistant", "util", "dt.py"), False, 0),
+        (os.path.join(pkg_dir + "_other", "coordinator.py"), False, 0),
+        (os.path.join(pkg_dir, "coordinator.py"), False, 1),
+        (os.path.join(pkg_dir, "sub", "helper.py"), False, 1),
+        (os.path.join(pkg_dir, "coordinator.py").replace("/", "\\"), False, 1),
+        (os.path.join(pkg_dir, "coordinator.py"), True, 0),
+    )
+    try:
+        for filename, in_solve, want in cases:
+            _C["calls"], _C["in_solve"] = 0, in_solve
+            _profile(_Frame(filename), "call", None)
+            if _C["calls"] != want:
+                raise AssertionError(
+                    f"_profile({filename!r}, in_solve={in_solve}) counted {_C['calls']}, want {want}"
+                )
+    finally:
+        _C["calls"], _C["in_solve"] = saved_calls, saved_in_solve
 
 
 def _inline_run(fn, a, _cancelled=None):
     """Run the worker call inline. In the memory pass the solves recorded by
     the counting pass are replayed instead: tracemalloc slows a solve ~13x
-    and the retained bytes concern the coordinator, not the solver."""
+    and the retained bytes concern the coordinator, not the solver. Bytes a
+    solve retains are therefore invisible here; ``stress.py``'s retention
+    arm (``retention_readings``) meters them in one long-lived process."""
     if _C["replay"] is not None:
-        return copy.deepcopy(_C["replay"].pop(0))
+        idx = _C["replay_idx"] % len(_C["replay"])
+        _C["replay_idx"] += 1
+        return copy.deepcopy(_C["replay"][idx])
     _C["in_solve"] = True
     try:
         r = fn(*a)
@@ -203,45 +250,52 @@ def _measure(label: str, trace: bool) -> dict:
         return None
     coord._fetch_tibber_prices = coord._fetch_weather_forecast = nf
     coord._fetch_solar_forecast = nf
-    rows, mem = [], []
+    rows = []
+    mem = array.array("q", [0] * TRACE_MEASURED) if trace else None
+    warmup, measured = (TRACE_WARMUP, TRACE_MEASURED) if trace else (WARMUP, MEASURED)
 
     async def go():
         await asyncio.gather(*getattr(hass, "_tasks", []))
         if trace:
             tracemalloc.start()
-        for _ in range(WARMUP + MEASURED):
+        for i in range(warmup + measured):
             m0, y0, c0 = _C["msm"], _C["yield"], _C["calls"]
-            sys.setprofile(_profile)
+            if not trace:
+                sys.setprofile(_profile)
             try:
                 d = await coord._async_update_data()
             finally:
-                sys.setprofile(None)
-            rows.append((_C["msm"] - m0, len(json.dumps(d, default=str).encode()),
-                         _C["yield"] - y0, _C["calls"] - c0))
+                if not trace:
+                    sys.setprofile(None)
+            if not trace:
+                rows.append((_C["msm"] - m0, len(json.dumps(d, default=str).encode()),
+                             _C["yield"] - y0, _C["calls"] - c0))
             del d
             gc.collect()
-            if trace:
-                mem.append(tracemalloc.get_traced_memory()[0])
+            if trace and i >= warmup:
+                mem[i - warmup] = tracemalloc.get_traced_memory()[0]
         if trace:
             tracemalloc.stop()
     asyncio.run(go())
-    rows = rows[WARMUP:]
-    mem = mem[WARMUP:]
-    diffs = [b - a for a, b in zip(mem, mem[1:])]
+    if trace:
+        return {"solves": 0, "payload_b": 0,
+                "retained_b_per_cycle": round(stress.retained_slope_b_per_solve(mem)),
+                "yields": 0, "loop_calls": 0}
+    rows = rows[warmup:]
     return {"solves": max(r[0] for r in rows), "payload_b": max(r[1] for r in rows),
-            "retained_b_per_cycle": int(sum(diffs) / len(diffs)) if diffs else 0,
+            "retained_b_per_cycle": 0,
             "yields": max(r[2] for r in rows), "loop_calls": max(r[3] for r in rows)}
 
 
 def measure_label(label: str) -> dict:
     """Counting pass (real solves, no tracemalloc), then the memory pass."""
-    _C["record"], _C["replay"] = [], None
+    _C["record"], _C["replay"], _C["replay_idx"] = [], None, 0
     out = measure(label, False)
-    _C["replay"] = _C["record"]
+    _C["replay"], _C["replay_idx"] = _C["record"], 0
     try:
         out["retained_b_per_cycle"] = measure(label, True)["retained_b_per_cycle"]
     finally:
-        _C["replay"] = None
+        _C["replay"], _C["replay_idx"] = None, 0
     return out
 
 
@@ -259,6 +313,12 @@ def limit_and_ok(ch: str, v, rec):
 
 
 def run(arm_name: str, record: bool) -> tuple[int, int, list]:
+    check_profile_filter()
+    floor_cap = RETAIN_FLOOR_MAX_B4_FACTOR * stress.RETAIN_BUDGET_B_PER_SOLVE
+    if RETAIN_FLOOR_B > floor_cap:
+        raise RuntimeError(
+            f"RETAIN_FLOOR_B {RETAIN_FLOOR_B} exceeds {RETAIN_FLOOR_MAX_B4_FACTOR}x B4 ({floor_cap:.1f})"
+        )
     budgets = {}
     if not record:
         with open(BUDGETS) as f:
