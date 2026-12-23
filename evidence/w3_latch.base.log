@@ -1,0 +1,23 @@
+Heat-curve entity number.curve does not hold 2.0 after a rewrite: not resent until the target changes
+Heat-curve entity number.curve write failed: device timeout
+Heat-curve entity number.curve does not hold 24.0 after a rewrite: not resent until the target changes
+Heat-curve entity number.curve does not hold 24.0 after a rewrite: not resent until the target changes
+Heat-curve entity number.curve does not hold 2.0 after a rewrite: not resent until the target changes
+Heat-curve entity number.curve write failed: device timeout
+Heat-curve entity number.curve does not hold 24.0 after a rewrite: not resent until the target changes
+RESULT perturbed=0
+RESULT offset_latched=1 flag
+RESULT offset_writes_before_latch=2 calls
+RESULT offset_writes_after_latch=0 calls
+RESULT offset_final_reading=0 K (target 2)
+RESULT persistent_failed_sends=2 calls
+RESULT persistent_latched=1 flag
+RESULT persistent_writes_after_latch=0 calls
+RESULT persistent_writes_after_restart=0 calls
+RESULT persistent_final_reading=22 degC (target 24)
+RESULT null_offset_target_change_writes=1 calls (reading 1)
+RESULT null_persistent_target_change_writes=1 calls (reading 23)
+RESULT null_offset_no_latch_writes=1 calls latched=0
+RESULT thread_factor=1.000
+RESULT load1=1.76
+RESULT swapins=0

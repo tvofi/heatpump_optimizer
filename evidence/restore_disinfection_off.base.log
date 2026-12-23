@@ -1,0 +1,4 @@
+RESULT disinfection_off_writes=2 count  expected_once=1
+RESULT thread_factor=0.999
+RESULT load1=2.06
+RESULT swapins=0

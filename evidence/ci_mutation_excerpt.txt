@@ -1,0 +1,41 @@
+      1 MUTATION TABLE REFUSED -- 691 unpinned site(s) against 654 at the ratchet base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, 37 of them added by this diff. A new guard, clamp, removable return, doubled con
+      1  * [new tag]               archive/handoff/r10-fly-prepr-summary -> archive/handoff/r10-fly-prepr-summary
+      1  * [new tag]               archive/handoff-body/r10-fly-prepr-summary -> archive/handoff-body/r10-fly-prepr-summary
+      1  * [new tag]               archive/dispatch/fixer-r10-fly-prepr-summary -> archive/dispatch/fixer-r10-fly-prepr-summary
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1633 GUARD_OFF: if not delivers_to(state):
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1631 GUARD_OFF: if value is None or entity is None or (recorded and not _differs(slot, r
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1631 BOOLOP: if value is None or entity is None or (recorded and not _differs(slot, r
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:356 GUARD_OFF: if (restorer is None or restorer.is_entity) and not delivers_to(hass.sta
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:356 BOOLOP: if (restorer is None or restorer.is_entity) and not delivers_to(hass.sta
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:341 RETURN_DEL: return await _land(hass, entry, held, key, restorer, entity_id, value, r
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:639 RETURN_DEL: return False
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:635 GUARD_OFF: if await _send(hass, entry, entity_id, target):
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:629 GUARD_OFF: if (still := number_reading(hass, entity_id)) is None or still.value is 
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:626 RETURN_DEL: return False
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:616 GUARD_OFF: if latched and _age_s(state, now) < NOT_HELD_RETRY_S:
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:616 CMP_BOUND: if latched and _age_s(state, now) < NOT_HELD_RETRY_S:
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:616 BOOLOP: if latched and _age_s(state, now) < NOT_HELD_RETRY_S:
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:612 BOOLOP: latched = retry and bool(state.get("misses"))
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:454 GUARD_OFF: if (reading := number_reading(hass, entity_id)) is None or reading.value
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:430 GUARD_OFF: if not due:
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:427 CMP_BOUND: log_held(entry, "heat_curve_not_held", held.misses >= 2,
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:394 RETURN_DEL: return held.misses < 2  # W3 on the second miss
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:394 CMP_BOUND: return held.misses < 2  # W3 on the second miss
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:392 CMP_BOUND: return now - held.written_at >= NOT_HELD_RETRY_S
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:391 GUARD_OFF: if held.misses >= 2:  # W3 latched: sent again once the retry is due
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:391 CMP_BOUND: if held.misses >= 2:  # W3 latched: sent again once the retry is due
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:388 RETURN_DEL: return True  # a new target
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:385 RETURN_DEL: return False  # W1: it holds
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:345 RETURN_DEL: return sent
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:344 BOOLOP: sent = sent and not failed
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:194 RETURN_DEL: return off_restore.Restorer(set_topic or command_topic, write_neutral, n
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/disinfection.py:204 GUARD_OFF: if await self._write(owned, "turn_off"):
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7580 RETURN_DEL: return False
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7559 RETURN_DEL: return False
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7548 RETURN_DEL: return bool(pending or valve_pending)
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6732 GUARD_OFF: if (displace_cmd := self._current_action.get("displace_value")) is not N
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6732 BOOLOP: if (displace_cmd := self._current_action.get("displace_value")) is not N
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6046 GUARD_OFF: if not (actuated or self._entry_released):  # failed read still hands ba
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:3555 RETURN_DEL: return stale
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:3554 BOOLOP: await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._c
+      1     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10578 RETURN_DEL: return True

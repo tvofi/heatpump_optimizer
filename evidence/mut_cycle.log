@@ -1,0 +1,5 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/features_cycle.py recorded 1s, this host's baseline 2.7s))
+SURVIVED NULL
+KILLED handback_off
+KILLED released_guard
+KILLED always_twice
