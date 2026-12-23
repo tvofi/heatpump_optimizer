@@ -1,0 +1,8 @@
+DELIVERY STATUS OK — 11 rowed, 4 pending, 0 overdue (overdue at 12 commits)
+  pending  #4834 6502411 0 commit(s) since — R12-INSTR-REF-PRIVACY-ATTRIB: widen ATTRIBUTION classes 
+  pending  #4844 c696b9e 1 commit(s) since — R12-OWNER-dependabot-meteorjson: replace the vulnerable 
+  pending  #4839 11aa1bc 2 commit(s) since — R12-INSTR-CLASS-BARRIERS: fail-closed class enumerators 
+  pending  #4860 0f2e930 4 commit(s) since — R12-SEAM-services-repairs: a handler logs or raises, nev
+
+This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
+exit=0
