@@ -4098,7 +4098,8 @@ R.check(
     _fc_c_stale == (None, 20.0, 90.0, "number")
     and _fc_c_fresh == (55.0, 20.0, 90.0, "number")
     and _fc_c_fut == (None, 20.0, 90.0, "number")
-    and _fc_c_num_stale == (None, 20.0, 90.0, "number"),
+    and _fc_c_num_stale == (None, 20.0, 90.0, "number")
+    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0) == (None, 0.0, 0.0, "number"),
     f"stale={_fc_c_stale}, fresh={_fc_c_fresh}, fut={_fc_c_fut}, num_stale={_fc_c_num_stale}",
 )
 
@@ -4235,7 +4236,7 @@ _SM_KEYS = {
 
 
 def _sm_cell(setup, mode):
-    """The six published or consumed values of one setup with the group's inputs in ``mode``."""
+    """The published, consumed and booked values of one setup with the group's inputs in ``mode``."""
     keys = {} if mode == "unset" else {k: e for k, (e, _v, _u) in _SM_KEYS.items()}
     fee = {} if mode == "unset" else {"grid_fee_mode": "entity"}
     states = {
@@ -4257,7 +4258,7 @@ def _sm_cell(setup, mode):
     seasonal = c._thermal_params.seasonal_inlet_temp(_FR_NOW.timetuple().tm_yday)
     inlet = _sm_mod._live_sensor_fields(c.hass, c._ctx._config, c._thermal_params, _FR_NOW)["dhw_inlet_current"]
     return (data["solar_radiation"], booked, c._get_current_price(), c._pv_export_price(),
-            "seasonal" if inlet == seasonal else inlet, c._freq_entity_reading()[0], "savings_actual" in lines)
+            "seasonal" if inlet == seasonal else inlet, c._freq_entity_reading()[0], "savings_actual" in lines, "grid_fee" in lines)
 
 
 _ep_dt.freeze(_FR_NOW)
@@ -4266,9 +4267,9 @@ try:
 finally:
     _ep_dt.freeze(None)
 _SM_WANT = {
-    "lost": (None, None, None, 0.10, "seasonal", None, False),
-    "live": (300.0, 0.4, 1.4, 0.83, 4.0, 55.0, True),
-    "unset": (0.0, 0.0, 1.0, 0.10, "seasonal", None, True),
+    "lost": (None, None, None, 0.10, "seasonal", None, False, False),
+    "live": (300.0, 0.4, 1.4, 0.83, 4.0, 55.0, True, True),
+    "unset": (0.0, 0.0, 1.0, 0.10, "seasonal", None, True, False),
 }
 for _sm_name in _SM_SETUPS:
     _sm_bad = {m: _sm_got[_sm_name, m] for m, want in _SM_WANT.items() if _sm_got[_sm_name, m] != want}
