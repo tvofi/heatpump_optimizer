@@ -1,3 +1,4 @@
 1798056623 INIT r12-ciproxy-batch-w2c-d
 1798056638 HB alive
 1798057241 HB alive
+1798057807 DONE part d PASS: shard 4/6 rc=0, return ref ciproxy/batch-r12-w2c-988c80f8-d at 514bbe7c
