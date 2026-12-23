@@ -1,5 +1,0 @@
-mutant_run: per-mutant timeout 171s = max(60, 3 x max(tests/features_model.py recorded 46s, this host's baseline 57.1s))
-SURVIVED NULL
-KILLED retry_const
-KILLED persist_vanish
-KILLED misses_kept

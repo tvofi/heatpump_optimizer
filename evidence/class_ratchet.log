@@ -294,7 +294,7 @@ SEAM P11 settings_index.py::find_step.step write@313 record@316
 RESULT P11 flagged=23 recorded=23
 SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1969 _shutdown_process_pool -- wait() with no timeout
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:713 _valve_write_problem -- value written as handed in; no entity range in the writer
-SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:456 _send -- value written as handed in; no entity range in the writer
+SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:459 _send -- value written as handed in; no entity range in the writer
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/pump_arbiter.py:1642 _write -- value written as handed in; no entity range in the writer
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/repairs.py:62 DhwSetpointRepairFlow.async_step_confirm -- value written as handed in; no entity range in the writer
 SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/boost.py:816 _restored_length -- refusal drops the whole row/record
@@ -326,4 +326,3 @@ SEAM P2 F17_gap_feature custom_components/heatpump_optimizer/topology.py:1430 ra
 SEAM P2 F18_waiting_key custom_components/heatpump_optimizer/sensor.py:557 MonthlySavingsSensor._waiting_for -- keys on a value native_value does not read
 SEAM P2 F18_waiting_key custom_components/heatpump_optimizer/sensor.py:3030 WoodBurnAdvisorSensor._waiting_for -- keys on a value native_value does not read
 RESULT P2 seams_live=33 recorded=33
-ratchet rc=0
