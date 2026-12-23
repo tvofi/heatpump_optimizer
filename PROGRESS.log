@@ -5,3 +5,4 @@
 1797985701 CKPT pin shard 9of12 still running (mutation run pid 1626); heartbeat and completion watch re-armed snapshot 342608dde793
 1797986001 INBOX acked through 1
 1797986008 HB alive
+1797986010 CKPT pin shard 9of12 running (pgrep mutation_table.py pid 1626 alive at 00:33 UTC); NOTE from orchestrator applied: FAIL only after two empty pgrep checks 60 s apart snapshot 98de355f6957
