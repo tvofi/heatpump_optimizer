@@ -1,4 +1,4 @@
-Fixes the money and tariff pricing seams (group `R12-SEAM-money-tariff`), on wave 2b of round 12 and `origin/main` `114a0cb4cb6b1f2ac9a2b6930a64de5371abf158`.
+Fixes the money and tariff pricing seams (group `R12-SEAM-money-tariff`), on wave 2b of round 12 and `origin/main` `957fc661c1dac3969162e424fc1157738c600bd5`.
 
 Closes #4653, Closes #4663, Closes #4659, Closes #4692, Closes #4665, Closes #4439, Closes #4725, Closes #4489, Closes #4502.
 
@@ -8,7 +8,7 @@ Over the pull request's head `b779d7ff06`, this head:
 - Adds `R12 N-log-flood barrier owners` to `tests/entities.py`, which refuses a latched log call with a missing, `None` or throwaway owner.
 - Takes elapsed seconds in `grid_fee.FeeRule.coverage` and `_segment_covered_seconds` from `drift.utc_elapsed_seconds`, as main's `P2 owners: elapsed_seconds_owner` requires.
 - Lists `price_model` in `HOLD_MODULES` of `tools/audit/product_reads.py`.
-- Merges `batch/r12-w2b` `a19c1343a92f` (at `bcd41aa8cd51`), then `origin/main` `114a0cb4cb6b` (this head). Both are described below.
+- Merges `batch/r12-w2b` `a19c1343a92f` (at `bcd41aa8cd51`), then `origin/main` twice: `114a0cb4cb6b` (at `ffd2a7c30667`) and `957fc661c1da` (this head). All three are described below.
 
 **Work of other pull requests in this diff.** The wave carried #4878 (whole, at its head `5bcf50b61e`) and #4888 (all but its newest commit, `d9816a94a5`), and neither is on main yet. Until they merge, the diff against main also shows their files: `tools/audit/classes/`, `tools/audit/fold_ledger.py`, `tools/audit/seat/`, `dev/audit/rca/`, `dev/audit/config/`, `dev/audit/harnesses/r12_order_trace.py`, `tests/harness_headers.py`, `.github/workflows/nightly.yml` and part of `tests/entities.py`. They are reviewed in those pull requests, and this one closes none of their issues. Merge both first: `tests/doc_claims.py` is red here on a comment that `d9816a94a5` splits (`## Red checks`).
 
@@ -18,13 +18,15 @@ Replaces the round 6 text. A figure below is taken at the head named in `## Head
 
 ## Head
 
-`ffd2a7c306671a016b57d8532a91478aa7a7e4ed`
+`5a7fd4e22427956b6a614df0ef65f7a1a32e993c`
 
-A merge of the reviewed head `bcd41aa8cd51c762ee9186345243b0b6ed4bdaed` with `origin/main` `114a0cb4cb6b1f2ac9a2b6930a64de5371abf158`. It changes nothing under `custom_components/` against the reviewed head.
+The reviewed head `bcd41aa8cd51c762ee9186345243b0b6ed4bdaed` with `origin/main` `957fc661c1dac3969162e424fc1157738c600bd5` merged in. It changes nothing under `custom_components/` against the reviewed head.
 
 ## Merge resolutions
 
-This head, one conflict, `dev/audit/config/class_ratchet.json`:
+This head, the merge with `957fc661c1da`: only `tests/closures.json` changed on both sides, and its merge driver took the union.
+
+`ffd2a7c30667`, the merge with `114a0cb4cb6b`: one conflict, `dev/audit/config/class_ratchet.json`:
 
 - Main's `_rule` text stays. Main now requires each class to declare the files its enumerator reads. The three classes #4878 adds had no such entry, which git did not report: `tests/class_ratchet.py` exited 1 on the bare text merge, naming all three. `N-registry-leak` and `P7` now declare `pkg_py_r` and `tools/audit/classes/pkg_types.py`, `N-unreleased-hold` declares `pkg_py_r`.
 - `P1` is recorded down from 80 to 75, the reading on the merged tree. Every other count equals its record.
@@ -64,14 +66,18 @@ Taken at `bcd41aa8cd51`, one mutant per side of each resolved conflict:
 
 - A clean scenario price series: 0 records over 24 cycles before and after the fix, and at `origin/main` `ed93672c04` (taken at `2ac6510a6fa4`).
 - `tests/features_surface.py` holds a main-feed latch on the same owner through a scenario spell: it is still held afterwards.
-- The class ratchet answers both ways on this merge: exit 1 with the three `reads` entries absent, exit 0 with them.
+- The class ratchet answers both ways on the merge at `ffd2a7c30667`: exit 1 with the three `reads` entries absent, exit 0 with them.
 
 ## Figures
 
 At this head, with `PYTHONPATH=tests/hastub`:
 
+- `python3 tests/class_ratchet.py`: exit 0, 80s.
+- `python3 tests/structure.py`: exit 0, 42s.
+
+At `ffd2a7c30667`, whose production code is the same, likewise:
+
 - `node tests/card_drift.mjs`: exit 0, 4s, after `tests/plan_view.py`, whose payload it reads.
-- `python3 tests/class_ratchet.py`: exit 0, 78s.
 - `python3 tests/config_flow_steps.py`: exit 0, 50s.
 - `python3 tests/doc_claims.py`: exit 1, 326s. One check, answered under `## Red checks`.
 - `python3 tests/entities.py`: exit 0, 1208s.
@@ -83,19 +89,18 @@ At this head, with `PYTHONPATH=tests/hastub`:
 - `python3 tests/guard_pins.py`: exit 0, 9s.
 - `python3 tests/harness_headers.py`: exit 0, 172s.
 - `python3 tests/plan_view.py`: exit 0, 0s.
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
 - `python3 tests/typing_ruler.py`: exit 0, 28s.
 
 At this head, instruments:
 
 - `python3 tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS +1.9183 IMPROVES`.
-- `python3 tools/pr/ci_predict.py --base origin/main`: `no closures, fast, governance or instrument red predicted against 114a0cb4cb6b`.
+- `python3 tools/pr/ci_predict.py --base origin/main`: `no closures, fast, governance or instrument red predicted against 957fc661c1da`.
 - `python3 tools/pr/ci_predict.py --class-reads`: `CLASS READS: 21 class(es), 0 unselected read(s), 0 stopped early`.
 - `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`.
 - `python3 -I tools/audit/product_reads.py --self-test`: `SELF-TEST passed (634 arms)`.
 - `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`.
 - `python3 tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`. No golden claim: `VERSION`, the manifest, `RELEASE_NOTES.md` and `tests/golden` equal main's.
-- `python3 tests/closure.py select --diff 114a0cb4cb6b1f2ac9a2b6930a64de5371abf158`: `MODE: FULL`, because #4888's edit to `.github/workflows/nightly.yml` is in the diff. CI runs the full set.
+- `python3 tests/closure.py select --diff 957fc661c1dac3969162e424fc1157738c600bd5`: `MODE: FULL`, because #4888's edit to `.github/workflows/nightly.yml` is in the diff. CI runs the full set.
 - Structure budgets against main, all down: `class_excess_loc` 16326 to 16295, `max_class_loc` 7410 to 7385, `module_excess_loc` 21469 to 21450, `in_function_copies` 10 to 8.
 
 Not run again at this head, exit 0 at `bcd41aa8cd51`, whose production code is the same: `tests/validate.py`, `tests/edge.py`, `tests/backtest.py`, `tests/arch_score_head.py`, `tests/boost_drift_replay.py`, `tests/optimality.py`, `tests/card.mjs`, `tests/features.py`, `tests/features_plan.py`, `tests/features_actuation.py`, `tests/features_dhw.py`, `tests/block_duty.py`, `tests/boost_duration.py`, `tests/wood_advisor.py`, `tests/assistant.py`, `tests/cycle_lane.py`, `tests/manual_plan.py`, `tests/solar_alignment.py`, `tests/debug_collect.py`, `tests/deployment_shape.py`, `tests/stress.py`, and `tests/env_drift.py --all` in drift mode.
@@ -120,7 +125,7 @@ A persistent bad row that is still there after the entry reloads logs at DEBUG, 
 
 No number rises. `budget_raise_gate.py` reads any edit of `spans` in `tests/features_frozen_budgets.json` as a raise, and `bcd41aa8cd51` removed one id from it: `R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on`. `features_freeze.py --record` dropped it because `tests/features.py` has no such span, here or on main; the check itself runs in `tests/features_surface.py`. 254 ids become 253, none is added, and `lines` falls from 106190 to 106186.
 
-Payments tried: restoring the id as main lists it. Tried in a scratch worktree at this head: `features_freeze.py --check` still reads `HOLDS`, and the edit of `spans` is gone. It is not in this head because the job that made it could only merge main into the reviewed head. That restore is the alternative to the owner's approval.
+Payments tried: restoring the id as main lists it. Tried in a scratch worktree at `ffd2a7c30667`: `features_freeze.py --check` still reads `HOLDS`, and the edit of `spans` is gone. It is not in this head because the job that made it could only merge main into the reviewed head. That restore is the alternative to the owner's approval.
 
 Architecture score: dS +1.9183 IMPROVES
 
