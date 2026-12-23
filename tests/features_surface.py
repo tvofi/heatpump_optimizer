@@ -898,9 +898,10 @@ def _cr_refresh_levels(coord, fail, recover):
     for name in ("_fetch_weather_forecast", "_fetch_solar_forecast", "_async_learn_price_shape"):
         setattr(coord, name, _cr_noop)
     coord._build_data_dict = lambda: {"recovered": True}
-    log, before = _CrHaLog(), coord.logger.level
-    coord.logger.addHandler(log)
-    coord.logger.setLevel(_cr_logging.INFO)
+    log, package = _CrHaLog(), _cr_logging.getLogger("heatpump_optimizer")
+    before = package.level
+    package.addHandler(log)
+    package.setLevel(_cr_logging.INFO)
     try:
         fail()
         for _ in range(2):
@@ -912,8 +913,8 @@ def _cr_refresh_levels(coord, fail, recover):
         _cr_aio.run(coord.async_refresh())
         return loss, log.levels, coord.last_update_success
     finally:
-        coord.logger.removeHandler(log)
-        coord.logger.setLevel(before)
+        package.removeHandler(log)
+        package.setLevel(before)
 
 
 _cr_bus = _cr_coord()
@@ -927,6 +928,15 @@ _cr_refreshed = {
     "price": _cr_refresh_levels(
         _cr_price, lambda: None, lambda: _fl_seed_prices(_cr_price.hass)),
 }
+# The recovered source fails again while its last prices still cover now.
+_cr_bridged = _cr_refresh_levels(
+    _cr_price, lambda: _cr_price.hass.states.set("sensor.prices", FakeState("unavailable")),
+    lambda: _fl_seed_prices(_cr_price.hass))
+R.check(
+    "#4468: an outage the published prices bridge never fails the refresh, so the integration itself "
+    "logs one WARNING and one recovery INFO",
+    _cr_bridged == (["WARNING"], ["INFO"], True), f"{_cr_bridged!r}",
+)
 R.check(
     "#4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to "
     "a price source with nothing published, log one ERROR, and the recovery one INFO",
