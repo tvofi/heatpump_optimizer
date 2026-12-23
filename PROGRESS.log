@@ -4,3 +4,4 @@
 1798061413 INBOX acked through 1
 1798061487 CKPT wedge measured; last bus mutants running snapshot 550db5d9c9ce
 1798061631 INBOX acked through 2
+1798061685 DONE verdict pushed to probe/pre-4899-bab690e1: blocked, 1 item (bus wedge); round 1's four resolved
