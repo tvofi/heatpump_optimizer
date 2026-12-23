@@ -28,6 +28,7 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import debugger, sysid
@@ -38,7 +39,7 @@ from .coordinator import (
     ProcessWorkerUnavailable,
 )
 from .solve_gate import async_optimize_now
-from .entity import HeatPumpOptimizerEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,21 +72,10 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class _OptimizerButtonBase(HeatPumpOptimizerEntity, ButtonEntity):
+class _OptimizerButtonBase(KeyedHeatPumpOptimizerEntity, ButtonEntity):
     """Shared plumbing so the buttons land on the existing device."""
 
     _platform_domain = "button"
-
-    def __init__(
-        self,
-        coordinator: HeatPumpOptimizerCoordinator,
-        entry: HeatPumpOptimizerConfigEntry,
-        key: str,
-        translation_key: str,
-    ) -> None:
-        super().__init__(coordinator)
-        self._key = key
-        self._pin_identity(entry, key, translation_key)
 
 
 class ForceOptimizationButton(_OptimizerButtonBase):
@@ -210,6 +200,8 @@ class ResetComfortWeightButton(_OptimizerButtonBase):
     learned value is always both visible and revertible.
     """
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
     ) -> None:
@@ -228,6 +220,8 @@ class ResetHeatLossButton(_OptimizerButtonBase):
     The house heat-loss scale and the lower-floor ratio, through the one
     void path a zone-sensor swap takes; the coordinator re-plans.
     """
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
@@ -266,8 +260,8 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
         try:
             await self.coordinator.async_diagnose_interval()
         except ProcessWorkerUnavailable as err:
-            # The worker's own text is for the log, not the user's language.
-            _LOGGER.warning(
+            # The worker's own text is for the debug log, not the user's language (#3798, #4467).
+            _LOGGER.debug(
                 "The interval diagnosis could not run for %s: %s", self._entry.entry_id, err
             )
             raise HomeAssistantError(
@@ -285,10 +279,16 @@ class DebugFinalizeButton(_OptimizerButtonBase):
     the collection has not already stopped.
     """
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
     ) -> None:
         super().__init__(coordinator, entry, "debug_finalize", "learning_finalize_debug")
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        return debugger.collector_for(self.coordinator) is not None
 
     @property
     def available(self) -> bool:

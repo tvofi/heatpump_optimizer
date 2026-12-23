@@ -2791,6 +2791,19 @@ async def _dg_worker_down():
     raise _DgWorkerDown("process worker cannot start: dg-planted")
 
 
+_dg_log_recs = []
+
+
+class _DgCap(logging.Handler):
+    def emit(self, record):
+        _dg_log_recs.append((record.levelname, record.getMessage()))
+
+
+_dg_cap = _DgCap()
+_dg_logger = logging.getLogger("heatpump_optimizer")
+_dg_prev_lvl = _dg_logger.level
+_dg_logger.addHandler(_dg_cap)
+_dg_logger.setLevel(logging.DEBUG)
 _dg_coord = _dg_entry.runtime_data
 _dg_coord.async_diagnose_interval = _dg_worker_down
 try:
@@ -2800,6 +2813,8 @@ except Exception as _dg_raised:  # noqa: BLE001 - the refusal IS the measurement
     _dg_err = _dg_raised
 finally:
     del _dg_coord.async_diagnose_interval
+    _dg_logger.removeHandler(_dg_cap)
+    _dg_logger.setLevel(_dg_prev_lvl)
 R.check(
     "the diagnose button refuses a worker failure as diagnose_interval_failed with no "
     "worker text in its placeholders or its English fallback (#3798)",
@@ -2809,6 +2824,15 @@ R.check(
     and "dg-planted" not in str(_dg_err),
     f"raised {type(_dg_err).__name__}: key={getattr(_dg_err, 'translation_key', None)!r} "
     f"placeholders={getattr(_dg_err, 'translation_placeholders', None)!r} str={str(_dg_err)!r}",
+)
+R.check(
+    "#4467: DiagnoseIntervalButton.async_press raises without logging WARNING/ERROR first "
+    "(cause chained, worker text kept at DEBUG)",
+    isinstance(_dg_err, _DgHAE)
+    and isinstance(_dg_err.__cause__, _DgWorkerDown)
+    and not [r for r in _dg_log_recs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
+    and any(r[0] == "DEBUG" and "dg-planted" in r[1] for r in _dg_log_recs),
+    f"logs={_dg_log_recs!r} cause={getattr(_dg_err, '__cause__', None)!r}",
 )
 
 

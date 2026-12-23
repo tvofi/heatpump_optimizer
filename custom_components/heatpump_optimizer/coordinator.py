@@ -294,10 +294,8 @@ from . import solve_gate, whatif
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
-    CHANNEL_DHW,
-    CHANNEL_SPACE,
-    ManualOverride,
-    ManualPlanError,
+    CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
+    apply_fixed_pin,
 )
 from .price_model import (
     PriceShapeLearner,
@@ -386,8 +384,9 @@ from .thermal_model import (
     plan_step_runs,
     planned_draw_runs,
     flow_setpoint_driven, probe_install,
+    delivered_heat_kw,
     partload_factor,
-    power_for_heat_per_cop_kw,
+    power_for_heat_kw,
     pump_heat_now_kw,
 )
 from .dhw_schedule import (
@@ -464,10 +463,7 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
     """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
     if not isinstance(raw, str):
         return kept
-    try:
-        return datetime.fromisoformat(raw)
-    except ValueError:
-        return None
+    return stored_instant(raw, naive_zone=None)
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -893,12 +889,9 @@ def _outage_reading(
     hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
     C13: #775's rule).
     """
-    try:  # None and "" fail the parse like any other garbage
-        last = datetime.fromisoformat(str(last_tick_iso))
-    except (TypeError, ValueError):
+    last = stored_instant(last_tick_iso, now.tzinfo)
+    if last is None:
         return None
-    if last.tzinfo is None and now.tzinfo is not None:
-        last = last.replace(tzinfo=now.tzinfo)
     gap_minutes = _utc_age_seconds(now, last) / 60.0
     if ahead or gap_minutes < 0.0:
         return "A heartbeat ahead of the clock"
@@ -1253,7 +1246,7 @@ async def _async_earn_heat_basis(coord: Any, heat_kw: float | None) -> None:
     the void path runs first, before the replay, and the earned basis is saved.
     """
     meter = heat_energy.meter_of(coord)
-    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).measured_heat):
+    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis):
         prior = coord._heat_loss_anchors()
         meter.earn_basis()
         coord._reanchor_house_heat_loss_scale(prior)
@@ -3174,7 +3167,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     start = dt_util.now()
     rows = _plausible_forecast_rows(_forecast_in_model_units(state, [
         {
-            "datetime": (start + timedelta(hours=i)).isoformat(),
+            "datetime": utc_shift(start, timedelta(hours=i)).isoformat(),
             "temperature": temperature_c(attrs.get("temperature"), None),
             "wind_speed": attrs.get("wind_speed"),
             "precipitation": 0.0,
@@ -4202,6 +4195,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
         }[self._mode]
+        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
+            now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+            row = apply_fixed_pin(row, override.judge_now(
+                plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
+                pump_schedule.zone_temps(state, params.two_zone_enabled),
+                state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,
+            ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
@@ -4305,7 +4305,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
-            name="Heat Pump Optimizer",
+            name=self.entry.title or "Heat Pump Optimizer",
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -4544,8 +4544,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * 24.0
             )
             cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
-            cost_day = mean_price * power_for_heat_per_cop_kw(
-                params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
+            cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
             # its usable band at all?
             usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
@@ -5147,7 +5146,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cop = self._thermal_model.compute_cop(
             ctx._current_state.outdoor_temperature
         )
-        thermal_kw = params.max_electrical_power * max(cop, 1.0)
+        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
         if tank == "dhw":
             capacity = params.dhw_store.capacity_kwh_per_c
         else:
@@ -6029,9 +6028,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 minutes=_ctx_of(self)._config.optimization_interval
             ))
 
-            payload = await _with_sensor_advisor(self, self._build_data_dict())
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return payload
+            return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -6040,7 +6037,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # day-long outage printed the same ERROR on every cycle.
             raise
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
         finally:
             self._refresh_task = None
             if not (actuated or self._entry_released):  # failed read still hands back (#4398)
@@ -6074,7 +6071,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
-        await self._fetch_tibber_prices()
+        recovered = await self._fetch_tibber_prices()
+        issues.log_price_recovered(recovered, self.last_update_success)
         await self._fetch_weather_forecast()
         # Open-Meteo irradiance, if selected. Deliberately after the weather
         # fetch: it overrides whatever irradiance the weather entity supplied.
@@ -6113,13 +6111,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            payload = self._build_data_dict()
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return solve_gate.mark_first_solve_pending(payload, self.update_interval)
+            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
 
     def _solve_hubs(
         self, n_steps: int, *, banded: bool, band: draw_range.SolveBand | None = None
@@ -6761,12 +6757,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return learning_freeze.reason(_freeze_facts(self), keys, sample, evidence)
 
-    async def _fetch_tibber_prices(self) -> None:
+    async def _fetch_tibber_prices(self) -> int | None:
         """Fetch electricity prices (Tibber or a price entity).
 
         A failed fetch raises :class:`UpdateFailed` (D10-07) only once the
         last published prices no longer cover now; entity sources never
-        start reauthentication.
+        start reauthentication. Returns the cleared outage cycle count, if any.
         """
         cfg = getattr(self, "_ctx", self)._config
         hass = self.hass
@@ -6782,10 +6778,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
-                return
-            self._prices = payload
-            self._tibber_fetch_recovered()
-            _LOGGER.debug("Fetched %d price entries", len(payload))
+            else:
+                self._prices = payload
+                _LOGGER.debug("Fetched %d price entries", len(payload))
+                return self._tibber_fetch_recovered()
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise
         except aiohttp.ClientError as err:
@@ -6794,6 +6790,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._tibber_fetch_failed(
                 fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
+        return None
 
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
@@ -6805,15 +6802,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._tibber_start_reauth()
             _raise_price_failed(reason, auth)
 
-    def _tibber_fetch_recovered(self) -> None:
-        """Clear the outage latch after a successful fetch."""
-        if self._tibber_outage_cycles:
-            _LOGGER.info("Tibber prices recovered after %d failed cycle(s)",
-                         self._tibber_outage_cycles)
+    def _tibber_fetch_recovered(self) -> int:
+        """Clear the outage latch after a successful fetch; return the failed cycle count."""
+        cycles = self._tibber_outage_cycles
+        if cycles:
             issues.clear_issue(self.hass, "price_feed_stale")
         self._tibber_outage_cycles = 0
-        # A later revocation of the (new) token deserves its own flow.
         self._tibber_reauth_started = False
+        return cycles
 
     def _tibber_start_reauth(self) -> None:
         """Offer the reauthentication flow once per refused token (D10-08).
@@ -6831,7 +6827,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._tibber_reauth_started = True
         entry.async_start_reauth(self.hass)
-        _LOGGER.warning(
+        _LOGGER.debug(
             "Tibber refused the configured token; reauthentication is "
             "required (Home Assistant will offer it under Repairs)"
         )
@@ -8303,27 +8299,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _manual_plan_state(self) -> ManualPlan | None:
-        """The override state the plan sensors expose, or ``None`` when inactive.
+        """The override the plan sensors expose, judged at the solve anchor the pins were built on.
 
-        Expiry is judged at the snapped solve anchor, the same clock the
-        pins were built against: judged at raw ``now`` instead, an override
-        expiring mid-step read "inactive" here while the live plan still
-        forced the step the anchor pinned — the sensor contradicting the
-        actuation for up to a quarter hour.
+        Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
         """
         override = self._manual_override
-        if override is None or override.is_expired(
-            plan_step_start(dt_util.now())
-        ):
-            return None
-        return {
-            "active": True,
-            "expires_at": override.expires_at.isoformat(),
-            "space_slots": override.normalized_slots(CHANNEL_SPACE),
-            "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-            "released_space": list(override.released_space),
-            "released_dhw": list(override.released_dhw),
-        }
+        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)
 
     async def async_apply_manual_plan(
         self, override: ManualOverride
@@ -8588,7 +8569,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         state = ctx._current_state
-        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:
+        if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):
             return True
         floor = self._delivered_floor(dt_util.now())
         return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))
@@ -9006,16 +8987,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not getattr(self, "_ctx", self)._config.immersion_feedback_enabled:
             return 0.0
-        cutoff = now - timedelta(days=14)
+        cutoff = utc_shift(now, -timedelta(days=14))
         recent = 0
         for raw in self._immersion_events:
-            try:
-                when = datetime.fromisoformat(raw)
-            except (TypeError, ValueError):
+            when = stored_instant(raw, now.tzinfo)
+            if when is None:
                 continue
-            if when.tzinfo is None and now.tzinfo is not None:
-                when = when.replace(tzinfo=now.tzinfo)
-            if when >= cutoff:
+            if utc_elapsed_seconds(when, cutoff) >= 0.0:
                 recent += 1
         return 2.0 if recent >= 3 else 0.0
 
@@ -9084,7 +9062,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
             cop_i = max(model.compute_cop(float(outdoor), humidity=hum), 1e-6)
-            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
+            cap_i = float(np.clip(power_for_heat_kw(model.params, cop_i, float(entry[0])), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
         return caps if bool(np.any(caps < p_max)) else None
@@ -9583,13 +9561,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         active, ret = self._expire_away_override(now)
         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
         written = self._away_state
+        comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
         resolved = await away_mode.resolve(
             config,
             now=now,
             presence_raw=presence_raw,
             presence_attributes=presence_attrs,
             return_raw=None,
-            comfort_temp=ctx._opt_config.get_comfort_temp(now.hour + now.minute / 60.0),
+            comfort_temp=comfort_at(now),
+            comfort_at=comfort_at,
             estimate_recovery=_recovery_off_loop(
                 self.hass, self._thermal_model, ctx._current_state
             ),
@@ -9653,7 +9633,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             ts = _comparable_ts(entry.get("datetime"), now)
             distance = (
-                abs((ts - now).total_seconds())
+                abs(utc_elapsed_seconds(ts, now))
                 if ts is not None
                 else float("inf")
             )
@@ -11043,20 +11023,14 @@ def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
     )
 
 
-#: The latch key of an unexpected exception in the update cycle, held on the
-#: config entry (D1-s3-06): each setup retry builds a new coordinator whose
-#: shutdown forgets ``hass``'s latches, and the entry outlives both.
-_UPDATE_FAILED = "update_failed"
+def _fail_update_held(err: Exception) -> NoReturn:
+    """Fail the update on an unexpected ``err``, leaving ERROR to Home Assistant (D1-s3-06, #4468).
 
-
-def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
-    """Fail the update on an unexpected ``err``, logged once per outage (D1-s3-06).
-
-    Both update paths logged ERROR with a traceback on every refresh of a
-    persisting failure, beside #216's latched UpdateFailed arm; now only when
-    it starts or its text changes (``log_held``), each path's success clears it.
+    Home Assistant's DataUpdateCoordinator logs the first UpdateFailed at ERROR
+    and recovery at INFO; writing ERROR here too emitted every failure and
+    recovery twice. The traceback is kept at DEBUG for diagnosis.
     """
-    log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
+    _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
     _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
 
 

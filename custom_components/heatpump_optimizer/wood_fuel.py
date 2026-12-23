@@ -7,7 +7,7 @@ import math
 from typing import Any
 
 from . import heat_price
-from .drift import utc_elapsed_seconds, utc_instant
+from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .const import (
     CONF_DHW_WOOD_COIL_ENABLED,
@@ -197,17 +197,14 @@ def cheaper_steps(
 
     ``runs`` is the plan's own on schedule (``heat_pump_on_schedule``): a
     step it calls off buys no pump heat for wood to undercut (D8-s1-01).
-    A step with no usable COP is never cheaper.
+    A step with no usable price or COP is never cheaper.
     """
-    out: list[bool] = []
-    for price, cop, on in zip(prices, cops, runs, strict=False):
-        cop_f = finite_float(cop, 0.0)
-        out.append(
-            bool(on)
-            and cop_f > 0.0
-            and wood_sek < finite_float(price, 0.0) / cop_f
-        )
-    return out
+    n = min(len(prices), len(cops))
+    raw = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
+    return [
+        bool(on) and pump_cost is not None and wood_sek < pump_cost
+        for on, pump_cost in zip(runs, raw, strict=False)
+    ]
 
 
 def cheaper_hour_count(
@@ -245,17 +242,17 @@ def cheaper_windows(
 
     today = day(timestamps[0])
     # One step's length, read off the plan's own grid.
-    step = timestamps[1] - timestamps[0]
+    step = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
     out: list[tuple[datetime, datetime]] = []
     for ts, cheap in zip(timestamps, cheaper, strict=False):
         if day(ts) != today:
             break
         if not cheap:
             continue
-        if out and out[-1][1] == ts:
-            out[-1] = (out[-1][0], ts + step)
+        if out and utc_instant(out[-1][1]) == utc_instant(ts):
+            out[-1] = (out[-1][0], utc_shift(ts, step))
         else:
-            out.append((ts, ts + step))
+            out.append((ts, utc_shift(ts, step)))
     return out
 
 
@@ -267,7 +264,7 @@ def lighting_window(
     Opens ``lead_minutes`` before the window and closes at its start; never
     opens before ``now``, so a window already open means "light now".
     """
-    return max(first_start - timedelta(minutes=lead_minutes), now), first_start
+    return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start
 
 
 def _scan_wood_night(
@@ -278,18 +275,18 @@ def _scan_wood_night(
     wood_sek: float,
     n: int,
 ) -> tuple[int | None, bool]:
-    horizon_end = timestamps[0] + timedelta(hours=48)
+    horizon_end = utc_shift(timestamps[0], timedelta(hours=48))
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
+    pump_costs = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
     for i in range(n):
         when = timestamps[i]
-        if when < now or when >= horizon_end:
+        if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
             continue
-        cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
-        if cop <= 0.0:
+        pump = pump_costs[i]
+        if pump is None:
             continue
-        pump = finite_float(prices[i], 0.0) / cop
         margin = pump - float(wood_sek)
         hour = when.hour + when.minute / 60.0
         if (hour >= 18.0 or hour < 6.0) and margin > best_margin:
@@ -298,6 +295,11 @@ def _scan_wood_night(
         if when.date() > now.date() and margin < -0.05:
             expensive_next = True
     return best_i, expensive_next
+
+
+def _no_advice() -> NightAdvice:
+    """The advice record when there is nothing to light or skip: a fresh dict per call."""
+    return {"action": "none", "text": "", "when": None, "reason": ""}
 
 
 def night_advice(
@@ -311,11 +313,11 @@ def night_advice(
 ) -> NightAdvice:
     """48 h light/skip advice. Advisory only — never lights the stove."""
     if wood_sek <= 0.0 or not prices or not timestamps:
-        return {"action": "none", "text": "", "when": None, "reason": ""}
+        return _no_advice()
     cop_n = len(cops) if cops else len(prices)
     n = min(len(prices), len(timestamps), cop_n)
     if n <= 0:
-        return {"action": "none", "text": "", "when": None, "reason": ""}
+        return _no_advice()
     best_i, expensive_next = _scan_wood_night(
         now, prices, timestamps, cops, wood_sek, n
     )
@@ -335,7 +337,7 @@ def night_advice(
             "when": nxt.date().isoformat(),
             "reason": "expensive next day and a full tank",
         }
-    return {"action": "none", "text": "", "when": None, "reason": ""}
+    return _no_advice()
 
 
 def _iso(ts: object) -> str:
@@ -343,23 +345,10 @@ def _iso(ts: object) -> str:
 
 
 def _as_dt(raw: object, stamps: Sequence[datetime]) -> datetime | None:
-    if raw is None:
-        return None
-    if isinstance(raw, datetime):
-        ts = raw
-    else:
-        try:
-            ts = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-        except (TypeError, ValueError):
-            return None
     if not stamps:
-        return ts
+        return stored_instant(raw, naive_zone=None)
     ref = stamps[0]
-    if ts.tzinfo is None and ref.tzinfo is not None:
-        return ts.replace(tzinfo=ref.tzinfo)
-    if ts.tzinfo is not None and ref.tzinfo is None:
-        return ts.replace(tzinfo=None)
-    return ts
+    return comparable_ts(raw, ref, naive_zone=ref.tzinfo)
 
 
 def _slot_liters_and_hours(
@@ -397,9 +386,11 @@ def wood_slots_to_kw(
         if parsed is None:
             continue
         liters, start, end, hours = parsed
+        start_u, end_u = utc_instant(start), utc_instant(end)
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
-            if ts < end and ts + step > start:
+            ts_u = utc_instant(ts)
+            if ts_u < end_u and ts_u + step > start_u:
                 out[i] += rate
     return out
 
@@ -459,9 +450,7 @@ def simulate_wood_slots(
     if "wood_slots" not in overrides:
         return None, None, 0.0
     slots = overrides.get("wood_slots")
-    stamps = [
-        anchor + timedelta(hours=i * dt_hours) for i in range(n_steps)
-    ]
+    stamps = utc_step_starts(anchor, n_steps, timedelta(hours=dt_hours))
     err = _wood_slots_error(slots, stamps)
     if err:
         return err, None, 0.0
@@ -488,7 +477,7 @@ def detected_wood_slots(
     dt = None
     if len(timestamps) >= 2:
         try:
-            dt = timestamps[1] - timestamps[0]
+            dt = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
         except TypeError:
             dt = None
     out: list[WoodSlot] = []
@@ -509,7 +498,7 @@ def detected_wood_slots(
             run_start = None
     if run_start is not None:
         last = timestamps[n - 1]
-        end_ts = last + dt if dt is not None else last
+        end_ts = utc_shift(last, dt) if dt is not None else last
         out.append(
             {
                 "start": _iso(timestamps[run_start]),
