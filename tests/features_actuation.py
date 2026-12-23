@@ -3563,8 +3563,8 @@ R.check(
     (_cs_swap["action"], _cs_swap["mode"]) == ("heating", "hot_water"), f"{_cs_swap['action']} {_cs_swap['mode']}")
 _cs_partial = _cs_show(_cs_coord(_CS_DHW), {})
 R.check(
-    "an action naming no mode shows unknown on both entities, and is idle with no hot water running",
-    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", "unknown")
+    "an action naming no mode leaves the sensor empty and the climate unknown, and is idle with no hot water running",
+    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", None)
     and _cs_partial["attrs"]["dhw_heating_active"] is False
     and (_cs_entity.action_heating(None), _cs_entity.action_mode(None)) == (False, None),
     f"{_cs_partial['action']} {_cs_partial['mode']} {_cs_partial['sensor'].native_value}")
