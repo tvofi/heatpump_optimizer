@@ -3959,6 +3959,32 @@ R.check(
 )
 
 
+async def _r4409_unavailable(start):
+    """(step_pending, valve writes) after a cycle's actuation, then after each of two tails with the valve back."""
+    c = _rb_coord(
+        {"number.v": FakeState(start, unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        mixing_valve_mode="smart_write", mixing_valve_write_entity="number.v", mixing_valve_target=24.0,
+    )
+    held = _rb_pa.state_for(c)
+    held.step_pending = True
+    boost_mod.adopt_plan(c, {"mode": "heat", "valve_target": 24.0})
+    out = []
+    for run in (c._actuate_plan, c._async_step_tail, c._async_step_tail):
+        await run()
+        out.append((held.step_pending, sum(s == "set_value" for _, s, _d in c.hass.services.calls)))
+        c.hass.states.set("number.v", FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0}))
+    return out
+
+
+_r4409_u = {start: _rb_asyncio.run(_r4409_unavailable(start)) for start in ("unavailable", "22")}
+R.check(
+    "a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail "
+    "sends the target once; null: an available valve is written by the cycle and not again (class P11, #3800)",
+    _r4409_u == {"unavailable": [(False, 0), (False, 1), (False, 1)], "22": [(False, 1), (False, 1), (False, 1)]},
+    f"{_r4409_u!r}",
+)
+
+
 async def _r4409_gate(**extra):
     """(answer, valve writes) of one ``_command_valve_target`` on a valve that takes writes."""
     c = _rb_coord(
