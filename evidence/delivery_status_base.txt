@@ -1,0 +1,18 @@
+DELIVERY STATUS OVERDUE — 1 rowed, 10 pending, 4 overdue (overdue at 12 commits)
+  pending  #4834 6502411 0 commit(s) since — R12-INSTR-REF-PRIVACY-ATTRIB: widen ATTRIBUTION classes 
+  pending  #4844 c696b9e 1 commit(s) since — R12-OWNER-dependabot-meteorjson: replace the vulnerable 
+  pending  #4839 11aa1bc 2 commit(s) since — R12-INSTR-CLASS-BARRIERS: fail-closed class enumerators 
+  pending  #4860 0f2e930 4 commit(s) since — R12-SEAM-services-repairs: a handler logs or raises, nev
+  pending  #4835 d61fb33 6 commit(s) since — tests: isolate physics_metamorphic subprocess in feature
+  pending  #4847 352b31b 7 commit(s) since — R12-SEAM-blueprints: fix manual-plan spam, wood note gua
+  pending  #4811 a1e6856 8 commit(s) since — Fix R12-SEAM-inputs-guards (#4501, #4503, #4691, #4720, 
+  pending  #4838 c2f41ca 9 commit(s) since — Option B #3: add class-ratchet-red mechanical verdict cl
+  pending  #4825 7aaeca6 10 commit(s) since — R12-INSTR-PREPR-SIMPLIFY: default open_pr/update_pr/clou
+  pending  #4836 8f4e76a 11 commit(s) since — orchestrator, loop_ledger: require convergence fields an
+  overdue  #4832 0440c0c 12 commit(s) since — R12-OWNER-GENERALITY-MATRIX: add deterministic all-pairs
+  overdue  #4833 962631f 14 commit(s) since — fix(replay): declare #3147 upward shift and widen level_
+  overdue  #4827 775bc0e 15 commit(s) since — ci: absorb main's measured self-test reads
+  overdue  #4829 1370c1d 16 commit(s) since — R12-INSTR-OWED-LINES: post-merge bookkeeping step and ow
+
+This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
+exit=0
