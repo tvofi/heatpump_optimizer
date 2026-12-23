@@ -6713,6 +6713,31 @@ R.check(
     _pv_wood_coil == {False: False, True: True},
     str(_pv_wood_coil),
 )
+# tvofi's v11.0.3 review: the process view draws each vessel to its configured
+# volume, so each tank part publishes the volume the model runs it at.
+_pv_volumes = {
+    label: {part["id"]: part["volume_l"] for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"] if "volume_l" in part}
+    for label, config in {
+        "set": {**_pv_two_tank, _pv_c.CONF_BUFFER_TANK_VOLUME: 750.0, _pv_c.CONF_WOOD_TANK_VOLUME: 750.0,
+                _pv_c.CONF_DHW_TANK_VOLUME: 280.0},
+        "unset": {k: v for k, v in _pv_two_tank.items() if k not in (_pv_c.CONF_WOOD_TANK_VOLUME, _pv_c.CONF_DHW_TANK_VOLUME)},
+        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
+                  _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_DHW_TANK_VOLUME: 280.0,
+                  _pv_c.CONF_DHW_COMBI_TANK_TYPE: _pv_c.COMBI_TANK_CUSTOM, _pv_c.CONF_COMBI_POTABLE_VOLUME_L: 90.0},
+        "bare": {},
+    }.items()
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none",
+    _pv_volumes == {
+        "set": {"buffer_tank": 750.0, "wood_tank": 750.0, "dhw_tank": 280.0},
+        "unset": {"buffer_tank": _pv_two_tank[_pv_c.CONF_BUFFER_TANK_VOLUME], "wood_tank": _pv_c.DEFAULT_WOOD_TANK_VOLUME,
+                  "dhw_tank": _pv_c.DEFAULT_DHW_TANK_VOLUME},
+        "combi": {"buffer_tank": 500.0, "dhw_tank": 90.0},
+        "bare": {},
+    },
+    str(_pv_volumes),
+)
 _pv_hosted = {
     part["id"]: (part.get("host"), part.get("role"))
     for config in (

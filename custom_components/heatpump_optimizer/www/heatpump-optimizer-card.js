@@ -9214,7 +9214,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          longer Swedish tab label was cut off at phone width. Shrinkable and
          wrappable, the row is never wider than the dialog it sits in. */
       /* The setup tab's process view (R12-OWNER-PROCESS-FLOW-OVERHAUL). */
-      .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: var(--hpo-space-3, 12px); }
       .pv-switch { margin-bottom: var(--hpo-space-3, 12px); }
       .pv-beta {
         display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
@@ -9234,7 +9234,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-scroll-hint { display: none; margin: var(--hpo-space-1, 4px) 0 0; color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
       @media (min-width: 900px) {
         .pv-canvas { overflow-x: visible; }
-        .pv-svg { width: auto; height: auto; max-width: 100%; max-height: 430px; margin: 0 auto; }
+        .pv-svg { width: 100%; max-height: min(640px, 68vh); }
       }
       @media (max-width: 899px) {
         .pv-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -9243,29 +9243,33 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         .pv-scroll-hint { display: block; }
       }
       .pv-bg { fill: var(--hpo-plot); }
-      .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1; }
+      .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-casing { fill: none; stroke: var(--hpo-divider); stroke-linejoin: round; stroke-linecap: round; }
       .pv-bridge { fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.halo}; stroke-linecap: butt; }
       .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; stroke-linejoin: round; stroke-linecap: round; }
-      .pv-side-supply { stroke: var(--hpo-heat); stroke-width: ${PROCESS_STROKES.supply}; }
-      .pv-side-return { stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; }
-      .pv-side-coupling { stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; }
+      .pv-side-supply { stroke-width: ${PROCESS_STROKES.supply}; }
       .pv-side-potable { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.potable}; }
       .pv-side-recirc { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.recirc}; }
       .pv-pipe.still { opacity: 0.45; }
       .pv-dots {
         fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.dots};
-        stroke-dasharray: 4 10; stroke-linecap: round; animation: pv-flow linear infinite;
+        stroke-dasharray: 4 10; stroke-linecap: round; opacity: 0.6; animation: pv-flow linear infinite;
       }
       @keyframes pv-flow { to { stroke-dashoffset: -14; } }
       @media (prefers-reduced-motion: reduce) { .pv-dots { animation: none; } }
-      .pv-chevron { fill: none; stroke: var(--hpo-plot); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .pv-chevron { fill: var(--hpo-ink-2); stroke: var(--hpo-plot); stroke-width: 1.5; stroke-linejoin: round; paint-order: stroke; }
       .pv-junction { fill: var(--hpo-ink-2); stroke: var(--hpo-plot); stroke-width: 1; }
+      .pv-terminal { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-eq { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-header { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .pv-laddomat { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
       .pv-host-link { fill: none; stroke: var(--hpo-divider); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .pv-vessel-fill { fill: var(--hpo-surface-2); }
+      .pv-eq[data-on] { stroke: var(--hpo-ok); stroke-width: 2; }
+      .pv-hollow { fill: none; }
+      .pv-vessel-tint { opacity: 0.32; }
+      .pv-shade-0, .pv-shade-2 { stop-color: var(--hpo-ink); stop-opacity: 0.16; }
+      .pv-shade-1 { stop-color: var(--hpo-plot); stop-opacity: 0.3; }
       .pv-sight-track { fill: var(--hpo-plot); stroke: var(--hpo-divider); stroke-width: 1; }
       .pv-sight-level { fill: var(--hpo-accent); }
       .pv-probe { fill: var(--hpo-ink); stroke: var(--hpo-plot); stroke-width: 1; }
@@ -9273,22 +9277,22 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-comfort-bar { fill: var(--hpo-ok); }
       .pv-line, .pv-grille { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3; }
-      .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.8; }
-      .pv-valve { fill: var(--hpo-ok-bg); stroke: var(--hpo-ok); stroke-width: 1.5; }
+      .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.5; stroke-linejoin: round; }
+      .pv-valve { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-valve.active-a { fill: var(--hpo-ok); stroke: var(--hpo-ok); }
       .pv-valve.active-b { fill: var(--hpo-warn-bg); stroke: var(--hpo-warn); }
-      .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ok); stroke-width: 1.5; }
+      .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
-      .pv-ring { fill: none; stroke: var(--hpo-ok); stroke-width: 2; opacity: 0.65; }
       .pv-window { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1; }
       .pv-flame { fill: var(--hpo-heat); }
       .pv-flame2 { fill: var(--hpo-warn); }
-      .pv-emit { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.8; }
-      .pv-slab { stroke: var(--hpo-divider); stroke-width: 3; }
-      .pv-chip { fill: var(--hpo-plot); opacity: 0.9; }
+      .pv-room { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1; }
+      .pv-divide { stroke: var(--hpo-divider); stroke-width: 1; }
+      .pv-cap.pv-litres { fill: var(--hpo-ink); }
+      .pv-emit { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-title { fill: var(--hpo-ink); font-size: var(--hpo-text-sm, 13px); font-weight: 600; }
-      .pv-hero { fill: var(--hpo-ink); font-size: var(--hpo-text-lg, 18px); font-weight: 600; }
+      .pv-hero { fill: var(--hpo-ink); font-size: var(--hpo-text-md, 15px); font-weight: 600; }
       .pv-cap { fill: var(--hpo-ink-2); font-size: var(--hpo-text-xs, 12px); font-weight: 400; }
       .pv-tone-ok { fill: var(--hpo-ok); }
       .pv-tone-warn { fill: var(--hpo-warn); }
@@ -9301,7 +9305,6 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-ramp-label { font-weight: 600; color: var(--hpo-text); }
       .pv-ramp-swatch {
         display: inline-block; width: 120px; height: 8px; border-radius: var(--hpo-radius-pill, 999px);
-        background: linear-gradient(90deg, var(--hpo-series-outdoor), var(--hpo-heat));
       }
       .pv-balance-strip {
         display: flex; flex-wrap: wrap; gap: var(--hpo-space-2, 8px);
@@ -18211,8 +18214,7 @@ class WhatIfPanel {
 // Stroke, dash, radius, and bridge constants for the schematic pipework.
 const PROCESS_STROKES = {
   supply: 4, return: 3, potable: 3, recirc: 2.5,
-  casing: 1.5, dots: 1.5, halo: 8, chevron: 5, elbow: 8,
-  ring: 2, slab: 3, outline: 1.5, fine: 1,
+  casing: 1.5, dots: 1.5, halo: 8, chevron: 4, chevronRun: 136, elbow: 8,
 };
 
 // The 8 px template grid: collapsible columns [col, bodySlots, minGutterSlots]
@@ -18221,73 +18223,86 @@ const PROCESS_STROKES = {
 // collapse to 0 when unused. SL is a dedicated lower sub-band of CH_RET_MAIN
 // strictly below L/R and strictly above Row B (heat_pump.top).
 const PROCESS_GRID = {
-  slot: 8, pad: 16, inset: 4, title: 16, reading: 14, hero: 20, capH: 14,
-  charW: 6.5, capW: 6.0, lead: 3, rightPad: 7,
+  slot: 8, pad: 8, inset: 4, title: 16, reading: 14, capH: 14,
+  charW: 6.5, capW: 6.0, lead: 2,
   riserPitch: 10, lanePitch: 12, bandPad: 6,
-  compactMaxW: 760, boxGap: 4, feetH: 4, domeMax: 16, domeFrac: 0.22,
-  probeR: 2.5, teeR: 4, pumpR: 12, sightW: 4, coolingGap: 32,
-  comfortMin: 15, comfortMax: 26, fanR: 10, fanAngleStep: 120, degToRad: Math.PI / 180,
-  minFont: 12, valveTagW: 16, valveTagH: 12, labelGap: 2,
+  compactMaxW: 760, feetH: 4, domeR: 10,
+  probeR: 2.5, teeR: 4, pumpR: 12, sightW: 6,
+  comfortMin: 15, comfortMax: 26, fanR: 12,
+  valveTagW: 16, valveTagH: 12, labelGap: 2,
   bands: [
     ["S", 5, 1, 0],
     ["U", 0, 1, 0],
-    ["A", 18, 0, 0],
+    ["A", 13, 0, 0],
     ["L", 2.5, 1, 0],
     ["R", 0, 1, 0],
     ["SL", 0, 1, 0],
-    ["B", 21, 0, 0],
+    ["B", 19.5, 0, 0],
     ["H", 0, 1, 0],
     ["W", 0, 1, 1],
   ],
   packBands: ["U", "L", "R", "SL", "H", "W"],
   columns: [
-    [1, 15, 4],
+    [1, 15, 3],
     [2, 11, 3],
     [3, 9, 5],
     [4, 15, 4],
     [5, 13, 4],
-    [6, 22, 6],
+    [6, 21, 6],
   ],
   coupling: 2,
   subHybridW: 10,
   subDiverterW: 6,
-  oneZoneH: 12,
-  tallRowAH: 19,
-  compactRowAH: 13,
-  directOffset: 9,
-  tapsStub: 24,
+  rowPad: 2,
+  tapsStub: 20,
   tapsLabelW: 52,
-  coldLabelW: 44,
   minFlowVis: 0.01,
   flowSpeedScale: 160,
   flowSpeedMin: 7,
   flowSpeedMax: 150,
   dashCycle: 14,
-  residualTol: 1e-9,
   vvcNominalKgS: 0.05,
 };
 
+// One scale for every vessel: a cylinder of fixed proportions whose contents
+// (width squared times height) are its configured litres. 750 L draws
+// 14 x 15.4 slots; `min` and `max` bound the width, so 200 L to 1000 L is true
+// to scale and a smaller or larger tank stops at the readable bound.
+const PROCESS_VESSEL = { litres: 750, w: 14, aspect: 1.1, min: 9, max: 15.4 };
+
+/** A vessel's `{ w, h }` in slots from its configured volume, whole pixels. */
+function processVesselSize(litres) {
+  const V = PROCESS_VESSEL;
+  const px = (slots) => Math.round(slots * PROCESS_GRID.slot) / PROCESS_GRID.slot;
+  const w = Math.min(V.max, Math.max(V.min, V.w * Math.cbrt((litres || V.litres) / V.litres)));
+  return { w: px(w), h: px(w * V.aspect) };
+}
+
 // Static part placement table: column, band, box (dx, dy, w, h in 8 px slots),
 // and port attachments [face, fraction]. `front` is the face toward the central
-// mixing valve; `through` names pass-through ports for `via` segments.
+// mixing valve; `through` names pass-through ports for `via` segments. A `vessel`
+// takes its w and h from its volume, and `mid` is its centre line in the band.
+// `center` centres a box in its column. `clear` is how far a pipe runs off its
+// wall. `portsAt` fixes a port's height in the band, so its pipe stays level
+// whatever the vessel's size.
 const PROCESS_PLACE = {
   wood_boiler: {
-    col: 1, band: "A", dx: 0, dy: 4, w: 5.5, h: 9, title: "above", abovePad: 12,
+    col: 1, band: "A", dx: 0, dy: 6.5, w: 5.5, h: 9, title: "above", abovePad: 12,
     ports: { out: ["right", 0.22], in: ["right", 0.8] },
     loop: { from: "out", to: "in", hostIn: "back_top", hostOut: "back_bottom" },
   },
   wood_tank: {
-    col: 2, band: "A", dx: 0, dy: 2.5, w: 11, h: 13, front: "right", title: "above",
+    col: 2, band: "A", vessel: true, center: true, mid: 11, front: "right", title: "above",
     store: "secondary",
     ports: {
       top: ["right", 0.14], mid: ["right", 0.5], bottom: ["right", 0.86],
-      back_top: ["left", 0.18], back_bottom: ["left", 0.82],
       coil_in: ["bottom", 0.3], coil_out: ["bottom", 0.7],
     },
+    portsAt: { back_top: ["left", 8.48], back_bottom: ["left", 13.7] },
     potable: { in: "coil_in", out: "coil_out" },
   },
   mixing_valve: {
-    col: 3, band: "A", dx: 1.5, dy: 6.5, w: 6, h: 5, valve: true,
+    col: 3, band: "A", dx: 1.5, dy: 8.5, w: 6, h: 5, valve: true,
     ports: { a: ["left", 0.5], b: ["right", 0.5], c: ["bottom", 0.5], ab: ["top", 0.5] },
     ports3: { a: ["right", 0.5], b: ["bottom", 0.5], ab: ["top", 0.5] },
   },
@@ -18295,7 +18310,7 @@ const PROCESS_PLACE = {
     col: 3, band: "B", dx: 0.5, dy: 3, w: 7, h: 6, title: "above", ports: {},
   },
   buffer: {
-    col: 4, band: "A", dx: 0, dy: 2.5, w: 15, h: 13, front: "left", title: "above",
+    col: 4, band: "A", vessel: true, center: true, mid: 11, clear: 2.75, front: "left", title: "above",
     store: "primary",
     ports: {
       top: ["left", 0.14], mid: ["left", 0.5], bottom: ["bottom", 0.5],
@@ -18309,19 +18324,19 @@ const PROCESS_PLACE = {
       top: ["right", 0.14], mid: ["right", 0.5], bottom: ["bottom", 0.5],
       supply: ["right", 0.25], return: ["right", 0.75],
     },
-    presence: { absent: { dy: 8, h: 4, dx: -0.25, w: 15.5 }, small: { dy: 5.5, h: 10 } },
+    presence: { absent: { vessel: false, dy: 9, h: 4, w: 15.5 } },
   },
   heat_pump: {
-    col: 4, band: "B", dx: 1, dy: 2, w: 13, h: 9, title: "below",
+    col: 4, band: "B", center: true, dy: 2.5, w: 13, h: 9, title: "below",
     ports: { out: ["right", 0.35], in: ["top", 0.5] },
   },
   hybrid_source: {
-    col: 5, band: "B", dx: 0, dy: 2.15, w: 7, h: 6, title: "below", sub: "series",
+    col: 5, band: "B", dx: 0, dy: 2.65, w: 7, h: 6, title: "below", sub: "series",
     ports: { in: ["left", 0.5], out: ["right", 0.5] },
     through: { in: "in", out: "out" },
   },
   diverter: {
-    col: 5, band: "B", dx: 0.5, dy: 2.9, w: 5, h: 4.5, valve: true, sub: "split",
+    col: 5, band: "B", dx: 0.5, dy: 3.4, w: 5, h: 4.5, valve: true, sub: "split",
     ports: { ab: ["left", 0.5], a: ["top", 0.5], b: ["right", 0.5] },
     through: { in: "ab", out: { a: "a", b: "b" } },
   },
@@ -18330,21 +18345,19 @@ const PROCESS_PLACE = {
     ports3: { a: ["left", 0.5], b: ["bottom", 0.5], ab: ["right", 0.5] },
   },
   zone: {
-    col: 6, band: "A", dx: 1.5, dy: 1.25, w: 13.5, h: 7, stack: 8.5,
+    col: 6, band: "A", dx: 1.5, dy: 1, w: 13, h: 8, stack: 9, clear: 2.5,
     ports: { in: ["left", 0.3], out: ["right", 0.7] },
   },
   room_heat_source: {
-    col: 6, band: "A", dx: 15.5, dy: 1, w: 5, h: 3.5, title: "above", ports: {},
+    col: 6, band: "A", dx: 15.5, dy: 1, w: 5, h: 3.5, title: "above", titleEnd: true, ports: {},
   },
   pv: {
-    col: 6, band: "S", dx: 13, dy: 0.5, w: 8, h: 3.5, title: "none", ports: {},
+    col: 6, band: "S", dx: 12, dy: 0, w: 8, h: 3.5, title: "none", ports: {},
   },
   dhw_tank: {
-    col: 6, band: "B", dx: 1.5, dy: 4, w: 10, h: 10.5, title: "above", aboveCaption: true,
-    ports: {
-      coil_in: ["left", 0.11], coil_out: ["left", 0.75],
-      cold_in: ["bottom", 0.5], hot_out: ["right", 0.25], recirc_in: ["right", 0.75],
-    },
+    col: 6, band: "B", vessel: true, dx: 1.5, dy: 4.15, title: "above", aboveCaption: true,
+    ports: { coil_out: ["left", 0.75], cold_in: ["bottom", 0.5] },
+    portsAt: { coil_in: ["left", 5.65], hot_out: ["right", 6.4], recirc_in: ["right", 11.5] },
     potable: { in: "cold_in", out: "hot_out", recirc: "recirc_in" },
   },
 };
@@ -18356,11 +18369,11 @@ const PROCESS_PUMPS = {
     through: { in: "in", out: "out" },
   },
   boiler_charging: {
-    col: 1, band: "A", dx: 10, dy: 3.98, w: 4, h: 4, title: "below",
+    col: 1, band: "A", dx: 9.75, dy: 6.48, w: 4, h: 4, title: "below", belowPad: 6,
     ports: { in: ["left", 0.5], out: ["right", 0.5] },
   },
   dhw_circulation: {
-    col: 6, band: "B", dx: 18, dy: 9.875, w: 4, h: 4, title: "below",
+    col: 6, band: "B", dx: 18, dy: 9.5, w: 4, h: 4, title: "below",
     ports: { in: ["top", 0.5], out: ["left", 0.5] },
   },
 };
@@ -18413,9 +18426,6 @@ function fmtPt(p) { return `${p[0]} ${p[1]}`; }
 function pvPadRect(cls, b, pad, rx, dash = "") {
   return `<rect class="${cls}" x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" rx="${rx}"${dash ? ` stroke-dasharray="${dash}"` : ""} />`;
 }
-
-/** Active circle outline for a running centrifugal pump. */
-function pvCircleRing(on, cx, cy, r) { return on ? `<circle class="pv-ring" cx="${cx}" cy="${cy}" r="${r}" />` : ""; }
 
 /** Whether `segs` contains a directed segment from `from` to `to`. */
 function hasSeg(segs, from, to) { return segs.some((s) => s.from === from && s.to === to); }
@@ -18481,7 +18491,13 @@ function processPlace(part, plant) {
     }
   }
   const over = (row.presence && row.presence[part.presence]) || {};
-  return { ...row, ...over, ports, front };
+  const place = { ...row, ...over, ports, front };
+  if (!place.vessel) return place;
+  Object.assign(place, processVesselSize(part.volume_l));
+  if (place.mid) place.dy = place.mid - place.h * 0.5;
+  place.ports = { ...ports };
+  for (const [port, [face, at]] of Object.entries(row.portsAt || {})) place.ports[port] = [face, (at - place.dy) / place.h];
+  return place;
 }
 
 /**
@@ -18805,7 +18821,7 @@ function processTagRouting(plant, parts, junctions, segs) {
   const topEInCoupling = jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling;
 
   const jTable = [
-    ["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "colCenter" }, fixedTrack: hasWood && hasMv ? 1 : 0 }],
+    ["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "clear" }, fixedTrack: hasWood && hasMv ? 1 : 0 }],
     ["j_buf_top_e", { lane: directTopE ? L.coupling : L.south, anchor: { col: 4, side: "right", order: 1 },
       fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1) }],
     ["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }],
@@ -18839,7 +18855,7 @@ function processTagRouting(plant, parts, junctions, segs) {
   const matchOne = (val, pat) => pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat));
   const rules = [
     ["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: hasMv ? "v" : "h", packOrder: 0, fixedTrack: 0 }],
-    [["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "directV" }],
+    [["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "hv" }],
     ["j_buf_top", "mixing_valve.a", { lane: null, route: "hv", exit: "h", enter: "h" }],
     ["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
     ["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
@@ -18868,6 +18884,7 @@ function processTagRouting(plant, parts, junctions, segs) {
     ["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }],
     ["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: 0, fixedTrack: 0 }],
     ["j_buf_sup", "pump_space.in", { lane: null, route: woodIntoSup ? "stubHv" : "vh" }],
+    [["heat_pump.out", "hybrid_source.out"], "j_buf_mid", { lane: L.south, exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
     ["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }],
     ["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }],
     ["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }],
@@ -18900,9 +18917,8 @@ function processTagRouting(plant, parts, junctions, segs) {
     ["j_c", "wood_tank.bottom", { lane: null, route: "hv" }],
     ["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }],
     ["j_buf_bot", "wood_tank.bottom", { lane: null, route: "hv", exit: "h", enter: "h" }],
-    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }],
+    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }],
     [["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }],
-    ["j_buf_bot", "heat_pump.in", { lane: null, route: "vh" }],
     ["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 1, fixedTrack: 0 }],
     ["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
     ["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
@@ -19043,8 +19059,9 @@ function processFlows(plant, net, read, opts = {}) {
   const meter = read.num("flow_meter_entity");
   const meterM = meter === null ? null
     : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
-  if (run.hp === false) known(hpOut, 0, "set");
-  else if (run.hp === true) {
+  // An unread heat pump is drawn at rest: the house pump then draws on the store.
+  if (run.hp !== true) known(hpOut, 0, run.hp === false ? "set" : "assumed");
+  else {
     const aLeg = legSeg("a");
     const bLeg = legSeg("b");
     if (processWholeMeter(plant) && meterM !== null) known(hpOut, meterM, "measured");
@@ -19108,6 +19125,9 @@ function processRunState(plant, read, opts) {
   let house = null;
   if (hm !== null) house = hm > 0;
   else if (pump !== null) house = pump;
+  // Nothing watches the pump: it is taken as running. A watched one that reads
+  // nothing now is judged by the supply temperature instead.
+  else if (!read.present("space_circulation_pump_entity")) house = true;
   else if (sup !== null && indoor !== null) house = sup > indoor + 1;
   const dhwTemp = read.temp("dhw_temp_entity");
   const supply = read.temp("heat_pump_supply_temp_entity");
@@ -19229,20 +19249,19 @@ function processGeometry(plant, net) {
   const partRows = new Map(plant.parts.map((p) => [p.id, processPlace(p, plant)]));
   const usedCols = new Set();
   const hasSub = {};
-  let hasTwoZones = false;
-  let hasTallA = false;
   let hasVvc = false;
-  const zoneColCounts = {};
+  const stacked = {};
+  const floorOf = {};
+  const centredW = {};
   for (const part of plant.parts) {
     const row = partRows.get(part.id);
     if (!row) continue;
     usedCols.add(row.col);
     if (row.sub) hasSub[row.sub] = true;
-    if (row.stack) {
-      zoneColCounts[row.col] = (zoneColCounts[row.col] || 0) + 1;
-      if (zoneColCounts[row.col] > 1) hasTwoZones = true;
-    }
-    if (row.band === "A" && row.dy + row.h > G.oneZoneH) hasTallA = true;
+    const above = row.stack ? (stacked[row.col] || 0) * row.stack : 0;
+    if (row.stack) stacked[row.col] = (stacked[row.col] || 0) + 1;
+    floorOf[row.band] = Math.max(floorOf[row.band] || 0, row.dy + above + row.h + G.rowPad);
+    if (row.center) centredW[row.col] = Math.max(centredW[row.col] || 0, row.w);
     if (row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)) hasVvc = true;
   }
 
@@ -19266,7 +19285,7 @@ function processGeometry(plant, net) {
   const gutters = [prev];
   for (const [col, body, minGutter] of G.columns) {
     if (!usedCols.has(col)) continue;
-    let bodySlots = body;
+    const bodySlots = Math.max(body, centredW[col] || 0);
     const needSlots = Math.max(riserNeed[col] || 0, jOrderNeed[col] || 0);
     const extraG = needSlots > 0 ? Math.max(minGutter * u, (needSlots + 1) * G.riserPitch) : minGutter * u;
     const extraSub = (col === G.columns[G.columns.length - 2][0])
@@ -19289,10 +19308,7 @@ function processGeometry(plant, net) {
   const bandMinH = {};
   const bandFooter = {};
   for (const [name, minSlots, , footer] of G.bands) {
-    let h = minSlots * u;
-    if (name === "A") {
-      h = (hasTwoZones || hasTallA ? G.tallRowAH : G.compactRowAH) * u;
-    }
+    const h = Math.max(minSlots, floorOf[name] || 0) * u;
     bandMinH[name] = h;
     bandFooter[name] = footer ? G.capH : 0;
     bands[name] = { name, y: 0, h, tracks: 0 };
@@ -19306,12 +19322,8 @@ function processGeometry(plant, net) {
     const row = partRows.get(part.id);
     if (!row || !cols[row.col]) continue;
     const colObj = cols[row.col];
-    let bx = colObj.x + row.dx * u;
-    if (row.sub === "split" && hybridOn) bx += G.subHybridW * u;
-    if (row.sub === "split" && !hybridOn) bx = colObj.x + row.dx * u;
-    if (row.col === G.columns[G.columns.length - 2][0] && row.band === "A") {
-      bx = colObj.x + row.dx * u;
-    }
+    const bx = row.center ? colObj.x + (colObj.bodyW - row.w * u) * 0.5
+      : colObj.x + (row.dx + (row.sub === "split" && hybridOn ? G.subHybridW : 0)) * u;
     const stackAt = row.stack ? (zoneAt[row.col] || 0) : 0;
     if (row.stack) zoneAt[row.col] = stackAt + 1;
     boxes[part.id] = {
@@ -19334,9 +19346,11 @@ function processGeometry(plant, net) {
       top: [box.x + f * box.w, box.y],
       bottom: [box.x + f * box.w, box.y + box.h],
     };
-    return { x: byFace[face][0], y: byFace[face][1], face };
+    return { x: byFace[face][0], y: byFace[face][1], face, clear: (row.clear || 1) * u };
   };
   const portX = (ref) => (portCoord(ref) || { x: null }).x;
+  // A pipe leaving a side face clears the wall, and the title above it, before it turns.
+  const clearX = (p) => (p.face === "left" ? p.x - p.clear : p.face === "right" ? p.x + p.clear : p.x);
   const gutterX = (col, order) => {
     const c = cols[col];
     if (!c) return leadX;
@@ -19355,7 +19369,9 @@ function processGeometry(plant, net) {
   const jx = {};
   for (const j of net.junctions) {
     const a = j.anchor || {};
-    if ((a.mode === "colCenter" || a.mode === "xy") && a.ref) {
+    if (a.mode === "clear" && portCoord(a.ref)) {
+      jx[j.id] = clearX(portCoord(a.ref));
+    } else if ((a.mode === "colCenter" || a.mode === "xy") && a.ref) {
       jx[j.id] = portX(a.ref) ?? leadX;
     } else if (a.col !== undefined && a.side === "right") {
       jx[j.id] = gutterX(a.col, a.order || 0);
@@ -19371,7 +19387,7 @@ function processGeometry(plant, net) {
     if (ref === "taps") return (portX(seg.from) ?? (width - G.pad)) + G.tapsStub;
     const r = riserOf(seg);
     const p = portCoord(ref);
-    return r != null && isSideFace(p) ? r : (p ? p.x : null);
+    return r != null && isSideFace(p) ? r : (p ? clearX(p) : null);
   };
 
   // Greedy left-edge interval packing per packBand (0 collinear overlaps).
@@ -19481,7 +19497,7 @@ function processGeometry(plant, net) {
       pts.push(...midElbow(P, Q, s.route === "directH"), [Q.x, Q.y]);
     } else if (s.route === "underRowA" || s.route === "direct") {
       const sx = rx ?? P.x;
-      const ym = s.route === "direct" ? bands.A.y + G.directOffset * u : bands.A.y + bands.A.h - u;
+      const ym = s.route === "direct" ? Q.y : bands.A.y + bands.A.h - u;
       pts.push([sx, P.y], [sx, ym], [Q.x, ym], [Q.x, Q.y]);
     } else if (s.route === "vhRiser") {
       const sx = rx ?? Q.x;
@@ -19500,8 +19516,8 @@ function processGeometry(plant, net) {
       pts.push([P.x, Q.y]);
     } else if (s.lane) {
       const ly = trackY(s.lane, segTrack[s.id] || 0);
-      const px = s.stubLeft ? P.x - G.slot : (isSideFace(P) ? (rx ?? P.x) : P.x);
-      const qx = isSideFace(Q) ? (rx ?? Q.x) : Q.x;
+      const px = s.stubLeft ? P.x - G.slot : (isSideFace(P) ? (rx ?? clearX(P)) : P.x);
+      const qx = isSideFace(Q) ? (rx ?? clearX(Q)) : Q.x;
       if (s.lane2) {
         const ly2 = trackY(s.lane2, segTrack[`${s.id}:alt`] || 0);
         const mx = rx != null ? rx : (px + qx) * 0.5;
@@ -19610,24 +19626,17 @@ function processBridgePaths(segId, pts, crossings, pad) {
   return out.join(" ");
 }
 
-/** Static tangent-rotated chevron arrowhead at the midpoint of the longest run. */
-function processChevron(pts, m, size) {
-  if (Math.abs(m) < PROCESS_GRID.minFlowVis || pts.length < 2) return "";
-  let bestLen = 0;
-  let best = null;
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len > bestLen) { bestLen = len; best = [a, b]; }
-  }
-  if (!best || bestLen < size * 3) return "";
-  const [a, b] = m >= 0 ? best : [best[1], best[0]];
-  const mx = (a[0] + b[0]) * 0.5;
-  const my = (a[1] + b[1]) * 0.5;
-  const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-  return `<path class="pv-chevron" transform="translate(${mx} ${my}) rotate(${ang.toFixed(1)})" `
-    + `d="M${-size * 0.6} ${-size * 0.6} L${size * 0.6} 0 L${-size * 0.6} ${size * 0.6}" />`;
+/** Static arrowheads along the flow: one on the longest run, and one on every other long run. */
+function processChevron(pts, m) {
+  if (Math.abs(m) < PROCESS_GRID.minFlowVis) return "";
+  const size = PROCESS_STROKES.chevron;
+  const runs = pts.slice(1).map((b, i) => ({ a: pts[i], b, len: ptDist(pts[i], b) }));
+  const longest = Math.max(size * 6, ...runs.map((run) => run.len));
+  return runs.filter((run) => run.len === longest || run.len >= PROCESS_STROKES.chevronRun).map(({ a, b }) => {
+    const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI + (m < 0 ? 180 : 0);
+    return `<path class="pv-chevron" transform="translate(${(a[0] + b[0]) * 0.5} ${(a[1] + b[1]) * 0.5}) rotate(${turn.toFixed(1)})" `
+      + `d="M${-size} ${-size} L${size} 0 L${-size} ${size} Z" />`;
+  }).join("");
 }
 
 /** Label boxes for equipment titles, status lines, and inside readings. */
@@ -19644,16 +19653,16 @@ function processLabelBoxes(plant, boxes) {
     const above = row.title === "above";
     const below = row.title === "below";
     const w = chars * G.charW;
-    const tx = above || below ? b.x + b.w * 0.5 - w * 0.5 : b.x + G.inset + G.inset;
+    const tx = row.titleEnd ? b.x + b.w - w : b.x + b.w * 0.5 - w * 0.5;
     const aboveGap = (row.abovePad || G.labelGap) + (row.aboveCaption && processCaption(part) ? G.capH : 0);
     const ty = above ? b.y - G.title - aboveGap
-      : below ? b.y + b.h + G.labelGap
+      : below ? b.y + b.h + (row.belowPad || G.labelGap)
         : b.y + G.inset;
     out.push({ part: part.id, role: "title", x: tx, y: ty, w, h: G.title });
     const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
     if (words.length) {
       const sw = Math.max(...words) * G.capW;
-      const sx = above || below ? b.x + b.w * 0.5 - sw * 0.5 : tx;
+      const sx = b.x + b.w * 0.5 - sw * 0.5;
       out.push({ part: part.id, role: "status", x: sx, y: below ? ty + G.title : b.y + b.h + G.feetH + G.labelGap, w: sw, h: G.reading });
     }
   });
@@ -19665,17 +19674,37 @@ const PROCESS_STATUS_WORDS = {
   wood_boiler: ["process.burning", "process.idle"],
 };
 
-/** Linear sRGB ramp from `--hpo-series-outdoor` (10 °C) to `--hpo-heat` (`tMax`). */
+/** An sRGB triple (0-255) as OKLCH `[lightness, chroma, hue in turns]`. */
+function rgbToLch(rgb) {
+  const [r, g, b] = rgb.map((v) => (v > 10.31 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 3294.6));
+  const [l, m, s] = [[0.4122, 0.5363, 0.0515], [0.2119, 0.6807, 0.1074], [0.0883, 0.2817, 0.63]]
+    .map(([x, y, z]) => Math.cbrt(x * r + y * g + z * b));
+  const a = 1.978 * l - 2.4286 * m + 0.4506 * s;
+  const q = 0.0259 * l + 0.7828 * m - 0.8087 * s;
+  return [0.2105 * l + 0.7936 * m - 0.0041 * s, Math.hypot(a, q), (Math.atan2(q, a) / (2 * Math.PI) + 1) % 1];
+}
+
+/** The inverse of `rgbToLch`, clipped to sRGB. */
+function lchToRgb([light, chroma, hue]) {
+  const [a, b] = [Math.cos(hue * 2 * Math.PI) * chroma, Math.sin(hue * 2 * Math.PI) * chroma];
+  const [l, m, s] = [[0.3963, 0.2158], [-0.1056, -0.0639], [-0.0895, -1.2915]].map(([x, y]) => (light + x * a + y * b) ** 3);
+  return [[4.0767, -3.3077, 0.231], [-1.2684, 2.6098, -0.3413], [-0.0042, -0.7034, 1.7076]].map(([x, y, z]) => {
+    const v = Math.min(1, Math.max(0, x * l + y * m + z * s));
+    return Math.round(255 * (v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : v * 12.92));
+  });
+}
+
+/**
+ * Temperature ramp from `--hpo-series-outdoor` (10 °C) to `--hpo-heat` (`tMax`).
+ * It runs through violet and rose at an even lightness; a straight blend of the
+ * two tokens passes through grey-brown, where 30 and 45 °C look the same.
+ */
 function processRamp(t, darkMode, tMax) {
-  const hex = (name) => {
-    const tok = CARD_TOKENS[name];
-    const lit = darkMode ? tok.dark : tok.light;
-    return [1, 3, 5].map((i) => parseInt(lit.slice(i, i + 2), 16));
-  };
-  const [lo, hi] = ["--hpo-series-outdoor", "--hpo-heat"].map(hex);
+  const [lo, hi] = ["--hpo-series-outdoor", "--hpo-heat"].map((name) =>
+    rgbToLch([1, 3, 5].map((i) => parseInt(CARD_TOKENS[name][darkMode ? "dark" : "light"].slice(i, i + 2), 16))));
+  if (hi[2] < lo[2]) hi[2] += 1;
   const f = Math.min(1, Math.max(0, (t - 10) / Math.max(1, tMax - 10)));
-  const c = lo.map((v, i) => Math.round(v + (hi[i] - v) * f));
-  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  return `rgb(${lchToRgb(lo.map((v, i) => v + (hi[i] - v) * f)).join(", ")})`;
 }
 
 /** Highest configured store max temperature, used as the ramp top. */
@@ -19701,7 +19730,7 @@ const PROCESS_PROBES = {
     back_bottom: "wood_tank_bottom_entity",
   },
   wood_boiler: { out: "wood_tank_top_entity" },
-  mixing_valve: { ab: "valve_outlet_temp_entity" },
+  mixing_valve: { ab: ["valve_outlet_temp_entity", "house_supply_temp_entity"] },
   slab_shunt: { ab: "house_supply_temp_entity" },
   pump: { out: "house_supply_temp_entity" },
   zone: { out: "house_return_temp_entity" },
@@ -19717,7 +19746,7 @@ function processSegTemp(net, read, seg, depth = 0) {
     const key = part.role === "dhw_circulation"
       ? "dhw_temp_entity"
       : (PROCESS_PROBES[part.kind] || {})[port];
-    const v = key ? read.temp(key) : null;
+    const v = [].concat(key || []).reduce((t, k) => t ?? read.temp(k), null);
     if (v !== null || port !== "out" || part.kind !== "pump") return v;
   }
   const feed = net.segments.find((s) => s.to === (part ? `${id}.in` : seg.from));
@@ -19753,11 +19782,9 @@ function processAlerts(part, read) {
   return out;
 }
 
-/** Centered chip reading inside a vessel/zone. */
+/** Centered reading inside a vessel, a room or the heat pump. */
 function processHero(x, y, text) {
-  const w = text.length * PROCESS_GRID.charW + PROCESS_GRID.inset * 2;
-  return `<rect class="pv-chip" x="${x - w * 0.5}" y="${y - PROCESS_GRID.hero * 0.5}" width="${w}" height="${PROCESS_GRID.hero}" rx="4" />`
-    + `<text class="pv-hero" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
+  return `<text class="pv-hero" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
 }
 
 /** Formatted temperature text, or `"—"`. */
@@ -19767,7 +19794,7 @@ function processTempText(v) {
 
 /** Rounded-dome cylinder SVG path shared by `<clipPath>` and vessel outline. */
 function processDomePath(b) {
-  const r = Math.min(b.w * PROCESS_GRID.domeFrac, PROCESS_GRID.domeMax);
+  const r = PROCESS_GRID.domeR;
   return `M${b.x} ${b.y + r} A${b.w * 0.5} ${r} 0 0 1 ${b.x + b.w} ${b.y + r} V${b.y + b.h - r} `
     + `A${b.w * 0.5} ${r} 0 0 1 ${b.x} ${b.y + b.h - r} Z`;
 }
@@ -19797,35 +19824,33 @@ function processHeaderSvg(b) {
   return `<rect class="pv-header" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" stroke-dasharray="4 3" />`;
 }
 
-/** Domed vessel with `<linearGradient>`, `<clipPath>`, sight glass, probe dots, and coil/jacket/combi detail. */
+/** Heating coil: a level zigzag of width `w` centred on `cx`. */
+function processCoilPath(cx, y, w) {
+  const step = w / 6;
+  return `<path class="pv-coil" d="M${cx - w * 0.5} ${y} ${["-5", "5", "-5", "5", "-5", "5"].map((dy) => `l${step} ${dy}`).join(" ")}" />`;
+}
+
+/** Domed vessel: temperature tint, cylinder shading, gauge column, probe dots, and coil/jacket/combi detail. */
 function processTankSvg(b, p, st) {
   const G = PROCESS_GRID;
-  const r = Math.min(b.w * G.domeFrac, G.domeMax);
-  const body = processDomePath(b);
-  const fill = st.top === null ? "" : ` style="fill:url(#pv-grad-${p.id})"`;
-  const fillRect = `<rect class="pv-vessel-fill" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"${fill} clip-path="url(#pv-clip-${p.id})" />`;
-  const sx = b.x + b.w - G.sightW - G.inset;
-  const sy = b.y + r;
-  const sh = Math.max(0, b.h - r * 2);
-  const sight = processLevelBar({ x: sx, y: sy, w: G.sightW, h: sh, val: st.top, lo: 10, hi: st.tMax, vertical: true, trackCls: "pv-sight-track", barCls: "pv-sight-level", st });
-  const probes = [];
-  if (st.top !== null) probes.push(`<circle class="pv-probe" cx="${b.x + 2}" cy="${b.y + r + sh * 0.2}" r="${G.probeR}" />`);
-  if (st.bottom !== null) probes.push(`<circle class="pv-probe" cx="${b.x + 2}" cy="${b.y + r + sh * 0.8}" r="${G.probeR}" />`);
-  const feet = `<path class="pv-line" d="M${b.x + b.w * 0.25} ${b.y + b.h} v${G.feetH} M${b.x + b.w * 0.75} ${b.y + b.h} v${G.feetH}" />`;
+  const r = G.domeR;
+  const wall = b.h - r * 2;
+  const layer = (cls, fill = "") => `<rect class="${cls}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"${fill} clip-path="url(#pv-clip-${p.id})" />`;
+  const tint = st.top === null ? "" : layer("pv-vessel-tint", ` style="fill:url(#pv-grad-${p.id})"`);
+  const sight = processLevelBar({ x: b.x + b.w - G.sightW - G.inset, y: b.y + r, w: G.sightW, h: wall, val: st.top, lo: 10, hi: st.tMax, vertical: true, trackCls: "pv-sight-track", barCls: "pv-sight-level", st });
+  const probes = [[st.top, 0.2], [st.bottom, 0.8]].filter(([t]) => t !== null)
+    .map(([, f]) => `<circle class="pv-probe" cx="${b.x}" cy="${b.y + r + wall * f}" r="${G.probeR}" />`).join("");
+  const feet = `<path class="pv-line" d="M${b.x + b.w * 0.2} ${b.y + b.h} v${G.feetH} M${b.x + b.w * 0.8} ${b.y + b.h} v${G.feetH}" />`;
   const jacket = p.exchanger === "jacket"
     ? `<path class="pv-shell" d="M${b.x - 4} ${b.y + r} V${b.y + b.h - r} M${b.x + b.w + 4} ${b.y + r} V${b.y + b.h - r}" />` : "";
-  const hasCoil = processTankHasCoil(p);
-  const cy0 = b.y + b.h - r - 6;
-  const coil = hasCoil
-    ? `<path class="pv-coil" d="M${b.x + b.w * 0.2} ${cy0} l${b.w * 0.12} -6 l${b.w * 0.12} 6 l${b.w * 0.12} -6 l${b.w * 0.12} 6" />` : "";
-  const nested = p.variant === "tank_in_tank"
-    ? `<rect class="pv-line" x="${b.x + b.w * 0.2}" y="${b.y + r + sh * 0.12}" width="${b.w * 0.6}" height="${sh * 0.76}" rx="6" />`
-    : p.variant === "external_station"
-      ? `<rect class="pv-eq" x="${b.x - 10}" y="${b.y + r + sh * 0.25}" width="8" height="${sh * 0.4}" rx="1" />`
-      : p.variant === "custom"
-        ? `<rect class="pv-header" x="${b.x + b.w * 0.22}" y="${b.y + b.h - r - 12}" width="${b.w * 0.56}" height="10" rx="2" stroke-dasharray="4 3" />`
-        : "";
-  return `${fillRect}<path class="pv-eq" d="${body}" fill-opacity="0" />${sight}${probes.join("")}${jacket}${coil}${nested}${feet}`;
+  const coil = processTankHasCoil(p) ? processCoilPath(b.x + b.w * 0.5, b.y + b.h - r - G.capH - G.inset, b.w * 0.5) : "";
+  const nested = {
+    tank_in_tank: `<rect class="pv-line" x="${b.x + 5}" y="${b.y + r + 4}" width="${b.w - 18}" height="${wall - G.capH - 4}" rx="6" />`,
+    external_station: `<rect class="pv-eq" x="${b.x - 12}" y="${b.y + r + wall * 0.25}" width="8" height="${wall * 0.4}" rx="2" />`,
+    custom: `<rect class="pv-header" x="${b.x + b.w * 0.25}" y="${b.y + b.h - r - G.capH - 12}" width="${b.w * 0.5}" height="8" rx="2" stroke-dasharray="4 3" />`,
+  }[p.variant] || "";
+  return `${layer("pv-vessel-fill")}${tint}${layer("pv-vessel-shade", ' fill="url(#pv-shade)"')}`
+    + `<path class="pv-eq pv-hollow" d="${processDomePath(b)}" />${sight}${probes}${jacket}${coil}${nested}${feet}`;
 }
 
 /** Valve bowtie derived directly from the part's actual port map (`processPlace`). */
@@ -19835,6 +19860,7 @@ function processValveSvg(b, p, actuator, st) {
   const entries = Object.entries(portMap);
   const ways = entries.length || (p.ways === 4 ? 4 : 3);
   const { cx, cy, r: s } = processBoxGeom(b, 0.24, 16);
+  const reach = { x: b.w * 0.5, y: b.h * 0.5 };
   const vec = { left: [-1, 0], right: [1, 0], bottom: [0, 1], top: [0, -1] };
   const tris = entries.map(([pname, [face]]) => {
     const [dx, dy] = vec[face] || [1, 0];
@@ -19844,7 +19870,7 @@ function processValveSvg(b, p, actuator, st) {
       else if (pname === "a" && !st.dhwActive) cls = "pv-valve active-a";
     }
     return `<path class="${cls}" data-ways="${ways}" data-port="${pname}" `
-      + `d="M${cx} ${cy} L${cx + 2 * s * dx - s * dy} ${cy + 2 * s * dy - s * dx} L${cx + 2 * s * dx + s * dy} ${cy + 2 * s * dy + s * dx} Z" />`;
+      + `d="M${cx} ${cy} L${cx + reach.x * dx - s * dy} ${cy + reach.y * dy - s * dx} L${cx + reach.x * dx + s * dy} ${cy + reach.y * dy + s * dx} Z" />`;
   }).join("");
   const act = actuator
     ? `<rect class="pv-actuator" x="${cx - PROCESS_GRID.valveTagW * 0.5}" y="${cy - PROCESS_GRID.valveTagH * 0.5}" width="${PROCESS_GRID.valveTagW}" height="${PROCESS_GRID.valveTagH}" rx="3" />`
@@ -19869,9 +19895,8 @@ function processPumpSvg(b, p, running) {
   const { cx, cy, r: baseR } = processBoxGeom(b, 0.5, PROCESS_GRID.pumpR + 2);
   const r = baseR - 2;
   const laddomat = p.role === "boiler_charging" ? pvPadRect("pv-laddomat", b, 3, 4, "4 3") : "";
-  const ring = pvCircleRing(running, cx, cy, r + 3);
   const dir = p.role === "dhw_circulation" ? "rotate(180)" : "";
-  return `${laddomat}${ring}<circle class="pv-eq" cx="${cx}" cy="${cy}" r="${r}" />`
+  return `${laddomat}<circle class="pv-eq"${running ? " data-on" : ""} cx="${cx}" cy="${cy}" r="${r}" />`
     + `<path class="pv-pump${running ? " on" : ""}" transform="translate(${cx} ${cy}) ${dir}" d="M${-r * 0.5} ${-r * 0.55} L${r * 0.65} 0 L${-r * 0.5} ${r * 0.55} Z" />`;
 }
 
@@ -19882,39 +19907,32 @@ function processBoilerSvg(b, burning) {
   const flame = burning
     ? `<path class="pv-flame" d="M${b.x + b.w * 0.5} ${b.y + b.h * 0.5} q-6 6 0 10 q6 -4 0 -10 Z" />`
       + `<path class="pv-flame2" d="M${b.x + b.w * 0.5} ${b.y + b.h * 0.54} q-3 4 0 6 q3 -2 0 -6 Z" />` : "";
-  return `${flue}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />${door}${win}${flame}`;
+  return `${flue}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" />${door}${win}${flame}`;
 }
 
 function processHeatPumpSvg(b, st) {
-  const g = processBoxGeom(b, 0.28, PROCESS_GRID.fanR);
-  const cx = b.x + b.w * 0.34;
-  const cy = b.y + b.h * 0.54;
-  const r = g.r;
+  const r = PROCESS_GRID.fanR;
+  const cx = b.x + b.w * 0.21;
+  const cy = b.y + b.h * 0.5;
   const blades = [0, 120, 240].map((a) =>
-    `<path class="pv-line" d="M${cx} ${cy} L${cx + r * Math.cos(a * PROCESS_GRID.degToRad)} ${cy + r * Math.sin(a * PROCESS_GRID.degToRad)}" />`).join("");
-  const louvres = [0.35, 0.5, 0.65].map((f) =>
-    `<path class="pv-line" d="M${b.x + b.w * 0.68} ${b.y + b.h * f} h${b.w * 0.22}" />`).join("");
-  const ring = st.running ? pvPadRect("pv-ring", b, 3, 8) : "";
-  return `${ring}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" />`
-    + `<circle class="pv-grille" cx="${cx}" cy="${cy}" r="${r + 2.5}" />${blades}${louvres}`;
+    `<path class="pv-pump${st.running ? " on" : ""}" transform="translate(${cx} ${cy}) rotate(${a})" d="M0 0 Q${r * 0.7} ${-r * 0.6} ${r - 2} 0 Q${r * 0.5} ${r * 0.1} 0 0 Z" />`).join("");
+  return `<rect class="pv-eq"${st.running ? " data-on" : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" />`
+    + `<circle class="pv-grille" cx="${cx}" cy="${cy}" r="${r + 3}" />${blades}`
+    + `<path class="pv-divide" d="M${b.x + b.w * 0.4} ${b.y + 12} V${b.y + b.h - 12}" />`;
 }
 
 /** House zone with slab beam, emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
 function processZoneSvg(b, p, st) {
   const paint = st.top === null ? "" : ` style="stroke:${st.ramp(st.top)}" data-ramp="${st.top}"`;
-  const floor = `<path class="pv-slab" d="M${b.x - 4} ${b.y + b.h} H${b.x + b.w + 4}" />`;
-  const barX = b.x + 8;
-  const barW = b.w - 16;
-  const barY = b.y + b.h * 0.72;
-  const comfort = processLevelBar({ x: barX, y: barY, w: barW, h: 3, val: st.top, lo: PROCESS_GRID.comfortMin, hi: PROCESS_GRID.comfortMax, vertical: false, trackCls: "pv-comfort-track", barCls: "pv-comfort-bar", st });
+  const room = `<rect class="pv-room" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" />`;
+  const comfort = processLevelBar({ x: b.x + 12, y: b.y + 41, w: b.w - 24, h: 3, val: st.top, lo: PROCESS_GRID.comfortMin, hi: PROCESS_GRID.comfortMax, vertical: false, trackCls: "pv-comfort-track", barCls: "pv-comfort-bar", st });
   if (p.emitter === "floor") {
-    const y = b.y + b.h - 3;
-    const step = b.w / 8;
-    const runs = [1, 2, 3, 4, 5, 6].map((i) => `h${step} v${i % 2 ? -8 : 8}`).join(" ");
-    return `${floor}${comfort}<path class="pv-emit"${paint} d="M${b.x + step} ${y} ${runs}" />`;
+    const step = (b.w - 24) / 7;
+    const runs = [1, 2, 3, 4, 5, 6, 7].map((i) => `h${step.toFixed(1)}${i < 7 ? ` v${i % 2 ? -8 : 8}` : ""}`).join(" ");
+    return `${room}${comfort}<path class="pv-emit"${paint} d="M${b.x + 12} ${b.y + 58} ${runs}" />`;
   }
-  const fins = [1, 2, 3, 4, 5].map((i) => `M${b.x + (b.w * i) / 6} ${b.y + b.h * 0.8} v${b.h * 0.14}`).join(" ");
-  return `${floor}${comfort}<rect class="pv-eq" x="${b.x + b.w * 0.12}" y="${b.y + b.h * 0.78}" width="${b.w * 0.76}" height="${b.h * 0.18}" rx="2" />`
+  const fins = [1, 2, 3, 4, 5, 6, 7].map((i) => `M${b.x + b.w * (0.25 + i * 0.0625)} ${b.y + 50} v8`).join(" ");
+  return `${room}${comfort}<rect class="pv-eq" x="${b.x + b.w * 0.25}" y="${b.y + 48}" width="${b.w * 0.5}" height="12" rx="2" />`
     + `<path class="pv-emit"${paint} d="${fins}" />`;
 }
 
@@ -19932,7 +19950,8 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
   const tMax = opts.tMax || 60;
   const ramp = (t) => processRamp(t, !!opts.darkMode, tMax);
   const motion = !opts.reducedMotion;
-  const defs = [];
+  const defs = [`<linearGradient id="pv-shade">${[0, 30, 100].map((at, i) =>
+    `<stop class="pv-shade-${i}" offset="${at}%" />`).join("")}</linearGradient>`];
   for (const p of plant.parts) {
     const b = geom.boxes[p.id];
     if (!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent") continue;
@@ -19954,13 +19973,13 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const t = processSegTemp(net, read, s);
     const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
     const cls = `pv-pipe pv-side-${s.side}${Math.abs(m) < G.minFlowVis ? " still" : ""}`;
-    const casingW = (S[s.side] || S.return) + S.casing * 2;
+    const casingW = (S[s.side] || S.return) + S.casing;
     const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
     const bridge = bridgeD ? `<path class="pv-bridge" d="${bridgeD}" />` : "";
     const speed = Math.min(G.flowSpeedMax, Math.max(G.flowSpeedMin, G.flowSpeedScale * Math.abs(m)));
     const dots = Math.abs(m) >= G.minFlowVis
       ? `<path class="pv-dots" d="${d}" style="animation-duration:${(G.dashCycle / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
-    const chev = processChevron(pts, m, S.chevron);
+    const chev = processChevron(pts, m);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
       + `${bridge}<path class="pv-casing" d="${d}" stroke-width="${casingW}" />`
       + `<path class="${cls}" d="${d}"${paint} />${dots}${chev}</g>`;
@@ -19992,21 +20011,26 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
         + (status && sb ? `<text class="pv-cap pv-tone-${status.tone}" x="${sb.x + sb.w * 0.5}" y="${sb.y + sb.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(L(status.key))}</text>` : "");
     let reading = "";
     const caption = processCaption(p);
+    const [mx, hero] = [b.x + b.w * 0.5, G.title * 0.5];
     if (p.kind === "zone") {
-      reading = processHero(b.x + b.w * 0.5, b.y + b.h * 0.52, processTempText(indoor));
+      reading = processHero(mx, b.y + G.inset + G.title + hero, processTempText(indoor));
     } else if (["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent") {
-      const hasCoil = processTankHasCoil(p);
-      const bufCap = p.kind === "buffer" && !!caption;
-      const topF = keys[1] ? 0.30 : (bufCap ? 0.36 : (hasCoil ? 0.42 : 0.50));
-      reading = processHero(b.x + b.w * 0.5, b.y + b.h * topF, processTempText(top));
-      if (keys[1]) reading += processHero(b.x + b.w * 0.5, b.y + b.h * (hasCoil ? 0.58 : 0.66), processTempText(bottom));
+      const readings = keys[1] ? [top, bottom] : [top];
+      // Readings hang from the dome; the litres stand on the vessel's floor.
+      const room = b.h - G.domeR * 2 - G.capH - (processTankHasCoil(p) ? G.capH : 0);
+      reading = readings.map((t, i) => processHero(mx - G.inset, b.y + G.domeR + (room * (i + 0.5)) / readings.length, processTempText(t))).join("");
+      if (p.volume_l) {
+        reading += `<text class="pv-cap pv-litres" x="${mx - G.inset}" y="${b.y + b.h - G.domeR - G.capH * 0.5 + 2}" text-anchor="middle" dominant-baseline="central">${Math.round(p.volume_l)} L</text>`;
+      }
+    } else if (p.kind === "heat_pump") {
+      const kw = processKw(read, "heat_pump_thermal_power_entity") ?? processKw(read, "heat_pump_power_entity");
+      reading = processHero(b.x + b.w * 0.7, b.y + b.h * 0.5, kw === null ? "—" : `${kw.toFixed(1)} kW`);
     }
     const extraBadges = processPartBadges(p, b, read, opts.topo);
     let cap = "";
     if (caption) {
       if (p.kind === "buffer") {
-        const bufY = p.presence === "absent" ? b.y + b.h * 0.5 : b.y + b.h * 0.65;
-        cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${bufY}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
+        cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + b.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
       } else if (p.kind === "dhw_tank") {
         cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y - G.capH * 0.5 - 2}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
       } else {
@@ -20016,15 +20040,18 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     }
     return `<g class="pv-part" data-part="${esc(p.id)}" data-kind="${esc(p.kind)}">${draw(b, p, st)}${title}${reading}${extraBadges}${cap}</g>`;
   }).join("");
+  // Mains in and taps out leave the drawing: each open end carries a ring.
+  const service = net.segments.flatMap((s) => [s.from === "cold" && geom.paths[s.id][0], s.to === "taps" && geom.paths[s.id].at(-1)])
+    .filter(Boolean).map(([x, y]) => `<circle class="pv-terminal" cx="${x}" cy="${y}" r="${G.teeR}" />`).join("");
   const taps = geom.ends.taps
-    ? `<text class="pv-cap" x="${geom.ends.taps.x + G.inset}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
+    ? `<text class="pv-cap" x="${geom.ends.taps.x + G.slot}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
   const cold = net.segments.some((s) => s.from === "cold")
     ? `<text class="pv-cap" x="${G.pad}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
   const compactCls = geom.width <= G.compactMaxW ? " pv-compact" : "";
   return `<svg class="pv-svg${compactCls}" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
     + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc(L("process.aria"))}">`
     + `<defs>${defs.join("")}</defs><rect class="pv-bg" x="0" y="0" width="${geom.width}" height="${geom.height}" />`
-    + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${taps}${cold}</svg>`;
+    + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${service}${taps}${cold}</svg>`;
 }
 
 /** Inline telemetry chips for valves, heat pump (Hz/kW/COP/alerts), and DHW alerts. */
@@ -20039,13 +20066,11 @@ function processPartBadges(p, b, read, topo) {
   if (p.kind === "heat_pump") {
     const bits = [];
     const hz = read.num("compressor_freq_sensor");
-    const kw = processKw(read, "heat_pump_thermal_power_entity") ?? processKw(read, "heat_pump_power_entity");
     const cop = processPositive(read.num("heat_pump_cop_entity"));
-    if (kw !== null) bits.push(`${kw.toFixed(1)} kW`);
     if (hz !== null) bits.push(`${Math.round(hz)} Hz`);
     if (cop !== null) bits.push(`COP ${cop.toFixed(1)}`);
     if (bits.length) {
-      out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + b.h - 6}" text-anchor="middle">${esc(bits.join(" · "))}</text>`);
+      out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + 16}" text-anchor="middle">${esc(bits.join(" · "))}</text>`);
     }
   }
   const alerts = processAlerts(p, read);
@@ -20062,16 +20087,17 @@ function processPartBadges(p, b, read, topo) {
   return out.join("");
 }
 
-/** Pitched-roof house silhouette in column 6. */
+/** Pitched-roof silhouette around the rooms and their heat sources. */
 function processHouseSvg(geom) {
-  const zCol = PROCESS_PLACE.zone.col;
-  const col = geom.cols[zCol];
-  if (!col) return "";
-  const a = geom.bands.A;
-  const x0 = col.x;
-  const x1 = col.x + col.bodyW;
-  const roof = geom.bands.S.y + 4;
-  return `<path class="pv-house" d="M${x0} ${a.y + a.h} V${a.y} L${(x0 + x1) * 0.5} ${roof} L${x1} ${a.y} V${a.y + a.h} Z" />`;
+  const inside = Object.values(geom.boxes).filter((b) => b.band === "A" && b.col === PROCESS_PLACE.zone.col);
+  if (!inside.length) return "";
+  const pad = PROCESS_GRID.slot;
+  const x0 = Math.min(...inside.map((b) => b.x)) - pad;
+  const x1 = Math.max(...inside.map((b) => b.x + b.w)) + pad;
+  const names = geom.labels.filter((l) => l.role === "title" && inside.some((b) => b.id === l.part));
+  const eaves = Math.min(...[...inside, ...names].map((b) => b.y)) - pad;
+  return `<path class="pv-house" d="M${x0} ${Math.max(...inside.map((b) => b.y + b.h)) + pad} V${eaves} `
+    + `L${(x0 + x1) * 0.5} ${geom.bands.S.y + pad} L${x1} ${eaves} V${Math.max(...inside.map((b) => b.y + b.h)) + pad} Z" />`;
 }
 
 /** Pump runs when its outlet segment moves >= 0.01 kg/s. */
@@ -20091,10 +20117,16 @@ function processTitle(part, zoneIdx, plant) {
   return L(`process.part.${part.kind}`);
 }
 
-/** Presence, exchanger, or combi variant caption drawn below vessel feet. */
+/** Why the buffer stores no heat, for the note under the drawing, or "". */
+function processBufferNote(plant) {
+  const key = { small: "setup.buffer_too_small", pass_through: "process.no_valve_store" }[(processPart(plant, "buffer") || {}).presence];
+  return key ? `${L("process.part.buffer")}: ${L(key)}` : "";
+}
+
+/** Presence, exchanger, or combi variant caption. */
 function processCaption(part) {
   if (part.kind === "buffer") {
-    return { absent: L("process.no_buffer"), small: L("setup.buffer_too_small"), pass_through: L("process.no_valve_store") }[part.presence] || "";
+    return part.presence === "absent" ? L("process.no_buffer") : "";
   }
   if (part.kind === "dhw_tank") {
     if (part.exchanger) return L(part.exchanger === "jacket" ? "process.jacket" : "process.coil");
@@ -20140,7 +20172,7 @@ function processTilesHtml(plant, flows, read, opts = {}) {
   } else if (hp && processPositive(p) !== null && qv !== null && qLabel !== "assumed") {
     tiles.push({ label: L("process.tile_cop"), value: (qv / p).toFixed(1), unit: "", caption: L("process.label_calculated") });
   }
-  const stored = processStored(plant, read, opts.topo);
+  const stored = processStored(plant, read);
   if (stored) tiles.push(stored);
   if (has("dhw_tank")) {
     const set = opts.dhwSetpoint;
@@ -20154,24 +20186,14 @@ function processTilesHtml(plant, flows, read, opts = {}) {
 }
 
 /** Stored energy above `house_return_temp_entity`, or null. */
-function processStored(plant, read, topo) {
+function processStored(plant, read) {
   const tr = read.temp("house_return_temp_entity");
   const est = plant.estimate || {};
-  const stores = [];
-  const buf = processPart(plant, "buffer");
-  if (buf && buf.presence !== "absent" && topo && topo.buffer && topo.buffer.volume_l) {
-    stores.push({ v: Number(topo.buffer.volume_l), t: read.temp("buffer_tank_temp_entity"), name: L("process.part.buffer") });
-  }
-  if (plant.parts.some((p) => p.kind === "wood_tank") && topo && topo.wood_tank && topo.wood_tank.volume_l) {
-    const top = read.temp("wood_tank_top_entity");
-    const bottom = read.temp("wood_tank_bottom_entity");
-    stores.push({
-      v: Number(topo.wood_tank.volume_l),
-      t: top === null ? null : bottom === null ? top : (top + bottom) * 0.5,
-      name: L("process.part.wood_tank"),
-    });
-  }
-  const probed = stores.filter((s) => s.t !== null && Number.isFinite(s.v));
+  const stores = plant.parts.filter((p) => ["buffer", "wood_tank"].includes(p.kind) && p.volume_l).map((p) => {
+    const [top, bottom] = PROCESS_READINGS[p.kind].map((key) => (key ? read.temp(key) : null));
+    return { v: p.volume_l, t: top === null ? null : (top + (bottom ?? top)) * 0.5, name: L(`process.part.${p.kind}`) };
+  });
+  const probed = stores.filter((s) => s.t !== null);
   if (!stores.length) return null;
   if (tr === null || !probed.length) {
     return tr === null ? null : { label: L("process.tile_stored"), value: "—", unit: "", caption: L("setup.not_configured") };
@@ -20180,10 +20202,11 @@ function processStored(plant, read, topo) {
   return { label: L("process.tile_stored"), value: kwh.toFixed(1), unit: "kWh", caption: probed.map((s) => s.name).join(" · ") };
 }
 
-/** HTML temperature ramp bar outside `<svg>` (uses theme tokens only). */
-function processRampBarHtml(tMax) {
+/** Temperature legend outside `<svg>`, painted by the ramp the pipes and vessels use. */
+function processRampBarHtml(tMax, darkMode) {
+  const stops = [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => processRamp(10 + (tMax - 10) * f, darkMode, tMax));
   return `<div class="pv-ramp-bar"><span class="pv-ramp-label">${esc(L("process.ramp_legend"))}</span>`
-    + `<span>10 °C</span><span class="pv-ramp-swatch" aria-hidden="true"></span><span>${esc(fmtTemp(tMax))} °C</span></div>`;
+    + `<span>10 °C</span><span class="pv-ramp-swatch" aria-hidden="true" style="background:linear-gradient(90deg, ${stops.join(", ")})"></span><span>${esc(fmtTemp(tMax))} °C</span></div>`;
 }
 
 /** Compact HTML mass-balance flow readout strip outside `<svg>`. */
@@ -20218,11 +20241,11 @@ function processViewHtml(topo, states, opts = {}) {
   const tMax = processMaxTemp(topo);
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
   const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
-  return `${processTilesHtml(plant, flows, read, { ...opts, topo })}`
+  return `${processTilesHtml(plant, flows, read, opts)}`
     + `<div class="pv-canvas" aria-label="${esc(L("process.aria"))}">${svg}</div>`
     + `<p class="pv-scroll-hint">${esc(L("process.scroll_hint"))}</p>`
-    + `${processRampBarHtml(tMax)}${processBalanceStripHtml(plant, net, flows)}`
-    + `<p class="pv-legend">${esc(L("process.legend"))}${typical ? ` · ${esc(L("process.typical"))}` : ""}</p>`;
+    + `${processRampBarHtml(tMax, !!opts.darkMode)}${processBalanceStripHtml(plant, net, flows)}`
+    + `<p class="pv-legend">${[L("process.legend"), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
 }
 
 /** The Setup | Process switch on the setup tab (BETA badge preserved for PR 3). */

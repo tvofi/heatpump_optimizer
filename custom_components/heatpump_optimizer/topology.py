@@ -28,7 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import hybrid_source, mixing_valve, room_source
-from .process_plant import describe_plant
+from .process_plant import describe_plant, wood_tank_volume_l
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -52,8 +52,6 @@ from .const import (
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
-    CONF_WOOD_TANK_VOLUME,
-    DEFAULT_WOOD_TANK_VOLUME,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     LOWER_FLOOR_LOSS_RATIO_MAX,
@@ -1165,8 +1163,7 @@ def describe_setup(
         },
         "wood": {
             "present": wood,
-            "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
-            or DEFAULT_WOOD_TANK_VOLUME,
+            "volume_l": wood_tank_volume_l(config),
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),

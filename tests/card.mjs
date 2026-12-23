@@ -16972,7 +16972,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "70fefa0115cc596f,d114f1459a6e178d", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "3a7f113609d7f9e1,59137171cb5d4526", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -17176,6 +17176,127 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       svgBad.length === 0, svgBad.slice(0, 5).join(" | "));
     check("process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface", lows.length === 0, lows.join(", "));
   }
+  // Vessels at one scale (tvofi's v11.0.3 review): the drawn cylinder, width squared times height, holds the configured
+  // litres on every kind of tank, between two readable bounds.
+  {
+    const boxesOf = (label) => {
+      const topo = pvCells.find((c) => c.label === label).setup_topology;
+      return { topo, boxes: pvGeom(topo.plant, pvNet(topo.plant)).boxes };
+    };
+    const sizeOf = (b) => `${b.w}x${b.h}`;
+    const equal = boxesOf("two tank + tanks 750/750/300 L").boxes;
+    const apart = boxesOf("two tank").boxes;
+    check("process view vessels: a 750 L wood tank and a 750 L buffer tank draw at equal size; 500 L and 300 L do not",
+      sizeOf(equal.wood_tank) === sizeOf(equal.buffer_tank) && apart.wood_tank.h > apart.buffer_tank.h && apart.wood_tank.w > apart.buffer_tank.w,
+      `${sizeOf(equal.wood_tank)} ${sizeOf(equal.buffer_tank)} ${sizeOf(apart.wood_tank)} ${sizeOf(apart.buffer_tank)}`);
+    const perLitre = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const { boxes } = pvGeom(plant, pvNet(plant));
+      for (const p of plant.parts) {
+        if (!(p.volume_l >= 200 && p.volume_l <= 1000)) continue;
+        perLitre.push({ at: `${c.label}:${p.id}`, k: (boxes[p.id].w ** 2 * boxes[p.id].h) / p.volume_l });
+      }
+    }
+    const ks = perLitre.map((x) => x.k);
+    const spread = Math.max(...ks) / Math.min(...ks);
+    check(`process view vessels: over ${ks.length} buffer, wood and hot-water tanks of 200 to 1000 L the drawn cylinder holds the same litres per unit, within pixel rounding`,
+      ks.length > 0 && spread < 1.05, String(spread));
+    const [least, most] = ["two tank + tanks 120/120/60 L", "two tank + tanks 3000/3000/1500 L"].map((l) => boxesOf(l).boxes);
+    const ids = ["wood_tank", "buffer_tank", "dhw_tank"];
+    check("process view vessels: below and above the bounds every tank stops at the same smallest and largest readable size",
+      new Set(ids.map((id) => sizeOf(least[id]))).size === 1 && new Set(ids.map((id) => sizeOf(most[id]))).size === 1
+      && least.wood_tank.w === 72 && most.wood_tank.w > equal.wood_tank.w, `${sizeOf(least.wood_tank)} ${sizeOf(most.wood_tank)}`);
+    const { topo } = boxesOf("two tank + tanks 750/750/300 L");
+    const litres = [...pvView(topo, {}, {}).matchAll(/pv-litres"[^>]*>([^<]*)</g)].map((m) => m[1]).sort().join();
+    check("process view vessels: each tank carries its litres", litres === "300 L,750 L,750 L", litres);
+  }
+  // The house circulation pump (tvofi's v11.0.3 review): with nothing watching it, it is taken as running; a watched one keeps its reading.
+  {
+    const cases = [
+      ["unwatched", { heat_pump_switch_entity: "off" }, true, "assumed"],
+      ["unwatched, supply no warmer than the room", { house_supply_temp_entity: "20", indoor_temp_entity: "21" }, true, "assumed"],
+      ["watched, on", { space_circulation_pump_entity: "on" }, true, "assumed"],
+      ["watched, off", { space_circulation_pump_entity: "off" }, false, "calculated"],
+      ["watched, reads nothing", { space_circulation_pump_entity: "unavailable" }, false, null],
+      ["metered at rest", { house_flow_meter_entity: "0" }, false, "measured"],
+      ["metered", { house_flow_meter_entity: "10" }, true, "measured"],
+    ];
+    const bad = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const net = pvNet(plant);
+      const out = net.segments.find((s) => s.from === "pump_space.out");
+      for (const [name, vals, runs, label] of cases) {
+        const { read, topo, states } = pvRead(c.setup_topology, vals);
+        const f = pvFlows(plant, net, read, {});
+        const off = Object.values(pvBalance(net, f.flows)).filter((v) => Math.abs(v) > 1e-9);
+        if ((f.flows[out.id] >= 0.01) !== runs || (label ? f.labels[out.id] !== label : f.labels[out.id] === "measured") || off.length) bad.push(`${c.label} ${name}: ${f.flows[out.id]} ${f.labels[out.id]}`);
+        if (c !== owner) continue;
+        const svg = pvView(topo, states, {});
+        const part = svg.slice(svg.indexOf('data-part="pump_space"')).split("</g>")[0];
+        const pipe = svg.slice(svg.indexOf(`data-seg="${out.id}"`)).split("</g>")[0];
+        if (/class="pv-pump on"/.test(part) !== runs || / data-on/.test(part) !== runs || /pv-dots/.test(pipe) !== runs || /pv-chevron/.test(pipe) !== runs) bad.push(`${name}: drawn otherwise`);
+      }
+    }
+    check(`process view circulation pump: over ${pvCells.length} cells an unwatched pump runs, assumed, and draws running with flow; a watched or metered one keeps its reading`,
+      bad.length === 0, bad.slice(0, 4).join(" | "));
+    const { topo, states } = pvRead(owner.setup_topology, {});
+    const bare = pvView(topo, states, {});
+    check("process view circulation pump: the assumed house flow claims no heat output for a heat pump nobody reads",
+      /Heat output<\/span><span class="tile-v"><span class="tile-n">—/.test(bare) && !/data-seg="s\d+"[^>]*data-label="measured"/.test(bare));
+  }
+  // The visual pass: one ramp for pipes, vessels and legend, readable ink on every tint, valve bodies that meet their pipes, whole CSS rules.
+  {
+    const rgb = (t, dark) => pvRamp(t, dark, 70).match(/\d+/g).map(Number);
+    const at = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => 10 + i * 6);
+    const grey = [];
+    for (const dark of [false, true]) for (const t of at) { const c = rgb(t, dark); if (Math.max(...c) - Math.min(...c) < 70) grey.push(`${dark ? "dark" : "light"} ${t}: ${c}`); }
+    const toks = vm.runInContext("CARD_TOKENS", ctx);
+    // The control: a straight blend of the same tokens does fade at its middle.
+    const blend = [1, 3, 5].map((i) => ["--hpo-series-outdoor", "--hpo-heat"].reduce((sum, n) => sum + parseInt(toks[n].light.slice(i, i + 2), 16) / 2, 0));
+    check("process view ramp: no temperature between its two tokens fades to grey, as their straight blend does",
+      grey.length === 0 && Math.max(...blend) - Math.min(...blend) < 70, `${grey.join(" | ")} control ${blend}`);
+    const ends = [false, true].flatMap((dark) => [["--hpo-series-outdoor", 10], ["--hpo-heat", 70]].map(([name, t]) => {
+      const lit = toks[name][dark ? "dark" : "light"];
+      return Math.max(...rgb(t, dark).map((v, i) => Math.abs(v - parseInt(lit.slice(1 + i * 2, 3 + i * 2), 16))));
+    }));
+    check("process view ramp: its ends are the two tokens", Math.max(...ends) <= 1, ends.join());
+    const bar = vm.runInContext("processRampBarHtml", ctx)(70, true);
+    check("process view ramp: the legend's stops are the ramp's own colours", at.filter((_, i) => i % 2 === 0).every((t) => bar.includes(pvRamp(t, true, 70))), bar);
+    const css = cardSrc.slice(cardSrc.indexOf("/* The setup tab's process view"), cardSrc.indexOf(".dlg-tabs {"));
+    const tint = Number((/\.pv-vessel-tint \{ opacity: ([\d.]+)/.exec(css) || [])[1]);
+    const lum = (c) => c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const lit = (name, dark) => [1, 3, 5].map((i) => parseInt(toks[name][dark ? "dark" : "light"].slice(i, i + 2), 16));
+    const low = [];
+    for (const dark of [false, true]) {
+      for (const t of at) {
+        const under = rgb(t, dark).map((v, i) => v * tint + lit("--hpo-surface-2", dark)[i] * (1 - tint));
+        const [a, b] = [lum(lit("--hpo-ink", dark)), lum(under)];
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (!(ratio >= 4.5)) low.push(`${dark ? "dark" : "light"} ${t}: ${ratio.toFixed(2)}`);
+      }
+    }
+    check("process view vessels: readings reach 4.5:1 on every temperature's tint in both themes", low.length === 0, low.join(" | "));
+    const flat = css.replace(/\$\{[^}]*\}/g, "0");
+    check("process view CSS: every rule closes once", !/\}\s*;/.test(flat) && (flat.match(/\{/g) || []).length === (flat.match(/\}/g) || []).length);
+    const gaps = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const g = pvGeom(plant, pvNet(plant));
+      const svg = pvView(c.setup_topology, {}, {});
+      for (const p of plant.parts.filter((x) => ["mixing_valve", "slab_shunt", "diverter"].includes(x.kind))) {
+        const b = g.boxes[p.id];
+        const part = svg.slice(svg.indexOf(`data-part="${p.id}"`)).split("</g>")[0];
+        for (const m of part.matchAll(/data-port="\w+" d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) Z/g)) {
+          const [cx, cy, x1, y1, x2, y2] = m.slice(1).map(Number);
+          const [mx, my] = [(x1 + x2) / 2 - cx, (y1 + y2) / 2 - cy];
+          if (Math.abs(Math.abs(mx) - b.w / 2) > 0.01 && Math.abs(Math.abs(my) - b.h / 2) > 0.01) gaps.push(`${c.label}:${p.id}`);
+        }
+      }
+    }
+    check("process view valves: each port's body reaches the pipe it meets", gaps.length === 0, gaps.slice(0, 3).join(" | "));
+  }
   // The KPI strip's rows.
   {
     const two = pvCells.find((c) => c.label === "two tank");
@@ -17199,6 +17320,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const stored = tiles({ buffer_tank_temp_entity: "45", house_return_temp_entity: "30" });
     check("process view KPI: Stored is omitted without the return probe, and sums the stores above it",
       !/Stored/.test(noReturn) && /Stored/.test(stored));
+    const both = tiles({ buffer_tank_temp_entity: "40", wood_tank_top_entity: "70", wood_tank_bottom_entity: "50", house_return_temp_entity: "30" });
+    // 300 L at 10 K and 500 L at a mean 30 K over the return, by the plant's own water constants.
+    const est = two.setup_topology.plant.estimate;
+    const want = (((300 * 10 + 500 * 30) * est.water_kg_per_l * est.water_cp_kj_per_kg_k) / 3600).toFixed(1);
+    check("process view KPI: Stored adds the wood tank's heat to the buffer's", both.includes(`>${want}<`) && /Buffer tank · Wood tank/.test(both), both);
     const bare = tiles({});
     check("process view KPI: a configured part whose probe is absent reads — and not configured, never a figure",
       /Hot water<\/span><span class="tile-v"><span class="tile-n">—/.test(bare) && /not configured/.test(bare) && /Outdoor/.test(bare) && /Indoor/.test(bare));
