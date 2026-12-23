@@ -1,0 +1,36 @@
+  655 unpinned site(s) of 10793 candidate sites, 655 at the ratchet base fa69ae2fb1992634530fb69c4fd98d22a882fb55; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 7 production file(s) whose code this diff adds or modifies
+  1 mutant(s) over 7 file(s); drivers in play: tests/arch_score_head.py, tests/assistant.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/class_ratchet.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_cycle.py, tests/features_dhw.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/stress.py, tests/structure.py, tests/typing_ruler.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'fa69ae2fb1992634530fb69c4fd98d22a882fb55' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/hybrid_source.py:53 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/stress.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/arch_score_head.py: baseline and null control deferred until a mutant run of it is red
+  tests/assistant.py: baseline and null control deferred until a mutant run of it is red
+  tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_drift_replay.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+  tests/class_ratchet.py: baseline and null control deferred until a mutant run of it is red
+  tests/config_flow_steps.py: baseline and null control deferred until a mutant run of it is red
+  tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+  tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+  tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+  tests/doc_claims.py: baseline and null control deferred until a mutant run of it is red
+  tests/entities.py: baseline and null control deferred until a mutant run of it is red
+  tests/features.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_actuation.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_cycle.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_dhw.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_inputs.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+  tests/finite_boundary.py: baseline and null control deferred until a mutant run of it is red
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+  tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+  tests/structure.py: baseline and null control deferred until a mutant run of it is red
+  tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+rc=124

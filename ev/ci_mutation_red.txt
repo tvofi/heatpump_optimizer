@@ -1,0 +1,24 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:4009 RETURN_DEL: return cleaned
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1250 BOOLOP: if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1250 GUARD_OFF: if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1228 BOOLOP: if not spec or (not explicit and spec == current.get(const.CONF_DHW_WIND
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1228 GUARD_OFF: if not spec or (not explicit and spec == current.get(const.CONF_DHW_WIND
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1231 GUARD_OFF: if dhw_enabled_from_config(merged):
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1233 RETURN_DEL: return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v f
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1388 BOOLOP: return self.measured_heat and not self.heat_estimated
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1388 RETURN_DEL: return self.measured_heat and not self.heat_estimated
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1444 RETURN_DEL: return self.frequency or "frequency" in self.writes or "switch" not in s
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1458 RETURN_DEL: return self.measured_power and self.frequency and self.can_duty_cycle()
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1488 GUARD_OFF: if cop_entity:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1491 BOOLOP: return no_counter and (heat_est_raw or power_est), heat_est
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1491 RETURN_DEL: return no_counter and (heat_est_raw or power_est), heat_est
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1503 BOOLOP: freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1635 RETURN_DEL: return declared_modulation(cfg) is True or cap.fully_metered() or cap.ca
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1640 RETURN_DEL: return not duty_cycle_realizable(config)
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1689 BOOLOP: switch_alone = cap.writes == {"switch"} and not cap.on_off
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1690 GUARD_OFF: if declared_modulation(cfg) is True or cap.measured_power or cap.can_dut
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1692 RETURN_DEL: return UNMETERED_POWER_FREEZE
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1702 BOOLOP: return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1702 RETURN_DEL: return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else
+    ADDED UNPINNED custom_components/heatpump_optimizer/topology.py:1623 RETURN_DEL: return [key for key in raw if admitted.get(key, True)]
+MUTATION TABLE REFUSED -- 655 unpinned site(s) against 632 at the ratchet base d5d04e266d5ac7d3baefa095c5c240dec232f96b, 23 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
