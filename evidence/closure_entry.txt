@@ -1,3 +1,0 @@
-entry /inert_reads/tests/class_ratchet.py
-entry /inert_reads/tests/entities.py
-INERT covers it: True

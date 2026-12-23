@@ -1,5 +1,0 @@
-mutant_run: per-mutant timeout 150s (given)
-SURVIVED NULL
-KILLED ts_linux_exit_deleted
-KILLED ts_empty_exit_deleted
-rc=0
