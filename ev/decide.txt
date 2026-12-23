@@ -1,0 +1,4 @@
+decide 'version-update:semver-patch' -> merge
+decide 'version-update:semver-minor' -> merge
+decide 'version-update:semver-major' -> leave a major update is a seat's review
+decide '' -> leave update type (none) is not a patch or minor

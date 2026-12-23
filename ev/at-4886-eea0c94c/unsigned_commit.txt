@@ -1,0 +1,7 @@
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+
+body.md
+  ERROR   [pr-body] body.md: commit(s) 3750a98 on this Dependabot branch are not Dependabot's own (author dependabot[bot], committer web-flow, verified signature); a seat taking the PR over re-opens it as the hpo-author App
+
+PR-BODY: 1 error(s) in body.md

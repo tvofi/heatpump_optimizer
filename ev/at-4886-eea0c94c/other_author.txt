@@ -1,0 +1,14 @@
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+body.md
+  ERROR   [pr-body] body.md: the pull request author is `tvofi`; a pull request is authored by the hpo-author App (decision 0011) — re-open it via tools/audit/app_push.sh, never push.sh
+  ERROR   [pr-body] body.md: no `## Head` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Mutation proof` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Null control` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Figures` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Red checks` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Forward-carry` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Friction` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] body.md: no `## Contribution licence` section. Add it with a ticked box certifying the three points of docs/CONTRIBUTING.md's licence section and a `Third-party:` line naming each included work and its licence, or none.
+
+PR-BODY: 9 error(s) in body.md
