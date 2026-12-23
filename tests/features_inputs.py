@@ -2206,11 +2206,12 @@ _OV_KEYS = {
     _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
     _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+    _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
 _OV_LINES = [ln for ln in _OV_SRC.splitlines() if "ok_value" in ln]
-_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)\)\.ok_value")
+_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)(?:, entity_id=entity_id)?\)\.ok_value")
 _OV_SITES = {(m.group(1), getattr(_in_const, m.group(2))) for ln in _OV_LINES for m in _OV_INLINE.finditer(ln)}
 
 
@@ -4007,9 +4008,16 @@ _ig_nf_fuel.update({
 _ig_nf_fuel["cfg_no_price"] = _ig_wf._wood_override_fuel(
     {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_PRICE_SEK_M3}
 )
-_ig_nf_fuel["cfg_no_eff"] = _ig_wf._wood_override_fuel(
-    {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_FURNACE_EFFICIENCY}
-)
+_ig_nf_fuel.update({
+    f"stored price={v!r}": _ig_wf._wood_override_fuel({}, {**_IG_W_OK, _in_const.CONF_WOOD_PRICE_SEK_M3: v})
+    for v in (float("nan"), float("inf"), "nan", 10 ** 400, True)
+})
+# A stored efficiency that is absent or no finite number is EntryConfig's default, as in every wood reader (#4710).
+_ig_nf_eff = [
+    _ig_wf._wood_override_fuel({}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_FURNACE_EFFICIENCY}),
+    *(_ig_wf._wood_override_fuel({}, {**_IG_W_OK, _in_const.CONF_WOOD_FURNACE_EFFICIENCY: v})
+      for v in (float("nan"), float("inf"), "nan", 10 ** 400, True)),
+]
 _ig_nf_sim = {
     "price_nan": _ig_wf.simulate_wood_slots(
         {_in_const.CONF_WOOD_PRICE_SEK_M3: "nan", "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
@@ -4044,6 +4052,7 @@ R.check(
     and all(v is None for v in _ig_nf_ok.values())
     and _ig_nf_kw == [0.0] * len(_IG_WSTAMPS)
     and all(v is None for v in _ig_nf_fuel.values())
+    and _ig_nf_eff == [("birch", "packed", 1200.0, _in_const.DEFAULT_WOOD_FURNACE_EFFICIENCY)] * 6
     and all(_ig_nf_sim[k] == ("wood_fuel_not_ready", None, 0.0) for k in ("price_nan", "price_inf", "eff_nan"))
     and all(_ig_nf_sim[k] == ("invalid_wood_slots", None, 0.0)
             for k in ("liters_nan", "start_floor", "sek_overflow", "kw_overflow"))
@@ -4151,5 +4160,104 @@ R.check(
     _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
     f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
 )
+
+
+R.section("R12-SEAM-entry-config: one parse of a stored option, and a settings reset over every supported setup")
+from heatpump_optimizer import away as _ec_away  # noqa: E402
+from heatpump_optimizer.inputs import parse_bool as _away_parse_bool  # noqa: E402
+_away_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable", None]
+_away_diff = [
+    (p, _ec_away.interpret_presence(p, "input_boolean.away"), None if p is None else _away_parse_bool(p))
+    for p in _away_probes
+    if _ec_away.interpret_presence(p, "input_boolean.away") != (None if p is None else _away_parse_bool(p))
+]
+R.check(
+    "input_boolean away polarity agrees with inputs.parse_bool (#4704)",
+    not _away_diff,
+    str(_away_diff),
+)
+from heatpump_optimizer import wood_fuel as _ec_wf  # noqa: E402
+_EC_WOOD = {_in_const.CONF_WOOD_FURNACE_ENABLED: True, _in_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.tank_top",
+            _in_const.CONF_EXTERNAL_HEAT_ENABLED: True, _in_const.CONF_WOOD_TYPE: "birch",
+            _in_const.CONF_WOOD_PACKING: next(iter(_ec_wf.WOOD_KWH_M3["birch"]))}
+_ec_wd_bad = []
+_EC_EFFS = (None, "", "abc", "12.5", float("nan"), float("inf"), True, 0, -3.0, 9.9, 10.0, 95.0, 95.1)
+for _wsek, _wp in [(800.0, p) for p in _EC_EFFS] + [(p, 80.0) for p in (None, "abc", 0.0, -1.0, "750", float("nan"), float("inf"))]:
+    _wc = {**_EC_WOOD, _in_const.CONF_WOOD_PRICE_SEK_M3: _wsek, _in_const.CONF_WOOD_FURNACE_EFFICIENCY: _wp}
+    _wec = EntryConfig.from_mapping(_wc)
+    _want = bool(_wec.wood_price_sek_m3 is not None and _wec.wood_price_sek_m3 > 0.0
+                 and 10.0 <= _wec.wood_furnace_efficiency <= 95.0)
+    _got = (
+        _ec_wf.wood_fuel_ready(_wc),
+        _ec_wf.build_wood_fuel_view(_wc, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["sek_per_kwh"] is not None,
+        _ec_wf._wood_override_fuel({}, _wc) is not None,
+    )
+    if _got != (_want, _want, _want):
+        _ec_wd_bad.append((_wsek, _wp, _want, _got))
+R.check(
+    "all three wood price and efficiency readers agree with EntryConfig (#4710)",
+    not _ec_wd_bad,
+    str(_ec_wd_bad),
+)
+
+_ec_view = {name: _ec_wf.build_wood_fuel_view(cfg, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["efficiency"]
+            for name, cfg in {"no wood": {}, "a wood type, efficiency unset": {_in_const.CONF_WOOD_TYPE: "birch"},
+                              "a wood type, 60": {_in_const.CONF_WOOD_TYPE: "birch", _in_const.CONF_WOOD_FURNACE_EFFICIENCY: 60.0}}.items()}
+R.check(
+    "the wood view publishes the efficiency it prices, and none on an install with no wood type (#4710)",
+    _ec_view == {"no wood": None, "a wood type, efficiency unset": 75.0, "a wood type, 60": 60.0},
+    str(_ec_view),
+)
+_ec_choices = {k: v for k, v in vars(EntryConfig.from_mapping({})).items() if k in (
+    "pump_duty_mode", "scenario_source", "room_source_a_kind", "room_source_b_zone")}
+_ec_choice_bad = [(k, probe) for k, default in _ec_choices.items() for probe in (["x", 1], {"d": 1}, "garbage", 7, None)
+                  if getattr(EntryConfig.from_mapping({k: probe}), k) != default]
+R.check(
+    "a stored choice that is a list, a dict or an unknown text parses to its default, and a known one to itself (#4484)",
+    len(_ec_choices) == 4 and not _ec_choice_bad
+    and EntryConfig.from_mapping({"room_source_a_kind": "stove"}).room_source_a_kind == "stove",
+    f"{_ec_choices} {_ec_choice_bad}",
+)
+
+
+def _reset_topology_moved() -> dict:
+    """The supported setups whose plant topology a settings reset moves (#4443)."""
+    from heatpump_optimizer import const as c, entry_config as ec, mixing_valve as mv, room_source as rs
+    from heatpump_optimizer.thermal_model import ThermalParameters as TP
+    room = {c.CONF_ROOM_SOURCE_A_KIND: "stove", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove",
+            c.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove"}
+    one = {c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_OFF, c.CONF_DHW_ENABLED: True}
+    two = {**one, c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_ON}
+    combi = {c.CONF_DHW_COMBI_TANK_ENABLED: True, c.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
+             c.CONF_BUFFER_TANK_VOLUME: 300.0, c.CONF_MIXING_VALVE_MODE: sorted(mv.THROTTLING_MODES)[0]}
+    setups = {
+        "no DHW": {**one, c.CONF_DHW_ENABLED: False},
+        "one zone": one,
+        "one zone, room source": {**one, **room},
+        "several zones, room source": {**two, **room, c.CONF_ROOM_SOURCE_A_ZONE: "upper"},
+        "combi tank": {**one, **combi},
+        "combi tank, several zones": {**two, **combi},
+        "separate tanks": {**one, c.CONF_BUFFER_TANK_VOLUME: 300.0},
+        "hybrid": {**one, c.CONF_HYBRID_SOURCE_ENABLED: True},
+    }
+    def shape(cfg):
+        p = TP.from_config(cfg)
+        return (p.two_zone_enabled, p.dhw_enabled, p.dhw_combi_tank_enabled, p.combi_tank_active,
+                p.buffer_tank_volume, rs.read_entity_keys(cfg), cfg.get(c.CONF_ROOM_SOURCE_A_ZONE),
+                cfg.get(c.CONF_DHW_COMBI_TANK_TYPE))
+    out = {}
+    for name, cfg in setups.items():
+        p = TP.from_config(cfg)
+        d, o = ec.factory_settings({}, cfg, two_zone=p.two_zone_enabled, dhw=p.dhw_enabled, wood=False)
+        before, after = shape(cfg), shape({**d, **o})
+        if before != after:
+            out[name] = (before, after)
+    return out
+
+
+_reset_moved = _reset_topology_moved()
+R.check("a settings reset keeps every supported setup's zones, tanks, combi store and room sources (#4443)",
+        not _reset_moved, str(_reset_moved))
+
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

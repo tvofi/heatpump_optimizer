@@ -15128,15 +15128,15 @@ _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these.
 _FR_LISTED = {
-    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source",
-    "two_zone_mode", "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled",
-    "wood_furnace_enabled", "dhw_wood_coil_enabled", "mixing_valve_mode",
-    "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
-    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic",
-    "ecl110_state_topic", "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind",
-    "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
-    # #3616: an entity list, kept as wiring; its name ends in _entities, not _entity.
-    "room_temperature_entities", "pv_forecast_entities",
+    # The two _entities lists end in no _entity (#3616); room-source kinds and the combi tank are plant (#4443).
+    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source", "two_zone_mode",
+    "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled", "wood_furnace_enabled", "dhw_wood_coil_enabled",
+    "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
+    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic",
+    "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes",
+    "main_fuse_phases", "room_temperature_entities", "pv_forecast_entities", "room_source_a_kind",
+    "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
+    "dhw_combi_tank_type", "buffer_tank_volume",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.

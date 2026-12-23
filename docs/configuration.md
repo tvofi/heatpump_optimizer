@@ -400,7 +400,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 
 | Sensors & heat pump | What lives there |
 |---|---|
-| Sensors and entities | Price source, weather, room and tank sensors, the on/off switch |
+| Sensors and entities | Room and tank sensors, the on/off switch |
 | Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
 | Heat pump telemetry | Mode, defrost, online, fault |
 
@@ -678,19 +678,18 @@ empty to skip it.
 
 ### Sensors and entities
 
-Price, weather, room and tank sensors, and the on/off switch. Clearing a
-field genuinely clears it. Meters, solar irradiance and compressor frequency
-are on **Power and solar sensors**; mode / defrost / online / fault are on
-**Heat pump telemetry**.
+Price sensor, room and tank sensors, and the on/off switch. Clearing a
+field genuinely clears it. The electricity price source, Tibber API token and
+weather forecast are stored in the entry's connection data and changed via
+**Reconfigure** (or **Reauthenticate** for an expired token). Meters, solar
+irradiance and compressor frequency are on **Power and solar sensors**; mode /
+defrost / online / fault are on **Heat pump telemetry**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Electricity price source | Tibber | Tibber / Price entity | Tibber uses the API token. Entity reads a Home Assistant price sensor (Nord Pool, ENTSO-E, similar) with `raw_today` / `raw_tomorrow`. |
-| Tibber API token | — (the setup value) | required when source is Tibber | Re-validated against Tibber whenever you change it. Not required for an entity source. |
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. |
 | VAT multiplier | 1.0 | 0–2, 0.01 steps | Applied to entity-sourced prices as value × VAT + surcharge. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
 | Surcharge per kWh | 0 | 0–2, 0.01 steps | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
-| Weather forecast | — (the setup value) | required | The forecast source. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
@@ -1686,9 +1685,10 @@ changes, and closing the dialog cancels.
 - **Settings**: every setting on these pages returns to its default. Kept, so
   the optimizer stays connected to the house: every assigned entity, the zone
   and emitter topology (the two-zone switch is written as the settings in force
-  imply it), the hot-water tank, valve and wood-furnace layout, the price and
-  solar-forecast sources and the Tibber token, the plant diagram, the
-  heat-curve MQTT wiring, the pre-fill device and the main fuse.
+  imply it), the hot-water tank (including combi tank layout and buffer
+  volume), room-source kinds and zones, valve and wood-furnace layout, the
+  price and solar-forecast sources and the Tibber token, the plant diagram,
+  the heat-curve MQTT wiring, the pre-fill device and the main fuse.
 - **Learned values**: every learner starts again from the settings: the heat
   loss scale and lower-floor ratio, the comfort weight, COP, buffer and hot
   water cooling, the hot water profile and draws, defrost, the heat curve, the

@@ -850,19 +850,13 @@
             "name": "Konto och väder",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller liknande)",
-              "price_source": "Elpriskälla",
               "price_surcharge": "Påslag per kWh",
-              "price_vat": "Momsfaktor",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Väderprognos"
+              "price_vat": "Momsfaktor"
             },
             "data_description": {
               "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
-              "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
               "price_surcharge": "Läggs på efter moms, i samma valuta som priserna.",
-              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda.",
-              "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
-              "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos."
+              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda."
             }
           },
           "indoor": {

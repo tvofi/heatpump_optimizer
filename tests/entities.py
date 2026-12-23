@@ -4020,6 +4020,25 @@ _p2_match_unit_scale = _p2_match_node(
 _p2_match_unit_scale.live = True
 
 
+def _p2_match_switch_slot(n, parents):
+    """The supply switch's state object or its configured entity: every reading of the switch starts at one."""
+    return (isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", None)) == "supply_switch"
+            or _p2_conf_read(n) == "CONF_HEAT_PUMP_SWITCH_ENTITY")
+
+
+def _p2_match_option_reparse(n, parents):
+    """A stored option ``EntryConfig`` parses, given a value by a second rule (#4710): a number coerced
+    from the raw mapping, or ``read or default`` used as a value. A truth test (``bool(read)``, a condition) is
+    not one: the parse keeps the truth of a flag and of an entity slot (the check after the scan)."""
+    if not (isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and n.args
+            and _p2_conf_read(n) in set(_P2_TYPED_READS.values())):
+        return False
+    par = parents.get(n)
+    if isinstance(par, ast.BoolOp) and isinstance(par.op, ast.Or):
+        return par.values[-1] is not n and not _p2_decides(par, parents)
+    return isinstance(par, ast.Call) and getattr(par.func, "id", None) in ("float", "int", "finite_float")
+
+
 def _p2_registry(sources):
     """owners: ``file.py::Qual.name`` where the shape may live. dispositions:
     sites the shape returns that are not the fact's decision, with why."""
@@ -4582,6 +4601,31 @@ def _p2_registry(sources):
         # tables through inputs.normalize_*, never an inline unit branch.
         dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
              match=_p2_match_unit_scale, owners=[], dispositions={}),
+        dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             dispositions={
+                 **{site: "asks whether a switch is configured, not what it reads" for site in (
+                     "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
+                     "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
+                 **{site: "names the entity a write goes to" for site in (
+                     "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
+                     "pump_arbiter.py::_supply_restorer")},
+                 "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
+                 "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+             }),
+        dict(fact="option_reparse", finding="D7-k3-M8-D",
+             match=_p2_match_option_reparse, owners=[], dispositions={
+                 **{site: "parses what a form or a service call submitted, before it is stored" for site in (
+                     "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
+                     "presets.py::preset_from_config", "quick_setup.py::derive", "services.py::_refuse_quiet",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
+                 "quick_setup.py::stored_answers":
+                     "asks whether a volume was ever recorded: absent or unreadable is no answer, where the parse is its default",
+                 "wood_fuel.py::_wood_override_fuel":
+                     "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
+             }),
     ]
 
 
@@ -4785,6 +4829,14 @@ for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
         f"OWNER-MISSING {_p2_missing} STALE-DISPOSITION {_p2_stale} DEAD-RULE {_p2_dead} "
         f"(hits={len(_p2_hits)})",
     )
+_p2_truth_moved = [
+    (f.name, v) for f in (fields(_EntryConfig) if _EntryConfig is not None else ())
+    if getattr(f.metadata.get("parse"), "__name__", "") in ("_flag", "_entity")
+    for v in (None, "", 0, 1, True, False, "sensor.a", "off", [], ["sensor.a"])
+    if bool(getattr(_EntryConfig.from_mapping({f.name: v}), f.name)) is not bool(v)
+]
+R.check("P2 owners: a truth test on a stored flag or entity slot answers what EntryConfig's parse does (#4710)",
+        not _p2_truth_moved, f"{_p2_truth_moved[:6]}")
 _p2_census_gone = sorted(
     fact for fact, (path, text) in _P2_CENSUSES.items()
     if text not in (ROOT.parent.parent / path).read_text()
@@ -4825,6 +4877,12 @@ _P2_PLANTS["slot_floor_rule"] = (
     "\n\ndef _p2_plant(now):\n"
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
+)
+_P2_PLANTS["supply_switch_reading"] = (
+    "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
+)
+_P2_PLANTS["option_reparse"] = (
+    "\n\ndef _p2_plant(config):\n    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or 500.0\n"
 )
 _P2_PLANTS["entity_write_domain"] = (
     "\n\nasync def _p2_plant(hass):\n"
@@ -10606,10 +10664,11 @@ R.check(
     "and the recursive walk still names every entities picker",
     {str(name) for name, _sel in _entities_nested}
     >= {
-        const.CONF_WEATHER_ENTITY,
+        const.CONF_PRICE_ENTITY,
         const.CONF_INDOOR_TEMP_ENTITY,
         const.CONF_HEAT_PUMP_SWITCH_ENTITY,
-    },
+    }
+    and const.CONF_WEATHER_ENTITY not in {str(name) for name, _sel in _entities_nested},
     sorted(str(name) for name, _sel in _entities_nested),
 )
 
@@ -18097,6 +18156,80 @@ R.check(
     f"record={_undo_rec} undone={_undone}",
 )
 
+# #4484 (D1-k2-5): non-string (list/dict) choice options survive migration and must not raise.
+from heatpump_optimizer.entry_config import _OneOf as _MigOneOf  # noqa: E402
+_mig_choice_keys = [
+    f.name for f in _mig_fields(_MigEC)
+    if f.metadata and isinstance(f.metadata["parse"], _MigOneOf)
+]
+_mig_choice_entry = FakeEntry(data={}, options={"pump_duty_mode": ["x", 1], "scenario_source": {"d": 1}, "room_source_a_kind": "garbage"})
+_mig_choice_ok, _mig_choice_logs = _mig_warnings(_mig_choice_entry)
+_mig_choice_parsed = _MigEC.from_mapping({**_mig_choice_entry.data, **_mig_choice_entry.options})
+R.check(
+    "non-string choice options are repaired on migration and never raise TypeError on parse (#4484)",
+    _mig_choice_ok is True
+    and len(_mig_choice_logs) == 1
+    and _mig_choice_entry.options.get("pump_duty_mode") == const.DEFAULT_PUMP_DUTY_MODE
+    and _mig_choice_entry.options.get("scenario_source") == const.DEFAULT_SCENARIO_SOURCE
+    and _mig_choice_entry.options.get("room_source_a_kind") == "garbage"
+    and _mig_choice_parsed.room_source_a_kind == const.ROOM_SOURCE_KIND_NONE
+    and bool(_mig_choice_keys),
+    f"keys={_mig_choice_keys} opts={_mig_choice_entry.options} logs={[r.getMessage() for r in _mig_choice_logs]}",
+)
+
+# #4505 (D10-k1-8): required credentials/source/weather live in entry.data; 7.2 entries migrate them.
+_m72_cred = FakeEntry(
+    data={"name": "Main"},
+    options={
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_TARGET_TEMP: 21.5,
+    },
+)
+_m72_cred.version = const.CONFIG_ENTRY_VERSION
+_m72_cred.minor_version = 2
+_m72_cred_ok = asyncio.run(integration.async_migrate_entry(_mig_hass, _m72_cred))
+R.check(
+    "a 7.2 entry migrates price_source, tibber_token and weather_entity into entry.data (#4505)",
+    _m72_cred_ok is True
+    and _m72_cred.minor_version == const.CONFIG_ENTRY_MINOR_VERSION
+    and _m72_cred.data == {
+        "name": "Main",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+    }
+    and _m72_cred.options == {const.CONF_TARGET_TEMP: 21.5},
+    f"minor={_m72_cred.minor_version} data={_m72_cred.data} options={_m72_cred.options}",
+)
+
+# #4710 (D7-k3-15): pull_prices reads price_vat and price_surcharge through EntryConfig.
+from heatpump_optimizer import price_model as _ec_pm  # noqa: E402
+_pm_seen = []
+_pm_orig = _ec_pm.prices_from_entity_state
+_ec_pm.prices_from_entity_state = lambda st, vat, extra: (_pm_seen.append((vat, extra)) or [])
+try:
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25):
+        asyncio.run(_ec_pm.pull_prices(None, {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.p",
+            const.CONF_PRICE_VAT: _pv,
+            const.CONF_PRICE_SURCHARGE: _pv,
+        }))
+finally:
+    _ec_pm.prices_from_entity_state = _pm_orig
+_pm_want = [
+    (_MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_vat,
+     _MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_surcharge)
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25)
+]
+R.check(
+    "pull_prices agrees with EntryConfig on every price_vat and price_surcharge probe (#4710)",
+    _pm_seen == _pm_want and _pm_want[0][0] == 1.0,
+    f"seen={_pm_seen} want={_pm_want}",
+)
+
 
 # ===========================================================================
 # Service handlers, dispatched through the registry
@@ -22042,9 +22175,8 @@ R.check(
     _a5_comfort_err or "accepted",
 )
 _a5_entities_cur = {
-    const.CONF_PRICE_SOURCE: const.DEFAULT_PRICE_SOURCE,
-    const.CONF_TIBBER_TOKEN: "nightly-ha-local",
-    const.CONF_WEATHER_ENTITY: "weather.ci_weather",
+    const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    const.CONF_PRICE_ENTITY: "sensor.ci_price",
 }
 _a5_entities_schema = config_flow._page_schema(
     "entities", _a5_entities_cur, FakeHass()
@@ -22056,11 +22188,12 @@ try:
 except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any raise
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
-    "option_resubmit nests weather_entity under the credentials section",
+    "option_resubmit nests price_entity under the credentials section",
     isinstance(_a5_entities_posted.get("credentials"), dict)
-    and _a5_entities_posted["credentials"].get(const.CONF_WEATHER_ENTITY)
-    == "weather.ci_weather"
-    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted
+    and _a5_entities_posted["credentials"].get(const.CONF_PRICE_ENTITY)
+    == "sensor.ci_price"
+    and const.CONF_PRICE_ENTITY not in _a5_entities_posted
+    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["credentials"]
     and "indoor" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",
@@ -30030,6 +30163,7 @@ class _GoodToken:
         return "ok"
 
 
+from heatpump_optimizer.entry_config import DATA_ONLY as _CFG_DATA_ONLY  # noqa: E402
 _ra_flow_validate = config_flow.validate_tibber_token
 config_flow.validate_tibber_token = _GoodToken()
 try:
@@ -30043,7 +30177,7 @@ R.check(
     _ra_out.get("reason") == "reauth_successful"
     and _ra_updates
     and {**_ra_updates[0]["data"], **_ra_updates[0].get("options", {})}[_CONF_TOKEN] == "new-token"
-    and set(_ra_updates[0]["data"]) <= {"name"}
+    and set(_ra_updates[0]["data"]) <= _CFG_DATA_ONLY
     and _ra_reloads == ["reauth-1"],
     f"result {_ra_out}, updates {_ra_updates}, reloads {_ra_reloads}",
 )
@@ -30254,7 +30388,7 @@ R.check(
     and _rc_out_same.get("reason") == "reconfigure_successful"
     and _rc_updates
     and {**_rc_updates[-1]["data"], **_rc_updates[-1].get("options", {})}["target_temp"] == 21.5
-    and set(_rc_updates[-1]["data"]) <= {"name"},
+    and set(_rc_updates[-1]["data"]) <= _CFG_DATA_ONLY,
     f"result {_rc_out_same}, updates {[k for k in _rc_updates]}",
 )
 R.check(
@@ -30281,7 +30415,7 @@ R.check(
     bool(_rc_updates)
     and _drive_reconfigure(_rc_cleared).get("reason") == "reconfigure_successful"
     and const.CONF_INDOOR_TEMP_ENTITY not in {**_rc_updates[-1]["data"], **_rc_updates[-1].get("options", {})}
-    and set(_rc_updates[-1]["data"]) <= {"name"},
+    and set(_rc_updates[-1]["data"]) <= _CFG_DATA_ONLY,
     f"cleared slot still in data: "
     f"{({**_rc_updates[-1]['data'], **_rc_updates[-1].get('options', {})}).get(const.CONF_INDOOR_TEMP_ENTITY) if _rc_updates else None!r}",
 )
@@ -47696,7 +47830,7 @@ _egb3_resolve = {
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
-    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
 
@@ -48763,7 +48897,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
+        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,

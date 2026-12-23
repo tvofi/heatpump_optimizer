@@ -850,19 +850,13 @@
             "name": "Konto und Wetter",
             "data": {
               "price_entity": "Preissensor (Nord Pool oder ähnlich)",
-              "price_source": "Quelle des Strompreises",
               "price_surcharge": "Aufschlag pro kWh",
-              "price_vat": "MwSt.-Faktor",
-              "tibber_token": "Tibber-API-Token",
-              "weather_entity": "Wettervorhersage"
+              "price_vat": "MwSt.-Faktor"
             },
             "data_description": {
               "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
-              "price_source": "Tibber verwendet dein API-Token. „Entität“ liest einen Preissensor aus Home Assistant, etwa Nord Pool.",
               "price_surcharge": "Wird nach der MwSt. addiert, in derselben Währung wie die Preise.",
-              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert.",
-              "tibber_token": "Dient zum Lesen deiner stündlichen Strompreise. Ein Token erstellst du unter developer.tibber.com. Lass es unverändert, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
-              "weather_entity": "Woher die Prognose für Außentemperatur, Wind und Regen kommt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich."
+              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert."
             }
           },
           "indoor": {

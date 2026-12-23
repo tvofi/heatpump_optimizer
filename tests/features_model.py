@@ -5083,6 +5083,25 @@ def _p3c_unit_edges() -> bool:
         return False
     if _hs.step_price_field({}, f_on, None, lambda *a, **k: rdr, lambda: 0, cooling=False) != {}:
         return False
+    _seen_now = []
+    _clock = lambda: 12345  # noqa: E731
+    _hs.step_price_field(cfg_av, f_on, None, lambda h, c, now=None: (_seen_now.append(now) or rdr), _clock, cooling=False)
+    if _seen_now != [_clock]:
+        return False
+    from heatpump_optimizer.entry_config import EntryConfig as _EC  # noqa: PLC0415
+    for _hp in (0, 0.0, None, "", "abc", "12.5", float("nan"), float("inf"), True):
+        _hc = {_c.CONF_HYBRID_SOURCE_ENABLED: True, _c.CONF_HYBRID_SOURCE_DESIGN_SPREAD: _hp,
+               _c.CONF_HYBRID_SOURCE_CAPACITY_KW: _hp, _c.CONF_HYBRID_SOURCE_COST: _hp}
+        _hec = _EC.from_mapping(_hc)
+        _hstep = _hs._available_step(_hc)
+        _hsum = _hs.setup_summary(_hc, "x")
+        if (_hstep.design_spread_k != _hec.hybrid_source_design_spread
+                or (_hp in (0, 0.0) and _hec.hybrid_source_design_spread != _c.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)
+                or _hsum["design_spread_k"] != _hec.hybrid_source_design_spread
+                or _hsum["capacity_kw"] != _hec.hybrid_source_capacity_kw
+                or (_hec.hybrid_source_capacity_kw > 0.0 and _hstep.capacity_kw != _hec.hybrid_source_capacity_kw)
+                or _hs.cost_per_kwh(_hc) != (None if _hec.hybrid_source_cost is None or _hec.hybrid_source_cost < 0 else _hec.hybrid_source_cost)):
+            return False
     if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), reader_of=lambda: rdr,
                                thermal_params=tp, result=res_fuel,
                                cooling=False, dt_hours=0.25) != {}:
