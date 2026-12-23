@@ -50,7 +50,7 @@ its own limit:
   fails ``log:no_new_blocking_call``. ``log:blocking_report_parsed`` catches a
   reword of the half naming the source line. A reword of ``Detected blocking
   call to`` empties the loose anchor; ``log:blocking_positive_control`` is the
-  deliberate on-loop ``_lazy`` (#588) that must still match the same regex.
+  deliberate on-loop relative ``import_module`` (#588) that must still match the same regex.
 * **The config flow.** The entry is seeded into ``.storage/core.config_entries``
   from the defaults recorded in ``tests/golden/config_flow.json``, so the nine
   setup steps are not driven here. ``tests/entities.py`` and the golden lane own
@@ -501,7 +501,7 @@ BLOCKING_REPORT = "Detected blocking call to"
 # ``(integration, filename, lineno)`` (``homeassistant.util.loop``
 # ``_PREVIOUSLY_REPORTED``; a repeat is DEBUG). ``import_module`` is wrapped
 # ``strict=False`` and is skipped when ``args[0]`` is already in
-# ``sys.modules`` (``block_async_io._check_import_call_allowed``). ``_lazy``
+# ``sys.modules`` (``block_async_io._check_import_call_allowed``). The probe
 # passes a relative name, which is never a ``sys.modules`` key. A begin/end
 # window keeps shutdown (#525's second offender) in the pin half; one
 # sentinel after the probe would hide it.
@@ -3152,13 +3152,16 @@ def _flush_logs() -> None:
 
 
 def _provoke_lazy_on_loop() -> None:
-    """The package's own synchronous ``_lazy`` (#588).
+    """Trigger an integration-attributed blocking import on the event loop (#588).
 
-    ``__getattr__`` no longer calls ``import_module`` once the sibling is
-    in ``sys.modules``, so popping a re-export and ``getattr``-ing it is
-    silent. ``_lazy`` still passes a relative name, which is never a
-    ``sys.modules`` key, so this stays a detector-visible on-loop call.
+    ``__init__._lazy`` was removed as test-only (#4674). Compiling a relative
+    ``import_module`` against ``__init__.py``'s filename keeps Home Assistant's
+    stack attribution on this integration while still passing a relative name,
+    which is never a ``sys.modules`` key, so a cached sibling still trips the
+    detector.
     """
+    import importlib
+
     pkg = sys.modules.get("custom_components.heatpump_optimizer")
     if pkg is None:
         try:
@@ -3167,7 +3170,20 @@ def _provoke_lazy_on_loop() -> None:
             print("  ..   blocking probe: package not importable", flush=True)
             return
     try:
-        pkg._lazy("coordinator")
+        probe = compile(
+            "__importlib.import_module('.coordinator', __package__)\n",
+            pkg.__file__,
+            "exec",
+        )
+        exec(
+            probe,
+            {
+                "__importlib": importlib,
+                "__name__": pkg.__name__,
+                "__package__": pkg.__package__,
+                "__file__": pkg.__file__,
+            },
+        )
     except Exception as exc:
         print(f"  ..   blocking probe raise: {type(exc).__name__}: {exc}", flush=True)
 

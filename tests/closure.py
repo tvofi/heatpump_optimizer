@@ -223,6 +223,11 @@ NOT_A_TEST = {
     # which is never scoped. NOT inert: entities.py, layout.py and
     # doc_claims.py import it, so an edit to it selects them.
     "throwaway_git.py",
+    # Deterministic all-pairs generality covering-array runner (R12-OWNER-GENERALITY-MATRIX,
+    # decision 0018): run on demand with --emit-ledger / --all / --self-test, never wired as
+    # a suite lane that raises ci_budgets.json. Not INERT because doc_claims.py's comment
+    # ratchet and class_ratchet.py read every tests/*.py file.
+    "generality_matrix.py",
 }
 # dst_checks.py is a test, but features.py runs it in a subprocess; it is
 # recorded so its closure can be folded into features.py's, never selected.
@@ -1739,30 +1744,30 @@ _STRACE_RET = re.compile(r"\)\s*=\s*(-?\d+)")
 
 
 def strace_files(trace: Path, inert: bool = False) -> set[str]:
-    """The repo files Python processes in a `strace -f -y` log opened.
+    """The repo files Python (and, when `inert=False`, node) children opened.
 
-    With `inert=True` it returns the opposite set: the INERT files those same
-    processes opened, which `_union_strace` files under `inert_reads` (R9-F10.9d).
+    With `inert=True` it returns the INERT files Python processes opened, which
+    `_union_strace` files under `inert_reads` (R9-F10.9d). Keeping `inert=True`
+    python-only prevents node policy linters from flooding `inert_reads`.
 
-    Only a process whose last exec was a Python interpreter, and what it forks
-    without exec, counts. The class this instrument exists for is a Python
-    child importing and opening files the hook never sees (R9 D14-s5-01). A
-    `git` child's reads are a content scan whose result reaches the script as
-    git's output, which is how every git-reading check is scoped today
-    (`_warm_index`); a node child is another lane's recording (node scripts
-    record under strace themselves), and its policy linters read the
-    governance corpus the INERT list keeps out of every closure.
+    Only a process whose last exec was a tracked interpreter, and what it forks
+    without exec, counts. That covers Python children importing files the hook
+    misses (R9 D14-s5-01) and node children opening non-INERT repo files
+    (#4573, e.g. `tools/policy/vendor/markdown-it.min.js`). A `git` child's
+    reads are a content scan whose result reaches the script as git's output
+    (`_warm_index`).
 
-    A Python child's read of an INERT path is dropped too. The list is the
-    classification, and the docs-only skip `affected` rests on it; measured at
-    R9 F10.3, tests/harness_headers.py's round-harness children read five such
-    files (DISCLAIMER.md, LICENSE, three docs/ pages), and moving them into a
-    closure is a reclassification for the owner, not a recorder side effect.
+    A child's read of an INERT path is dropped from the closure. The list is
+    the classification, and the docs-only skip `affected` rests on it;
+    measured at R9 F10.3, tests/harness_headers.py's round-harness children
+    read five such files (DISCLAIMER.md, LICENSE, three docs/ pages), and
+    moving them into a closure is a reclassification for the owner.
     """
     files = set()
     py: set[str] = set()
     execd: set[str] = set()  # a child's exec can print before its fork returns
     pending: dict[str, str] = {}
+    prefixes = ("python",) if inert else ("python", "node")
     for line in trace.read_text(errors="replace").splitlines():
         pid_m = _STRACE_PID.match(line)
         pid = pid_m.group(1) if pid_m else ""
@@ -1777,7 +1782,7 @@ def strace_files(trace: Path, inert: bool = False) -> set[str]:
         if call == "execve":
             if ret and ret.group(1) == "0" and pid in pending:
                 execd.add(pid)
-                if Path(pending.pop(pid)).name.startswith("python"):
+                if Path(pending.pop(pid)).name.startswith(prefixes):
                     py.add(pid)
                 else:
                     py.discard(pid)
@@ -2260,7 +2265,8 @@ def _fold_inert_reads(table: dict, records: dict) -> None:
 def _load_recording(path: Path) -> dict:
     """A recording, re-read under THIS tree's INERT list.
 
-    A Python child's reads reach the record only through `strace_files`,
+    A Python or node child's non-INERT reads (and Python's INERT reads) reach
+    the record only through `strace_files`,
     which splits them by the `is_inert` of the tree that RECORDED them: an
     INERT one goes under `inert_reads` and nowhere else. A recording kept
     across an INERT edit -- a CI artifact merged after INERT_EXCEPT moved

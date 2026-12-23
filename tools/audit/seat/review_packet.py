@@ -147,6 +147,10 @@ HOT_FILES = ("tools/audit/seat/pr_args.sh", "tools/audit/seat/update_pr.sh",
              "dev/audit/harnesses/r10_seat_selftests_mutants.py")
 RED = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
 LEDGER = "tests/mutation_ledger"
+# Packet-only non-verdict signals (9): carry-audit, figure-lint, moved-head, head-note,
+# structure, host-path, hot-file, handoff-not-applied, carry-landed.
+# Verdict-class signals (3) must stay within VERDICT_CLASSES ∪ keys(VERDICT_ALIASES) (N-vocabulary-drift).
+VERDICT_SIGNALS = ("red-unanswered", "required-red", "introduced-red")
 SIGNALS = ("carry-audit", "figure-lint", "moved-head", "head-note", "structure", "red-unanswered", "required-red", "host-path", "hot-file",
            "handoff-not-applied", "carry-landed", "introduced-red")
 
@@ -302,6 +306,45 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
     return names, how
 
 
+def read_check_runs(read, head: str) -> list[dict]:
+    """Paginate REST check-runs (>100 safe) using explicit page=N (no Link header follow)."""
+    out: list[dict] = []
+    seen_ids: set = set()
+    page = 1
+    while page <= 20:
+        data = read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100&page={page}")
+        if not isinstance(data, dict):
+            raise Unavailable(f"check-runs page {page} for {head[:12]} returned non-object ({type(data).__name__})")
+        batch = data.get("check_runs") or []
+        if not batch:
+            break
+        added = 0
+        for r in batch:
+            rid = r.get("id")
+            if rid is not None and rid in seen_ids:
+                continue
+            if rid is not None:
+                seen_ids.add(rid)
+            out.append(r)
+            added += 1
+        total = data.get("total_count")
+        if added == 0 or len(batch) < 100 or (isinstance(total, int) and len(out) >= total):
+            break
+        page += 1
+    return out
+
+
+def ensure_commit_fetched(head: str, pr: int) -> None:
+    """Ensure <head> is present in the local object database before carry_audit --extra-ref."""
+    r = subprocess.run(["git", "cat-file", "-e", f"{head}^{{commit}}"], cwd=repo(), capture_output=True)
+    if r.returncode == 0:
+        return
+    r1 = subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", head], cwd=repo(), capture_output=True)
+    if r1.returncode == 0:
+        return
+    subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", f"refs/pull/{pr}/head"], cwd=repo(), capture_output=True)
+
+
 def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Path | None = None,
              classify=None) -> dict:
     """gather's check-run keys at <head>: the gate digest, classify's review-stage
@@ -312,7 +355,7 @@ def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Pat
     unread count on <pr> (unread.tally), which `build` reads; without it, none,
     and an unreadable read refuses at once."""
     read = read or gh
-    gate = gate_digest(read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100").get("check_runs", []))
+    gate = gate_digest(read_check_runs(read, head))
     intro = introduced_reading(head, base, read, git_read)
     facts = {"gate": gate, "required_read": (classify or required_reading)(pr, head),
              "introduced": intro}
@@ -883,7 +926,8 @@ def gather(a) -> dict:
         unlanded, roster_adv = landed_reading(cites, carries_at, on_roster)
     ci = ci_facts(a.pr, head, base, state=unread_state())
     gate = ci["gate"]
-    crc, cout = tool([sys.executable, "-I", "tools/audit/carry_audit.py", "check", "--body", "{BODY}"], body)
+    ensure_commit_fetched(head, a.pr)
+    crc, cout = tool([sys.executable, "-I", "tools/audit/carry_audit.py", "check", "--body", "{BODY}", "--extra-ref", head], body)
     frc, fout = tool(["node", "tools/policy/figure_lint.mjs", "--pr-body", "{BODY}", "--at", head], body)
     red_unanswered = unanswered_reds(body, head, base, gate[2], touched, existing)
     named = head_named(body, head, base)
@@ -1811,7 +1855,40 @@ def _self_test() -> int:
           unset_boarded is None and "landed_reading(cites, carries_at, on_roster)" in g_src
           and "unlanded, roster_adv = [], []" in g_src
           and "hot_reading(hot_file_refusals(" in g_src and "landed_reading(landed_cites(body)" in h_src
-          and "hot_reading(handoff_hot(" in h_src)
+          and "hot_reading(handoff_hot(" in h_src
+          and "--extra-ref" in g_src and "ensure_commit_fetched(head, a.pr)" in g_src)
+    # R12-DESIGN-REVIEW-READINESS: >100 check-runs pagination + N-vocabulary-drift over VERDICT_SIGNALS
+    pages_seen: list[str] = []
+
+    def fake_pages(path: str):
+        pages_seen.append(path)
+        if "&page=1" in path:
+            return {"total_count": 105, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(1, 101)]}
+        if "&page=2" in path:
+            return {"total_count": 105, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(101, 106)]}
+        return {"total_count": 105, "check_runs": []}
+
+    got_runs = read_check_runs(fake_pages, H)
+    def bad_page2(path: str):
+        if "&page=1" in path:
+            return {"total_count": 150, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(1, 101)]}
+        return None
+    bad_page_raised = False
+    try:
+        read_check_runs(bad_page2, H)
+    except Unavailable:
+        bad_page_raised = True
+    check("R2 read_check_runs: non-dict page raises Unavailable", bad_page_raised)
+    check("review_packet read_check_runs paginates past 100 check-runs",
+          len(got_runs) == 105 and len(pages_seen) == 2 and "&page=1" in pages_seen[0] and "&page=2" in pages_seen[1])
+    wave_text = (ROOT / ".claude/workflows/web-fix-wave.js").read_text()
+    import review_strength as _rs
+    vc_words = set(_rs.verdict_classes(wave_text))
+    alias_keys = set(_rs.verdict_aliases())
+    check("N-vocabulary-drift: every VERDICT_SIGNALS entry is in VERDICT_CLASSES union keys(VERDICT_ALIASES)",
+          len(VERDICT_SIGNALS) == 3 and bool(vc_words) and bool(alias_keys)
+          and set(VERDICT_SIGNALS) <= (vc_words | alias_keys)
+          and "required-red" in alias_keys)
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
