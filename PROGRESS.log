@@ -1,3 +1,4 @@
 1798010784 INIT r12-ciproxy-4854-a287d6f8
 1798010808 HB alive
 1798010812 INBOX acked through 1
+1798010844 HB NOTE 1 applied: 4854 dropped; second claim gave ciproxy-4831-2e6ed66c (not 4860), doing it
