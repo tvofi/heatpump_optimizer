@@ -78,14 +78,17 @@ COLUMNS = ("t", "seat_class", "tokens", *FIELDS, "session", "agent", *KEYS, "tel
 HEADER = re.compile(r"(?:^|(?<= ))(?:Seat key: |HPO_SEAT_KEY(?::[ \t]*|=(?:[\"'])?))(.*)$", re.M)
 VALUE = re.compile(r"[A-Za-z0-9._/@+-]+")
 CLOUD_TELEMETRY_REF = "cloud-telemetry"
-SESSION_KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+#: The only form of a session id that is published: a session link is the raw id and a fixed address.
+SESSION_KEY_RE = re.compile(r"^h-[0-9a-f]{16}$")
 SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,191}$")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$")
 DIGITS_RE = re.compile(r"^\d+$")
 _FIELD_ALT = "|".join(FIELDS)
 TELEMETRY_RE = re.compile(rf"^(?:recorded|partial:absent=(?:{_FIELD_ALT})(?:,(?:{_FIELD_ALT}))*)$")
-CLOUD_PATH_RE = re.compile(r"^sessions/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(tokens\.tsv|yield\.json)$")
+CLOUD_PATH_RE = re.compile(r"^sessions/(h-[0-9a-f]{16})/(tokens\.tsv|yield\.json)$")
 _ANY_HOME_RE = re.compile(r"/(?:Users|home)/")
+#: Any `@` but a model name's version suffix (`model@20251101`, `model@latest`).
+_MAIL_RE = re.compile(r"@(?!(?:\d+|default|latest)$)")
 
 
 def _sibling(name: str):
@@ -303,7 +306,7 @@ def _write_atomic(out: Path, text: str, prefix: str) -> None:
 
 
 def session_key(sid: str) -> str:
-    """Safe flat storage key for a session id, refusing host paths or traversal."""
+    """The hashed key a session is published under, never the id; refuses host paths or traversal."""
     if not isinstance(sid, str) or not SESSION_ID_RE.fullmatch(sid) or ".." in sid.split("/"):
         raise Refusal(f"invalid session id: {sid!r}")
     if _ANY_HOME_RE.search(sid):
@@ -312,8 +315,6 @@ def session_key(sid: str) -> str:
     why = ref_privacy.refusal(f"{CLOUD_TELEMETRY_REF}/s", (("session", sid),))
     if why:
         raise Refusal(f"session id refused by ref_privacy: {why}")
-    if SESSION_KEY_RE.fullmatch(sid) and ".." not in sid:
-        return sid
     return "h-" + hashlib.sha256(sid.encode("utf-8")).hexdigest()[:16]
 
 
@@ -347,6 +348,10 @@ def validate_cloud_tsv(text: str) -> list[dict]:
         for k in ("session", "agent", *KEYS):
             if not VALUE.fullmatch(r[k]) or _ANY_HOME_RE.search(r[k]):
                 raise Refusal(f"invalid or host-path value in column {k}")
+            if _MAIL_RE.search(r[k]):
+                raise Refusal(f"mail-shaped value in column {k}")
+        if not SESSION_KEY_RE.fullmatch(r["session"]):
+            raise Refusal("tokens.tsv session is not a hashed session key")
         why = ref_privacy.refusal(CLOUD_TELEMETRY_REF, tuple((k, r[k]) for k in ("session", "agent", *KEYS)))
         if why:
             raise Refusal(f"tokens.tsv row refused by ref_privacy: {why}")
@@ -391,7 +396,7 @@ def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
     if not sources:
         raise Refusal(f"no transcript directory found for session {sid_raw!r}")
     sid, main, subs = select_sessions(sources, sid_raw)
-    rows = _session_rows(sid, main, subs, seat_class="cloud")
+    rows = _session_rows(key, main, subs, seat_class="cloud")
     tokens_text = _rows_to_tsv(rows)
     validate_cloud_tsv(tokens_text)
     if yield_fn is None:
@@ -405,14 +410,17 @@ def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
         f"sessions/{key}/tokens.tsv": tokens_text,
         f"sessions/{key}/yield.json": yield_text,
     }
+    message = f"cloud-telemetry: {key}"
+    if any(sid in text for text in (ref, message, *updates, *updates.values())):
+        raise Refusal("the raw session id would be published")
     if publish_fn is None:
         cd = _sibling("cloud_dispatch")
         try:
-            commit = cd.publish_tree_updates(repo, ref, updates, f"cloud-telemetry: {key}", attempts=5)
+            commit = cd.publish_tree_updates(repo, ref, updates, message, attempts=5)
         except cd.Refusal as e:
             raise Refusal(str(e))
     else:
-        commit = publish_fn(repo, ref, updates, f"cloud-telemetry: {key}")
+        commit = publish_fn(repo, ref, updates, message)
     return commit, key, len(rows)
 
 

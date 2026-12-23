@@ -426,7 +426,7 @@ def validate_cloud_yield(doc: object, files: set[str] | None = None) -> dict:
     if doc["seat_class"] != "cloud":
         raise Refusal("cloud yield.json seat_class must be 'cloud'")
     sk = doc["session_key"]
-    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk) or ".." in sk:
+    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):
         raise Refusal("cloud yield.json invalid session_key")
     t = doc["t"]
     if not isinstance(t, str) or (t and not token_ledger.ISO_RE.fullmatch(t)):
@@ -499,7 +499,7 @@ def cloud_counts(projects: list[Path], repo: Path, session_id: str = "",
             raise Refusal(f"session {session_id!r} matched multiple transcripts")
     else:
         found = [(sid, main, subs) for p in projects for sid, main, subs in sess_iter(p)]
-        key = token_ledger.session_key(found[0][0]) if len(found) == 1 else "cloud-batch"
+        key = token_ledger.session_key(found[0][0] if len(found) == 1 else "cloud-batch")
     for _, main, subs in found:
         subagents_n += len(subs)
         for path in [main, *subs]:
