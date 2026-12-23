@@ -6,7 +6,7 @@ _await_process or _await_optimize without calling admit_background(...) or
 holding an in-flight lock/flag guard.
 
 Usage:
-  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py [--pkg DIR] [--null | --perturb | --controls]
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py [--pkg DIR] [--null | --perturb SHAPE | --controls]
 """
 from __future__ import annotations
 
@@ -25,13 +25,16 @@ def _call_name(node: ast.Call) -> str:
     return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
 
 
-def _is_guarded(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+def _is_guarded(fn: ast.FunctionDef | ast.AsyncFunctionDef, dispatch: ast.Call) -> bool:
+    """True when a lock encloses `dispatch`, or an admission call or in-flight test comes before it."""
     for n in ast.walk(fn):
-        if isinstance(n, ast.AsyncWith):
+        if isinstance(n, ast.AsyncWith) and any(c is dispatch for c in ast.walk(n)):
             return True
-        if isinstance(n, ast.Call) and _call_name(n) == "admit_background":
+        if isinstance(n, ast.Call) and _call_name(n) == "admit_background" and n.lineno < dispatch.lineno:
             return True
-        if isinstance(n, ast.Attribute) and any(tok in n.attr for tok in ("_running", "_in_flight", "_busy", "_lock")):
+        if isinstance(n, ast.If) and n.lineno < dispatch.lineno and any(
+                isinstance(t, ast.Attribute) and t.attr.endswith(("_running", "_in_flight", "_busy", "_lock"))
+                for t in ast.walk(n.test)):
             return True
     return False
 
@@ -58,11 +61,9 @@ def scan(pkg: Path) -> list[str]:
                 continue
             dispatches = [
                 n for n in ast.walk(fn)
-                if isinstance(n, ast.Call) and _call_name(n) in DISPATCHERS
+                if isinstance(n, ast.Call) and _call_name(n) in DISPATCHERS and not _is_guarded(fn, n)
             ]
             if not dispatches:
-                continue
-            if _is_guarded(fn):
                 continue
             first = min(n.lineno for n in dispatches)
             disp_name = _call_name(min(dispatches, key=lambda n: n.lineno))
@@ -76,11 +77,36 @@ class Coord:
         if not solve_gate.admit_background(solve_gate.gate_for(self)):
             return None
         return await _await_process(self.hass, work)
+
+    async def refresh_locked(self):
+        async with self.gate:
+            return await _await_optimize(self.hass, work)
+
+    async def refresh_flagged(self):
+        if self._solve_in_flight:
+            return None
+        return await _await_optimize(self.hass, work)
 '''
-PLANT = '''
-    async def diagnose_bad(self):
-        return await _await_process(self.hass, diagnose)
-'''
+PLANTS: dict[str, str] = {
+    "await-process": '''
+
+async def diagnose_bad(self):
+    return await _await_process(self.hass, diagnose)
+''',
+    "await-optimize": '''
+
+async def optimize_bad(self):
+    return await _await_optimize(self.hass, solve)
+''',
+    "guard-elsewhere": '''
+
+async def guarded_late_bad(self):
+    result = await _await_process(self.hass, work)
+    async with self.gate:
+        self._solve_in_flight = admit_background(self)
+    return result
+''',
+}
 
 
 def main(argv: list[str]) -> int:
@@ -90,7 +116,13 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-unbudgeted-background"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="unbudgeted-bg-"))
-        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        plant = ""
+        if "--perturb" in argv:
+            shape = "".join(argv[argv.index("--perturb") + 1:][:1])
+            if shape not in PLANTS:
+                raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
+            plant = PLANTS[shape]
+        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")

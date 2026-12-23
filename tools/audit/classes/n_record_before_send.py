@@ -11,7 +11,7 @@ Detects two static record-before-send shapes in custom_components/heatpump_optim
     inside `if await <send>(...):`.
 
 Usage:
-  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py [--pkg DIR] [--null | --perturb | --controls]
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py [--pkg DIR] [--null | --perturb SHAPE | --controls]
 """
 from __future__ import annotations
 
@@ -138,12 +138,44 @@ CLEAN = '''
 async def persist(coord, data, now):
     if await save_held(coord, "k", lambda: coord.store.async_save(data)):
         _SAVED[coord] = now
+
+
+class Coord:
+    async def async_send(self, value):
+        if self._sent == value:
+            return
+        await self.client.publish(value)
+        self._sent = value
+
+    async def async_confirm(self, value):
+        await self.client.publish(value)
+        self._pending = value
+        if await self.client.publish(value):
+            self._confirmed = value
 '''
-PLANT = '''
+PLANTS: dict[str, str] = {
+    "discarded-save-held": '''
+
 async def persist_bad(coord, data, now):
     await save_held(coord, "k", lambda: coord.store.async_save(data))
     _SAVED[coord] = now
-'''
+''',
+    "mutate-before-send-guard": '''
+
+async def async_guard_bad(self, value):
+    if self._sent == value:
+        return
+    self._sent = value
+    await self.client.publish(value)
+''',
+    "mutate-before-send-gated": '''
+
+async def async_gated_bad(self, value):
+    self._pending = value
+    if await self.client.publish(value):
+        self._confirmed = value
+''',
+}
 
 
 def main(argv: list[str]) -> int:
@@ -153,7 +185,13 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-record-before-send"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="record-before-send-"))
-        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        plant = ""
+        if "--perturb" in argv:
+            shape = "".join(argv[argv.index("--perturb") + 1:][:1])
+            if shape not in PLANTS:
+                raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
+            plant = PLANTS[shape]
+        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")

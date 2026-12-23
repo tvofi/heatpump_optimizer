@@ -10,7 +10,7 @@ Detects four static order-coupling shapes in custom_components/heatpump_optimize
     module dict after creation when the spawned coroutine pops that dict in finally.
 
 Usage:
-  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py [--pkg DIR] [--null | --perturb | --controls]
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py [--pkg DIR] [--null | --perturb SHAPE | --controls]
 """
 from __future__ import annotations
 
@@ -113,15 +113,6 @@ def _scan_unrestored_save(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunct
                         for attr in _written_self_attrs(tst):
                             if attr in try_saved:
                                 try_over[attr] = tst.lineno
-                    if isinstance(tst, ast.If) and try_over:
-                        for br in (tst.body, tst.orelse):
-                            if any(isinstance(x, ast.Return) for x in br):
-                                for attr, oline in sorted(try_over.items()):
-                                    if attr not in seen and not _restores_attr(br, attr):
-                                        seen.add(attr)
-                                        seams.append(
-                                            f"{rel}:{oline} {q} unrestored-save self.{attr} (early return :{tst.lineno})"
-                                        )
                 for h in st.handlers:
                     for attr, oline in sorted(try_over.items()):
                         if attr not in seen and not _restores_attr(h.body, attr):
@@ -169,17 +160,17 @@ def _scan_cancel_no_await(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunct
     if not fn.name.startswith("async_shutdown"):
         return []
     seams: list[str] = []
-    awaited: set[str] = set()
+    awaited: dict[str, int] = {}  # name -> the last line that awaits it
     for n in ast.walk(fn):
         if isinstance(n, ast.Await):
             for sub in ast.walk(n.value):
                 if isinstance(sub, ast.Name):
-                    awaited.add(sub.id)
+                    awaited[sub.id] = max(n.lineno, awaited.get(sub.id, 0))
     for n in ast.walk(fn):
         if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                 and n.func.attr == "cancel" and isinstance(n.func.value, ast.Name)):
             var = n.func.value.id
-            if var not in awaited:
+            if awaited.get(var, 0) < n.lineno:
                 seams.append(f"{rel}:{n.lineno} {q} cancel-no-await {var}.cancel()")
     return seams
 
@@ -207,7 +198,7 @@ def _scan_eager_task_register(rel: str, tree: ast.AST) -> list[str]:
                                     and isinstance(c.func.value, ast.Name) and c.func.value.id in mod_dicts):
                                 popped.add(c.func.value.id)
             if popped:
-                finally_pops[n.name] = popped
+                finally_pops.setdefault(n.name, set()).update(popped)  # namesakes share the entry
     seams: list[str] = []
     for fn in ast.walk(tree):
         if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -274,19 +265,137 @@ class Solver:
         except Exception:
             self._state = kept
             return -1
-'''
-PLANT = '''
-    def _co_optimize_bad(self, x):
+
+    def _peek(self, x):
         kept = self._state
-        try:
-            self._state = x
-            if x == 0:
-                return 0
-            return 1
-        except Exception:
+        self._state = x
+        if x == 0:
             self._state = kept
-            return -1
+            return 0
+        self._state = kept
+        return 1
+
+    async def async_shutdown(self):
+        task = self._task
+        task.cancel()
+        await task
+
+
+async def async_unload_entry(coord):
+    await coord.async_shutdown()
+    await coord.store.async_flush()
+
+
+_TASKS = {}
+
+
+async def _job(key):
+    try:
+        await work()
+    finally:
+        note(key)
+
+
+def start(hass, key):
+    task = hass.async_create_background_task(hass, _job(key), "job")
+    _TASKS[key] = task
+    task.add_done_callback(lambda _: _TASKS.pop(key, None))
 '''
+PLANTS: dict[str, str] = {
+    "unrestored-save-return-in-try": '''
+
+def in_try_bad(self, x):
+    kept = self._state
+    try:
+        self._state = x
+        if x == 0:
+            return 0
+        return 1
+    except Exception:
+        self._state = kept
+        return -1
+''',
+    "unrestored-save-return": '''
+
+def return_bad(self, x):
+    kept = self._state
+    self._state = x
+    if x == 0:
+        return 0
+    self._state = kept
+    return 1
+''',
+    "unrestored-save-except": '''
+
+def except_bad(self, x):
+    kept = self._state
+    try:
+        self._state = x
+        run(x)
+        self._state = kept
+    except Exception:
+        return -1
+''',
+    "unload-order": '''
+
+async def async_unload_bad(coord):
+    await coord.store.async_flush()
+    await coord.async_shutdown()
+''',
+    "cancel-no-await": '''
+
+async def async_shutdown_bad(self):
+    pending = self._pending
+    pending.cancel()
+''',
+    "await-before-cancel": '''
+
+async def async_shutdown_late(self):
+    pending = self._pending
+    await poke(pending)
+    pending.cancel()
+''',
+    "eager-task-register": '''
+
+_BAD_TASKS = {}
+
+
+async def _bad_job(key):
+    try:
+        await work()
+    finally:
+        _BAD_TASKS.pop(key, None)
+
+
+def start_bad(hass, key):
+    task = hass.async_create_background_task(hass, _bad_job(key), "bad")
+    _BAD_TASKS[key] = task
+''',
+    "eager-task-namesake": '''
+
+_BAD_TASKS = {}
+_BAD_OTHER = {}
+
+
+class BadA:
+    async def _bad_job(self, key):
+        try:
+            await work()
+        finally:
+            _BAD_TASKS.pop(key, None)
+
+    def start(self, hass, key):
+        task = hass.async_create_background_task(hass, self._bad_job(key), "bad")
+        _BAD_TASKS[key] = task
+
+
+class BadB:
+    async def _bad_job(self, key):
+        try:
+            await work()
+        finally:
+            _BAD_OTHER.pop(key, None)
+''',}
 
 
 def main(argv: list[str]) -> int:
@@ -296,7 +405,13 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-order-coupling"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="order-coupling-"))
-        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        plant = ""
+        if "--perturb" in argv:
+            shape = "".join(argv[argv.index("--perturb") + 1:][:1])
+            if shape not in PLANTS:
+                raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
+            plant = PLANTS[shape]
+        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
