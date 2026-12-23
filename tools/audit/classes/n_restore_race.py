@@ -13,7 +13,7 @@ Detects four static restore-race shapes in custom_components/heatpump_optimizer:
     state without an enclosing async with lock.
 
 Usage:
-  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py [--pkg DIR] [--null | --perturb | --controls]
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py [--pkg DIR] [--null | --perturb SHAPE | --controls]
 """
 from __future__ import annotations
 
@@ -153,16 +153,68 @@ def _store(coord):
     return s
 
 class Coord:
+    def __init__(self, hass):
+        self._store = QuarantiningStore(hass, 1, "k")
+
     async def _async_load_thing(self):
         raw = await self._store.async_load()
         if self._entry_released:
             return
         self._thing = raw
+
+    async def _async_load_ledger(self):
+        raw = await self._store.async_load()
+        if self._entry_released:
+            return
+        self.on_ledger_loaded(raw)
+
+    async def async_tidy(self):
+        async with self._lock:
+            raw = await self._store.async_load()
+            await self._store.async_save(raw)
+
+    async def async_note_thing(self, value):
+        async with self._lock:
+            await self._load()
+            self._seen = value
 '''
-PLANT = '''
+PLANTS: dict[str, str] = {
+    "per-call-store-return": '''
+
 def _bad_store(coord):
     return QuarantiningStore(coord.hass, 1, "k2")
-'''
+''',
+    "per-call-store-local": '''
+
+def _bad_local(coord):
+    s = QuarantiningStore(coord.hass, 1, "k3")
+    return s
+''',
+    "load-no-release-guard-assign": '''
+
+async def _async_load_bad(self):
+    raw = await self._store.async_load()
+    self._thing = raw
+''',
+    "load-no-release-guard-callback": '''
+
+async def _async_load_bad_ledger(self):
+    raw = await self._store.async_load()
+    self.on_ledger_loaded(raw)
+''',
+    "load-then-cleanup-save": '''
+
+async def async_tidy_bad(self):
+    raw = await self._store.async_load()
+    await self._store.async_save(raw)
+''',
+    "unlocked-load-assign": '''
+
+async def async_note_bad(self, value):
+    await self._load()
+    self._seen = value
+''',
+}
 
 
 def main(argv: list[str]) -> int:
@@ -172,7 +224,13 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-restore-race"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="restore-race-"))
-        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        plant = ""
+        if "--perturb" in argv:
+            shape = "".join(argv[argv.index("--perturb") + 1:][:1])
+            if shape not in PLANTS:
+                raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
+            plant = PLANTS[shape]
+        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
