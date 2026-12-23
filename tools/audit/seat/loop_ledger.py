@@ -2,14 +2,20 @@
 """The loop ledger: the convergence record's reads, per round and per week.
 
     python3 -I loop_ledger.py [--repo DIR] [--roster-ref REF] [--runs DIR]
-    python3 -I loop_ledger.py --dir DIR [--runs DIR]
+                              [--require-recorded [--round N]]
+    python3 -I loop_ledger.py --dir DIR [--runs DIR] [--require-recorded [--round N]]
     python3 -I loop_ledger.py --self-test
 
-Report-only (R11-PRE-ROUND-METRICS part 2; decision 0018 sections 2 and 4;
-process cards P7 and L1). It reads the convergence fields `roster_edit.py
+Report-only unless `--require-recorded` is passed (R11-PRE-ROUND-METRICS part 2;
+E12-N-CONVERGENCE-FIELDS; decision 0018 sections 2 and 4; process cards P7 and L1).
+It reads the convergence fields `roster_edit.py
 set-field` writes (roster_lib.CONVERGENCE_FIELDS, each validated by
 roster_lib.convergence_why) from every `wave-r<N>-groups.json` roster: at
 `--roster-ref` (default roster_lib.reader_ref's answer) or in `--dir`.
+With `--require-recorded`, it exits 2 and prints one `loop_ledger: REFUSED`
+line per unrecorded owing group (never truncated; naming the `roster_edit.py
+set-field` repair) or when no target roster is loaded; `--round N` narrows the
+refusal check to round N while `names` still spans all loaded rosters.
 
 WHICH GROUPS OWE WHICH FIELDS (`owed`):
   an escape (`is_escape`: source outside, or a hotfix or bug group whose files
@@ -141,6 +147,17 @@ def _gap(groups: list, fields, names) -> list:
     return [g["group"] for g in groups if not roster_lib.recorded(g, fields, names)]
 
 
+def unrecorded(groups: list, names, root=None) -> list[tuple[str, tuple[str, ...]]]:
+    """(group name, missing or inadmissible owed fields) for each owing group not wholly recorded."""
+    out = []
+    for g in groups:
+        want = owed(g)
+        bad = tuple(f for f in want if not roster_lib.recorded(g, (f,), names, root))
+        if bad:
+            out.append((g["group"], bad))
+    return out
+
+
 def _unread(what: str, gap: list, n: int) -> str:
     shown = ", ".join(gap[:SHOWN]) + (" ..." if len(gap) > SHOWN else "")
     return f"{what} unread ({len(gap)} of {n} owing groups unrecorded: {shown})"
@@ -189,7 +206,7 @@ def reads(groups: list, every: list) -> list[str]:
         out.append(f"injected {c['merged']} (external {c['external']}, original {c['original']}; "
                    "per production merge: round_metrics.py's denominator)")
     owing = [g for g in groups if owed(g)]
-    gap = [g["group"] for g in owing if not roster_lib.recorded(g, owed(g), names)]
+    gap = [name for name, _ in unrecorded(owing, names)]
     if gap:
         out.append(_unread("refix", gap, len(owing)))
     else:
@@ -272,6 +289,22 @@ def report(rosters: list, when: dict | None) -> list[str]:
         out.append(f"week {wk}")
         out += ["  " + ln for ln in reads(weeks[wk], every)]
     return out
+
+
+def close_refusal(rosters: list, only_round: int | None = None, root=None) -> list[str]:
+    """Refusal lines while any target roster holds an unrecorded owing group (or none is loaded)."""
+    if not rosters:
+        return ["loop_ledger: REFUSED no wave-r<N>-groups.json roster"]
+    targets = [r for r in rosters if only_round is None or r[0] == only_round]
+    if not targets:
+        return [f"loop_ledger: REFUSED no wave-r{only_round}-groups.json roster"]
+    names = {g["group"] for _, _, ro in rosters for g in roster_lib.groups_of(ro).values()}
+    return [
+        f"loop_ledger: REFUSED round {n} ({path}) {name} unrecorded: {', '.join(bad)} "
+        f"(repair: roster_edit.py set-field {name} <field> <value>)"
+        for n, path, ro in targets
+        for name, bad in unrecorded(list(roster_lib.groups_of(ro).values()), names, root)
+    ]
 
 
 # ------------------------------------------------------------------ gate reds
@@ -433,16 +466,28 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--roster-ref")
     ap.add_argument("--dir")
     ap.add_argument("--runs")
+    ap.add_argument("--round", type=int,
+                    help="with --require-recorded, check only round N's roster (names span all loaded rosters)")
+    ap.add_argument("--require-recorded", action="store_true",
+                    help="exit 2 refusing while any owing group is unrecorded (or no roster is loaded)")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--no-mutants", action="store_true", help=argparse.SUPPRESS)  # a mutant copy runs the checks alone
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test(not a.no_mutants)
+    if a.round is not None and not a.require_recorded:
+        ap.error("--round requires --require-recorded")
+    if a.round is not None and a.round < 1:
+        ap.error("--round must be >= 1")
     if a.dir:
-        lines = report(load_dir(Path(a.dir)), None)
+        rosters, when = load_dir(Path(a.dir)), None
     else:
-        lines = report(*load_ref(a.repo, roster_lib.reader_ref(a.repo, a.roster_ref)))
-    print("\n".join(lines + red_lines(Path(a.runs) if a.runs else None, git_subject(a.repo))))
+        rosters, when = load_ref(a.repo, roster_lib.reader_ref(a.repo, a.roster_ref))
+    lines = report(rosters, when) + red_lines(Path(a.runs) if a.runs else None, git_subject(a.repo))
+    if a.require_recorded and (refusals := close_refusal(rosters, a.round)):
+        print("\n".join(lines + refusals))
+        return 2
+    print("\n".join(lines))
     return 0
 
 
@@ -793,6 +838,27 @@ MUTANTS = {
     "own subject copy": ("topic_grammar.MERGE_SUBJECT.match(subject(",
                          're.compile(r"^Merge pull request #(\\d+) from [^/\\s]+/(\\S+)").match(subject(',
                          "reds: the merge-subject grammar is topic_grammar's"),
+    "unrecorded recorded check": ("bad = tuple(f for f in want if not roster_lib.recorded(g, (f,), names, root))",
+                                  "bad = tuple()",
+                                  "unrecorded: clean roster is empty; dropped fields are named per group"),
+    "close_refusal empty rosters": ('    if not rosters:\n        return ["loop_ledger: REFUSED no wave-r<N>-groups.json roster"]\n',
+                                    '    if False:\n        return ["loop_ledger: REFUSED no wave-r<N>-groups.json roster"]\n',
+                                    "close_refusal: empty roster list and missing --round refuse"),
+    "close_refusal round filter": ("targets = [r for r in rosters if only_round is None or r[0] == only_round]",
+                                   "targets = list(rosters)",
+                                   "close_refusal: --round filters target rosters while resolving cross-round cause names"),
+    "close_refusal missing round": ("    if not targets:\n", "    if False:\n",
+                                    "close_refusal: empty roster list and missing --round refuse"),
+    "close_refusal cross-round names": ('names = {g["group"] for _, _, ro in rosters for g in roster_lib.groups_of(ro).values()}',
+                                        'names = {g["group"] for _, _, ro in targets for g in roster_lib.groups_of(ro).values()}',
+                                        "close_refusal: --round filters target rosters while resolving cross-round cause names"),
+    "main require_recorded exit": ("if a.require_recorded and (refusals := close_refusal(rosters, a.round)):",
+                                   "if False:",
+                                   "CLI --require-recorded: empty dir, unrecorded round, and missing round exit 2"),
+    "main round requires flag": ("if a.round is not None and not a.require_recorded:", "if False:",
+                                 "CLI --round without --require-recorded is refused"),
+    "main round positive": ("if a.round is not None and a.round < 1:", "if False:",
+                            "CLI --round < 1 is refused"),
 }
 _MUTANT_RUN = ("import runpy, sys; p, *dirs = sys.argv[1:]; sys.path[:0] = dirs; "
                "sys.argv = [p, '--self-test', '--no-mutants']; runpy.run_path(p, run_name='__main__')")
@@ -926,10 +992,89 @@ def self_test(mutants: bool = True) -> int:
         check("--dir has no history: its weeks are unread",
               report(load_dir(rdir), None)[-1].startswith("weeks unread"))
         _self_test_reds(check, Path(tmp), repo)
+        _self_test_close(check, Path(tmp))
     if mutants:
         _mutants(check)
     print(f"loop_ledger self-test: {len(fails)} failed")
     return 1 if fails else 0
+
+
+def _self_test_close(check, tmp: Path) -> None:
+    """`--require-recorded` and `--round`: close refuses on unrecorded owing groups or missing rosters."""
+    fx = _fixture()
+    names = {g["group"] for g in fx}
+    bad = [dict(g) for g in fx]
+    del bad[1]["owned_by"]
+    del bad[2]["cm_kind"]
+    check("unrecorded: clean roster is empty; dropped fields are named per group",
+          unrecorded(fx, names) == []
+          and unrecorded(bad, names) == [("R9-HOTFIX-A", ("owned_by",)), ("R9-HOTFIX-M", ("cm_kind",))])
+    six = [{**fx[0], "group": f"R9-E{i}", "found_by": "bad"} for i in range(6)]
+    r_clean = [(9, "r9.json", {"groups": fx})]
+    r_six = [(10, "r10.json", {"groups": six})]
+    ref_six = close_refusal(r_six)
+    check("close_refusal: lists all six unrecorded groups without truncation and names repair",
+          len(ref_six) == 6
+          and all(f"R9-E{i} unrecorded: found_by" in ln and f"roster_edit.py set-field R9-E{i} " in ln
+                  for i, ln in enumerate(ref_six)))
+    check("close_refusal: empty roster list and missing --round refuse",
+          close_refusal([]) == ["loop_ledger: REFUSED no wave-r<N>-groups.json roster"]
+          and close_refusal(r_clean, 99) == ["loop_ledger: REFUSED no wave-r99-groups.json roster"])
+    cross = [(10, "r10.json", {"groups": [{**fx[0], "group": "R10-X", "caused_by": {"cause": "R9-OUT", "rca": fx[0]["rca"][0]}}]})]
+    check("close_refusal: --round filters target rosters while resolving cross-round cause names",
+          close_refusal(r_clean + r_six, 9) == []
+          and len(close_refusal(r_clean + r_six, 10)) == 6
+          and close_refusal(r_clean + cross, 10) == [])
+    d_empty = tmp / "close_empty"
+    d_empty.mkdir()
+    d_mixed = tmp / "close_mixed"
+    d_mixed.mkdir()
+    (d_mixed / "wave-r9-groups.json").write_text(json.dumps({"groups": fx}))
+    (d_mixed / "wave-r10-groups.json").write_text(json.dumps({"groups": bad}))
+    d_plain = tmp / "close_plain"
+    d_plain.mkdir()
+    (d_plain / "wave-r12-groups.json").write_text(json.dumps({"groups": [{"group": "R12-PLAIN"}]}))
+
+    def run_cli(*args):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            try:
+                rc = main(list(args))
+            except SystemExit as e:
+                rc = e.code
+        return rc, buf.getvalue()
+
+    rc_e, out_e = run_cli("--dir", str(d_empty), "--require-recorded")
+    rc_all, out_all = run_cli("--dir", str(d_mixed), "--require-recorded")
+    rc_r9, out_r9 = run_cli("--dir", str(d_mixed), "--require-recorded", "--round", "9")
+    rc_r10, out_r10 = run_cli("--dir", str(d_mixed), "--require-recorded", "--round", "10")
+    rc_r99, out_r99 = run_cli("--dir", str(d_mixed), "--require-recorded", "--round", "99")
+    rc_p, out_p = run_cli("--dir", str(d_plain), "--require-recorded")
+    rc_rep, _ = run_cli("--dir", str(d_mixed))
+    check("CLI --require-recorded: empty dir, unrecorded round, and missing round exit 2; clean and plain exit 0; report-only stays 0",
+          rc_e == 2 and "REFUSED no wave-r<N>-groups.json roster" in out_e
+          and rc_all == 2 and "R9-HOTFIX-A unrecorded: owned_by" in out_all and "R9-HOTFIX-M unrecorded: cm_kind" in out_all
+          and rc_r9 == 0 and "REFUSED" not in out_r9
+          and rc_r10 == 2 and "round 10" in out_r10 and "R9-HOTFIX-A unrecorded" in out_r10 and "R9-OUT" not in out_r10.split("REFUSED", 1)[1]
+          and rc_r99 == 2 and "REFUSED no wave-r99-groups.json roster" in out_r99
+          and rc_p == 0 and "REFUSED" not in out_p
+          and rc_rep == 0)
+
+    def run_err(*args):
+        err_buf = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err_buf):
+            try:
+                rc = main(list(args))
+            except SystemExit as e:
+                rc = e.code
+        return rc, err_buf.getvalue()
+
+    rc_norf, err_norf = run_err("--dir", str(d_mixed), "--round", "9")
+    check("CLI --round without --require-recorded is refused",
+          rc_norf == 2 and "--round requires --require-recorded" in err_norf)
+    rc_r0, err_r0 = run_err("--dir", str(d_mixed), "--require-recorded", "--round", "0")
+    check("CLI --round < 1 is refused",
+          rc_r0 == 2 and "--round must be >= 1" in err_r0)
 
 
 if __name__ == "__main__":

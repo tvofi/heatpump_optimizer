@@ -1,5 +1,5 @@
-"""The one reader of a `git diff -U0` text's head-side hunk grammar, shared by d12_reach.py and
-lang_subsets.py (agreement.mjs's discovery arm refuses the grammar written twice).
+"""The one reader of a `git diff -U0` text's head-side hunk grammar, shared by tools/pr/lang_subsets.py
+and dev/audit/rca/r11-class-open-axis/d12_reach.py (agreement.mjs refuses the grammar written twice).
 
 `added_lines(diff, mark_deletions)` -> {head path: set of head line numbers a hunk adds}. A hunk
 header `@@ -a,b +c,d @@` adds lines c..c+d-1 (d absent means 1). A pure deletion (d == 0) adds
