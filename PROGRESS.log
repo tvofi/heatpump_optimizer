@@ -7,3 +7,4 @@
 1798068943 HB alive
 1798069121 CKPT features green, doc_claims the one disclosed red, entities finishing snapshot 208b63e23955
 1798069547 HB alive
+1798069867 DONE DONE aa80da2595a92df42adef278f99628e3637af9d7 on handoff/r12-merge-4809: main 47d1ccda4e merged, no hand-resolved hunk. BODY NOT PUBLISHED: body_push REFUSED REVIEW-PACKET (own-pr ambiguous: #4878 and #4809 heads are both ancestors); kept at handoff-wip/r12-merge-4809-body de12e39c3f. Clears when #4878 merges. Known reds: doc_claims (one comment, clears with #4888), budget-raise-gate (features_frozen_budgets spans id).
