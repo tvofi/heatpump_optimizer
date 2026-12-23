@@ -373,9 +373,9 @@ ATTRIBUTION = (
      r"^[ \t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity"
      r"|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \t]*:"),
     ("co-author-trailer",
-     r"^[ \t]*Co-Authored-By[ \t]*:[ \t]*(?:"
-     + r"(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
-     + r"|" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
+     r"^[ \t]*Co-Authored-By[ \t]*:(?:"
+     + r"[ \t]*(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
+     + r"|[ \t]*" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
      + r"|[^\r\n\u2028\u2029]*" + _TOOL_EMAIL
      + r")"),
     ("generated-footer",
@@ -1143,6 +1143,32 @@ def self_test() -> int:
        and attribution("body\n\n" + gen_by + "python3 tools/audit/seat/state_docs.py --roster-ref") == [])
     ok("a trailer split across CR never borrows a tool email from the next line",
        attribution(coauth + " Alice <alice@example.com>\rcursoragent@cursor.com") == [])
+    import signal as _signal
+    import time as _time
+    redos_bad = []
+    for label, ws, suf in (("spaces", " ", ""), ("tabs", "\t", ""), ("spaces+email", " ", "a@b.com")):
+        sample = coauth + ws * 20000 + suf
+        has_alrm = hasattr(_signal, "SIGALRM")
+        prev_h = _signal.getsignal(_signal.SIGALRM) if has_alrm else None
+        if has_alrm:
+            def _redos_alarm(_s: int, _f: object) -> None:
+                raise TimeoutError("timed out")
+            _signal.signal(_signal.SIGALRM, _redos_alarm)
+            _signal.setitimer(_signal.ITIMER_REAL, 5.0)
+        c0 = _time.process_time()
+        try:
+            got = attribution(sample)
+        except TimeoutError:
+            redos_bad.append((label, "timeout"))
+        else:
+            cpu_s = _time.process_time() - c0
+            if got != [] or cpu_s >= 1.0:
+                redos_bad.append((label, got, round(cpu_s, 3)))
+        finally:
+            if has_alrm:
+                _signal.setitimer(_signal.ITIMER_REAL, 0.0)
+                _signal.signal(_signal.SIGALRM, prev_h)
+    ok("co-author-trailer stays linear on 20000 whitespace chars after colon (no ReDoS)", not redos_bad, str(redos_bad))
     ok("the guard refuses a Cursor co-author trailer and session link in a message and body (P805)",
        refusal("fix/x", (("the message", "fix: x\n\n" + coauth.lower() + " Cursor <cursoragent@cursor.com>"),), fid)
        == "co-author-trailer in the message"

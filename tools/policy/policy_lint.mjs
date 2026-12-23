@@ -4282,6 +4282,25 @@ function assertAcceptance(derived) {
         return 1
       }
     }
+    const redosProbe = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e',
+        'const { attributionClasses } = await import(process.argv[1])\n' +
+        'const p = "Co-Authored-" + "By:"\n' +
+        'for (const [label, ws, suf] of [["spaces"," ",""],["tabs","\\t",""],["spaces+email"," ","a@b.com"]]) {\n' +
+        '  const t0 = performance.now()\n' +
+        '  const got = attributionClasses(p + ws.repeat(20000) + suf)\n' +
+        '  const ms = performance.now() - t0\n' +
+        '  if (got.length || ms >= 1000) { console.error(label, got, ms.toFixed(1)); process.exit(1) }\n' +
+        '}\n',
+        import.meta.url],
+      { timeout: 3000, encoding: 'utf8' },
+    )
+    if (redosProbe.error || redosProbe.status !== 0) {
+      const why = redosProbe.error ? redosProbe.error.code || redosProbe.error.message : (redosProbe.stderr || '').trim()
+      console.log(`\nFIXTURE VACUOUS: co-author-trailer ReDoS guard failed (${why})`)
+      return 1
+    }
   }
 
   // The raise-justification arm (Triage P-F): each body under prepr/raise/ is
@@ -7455,9 +7474,9 @@ const ATTRIBUTION = [
     '^[ \\t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity' +
     '|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \\t]*:', 'im')],
   ['co-author-trailer', new RegExp(
-    '^[ \\t]*Co-Authored-By[ \\t]*:[ \\t]*(?:' +
-    '(?:' + ATTRIB_TOOL_NAME + '|' + ATTRIB_TOOL_BOT_NAME + ')(?![A-Za-z0-9_])' +
-    '|' + ATTRIB_AMBIG_TOOL + '(?=[ \\t]*(?:\\[bot\\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))' +
+    '^[ \\t]*Co-Authored-By[ \\t]*:(?:' +
+    '[ \\t]*(?:' + ATTRIB_TOOL_NAME + '|' + ATTRIB_TOOL_BOT_NAME + ')(?![A-Za-z0-9_])' +
+    '|[ \\t]*' + ATTRIB_AMBIG_TOOL + '(?=[ \\t]*(?:\\[bot\\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))' +
     '|[^\\r\\n\\u2028\\u2029]*' + ATTRIB_TOOL_EMAIL +
     ')', 'im')],
   ['generated-footer', new RegExp(
