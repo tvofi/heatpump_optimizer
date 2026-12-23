@@ -2859,7 +2859,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "8dfa1a74cbf504abb586ed1ff5d6b3becae65c4b",
+    "commit": "98ddf60ec422eb7100d02fcce94e377e9789df4d",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -6035,7 +6035,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "fb81648875f10a7467bd0224c4ae4bb8230d06a7",
+    "commit": "9bfc028271c739cdf97a50d877bfb152881ce754",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
