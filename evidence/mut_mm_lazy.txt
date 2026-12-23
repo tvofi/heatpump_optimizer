@@ -1,6 +1,0 @@
-mutant_run: per-mutant timeout 150s (given)
-SURVIVED NULL
-SURVIVED bad_chunk_none
-SURVIVED exhausted_pages
-KILLED cli_out_empty
-rc=0

@@ -1,1 +1,0 @@
-[{"name": "ts_linux_exit_deleted", "file": ".github/workflows/tests.yml", "old": "refusing $(uname -s)\"\n            exit 1\n", "new": "refusing $(uname -s)\"\n"}, {"name": "ts_empty_exit_deleted", "file": ".github/workflows/tests.yml", "old": "refusing vacuous derivation\"\n              exit 1\n", "new": "refusing vacuous derivation\"\n"}]

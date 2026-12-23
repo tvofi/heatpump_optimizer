@@ -1,6 +1,0 @@
-mutant_run: per-mutant timeout 150s (given)
-SURVIVED NULL
-KILLED ts_blank_accepted
-KILLED ts_exits_swapped_to_warn
-SURVIVED mm_existing_reads_other_input
-rc=0
