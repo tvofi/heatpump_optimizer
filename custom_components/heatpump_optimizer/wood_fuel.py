@@ -573,7 +573,8 @@ def build_wood_fuel_view(
         "sek_per_kwh": sek,
         "type": wtype if wtype in WOOD_KWH_M3 else None,
         "packing": packing if packing in WOOD_KWH_M3["birch"] else None,
-        "efficiency": eff,
+        # The furnace a wood type prices; an install with none publishes none, not a default.
+        "efficiency": eff if wtype in WOOD_KWH_M3 else None,
         "price_sek_m3": price,
         "cheaper_hour_count": count,
         "slots": slots,

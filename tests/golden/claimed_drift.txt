@@ -857,3 +857,9 @@
 # four coordinator captures (coord_grid_fee, coord_minimal,
 # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
 # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
+
+# R12-SEAM-entry-config (#4505): price_source, tibber_token and weather_entity
+# leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+# entities page, bare and seeded, the seeded weather_entity, and their entries in
+# find_setting's option list. Every other fixture is byte-identical to main.
+config_flow  # #4505: price_source, tibber_token and weather_entity leave the options page

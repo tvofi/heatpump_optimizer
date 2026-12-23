@@ -3876,6 +3876,14 @@ R.check(
     str(_ec_wd_bad),
 )
 
+_ec_view = {name: _ec_wf.build_wood_fuel_view(cfg, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["efficiency"]
+            for name, cfg in {"no wood": {}, "a wood type, efficiency unset": {_in_const.CONF_WOOD_TYPE: "birch"},
+                              "a wood type, 60": {_in_const.CONF_WOOD_TYPE: "birch", _in_const.CONF_WOOD_FURNACE_EFFICIENCY: 60.0}}.items()}
+R.check(
+    "the wood view publishes the efficiency it prices, and none on an install with no wood type (#4710)",
+    _ec_view == {"no wood": None, "a wood type, efficiency unset": 75.0, "a wood type, 60": 60.0},
+    str(_ec_view),
+)
 _ec_choices = {k: v for k, v in vars(EntryConfig.from_mapping({})).items() if k in (
     "pump_duty_mode", "scenario_source", "room_source_a_kind", "room_source_b_zone")}
 _ec_choice_bad = [(k, probe) for k, default in _ec_choices.items() for probe in (["x", 1], {"d": 1}, "garbage", 7, None)
