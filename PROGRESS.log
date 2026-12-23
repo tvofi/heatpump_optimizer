@@ -6,3 +6,4 @@
 1798068426 HB alive
 1798068578 CKPT second regression found: unvalved+dhw 2-3 kW derate 0.2 ships 0 kWh; diagnosing snapshot 3439aa7e2283
 1798068910 CKPT FOUND beyond the brief: with a derate, 8 of 42 ordinary DHW houses ship 0 kWh space heat as optimal (base 0 of 42): the arm ranking charges the heated plan the level shortfall the planner never saw. Repairing in the ranking snapshot 9d3c5ea16e70
+1798069030 HB alive
