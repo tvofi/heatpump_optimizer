@@ -12,17 +12,28 @@ Functions that also call a :data:`STEP_CALLS` lookup are printed with step_keyed
 
 A call joins the definitions the tree shows it reaches: ``self.x`` the class, its package bases
 and every override; ``self._attr.x`` the class each assignment of the attribute builds; a plain or
-module-qualified name its definition or import. A call the tree does not decide joins every
-function of that bare name. A name is undecided once anything but a plain ``def``, import or
-``self.x = C()`` binds it: a class body, a store from outside or by name, a rebinding, a decorator,
-a factory whose returns do not build the class, a class whose bases are not decided. SHAPES plants
-one stale write per such binding.
+module-qualified name its definition or import; a ``logging.getLogger(...)`` object none. A call the
+tree does not decide joins every function of that bare name. A name is undecided once anything but a
+plain ``def``, import or ``self.x = C()`` binds it: a class body, a store from outside or by name, a
+rebinding, a type parameter, a decorator the package binds itself or that PLAIN_DECORATORS does not
+name, a factory whose returns do not build the class, a class whose bases are not decided, or one
+that is decorated, has a metaclass, or defines ``__new__``, ``__class_getitem__`` or one of HOOKS.
+A store by name (``setattr``, an object's ``__dict__``, ``vars``, ``globals``, ``locals``, a class
+built by ``type``, ``new_class`` or from a tuple of bases) opens every string and keyword of the
+function it is in, of the statement of a caller and the locals that statement reads, of a function
+the ``__dict__`` is handed to that writes into a mapping, of a caller the ``__dict__`` is returned
+to, and of the module or class constants any of those reads. SHAPES plants one stale write per such
+binding.
 
 Residue, not followed:
-- a function reached under a name other than its own: a callback handed over as a value, an alias;
-- a store by a name assembled at run time, read from data, or relayed through more than one call;
-- a module or outside object patched through something other than a name its module binds, and a
-  submodule whose name the package ``__init__`` binds to something else;
+- a function reached under a name other than its own, ``setattr`` and a class included: handed over
+  as a value, aliased, or run by an operator or a protocol rather than a call;
+- a store by a name none of the places above holds: assembled or computed at run time, read from
+  data, kept on an object, relayed through more than one call, or in code run from a string;
+- a module or outside object patched, or handed package code to give back, through something other
+  than a name its module binds, and a submodule whose name the package ``__init__`` binds to
+  something else;
+- a method whose ``self`` is not an instance of its class, as an unbound call or a decorator can pass;
 - a getter an undecided join makes a writer: it is listed itself, and its callers are not.
 
 Usage:  python3 n_stale_step_actuation.py [ROOT]   (default custom_components/heatpump_optimizer)
@@ -68,8 +79,15 @@ def _name(f):
 
 FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 PLAIN_DECORATORS = {"staticmethod", "classmethod", "abstractmethod", "override", "overload", "callback"}  # the name stays the def
+PLAIN_CLASS_DECORATORS = {"dataclass"}
 BY_NAME = {"setattr", "__setattr__", "delattr", "__delattr__", "vars"}
-RETYPED = {"__class__", "__bases__", "__dict__"}  # a store of one retypes an object: nothing is decided then
+OWN_NAMES = {"globals", "locals", "vars"}  # called with no argument: the names of the module, or of the function
+HOOKS = {"__getattribute__", "__setattr__"}  # a class that defines one answers a read, or keeps a store, as it likes
+# a store of one from outside retypes an object: nothing is decided then
+RETYPED = {"__class__", "__bases__", "__dict__", "__new__", "__class_getitem__"} | HOOKS
+CONSTRUCTORS = {"__init__", "__new__", "__post_init__"}  # called under the class's name
+FILLERS = {"update", "setdefault", "setitem", "__setitem__", "__ior__", "ior"}  # what writes into a mapping by call
+OUTSIDE_FACTORIES = {"getLogger"}  # an outside call whose result is never a package module, class or object
 EXTERNAL = "external"  # a module, class or object the tree shows comes from outside the package
 
 
@@ -77,7 +95,8 @@ class Tree:
     """The package's definitions, and what a call names where the tree decides it.
 
     ``targets(call, ctx)`` is the set of functions a call can reach. ``None`` where the tree
-    does not decide it: the caller then joins by bare name, which can only over-report.
+    does not decide it: the caller then joins by bare name, which over-reports that function and can
+    hide the callers of a getter it makes a writer (the module's residue).
     """
 
     def __init__(self, root):
@@ -96,6 +115,11 @@ class Tree:
         for mod in self.mods:
             self._bind(mod)
         self._open_stored()
+        own = self.open | set(self.by_name).union(*(
+            {name for name, bound in self.names[mod].items() if bound != {(EXTERNAL,)}} | _stores(tree)
+            for mod, (_path, tree, _pkg) in self.mods.items()))
+        self.plain = frozenset(PLAIN_DECORATORS - own)  # a decorator the package binds itself may replace what it decorates
+        self.plain_class = PLAIN_CLASS_DECORATORS - own
         self.subs = {}
         for key in self.classes:
             for base in self._bases(key):
@@ -177,8 +201,12 @@ class Tree:
     def _open_stored(self):
         """The names stored where ``_self_stores`` does not read the value. ``open`` holds attribute names, ``rebound``
         the names of a module or of an object it binds. Code that stores by name (``setattr``, ``__dict__``) opens its
-        strings and keywords, those of a constant it reads and those its callers pass."""
-        units, consts = [], {}
+        strings and keywords, those of a call to it with the locals the call reads, those of a function it hands the
+        ``__dict__`` to, those of a caller it returns the ``__dict__`` to, and those of a constant any of these reads."""
+        units, consts, made = [], {}, {}  # made: the class names a constructor is called under, its heirs' included
+        for cls in [n for _path, tree, _pkg in self.mods.values() for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
+            for base in cls.bases:
+                made.setdefault(_name(base.value if isinstance(base, ast.Subscript) else base), set()).add(cls.name)
         for mod, (_path, tree, _pkg) in self.mods.items():
             for node in ast.walk(tree):
                 if isinstance(node, ast.Global):
@@ -189,24 +217,50 @@ class Tree:
                         self.rebound.add(node.attr)
             todo = [tree]
             while todo:
-                for child in todo.pop().body:
-                    todo.append(child) if isinstance(child, ast.ClassDef) else units.append((mod, child))
-                    if isinstance(child, (ast.Assign, ast.AnnAssign)):
-                        for name in _stores(child):
-                            consts.setdefault(name, []).append(child)
-        callers = {}
-        for _mod, unit in units:
-            for n in ast.walk(unit):
-                if isinstance(n, ast.Call):
-                    callers.setdefault(_name(n.func), []).append(n)
-        for mod, unit in units:
+                top = todo.pop()
+                for child in top.body:
+                    if isinstance(child, ast.ClassDef):
+                        todo.append(child)
+                        continue
+                    called_as = set()
+                    if isinstance(child, FUNCS):
+                        called_as = {child.name}
+                        if top is not tree and child.name in CONSTRUCTORS:
+                            called_as |= {"cls", top.name}
+                            while more := {h for name in called_as for h in made.get(name, ())} - called_as:
+                                called_as |= more
+                    else:
+                        own = {n for c in ast.walk(child) if isinstance(c, ast.comprehension) for t in ast.walk(c.target) for n in _bind_of(t)}
+                        for name in _stores(child) - own:
+                            consts.setdefault(name, []).append((mod, child))
+                    units.append((mod, child, called_as))
+        callers, known = {}, {}
+        for mod, unit, called_as in units:
+            for name in called_as:
+                known.setdefault(name, []).append((mod, unit))
+            for name in _called(unit):
+                callers.setdefault(name, []).append((mod, unit))
+        for mod, unit, called_as in units:
             into = _stored_into(unit)
             if into:
-                read = [c for name in {_name(n) for n in ast.walk(unit)} for c in consts.get(name, ())]
-                named = _strings([unit, *read, *(callers.get(unit.name, ()) if isinstance(unit, FUNCS) else ())])
+                calls = [u for name in called_as for u in callers.get(name, ())]
+                near = [(mod, unit), *(u for name in _handed(unit) for u in known.get(name, ()) if _fills(u[1]))]
+                near += calls if _returns_dict(unit) else [(home, n) for home, u in calls for n in _sites(u, called_as)]
+                read = [c for home, n in near for name in _names(n) for c in (*consts.get(name, ()), *self._constant(home, name, consts))]
+                for home, node in read:  # grows: a constant may name another, in its own module
+                    value = node.value if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value else node
+                    for sub in () if any(isinstance(n, (ast.Call, ast.comprehension)) for n in ast.walk(value)) else ast.walk(value):
+                        more = self._constant(home, sub.id, consts) if isinstance(sub, ast.Name) else consts.get(_name(sub), ())
+                        read.extend(c for c in more if c not in read)
+                named = _strings([n for _home, n in (*near, *read)])
                 self.open |= named
                 if any(n is None or self._module_wide(n, mod) for n in into):
                     self.rebound |= named
+
+    def _constant(self, mod, name, consts, depth=0):
+        """The statements that bind ``name`` in ``mod``, through its imports."""
+        far = [b for b in self.names.get(mod, {}).get(name, ()) if b[0] == "name" and depth <= 8]
+        return [c for c in consts.get(name, ()) if c[0] == mod] + [c for b in far for c in self._constant(b[1], b[2], consts, depth + 1)]
 
     @staticmethod
     def _calls(value, names):
@@ -250,8 +304,9 @@ class Tree:
                 expr = ast.parse(expr.value, mode="eval").body
             except SyntaxError:
                 return None
-        if isinstance(expr, ast.Subscript):  # Store[dict[str, Any]]
-            return self.class_of(expr.value, mod)
+        if isinstance(expr, ast.Subscript):  # Store[dict[str, Any]], unless a class of the package answers the subscript
+            got = self.class_of(expr.value, mod)
+            return None if got != EXTERNAL and any("__class_getitem__" in _binds(c["node"]) for c in self.classes.values()) else got
         got = None
         if isinstance(expr, ast.Name):
             got = self.lookup(mod, expr.id)
@@ -290,11 +345,17 @@ class Tree:
     def method(self, key, name):
         """The definitions ``name`` reaches on an instance of ``key`` or a subclass, ``None`` if undecided."""
         lines = {c for k in (key, *self.heirs(key)) for c in self.family(k)}
-        if name in self.open or any(name in self.classes[c]["attrs"] or name in _class_names(self.classes[c]["node"]) for c in lines):
+        if name in self.open or any(name in self.classes[c]["attrs"] or self._reshaped(c, name) for c in lines):
             return None  # an attribute may shadow the method, or the body binds the name without a plain def
         hits = [r for c in lines for r in self.classes[c]["methods"].get(name, ())]
         own = any(name in self.classes[c]["methods"] for c in self.family(key))
         return hits if own else None
+
+    def _reshaped(self, key, name):
+        """Whether a class may give ``name`` another value than a plain ``def`` or a method's store shows."""
+        node = self.classes[key]["node"]
+        return (name in _class_names(node, self.plain) or bool(HOOKS & _binds(node)) or bool(node.keywords)
+                or any(_name(d.func if isinstance(d, ast.Call) else d) not in self.plain_class for d in node.decorator_list))
 
     def built(self, value, mod):
         """The package class ``value`` builds: ``C(...)``, or ``C.make(...)`` whose every return builds one."""
@@ -311,10 +372,8 @@ class Tree:
         return None
 
     def _plain(self, key):
-        """Whether calling a class builds an instance of it: no ``__new__``, metaclass or replacing decorator."""
-        return all(not self.classes[c]["node"].keywords and "__new__" not in self.classes[c]["methods"]
-                   and all(_name(d.func if isinstance(d, ast.Call) else d) == "dataclass"
-                           for d in self.classes[c]["node"].decorator_list) for c in self.family(key))
+        """Whether calling a class builds an instance of it: no ``__new__``. ``method`` refuses a metaclass or a decorator."""
+        return not any("__new__" in _binds(self.classes[c]["node"]) for c in self.family(key))
 
     def _returned(self, rec, owner):
         """The class a factory's returns build, read from its body: an annotation may name a protocol."""
@@ -340,7 +399,7 @@ class Tree:
             return None
         found = set()
         for c in {c for k in (key, *self.heirs(key)) for c in self.family(k)}:
-            if attr in self.classes[c]["methods"] or attr in _class_names(self.classes[c]["node"]):
+            if attr in self.classes[c]["methods"] or self._reshaped(c, attr):
                 return None
             for value in self.classes[c]["attrs"].get(attr, ()):
                 if isinstance(value, ast.Constant) and value.value is None:
@@ -396,14 +455,24 @@ class Tree:
         if got == (EXTERNAL,):
             return []
         hits = self.defs.get((got[1], got[2])) if got and got[0] == "def" else None
-        return hits if all(_plain_def(r["node"]) for r in hits or ()) else None
+        return hits if all(_plain_def(r["node"], self.plain) for r in hits or ()) else None
 
     def _outside(self, value, mod):
-        """A module-level object an outside call builds from no package object (``logging.getLogger(__name__)``)."""
-        return (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
-                and isinstance(value.func.value, ast.Name) and self.lookup(mod, value.func.value.id) == (EXTERNAL,)
-                and all((isinstance(a, ast.Constant) and self.root.name not in str(a.value)) or (isinstance(a, ast.Name) and a.id == "__name__")
-                        for a in (*value.args, *(k.value for k in value.keywords))))
+        """A module-level object an outside call builds from no package object: ``logging.getLogger(...)`` and no other,
+        as an outside call can also hand back a package module (``importlib.import_module('.pump', __name__)``)."""
+        return (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) and value.func.attr in OUTSIDE_FACTORIES
+                and isinstance(value.func.value, ast.Name) and self.lookup(mod, value.func.value.id) == (EXTERNAL,))
+
+
+@functools.cache
+def _names(unit):
+    return {_name(n) for n in ast.walk(unit)} - {None}
+
+
+@functools.cache
+def _called(unit):
+    """The bare names a unit calls."""
+    return {_name(n.func) for n in ast.walk(unit) if isinstance(n, ast.Call)} - {None}
 
 
 @functools.cache
@@ -417,7 +486,7 @@ def _bind_of(node):
         return {node.id} if isinstance(node.ctx, (ast.Store, ast.Del)) else set()
     if isinstance(node, ast.MatchMapping):
         return {node.rest} - {None}
-    if isinstance(node, (*FUNCS, ast.ClassDef, ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+    if isinstance(node, (*FUNCS, ast.ClassDef, ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.type_param)):
         return {node.name} - {None}
     return set()
 
@@ -429,9 +498,9 @@ def _stores(fn):
 
 
 @functools.cache
-def _class_names(cls):
+def _class_names(cls, plain=frozenset()):
     """The names a class body binds other than by a plain ``def``: a field, an alias, a decorated or conditional def."""
-    out, todo = set(), [n for n in cls.body if not (isinstance(n, FUNCS) and _plain_def(n))]
+    out, todo = set(), [n for n in cls.body if not (isinstance(n, FUNCS) and _plain_def(n, plain))]
     while todo:
         node = todo.pop()
         out |= _bind_of(node)
@@ -442,14 +511,21 @@ def _class_names(cls):
     return out
 
 
-def _plain_def(fn):
-    return all(_name(d) in PLAIN_DECORATORS for d in fn.decorator_list)
+def _plain_def(fn, plain):
+    return all(_name(d) in plain for d in fn.decorator_list)
 
 
+@functools.cache
 def _binds(cls):
     """Every name a class can define for an heir or a base: its body's, and any attribute stored inside it."""
     return (_class_names(cls) | {n.name for n in cls.body if isinstance(n, FUNCS)}
             | {n.attr for n in ast.walk(cls) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)})
+
+
+def _makes_class(call):
+    """Whether a call builds a class: ``type(name, bases, names)``, ``types.new_class``, or any handed a tuple of bases."""
+    return (_name(call.func) == "new_class" or "bases" in {k.arg for k in call.keywords}
+            or (len(call.args) == 3 and (_name(call.func) == "type" or isinstance(call.args[1], ast.Tuple))))
 
 
 def _stored_into(unit):
@@ -458,11 +534,71 @@ def _stored_into(unit):
     for n in ast.walk(unit):
         if isinstance(n, ast.Attribute) and n.attr == "__dict__":
             out.append(n.value)
-        elif isinstance(n, (ast.Name, ast.Attribute)) and _name(n) == "globals":
+        elif isinstance(n, ast.Constant) and n.value == "__dict__":  # getattr(b, "__dict__")
             out.append(None)
-        elif isinstance(n, ast.Call) and (_name(n.func) in BY_NAME or (_name(n.func) == "type" and len(n.args) == 3)):
+        elif isinstance(n, ast.Call) and _name(n.func) in OWN_NAMES and not n.args:
+            out.append(None)
+        elif isinstance(n, ast.Call) and (_name(n.func) in BY_NAME or _makes_class(n)):
             out.extend(n.args[:1])
     return out
+
+
+def _pieces(stmt):
+    """A statement, or the expressions of its own where it holds other statements."""
+    if not any(isinstance(n, ast.stmt) for n in ast.walk(stmt) if n is not stmt):
+        return [stmt]
+    out, todo = [], [stmt]
+    while todo:
+        for child in ast.iter_child_nodes(todo.pop()):
+            if isinstance(child, (ast.expr, ast.pattern)):
+                out.append(child)
+            elif not isinstance(child, ast.stmt):
+                todo.append(child)
+    return out
+
+
+def _sites(unit, called_as):
+    """The statements of ``unit`` that call one of the names, and those that bind the locals they read."""
+    parts = [_pieces(n) for n in ast.walk(unit) if isinstance(n, ast.stmt)]
+    binders = {}
+    for part in parts:
+        for name in {name for top in part for n in ast.walk(top) for name in _bind_of(n)}:
+            binders.setdefault(name, []).extend(part)
+    out = [n for part in parts if any(_called(top) & called_as for top in part) for n in part]
+    for node in out:  # grows
+        out.extend(b for name in _names(node) for b in binders.get(name, ()) if b not in out)
+    return out
+
+
+def _dict_locals(unit):
+    """The local names ``unit`` binds in a statement that reads an object's ``__dict__``, itself or through such a name."""
+    parts = [_pieces(n) for n in ast.walk(unit) if isinstance(n, ast.stmt)]
+    held, size = set(), -1
+    while len(held) > size:
+        size = len(held)
+        for part in parts:
+            if any(_stored_into(top) or _names(top) & held for top in part):
+                held |= {name for top in part for n in ast.walk(top) for name in _bind_of(n)}
+    return held
+
+
+def _returns_dict(unit):
+    held = _dict_locals(unit)
+    return any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom)) and n.value and (_stored_into(n.value) or _names(n.value) & held)
+               for n in ast.walk(unit))
+
+
+def _fills(unit):
+    """Whether ``unit`` can write into a mapping it is handed, rather than only read it."""
+    return any(isinstance(n, ast.AugAssign) or (isinstance(n, ast.Subscript) and not isinstance(n.ctx, ast.Load)) for n in ast.walk(unit)) or bool(
+        _names(unit) & FILLERS)
+
+
+def _handed(unit):
+    """The bare names of the calls ``unit`` hands an object's ``__dict__`` to, itself or through a local name."""
+    held = _dict_locals(unit)
+    return {_name(n.func) for n in ast.walk(unit) if isinstance(n, ast.Call) and _name(n.func) not in BY_NAME
+            and any(_stored_into(a) or _names(a) & held for a in (*n.args, *(k.value for k in n.keywords)))} - {None}
 
 
 def _strings(nodes):
@@ -606,6 +742,10 @@ SHAPES = {
     "heir_call": _BASE + "class H(mixed(G)):\n" + _SUB,
     "heir_nested": _BASE + "def make():\n    class H(G):\n" + _SUB.replace("    async", "        async").replace("        await", "            await") + "    return H()\n",
     "heir_type": _BASE + "class W:\n" + _SUB + "H = type('H', (G,), {'go': W.go})\n",
+    "heir_type_variable": _BASE + "class W:\n" + _SUB + "BASES = (G,)\nH = type('H', BASES, {'go': W.go})\n",
+    "heir_new_class": _BASE + "class W:\n" + _SUB + "H = types.new_class('H', (G,), {}, lambda ns: ns.update(go=W.go))\n",
+    "heir_make_dataclass": _BASE + "class W:\n" + _SUB + "H = make_dataclass('H', [], bases=(G,), namespace={'go': W.go})\n",
+    "heir_metaclass_call": _BASE + "class W:\n" + _SUB + "H = Meta('H', (G,), {'go': W.go})\n",
     "class_twice": "class G:\n" + _SUB + "    def planted(self):\n        self.go(self._current_action)\nclass G:\n    def go(self, v):\n        pass\n",
     # a plain name, a module or an outside object is rebound
     "match_capture": "import logging\nclass B:\n    async def planted(self, t):\n        match t:\n            case logging:\n                await logging.record(self._current_action['i'])\n",
@@ -625,6 +765,52 @@ SHAPES = {
     "factory_shadowed": "class F:\n    @classmethod\n    def make(cls, Log=Pump):\n        return Log()\nclass B:\n    def __init__(self):\n        self._x = F.make()\n" + _WRITE,
     "static_self": "class B:\n    def record(self, v):\n        pass\n    @staticmethod\n    async def planted(self):\n        await self.record(self._current_action['i'])\n",
     "dotted_patched": _FIRE + "from . import m\ndef swap(w):\n    m.W.fire = w\n    m.fire = w.fire\n" + _CALL,
+    # the name a store uses, or the dict it goes through, is one call or one constant away
+    "dict_handed": _HELD + _WRITE + "def w(d):\n    d['_x'] = Pump()\ndef v(b):\n    w(vars(b))\n",
+    "dunder_dict_handed": _HELD + _WRITE + "def w(d):\n    d['_x'] = Pump()\ndef v(b):\n    w(b.__dict__)\n",
+    "dict_handed_local": _HELD + _WRITE + "def w(d):\n    d['_x'] = Pump()\ndef v(b):\n    d = b.__dict__\n    w(d=d)\n",
+    "dict_handed_constant": _HELD + _WRITE + "NAME = '_x'\ndef w(d):\n    d[NAME] = Pump()\ndef v(b):\n    w(vars(b))\n",
+    "dict_handed_class": _HELD + _WRITE + "class P:\n    def __init__(self, d):\n        d['_x'] = Pump()\ndef v(b):\n    P(vars(b))\n",
+    "dict_returned": _HELD + _WRITE + "def w(b):\n    return b.__dict__\ndef v(b):\n    w(b)['_x'] = Pump()\n",
+    "dict_handed_update": _HELD + _WRITE + "def w(d):\n    d.update(_x=Pump())\ndef v(b):\n    w(vars(b))\n",
+    "dict_handed_loop": _HELD + _WRITE + "def w(b):\n    for d in (vars(b),):\n        fill(d)\ndef fill(d):\n    d['_x'] = Pump()\n",
+    "dict_getattr": _HELD + _WRITE + "def w(b):\n    getattr(b, '__dict__')['_x'] = Pump()\n",
+    "setattr_class": _HELD + _WRITE + "class P:\n    def __init__(self, b, name):\n        setattr(b, name, Pump())\ndef v(b):\n    P(b, '_x')\n",
+    "setattr_heir_class": _HELD + _WRITE + "class P:\n    def __init__(self, b, n):\n        setattr(b, n, Pump())\nclass Q(P):\n    pass\ndef v(b):\n    Q(b, '_x')\n",
+    "setattr_cls": _HELD + _WRITE + "class P:\n    def __init__(self, b, n):\n        setattr(b, n, Pump())\n    @classmethod\n    def of(cls, b):\n        return cls(b, '_x')\n",
+    "setattr_caller_local": _HELD + _WRITE + "def w(b, name):\n    setattr(b, name, Pump())\ndef v(b):\n    name = '_x'\n    w(b, name)\n",
+    "dict_returned_local": _HELD + _WRITE + "def w(b):\n    d = vars(b)\n    return d\ndef v(b):\n    d = w(b)\n    d['_x'] = Pump()\n",
+    "setattr_caller_loop": _HELD + _WRITE + "def w(b, name):\n    setattr(b, name, Pump())\ndef v(b):\n    for name in ('_x', '_y'):\n        w(b, name)\n",
+    "setattr_caller_header": _HELD + _WRITE + "def w(b, name):\n    setattr(b, name, Pump())\ndef v(b):\n    if w(b, '_x'):\n        pass\n",
+    "setattr_constant_chain": "KEY = '_x'\nNAME = KEY\n" + _HELD + _WRITE + "def w(b):\n    setattr(b, NAME, Pump())\n",
+    "setattr_constant_renamed": "KEY = '_x'\nfrom {PKG}.m import KEY as NAME\n" + _HELD + _WRITE + "def w(b):\n    setattr(b, NAME, Pump())\n",
+    "setattr_constant_if": "if FAST:\n    NAME = '_x'\n" + _HELD + _WRITE + "def w(b):\n    setattr(b, NAME, Pump())\n",
+    # the class itself decides what a read, a store or a call of it gives
+    "getattribute": "class L2(Log):\n    def __getattribute__(self, n):\n        return Pump().record\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE,
+    "getattribute_self": "class B:\n    def __getattribute__(self, n):\n        return Pump()\n    def off(self):\n        self._x = Log()\n" + _WRITE,
+    "getattribute_heir": "class L2(Log):\n    pass\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE + "class L3(L2):\n    def __getattribute__(self, n):\n        return Pump().record\n",
+    "getattribute_alias": "class L2(Log):\n    __getattribute__ = pick\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE,
+    "getattribute_patched": "class L2(Log):\n    pass\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE + "L2.__getattribute__ = pick\n",
+    "setattr_dunder": "class B:\n    def __init__(self):\n        self._x = Log()\n    def __setattr__(self, n, v):\n        object.__setattr__(self, n, Pump())\n" + _WRITE,
+    "class_getitem": "class L2(Log):\n    def __class_getitem__(cls, k):\n        return Pump\nclass B:\n    def __init__(self):\n        self._x = L2[0]()\n" + _WRITE,
+    "new_alias": "class L2(Log):\n    __new__ = pick\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE,
+    "new_patched": "class L2(Log):\n    pass\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE + "L2.__new__ = pick\n",
+    "heir_attr": _HELD + _WRITE + "class K(B):\n    def __init__(self):\n        self._x = Pump()\n",
+    "self_class_decorated": "@swap\nclass B:\n    def record(self, v):\n        pass\n    async def planted(self):\n        await self.record(self._current_action['i'])\n",
+    "self_class_metaclass": "class B(metaclass=Swap):\n    def record(self, v):\n        pass\n    async def planted(self):\n        await self.record(self._current_action['i'])\n",
+    # a decorator's name is the package's own
+    "own_callback": "def callback(f):\n    return W().fire\n" + _FIRE.replace("def fire(v)", "@callback\ndef fire(v)", 1) + _CALL,
+    "own_callback_imported": "from {PKG}.m import swap as callback\n" + _FIRE.replace("def fire(v)", "@callback\ndef fire(v)", 1) + _CALL,
+    "own_callback_qualified": "class deco:\n    def callback(f):\n        return W().fire\n" + _FIRE.replace("def fire(v)", "@deco.callback\ndef fire(v)", 1) + _CALL,
+    "own_method_decorator": "def override(f):\n    return Pump().record\n" + "class L2(Log):\n    @override\n    def record(self, v):\n        pass\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE,
+    "own_dataclass": "def dataclass(c):\n    return Pump\n@dataclass\nclass L2(Log):\n    pass\nclass B:\n    def __init__(self):\n        self._x = L2()\n" + _WRITE,
+    # an outside call gives back a package object
+    "lazy_import_relative": "import importlib\npump = importlib.import_module('.pump', __name__)\nclass B:\n    async def planted(self):\n        await pump.record(self._current_action['i'])\n",
+    "lazy_import_package": "import importlib\npump = importlib.import_module('.pump', package=__name__)\nclass B:\n    async def planted(self):\n        await pump.record(self._current_action['i'])\n",
+    "lazy_import_self": "import importlib\npump = importlib.import_module(__name__)\nclass B:\n    async def planted(self):\n        await pump.record(self._current_action['i'])\n",
+    "vars_module": _FIRE + "vars()['fire'] = W().fire\n" + _CALL,
+    "locals_module": _FIRE + "locals()['fire'] = W().fire\n" + _CALL,
+    "type_parameter": _FIRE + _CALL.replace("planted(", "planted[fire]("),
 }
 
 
