@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not reading.ok or reading.text is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF c6917857": {
+    "killed_by": "tests/solar_alignment.py",
+    "old": "        if solar.problem != \"not_configured\" or om is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/solar_alignment.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_entity_price RETURN_DEL ace43614": {
+    "killed_by": "tests/features.py",
+    "old": "    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:InputReader._age_gate BOOLOP 67692729": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "            self.enabled and future,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.enabled or future,`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=3."
+  }
+}
