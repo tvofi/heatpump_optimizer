@@ -7544,7 +7544,7 @@ _SPL_T0 = datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc)
 
 
 class _SplOwner:
-    """A weak-referenceable stand-in for the coordinator, which owns the latch."""
+    """A weak-referenceable stand-in for the config entry, which owns the latch."""
 
 
 class _SplCap(_spl_logging.Handler):
