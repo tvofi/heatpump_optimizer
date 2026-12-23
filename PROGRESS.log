@@ -13,3 +13,4 @@
 1798069276 CKPT REPORT drafted; entities, features, doc_claims still running snapshot 4627bce42b82
 1798069724 HB alive
 1798069867 HB waiting on entities and features
+1798070179 DONE DONE handoff/audit-r12-catchup-d14-m3m4 a953fade526e11e347fc9dd7cad3dcae5db4c68e: 6 findings (1 medium, 5 low), 11 non-findings, 5 leads; no security or privacy matter; M3 41 of 108, M4 12 of 108 examined, the rest named in REPORT.json
