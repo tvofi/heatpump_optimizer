@@ -81,15 +81,13 @@ done <<< "$HEADS"
 ```
 Then stop. A part that is not PASS publishes no per-head result: its own part ref is the signal the orchestrator reads.
 
-PARTS e and i: run the steps one after another, in the workflow's order; start NOTHING in the background while a step runs.
-
 PART=e
 
 
-THIS JOB IS PART e2: A RERUN OF PART e's OWN STEP LIST. Part e failed push-script-decisions (step 25, killed with 143) while background self-tests shared
-the box; that step passes alone. Run part e's steps in the workflow's order, one at a time, nothing in the background, in the BATCH worktree and then on
-a plain worktree of BASE. Publish RESULT.md (same first lines as a part; VERDICT: PASS only if every step returned 0 in BATCH) to the part ref with the
-letter e2 (PARTREF ...-e2). Do not publish per-head results. Then post DONE and end.
+THIS JOB IS PART e2: THE JOINED SWEEP of parts e AND i. Part e lost step 25 to background load, and part i's step 136 failed only because its waiter steps (prepr, pr-args, update-pr)
+stood in part e's half. Run BOTH parts' step lists as ONE list, in the workflow's order, one step at a time, nothing else beside it, in the BATCH worktree; a red step
+again alone and once on plain BASE. Part i's list is in `git show origin/main` terms the odd or even numbered half selftest_scope selects: take every selected step.
+Publish RESULT.md (same first lines as a part; VERDICT: PASS only if every step returned 0 in BATCH) to the part ref with the letter e2 (PARTREF ...-e2). Do not publish per-head results. Then post DONE and end.
 
 
 A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).

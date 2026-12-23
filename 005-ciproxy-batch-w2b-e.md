@@ -92,6 +92,10 @@ PARTS e and i: run the steps one after another, in the workflow's order; start N
 PART=e
 
 
+THIS SEAT RUNS PARTS e AND i AS ONE SWEEP (part i is not queued): every self-test step selftest_scope selects for BASE..BATCH, in the workflow's order, one at a time,
+nothing else beside it. A red step runs again alone and once on BASE. One RESULT.md, pushed to PARTREF ...-e AND the same content to PARTREF ...-i.
+
+
 A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
