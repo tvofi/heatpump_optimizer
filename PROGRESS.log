@@ -15,3 +15,4 @@
 1798012734 HB alive
 1798013337 HB alive
 1798013567 CKPT PIN-DONE refs/heads/pins/4857-07d9785d/8of11 306750143405d8fe555b9740083489c5fa9af571 (pin rc=0, measured, 4 anchors) snapshot dcd5ff1776ee
+1798013570 DONE pin shard 8/11 for #4857 PIN-DONE, 4 anchors measured, ref pushed
