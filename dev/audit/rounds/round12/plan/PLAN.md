@@ -2250,3 +2250,10 @@ stated above does not include it. Where it differs from the text above, this ent
 - **The open pull requests are drained by combined tests and administrator merges.** The plan lands pull requests by the merge train. On tvofi's order of 2026-12-23 09:21Z, up to ten pull requests are stacked and tested in
   the cloud as one tree, and a pull request may be merged by an administrator with the ruleset disabled for that merge. Reason: 42 pull requests were open against a soft cap of 20. An independent review verdict still
   covers every merged diff. A red check is passed over only when its cause is established as an instrument or the machine and is written on the pull request; a production test failure never is.
+
+### Deviation, 2026-12-23: the friction issues of a merged group move to R12-GOV-metrics
+
+Recorded with its reason (`orchestrator.md` section 2b). This entry is an append: the projections and the objective check are not run again.
+
+- **R12-TRIAGE-FRICTION is done and its eight open friction issues (#3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961) belong to R12-GOV-metrics.** The group's pull request #4884 merged as 9f0a815d and left it owning eight open
+  issues, each still owing a measurement or a close. By the owner's rule a done group is not left carries-open. R12-GOV-metrics, not yet handed off, owns the figures those issues are measured by. What each still owes is one carry on that group.
