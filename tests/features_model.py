@@ -28,6 +28,7 @@ from __future__ import annotations
 import ast
 import asyncio
 import io
+import itertools
 import sys
 import tokenize
 from dataclasses import astuple, replace
@@ -7422,6 +7423,57 @@ R.check(
     f"away10={_md_wide_rows[(19.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), 10.0)]!r} m16={_md_wide_rows[(16.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r} "
     f"m15.2={_md_wide_rows[(15.2, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r}",
 )
+
+
+# A fixed-speed pump (minimum power = maximum) has no band for the derate to
+# act over. Every row of a batch is the scalar walk's, and with an empty band
+# the plant at a derate is the plant without one. The modulating band is the
+# null control: there the derate must move every trajectory.
+_fs_bad, _fs_cells = [], 0
+_fs_st = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, buffer_tank_temperature=45.0, dhw_temperature=45.0)
+_fs_sp, _fs_dw = np.array([3.0, 0.0, 1.5, 2.5]), np.array([0.0, 3.0, 1.5, 0.0])
+for _tz_on, _valve, _tank, _p_min in itertools.product(
+        (False, True), ("none", "manual"), ("no hot water", "separate", "combi"), (3.0, 1.0)):
+    _fs_p = replace(_hm_tm.ThermalParameters.from_config({
+        "mixing_valve_mode": _valve, "buffer_tank_volume": 300.0, "heat_pump_max_power": 3.0, "heat_pump_min_power": _p_min,
+        "dhw_enabled": _tank != "no hot water", "dhw_combi_tank_enabled": _tank == "combi"}), two_zone_enabled=_tz_on)
+    _fs_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_power_kw=None if _tank == "no hot water" else _fs_dw)
+    _fs_runs = {}
+    for _d in (0.0, 0.2):
+        _fs_m = _hm_tm.ThermalModel(replace(_fs_p, cop_partload_derate=_d))
+        _fs_walk = _fs_m.simulate_trajectory(_fs_st, _fs_sp, _fs_w)
+        try:
+            _fs_batch = _fs_m.simulate_trajectory_batch(_fs_st, np.stack([_fs_sp, 0.5 * _fs_sp]), _fs_w)
+        except TypeError as err:
+            _fs_bad.append((_tz_on, _valve, _tank, _p_min, _d, str(err)))
+            continue
+        _fs_runs[_d] = (_fs_batch["slab"], _fs_batch["buffer"], _fs_batch["room"])
+        if not (np.array_equal(_fs_batch["room"][0], _fs_walk[0]) and np.array_equal(_fs_batch["slab"][0], _fs_walk[1])):
+            _fs_bad.append((_tz_on, _valve, _tank, _p_min, _d, "batch row is not the walk"))
+    _fs_cells += 1
+    if len(_fs_runs) == 2 and all(map(np.array_equal, _fs_runs[0.0], _fs_runs[0.2])) != (_p_min == 3.0):
+        _fs_bad.append((_tz_on, _valve, _tank, _p_min, "derate"))
+R.check("a fixed-speed pump's batch is its scalar walk and reads no derate, over zones, valve and hot water; a modulating pump reads it",
+        _fs_cells == 24 and not _fs_bad, repr(_fs_bad))
+_fs_p = _hm_tm.ThermalParameters(min_electrical_power=3.0, max_electrical_power=3.0, cop_partload_derate=0.2)
+_fs_draws = (np.zeros(3), np.zeros((2, 3)), np.full((1, 4), 3.0), np.zeros((0, 2)))
+R.check("the part-load factor has the draw's shape on an empty band as on an open one, and is a float for a float",
+        all(np.shape(_hm_tm.partload_factor(_q, _x)) == _x.shape
+            for _q in (_fs_p, replace(_fs_p, min_electrical_power=1.0)) for _x in _fs_draws)
+        and all(isinstance(_hm_tm.partload_factor(_fs_p, _x), float) and _hm_tm.partload_factor(_fs_p, _x) == 1.0 for _x in (0.0, 3.0))
+        and bool(np.all(_hm_tm.partload_factor(_fs_p, _fs_draws[2]) == 1.0)))
+_fs_solves = {}
+for _name, _tz_on, _cfg in (
+        ("unvalved", False, {"mixing_valve_mode": "none"}), ("unvalved", True, {"mixing_valve_mode": "none"}),
+        ("unvalved, hot water", False, {"mixing_valve_mode": "none", "dhw_enabled": True}),
+        ("valved", False, {"mixing_valve_mode": "manual", "buffer_tank_volume": 300.0})):
+    _fs_solves[_name, _tz_on] = [
+        _st_solve({**_cfg, "heat_pump_max_power": 3.0, "heat_pump_min_power": _lo, "heat_pump_cop_partload_derate": _d}, _tz_on, 0.0)
+        for _lo, _d in ((3.0, 0.0), (3.0, 0.2))]
+# Within 1%: at a derate the refill law rounds apart by an ulp, and a descent may end elsewhere.
+R.check("a fixed-speed pump's solve at a derate descends and costs what it costs without one, one and two zones, hot water and valve",
+        all(_a[0] > 0 and _b[0] > 0 and abs(_b[2] / _a[2] - 1.0) < 0.01 for _a, _b in _fs_solves.values()),
+        repr({k: [(s[0], s[2]) for s in v] for k, v in _fs_solves.items()}))
 
 
 # #4438: _resolve_away sizes recovery to the comfort in force at the return

@@ -2550,10 +2550,10 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     ``1 - cop_partload_derate`` at max power, as heat-exchanger approach grows
     with the heat rate. The hot-water schedule takes it too, on top of its own
     tank lift (``compute_cop_dhw``). Elementwise, so the batch twin's rows and
-    the scalar step share it."""
+    the scalar step share it: 1 at every draw of a fixed-speed pump."""
     band = params.max_electrical_power - params.min_electrical_power
     if band <= 0.0:
-        return 1.0
+        return np.ones_like(electrical_power, dtype=float)[()]
     x = (electrical_power - params.min_electrical_power) / band
     # min/max keep a scalar a float; np.clip is the same IEEE op per row.
     x = min(max(x, 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0)
