@@ -10,11 +10,13 @@ key set is derived statically by following the returned dict:
     ``d.setdefault("k", ..)``, ``d |= {..}``,
   * ``d.update(f())`` / ``return f()`` / ``return await f()`` into the callee's
     returned dict, through methods (role engine) and module functions,
-  * ``g(.., d, ..)`` into ``g``'s writes on that parameter.
+  * ``g(.., d, ..)`` into ``g``'s writes on that parameter,
+  * a name into each binding of it (``common.node_bindings``), in any form.
 
 Keys whose name is not a literal (``{k: .. for k in ..}``, ``d[var] = ..``)
 are counted separately as DYNAMIC emission sites; they cannot be typed by
-name and are a blind spot of the key count.
+name and are a blind spot of the key count. So is an expression or a binding
+the census has no arm for: a site, never an empty dict.
 
 A key is TYPED when some dict on its path to ``coordinator.data`` is
 annotated with a package ``TypedDict`` (class or functional form) that

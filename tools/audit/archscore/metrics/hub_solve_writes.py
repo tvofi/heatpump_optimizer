@@ -29,9 +29,8 @@ a package function is reached from wherever that function is, so it is not a roo
 unless that function passes it ON without calling it: hands it to code outside the package, at any
 depth of package calls, or returns it (``def wrap(cb): return cb``, or a closure over it) into a call
 that hands the result on -- ``subscribe(wrap(self._cb))`` (``_passes_on``, ``_consumed``, counter C16b;
-#2311 round-1 review F1, attempt 20b). A returned reference whose result is discarded, or bound to a
-name and handed on later, is not a root: the first because nothing subscribes it (the null control in
-``tests/arch_score.py``), the second because the census does not follow a local.
+#2311 round-1 review F1, attempt 20b). A returned reference whose result is discarded is
+not a root, because nothing subscribes it (the null control in ``tests/arch_score.py``).
 
 Precision, stated: a method reference handed to ANY non-package call is a root, including one that
 never calls it (``_LOGGER.debug("%r", self.method)``): the census over-counts such a method's writes
