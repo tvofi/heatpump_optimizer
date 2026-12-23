@@ -3,3 +3,4 @@
 1798050310 CKPT part h run.sh 6/6 started snapshot 9c2d356622cc
 1798050558 CKPT part h run.sh 6/6 still running snapshot 65d5865bfbae
 1798050578 CKPT STEP run.sh-shard-6of6 rc=0 252s; MODE: SCOPED -- 9 script(s) run; 5 test scripts passed snapshot f9035946109a
+1798050582 DONE part h PASS: run.sh shard 6/6 rc=0
