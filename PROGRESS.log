@@ -16,3 +16,4 @@
 1798025608 DONE superseded: #4853 restacked to 92f5094d, pre-t3b signs. Unsigned verdict on bc7a794f stays at probe/pre-4853-bc7a794f: blocked class-open (climate supply switch loses the minimum-run hold; #4710 raw reads undispositioned)
 1798025673 HB DONE line above resent
 1798041673 HB alive
+1798041763 CKPT probes and finder harness re-run at both ends; tests and mutants running snapshot 5b4076d9754d
