@@ -126,6 +126,9 @@ Metrics (definitions, one line each; the code is the authority):
                               it names (R11 D7-s1-03): dead_top_level_symbols
                               counts definitions, and a binding nothing reads
                               keeps its definition live by name alone
+  dead_nested_functions       functions defined inside another function that
+                              nothing live calls (D7-k1-12); a row of its own,
+                              because no top-level name goes with one
   dead_top_level_symbols      top-level defs/classes/assignments no load in
                               the integration resolves to (dunder, HA entry
                               points, HA convention constants and
@@ -3886,7 +3889,7 @@ def dead_class_constants(trees: list[tuple[Path, ast.Module]], pkg: Package,
                          *, ha_loaded: frozenset[str] | None = None,
                          ) -> list[tuple[str, str, str, int]]:
     """Class-body constants outside record classes with no live load (D7-k3-4)."""
-    _ds, _dm, _nk, dead_cc = live_census(
+    _ds, _dm, _nk, dead_cc, _dn = live_census(
         trees, pkg, types or ReceiverTypes(pkg),
         ha_loaded=ha_loaded_modules(trees) if ha_loaded is None else ha_loaded,
     )
@@ -3905,12 +3908,13 @@ def live_census(
     list[tuple[str, str, str, int]],
     list[tuple[str, str, str]],
     list[tuple[str, str, str, int]],
+    list[tuple[str, int, str]],
 ]:
     """Unified reachability fixpoint over top-level defs, nested defs, class
     members, and class constants (D7-k1-1, D7-k3-4, D7-k1-7, D7-k1-9, D7-k1-11,
     D7-k1-12).
 
-    Returns ``(dead_symbols, dead_methods, name_kept, dead_class_consts)``.
+    Returns ``(dead_symbols, dead_methods, name_kept, dead_class_consts, dead_nested)``.
     """
     dynamic_exempt = dynamic_exempt or set()
     mods = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): (p, t)
@@ -4237,11 +4241,7 @@ def live_census(
         for (mod, name), (rel, lineno) in sorted(top_defs.items(), key=lambda kv: (kv[1][0], kv[1][1], kv[0][1]))
         if ("top", mod, name) not in live
     ]
-    dead_symbols.extend(
-        (rel, lineno, name)
-        for nid, (rel, lineno, name) in sorted(nested_defs.items(), key=lambda kv: (kv[1][0], kv[1][1], kv[1][2]))
-        if ("nested", nid) not in live
-    )
+    dead_nested = sorted(place for nid, place in nested_defs.items() if ("nested", nid) not in live)
     dead_symbols.sort()
     dead_methods = sorted(
         (members[k][0], k[1], k[2], members[k][1])
@@ -4256,7 +4256,7 @@ def live_census(
         (cconsts[k][0], k[1], k[2], cconsts[k][1])
         for k in cconsts if ("cconst", *k) not in live
     )
-    return dead_symbols, dead_methods, name_kept, dead_cc
+    return dead_symbols, dead_methods, name_kept, dead_cc, dead_nested
 
 
 def _class_mro_loc(mod: str, cls: ast.ClassDef, pkg: Package) -> int:
@@ -4424,7 +4424,7 @@ def measure() -> dict:
         trees, top_level_defs, bound
     )
     types = ReceiverTypes(pkg)
-    dead_symbols, dead_methods, name_kept, dead_class_consts = live_census(
+    dead_symbols, dead_methods, name_kept, dead_class_consts, dead_nested = live_census(
         trees, pkg, types, ha_loaded=ha_loaded, dynamic_exempt=dynamic_exempt
     )
 
@@ -4476,6 +4476,8 @@ def measure() -> dict:
         "const_modules_over_50": sum(1 for n in const_fanout.values() if n > CONST_FANOUT_LIMIT),
         "import_cycle_modules": sum(len(c) for c in cycles),
         "dead_top_level_symbols": len(dead_symbols),
+        # A function defined inside another and called by nothing (D7-k1-12).
+        "dead_nested_functions": len(dead_nested),
         "dead_class_constants": len(dead_class_consts),
         "dead_methods": len(dead_methods),
         # The shape dead_methods cannot decide, counted so it cannot grow
@@ -4496,6 +4498,7 @@ def measure() -> dict:
         "const_fanout": dict(sorted(const_fanout.items(), key=lambda kv: -kv[1])),
         "import_cycles": cycles,
         "dead_symbols": dead_symbols,
+        "dead_nested": dead_nested,
         "dead_class_constants": dead_class_consts,
         "dead_methods": dead_methods,
         "name_kept": name_kept,
@@ -4566,7 +4569,7 @@ def print_report(result: dict) -> None:
 
     print()
     print("########## dead top-level symbols ##########")
-    for rel, line, name in tables["dead_symbols"]:
+    for rel, line, name in tables["dead_symbols"] + tables["dead_nested"]:
         print(f"  {rel}:{line}  {name}")
 
     print()
@@ -5979,7 +5982,7 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         )
         trees = [(PACKAGE_DIR / "__init__.py", ast.parse(src))]
         pkg = Package(trees)
-        dead_syms, _dead_meth, _kept, _dead_cc = live_census(
+        dead_syms, _dead_meth, _kept, _dead_cc, _dead_nest = live_census(
             trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"__init__"}))
         names = {n for _r, _l, n in dead_syms}
         return "_LAZY" in names and "_helper" in names and "_live_helper" not in names
@@ -6004,7 +6007,7 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         )
         trees = [(PACKAGE_DIR / "sensor.py", ast.parse(src))]
         pkg = Package(trees)
-        dead_syms, dead_meth, _kept, _dead_cc = live_census(
+        dead_syms, dead_meth, _kept, _dead_cc, _dead_nest = live_census(
             trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))
         dnames = {n for _r, _l, n in dead_syms}
         dmeth = {(c, n) for _r, c, n, _l in dead_meth}
@@ -6095,12 +6098,13 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         )
         trees = [(PACKAGE_DIR / "sensor.py", ast.parse(src))]
         pkg = Package(trees)
-        dead_syms, dead_meth, _kept, _dead_cc = live_census(
+        dead_syms, dead_meth, _kept, _dead_cc, dead_nest = live_census(
             trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))
-        dnames = {n for _r, _l, n in dead_syms}
+        dnames = {n for _r, _l, n in dead_nest}
         dmeth = {(c, n) for _r, c, n, _l in dead_meth}
         return (
-            "_uncalled" in dnames
+            dead_syms == []
+            and "_uncalled" in dnames
             and "_called" not in dnames
             and ("Obj", "dead_m") in dmeth
             and ("Obj", "live_m") not in dmeth
@@ -6360,16 +6364,16 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             "    async_step_page = None\n"
         )
         t_sib = [(PACKAGE_DIR / "sensor.py", ast.parse(sib))]
-        d_sib, _, _, _ = live_census(t_sib, Package(t_sib), ReceiverTypes(Package(t_sib)), ha_loaded=frozenset({"sensor"}))
+        d_sib, _, _, _, n_sib = live_census(t_sib, Package(t_sib), ReceiverTypes(Package(t_sib)), ha_loaded=frozenset({"sensor"}))
         t_glob = [(PACKAGE_DIR / "__init__.py", ast.parse(glob))]
-        d_glob, _, _, _ = live_census(t_glob, Package(t_glob), ReceiverTypes(Package(t_glob)), ha_loaded=frozenset({"__init__"}))
+        d_glob, _, _, _, _ = live_census(t_glob, Package(t_glob), ReceiverTypes(Package(t_glob)), ha_loaded=frozenset({"__init__"}))
         un_loc = unloaded_package_imports([
             (PACKAGE_DIR / "a.py", ast.parse(loc_imp_a)),
             (PACKAGE_DIR / "b.py", ast.parse(loc_imp_b)),
         ])
         t_td = [(PACKAGE_DIR / "td.py", ast.parse(td))]
         d_cc = dead_class_constants(t_td, Package(t_td))
-        return not d_sib and not d_glob and not un_loc and not d_cc
+        return not d_sib and not n_sib and not d_glob and not un_loc and not d_cc
 
     run_ok("R12 guards: sibling nested def, global flag, local import, TypedDict/HA class attrs", check_regression_guards)
 

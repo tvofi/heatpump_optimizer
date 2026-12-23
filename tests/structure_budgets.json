@@ -6,6 +6,7 @@
  "coordinator_private_reach": 0,
  "dead_class_constants": 4,
  "dead_methods": 0,
+ "dead_nested_functions": 0,
  "dead_top_level_symbols": 0,
  "duplication_copies": 3,
  "functions_cc_over_15": 25,
