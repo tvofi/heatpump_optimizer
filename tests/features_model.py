@@ -7253,6 +7253,20 @@ R.check(
     and _ps_tm.probe_install(_hb_base).metered_heat_basis,
     f"est={_hb_est_basis!r} auto={_ps_tm.heat_loss_basis(_hb_auto, True)!r}",
 )
+# A frequency write needs both the entity and the control mode: either alone is a
+# pump the plan only observes, and its draw is not the plan's to set.
+_fw_ent = {_ps_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"}
+_fw_rows = {
+    "entity, control": ({**_fw_ent, _ps_const.CONF_FREQ_CONTROL_MODE: "control"}, True),
+    "entity, default mode": (_fw_ent, False),
+    "control, no entity": ({_ps_const.CONF_FREQ_CONTROL_MODE: "control"}, False),
+}
+R.check(
+    "the plan writes the frequency only with both a frequency entity and the control mode",
+    _ps_const.DEFAULT_FREQ_CONTROL_MODE != "control"
+    and all(_ps_tm.probe_install(cfg).plan_writes_power() is writes for cfg, writes in _fw_rows.values()),
+    str({name: sorted(_ps_tm.probe_install(cfg).writes) for name, (cfg, _) in _fw_rows.items()}),
+)
 
 # -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
 # _PS_HOT names two 0.2 kW/K zones, and since #4445 naming a zone's loss turns
