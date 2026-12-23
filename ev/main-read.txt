@@ -1,0 +1,8 @@
+3938f8d7d18771a3200b4f18f1765b1f9e280caf
+REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write domain=? | idle' is no item of this universe as printed
+rc=2
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=?
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=?

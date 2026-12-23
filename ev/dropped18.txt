@@ -1,0 +1,2 @@
+removed 18 added 0 {('HeatPumpOptimizerCoordinator._async_update_data', 'not_run', 'hold_latch'), ('HeatPumpOptimizerCoordinator._async_first_refresh_light', 'not_run', 'hold_latch'), ('_fail_update_held', 'not_run', 'hold_latch')}
+['module', 'qualname', 'state', 'kind', 'domain', 'classification', 'release_owner', 'release_paths', 'verdict', 'path', 'call_sites']
