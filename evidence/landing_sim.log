@@ -1,0 +1,12 @@
+Applied patch to 'tests/structure.py' cleanly.
+base=4ebd430fbff9a7b19582ca530a817f34abbafa16 head=dbcb46fdcf95db33e40ad902bc3afade5562a2cf recorded_at= "recorded_at": "e698fc8ac374a1d72c230b55d938d75b03b7de67",
+== pr_head rc=0
+  ok   module_excess_loc own_delta=+0 allowed=+0 (head=21779 base=21779 budget=21718 at_recorded=21718) [PR-local row]
+STRUCTURE RATCHET PASSED
+== main_after_landing rc=1
+FAIL module_excess_loc 21779 > 21718 (+61)
+1 STRUCTURE BUDGET(S) BREACHED
+== unrelated_pr rc=1
+FAIL module_excess_loc 21779 > 21718 (+61)
+1 STRUCTURE BUDGET(S) BREACHED
+DIR /root/sim.NImq
