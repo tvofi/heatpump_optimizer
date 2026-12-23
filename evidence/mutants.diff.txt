@@ -1,0 +1,48 @@
+## m10_prefill
+-        saved.update(dhw_windows_save_updates(saved, current, explicit=True))
+## m11_hotwater
+-    cleaned.update(dhw_windows_save_updates(_omit_unstored_defaults(cleaned, stored), stored))
+## m12_explicit
+-        saved.update(dhw_windows_save_updates(saved, current, explicit=True))
++        saved.update(dhw_windows_save_updates(saved, current))
+## m13_omit
+-    cleaned.update(dhw_windows_save_updates(_omit_unstored_defaults(cleaned, stored), stored))
++    cleaned.update(dhw_windows_save_updates(cleaned, stored))
+## m14_adv_zone
+-        CONF_LOWER_FLOOR_TEMP_ENTITY: params.two_zone_enabled,
++        CONF_LOWER_FLOOR_TEMP_ENTITY: True,
+## m15_adv_dhw
+-        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(without_dhw),
++        CONF_DHW_TEMP_ENTITY: True,
+## m16_adv_empty
+-        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(without_dhw),
++        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(config),
+## m17_nodhw
+-    no_dhw_entry = not dhw_enabled_from_config(current)
++    no_dhw_entry = CONF_DHW_ENABLED not in current and not dhw_enabled_from_config(current)
+## m1_dutycycle
+-        return self.frequency or "frequency" in self.writes or "switch" not in self.writes
++        return self.frequency or "frequency" in self.writes or not {"switch", "setpoint"} <= self.writes
+## m2_switchalone_off
+-    switch_alone = cap.writes == {"switch"} and not cap.on_off
++    switch_alone = False
+## m3_switchalone_onoff
+-    switch_alone = cap.writes == {"switch"} and not cap.on_off
++    switch_alone = cap.writes == {"switch"}
+## m4_zonefields
+-    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+## m5_curve
+-        heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
++        heat_loss = self.effective_heat_loss_coefficient(p.upper_floor_heat_loss) + self.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
+## m6_basis
+-    return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else 1 if cap.measured_power else 0]
++    return const.HEAT_LOSS_BASES[2 if earned and cap.measured_heat else 1 if cap.measured_power else 0]
+## m7_counter
+-    heat_est = bool(no_counter and thermal_entity and heat_est_raw)
++    heat_est = bool(thermal_entity and heat_est_raw)
+## m8_earn_coord
+-    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis):
++    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).measured_heat):
+## m9_holiday
+-    if not spec:
++    if False:

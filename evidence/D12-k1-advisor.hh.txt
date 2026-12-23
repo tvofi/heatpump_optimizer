@@ -1,0 +1,12 @@
+CELL minimal	rows=['buffer_tank_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL dhw	rows=['buffer_tank_temp_entity', 'dhw_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL two_zone	rows=['buffer_tank_temp_entity', 'lower_floor_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL two_zone_dhw	rows=['buffer_tank_temp_entity', 'lower_floor_temp_entity', 'dhw_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL wood	rows=['buffer_tank_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL pv	rows=['buffer_tank_temp_entity', 'floor_return_temp_entity']	phantom=[]
+CELL onoff	rows=['buffer_tank_temp_entity', 'floor_return_temp_entity']	phantom=[]
+RESULT phantom_rows=0 count
+RESULT thread_factor=1.000
+RESULT load1=0.81
+RESULT swapins=0
+rc=0

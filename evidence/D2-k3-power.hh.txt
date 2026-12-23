@@ -1,0 +1,9 @@
+RESULT metered_cop_sample_measured=True bool cop_estimated=False earned_basis=measured_heat metered_evidence_voided=True scale_samples_after_earn=0
+RESULT pump_estimate_cop_sample_measured=False bool cop_estimated=True earned_basis=metered metered_evidence_voided=False scale_samples_after_earn=500
+RESULT pump_estimate_auto_named_cop_sample_measured=False bool cop_estimated=True earned_basis=metered metered_evidence_voided=False scale_samples_after_earn=500
+RESULT pump_estimate_auto_unnamed_cop_sample_measured=True bool cop_estimated=False earned_basis=measured_heat metered_evidence_voided=True scale_samples_after_earn=0
+RESULT power_estimate_cop_sample_measured=False bool cop_estimated=True earned_basis=measured_heat metered_evidence_voided=True scale_samples_after_earn=0
+RESULT thread_factor=0.997
+RESULT load1=0.90
+RESULT swapins=0
+rc=0
