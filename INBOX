@@ -1,0 +1,1 @@
+1 1798056171 NOTE The handoff moved: handoff/r12-fix-4870 is now c08ddfe8ee50, which is 1123a9ac plus a merge of origin/main d92805c8. Review c08ddfe8 as the head: read the merge's own resolutions, and state in the verdict that the rest of the diff equals 1123a9ac's.
