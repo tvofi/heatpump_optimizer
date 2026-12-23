@@ -139,11 +139,14 @@ def _sanitize(value: Any) -> Any:
 
 
 def _rewritten(before: Any, after: Any, path: str = "") -> list[str]:
-    """The ``/``-joined path of each leaf or key ``after``, a load's scrub of ``before``, does not carry over."""
-    if isinstance(before, dict) and isinstance(after, dict):
+    """The ``/``-joined path of each leaf or key ``after``, a load's scrub of ``before``, does not carry over.
+
+    The scrub keeps every container, so ``after`` is walked by ``before``'s shape.
+    """
+    if isinstance(before, dict):
         return [p for k, v in before.items() for p in (
             _rewritten(v, after[k], f"{path}/{k}") if k in after else [f"{path}/{k}"])]
-    if isinstance(before, (list, tuple)) and isinstance(after, (list, tuple)):
+    if isinstance(before, (list, tuple)):
         return [p for i, (v, w) in enumerate(zip(before, after)) for p in _rewritten(v, w, f"{path}/{i}")]
     return [] if after is before or after == before else [path]
 
@@ -1053,7 +1056,7 @@ async def peek(store: Any) -> Any:
     Where the owner's own read failed, its memory still holds defaults, so a
     save stays blocked after this read lands (#4496).
     """
-    key = getattr(store, "_store_key", None)
+    key = getattr(store, "_store_key", "")
     unread = key in _UNREAD
     data = await store.async_load()
     if unread:
