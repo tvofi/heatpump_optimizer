@@ -71,9 +71,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "0fb93c2a50652ffdb0c7982e35027870ee5cd3d0",
+    "commit": "96384820e3c22d90f23537ab177ff84b990ac895",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1289,12 +1289,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4871
    },
    "gates_finders": false
   },
@@ -1997,12 +1998,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4872
    },
    "gates_finders": false
   },
@@ -2381,9 +2383,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "8e4118e363e83214240c326bc2410628c09b3c14",
+    "commit": "0f2e930cbddc3760ee70303740ea849630bfac27",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -4807,9 +4809,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "03121cd410c675cfe5d991e662025dfac1805269",
+    "commit": "6502411cdb458605dea7a4404789603bb46815ff",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -5234,9 +5236,9 @@
     "E12-D16"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "3a5e8745c3d535aeaa3081517c588b011414fc0e",
+    "commit": "3938f8d7d18771a3200b4f18f1765b1f9e280caf",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5440,9 +5442,9 @@
     "E12-ROUND-METRICS"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": null,
-    "commit": null,
+    "commit": "e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
@@ -5705,9 +5707,9 @@
     "E12-R-WORKFLOWS"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "ac2eec04b10bfed7b1deb2d5ae143d806c7b79a0",
+    "commit": "d4a8d0ed0380527c1f5c73e6a931d18f5d066a93",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5755,9 +5757,9 @@
     "E12-N-DX0-READ"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "4a2a3066092d6e152f2a86c0b1c7a221e96f8667",
+    "commit": "6df3e8c1f8f201efe03a0ff954c7e231290290c3",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -6051,9 +6053,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "5de35bf7b1e2fcbe3b754b0e953f33e91ae564bb",
+    "commit": "df870a820c3e9c29d387c8dfcdb11323a111d25a",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
@@ -6625,12 +6627,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass"
+    "note": "revision 4: catch-up finder pass",
+    "pr": 4870
    }
   },
   {
@@ -9003,7 +9006,7 @@
     "commit": null,
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-plan-breach-surface-c1 1f98d4285a",
     "next_step": "dispatch fixer.md; merge after #4851 and #4860",
-    "pr": null,
+    "pr": 4879,
     "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-cycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-test-barriers, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS): late finding D6-s6-01 (ADR-R12-011): a new surface, merges after #4851 and #4860 which share its files"
    },
    "gates_finders": false,
@@ -9068,7 +9071,7 @@
     "commit": null,
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-climate-state-c1 305eb0a704",
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4880,
     "note": "overlap admitted (R12-SEAM-store, R12-TEXT-product-strings): plan/r12 revision 11 group, fixer claimed; shares climate.py and test files by design"
    },
    "prework": {
