@@ -9,3 +9,4 @@
 1798029416 CKPT load/save data-loss hole found and closed in the prototype; suites rerunning; note being written snapshot 7def35f3e3e0
 1798029602 HB alive
 1798029678 CKPT prototype pushed; note drafted, waiting for the long suite snapshot 08919142460c
+1798029931 CKPT revision 2 pushed to the design ref; last suites running, final commit follows snapshot e0d6c3121eff
