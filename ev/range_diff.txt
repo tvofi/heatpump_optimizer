@@ -1,0 +1,7 @@
+1:  3b5ab7087bc4 = 1:  3b5ab7087bc4 ci: owner-authorized fastpath (CI-main, merge-main dedup, closures guards, selftest scope)
+2:  07bdeae73564 = 2:  07bdeae73564 ci: fix prepr elapsed bound and entities _PT_EXEMPT self-test false host match
+3:  a3b383331e99 = 3:  a3b383331e99 record: the delivery row for #4841
+4:  b4c58a628015 = 4:  b4c58a628015 tests/entities.py: split a comment sentence over the 40-word ratchet bound
+5:  0176236895b6 = 5:  0176236895b6 #4841 round 1: drive the closures guards and the existing-ci step, pin the mixed self-test row, correct three stale texts
+6:  84c1651a38ce = 6:  84c1651a38ce ci.yml: restore the clause the concurrency comment lost, and name main-cancel.yml's cancel of a started main run
+7:  9a162b35c3a3 = 7:  9a162b35c3a3 tests/closures.json: record the merge_main_bot.py read the existing-ci check adds to tests/entities.py

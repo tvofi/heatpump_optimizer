@@ -1,0 +1,33 @@
+LEDGER-MERGE: resolved tests/closures.json
+dce744d5af288d2049d784925cfcc224fd717e95
+
+diff --git a/tests/entities.py b/tests/entities.py
+remerge CONFLICT (content): Merge conflict in tests/entities.py
+index 4a97411354d2..60549354c9e0 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -26061,7 +26061,6 @@ R.check(
+     "request (R1 #2131), never the serial SUM a --single loop pays and "
+     "never a second, dispatch-only derivation path",
+ )
+-<<<<<<< a6a0a90d2398 (Merge commit '9a162b35c3a31171b549bd19ca9e380639dc48ec' into fix/r12-owner-ci-fastpath-r2)
+ # Owner 2026-12-22: closures recording must stay Linux-only (never partial
+ # Darwin traces) and fail closed if `scoped` ever carries an empty script list.
+ def _rerec_drive(text: str, host: str, case: str, scripts: str) -> "tuple[bool, list[str]]":
+@@ -26118,7 +26117,7 @@ R.check(
+     "and losing either guard's exit fails that guard's own rows and no other (null control)",
+     all(got == rows for got, rows in _REREC_NULL.values()),
+     f"(wrong rows, wanted wrong rows): {_REREC_NULL}",
+-=======
++)
+ # A floor, not the value: under the longest full re-record projected on
+ # 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
+ _CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
+@@ -26126,7 +26125,6 @@ R.check(
+     "the closures job's limit clears its longest projected re-record",
+     isinstance(_CLOSURES_CAP, int) and _CLOSURES_CAP >= 112,
+     f"timeout-minutes={_CLOSURES_CAP!r}, want 112 or more",
+->>>>>>> ed93672c0413 (Merge pull request #4840 from tvofi/fix/r12-owner-ci-graders-timeout)
+ )
+ # Round-9 C1: the FULL arm plans through the same planner, over a recording
+ # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
