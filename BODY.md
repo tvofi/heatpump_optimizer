@@ -4,8 +4,13 @@ A number in `tests/structure_budgets.json` is a cap only where main sat at it wh
 
 - **PR-local** (main has not landed the row at the merge base): the cap is main's measure at the merge base. A gain owes nothing.
 - **Landed, not re-recorded since**: the cap is the lower of the landed tree and its first parent, so main is green at the landing and the next growth is red.
-- **Settled**: the recorded number, as today, with no extra measurement. Main decides this, not the branch: a row is settled when the table at the `recorded_at` that **main's own table carries at the merge base** already has it. Every row on main is settled now.
-- **Re-recorded on this branch, not yet on main**: the recorded number, but only where it does not exceed the landed cap or where it raises main's number, which `budget_raise_gate` prices. So `recorded_at` alone moves no cap, in either direction.
+- **Settled**: the recorded number, as today, with no extra measurement. Main decides this, not the branch: a row is settled when the table at a `recorded_at` that **main's own table has held since the row landed** already has it, and main has carried the row ever since. Every row on main is settled now.
+- **Re-recorded on this branch, not yet on main**: the recorded number, but only where it does not exceed the landed cap or where it raises main's number, which `budget_raise_gate` prices. So `recorded_at` alone moves no cap, in either direction, in this pull request or the next one:
+
+`recorded_at` is refused (`recorded_at_moved()`, `unsettled_caps()`) when it:
+- is not the merge base's own value or a descendant of it, or is not a full commit SHA (a name such as `origin/main` moves);
+- would unsettle a row main has settled, which a descendant commit whose table lacks the row does;
+- would settle a landed row at a number above its landed cap that no `--record` wrote. This is the same attack in the other direction: the first pull request moves `recorded_at` forward past the landing, the second grows up to the stale number.
 
 An unreadable base table, `recorded_at` or tree fails the check; it never passes by skipping. If only main's own `recorded_at` is unreadable, main's numbers are the caps. If a landing cannot be read, a re-record is the repair, held at main's measure at the merge base. A table outside the repository, a clone with no upstream and a base with no table keep the absolute check.
 
@@ -19,34 +24,53 @@ Review note: this changes what `CLAUDE.md` rule 2's ratchet reads for a row main
 
 ## Head
 
-`51dfd3f263bcb623831fdfe9251a6b7e85606a45`
+`1f907121c58764a4819bb1a00f64c783093ccc39`
 
-Base (`git merge-base origin/main HEAD`): `7aaeca63f4714c93fc586e68efb0b3bde8ec762a`
-Answers the review at `80d94119ea65f630997a2ce6c6a209600090c0c2`, round 2:
+Base (`git merge-base origin/main HEAD`): `7aaeca63f4714c93fc586e68efb0b3bde8ec762a`; main is not merged in, `git merge-tree` reports no conflict.
+Answers the review at `145018f7004e16daae0ccbbf437614e32c9e4591`, round 3:
 
-1. Rolling `recorded_at` back: closed. The branch's `recorded_at` no longer decides whether a row main holds is settled. The opposite edit is closed too: pointing `recorded_at` at main's tip settled a landed row at a number above its landed measure. Checks `rollback:`, `roll-forward:` and `main unrecorded:`.
-2. The raw `git init`: closed. The self-check builds its repository with `throwaway_git_init` and runs whole inside `throwaway_git_environ()`, so the git calls of `_git_out`, `measure_at_rev` and the merge driver take that environment as well. `tests/closures.json` is re-derived.
-3. The surviving `SEAM_MAP_FILE` mutant: killed by `a revision is measured with its own seam map`, whose revision and live tree carry different maps.
+1. Rolling `recorded_at` back over two pull requests: closed. The first is refused, and if it is forced onto main the second still meets main's cap. Checks `rollback in two steps:`; control `an ordinary re-record passes`.
+2. Two seams of the same class, found by enumerating what a written `recorded_at` can do to the next pull request, are closed too: the forward move (`roll-forward in two steps:`), and a row dropped and re-added under an old `recorded_at` (`re-added:`).
 
-Round 1's three items stay closed: its simulations are re-run under `## Null control`.
+The earlier rounds' items stay closed; their checks are among those run at this head.
 
 ## Mutation proof
 
-`mutant_run.py` draws nothing under `tests/`, so each predicate was mutated by hand in a scratch copy and judged by `structure.unsettled_row_self_check()`. The unmutated control passes all 58 checks; 50 of 51 mutants are killed. The survivor removes `_flow_static.cache_clear()`, which round 1 of the review judged equivalent. Mutant, then the first checks that failed:
+`mutant_run.py` draws nothing under `tests/`, so each predicate was mutated by hand in a scratch copy and judged by `structure.unsettled_row_self_check()`. All were re-run at this head. The unmutated control passes all 74 checks; 67 of 69 mutants are killed. The two survivors change no result: `rev: no cache_clear` (round 1 of the review judged it equivalent), and `once: all history`, which only widens a walk to `recorded_at` values older than the landing, none of which can settle the row. Mutant, then the first checks that failed:
 
 ```
-rule: branch recorded_at decides (this round's revert)  =>  rollback: a row main settled stays settled whatever recorded_at says | rollback: --record refuses that growth too
-rule: main unreadable settles nothing  =>  main unrecorded: with main's recorded_at unreadable, main's numbers are the caps
-rule: everything unsettled  =>  rollback: a row main settled stays settled whatever recorded_at says | rollback: --record refuses that growth too
-rule: drop absent  =>  retired: a row main dropped and a branch re-adds is PR-local
-rerecorded always False  =>  landing: a settled row is absolute again | roll-forward: a raise of the number is a raise, for the raise gate
+REVERT: refusals not reported  =>  rollback in two steps: a pull request that only moves recorded_at is refused | a recorded_at that is a name, which moves, is refused
+moved: ancestry off  =>  rollback in two steps: a pull request that only moves recorded_at is refused
+moved: ancestry reversed  =>  a PR-local row nobody moved passes | landing: a settled row is absolute again
+moved: main-resolves guard off  =>  main unrecorded: re-recording is the repair
+moved: full-SHA test off  =>  a recorded_at that is a name, which moves, is refused
+refused: moved not consulted  =>  rollback in two steps: a pull request that only moves recorded_at is refused | a recorded_at that is a name, which moves, is refused
+refused: err dropped  =>  gap: a recorded_at commit without a table fails | an unresolvable recorded_at fails, and the PR-local row is still judged
+refused: unsettle list off  =>  a descendant without a row main settled is refused | main unrecorded: a table older than main's rows is no repair
+refused: unsettle ignores unsettled  =>  a PR-local row nobody moved passes | false-red: main's own growth does not redden a PR that moves nothing
+refused: false settle off  =>  roll-forward in two steps: a pull request that only moves recorded_at is refused | roll-forward in two steps: the next pull request's growth is refused at main's cap
+refused: false settle always  =>  a PR-local row nobody moved passes | false-red: main's own growth does not redden a PR that moves nothing
+settled: no walk  =>  retired: a row main dropped and a branch re-adds is PR-local | re-added: a table from before the row was dropped does not settle it
+settled: walk from base only  =>  retired: a row main dropped and a branch re-adds is PR-local | re-added: a table from before the row was dropped does not settle it
+settled: unreadable drops all  =>  gap: a table broken and repaired leaves a settled row settled
+settled: missing table is empty  =>  TypeError: 'NoneType' object is not iterable
+settled: walk not first-parent  =>  a row dropped and restored inside one pull request stays settled | a descendant without a row main settled is refused
+once: never  =>  rollback in two steps: forced onto main, it still loosens nothing
+once: always  =>  landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green
+once: main's tip only  =>  rollback in two steps: forced onto main, it still loosens nothing
+once: all history  =>  SURVIVED
+REVERT: refusals and once_settled both off  =>  rollback in two steps: a pull request that only moves recorded_at is refused | rollback in two steps: the next pull request's growth is refused at main's cap
+rule: branch recorded_at decides  =>  a descendant without a row main settled is refused | roll-forward in two steps: a pull request that only moves recorded_at is refused
+rule: main unreadable settles nothing  =>  main unrecorded: a table older than main's rows is no repair | main unrecorded: with main's recorded_at unreadable, main's numbers are the caps
+rule: everything unsettled  =>  a descendant without a row main settled is refused | main unrecorded: a table older than main's rows is no repair
+rerecorded always False  =>  landing: a settled row is absolute again | roll-forward in two steps: a pull request that only moves recorded_at is refused
 rerecorded always True  =>  landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green
-rerecorded: absent guard  =>  KeyError: 'module_excess_loc'
-rerecorded number always in force  =>  roll-forward: recorded_at alone does not settle a landed row at its number | broken: the repair holds the row at main's own measure
+rerecorded: absent guard  =>  gap: a recorded_at ahead of the merge base does not settle a PR-local row
+rerecorded number always in force  =>  roll-forward in two steps: a pull request that only moves recorded_at is refused | roll-forward in two steps: the next pull request's growth is refused at main's cap
 rerecorded: raise arm dropped  =>  roll-forward: a raise of the number is a raise, for the raise gate | a PR-local breach withholds the --record offer from a gain beside it
-rerecorded: at-or-below arm dropped  =>  landing: a settled row is absolute again | roll-forward: a row re-recorded at its measure is absolute
-rerecorded: raise > to >=  =>  roll-forward: recorded_at alone does not settle a landed row at its number | broken: the repair holds the row at main's own measure
-rerecorded: <= to <  =>  roll-forward: a row re-recorded at its measure is absolute | broken: re-recording on that main is the repair
+rerecorded: at-or-below arm dropped  =>  a PR-local row nobody moved passes | landing: a settled row is absolute again
+rerecorded: raise > to >=  =>  roll-forward in two steps: a pull request that only moves recorded_at is refused | roll-forward in two steps: the next pull request's growth is refused at main's cap
+rerecorded: <= to <  =>  a PR-local row nobody moved passes | roll-forward: a row re-recorded at its measure is absolute
 repair arm off  =>  broken: re-recording on that main is the repair | broken: the repair holds the row at main's own measure
 repair arm for all  =>  broken: a landing that cannot be traced fails the row
 ancestor test off  =>  stacked: a branch cut from the landed branch is judged at its base
@@ -62,51 +86,54 @@ outside-root guard  =>  a table outside the repository has no unsettled rows
 no-upstream guard  =>  TypeError: expected str, bytes or os.PathLike object, not NoneType
 merge-base guard  =>  an unrelated origin/main fails rather than skips
 base err ignored  =>  a base table that is invalid JSON fails | a base table that is not a JSON object fails
-base table absent  =>  with no table on main every row is absolute
-recorded err ignored  =>  an unresolvable recorded_at fails, and the PR-local row is still judged
-first-parent off  =>  landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green
-landing: no stop  =>  retired: the landing is where the row last came in
-landing: newest only  =>  touched: the landing is where the row came in, not the last edit | broken: a landing that cannot be traced fails the row
+base table absent  =>  TypeError: 'NoneType' object is not iterable
+first-parent off (landing)  =>  landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green
+landing: no stop  =>  retired: the landing is where the row last came in | re-added: a table from before the row was dropped does not settle it
+landing: newest only  =>  rollback in two steps: forced onto main, it still loosens nothing | touched: the landing is where the row came in, not the last edit
 landing err dropped  =>  broken: a landing that cannot be traced fails the row | broken: the repair holds the row at main's own measure
+landing measured at upstream tip  =>  stacked: a branch cut from the landed branch is judged at its base
 unmeasured cap passes  =>  broken: a landing that cannot be traced fails the row | a PR-local row whose base cannot be measured fails
 metric missing  =>  KeyError: 'no_such_metric'
 dict guard  =>  AttributeError: 'list' object has no attribute 'get'
 ls-tree err  =>  AttributeError: 'NoneType' object has no attribute 'strip'
-absent file  =>  with no table on main every row is absolute
+absent file  =>  gap: a recorded_at commit without a table fails | with no table on main every row is absolute
 json err  =>  json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
 archive err  =>  a revision without the package is not measured
-rev: no restore  =>  FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<tmp>
+rev: no restore  =>  FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<tmp>')
+rev: no cache_clear  =>  SURVIVED
 rev: PACKAGE_DIR  =>  a PR-local row nobody moved passes | hidden-growth: a PR's own growth is refused after main re-records
 rev: SEAM_MAP_FILE  =>  a revision is measured with its own seam map
 ratchet: caps not applied  =>  main-fell: own growth back up to the recorded number is refused | false-red: main's own growth does not redden a PR that moves nothing
-ratchet: table error not counted  =>  a base table that is invalid JSON fails | a base table that is not a JSON object fails
+ratchet: table error not counted  =>  rollback in two steps: a pull request that only moves recorded_at is refused | a recorded_at that is a name, which moves, is refused
 ratchet: row error not counted  =>  broken: a landing that cannot be traced fails the row
 ratchet: local gains owed  =>  gains: a PR-local gain owes nothing
 record: recorded numbers  =>  main-fell: --record refuses that growth too
-breached: False  =>  a PR-local breach withholds the --record offer from a gain beside it | an absolute breach withholds the --record offer too
-breached: recorded numbers  =>  landing: a gain beside the landed row is offered --record
 ```
 
-This round's revert is `rule: branch recorded_at decides`. With the new checks and the old rule, the checks for the rollback, its `--record`, the roll-forward and main's unreadable `recorded_at` failed before the fix was written.
+This round's revert is `REVERT: refusals and once_settled both off`: both steps of the attack fail. With only the refusals off the first step fails, and the second is held by `once_settled`. The new checks were written first; before the fix these failed:
+
+```
+FAILED rollback in two steps: a pull request that only moves recorded_at is refused
+FAILED rollback in two steps: the next pull request's growth is refused at main's cap
+FAILED a recorded_at that is a name, which moves, is refused
+FAILED a descendant without a row main settled is refused
+FAILED roll-forward in two steps: a pull request that only moves recorded_at is refused
+FAILED roll-forward in two steps: the next pull request's growth is refused at main's cap
+FAILED main unrecorded: a table older than main's rows is no repair
+FAILED re-added: a table from before the row was dropped does not settle it
+```
 
 ## Null control
 
-The simulations are the reviewer's own scripts, with only the head SHA changed; the `GIT_DIR` row repeats the reviewer's `gitdir_leak` measurement with my own driver:
+`two_pr_sim.sh` is the reviewer's own script with only the head SHA changed. It puts PR 1 on main whatever its check says:
 
-| run | reviewed head `80d94119ea` | this head |
+| step | reviewed head `145018f700` | this head |
 |---|---|---|
-| `rollback_sim.sh head rollback` (+260 lines, `recorded_at` moved back) | rc 0, `21779 <= 21779 [landed at 59b17e97ae1b` | rc 1, `FAIL module_excess_loc 21779 > 21519 (+260)` |
-| `GIT_DIR` of a disposable clone set, then `tests/structure.py` | rc 1; the clone's `HEAD`, `origin/main` and merge driver changed | rc 0; none of the three changed |
+| PR 1, `recorded_at` only | rc 0 | rc 1, `recorded_at 40e513eea4ca is not main's 8178ae9f363a or a descendant of it` |
+| PR 2 on that main, +260 lines | rc 0, `21779 <= 21779 [landed at 59b17e97ae1b` | rc 1, `FAIL module_excess_loc 21779 > 21519 (+260)` |
+| control: PR 2 without PR 1 | rc 1, `21779 > 21519 (+260)` | rc 1, same line |
 
-| run at this head | result |
-|---|---|
-| `rollback_sim.sh head keep` | rc 1, `21779 > 21519 (+260)` |
-| `rollback_sim.sh base rollback` (the merge base's rule) | rc 1, `21779 > 21519 (+260)` |
-| `recorded_at_sim.sh hidden-growth` | rc 1, `FAIL module_excess_loc 21599 > 21559 (+40) [PR-local row` |
-| `recorded_at_sim.sh false-red` | rc 0, `21599 <= 21599` |
-| `landing_sim.sh`, PR head | rc 0, `21779 <= 21779 [PR-local row` |
-| `landing_sim.sh`, main after landing | rc 0, `21779 <= 21779 [landed at` |
-| `landing_sim.sh`, unrelated pull request | rc 0, same line |
+An ordinary re-record passes: the check `rollback in two steps: an ordinary re-record passes`, and the census of main's history under `## Figures`. The simulations of rounds 1 and 2 were not re-run; the self-check's `hidden-growth`, `false-red`, `landing` and `rollback` cases cover the same steps at this head.
 
 ## Figures
 
@@ -124,18 +151,18 @@ The simulations are the reviewer's own scripts, with only the head SHA changed; 
   10. `tests/mutation_budgets.json` — `tests/mutation_table.py`: mixed (`max_survivor_fraction` absolute; `max_unpinned_sites` both absolute and `cap > base_cap` in `total_cap_refusal()`; `unpinned_sites` merge-base-relative in `ratchet_refusal()`)
   11. `tests/structure_budgets.json` — `tests/structure.py` `ratchet()`: absolute for a settled row; main's measured trees for a PR-local or landed, not re-recorded row (this PR)
 - The census above is carried from the first cut and was not re-derived; only its item 11 changed.
-- `recorded_at` census: `unsettled_caps()` on today's table with `recorded_at` set to each of the 300 first-parent commits of main that touch the table. 193 of them lack a row of today, so under the old rule each of those reopened a settled row; at this head 0 give any row a cap other than its number.
+- `recorded_at` census: of the last 300 first-parent commits of main that touch the table, each judged against its first parent by `recorded_at_moved()` and `settled_rows()`, 196 move `recorded_at` and 2 are refused. One is a real rollback, `d25e5333d7` (#1140, 2026-09-18), which moved it to an ancestor. The other, `2385df6348` (2026-09-03), carried a `recorded_at` older than the table itself.
 - Seams that compare a structure row with a cap: `ratchet()`, `record_budgets()` (both take `unsettled_caps()`), `improvement_rows()` and `regression_rows()` (they compare what they are given). `git grep -n -E 'improvement_rows|regression_rows' -- tests/structure.py` lists them.
-- `python3 -I tests/throwaway_git.py --check`: `0 raw git init or clone site(s) refused`, rc 0; the reviewed head reads 1 and rc 1.
-- `./tests/derive_closures.sh --single tests/structure.py`: one file added this round, `tests/throwaway_git.py`.
+- `python3 -I tests/throwaway_git.py --check`: `0 raw git init or clone site(s) refused`.
+- Seams through which a written `recorded_at` reaches a cap: `git grep -n recorded_at -- tests/structure.py tools/merge/ledger_merge.py tools/policy/budget_raise_gate.py`. `unsettled_caps()` is the only one that turns it into a cap; the merge driver already keeps the descendant, and the raise gate ignores the field, so the refusal belongs in the ratchet.
 - `python3 tools/audit/archscore/score.py --diff <merge base>`: `Architecture score: dS +0.0000 NULL`.
 - `python3 tools/pr/ci_predict.py --base origin/main`: no closures, fast, governance or instrument red predicted.
-- `unsettled_row_self_check()`: 58 checks, 3 to 5 s, added to each `tests/structure.py` run.
-- `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=<merge base> ./tests/run.sh` at this head: `13 TEST SCRIPT(S) PASSED; 33 SCOPED OUT AND NOT RUN`, rc 0.
+- `unsettled_row_self_check()`: 74 checks, about 5 s, added to each `tests/structure.py` run.
+- `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=<merge base> ./tests/run.sh` at `c9b180a681`, an unpushed draft of this commit: every script the scope names passed but `tests/doc_claims.py`, red on one docstring sentence over its length limit. This head differs from that draft in that docstring alone (the two syntax trees are equal with docstrings blanked). At this head `tests/doc_claims.py` reads `ALL 476 checks PASSED` and `tests/structure.py` `STRUCTURE RATCHET PASSED`; the other scripts were not run again.
 
 ## Red checks
 
-`none` at this head: it has no CI run yet. The reviewed head's `gate` run was cancelled in the queue drain, and its `throwaway-git-helper` refusal is item 2 above.
+`none` at this head: it has no CI run yet. Both CI runs at the reviewed head were cancelled.
 
 ## Forward-carry
 
