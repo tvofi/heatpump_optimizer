@@ -3,3 +3,4 @@
 1798002683 CKPT pin shard 4860 4of4 launched detached (pid 1262); awaiting PIN-DONE snapshot 5b37b2fa6a23
 1798003283 HB alive
 1798003887 HB alive
+1798008902 DONE pins-4860-4of4 PIN-DONE ref refs/heads/pins/4860-8e4118e3/4of4 commit ad3c63b3ec7de1385e83a34af06fe0d04b03028e
