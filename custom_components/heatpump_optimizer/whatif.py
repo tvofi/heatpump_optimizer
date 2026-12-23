@@ -228,7 +228,7 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     """
     try:
         blob = pickle.dumps(job, pickle.HIGHEST_PROTOCOL)
-    except Exception as err:  # noqa: BLE001 - __reduce__ may raise anything
+    except (pickle.PicklingError, TypeError, AttributeError) as err:  # what an unpicklable member raises
         _LOGGER.debug("What-if live solve has no key, so it is not kept: %s", err)
         return None
     return hashlib.sha256(blob).digest()
