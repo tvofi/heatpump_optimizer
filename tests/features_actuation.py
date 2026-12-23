@@ -3780,6 +3780,30 @@ R.check(
 )
 
 
+# D6-s6-02 (#4399): the stored kind goes back to the baseline it captured, not to 0.
+async def _r4399_stored(stale: bool):
+    ent = "number.hc4399_stored"
+    attrs = {"step": 0.5, "min": 5.0, "max": 35.0}
+    hass = _rb_hass({ent: FakeState("20.0", unit="°C", attributes=attrs)})
+    entry = _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                            "heat_curve_displace_entity": ent, "heat_curve_target_kind": "persistent"},
+                      entry_id=f"r4399_stored_{stale}")
+    c = Coord(hass, entry)
+    await c.async_publish_ecl110_command(3.0, True)
+    hass.states.set(ent, FakeState("23.0", unit="°C", attributes=attrs))
+    await _hc_or.async_cycle(hass, entry, c.effective_config, False, stale)
+    return [float(d["value"]) for _dom, s, d in hass.services.calls if s == "set_value"]
+
+
+_r4399_kept = {stale: _rb_asyncio.run(_r4399_stored(stale)) for stale in (True, False)}
+R.check(
+    "a stored heat-curve entity displaced from 20 to 23 is written back to 20 on a stale plan; null: a fresh "
+    "plan leaves it at 23 (#4399, D6-s6-02)",
+    _r4399_kept == {True: [23.0, 20.0], False: [23.0]},
+    f"{_r4399_kept!r}",
+)
+
+
 # D16-k2-5 / D16-k2-6 (#4409, plus #4499 dr-4 freq ERROR latch): step-tail retries
 # failed frequency and valve writes without leaving step_pending stuck on healthy steps.
 import logging as _r4409_log  # noqa: E402
