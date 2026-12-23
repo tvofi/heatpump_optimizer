@@ -1,0 +1,12 @@
+# base
+class-ratchet-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"other","why":"class-ratchet-red: seams_flagged=52 > 51"}
+introduced-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"introduced-red","why":"seams_flagged=52 > 51"}
+unknown-class-x {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"other","why":"unknown-class-x: seams_flagged=52 > 51"}
+# wt
+class-ratchet-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"class-ratchet-red","why":"seams_flagged=52 > 51"}
+introduced-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"introduced-red","why":"seams_flagged=52 > 51"}
+unknown-class-x {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"other","why":"unknown-class-x: seams_flagged=52 > 51"}
+# m_jsclass
+class-ratchet-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"other","why":"class-ratchet-red: seams_flagged=52 > 51"}
+introduced-red {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"introduced-red","why":"seams_flagged=52 > 51"}
+unknown-class-x {"verdict":"blocked","head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","class":"other","why":"unknown-class-x: seams_flagged=52 > 51"}

@@ -1,0 +1,19 @@
+bus_m_busword.log:  FAIL fixer.md's mechanical-only paragraph names exactly MECHANICAL_CLASSES (carry 11)
+bus_m_busword.log:  FAIL a fourth round after a class-ratchet-red block dispatches with no note (carry 11)
+bus_m_busword.log:bus self-test: 271 checks, 2 failed
+bus_m_busword.log:rc=1 secs=176
+bus_m_fixer.log:  FAIL fixer.md's mechanical-only paragraph names exactly MECHANICAL_CLASSES (carry 11)
+bus_m_fixer.log:bus self-test: 270 checks, 1 failed
+bus_m_fixer.log:rc=1 secs=176
+bus_m_jsclass.log:  FAIL every MECHANICAL_CLASSES word is a web-fix-wave.js VERDICT_CLASSES word (missing: class-ratchet-red)
+bus_m_jsclass.log:bus self-test: 271 checks, 1 failed
+bus_m_jsclass.log:rc=1 secs=178
+bus_wt.log:  FAIL null control: a dead holder's lock is taken over and released (P354)
+bus_wt.log:bus self-test: 271 checks, 1 failed
+bus_wt.log:rc=1 secs=177
+bus2_base2.log:bus self-test: 270 checks, 0 failed
+bus2_base2.log:rc=0 secs=159
+bus2_merged.log:bus self-test: 271 checks, 0 failed
+bus2_merged.log:rc=0 secs=159
+bus2_wt.log:bus self-test: 271 checks, 0 failed
+bus2_wt.log:rc=0 secs=159
