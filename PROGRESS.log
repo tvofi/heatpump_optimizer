@@ -3,3 +3,4 @@
 1797993005 CKPT fix committed, entities.py running snapshot 8045672c0bcb
 1797993137 INBOX acked through 1
 1797993594 HB alive
+1797993695 CKPT prepr rc=0; waiting for entities.py and features.py snapshot e5978474d253
