@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_dhw_step CMP_BOUND 46a7e2b6",
-  "old": "        if ceiling is not None and dhw_power_thermal > 0.0:  # the pump never lifts the tank past its outlet",
-  "reason": "Equivalent (CMP_BOUND, `dhw_power_thermal > 0.0` -> `>= 0.0`): the arms differ only at dhw_power_thermal == 0.0, where the mutant's branch sets `dhw_power_thermal = min(0.0, max(ceiling - dhw_temp, 0.0) * capacity / max(dt_hours, 1e-6))`; the second operand is never negative (and NaN loses to 0.0 in Python's min, which returns the first argument unless the second compares smaller), so min returns the same 0.0 and `store_step` receives the head's argument bitwise.",
-  "verdict": "equivalent"
-}
