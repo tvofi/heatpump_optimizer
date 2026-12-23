@@ -3,3 +3,4 @@
 1798016745 CKPT Q1 measured: main moves with the BLAS kernel (Haswell/SkylakeX bank, Nehalem flat); 4871 flat on all snapshot fa842845e816
 1798016945 CKPT fixed plans scored: the over-credit is identical on both trees and kernels; 4871 only prices the ceiling
 1798017062 CKPT check rewritten on a fixed plan, red/green proven on two kernels, committed snapshot bf0e84c25711
+1798017283 HB alive
