@@ -35,7 +35,8 @@ import tempfile
 from pathlib import Path
 
 RECORD_CALLS = {"note_command", "append", "_record_write", "_report_write"}
-AVAIL = re.compile(r"unavailable|STATE_UNAVAILABLE|\.available\b")
+READ_ONLY_DOMAINS = {"weather"}
+AVAIL = re.compile(r"unavailable|STATE_UNAVAILABLE|\.available\b|\bdelivers_to\(")
 READER = re.compile(r"number_reading\(")  # inputs.number_reading: None for a non-numeric (unavailable) state
 
 
@@ -71,36 +72,126 @@ def own(fn):
     return out
 
 
+def _is_service_write(call: ast.Call) -> bool:
+    """True when ``call`` is a non-read-only ``*.services.async_call(...)``."""
+    if not (isinstance(call.func, ast.Attribute) and call.func.attr == "async_call"):
+        return False
+    if not (isinstance(call.func.value, ast.Attribute) and call.func.value.attr == "services"):
+        return False
+    if any(k.arg == "return_response" and isinstance(k.value, ast.Constant) and k.value.value is True
+           for k in call.keywords):
+        return False
+    dom_node = call.args[0] if call.args else next((k.value for k in call.keywords if k.arg == "domain"), None)
+    if isinstance(dom_node, ast.Constant) and isinstance(dom_node.value, str) and dom_node.value in READ_ONLY_DOMAINS:
+        return False
+    return True
+
+
+def _module_imports(tree: ast.AST) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """Return ({local_name: (mod_file, orig_name)}, {mod_alias: mod_file}) for relative imports."""
+    sym_map: dict[str, tuple[str, str]] = {}
+    mod_map: dict[str, str] = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and n.level >= 1:
+            if n.module:
+                mod_file = n.module.split(".")[0] + ".py"
+                for a in n.names:
+                    sym_map[a.asname or a.name] = (mod_file, a.name)
+            else:
+                for a in n.names:
+                    mod_map[a.asname or a.name] = a.name + ".py"
+    return sym_map, mod_map
+
+
 def scan(pkg: Path):
     mods = {p: p.read_text() for p in sorted(pkg.glob("*.py"))}
     fns = []
+    trees: dict[str, ast.AST] = {}
+    imports: dict[str, tuple[dict[str, tuple[str, str]], dict[str, str]]] = {}
+    by_key: dict[tuple[str, str], tuple[Path, str, ast.AST, str]] = {}
     for p, src in mods.items():
-        for q, fn in functions(ast.parse(src)):
+        tree = ast.parse(src)
+        trees[p.name] = tree
+        imports[p.name] = _module_imports(tree)
+        for q, fn in functions(tree):
             body = list(fn.body)
             if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant):
                 body = body[1:]  # the docstring is no guard
-            fns.append((p, q, fn, "\n".join(ast.unparse(b) for b in body)))
-    # writers: fixed point over bare names
-    writers = {"async_call"}
-    for _depth in range(3):  # direct callers and two wrapper levels (write_setpoint -> write_setpoint_c -> _valve_write_problem)
-        new = set()
+            seg = "\n".join(ast.unparse(b) for b in body)
+            fns.append((p, q, fn, seg))
+            by_key[(p.name, q)] = (p, q, fn, seg)
+
+    def resolve_call(caller_file: str, caller_q: str, call: ast.Call) -> tuple[str, str] | None:
+        f = call.func
+        sym_map, mod_map = imports[caller_file]
+        if isinstance(f, ast.Name):
+            parts = caller_q.split(".")
+            for i in range(len(parts) - 1, -1, -1):
+                cand = ".".join((*parts[:i], f.id))
+                if (caller_file, cand) in by_key:
+                    return (caller_file, cand)
+            if f.id in sym_map:
+                target = sym_map[f.id]
+                if (target[0], target[1]) in by_key:
+                    return (target[0], target[1])
+            return None
+        if isinstance(f, ast.Attribute):
+            if isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
+                if "." in caller_q:
+                    cls_prefix = caller_q.rsplit(".", 1)[0]
+                    cand = f"{cls_prefix}.{f.attr}"
+                    if (caller_file, cand) in by_key:
+                        return (caller_file, cand)
+            elif isinstance(f.value, ast.Name) and f.value.id in mod_map:
+                mod_file = mod_map[f.value.id]
+                if (mod_file, f.attr) in by_key:
+                    return (mod_file, f.attr)
+            elif isinstance(f.value, ast.Name) and f.value.id in sym_map:
+                mod_file, orig = sym_map[f.value.id]
+                cand = f"{orig}.{f.attr}"
+                if (mod_file, cand) in by_key:
+                    return (mod_file, cand)
+        return None
+
+    # writers: qualified fixed point over (file, qualname) keys
+    writer_keys: set[tuple[str, str]] = set()
+    for _depth in range(4):  # direct callers and up to three wrapper levels
+        new: set[tuple[str, str]] = set()
         for p, q, fn, _ in fns:
-            short = q.split(".")[-1]
-            if short in writers:
+            key = (p.name, q)
+            if key in writer_keys or q.split(".")[-1] == "async_call_later":
                 continue
-            if any(isinstance(n, ast.Call) and name_of(n) in writers
-                   and not (isinstance(n.func, ast.Attribute) and name_of(n) == "async_call"
-                            and "services" not in ast.unparse(n.func.value)) for n in own(fn)):
-                new.add(short)
-        writers |= new
-    writers.discard("async_call_later")
+            for n in own(fn):
+                if not isinstance(n, ast.Call):
+                    continue
+                if _is_service_write(n):
+                    new.add(key)
+                    break
+                tgt = resolve_call(p.name, q, n)
+                if tgt is not None and tgt in writer_keys:
+                    new.add(key)
+                    break
+        if not new:
+            break
+        writer_keys |= new
+
     seams = []
     for p, q, fn, seg in fns:
         nodes = own(fn)
-        wl = [n.lineno for n in nodes if isinstance(n, ast.Call) and name_of(n) in writers]
-        if not wl:
+        write_calls = []
+        for n in nodes:
+            if not isinstance(n, ast.Call):
+                continue
+            if _is_service_write(n):
+                write_calls.append(n)
+            else:
+                tgt = resolve_call(p.name, q, n)
+                if tgt is not None and tgt in writer_keys:
+                    write_calls.append(n)
+        if not write_calls:
             continue
-        first = min(wl)
+        first_call = min(write_calls, key=lambda n: n.lineno)
+        first = first_call.lineno
         rec = []
         for n in nodes:
             ln = getattr(n, "lineno", 0)
@@ -114,7 +205,7 @@ def scan(pkg: Path):
                 rec.append(ln)
         if not rec:
             continue
-        before = seg.split(ast.unparse([n for n in nodes if isinstance(n, ast.Call) and n.lineno == first][0]))[0]
+        before = seg.split(ast.unparse(first_call))[0]
         guarded = bool(AVAIL.search(seg)) or bool(READER.search(before) and "is None" in before)
         seams.append((str(p.name), q, first, min(rec), not guarded))
     return seams

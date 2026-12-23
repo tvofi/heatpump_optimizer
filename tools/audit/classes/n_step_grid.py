@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP_GRID = os.path.join(TREE, "dev/audit/rounds/round11/D14/s1/step_grid.py")
 NULL = "--null" in argv
 
-SNAP = {"_on_step", "quantise_setpoint_c"}
+SNAP = {"_on_step", "quantise_setpoint_c", "on_entity_grid"}
 NUMERIC_SERVICES = {"set_value", "set_temperature"}
 
 
@@ -50,9 +50,14 @@ NUMERIC_SERVICES = {"set_value", "set_temperature"}
 def selector_seams():
     if NULL:
         return []
+    if not os.path.isfile(STEP_GRID):
+        raise subprocess.CalledProcessError(2, [sys.executable, STEP_GRID, "--tree", TREE], "", f"missing {STEP_GRID}")
     env = dict(os.environ, PYTHONPATH=os.path.join(TREE, "tests", "hastub"))
-    out = subprocess.run([sys.executable, STEP_GRID, "--tree", TREE], capture_output=True,
-                         text=True, env=env, cwd=TREE).stdout
+    res = subprocess.run([sys.executable, STEP_GRID, "--tree", TREE], capture_output=True,
+                         text=True, env=env, cwd=TREE)
+    if res.returncode != 0:
+        raise subprocess.CalledProcessError(res.returncode, res.args, res.stdout, res.stderr)
+    out = res.stdout
     seams = {}
     for line in out.splitlines():
         if not line.startswith("SEAM "):
@@ -184,6 +189,20 @@ def write_seams(sources):
                 if isinstance(st, ast.Assign) and (_calls(st.value) & SNAP or _names(st.value) & tainted):
                     for t in st.targets:
                         tainted |= _names(t)
+            # Propagate taint from a snapped argument to sibling lambda parameters.
+            lambda_tainted = {}
+            for call in ast.walk(fn):
+                if isinstance(call, ast.Call):
+                    has_snapped_arg = any(
+                        (_names(a) & tainted or _calls(a) & SNAP)
+                        for a in call.args if not isinstance(a, ast.Lambda)
+                    )
+                    if has_snapped_arg:
+                        for a in call.args:
+                            if isinstance(a, ast.Lambda):
+                                params = {p.arg for p in a.args.posonlyargs + a.args.args + a.args.kwonlyargs}
+                                for inner in ast.walk(a.body):
+                                    lambda_tainted.setdefault(id(inner), set()).update(params)
             for n in ast.walk(fn):
                 if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "async_call"):
                     continue
@@ -204,7 +223,7 @@ def write_seams(sources):
                 data_names = set()
                 for a in n.args[2:3] + [k.value for k in n.keywords if k.arg != "blocking"]:
                     data_names |= _names(a)
-                snapped = bool(data_names & tainted) or bool(_calls(n) & SNAP)
+                snapped = bool(data_names & (tainted | lambda_tainted.get(id(n), set()))) or bool(_calls(n) & SNAP)
                 sites.append((rel, fn.name, n.lineno, "snapped" if snapped else "UNSNAPPED"))
                 if not snapped:
                     seams.append({"surface": "D", "file": rel, "symbol": fn.name, "line": n.lineno,
@@ -232,14 +251,14 @@ def package_sources():
             "    await hass.services.async_call('number', 'set_value', {'entity_id': eid, 'value': value})\n")
     if "--perturb-write" in argv:
         k = "custom_components/heatpump_optimizer/inputs.py"
-        old = '_on_step(float(value), setpoint_step(hass, entity_id), "nearest")'
+        old = "on_entity_grid(hass, entity_id, value)"
         assert old in srcs[k]
         srcs[k] = srcs[k].replace(old, "float(value)")
     if "--perturb-freq" in argv:
         k = "custom_components/heatpump_optimizer/coordinator.py"
-        old = '"value": round(target, 1)}'
+        old = "target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))"
         assert old in srcs[k]
-        srcs[k] = srcs[k].replace(old, '"value": _on_step(round(target, 1), 1.0, "nearest")}')
+        srcs[k] = srcs[k].replace(old, "target = float(np.clip(target, hz_min, hz_max))")
     return srcs
 
 

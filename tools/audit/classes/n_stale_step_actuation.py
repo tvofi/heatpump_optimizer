@@ -8,7 +8,7 @@ read it and reach no write -- and reaches an actuator write
 primitive) through the package's call graph.  Such a write carries the
 value of the step the last solve cut, not of the step covering the write
 instant, unless the path re-derives the step (``_step_index(plan, now)``).
-Functions that also call ``_step_index`` are printed with step_keyed=1.
+Functions that also call a :data:`STEP_CALLS` lookup are printed with step_keyed=1.
 
 A call joins the definitions the tree shows it reaches: ``self.x`` the class, its package bases
 and every override; ``self._attr.x`` the class each assignment of the attribute builds; a plain or
@@ -28,6 +28,7 @@ import tempfile
 CUT_ATTRS = {"_current_action"}
 CUT_CALLS = {"get_current_action"}
 CUT_SELF_CALLS = {"_action"}
+STEP_CALLS = {"plan_step_index", "covering_index", "_step_index"}
 # Calls that leave the process toward a device or a Home Assistant entity.
 WRITE_PRIMS = {"async_call", "async_publish", "publish", "select_option",
                "set_value", "write_setpoint", "_async_set_pump", "switch_supply",
@@ -344,7 +345,7 @@ def scan(root):
                     rec["cut"].append(sub.lineno)
                 if n in WRITE_PRIMS:
                     rec["writes"] = True
-                if n == "_step_index":
+                if n in STEP_CALLS:
                     rec["step"] = True
                 if n:
                     hits = tree.targets(sub, rec)
@@ -384,7 +385,7 @@ CLEAN = (
     "        self._log = Log()\n"
     "        self._pump = Pump()\n"
     "    async def tick(self, now):\n"
-    "        i = _step_index(self.plan, now)\n"
+    "        i = plan_step_index(self.plan, now)\n"
     "        await self.hass.services.async_call('number', 'set_value', {'value': self.plan.freq[i]})\n"
     "    def payload(self):\n"
     "        return dict(self._current_action)\n"
