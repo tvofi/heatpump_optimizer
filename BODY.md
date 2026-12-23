@@ -73,21 +73,21 @@ Taken at `bcd41aa8cd51`, one mutant per side of each resolved conflict:
 At this head, with `PYTHONPATH=tests/hastub`:
 
 - `python3 tests/class_ratchet.py`: exit 0, 80s.
+- `python3 tests/doc_claims.py`: exit 1, 353s. One check, answered under `## Red checks`.
+- `python3 tests/entities.py`: exit 0, 1123s.
+- `python3 tests/harness_headers.py`: exit 0, 173s.
 - `python3 tests/structure.py`: exit 0, 42s.
 
 At `ffd2a7c30667`, whose production code is the same, likewise:
 
 - `node tests/card_drift.mjs`: exit 0, 4s, after `tests/plan_view.py`, whose payload it reads.
 - `python3 tests/config_flow_steps.py`: exit 0, 50s.
-- `python3 tests/doc_claims.py`: exit 1, 326s. One check, answered under `## Red checks`.
-- `python3 tests/entities.py`: exit 0, 1208s.
 - `python3 tests/features_cycle.py`: exit 0, 1s.
 - `python3 tests/features_inputs.py`: exit 0, 52s.
 - `python3 tests/features_model.py`: exit 0, 67s.
 - `python3 tests/features_surface.py`: exit 0, 59s.
 - `python3 tests/finite_boundary.py`: exit 0, 101s.
 - `python3 tests/guard_pins.py`: exit 0, 9s.
-- `python3 tests/harness_headers.py`: exit 0, 172s.
 - `python3 tests/plan_view.py`: exit 0, 0s.
 - `python3 tests/typing_ruler.py`: exit 0, 28s.
 
