@@ -1,3 +1,4 @@
 1797985939 INIT r12-pins-4809-8of12
 1797985954 HB alive
 1797985956 CKPT pin shard 4809 8of12 launched detached snapshot 3c997700c31c
+1797986147 CKPT pin shard 4809 8of12 running, waiting on pin.log snapshot aae544f71d4d
