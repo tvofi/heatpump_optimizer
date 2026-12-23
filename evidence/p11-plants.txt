@@ -1,0 +1,11 @@
+PLANT P11 new lambda-wrapped write @base: rc=1 KILLED | FAIL P11: flagged=24 above its recorded 23 (#3800): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+PLANT P11 new lambda-wrapped write @head: rc=0 SURVIVED | ok   P11: flagged=2 at its recorded 2 | RESULT classes=1 controls_run=1 void=2 failed=0
+PLANT P11 new write through a held object @base: rc=1 KILLED | FAIL P11: flagged=24 above its recorded 23 (#3800): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+PLANT P11 new write through a held object @head: rc=0 SURVIVED | ok   P11: flagged=2 at its recorded 2 | RESULT classes=1 controls_run=1 void=2 failed=0
+PLANT P11 new direct write @base (control): rc=1 KILLED | FAIL P11: flagged=24 above its recorded 23 (#3800): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+PLANT P11 new direct write @head (control): rc=1 KILLED | FAIL P11: flagged=3 above its recorded 2 (#3800): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+NULL class_ratchet @head: rc=0 SURVIVED | ok   P11: flagged=2 at its recorded 2 | ok   N-step-grid: seams_total=1 at its recorded 1 | ok   N-leaf-imports-solver: leaf_seams=0 at its recorded 0 | RESULT classes=3 controls_run=2 void=2 failed=0
+
+real	0m41.099s
+user	1m21.393s
+sys	0m11.008s

@@ -1,0 +1,8 @@
+P11 null: rc=0 flagged=2
+P11 _command_frequency loses delivers_to (D16-s1-05 defect): rc=0 flagged=2
+P11 circulation.command loses delivers_to: rc=0 flagged=3
+P11 pump_arbiter._write loses delivers_to: rc=0 flagged=3
+budget null: rc=0 seams=1
+record null: rc=0 seams=3
+order null: rc=0 seams=5
+restore null: rc=0 seams=17

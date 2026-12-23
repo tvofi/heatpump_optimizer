@@ -1,0 +1,4 @@
+M ratchet.count rc guard: rc=0 SURVIVED | ok   N-order-coupling: seams=5 at its recorded 5 | ok   P11: flagged=2 at its recorded 2 | ok   N-restore-race: seams=17 at its recorded 17 | RESULT classes=3 controls_run=3 void=2 failed=0
+M ratchet null rc: rc=0 SURVIVED | ok   N-order-coupling: seams=5 at its recorded 5 | ok   P11: flagged=2 at its recorded 2 | ok   N-restore-race: seams=17 at its recorded 17 | RESULT classes=3 controls_run=3 void=2 failed=0
+PLANT P11 unguarded write + post-write log literal @base: rc=0 SURVIVED | ok   P11: flagged=23 at its recorded 23 | RESULT classes=1 controls_run=1 void=2 failed=0
+PLANT P11 unguarded write + post-write log literal @head: rc=0 SURVIVED | ok   P11: flagged=2 at its recorded 2 | RESULT classes=1 controls_run=1 void=2 failed=0
