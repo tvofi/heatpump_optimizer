@@ -1,7 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 15.0s))
-SURVIVED NULL
-KILLED unread-sibling
-KILLED rollback-is-release
-KILLED enum-unchecked
-KILLED R-cycles-when-stale-true
-KILLED R-reg-stale-ignored

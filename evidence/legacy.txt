@@ -1,2 +1,0 @@
-REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed
-rc=2 secs=2
