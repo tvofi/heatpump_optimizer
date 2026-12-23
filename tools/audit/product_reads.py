@@ -121,9 +121,7 @@ def token_holds(tok, ps, write, *, symbol_mode=False):
         vals = [token_holds(sub, ps, write, symbol_mode=False) for sub in LIFECYCLE_TOKENS[tok]]
         if any(v is True for v in vals):
             return True
-        if all(v is None for v in vals):
-            return None
-        return False
+        return None if None in vals else False  # one sibling unread is no evidence the state does not hold
     # every token is a row of census.STATES: it holds only under the duty mode that row names
     if tok in DUTY_OF and ps["duty"] != DUTY_OF[tok]:
         return False
@@ -137,7 +135,7 @@ def token_holds(tok, ps, write, *, symbol_mode=False):
     if tok == "restart":
         return ps["ordinal"] > 0
     if tok == "unavailable":
-        return None if write is None else bool(write.get("unavailable"))
+        return None if write is None else write.get("unavailable")
     return None
 
 
@@ -425,18 +423,10 @@ def read_operation(repo, ledger, jobs):
     if symbol_mode:
         sym_sites = operation_runner.discover_sites(repo)
         sym_names = {s.symbol for s in sym_sites}
-        items = sorted(
-            operation_runner.format_symbol_cell(s.kind, s.module, s.qualname, st, s.domain)
-            for s in sym_sites
-            for st in (*operation_runner.LIFECYCLE_STATES, *(t for t, _ in census.STATES if t not in operation_runner.LIFECYCLE_STATES))
-        )
-        # Canonical universe size for RESULT uses the 6 lifecycle states per symbol.
         universe_items = operation_runner.symbol_cells(repo)
-        rows = read_ledger(ledger, set(items), False)
+        rows = read_ledger(ledger, set(universe_items), False)
         for r in rows:
             parsed = operation_runner.parse_symbol_cell(r["item"])
-            if parsed is None:
-                raise Refuse(f"{ledger}: mixed symbol-keyed and legacy rows are refused: {r['item']!r}")
             r["kind"] = parsed["kind"]
             r["symbol"] = f"{parsed['module']}::{parsed['qualname']}"
             r["site"] = r["symbol"]
@@ -479,7 +469,7 @@ def read_operation(repo, ledger, jobs):
             v = "not witnessed: nondeterministic"
         elif not at_site:
             v = "not witnessed: site never reached before the check"
-        elif unrec:
+        elif unrec and not match:
             v = f"not witnessed: state not recorded ({', '.join(sorted(set(unrec)))})"
         elif not match:
             got = sorted({_state_text(ps, e) for e, ps in states})
@@ -493,8 +483,6 @@ def read_operation(repo, ledger, jobs):
         verdicts[r["item"]].append(f"{r['script']}::{r['check']}\t{v}")
     for it in universe_items:
         out += [f"{it}\t{v}" for v in verdicts.get(it, ["not run"])]
-    for it in sorted(set(verdicts) - set(universe_items)):
-        out += [f"{it}\t{v}" for v in verdicts[it]]
     counted = {it for it, vs in verdicts.items() if any("\tmoved" in v or v.endswith("\treached") for v in vs)}
     n_moved = sum(v.split("\t")[1] == "moved" for vs in verdicts.values() for v in vs)
     n_reached = sum(v.endswith("\treached") for vs in verdicts.values() for v in vs)
@@ -984,7 +972,7 @@ def self_test():
             sw_sym = "write heatpump_optimizer.pump_arbiter::apply domain=? | idle"
             sh_sym = "hold heatpump_optimizer.pump_arbiter::apply | idle"
             sym_led = root / "op_sym.tsv"
-            sym_led.write_text(f"{sw_sym}\t{S}payload\n{sh_sym}\t{S}held\n")
+            sym_led.write_text(f"# symbol rows\n\n{sw_sym}\t{S}payload\n{sh_sym}\t{S}held\n")
             sout = read_operation(root, sym_led, 2)
             arm("symbol: write row moves on clean fake tree",
                 next(l for l in sout if l.startswith(sw_sym + "\t")).split("\t")[2], "moved")
@@ -996,11 +984,23 @@ def self_test():
                 next(l for l in sout_shift if l.startswith(sw_sym + "\t")).split("\t")[2], "moved")
             arm("symbol: legacy file:line row is refused after +40 line shift",
                 _exit("operation", root, f"{W} | idle\t{S}payload\n")[0], 2)
-            # mixed symbol + legacy row refused
+            def sym(state, check):
+                sym_led.write_text(f"{sw_sym[:-len('idle')]}{state}\t{S}{check}\n")
+                return next(l.split("\t")[2] for l in read_operation(root, sym_led, 2) if f"| {state}\t" in l and "::" in l.split("\t")[1])
+            arm("symbol: a restart write moves as post_upgrade, a first pass's unread token beside it", sym("post_upgrade", "restart-payload"), "moved")
+            arm("symbol: a first pass's post_upgrade is not recorded, not refuted", sym("post_upgrade", "payload"),
+                "not witnessed: state not recorded (post_upgrade)")
+            arm("symbol: a write to an unavailable entity moves as error_exit", sym("error_exit", "unavailable-payload"), "moved")
+            arm("symbol: a write to an available entity is no error_exit", sym("error_exit", "payload").startswith("not witnessed: state differs"), True)
+            arm("symbol: a legacy state in a symbol row exits 2",
+                _exit("operation", root, f"{sw_sym[:-len('idle')]}baseline\t{S}payload\n")[0], 2)
             arm("symbol: mixed symbol and legacy rows exit 2",
                 _exit("operation", root, f"{sw_sym}\t{S}payload\n{W} | idle\t{S}payload\n")[0], 2)
         finally:
             OPTION_KEYS = saved
+    for name, state, ps, unavailable, want in _lifecycle_cases():
+        arm(f"lifecycle: {name}", token_holds(state, ps, {"unavailable": unavailable}, symbol_mode=True), want)
+    arm("lifecycle: every state has a case", {c[1] for c in _lifecycle_cases()}, set(LIFECYCLE_TOKENS))
     op_arms, op_fails = operation_runner.self_test()
     arms += op_arms
     fails.extend(op_fails)
@@ -1009,6 +1009,24 @@ def self_test():
         return 1
     print(f"SELF-TEST passed ({arms} arms)")
     return 0
+
+
+def _lifecycle_cases():
+    """(name, lifecycle state, pass state, the entity's unavailability, what `token_holds` reads)."""
+    ps = lambda plan_state=None, duty="control", ordinal=0, k=0: {"duty": duty, "plan": True, "ordinal": ordinal, "k": k, "plan_state": plan_state}
+    return [("an idle step is idle", "idle", ps("idle"), False, True), ("a pass past the plan is idle", "idle", ps(k=None), False, True),
+            ("an off duty is idle", "idle", ps("full", duty="off"), False, True), ("a running step is not idle", "idle", ps("full"), False, False),
+            *((f"{s} is partial", "partial", ps(s), False, True) for s in ("partial", "full", "min-cold-tank", "both")),
+            ("an idle step is not partial", "partial", ps("idle"), False, False),
+            ("no recorder reads boost", "boost", ps("partial"), False, None), ("an off duty is no boost", "boost", ps("partial", duty="off"), False, False),
+            ("dhw-only is dhw_only", "dhw_only", ps("dhw-only"), False, True),
+            ("disinfection is unread, so dhw_only is", "dhw_only", ps("idle"), False, None),
+            ("a second coordinator is post_upgrade", "post_upgrade", ps("idle", ordinal=1), False, True),
+            ("an upgrade is unread, so post_upgrade is", "post_upgrade", ps("idle"), False, None),
+            ("an unavailable entity is error_exit", "error_exit", ps("idle"), True, True),
+            ("an available entity is no error_exit", "error_exit", ps("idle"), False, False),
+            ("an off duty is no error_exit", "error_exit", ps("idle", duty="off"), False, False),
+            ("an entity never read is unread", "error_exit", ps("idle"), None, None)]
 
 
 def _plan_cases():

@@ -5517,7 +5517,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",
@@ -5526,7 +5526,7 @@
         "post_upgrade": "covered",
         "stale_plan": "not_stale_flagged"
       },
-      "verdict": "gap",
+      "verdict": "pass",
       "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
       "call_sites": [
         {
@@ -5545,7 +5545,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",
@@ -5554,7 +5554,7 @@
         "post_upgrade": "covered",
         "stale_plan": "not_stale_flagged"
       },
-      "verdict": "gap",
+      "verdict": "pass",
       "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
       "call_sites": [
         {
@@ -5573,7 +5573,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",
@@ -5601,7 +5601,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",
@@ -5610,7 +5610,7 @@
         "post_upgrade": "covered",
         "stale_plan": "not_stale_flagged"
       },
-      "verdict": "gap",
+      "verdict": "pass",
       "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
       "call_sites": [
         {
@@ -5650,7 +5650,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",
@@ -5659,7 +5659,7 @@
         "post_upgrade": "covered",
         "stale_plan": "not_stale_flagged"
       },
-      "verdict": "gap",
+      "verdict": "pass",
       "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
       "call_sites": [
         {
@@ -5678,7 +5678,7 @@
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row",
+      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
       "release_paths": {
         "mode_off": "covered",
         "unload": "covered",

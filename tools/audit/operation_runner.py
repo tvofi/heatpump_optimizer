@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Symbol-keyed actuator operation ledger and hold/release state-machine runner.
+"""Symbol-keyed actuator operation ledger and hold/release runner.
 
 Replaces fragile line-numbered ``operation.tsv`` keys (``file:line``) with
 refactor-stable ``(module, qualname, state)`` identities across the six
@@ -23,9 +23,14 @@ Exit codes:
   1  unreleased-hold finding or lifecycle verification failure
   2  refusal (missing/malformed input, unknown symbol, duplicate key, file:line key)
 
-Verification controls (null control, injected unreleased-hold perturbations,
-refactor invariance, and legacy migration) are executed by ``self_test()``,
-which is invoked through ``tools/audit/product_reads.py``'s CI-wired self-check.
+``run`` joins functions by resolved ``(module, qualname)`` references (``Package``),
+never by short name. A hold is stale-gated when a stale plan skips every way the
+cycle reaches its writer (``Flow``, ``Package.stale_stopped``). A reference through
+an untyped object is not followed: a release seen only that way reads as missing,
+and an arm seen only that way as not stale-gated.
+
+``self_test()`` holds the controls; ``tools/audit/product_reads.py``'s CI-wired
+self-check runs it.
 """
 from __future__ import annotations
 
@@ -73,17 +78,12 @@ LEGACY_STATE_MAP: dict[str, str] = {
     "upgrade": "post_upgrade",
     "unavailable": "error_exit",
     "observe": "idle",
-    "off": "error_exit",
+    "off": "idle",
 }
 
-# Maps a canonical lifecycle state to the matching product_reads.py pass tokens.
+# The product_reads.py pass tokens each canonical lifecycle state observes.
 LIFECYCLE_TO_TOKENS: dict[str, tuple[str, ...]] = {
-    "idle": ("idle", "baseline", "observe"),
-    "partial": ("partial", "min-cold-tank", "full", "both"),
-    "boost": ("boost-partial",),
-    "dhw_only": ("dhw-only", "disinfection"),
-    "post_upgrade": ("restart", "upgrade"),
-    "error_exit": ("unavailable", "off"),
+    st: tuple(tok for tok, mapped in LEGACY_STATE_MAP.items() if mapped == st) for st in LIFECYCLE_STATES
 }
 
 RELEASE_TRIGGERS: tuple[str, ...] = (
@@ -93,7 +93,10 @@ RELEASE_TRIGGERS: tuple[str, ...] = (
     "async_cycle",
 )
 
-STALE_GUARDS: tuple[str, ...] = ("_space_let_go", "_plan_let_go")
+# The one predicate the cycle asks whether the plan is stale; what other functions return on a
+# stale plan is derived from it.
+STALE_PREDICATE = "_plan_let_go"
+LAZY_IMPORT = "_async_lazy"  # ``await _async_lazy(hass, "off_restore")`` is that module
 SHARED_SINK_MODULES: tuple[tuple[str, str], ...] = (("heatpump_optimizer.inputs", "write_setpoint"),)
 RECOVERY_WRITERS: tuple[tuple[str, str], ...] = (("heatpump_optimizer.pump_mode", "write_mode"),)
 
@@ -105,7 +108,9 @@ _SYMBOL_ITEM_RE = re.compile(
     r"^(?P<kind>write|hold)\s+(?P<module>[A-Za-z0-9_.]+)::(?P<qual>[A-Za-z0-9_.<>]+)"
     r"(?:\s+domain=(?P<domain>\S+))?\s*\|\s*(?P<state>\S+)$"
 )
-_LINE_KEY_RE = re.compile(r":\d+$")
+
+
+_UNKNOWN = object()
 
 
 class Refuse(Exception):
@@ -120,7 +125,7 @@ class CallSite:
     domain: str | None
     line: int
     call_index: int
-    return_response: bool = False
+    return_response: bool
 
 
 @dataclasses.dataclass(frozen=True)
@@ -141,7 +146,7 @@ class SymbolSite:
 
 @dataclasses.dataclass(frozen=True)
 class HoldRegistration:
-    """A statically discovered ``off_restore`` consumer or release registration."""
+    """A statically resolved ``off_restore`` consumer or release registration."""
 
     key: str
     kind: str  # "consumer" | "release"
@@ -155,13 +160,14 @@ class HoldRegistration:
 
 @dataclasses.dataclass(frozen=True)
 class ArmSite:
-    """A statically discovered ``off_restore.async_arm`` call site."""
+    """One key one ``off_restore.async_arm`` call arms; ``key`` is None when no caller resolves it."""
 
     key: str | None
     raw_key: str
     module: str
     qualname: str
     line: int
+    stale_gated: bool
 
 
 @dataclasses.dataclass(frozen=True)
@@ -172,9 +178,8 @@ class SelfOwnedHold:
     class_name: str
     acquire_qualname: str
     release_methods: tuple[str, ...]
-    unload_release_methods: tuple[str, ...]
-    has_release_caller: bool
-    has_unload_caller: bool
+    has_cycle_release: bool
+    has_unload_release: bool
 
 
 @dataclasses.dataclass(frozen=True)
@@ -186,6 +191,7 @@ class HoldFinding:
     qualname: str
     state: str
     detail: str
+    key: str | None = None
 
     def format(self) -> str:
         return f"UNRELEASED [{self.code}] {self.module}::{self.qualname} | {self.state}: {self.detail}"
@@ -193,7 +199,7 @@ class HoldFinding:
 
 @dataclasses.dataclass(frozen=True)
 class HoldSpec:
-    """Abstract lifecycle specification of a hold checked by the state machine."""
+    """The automated exits one hold has; ``verify_hold`` names the states a missing one strands."""
 
     key: str
     module: str
@@ -206,8 +212,6 @@ class HoldSpec:
     recovers_post_upgrade: bool
     stale_gated: bool
     releases_on_stale: bool
-    releases_on_boost_end: bool = True
-    releases_on_dhw_end: bool = True
 
 
 def schema() -> dict[str, Any]:
@@ -232,6 +236,7 @@ def schema() -> dict[str, Any]:
             },
             "records": {
                 "type": "array",
+                "minItems": 1,
                 "items": {
                     "type": "object",
                     "required": [
@@ -263,7 +268,18 @@ def schema() -> dict[str, Any]:
                             ]
                         },
                         "release_owner": {"type": "string", "minLength": 1},
-                        "release_paths": {"type": "object"},
+                        "release_paths": {
+                            "type": "object",
+                            "required": ["mode_off", "unload", "remove", "error_exit", "post_upgrade"],
+                            "additionalProperties": False,
+                            "properties": {
+                                **{
+                                    name: {"enum": ["covered", "gap"]}
+                                    for name in ("mode_off", "unload", "remove", "error_exit", "post_upgrade")
+                                },
+                                "stale_plan": {"enum": ["covered", "not_stale_flagged"]},
+                            },
+                        },
                         "verdict": {"enum": ["pass", "gap", "non_actuator", "not_run"]},
                         "path": {"type": "string"},
                         "call_sites": {
@@ -344,74 +360,480 @@ def parse_legacy_cell(text: str) -> dict[str, Any] | None:
     }
 
 
-def _call_bool_kw(call: ast.Call, name: str, default: bool = False) -> bool:
-    for kw in call.keywords:
-        if kw.arg == name and isinstance(kw.value, ast.Constant):
-            return bool(kw.value.value)
-    return default
+Fn = tuple[str, str]  # (module, qualname)
+Target = tuple[str, str, str]  # ("module" | "function" | "class" | "instance", module, qualname)
+_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
-def _call_has_kw(call: ast.Call, name: str) -> bool:
-    return any(kw.arg == name and not (isinstance(kw.value, ast.Constant) and kw.value.value is None) for kw in call.keywords)
+def _stored_names(*nodes: ast.AST) -> set[str]:
+    """Every name ``nodes`` bind: a store, a capture, an import, a def."""
+    out: set[str | None] = set()
+    for n in (n for root in nodes for n in ast.walk(root)):
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            out.add(n.id)
+        elif isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, *_FUNCS, ast.ClassDef)):
+            out.add(n.name)
+        elif isinstance(n, ast.MatchMapping):
+            out.add(n.rest)
+        elif isinstance(n, ast.alias):
+            out.add(n.asname or n.name)
+    return out - {None}
 
 
-def _str_const(node: ast.AST | None, local_consts: dict[str, str], mod_consts: dict[str, dict[str, str]]) -> str | None:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if isinstance(node, ast.Name):
-        return local_consts.get(node.id)
-    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-        return mod_consts.get(node.value.id, {}).get(node.attr)
-    return None
+class Package:
+    """The parsed package: names resolved to ``(module, qualname)``, and every reference between functions.
+
+    A reference resolves through imports, module and local bindings, ``self``, annotated
+    parameters, constructor calls and ``LAZY_IMPORT``. One it cannot follow is left out:
+    two functions are never joined because their short names agree.
+    """
+
+    def __init__(self, repo: Path | str) -> None:
+        repo_path = Path(repo)
+        self.trees = {
+            module_of_path(census.rel(repo_path, p)): (census.rel(repo_path, p), census.parse(p))
+            for p in census.pkg_files(repo_path)
+        }
+        self.root = PKG.rsplit("/", 1)[-1]
+        self.restore = f"{self.root}.off_restore"
+        self.names: dict[str, dict[str, list[Any]]] = {}
+        self.nodes: dict[Fn, ast.AST] = {}
+        self.children: dict[Fn, list[ast.AST]] = collections.defaultdict(list)
+        self._attr_exprs: dict[tuple[str, str, str], list[tuple[Fn, ast.AST]]] = collections.defaultdict(list)
+        self._locals: dict[Fn, dict[str, list[Any]]] = {}
+        self._resolved: dict[tuple[Fn, int], Target | None] = {}
+        for mod, (_rel, tree) in self.trees.items():
+            for node, qual in census.scoped(tree):
+                self.children[(mod, qual)].append(node)
+                if isinstance(node, (*_FUNCS, ast.ClassDef)):
+                    self.nodes[(mod, node.name if qual == "<module>" else f"{qual}.{node.name}")] = node
+            self.names[mod] = self._bindings((mod, "<module>"))
+        for fn in list(self.nodes):
+            cls = self.enclosing_class(fn)
+            if cls:
+                for node in self.children[fn]:
+                    if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                        for tgt in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                            if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id == "self" and node.value:
+                                self._attr_exprs[(*cls, tgt.attr)].append((fn, node.value))
+        self.flows = {stale: Flow(self, stale) for stale in (True, None)}
+        self.edges: dict[Fn, list[tuple[Fn, ast.AST]]] = collections.defaultdict(list)
+        self.callers: dict[Fn, list[tuple[Fn, ast.AST]]] = collections.defaultdict(list)
+        self.calls: dict[Fn, list[tuple[Fn, ast.Call | None]]] = collections.defaultdict(list)
+        for fn, nodes in list(self.children.items()):
+            call_of = {id(n.func): n for n in nodes if isinstance(n, ast.Call)}
+            for node in nodes:
+                if not isinstance(node, (ast.Name, ast.Attribute)) or not isinstance(node.ctx, ast.Load):
+                    continue
+                got = self.function(self.resolve(fn, node))
+                if got is not None:
+                    self.edges[fn].append((got, node))
+                    self.callers[got].append((fn, node))
+                    self.calls[got].append((fn, call_of.get(id(node))))
+
+    # -------------------------------------------------------- name resolution
+
+    def _bindings(self, fn: Fn) -> dict[str, list[Any]]:
+        """Name -> what binds it in ``fn``'s own scope; several different targets resolve to none."""
+        mod, qual = fn
+        out: dict[str, list[Any]] = collections.defaultdict(list)
+        node = self.nodes.get(fn)
+        if isinstance(node, _FUNCS):
+            args = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
+            for i, a in enumerate(args):
+                cls = self.enclosing_class(fn)
+                out[a.arg].append(("instance", *cls) if i == 0 and cls and a.arg == "self" else ("annotation", a.annotation))
+        assigned: set[int] = set()
+        for n in self.children[fn]:
+            if isinstance(n, (*_FUNCS, ast.ClassDef)):
+                kind = "class" if isinstance(n, ast.ClassDef) else "function"
+                out[n.name].append((kind, mod, n.name if qual == "<module>" else f"{qual}.{n.name}"))
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                for a in n.names:
+                    src = (n.module or "") if isinstance(n, ast.ImportFrom) else a.name
+                    if isinstance(n, ast.ImportFrom) and n.level == 1:
+                        src = f"{self.root}.{src}" if src else self.root
+                    src = src.removeprefix(PKG_PREFIX.replace("/", "."))
+                    if isinstance(n, ast.ImportFrom):
+                        out[a.asname or a.name].append(("from", src, a.name))
+                    elif a.asname or "." not in a.name:
+                        out[a.asname or a.name].append(("module", src, ""))
+            elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.NamedExpr)):
+                targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+                if len(targets) == 1 and isinstance(targets[0], ast.Name) and n.value is not None:
+                    assigned.add(id(targets[0]))
+                    out[targets[0].id].append(("expr", n.value))
+        for n in self.children[fn]:
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and id(n) not in assigned:
+                out[n.id].append(("unknown",))
+        return dict(out)
+
+    def enclosing_class(self, fn: Fn) -> Fn | None:
+        parent = (fn[0], fn[1].rpartition(".")[0])
+        return parent if isinstance(self.nodes.get(parent), ast.ClassDef) else None
+
+    def lookup(self, mod: str, name: str, depth: int = 0) -> Target | None:
+        """What ``name`` is at ``mod``'s module level, following imports."""
+        if depth > 8:
+            return None
+        if mod == self.root and f"{mod}.{name}" in self.trees and name not in self.names[mod]:
+            return ("module", f"{mod}.{name}", "")
+        return self._one((mod, "<module>"), self.names.get(mod, {}).get(name, []), depth)
+
+    def _one(self, fn: Fn, binds: list[Any], depth: int = 0) -> Target | None:
+        got = set()
+        for b in binds:
+            if b[0] == "from":
+                sub = f"{b[1]}.{b[2]}"
+                got.add(("module", sub, "") if sub in self.trees else self.lookup(b[1], b[2], depth + 1) if b[1] in self.trees else None)
+            elif b[0] == "expr":
+                got.add(self.resolve(fn, b[1]))
+            elif b[0] == "annotation":
+                got.add(self._annotated(fn, b[1]))
+            else:
+                got.add(None if b[0] == "unknown" else b)
+        return got.pop() if len(got) == 1 else None
+
+    def _annotated(self, fn: Fn, ann: ast.AST | None) -> Target | None:
+        if isinstance(ann, ast.Constant) and isinstance(ann.value, str):
+            try:
+                ann = ast.parse(ann.value, mode="eval").body
+            except SyntaxError:
+                return None
+        if isinstance(ann, ast.BinOp):
+            sides = [s for s in (ann.left, ann.right) if not (isinstance(s, ast.Constant) and s.value is None)]
+            ann = sides[0] if len(sides) == 1 else None
+        got = self.resolve((fn[0], "<module>"), ann) if isinstance(ann, (ast.Name, ast.Attribute)) else None
+        return ("instance", got[1], got[2]) if got and got[0] == "class" else None
+
+    def _member(self, cls: Fn, name: str, depth: int = 0) -> Target | None:
+        node = self.nodes.get((cls[0], f"{cls[1]}.{name}"))
+        if node is not None:
+            return ("class" if isinstance(node, ast.ClassDef) else "function", cls[0], f"{cls[1]}.{name}")
+        got = {self.resolve(fn, e) for fn, e in self._attr_exprs.get((*cls, name), ()) if not (isinstance(e, ast.Constant) and e.value is None)}
+        if got:
+            return got.pop() if len(got) == 1 else None
+        for base in getattr(self.nodes.get(cls), "bases", ()) if depth < 8 else ():
+            b = self.resolve((cls[0], "<module>"), base)
+            found = self._member((b[1], b[2]), name, depth + 1) if b and b[0] == "class" else None
+            if found:
+                return found
+        return None
+
+    def resolve(self, fn: Fn, expr: ast.AST | None) -> Target | None:
+        key = (fn, id(expr))
+        if key not in self._resolved:
+            self._resolved[key] = None  # a name bound to itself resolves to nothing
+            self._resolved[key] = self._resolve(fn, expr)
+        return self._resolved[key]
+
+    def _resolve(self, fn: Fn, expr: ast.AST | None) -> Target | None:
+        mod, qual = fn
+        if isinstance(expr, (ast.Await, ast.NamedExpr)):
+            return self.resolve(fn, expr.value)
+        if isinstance(expr, ast.Name):
+            scope = qual
+            while scope and scope != "<module>":
+                if isinstance(self.nodes.get((mod, scope)), _FUNCS):
+                    if (mod, scope) not in self._locals:
+                        self._locals[(mod, scope)] = self._bindings((mod, scope))
+                    binds = self._locals[(mod, scope)].get(expr.id)
+                    if binds:
+                        return self._one((mod, scope), binds)
+                scope = scope.rpartition(".")[0]
+            return self.lookup(mod, expr.id)
+        if isinstance(expr, ast.Attribute):
+            base = self.resolve(fn, expr.value)
+            if base is None or base[0] == "function":
+                return None
+            return self.lookup(base[1], expr.attr) if base[0] == "module" else self._member((base[1], base[2]), expr.attr)
+        if isinstance(expr, ast.Call):
+            if census.fname(expr) == LAZY_IMPORT and len(expr.args) == 2 and isinstance(expr.args[1], ast.Constant):
+                sub = f"{self.root}.{expr.args[1].value}"
+                return ("module", sub, "") if sub in self.trees else None
+            got = self.resolve(fn, expr.func)
+            if got and got[0] == "class":
+                return ("instance", got[1], got[2])
+            if got and got[0] == "function":
+                return self._annotated((got[1], got[2]), getattr(self.nodes.get((got[1], got[2])), "returns", None))
+        return None
+
+    def function(self, got: Target | None) -> Fn | None:
+        """The function a reference to ``got`` can run (a class runs its ``__init__``)."""
+        if got and got[0] == "class":
+            got = self._member((got[1], got[2]), "__init__")
+        return (got[1], got[2]) if got and got[0] == "function" else None
+
+    # -------------------------------------------------------- argument values
+
+    def _const(self, fn: Fn, expr: ast.AST | None) -> Any:
+        """A constant ``expr`` evaluates to, or ``_UNKNOWN``."""
+        for _ in range(8):
+            if isinstance(expr, ast.Constant):
+                return expr.value
+            mod = fn[0]
+            if isinstance(expr, ast.Attribute):
+                base = self.resolve(fn, expr.value)
+                if not base or base[0] != "module":
+                    return _UNKNOWN
+                mod, name = base[1], expr.attr
+            elif isinstance(expr, ast.Name):
+                name = expr.id
+            else:
+                return _UNKNOWN
+            binds = self.names.get(mod, {}).get(name, [])
+            if len(binds) != 1 or binds[0][0] not in ("expr", "from"):
+                return _UNKNOWN
+            if binds[0][0] == "expr":
+                fn, expr = (mod, "<module>"), binds[0][1]
+            else:
+                fn, expr = (binds[0][1], "<module>"), ast.Name(id=binds[0][2], ctx=ast.Load())
+        return _UNKNOWN
+
+    def argument_values(self, fn: Fn, exprs: list[ast.AST | None], depth: int = 0) -> list[tuple[list[Any], list[tuple[Fn, ast.AST]]]]:
+        """Each set of values ``exprs`` take in ``fn``, one per call supplying its parameters, with those calls."""
+        node = self.nodes.get(fn)
+        args = node.args if isinstance(node, _FUNCS) else None
+        pos = [a.arg for a in (*args.posonlyargs, *args.args)] if args else []
+        params = {*pos, *(a.arg for a in args.kwonlyargs)} if args else set()
+        used = [e.id if isinstance(e, ast.Name) and e.id in params else None for e in exprs]
+        if not any(used):
+            return [([self._const(fn, e) for e in exprs], [])]
+        out = []
+        defaults = dict(zip(reversed(pos), reversed(args.defaults))) | {a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults) if d}
+        offset = 1 if self.enclosing_class(fn) and pos[:1] == ["self"] else 0
+        rebound = params & _stored_names(*node.body)
+        for caller, call in self.calls[fn] if depth < 4 and not rebound else ():
+            # A reference handed on uncalled, or a call unpacking its arguments, supplies nothing readable.
+            plain = call is not None and not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg for k in call.keywords)
+            given = dict(zip(pos[offset:], call.args)) | {k.arg: k.value for k in call.keywords} if plain else {}
+            for vals, via in self.argument_values(caller, [given.get(u) if u else None for u in used], depth + 1):
+                row = [
+                    self._const(fn, e) if u is None else v if u in given else self._const(fn, defaults.get(u) if plain else None)
+                    for e, u, v in zip(exprs, used, vals)
+                ]
+                out.append((row, [(caller, call.func if call is not None else None), *via]))
+        return out or [([_UNKNOWN if u else self._const(fn, e) for e, u in zip(exprs, used)], [])]
+
+    # -------------------------------------------------------- reachability
+
+    def skipped(self, fn: Fn, node: ast.AST) -> bool:
+        """True when ``fn`` runs ``node`` on a fresh plan and never on a stale one."""
+        return id(node) in self.flows[True].skips(fn) and not self.dead(fn, node)
+
+    def dead(self, fn: Fn, node: ast.AST) -> bool:
+        return id(node) in self.flows[None].skips(fn)
+
+    def reach(self, roots: Any, *, stale: bool = False) -> set[Fn]:
+        """Functions reached from ``roots``; ``stale`` leaves out the calls a stale plan skips."""
+        seen, queue = set(roots), collections.deque(roots)
+        while queue:
+            fn = queue.popleft()
+            for callee, node in self.edges[fn]:
+                if callee not in seen and not self.dead(fn, node) and not (stale and self.skipped(fn, node)):
+                    seen.add(callee)
+                    queue.append(callee)
+        return seen
+
+    def ancestors(self, fns: Any, stop: Any = ()) -> set[Fn]:
+        seen, queue = set(fns), collections.deque(fns)
+        while queue:
+            fn = queue.popleft()
+            if fn not in stop:
+                for caller, _node in self.callers[fn]:
+                    if caller not in seen:
+                        seen.add(caller)
+                        queue.append(caller)
+        return seen
+
+    def stale_stopped(self) -> set[Fn]:
+        """Functions the cycle runs on a fresh plan and cannot reach on a stale one.
+
+        The cycle is every function with a call a stale plan skips, and whatever leads to
+        one. A writer a stale-guarded branch and an unguarded one both reach still runs.
+        """
+        guards = {fn for fn in self.edges if any(self.skipped(fn, n) for _c, n in self.edges[fn])}
+        cycle = self.ancestors(guards)
+        roots = {fn for fn in cycle if not self.callers[fn]}
+        for fn in sorted(cycle):  # a call cycle nothing enters still runs
+            if fn not in self.reach(roots):
+                roots.add(fn)
+        return self.reach(roots) - self.reach(roots, stale=True)
 
 
-def _short_mod_consts(trees: dict[str, tuple[str, ast.Module]]) -> dict[str, dict[str, str]]:
-    """Collect module-level string constants indexed by short module name."""
-    out: dict[str, dict[str, str]] = {}
-    for mod, (_rel, tree) in trees.items():
-        short = mod.rsplit(".", 1)[-1]
-        vals: dict[str, str] = {}
-        for node in tree.body:
-            tgt = node.targets[0] if isinstance(node, ast.Assign) and len(node.targets) == 1 else getattr(node, "target", None)
-            val = getattr(node, "value", None)
-            if isinstance(tgt, ast.Name) and isinstance(val, ast.Constant) and isinstance(val.value, str):
-                vals[tgt.id] = val.value
-        out[short] = vals
-        out[mod] = vals
-    return out
+class Flow:
+    """Which nodes of a function never run while ``STALE_PREDICATE`` returns ``stale`` (None: unknown)."""
+
+    def __init__(self, pkg: Package, stale: bool | None) -> None:
+        self.pkg, self.stale = pkg, stale
+        self._done: dict[Fn, tuple[set[int], bool | None]] = {}
+
+    def skips(self, fn: Fn) -> set[int]:
+        return self._run(fn)[0]
+
+    def _run(self, fn: Fn) -> tuple[set[int], bool | None]:
+        if fn not in self._done:
+            self._done[fn] = (set(), None)  # a recursive call's result is unknown
+            node = self.pkg.nodes.get(fn)
+            if isinstance(node, _FUNCS):
+                walk = _FlowWalk(self, fn)
+                nested = [n for n in ast.walk(node) if isinstance(n, (ast.Nonlocal, ast.Global))]
+                walk.untracked = {name for n in nested for name in n.names}
+                if not walk.block(node.body, {}):
+                    walk.returns.add(False)
+                self._done[fn] = (walk.skip, walk.returns.pop() if len(walk.returns) == 1 else None)
+        return self._done[fn]
+
+    def result(self, fn: Fn) -> bool | None:
+        """The truth of what a call to ``fn`` returns, or None."""
+        return self.stale if fn[1] == STALE_PREDICATE else self._run(fn)[1]
 
 
-def _load_trees(repo: Path) -> dict[str, tuple[str, ast.Module]]:
-    trees: dict[str, tuple[str, ast.Module]] = {}
-    for p in census.pkg_files(repo):
-        relpath = census.rel(repo, p)
-        trees[module_of_path(relpath)] = (relpath, census.parse(p))
-    return trees
+class _FlowWalk:
+    """One function's statements in order, with the truth of its local names."""
 
+    def __init__(self, flow: Flow, fn: Fn) -> None:
+        self.flow, self.fn = flow, fn
+        self.skip: set[int] = set()
+        self.returns: set[bool | None] = set()
+        self.untracked: set[str] = set()
 
-def _call_is_off_restore(func: ast.AST, name: str) -> bool:
-    if isinstance(func, ast.Attribute) and func.attr == name:
-        return isinstance(func.value, ast.Name) and func.value.id == "off_restore"
-    return False
+    def _mark(self, *nodes: ast.AST) -> None:
+        self.skip.update(id(n) for root in nodes for n in ast.walk(root))
 
+    def _set(self, env: dict[str, bool | None], names: set[str], value: bool | None = None) -> None:
+        for name in names:
+            env[name] = None if name in self.untracked else value
 
-def _module_mentions_off_restore(tree: ast.Module) -> bool:
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and node.value == "off_restore":
+    def expr(self, node: ast.AST | None, env: dict[str, bool | None]) -> bool | None:
+        """Walk ``node`` in evaluation order and return its truth, or None."""
+        if node is None:
+            return None
+        if isinstance(node, ast.Constant):
+            return bool(node.value)
+        if isinstance(node, ast.Name):
+            return env.get(node.id)
+        if isinstance(node, ast.BoolOp):
+            stop, seen = isinstance(node.op, ast.Or), []
+            for i, value in enumerate(node.values):
+                seen.append(self.expr(value, env))
+                if seen[-1] is stop:
+                    self._mark(*node.values[i + 1:])
+                    return stop
+            return None if None in seen else not stop
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            got = self.expr(node.operand, env)
+            return None if got is None else not got
+        if isinstance(node, ast.IfExp):
+            test = self.expr(node.test, env)
+            if test is not None:
+                self._mark(node.orelse if test else node.body)
+                return self.expr(node.body if test else node.orelse, env)
+            a, b = self.expr(node.body, env), self.expr(node.orelse, env)
+            return a if a is b else None
+        if isinstance(node, ast.NamedExpr):
+            got = self.expr(node.value, env)
+            self._set(env, {node.target.id}, got)
+            return got
+        if isinstance(node, ast.Await):
+            return self.expr(node.value, env)
+        if isinstance(node, ast.Lambda):
+            shadowed = {a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg)}
+            self.expr(node.body, {k: v for k, v in env.items() if k not in shadowed})
+            return None
+        for child in ast.iter_child_nodes(node):
+            self.expr(child, env)
+        if isinstance(node, ast.Call):
+            got = self.flow.pkg.resolve(self.fn, node.func)
+            return self.flow.result((got[1], got[2])) if got and got[0] == "function" else None
+        return None
+
+    def block(self, body: list[ast.stmt], env: dict[str, bool | None]) -> bool:
+        """Walk ``body``; True when no path runs past it."""
+        for i, stmt in enumerate(body):
+            if self.stmt(stmt, env):
+                self._mark(*body[i + 1:])
+                return True
+        return False
+
+    def _branches(self, bodies: list[list[ast.stmt]], env: dict[str, bool | None]) -> bool:
+        """Walk alternatives from one state; what follows sees only what those that fall through agree on."""
+        envs = []
+        for body in bodies:
+            sub = dict(env)
+            if not self.block(body, sub):
+                envs.append(sub)
+        env_names = {k for e in envs for k in e}
+        env.update({k: envs[0].get(k) if len({e.get(k) for e in envs}) == 1 else None for k in env_names})
+        return not envs
+
+    def stmt(self, s: ast.stmt, env: dict[str, bool | None]) -> bool:
+        if isinstance(s, ast.Return):
+            self.returns.add(False if s.value is None else self.expr(s.value, env))
             return True
-        if isinstance(node, ast.Name) and node.id == "off_restore":
+        if isinstance(s, (ast.Raise, ast.Break, ast.Continue)):
+            for child in ast.iter_child_nodes(s):
+                self.expr(child, env)
             return True
-        if isinstance(node, ast.ImportFrom) and node.module and node.module.endswith("off_restore"):
-            return True
-        if isinstance(node, ast.Import) and any(a.name.endswith("off_restore") for a in node.names):
-            return True
-    return False
+        if isinstance(s, ast.If):
+            test = self.expr(s.test, env)
+            if test is not None:
+                self._mark(*(s.orelse if test else s.body))
+                return self.block(s.body if test else s.orelse, env)
+            return self._branches([s.body, s.orelse], env)
+        if isinstance(s, (ast.For, ast.AsyncFor, ast.While)):
+            self.expr(s.iter if not isinstance(s, ast.While) else None, env)
+            self._set(env, _stored_names(s))
+            if isinstance(s, ast.While) and self.expr(s.test, env) is False:
+                self._mark(*s.body)
+            else:
+                self._branches([s.body, []], env)
+            self._branches([s.orelse, []], env)
+            return False
+        if isinstance(s, (ast.Try, ast.TryStar)):
+            entry = {**env, **dict.fromkeys(_stored_names(*s.body))}
+            done = self.block([*s.body, *s.orelse], env)
+            falls = [] if done else [env.copy()]
+            for h in s.handlers:
+                sub = {**entry, h.name: None} if h.name else dict(entry)
+                if not self.block(h.body, sub):
+                    falls.append(sub)
+            env.update({k: falls[0].get(k) if len({e.get(k) for e in falls}) == 1 else None for k in {k for e in falls for k in e}})
+            if s.finalbody:
+                self._set(env, _stored_names(s))
+            return self.block(s.finalbody, env) or not falls
+        if isinstance(s, (ast.With, ast.AsyncWith)):
+            for item in s.items:
+                self.expr(item.context_expr, env)
+                self._set(env, _stored_names(item))
+            swallows = any("suppress" in ast.unparse(i.context_expr) for i in s.items)
+            before = _stored_names(s) if swallows else set()
+            done = self.block(s.body, env)
+            self._set(env, before)
+            return done and not swallows
+        if isinstance(s, ast.Match):
+            self.expr(s.subject, env)
+            self._set(env, _stored_names(s))
+            self._branches([*(c.body for c in s.cases), []], env)
+            return False
+        value = self.expr(getattr(s, "value", None), env) if isinstance(s, (ast.Assign, ast.AnnAssign, ast.Expr)) else None
+        if isinstance(s, (ast.Assign, ast.AnnAssign)):
+            targets = s.targets if isinstance(s, ast.Assign) else [s.target]
+            for t in targets:
+                self._set(env, _stored_names(t), value if isinstance(t, ast.Name) else None)
+        elif not isinstance(s, ast.Expr):
+            for child in ast.iter_child_nodes(s):
+                self.expr(child, env)
+            self._set(env, _stored_names(s))
+        return False
 
 
-def discover_sites(repo: Path | str) -> list[SymbolSite]:
+def discover_sites(repo: Path | str | Package) -> list[SymbolSite]:
     """Discover all write and hold sites grouped by ``(kind, module, qualname)``."""
-    repo_path = Path(repo)
-    trees = _load_trees(repo_path)
+    pkg = repo if isinstance(repo, Package) else None
+    trees = pkg.trees if pkg else {
+        module_of_path(census.rel(Path(repo), p)): (census.rel(Path(repo), p), census.parse(p)) for p in census.pkg_files(Path(repo))
+    }
     grouped: dict[tuple[str, str, str], tuple[str, list[CallSite]]] = {}
     for mod, (relpath, tree) in sorted(trees.items()):
         calls = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}
@@ -427,7 +849,7 @@ def discover_sites(repo: Path | str) -> list[SymbolSite]:
                 dom = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else "?"
                 if dom in census.READ_ONLY_DOMAINS:
                     continue
-                ret_resp = bool(c and _call_bool_kw(c, "return_response", False))
+                ret_resp = any(k.arg == "return_response" and isinstance(k.value, ast.Constant) and k.value.value is True for k in (c.keywords if c else ()))
                 key = ("write", mod, qual)
                 _rel, lst = grouped.setdefault(key, (relpath, []))
                 lst.append(CallSite("write", dom, n.lineno, len(lst), ret_resp))
@@ -463,705 +885,285 @@ def symbol_cells(repo: Path | str) -> list[str]:
 
 
 def build_symbol_map(repo: Path | str) -> dict[str, str]:
-    """Map ``relpath:lineno`` -> ``module::qualname`` for runtime tracers."""
-    repo_path = Path(repo)
-    trees = _load_trees(repo_path)
-    out: dict[str, str] = {}
-    for mod, (relpath, tree) in trees.items():
-        for node, qual in census.scoped(tree):
+    """Map ``relpath:lineno`` -> ``module::qualname`` for runtime tracers, the innermost scope on the line."""
+    out: dict[str, tuple[int, str]] = {}
+    for p in census.pkg_files(Path(repo)):
+        relpath = census.rel(Path(repo), p)
+        for node, qual in census.scoped(census.parse(p)):
             line = getattr(node, "lineno", None)
-            if isinstance(line, int):
-                out.setdefault(f"{relpath}:{line}", f"{mod}::{qual}")
-    return out
+            depth = 0 if qual == "<module>" else 1 + qual.count(".")
+            if isinstance(line, int) and depth > out.get(f"{relpath}:{line}", (-1, ""))[0]:
+                out[f"{relpath}:{line}"] = (depth, f"{module_of_path(relpath)}::{qual}")
+    return {site: symbol for site, (_depth, symbol) in out.items()}
 
 
-def _resolve_helper_registrations(
-    mod: str, tree: ast.Module, mod_consts: dict[str, dict[str, str]]
-) -> list[HoldRegistration]:
-    """Resolve one-level module helper wrappers around ``off_restore.register_*``."""
-    regs: list[HoldRegistration] = []
-    local = mod_consts.get(mod, {})
-    helpers: dict[str, tuple[str, list[str], dict[str, ast.AST]]] = {}
-    for node in tree.body:
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        arg_names = [a.arg for a in node.args.args]
-        for sub in ast.walk(node):
-            if not isinstance(sub, ast.Call):
-                continue
-            for kind, fn in (("consumer", "register_consumer"), ("release", "register_release")):
-                if _call_is_off_restore(sub.func, fn) and sub.args and isinstance(sub.args[0], ast.Name):
-                    param = sub.args[0].id
-                    if param in arg_names:
-                        kw_map = {k.arg: k.value for k in sub.keywords if k.arg}
-                        helpers[node.name] = (kind, arg_names, {"__key_param__": ast.Name(id=param), **kw_map})
-    for node, qual in census.scoped(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        callee = census.fname(node)
-        if callee not in helpers:
-            continue
-        kind, arg_names, kw_map = helpers[callee]
-        key_param = kw_map["__key_param__"].id  # type: ignore[attr-defined]
-        key_idx = arg_names.index(key_param)
-        raw_arg = node.args[key_idx] if len(node.args) > key_idx else next(
-            (k.value for k in node.keywords if k.arg == key_param), None
+def _restore_calls(pkg: Package, name: str) -> list[tuple[Fn, ast.Call]]:
+    """Live calls, outside ``off_restore`` itself, that resolve to its function ``name``."""
+    return [
+        (fn, call) for fn, call in pkg.calls[(pkg.restore, name)]
+        if call is not None and fn[0] != pkg.restore and not pkg.dead(fn, call.func)
+    ]
+
+
+def _argument(call: ast.Call, index: int, name: str) -> ast.AST | None:
+    if len(call.args) > index:
+        return call.args[index]
+    return next((k.value for k in call.keywords if k.arg == name), None)
+
+
+def _discover_registrations(pkg: Package) -> list[HoldRegistration]:
+    regs: dict[tuple[str, str], HoldRegistration] = {}
+    for kind, name in (("consumer", "register_consumer"), ("release", "register_release")):
+        for fn, call in _restore_calls(pkg, name):
+            kw = {k.arg: k.value for k in call.keywords if k.arg}
+            for (key, stale, cooling), via in pkg.argument_values(fn, [_argument(call, 0, "key"), kw.get("stale"), kw.get("cooling")]):
+                if isinstance(key, str):
+                    (mod, qual), node = via[0] if via else (fn, call)
+                    keeps = kw.get("keeps")
+                    regs.setdefault((key, mod), HoldRegistration(
+                        key=key, kind=kind, module=mod, qualname=qual, stale=stale is True, cooling=cooling is True,
+                        has_keeps=keeps is not None and not (isinstance(keeps, ast.Constant) and keeps.value is None),
+                        line=node.lineno if node is not None else call.lineno,
+                    ))
+    return sorted(regs.values(), key=lambda r: (r.key, r.module, r.qualname))
+
+
+def _discover_arms(pkg: Package, stopped: set[Fn]) -> list[ArmSite]:
+    """Every key each ``async_arm`` call arms. A parameter's keys are the ones its callers pass."""
+    arms = set()
+    for fn, call in _restore_calls(pkg, "async_arm"):
+        expr = _argument(call, 3, "key")
+        for (key,), via in pkg.argument_values(fn, [expr]):
+            gated = any(f in stopped or (n is not None and pkg.skipped(f, n)) for f, n in [(fn, call.func), *via])
+            arms.add(ArmSite(
+                key=key if isinstance(key, str) else None, raw_key=ast.unparse(expr) if expr is not None else "",
+                module=fn[0], qualname=fn[1], line=call.lineno, stale_gated=gated,
+            ))
+    return sorted(arms, key=lambda a: (a.module, a.qualname, a.raw_key, a.key or "", a.line, a.stale_gated))
+
+
+def _discover_self_owned(pkg: Package) -> list[SelfOwnedHold]:
+    """Classes keeping a persisted ``self.owned`` list, with the live callers of their releases.
+
+    A method that acquires is no release: its ``remove`` rolls its own failed claim back.
+    """
+    unload_roots = _unload_roots(pkg)
+    on_unload = pkg.reach(unload_roots)
+
+    def touches(fn: Fn, *attrs: str) -> bool:
+        return any(
+            isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in attrs
+            and ast.unparse(n.func.value) == "self.owned" and not pkg.dead(fn, n)
+            for n in pkg.children[fn]
         )
-        key = _str_const(raw_arg, local, mod_consts)
-        if key is None:
+
+    def reassigns(fn: Fn) -> bool:
+        return any(isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "self.owned" and not pkg.dead(fn, n) for n in pkg.children[fn])
+
+    out = []
+    for cls, node in sorted(pkg.nodes.items()):
+        if not isinstance(node, ast.ClassDef):
             continue
-        call_kws = {k.arg: k.value for k in node.keywords if k.arg}
-
-        def flag(name: str) -> bool:
-            expr = kw_map.get(name)
-            if isinstance(expr, ast.Constant):
-                return bool(expr.value)
-            if isinstance(expr, ast.Name) and expr.id in call_kws and isinstance(call_kws[expr.id], ast.Constant):
-                return bool(call_kws[expr.id].value)
-            if isinstance(expr, ast.Name) and expr.id in arg_names:
-                idx = arg_names.index(expr.id)
-                if idx < len(node.args) and isinstance(node.args[idx], ast.Constant):
-                    return bool(node.args[idx].value)
-            return False
-
-        regs.append(
-            HoldRegistration(
-                key=key,
-                kind=kind,
-                module=mod,
-                qualname=qual,
-                stale=flag("stale"),
-                cooling=flag("cooling"),
-                has_keeps=bool(kw_map.get("keeps") and not (isinstance(kw_map["keeps"], ast.Constant) and kw_map["keeps"].value is None)),
-                line=node.lineno,
-            )
-        )
-    return regs
-
-
-def _discover_self_owned(
-    trees: dict[str, tuple[str, ast.Module]]
-) -> list[SelfOwnedHold]:
-    """Detect classes managing a persisted ``self.owned`` list and check callers."""
-    all_calls: set[str] = set()
-    shutdown_calls: set[str] = set()
-    for _mod, (_rel, tree) in trees.items():
-        for node, qual in census.scoped(tree):
-            if isinstance(node, ast.Call):
-                fn = census.fname(node)
-                if fn:
-                    all_calls.add(fn)
-                    if "shutdown" in qual or "unload" in qual or "release" in qual:
-                        shutdown_calls.add(fn)
-    out: list[SelfOwnedHold] = []
-    for mod, (_rel, tree) in sorted(trees.items()):
-        for cls in tree.body:
-            if not isinstance(cls, ast.ClassDef):
-                continue
-            acquire_q: str | None = None
-            rel_methods: list[str] = []
-            unload_methods: list[str] = []
-            for m in cls.body:
-                if not isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        methods = [(cls[0], f"{cls[1]}.{m.name}") for m in node.body if isinstance(m, _FUNCS)]
+        acquires = [m for m in methods if touches(m, "append")]
+        releases = [m for m in methods if m not in acquires and not m[1].endswith(".__init__") and (touches(m, "remove") or reassigns(m))]
+        cycle = unload = False
+        for m in releases:
+            for caller, ref in pkg.callers[m]:
+                if caller in methods or pkg.dead(caller, ref):
                     continue
-                for n in ast.walk(m):
-                    if (
-                        isinstance(n, ast.Call)
-                        and isinstance(n.func, ast.Attribute)
-                        and isinstance(n.func.value, ast.Attribute)
-                        and isinstance(n.func.value.value, ast.Name)
-                        and n.func.value.value.id == "self"
-                        and n.func.value.attr == "owned"
-                    ):
-                        if n.func.attr == "append":
-                            acquire_q = f"{cls.name}.{m.name}"
-                        elif n.func.attr == "remove":
-                            rel_methods.append(m.name)
-                if "release_blind" in m.name or "unload" in m.name:
-                    unload_methods.append(m.name)
-            if acquire_q is not None:
-                rel_t = tuple(sorted(set(rel_methods)))
-                unl_t = tuple(sorted(set(unload_methods)))
-                has_rel_caller = any(m in all_calls for m in rel_t)
-                # Trace one-hop wrapper (e.g. LegionellaGuard.async_release_switch -> release_blind).
-                wrappers = {
-                    m.name
-                    for _m2, (_r2, t2) in trees.items()
-                    for n2 in ast.walk(t2)
-                    if isinstance(n2, ast.ClassDef)
-                    for m in n2.body
-                    if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
-                    and any(isinstance(c, ast.Call) and census.fname(c) in unl_t for c in ast.walk(m))
-                }
-                has_unl_caller = any(m in shutdown_calls for m in (set(unl_t) | wrappers))
-                out.append(
-                    SelfOwnedHold(
-                        module=mod,
-                        class_name=cls.name,
-                        acquire_qualname=acquire_q,
-                        release_methods=rel_t,
-                        unload_release_methods=unl_t,
-                        has_release_caller=has_rel_caller,
-                        has_unload_caller=has_unl_caller,
-                    )
-                )
+                unload |= caller in on_unload
+                roots = {f for f in pkg.ancestors([caller], stop=unload_roots) if not pkg.callers[f] or f in unload_roots}
+                cycle |= bool(roots - unload_roots)
+        out += [SelfOwnedHold(cls[0], cls[1], a[1], tuple(m[1].rpartition(".")[2] for m in releases), cycle, unload) for a in acquires]
     return out
 
 
-def _intra_call_graph(tree: ast.Module) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
-    """Return ``(callees_by_qual, callers_by_name)`` within one module."""
-    callees: dict[str, set[str]] = collections.defaultdict(set)
-    callers: dict[str, set[str]] = collections.defaultdict(set)
-    for node, qual in census.scoped(tree):
-        if isinstance(node, ast.Call):
-            name = census.fname(node)
-            if name:
-                callees[qual].add(name)
-                callers[name].add(qual)
-        elif isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
-            sym = node.id if isinstance(node, ast.Name) else node.attr
-            if sym and not sym.startswith("__"):
-                callers[sym].add(qual)
-    return callees, callers
+def _unload_roots(pkg: Package) -> set[Fn]:
+    """What Home Assistant calls when the entry unloads: the entry point, and the coordinator's own hook."""
+    return {fn for fn in pkg.nodes if fn == (pkg.root, "async_unload_entry") or fn[1].endswith(".async_shutdown")}
 
 
-def _cross_module_callers(trees: dict[str, tuple[str, ast.Module]]) -> dict[str, set[tuple[str, str]]]:
-    """Map callee short name -> set of ``(caller_module, caller_qualname)``."""
-    out: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
-    for mod, (_rel, tree) in trees.items():
-        for node, qual in census.scoped(tree):
-            if isinstance(node, ast.Call):
-                fn = census.fname(node)
-                if fn:
-                    out[fn].add((mod, qual))
-            elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
-                out[node.attr].add((mod, qual))
-    return out
-
-
-def _module_guards_stale(
-    trees: dict[str, tuple[str, ast.Module]],
-) -> tuple[set[tuple[str, str]], dict[str, set[str]]]:
-    """Find ``(module, qualname)`` entries guarded by ``STALE_GUARDS`` and called targets."""
-    guarded_fns: set[tuple[str, str]] = set()
-    guarded_callees: dict[str, set[str]] = collections.defaultdict(set)
-
-    def _record_func(func: ast.AST, short: str) -> bool:
-        if isinstance(func, ast.IfExp):
-            return _record_func(func.body, short) | _record_func(func.orelse, short)
-        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-            target_mod = short if func.value.id == "self" else func.value.id
-            if func.attr not in guarded_callees[target_mod]:
-                guarded_callees[target_mod].add(func.attr)
-                return True
-            return False
-        if isinstance(func, ast.Name) and func.id not in guarded_callees[short]:
-            guarded_callees[short].add(func.id)
-            return True
-        if isinstance(func, ast.Attribute) and func.attr not in guarded_callees[short]:
-            guarded_callees[short].add(func.attr)
-            return True
-        return False
-
-    def _record_call(c: ast.Call, short: str) -> bool:
-        return _record_func(c.func, short)
-
-    for mod, (_rel, tree) in trees.items():
-        short = mod.rsplit(".", 1)[-1]
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            guard_lines = [
-                c.lineno
-                for c in ast.walk(node)
-                if isinstance(c, ast.Call) and census.fname(c) in STALE_GUARDS
-            ]
-            if not guard_lines:
-                continue
-            first_guard = min(guard_lines)
-            guarded_fns.add((mod, node.name))
-            # Only calls at or after the first stale guard check in this function
-            # are treated as skipped under a stale plan (pre-guard calls like
-            # pump_arbiter.apply run unconditionally).
-            for c in ast.walk(node):
-                if isinstance(c, ast.Call) and c.lineno >= first_guard and census.fname(c) not in STALE_GUARDS:
-                    _record_call(c, short)
-    # Propagate through module-local helpers and cross-module calls (e.g.
-    # coordinator.async_publish_current_action -> self.async_publish_ecl110_command
-    # -> heat_curve.publish -> write_displace / write_persistent -> _write_persistent_target).
-    for _ in range(6):
-        added = False
-        for mod, (_rel, tree) in trees.items():
-            short = mod.rsplit(".", 1)[-1]
-            for node in ast.walk(tree):
-                if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    continue
-                if node.name in guarded_callees.get(short, set()):
-                    if (mod, node.name) not in guarded_fns:
-                        guarded_fns.add((mod, node.name))
-                        added = True
-                    for c in ast.walk(node):
-                        if isinstance(c, ast.Call):
-                            if _record_call(c, short):
-                                added = True
-        if not added:
-            break
-    return guarded_fns, guarded_callees
-
-
-def discover_holds(repo: Path | str) -> dict[str, Any]:
+def discover_holds(repo: Path | str | Package) -> dict[str, Any]:
     """Discover hold registrations, arm sites, release triggers, and self-owned holds."""
-    repo_path = Path(repo)
-    trees = _load_trees(repo_path)
-    mod_consts = _short_mod_consts(trees)
-    registrations: list[HoldRegistration] = []
-    arms: list[ArmSite] = []
-    triggers: dict[str, list[str]] = collections.defaultdict(list)
-    for mod, (_rel, tree) in sorted(trees.items()):
-        local = mod_consts.get(mod, {})
-        mentions_restore = _module_mentions_off_restore(tree)
-        is_owner = mod.endswith(".off_restore") or mod == "off_restore"
-        for node, qual in census.scoped(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            for kind, fn in (("consumer", "register_consumer"), ("release", "register_release")):
-                if _call_is_off_restore(node.func, fn) and node.args:
-                    key = _str_const(node.args[0], local, mod_consts)
-                    if key is not None:
-                        registrations.append(
-                            HoldRegistration(
-                                key=key,
-                                kind=kind,
-                                module=mod,
-                                qualname=qual,
-                                stale=_call_bool_kw(node, "stale", False),
-                                cooling=_call_bool_kw(node, "cooling", False),
-                                has_keeps=_call_has_kw(node, "keeps"),
-                                line=node.lineno,
-                            )
-                        )
-            if _call_is_off_restore(node.func, "async_arm") and len(node.args) >= 4:
-                key = _str_const(node.args[3], local, mod_consts)
-                arms.append(
-                    ArmSite(
-                        key=key,
-                        raw_key=ast.unparse(node.args[3]),
-                        module=mod,
-                        qualname=qual,
-                        line=node.lineno,
-                    )
-                )
-            if mentions_restore and not is_owner:
-                fn = census.fname(node)
-                if fn in RELEASE_TRIGGERS:
-                    triggers[fn].append(f"{mod}::{qual}")
-        # Also detect lazy-bound references such as ``restore = (await _async_lazy(hass, "off_restore")).async_unload``.
-        if mentions_restore and not is_owner:
-            for node, qual in census.scoped(tree):
-                if isinstance(node, ast.Attribute) and node.attr in RELEASE_TRIGGERS:
-                    ref = f"{mod}::{qual}"
-                    if ref not in triggers[node.attr]:
-                        triggers[node.attr].append(ref)
-        registrations.extend(_resolve_helper_registrations(mod, tree, mod_consts))
-    # Deduplicate helper-resolved registrations by (key, module).
-    dedup_regs: dict[tuple[str, str], HoldRegistration] = {}
-    for r in registrations:
-        dedup_regs.setdefault((r.key, r.module), r)
-    self_owned = _discover_self_owned(trees)
+    pkg = repo if isinstance(repo, Package) else Package(repo)
+    stopped = pkg.stale_stopped()
+    rooted = {
+        "async_unload": pkg.reach([(pkg.root, "async_unload_entry")]),
+        "async_expire": pkg.reach([(pkg.root, "async_remove_entry")]),
+    }
+    triggers = {
+        name: sorted({f"{fn[0]}::{fn[1]}" for fn, _call in _restore_calls(pkg, name) if name not in rooted or fn in rooted[name]})
+        for name in RELEASE_TRIGGERS
+    }
     return {
-        "registrations": sorted(dedup_regs.values(), key=lambda r: (r.key, r.module, r.qualname)),
-        "arms": sorted(arms, key=lambda a: (a.module, a.qualname, a.raw_key)),
-        "triggers": {k: sorted(set(v)) for k, v in sorted(triggers.items())},
-        "self_owned": self_owned,
+        "registrations": _discover_registrations(pkg),
+        "arms": _discover_arms(pkg, stopped),
+        "triggers": triggers,
+        "cycles_when_stale": any(
+            fn not in stopped and not pkg.skipped(fn, call.func) for fn, call in _restore_calls(pkg, "async_cycle")
+        ),
+        "self_owned": _discover_self_owned(pkg),
     }
 
 
-def verify_state_machine(spec: HoldSpec) -> list[HoldFinding]:
-    """Run BFS reachability over the 6 lifecycle states for one hold specification.
-
-    Every reachable ``held:<state>`` node must reach ``released`` purely via
-    automated transitions (no person action: no manual option change, restart,
-    or service call).
-    """
+def verify_hold(spec: HoldSpec) -> list[HoldFinding]:
+    """Name each lifecycle state ``spec`` can be held in without an automated exit."""
+    running = tuple(st for st in LIFECYCLE_STATES if st not in ("post_upgrade", "error_exit"))
     if not spec.has_release:
-        return [
-            HoldFinding(
-                code="unregistered_hold",
-                module=spec.module,
-                qualname=spec.qualname,
-                state=st,
-                detail=f"hold {spec.key!r} has no registered release or consumer handler",
-            )
-            for st in LIFECYCLE_STATES
+        missing = [("unregistered_hold", LIFECYCLE_STATES, "has no registered release or consumer handler")]
+    else:
+        missing = [
+            (code, states, detail) for held, code, states, detail in (
+                (spec.releases_on_mode_off, "missing_mode_off_release", running, "lacks automated mode_off release trigger"),
+                (spec.releases_on_unload and spec.releases_on_remove, "missing_unload_release", running,
+                 "lacks automated unload/remove release trigger"),
+                (spec.releases_on_stale or not spec.stale_gated, "stale_unreleased_hold", running,
+                 "stops writing on stale plan and no stale release hands it back"),
+                (spec.recovers_post_upgrade, "post_upgrade_unreleased", ("post_upgrade",),
+                 "cannot release persisted pre-upgrade armed state automatically"),
+                (spec.retries_on_error, "error_exit_no_retry", ("error_exit",),
+                 "has no automated retry transition after restore failure"),
+            ) if not held
         ]
-
-    # Build the explicit finite-state transition table for this hold.
-    graph: dict[str, set[str]] = collections.defaultdict(set)
-    graph["unheld"].add("held:idle")
-    graph["unheld"].add("held:partial")
-    graph["unheld"].add("held:boost")
-    graph["unheld"].add("held:dhw_only")
-    graph["unheld"].add("held:post_upgrade")
-
-    for st in ("idle", "partial", "boost", "dhw_only", "post_upgrade"):
-        node = f"held:{st}"
-        if spec.releases_on_mode_off:
-            graph[node].add("released")
-        if spec.releases_on_unload and spec.releases_on_remove:
-            graph[node].add("released")
-        if st == "boost" and spec.releases_on_boost_end:
-            graph[node].add("released")
-        if st == "dhw_only" and spec.releases_on_dhw_end:
-            graph[node].add("released")
-        if st == "post_upgrade" and not spec.recovers_post_upgrade:
-            graph[node] = set()
-        if spec.stale_gated and not spec.releases_on_stale:
-            # Stale plan stops active actuation; if the hold lacks stale release,
-            # add an explicit stranded state that has no automated exit.
-            graph[node].add("stranded:stale")
-        # A single restore failure enters error_exit.
-        graph[node].add("held:error_exit")
-
-    if spec.retries_on_error:
-        graph["held:error_exit"].add("released")
-
-    findings: list[HoldFinding] = []
-    # Check each lifecycle state independently so one working exit cannot mask a broken state.
-    for st in LIFECYCLE_STATES:
-        if st == "error_exit":
-            if not spec.retries_on_error:
-                findings.append(
-                    HoldFinding(
-                        code="error_exit_no_retry",
-                        module=spec.module,
-                        qualname=spec.qualname,
-                        state=st,
-                        detail=f"hold {spec.key!r} has no automated retry transition after restore failure",
-                    )
-                )
-            continue
-        if st == "post_upgrade":
-            if not spec.recovers_post_upgrade:
-                findings.append(
-                    HoldFinding(
-                        code="post_upgrade_unreleased",
-                        module=spec.module,
-                        qualname=spec.qualname,
-                        state=st,
-                        detail=f"hold {spec.key!r} cannot release persisted pre-upgrade armed state automatically",
-                    )
-                )
-            continue
-        if not spec.releases_on_mode_off:
-            findings.append(
-                HoldFinding(
-                    code="missing_mode_off_release",
-                    module=spec.module,
-                    qualname=spec.qualname,
-                    state=st,
-                    detail=f"hold {spec.key!r} lacks automated mode_off release trigger",
-                )
-            )
-            continue
-        if not (spec.releases_on_unload and spec.releases_on_remove):
-            findings.append(
-                HoldFinding(
-                    code="missing_unload_release",
-                    module=spec.module,
-                    qualname=spec.qualname,
-                    state=st,
-                    detail=f"hold {spec.key!r} lacks automated unload/remove release trigger",
-                )
-            )
-            continue
-        if spec.stale_gated and not spec.releases_on_stale:
-            findings.append(
-                HoldFinding(
-                    code="stale_unreleased_hold",
-                    module=spec.module,
-                    qualname=spec.qualname,
-                    state=st,
-                    detail=f"hold {spec.key!r} stops writing on stale plan with stale=False (no stale release)",
-                )
-            )
-            continue
-        # BFS reachability sanity check from held:<st> to "released".
-        seen = {f"held:{st}"}
-        queue = collections.deque([f"held:{st}"])
-        reached = False
-        while queue:
-            cur = queue.popleft()
-            if cur == "released":
-                reached = True
-                break
-            for nxt in graph.get(cur, ()):
-                if nxt not in seen:
-                    seen.add(nxt)
-                    queue.append(nxt)
-        if not reached:
-            findings.append(
-                HoldFinding(
-                    code="unreachable_release",
-                    module=spec.module,
-                    qualname=spec.qualname,
-                    state=st,
-                    detail=f"hold {spec.key!r} cannot reach released state from {st}",
-                )
-            )
-    return findings
+    return [
+        HoldFinding(code, spec.module, spec.qualname, st, f"hold {spec.key!r} {detail}", spec.key)
+        for code, states, detail in missing for st in states
+    ]
 
 
 def _classify_write_site(
-    site: SymbolSite,
-    trees: dict[str, tuple[str, ast.Module]],
-    arms_by_mod: dict[str, list[ArmSite]],
-    reg_by_key: dict[str, HoldRegistration],
-    self_owned: list[SelfOwnedHold],
-    cross_callers: dict[str, set[tuple[str, str]]],
-) -> tuple[str, str, list[HoldRegistration]]:
-    """Classify a write site and return ``(classification, release_owner, regs)``."""
-    pair = (site.module, site.qualname)
-    if pair in SHARED_SINK_MODULES:
-        return "shared_sink", "callers:off_restore", []
-    if pair in RECOVERY_WRITERS:
-        return "recovery_write", "none:recovery_write", []
+    site: SymbolSite, pkg: Package, arms: list[ArmSite], self_owned: list[SelfOwnedHold]
+) -> tuple[str, str, set[str]]:
+    """Classify a write site and return ``(classification, release_owner, hold keys)``."""
+    fn = (site.module, site.qualname)
+    if fn in SHARED_SINK_MODULES:
+        return "shared_sink", "callers:off_restore", set()
+    if fn in RECOVERY_WRITERS:
+        return "recovery_write", "none:recovery_write", set()
     if site.call_sites and all(cs.return_response for cs in site.call_sites):
-        return "non_actuator", "none:non_actuator", []
+        return "non_actuator", "none:non_actuator", set()
     if site.module.endswith(".repairs") and "RepairFlow" in site.qualname:
-        return "user_repair", "none:user_repair", []
+        return "user_repair", "none:user_repair", set()
+    built = {pkg.resolve(fn, n) for n in pkg.children[fn] if isinstance(n, ast.Call)}
+    for so in self_owned:
+        if ("instance", so.module, so.class_name) in built:
+            return "self_owned_hold", f"self_owned:{so.module}.{so.class_name}", {f"{so.module}.{so.class_name}.owned"}
 
-    # Check if this site hands async_call to a self-owned hold class (e.g. DisinfectionSwitch).
-    _rel, tree = trees[site.module]
-    for node, qual in census.scoped(tree):
-        if qual == site.qualname and isinstance(node, ast.Call):
-            fn = census.fname(node)
-            matched = [s for s in self_owned if s.class_name == fn]
-            if matched:
-                so = matched[0]
-                return "self_owned_hold", f"self_owned:{so.module}.{so.class_name}", []
+    def local(start: Fn) -> set[Fn]:
+        """``start`` and what it reaches without leaving its module."""
+        seen, queue = {start}, [start]
+        while queue:
+            for callee, _node in pkg.edges[queue.pop()]:
+                if callee[0] == start[0] and callee not in seen:
+                    seen.add(callee)
+                    queue.append(callee)
+        return seen
 
-    # Check intra-module and 1-hop cross-module callers for off_restore.async_arm.
-    short_name = site.qualname.split(".")[-1]
-    callees, callers = _intra_call_graph(tree)
-    arms_in_mod = arms_by_mod.get(site.module, [])
-    arm_by_qual: dict[str, list[ArmSite]] = collections.defaultdict(list)
-    for a in arms_in_mod:
-        arm_by_qual[a.qualname].append(a)
-
-    matched_arms: list[ArmSite] = []
-    # Direct arm inside the write function or a helper it calls.
-    for target in {site.qualname} | callees.get(site.qualname, set()):
-        matched_arms.extend(arm_by_qual.get(target, []))
-    # Or inside a caller in the same module (e.g. circulation.command -> _send, heat_curve.publish -> publish_ecl110_topics).
-    if not matched_arms:
-        for caller in callers.get(short_name, set()):
-            matched_arms.extend(arm_by_qual.get(caller, []))
-            for sub in callees.get(caller, set()):
-                matched_arms.extend(arm_by_qual.get(sub, []))
-    # Or via a direct caller in another module (e.g. coordinator -> write_mode).
-    if not matched_arms:
-        for cmod, cqual in cross_callers.get(short_name, set()):
-            for a in arms_by_mod.get(cmod, []):
-                if a.qualname == cqual:
-                    matched_arms.append(a)
-
-    regs: list[HoldRegistration] = []
-    seen_keys: set[str] = set()
-    for a in matched_arms:
-        if a.key is not None and a.key in reg_by_key and a.key not in seen_keys:
-            regs.append(reg_by_key[a.key])
-            seen_keys.add(a.key)
-        elif a.key is None:
-            # Dynamic key (e.g. circulation.command's ``pump``): bind module's registrations.
-            for r in reg_by_key.values():
-                if r.module == a.module and r.key not in seen_keys:
-                    regs.append(r)
-                    seen_keys.add(r.key)
-
-    if matched_arms:
-        owner = ",".join(sorted({f"off_restore:{k}" for k in seen_keys})) if seen_keys else f"off_restore:unregistered({matched_arms[0].raw_key})"
-        return "actuator", owner, regs
-    return "actuator", "none:unowned", []
+    # The arm guards the write from inside it, else from a direct caller, else from a helper of one.
+    callers = {caller for caller, _node in pkg.callers[fn]}
+    helpers = {f for caller in callers if caller[0] == fn[0] for f in local(caller)}
+    matched: list[ArmSite] = []
+    for scope in (local(fn), callers, helpers):
+        matched = matched or [a for a in arms if (a.module, a.qualname) in scope]
+    if not matched:
+        return "actuator", "none:unowned", set()
+    keys = {a.key for a in matched if a.key is not None}
+    owner = ",".join(sorted(f"off_restore:{k}" for k in keys)) or f"off_restore:unresolved({matched[0].raw_key})"
+    return "actuator", owner, keys
 
 
 def audit_repo(repo: Path | str) -> dict[str, Any]:
-    """Run full AST discovery and state-machine hold/release verification on ``repo``."""
-    repo_path = Path(repo)
-    trees = _load_trees(repo_path)
-    sites = discover_sites(repo_path)
-    holds = discover_holds(repo_path)
-    regs: list[HoldRegistration] = holds["registrations"]
-    arms: list[ArmSite] = holds["arms"]
-    triggers: dict[str, list[str]] = holds["triggers"]
-    self_owned: list[SelfOwnedHold] = holds["self_owned"]
-
-    reg_by_key = {r.key: r for r in regs}
-    arms_by_mod: dict[str, list[ArmSite]] = collections.defaultdict(list)
-    for a in arms:
-        arms_by_mod[a.module].append(a)
-    cross_callers = _cross_module_callers(trees)
-    _guarded_fns, guarded_callees = _module_guards_stale(trees)
-
-    has_mode_off = bool(triggers.get("async_mode_change") or triggers.get("async_restore"))
-    has_unload = bool(triggers.get("async_unload"))
-    has_remove = bool(triggers.get("async_expire") or triggers.get("async_forget"))
-    has_cycle = bool(triggers.get("async_cycle"))
+    """Run AST discovery and hold/release verification on ``repo``."""
+    pkg = Package(repo)
+    sites = discover_sites(pkg)
+    holds = discover_holds(pkg)
+    reg_by_key = {r.key: r for r in holds["registrations"]}
+    has = {name: bool(refs) for name, refs in holds["triggers"].items()}
 
     findings: list[HoldFinding] = []
-    specs_checked: list[HoldSpec] = []
-
-    # 1. Verify every arm site references a registered hold and passes the state machine.
-    for arm in arms:
+    specs: list[HoldSpec] = []
+    for arm in holds["arms"]:
         if arm.key is None:
-            # Dynamic key parameter: require at least one registration in the same module.
-            mod_regs = [r for r in regs if r.module == arm.module]
-            if not mod_regs:
-                findings.append(
-                    HoldFinding(
-                        code="unregistered_hold",
-                        module=arm.module,
-                        qualname=arm.qualname,
-                        state="partial",
-                        detail=f"dynamic async_arm key {arm.raw_key!r} has no registrations in {arm.module}",
-                    )
-                )
+            findings += [
+                HoldFinding("unresolved_arm_key", arm.module, arm.qualname, st, f"no caller resolves async_arm key {arm.raw_key!r}")
+                for st in LIFECYCLE_STATES
+            ]
             continue
         reg = reg_by_key.get(arm.key)
-        short_mod = arm.module.rsplit(".", 1)[-1]
-        # Writer is stale-gated when a stale-guarded caller invokes this function or its module's entry.
-        arm_short = arm.qualname.split(".")[-1]
-        stale_gated = (
-            arm_short in guarded_callees.get(short_mod, set())
-            or (short_mod == "coordinator" and arm_short in guarded_callees.get("coordinator", set()))
-        )
-        # pump_arbiter._arbitrate handles stale plans directly through desired(coord, inp, None, now)
-        # rather than off_restore.async_cycle, unless the writer is stopped by _space_let_go/_plan_let_go.
-        spec = HoldSpec(
-            key=arm.key,
-            module=arm.module,
-            qualname=arm.qualname,
-            has_release=reg is not None,
-            releases_on_mode_off=has_mode_off,
-            releases_on_unload=has_unload,
-            releases_on_remove=has_remove,
-            retries_on_error=has_cycle,
-            recovers_post_upgrade=has_unload and has_cycle,
-            stale_gated=stale_gated,
-            releases_on_stale=bool(reg and reg.stale),
-        )
-        specs_checked.append(spec)
-        findings.extend(verify_state_machine(spec))
+        specs.append(HoldSpec(
+            key=arm.key, module=arm.module, qualname=arm.qualname, has_release=reg is not None,
+            releases_on_mode_off=has["async_mode_change"], releases_on_unload=has["async_unload"],
+            releases_on_remove=has["async_expire"], retries_on_error=has["async_cycle"],
+            recovers_post_upgrade=has["async_unload"] and has["async_cycle"],
+            stale_gated=arm.stale_gated, releases_on_stale=bool(reg and reg.stale and holds["cycles_when_stale"]),
+        ))
+    for so in holds["self_owned"]:
+        cycle, unload = so.has_cycle_release, so.has_unload_release
+        specs.append(HoldSpec(
+            key=f"{so.module}.{so.class_name}.owned", module=so.module, qualname=so.acquire_qualname,
+            has_release=bool(so.release_methods), releases_on_mode_off=cycle, releases_on_unload=unload,
+            releases_on_remove=unload, retries_on_error=cycle, recovers_post_upgrade=unload and cycle,
+            stale_gated=False, releases_on_stale=True,
+        ))
+    for spec in specs:
+        findings += verify_hold(spec)
 
-    # 2. Verify every self-owned hold class has reachable release and unload-release callers.
-    for so in self_owned:
-        spec = HoldSpec(
-            key=f"{so.module}.{so.class_name}.owned",
-            module=so.module,
-            qualname=so.acquire_qualname,
-            has_release=bool(so.release_methods) and so.has_release_caller,
-            releases_on_mode_off=so.has_release_caller,
-            releases_on_unload=so.has_unload_caller,
-            releases_on_remove=so.has_unload_caller,
-            retries_on_error=so.has_release_caller,
-            recovers_post_upgrade=so.has_unload_caller and so.has_release_caller,
-            stale_gated=False,
-            releases_on_stale=True,
-        )
-        specs_checked.append(spec)
-        findings.extend(verify_state_machine(spec))
-
-    # 3. Classify every write and hold site and flag unowned actuator writes.
     records: list[dict[str, Any]] = []
     for site in sites:
         if site.kind == "hold":
-            classification, owner, site_regs = "hold_latch", "log_latch:log_held", []
+            classification, owner, keys = "hold_latch", "log_latch:log_held", set()
         else:
-            classification, owner, site_regs = _classify_write_site(
-                site, trees, arms_by_mod, reg_by_key, self_owned, cross_callers
-            )
-            if owner == "none:unowned":
-                for st in LIFECYCLE_STATES:
-                    findings.append(
-                        HoldFinding(
-                            code="unowned_write",
-                            module=site.module,
-                            qualname=site.qualname,
-                            state=st,
-                            detail="actuator write site has no off_restore.async_arm or self-owned hold",
-                        )
-                    )
-        site_findings_by_state: dict[str, list[HoldFinding]] = collections.defaultdict(list)
-        reg_keys = {r.key for r in site_regs}
-        for f in findings:
-            if (f.module == site.module and f.qualname == site.qualname) or (
-                classification == "actuator" and any(f.detail.startswith(f"hold {k!r}") for k in reg_keys)
-            ):
-                site_findings_by_state[f.state].append(f)
-        for st in LIFECYCLE_STATES:
-            st_findings = site_findings_by_state.get(st, [])
-            if classification == "non_actuator":
-                verdict = "non_actuator"
-            elif st_findings:
-                verdict = "gap"
-            elif classification == "hold_latch":
-                verdict = "not_run"
-            else:
-                verdict = "pass"
-            release_paths = {
-                "mode_off": "covered" if (has_mode_off or classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")) else "gap",
-                "unload": "covered" if (has_unload or classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")) else "gap",
-                "remove": "covered" if (has_remove or classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")) else "gap",
-                "error_exit": "covered" if (has_cycle or classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")) else "gap",
-                "post_upgrade": "covered" if ((has_unload and has_cycle) or classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")) else "gap",
-            }
-            if classification == "self_owned_hold":
-                so = next(s for s in self_owned if owner.endswith(f"{s.module}.{s.class_name}"))
-                release_paths = {
-                    "mode_off": "covered" if so.has_release_caller else "gap",
-                    "unload": "covered" if so.has_unload_caller else "gap",
-                    "remove": "covered" if so.has_unload_caller else "gap",
-                    "error_exit": "covered" if so.has_release_caller else "gap",
-                    "post_upgrade": "covered" if (so.has_unload_caller and so.has_release_caller) else "gap",
-                }
-            elif site_regs:
-                release_paths["stale_plan"] = (
-                    "covered" if all(r.stale for r in site_regs) else "not_stale_flagged"
-                )
-            records.append(
-                {
-                    "module": site.module,
-                    "qualname": site.qualname,
-                    "state": st,
-                    "kind": site.kind,
-                    "domain": site.domain,
-                    "classification": classification,
-                    "release_owner": owner,
-                    "release_paths": release_paths,
-                    "verdict": verdict,
-                    "path": site.path,
-                    "call_sites": [
-                        {
-                            "kind": cs.kind,
-                            "domain": cs.domain,
-                            "call_index": cs.call_index,
-                            "line": cs.line,
-                            "return_response": cs.return_response,
-                        }
-                        for cs in site.call_sites
-                    ],
-                }
-            )
+            classification, owner, keys = _classify_write_site(site, pkg, holds["arms"], holds["self_owned"])
+        if owner == "none:unowned":
+            findings += [
+                HoldFinding("unowned_write", site.module, site.qualname, st, "actuator write site has no off_restore.async_arm or self-owned hold")
+                for st in LIFECYCLE_STATES
+            ]
+        site_specs = [s for s in specs if s.key in keys]
+        unheld = classification in ("non_actuator", "hold_latch", "user_repair", "recovery_write")
 
-    # Deduplicate findings deterministically.
-    uniq_findings = sorted(
-        set(findings), key=lambda f: (f.code, f.module, f.qualname, f.state, f.detail)
-    )
+        def path(exit_name: str) -> str:
+            held = all(getattr(s, exit_name) for s in site_specs) if site_specs else classification == "shared_sink"
+            return "covered" if unheld or held else "gap"
+
+        release_paths = {
+            "mode_off": path("releases_on_mode_off"),
+            "unload": path("releases_on_unload"),
+            "remove": path("releases_on_remove"),
+            "error_exit": path("retries_on_error"),
+            "post_upgrade": path("recovers_post_upgrade"),
+        }
+        if classification == "actuator" and site_specs:
+            release_paths["stale_plan"] = "covered" if all(s.releases_on_stale for s in site_specs) else "not_stale_flagged"
+        for st in LIFECYCLE_STATES:
+            gap = any(
+                f.state == st and (f.key in keys or (f.module, f.qualname) == (site.module, site.qualname))
+                for f in findings
+            )
+            verdict = "non_actuator" if classification == "non_actuator" else "gap" if gap else "not_run" if classification == "hold_latch" else "pass"
+            records.append({
+                "module": site.module,
+                "qualname": site.qualname,
+                "state": st,
+                "kind": site.kind,
+                "domain": site.domain,
+                "classification": classification,
+                "release_owner": owner,
+                "release_paths": dict(release_paths),
+                "verdict": verdict,
+                "path": site.path,
+                "call_sites": [
+                    {"kind": cs.kind, "domain": cs.domain, "call_index": cs.call_index, "line": cs.line, "return_response": cs.return_response}
+                    for cs in site.call_sites
+                ],
+            })
     return {
         "sites": sites,
         "holds": holds,
-        "specs": specs_checked,
+        "specs": specs,
         "records": records,
-        "findings": uniq_findings,
+        "findings": sorted(set(findings), key=lambda f: (f.code, f.module, f.qualname, f.state, f.detail)),
     }
 
 
@@ -1265,41 +1267,56 @@ def build_seed_ledger(repo: Path | str, legacy_tsv: Path | str | None = None) ->
     }
 
 
-def validate_symbol_ledger(ledger: dict[str, Any], repo: Path | str) -> list[SymbolSite]:
-    """Validate schema compliance, key uniqueness, and symbol resolution against ``repo``."""
-    if not isinstance(ledger, dict):
-        raise Refuse("ledger root must be a JSON object")
-    if ledger.get("schema_version") != SCHEMA_VERSION:
-        raise Refuse(f"unsupported schema_version: {ledger.get('schema_version')!r}")
-    if ledger.get("key_fields") != ["module", "qualname", "state"]:
-        raise Refuse(f"key_fields must be ['module', 'qualname', 'state'], got {ledger.get('key_fields')!r}")
-    if ledger.get("lifecycle_states") != list(LIFECYCLE_STATES):
-        raise Refuse(f"lifecycle_states must equal {list(LIFECYCLE_STATES)!r}")
-    records = ledger.get("records")
-    if not isinstance(records, list) or not records:
-        raise Refuse("ledger records must be a non-empty list")
+_JSON_TYPES = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "null": type(None)}
+
+
+def _check_schema(value: Any, spec: dict[str, Any], where: str) -> None:
+    """Refuse ``value`` where it breaks ``spec``; a keyword not implemented here is refused too."""
+    for word, want in spec.items():
+        ok = True
+        if word == "type":
+            kinds = want if isinstance(want, list) else [want]
+            ok = any(isinstance(value, _JSON_TYPES[k]) and not (k == "integer" and isinstance(value, bool)) for k in kinds)
+        elif word == "enum":
+            ok = value in want
+        elif word == "const":
+            ok = value == want
+        elif word == "minLength" or word == "minItems":
+            ok = len(value) >= want
+        elif word == "minimum":
+            ok = value >= want
+        elif word == "pattern":
+            ok = re.search(want, value) is not None
+        elif word == "required":
+            ok = all(name in value for name in want)
+        elif word == "additionalProperties":
+            ok = want or set(value) <= set(spec["properties"])
+        elif word == "properties":
+            for name, sub in want.items():
+                if name in value:
+                    _check_schema(value[name], sub, f"{where}.{name}")
+        elif word == "items":
+            for i, item in enumerate(value):
+                _check_schema(item, want, f"{where}[{i}]")
+        elif word not in ("$schema", "title"):
+            raise Refuse(f"{where}: unsupported schema keyword {word!r}")
+        if not ok:
+            raise Refuse(f"{where}: {value if isinstance(value, (str, int)) else type(value).__name__!r} breaks {word} {want!r}")
+
+
+def validate_symbol_ledger(ledger: Any, repo: Path | str) -> list[SymbolSite]:
+    """Validate ``ledger`` against ``schema()``, its keys' uniqueness, and its symbols against ``repo``."""
+    _check_schema(ledger, schema(), "ledger")
     sites = discover_sites(repo)
-    by_sym = {(s.kind, s.module, s.qualname): s for s in sites}
+    known = {(s.kind, s.module, s.qualname) for s in sites}
     seen: set[tuple[str, str, str]] = set()
-    for i, rec in enumerate(records):
-        if not isinstance(rec, dict):
-            raise Refuse(f"record {i}: expected object")
-        for req in ("module", "qualname", "state", "kind", "classification", "release_owner", "release_paths", "verdict"):
-            if req not in rec:
-                raise Refuse(f"record {i}: missing required field {req!r}")
-        mod, qual, st, kind = rec["module"], rec["qualname"], rec["state"], rec["kind"]
-        if not isinstance(mod, str) or _LINE_KEY_RE.search(mod) or ":" in mod:
-            raise Refuse(f"record {i}: module must be a symbol name without line numbers: {mod!r}")
-        if not isinstance(qual, str) or _LINE_KEY_RE.search(qual) or ":" in qual:
-            raise Refuse(f"record {i}: qualname must not contain line numbers: {qual!r}")
-        if st not in LIFECYCLE_STATES:
-            raise Refuse(f"record {i}: invalid lifecycle state {st!r}")
-        ck = cell_key(mod, qual, st)
+    for i, rec in enumerate(ledger["records"]):
+        ck = cell_key(rec["module"], rec["qualname"], rec["state"])
         if ck in seen:
             raise Refuse(f"record {i}: duplicate cell key {ck!r}")
         seen.add(ck)
-        if (kind, mod, qual) not in by_sym:
-            raise Refuse(f"record {i}: symbol ({kind}, {mod}, {qual}) not found in repository")
+        if (rec["kind"], *ck[:2]) not in known:
+            raise Refuse(f"record {i}: symbol ({rec['kind']}, {ck[0]}, {ck[1]}) not found in repository")
     return sites
 
 
@@ -1333,6 +1350,8 @@ def _plant_clean_repo(root: Path) -> None:
         "    pass\n"
         "async def async_cycle(hass, entry, config, off, stale):\n"
         "    return 0\n"
+        "async def _tick(hass):\n"
+        "    await async_cycle(hass, None, {}, False, False)\n"
     )
     (pkg / "actuator.py").write_text(
         "from . import off_restore\n"
@@ -1363,8 +1382,269 @@ def _plant_clean_repo(root: Path) -> None:
     )
 
 
+_CYCLE_CALL = "        await off_restore.async_cycle(None, None, {}, False, True)\n"
+_GUARD = "        if _space_let_go(self):\n            return\n"
+_WRITE = "        await actuator.write_demo(None, None, {})\n"
+_FLIP = ("actuator.py", "stale=True", "stale=False")
+_PUMPS = (
+    "from . import off_restore\n"
+    "UP, DOWN = 'x', 'y'\n"
+    "SPACE = 'loop_space'\n"
+    "DHW = 'loop_dhw'\n"
+    "def _register(pump, stale):\n"
+    "    off_restore.register_consumer(pump, None, stale=stale)\n"
+    "_register(SPACE, stale=True)\n"
+    "_register(DHW, False)\n"
+    "async def command(hass, entry, config, pump, on):\n"
+    "    if await off_restore.async_arm(hass, entry, config, pump):\n"
+    "        await hass.services.async_call('switch', 'turn_on', {})\n"
+)
+_PUMP_DRIVER = (
+    "from . import pumps\n"
+    "from .coordinator import _space_let_go\n"
+    "def _space_pump(coord):\n"
+    "    if _space_let_go(coord):\n"
+    "        return None\n"
+    "    return coord.entity\n"
+    "async def drive(coord):\n"
+    "    space = _space_pump(coord)\n"
+    "    await pumps.command(None, None, {}, pumps.DHW, True)\n"
+    "    if space:\n"
+    "        await pumps.command(None, None, {}, pumps.SPACE, True)\n"
+)
+_LATCH = (
+    "class LatchSwitch:\n"
+    "    def __init__(self):\n"
+    "        self.owned = []\n"
+    "    def turn_on(self, eid, ok):\n"
+    "        self.owned.append(eid)\n"
+    "        if not ok:\n"
+    "            self.owned.remove(eid)\n"
+    "    def release(self, eid):\n"
+    "        self.owned.remove(eid)\n"
+    "    def release_blind(self):\n"
+    "        self.owned = []\n"
+)
+_LATCH_GUARD = (
+    "from .latch import LatchSwitch\n"
+    "class Other:\n"
+    "    def release(self, eid):\n"
+    "        pass\n"
+    "class Guard:\n"
+    "    def __init__(self, switch: LatchSwitch):\n"
+    "        self.switch = switch\n"
+    "    def track(self, on):\n"
+    "        switch = self.switch\n"
+    "        if on:\n"
+    "            switch.turn_on('e', True)\n"
+    "        else:\n"
+    "            switch.release('e')\n"
+    "    async def async_shutdown(self):\n"
+    "        self.switch.release_blind()\n"
+)
+_UNRELATED = (
+    "from . import off_restore\n"
+    "_ = off_restore\n"
+    "class Other:\n"
+    "    async def async_unload(self): pass\n"
+    "    async def async_expire(self): pass\n"
+    "async def elsewhere():\n"
+    "    await Other().async_unload()\n"
+    "    await Other().async_expire()\n"
+)
+
+
+_LIB = (
+    "from .deep import target as alias\nfrom .deep import loop\n"
+    "class Base:\n"
+    "    def inherited(self): pass\n"
+    "class Thing(Base):\n"
+    "    def __init__(self): pass\n"
+    "    def go(self): pass\n"
+    "    class Inner:\n"
+    "        def go(self): pass\n"
+    "class Holder:\n"
+    "    def __init__(self, flag):\n"
+    "        self.thing = None\n"
+    "        self.thing = Thing()\n"
+    "        self.either = Thing() if flag else None\n"
+    "        self.mixed = Thing()\n"
+    "        self.typed: Thing = flag\n"
+    "    def rebind(self):\n"
+    "        self.mixed = Base()\n"
+    "    def helper(self): pass\n"
+    "    def uses_self(self): self.helper()\n"
+    "def make() -> Thing: pass\n"
+    "def plain(): pass\n"
+)
+# Each function's one reference and the function it runs; None is a name nothing in the package settles.
+_RESOLVES = {
+    "def by_module(): lib.plain()": "lib.plain",
+    "def by_name(): plain()": "lib.plain",
+    "def by_alias(): renamed()": "lib.plain",
+    "def by_reexport(): lib.alias()": "deep.target",
+    "def by_absolute(): whole.plain()": "lib.plain",
+    "def by_foreign(): json.dumps()": None,
+    "def by_foreign_from(): dirname()": None,
+    "def by_missing(): lib.nothing()": None,
+    "def by_local_import():\n    from . import deep\n    deep.target()": "deep.target",
+    "def by_constructor(): lib.Thing()": "lib.Thing.__init__",
+    "def by_instance(): lib.Thing().go()": "lib.Thing.go",
+    "def by_base(): lib.Thing().inherited()": "lib.Base.inherited",
+    "def by_inner(): lib.Thing.Inner().go()": "lib.Thing.Inner.go",
+    "def by_return(): lib.make().go()": "lib.Thing.go",
+    "def by_variable():\n    x = lib.Thing()\n    x.go()": "lib.Thing.go",
+    "def by_walrus():\n    if (x := lib.make()): x.go()": "lib.Thing.go",
+    "def by_parameter(x: lib.Thing): x.go()": "lib.Thing.go",
+    "def by_quoted(x: 'lib.Thing'): x.go()": "lib.Thing.go",
+    "def by_optional(x: lib.Thing | None): x.go()": "lib.Thing.go",
+    "def by_union(x: lib.Thing | lib.Base): x.go()": None,
+    "def by_broken(x: 'lib Thing'): x.go()": None,
+    "def by_untyped(x): x.go()": None,
+    "def by_attribute(h: lib.Holder): h.thing.go()": "lib.Thing.go",
+    "def by_typed_attribute(h: lib.Holder): h.mixed.go()": None,
+    "def by_conditional_attribute(h: lib.Holder): h.either.go()": None,
+    "def by_closure():\n    x = lib.Thing()\n    def nested(): x.go()\n    return 1": None,
+    "def by_two(x):\n    y = lib.Thing()\n    y = lib.make\n    y.go()": None,
+    "def by_loop(xs):\n    y = lib.Thing()\n    for y in xs: pass\n    y.go()": None,
+    "def by_shadow(plain): plain()": None,
+    "def by_package(): pkg.lib.plain()": "lib.plain",
+    "def by_cycle(): deep.loop()": None,
+    "def by_attribute_of_function(): lib.plain.go()": None,
+    "def by_itself():\n    x = x\n    x.go()": None,
+    "def by_lazy(): _async_lazy(None, 'deep').target()": "deep.target",
+    "def by_lazy_missing(): _async_lazy(None, 'gone').target()": None,
+}
+# Each call of `arm(a, b=.., *, c=..)` and the values the call supplies for (a, b, c).
+_SUPPLIES = {
+    "arm('p')": ("p", "d", "e"),
+    "arm('p', 'q', c='r')": ("p", "q", "r"),
+    "arm(b='q', a=K)": ("k", "q", "e"),
+    "arm(lib_k.K)": ("k", "d", "e"),
+    "arm(K2)": ("k", "d", "e"),
+    "arm(other())": (None, "d", "e"),
+    "arm(K3)": (None, "d", "e"),
+    "arm(*rest)": (None, None, None),
+    "arm('p', **rest)": (None, None, None),
+    "pass_on(arm)": (None, None, None),
+}
+
+
+# What a stale plan does to each statement shape, ``g`` being the guard: ``cut()`` is skipped, ``ran()``
+# is not, ``dead()`` runs on no plan at all.
+_FLOW_HEAD = (
+    "from .coordinator import _plan_let_go as g\n"
+    "def none_if(s):\n    if g(s): return None\n    return q()\n"
+    "def bare_if(s):\n    if g(s): return\n    return q()\n"
+    "def falls(s):\n    if not g(s): return 1\n"
+    "def either(s): return g(s) or q()\n"
+    "def two(s):\n    if q(): return 1\n    return 0\n"
+    "def rec(s): return rec(s)\n"
+)
+_FLOWS = (
+    "if g(s):\n  ran()\n  return\ncut()",
+    "if g(s): raise E(ran(), g(s) or cut())\ncut()",
+    "if g(s): ran()\nelse: cut()\nran()",
+    "if not g(s): cut()\nelse: ran()",
+    "for i in xs:\n  if g(s): continue\n  cut()\nran()",
+    "for i in xs:\n  if g(s): break\n  cut()\nran()",
+    "for i in xs:\n  if g(s): return\n  cut()\nran()",
+    "for i in (g(s) or cut()): ran()",
+    "for i in xs: pass\nelse:\n  if g(s): return\n  cut()\nran()",
+    "while not g(s): cut()\nran()",
+    "while g(s): ran()\nran()",
+    "while q(): ran()",
+    "while True:\n  if g(s): break\n  cut()\nran()",
+    "x = g(s) and ran()",
+    "x = g(s) or cut()",
+    "x = not g(s) and cut()",
+    "x = not g(s) or ran()",
+    "x = q() or ran()",
+    "x = q() and ran()",
+    "if g(s) and 1: ran()\nelse: cut()",
+    "if g(s) and q(): ran()\nelse: ran()",
+    "if 0 or not g(s): cut()",
+    "if q() or g(s): ran()\nelse: cut()",
+    "if not q(): ran()\nelse: ran()",
+    "x = ran() if g(s) else cut()",
+    "x = cut() if not g(s) else ran()",
+    "x = ran() if q() else ran()",
+    "x = g(s) if q() else g(s)\nif not x: cut()",
+    "x = g(s) if q() else 0\nif x: ran()\nelse: ran()",
+    "x = g(s) if g(s) else 0\nif not x: cut()",
+    "x = 0 if not g(s) else g(s)\nif not x: cut()",
+    "if (x := g(s)): ran()\nelse: cut()\nif not x: cut()",
+    "x = g(s)\nf = lambda: x and ran()\nh = lambda: x or cut()\nk = lambda x: x or ran()",
+    "q(g(s) or cut(), k=g(s) or cut())",
+    "assert g(s) or cut()",
+    "return g(s) or cut()",
+    "if await g(s): return\ncut()",
+    "if none_if(s): cut()\nran()",
+    "if bare_if(s): cut()\nran()",
+    "if falls(s): cut()\nran()",
+    "if not either(s): cut()\nran()",
+    "if two(s): ran()\nelse: ran()",
+    "if rec(s): ran()\nelse: ran()",
+    "if E(s): ran()\nelse: ran()",
+    "return\ndead()",
+    "if 0: dead()",
+    "if q(): return\nelse: return\ndead()",
+    "if q(): x = g(s)\nelse: x = 0\nif x: ran()\nelse: ran()",
+    "if q(): x = 1\nelse: x = g(s)\nif not x: cut()",
+    "if q(): x = g(s)\nif not x: ran()",
+    "if q():\n  x = 0\n  return\nelse: x = g(s)\nif not x: cut()",
+    "x = g(s)\nfor i in xs: x = q()\nif not x: ran()",
+    "x = g(s)\nfor i in xs:\n  if not x: ran()\n  x = q()",
+    "x = g(s)\nfor x in xs: pass\nif not x: ran()",
+    "x = g(s)\nx = q()\nif not x: ran()",
+    "x = g(s)\nx &= q()\nif not x: ran()",
+    "x = g(s)\nx, y = q()\nif not x: ran()",
+    "x, y = g(s)\nif not x: ran()",
+    "x: bool = g(s)\nif not x: cut()",
+    "x = y = g(s)\nif not y: cut()",
+    "x = g(s)\nfrom q import x\nif not x: ran()",
+    "x = g(s)\ndef x(): pass\nif not x: ran()",
+    "x = g(s)\ndef inner():\n  nonlocal x\n  x = 0\ninner()\nif not x: ran()",
+    "def inner():\n  nonlocal x\n  x = 0\nx = g(s)\ninner()\nif not x: ran()",
+    "try:\n  if g(s): return\n  cut()\nexcept E: return\ncut()",
+    "try:\n  if g(s): return\n  cut()\nexcept E: pass\nran()",
+    "try:\n  if g(s): raise E\n  cut()\nexcept E: ran()\nran()",
+    "try: q()\nexcept E: return\nelse:\n  if g(s): return\n  cut()\ncut()",
+    "try: x = g(s)\nexcept E: x = 1\nif not x: cut()",
+    "try: x = g(s)\nexcept E: x = 0\nif not x: ran()",
+    "x = g(s)\ntry: x = q()\nexcept E: pass\nif not x: ran()",
+    "x = 0\ntry:\n  x = g(s)\n  q()\nexcept E:\n  if x: ran()",
+    "x = g(s)\ntry: return\nexcept E as x: pass\nif not x: ran()",
+    "try: return\nfinally: ran()",
+    "try: q()\nfinally:\n  if g(s): return\n  cut()\ncut()",
+    "x = g(s)\ntry: q()\nfinally: x = q()\nif not x: ran()",
+    "x = g(s)\ntry: q()\nfinally:\n  if not x: cut()",
+    "x = 0\ntry:\n  x = g(s)\n  q()\nfinally:\n  if x: ran()\n  else: ran()",
+    "x = 0\nwith suppress(E): x = g(s)\nif x: ran()\nelse: ran()",
+    "with g(s) or cut(): ran()",
+    "with o():\n  if g(s): return\n  cut()\ncut()",
+    "with suppress(E):\n  if g(s): return\n  cut()\nran()",
+    "x = g(s)\nwith suppress(E): x = q()\nif not x: ran()",
+    "with o(): x = g(s)\nif not x: cut()",
+    "x = g(s)\nwith o() as x: pass\nif not x: ran()",
+    "match g(s) or cut():\n  case 1: ran()\n  case _: return\nran()",
+    "match q():\n  case 1:\n    if g(s): return\n    cut()\nran()",
+    "x = g(s)\nmatch q():\n  case x: pass\nif not x: ran()",
+    "x = g(s)\nmatch q():\n  case [*x]: pass\nif not x: ran()",
+    "x = g(s)\nmatch q():\n  case {**x}: pass\nif not x: ran()",
+)
+
+
+def _refuses(call: Any, *args: Any) -> bool:
+    try:
+        call(*args)
+    except Refuse:
+        return True
+    return False
+
+
 def self_test() -> tuple[int, list[str]]:
-    """Run null controls, synthetic unreleased-hold perturbations, and migration tests."""
+    """Run null controls, planted unreleased holds, and migration and schema refusals."""
     arms = 0
     fails: list[str] = []
 
@@ -1374,192 +1654,335 @@ def self_test() -> tuple[int, list[str]]:
         if got != want:
             fails.append(f"operation_runner: {name}: got {got!r}, want {want!r}")
 
+    running = {"idle", "partial", "boost", "dhw_only"}
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
         clean = base / "clean"
         _plant_clean_repo(clean)
 
-        # 1. Null control: properly paired acquire/release passes across all 6 states.
+        def plant(*edits: tuple[str, str, str], files: dict[str, str] | None = None) -> dict[str, Any]:
+            """Audit a copy of the clean tree with ``files`` added and each edit applied."""
+            root = Path(tempfile.mkdtemp(dir=base)) / "repo"
+            shutil.copytree(clean, root)
+            for name, text in (files or {}).items():
+                (root / PKG / name).write_text(text)
+            for name, old, new in edits:
+                path = root / PKG / name
+                text = path.read_text()
+                if old not in text:
+                    raise Refuse(f"self-test edit matches nothing in {name}: {old!r}")
+                path.write_text(text.replace(old, new))
+            return audit_repo(root)
+
+        def gaps(*edits: tuple[str, str, str], files: dict[str, str] | None = None) -> set[tuple[str, str]]:
+            return {(f.code, f.qualname) for f in plant(*edits, files=files)["findings"]}
+
         res = audit_repo(clean)
         arm("null: clean paired repo has zero findings", res["findings"], [])
-        arm("null: all 6 lifecycle states generated per symbol",
-            len(res["records"]), len(res["sites"]) * len(LIFECYCLE_STATES))
-        arm("null: every actuator record passes",
-            sorted({r["verdict"] for r in res["records"] if r["classification"] == "actuator"}),
-            ["pass"])
+        arm("null: all 6 lifecycle states generated per symbol", len(res["records"]), len(res["sites"]) * len(LIFECYCLE_STATES))
+        arm("null: every actuator record passes", {r["verdict"] for r in res["records"] if r["classification"] == "actuator"}, {"pass"})
 
-        # 2. Direct state-machine null control and perturbations.
-        good_spec = HoldSpec("k", "m", "q", True, True, True, True, True, True, True, True)
-        arm("null: paired HoldSpec passes all 6 lifecycle states", verify_state_machine(good_spec), [])
-        bad_err = HoldSpec("k", "m", "q", True, True, True, True, False, True, True, True)
-        arm("perturb: HoldSpec without error_exit retry flags error_exit",
-            [(f.code, f.state) for f in verify_state_machine(bad_err)],
-            [("error_exit_no_retry", "error_exit")])
-        bad_upg = HoldSpec("k", "m", "q", True, True, True, True, True, False, True, True)
-        arm("perturb: HoldSpec without post_upgrade recovery flags post_upgrade",
-            [(f.code, f.state) for f in verify_state_machine(bad_upg)],
-            [("post_upgrade_unreleased", "post_upgrade")])
+        # Every exit of a HoldSpec strands the states it alone releases, so none is a field nothing reads.
+        good = HoldSpec("k", "m", "q", True, True, True, True, True, True, True, True)
+        arm("null: a hold with every exit is released from every state", verify_hold(good), [])
+        exits = {
+            "has_release": set(LIFECYCLE_STATES), "releases_on_mode_off": running, "releases_on_unload": running,
+            "releases_on_remove": running, "retries_on_error": {"error_exit"}, "recovers_post_upgrade": {"post_upgrade"},
+            "releases_on_stale": running,
+        }
+        for field, states in exits.items():
+            arm(f"planted: a hold without {field} strands its states",
+                {f.state for f in verify_hold(dataclasses.replace(good, **{field: False}))}, states)
+        arm("every HoldSpec exit is planted above",
+            {f.name for f in dataclasses.fields(HoldSpec)} - {"key", "module", "qualname", "stale_gated"}, set(exits))
+        arm("null: a hold no stale plan stops needs no stale release",
+            verify_hold(dataclasses.replace(good, stale_gated=False, releases_on_stale=False)), [])
 
-        # 3. Perturbation: synthetic unregistered hold in temp copy.
-        p1 = base / "p_unreg"
-        shutil.copytree(clean, p1)
-        act = p1 / PKG / "actuator.py"
-        act.write_text(
-            act.read_text()
-            + "\nasync def orphan_hold(hass, entry, cfg):\n"
-            "    await off_restore.async_arm(hass, entry, cfg, 'unregistered_key')\n"
+        # Arms, triggers and unowned writes.
+        orphan = "\nasync def orphan_hold(hass, entry, cfg):\n    await off_restore.async_arm(hass, entry, cfg, key='unregistered_key')\n"
+        arm("planted: an unregistered key names its arm", gaps(("actuator.py", "ACTUATOR = 'demo_actuator'\n", "ACTUATOR = 'demo_actuator'\n" + orphan)),
+            {("unregistered_hold", "orphan_hold")})
+        arm("planted: no async_cycle", gaps(("coordinator.py", _CYCLE_CALL, "")),
+            {("error_exit_no_retry", "write_demo"), ("post_upgrade_unreleased", "write_demo"), ("stale_unreleased_hold", "write_demo")})
+        arm("planted: no async_mode_change", gaps(("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass")),
+            {("missing_mode_off_release", "write_demo")})
+        unload = ("__init__.py", "await off_restore.async_unload(hass, entry, {}, final=False)", "pass")
+        expire = ("__init__.py", "await off_restore.async_expire(hass, entry)", "pass")
+        arm("planted: no async_unload", gaps(unload), {("missing_unload_release", "write_demo"), ("post_upgrade_unreleased", "write_demo")})
+        arm("planted: no async_expire", gaps(expire), {("missing_unload_release", "write_demo")})
+        arm("planted: another object's async_unload and async_expire release nothing", gaps(unload, expire, files={"other.py": _UNRELATED}),
+            {("missing_unload_release", "write_demo"), ("post_upgrade_unreleased", "write_demo")})
+        arm("planted: an async_unload no unload runs releases nothing",
+            gaps(unload, files={"other.py": "from . import off_restore\nasync def elsewhere():\n    await off_restore.async_unload(None, None, {}, final=False)\n"}),
+            {("missing_unload_release", "write_demo"), ("post_upgrade_unreleased", "write_demo")})
+        lazy = (
+            "import importlib\nasync def _async_lazy(hass, module):\n    return importlib.import_module(module)\n"
+            "async def async_unload_entry(hass, entry):\n"
+            "    restore = (await _async_lazy(hass, 'off_restore')).async_unload\n"
+            "    await restore(hass, entry, {}, final=False)\n"
+            "async def async_remove_entry(hass, entry):\n"
+            "    mod = await _async_lazy(hass, 'off_restore')\n"
+            "    await mod.async_expire(hass, entry)\n"
         )
-        f1 = audit_repo(p1)["findings"]
-        arm("perturb: synthetic unregistered hold fails and names symbol",
-            any(f.code == "unregistered_hold" and f.qualname == "orphan_hold" for f in f1), True)
+        arm("null: lazily imported releases resolve", gaps(files={"__init__.py": lazy}), set())
+        arm("planted: an unarmed write", gaps(("actuator.py", "ACTUATOR = 'demo_actuator'\n",
+            "ACTUATOR = 'demo_actuator'\nasync def bare_write(hass):\n    await hass.services.async_call('switch', 'turn_off', {})\n")),
+            {("unowned_write", "bare_write")})
+        two_slots = ("actuator.py", "    if await off_restore.async_arm(hass, entry, cfg, ACTUATOR):\n",
+                     "    if await _held_back(hass, entry, cfg):\n")
+        helpers = ("actuator.py", "async def write_demo", "off_restore.register_release('row', None)\n"
+                   "async def _arm_space(hass, entry, cfg):\n    return await off_restore.async_arm(hass, entry, cfg, ACTUATOR)\n"
+                   "async def _held_back(hass, entry, cfg):\n"
+                   "    if cfg:\n        return await _arm_space(hass, entry, cfg)\n"
+                   "    return await off_restore.async_arm(hass, entry, cfg, 'row')\nasync def write_demo")
+        arm("a write owns every key armed below it", {r["release_owner"] for r in plant(two_slots, helpers)["records"] if r["kind"] == "write"},
+            {"off_restore:demo_actuator,off_restore:row"})
 
-        # 4. Perturbation: remove async_cycle retry trigger (error_exit unreleased).
-        p2 = base / "p_no_cycle"
-        shutil.copytree(clean, p2)
-        coord = p2 / PKG / "coordinator.py"
-        coord.write_text(
-            coord.read_text().replace(
-                "        await off_restore.async_cycle(None, None, {}, False, True)\n",
-                "        pass\n",
-            )
-        )
-        f2 = audit_repo(p2)["findings"]
-        arm("perturb: missing async_cycle flags error_exit_no_retry",
-            any(f.code == "error_exit_no_retry" and f.state == "error_exit" for f in f2), True)
+        nearer = (("actuator.py", "    if await off_restore.async_arm(hass, entry, cfg, ACTUATOR):\n        await hass.services",
+                   "    if await off_restore.async_arm(hass, entry, cfg, ACTUATOR):\n        await _row(hass, entry, cfg)\n        await _send(hass)\n"
+                   "async def _row(hass, entry, cfg):\n    await off_restore.async_arm(hass, entry, cfg, 'row')\n"
+                   "async def _send(hass):\n    if hass:\n        await hass.services"),
+                  ("actuator.py", "async def write_demo", "off_restore.register_release('row', None)\nasync def write_demo"))
+        arm("a write owns its direct caller's key, not one a sibling arms", {r["release_owner"] for r in plant(*nearer)["records"] if r["kind"] == "write"},
+            {"off_restore:demo_actuator"})
+        arm("a finding's own symbol reads gap in the ledger", {r["verdict"] for r in plant(_FLIP)["records"] if r["state"] in running}, {"gap"})
 
-        # 5. Perturbation: remove async_unload trigger.
-        p3 = base / "p_no_unload"
-        shutil.copytree(clean, p3)
-        init_p = p3 / PKG / "__init__.py"
-        init_p.write_text(init_p.read_text().replace("await off_restore.async_unload(hass, entry, {}, final=False)\n", "pass\n"))
-        f3 = audit_repo(p3)["findings"]
-        arm("perturb: missing async_unload flags missing_unload_release",
-            any(f.code == "missing_unload_release" for f in f3), True)
+        for name, text, want in (
+            ("a call that returns its response", "async def ask(hass):\n    await hass.services.async_call('ai', 'go', {}, return_response=True)\n", "non_actuator"),
+            ("one of two calls that does", "async def ask(hass):\n    await hass.services.async_call('ai', 'go', {}, return_response=True)\n"
+             "    await hass.services.async_call('ai', 'go', {}, return_response=False)\n", "actuator"),
+        ):
+            arm(f"classify: {name}", {rec["classification"] for rec in plant(files={"ask.py": text})["records"] if rec["module"].endswith(".ask")}, {want})
+        weather = plant(files={"ask.py": "async def ask(hass):\n    await hass.services.async_call('weather', 'get', {})\n    await hass.services.async_call(domain='ai')\n"})
+        arm("a read-only domain is no write; a keyword domain is read", [(cs.domain, cs.call_index) for site in weather["sites"] if site.module.endswith(".ask") for cs in site.call_sites], [("ai", 0)])
+        helper = plant(files={"ask.py": "from . import off_restore\nasync def _arm(h):\n    await off_restore.async_arm(h, None, {}, 'demo_actuator')\n"
+                              "async def _send(h):\n    await h.services.async_call('ai', 'go', {})\nasync def go(h):\n    await _arm(h)\n    await _send(h)\n"})
+        arm("a write owns the key its caller's helper arms", {rec["release_owner"] for rec in helper["records"] if rec["module"].endswith(".ask")}, {"off_restore:demo_actuator"})
+        arm("a hold latch's own call sites and class", {(rec["classification"], rec["release_owner"], rec["verdict"], len(rec["call_sites"]), rec["call_sites"][0]["return_response"])
+            for rec in res["records"] if rec["kind"] == "hold"}, {("hold_latch", "log_latch:log_held", "not_run", 1, False)})
+        arm("the ledger says whether a stale plan releases a write", [{rec["release_paths"].get("stale_plan") for rec in run["records"] if rec["kind"] == "write"}
+            for run in (res, plant(_FLIP))], [{"covered"}, {"not_stale_flagged"}])
+        call = "async def {}(hass):\n    await hass.services.async_call('x', 'y', {{}})\n"
+        named = plant(files={"inputs.py": call.format("write_setpoint"), "pump_mode.py": call.format("write_mode"),
+                             "repairs.py": "class ARepairFlow:\n    async def go(self, hass):\n        await hass.services.async_call('x', 'y', {})\n"})
+        arm("classify: the shared sink, the recovery writer and a repair flow own no hold",
+            {(rec["classification"], rec["release_owner"], rec["verdict"]) for rec in named["records"] if not rec["module"].endswith(".actuator")},
+            {("shared_sink", "callers:off_restore", "pass"), ("recovery_write", "none:recovery_write", "pass"), ("user_repair", "none:user_repair", "pass")})
 
-        # 6. Perturbation: flip stale=True to stale=False on stale-gated actuator
-        # (also exercised through a self.<method>() wrapper, matching coordinator.py).
-        p4 = base / "p_stale_false"
-        shutil.copytree(clean, p4)
-        act4 = p4 / PKG / "actuator.py"
-        act4.write_text(act4.read_text().replace("stale=True", "stale=False"))
-        f4 = audit_repo(p4)["findings"]
-        arm("perturb: stale=False under _space_let_go flags stale_unreleased_hold",
-            any(f.code == "stale_unreleased_hold" for f in f4), True)
-        p4b = base / "p_stale_self_hop"
-        shutil.copytree(p4, p4b)
-        coord4b = p4b / PKG / "coordinator.py"
-        coord4b.write_text(
-            coord4b.read_text().replace(
-                "        await actuator.write_demo(None, None, {})\n",
-                "        await self._call_demo()\n"
-                "    async def _call_demo(self):\n"
-                "        await actuator.write_demo(None, None, {})\n",
-            )
-        )
-        f4b = audit_repo(p4b)["findings"]
-        arm("perturb: stale=False behind self.<method>() hop flags stale_unreleased_hold",
-            any(f.code == "stale_unreleased_hold" for f in f4b), True)
+        # What a name resolves to, and what a call supplies.
+        root = base / "resolve"
+        shutil.copytree(clean, root)
+        head = ("import json\nimport custom_components.heatpump_optimizer as pkg\nimport custom_components.heatpump_optimizer.lib as whole\nfrom os.path import dirname\n"
+                "from . import lib, deep\nfrom .lib import plain\nfrom .lib import plain as renamed\nfrom .loader import _async_lazy\n")
+        for name, text in {"deep.py": "from .lib import loop\ndef target(): pass\n", "lib.py": _LIB, "loader.py": "def _async_lazy(hass, module): pass\n",
+                           "use.py": head + "\n".join(_RESOLVES) + "\n",
+                           "lib_k.py": "K = 'k'\n",
+                           "supply.py": "from . import lib_k\nfrom .lib_k import K\nK2 = K\nK3 = 'x'\nK3 = 'y'\ndef other(): return 'x'\ndef pass_on(f): pass\n"
+                           "def arm(a, b='d', *, c='e'): pass\n" + "\n".join(f"def s{i}(rest): {c}" for i, c in enumerate(_SUPPLIES)) + "\n"
+                           "class M:\n    def arm(self, a): pass\n    def go(self): self.arm('p')\n"
+                           "def outer(x): arm(x)\ndef top(): outer('deep')\ndef moved(a):\n    a = other()\n    return a\ndef callsmoved(): moved('p')\n"}.items():
+            (root / PKG / name).write_text(text)
+        pkg = Package(root)
+        loader = "loader._async_lazy"
+        for text, want in _RESOLVES.items():
+            fn = ("heatpump_optimizer.use", text[4:text.index("(")])
+            got = {f"{c[0].rsplit('.', 1)[-1]}.{c[1]}" for c, _n in pkg.edges[fn]} - {loader}
+            ends = want.rsplit(".", 1)[-1] if want else "go"
+            arm(f"resolve: {fn[1]}", sorted(c for c in got if c.rsplit(".", 1)[-1] == ends), [want] if want else [])
+        arm("resolve: a closure's name", [c for c, _n in pkg.edges[("heatpump_optimizer.use", "by_closure.nested")]], [("heatpump_optimizer.lib", "Thing.go")])
+        arm("resolve: self's method", [c for c, _n in pkg.edges[("heatpump_optimizer.lib", "Holder.uses_self")]], [("heatpump_optimizer.lib", "Holder.helper")])
+        exprs = [ast.Name(id=n, ctx=ast.Load()) for n in "abc"]
+        supplied = {via[0][0][1]: tuple(None if v is _UNKNOWN else v for v in vals)
+                    for vals, via in pkg.argument_values(("heatpump_optimizer.supply", "arm"), exprs) if len(via) == 1}
+        for i, (text, want) in enumerate(_SUPPLIES.items()):
+            arm(f"supply: {text}", supplied.get(f"s{i}"), want)
+        through = [([v for v in vals], [c[1] for c, _n in via]) for vals, via in pkg.argument_values(("heatpump_optimizer.supply", "arm"), exprs[:1]) if len(via) == 2]
+        arm("supply: a value passed on by a caller", through, [(["deep"], ["outer", "top"])])
+        arm("supply: a method's own argument, past self", [vals for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "M.arm"), exprs[:1])], [["p"]])
+        arm("supply: a parameter rebound in the body is unknown", [vals[0] is _UNKNOWN for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "moved"), exprs[:1])], [True])
 
-        # 7. Perturbation: unowned actuator write with no async_arm.
-        p5 = base / "p_unowned"
-        shutil.copytree(clean, p5)
-        act5 = p5 / PKG / "actuator.py"
-        act5.write_text(
-            act5.read_text()
-            + "\nasync def bare_write(hass):\n"
-            "    await hass.services.async_call('switch', 'turn_off', {'entity_id': 'switch.y'})\n"
-        )
-        f5 = audit_repo(p5)["findings"]
-        arm("perturb: bare unowned write flags unowned_write",
-            any(f.code == "unowned_write" and f.qualname == "bare_write" for f in f5), True)
+        # What a stale plan skips, shape by shape.
+        lines = [_FLOW_HEAD]
+        for i, body in enumerate(_FLOWS):
+            lines.append(f"async def f{i}(s, xs):\n" + "".join(f"  {line}\n" for line in body.split("\n")))
+        (root / PKG / "flows.py").write_text("".join(lines))
+        pkg = Package(root)
+        for i, body in enumerate(_FLOWS):
+            fn = ("heatpump_optimizer.flows", f"f{i}")
+            for name, want in (("ran", (False, False)), ("cut", (True, False)), ("dead", (False, True))):
+                calls = [n for n in pkg.children[fn] if isinstance(n, ast.Call) and census.fname(n) == name]
+                arm(f"flow: {name}() in {body!r}", {(pkg.skipped(fn, n), pkg.dead(fn, n)) for n in calls}, {want} if calls else set())
 
-        # 8. Perturbation: self-owned hold class without release_blind caller.
-        p6 = base / "p_self_owned"
-        shutil.copytree(clean, p6)
-        (p6 / PKG / "latch_switch.py").write_text(
-            "class LatchSwitch:\n"
-            "    def __init__(self):\n"
-            "        self.owned = []\n"
-            "    def turn_on(self, eid):\n"
-            "        self.owned.append(eid)\n"
-        )
-        f6 = audit_repo(p6)["findings"]
-        arm("perturb: self-owned hold without release flags unregistered_hold",
-            any(f.code == "unregistered_hold" and f.qualname == "LatchSwitch.turn_on" for f in f6), True)
+        # A key passed as a parameter.
+        pumps = {"pumps.py": _PUMPS, "driver.py": _PUMP_DRIVER}
+        arm("null: each key a caller passes is registered", gaps(files=pumps), set())
+        arm("planted: one of two passed keys loses its registration",
+            {f.key for f in plant(("pumps.py", "_register(SPACE, stale=True)\n", ""), files=pumps)["findings"]}, {"loop_space"})
+        arm("planted: the stale-skipped key alone needs the stale release",
+            {(f.code, f.key) for f in plant(("pumps.py", "_register(SPACE, stale=True)", "_register(SPACE, stale=False)"), files=pumps)["findings"]},
+            {("stale_unreleased_hold", "loop_space")})
+        arm("planted: a key no caller resolves", gaps(("driver.py", "pumps.SPACE", "coord.pump"), files=pumps), {("unresolved_arm_key", "command")})
+        arm("planted: a key nothing passes", gaps(files={"pumps.py": _PUMPS}), {("unresolved_arm_key", "command")})
+        arm("planted: a passed key keeps the arm's other exits", {c for c, _q in gaps(("coordinator.py", _CYCLE_CALL, ""), files=pumps)},
+            {"error_exit_no_retry", "post_upgrade_unreleased", "stale_unreleased_hold"})
 
-        # 9. Refactor invariance: shift every line by +50 and verify identical symbol keys.
+        # What a stale plan skips.
+        stale = {("stale_unreleased_hold", "write_demo")}
+        hop = ("coordinator.py", _WRITE, "        await self._call_demo()\n    async def _call_demo(self):\n" + _WRITE)
+        skipped = {
+            "an early return": (),
+            "a self.<method>() hop": (hop,),
+            "a name holding the guard": (("coordinator.py", _GUARD, "        stale = _plan_let_go(self)\n        if stale:\n            return\n"),),
+            "an else": (("coordinator.py", _GUARD + _WRITE, "        if _space_let_go(self):\n            pass\n        else:\n    " + _WRITE),),
+            "a negated guard": (("coordinator.py", _GUARD + _WRITE, "        if self.on and not _space_let_go(self):\n    " + _WRITE),),
+            "a guard among alternatives": (("coordinator.py", _GUARD, "        if self.off or _space_let_go(self):\n            return\n"),),
+            "a short circuit": (("coordinator.py", _GUARD + _WRITE, "        _plan_let_go(self) or await actuator.write_demo(None, None, {})\n"),),
+            "a guard inside with and try": (("coordinator.py", _GUARD + _WRITE,
+                "        try:\n            with self.lock:\n                if _space_let_go(self):\n                    return\n        except OSError:\n            return\n" + _WRITE),),
+        }
+        for name, edits in skipped.items():
+            arm(f"planted: stale=False behind {name}", gaps(_FLIP, *edits), stale)
+            arm(f"null: stale=True behind {name}", gaps(*edits), set())
+        runs = {
+            "an unconditional call after the guard is assigned": "        stale = _plan_let_go(self)\n",
+            "a call after a guard that falls through": "        if _space_let_go(self):\n            self.log()\n",
+            "a call after a name rebound since the guard": "        stale = _plan_let_go(self)\n        stale = self.other()\n        if stale:\n            return\n",
+            "a call a guard only sometimes skips": "        if self.off and _space_let_go(self):\n            return\n",
+            "a call after a handler that swallows the return": "        try:\n            self.risky()\n            if _space_let_go(self):\n                return\n        except OSError:\n            pass\n",
+        }
+        for name, text in runs.items():
+            arm(f"null: stale=False on {name}", gaps(_FLIP, ("coordinator.py", _GUARD, text)), set())
+        namesake = "def write_demo():\n    return None\n"
+        arm("null: a skipped namesake in another module taints nothing",
+            gaps(_FLIP, ("coordinator.py", _GUARD + _WRITE, _WRITE + _GUARD + "        namesake.write_demo()\n"),
+                 ("coordinator.py", "import off_restore, actuator", "import off_restore, actuator, namesake"), files={"namesake.py": namesake}), set())
+        writes_demo = "    async def go(self):\n        await self._apply_action()\n" + _WRITE
+        two_up = "    async def between(self):\n        await self._apply_action()\n    async def go(self):\n        await self.between()\n" + _WRITE
+        arm("null: a writer the caller's caller also reaches still runs", gaps(_FLIP, ("coordinator.py", _WRITE, _WRITE + two_up)), set())
+        arm("null: a writer the guard's own caller also reaches still runs", gaps(_FLIP, ("coordinator.py", _WRITE, _WRITE + writes_demo)), set())
+        arm("planted: a guarded function only itself calls", gaps(_FLIP, ("coordinator.py", _CYCLE_CALL, _CYCLE_CALL + "        await self._apply_action()\n")), stale)
+        arm("null: a writer an unguarded call also reaches still runs", gaps(_FLIP, ("coordinator.py", _GUARD, _WRITE + _GUARD)), set())
+        arm("planted: a stale release whose async_cycle a stale plan skips", gaps(("coordinator.py", _CYCLE_CALL + _GUARD, _GUARD + _CYCLE_CALL)), stale)
+
+        # A class keeping its own holds.
+        latch = {"latch.py": _LATCH, "latch_guard.py": _LATCH_GUARD}
+        drop = ("latch_guard.py", "switch.release('e')", "pass")
+        lost = {("missing_mode_off_release", "LatchSwitch.turn_on"), ("error_exit_no_retry", "LatchSwitch.turn_on"),
+                ("post_upgrade_unreleased", "LatchSwitch.turn_on")}
+        arm("null: a self-owned hold released by its owner", gaps(files=latch), set())
+        handed = {**latch, "built.py": "from . import latch\ndef build(hass):\n    return latch.LatchSwitch(hass.services.async_call)\n"}
+        arm("a write handed to a class keeping its own holds reads that class's exits", {(r["release_owner"], *r["release_paths"].values()) for r in
+            plant(drop, files=handed)["records"] if r["module"].endswith(".built")}, {("self_owned:heatpump_optimizer.latch.LatchSwitch", "gap", "covered", "covered", "gap", "gap")})
+        arm("planted: no caller of the release; the failed claim's rollback is none", gaps(drop, files=latch), lost)
+        arm("planted: a release only the class itself calls is none",
+            gaps(drop, ("latch.py", "    def release_blind(self):\n", "    def view(self):\n        self.release('e')\n    def release_blind(self):\n"), files=latch), lost)
+        arm("planted: a release called past a return is none", gaps(("latch_guard.py", "            switch.release('e')", "            return\n            switch.release('e')"), files=latch), lost)
+        arm("planted: a release only the unload reaches is no cycle release",
+            gaps(drop, ("latch_guard.py", "self.switch.release_blind()", "self.last()\n    def last(self):\n        self.switch.release('e')"), files=latch), lost)
+        arm("planted: another class's release() is none", gaps(("latch_guard.py", "switch.release('e')", "Other().release('e')"), files=latch), lost)
+        arm("planted: a release past a return is none",
+            gaps(("latch.py", "    def release(self, eid):\n", "    def release(self, eid):\n        return\n"), files=latch), lost)
+        arm("planted: no unload release", gaps(("latch_guard.py", "self.switch.release_blind()", "pass"), files=latch),
+            {("missing_unload_release", "LatchSwitch.turn_on"), ("post_upgrade_unreleased", "LatchSwitch.turn_on")})
+        arm("planted: a rollback is the only release",
+            gaps(("latch.py", _LATCH[_LATCH.index("    def release("):], ""), files={"latch.py": _LATCH}), {("unregistered_hold", "LatchSwitch.turn_on")})
+
+        # The runtime map names the innermost function on a line.
+        (clean / PKG / "one_line.py").write_text("async def f(h): await h.services.async_call('switch', 'turn_on', {})\n")
+        arm("a one-line function's call maps to the function", build_symbol_map(clean)[f"{PKG}/one_line.py:1"], "heatpump_optimizer.one_line::f")
+        (clean / PKG / "one_line.py").unlink()
+
+        # Refactor invariance.
         shifted = base / "shifted"
         shutil.copytree(clean, shifted)
         act_s = shifted / PKG / "actuator.py"
         act_s.write_text("# padding\n" * 50 + act_s.read_text())
-        clean_seed = build_seed_ledger(clean)
-        shifted_seed = build_seed_ledger(shifted)
-        clean_keys = [(r["module"], r["qualname"], r["state"]) for r in clean_seed["records"]]
-        shifted_keys = [(r["module"], r["qualname"], r["state"]) for r in shifted_seed["records"]]
-        arm("refactor: shifting lines by +50 keeps symbol keys identical", shifted_keys, clean_keys)
-        arm("refactor: symbol ledger validates cleanly after line shift",
-            len(validate_symbol_ledger(clean_seed, shifted)), len(res["sites"]))
+        clean_seed, shifted_seed = build_seed_ledger(clean), build_seed_ledger(shifted)
+        keys = [[(r["module"], r["qualname"], r["state"]) for r in seed["records"]] for seed in (clean_seed, shifted_seed)]
+        arm("refactor: shifting lines by +50 keeps symbol keys identical", keys[1], keys[0])
+        arm("refactor: symbol ledger validates cleanly after line shift", len(validate_symbol_ledger(clean_seed, shifted)), len(res["sites"]))
 
-        # 10. Migration compat shim: legacy file:line ledger with stale line numbers migrates cleanly.
+        # Migration.
         legacy = base / "legacy.tsv"
         legacy.write_text(
             "# Legacy seed comment\n"
             f"write {PKG}/actuator.py:999 write_demo domain=switch | idle\ttests/demo.py::c1\n"
+            "\n"
+            f"hold {PKG}/actuator.py:888 write_demo | baseline\ttests/demo.py::c2\n"
             f"hold {PKG}/actuator.py:888 write_demo | baseline\ttests/demo.py::c2\n"
         )
         migrated = migrate_legacy_tsv(legacy, shifted)
         arm("migrate: stale line numbers resolve to current symbol",
             [(r["module"], r["qualname"], r["state"]) for r in migrated["records"]],
             [("heatpump_optimizer.actuator", "write_demo", "idle")])
+        source = migrated["records"][0]["legacy_source"]
         arm("migrate: preserves legacy checks, lines, states, and comments",
-            (
-                migrated["records"][0]["legacy_source"]["checks"],
-                migrated["records"][0]["legacy_source"]["legacy_lines"],
-                migrated["records"][0]["legacy_source"]["legacy_states"],
-                migrated["source_comments"],
-            ),
+            (source["checks"], source["legacy_lines"], source["legacy_states"], migrated["source_comments"]),
             (["tests/demo.py::c1", "tests/demo.py::c2"], [999, 888], ["idle", "baseline"], ["# Legacy seed comment"]))
-
-        # 11. Refusals: unknown symbol, duplicate key, invalid state, and file:line key.
+        arm("migrate: each row counts, each cited item is listed once", (migrated["migrated_legacy_rows"], len(source["legacy_items"])), (3, 2))
+        joined = build_seed_ledger(clean, legacy)
+        arm("seed: a migrated row's citations join its cell",
+            ([r["state"] for r in joined["records"] if "legacy_source" in r], joined["migrated_legacy_rows"], "# Legacy seed comment" in joined["source_comments"]),
+            (["idle"], 3, True))
+        arm("seed: no legacy ledger migrates no row", clean_seed["migrated_legacy_rows"], 0)
         bad_legacy = base / "bad.tsv"
-        bad_legacy.write_text(f"write {PKG}/actuator.py:1 no_such_fn domain=switch | idle\ttests/x.py::y\n")
-        try:
-            migrate_legacy_tsv(bad_legacy, clean)
-            arm("refuse: unknown symbol in legacy migration raises Refuse", False, True)
-        except Refuse:
-            arm("refuse: unknown symbol in legacy migration raises Refuse", True, True)
+        row = f"write {PKG}/actuator.py:1 write_demo domain=switch | idle"
+        for name, text, says in (
+            ("an unknown symbol", f"write {PKG}/actuator.py:1 no_such_fn domain=switch | idle\ttests/x.py::y\n", ":1: symbol"),
+            ("a row with no check", f"# c\n{row}\n", ":2: expected"),
+            ("a check naming no script", f"{row}\ttests/x.py\n", ":1: expected"),
+            ("a symbol-keyed row", "write heatpump_optimizer.actuator::write_demo domain=switch | idle\ttests/x.py::y\n", ":1: not a legacy"),
+            ("an unknown state", f"{row[:-4]}running\ttests/x.py::y\n", ":1: unknown legacy state"),
+            ("no row at all", "# only a comment\n", ": no legacy ledger rows"),
+        ):
+            bad_legacy.write_text(text)
+            try:
+                migrate_legacy_tsv(bad_legacy, clean)
+                said = "accepted"
+            except Refuse as err:
+                said = str(err)
+            arm(f"refuse: migrating {name}", said.startswith(f"{bad_legacy}{says}"), True)
 
-        dup_ledger = {
-            **clean_seed,
-            "records": [clean_seed["records"][0], clean_seed["records"][0]],
-        }
-        try:
-            validate_symbol_ledger(dup_ledger, clean)
-            arm("refuse: duplicate (module, qualname, state) raises Refuse", False, True)
-        except Refuse:
-            arm("refuse: duplicate (module, qualname, state) raises Refuse", True, True)
+        # Ledger validation: one bad value per field.
+        first = clean_seed["records"][0]
+        site = first["call_sites"][0]
+        for name, record in {
+            "a file:line module": {"module": "actuator.py:10"},
+            "a file:line qualname": {"qualname": "write_demo:10"},
+            "an unknown symbol": {"qualname": "no_such_fn"},
+            "an unknown lifecycle state": {"state": "running"},
+            "an unknown kind": {"kind": "read"},
+            "an unknown verdict": {"verdict": "bogus_verdict"},
+            "an unknown classification": {"classification": "bogus_class"},
+            "release_paths that is no object": {"release_paths": "not_an_object"},
+            "an unknown release path value": {"release_paths": {**first["release_paths"], "unload": "maybe"}},
+            "an unknown release path": {"release_paths": {**first["release_paths"], "sideways": "covered"}},
+            "a missing release path": {"release_paths": {}},
+            "an empty release_owner": {"release_owner": ""},
+            "a domain that is no string": {"domain": 3},
+            "a call_index that is a boolean": {"call_sites": [{**site, "call_index": True}]},
+            "a line below 1": {"call_sites": [{**site, "line": 0}]},
+        }.items():
+            arm(f"refuse: {name}", _refuses(validate_symbol_ledger, {**clean_seed, "records": [{**first, **record}]}, clean), True)
+        least = {**first, "module": "m", "qualname": "q", "release_owner": "o", "call_sites": [{**site, "call_index": 0, "line": 1}]}
+        arm("null: the least value each bound admits", _refuses(_check_schema, least, schema()["properties"]["records"]["items"], "record"), False)
+        cell = format_symbol_cell("write", "m", "q", "idle", "switch")
+        arm("a symbol cell parses back", parse_symbol_cell(cell), {"kind": "write", "module": "m", "qualname": "q", "domain": "switch", "state": "idle"})
+        arm("neither cell form parses the other", (parse_legacy_cell(cell), parse_symbol_cell("write a.py:3 q domain=switch | idle")), (None, None))
+        arm("a finding prints its code, symbol and state", HoldFinding("c", "m", "q", "idle", "d").format(), "UNRELEASED [c] m::q | idle: d")
+        arm("a site names its symbol", SymbolSite("write", "m", "q", "m.py", None, ()).symbol, "m::q")
+        arm("null: the record those were planted in validates", _refuses(validate_symbol_ledger, {**clean_seed, "records": [first]}, clean), False)
+        for field in first:
+            if field in schema()["properties"]["records"]["items"]["required"]:
+                arm(f"refuse: a record without {field}",
+                    _refuses(validate_symbol_ledger, {**clean_seed, "records": [{k: v for k, v in first.items() if k != field}]}, clean), True)
+        arm("refuse: a duplicate (module, qualname, state)", _refuses(validate_symbol_ledger, {**clean_seed, "records": [first, first]}, clean), True)
+        arm("refuse: an empty ledger", _refuses(validate_symbol_ledger, {**clean_seed, "records": []}, clean), True)
+        arm("refuse: another schema_version", _refuses(validate_symbol_ledger, {**clean_seed, "schema_version": 2}, clean), True)
+        arm("refuse: a value off its pattern", _refuses(_check_schema, "a:1", {"pattern": r"^[a-z.]+$"}, "value"), True)
+        arm("refuse: a schema keyword the checker does not implement", _refuses(_check_schema, "x", {"format": "date"}, "value"), True)
 
-        line_ledger = {
-            **clean_seed,
-            "records": [{**clean_seed["records"][0], "module": "actuator.py:10"}],
-        }
-        try:
-            validate_symbol_ledger(line_ledger, clean)
-            arm("refuse: file:line in module raises Refuse", False, True)
-        except Refuse:
-            arm("refuse: file:line in module raises Refuse", True, True)
-
-        bad_state_ledger = {
-            **clean_seed,
-            "records": [{**clean_seed["records"][0], "state": "running"}],
-        }
-        try:
-            validate_symbol_ledger(bad_state_ledger, clean)
-            arm("refuse: unknown lifecycle state raises Refuse", False, True)
-        except Refuse:
-            arm("refuse: unknown lifecycle state raises Refuse", True, True)
-
-    # 12. Live repository smoke controls (real round-11 legacy ledger migrates cleanly).
+    # Live repository controls (the round-11 legacy ledger migrates, the round-12 one validates).
     root = Path(__file__).resolve().parents[2]
     r11 = root / "dev/audit/rounds/round11/product-reads/operation.tsv"
     if r11.is_file():
