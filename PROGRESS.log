@@ -1,2 +1,3 @@
 1798016660 INIT r12-fix-4871-oracle
 1798016680 HB alive
+1798016745 CKPT Q1 measured: main moves with the BLAS kernel (Haswell/SkylakeX bank, Nehalem flat); 4871 flat on all snapshot fa842845e816
