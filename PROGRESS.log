@@ -5,3 +5,4 @@
 1798005763 CKPT harnesses measured; writing report snapshot c40786631dc5
 1798005919 INBOX acked through 2
 1798005931 CKPT report pushed at 1c24cdd62f; REST calls so far about 7200 (2782 window, at least 4116 check runs and jobs, about 170 tests), none since the quota notice; none further needed snapshot c0a7f66948b7
+1798005936 DONE returned handoff/audit-r12-find-d13-s2, 4 findings, M3 421/421 M6 432/432 private=0
