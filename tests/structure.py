@@ -6212,12 +6212,34 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             "a registering decorator": "    @reg.add\n" + n,
             "a registering decorator call": "    @reg.on('x')\n" + n,
             "one registering decorator of two": "    @callback\n    @reg.add\n" + n,
+            "an async def": "    async def n(): return 1\n    return n()\n",
+            "a lambda": n + "    return lambda: n()\n",
+            "a lambda's default": n + "    return lambda v=n: v\n",
+            "a comprehension's iterable": n + "    return [v for v in n()]\n",
+            "a comprehension's condition": n + "    return [v for v in x if n()]\n",
+            "a comprehension's element": n + "    return [n() for v in x]\n",
+            "a nested class's base": n + "    class K(n()): pass\n    return K\n",
+            "a nested class's decorator": n + "    @n\n    class K: pass\n    return K\n",
+            "a nested def's decorator": n + "    @n\n    def m(): return 1\n    return m()\n",
+            "a nested def's default": n + "    def m(v=n): return v\n    return m()\n",
+            "a nested def's keyword default": n + "    def m(*, v=n): return v\n    return m()\n",
+            "an attribute's receiver": n + "    return n().real\n",
+            **{f"a nested def's annotation ({params})": n + f"    def m({params}): return 1\n    return m\n"
+               for params in ("v: n", "v: n, /", "*, v: n", "*v: n", "**v: n")},
+            "a nested def's return annotation": n + "    def m() -> n: return 1\n    return m()\n",
+            "beside a method of its name":
+                n + "    def m():\n        class K:\n            def n(self): return 2\n"
+                    "        return K, n()\n    return m()\n",
         }
         dead = {
             "no load": n,
             "itself": "    def n(): return n()\n",
             "a method's own local": n + "    class K:\n        def __call__(self, n): return n\n    return K()\n",
-            "a marking decorator": "    @callback\n" + n,
+            "a lambda's own parameter": n + "    return lambda n: n()\n",
+            "a nested def's own global":
+                n + "    def m():\n        global n\n        return n()\n    return m()\n",
+            **{f"@{deco}": f"    @{deco}\n" + n for deco in (
+                "asynccontextmanager", "cache", "callback", "contextmanager", "lru_cache", "singledispatch", "wraps")},
             "a marking decorator call": "    @functools.lru_cache(maxsize=1)\n" + n,
         }
         return all("n" not in census(sensor=head + body)[4] for body in live.values()) \
@@ -6246,9 +6268,38 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             "def async_setup_entry(): return K().q, K().r\n"))
         return _syms == set() and dead_cc == {"_OUTER", "_C", "_D", "_E"} and dead_m == {"_unread", "p"}
 
+    def check_class_body_shapes() -> bool:
+        def dead_constants(body: str) -> set[str]:
+            return census(sensor=f"def d(v): return lambda f: f\nclass K:\n    _T = int\n{body}"
+                                 "def async_setup_entry(): return K()\n")[3]
+
+        call = "    def __call__(self{}){}: return 1\n"
+        live = {
+            "an annotated constant's later line":
+                "    _A: _T = 1\n    _B = _A + 1\n    def __call__(self): return self._B\n",
+            "an unpacked constant's later line":
+                "    _A, *_C = _T, 2\n    _B = _A, _C\n    def __call__(self): return self._B\n",
+            "a method's decorator": "    @d(_T)\n" + call.format("", ""),
+            "a method's default": call.format(", v=_T", ""),
+            "a method's keyword default": call.format(", *, v=_T", ""),
+            "a return annotation": call.format("", " -> _T"),
+            "a string return annotation": call.format("", " -> '_T'"),
+            "a constant's string annotation": "    _A: '_T' = 1\n    def __call__(self): return self._A\n",
+            "a nested class's string base": "    class I(d['_T']): pass\n",
+            "a conditional method's string annotation": "    if d:\n        def m(self, v: '_T'): return 1\n",
+            "a conditional method's string return annotation": "    if d:\n        def m(self) -> '_T': return 1\n",
+            **{f"{ann} on {params}": call.format(params.format(ann), "") for ann in ("_T", "'_T'") for params in (
+                ", v: {}", ", v: {}, /", ", *, v: {}", ", *v: {}", ", **v: {}")},
+        }
+        return all(dead_constants(body) == set() for body in live.values()) \
+            and dead_constants(call.format("", "")) == {"_T"} \
+            and census(sensor="class K:\n    _A: int\n    v = _A\n"
+                              "def async_setup_entry(): return K().v\n")[3] == {"_A"}
+
     run_ok("D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator",
            check_nested_live_uses)
     run_ok("D7-k3-4: a class body's own loads keep its constants and members live", check_class_body_loads)
+    run_ok("D7-k3-4: a class body's annotations, decorators and defaults read its constants", check_class_body_shapes)
 
     # -- D7-k1-4 & D14-k2-D5: absolute self-imports, importlib/_lazy, from . import non-module
     def check_import_edges() -> bool:
