@@ -3707,6 +3707,47 @@ R.check("decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast
                             (0.25, 19.95): 2.6375, (0.25, 5.0): 0.25},
         f"{_lc_tau_clamped}")
 
+# R12-RS-PIN-1 (#4700, D7-k3-1): behavioural pins on room_source guards in learned_spec,
+# _fold_tau, fold_coefficient, dump, and _restore_learned.
+_r12_spec_c = _lc_rs.specs(_LC_BASE)[0]
+_r12_spec_fixed = replace(_r12_spec_c, coeff_learned=False)
+_r12_st_c = _lc_rs.SlotState(coeff_kw_per_k=0.5, last_at=_LC_T0, excess_k=20.0, tau_h=10.0)
+_r12_nxt_c = replace(_r12_st_c, excess_k=10.0, last_at=_LC_T0 + timedelta(minutes=15))
+_r12_st_rel = _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=10.0, mean_excess_k=10.0,
+                               coeff_kw_per_k=0.08, coeff_samples=47, coeff_moments=(47.0, 10.0, 5.0, 125.0, 55.0))
+_r12_sl_47 = {"a": _r12_st_rel}
+_r12_f47 = _lc_rs.fold_coefficient(_r12_sl_47, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_spread = {"a": replace(_r12_st_rel, coeff_moments=(47.0, 10.0, 5.0, 108.0, 55.0))}
+_r12_fspread = _lc_rs.fold_coefficient(_r12_sl_spread, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_zone = {"a": _r12_st_rel}
+_r12_p_low_w = _lc_TP(two_zone_enabled=True, upper_floor_area_ratio=0.1)
+_r12_fzone = _lc_rs.fold_coefficient(_r12_sl_zone, _LC_BASE, _r12_p_low_w, 0.2, 3.0, 0.25)
+_r12_sl_nonl = {"a": _r12_st_rel}
+_r12_fnonl = _lc_rs.fold_coefficient(_r12_sl_nonl, {**_LC_BASE, "room_source_a_surface_coeff": 0.08}, _lc_p1, 0.2, 3.0, 0.25)
+_r12_rst_badc = _lc_rs._restore_learned({"surface_coeff": 99.0, "coeff_samples": 5, "decay_hours": 8.0, "tau_samples": 2})
+_r12_rst_badt = _lc_rs._restore_learned({"surface_coeff": 0.1, "coeff_samples": 5, "decay_hours": 999.0, "tau_samples": 2})
+_r12_cfg_inst = {"room_source_a_kind": "radiator", "room_source_a_power_entity": "sensor.rad"}
+R.check(
+    "R12-RS-PIN-1 (#4700): room_source learned_spec, _fold_tau, fold_coefficient, dump, and _restore_learned guard pins",
+    _lc_rs.learned_spec(_r12_spec_c, None) == _r12_spec_c
+    and _lc_rs.learned_spec(_r12_spec_fixed, _r12_st_c).surface_coeff == _r12_spec_fixed.surface_coeff
+    and _lc_rs._fold_tau(_r12_spec_c, _r12_st_c, _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, replace(_r12_st_c, firing_since=_LC_T0), _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, _r12_st_c, replace(_r12_nxt_c, excess_k=2.0), 0.25).tau_h == 10.0
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.0) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 0.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, float("nan"), 3.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": replace(_r12_st_rel, release_kw=0.0, mean_kw=0.0)}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.25) is None
+    and _r12_f47 == "a" and _r12_sl_47["a"].coeff_kw_per_k != 0.08
+    and _r12_fspread == "a" and _r12_sl_spread["a"].coeff_kw_per_k == 0.08
+    and _r12_fzone is None and _r12_fnonl is None
+    and _lc_rs.dump({"a": _r12_st_c}, _r12_cfg_inst, _LC_T0) == {}
+    and _lc_rs.dump({}, _LC_BASE, _LC_T0) == {}
+    and _r12_rst_badc == {"tau_h": 8.0, "tau_samples": 2}
+    and _r12_rst_badt == {"coeff_kw_per_k": 0.1, "coeff_samples": 5},
+    f"f47={_r12_sl_47['a'].coeff_kw_per_k} fsp={_r12_sl_spread['a'].coeff_kw_per_k} badc={_r12_rst_badc} badt={_r12_rst_badt}",
+)
+
 
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood
 # furnace configured or absent x emitter. A cooling surface and a falling instant power drive 40

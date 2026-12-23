@@ -4014,6 +4014,11 @@ def _p2_match_water_heat(n, parents):
 
 _p2_match_water_heat.live = True
 
+_p2_match_unit_scale = _p2_match_node(
+    (ast.Compare,), r" (==|in) \(?'(Wh|MWh|°F|degF)'",
+    lambda n: any(isinstance(op, (ast.Eq, ast.In)) for op in n.ops))
+_p2_match_unit_scale.live = True
+
 
 def _p2_registry(sources):
     """owners: ``file.py::Qual.name`` where the shape may live. dispositions:
@@ -4565,6 +4570,18 @@ def _p2_registry(sources):
                  "open_meteo.py::_parse_block":
                      "operates on UTC irradiance series timestamps from drift.utc_instant",
              }),
+        # D7-k3-2 (#4701): scenario currency-mismatch rule lives once in
+        # scenario_savings.currency_mismatch; scenario_offer and both
+        # scenario_savings callers delegate to it.
+        dict(fact="scenario_currency_mismatch", finding="D7-k3-2",
+             match=_p2_match_node(
+                 (ast.Compare,), r"!= feed(_currency)?\b",
+                 lambda n: any(isinstance(op, ast.NotEq) for op in n.ops)),
+             owners=["scenario_savings.py::currency_mismatch"], dispositions={}),
+        # D7-k3-7 (#4702): energy/temperature unit conversion reads const's
+        # tables through inputs.normalize_*, never an inline unit branch.
+        dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
+             match=_p2_match_unit_scale, owners=[], dispositions={}),
     ]
 
 
@@ -4831,6 +4848,14 @@ _P2_PLANTS["defrost_standoff"] = (
     "    if signals.defrosting:\n"
     "        return 1\n"
     "    return 0\n"
+)
+_P2_PLANTS["scenario_currency_mismatch"] = (
+    "\n\ndef _p2_plant(ent_cur, feed_currency, factor):\n"
+    "    return ent_cur != feed_currency and abs(factor - 1.0) < 1e-12\n"
+)
+_P2_PLANTS["scenario_stat_unit_scale"] = (
+    "\n\ndef _p2_plant(v, u):\n"
+    "    return v * 0.001 if u == 'Wh' else v\n"
 )
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
