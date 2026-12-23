@@ -1,0 +1,4 @@
+auto loss 0.2 two_zone False cost 47.664 baseline 59.660 savings 7.558 meanroom 20.40
+auto loss 0.08 two_zone False cost 47.664 baseline 59.660 savings 7.558 meanroom 20.40
+explicit on loss 0.2 two_zone True cost 72.568 baseline 72.568 savings -30.865 meanroom 15.67
+explicit on loss 0.08 two_zone True cost 54.530 baseline 64.357 savings 5.321 meanroom 20.34
