@@ -1843,6 +1843,7 @@
    "tests/nightly_status.py",
    "tests/open_meteo.py",
    "tests/optimality.py",
+   "tests/physics_metamorphic.py",
    "tests/plan_view.py",
    "tests/plant_cells.py",
    "tests/plants.py",
@@ -3053,6 +3054,7 @@
    "tests/node_fs_trace.mjs",
    "tests/open_meteo.py",
    "tests/optimality.py",
+   "tests/physics_metamorphic.py",
    "tests/plan_view.py",
    "tests/plant_cells.py",
    "tests/plants.py",
@@ -3557,6 +3559,7 @@
    "tests/node_fs_trace.mjs",
    "tests/open_meteo.py",
    "tests/optimality.py",
+   "tests/physics_metamorphic.py",
    "tests/plan_view.py",
    "tests/plant_cells.py",
    "tests/plants.py",
@@ -5075,6 +5078,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/physics_metamorphic.py",
    "tests/plants.py",
    "tests/profiles.py"
   ],
@@ -6517,6 +6521,7 @@
    "tests/throwaway_git.py"
   ],
   "tests/manual_plan.py": [
+   "blueprints/automation/notify_on_manual_plan.yaml",
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
    "custom_components/heatpump_optimizer/approach.py",
@@ -6641,6 +6646,7 @@
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
+   "docs/automations.md",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
