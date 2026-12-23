@@ -818,9 +818,6 @@ class _FlowWalk:
             self._set(env, _stored_names(s))
             self._branches([*(c.body for c in s.cases), []], env)
             return False
-        if isinstance(s, (*_FUNCS, ast.ClassDef)):
-            self._set(env, {s.name})
-            return False  # its body is its own function
         value = self.expr(getattr(s, "value", None), env) if isinstance(s, (ast.Assign, ast.AnnAssign, ast.Expr)) else None
         if isinstance(s, (ast.Assign, ast.AnnAssign)):
             targets = s.targets if isinstance(s, ast.Assign) else [s.target]
@@ -1355,6 +1352,8 @@ def _plant_clean_repo(root: Path) -> None:
         "    pass\n"
         "async def async_cycle(hass, entry, config, off, stale):\n"
         "    return 0\n"
+        "async def _tick(hass):\n"
+        "    await async_cycle(hass, None, {}, False, False)\n"
     )
     (pkg / "actuator.py").write_text(
         "from . import off_restore\n"
@@ -1526,6 +1525,7 @@ _SUPPLIES = {
     "arm(lib_k.K)": ("k", "d", "e"),
     "arm(K2)": ("k", "d", "e"),
     "arm(other())": (None, "d", "e"),
+    "arm(K3)": (None, "d", "e"),
     "arm(*rest)": (None, None, None),
     "arm('p', **rest)": (None, None, None),
     "pass_on(arm)": (None, None, None),
@@ -1620,6 +1620,8 @@ _FLOWS = (
     "try: q()\nfinally:\n  if g(s): return\n  cut()\ncut()",
     "x = g(s)\ntry: q()\nfinally: x = q()\nif not x: ran()",
     "x = g(s)\ntry: q()\nfinally:\n  if not x: cut()",
+    "x = 0\ntry:\n  x = g(s)\n  q()\nfinally:\n  if x: ran()\n  else: ran()",
+    "x = 0\nwith suppress(E): x = g(s)\nif x: ran()\nelse: ran()",
     "with g(s) or cut(): ran()",
     "with o():\n  if g(s): return\n  cut()\ncut()",
     "with suppress(E):\n  if g(s): return\n  cut()\nran()",
@@ -1698,7 +1700,7 @@ def self_test() -> tuple[int, list[str]]:
             verify_hold(dataclasses.replace(good, stale_gated=False, releases_on_stale=False)), [])
 
         # Arms, triggers and unowned writes.
-        orphan = "\nasync def orphan_hold(hass, entry, cfg):\n    await off_restore.async_arm(hass, entry, cfg, 'unregistered_key')\n"
+        orphan = "\nasync def orphan_hold(hass, entry, cfg):\n    await off_restore.async_arm(hass, entry, cfg, key='unregistered_key')\n"
         arm("planted: an unregistered key names its arm", gaps(("actuator.py", "ACTUATOR = 'demo_actuator'\n", "ACTUATOR = 'demo_actuator'\n" + orphan)),
             {("unregistered_hold", "orphan_hold")})
         arm("planted: no async_cycle", gaps(("coordinator.py", _CYCLE_CALL, "")),
@@ -1752,6 +1754,15 @@ def self_test() -> tuple[int, list[str]]:
              "    await hass.services.async_call('ai', 'go', {}, return_response=False)\n", "actuator"),
         ):
             arm(f"classify: {name}", {rec["classification"] for rec in plant(files={"ask.py": text})["records"] if rec["module"].endswith(".ask")}, {want})
+        weather = plant(files={"ask.py": "async def ask(hass):\n    await hass.services.async_call('weather', 'get', {})\n    await hass.services.async_call(domain='ai')\n"})
+        arm("a read-only domain is no write; a keyword domain is read", [(cs.domain, cs.call_index) for site in weather["sites"] if site.module.endswith(".ask") for cs in site.call_sites], [("ai", 0)])
+        helper = plant(files={"ask.py": "from . import off_restore\nasync def _arm(h):\n    await off_restore.async_arm(h, None, {}, 'demo_actuator')\n"
+                              "async def _send(h):\n    await h.services.async_call('ai', 'go', {})\nasync def go(h):\n    await _arm(h)\n    await _send(h)\n"})
+        arm("a write owns the key its caller's helper arms", {rec["release_owner"] for rec in helper["records"] if rec["module"].endswith(".ask")}, {"off_restore:demo_actuator"})
+        arm("a hold latch's own call sites and class", {(rec["classification"], rec["release_owner"], rec["verdict"], len(rec["call_sites"]), rec["call_sites"][0]["return_response"])
+            for rec in res["records"] if rec["kind"] == "hold"}, {("hold_latch", "log_latch:log_held", "not_run", 1, False)})
+        arm("the ledger says whether a stale plan releases a write", [{rec["release_paths"].get("stale_plan") for rec in run["records"] if rec["kind"] == "write"}
+            for run in (res, plant(_FLIP))], [{"covered"}, {"not_stale_flagged"}])
         call = "async def {}(hass):\n    await hass.services.async_call('x', 'y', {{}})\n"
         named = plant(files={"inputs.py": call.format("write_setpoint"), "pump_mode.py": call.format("write_mode"),
                              "repairs.py": "class ARepairFlow:\n    async def go(self, hass):\n        await hass.services.async_call('x', 'y', {})\n"})
@@ -1767,7 +1778,7 @@ def self_test() -> tuple[int, list[str]]:
         for name, text in {"deep.py": "from .lib import loop\ndef target(): pass\n", "lib.py": _LIB, "loader.py": "def _async_lazy(hass, module): pass\n",
                            "use.py": head + "\n".join(_RESOLVES) + "\n",
                            "lib_k.py": "K = 'k'\n",
-                           "supply.py": "from . import lib_k\nfrom .lib_k import K\nK2 = K\ndef other(): return 'x'\ndef pass_on(f): pass\n"
+                           "supply.py": "from . import lib_k\nfrom .lib_k import K\nK2 = K\nK3 = 'x'\nK3 = 'y'\ndef other(): return 'x'\ndef pass_on(f): pass\n"
                            "def arm(a, b='d', *, c='e'): pass\n" + "\n".join(f"def s{i}(rest): {c}" for i, c in enumerate(_SUPPLIES)) + "\n"
                            "class M:\n    def arm(self, a): pass\n    def go(self): self.arm('p')\n"
                            "def outer(x): arm(x)\ndef top(): outer('deep')\ndef moved(a):\n    a = other()\n    return a\ndef callsmoved(): moved('p')\n"}.items():
@@ -1846,6 +1857,9 @@ def self_test() -> tuple[int, list[str]]:
         arm("null: a skipped namesake in another module taints nothing",
             gaps(_FLIP, ("coordinator.py", _GUARD + _WRITE, _WRITE + _GUARD + "        namesake.write_demo()\n"),
                  ("coordinator.py", "import off_restore, actuator", "import off_restore, actuator, namesake"), files={"namesake.py": namesake}), set())
+        writes_demo = "    async def go(self):\n        await self._apply_action()\n" + _WRITE
+        arm("null: a writer the guard's own caller also reaches still runs", gaps(_FLIP, ("coordinator.py", _WRITE, _WRITE + writes_demo)), set())
+        arm("planted: a guarded function only itself calls", gaps(_FLIP, ("coordinator.py", _CYCLE_CALL, _CYCLE_CALL + "        await self._apply_action()\n")), stale)
         arm("null: a writer an unguarded call also reaches still runs", gaps(_FLIP, ("coordinator.py", _GUARD, _WRITE + _GUARD)), set())
         arm("planted: a stale release whose async_cycle a stale plan skips", gaps(("coordinator.py", _CYCLE_CALL + _GUARD, _GUARD + _CYCLE_CALL)), stale)
 
@@ -1964,6 +1978,7 @@ def self_test() -> tuple[int, list[str]]:
         arm("refuse: a duplicate (module, qualname, state)", _refuses(validate_symbol_ledger, {**clean_seed, "records": [first, first]}, clean), True)
         arm("refuse: an empty ledger", _refuses(validate_symbol_ledger, {**clean_seed, "records": []}, clean), True)
         arm("refuse: another schema_version", _refuses(validate_symbol_ledger, {**clean_seed, "schema_version": 2}, clean), True)
+        arm("refuse: a value off its pattern", _refuses(_check_schema, "a:1", {"pattern": r"^[a-z.]+$"}, "value"), True)
         arm("refuse: a schema keyword the checker does not implement", _refuses(_check_schema, "x", {"format": "date"}, "value"), True)
 
     # Live repository controls (the round-11 legacy ledger migrates, the round-12 one validates).
