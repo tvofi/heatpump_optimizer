@@ -6,3 +6,4 @@
 1798050549 INBOX acked through 1
 1798050553 DONE work-count-w1b: same work, 54/54 identical; result on ciproxy/work-count-w1b
 1798050596 HB RESUMED after done: NOTE 1 taken, per-function calls then alternating CPU
+1798050818 HB calls per function done: +86 per solve, all config parsing; CPU pairs running
