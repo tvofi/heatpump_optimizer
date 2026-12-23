@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read what a push publishes, and refuse it when the content would publish this host or a credential.
 
-    python3 -I tools/audit/seat/content_guard.py -C <repo> --head <rev> [--tree <tree>] [--over <base>] [--strict] [--words FILE]...
+    python3 -I tools/audit/seat/content_guard.py -C <repo> --head <rev> [--tree <tree>] [--over <base>] [--strict]
     python3 -I tools/audit/seat/content_guard.py --pre-push <remote> <url>     (git's pre-push hook, ref lines on stdin)
     python3 -I tools/audit/seat/content_guard.py --install [-C <repo>]         (write that hook into this clone)
     python3 -I tools/audit/seat/content_guard.py --self-test
@@ -20,8 +20,6 @@ and a push through the GitHub API pass it by; origin_scan.py reads what arrived.
 
 CLASSES: ref_privacy.py's, and
   credential   a private key block, a known token prefix, or a quoted value given to a key, token, secret or password
-  listed-word  a line of a --words file, or of the files $HPO_WITHHELD_WORDS names (`:` between them), as a whole word.
-               The words are never printed. A list that is missing or empty is a refusal
 and under --strict, for a push that no pull request's checks will read:
   email        an address outside GitHub's noreply domain, the reserved example domains and noreply@
   archive      a zip, xz, bzip2, zstd or 7z blob, whose text is not read
@@ -127,18 +125,7 @@ def on_main(repo: str, lines: list[str]) -> set[str]:
     return {ln for ln in ask if ln.encode("utf-8", "replace") in have}
 
 
-def listed_words(files) -> re.Pattern | None:
-    ids = set()
-    for f in files:
-        got = {w for ln in Path(f).read_text(errors="replace").splitlines() for w in [ln.split("\t")[0].strip()]
-               if len(w) > 3 and not w.startswith("#")}
-        if not got:
-            raise Unread("a word list is empty")
-        ids |= got
-    return re.compile(r"(?<![^\W_])(?:" + "|".join(map(re.escape, sorted(ids))) + r")(?![^\W_])", re.I) if ids else None  # `_` parts words
-
-
-def classes(line: str, ident, ids, strict: bool) -> list[str]:
+def classes(line: str, ident, strict: bool) -> list[str]:
     import ref_privacy
     # The tool directory under `~` in a file names no user and no host; the full path does, and its own class refuses it
     out = [c for c in ref_privacy.leaks(ELLIPSIS.sub("/", line), ident) if c != "local-tool-path"]
@@ -146,35 +133,33 @@ def classes(line: str, ident, ids, strict: bool) -> list[str]:
         out.append("email")
     if any(not MADE_UP.search(m[0]) for m in CREDENTIAL.finditer(line)):
         out.append("credential")
-    if ids is not None and ids.search(line):
-        out.append("listed-word")
     return out
 
 
-def judge(repo: str, tree: str | None, head: str, ident, words=(), base: str | None = BASE, strict: bool = True) -> Counter:
+def judge(repo: str, tree: str | None, head: str, ident, base: str | None = BASE, strict: bool = True) -> Counter:
     if base:
         git(repo, "rev-parse", "--verify", "--quiet", base + "^{commit}")
-    return charge(repo, new_blobs(repo, tree, head, base), ident, listed_words(words), strict, bool(base))
+    return charge(repo, new_blobs(repo, tree, head, base), ident, strict, bool(base))
 
 
-def judge_push(repo: str, heads: list[str], known: list[str], ident, words=(), strict: bool = False) -> Counter:
+def judge_push(repo: str, heads: list[str], known: list[str], ident, strict: bool = False) -> Counter:
     """What a push of <heads> adds to a remote that already holds <known>."""
     blobs, built_on = read_new(repo, None, heads, known, messages=True)
     main = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", BASE + "^{commit}"], capture_output=True).returncode == 0
-    return charge(repo, blobs, ident, listed_words(words), strict, main, built_on)
+    return charge(repo, blobs, ident, strict, main, built_on)
 
 
-def held_before(repo: str, commits: list[str], path: str, ids) -> tuple[set[str], bool]:
-    """The lines <path> had at the commits a push builds on, and whether it held a listed word."""
+def held_before(repo: str, commits: list[str], path: str) -> set[str]:
+    """The lines <path> had at the commits a push builds on."""
     old: set[str] = set()
     for c in commits[:40]:
         r = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{c}:{path}"], capture_output=True)
         if r.returncode == 0:
             old |= set(text_of(r.stdout).splitlines())
-    return old, ids is not None and any(ids.search(ln) for ln in old)
+    return old
 
 
-def charge(repo: str, blobs, ident, ids, strict: bool, main: bool, built_on=()) -> Counter:
+def charge(repo: str, blobs, ident, strict: bool, main: bool, built_on=()) -> Counter:
     hits: Counter = Counter()
     lines: list[tuple[str, str]] = []
     for path, raw in blobs:
@@ -192,41 +177,45 @@ def charge(repo: str, blobs, ident, ids, strict: bool, main: bool, built_on=()) 
     found = []
     for i in range(0, len(lines), CHUNK):  # a clean chunk is judged once, only a refused one line by line
         part = lines[i:i + CHUNK]
-        if classes("\n".join(ln for _, ln in part), ident, ids, strict):
-            found += [(path, ln, got) for path, ln in part if (got := classes(ln, ident, ids, strict))]
-    before = {path: held_before(repo, built_on, path, ids) for path in {p for p, _, _ in found}} if built_on else {}
-    found = [x for x in found if x[1] not in before.get(x[0], ((), False))[0]]
+        if classes("\n".join(ln for _, ln in part), ident, strict):
+            found += [(path, ln, got) for path, ln in part if (got := classes(ln, ident, strict))]
+    before = {path: held_before(repo, built_on, path) for path in {p for p, _, _ in found}} if built_on else {}
+    found = [x for x in found if x[1] not in before.get(x[0], ())]
     known = on_main(repo, [ln for _, ln, _ in found]) if main else set()  # the slow question, asked for what is left
     for path, ln, got in found:
-        word = before.get(path, ((), False))[1]
         if ln not in known:
             for c in got:
-                if not (word and c == "listed-word"):
-                    hits[c, path] += 1
+                hits[c, path] += 1
     return +hits
 
 
-def env_words() -> list[str]:
-    return [p for p in os.environ.get("HPO_WITHHELD_WORDS", "").split(":") if p]
-
-
-def refusal(repo: str, head: str, *, tree: str | None = None, over: str | None = None, strict: bool = False, words=(), ident=None) -> list[str]:
+def refusal(repo: str, head: str, *, tree: str | None = None, over: str | None = None, strict: bool = False, ident=None) -> list[str]:
     """One `CONTENT ...` line per class and path the push must not publish; [] when it may go. For the callers in python,
     and `ref_privacy.py guard --commits`. Without <over>, origin/main is the base; a repository that has none is read whole."""
     import ref_privacy as rp
     has_main = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", BASE + "^{commit}"], capture_output=True).returncode == 0
     ident = ident or rp.Identity.of_host()
     try:
-        hits = judge(repo, tree, head, ident, [*words, *env_words()], over or (BASE if has_main else None), strict)
+        hits = judge(repo, tree, head, ident, over or (BASE if has_main else None), strict)
     except (Unread, OSError, ValueError, IndexError) as e:
         return [f"CONTENT unreadable {e if isinstance(e, Unread) else e.__class__.__name__}"]
     return named(hits, ident)
 
 
+def pushed(repo: str, heads: list[str], known: list[str], strict: bool = False) -> list[str]:
+    """What a push of <heads> adds to a remote that holds <known>, one `CONTENT ...` line each; [] when it may go."""
+    import ref_privacy as rp
+    ident = rp.Identity.of_host()
+    try:
+        return named(judge_push(repo, heads, known, ident, strict), ident)
+    except (Unread, OSError, ValueError, IndexError) as e:
+        return [f"CONTENT unreadable {e if isinstance(e, Unread) else e.__class__.__name__}"]
+
+
 def named(hits: Counter, ident) -> list[str]:
     """One line per class and path, a path that is itself refused withheld."""
     import ref_privacy as rp
-    return [f"CONTENT {c} {'(name withheld)' if c == 'listed-word' or rp.leaks(path, ident) else path} {n}" for (c, path), n in sorted(hits.items())]
+    return [f"CONTENT {c} {'(name withheld)' if rp.leaks(path, ident) else path} {n}" for (c, path), n in sorted(hits.items())]
 
 
 ZERO = re.compile(r"^0+$")
@@ -239,28 +228,27 @@ exec python3 -I "$top/tools/audit/seat/content_guard.py" --pre-push "$@"
 
 
 def tracked(repo: str, remote: str) -> list[str]:
-    """The commits this clone's tracking refs vouch for: only of a branch the remote still has. A deleted branch stays tracked in a
-    clone that never prunes, and what only it held is no longer published."""
-    live = {ln.split("\t")[1] for ln in git(repo, "ls-remote", "--heads", remote).decode("utf-8", "replace").splitlines()}
-    pre = f"refs/remotes/{remote}/"
-    rows = [ln.split(" ", 1) for ln in git(repo, "for-each-ref", "--format=%(objectname) %(refname)", pre).decode("utf-8", "replace").splitlines()]
-    return [sha for sha, ref in rows if "refs/heads/" + ref.removeprefix(pre) in live]
+    """The commits known to be on the remote: those one of its branches is at now, as far as a ref here holds them, with what
+    lies under them. A tracking ref alone vouches for nothing: its branch may be gone, or rebuilt without the commit it still
+    names. Main is the one exception, since it is never rewritten: an older tip of it is still published."""
+    now = dict(ln.split("\t")[::-1] for ln in git(repo, "ls-remote", "--heads", remote).decode("utf-8", "replace").splitlines())
+    known = set(now.values()) & set(git(repo, "for-each-ref", "--format=%(objectname)").decode().split())
+    main = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/main"], capture_output=True, text=True)
+    return sorted(known | ({main.stdout.strip()} if main.returncode == 0 and "refs/heads/main" in now else set()))
 
 
 def pre_push(remote: str, repo: str = ".") -> int:
     """git's pre-push contract: `<local ref> <local sha> <remote ref> <remote sha>` lines on stdin; not 0 stops the push."""
-    import ref_privacy as rp
     rows = [ln.split() for ln in sys.stdin.read().splitlines() if ln.strip()]
     heads = [r[1] for r in rows if len(r) == 4 and not ZERO.match(r[1])]
     if not heads:
         return 0
-    ident = rp.Identity.of_host()
     try:
         known = tracked(repo, remote)
         have = [r[3] for r in rows if len(r) == 4 and not ZERO.match(r[3])
                 and subprocess.run(["git", "-C", repo, "cat-file", "-e", r[3] + "^{commit}"], capture_output=True).returncode == 0]
-        out = named(judge_push(repo, heads, [*known, *have], ident, env_words()), ident)
-    except (Unread, OSError, ValueError, IndexError) as e:
+        out = pushed(repo, heads, [*known, *have])
+    except (Unread, OSError, ValueError) as e:
         out = [f"CONTENT unreadable {e if isinstance(e, Unread) else e.__class__.__name__}"]
     if out:
         print("\n".join([*out, "pre-push: refused. Take those lines out of every commit this push adds (rebuild them, a commit on top "
@@ -293,9 +281,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--tree")
     ap.add_argument("--over")
     ap.add_argument("--strict", action="store_true")
-    ap.add_argument("--words", action="append", default=[])
     a = ap.parse_args(argv)
-    out = refusal(a.repo, a.head, tree=a.tree, over=a.over, strict=a.strict, words=a.words)
+    out = refusal(a.repo, a.head, tree=a.tree, over=a.over, strict=a.strict)
     print("\n".join(out)) if out else None
     return 0 if not out else 2 if out[0].startswith("CONTENT unreadable") else 1
 
@@ -326,9 +313,9 @@ def self_test() -> int:
         def put(name, data):
             Path(d, name).write_bytes(data if isinstance(data, bytes) else data.encode())
 
-        def seen(files=()):
+        def seen():
             g("add", "-A")
-            return {c for c, _ in judge(d, g("write-tree"), "HEAD", ident, files)}
+            return {c for c, _ in judge(d, g("write-tree"), "HEAD", ident)}
 
         g("init", "-q", "-b", "main")
         put("old", "/Users/" + "somebody/kept\n")
@@ -353,24 +340,9 @@ def self_test() -> int:
             put("p", text)
             ok(f"{name} refused", want in seen(), True)
             if want in ("email", "archive"):
-                loose = judge(d, g("write-tree"), "HEAD", ident, (), BASE, False)
+                loose = judge(d, g("write-tree"), "HEAD", ident, BASE, False)
                 ok(f"{name} passes where a pull request's checks read it", want in {c for c, _ in loose}, False)
         os.remove(Path(d, "p"))
-        put("ids", "PL-77\tnote\n")
-        listed = os.path.join(d, ".git", "ids")
-        os.replace(Path(d, "ids"), listed)
-        put("p", "see PL-77 here\n")
-        ok("a listed word refused", seen([listed]), {"listed-word"})
-        put("p", "see PL-770 here\n")
-        ok("a longer word is not the listed one", seen([listed]), set())
-        Path(listed).write_text("")
-        for f, label in ((listed, "empty"), (listed + ".none", "missing")):
-            try:
-                seen([f])
-                got = "judged"
-            except (Unread, OSError):
-                got = "refused"
-            ok(f"{label} word list refuses", got, "refused")
         put("p", "x\n")
         os.replace(Path(d, "old"), Path(d, "moved"))
         ok("a moved line is not charged", seen(), set())
@@ -471,8 +443,26 @@ def hook_test(d: str, g, put, env, ok) -> None:
     push("what only a branch deleted on the remote still tracks", "refused", "--force", "origin", "archive/run:refs/heads/back")
     g("push", "-q", "--no-verify", "origin", "archive/run:refs/heads/gone")
     push("null: the same while the remote has that branch", "sent", "--force", "origin", "archive/run:refs/heads/back")
-    put("ids", "")
-    os.remove(Path(d, "ids"))
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/back", ":refs/heads/gone")
+    g("push", "-q", "--no-verify", "origin", good + ":refs/heads/gone")
+    g("update-ref", "refs/remotes/origin/gone", "archive/run")
+    push("the old commits of a branch rebuilt on the remote, still tracked here", "refused", "origin", "archive/run:refs/heads/back")
+    g("reset", "-q", "--hard", "archive/run")
+    g("push", "-q", "--no-verify", "origin", "HEAD:refs/heads/seen")
+    for r in ("seen", "gone", "back"):
+        g("update-ref", "-d", "refs/remotes/origin/" + r)
+    for t in ("run", "noted", "file"):
+        g("tag", "-d", "archive/" + t)
+    g("commit", "-q", "--allow-empty", "-m", "on top")
+    push("work on a remote commit no ref here holds, under that branch", "sent", "origin", "HEAD:refs/heads/seen")
+    g("reset", "-q", "--hard", good)
+    put("-Users-" + "somebody-notes", "clean\n")
+    g("add", "-A")
+    g("commit", "-qm", "a name")
+    push("a file whose name alone is the finding", "refused", "origin", "HEAD:refs/heads/two")
+    said = refusal(d, "HEAD", over=good, ident=__import__("ref_privacy").Identity.made({path}, {"somebody"}, 501))
+    ok("a refused path is withheld, not echoed", (len(said) > 0, [ln for ln in said if "somebody" in ln or "(name withheld)" not in ln]), (True, []))
+    g("reset", "-q", "--hard", good)
     hook = Path(d, ".git/hooks/pre-push")
     hook.write_text("#!/bin/sh\nexit 0\n")
     ok("a hook of somebody else's is not replaced", install(d), 1)

@@ -547,7 +547,7 @@ append_commit() { # family pr tree message -> pushes one commit on <family>/<pr>
   fi
   # shellcheck disable=SC2086 # $parent is empty or exactly "-p <sha>"
   c=$(git commit-tree "$tree" $parent -m "$msg") || { printf 'bus: REFUSE: commit-tree failed\n' >&2; return 1; }
-  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" \
+  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" --commits "$c" --strict \
     || { printf 'bus: REFUSE: %s/%s would publish this host (#2310)\n' "$fam" "$pr" >&2; return 1; }
   # A large evidence/ (73 files, ~30 MB: #2563) overran git's default 1 MB http.postBuffer and
   # the chunked POST failed HTTP 400; the buffer holds a pack that size in one request.
@@ -2430,6 +2430,14 @@ B
   out=$(seat push-verdict 7 "$W/merge-leak.md" "$W/ev1" 2>&1); rc=$?
   [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "would publish this host (#2310)"
   expect "push-verdict refuses a first line naming a host path, and review/7 does not move (#2310)" $?
+  for kind in log address; do
+    mkdir -p "$W/ev-$kind"; cp "$W/ev1/run.log" "$W/ev-$kind/run.log"
+    case $kind in log) printf 'ran at /%s/alice/x\n' home ;; *) printf 'sent to alice@%s\n' mail.se ;; esac >> "$W/ev-$kind/run.log"
+    printf 'Fix review: blocked %s harness: x\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/ev-$kind.md"
+    out=$(seat push-verdict 7 "$W/ev-$kind.md" "$W/ev-$kind"); rc=$?
+    [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^CONTENT .*run.log"
+    expect "push-verdict refuses an evidence file holding a host's $kind, and review/7 does not move" $?
+  done
   printf 'Fix review: blocked %s harness: the planted host path removed\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/merge-clean.md"
   out=$(seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" 2>&1); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]

@@ -788,16 +788,13 @@ def cases(bj) -> dict[str, bool]:
     c, f = fresh(answers={"origin_scan.py": (1, "note\n" + leak + "\n", "")})
     bj.origin_scan(c)
     v = (f.calls or [[]])[0]
-    res["origin-scan: a leaking ref reaches the digest"] = digest(c) == leak + "\n" and "scan" in v and "--words" not in v
+    res["origin-scan: a leaking ref reaches the digest"] = digest(c) == leak + "\n" and "scan" in v
     c, f = fresh(answers={"origin_scan.py": (0, "", "")})
     bj.origin_scan(c)
     res["origin-scan null: a clean origin writes no byte"] = not files(c)
     c, f = fresh(answers={"origin_scan.py": (1, "", "Traceback: boom\n")})
     bj.origin_scan(c)
     res["origin-scan: a crashed scan is a line, never a clean pass"] = digest(c) == "ORIGIN-UNREAD all rc=1: Traceback: boom\n"
-    c, f = fresh(overlay={"withheld_words": "/none/list"}, answers={"origin_scan.py": (0, "", "")})
-    bj.origin_scan(c)
-    res["origin-scan: a missing word list is a line and nothing is scanned"] = digest(c).startswith("ORIGIN-UNREAD all the withheld-word list") and not f.calls
 
     # verdict-audit
     unheld = "UNHELD #12 no verdict ever: owed a first reviewer once the gate is green (x)"
