@@ -2,3 +2,4 @@
 1798067944 HB alive
 1798068130 CKPT baseline reproduced, delivery states read snapshot 50f93adb4310
 1798068373 CKPT cut designed: strings and package comments overlap CARD-DOCS, final verification in five parts snapshot 7c4d0a90fd4d
+1798068488 CKPT cut projected: 01-04T03:56Z old states, 01-03T23:18Z real states; writing the plan entry snapshot 12b24353a47b
