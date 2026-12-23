@@ -1,0 +1,22 @@
+== rule=base recorded_at=rollback diff:
+ custom_components/heatpump_optimizer/optimizer.py | 260 ++++++++++++++++++++++
+ tests/structure_budgets.json                      |   2 +-
+ 2 files changed, 261 insertions(+), 1 deletion(-)
+- "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
++ "recorded_at": "40e513eea4ca3dacad882b7a1a1366b6b188f777",
+`## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py
+raise gate rc=1
+structure.py rc=1
+FAIL module_excess_loc 21779 > 21519 (+260)
+1 STRUCTURE BUDGET(S) BREACHED
+== rule=head recorded_at=rollback diff:
+ custom_components/heatpump_optimizer/optimizer.py | 260 ++++++++++++++++++++++
+ tests/structure_budgets.json                      |   2 +-
+ 2 files changed, 261 insertions(+), 1 deletion(-)
+- "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
++ "recorded_at": "40e513eea4ca3dacad882b7a1a1366b6b188f777",
+`## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py
+raise gate rc=1
+structure.py rc=0
+  ok   module_excess_loc 21779 <= 21779 [landed at 59b17e97ae1b, not re-recorded since; the table says 21519]
+STRUCTURE RATCHET PASSED

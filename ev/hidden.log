@@ -1,0 +1,7 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+Auto-merging tests/structure_budgets.json
+[hidden-growth] V=21559 R0=ed5e71e4a8 M1=bd1d3351af merged table: "module_excess_loc":21559,"recorded_at":"bd1d3351af3d4341965006cf3cc866ebec3476c7",
+== hidden-growth rc=1
+FAIL module_excess_loc 21599 > 21559 (+40) [PR-local row: main at merge base ef5be1fce2c0; the table says 21559]
+1 STRUCTURE BUDGET(S) BREACHED
+   unmodified main rule would read: head 21599 vs budget 21559

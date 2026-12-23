@@ -1,0 +1,4 @@
+breached line: breached=bool(regression_rows(budget_keys, metrics))
+null (unmutated)           SURVIVED   47 checks 0 failed;
+breached const             killed     47 checks 2 failed; a PR-local breach withholds the --record offer from a gain beside it | an absolute breach withholds the --record offer too
+SEAM_MAP not switched      SURVIVED   47 checks 0 failed;

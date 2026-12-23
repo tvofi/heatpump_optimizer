@@ -1,0 +1,17 @@
+breached line: breached=bool(regression_rows(budget_keys, metrics))
+null (unmutated)           SURVIVED   47 checks 0 failed;
+caps not applied           killed     47 checks 11 failed; main-fell: own growth back up to the recorded number is refused | false-red: main's own growth does not redden a PR that moves nothing | landing: main is green at the merge that lands the row | landin
+min->max                   killed     47 checks 2 failed; gains: the landing is green, past a main that moved again | forced: growth the PR check refused is red on main as well
+always PR-local            killed     47 checks 7 failed; landing: main is green at the merge that lands the row | landing: the next PR's growth is refused | landing: a gain down to the recorded number is still owed a record | touched: the landing is where t
+ancestor off               killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+ref order                  killed     47 checks 1 failed; origin/main is the base, not a local main that differs
+breached const             killed     SyntaxError: unmatched ')'
+landing no first-parent    killed     47 checks 8 failed; landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green | landing: a gain beside the landed row is offered --record | landing: the next PR's growth is r
+record uses numbers        killed     47 checks 1 failed; main-fell: --record refuses that growth too
+cap only tightens          killed     47 checks 8 failed; false-red: main's own growth does not redden a PR that moves nothing | landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green | landing: a gain beside
+cap only loosens           killed     47 checks 4 failed; main-fell: own growth back up to the recorded number is refused | main-fell: --record refuses that growth too | gains: the landing is green, past a main that moved again | forced: growth the PR check
+measure at upstream tip    killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+landing searched at base   killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+no cache_clear             SURVIVED   47 checks 0 failed;
+SEAM_MAP not switched      SURVIVED   47 checks 0 failed;
+REPO_ROOT not switched     killed     47 checks 19 failed; a PR-local row nobody moved passes | hidden-growth: a PR's own growth is refused after main re-records | main-fell: own growth back up to the recorded number is refused | main-fell: --record refuses t

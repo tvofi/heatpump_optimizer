@@ -1,0 +1,6 @@
+== rollback PR (recorded_at only)
+the diff raises no cap, and the body has no raise section to judge
+rc=0
+== control: the number itself raised
+the diff raises 1 cap(s) (tests/structure_budgets.json: module_excess_loc: 21519 -> 21779 (a cap went up)) and the body has no `## Raise justification` section, which a mandated raise owes
+rc=1
