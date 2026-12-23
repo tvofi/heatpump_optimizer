@@ -5,7 +5,7 @@ Metric: atoms (commit SHAs, tags, repository paths, code symbols, `#N`-to-merge-
 script flags) named by the units of dev/programme/plan-2026-09-open-issues.md, each decided by
 git objects reachable from the baseline SHA; count key = (unit id, atom kind, atom).
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/plan_facts.py --repo REPO --ref SHA [--dump TSV]
-Expected: see REPORT.md, exact. Baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce, linux x86_64.
+Expected: units=2623 atoms=2244 path_missing_live=224 pair_mismatch=8 sha_missing=43, exact. Baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce, linux x86_64.
 Hooks tools/audit/text_ledger.py:enumerate_units. Perturbation: --perturb rewrites the first
 resolving path atom of the document in memory; path_missing_live must rise by at least 1.
 """
@@ -15,6 +15,7 @@ for v in ("OMP", "OPENBLAS", "MKL", "NUMEXPR"):
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 import argparse, re, subprocess, sys, time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, "tools/audit")
 import text_ledger
@@ -32,11 +33,17 @@ def main():
     a = ap.parse_args()
     def git(*c, inp=None):
         return subprocess.run(["git", "-C", a.repo, *c], capture_output=True, text=True, input=inp).stdout
-    files = set(git("ls-tree", "-r", "--name-only", a.ref).split())
+    code_globs = ("*.py", "*.mjs", "*.js", "*.sh", "*.json", "*.yml", "*.yaml", "*.html", "*.css")
+    with ThreadPoolExecutor(4) as pool:  # independent reads, git's own processes
+        ls = pool.submit(git, "ls-tree", "-r", "--name-only", a.ref)
+        added = pool.submit(git, "log", a.ref, "--full-history", "--diff-filter=A", "--name-only", "--format=")
+        renamed = pool.submit(git, "log", a.ref, "--diff-filter=R", "-M", "--name-status", "--format=")
+        grep = pool.submit(git, "grep", "-hIoE", r"[A-Za-z_][A-Za-z0-9_]{3,}", a.ref, "--", *code_globs)
+        ls, added, renamed, code = (f.result() for f in (ls, added, renamed, grep))
+    files = set(ls.split())
     names = {}
     for f in files: names.setdefault(f.rsplit("/", 1)[-1], []).append(f)
-    hist = set(git("log", a.ref, "--full-history", "--diff-filter=A", "--name-only", "--format=").split())
-    hist |= {ln.split("\t")[2] for ln in git("log", a.ref, "--diff-filter=R", "-M", "--name-status", "--format=").splitlines() if ln.count("\t") == 2}
+    hist = set(added.split()) | {ln.split("\t")[2] for ln in renamed.splitlines() if ln.count("\t") == 2}
     hnames = {}
     for f in hist: hnames.setdefault(f.rsplit("/", 1)[-1], []).append(f)
     main_shas, subj, merged = {}, {}, {}
@@ -46,7 +53,6 @@ def main():
         if m: merged.setdefault(int(m.group(1)), []).append(h)
     tags = dict(reversed(x.split()) for x in git("tag", "--format=%(objectname) %(refname:short)").splitlines())
     tagc = {t: git("rev-parse", t + "^{commit}").strip() for t in tags}
-    code = git("grep", "-hIoE", r"[A-Za-z_][A-Za-z0-9_]{3,}", a.ref, "--", "*.py", "*.mjs", "*.js", "*.sh", "*.json", "*.yml", "*.yaml", "*.html", "*.css")
     words = set(code.split())
     text = Path(DOC).read_text()
     if a.perturb:

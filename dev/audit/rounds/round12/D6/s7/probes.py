@@ -54,6 +54,50 @@ for _d, _c in (("D4", "`language` row of `python3 tools/audit/check_scopes.py --
                ("D12", "The universe is `python3 tools/audit/check_scopes.py --repo . --population`")):
     add(_d + "-population", D + _d + ".md", _c, lambda: gitless("tools/audit/check_scopes.py", "--repo", ".", "--population") != 0,
         "(run against a git checkout: --repo <repo> --ref <baseline> --population)")
+add("D0-seedcells", D + "D0.md", "`_solve_space`'s DHW seed set is unguarded:", lambda: lit("tests/optimality.py", r"for \w+, \w+ in _SEED_CELLS\.items\(\)"),
+    "`_solve_space`'s DHW seed set is guarded by `_SEED_CELLS`:")
+
+
+def _parsers():
+    r = subprocess.run([sys.executable, "tools/audit/enumerate.py", "d1-parsers"], capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip()) and "pump_signals.py" not in r.stdout
+
+
+add("D1-parsers", D + "D1.md", "ECL110 MQTT, pump-signal states, the Tibber", _parsers, "ECL110 MQTT, the Tibber")
+add("D3-universe", D + "D3.md", "The universe is the unpinned sites and surviving mutants `python3 tests/mutation_table.py --scope full` prints",
+    lambda: lit("tests/mutation_table.py", r'"--max", type=int, default=8') and not lit("tests/mutation_table.py", r"for \w+ in unpinned:\s*\n\s*print\("),
+    "The universe is the sites `python3 tools/audit/enumerate.py d3-sites` prints")
+add("D3-cpu", D + "D3.md", "Per-script wall and CPU from the gate table",
+    lambda: "printf '  %6ss  %s\\n' \"$seconds\" \"$label\"" in rd("tests/run.sh"), "Per-script wall from the gate table")
+add("D5-ledgerrepo", D + "D5.md", "`tools/audit/text_ledger.py` run with `--seat <your seat> --repo . --ref <baseline>`",
+    lambda: gitless("tools/audit/text_ledger.py", "outline", "--seat", "D5-s1", "--repo", ".", "--ref", "HEAD") != 0,
+    "`tools/audit/text_ledger.py` run with `--seat <your seat> --repo <repo> --ref <baseline>`")
+
+
+def _presets():
+    ua(1.0)
+    from heatpump_optimizer import thermal_model as tm
+    return not [n for n in (*vars(tm.ThermalModel), *vars(tm.ThermalParameters)) if "preset" in n.lower()]
+
+
+add("D7-presets", D + "D7.md", "Step responses of `ThermalModel`'s three presets", _presets, "Step responses of `presets.py`'s structures")
+add("D7-buffer", D + "D7.md", "the terminal cost through `last_buffer_trajectory`.",
+    lambda: not any(re.search(r"self\.last_buffer_trajectory|\.last_buffer_trajectory\b", p.read_text()) for p in Path(CC).glob("*.py")), "the terminal cost.")
+add("D7-writeonce", D + "D7.md", "`CoordinatorContext` is documented write-once",
+    lambda: lit(CC + "coordinator.py", r'class CoordinatorContext:\n    """The five hubs[^"]*immutable') and "write-once" not in rd(CC + "coordinator.py"),
+    "`CoordinatorContext` is immutable")
+
+def _gate_confidence():
+    """`adoption_decision`'s own code (docstring and comments dropped) reads no confidence."""
+    import ast
+    fn = next(n for n in ast.parse(rd(CC + "sysid.py")).body if getattr(n, "name", "") == "adoption_decision")
+    names = {getattr(n, "attr", getattr(n, "id", "")) for n in ast.walk(fn)}
+    return "confidence" not in names
+
+
+add("D2-gate", D + "D2.md", "the confidence gate versus the bias it admits;", _gate_confidence, "the interval gate versus the bias it admits;")
+add("D11-subject", D + "D11.md", "The merge enumerator reads a free-text subject suffix (#677):",
+    lambda: lit("tools/policy/policy_lint.mjs", r"const mode = pullsBySha \? 'api' : 'subject'"), "The merge enumerator's offline fallback reads a free-text subject suffix (#677):")
 add("D8-class", D + "D8.md", "`HeatpumpOptimizerSensorBase.__init_subclass__` scrubs",
     lambda: not lit(CC + "sensor.py", r"class HeatpumpOptimizerSensorBase\b") and lit(CC + "sensor.py", r"class HeatPumpOptimizerSensorBase\b"),
     "`HeatPumpOptimizerSensorBase.__init_subclass__` scrubs")
@@ -145,6 +189,10 @@ add("orch-anyred", R + "orchestrator.md", "**Any red check on the branch is answ
 add("orch-lease", R + "orchestrator.md", "Take it only when `MODE: FULL` or `scope.run` names `tests/stress.py`",
     lambda: lit("tests/gate_lock.py", r'MACHINE_MEASURING = \([^)]*harness_headers\.py'), "Take it as `gate_lock.py needs-lease` says")
 
+add("orch-merge", R + "orchestrator.md", "`tools/audit/seat/merge_train.py batch` (tvofi, 2026-10-07), the only bypass:",
+    lambda: "round 11 merges single pull requests through `merge_pr.sh`" in flat("dev/programme/RULINGS.md") and "gh pr merge" in rd("tools/audit/seat/merge_pr.sh"),
+    "`merge_train.py batch` or `merge_pr.sh`:")
+
 # --- docs/CONTRIBUTING.md
 
 
@@ -162,7 +210,7 @@ def _codeql_light():
 
 
 add("contrib-body", "docs/CONTRIBUTING.md", "Each is content or `n/a: <reason>`, except `## Head`", _licence,
-    "Each is content or `n/a: <reason>`, except `## Head` and `## Contribution licence`")
+    "Each but `## Head` and `## Contribution licence` is content or `n/a: <reason>`")
 add("contrib-codeql", "docs/CONTRIBUTING.md", "the push to `main` always runs the CodeQL analysis", _codeql_light,
     "the push to `main` runs the CodeQL analysis when it touches `custom_components/` or `.github/`")
 
@@ -181,6 +229,17 @@ add("plan-budgetraise", PLAN, "it is not a fixer's, a reviewer's or a judge's ca
     lambda: "an agent may approve a raise once no payment improving the architecture exists" in flat("CLAUDE.md"), "it needs the owner or a mandate in force.")
 add("plan-stamp", PLAN, "drafted by **Sonnet 5** under orchestrator oversight", lambda: lit(".claude/workflows/web-stamp.js", r"model: 'opus'[^}]*label: 'stamp'"),
     "drafted by the model `web-stamp.js` names")
+
+
+def _row771():
+    row = {n: re.search(rf"^- \[#{n}\]\([^)]*\) — (.*)$", rd(PLAN), re.M).group(1) for n in (770, 771)}
+    return row[770] == row[771]
+
+
+add("plan-771", PLAN, "- [#771](https://github.com/tvofi/heatpump_optimizer/pull/771) — **row written before the merge**, and it is this pull request: **W5-G4, `coordinator.py` whole**",
+    _row771, "- [#771](https://github.com/tvofi/heatpump_optimizer/pull/771) — **W5-G10, the legionella guard leaves the coordinator**")
+add("plan-303", PLAN, "**#303 stays open on the residual of 4**", lambda: "**#303 CLOSED 2026-09-11: the census reads 0" in rd(PLAN), "**#303 closed, census 0**")
+
 
 # --- controls: true claims of the same shapes
 add("ctl-step", R + "designer.md", "as `fixer.md` step 8 asks of the fix", lambda: 8 not in steps(R + "fixer.md"), "", control=True)

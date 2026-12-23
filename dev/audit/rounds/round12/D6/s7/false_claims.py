@@ -4,7 +4,7 @@
 Metric: claims (one probe each) whose sentence is present in the document AND whose tree fact
 contradicts it; count key = (document, probe id), decided by the tree object, never by a comment.
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py [--file DOC] [--fix PROBE]
-Expected: false_total as in REPORT.md, exact; control_false=0.
+Expected: false_total=62 control_false=0, exact.
 Baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce, linux x86_64.
 Hooks tools/audit/text_ledger.py:prose_units (the sentence must be a unit of the document).
 Perturbation: --fix PROBE applies that probe's correction to the document in memory: its document's

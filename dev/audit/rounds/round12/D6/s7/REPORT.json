@@ -1,0 +1,4156 @@
+{
+ "dimension": "D6",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D6/s7/REPORT.md",
+ "exposure": "dev/programme/plan-2026-09-open-issues.md (a cell of this seat) recounts earlier findings and dispositions; dev/governance contracts cite finding ids; dev/programme/RULINGS.md, HANDOVER.md, decisions 0010, 0011 and 0017, and git history up to the baseline were read as evidence. One recursive search printed lines of dev/audit/rounds/round4/D12/units.py and others matched register, plan and triage files. No GitHub read.",
+ "coverage": [
+  {
+   "step": "D6.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 dev/governance/dimensions/D0.md dev/governance/dimensions/D1.md dev/governance/dimensions/D11.md dev/governance/dimensions/D12.md dev/governance/dimensions/D13.md dev/governance/dimensions/D14.md dev/governance/dimensions/D15.md dev/governance/dimensions/D16.md dev/governance/dimensions/D17.md dev/governance/dimensions/D2.md dev/governance/dimensions/D3.md dev/governance/dimensions/D4.md dev/governance/dimensions/D5.md dev/governance/dimensions/D6.md dev/governance/dimensions/D7.md dev/governance/dimensions/D8.md dev/governance/dimensions/D9.md dev/governance/dimensions/DX0.md dev/governance/dimensions/criteria/D10-criteria.md dev/governance/dimensions/criteria/D4-criteria.md dev/governance/dimensions/criteria/D5-criteria.md dev/governance/roles/COMMON.md dev/governance/roles/architect-planner.md dev/governance/roles/design-review.md dev/governance/roles/designer.md dev/governance/roles/fix-review.md dev/governance/roles/fixer.md dev/governance/roles/judge.md dev/governance/roles/orchestrator.md dev/governance/roles/proposal-triage.md dev/governance/roles/root-cause.md dev/governance/roles/standing-dispatch.md dev/governance/roles/standing-tick.md dev/governance/roles/standing.md dev/programme/plan-2026-09-open-issues.md docs/CONTRIBUTING.md",
+   "universe": 3840,
+   "examined": 3840,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C733",
+     "state": "not_reached"
+    },
+    {
+     "item": "C736",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv: 3840 units, 3840 rows, 0 unrowed (check). The 36 files are the round-12 scope; handed-over items on other files are outside it and stay not_reached."
+  },
+  {
+   "step": "D6.M2",
+   "enumerator": "awk -F'\\t' 'NR>1&&$3==\"claim\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv",
+   "universe": 2939,
+   "examined": 2142,
+   "not_reached": [
+    "dev/governance/dimensions/D0.md (2 claims)",
+    "dev/governance/dimensions/D1.md (1 claims)",
+    "dev/governance/dimensions/D11.md (5 claims)",
+    "dev/governance/dimensions/D13.md (3 claims)",
+    "dev/governance/dimensions/D8.md (1 claims)",
+    "dev/governance/roles/COMMON.md (2 claims)",
+    "dev/governance/roles/fixer.md (1 claims)",
+    "dev/governance/roles/orchestrator.md (10 claims)",
+    "dev/governance/roles/root-cause.md (2 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, preamble and round-9 tables (50 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, Delivery status table (90 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, wave and round-4 rows (217 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, governance queue, UX and triage rows (329 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, friction dispositions (29 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, carried findings (39 claims)",
+    "dev/programme/plan-2026-09-open-issues.md, standing sections (16 claims)"
+   ],
+   "redispatched": [
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "examined"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "examined"
+    },
+    {
+     "item": "C299",
+     "state": "examined"
+    },
+    {
+     "item": "C300",
+     "state": "examined"
+    },
+    {
+     "item": "C301",
+     "state": "examined"
+    },
+    {
+     "item": "C302",
+     "state": "examined"
+    },
+    {
+     "item": "C303",
+     "state": "examined"
+    },
+    {
+     "item": "C304",
+     "state": "examined"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "examined"
+    },
+    {
+     "item": "C307",
+     "state": "examined"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "examined"
+    },
+    {
+     "item": "C310",
+     "state": "examined"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "examined"
+    },
+    {
+     "item": "C313",
+     "state": "examined"
+    },
+    {
+     "item": "C314",
+     "state": "examined"
+    },
+    {
+     "item": "C315",
+     "state": "examined"
+    },
+    {
+     "item": "C316",
+     "state": "examined"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "examined"
+    },
+    {
+     "item": "C319",
+     "state": "examined"
+    },
+    {
+     "item": "C320",
+     "state": "examined"
+    },
+    {
+     "item": "C321",
+     "state": "examined"
+    },
+    {
+     "item": "C322",
+     "state": "examined"
+    },
+    {
+     "item": "C323",
+     "state": "examined"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "examined"
+    },
+    {
+     "item": "C326",
+     "state": "examined"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    },
+    {
+     "item": "C384",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    },
+    {
+     "item": "C387",
+     "state": "not_reached"
+    },
+    {
+     "item": "C388",
+     "state": "not_reached"
+    },
+    {
+     "item": "C389",
+     "state": "not_reached"
+    },
+    {
+     "item": "C390",
+     "state": "not_reached"
+    },
+    {
+     "item": "C391",
+     "state": "not_reached"
+    },
+    {
+     "item": "C392",
+     "state": "not_reached"
+    },
+    {
+     "item": "C393",
+     "state": "not_reached"
+    },
+    {
+     "item": "C394",
+     "state": "not_reached"
+    },
+    {
+     "item": "C395",
+     "state": "not_reached"
+    },
+    {
+     "item": "C396",
+     "state": "not_reached"
+    },
+    {
+     "item": "C397",
+     "state": "not_reached"
+    },
+    {
+     "item": "C398",
+     "state": "not_reached"
+    },
+    {
+     "item": "C399",
+     "state": "not_reached"
+    },
+    {
+     "item": "C400",
+     "state": "not_reached"
+    },
+    {
+     "item": "C401",
+     "state": "not_reached"
+    },
+    {
+     "item": "C402",
+     "state": "not_reached"
+    },
+    {
+     "item": "C403",
+     "state": "not_reached"
+    },
+    {
+     "item": "C404",
+     "state": "not_reached"
+    },
+    {
+     "item": "C405",
+     "state": "not_reached"
+    },
+    {
+     "item": "C406",
+     "state": "not_reached"
+    },
+    {
+     "item": "C407",
+     "state": "not_reached"
+    },
+    {
+     "item": "C408",
+     "state": "not_reached"
+    },
+    {
+     "item": "C409",
+     "state": "not_reached"
+    },
+    {
+     "item": "C410",
+     "state": "not_reached"
+    },
+    {
+     "item": "C411",
+     "state": "not_reached"
+    },
+    {
+     "item": "C412",
+     "state": "not_reached"
+    },
+    {
+     "item": "C413",
+     "state": "not_reached"
+    },
+    {
+     "item": "C414",
+     "state": "not_reached"
+    },
+    {
+     "item": "C415",
+     "state": "not_reached"
+    },
+    {
+     "item": "C416",
+     "state": "not_reached"
+    },
+    {
+     "item": "C417",
+     "state": "not_reached"
+    },
+    {
+     "item": "C418",
+     "state": "not_reached"
+    },
+    {
+     "item": "C419",
+     "state": "not_reached"
+    },
+    {
+     "item": "C420",
+     "state": "not_reached"
+    },
+    {
+     "item": "C421",
+     "state": "not_reached"
+    },
+    {
+     "item": "C422",
+     "state": "not_reached"
+    },
+    {
+     "item": "C423",
+     "state": "not_reached"
+    },
+    {
+     "item": "C424",
+     "state": "not_reached"
+    },
+    {
+     "item": "C425",
+     "state": "not_reached"
+    },
+    {
+     "item": "C426",
+     "state": "not_reached"
+    },
+    {
+     "item": "C427",
+     "state": "not_reached"
+    },
+    {
+     "item": "C428",
+     "state": "not_reached"
+    },
+    {
+     "item": "C429",
+     "state": "not_reached"
+    },
+    {
+     "item": "C430",
+     "state": "not_reached"
+    },
+    {
+     "item": "C431",
+     "state": "not_reached"
+    },
+    {
+     "item": "C432",
+     "state": "not_reached"
+    },
+    {
+     "item": "C433",
+     "state": "not_reached"
+    },
+    {
+     "item": "C434",
+     "state": "not_reached"
+    },
+    {
+     "item": "C435",
+     "state": "not_reached"
+    },
+    {
+     "item": "C436",
+     "state": "not_reached"
+    },
+    {
+     "item": "C437",
+     "state": "not_reached"
+    },
+    {
+     "item": "C438",
+     "state": "not_reached"
+    },
+    {
+     "item": "C439",
+     "state": "not_reached"
+    },
+    {
+     "item": "C440",
+     "state": "not_reached"
+    },
+    {
+     "item": "C441",
+     "state": "not_reached"
+    },
+    {
+     "item": "C442",
+     "state": "not_reached"
+    },
+    {
+     "item": "C443",
+     "state": "not_reached"
+    },
+    {
+     "item": "C444",
+     "state": "not_reached"
+    },
+    {
+     "item": "C445",
+     "state": "not_reached"
+    },
+    {
+     "item": "C446",
+     "state": "not_reached"
+    },
+    {
+     "item": "C447",
+     "state": "not_reached"
+    },
+    {
+     "item": "C448",
+     "state": "not_reached"
+    },
+    {
+     "item": "C449",
+     "state": "not_reached"
+    },
+    {
+     "item": "C450",
+     "state": "not_reached"
+    },
+    {
+     "item": "C451",
+     "state": "not_reached"
+    },
+    {
+     "item": "C452",
+     "state": "not_reached"
+    },
+    {
+     "item": "C453",
+     "state": "not_reached"
+    },
+    {
+     "item": "C454",
+     "state": "not_reached"
+    },
+    {
+     "item": "C455",
+     "state": "not_reached"
+    },
+    {
+     "item": "C456",
+     "state": "not_reached"
+    },
+    {
+     "item": "C457",
+     "state": "not_reached"
+    },
+    {
+     "item": "C458",
+     "state": "not_reached"
+    },
+    {
+     "item": "C459",
+     "state": "not_reached"
+    },
+    {
+     "item": "C460",
+     "state": "not_reached"
+    },
+    {
+     "item": "C461",
+     "state": "not_reached"
+    },
+    {
+     "item": "C462",
+     "state": "not_reached"
+    },
+    {
+     "item": "C463",
+     "state": "not_reached"
+    },
+    {
+     "item": "C464",
+     "state": "not_reached"
+    },
+    {
+     "item": "C465",
+     "state": "not_reached"
+    },
+    {
+     "item": "C466",
+     "state": "not_reached"
+    },
+    {
+     "item": "C467",
+     "state": "not_reached"
+    },
+    {
+     "item": "C468",
+     "state": "not_reached"
+    },
+    {
+     "item": "C469",
+     "state": "not_reached"
+    },
+    {
+     "item": "C470",
+     "state": "not_reached"
+    },
+    {
+     "item": "C471",
+     "state": "not_reached"
+    },
+    {
+     "item": "C472",
+     "state": "not_reached"
+    },
+    {
+     "item": "C473",
+     "state": "not_reached"
+    },
+    {
+     "item": "C474",
+     "state": "not_reached"
+    },
+    {
+     "item": "C475",
+     "state": "not_reached"
+    },
+    {
+     "item": "C476",
+     "state": "not_reached"
+    },
+    {
+     "item": "C477",
+     "state": "not_reached"
+    },
+    {
+     "item": "C478",
+     "state": "not_reached"
+    },
+    {
+     "item": "C479",
+     "state": "not_reached"
+    },
+    {
+     "item": "C480",
+     "state": "not_reached"
+    },
+    {
+     "item": "C481",
+     "state": "not_reached"
+    },
+    {
+     "item": "C482",
+     "state": "not_reached"
+    },
+    {
+     "item": "C483",
+     "state": "not_reached"
+    },
+    {
+     "item": "C484",
+     "state": "not_reached"
+    },
+    {
+     "item": "C485",
+     "state": "not_reached"
+    },
+    {
+     "item": "C486",
+     "state": "not_reached"
+    },
+    {
+     "item": "C487",
+     "state": "not_reached"
+    },
+    {
+     "item": "C488",
+     "state": "not_reached"
+    },
+    {
+     "item": "C489",
+     "state": "not_reached"
+    },
+    {
+     "item": "C490",
+     "state": "not_reached"
+    },
+    {
+     "item": "C491",
+     "state": "not_reached"
+    },
+    {
+     "item": "C492",
+     "state": "not_reached"
+    },
+    {
+     "item": "C493",
+     "state": "not_reached"
+    },
+    {
+     "item": "C494",
+     "state": "not_reached"
+    },
+    {
+     "item": "C495",
+     "state": "not_reached"
+    },
+    {
+     "item": "C496",
+     "state": "not_reached"
+    },
+    {
+     "item": "C497",
+     "state": "not_reached"
+    },
+    {
+     "item": "C498",
+     "state": "not_reached"
+    },
+    {
+     "item": "C499",
+     "state": "not_reached"
+    },
+    {
+     "item": "C500",
+     "state": "not_reached"
+    },
+    {
+     "item": "C501",
+     "state": "not_reached"
+    },
+    {
+     "item": "C502",
+     "state": "not_reached"
+    },
+    {
+     "item": "C503",
+     "state": "not_reached"
+    },
+    {
+     "item": "C504",
+     "state": "not_reached"
+    },
+    {
+     "item": "C505",
+     "state": "not_reached"
+    },
+    {
+     "item": "C506",
+     "state": "not_reached"
+    },
+    {
+     "item": "C507",
+     "state": "not_reached"
+    },
+    {
+     "item": "C508",
+     "state": "not_reached"
+    },
+    {
+     "item": "C509",
+     "state": "not_reached"
+    },
+    {
+     "item": "C510",
+     "state": "not_reached"
+    },
+    {
+     "item": "C511",
+     "state": "not_reached"
+    },
+    {
+     "item": "C512",
+     "state": "not_reached"
+    },
+    {
+     "item": "C513",
+     "state": "not_reached"
+    },
+    {
+     "item": "C514",
+     "state": "not_reached"
+    },
+    {
+     "item": "C515",
+     "state": "not_reached"
+    },
+    {
+     "item": "C516",
+     "state": "not_reached"
+    },
+    {
+     "item": "C517",
+     "state": "not_reached"
+    },
+    {
+     "item": "C518",
+     "state": "not_reached"
+    },
+    {
+     "item": "C519",
+     "state": "not_reached"
+    },
+    {
+     "item": "C520",
+     "state": "not_reached"
+    },
+    {
+     "item": "C521",
+     "state": "not_reached"
+    },
+    {
+     "item": "C522",
+     "state": "not_reached"
+    },
+    {
+     "item": "C523",
+     "state": "not_reached"
+    },
+    {
+     "item": "C524",
+     "state": "not_reached"
+    },
+    {
+     "item": "C525",
+     "state": "not_reached"
+    },
+    {
+     "item": "C526",
+     "state": "not_reached"
+    },
+    {
+     "item": "C527",
+     "state": "not_reached"
+    },
+    {
+     "item": "C528",
+     "state": "not_reached"
+    },
+    {
+     "item": "C529",
+     "state": "not_reached"
+    },
+    {
+     "item": "C530",
+     "state": "not_reached"
+    },
+    {
+     "item": "C531",
+     "state": "not_reached"
+    },
+    {
+     "item": "C532",
+     "state": "not_reached"
+    },
+    {
+     "item": "C533",
+     "state": "not_reached"
+    },
+    {
+     "item": "C534",
+     "state": "not_reached"
+    },
+    {
+     "item": "C535",
+     "state": "not_reached"
+    },
+    {
+     "item": "C536",
+     "state": "not_reached"
+    },
+    {
+     "item": "C537",
+     "state": "not_reached"
+    },
+    {
+     "item": "C538",
+     "state": "not_reached"
+    },
+    {
+     "item": "C539",
+     "state": "not_reached"
+    },
+    {
+     "item": "C540",
+     "state": "not_reached"
+    },
+    {
+     "item": "C541",
+     "state": "not_reached"
+    },
+    {
+     "item": "C542",
+     "state": "not_reached"
+    },
+    {
+     "item": "C543",
+     "state": "not_reached"
+    },
+    {
+     "item": "C544",
+     "state": "not_reached"
+    },
+    {
+     "item": "C545",
+     "state": "not_reached"
+    },
+    {
+     "item": "C546",
+     "state": "not_reached"
+    },
+    {
+     "item": "C547",
+     "state": "not_reached"
+    },
+    {
+     "item": "C548",
+     "state": "not_reached"
+    },
+    {
+     "item": "C549",
+     "state": "not_reached"
+    },
+    {
+     "item": "C550",
+     "state": "not_reached"
+    },
+    {
+     "item": "C551",
+     "state": "not_reached"
+    },
+    {
+     "item": "C552",
+     "state": "not_reached"
+    },
+    {
+     "item": "C553",
+     "state": "not_reached"
+    },
+    {
+     "item": "C554",
+     "state": "not_reached"
+    },
+    {
+     "item": "C555",
+     "state": "not_reached"
+    },
+    {
+     "item": "C556",
+     "state": "not_reached"
+    },
+    {
+     "item": "C557",
+     "state": "not_reached"
+    },
+    {
+     "item": "C558",
+     "state": "not_reached"
+    },
+    {
+     "item": "C559",
+     "state": "not_reached"
+    },
+    {
+     "item": "C560",
+     "state": "not_reached"
+    },
+    {
+     "item": "C561",
+     "state": "not_reached"
+    },
+    {
+     "item": "C562",
+     "state": "not_reached"
+    },
+    {
+     "item": "C563",
+     "state": "not_reached"
+    },
+    {
+     "item": "C564",
+     "state": "not_reached"
+    },
+    {
+     "item": "C565",
+     "state": "not_reached"
+    },
+    {
+     "item": "C566",
+     "state": "not_reached"
+    },
+    {
+     "item": "C567",
+     "state": "not_reached"
+    },
+    {
+     "item": "C568",
+     "state": "not_reached"
+    },
+    {
+     "item": "C569",
+     "state": "not_reached"
+    },
+    {
+     "item": "C570",
+     "state": "not_reached"
+    },
+    {
+     "item": "C571",
+     "state": "not_reached"
+    },
+    {
+     "item": "C572",
+     "state": "not_reached"
+    },
+    {
+     "item": "C573",
+     "state": "not_reached"
+    },
+    {
+     "item": "C574",
+     "state": "not_reached"
+    },
+    {
+     "item": "C575",
+     "state": "not_reached"
+    },
+    {
+     "item": "C576",
+     "state": "not_reached"
+    },
+    {
+     "item": "C577",
+     "state": "not_reached"
+    },
+    {
+     "item": "C578",
+     "state": "not_reached"
+    },
+    {
+     "item": "C579",
+     "state": "not_reached"
+    },
+    {
+     "item": "C580",
+     "state": "not_reached"
+    },
+    {
+     "item": "C581",
+     "state": "not_reached"
+    },
+    {
+     "item": "C582",
+     "state": "not_reached"
+    },
+    {
+     "item": "C583",
+     "state": "not_reached"
+    },
+    {
+     "item": "C584",
+     "state": "not_reached"
+    },
+    {
+     "item": "C585",
+     "state": "not_reached"
+    },
+    {
+     "item": "C586",
+     "state": "not_reached"
+    },
+    {
+     "item": "C587",
+     "state": "not_reached"
+    },
+    {
+     "item": "C588",
+     "state": "not_reached"
+    },
+    {
+     "item": "C589",
+     "state": "not_reached"
+    },
+    {
+     "item": "C590",
+     "state": "not_reached"
+    },
+    {
+     "item": "C591",
+     "state": "not_reached"
+    },
+    {
+     "item": "C592",
+     "state": "not_reached"
+    },
+    {
+     "item": "C593",
+     "state": "not_reached"
+    },
+    {
+     "item": "C594",
+     "state": "not_reached"
+    },
+    {
+     "item": "C595",
+     "state": "not_reached"
+    },
+    {
+     "item": "C596",
+     "state": "not_reached"
+    },
+    {
+     "item": "C597",
+     "state": "not_reached"
+    },
+    {
+     "item": "C598",
+     "state": "not_reached"
+    },
+    {
+     "item": "C599",
+     "state": "not_reached"
+    },
+    {
+     "item": "C600",
+     "state": "not_reached"
+    },
+    {
+     "item": "C601",
+     "state": "not_reached"
+    },
+    {
+     "item": "C602",
+     "state": "not_reached"
+    },
+    {
+     "item": "C603",
+     "state": "not_reached"
+    },
+    {
+     "item": "C604",
+     "state": "not_reached"
+    },
+    {
+     "item": "C605",
+     "state": "not_reached"
+    },
+    {
+     "item": "C606",
+     "state": "not_reached"
+    },
+    {
+     "item": "C607",
+     "state": "not_reached"
+    },
+    {
+     "item": "C608",
+     "state": "not_reached"
+    },
+    {
+     "item": "C609",
+     "state": "not_reached"
+    },
+    {
+     "item": "C610",
+     "state": "not_reached"
+    },
+    {
+     "item": "C611",
+     "state": "not_reached"
+    },
+    {
+     "item": "C612",
+     "state": "not_reached"
+    },
+    {
+     "item": "C613",
+     "state": "not_reached"
+    },
+    {
+     "item": "C614",
+     "state": "not_reached"
+    },
+    {
+     "item": "C615",
+     "state": "not_reached"
+    },
+    {
+     "item": "C616",
+     "state": "not_reached"
+    },
+    {
+     "item": "C617",
+     "state": "not_reached"
+    },
+    {
+     "item": "C618",
+     "state": "not_reached"
+    },
+    {
+     "item": "C619",
+     "state": "not_reached"
+    },
+    {
+     "item": "C620",
+     "state": "not_reached"
+    },
+    {
+     "item": "C621",
+     "state": "not_reached"
+    },
+    {
+     "item": "C622",
+     "state": "not_reached"
+    },
+    {
+     "item": "C623",
+     "state": "not_reached"
+    },
+    {
+     "item": "C624",
+     "state": "not_reached"
+    },
+    {
+     "item": "C625",
+     "state": "not_reached"
+    },
+    {
+     "item": "C626",
+     "state": "not_reached"
+    },
+    {
+     "item": "C627",
+     "state": "not_reached"
+    },
+    {
+     "item": "C628",
+     "state": "not_reached"
+    },
+    {
+     "item": "C629",
+     "state": "not_reached"
+    },
+    {
+     "item": "C630",
+     "state": "not_reached"
+    },
+    {
+     "item": "C631",
+     "state": "not_reached"
+    },
+    {
+     "item": "C632",
+     "state": "not_reached"
+    },
+    {
+     "item": "C633",
+     "state": "not_reached"
+    },
+    {
+     "item": "C634",
+     "state": "not_reached"
+    },
+    {
+     "item": "C635",
+     "state": "not_reached"
+    },
+    {
+     "item": "C636",
+     "state": "not_reached"
+    },
+    {
+     "item": "C637",
+     "state": "not_reached"
+    },
+    {
+     "item": "C638",
+     "state": "not_reached"
+    },
+    {
+     "item": "C639",
+     "state": "not_reached"
+    },
+    {
+     "item": "C640",
+     "state": "not_reached"
+    },
+    {
+     "item": "C641",
+     "state": "not_reached"
+    },
+    {
+     "item": "C642",
+     "state": "not_reached"
+    },
+    {
+     "item": "C643",
+     "state": "not_reached"
+    },
+    {
+     "item": "C644",
+     "state": "not_reached"
+    },
+    {
+     "item": "C645",
+     "state": "not_reached"
+    },
+    {
+     "item": "C646",
+     "state": "not_reached"
+    },
+    {
+     "item": "C647",
+     "state": "not_reached"
+    },
+    {
+     "item": "C648",
+     "state": "not_reached"
+    },
+    {
+     "item": "C649",
+     "state": "not_reached"
+    },
+    {
+     "item": "C650",
+     "state": "not_reached"
+    },
+    {
+     "item": "C651",
+     "state": "not_reached"
+    },
+    {
+     "item": "C652",
+     "state": "not_reached"
+    },
+    {
+     "item": "C653",
+     "state": "not_reached"
+    },
+    {
+     "item": "C654",
+     "state": "not_reached"
+    },
+    {
+     "item": "C655",
+     "state": "not_reached"
+    },
+    {
+     "item": "C656",
+     "state": "not_reached"
+    },
+    {
+     "item": "C657",
+     "state": "not_reached"
+    },
+    {
+     "item": "C658",
+     "state": "not_reached"
+    },
+    {
+     "item": "C659",
+     "state": "not_reached"
+    },
+    {
+     "item": "C660",
+     "state": "not_reached"
+    },
+    {
+     "item": "C661",
+     "state": "not_reached"
+    },
+    {
+     "item": "C662",
+     "state": "not_reached"
+    },
+    {
+     "item": "C663",
+     "state": "not_reached"
+    },
+    {
+     "item": "C664",
+     "state": "not_reached"
+    },
+    {
+     "item": "C665",
+     "state": "not_reached"
+    },
+    {
+     "item": "C666",
+     "state": "not_reached"
+    },
+    {
+     "item": "C667",
+     "state": "not_reached"
+    },
+    {
+     "item": "C668",
+     "state": "not_reached"
+    },
+    {
+     "item": "C669",
+     "state": "not_reached"
+    },
+    {
+     "item": "C670",
+     "state": "not_reached"
+    },
+    {
+     "item": "C671",
+     "state": "not_reached"
+    },
+    {
+     "item": "C672",
+     "state": "not_reached"
+    },
+    {
+     "item": "C673",
+     "state": "not_reached"
+    },
+    {
+     "item": "C674",
+     "state": "not_reached"
+    },
+    {
+     "item": "C675",
+     "state": "not_reached"
+    },
+    {
+     "item": "C676",
+     "state": "not_reached"
+    },
+    {
+     "item": "C677",
+     "state": "not_reached"
+    },
+    {
+     "item": "C678",
+     "state": "not_reached"
+    },
+    {
+     "item": "C679",
+     "state": "not_reached"
+    },
+    {
+     "item": "C680",
+     "state": "not_reached"
+    },
+    {
+     "item": "C681",
+     "state": "not_reached"
+    },
+    {
+     "item": "C682",
+     "state": "not_reached"
+    },
+    {
+     "item": "C683",
+     "state": "not_reached"
+    },
+    {
+     "item": "C684",
+     "state": "not_reached"
+    },
+    {
+     "item": "C685",
+     "state": "not_reached"
+    },
+    {
+     "item": "C686",
+     "state": "not_reached"
+    },
+    {
+     "item": "C687",
+     "state": "not_reached"
+    },
+    {
+     "item": "C688",
+     "state": "not_reached"
+    },
+    {
+     "item": "C689",
+     "state": "not_reached"
+    },
+    {
+     "item": "C690",
+     "state": "not_reached"
+    },
+    {
+     "item": "C691",
+     "state": "not_reached"
+    },
+    {
+     "item": "C692",
+     "state": "not_reached"
+    },
+    {
+     "item": "C693",
+     "state": "not_reached"
+    },
+    {
+     "item": "C694",
+     "state": "not_reached"
+    },
+    {
+     "item": "C695",
+     "state": "not_reached"
+    },
+    {
+     "item": "C696",
+     "state": "not_reached"
+    },
+    {
+     "item": "C697",
+     "state": "not_reached"
+    },
+    {
+     "item": "C698",
+     "state": "not_reached"
+    },
+    {
+     "item": "C699",
+     "state": "not_reached"
+    },
+    {
+     "item": "C700",
+     "state": "not_reached"
+    },
+    {
+     "item": "C701",
+     "state": "not_reached"
+    },
+    {
+     "item": "C702",
+     "state": "not_reached"
+    },
+    {
+     "item": "C703",
+     "state": "not_reached"
+    },
+    {
+     "item": "C704",
+     "state": "not_reached"
+    },
+    {
+     "item": "C705",
+     "state": "not_reached"
+    },
+    {
+     "item": "C706",
+     "state": "not_reached"
+    },
+    {
+     "item": "C707",
+     "state": "not_reached"
+    },
+    {
+     "item": "C708",
+     "state": "not_reached"
+    },
+    {
+     "item": "C709",
+     "state": "not_reached"
+    },
+    {
+     "item": "C710",
+     "state": "not_reached"
+    },
+    {
+     "item": "C711",
+     "state": "not_reached"
+    },
+    {
+     "item": "C712",
+     "state": "not_reached"
+    },
+    {
+     "item": "C713",
+     "state": "not_reached"
+    },
+    {
+     "item": "C714",
+     "state": "not_reached"
+    },
+    {
+     "item": "C715",
+     "state": "not_reached"
+    },
+    {
+     "item": "C716",
+     "state": "not_reached"
+    },
+    {
+     "item": "C717",
+     "state": "not_reached"
+    },
+    {
+     "item": "C718",
+     "state": "not_reached"
+    },
+    {
+     "item": "C719",
+     "state": "not_reached"
+    },
+    {
+     "item": "C720",
+     "state": "not_reached"
+    },
+    {
+     "item": "C721",
+     "state": "not_reached"
+    },
+    {
+     "item": "C722",
+     "state": "not_reached"
+    },
+    {
+     "item": "C723",
+     "state": "not_reached"
+    },
+    {
+     "item": "C724",
+     "state": "not_reached"
+    },
+    {
+     "item": "C725",
+     "state": "not_reached"
+    },
+    {
+     "item": "C726",
+     "state": "not_reached"
+    },
+    {
+     "item": "C727",
+     "state": "not_reached"
+    },
+    {
+     "item": "C728",
+     "state": "not_reached"
+    },
+    {
+     "item": "C729",
+     "state": "not_reached"
+    },
+    {
+     "item": "C730",
+     "state": "not_reached"
+    },
+    {
+     "item": "C731",
+     "state": "not_reached"
+    },
+    {
+     "item": "C732",
+     "state": "not_reached"
+    },
+    {
+     "item": "C734",
+     "state": "not_reached"
+    },
+    {
+     "item": "C735",
+     "state": "not_reached"
+    },
+    {
+     "item": "C737",
+     "state": "not_reached"
+    },
+    {
+     "item": "C738",
+     "state": "not_reached"
+    },
+    {
+     "item": "C739",
+     "state": "not_reached"
+    },
+    {
+     "item": "C740",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv verdicts: 1875 true, 59 false, 208 stale, 797 unverifiable (GitHub state, old measurements, owner or device facts)."
+  },
+  {
+   "step": "D6.M3",
+   "enumerator": "awk -F'[#\\t]' 'NR>1{print $1}' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | sort -u",
+   "universe": 36,
+   "examined": 36,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "plant_each.py: files_closed=36, files_open=0; with --drop, files_open=36."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D6.M2",
+   "what": "797 claims have no deciding check here: 770 in the plan record (issue and review state, runs, past measurements, 43 commit SHAs absent from the repository) and 27 in the contracts and briefs."
+  },
+  {
+   "step": "D6.M2",
+   "what": "GitHub links of the plan record were not requested: COMMON.md bars D6 from reading GitHub."
+  },
+  {
+   "step": "D6.M1",
+   "what": "The live Pages site and handed-over items on files outside the 36 are outside the round-12 scope and were not measured."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D6-s7-01",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D0.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The trap says the DHW seed set is unguarded; `tests/optimality.py` races and pins it on `_SEED_CELLS`.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D0-seedcells. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D0.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D0-seedcells (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D0.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D0.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D0.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-02",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D1.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 6 names pump-signal states among the lines `d1-parsers` prints; no printed line is in `pump_signals.py`.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D1-parsers. The ledger marks 2 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D1.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/enumerate.py:d1-parsers",
+   "perturbation": {
+    "change": "--fix D1-parsers (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D1.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D1.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D1.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-03",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D11.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The trap says the merge enumerator reads a subject suffix; it reads the API and keeps the suffix as its offline fallback.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D11-subject. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D11.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D11-subject (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D11.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D11.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D11.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-04",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D12.md: 2 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Step 1's universe command exits non-zero in the export; the published heat loss is called below the effective UA whenever the ratio left 1.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D12-ua, D12-population. The ledger marks 2 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D12.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 2,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalParameters.house_heat_loss_base",
+   "perturbation": {
+    "change": "--fix D12-ua (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D12.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D12.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D12.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-05",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D13.md: 5 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Five sentences describe instruments as they were: `fetchWindow` reads reviews too, the exclusion list exists, the base harness reports per check-run name, and record pull requests merge without a review seat.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D13-record, D13-cfr, D13-excl, D13-fetch, D13-invisible. The ledger marks 5 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D13.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 5,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D13-record (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 4
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D13.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D13.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D13.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-06",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D14.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Three class statuses are named; the ledger holds a fourth, `prototype-only`.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D14-status. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D14.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D14-status (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D14.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D14.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D14.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-07",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D15.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 6 re-runs `Cusum` against the `accuracy_drift` latch, which only `SnapshotRing.observe_bias` drives.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D15-cusum. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D15.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D15-cusum (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D15.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D15.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D15.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-08",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D17.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The owed cell is placed on the away step as an `option` line; the weekend and holiday fields are sections of the comfort step and no such line is printed.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D17-away. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D17.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/enumerate.py:d17-features",
+   "perturbation": {
+    "change": "--fix D17-away (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D17.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D17.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D17.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-09",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D2.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 5 grades \"the confidence gate\"; `adoption_decision` reads no confidence, it gates on the UA interval half-width.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D2-gate. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D2.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.sysid:adoption_decision",
+   "perturbation": {
+    "change": "--fix D2-gate (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D2.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D2.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D2.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-10",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D3.md: 2 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Step 1's universe command samples 8 mutants and prints an unpinned count, not the sites; step 5 reads a CPU column the gate table does not print.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D3-universe, D3-cpu. The ledger marks 3 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D3.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 2,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D3-universe (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D3.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D3.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D3.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-11",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D4.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 1's universe command exits non-zero in the finder's export, which has no repository.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D4-population. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D4.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/check_scopes.py:main",
+   "perturbation": {
+    "change": "--fix D4-population (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D4.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D4.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D4.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-12",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D5.md: 2 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Steps 1 to 3's universe command exits non-zero in the export; `heat_loss_kw_per_c` is called below the effective UA once the loss ratio leaves 1, but reads above it at any ratio under 1.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D5-ua, D5-ledgerrepo. The ledger marks 2 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D5.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 2,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalParameters.house_heat_loss_base",
+   "perturbation": {
+    "change": "--fix D5-ua (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D5.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D5.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D5.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-13",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D6.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 2's population command exits non-zero in the finder's export, which has no repository.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D6-population. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D6.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/check_scopes.py:main",
+   "perturbation": {
+    "change": "--fix D6-population (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D6.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D6.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D6.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-14",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D7.md: 3 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Steps 2 and 4 send the seat to `ThermalModel` presets, `last_buffer_trajectory` and write-once wording that do not exist.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D7-presets, D7-buffer, D7-writeonce. The ledger marks 3 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D7.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 3,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel",
+   "perturbation": {
+    "change": "--fix D7-presets (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D7.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D7.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D7.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-15",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D8.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The trap spells the class `HeatpumpOptimizerSensorBase`; the class is `HeatPumpOptimizerSensorBase`.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D8-class. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D8.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D8-class (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D8.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D8.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D8.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-16",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D9.md: 2 claims the tree contradicts",
+   "severity": "low",
+   "claim": "The trap counts two `sleep(0.002)` yields where `optimizer.py` has three, one at the head of `_lbfgsb_restart`; round 2's harnesses are cited at the wrong commit.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D9-yields, D9-round2. The ledger marks 4 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/D9.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 2,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D9-yields (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D9.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/D9.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/D9.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-17",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D10-criteria.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The page says `manifest.json` declares platinum; it declares gold.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: D10c-tier. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/dimensions/criteria/D10-criteria.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix D10c-tier (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of D10-criteria.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/dimensions/criteria/D10-criteria.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/dimensions/criteria/D10-criteria.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-18",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "COMMON.md: 5 claims the tree contradicts",
+   "severity": "low",
+   "claim": "The contract calls every finder tree an export without `.git` and lets only D11 read GitHub; eight dimensions get worktrees and the driver lets D13 read GitHub.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: COMMON-export, COMMON-nogit, COMMON-github, COMMON-exposure, COMMON-worktree. The ledger marks 5 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/COMMON.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 5,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix COMMON-export (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 4
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of COMMON.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/COMMON.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/COMMON.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-19",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "designer.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "Step 2 cites step 17 of a nine-step contract; the rules are `fixer.md` step 17.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: designer-17. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/designer.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix designer-17 (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of designer.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/designer.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/designer.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-20",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "fix-review.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The outside-reviewer item exempts an automatic merge of main made by this project; decision 0017 has no identity of the project push to a fork.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: fixreview-fork. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/fix-review.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix fixreview-fork (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of fix-review.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/fix-review.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/fix-review.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-21",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "fixer.md: 4 claims the tree contradicts",
+   "severity": "low",
+   "claim": "A decision path is dead, `prepr.sh` prints no D12 matrix line, round harnesses are in the tree, and `coordinator_attrs` counts writers outside the class.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: fixer-0011, fixer-d12line, fixer-harness, fixer-class. The ledger marks 4 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/fixer.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 4,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix fixer-0011 (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 3
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of fixer.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/fixer.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/fixer.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-22",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "orchestrator.md: 9 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Nine sentences disagree with the contracts, rulings or code they summarise (a quotation gone from its source, a dead path, reviewer timing, who moves a head, which red owes an answer, the lease rule, merge route, standing seats, triage verdicts).",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: orch-quote, orch-0010, orch-seats, orch-verdicts, orch-when, orch-head, orch-anyred, orch-lease, orch-merge. The ledger marks 9 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/orchestrator.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 9,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix orch-quote (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 8
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of orchestrator.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/orchestrator.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/orchestrator.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-23",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "standing.md: 1 claim the tree contradicts",
+   "severity": "low",
+   "claim": "The autofix hold is to be read with `failure_logs.sh`, which selects completed failures only and cannot show a queued or running job.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: standing-read. The ledger marks 1 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/governance/roles/standing.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 1,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix standing-read (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of standing.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/governance/roles/standing.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/governance/roles/standing.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-24",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "plan-2026-09-open-issues.md: 12 claims the tree contradicts",
+   "severity": "low",
+   "claim": "Present-tense sections send a reader to eight moved or deleted paths and state superseded rules; row #771 is a word-for-word copy of row #770.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: plan-register, plan-fixer, plan-review, plan-waveend, plan-handover, plan-standdown, plan-wave4, plan-row, plan-budgetraise, plan-stamp, plan-771, plan-303. The ledger marks 213 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file dev/programme/plan-2026-09-open-issues.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 12,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:prose_units",
+   "perturbation": {
+    "change": "--fix plan-register (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 11
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of plan-2026-09-open-issues.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'dev/programme/plan-2026-09-open-issues.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "dev/programme/plan-2026-09-open-issues.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-25",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "CONTRIBUTING.md: 2 claims the tree contradicts",
+   "severity": "low",
+   "claim": "The page names one body heading that refuses `n/a`, but the licence heading refuses it too; and it says every push to main runs CodeQL, but a light push skips it.",
+   "mechanism": "The sentences outlived the code or file they describe. Probes: contrib-body, contrib-codeql. The ledger marks 2 row(s) of this file false or stale.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file docs/CONTRIBUTING.md",
+    "harness_path": "dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 2,
+    "unit": "claims",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "other seat processes running; a count is unaffected",
+    "tolerance": "exact",
+    "load1": 0.66,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/pr/codeql_scope.py:decide",
+   "perturbation": {
+    "change": "--fix contrib-body (that sentence corrected in memory); --fix-all gives 0",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "claims present as a unit of the document whose tree check contradicts them, one per probe",
+   "phenomenon_property": "Every sentence of CONTRIBUTING.md that names a path, symbol, step, command result or behaviour is true of the tree it ships in.",
+   "seam_rule": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv | grep -F 'docs/CONTRIBUTING.md#'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+    "value": 0,
+    "note": "control_false: three true claims of the same shapes"
+   },
+   "proposed_fix_scope": "Correct the named sentences; no code change.",
+   "files": [
+    "docs/CONTRIBUTING.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every unit of the 36 files has a ledger row, and a planted sentence is refused in each file",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/plant_each.py",
+   "value": "files_closed=36 files_open=0"
+  },
+  {
+   "claim": "Release tags the plan pairs with a commit resolve to that commit",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/plan_facts.py --repo <repo> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "value": "tag_live=4, no mismatch"
+  },
+  {
+   "claim": "Pull-request and SHA pairs of the plan hold; the 8 the harness prints as mismatch are squash commits of the right change whose subject lacks the number",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/plan_facts.py --repo <repo> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "value": "pair_live=90 pair_mismatch=8"
+  },
+  {
+   "claim": "D16.md, DX0.md, the D4 and D5 criteria, architect-planner.md, design-review.md, judge.md, proposal-triage.md, root-cause.md, standing-dispatch.md and standing-tick.md hold no false or stale row",
+   "command": "awk -F'\\t' '$6==\"false\"||$6==\"stale\"' dev/audit/rounds/round12/D6/s7/LEDGER.tsv",
+   "value": "0 rows in those files"
+  },
+  {
+   "claim": "fixer.md's list of mechanical block classes equals bus.sh's at the baseline",
+   "command": "grep '^MECHANICAL_CLASSES=' tools/audit/seat/bus.sh (at the baseline, not the overlaid copy)",
+   "value": "13 classes in both"
+  },
+  {
+   "claim": "A published loss equals the effective loss at ratio 1 (control for the D5 and D12 claims)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py",
+   "value": "control_false=0"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D6/s7/false_claims.py",
+  "dev/audit/rounds/round12/D6/s7/probes.py",
+  "dev/audit/rounds/round12/D6/s7/plan_facts.py",
+  "dev/audit/rounds/round12/D6/s7/plant_each.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/sysid.py",
+   "symbol": "comment near the (U+L) basis note",
+   "what": "Same wording as D5.md and D12.md: the published loss is said to read below the effective UA, which fails for a loss ratio under 1."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/enumerate.py",
+   "symbol": "d17-features",
+   "what": "Reads only a step's `data`; fields inside `sections` (weekend, holiday and others) are not printed, so D17's universe omits them."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "dev/audit/config/identities.json",
+   "symbol": "sysid-bias",
+   "what": "Names `sysid.identify` and a confidence gate; production fits with `identify_slab` and gates on interval width."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/text_ledger.py",
+   "symbol": "usage line, check",
+   "what": "`check --dim D6 LEDGER --plant FILE...` as documented exits 2, unrecognized arguments; it parses only with the options last."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": ".github/workflows/governance.yml",
+   "symbol": "record job summary",
+   "what": "The summary says a refusal fails the job while the refusal step is continue-on-error."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/pr/prepr.sh",
+   "symbol": "comment above mutants_line",
+   "what": "Says five operators and file order; mutant_run.py has seven and draws changed lines first."
+  }
+ ]
+}
