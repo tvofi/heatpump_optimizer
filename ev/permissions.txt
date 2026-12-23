@@ -1,0 +1,7 @@
+codeql top {}
+   analyze {'contents': 'read', 'security-events': 'write'} uses ['actions/checkout@3d3c42e5aac', 'github/codeql-action/upload-', 'github/codeql-action/init@81', 'github/codeql-action/analyze']
+pages top {}
+   pages-build {'contents': 'read', 'pages': 'read'} uses ['actions/checkout@3d3c42e5aac', 'actions/setup-node@8fccf151e', 'actions/upload-pages-artifac']
+   pages-deploy {'contents': 'read', 'pages': 'write', 'id-token': 'write'} uses ['actions/deploy-pages@368f825']
+release top {}
+   release {'contents': 'write', 'id-token': 'write', 'attestations': 'write'} uses ['actions/checkout@3d3c42e5aac', 'actions/attest-build-provena', 'actions/attest-build-provena']

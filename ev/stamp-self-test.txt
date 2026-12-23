@@ -1,0 +1,7 @@
+$ python3 tools/release/stamp.py --self-test
+STAMP HOLD refs/heads/stamp-hold cccccccc: the train waits
+  ok   stamp hold: a refusal inside still releases the ref
+  ok   stamp hold: null control, unarmed (no --push, a dry run) pushes nothing
+  ok   stamp hold: main arms it for --push and not --dry-run only
+RESULT stamp_self_test=pass
+exit=0

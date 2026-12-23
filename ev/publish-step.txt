@@ -1,0 +1,6 @@
+base ok: rc=0 reads=1 published=yes
+base flaky: rc=0 reads=2 published=yes
+base nobundle: rc=0 reads=1 published=yes
+head ok: rc=0 reads=1 published=yes
+head flaky: rc=1 reads=1 published=no
+head nobundle: rc=1 reads=5 published=no
