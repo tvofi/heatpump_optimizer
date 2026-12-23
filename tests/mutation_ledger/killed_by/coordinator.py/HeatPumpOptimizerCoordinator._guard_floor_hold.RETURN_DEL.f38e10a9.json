@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._guard_floor_hold RETURN_DEL f38e10a9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))",
-  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
-}
