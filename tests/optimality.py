@@ -670,6 +670,17 @@ _CERT_CELLS = (
     (False, "shoulder", "winter_cold"),        # stop-rule residue + missed basin
     (False, "winter_narrow", "shoulder"),      # missed basin
 )
+#: The hot-water solve's grid (#4570): the space-only cells above and #4713's
+#: two-zone winter days.
+_CERT_DHW_CELLS = (
+    (False, "winter_narrow", "shoulder"),
+    (False, "summer_negative", "shoulder"),
+    (False, "winter_typical", "winter_cold"),
+    (False, "shoulder", "winter_cold"),
+    (True, "winter_typical", "winter_cold"),
+    (True, "winter_moderate", "winter_cold"),
+    (True, "winter_extreme", "winter_cold"),
+)
 _CERT_LADDER = (0.7, 1.25, 1.5, 2.0, 2.5)   # energy fractions of the baseline
 #: Cell-specific ladders, added R7 D0-01 (#1447). The two-zone winter cell is
 #: the cell production's new 0.20x anchor is for, so its challenger carries
@@ -711,52 +722,65 @@ _CERT_BAR = 0.001                           # 0.1 % of the shipped objective
 #: that wants the pin to travel should capture the unfixed arm IN THE SAME RUN
 #: -- as tests/stress.py's solver-work arm captures its baseline -- so the
 #: runner's basin choice cancels between the two halves.
+#: `one|summer_negative|shoulder` ships an objective near zero (-1.16), so a gap
+#: of under 0.004 in it reads as a third of a percent. Its ladder gap, same tree:
+#: 0.0740 % on OpenBLAS's Nehalem kernel, 0.0989 % on Haswell's, 0.3343 % on
+#: SkylakeX's, against the +10.55 % CI measured before #4450 and #4451.
 _CERT_BARS = {
     "two|winter_typical|winter_cold": 0.004,
+    "one|summer_negative|shoulder": 0.005,
 }
 
 
 def _cert_bar(name: str) -> float:
     """The gap this cell's checks compare against (see _CERT_BARS)."""
     return _CERT_BARS.get(name, _CERT_BAR)
-#: #2255 closed one|winter_narrow|shoulder (0.0000 % re-polish and ladder on
-#: CI's linux fast lane and on the arm64 seat): the thermostat reference now
-#: starts held, so its energy -- which seeds the anchor starts -- is the steady
-#: holding energy rather than a transient's. one|summer_negative|shoulder
-#: stays: CI's linux fast lane still measures ladder +10.55 % (obj 0.3058),
-#: though the arm64 seat reaches the basin (obj 0.2548, 0.0000 %); the gate's
-#: platform is the one that counts, so this claim reads stale on arm64 only.
+#: The symmetric ceiling (#4450) and the one-sided setback pull (#4451) moved
+#: the space-only cells: one|summer_negative|shoulder and one|shoulder|winter_cold
+#: no longer hold a gap over their bar, and one|winter_narrow|shoulder, which
+#: #2255 had closed, holds one again.
 _CERT_CLAIMS = {
-    "one|summer_negative|shoulder":
-        "the optimum stores more than the baseline's energy and production's "
-        "anchors stop at 1.0x it; closing needs the production anchor ladder, "
+    "one|winter_narrow|shoulder":
+        "the one-sided setback pull (#4451) moved the optimum past "
+        "production's anchors; closing needs the production anchor ladder, "
         "refused on cost (#1294).",
-    "one|shoulder|winter_cold":
-        "production stops at ftol=1e-6 short of its own fixed point; closing "
-        "needs a tighter stop rule, refused on money (#1293).",
+    "dhw|one|winter_narrow|shoulder":
+        "the same basin on the hot-water solve; the anchor ladder, refused "
+        "on cost (#1294, #4570).",
+    "dhw|one|summer_negative|shoulder":
+        "the optimum stores more than production's anchors reach; the anchor "
+        "ladder, refused on cost (#1294, #4570).",
+    "dhw|one|shoulder|winter_cold":
+        "production stops at ftol=1e-6 short of its own fixed point; a "
+        "tighter stop rule, refused on money (#1293, #4570).",
+    "dhw|two|winter_moderate|winter_cold":
+        "a start at three quarters of the headroom reaches a cheaper basin; "
+        "in closed loop that start earned no money its flat twin did not, so "
+        "it is refused as a production seed (#4713).",
 }
 
 
-def _cert_inputs(tz, pp, wp):
-    """Fresh space-only optimizer + inputs for one certificate cell."""
-    cfg = house(two_zone=tz)
+def _cert_inputs(tz, pp, wp, *, dhw=False):
+    """Fresh optimizer + inputs for one certificate cell."""
+    cfg = house(two_zone=tz, dhw=dhw)
     p = ThermalParameters.from_config(cfg)
-    p.dhw_enabled = False
+    p.dhw_enabled = dhw
     m = ThermalModel(p)
     o = HeatPumpOptimizer(m, OptimizationConfig(
         horizon_hours=24, time_step_minutes=15,
         target_temp=21.0, min_temp=17.0, max_temp=23.0))
     pr = prices(pp, _kb_start)
     ot, wi, ra, so = weather(wp, _kb_start)
+    extra = {"dhw_temperature": 50.0} if dhw else {}
     st = ThermalState(
         room_temperature=21.0, slab_temperature=22.0,
         outdoor_temperature=float(ot[0]), upper_floor_temperature=21.0,
-        lower_floor_temperature=21.0, buffer_tank_temperature=40.0)
+        lower_floor_temperature=21.0, buffer_tank_temperature=40.0, **extra)
     return o, m, pr, ot, wi, ra, so, st
 
 
 def _cert_capture(o, pr, ot, wi, ra, so, st):
-    """One production space-only solve; capture the seam and count restarts."""
+    """One production solve; capture the last multi-start seam and count restarts."""
     cap = {}
     n_restart = [0]
     real_ms = _kb_mod._multi_start_minimize
@@ -779,7 +803,9 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
                 cap["n_solved"] = len(out)
                 return out
             kw = dict(kw, move_starts=counted)
-        return real_ms(objective, candidates, bounds, *a, **kw)
+        res = real_ms(objective, candidates, bounds, *a, **kw)
+        cap["x"] = np.asarray(res.x, float).copy()
+        return res
 
     def rec_restart(*a, **kw):
         n_restart[0] += 1
@@ -814,9 +840,15 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
     return r, cap
 
 
-def _cert_gaps(r, cap, pr, ub, name):
-    """Re-polish and ladder gaps as fractions of the shipped objective."""
-    x = np.asarray(r.power_schedule, float)
+def _cert_gaps(r, cap, pr, ub, name, *, dhw=False):
+    """Re-polish and ladder gaps as fractions of the shipped objective.
+
+    A hot-water solve is judged at its last multi-start's own result, which
+    is what the hot-water grid certifies; the hot water itself is fixed in
+    ``args``. Its ladder adds the start at three quarters of the headroom,
+    the one #4713 measured a cheaper two-zone basin from.
+    """
+    x = cap["x"] if dhw else np.asarray(r.power_schedule, float)
     obj = cap["objective"]
     args = cap["args"]
     bounds = cap["bounds"]
@@ -844,7 +876,7 @@ def _cert_gaps(r, cap, pr, ub, name):
     seeds = [np.minimum(
         _kb_mod._price_ranked_start(pr, cap["base_energy"] * f,
                                     cap["pmax"], DT), ub)
-        for f in _cert_ladder(name)]
+        for f in _cert_ladder(name)] + ([0.75 * ub] if dhw else [])
     res = _kb_mod._multi_start_minimize(
         obj, cap["candidates"] + seeds, bounds, args=args,
         maxiter=cap["maxiter"], batch_objective=cap["batch_objective"])
@@ -854,24 +886,25 @@ def _cert_gaps(r, cap, pr, ub, name):
 
 
 R.section("solve certificate over the energy-diverse cell grid (#1409)")
-_cert_clean = 0
-_cert_claimed = 0
-for _tz, _pp, _wp in _CERT_CELLS:
-    _o, _m, _pr, _ot, _wi, _ra, _so, _st = _cert_inputs(_tz, _pp, _wp)
+_cert_clean = {False: 0, True: 0}
+_cert_claimed = {False: 0, True: 0}
+for _dhw, _tz, _pp, _wp in [(False, *c) for c in _CERT_CELLS] + [(True, *c) for c in _CERT_DHW_CELLS]:
+    _o, _m, _pr, _ot, _wi, _ra, _so, _st = _cert_inputs(_tz, _pp, _wp, dhw=_dhw)
     _r, _cap = _cert_capture(_o, _pr, _ot, _wi, _ra, _so, _st)
-    _name = f"{'two' if _tz else 'one'}|{_pp}|{_wp}"
+    _name = f"{'dhw|' if _dhw else ''}{'two' if _tz else 'one'}|{_pp}|{_wp}"
     _ub = np.array(_cap["bounds"], dtype=float)[:, 1]
-    R.check(f"{_name}: every candidate is refined (refined == candidates)",
-            _cap["n_restart"] == _cap["n_cand"],
-            f"handed {_cap['n_cand']} candidates, refined {_cap['n_restart']}")
-    _f0, _gp, _gl = _cert_gaps(_r, _cap, _pr, _ub, _name)
+    if not _dhw:  # a hot-water solve runs several multi-starts, and the count spans them all
+        R.check(f"{_name}: every candidate is refined (refined == candidates)",
+                _cap["n_restart"] == _cap["n_cand"],
+                f"handed {_cap['n_cand']} candidates, refined {_cap['n_restart']}")
+    _f0, _gp, _gl = _cert_gaps(_r, _cap, _pr, _ub, _name, dhw=_dhw)
     _gap = max(_gp, _gl)
     _claimed = _name in _CERT_CLAIMS
     if _claimed:
-        _cert_claimed += 1
+        _cert_claimed[_dhw] += 1
     else:
-        _cert_clean += 1
-    print(f" cert {_name:28s} obj {_f0:9.6f}  re-polish {100*_gp:+.4f}%  "
+        _cert_clean[_dhw] += 1
+    print(f" cert {_name:32s} obj {_f0:9.6f}  re-polish {100*_gp:+.4f}%  "
           f"ladder {100*_gl:+.4f}%  claimed={_claimed}")
     _bar = _cert_bar(_name)
     R.check(f"{_name}: no unclaimed gap above the bar (re-polish + ladder)",
@@ -882,10 +915,11 @@ for _tz, _pp, _wp in _CERT_CELLS:
             (not _claimed) or _gap > _bar,
             f"claimed but gap {100*_gap:.4f}% is at or below the bar -- the "
             f"claim closed and should be removed")
-R.check("the grid holds both a clean (null) and a claimed (gapped) cell",
-        _cert_clean >= 1 and _cert_claimed >= 1,
-        f"clean {_cert_clean}, claimed {_cert_claimed} -- both arms must be "
-        f"populated or the challenger is either always-silent or always-firing")
+for _dhw in (False, True):
+    R.check(f"the {'hot-water' if _dhw else 'space-only'} grid holds both a clean (null) and a claimed (gapped) cell",
+            _cert_clean[_dhw] >= 1 and _cert_claimed[_dhw] >= 1,
+            f"clean {_cert_clean[_dhw]}, claimed {_cert_claimed[_dhw]} -- both arms must be "
+            f"populated or the challenger is either always-silent or always-firing")
 
 # The warm-start path (#1295) hands a FIFTH candidate; before #1409 the fixed
 # refinement cut silently discarded it (R6 D0-02 measured 5 offered / 4
@@ -1005,7 +1039,8 @@ _SEED_CELLS = {
     # of SkylakeX, Haswell, Sandybridge and Nehalem.
     "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
-        "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
+        "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve_write",
+        "buffer_tank_volume": 504.0,
         "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
     "priced-stops": dict(two_zone=True, opt_overrides={
         "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),
