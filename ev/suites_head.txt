@@ -1,0 +1,12 @@
+rc=0 3s python3 tests/features_cycle.py
+rc=0 8s python3 tests/features_actuation.py
+rc=0 5s python3 tools/audit/product_reads.py --self-test
+rc=0 29s python3 dev/audit/harnesses/features_freeze.py --check
+rc=0 0s python3 tests/env_drift.py --claims-only
+rc=0 8s python3 tools/audit/classes/ratchet.py --class P11
+rc=0 4s python3 tools/audit/classes/ratchet.py --class N-swallowed-failure
+rc=0 41s python3 tests/structure.py
+rc=0 64s python3 tests/features_model.py
+rc=1 70s python3 tests/dst_checks.py
+rc=0 922s python3 tests/features_plan.py
+rc=0 1323s python3 tests/entities.py

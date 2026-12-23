@@ -1,0 +1,9 @@
+RESULT offset null: publish_answers=[True] first_sends=1 boundary_sends=0
+Heat-curve entity number.curve write failed: refused
+RESULT offset raise: publish_answers=[False, True] first_sends=0 boundary_sends=1
+Heat-curve entity number.curve write failed: the entity stopped reading before the call
+RESULT offset drop: publish_answers=[False, True] first_sends=0 boundary_sends=1
+RESULT persistent null: publish_answers=[True] first_sends=1 boundary_sends=0
+Heat-curve entity number.curve write failed: refused
+RESULT persistent raise: publish_answers=[False, True] first_sends=0 boundary_sends=0
+RESULT persistent drop: publish_answers=[False, True] first_sends=0 boundary_sends=1

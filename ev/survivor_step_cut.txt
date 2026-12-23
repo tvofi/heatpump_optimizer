@@ -1,0 +1,4 @@
+deleted: held.step_cut = step (pump_arbiter._step_writes)
+cut.plan: ALL 373 FEATURE CHECKS (PLAN SEAM) PASSED
+cut.features: 1 of 6487 FEATURE CHECKS FAILED
+features_actuation: green (mutants.log)

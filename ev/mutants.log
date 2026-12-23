@@ -1,0 +1,18 @@
+inert: rc=0 fails=0
+run_tail_drop_answer: rc=1 fails=2
+      FAIL _command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, and ERROR logs once per episode (#4409, #4499 dr-4)  [([True, True, True
+      FAIL a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail sends the target once; null: an available valve is
+run_tail_never_runs: rc=1 fails=2
+      FAIL _command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, and ERROR logs once per episode (#4409, #4499 dr-4)  [([True, True, True
+      FAIL a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail sends the target once; null: an available valve is
+cycle_skips_tail: rc=1 fails=2
+      FAIL _command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, and ERROR logs once per episode (#4409, #4499 dr-4)  [([True, True, True
+      FAIL a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail sends the target once; null: an available valve is
+valve_no_delivers_to: rc=1 fails=1
+      FAIL a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail sends the target once; null: an available valve is
+write_no_latch: rc=1 fails=1
+      FAIL pump_arbiter._write logs once across 6 failures, clears on success, re-warns on recurrence (#4499)  [warns=['Pump duty: writing 48.0 to number.dhw_set failed: dhw 
+supply_no_latch: rc=1 fails=1
+      FAIL pump_arbiter.switch_supply logs ERROR once across 6 failures, clears on success, re-logs on recurrence (dr-4); null: accepting write logs 0 (#4499)  [errs=[] recs=
+step_cut_unstamped: rc=0 fails=0
+hold_modules: rc=1 fails=0

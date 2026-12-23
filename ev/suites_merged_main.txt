@@ -1,0 +1,9 @@
+rc=0 90s PYTHONPATH=tests/hastub python3 tests/features_model.py
+rc=0 8s python3 tools/audit/classes/ratchet.py --class P11
+rc=0 101s HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py
+rc=0 5s python3 tools/audit/classes/ratchet.py --class N-swallowed-failure
+rc=0 6s python3 tools/audit/product_reads.py --self-test
+rc=0 5s PYTHONPATH=tests/hastub python3 tests/features_actuation.py
+rc=0 0s python3 tests/env_drift.py --claims-only
+rc=0 79s python3 tests/structure.py
+rc=0 116s PYTHONPATH=tests/hastub python3 tests/class_ratchet.py

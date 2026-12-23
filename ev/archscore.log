@@ -1,0 +1,4 @@
+Architecture score: dS +0.0006 IMPROVES
+  coord_footprint 2525 -> 2524  +0.0006
+Architecture score: dS -0.0057 WORSENS (inadmissible: coord_footprint 2514->2524)
+  coord_footprint 2514 -> 2524  -0.0057

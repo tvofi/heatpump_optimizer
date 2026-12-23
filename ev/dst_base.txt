@@ -1,0 +1,6 @@
+  File "<box>/wtbase/tests/dst_checks.py", line 2726, in <module>
+    _kt_l_au_got = _kt_arb._leased(_kt_lease_inp, _kt_l_au, "dhw", _kt_l_au_now)
+  File "<box>/wtbase/custom_components/heatpump_optimizer/pump_arbiter.py", line 1492, in _leased
+    return None if not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now) else duty
+                                              ^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'mode'
