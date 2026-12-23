@@ -1,0 +1,22 @@
+ok   menu_pages: executes and returns numeric value
+ok   menu_pages: perturbation moves metric (29 -> 28)
+ok   option_rows: executes and returns numeric value
+ok   option_rows: perturbation moves metric (290 -> 289)
+ok   gate_visibility: executes and returns numeric value
+ok   gate_visibility: perturbation moves metric (65 -> 64)
+ok   validation_errors: executes and returns numeric value
+ok   validation_errors: perturbation moves metric (9 -> 8)
+ok   clear_required_price_entity: executes and returns numeric value
+ok   clear_required_price_entity: perturbation moves metric (1 -> 0)
+ok   prefill_placeholders: executes and returns numeric value
+ok   prefill_placeholders: perturbation moves metric (2 -> 4)
+ok   strings_step_parity: executes and returns numeric value
+ok   strings_step_parity: perturbation moves metric (191 -> 173)
+ok   comfort_weight_default: executes and returns numeric value
+ok   comfort_weight_default: perturbation moves metric (5.0 -> 9.0)
+ok   null control: valid comfort submit has no errors
+ok   null control: unknown step raises KeyError
+ok   inspect options.comfort exposes comfort_weight or temperature bounds
+FAIL _doc_field_keys includes top-level and section data keys (['top'])
+r12_d6_flow_claims self-test: 20 checks, 1 failed
+rc=1

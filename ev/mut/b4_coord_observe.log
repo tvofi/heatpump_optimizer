@@ -1,0 +1,35 @@
+ok   manual_plan_window: executes cleanly
+ok   manual_plan_window: perturbation moves metric (20.0 -> 12.0)
+ok   snapshot_ring: executes cleanly
+ok   snapshot_ring: perturbation moves metric (8 -> 4)
+ok   peak_guard_hysteresis: executes cleanly
+ok   peak_guard_hysteresis: perturbation moves metric (2 -> 0)
+ok   echo_grace: executes cleanly
+ok   echo_grace: perturbation moves metric (3 -> 6)
+ok   observe_writes: executes cleanly
+FAIL observe_writes: perturbation moves metric (0 -> 0) (base=0 pert=0)
+ok   return_gate: executes cleanly
+ok   return_gate: perturbation moves metric (20.0 -> 15.0)
+ok   flow_unit_lmin: executes cleanly
+ok   flow_unit_lmin: perturbation moves metric (1.0 -> 2.0)
+ok   legionella_default: executes cleanly
+ok   legionella_default: perturbation moves metric (7.0 -> 14.0)
+ok   wood_packing_ratio: executes cleanly
+ok   wood_packing_ratio: perturbation moves metric (0 -> 1)
+ok   combi_presets: executes cleanly
+ok   combi_presets: perturbation moves metric (0.0 -> 150.0)
+ok   services_schema_parity: executes cleanly
+ok   services_schema_parity: perturbation moves metric (0 -> 1)
+ok   entities_by_config: executes cleanly
+ok   entities_by_config: perturbation moves metric (4 -> 0)
+ok   exception_translation_keys: executes cleanly
+ok   exception_translation_keys: perturbation moves metric (0 -> 1)
+ok   snapshot dhw returns data and entities
+ok   services lists registered handlers
+Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+ok   services invokes set_mode live against loaded entry
+ok   null control: unknown preset raises KeyError
+ok   null control: unknown service raises KeyError
+r12_d6_coordinator_claims self-test: 31 checks, 1 failed
+rc=1
