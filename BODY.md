@@ -1,3 +1,5 @@
+Lands only after a new mandate that its own rule accepts is in force on the tracking issue.
+
 Round 12 group `R12-GOV-merge-integrity`: enforces the ruleset review rules and approver-App verdict comment on `tools/audit/seat/agy_cloud_admin_merge.py` (integrated onto `#4824`'s `classify_ciproxy_merge`), owns `dev/governance/roles/COMMON.md` and the workflow-executed budget graders (`tests/structure.py`, `tests/cycle_lane.py`) with rule H's bounded residue, monitors all 5 live repository rulesets in `tools/policy/counts.mjs` + `tools/policy/fixtures/required-contexts.json`, and refuses mandate grants whose body past line 1 matches `AGENT_DECLARED`.
 
 - Closes #4595.
