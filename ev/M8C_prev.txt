@@ -1,0 +1,59 @@
+RESULT modules_scanned=129 modules
+RESULT seams_cop_law=2 sites
+  SEAM cop_law thermal_model:_cop_law:3291
+  SEAM cop_law thermal_model:_batch_cop:4367
+RESULT seams_heat_power=17 sites
+  SEAM heat_power accuracy:heat_ask_kw:919
+  SEAM heat_power coordinator:_max_pump_rise:5143
+  SEAM heat_power coordinator:_fold_capacity_envelope:9061
+  SEAM heat_power dhw_planner:_baseline_dhw_economics:464
+  SEAM heat_power flow_lift:observe_cop:382
+  SEAM heat_power flow_meter:cop_evidence:315
+  SEAM heat_power flow_meter:cop_evidence:316
+  SEAM heat_power optimizer:_wood_covered_share:1035
+  SEAM heat_power scenario_savings:_thermostat_weight:443
+  SEAM heat_power sysid:_begin_bounded:1641
+  SEAM heat_power sysid:_size_step_power:1955
+  SEAM heat_power sysid:_valve_drive:310
+  SEAM heat_power sysid:step:2155
+  SEAM heat_power sysid:step:2170
+  SEAM heat_power sysid:told:990
+  SEAM heat_power sysid:_size_step_power:1988
+  SEAM heat_power topology:outdoor_cop_miss_sek:1364
+RESULT seams_house_ua=3 sites
+  SEAM house_ua coordinator:_space_demand_kw:5232
+  SEAM house_ua optimizer:_house_ua_kw_per_c:3442
+  SEAM house_ua thermal_model:house_heat_loss_base:631
+RESULT seams_savings_pct=2 sites
+  SEAM savings_pct ledger:savings_pct:254
+  SEAM savings_pct optimizer:_savings_percentage:2358
+RESULT seams_heat_price=4 sites
+  SEAM heat_price dhw_planner:_plan_dhw_min_cost:1457
+  SEAM heat_price heat_price:raw_heat_prices:132
+  SEAM heat_price optimizer:row_cost:3707
+  SEAM heat_price wood_fuel:_scan_wood_night:288
+RESULT heat_power_disagreements[coordinator:_max_pump_rise]=6 probes
+RESULT heat_power_disagreements[scenario_savings:_thermostat_weight]=7 probes
+RESULT heat_power_disagreements[sysid:SystemIdentification.step]=12 probes
+RESULT heat_power_disagreements_null_derate0=0 probes
+RESULT heat_power_disagreements=25 probes
+RESULT savings_pct_probes=30 probes
+RESULT savings_pct_disagreements_null=0 probes
+RESULT savings_pct_disagreements=22 probes
+RESULT source_label_disagreements_null=0 probes
+RESULT source_label_disagreements=0 probes
+RESULT cop_law_disagreements=0 probes
+RESULT house_ua_disagreements=0 probes
+RESULT plan_cost_disagreements[coordinator:_build_plan_views.total_cost]=8 probes
+RESULT plan_cost_disagreements[plan_slots:plan_slots.cost]=0 probes
+RESULT plan_cost_disagreements[narrative:build.sek]=0 probes
+RESULT plan_cost_disagreements_null=0 probes
+RESULT plan_cost_disagreements=8 probes
+RESULT plan_cost_view_max_abs_diff=0.0648 currency
+RESULT plan_cost_example_exact=34.9332 currency
+RESULT plan_cost_example_view=34.9300 currency
+RESULT disagreements=55 probes
+RESULT thread_factor=1.000
+RESULT load1=0.70
+RESULT swapins=0
+rc=0

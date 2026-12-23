@@ -1,0 +1,16 @@
+== prev night_null.py
+b928230149b8658bdcff77fc85fb42c4a7248698 {(False, False): 9710, (True, False): 2480, (False, True): 2411, (True, True): 5399}
+== prev wood_night_probe.py
+known 3.0 (pump dearer) -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: True
+None -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+nan -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+known 0.9 (pump cheaper) -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+raw_heat_prices([None],[3.0]) = [None]
+== head night_null.py
+b928230149b8658bdcff77fc85fb42c4a7248698 {(False, False): 9710, (True, False): 2480, (False, True): 2411, (True, True): 5399}
+== head wood_night_probe.py
+known 3.0 (pump dearer) -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: True
+None -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: False
+nan -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: False
+known 0.9 (pump cheaper) -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+raw_heat_prices([None],[3.0]) = [None]

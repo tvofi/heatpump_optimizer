@@ -1,0 +1,23 @@
+
+=== finite store-load boundary ===
+  ok   no raw Store() is constructed outside the quarantine boundary
+  ok   the boundary set is non-empty (a rename erasing it must fail)
+  ok   the boundary quarantines nan at every depth
+  ok   the boundary quarantines inf at every depth
+  ok   the boundary quarantines -inf at every depth
+  ok   the boundary quarantines str-nan at every depth
+  ok   the boundary quarantines str-inf at every depth
+  ok   the boundary quarantines str--inf at every depth
+  ok   a finite payload round-trips unchanged (no over-refusal)
+  ok   the boundary quarantines an absurd magnitude as it does a non-finite (class P1)
+  ok   an int of magnitude exactly ABSURD is quarantined and one below is kept (the int bound is inclusive)
+  ok   a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, and a date-only key, are kept
+  ok   the type-drift reader flags a number that loaded as text (its own control)
+  ok   every derived boundary is wired to a loader in the reach sweep
+  ok   the class oracle flags a planted naive, magnitude, non-finite and number-turned-text label, and nothing on the healthy set (its own control)
+== head
+  ok   a non-finite price, fee or export price never reaches the solve's price series (#4708)
+  ok   and that drive reaches the fee, the tail and its sigma, and refuses where no price covers now (#4708)
+== mutant: _raw_value keeps non-finite
+  FAIL a non-finite price, fee or export price never reaches the solve's price series (#4708)  [{'0.5@0': (False, True, True), '0.5@5': (False, True, True), 'None@0': (True, True, True), 'None@5': (False, True, True), "'n/a'@0": (True, True, True), "'n/a'@5": (False, True, True), 'nan@0': (False, False, True), 'nan@5': (False, F
+  FAIL and that drive reaches the fee, the tail and its sigma, and refuses where no price covers now (#4708)  [{'0.5@0': (1.0, 96, True), '0.5@5': (1.5, 96, True), 'None@5': (1.0, 96, True), "'n/a'@5": (1.0, 96, True), 'nan@0': (nan, 96, False), 'nan@5': (1.0, 96, False), 'inf@0': (inf, 96, True), 'inf@5': (1.0, 96, True), '-inf
