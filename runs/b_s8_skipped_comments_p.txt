@@ -1,0 +1,9 @@
+RESULT card.mjs_units=954 count
+RESULT card.mjs_comments=3122 count
+RESULT card.mjs_skipped_comments=0 count
+RESULT card_browser.mjs_units=132 count
+RESULT card_browser.mjs_comments=510 count
+RESULT card_browser.mjs_skipped_comments=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=10.28 load
+RESULT swapins=0 count

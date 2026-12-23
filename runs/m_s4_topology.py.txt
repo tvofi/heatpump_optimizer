@@ -1,0 +1,28 @@
+false	custom_components/heatpump_optimizer/topology.py#3cc19cb52f	1	'A slot that is empty is shown empty' does not hold: describe_setup filters by slot_driven (topology.py:1087), which drops every empty ASSIGNED_ONLY row (setup_slots.py:242,267), e.g. COP, heat energy, compressor frequency, backup heater, DHW inlet.
+false	custom_components/heatpump_optimizer/topology.py#badeaf6134	912	'The one table each published row naming a slot reads' is wrong: rank_sensor_gaps builds its own labels straight from _SLOTS (topology.py:1403-1406) and publishes them as sensor_gaps rows; only the setup slots and the advisor use _slot_labels.
+false	custom_components/heatpump_optimizer/topology.py#7bb4f241a3	1615	Two errors: rank_sensor_gaps prices the absence of an UNconfigured sensor (a configured slot ranks 0, topology.py:1409-1435), not a CONFIGURED one; and the DHW candidate, whose cooling learner needs the sensor, is listed unpriced rather than band-swept (1526-1529, 1672-1683).
+stale	custom_components/heatpump_optimizer/topology.py#f4da5adc7d	68	'any other language reads as it always did' predates the other tables: German, Finnish, Norwegian and Danish are translated too (_TRANSLATIONS, topology.py:674; _tr 738-742).
+false	custom_components/heatpump_optimizer/topology.py#a4ac56dbe1	795	The editor's 'nearest' layout is picked over every catalog entry with no selectable/valid filter (www/heatpump-optimizer-card.js:20269-20285), so the rejection can name the unmodelled slab_shunt or a layout the configuration cannot store, not the nearest supported one.
+CHECK-FAILED	custom_components/heatpump_optimizer/topology.py#9eb353b815	814	has(code('services.py'), r'if not topology_layout_valid.*topology\.LAYOUTS\[key\]\.requirement')	False
+false	custom_components/heatpump_optimizer/topology.py#9eb353b815	814	
+false	custom_components/heatpump_optimizer/topology.py#2c5e5efd86	947	'Only two_tank_4way replaces this chain' is wrong: the slab_shunt branch also never adds wood_chain (topology.py:993-1001).
+false	custom_components/heatpump_optimizer/topology.py#6b4aef0291	1527	The DHW learners also fit dhw_cooling_rate, a ThermalParameters scalar (thermal_model.py:501) with a published band DHW_COOLING_RATE_MIN/MAX (const.py:1537-1538), published by dhw_learning.py:286-290.
+false	custom_components/heatpump_optimizer/topology.py#a94374411b	1532	12 h is not two of the learner's maximum sample intervals for any priced lane: house/lower-floor maximum is 1.5 h (const.py:1190, eight intervals) and buffer 3 h (fabric_learning.py:52, four); only the unpriced DHW learner has 6 h.
+false	custom_components/heatpump_optimizer/topology.py#d8e175afc2	1541	Not every temperature the model predicts: ThermalState.wood_tank_temperature (thermal_model.py, the two-tank store) is not in _ADVISOR_SPREAD_FIELDS (topology.py:1549-1556).
+RESULT false_units_topology.py=10 units   (units=67 unrowed=0 no_claim=1 executed=66 true=56 false=9 stale=1 unverifiable=0 c3=6 c4=0 c5=0 check_failed=1 null_true=0)
+RESULT units=67 units
+RESULT unrowed=0 units
+RESULT no_claim=1 units
+RESULT executed=66 units
+RESULT true=56 units
+RESULT false=9 units
+RESULT stale=1 units
+RESULT unverifiable=0 units
+RESULT c3=6 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=1 units
+RESULT null_true=0 units
+RESULT thread_factor=1.255
+RESULT load1=7.94
+RESULT swapins=0

@@ -1,0 +1,1048 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text. Duplicates, the void id and the ids fixed at main are not rows; they are listed here so the plan can account for every id.",
+ "verdicts": [
+  {
+   "id": "D5-s4-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-04",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-17",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-18",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-20",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  },
+  {
+   "id": "D5-s5-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I1"
+  },
+  {
+   "id": "D5-s5-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-05",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-06",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-14",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  },
+  {
+   "id": "D5-s6-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D5-s6-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-07",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-08",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s7-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-05",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-06",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-10",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D5-s9-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s9-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s9-03",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-05",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  }
+ ],
+ "duplicates": {
+  "D5-s4-02": [
+   4387
+  ],
+  "D5-s4-08": [
+   4387
+  ],
+  "D5-s7-02": [
+   4393
+  ],
+  "D5-s8-11": [
+   4394,
+   4397
+  ]
+ },
+ "refuted": [],
+ "void": [
+  "D5-s4-19"
+ ],
+ "fixed_at_main": [
+  "D5-s5-04",
+  "D5-s5-10"
+ ],
+ "carry": {
+  "D5-s4-01": "R12-TEXT-comments-production",
+  "D5-s4-03": "R12-TEXT-comments-production",
+  "D5-s4-04": "R12-TEXT-comments-production",
+  "D5-s4-05": "R12-TEXT-comments-production",
+  "D5-s4-06": "R12-TEXT-comments-production",
+  "D5-s4-09": "R12-TEXT-comments-production",
+  "D5-s4-10": "R12-TEXT-comments-production",
+  "D5-s4-11": "R12-TEXT-comments-production",
+  "D5-s4-12": "R12-TEXT-comments-production",
+  "D5-s4-13": "R12-TEXT-comments-production",
+  "D5-s4-14": "R12-TEXT-comments-production",
+  "D5-s4-15": "R12-TEXT-comments-production",
+  "D5-s4-16": "R12-TEXT-comments-production",
+  "D5-s4-17": "R12-TEXT-comments-production",
+  "D5-s4-18": "R12-TEXT-comments-production",
+  "D5-s4-20": "R12-TEXT-comments-production",
+  "D5-s5-01": "R12-GOV-selftest-seat",
+  "D5-s5-02": "R12-TEXT-comments-tooling",
+  "D5-s5-03": "R12-TEXT-comments-tooling",
+  "D5-s5-05": "R12-TEXT-comments-tooling",
+  "D5-s5-06": "R12-TEXT-comments-tooling",
+  "D5-s5-07": "R12-TEXT-comments-tooling",
+  "D5-s5-08": "R12-TEXT-comments-tooling",
+  "D5-s5-09": "R12-TEXT-comments-tooling",
+  "D5-s5-11": "R12-TEXT-comments-tooling",
+  "D5-s5-12": "R12-TEXT-comments-tooling",
+  "D5-s5-13": "R12-TEXT-comments-tooling",
+  "D5-s5-14": "R12-TEXT-comments-tooling",
+  "D5-s5-15": "R12-TEXT-comments-tooling",
+  "D5-s6-01": "R12-GOV-record-contracts",
+  "D5-s6-02": "R12-TEXT-comments-tooling",
+  "D5-s6-03": "R12-TEXT-comments-tooling",
+  "D5-s6-04": "R12-TEXT-comments-tooling",
+  "D5-s6-05": "R12-TEXT-comments-tooling",
+  "D5-s6-06": "R12-TEXT-comments-tooling",
+  "D5-s6-07": "R12-TEXT-comments-tooling",
+  "D5-s6-08": "R12-TEXT-comments-tooling",
+  "D5-s6-09": "R12-TEXT-comments-tooling",
+  "D5-s7-01": "R12-TEXT-comments-tooling",
+  "D5-s8-01": "R12-TEXT-comments-tooling",
+  "D5-s8-02": "R12-TEXT-comments-tooling",
+  "D5-s8-03": "R12-TEXT-comments-tooling",
+  "D5-s8-04": "R12-TEXT-comments-tooling",
+  "D5-s8-05": "R12-TEXT-comments-tooling",
+  "D5-s8-06": "R12-TEXT-comments-tooling",
+  "D5-s8-07": "R12-TEXT-comments-tooling",
+  "D5-s8-08": "R12-TEXT-comments-tooling",
+  "D5-s8-09": "R12-TEXT-comments-tooling",
+  "D5-s8-10": "R12-GOV-ci-hazards",
+  "D5-s9-01": "R12-TEXT-comments-tooling",
+  "D5-s9-02": "R12-TEXT-comments-tooling",
+  "D5-s9-03": "R12-TEXT-comments-tooling",
+  "D5-s10-01": "R12-TEXT-comments-tooling",
+  "D5-s10-02": "R12-TEXT-comments-tooling",
+  "D5-s10-03": "R12-TEXT-comments-tooling",
+  "D5-s10-04": "R12-TEXT-comments-tooling",
+  "D5-s10-05": "R12-TEXT-comments-tooling",
+  "D5-s10-06": "R12-TEXT-comments-tooling",
+  "D5-s10-07": "R12-TEXT-comments-tooling",
+  "D5-s10-08": "R12-TEXT-comments-tooling"
+ },
+ "text_describes": {
+  "D5-s4-01": {
+   "behaviour": "draw equals pump output on the unvalved path; with throttling valve modes the model draws by temperature via emitter_delivery",
+   "files": [
+    "mixing_valve.py",
+    "thermal_model.py"
+   ]
+  },
+  "D5-s4-03": {
+   "behaviour": "off-restore entry points, consumer disarm and writer registry, and None arming for unreadable write_unread baselines",
+   "files": [
+    "off_restore.py",
+    "coordinator.py",
+    "__init__.py",
+    "circulation.py",
+    "number_restore.py"
+   ]
+  },
+  "D5-s4-04": {
+   "behaviour": "optimizer objective terms, solve starts and runs, L-BFGS-B bounds, co-optimize hot-water re-plan, store caps, solar gains, pre-heat urgency, baseline cost",
+   "files": [
+    "optimizer.py",
+    "coordinator.py",
+    "dhw_planner.py",
+    "thermal_model.py"
+   ]
+  },
+  "D5-s4-05": {
+   "behaviour": "payload TypedDict totality, advisor stub, ecl110 legacy builder, REASON_BLOCK, waiting_for values, sysid armed kinds, first-solve marker",
+   "files": [
+    "payload.py",
+    "heat_curve.py",
+    "learner_progress.py",
+    "sysid.py"
+   ]
+  },
+  "D5-s4-06": {
+   "behaviour": "pump mode reading and last-good capability, own_charge Heating plus DHW arbiter mode, space_heat capability, mode_source values",
+   "files": [
+    "pump_signals.py",
+    "pump_arbiter.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s4-09": {
+   "behaviour": "async_flush on unload only with no stop listener; period counter advances per closed period, not per appended row",
+   "files": [
+    "room_record.py",
+    "__init__.py",
+    "room_history.py"
+   ]
+  },
+  "D5-s4-10": {
+   "behaviour": "scenario offer issue raised only when no entry opted in; early return when any entry has scenario savings enabled",
+   "files": [
+    "scenario_offer.py"
+   ]
+  },
+  "D5-s4-11": {
+   "behaviour": "what-if and card override fields, config-entry writers, restore_snapshot source, thermal mass clamp floor, refusal message keys, hot-water canonicalisation placement",
+   "files": [
+    "services.py",
+    "coordinator.py",
+    "thermal_model.py",
+    "heatpump-optimizer-card.js"
+   ]
+  },
+  "D5-s4-12": {
+   "behaviour": "setup slot groups and places, card slot taking, electric-heat and night-mode slot rows, published optional roles, FLAG_DOMAINS public reason",
+   "files": [
+    "setup_slots.py",
+    "topology.py",
+    "heatpump-optimizer-card.js",
+    "config_flow.py"
+   ]
+  },
+  "D5-s4-13": {
+   "behaviour": "Store construction count, load prelude versus hand-rolled try/except, lead None instants, DOMAINS table enforcement, hourly_profile seeding, from_dict accumulator resets",
+   "files": [
+    "store.py",
+    "coordinator.py",
+    "boost.py",
+    "dhw_learning.py",
+    "room_record.py",
+    "slab_keep.py"
+   ]
+  },
+  "D5-s4-14": {
+   "behaviour": "sysid heat paths into slab and two-zone radiator share, arm kinds, cycle and sweep protocol, UA adoption bounds, blend and confidence, fit columns, fallback refusals",
+   "files": [
+    "sysid.py",
+    "thermal_model.py",
+    "const.py",
+    "config_flow.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s4-15": {
+   "behaviour": "thermal model rain multiplier, compressor modulation keys, flow setpoint drive, measured inlet ladder, learner readers, steam pressure, savings baseline, parameter snapshots, DHW lead cap, store conductance",
+   "files": [
+    "thermal_model.py",
+    "coordinator.py",
+    "optimizer.py",
+    "dhw_planner.py"
+   ]
+  },
+  "D5-s4-16": {
+   "behaviour": "topology describe_setup slot filtering, sensor gap ranking, translations, editor nearest layout, slab_shunt chain, DHW cooling fit, learner sample intervals, advisor spread fields",
+   "files": [
+    "topology.py",
+    "setup_slots.py",
+    "heatpump-optimizer-card.js",
+    "const.py",
+    "thermal_model.py",
+    "dhw_learning.py"
+   ]
+  },
+  "D5-s4-17": {
+   "behaviour": "valve store outlet ceiling when offset below 0.5, two-zone delivery via two_zone_uas, charge offset prior with no evidence",
+   "files": [
+    "valve_store.py",
+    "thermal_model.py",
+    "flow_lift.py"
+   ]
+  },
+  "D5-s4-18": {
+   "behaviour": "card strings, mode and sensor values, simulate triggers, chart series, fonts, animations, layout editor ports and hit targets, axes, gridlines, chunk fetch and prune, currency, legend chips",
+   "files": [
+    "heatpump-optimizer-card.js",
+    "pump_mode.py",
+    "pump_arbiter.py"
+   ]
+  },
+  "D5-s4-20": {
+   "behaviour": "sentence length only; no behaviour described",
+   "files": [
+    "mixing_valve.py",
+    "narrative.py",
+    "off_restore.py",
+    "optimizer.py",
+    "payload.py",
+    "pump_signals.py",
+    "room_history.py",
+    "services.py"
+   ]
+  },
+  "D5-s5-01": {
+   "behaviour": "mutant_run red NULL output, elif and float mutation rules, LINE_REVERT draw rules, rename handling, kill round count, signal return codes, timeout overlay, file and line set rules",
+   "files": [
+    "mutant_run.py"
+   ]
+  },
+  "D5-s5-02": {
+   "behaviour": "bus dispatch nonce and orphans gh call, watch output, merge verdict heads, delivery row and open_pr name spellings, append_commit tip reads, mkc and mkd trees, pull request arms",
+   "files": [
+    "bus.sh",
+    "delivery_row.sh",
+    "open_pr.sh",
+    "app_comment.sh",
+    "cloud_relay.sh"
+   ]
+  },
+  "D5-s5-03": {
+   "behaviour": "p2_fact_twice --control stale plant anchor, --perturb counts for F02 to F04 and F13, HOUSE_ONLY and ZONE_ONLY keys, InputReader call in coordinator",
+   "files": [
+    "p2_fact_twice.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s5-05": {
+   "behaviour": "p11 number_reading None guard for unavailable or non-numeric states, and the three-pass writer check",
+   "files": [
+    "p11_write_record.py"
+   ]
+  },
+  "D5-s5-06": {
+   "behaviour": "n_uncleared_issue restart_gated marking: persistent-issue limit, folded SetpointNotices ids, clears through a local name not marked",
+   "files": [
+    "n_uncleared_issue.py"
+   ]
+  },
+  "D5-s5-07": {
+   "behaviour": "n_silent_zero family C1 matching of n_ keys, and D2 flagging of get-or-empty patterns under tools",
+   "files": [
+    "n_silent_zero.py"
+   ]
+  },
+  "D5-s5-08": {
+   "behaviour": "n_swallowed_failure helper lookup covers only same-file helpers, not package helpers",
+   "files": [
+    "n_swallowed_failure.py"
+   ]
+  },
+  "D5-s5-09": {
+   "behaviour": "p1_nonfinite_input window comparison flag rule and dyn-timedelta seam rule for bare names from get or subscript",
+   "files": [
+    "p1_nonfinite_input.py"
+   ]
+  },
+  "D5-s5-11": {
+   "behaviour": "n_leaf_imports_solver header module counts, leaf seam list and store import counts at named commits",
+   "files": [
+    "n_leaf_imports_solver.py",
+    "store.py"
+   ]
+  },
+  "D5-s5-12": {
+   "behaviour": "n_finally_return hooked nightly check, runtime result keys, CLEAN finally count, R9 seam arms running a synthetic coroutine",
+   "files": [
+    "n_finally_return.py",
+    "nightly_ha.py"
+   ]
+  },
+  "D5-s5-13": {
+   "behaviour": "n_solve_recompute name-only call matching that lists a solar-client refresh in coordinator as a planner solve; executor argument branch",
+   "files": [
+    "n_solve_recompute.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s5-14": {
+   "behaviour": "action cut per solve: arbiter one-minute step tick calls _cut_action again at each plan step where step_gate holds",
+   "files": [
+    "n_stale_step_actuation.py",
+    "pump_arbiter.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s5-15": {
+   "behaviour": "sentence length only; no behaviour described",
+   "files": [
+    "n_dropped_refresh.py",
+    "n_finally_return.py",
+    "n_leaf_imports_solver.py",
+    "n_mode_coupled_write.py",
+    "n_step_grid.py",
+    "n_swallowed_failure.py",
+    "bus.sh",
+    "mutant_run.py"
+   ]
+  },
+  "D5-s6-01": {
+   "behaviour": "ledger merge driver refuses the committed bugclass register lacking a trailing newline; budget cap, key rename, one-sided closures and gitattributes routing rules",
+   "files": [
+    "ledger_merge.py",
+    "fold_ledger.py"
+   ]
+  },
+  "D5-s6-02": {
+   "behaviour": "plan page and phases layout: phases placed above or below swimlanes, -pr suffix handling, done and carries-open rendering, alert thresholds, closed predicate, waiting_on acceptance",
+   "files": [
+    "plan_page.py",
+    "plan_phases.py"
+   ]
+  },
+  "D5-s6-03": {
+   "behaviour": "carry audit parsing: HTML comments, owed-carry items, sweep_ref origin/main, per-group brief holds, roster_lib fixture, frictionEntries opens, NONBLOCK verdict items, fence readers, planted refusal crash",
+   "files": [
+    "carry_audit.py",
+    "roster_lib.py"
+   ]
+  },
+  "D5-s6-04": {
+   "behaviour": "check_scopes key printed as level, mode=files rest computation, main printing p3_input rather than open_cards_report, refusal arms judged by return value",
+   "files": [
+    "check_scopes.py"
+   ]
+  },
+  "D5-s6-05": {
+   "behaviour": "plan page '-pr' suffix stripping, swimlane section order, git fetch network use, alert thresholds, closed predicate, done rendering of held groups",
+   "files": [
+    "plan_page.py"
+   ]
+  },
+  "D5-s6-06": {
+   "behaviour": "plan phases drawn under group lanes, bar cut at right end, items under waiting and not-started phases, fix-waves row with and without axis",
+   "files": [
+    "plan_phases.py",
+    "plan_page.py"
+   ]
+  },
+  "D5-s6-07": {
+   "behaviour": "roster_lib is_open and DONE_STAGES, carry-closed stage tuples, after-edge closure, disposition derivation, size pricing, replan tiers, owner-only gate coverage, note callers",
+   "files": [
+    "roster_lib.py",
+    "group_costs.py",
+    "ci_priority.py",
+    "ci_pause.py",
+    "cancel_superseded.py",
+    "outside_intake.py"
+   ]
+  },
+  "D5-s6-08": {
+   "behaviour": "shards script count clamp and durations.json classed as fixture while replan reads it as live input",
+   "files": [
+    "shards.py",
+    "replan.py"
+   ]
+  },
+  "D5-s6-09": {
+   "behaviour": "ledger_merge real register merge of _rca appends, budget cap comparison, key renames, closures_recorded conflict counting, gitattributes routing",
+   "files": [
+    "ledger_merge.py"
+   ]
+  },
+  "D5-s7-01": {
+   "behaviour": "features test values: FREQ_MAX_KW_PER_HZ, default hot-water tank size, climate async_set_temperature line, planner method locations, partition path, and production return values",
+   "files": [
+    "features.py",
+    "dhw_planner.py",
+    "climate.py",
+    "thermal_model.py",
+    "optimizer.py",
+    "partition.py"
+   ]
+  },
+  "D5-s8-01": {
+   "behaviour": "card.mjs comments naming WhatIf methods, lanes menu, SetupPage, Legend, axis placement, currency order, smoothLine past, outdoor box, env_drift claim judging, moves_card_claimable, ACTS count",
+   "files": [
+    "card.mjs",
+    "env_drift.py",
+    "card_browser.mjs"
+   ]
+  },
+  "D5-s8-02": {
+   "behaviour": "closure.py comments on closure recordings, coverage_tree script, gate workflow jobs, entities.py checks, seven-part dev/audit prefix, push range base, light prelude push",
+   "files": [
+    "closure.py",
+    "entities.py",
+    "prelude.py",
+    "gate_lock.py",
+    "ci_predict.py"
+   ]
+  },
+  "D5-s8-03": {
+   "behaviour": "config_flow_steps counts of option pages and menus, FIRST_SCREEN keys and USER_SENSORS switch, transient allowance, HA floor, _field_marker rows, async_show_form wrap",
+   "files": [
+    "config_flow_steps.py"
+   ]
+  },
+  "D5-s8-04": {
+   "behaviour": "doc_claims shape list, docs filter, inputs.py homeassistant imports, census counts, pages.yml copy loop, harness sys.path anchor, shipped string files",
+   "files": [
+    "doc_claims.py",
+    "inputs.py",
+    "harness.py",
+    "pages.yml"
+   ]
+  },
+  "D5-s8-05": {
+   "behaviour": "mutation_table --all origin/main run, survivor triage directory, failing_count return, mutant totals, --scope full dropping drivers, closures recordings, inventory size",
+   "files": [
+    "mutation_table.py"
+   ]
+  },
+  "D5-s8-06": {
+   "behaviour": "run.sh sample function name, closures recordings, workflow job names, coverage_tree script, docs directory cleanup, guard_pins mutant pins",
+   "files": [
+    "run.sh",
+    "guard_pins.py"
+   ]
+  },
+  "D5-s8-07": {
+   "behaviour": "derive_closures arch_score smoke run, workflow --cases flag, scoped job single --scripts-from lane",
+   "files": [
+    "derive_closures.sh",
+    "arch_score.py"
+   ]
+  },
+  "D5-s8-08": {
+   "behaviour": "card_browser REQUIRED list size and card.dialog.page selector",
+   "files": [
+    "card_browser.mjs"
+   ]
+  },
+  "D5-s8-09": {
+   "behaviour": "assistant refused-key set with no cooling key, and extra_never list holding no cooling, holiday or money key",
+   "files": [
+    "assistant.py"
+   ]
+  },
+  "D5-s8-10": {
+   "behaviour": "text_ledger C-like comment scan with no regex-literal state, D5 list omitting card.mjs comment units, unrowed check and comment_ratchet long_units",
+   "files": [
+    "text_ledger.py",
+    "card.mjs",
+    "comment_ratchet.py"
+   ]
+  },
+  "D5-s9-01": {
+   "behaviour": "entities checks on disposition refusal, gate lock slot reclamation, docs HANDOVER path, HA floor, options page counts, config flow defaults, store and topology slots, sensor and services counts, coordinator fencing",
+   "files": [
+    "entities.py",
+    "config_flow.py",
+    "topology.py",
+    "services.py",
+    "coordinator.py",
+    "store.py",
+    "sensor.py",
+    "const.py"
+   ]
+  },
+  "D5-s9-02": {
+   "behaviour": "nightly_ha lane run on pull requests, /opt/hpo copied files, option_resubmit empty-return page count, ecl110 publish helper naming",
+   "files": [
+    "nightly_ha.py",
+    "heat_curve.py",
+    "coordinator.py"
+   ]
+  },
+  "D5-s9-03": {
+   "behaviour": "plants.py whole-step leg cases placement and winter_cold profile temperature range in profiles.py",
+   "files": [
+    "plants.py",
+    "profiles.py",
+    "features.py"
+   ]
+  },
+  "D5-s10-01": {
+   "behaviour": "policy_lint counts of regexes, block classes, exclusions, extensionless files and rule copies; red step location, fetch and cache writes, commit SHA URL, file locations",
+   "files": [
+    "policy_lint.mjs",
+    "pr-contract.yml"
+   ]
+  },
+  "D5-s10-02": {
+   "behaviour": "replan default caps of 20 slots and 20 seats, stamp cadence every 3 production fixes, --measure-sizes as a second network path",
+   "files": [
+    "replan.py"
+   ]
+  },
+  "D5-s10-03": {
+   "behaviour": "ci_predict arm count, default mutants arm running self-tests, no-test-run claim, NO NULL CONTROL rc for mutation, gate.REQUIRED instrument job",
+   "files": [
+    "ci_predict.py"
+   ]
+  },
+  "D5-s10-04": {
+   "behaviour": "web-fix-wave stage-word refusal attributed to roster_lib self-test; check-wave-script comparison scope",
+   "files": [
+    "web-fix-wave.js",
+    "roster_lib.py"
+   ]
+  },
+  "D5-s10-05": {
+   "behaviour": "guard_pins cited topology line numbers after code moved, and dhw_planner infeasibility wording for the 0.1 kW floor",
+   "files": [
+    "guard_pins.py",
+    "topology.py",
+    "dhw_planner.py"
+   ]
+  },
+  "D5-s10-06": {
+   "behaviour": "gate_lock priority read: out-of-range integers clamp to PRIORITY_MAX, only negative or unparseable values read as 0",
+   "files": [
+    "gate_lock.py"
+   ]
+  },
+  "D5-s10-07": {
+   "behaviour": "golden strict-mode scenario total of 57 and the changed-fixture count printed on this machine",
+   "files": [
+    "golden.py"
+   ]
+  },
+  "D5-s10-08": {
+   "behaviour": "sentence length only; no behaviour described",
+   "files": [
+    "web-fix-wave.js",
+    "gate_lock.py",
+    "golden.py",
+    "guard_pins.py",
+    "replan.py",
+    "check-wave-script.mjs",
+    "policy_lint.mjs",
+    "ci_predict.py"
+   ]
+  }
+ }
+}

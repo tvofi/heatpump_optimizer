@@ -1,0 +1,20 @@
+false	custom_components/heatpump_optimizer/off_restore.py#127096f212	1	Neither the coordinator nor __init__ calls async_restore: the coordinator calls async_mode_change and async_cycle (coordinator.py:6417,7615), __init__ calls async_setup, async_unload, async_expire and async_forget (__init__.py:319,427,453-454).
+false	custom_components/heatpump_optimizer/off_restore.py#648ddde2aa	368	'A consumer no longer configured is disarmed unwritten' is wrong for a baseline entry: with no restorer it is still written through the registered writer (_WRITERS, off_restore.py:404-405, 334-341); only neutral/None entries are dropped unwritten.
+false	custom_components/heatpump_optimizer/off_restore.py#14534fdcbb	189	None is not only a neutral consumer's entry: a write_unread baseline consumer (circulation.py:88, number_restore.py:35) with an unreadable baseline also arms None (off_restore.py:305-308); release consumers too, and legacy entries are bare floats.
+RESULT false_units_off_restore.py=3 units   (units=52 unrowed=0 no_claim=1 executed=51 true=48 false=3 stale=0 unverifiable=0 c3=3 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=52 units
+RESULT unrowed=0 units
+RESULT no_claim=1 units
+RESULT executed=51 units
+RESULT true=48 units
+RESULT false=3 units
+RESULT stale=0 units
+RESULT unverifiable=0 units
+RESULT c3=3 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.391
+RESULT load1=8.88
+RESULT swapins=0

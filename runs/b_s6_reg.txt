@@ -1,0 +1,8 @@
+dev/audit/config/bugclasses.json: rc=1 markers=True both_records_merged=False final_newline=False LEDGER-MERGE: refused dev/audit/config/bugclasses.json: a side is not in its writer's own JSON format
+tests/closures.json: rc=0 markers=False both_records_merged=True final_newline=True LEDGER-MERGE: resolved tests/closures.json
+tests/mutation_budgets.json: rc=0 markers=False both_records_merged=True final_newline=True LEDGER-MERGE: resolved tests/mutation_budgets.json
+RESULT refused=1 ledgers
+RESULT refused_null_control=0 ledgers
+RESULT thread_factor=1.000
+RESULT load1=7.36
+RESULT swapins=0

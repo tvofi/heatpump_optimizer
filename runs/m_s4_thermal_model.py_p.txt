@@ -1,0 +1,6 @@
+RESULT contradicted_thermal_model.py=25 units
+RESULT contradicted_thermal_model.py_perturbed=24 units   (ok: drop the lead-time cap)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.95
+RESULT swapins=0

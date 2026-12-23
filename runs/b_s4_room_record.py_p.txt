@@ -1,0 +1,6 @@
+RESULT contradicted_room_record.py=2 units
+RESULT contradicted_room_record.py_perturbed=1 units   (ok: flush on the Home Assistant stop event)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=2.77
+RESULT swapins=0

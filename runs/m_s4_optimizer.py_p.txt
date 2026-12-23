@@ -1,0 +1,6 @@
+RESULT contradicted_optimizer.py=35 units
+RESULT contradicted_optimizer.py_perturbed=34 units   (ok: keep the measured wood tank temperature)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=8.31
+RESULT swapins=0

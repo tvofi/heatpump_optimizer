@@ -1,0 +1,10 @@
+RESULT units=476 units
+RESULT c5_long_sentence_units=10 units
+RESULT c5[tools/audit/classes/n_leaf_imports_solver.py]=1 units
+RESULT c5[tools/audit/seat/bus.sh]=7 units
+RESULT c5[tools/audit/seat/mutant_run.py]=1 units
+RESULT c5[tools/audit/seat/nightly_ha_local.sh]=1 units
+RESULT c2_unresolved=20 citations
+RESULT thread_factor=1.00
+RESULT load1=7.36
+RESULT swapins=0

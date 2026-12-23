@@ -1,0 +1,4 @@
+RESULT tools/audit/seat/plan_page.py before=8 after=7 units (errors 0->0); turned true: ['563b8f77fe']; turned false: []
+RESULT thread_factor=1.000
+RESULT load1=11.59
+RESULT swapins=0

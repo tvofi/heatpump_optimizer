@@ -1,0 +1,9 @@
+RESULT usage_lines=12 lines
+RESULT dead_usage_lines=0 lines
+RESULT corpus_stated=6 classes
+RESULT corpus_listed=15 classes
+RESULT loop_stated=3 classes
+RESULT loop_listed=4 classes
+RESULT thread_factor=1.000
+RESULT load1=8.88
+RESULT swapins=0

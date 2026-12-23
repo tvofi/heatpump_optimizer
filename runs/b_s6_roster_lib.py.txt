@@ -1,0 +1,31 @@
+FALSE tools/audit/seat/roster_lib.py#d0dce9e6e5 2 contradicted: is_open differs from 'stage not in DONE_STAGES' on ['deferred', 'refused', 'absorbed']
+FALSE tools/audit/seat/roster_lib.py#0facecb634 370 contradicted: callers that discard the note: ['tools/audit/seat/ci_priority.py', 'tools/audit/seat/ci_pause.py', 'tools/pr/cancel_superseded.py', 'tools/audit/seat/outside_intake.py']
+FALSE tools/audit/seat/roster_lib.py#8a7fa084fc 682 contradicted: an owner-only gate with no mandate or prefix gives 'covered'
+FALSE tools/audit/seat/roster_lib.py#7756c72b99 815 contradicted: keys ['A', 'B', 'C', 'D']; open ['A', 'B', 'C']
+FALSE tools/audit/seat/roster_lib.py#dbd6efeb0d 919 contradicted: doc: after-edges then file sharers, excluding done/absorbed; code order ['SHARE', 'AFTER'], CARRY_CLOSED=('done', 'rca-done', 'absorbed', 'refused', 'deferred'), refused/deferred consumers []
+FALSE tools/audit/seat/roster_lib.py#37291225d2 947 contradicted: doc: the one reader; also read at ['tools/plan/group_costs.py:381', 'tools/plan/group_costs.py:478']
+FALSE tools/audit/seat/roster_lib.py#c04baabbe4 1091 contradicted: doc: trailing dots/dashes stripped; code gives ['dot', 'lead']
+FALSE tools/audit/seat/roster_lib.py#6c069534e3 1186 contradicted: doc: a group the roster does not hold is RANK_OTHER, and replan's tiers less production; code: unheld critical id ranks 1; -MAIN-FIX replan tier 1 (main) vs dispatch_rank 2
+FALSE tools/audit/seat/roster_lib.py#927bf2ab5f 34 contradicted: a repository read derived the disposition 'carries-open'
+FALSE tools/audit/seat/roster_lib.py#13181cf03a 82 contradicted: stages outside DONE_STAGES that do not keep the group open: ['deferred', 'refused', 'absorbed']
+FALSE tools/audit/seat/roster_lib.py#c41d3a75cb 86 contradicted: the after-edge closure differs from CLOSED_STAGES on ['deferred', 'refuted']
+FALSE tools/audit/seat/roster_lib.py#b20c9d83c4 104 contradicted: derive() wrote the disposition 'carries-open'
+FALSE tools/audit/seat/roster_lib.py#e41163b70f 106 contradicted: stages the reconciler writes: ['done', 'in-progress']
+FALSE tools/audit/seat/roster_lib.py#3afef1dd4e 114 contradicted: an unpriced size raises PlanError
+FALSE tools/audit/seat/roster_lib.py#f6e8a986a9 672 contradicted: text naming no mandate and no covered prefix gives 'covered'
+FALSE tools/audit/seat/roster_lib.py#14b7b04875 1001 contradicted: doc: one value is read, OUTSIDE; roster_edit also compares source with ['user']
+FALSE tools/audit/seat/roster_lib.py#86c0a324b6 1436 contradicted: doc: the three views; views drawn from the tuple: ['STAGES', 'DERIVABLE', 'LIVE_CLAIM', 'DONE_STAGES', 'DISPOSITION']
+RESULT tools/audit/seat/roster_lib.py units=146 false=17 C3=6 C4=0 C5=19
+RESULT units=146 units
+RESULT claims=144 units
+RESULT true=127 units
+RESULT false=17 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=6 units
+RESULT C4=0 units
+RESULT C5=19 units
+RESULT dismissed=5 units
+RESULT thread_factor=1.001
+RESULT load1=17.07
+RESULT swapins=0

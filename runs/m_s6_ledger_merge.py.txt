@@ -1,0 +1,20 @@
+FALSE tools/merge/ledger_merge.py#a27df1efa0 2 contradicted: real bugclasses.json: two _rca appends not merged; survivor_triage not in mutation_budgets.json; killed_by not in mutation_budgets.json; clean one-sided legacy closures.json merge is re-sorted (bytes differ); --replay omits closures_recorded conflicts
+FALSE tools/merge/ledger_merge.py#9c634c81ba 1012 contradicted: a tests/closures_recorded/ ledger conflict is not counted
+FALSE tools/merge/ledger_merge.py#265549d31e 339 contradicted: a gate compares the cap with its base: ['tests/mutation_budgets.json: max_survivor_fraction.full: 0.3 -> 0.4 (a cap went up)']
+FALSE tools/merge/ledger_merge.py#bd0b2a4c23 670 contradicted: 'every count and recorded_at differ' but ['dead_methods'] is equal on both sides
+FALSE tools/merge/ledger_merge.py#8ab5bea752 804 contradicted: same key form, yet base key a.py:10 G renamed to {'a.py:12 G'}
+FALSE tools/merge/ledger_merge.py#821e933eb7 1028 contradicted: a first parent holding this tree's .gitattributes routes every ledger here
+RESULT tools/merge/ledger_merge.py units=64 false=6 C3=4 C4=0 C5=2
+RESULT units=64 units
+RESULT claims=64 units
+RESULT true=58 units
+RESULT false=6 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=4 units
+RESULT C4=0 units
+RESULT C5=2 units
+RESULT dismissed=3 units
+RESULT thread_factor=1.003
+RESULT load1=16.25
+RESULT swapins=0

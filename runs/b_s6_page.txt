@@ -1,0 +1,12 @@
+headings: ['Swimlanes', 'Round 9 phases', 'Projected open issues', 'Flow', 'Groups', 'Waves']
+CONTRADICTED tools/audit/seat/plan_page.py 'are drawn above the group lanes'
+CONTRADICTED tools/audit/seat/plan_page.py 'drawn above the lanes'
+CONTRADICTED tools/audit/seat/plan_phases.py 'draws it above the group lanes'
+CONTRADICTED tools/audit/seat/plan_phases.py 'group lanes under it'
+CONTRADICTED published on the page: 'The fix waves are the group lanes below, on the same time axis'
+CONTRADICTED plan_page.py issues_section: 'The first section of the page'; first is 'Swimlanes'
+RESULT contradicted=6 texts
+RESULT published_contradicted=1 sentences
+RESULT thread_factor=1.000
+RESULT load1=7.36
+RESULT swapins=0

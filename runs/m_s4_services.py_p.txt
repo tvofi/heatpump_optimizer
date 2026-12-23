@@ -1,0 +1,6 @@
+RESULT contradicted_services.py=9 units
+RESULT contradicted_services.py_perturbed=8 units   (ok: send only the dragged field)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.93
+RESULT swapins=0

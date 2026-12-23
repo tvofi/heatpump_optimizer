@@ -1,0 +1,6 @@
+RESULT contradicted_heatpump-optimizer-card.js=82 units
+RESULT contradicted_heatpump-optimizer-card.js_perturbed=81 units   (ok: drop the Escape gesture that disarms a pending pipe)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=4.47
+RESULT swapins=0

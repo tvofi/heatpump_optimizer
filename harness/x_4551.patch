@@ -1,0 +1,18 @@
+--- base/tools/audit/text_ledger.py	2026-12-22 07:34:22.000000000 +0000
++++ p4551/tools/audit/text_ledger.py	2026-12-23 22:01:10.104904998 +0000
+@@ -204,12 +204,14 @@
+             while j < n and text[j] != c:
+                 if text[j] == "\\":
+                     j += 1
++                    if j < n and text[j] == "\n":
++                        line += 1
+                 elif text[j] == "\n":
+                     if c != "`" and not hash_comments:
+                         break
+                     line += 1
+                 j += 1
+-            strings.append((start, text[i + 1:j])); i = j + 1
++            strings.append((start, text[i + 1:j])); i = j if j < n and text[j] == "\n" else j + 1
+         else:
+             i += 1
+     blocks, prev = [], None

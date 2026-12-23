@@ -1,0 +1,44 @@
+false	custom_components/heatpump_optimizer/thermal_model.py#287d24871a	1	Says U_eff = U_base * rain_multiplier when raining. effective_heat_loss_coefficient scales the multiplier by min(precipitation/2,1) above 0.1 mm/h: at 0.5 mm/h and multiplier 1.2 the factor is 1.05 (thermal_model.py:3453-3457).
+false	custom_components/heatpump_optimizer/thermal_model.py#637dabf336	1515	Says any other value of either key is undeclared. An unrecognised compressor_modulation value is treated like auto and reads the legacy key: 'junk' with clamp_planned_levels true returns False (thermal_model.py:1524-1535).
+false	custom_components/heatpump_optimizer/thermal_model.py#bd01a0000f	1547	Says the arbiter drives a flow set-point only with control duty and the flow unit. The code accepts either water unit, flow or return: a return-unit config is also flow_setpoint_driven (thermal_model.py:1555-1560, const.py:895).
+false	custom_components/heatpump_optimizer/thermal_model.py#35fcb2707d	1819	Says the measured inlet is the buffer tank behind a mixing valve, else the return. The ladder reads the heat-pump return first and the buffer tank second whatever the valve, then floor return and valve outlet (flow_anchor.py:63-68, pump_arbiter.py:672-685).
+false	custom_components/heatpump_optimizer/thermal_model.py#577b73d350	2034	Says four readers (two heat-loss folds, gains fold, drift refit). There is a fifth: learner_progress_view also calls it to report the dark gate (coordinator.py:1800, besides 5767, 5864, 9172 and accuracy.py:695).
+false	custom_components/heatpump_optimizer/thermal_model.py#995bbd175f	2690	Not every hot-water conversion goes through dhw_heat_kw/dhw_power_kw/dhw_added_power_kw: the DHW setpoint advisor (coordinator.py:4539-4541) converts hot-water heat to electrical kWh with power_for_heat_per_cop_kw directly, no taper (thermal_model.py:2690-2693 claims none elsewhere).
+false	custom_components/heatpump_optimizer/thermal_model.py#732678c321	2768	The formula (thermal_model.py:2774) gives 73.67 hPa at 40 C and 42.34 at 30 C; steam tables give 73.85 and 42.47, so the error reaches 0.1-0.2 hPa inside the stated span, not 'a few hundredths'.
+false	custom_components/heatpump_optimizer/thermal_model.py#ccb5628df2	2818	In region 2 the return value is f_w*useful/span (thermal_model.py:2854-2858), e.g. 0.375 where the measured blend fraction f_w is 0.5; the model does not reproduce exactly the fraction external_heat.py measures.
+stale	custom_components/heatpump_optimizer/thermal_model.py#8cc3f8c9e7	2923	The savings baseline no longer prices any coil: _baseline_dhw_economics builds a coil-free hot-water baseline (dhw_planner.py:434-465, owner ruling noted there). dhw_coil_draw_reduction is called only by the planner draws (dhw_planner.py:875) and the simulation's apply_dhw_coil (thermal_model.py:4837).
+CHECK-FAILED	custom_components/heatpump_optimizer/thermal_model.py#019e40fbd6	385	mod().ThermalParameters(topology_layout_override=mod('const').TOPOLOGY_TWO_TANK_4WAY).topology_layout == mod('const').TO	False
+false	custom_components/heatpump_optimizer/thermal_model.py#019e40fbd6	385	
+stale	custom_components/heatpump_optimizer/thermal_model.py#c71939e04d	664	Says the coordinator mutates the parameters in place. It no longer does: _publish_params replaces the snapshot with dataclasses.replace, 'never an edit' (coordinator.py:2863-2877).
+false	custom_components/heatpump_optimizer/thermal_model.py#d674e77b31	3581	The cost planner does use it as a lead-time cap: dhw_planner.py:1082,1123 turn it into max_lead_steps and dhw_planner.py:2121 restricts candidate charge steps to that window first (the uncapped range is only the fallback).
+false	custom_components/heatpump_optimizer/thermal_model.py#a24e7d9db3	4201	a_ii is not 'loss plus every coupling' for every store: the buffer row is only the emitter conductance over C_buf, with no standing loss (thermal_model.py:4246, 4278), and the wood tank has no row at all.
+stale	custom_components/heatpump_optimizer/thermal_model.py#e179d06a5b	245	The set_thermal_parameters service no longer writes attributes and calls clamp: _publish_params builds a new snapshot with dataclasses.replace (coordinator.py:2863-2877, 6445), which re-runs __post_init__; the only clamp() call in production is thermal_model.py:249.
+false	custom_components/heatpump_optimizer/thermal_model.py#5210fd5b91	344	Says the flag is whether a wood-tank probe is configured as CONF_WOOD_TANK_TOP_ENTITY. from_config sets it from the top OR the bottom entity (with the wood furnace on), so a bottom probe alone sets it (thermal_model.py:1105-1108).
+false	custom_components/heatpump_optimizer/thermal_model.py#b8dfaa34c7	577	Says cop_scale moves only when a measured power entity makes efficiency observable. A heat-counter install with no power entity also moves it: the counter span folds on the counters' deltas (coordinator.py:5356-5358, 1300-1302).
+stale	custom_components/heatpump_optimizer/thermal_model.py#9880ade480	587	Says humidity lives on the parameters rather than a per-step array being threaded through the simulation. A per-step forecast humidity array is threaded through simulate_trajectory, the batch walk and the DHW walk (thermal_model.py:2974-2976, 4350, 4535, 4742-4755); ambient_humidity is only the fallback.
+false	custom_components/heatpump_optimizer/thermal_model.py#244212065e	722	Says every positive floor on a parameter lives here, once. optimizer.py:816 floors heat_loss_coefficient at 0.001 and optimizer.py:5577 floors min_electrical_power at 0.1, both inline (clamp() and dhw_store_of hold further floors, thermal_model.py:257-279, 2178).
+stale	custom_components/heatpump_optimizer/thermal_model.py#f7c48ba5d2	784	Says the keyed memos keep the learner's and coordinator's in-place writes visible. The coordinator makes no in-place parameter writes: it publishes a new snapshot via dataclasses.replace (coordinator.py:2863-2877).
+false	custom_components/heatpump_optimizer/thermal_model.py#ec75e3a61f	1504	Only the heat counter is consulted, and it clears the estimate on both sides, the electric power entity included; the electric counter (CONF_ENERGY_ENTITY) outranks nothing (thermal_model.py:1505-1510).
+stale	custom_components/heatpump_optimizer/thermal_model.py#830177f5bb	1574	Says the water mass-flow meter is a class not offered yet, waiting for its config key. const defines CONF_FLOW_METER_ENTITY and feedback_gaps offers the 'flow' row today (thermal_model.py:1578-1601).
+false	custom_components/heatpump_optimizer/thermal_model.py#d9bde24004	2054	Says room_temperature is the upper floor temperature in two-zone. The two-zone step writes the area-weighted average of upper and lower into it (thermal_model.py:3990, 3996); only the measured state sets it to the upper reading.
+false	custom_components/heatpump_optimizer/thermal_model.py#93a08e8b6d	3931	With joined tanks the commanded pump heat does charge the wood tank: q_x = two_tank_coupling_kw(p, pump_heat_kw, ...) moves it from buffer to wood (thermal_model.py:3948-3951, valve_store.py:58-77), so 'nothing the optimizer commands charges that tank' is wrong.
+false	custom_components/heatpump_optimizer/thermal_model.py#ac33227212	4069	n == 1 does not hold for every sane configuration: the default 35 L buffer behind a throttling valve gets 8 sub-steps at dt 0.25 h (thermal_model.py:4243-4246,4280).
+false	custom_components/heatpump_optimizer/thermal_model.py#a859c46660	4393	The defrost derate is a Python float (thermal_model.py:3343), so that factor never makes cop an ndarray; only the Carnot np.where (or a map) does.
+false	custom_components/heatpump_optimizer/thermal_model.py#026c88dfe2	4709	dataclasses.astuple deep-copies non-container values, so the arrays come back as copies, not by reference (thermal_model.py:4709-4711); only the field order is right.
+RESULT false_units_thermal_model.py=26 units   (units=381 unrowed=0 no_claim=18 executed=363 true=337 false=20 stale=6 unverifiable=0 c3=31 c4=1 c5=5 check_failed=1 null_true=0)
+RESULT units=381 units
+RESULT unrowed=0 units
+RESULT no_claim=18 units
+RESULT executed=363 units
+RESULT true=337 units
+RESULT false=20 units
+RESULT stale=6 units
+RESULT unverifiable=0 units
+RESULT c3=31 units
+RESULT c4=1 units
+RESULT c5=5 units
+RESULT check_failed=1 units
+RESULT null_true=0 units
+RESULT thread_factor=1.145
+RESULT load1=7.94
+RESULT swapins=0

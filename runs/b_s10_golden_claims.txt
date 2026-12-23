@@ -1,0 +1,6 @@
+RESULT scenarios=57 scenarios
+RESULT config_flow_strict_rc=0 rc
+RESULT false_statements=2 statements of 2
+RESULT thread_factor=1.000
+RESULT load1=9.21
+RESULT swapins=0

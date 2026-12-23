@@ -1,0 +1,20 @@
+false	custom_components/heatpump_optimizer/setup_slots.py#5d2e80c391	61	There is no 'elsewhere' group: the card only takes slots for the places its box() calls name (www/heatpump-optimizer-card.js:7614-7650) and render_text_summary only lists named places (topology.py:1251-1317), so an unknown place vanishes. The rows also carry domains and device class.
+stale	custom_components/heatpump_optimizer/setup_slots.py#f588ba9535	70	The electric-heat and night-mode slots now do have rows here (setup_slots.py:201-206), so the stated reason for FLAG_DOMAINS being public is gone.
+false	custom_components/heatpump_optimizer/setup_slots.py#150f1f0762	143	Not every optional role with a key is published: e.g. space_setpoint_entity has a picker (config_flow.py:1599) but no SLOTS row.
+RESULT false_units_setup_slots.py=3 units   (units=17 unrowed=0 no_claim=0 executed=17 true=14 false=2 stale=1 unverifiable=0 c3=0 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=17 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=17 units
+RESULT true=14 units
+RESULT false=2 units
+RESULT stale=1 units
+RESULT unverifiable=0 units
+RESULT c3=0 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.423
+RESULT load1=7.93
+RESULT swapins=0

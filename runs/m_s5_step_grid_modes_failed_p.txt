@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s5/dev/audit/rounds/round12/D5/s5/behaviour.py", line 245, in <module>
+    print(f"RESULT {fn.__name__}={fn()} count", flush=True)
+                                  ~~^^
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s5/dev/audit/rounds/round12/D5/s5/behaviour.py", line 155, in step_grid_modes_failed
+    m = load("step_grid_modes_failed")
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s5/dev/audit/rounds/round12/D5/s5/behaviour.py", line 59, in load
+    exec(compile(src or source(name), m.__file__, "exec"), m.__dict__)
+                        ~~~~~~^^^^^^
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s5/dev/audit/rounds/round12/D5/s5/behaviour.py", line 48, in source
+    assert s.count(old) == 1, (name, s.count(old))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('step_grid_modes_failed', 0)

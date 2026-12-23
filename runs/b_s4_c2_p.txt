@@ -1,0 +1,75 @@
+RESULT c3_judged=200 units
+payload.py#a631a97a13	592	['_ecl110_legacy_payload']
+store.py#ac1dc44469	618	['DhwLegionella.async_load']
+heatpump-optimizer-card.js#d1e7eb6207	869	['Tests/card.mjs']
+heatpump-optimizer-card.js#f09f0a68b1	5704	['DESIGN.md']
+heatpump-optimizer-card.js#be7c223cd4	5730	['DESIGN.md']
+heatpump-optimizer-card.js#f85f6bb0c6	5880	['DESIGN.md']
+heatpump-optimizer-card.js#12ed9d17bf	5983	['DESIGN.md']
+heatpump-optimizer-card.js#3bf7572c4a	8335	['DESIGN.md', 'ux/DESIGN-UX.md', 'Tests/card.mjs']
+RESULT c2_units_log_latch.py=0 units
+RESULT c2_units_mixing_valve.py=0 units
+RESULT c2_units_narrative.py=0 units
+RESULT c2_units_off_restore.py=0 units
+RESULT c2_units_optimizer.py=0 units
+RESULT c2_units_payload.py=1 units
+RESULT c2_units_process_plant.py=0 units
+RESULT c2_units_pump_signals.py=0 units
+RESULT c2_units_quiet_windows.py=0 units
+RESULT c2_units_room_history.py=0 units
+RESULT c2_units_room_record.py=0 units
+RESULT c2_units_scenario_offer.py=0 units
+RESULT c2_units_services.py=0 units
+RESULT c2_units_setup_slots.py=0 units
+RESULT c2_units_store.py=1 units
+RESULT c2_units_sysid.py=0 units
+RESULT c2_units_thermal_model.py=0 units
+RESULT c2_units_topology.py=0 units
+RESULT c2_units_valve_store.py=0 units
+RESULT c2_units_heatpump-optimizer-card.js=6 units
+RESULT c2_units=8 of 2688 units
+RESULT c5_units_log_latch.py=0 units
+RESULT c5_units_mixing_valve.py=5 units
+RESULT c5_units_narrative.py=2 units
+RESULT c5_units_off_restore.py=1 units
+RESULT c5_units_optimizer.py=58 units
+RESULT c5_units_payload.py=4 units
+RESULT c5_units_process_plant.py=0 units
+RESULT c5_units_pump_signals.py=8 units
+RESULT c5_units_quiet_windows.py=0 units
+RESULT c5_units_room_history.py=1 units
+RESULT c5_units_room_record.py=0 units
+RESULT c5_units_scenario_offer.py=0 units
+RESULT c5_units_services.py=7 units
+RESULT c5_units_setup_slots.py=3 units
+RESULT c5_units_store.py=8 units
+RESULT c5_units_sysid.py=31 units
+RESULT c5_units_thermal_model.py=50 units
+RESULT c5_units_topology.py=7 units
+RESULT c5_units_valve_store.py=3 units
+RESULT c5_units_heatpump-optimizer-card.js=123 units
+RESULT c5_units=311 of 2688 units
+RESULT c3_units_log_latch.py=0 units
+RESULT c3_units_mixing_valve.py=3 units
+RESULT c3_units_narrative.py=0 units
+RESULT c3_units_off_restore.py=3 units
+RESULT c3_units_optimizer.py=19 units
+RESULT c3_units_payload.py=0 units
+RESULT c3_units_process_plant.py=3 units
+RESULT c3_units_pump_signals.py=2 units
+RESULT c3_units_quiet_windows.py=0 units
+RESULT c3_units_room_history.py=5 units
+RESULT c3_units_room_record.py=0 units
+RESULT c3_units_scenario_offer.py=0 units
+RESULT c3_units_services.py=11 units
+RESULT c3_units_setup_slots.py=0 units
+RESULT c3_units_store.py=1 units
+RESULT c3_units_sysid.py=5 units
+RESULT c3_units_thermal_model.py=20 units
+RESULT c3_units_topology.py=6 units
+RESULT c3_units_valve_store.py=7 units
+RESULT c3_units_heatpump-optimizer-card.js=12 units
+RESULT c3_units=97 of 2688 units
+RESULT thread_factor=1.000
+RESULT load1=4.47
+RESULT swapins=0

@@ -1,0 +1,4 @@
+RESULT tools/audit/seat/roster_lib.py before=17 after=16 units (errors 0->0); turned true: ['c04baabbe4']; turned false: []
+RESULT thread_factor=1.000
+RESULT load1=16.86
+RESULT swapins=0

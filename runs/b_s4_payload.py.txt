@@ -1,0 +1,24 @@
+false	custom_components/heatpump_optimizer/payload.py#18bf5a861a	1	Not total=False throughout: WhyNowDriver, WhyNow, LearnerProgress, NarrativeItem, Room, RoomLift and others are total TypedDicts with required keys (payload.py:175-188, 1041-1052). Nor is every dict[str, object] named with a reason: Insight.model_restart, GridView.receipts and plan_replay are not (payload.py:411, 993-994).
+stale	custom_components/heatpump_optimizer/payload.py#762c51101e	429	The stub is no longer a rate-limited one: the advisor solves with limited=False, and the stub carries whatever error the failed what-if returned, or 'rate_limited' only as a default for a mismatched cap echo (coordinator.py:8742-8760).
+stale	custom_components/heatpump_optimizer/payload.py#a631a97a13	592	No _ecl110_legacy_payload exists; the builder is heat_curve.ecl110_legacy_payload (heat_curve.py:195).
+stale	custom_components/heatpump_optimizer/payload.py#f498be34d0	134	The set also holds REASON_BLOCK, a channel the user blocked, which is neither idle, an idle sub-code nor blocked by the pump's mode (payload.py:147-151). Also the classifier itself does not read the set; only _mark_blocked_reasons, the ledger and narrative do.
+false	custom_components/heatpump_optimizer/payload.py#4bba0caa4b	278	waiting_for is never 'boost'. Besides colder/darker/sunnier, a frozen learner publishes the freeze reason itself: 'boost_space', 'ventilation' or '<problem>:<entity key>' (learner_progress.py pauses() and learner_progress(), around lines 130-216).
+stale	custom_components/heatpump_optimizer/payload.py#7cff3c8160	651	There are three armed kinds: 'fit', 'ceiling_probe' and 'power_sweep' (sysid.py:95-120), and as_dict publishes self.kind.
+false	custom_components/heatpump_optimizer/payload.py#1167290d5a	840	The keys are not only on the setup-time refresh's payload: every uncycled publish after it (the reads-ahead publish, diagnose) copies the marker onto a newly built payload via keep_first_solve_marker (coordinator.py:853-855, solve_gate.py:101-106).
+RESULT false_units_payload.py=7 units   (units=64 unrowed=0 no_claim=0 executed=64 true=57 false=3 stale=4 unverifiable=0 c3=0 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=64 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=64 units
+RESULT true=57 units
+RESULT false=3 units
+RESULT stale=4 units
+RESULT unverifiable=0 units
+RESULT c3=0 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.884
+RESULT load1=1.76
+RESULT swapins=0

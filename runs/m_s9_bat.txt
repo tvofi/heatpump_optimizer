@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s9/dev/audit/rounds/round12/D5/s9/m4_battery.py", line 118, in <module>
+    main()
+    ~~~~^^
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s9/dev/audit/rounds/round12/D5/s9/m4_battery.py", line 94, in main
+    env = tree(a.repo, a.ref)
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s9/dev/audit/rounds/round12/D5/s9/m4_battery.py", line 62, in tree
+    s = T.read(".", p) or git(repo, "show", f"{ref}:{p}")
+        ~~~~~~^^^^^^^^
+  File "<tmp>/-home-user-heatpump-optimizer/2b478583-b425-5a0b-a87d-2f8ff5c6eccb/scratchpad/w_m_s9/tools/audit/text_ledger.py", line 268, in read
+    return (Path(root) / path).read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '.claude/workflows/audit-fix.js'

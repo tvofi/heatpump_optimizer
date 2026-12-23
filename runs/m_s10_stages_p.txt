@@ -1,0 +1,29 @@
+  row  None 0 0
+  row absorbed 1 1 1
+  row carries-open 1 1 1
+  row deferred 1 1 1
+  row design 1 1 1
+  row design-review 1 1 1
+  row done 1 1 1
+  row fixing 1 1 1
+  row handoff 1 1 1
+  row in-flight 1 1 1
+  row in-progress 1 1 1
+  row in-review 1 1 1
+  row not-started 1 1 1
+  row planned 1 1 1
+  row queued 1 1 1
+  row rca-done 1 1 1
+  row refused 1 1 1
+  row refuted 1 1 1
+  row review 1 1 1
+RESULT registered=18 words
+RESULT dropped=18 words
+RESULT null_wave_rc=0 rc
+RESULT null_roster_rc=0 rc
+RESULT wave_passes=0 words
+RESULT roster_refuses=18 words
+RESULT pool_cpu=1.62 s
+RESULT thread_factor=1.000
+RESULT load1=9.29
+RESULT swapins=0

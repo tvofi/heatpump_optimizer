@@ -1,0 +1,18 @@
+stale	custom_components/heatpump_optimizer/narrative.py#e350acb042	262	'These two carry no energy' (idle, pump_mode): the filter exempts all of ZERO_ENERGY_REASONS = payload.IDLE_REASONS, ten codes (the eight idle codes, pump_mode and block), payload.py:147-151.
+RESULT false_units_narrative.py=1 units   (units=8 unrowed=0 no_claim=0 executed=8 true=7 false=0 stale=1 unverifiable=0 c3=0 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=8 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=8 units
+RESULT true=7 units
+RESULT false=0 units
+RESULT stale=1 units
+RESULT unverifiable=0 units
+RESULT c3=0 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.085
+RESULT load1=8.87
+RESULT swapins=0

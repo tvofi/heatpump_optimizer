@@ -1,0 +1,5 @@
+RESULT units=4460 count
+RESULT c5_units_over_40=0 count
+RESULT c5_longest=37 words
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.24 load

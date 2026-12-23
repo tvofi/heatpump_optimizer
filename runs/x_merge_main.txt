@@ -1,0 +1,3 @@
+RESULT driver merge_rc=1 markers=2 new_entries=unparseable driver='python3 tools/merge/ledger_merge.py --merge %O %A %B %L %P'
+RESULT no_driver merge_rc=1 markers=2 new_entries=unparseable driver=''
+RESULT driver_newline merge_rc=0 markers=0 new_entries=2 driver='python3 tools/merge/ledger_merge.py --merge %O %A %B %L %P'

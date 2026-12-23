@@ -1,0 +1,33 @@
+false	custom_components/heatpump_optimizer/off_restore.py#127096f212	1	Neither the coordinator nor __init__ calls async_restore: the coordinator calls async_mode_change and async_cycle (coordinator.py:6417,7615), __init__ calls async_setup, async_unload, async_expire and async_forget (__init__.py:319,427,453-454).
+false	custom_components/heatpump_optimizer/off_restore.py#648ddde2aa	368	'A consumer no longer configured is disarmed unwritten' is wrong for a baseline entry: with no restorer it is still written through the registered writer (_WRITERS, off_restore.py:404-405, 334-341); only neutral/None entries are dropped unwritten.
+false	custom_components/heatpump_optimizer/off_restore.py#14534fdcbb	189	None is not only a neutral consumer's entry: a write_unread baseline consumer (circulation.py:88, number_restore.py:35) with an unreadable baseline also arms None (off_restore.py:305-308); release consumers too, and legacy entries are bare floats.
+stale	custom_components/heatpump_optimizer/store.py#f31a811727	1	The tree has over 20 QuarantiningStore/LedgerStore constructions (coordinator.py:3770-4131, boost.py:715-874, dhw_learning.py:410/428 and others), not the '~11 independent Store reads' the docstring states in the present tense; the rest of the boundary description holds (store.py:1033).
+false	custom_components/heatpump_optimizer/store.py#717c8a176a	945	It is not the one prelude: room_record._load (room_record.py:62-68, 'an unreadable record starts empty') and the slab estimate restore (slab_keep.py:53-58) hand-roll their own try/except around async_load and start from nothing on a bad read.
+false	custom_components/heatpump_optimizer/store.py#f0ec1a65c3	1007	lead=None is not reserved for user-set instants: the room-source store passes lead=None (boost.py:872-877) while its instants (firing_since, at) are stamped by the integration when things happened, so they are never bounded; the hybrid-source and scenario-offer stores (flags only) and the notifier also pass it.
+false	custom_components/heatpump_optimizer/store.py#67f2ad9783	274	The table is enforced, not only declared: async_load walks the DOMAINS trie, nulls a stored bool where a number is declared (store.py:1041-1042, 839-857) and takes ahead_h from it for the instant bound (store.py:170); loaders also drop records through admitted() (store.py:900, boost.py:816, coordinator.py:3148).
+stale	custom_components/heatpump_optimizer/store.py#38b5f258ac	305	A fresh install no longer stores the configured pattern verbatim: hourly_profile is seeded through normalize_profile, which clips to [0.2, 3.5] (dhw_learning.py constructor, 'Seeded through the loader's projection'), so the writer no longer produces 0.1 cells; the declared floor is still 0.0.
+false	custom_components/heatpump_optimizer/store.py#9948c42521	330	from_dict resets the window accumulators in separate groups: an unreadable window_sum or window_samples zeroes only those two and keeps wsum, weight and factor; an unreadable factor resets only the factor; unreadable wsum/weight resets only that pair (tariff.py:459-493). Only an out-of-domain (negative) value restarts the whole window (tariff.py:497-520).
+CHECK-FAILED	custom_components/heatpump_optimizer/store.py#115e8427fb	761	mod().DOMAINS['debug']['snapshots/#/data'].kind == 'text' and has(code('debugger.py'), r'json\.dumps\(value, default=_wi	False
+false	custom_components/heatpump_optimizer/store.py#115e8427fb	761	
+false	custom_components/heatpump_optimizer/valve_store.py#9fa5528446	42	The outlet can exceed the configured maximum: with offset_k below 0.5 the function returns store_c before the ceiling is applied (valve_store.py:46-47), so a 70 degC store with a 60 degC ceiling returns 70. The clip applies only on the offset branch (line 49).
+stale	custom_components/heatpump_optimizer/valve_store.py#4688c77f7b	578	_valve_two_zone_delivery no longer writes the expressions out: it calls two_zone_uas(p) (thermal_model.py:2329). Only the batch path still writes them inline (thermal_model.py:4242-4244).
+false	custom_components/heatpump_optimizer/valve_store.py#6a009802b3	35	A learner with no evidence does not read 0 on an install with a supply probe: offset_k returns the prior below FLOW_BIAS_MIN_SAMPLES (flow_lift.py ChargeOffset.offset_k) and charge_offset_priors gives 5.0 K for space there (flow_lift.py:147-156; coordinator.py:4386), above the 0.5 K threshold. Only an install with no supply probe reads 0 (and its hot water still gets a prior if a ceiling is set).
+RESULT false_units_off_restore.py=3 units   (units=52 unrowed=0 no_claim=1 executed=51 true=48 false=3 stale=0 unverifiable=0 c3=3 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT false_units_store.py=7 units   (units=116 unrowed=0 no_claim=1 executed=115 true=108 false=5 stale=2 unverifiable=0 c3=2 c4=0 c5=0 check_failed=1 null_true=0)
+RESULT false_units_valve_store.py=3 units   (units=50 unrowed=0 no_claim=0 executed=50 true=47 false=2 stale=1 unverifiable=0 c3=7 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=218 units
+RESULT unrowed=0 units
+RESULT no_claim=2 units
+RESULT executed=216 units
+RESULT true=203 units
+RESULT false=10 units
+RESULT stale=3 units
+RESULT unverifiable=0 units
+RESULT c3=12 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=1 units
+RESULT null_true=0 units
+RESULT thread_factor=1.213
+RESULT load1=7.93
+RESULT swapins=0

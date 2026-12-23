@@ -1,0 +1,115 @@
+CONTRADICTED tests/card.mjs#edc54ca5c9 L1367 claimed=True measured=False :: `_onSaveSchedule` runs `_onSlotEdit` itself
+CONTRADICTED tests/card.mjs#d6260bcb37 L6406 claimed=True measured=False :: `_openSlotMenu` needs real chart geometry
+CONTRADICTED tests/card.mjs#c75eab5352 L8385 claimed=True measured=False :: _attachSetupEvents
+CONTRADICTED tests/card.mjs#a18968801d L9250 claimed=True measured=False :: which is `_extraFields` + `_lineLabel`
+CONTRADICTED tests/card.mjs#869af357cb L9197 claimed=True measured=False :: _onLegendClick
+CONTRADICTED tests/card.mjs#6fb9a52c5f L9642 claimed=True measured=False :: The SAVE path and the Apply button both call `_onSlotEdit` first
+CONTRADICTED tests/card.mjs#89d4673917 L9727 claimed=True measured=False :: never called `_closeSlotMenu` at all
+CONTRADICTED tests/card.mjs#fccce7ef60 L962 claimed=0 measured=1 :: only the Simulate and Save buttons reach Home Assistant
+CONTRADICTED tests/card.mjs#cb9691acc9 L1527 claimed=True measured=False :: is a fixed 46 viewBox units and does not grow with the font
+CONTRADICTED tests/card.mjs#fd95c2587f L1547 claimed=True measured=False :: with solar hidden there is no second right-hand axis
+CONTRADICTED tests/card.mjs#aec89497c5 L4008 claimed=True measured=False :: (wrapExtra breaks above 34
+CONTRADICTED tests/card.mjs#285726942c L5438 claimed=0 measured=1 :: the layout editor has no keyboard route
+CONTRADICTED tests/card.mjs#f6892b2382 L6374 claimed='SEK' measured='config.currency first' :: absent, the SEK fallback holds
+CONTRADICTED tests/card.mjs#05ad9b5ee8 L7319 claimed=True measured=False :: The tangent is measured off the ACTUAL drawn path by central difference
+CONTRADICTED tests/card.mjs#1ebda0e33e L7607 claimed=True measured=False :: against contour walls at x+2 and x+w-2
+CONTRADICTED tests/card.mjs#df6adc81a1 L7633 claimed=True measured=False :: b.h = 24 + 8 + 17 * drawn rows, still
+CONTRADICTED tests/card.mjs#43f271c992 L7691 claimed=True measured=False :: are actually painted with (x+2 and x+w-2)
+CONTRADICTED tests/card.mjs#0f0dbeb5df L7818 claimed=True measured=False :: it is still an OPEN composition: no header rule, no side walls
+CONTRADICTED tests/card.mjs#3b2c10d328 L10643 claimed=True measured=False :: measures four TEXT sites at 4.5:1 under HA_LIGHT only
+CONTRADICTED tests/card.mjs#c0916e06f0 L11106 claimed=0 measured=1 :: that is the live bug: set_away is called and the signature ignores the switch
+CONTRADICTED tests/card.mjs#9d3103f7ba L11882 claimed=True measured=False :: Since bug 7 the measured past draws as held steps (L only)
+CONTRADICTED tests/card.mjs#ef5298e1be L12705 claimed='true' measured='false' :: so these assert the SIBLING's rule
+CONTRADICTED tests/card.mjs#ab00bf9c7f L12722 claimed=True measured=False :: a branch touching only integration Python is judged for its card claims there
+CONTRADICTED tests/card.mjs#135b2e7ec3 L13248 claimed='0.18' measured='0,stepBars 0.35' :: the other filled series at the card's 18%
+CONTRADICTED tests/card.mjs:3201 L3201 claimed=True measured=False :: Forward-only: there is no recorded history to scroll back into
+CONTRADICTED tests/card.mjs#8908ee12fb L14215 claimed=12 measured=13 :: Two of the twelve live in the slot menu
+CONTRADICTED tests/card.mjs#37ba645c54 L14855 claimed=1 measured=4 :: its real caller is the Setup page's Configure chip
+
+=== AI setup assistant (part 2: core + Design C) ===
+CONTRADICTED tests/assistant.py#1239fa666b L484 claimed=True measured=False :: (R2, shape, nameplate, money, protective, heat_curve, cooling, away)
+CONTRADICTED tests/assistant.py#5803492870 L493 claimed=True measured=False :: Plus heat_curve / cooling / units / mode / away / holiday / money checks
+CONTRADICTED tests/derive_closures.sh#2a042cbefa L2 claimed=2 measured=3 :: Two scripts are recorded with cheap arguments on purpose
+CONTRADICTED tests/derive_closures.sh#b9a33e6d5a L86 claimed=True measured=False :: the nightly re-records the table
+CONTRADICTED tests/derive_closures.sh#d74a86239a L216 claimed=True measured=False :: records one script at a time into a shared out-dir
+CONTRADICTED tests/doc_claims.py#51a4e44449 L2 claimed=7 measured=9 :: for seven claim shapes
+CONTRADICTED tests/doc_claims.py#f52bde33e9 L77 claimed=True measured=False :: the audit-* pages and backlog.md are measurement RECORDS
+CONTRADICTED tests/doc_claims.py#852529daca L1312 claimed=True measured=False :: function-level import is the deliberate exception
+CONTRADICTED tests/doc_claims.py#5e6a6be835 L1863 claimed=2 measured=3 :: Hold both censuses to exact results
+CONTRADICTED tests/doc_claims.py#b57cd07926 L2662 claimed=True measured=False :: (`cp docs/index.html _site/`
+CONTRADICTED tests/doc_claims.py#b6f82c3d59 L4876 claimed=True measured=False :: tests/harness.py puts the relative package first on sys.path
+CONTRADICTED tests/doc_claims.py#1dd87b251d L5094 claimed=4 measured=7 :: in all four string files
+
+=== doc claims vs code facts (#1413) ===
+CONTRADICTED tests/doc_claims.py#5737ce2401 L5788 claimed=0 measured=4 :: is `params:<field>` (a fresh
+CONTRADICTED tests/mutation_table.py#0d0ca668aa L571 claimed=[] measured=['--all', 'origin/main'] :: and so does env_drift.py when no ref survived the skip check
+CONTRADICTED tests/mutation_table.py#5200a991e0 L585 claimed=True measured=False :: The marks live in tests/mutation_budgets.json
+CONTRADICTED tests/mutation_table.py#183ac61ced L2625 claimed='refusal' measured='counts 0' :: is a refusal, not a verdict
+CONTRADICTED tests/mutation_table.py#6a4295d2f7 L2976 claimed=(197, 232) measured=(4558, 9520) :: before tests/features.py, which holds 197 of the ledger's 232 kills
+CONTRADICTED tests/mutation_table.py#ca5a00264e L4133 claimed=(197, 232) measured=(4558, 9520) :: features.py holds 197 of the ledger's 232 kills, so every site's
+CONTRADICTED tests/mutation_table.py#388d64d38e L4525 claimed=3816 measured=10783 :: the 3816 sites the sampled pool never draws
+CONTRADICTED tests/mutation_table.py#3413a0e19b L3998 claimed=True measured=False :: in tests/closures.json cannot state
+CONTRADICTED tests/mutation_table.py#a20dc33924 L3897 claimed=() measured=('tests/harness_headers.py', 'tests/stress.py') :: --scope full keeps the eager refusal
+CONTRADICTED tests/closure.py#be68f82078 L85 claimed=True measured=False :: this file is the only per-script timing table in the tree
+CONTRADICTED tests/card_browser.mjs#9f57191980 L85 claimed=4 measured=5 :: a REQUIRED list of four contrast selectors
+CONTRADICTED tests/card_browser.mjs#20bea71e1a L3309 claimed=4 measured=5 :: the four REQUIRED names
+CONTRADICTED tests/card_browser.mjs#d75b29322f L2489 claimed=True measured=False :: setting _dialogPage alone
+CONTRADICTED tests/closure.py#958b6777b3 L179 claimed=True measured=False :: tools/audit/w5-partition/coverage_tree.sh, an instrumented re-run
+CONTRADICTED tests/closure.py#ba7a34c16e L3524 claimed=True measured=False :: tools/audit/w5-partition/coverage_tree.sh's script list
+CONTRADICTED tests/closure.py#2837e7c325 L665 claimed=True measured=False :: tests/entities.py runs check-wave-script.mjs
+CONTRADICTED tests/closure.py#0730598203 L1014 claimed=6 measured=7 :: harness path is six parts (round5/D13/seat-a/dora_cfr.py)
+CONTRADICTED tests/closure.py#948efb6c74 L1125 claimed=6 measured=7 :: Six path parts, so `_is_header_corpus` does not reach it
+CONTRADICTED tests/closure.py#81df412799 L1203 claimed=True measured=False :: reads the head of every match
+CONTRADICTED tests/closure.py#a22a0276cc L1995 claimed=True measured=False :: keep every real shrink, quietly
+CONTRADICTED tests/closure.py#a7a671c5c7 L2065 claimed=0 measured=2 :: The one reader, mutation_table.recorded_seconds()
+CONTRADICTED tests/closure.py#186266d36c L3087 claimed=True measured=False :: a wrong closure survives longer than one merge
+CONTRADICTED tests/closure.py#9dca20901e L3410 claimed=True measured=False :: The FULL run on every push to main still re-checks every skip
+CONTRADICTED tests/closure.py#f36016eff1 L3567 claimed=True measured=False :: whose expected base is HEAD^1
+CONTRADICTED tests/closure.py#2e8d07f992 L4256 claimed=True measured=False :: restores the parent push's entry
+CONTRADICTED tests/closure.py#a7cbd60039 L240 claimed=True measured=False :: in fact SLOW-gated in run.sh
+CONTRADICTED tests/closure.py#821c1c9168 L441 claimed=0 measured=6 :: shipped, read by users, read by no gate script
+CONTRADICTED tests/closure.py#8dc6c2dfde L388 claimed=0 measured=2 :: no gate script opens it. An inert home
+CONTRADICTED tests/closure.py#ac2b6ebfed L535 claimed=0 measured=4 :: none sets a gate variable and none runs a gate script
+CONTRADICTED tests/run.sh#28ceffbcd6 L574 claimed=True measured=False :: tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run
+CONTRADICTED tests/run.sh#0c2e553887 L294 claimed=True measured=False :: runs under (run_cases), never the script
+CONTRADICTED tests/run.sh#56279de354 L378 claimed=True measured=False :: in closures.json's recordings
+CONTRADICTED tests/run.sh#a5456b50a6 L568 claimed=True measured=False :: `delivery-status` job runs it on every pull request
+CONTRADICTED tests/closure.py#4ee5c75e24 L168 claimed=True measured=False :: Its own `delivery-status` job runs this on every pull request
+CONTRADICTED tests/run.sh#b12f5af081 L835 claimed=True measured=False :: opens INERT docs (docs/backlog.md, docs/audit-2026-09.md)
+CONTRADICTED tests/run.sh#b200c3e251 L689 claimed=True measured=False :: Four #805 survivors that are not in coordinator.py or optimizer.py
+CONTRADICTED tests/config_flow_steps.py#6d29215b10 L1 claimed=15 measured=29 :: the fifteen-step OPTIONS flow
+CONTRADICTED tests/config_flow_steps.py#5c7e1767a8 L150 claimed=4 measured=3 :: Three required fields and one identity-bearing optional one
+CONTRADICTED tests/config_flow_steps.py#0674087d99 L252 claimed=15 measured=29 :: Valid answers for the fifteen options pages
+CONTRADICTED tests/config_flow_steps.py#0c230faaac L273 claimed=2658 measured=3838 :: (config_flow.py:2658)
+CONTRADICTED tests/config_flow_steps.py#cabf589b1d L617 claimed=15 measured=25 :: the fifteen options-flow steps
+CONTRADICTED tests/config_flow_steps.py#b606b20456 L3700 claimed='2025.2.0' measured='2025.6.0' :: at the declared 2025.2.0 floor
+CONTRADICTED tests/config_flow_steps.py#83240a5d33 L5084 claimed=True measured=False :: builds its entity fields through a local ``_entity`` helper
+CONTRADICTED tests/config_flow_steps.py#c6050bc4a2 L5103 claimed=True measured=False :: One stored value per entity field reached through a page's ``_entity`` helper
+CONTRADICTED tests/config_flow_steps.py#25bc1c1bae L5418 claimed=2 measured=10 :: Deriving the two menus from one column
+CONTRADICTED tests/config_flow_steps.py#44375e9161 L5437 claimed=1 measured=5 :: The one control a page renders that is NOT a registry row
+CONTRADICTED tests/config_flow_steps.py#0ddd685903 L5956 claimed={'menu', 'form', 'abort'} measured={'form'} :: every form result, including the menus and aborts
+CONTRADICTED tests/config_flow_steps.py#61a31fd888 L9655 claimed=0 measured=2 :: with the spellings ``float()`` refuses
+CONTRADICTED tests/config_flow_steps.py#05ea4e8d29 L10072 claimed=18 measured=15 :: One install pair per ``when`` predicate
+control class_ratchet.py: a missing count is refused: claimed=False measured=False
+control mutation_table.py: TIMEOUT_SCALE is 3: claimed=3 measured=3
+control closure.py: recordings at tests/closures_recorded/: claimed=True measured=True
+control config_flow_steps.py: _FLOW_OPTIONAL_ENTITY_KEYS exists: claimed=True measured=True
+control card.mjs: closeMenu exists in the card: claimed=True measured=True
+control run.sh: harness_headers.py is wired: claimed=True measured=True
+RESULT assistant.py_contradicted=2 units
+RESULT card.mjs_contradicted=27 units
+RESULT card_browser.mjs_contradicted=3 units
+RESULT card_drift.mjs_contradicted=0 units
+RESULT class_ratchet.py_contradicted=0 units
+RESULT closure.py_contradicted=18 units
+RESULT config_flow_steps.py_contradicted=13 units
+RESULT derive_closures.sh_contradicted=3 units
+RESULT doc_claims.py_contradicted=8 units
+RESULT mutation_table.py_contradicted=8 units
+RESULT run.sh_contradicted=6 units
+RESULT total_contradicted=88 units
+RESULT unmatched=0 quotes
+RESULT controls_contradicted=0 of 6
+RESULT thread_factor=1.000 ratio
+RESULT load1=11.32 load
+RESULT swapins=0 count

@@ -1,0 +1,73 @@
+C5	tools/audit/classes/n_dropped_refresh.py#a045eae50c	2	43	A seam is GUARDED when the coordinator class overrides `async_request_refresh` with a latch (the override stores `_optimization_rerun_requested`, the 
+C5	tools/audit/classes/n_finally_return.py#1c1ed75bfa	1	42	Metric: count of jump statements (return, or break/continue whose loop lies outside the finally) inside a `finally` body, over every .py file under th
+C5	tools/audit/classes/n_leaf_imports_solver.py#37a01e9557	1	41	The module is the first, by name, that no other package module imports and that names neither the coordinator, the optimizer nor scipy, so the plant r
+C5	tools/audit/classes/n_mode_coupled_write.py#5e17bc574c	2	52	Rule (dev/audit/rounds/round11/sweep-N-mode-coupled-write.md, "Enumerator"): every `_bounded(inp, <slot>, <value>, ...)` call in the package whose wri
+C5	tools/audit/classes/n_step_grid.py#53f763b596	1	41	Round 11 class sweep, N-step-grid: every seam of the package where a number meets a step grid -- a declared selector/input (its max or its default/val
+C5	tools/audit/classes/n_swallowed_failure.py#edff5776f2	2	55	Each seam carries: kind (broad/narrow), whether its try body awaits (an I/O operation), whether the handler hands the error object on (`err` in a retu
+C5	tools/audit/seat/bus.sh#2d02a5f902	2	68	Both verdict families are append-only like a body ref: each push adds one commit whose tree is VERDICT.md plus the evidence directory under `evidence/
+C5	tools/audit/seat/bus.sh#cb3a41b6fb	169	57	Keyed on the poster and not on "is $ROOT a git repository" because the tree is also read as an export with no .git (fixer.md step 3 sends a seat to ru
+C5	tools/audit/seat/bus.sh#2a36448a82	206	47	Ready (0) and APPROVAL-OWED (4, its line printed) mint; pending (3) prints `bus: PENDING` and returns 3, the autofix HOLD's retry code; not ready (1) 
+C5	tools/audit/seat/bus.sh#715e514c5e	215	44	R11-CIRED-INHERITED: a pending head and a not-ready one are also asked whether the unit is main's own red that the head's run MERGED (dev/audit/rca/in
+C5	tools/audit/seat/bus.sh#0f8c1462d8	273	49	one call reads the head ref (its topic is the pull request's own group: the own-carry status exemption needs it) and the body; a reader that returns t
+C5	tools/audit/seat/bus.sh#cfe220360d	297	51	carry_audit.py judges, the parser the train's pre-flight runs (decision 0012): the verdict is its one verdict comment, the roster read at origin/main 
+C5	tools/audit/seat/bus.sh#7e9a8917d9	345	44	Refused here, while the reviewer is still in its seat, and before review/<pr> moves: a line the post would refuse (P76: #2735, #2741, each a full re-r
+C5	tools/audit/seat/bus.sh#13f8139842	368	59	Measured on 2026-10-09 in both shapes: #2071's round-4 reviewer built its verdict commit parented on main's tip (the push guard held; a verdict came w
+C5	tools/audit/seat/bus.sh#60c615191f	584	53	A merge verdict at <hsha> whose pull request's live head has since moved by a range `review_carry.py` answers CARRY (a main merge, a bot commit inside
+C5	tools/audit/seat/bus.sh#cb1e23b643	713	73	The classes whose block names a gap a script or a rebase closes, exactly the set carry 11 and its CI-only ruling name and fixer.md's "Never for a mech
+C5	tools/audit/seat/bus.sh#04269979e5	780	48	THE REVIEW PACKET (R10-ORCH-REVIEW-PACKET; tvofi card 8): before recording, `review_packet.py render` writes $S/packets/<pr>-<head>.md, refusing on it
+C5	tools/audit/seat/bus.sh#2a78131891	817	48	THE CARRY LANDING (CARRY 0, P310): a body item routed `Carry: <GROUP>` whose group's brief and carries hold neither its id nor this pull request is re
+C5	tools/audit/seat/bus.sh#166d2064c5	826	42	A blocked review, or none, leaves nothing to carry, so it mints and says so; an unreadable verdict ref refuses, never read as either. --nonce mints no
+C5	tools/audit/seat/bus.sh#44f0bd7981	884	53	Two failures are different: a REFUSAL of the head (rc 1, `review_packet: REFUSE <signal>: ...`) refuses the dispatch and records nothing, because the 
+C5	tools/audit/seat/bus.sh#e8fe469c60	924	48	The reviewer starts when handoff/<topic> and handoff-body/<topic> land, not when the PR opens: the record is keyed `topic:<topic>` in the worker regis
+C5	tools/audit/seat/bus.sh#f4efb43bb0	966	44	A known PR keys the new record at once, else a reviewer dispatched after the PR opened stays HELD-NOPR (open_pr.sh ran rekey before it existed). rekey
+C5	tools/audit/seat/bus.sh#2350644a6b	996	48	A lock taken by mkdir has no pid for a moment: an EMPTY pid file is a holder still writing it, live for a bounded settle (HPO_BUS_PID_SETTLE polls of 
+C5	tools/audit/seat/bus.sh#a6b2319d6a	1149	43	One fetch of the three families into a private namespace: the ancestry and age tests need the objects, and a fetch that fails must not read as a clean
+C5	tools/audit/seat/bus.sh#837ca1c62b	1272	43	A probe reads $out from a here-string, never `echo "$out" | grep -q`: grep -q exits at its match, the echo then writes into a closed pipe, and under `
+C5	tools/audit/seat/bus.sh#ab51ba49db	1283	64	Real heads carrying a delivery row per pull request (#1990 class E): a `dispatch` now refuses a head without its own $ROW_DIR/<N>.md, so the heads the
+C5	tools/audit/seat/bus.sh#be460c010a	1812	43	Folded-source row: on APFS the extract has folded HEAD.txt and head.txt into one file that may not name the head, so the refusal must come from the co
+C5	tools/audit/seat/bus.sh#d332606061	1867	44	The real review_carry.py decides each range: `acpin` a bot `ci: pin killed mutants` commit inside its paths (CARRY), `acown` a commit editing the PR's
+C5	tools/audit/seat/bus.sh#26f36ef148	1934	64	It is planted inside that window, not before it: measured first, because it decides whether this case can be green on the bug (probe 2026-10-09, and `
+C5	tools/audit/seat/bus.sh#759018d832	1980	53	The expected commit is re-derived here from the same staged content, the same parent and the same message with both timestamps pinned to the same lite
+C5	tools/audit/seat/bus.sh#2b49bc90d3	2018	59	ROOT is three levels above the file, so a copy parked in a throwaway directory derives its poster from a path that cannot exist -- and `confirm` used 
+C5	tools/audit/seat/bus.sh#60c7a145c0	2043	42	--- orphans: the obligation a handoff-body ref mints, its three repairs and the two null controls. --min-age-h 0 drops the age window so a fresh ref i
+C5	tools/audit/seat/bus.sh#9ef994701a	2294	42	A barrier, not a race: the first confirm holds its lock inside the poster until the gate is opened, the second starts only once the first is in there 
+C5	tools/audit/seat/bus.sh#1aefcc3ad3	2623	48	the `&& echo x` sentinel keeps a body's last character: `R10-LIVE_x` names no group, so the gate has nothing to land and the dispatch goes on; with th
+C5	tools/audit/seat/mutant_run.py#a3df702656	2	82	The command runs in its own session; its family (session, process group, every process carrying the run's MUTANT_RUN_TOKEN, and every descendant of th
+C5	tools/audit/seat/mutant_run.py#f58b20f91e	345	42	as given; otherwise it is TIMEOUT_SCALE x the slower of the killing script's seconds in tests/closures_recorded/ and this host's own unedited run, nev
+C5	tools/audit/seat/mutant_run.py#ebf1f337e4	686	47	Skipped: a statement sharing its lines with other code (`a = 1; b = 2`, `if x: y = 1`), a docstring or bare constant, a print or _LOGGER call, and any
+C5	tools/audit/seat/nightly_ha_local.sh#37621da9b2	2	64	A shim named `docker` takes the `docker run` argv nightly_ha.py builds (docker_command) and runs its python3 entrypoint in a private mount namespace i
+C2	tools/audit/seat/bus.sh#2d02a5f902	2	VERDICT.md
+C2	tools/audit/seat/bus.sh#2d02a5f902	2	verdict.md
+C2	tools/audit/seat/bus.sh#2d02a5f902	2	VERDICT.md
+C2	tools/audit/seat/bus.sh#2d02a5f902	2	VERDICT.md
+C2	tools/audit/seat/bus.sh#13f8139842	368	VERDICT.md
+C2	tools/audit/seat/bus.sh#310835c316	452	VERDICT.md
+C2	tools/audit/seat/bus.sh#cf4e1187d7	554	HEAD.txt
+C2	tools/audit/seat/bus.sh#810e9f3adb	1381	VERDICT.md
+C2	tools/audit/seat/bus.sh#0064c536d6	1796	HEAD.txt
+C2	tools/audit/seat/bus.sh#af7dcb4bf0	1798	VERDICT.md
+C2	tools/audit/seat/bus.sh#be460c010a	1812	HEAD.txt
+C2	tools/audit/seat/bus.sh#1df87dbbd7	2126	tools/super.py
+C2	tools/audit/seat/bus.sh#e4f9b24af7	2776	verdict.md
+C2	tools/audit/seat/mutant_run.py#a3df702656	2	mutants.json
+C2	tools/audit/seat/mutant_run.py#a3df702656	2	mutants.json
+C2	tools/audit/seat/mutant_run.py#a3df702656	2	mutants.json
+C2	tools/audit/seat/mutant_run.py#a3df702656	2	fix.py
+C2	tools/audit/seat/mutant_run.py#b2c6f31894	1400	lib.py
+C2	tools/audit/seat/mutant_run.py#b2c6f31894	1400	twin.py
+C2	tools/audit/seat/nightly_ha_local.sh#37621da9b2	2	package_constraints.txt
+RESULT units=476 units
+RESULT c5_long_sentence_units=38 units
+RESULT c5[tools/audit/classes/n_dropped_refresh.py]=1 units
+RESULT c5[tools/audit/classes/n_finally_return.py]=1 units
+RESULT c5[tools/audit/classes/n_leaf_imports_solver.py]=1 units
+RESULT c5[tools/audit/classes/n_mode_coupled_write.py]=1 units
+RESULT c5[tools/audit/classes/n_step_grid.py]=1 units
+RESULT c5[tools/audit/classes/n_swallowed_failure.py]=1 units
+RESULT c5[tools/audit/seat/bus.sh]=28 units
+RESULT c5[tools/audit/seat/mutant_run.py]=3 units
+RESULT c5[tools/audit/seat/nightly_ha_local.sh]=1 units
+RESULT c2_unresolved=20 citations
+RESULT thread_factor=1.00
+RESULT load1=7.36
+RESULT swapins=0

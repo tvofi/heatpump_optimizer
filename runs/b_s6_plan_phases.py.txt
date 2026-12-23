@@ -1,0 +1,18 @@
+FALSE tools/audit/seat/plan_phases.py#78de88b88a 2 contradicted: plan page template places {{phases}} after the swimlanes {{svg}}; waiting_on accepted on a done phase (schema says iff waiting); unlisted finders prints '7.5 h (plan model)', verify-judge 'duration unmeasured'; non-ISO '2026-1-2T0:0:0Z' accepted; accepted as_of 9999-12-31 makes section
+FALSE tools/audit/seat/plan_phases.py#bdf1e4a9c2 259 contradicted: group lanes are above the phases, not under them; bar cut at the right end, no visible text says so; forecast wholly before the axis is clamped, not said
+FALSE tools/audit/seat/plan_phases.py#3ee8e0474e 385 contradicted: items drawn under a waiting phase; items drawn under a not-started phase; fix-waves row identical with and without axis; only the intro note points at the lanes
+FALSE tools/audit/seat/plan_phases.py#efe602284c 517 contradicted: bar cut at x=1160 (the right end) and no visible text says so
+RESULT tools/audit/seat/plan_phases.py units=26 false=4 C3=0 C4=0 C5=3
+RESULT units=26 units
+RESULT claims=23 units
+RESULT true=19 units
+RESULT false=4 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=0 units
+RESULT C4=0 units
+RESULT C5=3 units
+RESULT dismissed=1 units
+RESULT thread_factor=1.001
+RESULT load1=10.86
+RESULT swapins=0

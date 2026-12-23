@@ -1,0 +1,4 @@
+RESULT stale_step_recuts=0 count
+RESULT thread_factor=1.00
+RESULT load1=7.36
+RESULT swapins=0

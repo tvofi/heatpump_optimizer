@@ -1,0 +1,43 @@
+false	custom_components/heatpump_optimizer/sysid.py#5b047d0a13	325	Heat does not only enter the slab: on a two-zone model (which the sizer passes in) the radiator share heats the upper floor, the sensor, directly within one step; behind a throttling valve it enters the tank (l.308-319).
+stale	custom_components/heatpump_optimizer/sysid.py#c9eb562996	450	SystemIdentification.step has no measured_heat_kw parameter (l.2097-2110); the measured heat goes to book_measured (l.2182), fed by step_detached's kwargs (l.1765).
+stale	custom_components/heatpump_optimizer/sysid.py#155d5b59b2	611	The arm-time gate (slab_mode_identifiability, l.625-650) no longer computes tau_fast; the #991 predicate now runs only in identify_slab's cadence-gap fallback (l.2668).
+false	custom_components/heatpump_optimizer/sysid.py#bbe7a01d43	653	The cadence-gap fallback never reroutes to the one-state regression, it refuses on both branches (l.2655-2680); and shipped presets' tau_fast is not 0.9-3.7 h (masonry+floor+heated basement derives 4.5 h single-zone, up to 8.5 h two-zone, presets.derive).
+false	custom_components/heatpump_optimizer/sysid.py#5333b7bf90	808	clip=None is not used by the profiled sub-problem (it passes clip=(1,-5,10), l.1055-1058), and None does not leave every parameter unconstrained: with three or more parameters indices 0 and 1 are still clipped (l.845-849).
+false	custom_components/heatpump_optimizer/sysid.py#662e839bd7	891	_slab_refusal clips nothing and returns only None when acceptable; the gains are clipped by its caller _slab_outcome (l.2743).
+stale	custom_components/heatpump_optimizer/sysid.py#0906eca392	959	Four interval terms now read this plant (profile, prior, told and sensor-drift), not 'both'.
+stale	custom_components/heatpump_optimizer/sysid.py#ea517a28f2	1194	Four terms, not two: profile, prior and told in quadrature plus the noise term added (l.1224-1225). A covariance that does not invert does not yield a None profile (it raises; l.1096).
+stale	custom_components/heatpump_optimizer/sysid.py#7f1c2ebbc2	1833	arm does not refuse a plant whose slab mode is too slow for the window: slab_mode_identifiability only refuses unconfigured constants (l.645-650, 1864-1869).
+false	custom_components/heatpump_optimizer/sysid.py#f5cfa10b45	2028	Not every entry is comfort-bounded: with no complete house plant or no baseline the step is max_power_kw*0.3, with no bound check and no abort (l.2063-2064); only the excursion abort guards it later.
+stale	custom_components/heatpump_optimizer/sysid.py#af446fa0b4	2265	The fit has four columns (with elapsed time for sensor drift, l.2321), and there is no rank < 3 test: rank is set to n_cols on a successful solve, so the two-column fallback runs only on LinAlgError or non-finite output (l.2462-2472).
+stale	custom_components/heatpump_optimizer/sysid.py#8fa3926382	90	An arm can run three kinds: fit, ceiling probe and power-response sweep (l.91-118, armable l.1436, KIND_LABELS l.120).
+false	custom_components/heatpump_optimizer/sysid.py#27a77ddd3c	121	CYCLE_HOURS is the DEFAULT 30-minute interval, not the install's cycle; the interval is configurable 10-120 min (config_flow.py:1806, coordinator.py:3649) while _sweep_level, cheap_night_cycles and probe_step_hours keep 0.5 h.
+false	custom_components/heatpump_optimizer/sysid.py#bdb1f2c39e	431	The whole window is settle+step+relax = 5 h (l.420-422), so 0.02 degC/h is 0.10 degC, not 0.08; at 30-minute cadence the protocol gives 11 samples and 10 rows (driven through step()), not seven.
+false	custom_components/heatpump_optimizer/sysid.py#5aa49a3316	482	A split that has left 1 can go either way: the ratio is clipped to 0.3..3.0 (const.py:1686-1687), so below 1 the published figure reads ABOVE the effective UA, not below.
+stale	custom_components/heatpump_optimizer/sysid.py#c72c6c602f	525	The gate bounds slab_ua_adoption_halfwidth of four terms (profile, prior, told, noise), not of 'the two' (l.1291-1292).
+stale	custom_components/heatpump_optimizer/sysid.py#42210d4b97	533	The told term also carries the unmeasured-COP and outdoor-offset axes, not only the slab pair (l.1134-1149).
+stale	custom_components/heatpump_optimizer/sysid.py#43e8a6f857	537	ua_noise_halfwidth is the reading-noise attenuation PLUS the room-sensor drift bias (l.2746-2748).
+false	custom_components/heatpump_optimizer/sysid.py#ef727a9c18	771	Each band spans 6 decades in total (1e-4..1e2, 1e-3..1e3), so it cannot lie 4-5 decades outside the seed on each side; a UA seed of 0.2 has 3.3 decades below and 2.7 above.
+stale	custom_components/heatpump_optimizer/sysid.py#9b3179a7d2	837	The projection applies to any solve with size >= 3, including the four-parameter drift solve (l.1160), not 'only' the three-parameter full solve.
+stale	custom_components/heatpump_optimizer/sysid.py#bfbdfc5991	2248	Not every experiment production can finish goes to identify_slab: probes and sweeps finish in _finish and return before any fit (l.2200-2204).
+stale	custom_components/heatpump_optimizer/sysid.py#f597deb181	2330	The intercept prior is not weighted at a quarter of the samples; it is one pseudo-observation weighed by s_noise/prior_sd (l.2439-2451).
+false	custom_components/heatpump_optimizer/sysid.py#d26b2c36a3	2357	Sign is reversed: noise in the delta column INFLATES X'X by n*sigma^2 (errors in variables), which is why the code subtracts it (l.2434); the comment says it deflates X'X.
+stale	custom_components/heatpump_optimizer/sysid.py#74ceaec48b	2535	Confidence is no longer the blend weight: the weight is 1 - hw/bar from the interval (l.1315-1320) and result.confidence is only logged and published, so tempering it does not temper the blend; no 0.3 confidence gate remains.
+stale	custom_components/heatpump_optimizer/sysid.py#137d5cb854	2553	Tempering confidence does not temper the blend weight or block adoption: adoption_decision never reads confidence (l.1286-1321).
+false	custom_components/heatpump_optimizer/sysid.py#7f7fad3beb	2656	The path the predicate admits is refused with a reason about the cadence gap and the two-state rollout, which says nothing about the slab mode (l.2673-2680).
+RESULT false_units_sysid.py=26 units   (units=181 unrowed=0 no_claim=4 executed=177 true=151 false=11 stale=15 unverifiable=0 c3=9 c4=1 c5=2 check_failed=0 null_true=0)
+RESULT units=181 units
+RESULT unrowed=0 units
+RESULT no_claim=4 units
+RESULT executed=177 units
+RESULT true=151 units
+RESULT false=11 units
+RESULT stale=15 units
+RESULT unverifiable=0 units
+RESULT c3=9 units
+RESULT c4=1 units
+RESULT c5=2 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.215
+RESULT load1=7.93
+RESULT swapins=0

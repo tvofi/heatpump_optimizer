@@ -1,0 +1,19 @@
+false	custom_components/heatpump_optimizer/room_record.py#c8591834bc	115	async_flush is called only from async_unload_entry (__init__.py:429) and registers no stop listener; a Home Assistant stop runs no unload (tests/hastub/homeassistant/config_entries.py:103-108), so unsaved rows are not saved at stop.
+false	custom_components/heatpump_optimizer/room_record.py#3282da8201	30	The counter advances by one per closed period, not per appended row (note returns 1 while the gap null rows are appended too, room_history.py:177-193). At the supported 60 and 120 min intervals 12 closes are 12 h / 24 h, so a crash can lose that much and saves are once or twice a day, not every 6 h.
+RESULT false_units_room_record.py=2 units   (units=10 unrowed=0 no_claim=0 executed=10 true=8 false=2 stale=0 unverifiable=0 c3=0 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=10 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=10 units
+RESULT true=8 units
+RESULT false=2 units
+RESULT stale=0 units
+RESULT unverifiable=0 units
+RESULT c3=0 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.311
+RESULT load1=7.66
+RESULT swapins=0

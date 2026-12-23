@@ -1,0 +1,6 @@
+RESULT contradicted_scenario_offer.py=1 units
+RESULT contradicted_scenario_offer.py_perturbed=0 units   (ok: offer only to an opted-in entry)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.66
+RESULT swapins=0

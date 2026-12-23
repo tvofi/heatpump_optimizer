@@ -1,0 +1,52 @@
+false	custom_components/heatpump_optimizer/optimizer.py#f7005c3dfb	1	The list of what the space objective minimizes omits the priced second source's fuel cost, added times price_weight inside the objective on hybrid installs (lines 5659-5660; batch via fuel_cost_of), and the duty-switch term (line 5676).
+false	custom_components/heatpump_optimizer/optimizer.py#9a5e724155	347	'With neither [approach nor priced stop], the received draw is the shipped array itself' is wrong on a clamped install with a minimum mode leg: availability is non-None with zero lost share (duty_legs.py:390-397, optimizer.py:311-312), and delivered_space (duty_legs.py:426-429) then returns a lower draw than shipped (optimizer.py:365).
+false	custom_components/heatpump_optimizer/optimizer.py#5f4d92a327	893	It says the result does not carry the wood tank's trajectory per boundary; OptimizationResult.wood_temp_trajectory does (field at optimizer.py:2764-2767, filled at 4245). _settlement_schedule is simply not passed it (886-892), so the tank stays at its start temperature.
+false	custom_components/heatpump_optimizer/optimizer.py#333437fa3b	1063	'Every other field stays as measured' is wrong: with two tanks modelled the wood tank temperature is overwritten with 0.0 (optimizer.py:1105-1108).
+stale	custom_components/heatpump_optimizer/optimizer.py#9886b4775b	1622	Only one run moves a start (the two-zone continuation, optimizer.py:5817); no 'relaxed duty-cycle candidate' run exists. The other callers are the multi-start (1927), the polish (1821) and the candidate re-solve _resolved_runs (654).
+false	custom_components/heatpump_optimizer/optimizer.py#c8c5d0aafe	1733	'non-finite bounds are still refused: L-BFGS-B could not solve those on any path' is wrong for infinite bounds: the function refuses them (optimizer.py:1775-1776) but scipy's L-BFGS-B solves with +/-inf bounds.
+stale	custom_components/heatpump_optimizer/optimizer.py#9b26e78aff	1813	memo is not always the calling _multi_start_minimize's: _resolved_runs is a second caller and passes its own per-plan memo (optimizer.py:659).
+stale	custom_components/heatpump_optimizer/optimizer.py#3454d9c1cc	1864	'the fixed refinement cut was removed -- see the note beside the seed constants above': the comments beside the seed constants (optimizer.py:1372-1411) carry no such note. Every scored candidate is refined (1915-1949).
+false	custom_components/heatpump_optimizer/optimizer.py#4473bca77e	2489	'there is no point in the LP at which one term wins': the space plan being classified comes from L-BFGS-B (optimizer.py:1656-1659), not an LP; the only LP is the hot-water planner's (dhw_planner.py:1497).
+stale	custom_components/heatpump_optimizer/optimizer.py#307d7db55f	3131	_Horizon now has 43 fields (lines 3142-3261), not eighteen. It is frozen and both solve paths take it, as said.
+false	custom_components/heatpump_optimizer/optimizer.py#95b7faaace	3906	Not every term is one reduction over the whole batch: the fuel term is a Python list comprehension over rows (line 3930) and the terminal cost loops row_cost per row (line 4167). The addition order and bit-equality claims hold.
+false	custom_components/heatpump_optimizer/optimizer.py#6270c98d04	4326	On a combi store the re-plan is returned without any _hot_water_better ranking (lines 4353-4356) after up to _COMBI_EXCHANGE_ROUNDS iterations, so 'adopted only if it ranks better' and 'can never make the plan worse' do not hold there.
+false	custom_components/heatpump_optimizer/optimizer.py#6beb17c71c	4575	The scalars do not only shape the initial guess and log line: the guess (_anticipatory_weights, optimizer.py:3751-3782) never reads them; they bias the published ECL110 displace schedule (optimizer.py:4259-4261, 6706-6735) and are published in predictive_info (4997).
+false	custom_components/heatpump_optimizer/optimizer.py#0f6f342260	5006	coordinator._warm_seeded does not rebuild the optimizer: it only assigns _prev_shipped_plan on the fresh one SolveRecord.optimizer() built (coordinator.py:2422-2442, 6326).
+false	custom_components/heatpump_optimizer/optimizer.py#624ae4c08e	6206	Not every store is capped by the comfort target and DHW requirement: the buffer cap is the charge ceiling floored at the initial tank temperature (up to buffer_max_temp) and wood is capped at WOOD_TANK_MAX_TEMP (optimizer.py:6236-6281).
+stale	custom_components/heatpump_optimizer/optimizer.py#2dd4ac50c7	6654	The optimizer's trajectories are not room and slab only: simulate_trajectory also returns upper, lower, buffer and wood temperatures and source_kw (optimizer.py:5847-5857). The replay does keep the state consistent.
+false	custom_components/heatpump_optimizer/optimizer.py#470c2c51b9	518	'Every candidate is scored as it stands in one batch' holds only without rescope; on a priced-stop install each candidate is scored one by one with its own scalar objective (optimizer.py:685-688; rescope passed at 5270).
+false	custom_components/heatpump_optimizer/optimizer.py#52be3370c1	1383	'TWO-ZONE ONLY ... leaves every single-zone solve byte-identical' is wrong: the DHW path appends a 0.20x (ref_kwh) start on single-zone too (optimizer.py:2316). The space-only anchor is also appended in _space_only_starts (2286-2293), not in _optimize_space_only.
+false	custom_components/heatpump_optimizer/optimizer.py#a00bbbd9d2	1528	A zero-range bound does not trigger the fallback: it fires only when x0+eps rounds to x0 (line 1537-1543). At a (0,0) bound x0+1e-4 != 0; the one-sided rule then gives h=0 (1548-1551) and the free mask keeps that entry at 0.0.
+false	custom_components/heatpump_optimizer/optimizer.py#d9cddb5698	2289	The reference schedule is only held under the pump's max, not under the bounds: bounds are cut by h.power_caps and forced-off pins (optimizer.py:5772-5784), which _compute_baseline_power never reads, so the seed can lie outside them.
+false	custom_components/heatpump_optimizer/optimizer.py#700d0b96d6	2608	The set also holds REASON_IDLE (optimizer.py:2610-2612), which is not a hard requirement the step would have run for; a pinned-on step coded idle keeps that code (2713-2714).
+stale	custom_components/heatpump_optimizer/optimizer.py#27dd0f201d	2722	baseline_cost is not a constant-temperature strategy: it prices a thermostat tracking the per-step day/night comfort targets (_compute_baseline_power, lines 6466-6477, #2492 says a flat target_temp was dropped; passed at lines 5779 and 6024). The other field notes on this block hold.
+false	custom_components/heatpump_optimizer/optimizer.py#b40504b59e	2766	objective_value is not NaN when a solve fails: the space-only path evaluates the objective on the fallback initial guess (line 5843 except branch, then achieved_objective = objective(optimal_power), line 5860), and the DHW path returns objective(guess) (line 5291). NaN is only the dataclass default.
+false	custom_components/heatpump_optimizer/optimizer.py#4b2892e42d	2826	compressor_starts is counted on the combined space plus hot-water draw, not the space-heating schedule (lines 4223-4231, 4306; _grid_report 5933), and a run continuing from a running compressor is not counted.
+false	custom_components/heatpump_optimizer/optimizer.py#9db49bf7bb	3535	The cap does the opposite: exp(-700) is 9.9e-305, not 0.0, while the uncapped exp of a large negative number already underflows to 0.0 and never raises (optimizer.py:3535-3537).
+false	custom_components/heatpump_optimizer/optimizer.py#17777322ad	3733	The last build does not win: after rejected candidates and descent arms the requirement is restored to the adopted plan's (co-optimize restore line 4374; _lowest_arm restores shipped.kept, line 2116; _self_priced_descent line 2204).
+false	custom_components/heatpump_optimizer/optimizer.py#deeed3cb62	4033	The slab is a building store settled at 1.0 but its cap is not the comfort target: it is slab_settlement_cap(target, outdoor), above the target in cold weather (lines 6221-6222, 3595).
+stale	custom_components/heatpump_optimizer/optimizer.py#f477c04e95	4043	The buffer is priced at flow = cap + charge_offset_space_k (thermal_model.py:3400-3402), so a cap at the 35 C flow reference still derates when an offset is learned; cop_buffer equals cop_end there only with offset 0.
+false	custom_components/heatpump_optimizer/optimizer.py#e03744d4d6	4604	No 6-24 h window and no extra weighting: only the unweighted 6-12 h slice solar_gains_kw[n_6h:n_12h] is summed (optimizer.py:4606-4608).
+false	custom_components/heatpump_optimizer/optimizer.py#4d53f67d3a	4626	The factor is not restricted to slab pre-heating: it lowers the displace command of every step in the first 8 h, i.e. immediate heating (optimizer.py:6710-6723); no slab/comfort split exists. Range is 0.6-1.0.
+false	custom_components/heatpump_optimizer/optimizer.py#af5618625e	4643	No electricity price enters pre_heat_urgency (or anything in the function); it is wind and rain minus a solar term (optimizer.py:4646-4650).
+false	custom_components/heatpump_optimizer/optimizer.py#1ec1425226	5134	The ceiling also exists when space_blocked or an off mask is present, with no valve and no extra caps (optimizer.py:5148).
+false	custom_components/heatpump_optimizer/optimizer.py#985557c4c2	5256	With a warm start the starts are h.extra_starts plus the guess (optimizer.py:5257), so on a first solve with a previous plan, the co-optimize re-solve starts from two points, not only the warm start.
+false	custom_components/heatpump_optimizer/optimizer.py#9bb3fe6cd8	5281	A failed candidate solve returns ('guess', 'failed (e)', score) and _co_optimize never checks that status: if _hot_water_better ranks it lower it is adopted with the failed status, not the first pass's (optimizer.py:4370-4373, 5289-5294).
+false	custom_components/heatpump_optimizer/optimizer.py#a9d2a7525c	5985	Outside a demand window there is still a requirement: the floor is the idle minimum dhw_idle_min_temp (dhw_planner.py:901, 925).
+RESULT false_units_optimizer.py=35 units   (units=465 unrowed=0 no_claim=14 executed=451 true=416 false=28 stale=7 unverifiable=0 c3=24 c4=0 c5=3 check_failed=0 null_true=0)
+RESULT units=465 units
+RESULT unrowed=0 units
+RESULT no_claim=14 units
+RESULT executed=451 units
+RESULT true=416 units
+RESULT false=28 units
+RESULT stale=7 units
+RESULT unverifiable=0 units
+RESULT c3=24 units
+RESULT c4=0 units
+RESULT c5=3 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.100
+RESULT load1=8.31
+RESULT swapins=0

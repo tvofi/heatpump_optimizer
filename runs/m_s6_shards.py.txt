@@ -1,0 +1,16 @@
+FALSE tools/ci/shards.py#38db400953 2 contradicted: one selected 4000 s script: n=2, clamped ceil=4
+FALSE tools/ci/shards.py#2e820ab477 76 contradicted: durations.json is classed fixture but replan reads its ci['fast (3.14)'] as live input
+RESULT tools/ci/shards.py units=23 false=2 C3=0 C4=0 C5=1
+RESULT units=23 units
+RESULT claims=21 units
+RESULT true=19 units
+RESULT false=2 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=0 units
+RESULT C4=0 units
+RESULT C5=1 units
+RESULT dismissed=1 units
+RESULT thread_factor=1.001
+RESULT load1=16.25
+RESULT swapins=0

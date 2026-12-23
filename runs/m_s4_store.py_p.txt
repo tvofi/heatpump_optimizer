@@ -1,0 +1,10 @@
+RESULT contradicted_store.py=6 units
+RESULT contradicted_store.py_perturbed=5 units   (ok: route the room record's restore through load_mapping)
+RESULT contradicted_valve_store.py=3 units
+RESULT contradicted_valve_store.py_perturbed=2 units   (ok: write the expressions out again)
+RESULT contradicted_off_restore.py=3 units
+RESULT contradicted_off_restore.py_perturbed=2 units   (ok: no consumer writes an unread entity)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.95
+RESULT swapins=0

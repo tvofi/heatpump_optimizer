@@ -1,0 +1,21 @@
+false	custom_components/heatpump_optimizer/pump_signals.py#3f39f7c826	1	An unavailable or past-horizon mode reading is not 'no evidence': with a last good mode within MODE_LAST_GOOD_MAX_AGE_MINUTES (180) read() keeps that capability with mode_observed True, so it can still freeze learners on pump_cooling (pump_signals.py:542-554, 596-606).
+false	custom_components/heatpump_optimizer/pump_signals.py#e1468a1155	403	'The integration never writes a hot-water mode there' is wrong: when own_charge is true (dhw_enabled False, pump charging) the arbiter turns a space-only step into 'both', Heating + DHW (pump_arbiter.py:1335-1338).
+false	custom_components/heatpump_optimizer/pump_signals.py#1ebd60d8b7	329	space_heat only returns the mode capability; under an arbiter-owned DHW mode it is False while space heating may still be planned (space_blocked False, pump_signals.py:328-342). The planning answer is space_blocked.
+false	custom_components/heatpump_optimizer/pump_signals.py#500aebb01b	285	mode_source takes five values, not three: also MODE_SOURCE_UNKNOWN ('unrecognised') and MODE_SOURCE_EXPIRED (pump_signals.py:532,567); and it drives coordinator behaviour, not only diagnostics (coordinator.py:5917, 6664).
+RESULT false_units_pump_signals.py=4 units   (units=44 unrowed=0 no_claim=0 executed=44 true=40 false=4 stale=0 unverifiable=0 c3=2 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=44 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=44 units
+RESULT true=40 units
+RESULT false=4 units
+RESULT stale=0 units
+RESULT unverifiable=0 units
+RESULT c3=2 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.915
+RESULT load1=1.76
+RESULT swapins=0

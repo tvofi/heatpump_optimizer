@@ -1,0 +1,26 @@
+stale	custom_components/heatpump_optimizer/services.py#a92abea105	399	The branching it describes is right, but there is no hot-water canonicalisation 'above': it is below, in handle_apply_schedule (services.py:1257-1265).
+false	custom_components/heatpump_optimizer/services.py#0638d8bc76	133	The what-if takes wood_furnace_efficiency and wood_price_sek_m3 as bare vol.Coerce(float) (services.py:179-180) with no range, although only the options flow writes them and its selectors are 10-95 % and 0-10000 (config_flow.py:1766-1767).
+false	custom_components/heatpump_optimizer/services.py#8e612db0a5	143	Every field is optional, but the card does not send only the dragged one: overrides() sends target_temp, comfort_temp_day, both day hours and the quiet fields on every run, plus the hot-water fields unless hot water is absent and any wood slots (card.js:17797-17832).
+false	custom_components/heatpump_optimizer/services.py#9c54c9c362	226	Far more than two services write the config entry: assign_entity (services.py:1131), apply_topology (:1215), apply_schedule (:1353), set_thermal_parameters (coordinator.py:6470), debug_collect start (debugger.py:1047) and factory_reset. assign_entity can also write a second key, mixing_valve_target (services.py:1128).
+false	custom_components/heatpump_optimizer/services.py#4064835b04	300	set_thermal_parameters does not accept target_temperature: its schema (services.py:586-650) has dhw_setpoint but no target_temperature key, so it does not write 'the same keys'.
+stale	custom_components/heatpump_optimizer/services.py#39fafd8f18	336	The two schemas are no longer the same shape: restore_snapshot also takes 'source' (services.py:338-345), clear_manual_plan only entry_id.
+false	custom_components/heatpump_optimizer/services.py#60d34d98b3	382	The floor is not one line on every path: the service admits a thermal mass of 0.01 but ThermalParameters.clamp() floors the four masses at THERMAL_MASS_FLOOR 0.1 (thermal_model.py:146,260-270); it uses POSITIVE_PARAM_FLOOR only for inter_zone_transfer and window_area (:281-288). The options selectors for masses use RANGE_* minimums 0.1-0.5 (config_flow.py:620-637).
+false	custom_components/heatpump_optimizer/services.py#8ab560be9a	463	Not every run-time-keyed refusal falls back to the catalogue message: _simulate_refused (services.py:510-533), _refuse_quiet (:570-579) and _refuse_hot_water_without_tank (:820-825) pick the key at run time and use hand-written f-strings; only _windows_refused and the manual-plan refusal use _english.
+false	custom_components/heatpump_optimizer/services.py#f98e6d735c	939	The write path does not drop the whole write: _thermal_param_changes keeps every other field and ignores only the windows with a warning (coordinator.py:2848-2858). The flat parser also no longer splits 'Sa,Su 08:00-09:30' apart; both parsers share _segments (dhw_schedule.py:227-287).
+RESULT false_units_services.py=9 units   (units=98 unrowed=0 no_claim=2 executed=96 true=87 false=7 stale=2 unverifiable=0 c3=11 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=98 units
+RESULT unrowed=0 units
+RESULT no_claim=2 units
+RESULT executed=96 units
+RESULT true=87 units
+RESULT false=7 units
+RESULT stale=2 units
+RESULT unverifiable=0 units
+RESULT c3=11 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.437
+RESULT load1=2.77
+RESULT swapins=0

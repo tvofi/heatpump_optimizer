@@ -1,0 +1,22 @@
+FALSE tools/audit/seat/plan_page.py#8f745459c1 2 contradicted: '-pr' is removed anywhere, not only as a suffix: fix/ab-prune maps to tail abune; a discharged carries-open group (a disposition, not a done stage) renders done; live is plan groups[g].live, not resume.stage in LIVE_STAGES; the phases section is drawn below the group lanes, not above; 
+FALSE tools/audit/seat/plan_page.py#8a2d59a551 121 contradicted: main also reaches the network: git fetch -q origin +refs/heads/x:refs/remotes/origin/x
+FALSE tools/audit/seat/plan_page.py#270364f06b 564 contradicted: first section is 'Swimlanes'; headings: ['Swimlanes', 'Projected open issues', 'Flow']
+FALSE tools/audit/seat/plan_page.py#bb22dbaf92 1010 contradicted: doc says the phases are drawn above the lanes; offsets phases=17534 lanes=10214
+FALSE tools/audit/seat/plan_page.py#563b8f77fe 84 contradicted: plan_page restates alert thresholds as literals: ['alert below 0.6', '0.7 * takt', 'alert above 2 h'] (THRESHOLDS (0.6, 5), (2.0, 3))
+FALSE tools/audit/seat/plan_page.py#2d99575227 215 contradicted: the closed predicate also covers refused; the closed predicate also covers deferred
+FALSE tools/audit/seat/plan_page.py#a96f497f5e 320 contradicted: pg.done is also set for a group held behind a deferred one (R9-DEF), not absorbed; absorbed groups are already nulled by `g in done`
+FALSE tools/audit/seat/plan_page.py#19f6fb8e9f 1443 contradicted: doc cites orch-machinery DESIGN.md S8 and 6.7; no such file is in the tree (5 mutants do fail their arms)
+RESULT tools/audit/seat/plan_page.py units=104 false=8 C3=0 C4=0 C5=3
+RESULT units=104 units
+RESULT claims=96 units
+RESULT true=88 units
+RESULT false=8 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=0 units
+RESULT C4=0 units
+RESULT C5=3 units
+RESULT dismissed=4 units
+RESULT thread_factor=1.001
+RESULT load1=9.10
+RESULT swapins=0

@@ -1,0 +1,10 @@
+RESULT units=4460 count
+RESULT c5_units_over_40=169 count
+RESULT c5_longest=85 words
+    85 tests/features.py#f9ba3200a9 74946 comment
+    84 tests/features.py#b7e3bb725f 74313 comment
+    79 tests/features.py#7b6c21951a 86055 comment
+    73 tests/features.py#c81a5abcf6 9019 comment
+    69 tests/features.py#88ff61ad6f 35030 comment
+RESULT thread_factor=1.000 ratio
+RESULT load1=12.47 load

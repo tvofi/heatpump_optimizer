@@ -1,0 +1,20 @@
+  FALSE the stamp carries a copy of the same three regexes -- RECORD_CLASS_RES has 6
+  FALSE ...and the acceptance arm repeats it -- RECORD_CLASS_RES has 6
+  FALSE the wave script teaches eleven block classes -- VERDICT_CLASSES has 29
+  FALSE POLICY_DIR_EXCLUDE is the one deliberate exclusion -- it has 5
+  FALSE only a complete fetch is written to the window cache -- 1 cached read(s) before a failed fetch, 0 after
+  FALSE the tree has exactly three extensionless files -- 8: CODEOWNERS LICENSE NOTICE VERSION git seat-gh seat-python seat-python3
+  FALSE ...and the resolver seam repeats it -- 8
+  FALSE governance.yml supplies `red` -- the step is in pr-contract.yml
+  FALSE fixer.md takes the token from an identity file -- fixer.md does not name it
+  FALSE `duplicates` would refuse all five rule copies -- .cursor/rules holds 10
+  FALSE a URL interpolates only a pull-request number -- fetchPullsBySha interpolates a commit SHA
+  FALSE the commits file is read only by the Dependabot arm -- the licence arm reads `commits` too
+  FALSE the scan reports prose extensions only -- namedDocMatches keeps ["docs/data.zzdata"]
+  FALSE CLAUDE.md says a fourth definition of policy is a defect -- CLAUDE.md does not say it
+RESULT statements=14 statements
+RESULT false_statements=14 statements
+RESULT cpu=0.08 s
+RESULT thread_factor=1.000
+RESULT load1=10.89
+RESULT swapins=0

@@ -1,0 +1,30 @@
+ok    C1 freq ratio bound: tests/features.py#3453ea8e6d line 70090; states 1.5; production 1.5
+STALE C1 default DHW tank: tests/features.py#abcb39d691 line 20405; states 300; production 200.0
+STALE C1 climate citation a: tests/features.py#53be780ffe line 42587; states 281; production (315, 332)
+STALE C1 climate citation b: tests/features.py#0bb8924643 line 43081; states 281; production (315, 332)
+STALE C1 thermal_model citation: tests/features.py#90360bb2a1 line 17327; states 2716; production None
+STALE C1 epsilon floor reader: tests/features.py#0251f60fb8 line 65425; states max(ua, 1e-6); production text not in dhw_planner
+STALE C1 orders of magnitude: tests/features.py#e156b53516 line 64657; states two; production 11.6
+STALE C2 constant name: tests/features.py#21976a62c7 line 7490; states EULER_STABILITY_MAX_RATIO; production None
+STALE C2 function name: tests/features.py#094db92280 line 92789; states _feedback_sent; production None
+STALE C2 script path: tests/features.py#e03d0542b9 line 58616; states tools/audit/w5-partition/partition.py; production None
+STALE C2 untracked file repro_loaders: tests/features.py#2bf6bea5c4 line 786; states repro_loaders.py; production None
+STALE C2 untracked file BLOCKED: tests/features.py#0956aa940e line 81034; states BLOCKED.md; production None
+STALE C2 untracked file BLOCKED: tests/features.py#47702a19cd line 81341; states BLOCKED.md; production None
+STALE C2 untracked file R10-CEILING-PROBE: tests/features.py#159e46ce20 line 93650; states R10-CEILING-PROBE.md; production None
+STALE C1 seam _dhw_window_floors: tests/features.py#e156b53516 line 64657; states _dhw_window_floors; production defined in dhw_planner
+STALE C1 seam _plan_dhw_min_cost: tests/features.py#e156b53516 line 64657; states _plan_dhw_min_cost; production defined in dhw_planner
+STALE C1 seam _repair_dhw_floor: tests/features.py#e156b53516 line 64657; states _repair_dhw_floor; production defined in dhw_planner
+STALE C1 seam _plan_dhw_cheapest_first: tests/features.py#e156b53516 line 64657; states _plan_dhw_cheapest_first; production defined in dhw_planner
+STALE C1 seam _clamp_dhw_to_capacity: tests/features.py#e156b53516 line 64657; states _clamp_dhw_to_capacity; production defined in dhw_planner
+STALE C1 rank of the signals: tests/features.py#77662a5b8a line 83954; states a power or frequency signal outranking the meter; production 5.220000000000001
+RESULT stale_facts=19 count
+RESULT stale_units=14 count
+ok    default tank, right: tests/features.py#93c6b9509b line 20634; states 200; production 200.0
+ok    free-span closes: tests/features.py#0835a757b8 line 25697; states 20; production 20.0
+ok    tank room: tests/features.py#1c5e7f9339 line 29962; states 20; production 20.0
+RESULT stale_null=0 count
+RESULT nameplate_floor_share=0.3000 ratio
+RESULT freq_ratio_bound=1.5 kW/Hz
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.71 load

@@ -1,0 +1,12 @@
+card.mjs skipped line=1758: long_units 0 -> 0; planted_listed=False; cli_rc=0 :: comment_ratchet: OK
+    RESULT base=ff8377c33296 files=245 long_units_base=2249 long_units_head=2249
+card.mjs read line=238: long_units 0 -> 1; planted_listed=True; cli_rc=1 :: comment_ratchet: FAIL
+    RESULT base=ff8377c33296 files=245 long_units_base=2249 long_units_head=2250
+    REFUSE tests/card.mjs: long units 0 -> 1; new: "planted word word word word word word word word word word word ..."
+    REFUSE scope total: long units 2249 -> 2250
+heatpump-optimizer-card.js skipped line=13827: long_units 141 -> 141; planted_listed=False; cli_rc=0 :: comment_ratchet: OK
+    RESULT base=ff8377c33296 files=245 long_units_base=2249 long_units_head=2249
+heatpump-optimizer-card.js read line=484: long_units 141 -> 142; planted_listed=True; cli_rc=1 :: comment_ratchet: FAIL
+    RESULT base=ff8377c33296 files=245 long_units_base=2249 long_units_head=2250
+    REFUSE custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: long units 141 -> 142; new: "planted word word word word word word word word word wo
+    REFUSE scope total: long units 2249 -> 2250

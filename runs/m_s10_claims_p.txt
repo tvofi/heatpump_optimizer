@@ -1,0 +1,26 @@
+  ok    tools/plan/replan.py: module docstring: six pull-request slots -- cli_caps slots=6
+  ok    tools/plan/replan.py: module docstring: up to six started groups start at the instant -- slots=6
+  ok    tools/plan/replan.py: check_plan: six in flight, eight working -- slots=6 seats=8
+  ok    tools/plan/replan.py: LANES: a patch stamp after roughly five production groups -- stamp_every=5
+measured sizes {} -> /tmp/tmphdo712zz/x.json
+  FALSE tools/plan/replan.py: module docstring: --measure-ci is the one network path -- --measure-sizes reached size_durations.run 1 time(s), which calls gh=True
+  ok    tools/pr/ci_predict.py: JOB: gate.REQUIRED pins every value but `ledger` -- unpinned=[]
+  ok    tools/pr/ci_predict.py: module docstring: rc 1 when any red but `mutation`'s -- is_red(mutation, NO NULL CONTROL)=False
+  FALSE tools/pr/ci_predict.py: module docstring: two more arms run CI's own command -- names 4: ['REF PRIVACY', 'WIRING', 'AGREEMENT', 'GRADER']
+  FALSE tools/pr/ci_predict.py: module docstring: nothing here runs a test, but for AGREEMENT and four opt-in arms -- default arm `mutants` started 4 --self-test run(s)
+  ok    tests/gate_lock.py: _read_priority: 0 for anything outside 0..PRIORITY_MAX -- _read_priority('9')=0
+  ok    tests/guard_pins.py: _slot_lines if slot["place"] != place is topology.py line 766 -- line 1191: 'if slot["place"] != place:'; the code is at 1191
+  ok    tests/guard_pins.py: _slot_lines's manual-setpoint arm is topology.py line 769 -- _slot_lines spans 1187-1199
+  ok    tests/guard_pins.py: render_text_summary if setup["two_zone"] is topology.py line 812 -- line 1251: 'house = [t("House: two zones" if setup["two_zone"]'; the code is at 1251
+  ok    tests/guard_pins.py: render_text_summary if valve: is topology.py line 833 -- line 1277: 'if valve:'; the code is at 1277
+  ok    tests/guard_pins.py: render_text_summary if gap_lines is topology.py line 873 -- line 1320: 'if gap_lines:'; the code is at 1320
+  ok    tests/guard_pins.py: outdoor_cop_miss_sek if cop_true <= 0.0 or cop_guess <= 0.0 is topology.py line 915 -- line 1362: 'if cop_true <= 0.0 or cop_guess <= 0.0:'; the code is at 1362
+  ok    tests/guard_pins.py: suggest_house_power_entity if not entity_id is topology.py line 1037 -- line 1484: 'if not entity_id:'; the code is at 1484
+  FALSE tests/guard_pins.py: _mpo_dhw_floor_level: dhw_planner.py calls the floor an infeasibility -- 'infeasib' occurs 0 time(s) there
+RESULT false_replan.py=1 statements of 5
+RESULT false_ci_predict.py=2 statements of 4
+RESULT false_gate_lock.py=0 statements of 1
+RESULT false_guard_pins.py=1 statements of 8
+RESULT thread_factor=1.000
+RESULT load1=10.89
+RESULT swapins=0

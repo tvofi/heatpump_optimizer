@@ -1,0 +1,25 @@
+FALSE tools/audit/carry_audit.py#46bb5aa976 2 contradicted: HTML comments dropped: the inner line of a multi-line comment is still read: ['- hidden finding\n-->']; elsewhere only LEAD heading/first words make a finding, but an owed-carry item is one too: ['Carry 1: not done in this pull request.']; round branch is read only with no --roster-ref
+FALSE tools/audit/carry_audit.py#e6dffe932c 875 contradicted: doc: never main's copy; sweep_ref gives origin/main when the round ref is absent
+FALSE tools/audit/carry_audit.py#fe54ae8ab3 883 contradicted: doc: a brief the first holds and a later lacks; group dropped gives ["ROSTER-DRIFT G1-A: a carry on a is missing on b: 'c1'"]
+FALSE tools/audit/carry_audit.py#855918eb49 914 contradicted: doc: with roster_lib.py alone; the fixture copies ['roster_lib.py', 'topic_grammar.py']
+FALSE tools/audit/carry_audit.py#2565f8c976 972 contradicted: doc names `own.py`; no such file in the tree
+FALSE tools/audit/carry_audit.py#1d052ca7fa 115 contradicted: a line frictionEntries opens an entry on ('*.py: unclear: leaks') opens 0 extra item here, not 1
+FALSE tools/audit/carry_audit.py#b688360ed6 152 contradicted: NONBLOCK flags a verdict item wherever it says so, yet a merge verdict's ## Summary item is not flagged
+FALSE tools/audit/carry_audit.py#563c4d46d2 160 contradicted: item under note heading 'Open residuals' of merge a verdict is no note; item under note heading 'Residuals' of blocked verdict is no note
+FALSE tools/audit/carry_audit.py#9aba63ea19 222 contradicted: doc_claims fence readers have no ~~~: ['if line.startswith("```"):', '_FENCE = re.compile(r"^```([^\\n]*)\\n(.*?)^```", re.M | re.S)', '_MERMAID_FENCE = re.compile(r"^```mermaid\\n(.*?)^```", re.M | re.S)']
+FALSE tools/audit/carry_audit.py#c9967539d2 1554 contradicted: doc: never a crash; a planted refusal crashes the self-test: AttributeError: 'NoneType' object has no attribute 'check'
+FALSE tools/audit/carry_audit.py#2818f5cf00 1938 contradicted: doc: the carve-out frees the check's own clause; under ## Findings items() gives ['non-blocking']
+RESULT tools/audit/carry_audit.py units=152 false=11 C3=2 C4=0 C5=10
+RESULT units=152 units
+RESULT claims=135 units
+RESULT true=124 units
+RESULT false=11 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=2 units
+RESULT C4=0 units
+RESULT C5=10 units
+RESULT dismissed=8 units
+RESULT thread_factor=1.001
+RESULT load1=7.53
+RESULT swapins=0

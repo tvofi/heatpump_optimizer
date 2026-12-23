@@ -1,0 +1,36 @@
+RESULT units[tests/entities.py]=2058 units
+RESULT c2_flagged[tests/entities.py]=71 units
+RESULT c2_gone[tests/entities.py]=16 units
+   gone line 20227 tests/entities.py#d24848f472 path:resource_r5.py name:resource_r5
+   gone line 223 tests/entities.py#5a9b3cb136 name:_optimization_running
+   gone line 1927 tests/entities.py#a532bf50ab path:tools/audit/w5-partition/coverage_tree.sh
+   gone line 20206 tests/entities.py#64db96ee65 path:dev/audit/rounds/round5/D3/resource_r5.py
+   gone line 20404 tests/entities.py#bb90e480be path:docs/HANDOVER.md
+   gone line 20493 tests/entities.py#4619f978a1 path:docs/HANDOVER.md
+   gone line 20517 tests/entities.py#04fa801df2 path:tools/audit/briefs/fixer.md
+   gone line 23191 tests/entities.py#12cbcc8e12 path:tools/audit/preflight.sh
+   gone line 25810 tests/entities.py#72f83a5609 path:docs/HANDOVER.md
+   gone line 38326 tests/entities.py#8617c07705 path:.claude/workflows/cfr_exclusions.json
+   gone line 39107 tests/entities.py#f27fec92a9 path:disposition.py
+   gone line 39131 tests/entities.py#a4c65e850a path:dev/audit/rounds/round5/D11/ruleset.py
+   gone line 39244 tests/entities.py#27edbe6319 path:dev/programme/carries/carry-201.json name:_GOV_JOBS
+   gone line 43730 tests/entities.py#bbfde7788c path:measure/rev/c1_consumers.sh
+   gone line 46673 tests/entities.py#5fc98ed67a path:tools/audit/briefs/judge.md path:.claude/workflows/check-wave-script.mjs
+   gone line 49992 tests/entities.py#ac900ccf51 path:dev/audit/harnesses/r11_confounded_learner_census.py
+RESULT c5_over40[tests/entities.py]=162 units
+RESULT units[tests/nightly_ha.py]=156 units
+RESULT c2_flagged[tests/nightly_ha.py]=7 units
+RESULT c2_gone[tests/nightly_ha.py]=1 units
+   gone line 3298 tests/nightly_ha.py#d02b7a1649 name:_publish_ecl110
+RESULT c5_over40[tests/nightly_ha.py]=7 units
+RESULT units[tests/plant_cells.py]=3 units
+RESULT c2_flagged[tests/plant_cells.py]=0 units
+RESULT c2_gone[tests/plant_cells.py]=0 units
+RESULT c5_over40[tests/plant_cells.py]=0 units
+RESULT units[tests/plants.py]=82 units
+RESULT c2_flagged[tests/plants.py]=0 units
+RESULT c2_gone[tests/plants.py]=0 units
+RESULT c5_over40[tests/plants.py]=2 units
+RESULT thread_factor=1.000
+RESULT load1=9.18
+RESULT swapins=0 count (since boot)

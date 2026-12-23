@@ -1,0 +1,18 @@
+false	custom_components/heatpump_optimizer/scenario_offer.py#f90f6b85ce	260	The issue is raised only when no entry has scenario savings enabled: any opted-in entry returns early (scenario_offer.py:265-268), the opposite of 'installed and opt-in'.
+RESULT false_units_scenario_offer.py=1 units   (units=25 unrowed=0 no_claim=0 executed=25 true=24 false=1 stale=0 unverifiable=0 c3=5 c4=0 c5=1 check_failed=0 null_true=0)
+RESULT units=25 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=25 units
+RESULT true=24 units
+RESULT false=1 units
+RESULT stale=0 units
+RESULT unverifiable=0 units
+RESULT c3=5 units
+RESULT c4=0 units
+RESULT c5=1 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.465
+RESULT load1=7.66
+RESULT swapins=0

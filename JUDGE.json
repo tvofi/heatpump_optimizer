@@ -1,0 +1,2145 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D5"
+ ],
+ "job": "judge-d5d6-late-c",
+ "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "main": "6f5190171170a8d1baa83fdc7af25b21aa07b300",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "verify": {
+   "D5": "a510ecf21a4c941ec2997dc2afcfb7b52622ea5f"
+  },
+  "gaps": "743b33fa1c05355412c31b0fedde20507d366e67",
+  "find": {
+   "D5-s4": "cbc87edc0ea914b166d3b138800727e767cbffd0",
+   "D5-s5": "f0ddad709e5a7a98444c003e6730ea79915e6248",
+   "D5-s6": "5cac13be1a9a6032d3fade58a370b6e641981cd7",
+   "D5-s7": "2fe2ef34615d36415fee3d01ecccf9c921beeef6",
+   "D5-s8": "a08ad8e37e415ba1b59ab53a6e8d93d12bdaf57f",
+   "D5-s9": "3aff3dedecd20a1b212e279b2542812369d32dbd",
+   "D5-s10": "72a2825e421b4ffae7fc3807116ac0f051f53b73"
+  },
+  "earlier_D5_finders": [
+   "e6a862256505b637b8837bab668dcb94fd8e901d",
+   "2c695b3fa8179af3fab6a79a805b33d7aad1ee06",
+   "3d4f11e213281cd5197e25fdfdc1546239d2ccc3"
+  ]
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 42,
+  "weakened": 20,
+  "duplicate": 4,
+  "void": 1,
+  "refuted": 0,
+  "unreproduced": 0,
+  "fixed_at_main": 2,
+  "register_rows": 60
+ },
+ "method": {
+  "trees": "each finder harness ran in its own tree at the baseline and at main, plain and under its own perturbation",
+  "counts_only": "every number is a count; the box was oversubscribed (load1 up to 14) and nothing was timed",
+  "units": "every unit the verifier did not confirm in a C1 or C2 finding was read against the tree and ruled here; units both the finder and the verifier found false were not re-read one by one, except for 20 of D5-s9-01, drawn at random and read against both seats' recorded checks",
+  "duplicates": "unit ids of the late ledgers were compared with those of the early D5 finders (D5-k1 to D5-k3), then traced to the issue; long-sentence units were matched by file",
+  "text_describes": "added on the orchestrator's note: the behaviour and files each standing text describes; condensed from the finders' ledgers"
+ },
+ "not_done": [
+  "D5-s9: the harness counts hand-ruled ledger rows, so any edit to a counted comment moves it. Those three rulings rest on the verifier's executed checks and on my reading.",
+  "D5-s9 harnesses are valid at the baseline only: their line anchors shift at main. There I checked that the counted comments still stand unchanged.",
+  "The behaviour candidates of the verifier (`leads`) were not judged.",
+  "Destinations are proposals; the plan owns the groups."
+ ],
+ "findings": {
+  "D5-s4-01": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "The one unit is upheld: it says the model hard-wires the draw so the tank can only cool; that holds only without a valve. The verifier read it as motivation text.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "draw equals pump output on the unvalved path; with throttling valve modes the model draws by temperature via emitter_delivery",
+    "files": [
+     "mixing_valve.py",
+     "thermal_model.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "duplicate",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 1,
+   "new": 0,
+   "filed_in": {
+    "4387": "the same unit (narrative.py line 262)"
+   },
+   "reason": "Same comment unit as D5-k1-17 in #4387.",
+   "duplicate_of": [
+    4387
+   ],
+   "carry": "Carry: #4387",
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "duplicate-of #4387; judge: 1 upheld, 1 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 3,
+   "already_filed": 0,
+   "new": 3,
+   "filed_in": {},
+   "reason": "Upheld in full. Restored: the docstring says the coordinator and __init__ call async_restore; neither file holds that name.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "off-restore entry points, consumer disarm and writer registry, and None arming for unreadable write_unread baselines",
+    "files": [
+     "off_restore.py",
+     "coordinator.py",
+     "__init__.py",
+     "circulation.py",
+     "number_restore.py"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "verified(low); judge: 3 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-04": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 35,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "35 -> 34 under its perturbation",
+   "upheld": 30,
+   "already_filed": 1,
+   "new": 29,
+   "filed_in": {
+    "4387": "line 2826"
+   },
+   "reason": "Upheld 30 of 35. Restored to the verifier's 28: line 2489 (the space plan is not an LP) and line 3535 (exp(-700) is 9.86e-305, not 0.0, and an uncapped exp would not raise).",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "optimizer objective terms, solve starts and runs, L-BFGS-B bounds, co-optimize hot-water re-plan, store caps, solar gains, pre-heat urgency, baseline cost",
+    "files": [
+     "optimizer.py",
+     "coordinator.py",
+     "dhw_planner.py",
+     "thermal_model.py"
+    ]
+   },
+   "at_main": "harness 35 -> 34",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 30 upheld, 1 already filed; harness 35 -> 34 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-05": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 7,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "7 -> 6 under its perturbation",
+   "upheld": 7,
+   "already_filed": 2,
+   "new": 5,
+   "filed_in": {
+    "4387": "lines 134 and 278"
+   },
+   "reason": "Upheld in full. Restored: line 840 says the keys are only on the setup-time payload; later publishes carry the marker too.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "payload TypedDict totality, advisor stub, ecl110 legacy builder, REASON_BLOCK, waiting_for values, sysid armed kinds, first-solve marker",
+    "files": [
+     "payload.py",
+     "heat_curve.py",
+     "learner_progress.py",
+     "sysid.py"
+    ]
+   },
+   "at_main": "harness 7 -> 6",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "verified(low); judge: 7 upheld, 2 already filed; harness 7 -> 6 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-06": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 4,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "4 -> 3 under its perturbation",
+   "upheld": 4,
+   "already_filed": 1,
+   "new": 3,
+   "filed_in": {
+    "4387": "line 285"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "pump mode reading and last-good capability, own_charge Heating plus DHW arbiter mode, space_heat capability, mode_source values",
+    "files": [
+     "pump_signals.py",
+     "pump_arbiter.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 4 -> 3",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 4 upheld, 1 already filed; harness 4 -> 3 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-08": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "duplicate",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 1,
+   "new": 0,
+   "filed_in": {
+    "4387": "the same unit (room_history.py line 264)"
+   },
+   "reason": "Same comment unit as D5-k1-27 in #4387.",
+   "duplicate_of": [
+    4387
+   ],
+   "carry": "Carry: #4387",
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "duplicate-of #4387; judge: 1 upheld, 1 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-09": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 1 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "async_flush on unload only with no stop listener; period counter advances per closed period, not per appended row",
+    "files": [
+     "room_record.py",
+     "__init__.py",
+     "room_history.py"
+    ]
+   },
+   "at_main": "harness 2 -> 1",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 2 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-10": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "scenario offer issue raised only when no entry opted in; early return when any entry has scenario savings enabled",
+    "files": [
+     "scenario_offer.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-11": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 9,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "9 -> 8 under its perturbation",
+   "upheld": 9,
+   "already_filed": 2,
+   "new": 7,
+   "filed_in": {
+    "4387": "lines 226 and 399"
+   },
+   "reason": "Upheld in full. Restored: line 336 says the two schemas have the same shape; restore_snapshot also takes a source.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "what-if and card override fields, config-entry writers, restore_snapshot source, thermal mass clamp floor, refusal message keys, hot-water canonicalisation placement",
+    "files": [
+     "services.py",
+     "coordinator.py",
+     "thermal_model.py",
+     "heatpump-optimizer-card.js"
+    ]
+   },
+   "at_main": "harness 13 -> 8",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "verified(low); judge: 9 upheld, 2 already filed; harness 9 -> 8 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-12": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The third unit (line 143) is a statement of intent about the rows that follow.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "setup slot groups and places, card slot taking, electric-heat and night-mode slot rows, published optional roles, FLAG_DOMAINS public reason",
+    "files": [
+     "setup_slots.py",
+     "topology.py",
+     "heatpump-optimizer-card.js",
+     "config_flow.py"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 2 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-13": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 6,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "6 -> 5 under its perturbation",
+   "upheld": 6,
+   "already_filed": 1,
+   "new": 5,
+   "filed_in": {
+    "4387": "the module docstring, line 1"
+   },
+   "reason": "Upheld in full. Restored: the module docstring, already upheld in #4387 for the dead name apply_cooling_rate.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "Store construction count, load prelude versus hand-rolled try/except, lead None instants, DOMAINS table enforcement, hourly_profile seeding, from_dict accumulator resets",
+    "files": [
+     "store.py",
+     "coordinator.py",
+     "boost.py",
+     "dhw_learning.py",
+     "room_record.py",
+     "slab_keep.py"
+    ]
+   },
+   "at_main": "harness 7 -> 5",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "verified(low); judge: 6 upheld, 1 already filed; harness 6 -> 5 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-14": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 26,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "26 -> 25 under its perturbation",
+   "upheld": 25,
+   "already_filed": 3,
+   "new": 22,
+   "filed_in": {
+    "4387": "lines 431, 1833 and 2330"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "sysid heat paths into slab and two-zone radiator share, arm kinds, cycle and sweep protocol, UA adoption bounds, blend and confidence, fit columns, fallback refusals",
+    "files": [
+     "sysid.py",
+     "thermal_model.py",
+     "const.py",
+     "config_flow.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 26 -> 25",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 25 upheld, 3 already filed; harness 26 -> 25 under its perturbation; votes: D5 verifier: weaken (low)",
+   "overlaps": "D6-s11-10 (round 12 D6 late): its rows sweep_held_count and sweep_unit_minutes are the text side of this entry's behaviour candidate, a sweep that skips levels at an update interval of 60 minutes or more. The D6 harness is the better one for that behaviour; the 25 comment units are only here, so thi"
+  },
+  "D5-s4-15": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 25,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "25 -> 24 under its perturbation",
+   "upheld": 24,
+   "already_filed": 1,
+   "new": 23,
+   "filed_in": {
+    "4387": "line 2054"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "thermal model rain multiplier, compressor modulation keys, flow setpoint drive, measured inlet ladder, learner readers, steam pressure, savings baseline, parameter snapshots, DHW lead cap, store conductance",
+    "files": [
+     "thermal_model.py",
+     "coordinator.py",
+     "optimizer.py",
+     "dhw_planner.py"
+    ]
+   },
+   "at_main": "harness 26 -> 24",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 24 upheld, 1 already filed; harness 25 -> 24 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-16": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 9,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "9 -> 8 under its perturbation",
+   "upheld": 9,
+   "already_filed": 0,
+   "new": 9,
+   "filed_in": {},
+   "reason": "Upheld in full. Restored: line 1532 calls 12 h two maximum sample intervals of the learner with a 0.25 h interval; that learner's maximum is 1.5 h (const.py, HOUSE_LOSS_MAX_SAMPLE_HOURS).",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "topology describe_setup slot filtering, sensor gap ranking, translations, editor nearest layout, slab_shunt chain, DHW cooling fit, learner sample intervals, advisor spread fields",
+    "files": [
+     "topology.py",
+     "setup_slots.py",
+     "heatpump-optimizer-card.js",
+     "const.py",
+     "thermal_model.py",
+     "dhw_learning.py"
+    ]
+   },
+   "at_main": "harness 10 -> 8",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "verified(low); judge: 9 upheld, 0 already filed; harness 9 -> 8 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-17": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 3,
+   "already_filed": 0,
+   "new": 3,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "valve store outlet ceiling when offset below 0.5, two-zone delivery via two_zone_uas, charge offset prior with no evidence",
+    "files": [
+     "valve_store.py",
+     "thermal_model.py",
+     "flow_lift.py"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 3 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s4-18": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 82,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "82 -> 81 under its perturbation",
+   "upheld": 75,
+   "already_filed": 13,
+   "new": 62,
+   "filed_in": {
+    "4387": "13 units (D5-k1-7)"
+   },
+   "reason": "Upheld 75 of 82. Restored to the verifier's 73: line 6415 (SETUP_MAX_Y is read only inside the drawing) and line 12523 (the recorded past is put on the plan's grid first, as the comment at line 12477 says). By the verifier, 67 of its 73 still hold at main.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "card strings, mode and sensor values, simulate triggers, chart series, fonts, animations, layout editor ports and hit targets, axes, gridlines, chunk fetch and prune, currency, legend chips",
+    "files": [
+     "heatpump-optimizer-card.js",
+     "pump_mode.py",
+     "pump_arbiter.py"
+    ]
+   },
+   "at_main": "harness 76 -> 77",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 75 upheld, 13 already filed; harness 82 -> 81 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-19": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 8,
+   "reproduced": true,
+   "ruling": "void",
+   "register_verdict": "unreproduced",
+   "harness": "8 -> 8 (stated 8 -> 7)",
+   "reason": "Void: its own perturbation leaves the count at 8, not the stated 7. The flag also splits sentences at semicolons and capitalises 'tests/card.mjs', which adds a dead name as it repairs one. With only the name repaired I read 8 -> 7. Of the eight units, five (DESIGN.md) and payload.py line 876 are in #4387, payload.py line 592 is in D5-s4-05, and store.py line 618 (DhwLegionella.async_load) is unfiled.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "symbols and documents cited by comments: payload classes and builder, store constructions, sysid kinds, card strings; design document on an archived ref",
+    "files": [
+     "payload.py",
+     "store.py",
+     "heatpump-optimizer-card.js",
+     "heat_curve.py",
+     "sysid.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 8 -> 8",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "unreproduced(low); judge: 8 dead names, unchanged under the perturbation; harness 8 -> 8 (stated 8 -> 7); votes: D5 verifier: weaken (low)"
+  },
+  "D5-s4-20": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-comment-style",
+   "finder_number": 347,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "347 -> 311 under its perturbation",
+   "upheld": 341,
+   "already_filed": 184,
+   "new": 157,
+   "filed_in": {
+    "4387": "the card, sysid.py, store.py and services.py",
+    "4389": "valve_store.py"
+   },
+   "reason": "341 of 347 are real single sentences over 40 words. New: 157 units, in optimizer.py (66), thermal_model.py (57) and eight smaller files.",
+   "carry": "Carry: R12-TEXT-comments-production",
+   "text_describes": {
+    "behaviour": "sentence length only; no behaviour described",
+    "files": [
+     "mixing_valve.py",
+     "narrative.py",
+     "off_restore.py",
+     "optimizer.py",
+     "payload.py",
+     "pump_signals.py",
+     "room_history.py",
+     "services.py"
+    ]
+   },
+   "at_main": "harness 347 -> 311",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 341 upheld, 184 already filed; harness 347 -> 311 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s5-01": {
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 0 under its perturbation",
+   "upheld": 10,
+   "already_filed": 0,
+   "new": 10,
+   "filed_in": {},
+   "reason": "10 of 11 units, and the tool fault behind them: a fix whose new line has the same length as the old draws no LINE_REVERT, so a run prints nothing and exits 0. My end-to-end run at main: 5 of 5 same-length cases draw none, 2 of 2 other cases draw it.",
+   "carry": "Carry: R12-GOV-selftest-seat",
+   "carry_why": "the plan draft lists mutant_run.py in no group; this one owns blind self-checks",
+   "text_describes": {
+    "behaviour": "mutant_run red NULL output, elif and float mutation rules, LINE_REVERT draw rules, rename handling, kill round count, signal return codes, timeout overlay, file and line set rules",
+    "files": [
+     "mutant_run.py"
+    ]
+   },
+   "at_main": "harness 2 -> 0",
+   "votes": "D5 verifier: verify (medium)",
+   "verdict_line": "verified(medium); judge: 10 upheld, 0 already filed; harness 2 -> 0 under its perturbation; votes: D5 verifier: verify (medium)"
+  },
+  "D5-s5-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "2 -> 0 under its perturbation",
+   "upheld": 16,
+   "already_filed": 2,
+   "new": 14,
+   "filed_in": {
+    "4390": "lines 2 and 1283"
+   },
+   "reason": "16 of 20 units.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "bus dispatch nonce and orphans gh call, watch output, merge verdict heads, delivery row and open_pr name spellings, append_commit tip reads, mkc and mkd trees, pull request arms",
+    "files": [
+     "bus.sh",
+     "delivery_row.sh",
+     "open_pr.sh",
+     "app_comment.sh",
+     "cloud_relay.sh"
+    ]
+   },
+   "at_main": "harness 2 -> 0",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 16 upheld, 2 already filed; harness 2 -> 0 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s5-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 4,
+   "already_filed": 0,
+   "new": 4,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "p2_fact_twice --control stale plant anchor, --perturb counts for F02 to F04 and F13, HOUSE_ONLY and ZONE_ONLY keys, InputReader call in coordinator",
+    "files": [
+     "p2_fact_twice.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 4 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-04": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 1 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "Real at the baseline. At main both modes run (rc 0).",
+   "carry": "Carry: dismissed: fixed at main by R12-INSTR-CLASS-BARRIERS",
+   "fixed_at_main": true,
+   "at_main": "harness 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 2 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-05": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "2 of 3 units; the third says 'fixed point' and the next line names the wrapper levels it covers.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "p11 number_reading None guard for unavailable or non-numeric states, and the three-pass writer check",
+    "files": [
+     "p11_write_record.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 2 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s5-06": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_uncleared_issue restart_gated marking: persistent-issue limit, folded SetpointNotices ids, clears through a local name not marked",
+    "files": [
+     "n_uncleared_issue.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-07": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "One unit, three keys it documents and never matches.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_silent_zero family C1 matching of n_ keys, and D2 flagging of get-or-empty patterns under tools",
+    "files": [
+     "n_silent_zero.py"
+    ]
+   },
+   "at_main": "harness 3 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 3 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-08": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_swallowed_failure helper lookup covers only same-file helpers, not package helpers",
+    "files": [
+     "n_swallowed_failure.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-09": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "p1_nonfinite_input window comparison flag rule and dyn-timedelta seam rule for bare names from get or subscript",
+    "files": [
+     "p1_nonfinite_input.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-10": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 12,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "12 -> 11 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "Real at the baseline (12 keys missing). At main all 12 are in the table.",
+   "carry": "Carry: dismissed: fixed at main by R12-INSTR-CLASS-BARRIERS",
+   "fixed_at_main": true,
+   "at_main": "harness 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 12 -> 11 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-11": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "One unit, three wrong figures.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_leaf_imports_solver header module counts, leaf seam list and store import counts at named commits",
+    "files": [
+     "n_leaf_imports_solver.py",
+     "store.py"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-12": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "2 of 3 units.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_finally_return hooked nightly check, runtime result keys, CLEAN finally count, R9 seam arms running a synthetic coroutine",
+    "files": [
+     "n_finally_return.py",
+     "nightly_ha.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 2 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s5-13": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "n_solve_recompute name-only call matching that lists a solar-client refresh in coordinator as a planner solve; executor argument branch",
+    "files": [
+     "n_solve_recompute.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-14": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "action cut per solve: arbiter one-minute step tick calls _cut_action again at each plan step where step_gate holds",
+    "files": [
+     "n_stale_step_actuation.py",
+     "pump_arbiter.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "harness 2 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 2 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s5-15": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-comment-style",
+   "finder_number": 38,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "38 -> 10 under its perturbation",
+   "upheld": 38,
+   "already_filed": 32,
+   "new": 6,
+   "filed_in": {
+    "4397": "bus.sh, mutant_run.py and nightly_ha_local.sh"
+   },
+   "reason": "The count reproduces; 32 of the 38 units are in files #4397 already covers. New: 6 units under tools/audit/classes/. The verifier lists one more there, n_stale_step_actuation.py.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "sentence length only; no behaviour described",
+    "files": [
+     "n_dropped_refresh.py",
+     "n_finally_return.py",
+     "n_leaf_imports_solver.py",
+     "n_mode_coupled_write.py",
+     "n_step_grid.py",
+     "n_swallowed_failure.py",
+     "bus.sh",
+     "mutant_run.py"
+    ]
+   },
+   "at_main": "harness 40 -> 12",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "weakened(low); judge: 38 upheld, 32 already filed; harness 38 -> 10 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-01": {
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "Re-run as a real git merge at the baseline and at main: with the driver the merge exits 1 with two conflict markers, exactly as without it; with a final newline it exits 0 and keeps both entries.",
+   "carry": "Carry: R12-GOV-record-contracts",
+   "carry_why": "the plan draft lists ledger_merge.py in no group; this one already changes fold_ledger.py, which writes the file",
+   "text_describes": {
+    "behaviour": "ledger merge driver refuses the committed bugclass register lacking a trailing newline; budget cap, key rename, one-sided closures and gitattributes routing rules",
+    "files": [
+     "ledger_merge.py",
+     "fold_ledger.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (medium)",
+   "verdict_line": "verified(medium); judge: 1 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (medium)"
+  },
+  "D5-s6-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 6,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "6 -> 1 under its perturbation",
+   "upheld": 6,
+   "already_filed": 0,
+   "new": 6,
+   "filed_in": {},
+   "reason": "One of the six sentences is printed on the published plan page. It shares comments with D5-s6-05 and D5-s6-06; not merged, since their perturbations do not move this count.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "plan page and phases layout: phases placed above or below swimlanes, -pr suffix handling, done and carries-open rendering, alert thresholds, closed predicate, waiting_on acceptance",
+    "files": [
+     "plan_page.py",
+     "plan_phases.py"
+    ]
+   },
+   "at_main": "harness 6 -> 1",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 6 upheld, 0 already filed; harness 6 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 11,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "11 -> 10 under its perturbation",
+   "upheld": 11,
+   "already_filed": 0,
+   "new": 11,
+   "filed_in": {},
+   "reason": "Upheld in full. Restored: line 914 says the fixture copies roster_lib.py alone; it copies topic_grammar.py too.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "carry audit parsing: HTML comments, owed-carry items, sweep_ref origin/main, per-group brief holds, roster_lib fixture, frictionEntries opens, NONBLOCK verdict items, fence readers, planted refusal crash",
+    "files": [
+     "carry_audit.py",
+     "roster_lib.py"
+    ]
+   },
+   "at_main": "harness 11 -> 10",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 11 upheld, 0 already filed; harness 11 -> 10 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-04": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 5,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "5 -> 4 under its perturbation",
+   "upheld": 5,
+   "already_filed": 0,
+   "new": 5,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "check_scopes key printed as level, mode=files rest computation, main printing p3_input rather than open_cards_report, refusal arms judged by return value",
+    "files": [
+     "check_scopes.py"
+    ]
+   },
+   "at_main": "harness 5 -> 4",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 5 upheld, 0 already filed; harness 5 -> 4 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-05": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 8,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "8 -> 7 under its perturbation",
+   "upheld": 8,
+   "already_filed": 0,
+   "new": 8,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "plan page '-pr' suffix stripping, swimlane section order, git fetch network use, alert thresholds, closed predicate, done rendering of held groups",
+    "files": [
+     "plan_page.py"
+    ]
+   },
+   "at_main": "harness 8 -> 7",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 8 upheld, 0 already filed; harness 8 -> 7 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-06": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 4,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "4 -> 3 under its perturbation",
+   "upheld": 4,
+   "already_filed": 0,
+   "new": 4,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "plan phases drawn under group lanes, bar cut at right end, items under waiting and not-started phases, fix-waves row with and without axis",
+    "files": [
+     "plan_phases.py",
+     "plan_page.py"
+    ]
+   },
+   "at_main": "harness 4 -> 3",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 4 upheld, 0 already filed; harness 4 -> 3 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s6-07": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 17,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "17 -> 16 under its perturbation",
+   "upheld": 15,
+   "already_filed": 4,
+   "new": 11,
+   "filed_in": {
+    "4390": "lines 2, 82, 114 and 815"
+   },
+   "reason": "15 of 17 units.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "roster_lib is_open and DONE_STAGES, carry-closed stage tuples, after-edge closure, disposition derivation, size pricing, replan tiers, owner-only gate coverage, note callers",
+    "files": [
+     "roster_lib.py",
+     "group_costs.py",
+     "ci_priority.py",
+     "ci_pause.py",
+     "cancel_superseded.py",
+     "outside_intake.py"
+    ]
+   },
+   "at_main": "harness 17 -> 16",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 15 upheld, 4 already filed; harness 17 -> 16 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s6-08": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "2 -> 1 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "1 of 2 units: durations.json is classed as a fixture and replan.py reads it live.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "shards script count clamp and durations.json classed as fixture while replan reads it as live input",
+    "files": [
+     "shards.py",
+     "replan.py"
+    ]
+   },
+   "at_main": "harness 2 -> 1",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 1 upheld, 0 already filed; harness 2 -> 1 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s6-09": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 6,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "6 -> 5 under its perturbation",
+   "upheld": 6,
+   "already_filed": 0,
+   "new": 6,
+   "filed_in": {},
+   "reason": "Upheld in full. Restored: line 670 says every count differs; dead_methods is equal on both sides, and the finder's perturbation turns on that unit.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "ledger_merge real register merge of _rca appends, budget cap comparison, key renames, closures_recorded conflict counting, gitattributes routing",
+    "files": [
+     "ledger_merge.py"
+    ]
+   },
+   "at_main": "harness 6 -> 5",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 6 upheld, 0 already filed; harness 6 -> 5 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s7-01": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 20,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "20 -> 19 under its perturbation",
+   "upheld": 18,
+   "already_filed": 5,
+   "new": 13,
+   "filed_in": {
+    "4393": "5 units (D5-k1-34)"
+   },
+   "reason": "18 of 20 facts, in 13 units. Not upheld: the 300 L tank (true of the fixture there) and the RCA script name. The filed figure counts units, not facts.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "features test values: FREQ_MAX_KW_PER_HZ, default hot-water tank size, climate async_set_temperature line, planner method locations, partition path, and production return values",
+    "files": [
+     "features.py",
+     "dhw_planner.py",
+     "climate.py",
+     "thermal_model.py",
+     "optimizer.py",
+     "partition.py"
+    ]
+   },
+   "at_main": "harness 20 -> 19",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 18 upheld, 5 already filed; harness 20 -> 19 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s7-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-comment-style",
+   "finder_number": 169,
+   "reproduced": true,
+   "ruling": "duplicate",
+   "harness": "169 -> 0 under its perturbation",
+   "upheld": 169,
+   "already_filed": 169,
+   "new": 0,
+   "filed_in": {
+    "4393": "the whole file (D5-k1-34)"
+   },
+   "reason": "#4393 already counts 448 such units over the whole file, with the same 40-word bound.",
+   "duplicate_of": [
+    4393
+   ],
+   "carry": "Carry: #4393",
+   "at_main": "harness 169 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "duplicate-of #4393; judge: 169 upheld, 169 already filed; harness 169 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-01": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 27,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "27 -> 26 under its perturbation",
+   "upheld": 24,
+   "already_filed": 0,
+   "new": 24,
+   "filed_in": {},
+   "reason": "24 of 27 units. The other three describe the defect a check guards, or its fixture.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "card.mjs comments naming WhatIf methods, lanes menu, SetupPage, Legend, axis placement, currency order, smoothLine past, outdoor box, env_drift claim judging, moves_card_claimable, ACTS count",
+    "files": [
+     "card.mjs",
+     "env_drift.py",
+     "card_browser.mjs"
+    ]
+   },
+   "at_main": "harness 27 -> 26",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 24 upheld, 0 already filed; harness 27 -> 26 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s8-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 18,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "18 -> 17 under its perturbation",
+   "upheld": 18,
+   "already_filed": 3,
+   "new": 15,
+   "filed_in": {
+    "4393": "lines 175, 1007 and 1118"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "closure.py comments on closure recordings, coverage_tree script, gate workflow jobs, entities.py checks, seven-part dev/audit prefix, push range base, light prelude push",
+    "files": [
+     "closure.py",
+     "entities.py",
+     "prelude.py",
+     "gate_lock.py",
+     "ci_predict.py"
+    ]
+   },
+   "at_main": "harness 18 -> 17",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 18 upheld, 3 already filed; harness 18 -> 17 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 13,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "13 -> 12 under its perturbation",
+   "upheld": 13,
+   "already_filed": 7,
+   "new": 6,
+   "filed_in": {
+    "4393": "7 units (D5-k2-9, D5-k2-10)"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "config_flow_steps counts of option pages and menus, FIRST_SCREEN keys and USER_SENSORS switch, transient allowance, HA floor, _field_marker rows, async_show_form wrap",
+    "files": [
+     "config_flow_steps.py"
+    ]
+   },
+   "at_main": "harness 13 -> 12",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 13 upheld, 7 already filed; harness 13 -> 12 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-04": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 8,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "8 -> 7 under its perturbation",
+   "upheld": 8,
+   "already_filed": 1,
+   "new": 7,
+   "filed_in": {
+    "4393": "the module docstring"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "doc_claims shape list, docs filter, inputs.py homeassistant imports, census counts, pages.yml copy loop, harness sys.path anchor, shipped string files",
+    "files": [
+     "doc_claims.py",
+     "inputs.py",
+     "harness.py",
+     "pages.yml"
+    ]
+   },
+   "at_main": "harness 8 -> 7",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 8 upheld, 1 already filed; harness 8 -> 7 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-05": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 8,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "8 -> 7 under its perturbation",
+   "upheld": 7,
+   "already_filed": 3,
+   "new": 4,
+   "filed_in": {
+    "4394": "lines 2931, 4088 and 4480"
+   },
+   "reason": "7 of 8 units. Restored: line 4088 gives 197 of 232 kills as current; #4394 already upholds it.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "mutation_table --all origin/main run, survivor triage directory, failing_count return, mutant totals, --scope full dropping drivers, closures recordings, inventory size",
+    "files": [
+     "mutation_table.py"
+    ]
+   },
+   "at_main": "harness 8 -> 7",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 7 upheld, 3 already filed; harness 8 -> 7 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s8-06": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 6,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "6 -> 5 under its perturbation",
+   "upheld": 5,
+   "already_filed": 2,
+   "new": 3,
+   "filed_in": {
+    "4394": "lines 573 and 831"
+   },
+   "reason": "5 of 6 units.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "run.sh sample function name, closures recordings, workflow job names, coverage_tree script, docs directory cleanup, guard_pins mutant pins",
+    "files": [
+     "run.sh",
+     "guard_pins.py"
+    ]
+   },
+   "at_main": "harness 6 -> 5",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 5 upheld, 2 already filed; harness 6 -> 5 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s8-07": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 3,
+   "already_filed": 0,
+   "new": 3,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "derive_closures arch_score smoke run, workflow --cases flag, scoped job single --scripts-from lane",
+    "files": [
+     "derive_closures.sh",
+     "arch_score.py"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 3 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-08": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 3,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "3 -> 2 under its perturbation",
+   "upheld": 3,
+   "already_filed": 0,
+   "new": 3,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "card_browser REQUIRED list size and card.dialog.page selector",
+    "files": [
+     "card_browser.mjs"
+    ]
+   },
+   "at_main": "harness 3 -> 2",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 3 upheld, 0 already filed; harness 3 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-09": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 1 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "assistant refused-key set with no cooling key, and extra_never list holding no cooling, holiday or money key",
+    "files": [
+     "assistant.py"
+    ]
+   },
+   "at_main": "harness 2 -> 1",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 2 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s8-10": {
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "finder_number": 334,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "334 -> 0 under its perturbation",
+   "upheld": 334,
+   "already_filed": 0,
+   "new": 334,
+   "filed_in": {},
+   "reason": "text_ledger.py lists none of 334 of the 3122 comments in card.mjs, because a quote inside a regex literal opens a string that is not there. By position the verifier counts 354. A 60-word comment planted at a skipped line of card.mjs, and of the shipped card, passes comment_ratchet at main; at a read line it is refused. Near #4551 (same function, wrong line numbers) but not a duplicate: with that defect repaired the count stays 334.",
+   "carry": "Carry: R12-GOV-ci-hazards",
+   "carry_why": "holds #4551, in the same function",
+   "text_describes": {
+    "behaviour": "text_ledger C-like comment scan with no regex-literal state, D5 list omitting card.mjs comment units, unrowed check and comment_ratchet long_units",
+    "files": [
+     "text_ledger.py",
+     "card.mjs",
+     "comment_ratchet.py"
+    ]
+   },
+   "at_main": "harness 336 -> 0",
+   "votes": "D5 verifier: verify (medium)",
+   "verdict_line": "verified(medium); judge: 334 upheld, 0 already filed; harness 334 -> 0 under its perturbation; votes: D5 verifier: verify (medium)"
+  },
+  "D5-s8-11": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-comment-style",
+   "finder_number": 227,
+   "reproduced": true,
+   "ruling": "duplicate",
+   "harness": "227 -> 226 under its perturbation",
+   "upheld": 227,
+   "already_filed": 227,
+   "new": 0,
+   "filed_in": {
+    "4397": "closure.py, config_flow_steps.py, doc_claims.py and derive_closures.sh",
+    "4394": "mutation_table.py and run.sh"
+   },
+   "reason": "All six files are already listed for the same 40-word bound.",
+   "duplicate_of": [
+    4394,
+    4397
+   ],
+   "carry": "Carry: #4394 Carry: #4397",
+   "at_main": "harness 227 -> 226",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "duplicate-of #4394, #4397; judge: 227 upheld, 227 already filed; harness 227 -> 226 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s9-01": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 143,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "143 -> 142 under its perturbation",
+   "upheld": 132,
+   "already_filed": 30,
+   "new": 102,
+   "filed_in": {
+    "4394": "30 units (D5-k3-123, D5-k3-178)"
+   },
+   "reason": "132 of 143 units. Restored to the verifier's 122: lines 742, 1781, 4527, 16548, 31782, 33541, 38395 and 40080, each contradicted by the tree as written, and lines 15540 and 15978, which #4394 already upholds.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "entities checks on disposition refusal, gate lock slot reclamation, docs HANDOVER path, HA floor, options page counts, config flow defaults, store and topology slots, sensor and services counts, coordinator fencing",
+    "files": [
+     "entities.py",
+     "config_flow.py",
+     "topology.py",
+     "services.py",
+     "coordinator.py",
+     "store.py",
+     "sensor.py",
+     "const.py"
+    ]
+   },
+   "at_main": "143 of the 143 counted comments stand unchanged at main; the harness count is not valid there, its line anchors have shifted",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 132 upheld, 30 already filed; harness 143 -> 142 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s9-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 4,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "4 -> 2 under its perturbation",
+   "upheld": 4,
+   "already_filed": 1,
+   "new": 3,
+   "filed_in": {
+    "4394": "line 1293"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "nightly_ha lane run on pull requests, /opt/hpo copied files, option_resubmit empty-return page count, ecl110 publish helper naming",
+    "files": [
+     "nightly_ha.py",
+     "heat_curve.py",
+     "coordinator.py"
+    ]
+   },
+   "at_main": "4 of the 4 counted comments stand unchanged at main; the harness count is not valid there, its line anchors have shifted",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 4 upheld, 1 already filed; harness 4 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s9-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "2 -> 1 under its perturbation",
+   "upheld": 2,
+   "already_filed": 1,
+   "new": 1,
+   "filed_in": {
+    "4394": "line 987 (D5-k3-163)"
+   },
+   "reason": "Both units hold. Restored: line 987, already upheld in #4394. New: one unit.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "plants.py whole-step leg cases placement and winter_cold profile temperature range in profiles.py",
+    "files": [
+     "plants.py",
+     "profiles.py",
+     "features.py"
+    ]
+   },
+   "at_main": "2 of the 2 counted comments stand unchanged at main; the harness count is not valid there, its line anchors have shifted",
+   "votes": "D5 verifier: weaken (low)",
+   "verdict_line": "weakened(low); judge: 2 upheld, 1 already filed; harness 2 -> 1 under its perturbation; votes: D5 verifier: weaken (low)"
+  },
+  "D5-s10-01": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 14,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "14 -> 9 under its perturbation",
+   "upheld": 14,
+   "already_filed": 5,
+   "new": 9,
+   "filed_in": {
+    "4385": "the three-regex, block-class and extensionless-file statements, and the usage lines"
+   },
+   "reason": "All 14 statements reproduce; nine are new.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "policy_lint counts of regexes, block classes, exclusions, extensionless files and rule copies; red step location, fetch and cache writes, commit SHA URL, file locations",
+    "files": [
+     "policy_lint.mjs",
+     "pr-contract.yml"
+    ]
+   },
+   "at_main": "harness 14 -> 9",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 14 upheld, 5 already filed; harness 14 -> 9 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-02": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 5,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "5 -> 1 under its perturbation",
+   "upheld": 5,
+   "already_filed": 4,
+   "new": 1,
+   "filed_in": {
+    "4396": "the six-slot, six-in-flight and one-network-path statements"
+   },
+   "reason": "All five reproduce; four are in #4396. New: the LANES note that a patch stamp follows roughly five groups; stamp_every is 3.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "replan default caps of 20 slots and 20 seats, stamp cadence every 3 production fixes, --measure-sizes as a second network path",
+    "files": [
+     "replan.py"
+    ]
+   },
+   "at_main": "harness 5 -> 1",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "weakened(low); judge: 5 upheld, 4 already filed; harness 5 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-03": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 4,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "4 -> 2 under its perturbation",
+   "upheld": 4,
+   "already_filed": 1,
+   "new": 3,
+   "filed_in": {
+    "4386": "the statement about gate.REQUIRED"
+   },
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "ci_predict arm count, default mutants arm running self-tests, no-test-run claim, NO NULL CONTROL rc for mutation, gate.REQUIRED instrument job",
+    "files": [
+     "ci_predict.py"
+    ]
+   },
+   "at_main": "harness 4 -> 2",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 4 upheld, 1 already filed; harness 4 -> 2 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-04": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 13,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "13 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "One comment. The harness counts 13 registered words that the named check lets through.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "web-fix-wave stage-word refusal attributed to roster_lib self-test; check-wave-script comparison scope",
+    "files": [
+     "web-fix-wave.js",
+     "roster_lib.py"
+    ]
+   },
+   "at_main": "harness 13 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 13 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-05": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 8,
+   "reproduced": true,
+   "ruling": "weakened",
+   "harness": "8 -> 1 under its perturbation",
+   "upheld": 8,
+   "already_filed": 7,
+   "new": 1,
+   "filed_in": {
+    "4393": "the seven topology.py line numbers (D5-k1-35)"
+   },
+   "reason": "All eight reproduce; seven are in #4393. New: dhw_planner.py does not call the floor an infeasibility.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "guard_pins cited topology line numbers after code moved, and dhw_planner infeasibility wording for the 0.1 kW floor",
+    "files": [
+     "guard_pins.py",
+     "topology.py",
+     "dhw_planner.py"
+    ]
+   },
+   "at_main": "harness 8 -> 1",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "weakened(low); judge: 8 upheld, 7 already filed; harness 8 -> 1 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-06": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 1,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "1 -> 0 under its perturbation",
+   "upheld": 1,
+   "already_filed": 0,
+   "new": 1,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "gate_lock priority read: out-of-range integers clamp to PRIORITY_MAX, only negative or unparseable values read as 0",
+    "files": [
+     "gate_lock.py"
+    ]
+   },
+   "at_main": "harness 1 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 1 upheld, 0 already filed; harness 1 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-07": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "finder_number": 2,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "2 -> 0 under its perturbation",
+   "upheld": 2,
+   "already_filed": 0,
+   "new": 2,
+   "filed_in": {},
+   "reason": "The harness reproduces and moves; every counted statement is upheld.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "golden strict-mode scenario total of 57 and the changed-fixture count printed on this machine",
+    "files": [
+     "golden.py"
+    ]
+   },
+   "at_main": "harness 2 -> 0",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 2 upheld, 0 already filed; harness 2 -> 0 under its perturbation; votes: D5 verifier: verify (low)"
+  },
+  "D5-s10-08": {
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-comment-style",
+   "finder_number": 240,
+   "reproduced": true,
+   "ruling": "verified",
+   "harness": "240 -> 243 under its perturbation",
+   "upheld": 240,
+   "already_filed": 31,
+   "new": 209,
+   "filed_in": {
+    "4397": "web-fix-wave.js and ci_predict.py"
+   },
+   "reason": "New: 209 units, 153 of them in policy_lint.mjs.",
+   "carry": "Carry: R12-TEXT-comments-tooling",
+   "text_describes": {
+    "behaviour": "sentence length only; no behaviour described",
+    "files": [
+     "web-fix-wave.js",
+     "gate_lock.py",
+     "golden.py",
+     "guard_pins.py",
+     "replan.py",
+     "check-wave-script.mjs",
+     "policy_lint.mjs",
+     "ci_predict.py"
+    ]
+   },
+   "at_main": "harness 241 -> 244",
+   "votes": "D5 verifier: verify (low)",
+   "verdict_line": "verified(low); judge: 240 upheld, 31 already filed; harness 240 -> 243 under its perturbation; votes: D5 verifier: verify (low)"
+  }
+ },
+ "leads": [
+  {
+   "from": "D5-s4-04",
+   "where": "optimizer.py:4626 _power_to_displace_schedule",
+   "evidence": "h_opt.py: same power schedule, solar factor 1.0 vs 0.6: published displace at step 0 goes -1.7 -> -2.0 and step 8 -8.1 -> -9.7",
+   "consequence": "A sunny forecast 6-12 h ahead lowers the heat-curve command for immediate heating (first 8 h), not only slab pre-heating; installs that write the displace feel it as less heat now. The bias is at most 2.0 displace units (0.4 x 5) and fades by the pid filter; its effect on room temperature was not measured.",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-04",
+   "where": "optimizer.py:5281 _co_optimize",
+   "evidence": "h_opt.py: a candidate whose status is 'failed (boom)' and ranks better is returned with that status",
+   "consequence": "An adopted unoptimised candidate publishes a failed solve status although the first pass succeeded",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-04",
+   "where": "optimizer.py:2766 objective_value",
+   "evidence": "h_opt.py: a solve with the multi-start made to raise returns status 'failed (boom)' and a finite objective_value; the valve-hold branch guards on np.isfinite",
+   "consequence": "A failed solve is not excluded by that guard; no wrong plan was shown",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-09",
+   "where": "room_record.py:115 async_flush",
+   "evidence": "h_small.py: only caller is async_unload_entry; no Home Assistant stop listener in room_record.py or __init__.py (structural; a real HA stop was not run)",
+   "consequence": "Every Home Assistant restart drops the unsaved closed rows (up to 11 periods: about 6 h at 30 min, 24 h at 120 min) of the 14-day room record",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-11",
+   "where": "services.py:133 SERVICE_SCHEMA_SIMULATE_PLAN",
+   "evidence": "h_svc.py: accepts wood_furnace_efficiency 500 and wood_price_sek_m3 -5 (options flow range 10-95 for efficiency)",
+   "consequence": "Only a what-if preview prices nonsense; nothing is stored",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-11",
+   "where": "services.py:382 set_thermal_parameters",
+   "evidence": "h_svc.py: service admits house_thermal_mass 0.01; ThermalParameters.clamp() floors a 0.01 mass to 0.1",
+   "consequence": "The accepted value is not the value the model uses, with no message",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-14",
+   "where": "sysid.py:121 _sweep_level / CYCLE_HOURS",
+   "evidence": "h_sweep.py drives _sweep_level: levels commanded of 6 are 1-6 at 10 and 30 min update interval, [2,4,6] at 60 min, [4,6] at 120 min. armable() has no interval condition (read, not executed end to end through step())",
+   "consequence": "A power-response sweep on an install with a 60 or 120 min interval skips levels, including the lowest ones, so the power map it was run for stays unfilled",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-16",
+   "where": "topology.py:795 / card LayoutEditor.evaluate",
+   "evidence": "h_editor.mjs: a drawing near slab_shunt is answered 'Closest: Separate slab shunt', a layout with selectable False",
+   "consequence": "The editor steers the user to a layout it cannot store",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:18245 processFlows",
+   "evidence": "h_card.mjs/h_flow.mjs: no hot water, meter 30 L/min (0.499 kg/s): heat-pump segment shows 0.084 kg/s labelled assumed at baseline; 0.499 measured at main",
+   "consequence": "Process view ignored the user's flow meter",
+   "severity": "medium",
+   "at_main": "no (fixed at main)"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:12389 bandEnvelope",
+   "evidence": "h_card.mjs: hole in both band edges for two steps still yields one filled path",
+   "consequence": "The expected-error band is drawn across time with no data",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:7598/7942 layout ports",
+   "evidence": "h_cand.mjs: port diameter 32 units of SETUP_W 720 = 16.0 px at a 360 px drawing, 24.9 px at 560 (target floor 24/44)",
+   "consequence": "Editor ports are under the touch and pointer minimum the comments say they get",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:35 quietOverlapProblem",
+   "evidence": "h_cand.mjs returns 'off window 11:00-13:00 overlaps the silent window 10:00-12:00 on Monday' with no language input",
+   "consequence": "Non-English users see this refusal in English",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:11924 now label",
+   "evidence": "h_card.mjs: label fills --hpo-ink, a token with no Home Assistant variable",
+   "consequence": "Now / measured labels do not follow a custom theme's text colour",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:21759 tooltip clamp",
+   "evidence": "h_card.mjs evaluates the card's own expressions: width 320, box 200, pointer 180 gives box [0,200]",
+   "consequence": "Tooltip covers the crosshair on narrow charts",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:15054 advisor empty state",
+   "evidence": "h_card.mjs (structural): a ranking that raises leaves the attribute out; the card string for absence says every optional sensor is configured",
+   "consequence": "A failed ranking tells the user nothing is left to add",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s4-18",
+   "where": "card:19753 picker failure path",
+   "evidence": "h_card.mjs (structural): host.render() runs on failure and restoreFocus only when the picker closed",
+   "consequence": "Keyboard focus is lost after a failed assign",
+   "severity": "low",
+   "at_main": "yes"
+  },
+  {
+   "from": "D5-s7-01",
+   "where": "tests/features.py:64689-64691, check near 65324",
+   "claim": "comment says raising the epsilon into a coefficient turns the last check red; the check compares a test literal and production has no epsilon",
+   "evidence": "h_mutant.py clamp: capacity=max(capacity,0.05) in _clamp_dhw_to_capacity; check stays green, no new red up to line 65640 (other test scripts not run)",
+   "severity": "low",
+   "module": "tests/features.py (test gap; dhw_planner._clamp_dhw_to_capacity)"
+  },
+  {
+   "from": "D5-s7-01",
+   "where": "tests/features.py:42591",
+   "claim": "comment says each raise site is driven; nothing enforces completeness",
+   "evidence": "h_suite.py: 20 of 41 translated raise sites not executed by features.py through line 43150 (other test scripts not checked); all 41 carry translation_key",
+   "severity": "low",
+   "module": "tests/features.py"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 19655,
+   "mutation_or_count": "tests/gate_lock.py _free_slot: expired pid-less arm removed",
+   "observed": "_gl_heavy_slot_reclaim still (True, ...); it plants no expired lease",
+   "harness": "h_b.py b1"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 3928,
+   "mutation_or_count": "coordinator.py: self._command_valve_target step unfenced (bare await)",
+   "observed": "census requires()=[] and matcher hits [] (the step is not in _P2_FENCED)",
+   "harness": "h_b.py b17"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 8967,
+   "mutation_or_count": "topology._SLOTS: buffer_room_temp_entity device_class set to None",
+   "observed": "no _dc_* check fails; slot absent from the checked setup",
+   "harness": "h_b.py b28"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 12254,
+   "mutation_or_count": "simulate_plan: planted bounded number field with no disposition",
+   "observed": "_ss_findings returns []",
+   "harness": "h_d.py 38"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 12819,
+   "mutation_or_count": "slider walk: count uses of _slider_coord",
+   "observed": "0 uses after construction; a coordinator-side refusal cannot redden it",
+   "harness": "h_b.py b39"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 4733,
+   "mutation_or_count": "registry facts versus null-control plants",
+   "observed": "14 of 32 dict facts have none",
+   "harness": "h_d.py 19"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 15707,
+   "mutation_or_count": "entity id moved by a renamed translation key",
+   "observed": "_bad_ids == []",
+   "harness": "h_b.py b49"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 20389,
+   "mutation_or_count": "files in both a measured closure and GATE_FILES",
+   "observed": "25 such files, orphan_files() == []; exclusivity is not tested",
+   "harness": "h_c33.py 59"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 23788,
+   "mutation_or_count": "non-comment search of tests/*.py for SEAT_AUTHOR_TOKEN",
+   "observed": "no reader, so adding it to a workflow is unnoticed by this script",
+   "harness": "h_c61.py 66"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 24649,
+   "mutation_or_count": "closure.GATE_FILES += pages.yml",
+   "observed": "affected=full while the 'no non-gate workflow forces FULL' predicate stays True",
+   "harness": "h_b.py b69"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 30713,
+   "mutation_or_count": "added a sixth mode producer to coordinator.py",
+   "observed": "emitted-mode set unchanged (9 -> 9)",
+   "harness": "h_b.py b84"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 39244,
+   "mutation_or_count": "governance.yml policy-docs restore: 'tools/policy/*.mjs' dropped",
+   "observed": "the check's predicate stays True",
+   "harness": "h_b.py b115"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 44936,
+   "mutation_or_count": "mutation-ledger-plan: budget 200 over timeout 150 (as shipped)",
+   "observed": "check is string presence and passes",
+   "harness": "h_c90.py 127"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 45166,
+   "mutation_or_count": "drivers run in reverse order in the fixture",
+   "observed": "verdicts and pins byte-identical; each mutant has one killer",
+   "harness": "h_b.py b128"
+  },
+  {
+   "from": "D5-s9-01",
+   "line": 46309,
+   "mutation_or_count": "optimizer.py attribute reads of min_electrical_power renamed",
+   "observed": "all three optimizer predicates still True",
+   "harness": "h_c90.py 133"
+  }
+ ]
+}

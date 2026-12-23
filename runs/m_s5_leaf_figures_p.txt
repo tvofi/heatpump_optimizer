@@ -1,0 +1,4 @@
+RESULT leaf_figures=2 count
+RESULT thread_factor=1.03
+RESULT load1=7.98
+RESULT swapins=0

@@ -1,0 +1,4 @@
+RESULT solve_recompute_not_planner=0 count
+RESULT thread_factor=1.00
+RESULT load1=7.65
+RESULT swapins=0

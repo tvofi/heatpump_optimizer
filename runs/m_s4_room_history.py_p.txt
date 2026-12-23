@@ -1,0 +1,6 @@
+RESULT contradicted_room_history.py=1 units
+RESULT contradicted_room_history.py_perturbed=0 units   (ok: make _step_pairs filter on the calling share)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.80
+RESULT swapins=0

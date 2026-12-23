@@ -1,0 +1,6 @@
+RESULT contradicted_narrative.py=1 units
+RESULT contradicted_narrative.py_perturbed=0 units   (ok: exempt only the two named reasons)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=8.87
+RESULT swapins=0

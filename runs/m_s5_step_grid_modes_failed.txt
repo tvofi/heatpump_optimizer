@@ -1,0 +1,4 @@
+RESULT step_grid_modes_failed=0 count
+RESULT thread_factor=1.00
+RESULT load1=7.72
+RESULT swapins=0

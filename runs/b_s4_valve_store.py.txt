@@ -1,0 +1,20 @@
+false	custom_components/heatpump_optimizer/valve_store.py#9fa5528446	42	The outlet can exceed the configured maximum: with offset_k below 0.5 the function returns store_c before the ceiling is applied (valve_store.py:46-47), so a 70 degC store with a 60 degC ceiling returns 70. The clip applies only on the offset branch (line 49).
+stale	custom_components/heatpump_optimizer/valve_store.py#4688c77f7b	578	_valve_two_zone_delivery no longer writes the expressions out: it calls two_zone_uas(p) (thermal_model.py:2329). Only the batch path still writes them inline (thermal_model.py:4242-4244).
+false	custom_components/heatpump_optimizer/valve_store.py#6a009802b3	35	A learner with no evidence does not read 0 on an install with a supply probe: offset_k returns the prior below FLOW_BIAS_MIN_SAMPLES (flow_lift.py ChargeOffset.offset_k) and charge_offset_priors gives 5.0 K for space there (flow_lift.py:147-156; coordinator.py:4386), above the 0.5 K threshold. Only an install with no supply probe reads 0 (and its hot water still gets a prior if a ceiling is set).
+RESULT false_units_valve_store.py=3 units   (units=50 unrowed=0 no_claim=0 executed=50 true=47 false=2 stale=1 unverifiable=0 c3=7 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=50 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=50 units
+RESULT true=47 units
+RESULT false=2 units
+RESULT stale=1 units
+RESULT unverifiable=0 units
+RESULT c3=7 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.102
+RESULT load1=4.06
+RESULT swapins=0

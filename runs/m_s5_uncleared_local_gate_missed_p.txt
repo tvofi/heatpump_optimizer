@@ -1,0 +1,4 @@
+RESULT uncleared_local_gate_missed=0 count
+RESULT thread_factor=1.00
+RESULT load1=7.58
+RESULT swapins=0

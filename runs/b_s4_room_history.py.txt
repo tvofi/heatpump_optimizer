@@ -1,0 +1,18 @@
+false	custom_components/heatpump_optimizer/room_history.py#0f70141a8b	264	_step_pairs keeps rows holding `column` and outdoor only; it never looks at a calling share (room_history.py:264-270). The first row's calling-share filter is applied by the caller _room_verdict.
+RESULT false_units_room_history.py=1 units   (units=38 unrowed=0 no_claim=1 executed=37 true=36 false=1 stale=0 unverifiable=0 c3=5 c4=0 c5=0 check_failed=0 null_true=0)
+RESULT units=38 units
+RESULT unrowed=0 units
+RESULT no_claim=1 units
+RESULT executed=37 units
+RESULT true=36 units
+RESULT false=1 units
+RESULT stale=0 units
+RESULT unverifiable=0 units
+RESULT c3=5 units
+RESULT c4=0 units
+RESULT c5=0 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.201
+RESULT load1=2.40
+RESULT swapins=0

@@ -1,0 +1,6 @@
+RESULT contradicted_sysid.py=26 units
+RESULT contradicted_sysid.py_perturbed=25 units   (ok: drop the drift bias from the noise half-width)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=7.94
+RESULT swapins=0

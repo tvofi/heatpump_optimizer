@@ -1,0 +1,19 @@
+FALSE tools/audit/check_scopes.py#3b18835e26 2 contradicted: a key no step presents (only read) is printed as a level: 'o\t1\tCONF_H_ENTITY'; --self-test's D1/D2 and excluded-covered-path arms test only the return value, not a named path
+FALSE tools/audit/check_scopes.py#1c04124e84 102 contradicted: mode=files: no explicit block shares M2, yet rest is ['b']
+FALSE tools/audit/check_scopes.py#e70c8acb23 778 contradicted: main() does not print open_cards_report; it prints p3_input (keys ['open_cards', 'open_groups', 'ref', 'roster_ref', 'round', 'unmarked_cards', 'unmarked_groups'])
+FALSE tools/audit/check_scopes.py#d92e572d88 1167 contradicted: arm 'exclude a covered path' is `not ok_tc`: refused by return value alone
+FALSE tools/audit/check_scopes.py#4212e119ac 1218 contradicted: arms refused by return value alone: {'a static entry naming nothing is refused': 'not r_dead', 'a static entry with no reason is refused': 'not r_bare'}
+RESULT tools/audit/check_scopes.py units=63 false=5 C3=0 C4=0 C5=10
+RESULT units=63 units
+RESULT claims=63 units
+RESULT true=58 units
+RESULT false=5 units
+RESULT unchecked=0 units
+RESULT error=0 units
+RESULT C3=0 units
+RESULT C4=0 units
+RESULT C5=10 units
+RESULT dismissed=3 units
+RESULT thread_factor=1.002
+RESULT load1=10.89
+RESULT swapins=0
