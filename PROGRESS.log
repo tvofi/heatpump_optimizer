@@ -4,3 +4,4 @@
 1798045316 HB alive
 1798045922 HB alive
 1798045977 CKPT part b: shard 2/6 still running (entities.py) snapshot 8786c60f1068
+1798046335 DONE part b PASS (shard 2/6, rc=0); ref ciproxy/batch-r12-w1b-da7d20be-b pushed
