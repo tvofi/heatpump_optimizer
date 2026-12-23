@@ -288,6 +288,13 @@ def title_refusal(title: str) -> str | None:
     return ref_privacy.refusal("main", (("the title", title),))
 
 
+def content_held() -> "list[str]":
+    """What the stamp commit's files would publish of a host or a credential (content_guard.py)."""
+    sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
+    import content_guard
+    return content_guard.refusal(str(ROOT), "HEAD")
+
+
 def push_via(refspec: str, key: str | None = None, known_hosts: str | None = None,
              runner=None, environ=None) -> str:
     """Push one refspec: to origin with no key, exactly as before; over the key
@@ -1860,7 +1867,7 @@ def self_test() -> int:
     class _Args:
         push, push_key, known_hosts = True, "/k/stamp.key", "/k/hosts"
 
-    def _publish(selfcheck_result, args=_Args):
+    def _publish(selfcheck_result, args=_Args, held=()):
         events: list = []
 
         def _push(refspec, key=None, hosts=None):
@@ -1882,7 +1889,7 @@ def self_test() -> int:
             # Its RESULT line is a real stamp's, so it is kept out of this output.
             with contextlib.redirect_stdout(io.StringIO()):
                 rc = publish_stamp(args, "6.6.2", "pre1234", push_via=_push, refresh_origin=_refresh,
-                                   claims_selfcheck=_check, undo_local_stamp=_undo,
+                                   claims_selfcheck=_check, undo_local_stamp=_undo, content_held=lambda: list(held),
                                    sh=lambda *a, **kw: events.append(("sh",) + a) or "")
         except Refuse as exc:
             return events, str(exc)
@@ -1903,6 +1910,11 @@ def self_test() -> int:
     check("claims self-check: it runs before the first push",
           ("selfcheck",) in _ev and _ev.index(("selfcheck",)) < next(
               i for i, e in enumerate(_ev) if e[0] == "push"))
+
+    _ev, _res = _publish((True, "claims hygiene: HEAD^1 ok"), held=["CONTENT host-path x 1"])
+    check("content: a stamp commit holding a host's path is undone, named, and pushes nothing",
+          isinstance(_res, str) and "CONTENT host-path x 1" in _res and ("undo", "6.6.2", "pre1234") in _ev
+          and not any(e[0] == "push" for e in _ev))
 
     class _NoPush:
         push, push_key, known_hosts = False, None, "/k/hosts"
@@ -2906,7 +2918,7 @@ def undo_local_stamp(nxt: str, pre_head: str, runner=None, notes: Path = NOTES) 
 
 def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=refresh_origin,
                   claims_selfcheck=claims_selfcheck, undo_local_stamp=undo_local_stamp,
-                  sh=sh) -> int:
+                  sh=sh, content_held=content_held) -> int:
     """Everything after the stamp commit and tag exist locally.
 
     The collaborators are parameters so --self-test can drive this path with
@@ -2924,6 +2936,11 @@ def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=r
                                "and RELEASE_NOTES.md is kept. The check said:\n" + output)
     print(f"claims self-check: {output.splitlines()[-1]}")
     if args.push:
+        held = content_held()
+        if held:
+            undo_local_stamp(nxt, head)
+            raise Refuse("content", "the stamp commit would publish a host or a credential; nothing was pushed, "
+                                    f"the commit and tag v{nxt} were discarded: " + "; ".join(held))
         # main moves between fetch and push when another session is merging.
         # A rejected push must leave nothing behind: no local tag that would
         # make the retry refuse under rule 3, no stamp commit off main.

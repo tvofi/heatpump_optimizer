@@ -86,6 +86,13 @@ toolchain() { # the `toolchain:` line; a cloud seat is one with $HPO_PREFIX/venv
   echo "REFUSE -- the environment's variables are unset and no CLAUDE_ENV_FILE took them; start each Bash call with: eval \"\$(bash .claude/hooks/session-start.sh --env-lines)\""
 }
 
+push_guard() { # installs git's pre-push hook; a line only when it could not, as when the clone has a hook of its own
+  local why
+  [ -f tools/audit/seat/content_guard.py ] || return 0
+  why=$(python3 -I tools/audit/seat/content_guard.py --install 2>&1 >/dev/null </dev/null) \
+    || printf 'push guard:     NOT INSTALLED -- %s; a push from this clone is not read\n' "$(printf '%s' "$why" | tail -1)"
+}
+
 report() {
   local shallow driver branch base behind merges tip
   shallow=$(git rev-parse --is-shallow-repository 2>/dev/null || echo unknown)
@@ -104,7 +111,7 @@ report() {
   fi
   # The pre-push hook: a push typed by hand, in a cloud seat or here, is read before it leaves
   # (tools/audit/seat/content_guard.py). Per-clone like the drivers, so no clone has it until this runs.
-  [ ! -f tools/audit/seat/content_guard.py ] || python3 -I tools/audit/seat/content_guard.py --install >/dev/null 2>&1
+  # push_guard says so when the clone keeps a hook of its own.
   base=$(git merge-base origin/main HEAD 2>/dev/null)
   behind=$(git rev-list --count HEAD..origin/main 2>/dev/null)
   merges=$(git rev-list --count --first-parent HEAD..origin/main 2>/dev/null)
@@ -122,6 +129,7 @@ report() {
   printf 'origin/main at: %s\n' \
     "${tip:-UNKNOWN -- origin/main does not resolve; git fetch origin main}"
   printf 'claim driver:   %s\n' "${driver:-MISSING -- python3 tests/env_drift.py --install-merge-driver}"
+  push_guard
   printf 'toolchain:      %s\n' "$(toolchain)"
 }
 
@@ -211,6 +219,14 @@ if [ "${1:-}" = "--self-test" ]; then
   else
     fail=$((fail+1)); printf '  FAIL %s\n' "the pre-push content guard is installed after a run"
   fi
+  # A clone whose pre-push hook is somebody else's gets no guard, and is told so.
+  T=$(mktemp -d); git init -q "$T"; mkdir -p "$T/tools/audit/seat"; cp tools/audit/seat/{content_guard,ref_privacy}.py "$T/tools/audit/seat/"
+  told() { (cd "$T" && push_guard); }
+  if [ -z "$(told)" ] && [ -x "$T/.git/hooks/pre-push" ]; then pass=$((pass+1)); printf '  ok   %s\n' "a guard that installs says nothing (null control)"
+  else fail=$((fail+1)); printf '  FAIL %s\n' "a guard that installs says nothing (null control)"; fi
+  printf '#!/bin/sh\nexit 0\n' > "$T/.git/hooks/pre-push"
+  ans "$(told)" "push guard:     NOT INSTALLED -- content_guard: REFUSE: pre-push exists" "a pre-push hook of somebody else's is reported, with the installer's reason"
+  rm -rf "$T"
   # THE ROLE PACK (tools/policy/role_pack.py). Unset, the hook prints exactly
   # what it printed before the pack existed: the same run with the variable
   # set must be that output plus one `role pack:` line, and nothing else.

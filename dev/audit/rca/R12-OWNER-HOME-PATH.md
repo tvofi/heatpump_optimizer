@@ -35,18 +35,22 @@ CI job added. Pays at the first occurrence.
 **Countermeasure.**
 
 1. `content_guard.py` reads each blob and message a push adds. `guard
-   --commits` calls it, so every guarded script reads content. `state_docs.py`
-   and `roster_edit.py` call it before their own push.
+   --commits` calls it. `state_docs.py`, `roster_edit.py`, `ci_probe.py`,
+   `cloud_dispatch.py` and `stamp.py` call it before their own push. `--check`
+   enumerates: each file `PUSHERS` calls `guarded` must read content, or stand
+   in `UNREAD` with the reason its push holds nothing to read. The registry had
+   proved the call alone, and four guarded pushers passed it without reading.
 2. `content_guard.py --install` writes git's pre-push hook; the session-start
    hook runs it in each clone, as it does the merge drivers. A push typed by
    hand, in a cloud seat too, is read. Tags are read like branches: a clone
    that fetched a tag before it was cleaned holds the old object under the same
-   name. A tracking ref vouches for its commits only while the remote still has
-   that branch.
+   name. Only what a branch of the remote is at now vouches; a tracking ref alone
+   does not, since its branch may be gone or rebuilt.
 3. `ref_privacy.py --check` reads each commit of a pull request's branch, not
    only its final diff.
 4. `origin_scan.py`, beat row `origin-scan`, reads each ref that arrives on
-   origin, whoever sent it.
+   origin, whoever sent it. A ref moved anywhere but forward is judged against
+   main alone, so an older tip that still leaks is named again.
 
 **Demonstrated.** Each part runs both controls against a bare repository it
 makes itself, with `GIT_ALLOW_PROTOCOL=file` so that no test can reach a

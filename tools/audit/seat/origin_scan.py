@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read every ref that arrived on origin since the last pass, and name those whose content publishes a host or a credential.
 
-    python3 -I tools/audit/seat/origin_scan.py scan --state DIR [-C <repo>] [--remote origin] [--budget 240]
+    python3 -I tools/audit/seat/origin_scan.py scan --state DIR [-C <repo>] [--remote origin] [--budget 90] [--refs 400]
     python3 -I tools/audit/seat/origin_scan.py seed --state DIR [-C <repo>] [--remote origin]
     python3 -I tools/audit/seat/origin_scan.py accept --state DIR --ref <ref> --why <text>
     python3 -I tools/audit/seat/origin_scan.py --self-test
@@ -16,7 +16,7 @@ the fetched ref is dropped. `seed` records the refs as they stand without readin
 OUTPUT: `ORIGIN-LEAK <ref> <sha8> <class> <path> <n>` for each finding, never the matched text, and `ORIGIN-UNREAD <ref> <why>`
 for a ref it could not judge. A finding stands until its ref is gone or moved, or is accepted by `accept` at that commit.
 Exit 0 with nothing to say, 1 with lines, 2 when origin could not be listed. Unread refs are tried again next pass.
-A pass that ends on its budget keeps what it judged; the rest are first next time.
+A pass ends at --refs or on its --budget, keeps what it judged, and says `ORIGIN-LEFT <n>`; the next goes on behind the last ref it judged.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content_guard as cg  # noqa: E402
 import ref_privacy as rp  # noqa: E402
 
-BATCH = 40
+BATCH = 20
 SCRATCH = "refs/origin-scan/"
 
 
@@ -60,8 +60,8 @@ def load(state: Path) -> dict:
     try:
         d = json.loads((state / "origin-scan.json").read_text())
     except FileNotFoundError:
-        return {"seen": {}, "found": {}, "accepted": {}}
-    return {"seen": d["seen"], "found": d["found"], "accepted": d.get("accepted", {})}
+        return {"seen": {}, "found": {}, "accepted": {}, "cursor": ""}
+    return {"seen": d["seen"], "found": d["found"], "accepted": d.get("accepted", {}), "cursor": d.get("cursor", "")}
 
 
 def save(state: Path, d: dict) -> None:
@@ -72,7 +72,7 @@ def save(state: Path, d: dict) -> None:
     os.replace(tmp, state / "origin-scan.json")
 
 
-def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
+def scan(repo: str, remote: str, state: Path, budget: float, out=print, limit: int = 400) -> int:
     t0 = time.monotonic()
     d = load(state)
     try:
@@ -91,7 +91,9 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
         src = next((r for r, f in d["found"].items() if f["sha"] == sha), None)
         if src:
             d["found"][ref] = {**d["found"][src]}
-    todo = [x for x in todo if x[1] not in judged]
+    todo = sorted((x for x in todo if x[1] not in judged), key=lambda x: (x[0] <= d["cursor"], x[0]))  # on from where the last pass ended
+    waiting, saved = len(todo), t0
+    todo = todo[:limit]
     for i in range(0, len(todo), BATCH):
         if time.monotonic() - t0 > budget:
             break
@@ -100,6 +102,13 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
         fetched = subprocess.run(["git", "-C", repo, "fetch", "-q", "--no-tags", "--refmap=", "--stdin", remote],
                                  input=specs.encode(), capture_output=True, timeout=200).returncode == 0
         for ref, sha in part:
+            if time.monotonic() - t0 > budget:
+                break
+            waiting -= 1
+            d["cursor"] = ref
+            if time.monotonic() - saved > 10:  # a pass that is stopped keeps what it did
+                save(state, d)
+                saved = time.monotonic()
             name = f"{SCRATCH}n/{ref[5:]}"
             if not fetched:
                 subprocess.run(["git", "-C", repo, "fetch", "-q", "--no-tags", "--refmap=", remote, f"+{ref}:{name}"], capture_output=True, timeout=200)
@@ -108,7 +117,9 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
                 unread[ref] = "not fetched"
                 continue
             try:
-                known = [main, *[s for s in {d["seen"].get(ref)} if s and git(repo, "cat-file", "-t", s, check=False).strip() == "commit"]]
+                was = d["seen"].get(ref)  # what was judged vouches only for work on top of it: a ref moved elsewhere is judged against main alone
+                on_top = bool(was) and subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", was, got], capture_output=True).returncode == 0
+                known = [main, *([was] if on_top else [])]
                 hits = cg.judge_push(repo, [got], known, ident)
             except (cg.Unread, OSError, ValueError, IndexError, subprocess.TimeoutExpired) as e:
                 unread[ref] = str(e) if isinstance(e, cg.Unread) else e.__class__.__name__
@@ -116,8 +127,7 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
             d["seen"][ref] = got
             old = d["found"].pop(ref, None)
             lines = [ln.removeprefix("CONTENT ") for ln in cg.named(hits, ident)]
-            if old and subprocess.run(
-                    ["git", "-C", repo, "merge-base", "--is-ancestor", old["sha"], got], capture_output=True).returncode == 0:
+            if old and on_top:
                 lines = sorted({*old["lines"], *lines})  # built on top of the leak: still published
             if lines:
                 d["found"][ref] = {"sha": got, "lines": lines}
@@ -138,6 +148,9 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
     for ref, why in sorted(unread.items()):
         n += 1
         out(f"ORIGIN-UNREAD {ref} {why}")
+    if waiting:
+        n += 1
+        out(f"ORIGIN-LEFT {waiting} ref(s) that moved are not judged yet")
     return 1 if n else 0
 
 
@@ -149,12 +162,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--state", required=True, type=Path)
     ap.add_argument("-C", dest="repo", default=".")
     ap.add_argument("--remote", default="origin")
-    ap.add_argument("--budget", type=float, default=240)
+    ap.add_argument("--budget", type=float, default=90)
+    ap.add_argument("--refs", type=int, default=400)
     ap.add_argument("--ref")
     ap.add_argument("--why")
     a = ap.parse_args(argv)
     if a.cmd == "scan":
-        return scan(a.repo, a.remote, a.state, a.budget)
+        return scan(a.repo, a.remote, a.state, a.budget, limit=a.refs)
     d = load(a.state)
     if a.cmd == "seed":
         d["seen"] = listed(a.repo, a.remote)
@@ -196,7 +210,7 @@ def self_test() -> int:
 
         def run(**k):
             got = []
-            rc = scan(here, k.get("remote", "origin"), state, k.get("budget", 60), got.append)
+            rc = scan(here, k.get("remote", "origin"), state, k.get("budget", 60), got.append, limit=k.get("limit", 400))
             return rc, got
 
         commit("a", path + "/old\n")
@@ -229,9 +243,27 @@ def self_test() -> int:
         ok("... until the ref moves", run()[0], 1)
         git(seat, "push", "-q", "-f", "origin", "main:refs/heads/handoff-wip/leak")
         ok("a rebuilt branch clears it", run(), (0, []))
+        for name, move in (("whose clean top commit is amended", ("commit", "-q", "--amend", "--allow-empty", "-m", "another top")),
+                           ("moved back to the leaking commit", ("reset", "-q", "--hard", "HEAD~1"))):
+            git(seat, "checkout", "-q", "-B", "moved", "main")
+            commit("m", "at " + path + "/m\n")
+            git(seat, "commit", "-q", "--allow-empty", "-m", "a clean top")
+            git(seat, "push", "-q", "-f", "--no-verify", "origin", "HEAD:refs/heads/handoff-wip/moved")
+            first = run()[1]
+            git(seat, *move)
+            git(seat, "push", "-q", "-f", "--no-verify", "origin", "HEAD:refs/heads/handoff-wip/moved")
+            ok(f"a branch {name} still publishes the leak and is still named", (len(first), [ln.split()[1] for ln in run()[1]]), (1, ["refs/heads/handoff-wip/moved"]))
+        git(seat, "push", "-q", "origin", ":refs/heads/handoff-wip/moved")
+        git(seat, "checkout", "-q", "x")
         git(seat, "commit", "-q", "--allow-empty", "-m", "from " + path)
         git(seat, "push", "-q", "--no-verify", "origin", "HEAD~3:refs/heads/late", "HEAD:refs/heads/z")
-        ok("a pass out of budget judges nothing and says nothing yet", run(budget=-1), (0, []))
+        left = "ORIGIN-LEFT {} ref(s) that moved are not judged yet"
+        ok("a pass out of budget judges nothing and says how many are left", run(budget=-1), (1, [left.format(2)]))
+        ok("a bounded pass judges its number and says the rest", ([ln.split()[1] for ln in run(limit=1)[1]]), ["refs/heads/late", "1"])
+        git(seat, "push", "-q", "-f", "--no-verify", "origin", "HEAD:refs/heads/late")
+        git(seat, "commit", "-q", "--allow-empty", "-m", "at " + path)
+        git(seat, "push", "-q", "-f", "--no-verify", "origin", "HEAD:refs/heads/late")
+        ok("... and the next goes on behind it, though the first has moved again", list(dict.fromkeys(ln.split()[1] for ln in run(limit=1)[1])), ["refs/heads/late", "refs/heads/z", "1"])
         ok("... and the next pass has them", {ln.split()[1] for ln in run()[1]}, {"refs/heads/late", "refs/heads/z"})
         ok("nothing is left behind here", git(here, "for-each-ref", SCRATCH + "n/"), "")
         got = []

@@ -202,6 +202,16 @@ def refusal(repo: str, head: str, *, tree: str | None = None, over: str | None =
     return named(hits, ident)
 
 
+def pushed(repo: str, heads: list[str], known: list[str], strict: bool = False) -> list[str]:
+    """What a push of <heads> adds to a remote that holds <known>, one `CONTENT ...` line each; [] when it may go."""
+    import ref_privacy as rp
+    ident = rp.Identity.of_host()
+    try:
+        return named(judge_push(repo, heads, known, ident, strict), ident)
+    except (Unread, OSError, ValueError, IndexError) as e:
+        return [f"CONTENT unreadable {e if isinstance(e, Unread) else e.__class__.__name__}"]
+
+
 def named(hits: Counter, ident) -> list[str]:
     """One line per class and path, a path that is itself refused withheld."""
     import ref_privacy as rp
@@ -218,28 +228,27 @@ exec python3 -I "$top/tools/audit/seat/content_guard.py" --pre-push "$@"
 
 
 def tracked(repo: str, remote: str) -> list[str]:
-    """The commits this clone's tracking refs vouch for: only of a branch the remote still has. A deleted branch stays tracked in a
-    clone that never prunes, and what only it held is no longer published."""
-    live = {ln.split("\t")[1] for ln in git(repo, "ls-remote", "--heads", remote).decode("utf-8", "replace").splitlines()}
-    pre = f"refs/remotes/{remote}/"
-    rows = [ln.split(" ", 1) for ln in git(repo, "for-each-ref", "--format=%(objectname) %(refname)", pre).decode("utf-8", "replace").splitlines()]
-    return [sha for sha, ref in rows if "refs/heads/" + ref.removeprefix(pre) in live]
+    """The commits known to be on the remote: those one of its branches is at now, as far as a ref here holds them, with what
+    lies under them. A tracking ref alone vouches for nothing: its branch may be gone, or rebuilt without the commit it still
+    names. Main is the one exception, since it is never rewritten: an older tip of it is still published."""
+    now = dict(ln.split("\t")[::-1] for ln in git(repo, "ls-remote", "--heads", remote).decode("utf-8", "replace").splitlines())
+    known = set(now.values()) & set(git(repo, "for-each-ref", "--format=%(objectname)").decode().split())
+    main = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/main"], capture_output=True, text=True)
+    return sorted(known | ({main.stdout.strip()} if main.returncode == 0 and "refs/heads/main" in now else set()))
 
 
 def pre_push(remote: str, repo: str = ".") -> int:
     """git's pre-push contract: `<local ref> <local sha> <remote ref> <remote sha>` lines on stdin; not 0 stops the push."""
-    import ref_privacy as rp
     rows = [ln.split() for ln in sys.stdin.read().splitlines() if ln.strip()]
     heads = [r[1] for r in rows if len(r) == 4 and not ZERO.match(r[1])]
     if not heads:
         return 0
-    ident = rp.Identity.of_host()
     try:
         known = tracked(repo, remote)
         have = [r[3] for r in rows if len(r) == 4 and not ZERO.match(r[3])
                 and subprocess.run(["git", "-C", repo, "cat-file", "-e", r[3] + "^{commit}"], capture_output=True).returncode == 0]
-        out = named(judge_push(repo, heads, [*known, *have], ident), ident)
-    except (Unread, OSError, ValueError, IndexError) as e:
+        out = pushed(repo, heads, [*known, *have])
+    except (Unread, OSError, ValueError) as e:
         out = [f"CONTENT unreadable {e if isinstance(e, Unread) else e.__class__.__name__}"]
     if out:
         print("\n".join([*out, "pre-push: refused. Take those lines out of every commit this push adds (rebuild them, a commit on top "
@@ -434,8 +443,26 @@ def hook_test(d: str, g, put, env, ok) -> None:
     push("what only a branch deleted on the remote still tracks", "refused", "--force", "origin", "archive/run:refs/heads/back")
     g("push", "-q", "--no-verify", "origin", "archive/run:refs/heads/gone")
     push("null: the same while the remote has that branch", "sent", "--force", "origin", "archive/run:refs/heads/back")
-    put("ids", "")
-    os.remove(Path(d, "ids"))
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/back", ":refs/heads/gone")
+    g("push", "-q", "--no-verify", "origin", good + ":refs/heads/gone")
+    g("update-ref", "refs/remotes/origin/gone", "archive/run")
+    push("the old commits of a branch rebuilt on the remote, still tracked here", "refused", "origin", "archive/run:refs/heads/back")
+    g("reset", "-q", "--hard", "archive/run")
+    g("push", "-q", "--no-verify", "origin", "HEAD:refs/heads/seen")
+    for r in ("seen", "gone", "back"):
+        g("update-ref", "-d", "refs/remotes/origin/" + r)
+    for t in ("run", "noted", "file"):
+        g("tag", "-d", "archive/" + t)
+    g("commit", "-q", "--allow-empty", "-m", "on top")
+    push("work on a remote commit no ref here holds, under that branch", "sent", "origin", "HEAD:refs/heads/seen")
+    g("reset", "-q", "--hard", good)
+    put("-Users-" + "somebody-notes", "clean\n")
+    g("add", "-A")
+    g("commit", "-qm", "a name")
+    push("a file whose name alone is the finding", "refused", "origin", "HEAD:refs/heads/two")
+    said = refusal(d, "HEAD", over=good, ident=__import__("ref_privacy").Identity.made({path}, {"somebody"}, 501))
+    ok("a refused path is withheld, not echoed", (len(said) > 0, [ln for ln in said if "somebody" in ln or "(name withheld)" not in ln]), (True, []))
+    g("reset", "-q", "--hard", good)
     hook = Path(d, ".git/hooks/pre-push")
     hook.write_text("#!/bin/sh\nexit 0\n")
     ok("a hook of somebody else's is not replaced", install(d), 1)
