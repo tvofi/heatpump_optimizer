@@ -4,6 +4,12 @@ Reuses `eval_class_ratchet` from `tools/pr/ci_predict.py` inside `review_packet.
 
 ## Head
 
+`e85634f301b7271ae0532f374289c6d52ae985fe` adds two commits to `9e1cd56edd92e8ebc9dbdcdf50b431404ba753f7`: `29f7f12df603` (`tools/pr/ci_predict.py`: class-ratchet round reads are named by a wildcard segment) and the fixture edit in `tools/pr/prepr.sh`.
+
+`9e1cd56edd92e8ebc9dbdcdf50b431404ba753f7` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4830.md`. The authored code head is `b6e34bde0ad50464e3087c262dfa201adfd2acd1`.
+
+`be1e6d036f8dfea6e3a918b3202685596d443efc` merges origin/main `d7de0b05fb` into the authored code head `b6e34bde0ad50464e3087c262dfa201adfd2acd1` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
 58336d48e50bbcee237e31bbe6cb0a37fd9217bc
 
 ## Mutation proof
@@ -40,7 +46,9 @@ Reuses `eval_class_ratchet` from `tools/pr/ci_predict.py` inside `review_packet.
 
 ## Red checks
 
-none
+- `governance / instrument-self-tests` at `9e1cd56edd92`, two steps. Roster library: `tools/pr/ci_predict.py:1461: module constant: round11`, a round literal in a `tools/` default; fixed by `29f7f12df603`, and `roster_lib.py --self-test` prints `135 checks, 0 failed`. Pre-PR self-check: `607 passed, 1 failed` (`an unpinned site warns, never refuses`), the class-ratchet arm running its enumerators on a fixture branch under a `python3` without `voluptuous`; fixed by removing `class_ratchet.json` from that fixture, and `prepr.sh --self-test` prints `608 passed, 0 failed` on a macOS host, which may have `voluptuous`. Cheaper detector: the two self-tests run before the handoff, a few minutes.
+- `tests / graders-head-copy` at `9e1cd56edd92`: cancelled at its `timeout-minutes: 10` bound, in the `field_coverage.mjs` step. No finding was printed; no cheaper detector is known.
+- `ci_predict.py --self-test` on that macOS host prints `5 failed` (agreement-lane arms) both at this head and at `9e1cd56edd92`, whose CI run passed those arms.
 
 ## Forward-carry
 
@@ -54,3 +62,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
