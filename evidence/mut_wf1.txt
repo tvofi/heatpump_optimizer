@@ -1,0 +1,10 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 5.9s))
+SURVIVED NULL
+KILLED ci_rerun_in_main
+KILLED ci_main_cancels
+SURVIVED mm_out_other_file
+KILLED mm_dispatch_ignores_present
+KILLED ts_empty_guard_off
+SURVIVED ts_empty_exit0
+KILLED gv_drop_light
+SURVIVED gv_drop_schedule
