@@ -6,3 +6,4 @@
 1798022734 CKPT part c shard 3/4 rc=0 (25m46s) snapshot d93ca755125c
 1798022990 HB alive
 1798023004 CKPT part c result pushed to ciproxy/batch-r12-t2-38254fad-c snapshot 3d24d373756c
+1798023007 DONE part c PASS, ref ciproxy/batch-r12-t2-38254fad-c pushed
