@@ -1,3 +1,4 @@
 1798042393 INIT r12-ciproxy-4851-fbebb2f2
 1798042405 HB alive
 1798042648 CKPT merged worktree ready, starting run.sh snapshot 8a6176644503
+1798042931 CKPT run.sh and self-test replay running; then structure, policy and closure checks snapshot a218c7f3157b
