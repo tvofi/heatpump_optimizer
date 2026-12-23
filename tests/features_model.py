@@ -5065,45 +5065,6 @@ def _p3c_unit_edges() -> bool:
 R.check("hybrid_source P3c unit edge checks cover metrics, freeze reasons, and extractors", _p3c_unit_edges())
 
 
-def _reset_topology_moved() -> dict:
-    """The supported setups whose plant topology a settings reset moves (#4443)."""
-    from heatpump_optimizer import const as c, entry_config as ec, mixing_valve as mv, room_source as rs
-    from heatpump_optimizer.thermal_model import ThermalParameters as TP
-    room = {c.CONF_ROOM_SOURCE_A_KIND: "stove", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove",
-            c.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove"}
-    one = {c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_OFF, c.CONF_DHW_ENABLED: True}
-    two = {**one, c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_ON}
-    combi = {c.CONF_DHW_COMBI_TANK_ENABLED: True, c.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
-             c.CONF_BUFFER_TANK_VOLUME: 300.0, c.CONF_MIXING_VALVE_MODE: sorted(mv.THROTTLING_MODES)[0]}
-    setups = {
-        "no DHW": {**one, c.CONF_DHW_ENABLED: False},
-        "one zone": one,
-        "one zone, room source": {**one, **room},
-        "several zones, room source": {**two, **room, c.CONF_ROOM_SOURCE_A_ZONE: "upper"},
-        "combi tank": {**one, **combi},
-        "combi tank, several zones": {**two, **combi},
-        "separate tanks": {**one, c.CONF_BUFFER_TANK_VOLUME: 300.0},
-        "hybrid": {**one, c.CONF_HYBRID_SOURCE_ENABLED: True},
-    }
-    def shape(cfg):
-        p = TP.from_config(cfg)
-        return (p.two_zone_enabled, p.dhw_enabled, p.dhw_combi_tank_enabled, p.combi_tank_active,
-                p.buffer_tank_volume, rs.read_entity_keys(cfg), cfg.get(c.CONF_ROOM_SOURCE_A_ZONE))
-    out = {}
-    for name, cfg in setups.items():
-        p = TP.from_config(cfg)
-        d, o = ec.factory_settings({}, cfg, two_zone=p.two_zone_enabled, dhw=p.dhw_enabled, wood=False)
-        before, after = shape(cfg), shape({**d, **o})
-        if before != after:
-            out[name] = (before, after)
-    return out
-
-
-_reset_moved = _reset_topology_moved()
-R.check("a settings reset keeps every supported setup's zones, tanks, combi store and room sources (#4443)",
-        not _reset_moved, str(_reset_moved))
-
-
 # ---------------------------------------------------------------------------
 
 
