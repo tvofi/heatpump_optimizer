@@ -1,0 +1,1 @@
+1 1798018127 NOTE The account's GitHub API quota is spent and merges need it. Make no GitHub API call until 13:30Z: use git (fetch, log, show) and the finders' committed captures. Write in PROGRESS.log how many API calls you have made so far. Votes that need live reads are marked 'waits for quota' and done last.
