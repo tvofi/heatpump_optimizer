@@ -6553,8 +6553,8 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         _seen.append(1)
         return _law(*a)  # type: ignore[operator]
 
-    def _ct_uncertified(p: object, dt: float, _take: object = _hm_tm.direct_limits) -> tuple[float, float, float]:
-        return (*_take(p, dt)[:2], 0.0)  # type: ignore[operator]
+    def _ct_uncertified(p: object, dt: float, held: bool = True, _take: object = _hm_tm.direct_limits) -> tuple[float, float, float]:
+        return (*_take(p, dt, held)[:2], 0.0)  # type: ignore[operator]
 
     def _ct_walk(m: object = _ct_m, s0: object = _ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
         rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]  # type: ignore[attr-defined]
@@ -6991,6 +6991,155 @@ _z_exp._begin_step_phase(_s7_now, 0.0, 4.0, 0.0, _pl_sid.HousePlant(ua=0.1, capa
 R.check("a zero COP prices a refill, a battery charge and a step finitely, at the floor each reads COP at",
         math.isfinite(_z_row) and math.isfinite(_z_bat.charge_rate_kw) and _z_bat.charge_rate_kw > 0.0 and _z_heat == [0.1 * 2.0],
         repr((_z_row, _z_bat.charge_rate_kw, _z_heat)))
+
+# The combi flux the plan is scored on, and the flux exchange's, are derated at
+# the compressor's level, space + hot water: real solves, each series against
+# the per-step law at the space plan it stands beside. No derate reads no level.
+from profiles import solve_inputs as _lx_inputs  # noqa: E402
+
+_lx_h = np.arange(96) / 4.0
+_lx_prices, _lx_start = 1.0 + 0.6 * np.sin(_lx_h / 6.0 * np.pi), _pl_dt(2026, 1, 15, tzinfo=_pl_tz.utc)
+
+
+def _lx_want(model: object, series: tuple, space: np.ndarray) -> list[float]:
+    """The per-step net flux of a recorded series call, derated at ``space`` beside its own draw."""
+    m, temps, dhw, draws, out, hum = series
+    return [_hm_tm.combi_dhw_net_kw(
+        m, m.params.dhw_store, float(temps[i]), float(dhw[i]), float(draws[i]), float(out[i]),
+        None if hum is None else float(hum[i]), dt_hours=0.25, level_kw=float(space[i] + dhw[i])) for i in range(len(dhw))]
+
+
+_lx_got = {}
+for _tz_on in (False, True):
+    for _d in (0.0, 0.3):
+        _lx_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters.from_config({
+            "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+            "heat_pump_max_power": 6.0}), two_zone_enabled=_tz_on, cop_partload_derate=_d))
+        _lx_calls: list[tuple] = []
+
+        def _lx_series(*a: object, _real: object = _pl_opt.combi_dhw_net_series, _seen: list = _lx_calls, **k: object) -> np.ndarray:
+            _seen.append((a, _real(*a, **k)))  # type: ignore[operator]
+            return _seen[-1][1]
+
+        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series):
+            _lx_r = _pl_opt.HeatPumpOptimizer(_lx_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
+                initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
+                prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
+        _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
+        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
+        _lx_got[_tz_on, _d] = (
+            int(np.sum((_lx_sp > 1e-6) & (_lx_dw > 1e-6))) > 0,
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _lx_sp), _lx_pub[1]),
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], 0.0 * _lx_sp), _lx_pub[1]))
+R.check(
+    "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
+    _lx_got == {(z, d): (True, True, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
+_lx_hz = _NS_P6(initial_state=_cs_st, outdoor_temps=np.zeros(4), humidity=None, dt=0.25)
+_lx_ex = {}
+for _d in (0.0, 0.2):
+    _lx_m = _hm_tm.ThermalModel(replace(_cl_m.params, cop_partload_derate=_d))
+    _lx_sp, _lx_dw = np.array([1.4, 0.0, 2.0, 1.0]), np.array([3.0, 3.0, 0.0, 1.0])
+    _lx_alone = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4))
+    _lx_beside = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4), space_kw=_lx_sp)
+    _lx_t = _lx_m.simulate_dhw_only(45.0, _lx_dw, np.zeros(4), np.ones(4), dt_hours=0.25)
+    _lx_ex[_d] = (np.array_equal(_lx_beside, _lx_want(_lx_m, (_lx_m, _lx_t, _lx_dw, np.ones(4), np.zeros(4), None), _lx_sp)),
+                  (_lx_beside < _lx_alone).tolist())
+R.check("the flux exchange hands the space step a combi flux derated at the level of both legs",
+        _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
+_lx_seen = []
+with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0):
+    try:
+        _pl_opt._combi_flux_exchange(
+            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None),
+            _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
+                   heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
+            _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
+    except ZeroDivisionError:
+        pass
+R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))
+
+# The taper's cap is floored as the law it bounds: where the taper takes
+# nothing (its fraction 1), a floored COP still delivers the draw itself.
+_cf_bad = []
+for _d in (0.0, 0.3):
+    _cf_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=3.0, cop_partload_derate=_d,
+                                     pump_max_outlet_c=55.0, charge_offset_dhw_k=5.0)
+    for _c in (0.8, 1.0, 1.2, 1.4, 2.0):
+        _cf_full = float(_hm_tm.delivered_heat_kw(_cf_p, _c, 3.0))
+        for _t, _share in ((50.0, 1.0), (52.5, 0.5)):
+            _cf_heat = float(_hm_tm.dhw_heat_kw(_cf_p, _c, _t, 3.0))
+            _cf_per = float(_hm_tm.dhw_heat_per_cop_kw(_cf_p, _t, 3.0, _c))
+            _cf_top = float(_hm_tm.dhw_power_kw(_cf_p, _t, 99.0, _c))
+            _cf_back = float(_hm_tm.delivered_heat_kw(_cf_p, _c, _cf_top))
+            if max(abs(_cf_heat - _share * _cf_full), abs(_c * _cf_per - _cf_heat), abs(_cf_back - _cf_heat)) > 1e-9:
+                _cf_bad.append((_d, _c, _t, _cf_heat, _share * _cf_full, _c * _cf_per, _cf_back))
+R.check("the hot-water taper's cap is floored as the forward law is, its per-COP reading and its inverse with it",
+        not _cf_bad, repr(_cf_bad))
+
+# A start above the supply ceiling (#4859): its descent runs with the ceiling
+# lifted, and the law decides at the run's end what stands.
+
+
+def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.0, *patches: object) -> tuple[int, list[float], float]:
+    """(solver evaluations, plan, objective) of one 24 h solve, under ``patches``."""
+    from contextlib import ExitStack
+    evals: list[int] = []
+    model = _hm_tm.ThermalModel(replace(
+        _hm_tm.ThermalParameters.from_config({"heat_pump_max_power": 6.0, **config}), two_zone_enabled=two_zone))
+
+    def counted(*a: object, _real: object = _pl_opt._scoped_minimize, **k: object) -> object:
+        res = _real(*a, **k)  # type: ignore[operator]
+        evals.append(int(res.nfev))
+        return res
+
+    with ExitStack() as stack:
+        stack.enter_context(mock.patch.object(_pl_opt, "_scoped_minimize", counted))
+        for patch in patches:
+            stack.enter_context(patch)  # type: ignore[arg-type]
+        res = _pl_opt.HeatPumpOptimizer(model, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
+            initial_state=_hm_tm.ThermalState(room_temperature=21.0, slab_temperature=start_c, buffer_tank_temperature=30.0,
+                                              upper_floor_temperature=21.0, lower_floor_temperature=21.0),
+            prices=_lx_prices, outdoor_temps=outdoor + 5.0 * np.sin(_lx_h / 12.0 * np.pi), start_time=_lx_start))
+    return sum(evals), [float(v) for v in res.power_schedule], float(res.objective_value)
+
+
+def _st_no_free(_real: object = _pl_opt._multi_start_minimize) -> object:
+    """Every multi-start under the law from its first descent."""
+    return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))  # type: ignore[operator]
+
+
+_st_none = mock.patch.object(_hm_tm, "direct_excess_kw", lambda heat, *a: heat * 0.0)
+_st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_none),
+           _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_no_free())]
+R.check("a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, "
+        "and more under the law throughout",
+        _st_hot[0] == _st_hot[1] and _st_hot[0][0] < _st_hot[2][0], repr([(s[0], s[2]) for s in _st_hot]))
+for _tz_on in (False, True):
+    _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), (_st_no_free(),), (_st_none,))]
+    R.check(f"a winter plant the ceiling binds on ships the plan of the solve under the law throughout (two_zone={_tz_on})",
+            _st_cold[0][1:] == _st_cold[1][1:] != _st_cold[2][1:], repr([(s[0], s[2]) for s in _st_cold]))
+_st_valve = [_st_solve({"mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}, False, 0.0, 23.0, *p) for p in ((), (_st_no_free(),))]
+R.check("a valved plant's solve moves by no evaluation", _st_valve[0] == _st_valve[1], repr([(s[0], s[2]) for s in _st_valve]))
+
+# The lifted batch refuses exactly nothing and stays finite with heat far over
+# the ceiling, where the law refuses; the ceiling is the law's own when held.
+for _tz_on in (False, True):
+    _lf_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters.from_config(
+        {"mixing_valve_mode": "none", "heat_pump_max_power": 12.0, "flow_heat_c": 35.0}), two_zone_enabled=_tz_on))
+    _lf_st = _hm_tm.ThermalState(room_temperature=40.0, slab_temperature=60.0, upper_floor_temperature=50.0, lower_floor_temperature=45.0)
+    _lf = [_lf_m.simulate_trajectory_batch(_lf_st, np.full((2, 24), 500.0), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(24)), dt_hours=0.25, held=_h)
+           for _h in (False, True)]
+    R.check(f"a lifted batch refuses exactly 0 and stays finite far over the ceiling, where the held one refuses (two_zone={_tz_on})",
+            not _lf[0]["refused"].any() and _lf[1]["refused"].all()
+            and all(np.isfinite(_lf[0][k]).all() for k in ("room", "slab", "upper", "lower", "buffer", "refused")),
+            repr((float(_lf[0]["refused"].max()), float(_lf[1]["refused"].min()))))
+
+# Lifting needs the law's batch: a multi-start given none makes no batch call.
+_nb_calls: list[int] = []
+_nb_res = _pl_opt._multi_start_minimize(
+    lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))
+R.check("a multi-start given no batch objective makes no batch call, a lifted one offered or not",
+        _nb_calls == [] and np.allclose(_nb_res.x, 1.0, atol=1e-3), repr((_nb_calls, _nb_res.x)))
 
 # #4549 (D14-k1-5): one owner per whole-body copy.
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
