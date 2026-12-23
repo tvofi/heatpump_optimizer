@@ -7536,7 +7536,6 @@ function backtrackingCases(src) {
           if (atom) literals.add(atom)
         }
       }
-      if (/^(?:\{|[*+?][?+])/.test(src.slice(pos, pos + 2))) throw new Error(`unread quantifier at ${src.slice(pos, pos + 12)}`)
       const quant = take(/[*+?]/y)
       if (quant && quant !== '?' && cls) contexts.push([text, cls])
       if (quant && quant !== '+') atom = ''

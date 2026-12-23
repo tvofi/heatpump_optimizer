@@ -428,8 +428,6 @@ def _repeated_classes(src: str):
                     atom = "" if token in "^$" else token[-1]
                     literals.update(atom)
             quant = src[pos:pos + 1]
-            if quant == "{" or (quant and quant in "*+?" and src[pos + 1:pos + 2] in ("?", "+")):
-                raise ValueError(f"unread quantifier at {src[pos:pos + 12]!r}")
             if quant and quant in "*+?":
                 pos += 1
                 if cls and quant != "?":
@@ -1267,6 +1265,7 @@ def self_test() -> int:
        _repeated_classes(r"^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$")
        == ([("xb", "[x-z]"), ("x", "[%_]"), ("x@", "[e%]")], ["[x-z]", "[0-9]", "[%_]", "[e%]"], set("xbcq@"))
        and backtracking_cases(r"^x:[ %]*@") == [("x:", u) for u in ("%", " ", "%a", "%:", "%@", "x:")]
+       and backtracking_cases(r"[!]*") == [("", "!"), ("", "!a")] and not _raises(ValueError, _repeated_classes, "a")
        and all(_raises(ValueError, _repeated_classes, bad) for bad in ("a{2}", "a+?", "a++", r"\w+", "a.b", "(a", "a)")))
     slow, probed = _slow_cases(_ATTRIBUTION)
     ok("every attribution class is probed for backtracking, one lead per repeated class",
@@ -1275,7 +1274,8 @@ def self_test() -> int:
     # The two shapes this expression has had: a class shared across an alternation, and a
     # local part wider than the lookbehind guarding it. The probe must name both.
     ok("the backtracking probe names a planted quadratic pattern (null control)",
-       all(_slow_cases((("planted", re.compile(p, re.M)),))[0] for p in (r"^x:[ \t]*(?:[ \t]*y|[^\r\n]*z)", r"^x:[^\r\n]*(?<![a-z])[a-z%]+@")))
+       [s[0] for s in _slow_cases((("shared", re.compile(r"^x:[ \t]*(?:[ \t]*y|[^\r\n]*z)", re.M)),
+                                   ("wider", re.compile(r"^x:[^\r\n]*(?<![a-z])[a-z%]+@", re.M))))[0]] == ["shared", "wider"])
     ok("the guard refuses a Cursor co-author trailer and session link in a message and body (P805)",
        refusal("fix/x", (("the message", "fix: x\n\n" + coauth.lower() + " Cursor <cursoragent@cursor.com>"),), fid)
        == "co-author-trailer in the message"
