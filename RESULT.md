@@ -17,10 +17,13 @@ rc=1 tests/features_model.py
 FAIL tests/features_model.py rc=1
 rc=1 tests/features_actuation.py
 FAIL tests/features_actuation.py rc=1
+rc=1 tests/features_cycle.py
+FAIL tests/features_cycle.py rc=1
 FAIL tests/features.py rc=1
 FAIL tests/features_plan.py rc=1
 FAIL tests/features_surface.py rc=1
 FAIL tests/features_inputs.py rc=1
 FAIL tests/features_model.py rc=1
 FAIL tests/features_actuation.py rc=1
-VERDICT: RUNNING quarter1 tests/features_actuation.py
+FAIL tests/features_cycle.py rc=1
+VERDICT: RUNNING quarter1 tests/features_cycle.py
