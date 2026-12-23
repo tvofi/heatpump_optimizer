@@ -4,3 +4,4 @@
 1798008989 CKPT seat counts measured at main; writing the failing carry test, then the scopes and boxes cut snapshot 107df0d30b90
 1798009134 CKPT carry fix, boxes, scopes cut green; writing the capacity harness snapshot 7c2d90e0dacd
 1798009260 HB alive
+1798009299 CKPT code committed; running the predicted checks snapshot 82527eef5ce7
