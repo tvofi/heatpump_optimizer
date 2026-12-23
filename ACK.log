@@ -1,0 +1,1 @@
+ack 1 1798002423 NOTE Add a fifth tree to each pass still ahead, last in the pass: P58 = f69199b5b860ce6e0053756a4e83bc0db3f36ca3. For every run also record the scenario shoulder/tariff+pv+cycle (CPU ms, its reference, ratio; budget 387x). Verdict line for P58 too. The time box grows to 2.5 h.
