@@ -1,3 +1,4 @@
 1798067307 INIT r12-fix-4849-r6
 1798067323 HB alive
 1798067394 CKPT brief read, verdict read snapshot 8ab3ed33ccad
+1798067528 CKPT pins written and committed, both mutants killed snapshot d2d96510dcf4
