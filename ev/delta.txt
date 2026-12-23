@@ -1,0 +1,11 @@
+parents 6e8539285c92 (the head before), main 114a0cb4cb6b (on main)
+head against main: 1 file added, 6 lines, the row for PredictiveInsightSensor.native_value RETURN_DEL
+automatic merge conflicts in 3 ledger rows (_install_estimates, duty_cycle_realizable, probe_install); the head holds main's file for each
+and equals the automatic merge everywhere else
+114a0cb4 sites=10782 unpinned=559
+cd003e1e sites=10782 unpinned=558
+on main, unpinned: sensor.py:1411 PredictiveInsightSensor.native_value RETURN_DEL d7923b87 | return None
+at the head, unpinned rows for that site: 0
+typing_ruler clean rc 0
+typing_ruler with the line deleted rc 0
+(tests/typing_ruler.py skipped its mypy count in both runs: no pinned typing interpreter on this machine)
