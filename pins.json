@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._accumulate_energy GUARD_OFF bc401825": {
+    "killed_by": "tests/features.py",
+    "old": "        if np.isfinite(fee) and fee != 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF 8847953c": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_dhw_inlet_c RETURN_DEL 2899b10f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return reading.value if reading.ok else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:resolve_reading RETURN_DEL 63a05f70": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return (reading.value if reading.ok else None, hz_min, hz_max, source)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
