@@ -17452,6 +17452,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const figures = [];
     for (const [name, vals] of [["electric only", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", flow_meter_entity: "14.5" }],
       ["heat meter", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4" }],
+      ["a faulty meter", { heat_pump_switch_entity: "on", heat_pump_thermal_power_entity: "12345.6" }],
       ["stopped", { heat_pump_switch_entity: "off", heat_pump_power_entity: "0.1" }], ["nothing", {}]]) {
       const html = view(slotted, vals);
       const hero = (/class="pv-hero[^>]*>([^<]*)</.exec(partOf(html, "heat_pump")) || [])[1];

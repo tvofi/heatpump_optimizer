@@ -20279,7 +20279,7 @@ function processTilesHtml(plant, flows, read, opts = {}) {
     const out = processOutput(plant, flows, read);
     tiles.push({
       label: L(flows.run.cooling ? "process.tile_cooling_output" : "process.tile_heat_output"),
-      ...(out.kw === null ? gap("heat_pump_thermal_power_entity") : { value: out.kw.toFixed(1), unit: "kW", caption: L(`process.label_${out.label}`) }),
+      ...(out.kw === null ? gap("heat_pump_thermal_power_entity") : { value: processShort(out.kw), unit: "kW", caption: L(`process.label_${out.label}`) }),
     });
     const cop = processCopTile(flows, read, out);
     if (cop) tiles.push({ label: L("process.tile_cop"), unit: "", ...cop });
