@@ -1,0 +1,7 @@
+tests/manual_plan.py  rc=0 13s :: ALL 173 manual plan checks PASSED
+tests/guard_pins.py  rc=0 18s :: ALL 615 GUARD PIN CHECKS PASSED
+tests/features_actuation.py  rc=0 6s :: ALL 207 FEATURE CHECKS (ACTUATION SEAM) PASSED
+tests/plan_view.py  rc=0 2s :: plan reason codes, price provenance and slot energy OK
+tests/features_model.py  rc=0 46s :: ALL 337 FEATURE CHECKS (MODEL SEAM) PASSED
+tests/config_flow_steps.py  rc=0 47s :: ALL 1041 checks PASSED
+tests/structure.py  rc=0 42s :: STRUCTURE RATCHET PASSED

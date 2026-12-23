@@ -1,0 +1,24 @@
+NULL tests/manual_plan.py: rc=0 fails=0 33s
+KILLED HeatPumpOptimizerCoordinator._fixed_mode_action CMP_BOUND 2b8104d0 L4201 by tests/manual_plan.py rc=1 fails=2 33s; row says rc=1 failed=3.
+KILLED ManualOverride.judge_now BOOLOP 19b90465 L275 by tests/manual_plan.py rc=1 fails=3 33s; row says rc=1 failed=4.
+KILLED ManualOverride.judge_now BOOLOP 8e5a6472 L274 by tests/manual_plan.py rc=1 fails=4 33s; row says rc=1 failed=5.
+KILLED ManualOverride.judge_now CMP_BOUND 8e5a6472 L274 by tests/manual_plan.py rc=1 fails=2 34s; row says rc=1 failed=3.
+KILLED ManualOverride.state_at GUARD_OFF 712e4fc1 L287 by tests/manual_plan.py rc=1 fails=1 34s; row says rc=1 failed=2.
+KILLED apply_fixed_pin GUARD_OFF 51dc480e L419 by tests/manual_plan.py rc=1 fails=4 34s; row says rc=1 failed=5.
+KILLED apply_fixed_pin GUARD_OFF e2429337 L429 by tests/manual_plan.py rc=1 fails=1 34s; row says rc=1 failed=2.
+KILLED apply_fixed_pin GUARD_OFF e783aafa L431 by tests/manual_plan.py rc=1 fails=3 31s; row says rc=1 failed=4.
+KILLED apply_fixed_pin GUARD_OFF fcf2aaa0 L425 by tests/manual_plan.py rc=1 fails=2 31s; row says rc=1 failed=3.
+KILLED apply_fixed_pin RETURN_DEL a8227ccf L433 by tests/manual_plan.py rc=1 fails=0 30s; row says rc=1 failed=1.
+KILLED fixed_duty GUARD_OFF 6ab10d58 L449 by tests/manual_plan.py rc=1 fails=3 30s; row says rc=1 failed=4.
+KILLED fixed_duty GUARD_OFF c30b9b79 L451 by tests/manual_plan.py rc=1 fails=3 31s; row says rc=1 failed=4.
+KILLED fixed_duty RETURN_DEL 60539261 L453 by tests/manual_plan.py rc=1 fails=2 31s; row says rc=1 failed=3.
+KILLED space_held RETURN_DEL e70aea30 L439 by tests/manual_plan.py rc=1 fails=4 31s; row says rc=1 failed=5.
+KILLED _flow_target GUARD_OFF c369f171 L839 by tests/manual_plan.py rc=1 fails=1 31s; row says rc=1 failed=2.
+KILLED HeatPumpOptimizerCoordinator._guard_floor_hold BOOLOP 23b6e4c8 L8592 by tests/guard_pins.py rc=1 fails=3 19s; row says rc=1 failed=3.
+KILLED _flow_target BOOLOP c369f171 L839 by tests/features_actuation.py rc=1 fails=5 10s; row says rc=1 failed=5.
+KILLED OptimizationConfig.get_temp_bounds BOOLOP 4d16fd5d L3085 by tests/plan_view.py rc=1 fails=0 4s; row says rc=1 failed=1.
+KILLED OptimizationConfig.get_temp_bounds CLAMP_DROP 2c030a92 L3086 by tests/features_model.py rc=1 fails=2 62s; row says rc=1 failed=3. Each of the 2 sites under this anchor was killed.
+KILLED OptimizationConfig.get_temp_bounds GUARD_OFF 4d16fd5d L3085 by tests/features_model.py rc=1 fails=2 61s; row says rc=1 failed=3.
+KILLED comfort_lookup RETURN_DEL d2deb2f8 L558 by tests/typing_ruler.py rc=1 fails=3 24s; row says rc=1 failed=1.
+KILLED _pair_violations BOOLOP caacf2f0 L187 by tests/config_flow_steps.py rc=1 fails=45 42s; row says rc=1 failed=45.
+KILLED _planned_duty GUARD_OFF 4bb6251e L1383 by tests/manual_plan.py (the body's killer; the row names tests/features.py) rc=1 fails=4 11s; row says rc=1 failed=4.

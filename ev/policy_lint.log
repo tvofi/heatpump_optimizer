@@ -1,0 +1,2 @@
+policy_lint run 1 rc=0
+policy_lint run 2 rc=0

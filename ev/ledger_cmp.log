@@ -1,0 +1,32 @@
+DELETED by the PR tests/mutation_ledger/killed_by/away.py/solve_bands.CLAMP_DROP.42cd6106.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.BOOLOP.bf23d0a1.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.3114b16b.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.71728fc0.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.8b53432c.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.bf23d0a1.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.ea4c01d9.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.3114b16b.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.8b53432c.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.bf23d0a1.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.ea4c01d9.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.BOOLOP.4335c2e8.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.CMP_BOUND.22253aaf.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.CMP_BOUND.22d40704.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.CMP_BOUND.4335c2e8.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.CMP_BOUND.646ca739.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.CMP_BOUND.8cd7aca3.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.GUARD_OFF.22253aaf.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.GUARD_OFF.22d40704.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.GUARD_OFF.646ca739.json
+DELETED by the PR tests/mutation_ledger/killed_by/comfort_band.py/violations.GUARD_OFF.8cd7aca3.json
+DELETED by the PR tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._guard_floor_hold.BOOLOP.4b51e9f6.json
+DELETED by the PR tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._guard_floor_hold.CMP_BOUND.4b51e9f6.json
+DELETED by the PR tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._guard_floor_hold.GUARD_OFF.4b51e9f6.json
+DELETED by the PR tests/mutation_ledger/killed_by/optimizer.py/OptimizationConfig.get_temp_bounds.CMP_BOUND.fdbd791c.json
+DELETED by the PR tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback_on.BOOLOP.ed430588.json
+DELETED by the PR tests/mutation_ledger/killed_by/pump_arbiter.py/_feedback_on.GUARD_OFF.ed430588.json
+DELETED by the PR tests/mutation_ledger/killed_by/pump_arbiter.py/_leased.RETURN_DEL.8ff2fa8e.json
+DELETED by the PR tests/mutation_ledger/killed_by/pump_arbiter.py/_planned_duty.GUARD_OFF.ec9182cc.json
+statuses {'A'} rows 47 pins 47
+sample ('tests/mutation_ledger/killed_by/away.py/comfort_lookup.RETURN_DEL.d2deb2f8.json', ('A', {'anchor': 'custom_components/heatpump_optimizer/away.py:comfort_lookup RETURN_DEL d2deb2f8', 'killed_by': 'tests/typing_ruler.py', 'old': '    return _at', 'reason': 'Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1.'}))
+unmatched rows 0 unused pins []
