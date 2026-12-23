@@ -6,7 +6,7 @@
  "coordinator_private_reach": 0,
  "dead_methods": 0,
  "dead_top_level_symbols": 0,
- "duplication_copies": 3,
+ "duplication_copies": 2,
  "functions_cc_over_15": 24,
  "functions_cc_over_25": 6,
  "import_cycle_modules": 0,
