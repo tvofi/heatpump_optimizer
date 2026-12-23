@@ -1072,7 +1072,7 @@ def _make_stub_gh(routes: dict[str, Any], calls: list[list[str]] | None = None):
     return run
 
 
-def _git_init_fixture(root: Path) -> dict[str, str]:
+def _git_init_fixture(root: Path, note: str = "") -> dict[str, str]:
     """Create a real local git repository exercising recarry, patch-id and orphan arms."""
     tg = _load_module("hpo_throwaway_git", _ROOT / "tests" / "throwaway_git.py")
     env = tg.throwaway_git_init(root, "-q", "-b", "main")
@@ -1081,7 +1081,7 @@ def _git_init_fixture(root: Path) -> dict[str, str]:
         e = {**env, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
         p = subprocess.run(["git", *args], cwd=root, env=e, capture_output=True, text=True, check=True)
         return p.stdout.strip()
-    (root / "a.txt").write_text("base\n", encoding="utf-8")
+    (root / "a.txt").write_text(f"base{note}\n", encoding="utf-8")
     g("add", "a.txt")
     g("commit", "-q", "-m", "base")
     base_sha = g("rev-parse", "HEAD")
@@ -1378,6 +1378,8 @@ def self_test() -> int:
             ],
             **{f"repos/{repo}/pulls?state=all&head=tvofi:fix/{t}{sfx}&per_page=100&page=1": []
                for t in ("behind", "diverged", "young", "aged", "future") for sfx in ("", "-pr")},
+            f"repos/{repo}/pulls?state=all&head=tvofi:fix/behind&per_page=100&page=1": [
+                {"number": 14, "state": "open", "merged_at": None, "closed_at": None, "head": {"ref": "fix/behind"}}],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/late&per_page=100&page=1": [
                 {"number": 98, "state": "closed", "merged_at": "2026-12-20T08:59:59Z",
                  "closed_at": "2026-12-20T08:59:59Z", "head": {"ref": "fix/late"}},
@@ -1547,7 +1549,8 @@ def self_test() -> int:
               why("inside") == (False, "ancestor", None), str(topics.get("inside")))
         check("orphan: an open pull request behind or beside the tip is no discharge, and names its repair",
               why("behind") == (True, "stranded", "update") and why("diverged") == (True, "stranded", "review")
-              and why("orphan") == (True, "stranded", "opener"), str([why("behind"), why("diverged"), why("orphan")]))
+              and why("orphan") == (True, "stranded", "opener")
+              and topics["behind"]["closed_prs"] == [], str([why("behind"), why("diverged"), why("orphan")]))
         check("orphan: a pull request closed before the tip was committed is no discharge, one closed at it is",
               why("late") == (True, "stranded", "opener") and why("hasclosed") == (False, "closed_pr", None),
               str([why("late"), why("hasclosed")]))
@@ -1767,6 +1770,29 @@ def self_test() -> int:
         empty_orph, empty_orph_errs = collect_orphaned_handoff(gh, empty_git, repo, parse_iso(until))
         check("orphan null: zero refs yields zero orphans and zero errors",
               empty_orph_errs == [] and empty_orph["orphaned_count"] == 0, str(empty_orph))
+
+        no_main = GitReader(repo_dir, run=lambda argv, **kw: subprocess.CompletedProcess(
+            argv, 0, ls_remote_out.replace("refs/heads/main", "refs/heads/other"), "")
+            if argv[:2] == ["git", "ls-remote"] else subprocess.run(argv, **kw))
+        main_row, main_errs = collect_orphaned_handoff(gh, no_main, repo, parse_iso(until))
+        check("orphan fails closed when origin's main is unread",
+              [n["id"] for n in main_row["not_reached"]] == ["main"] and main_row["items"] == [] and bool(main_errs),
+              str(main_row))
+        shut_routes = {k: v for k, v in routes.items() if not k.endswith("head=tvofi:fix/orphan-pr&per_page=100&page=1")}
+        shut_row, shut_errs = collect_orphaned_handoff(
+            GhReader(run=_make_stub_gh(shut_routes), sleep=lambda _s: None), git, repo, parse_iso(until))
+        check("orphan: a topic whose pull requests are unread is not_reached, never an item",
+              [n["id"] for n in shut_row["not_reached"]] == ["orphan"] and bool(shut_errs)
+              and "orphan" not in {i["topic"] for i in shut_row["items"]}, str(shut_row["not_reached"]))
+        far_dir = Path(tmp) / "far"
+        far_dir.mkdir()
+        far_sha = _git_init_fixture(far_dir, note="far")["young_sha"]
+        git.call("remote", "add", "origin", str(far_dir))
+        refs_before = git.call("for-each-ref")[1]
+        absent = git.commit_exists(far_sha) is None
+        check("fetch_missing brings what origin serves past a sha it refuses, and writes no ref",
+              absent and git.fetch_missing([missing40, far_sha, shas["base"]]) == {missing40}
+              and git.commit_exists(far_sha) == far_sha and git.call("for-each-ref")[1] == refs_before)
 
         # N-livehead-operator-cancel CAP refusal.
         lh_cap = {
