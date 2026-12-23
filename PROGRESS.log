@@ -1,2 +1,3 @@
 1798030701 INIT r12-design-review-cycle-lifecycle-r2
 1798030713 HB alive
+1798031084 CKPT probes re-run at both ends; all readings reproduce; tracing uncovered writers snapshot 7f5cee0d1155
