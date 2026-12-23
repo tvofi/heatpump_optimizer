@@ -1582,9 +1582,9 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
 async def async_factory_reset(coord: Any, scope: str) -> bool:
     """``scope``'s settings, learners or both to their defaults (R10-FACTORY-RESET): the undo
     point; then, unloaded so no save in flight writes the old state back, the heat-loss pair's
-    void path, the rest written, the entry set up again. False, only the undo point, if refused."""
-    for store in (*_restored_stores(coord), coord._snapshot_store):
-        await store.async_require_read()
+    void path, the rest written, the entry set up again. False if refused: a store unread, or the unload (only the undo point kept)."""
+    if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):
+        return False
     entry, documents = coord.entry, await _async_store_documents(coord)
     coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),
                               coord._inputs_unhealthy() is None,

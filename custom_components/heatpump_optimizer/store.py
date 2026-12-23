@@ -36,7 +36,6 @@ from datetime import date, datetime, timedelta, timezone, tzinfo
 from types import MappingProxyType
 from typing import Any, NamedTuple, TypeVar, cast
 
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -1055,8 +1054,8 @@ async def peek(store: Any) -> Any:
     """``store``'s document for a caller that does not install it as the store's state.
 
     Whether saves are blocked is the owner's read's to decide (#4496), so it is
-    left as found: a landed read here lifts no block, as the owner's memory
-    still holds defaults, and a failed one sets none, as it does not.
+    left as found. A landed read here lifts no block, since the owner's memory
+    still holds defaults. A failed one sets none, since it does not.
     """
     key = getattr(store, "_store_key", "")
     unread = key in _UNREAD
@@ -1254,17 +1253,17 @@ class QuarantiningStore(Store[_StorePayload]):
         """Whether the document on disk is one no save may replace: a newer release's, or one not read."""
         return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD
 
-    async def async_require_read(self) -> None:
-        """Return once this store's read has landed; raise where it failed.
+    async def async_read_landed(self) -> bool:
+        """Whether this store's document was read, once any read in flight is over.
 
         For a factory reset, whose undo point is the documents as read: with
         one unread it would keep defaults, so the reset is refused whole.
         """
         await self.async_wait_for_read()
         if self._kept():
-            raise HomeAssistantError(
-                f"{self._store_key} could not be read, so nothing can be reset without losing it: "
-                "restart Home Assistant, or delete the file to start over")
+            _LOGGER.warning("%s: could not be read, so a factory reset would lose it and is refused; restart "
+                            "Home Assistant, or delete the file to start over", self._store_key)
+        return not self._kept()
 
     async def async_replace(self, data: Any) -> None:
         """Save ``data`` over a document no read landed on: a user's undo, whole and deliberate."""

@@ -3172,13 +3172,9 @@ def _kept_document_arm(by_name) -> None:
 
         coord.hass.config_entries = SimpleNamespace(async_unload=_yes, async_setup=_yes)
         before = dict(_storage._DISK)
-        try:
-            asyncio.run(cm.async_factory_reset(coord, cm.FACTORY_RESET_SCOPES[-1]))
-            refused = ""
-        except HomeAssistantError as exc:
-            refused = str(exc)
-        got["a reset with a store unread is refused whole, naming it"] = (
-            key in refused and _storage._DISK == before and not coord._snapshot_ring.snapshots)
+        done = asyncio.run(cm.async_factory_reset(coord, cm.FACTORY_RESET_SCOPES[-1]))
+        got["a reset with a store unread is refused whole"] = (
+            done is False and _storage._DISK == before and not coord._snapshot_ring.snapshots)
         asyncio.run(cm._async_rewrite_entry(coord, _written, None))
         got["an undo's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
 
