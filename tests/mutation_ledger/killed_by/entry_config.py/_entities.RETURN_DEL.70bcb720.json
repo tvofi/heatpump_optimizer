@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entry_config.py:_entities RETURN_DEL 70bcb720",
+  "killed_by": "tests/block_duty.py",
+  "old": "    return tuple(str(item) for item in items if item) if isinstance(items, (list, tuple)) else ()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}
