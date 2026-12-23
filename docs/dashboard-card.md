@@ -1015,14 +1015,12 @@ light and dark mode.
 
 ### The process view
 
-**BETA:** The Process (Process Flow) schematic view is currently **BETA** and
-is scheduled for a visual and hydraulic redesign in Round 12 covering mockup
-fidelity, pipework routing, closed-circuit hydraulics, and full telemetry
-density.
+**BETA:** The Process (Process Flow) schematic view is currently **BETA**:
+its drawing can still change between releases.
 
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
-process mimic: tanks as domed vessels with temperature bands, the heat pump,
+process mimic: tanks as domed vessels tinted by temperature, the heat pump,
 the wood boiler and its charging pump, the 3-way and 4-way valves and the
 diverter as valve symbols, the pumps, and the house on the right with one
 floor per zone and its radiators or underfloor loop. The drawing is derived
@@ -1032,15 +1030,25 @@ joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
 form the legend adds "typical plumbing (not configured)".
 
+Every tank is drawn at one scale from its configured volume, printed at its
+foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
+Below 200 L and above 1000 L the drawing stops at the smallest and largest
+readable size. The column inside a tank is a gauge of its top temperature.
+
+A house circulation pump with no sensor of its own (neither a pump entity nor a
+house flow meter) is taken as always on: it draws as running and its flow is
+marked `assumed`. A pump you monitor keeps the state its entity reports.
+
 Pipes are drawn as thin solid cased lines coloured by the temperature their
 sensor reads (neutral grey without one), with rounded elbows, tee dots at
 connecting junctions, and localized bridge cutouts at non-connecting crossings.
-Subtle animated dashes and static chevron arrowheads show flow direction and
-speed and stop when nothing flows; with reduced motion turned on in your system
+Subtle animated dashes and static arrowheads show flow direction and speed and
+stop when nothing flows; an open ring marks where cold water enters and hot
+water leaves the drawing; with reduced motion turned on in your system
 the dashes stay still. A strip of figures above the plant shows outdoor
 temperature, heat output, the COP right now (from a direct COP sensor when
 assigned, or calculated where heat output is not assumed), the heat stored
-above the house return, hot water with its set-point, and indoor temperature.
+in the buffer and the wood tank above the house return, hot water with its set-point, and indoor temperature.
 A temperature ramp bar and compact mass-balance readout strip below the diagram
 show the flow provenance (`measured`, `set`, `assumed`, or `calculated`) and
 confirm tee conservation. A sensor you have not assigned shows "—" and "not

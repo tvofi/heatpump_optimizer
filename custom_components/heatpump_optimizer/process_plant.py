@@ -34,12 +34,15 @@ from .const import (
     CONF_PV_ENABLED,
     CONF_ROOM_TEMPERATURE_ENTITIES,
     CONF_VVC_PUMP_ENTITY,
+    CONF_WOOD_TANK_VOLUME,
     DEFAULT_BUFFER_TANK_VOLUME,
     DEFAULT_DHW_COMBI_TANK_TYPE,
+    DEFAULT_WOOD_TANK_VOLUME,
     PUMP_INLET_JOINING_PIPE,
     TOPOLOGY_TWO_TANK_4WAY,
     WATER_CP_KJ_PER_KG_K,
     WATER_KG_PER_L,
+    finite_float,
 )
 from .thermal_model import ThermalParameters
 
@@ -67,6 +70,11 @@ def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
     if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
         return BUFFER_SMALL
     return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_THROUGH
+
+
+def wood_tank_volume_l(config: Mapping[str, Any]) -> float:
+    """The wood tank's litres, as configured whether or not the model runs that tank."""
+    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or DEFAULT_WOOD_TANK_VOLUME
 
 
 def _combi_type(config: Mapping[str, Any]) -> str:
@@ -158,10 +166,13 @@ def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, p
     if hybrid_source.configured(config):
         b.part("hybrid_source", "hybrid_source", ("in", "out"))
     presence = buffer_presence(config, p)
-    b.part("buffer_tank", "buffer", ("supply", "return") if presence == BUFFER_ABSENT else ("top", "mid", "bottom"), presence=presence)
+    if presence == BUFFER_ABSENT:
+        b.part("buffer_tank", "buffer", ("supply", "return"), presence=presence)
+    else:
+        b.part("buffer_tank", "buffer", ("top", "mid", "bottom"), presence=presence, volume_l=p.buffer_tank_volume)
     if "wood_tank" in places:
         coil = ("coil_in", "coil_out") if ("wood_tank", "dhw_tank") in b.edges else ()
-        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil))
+        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil), volume_l=wood_tank_volume_l(config))
         b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
         b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
 
@@ -205,6 +216,7 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
         exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
         typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
+        volume_l=p.dhw_tank_volume if separate else p.combi_potable_volume_l,
     )
     if has_vvc:
         b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")

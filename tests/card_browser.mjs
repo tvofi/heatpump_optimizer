@@ -1206,6 +1206,7 @@ async function processMatrix({ browser, check, plan, out }) {
   const manifest = [];
   const boundsBad = [];
   const textOvBad = [];
+  const straddleBad = [];
   const scrollBad = [];
   const fontBad = [];
   const ctxCache = new Map();
@@ -1346,6 +1347,17 @@ async function processMatrix({ browser, check, plan, out }) {
                 }
               }
             }
+            // A label is inside an outline or outside it, never across its line.
+            const straddles = [];
+            for (const el of svg.querySelectorAll(".pv-eq, .pv-room, .pv-laddomat, .pv-header")) {
+              const o = el.getBBox();
+              for (const t of texts) {
+                const [l, tp, rt, bt] = [t.x + 1, t.y + 2, t.x + t.w - 1, t.y + t.h - 2];
+                const meets = l < o.x + o.width && rt > o.x && tp < o.y + o.height && bt > o.y;
+                const within = l >= o.x && rt <= o.x + o.width && tp >= o.y && bt <= o.y + o.height;
+                if (meets && !within) straddles.push(`${t.txt} x ${el.getAttribute("class")}`);
+              }
+            }
             const minFontPx = texts.length ? Math.min(...texts.map((t) => t.rpx)) : 12;
             const compact = svg.classList.contains("pv-compact");
             return {
@@ -1353,6 +1365,7 @@ async function processMatrix({ browser, check, plan, out }) {
               scrollOverflow: canvas.scrollWidth - canvas.clientWidth,
               shapesOut: shapesOut.slice(0, 4),
               textOverlaps: tOv.slice(0, 4),
+              straddles: straddles.slice(0, 4),
               nonOrtho,
               crossings: svg.querySelectorAll(".pv-bridge").length,
               minFontPx: Number(minFontPx.toFixed(2)),
@@ -1367,6 +1380,7 @@ async function processMatrix({ browser, check, plan, out }) {
           if (m.shapesOut.length) boundsBad.push(`${tag}: ${m.shapesOut.join(",")}`);
           if (m.nonOrtho) boundsBad.push(`${tag}: nonOrtho=${m.nonOrtho}`);
           if (m.textOverlaps.length) textOvBad.push(`${tag}: ${m.textOverlaps.join(",")}`);
+          if (m.straddles.length) straddleBad.push(`${tag}: ${m.straddles.join(",")}`);
           if (m.textPipeOverlaps) textOvBad.push(`${tag}: textPipe=${m.textPipeOverlaps}(${m.textPipeSamples.join("/")})`);
           if (vw >= 1280 && m.scrollOverflow > 1) scrollBad.push(`${tag}: overflow=${m.scrollOverflow}`);
           if (vw < 1280 && (m.minFontPx < 9.0 || (m.compact ? m.vbW > 760 : m.vbW > 1120))) {
@@ -1414,6 +1428,8 @@ async function processMatrix({ browser, check, plan, out }) {
     boundsBad.length === 0, boundsBad.slice(0, 5).join(" | "));
   check("R12 process view browser: zero overlapping SVG text labels across matrix",
     textOvBad.length === 0, textOvBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: no label crosses the outline of a vessel, a room or a machine",
+    straddleBad.length === 0, straddleBad.slice(0, 5).join(" | "));
   check("R12 process view browser: desktop (1280x800) fits dialog with zero horizontal scroll",
     scrollBad.length === 0, scrollBad.slice(0, 5).join(" | "));
   check("R12 process view browser: tablet & mobile keep vbW within caps and effective font >= 9 px",
