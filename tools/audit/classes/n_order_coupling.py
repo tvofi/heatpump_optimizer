@@ -160,17 +160,17 @@ def _scan_cancel_no_await(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunct
     if not fn.name.startswith("async_shutdown"):
         return []
     seams: list[str] = []
-    awaited: set[str] = set()
+    awaited: dict[str, int] = {}  # name -> the last line that awaits it
     for n in ast.walk(fn):
         if isinstance(n, ast.Await):
             for sub in ast.walk(n.value):
                 if isinstance(sub, ast.Name):
-                    awaited.add(sub.id)
+                    awaited[sub.id] = max(n.lineno, awaited.get(sub.id, 0))
     for n in ast.walk(fn):
         if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                 and n.func.attr == "cancel" and isinstance(n.func.value, ast.Name)):
             var = n.func.value.id
-            if var not in awaited:
+            if awaited.get(var, 0) < n.lineno:
                 seams.append(f"{rel}:{n.lineno} {q} cancel-no-await {var}.cancel()")
     return seams
 
@@ -198,7 +198,7 @@ def _scan_eager_task_register(rel: str, tree: ast.AST) -> list[str]:
                                     and isinstance(c.func.value, ast.Name) and c.func.value.id in mod_dicts):
                                 popped.add(c.func.value.id)
             if popped:
-                finally_pops[n.name] = popped
+                finally_pops.setdefault(n.name, set()).update(popped)  # namesakes share the entry
     seams: list[str] = []
     for fn in ast.walk(tree):
         if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -348,6 +348,13 @@ async def async_shutdown_bad(self):
     pending = self._pending
     pending.cancel()
 ''',
+    "await-before-cancel": '''
+
+async def async_shutdown_late(self):
+    pending = self._pending
+    await poke(pending)
+    pending.cancel()
+''',
     "eager-task-register": '''
 
 _BAD_TASKS = {}
@@ -364,7 +371,31 @@ def start_bad(hass, key):
     task = hass.async_create_background_task(hass, _bad_job(key), "bad")
     _BAD_TASKS[key] = task
 ''',
-}
+    "eager-task-namesake": '''
+
+_BAD_TASKS = {}
+_BAD_OTHER = {}
+
+
+class BadA:
+    async def _bad_job(self, key):
+        try:
+            await work()
+        finally:
+            _BAD_TASKS.pop(key, None)
+
+    def start(self, hass, key):
+        task = hass.async_create_background_task(hass, self._bad_job(key), "bad")
+        _BAD_TASKS[key] = task
+
+
+class BadB:
+    async def _bad_job(self, key):
+        try:
+            await work()
+        finally:
+            _BAD_OTHER.pop(key, None)
+''',}
 
 
 def main(argv: list[str]) -> int:

@@ -140,7 +140,21 @@
     {
      "args": [
       "--perturb",
+      "await-before-cancel"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
       "eager-task-register"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "eager-task-namesake"
      ],
      "base": "null"
     }
@@ -235,6 +249,34 @@
      "args": [
       "--perturb",
       "unlocked-load-assign"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "lookup-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-after-effect"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "tidy-lock-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "note-lock-elsewhere"
      ],
      "base": "null"
     }
@@ -470,6 +512,13 @@
       "await-optimize"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-elsewhere"
+     ],
+     "base": "null"
     }
    ],
    "gate_self_test": true,
@@ -667,6 +716,13 @@
      "args": [
       "--perturb",
       "guard-inverted"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-namesake"
      ],
      "base": "null"
     },

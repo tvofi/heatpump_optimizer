@@ -25,13 +25,16 @@ def _call_name(node: ast.Call) -> str:
     return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
 
 
-def _is_guarded(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+def _is_guarded(fn: ast.FunctionDef | ast.AsyncFunctionDef, dispatch: ast.Call) -> bool:
+    """True when a lock encloses `dispatch`, or an admission call or in-flight test comes before it."""
     for n in ast.walk(fn):
-        if isinstance(n, ast.AsyncWith):
+        if isinstance(n, ast.AsyncWith) and any(c is dispatch for c in ast.walk(n)):
             return True
-        if isinstance(n, ast.Call) and _call_name(n) == "admit_background":
+        if isinstance(n, ast.Call) and _call_name(n) == "admit_background" and n.lineno < dispatch.lineno:
             return True
-        if isinstance(n, ast.Attribute) and any(tok in n.attr for tok in ("_running", "_in_flight", "_busy", "_lock")):
+        if isinstance(n, ast.If) and n.lineno < dispatch.lineno and any(
+                isinstance(t, ast.Attribute) and t.attr.endswith(("_running", "_in_flight", "_busy", "_lock"))
+                for t in ast.walk(n.test)):
             return True
     return False
 
@@ -58,11 +61,9 @@ def scan(pkg: Path) -> list[str]:
                 continue
             dispatches = [
                 n for n in ast.walk(fn)
-                if isinstance(n, ast.Call) and _call_name(n) in DISPATCHERS
+                if isinstance(n, ast.Call) and _call_name(n) in DISPATCHERS and not _is_guarded(fn, n)
             ]
             if not dispatches:
-                continue
-            if _is_guarded(fn):
                 continue
             first = min(n.lineno for n in dispatches)
             disp_name = _call_name(min(dispatches, key=lambda n: n.lineno))
@@ -96,6 +97,14 @@ async def diagnose_bad(self):
 
 async def optimize_bad(self):
     return await _await_optimize(self.hass, solve)
+''',
+    "guard-elsewhere": '''
+
+async def guarded_late_bad(self):
+    result = await _await_process(self.hass, work)
+    async with self.gate:
+        self._solve_in_flight = admit_background(self)
+    return result
 ''',
 }
 

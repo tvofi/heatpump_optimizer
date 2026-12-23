@@ -556,7 +556,9 @@ class Guard:
             op, right = e.ops[0], e.comparators[0]
             if isinstance(op, (ast.Is, ast.IsNot)) and isinstance(right, ast.Constant) and right.value is None:
                 return isinstance(op, ast.Is) if self._reads_none(e.left, line) else None
-            if AVAIL.search(ast.unparse(e)) and isinstance(op, (ast.Eq, ast.In, ast.NotEq, ast.NotIn)):
+            words = {c.value for c in ast.walk(e) if isinstance(c, ast.Constant)} | {
+                c.attr if isinstance(c, ast.Attribute) else getattr(c, "id", None) for c in ast.walk(e)}
+            if words & {"unavailable", "STATE_UNAVAILABLE"} and isinstance(op, (ast.Eq, ast.In, ast.NotEq, ast.NotIn)):
                 return isinstance(op, (ast.Eq, ast.In))
             return None
         if isinstance(e, ast.Await):
@@ -781,6 +783,13 @@ async def planted(self, hass, state, eid):
     "guard-inverted": '''
 async def planted(self, hass, state, eid):
     if state.state != "unavailable":
+        return
+    await hass.services.async_call("switch", "turn_on", {"entity_id": eid})
+    self.memo = True
+''',
+    "guard-namesake": '''
+async def planted(self, hass, state, eid):
+    if state.unavailable_count == 0:
         return
     await hass.services.async_call("switch", "turn_on", {"entity_id": eid})
     self.memo = True

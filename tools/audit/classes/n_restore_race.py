@@ -28,8 +28,26 @@ def _call_name(node: ast.Call) -> str:
     return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
 
 
-def _has_lock(fn: ast.AST) -> bool:
-    return any(isinstance(n, ast.AsyncWith) for n in ast.walk(fn))
+def _locked_together(fn: ast.AST, *lines: int) -> bool:
+    """True when one `async with` block holds every line of `lines`."""
+    return any(isinstance(n, ast.AsyncWith) and all(n.lineno <= ln <= (n.end_lineno or 0) for ln in lines)
+               for n in ast.walk(fn))
+
+
+def _is_cached(fn: ast.AST, target: ast.expr) -> bool:
+    """True when the store bound to `target` is kept: on an object, in a mapping, or by the name a lookup filled."""
+    if not isinstance(target, ast.Name):
+        return True
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Assign):
+            looked_up = isinstance(n.value, ast.Subscript) or (
+                isinstance(n.value, ast.Call) and _call_name(n.value) in ("get", "setdefault"))
+            if looked_up and any(isinstance(t, ast.Name) and t.id == target.id for t in n.targets):
+                return True
+            if isinstance(n.value, ast.Name) and n.value.id == target.id and any(
+                    isinstance(t, (ast.Subscript, ast.Attribute)) for t in n.targets):
+                return True
+    return False
 
 
 def _store_target(call: ast.Call) -> str | None:
@@ -51,23 +69,17 @@ def scan_file(rel: str, tree: ast.AST) -> list[str]:
 
     for q, fn in funcs:
         # 1) per-call-store: returns a fresh QuarantiningStore(...) without caching
-        has_cache_lookup = any(
-            isinstance(n, ast.Subscript) or (isinstance(n, ast.Call) and _call_name(n) in ("get", "setdefault"))
-            for n in ast.walk(fn)
-        )
         for n in ast.walk(fn):
             if (isinstance(n, ast.Return) and isinstance(n.value, ast.Call)
                     and _call_name(n.value) == "QuarantiningStore"):
                 seams.append(f"{rel}:{n.lineno} {q} per-call-store QuarantiningStore")
                 break
         else:
-            if not has_cache_lookup:
-                for n in ast.walk(fn):
-                    if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and _call_name(n.value) == "QuarantiningStore":
-                        if not any(isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
-                                   for t in n.targets):
-                            seams.append(f"{rel}:{n.lineno} {q} per-call-store QuarantiningStore")
-                            break
+            for n in ast.walk(fn):
+                if (isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and _call_name(n.value) == "QuarantiningStore"
+                        and not any(_is_cached(fn, t) for t in n.targets)):
+                    seams.append(f"{rel}:{n.lineno} {q} per-call-store QuarantiningStore")
+                    break
 
         if not isinstance(fn, ast.AsyncFunctionDef):
             continue
@@ -86,12 +98,11 @@ def scan_file(rel: str, tree: ast.AST) -> list[str]:
         if not load_awaits:
             continue
         first_load = min(ln for ln, _ in load_awaits)
-        locked = _has_lock(fn)
 
         # 2) load-then-cleanup-save on same store without lock
         for l_ln, l_tgt in load_awaits:
             for s_ln, s_tgt in save_awaits:
-                if s_ln > l_ln and l_tgt is not None and l_tgt == s_tgt and not locked:
+                if s_ln > l_ln and l_tgt is not None and l_tgt == s_tgt and not _locked_together(fn, l_ln, s_ln):
                     seams.append(f"{rel}:{s_ln} {q} load-then-cleanup-save {s_tgt}.async_save")
                     break
             else:
@@ -100,25 +111,21 @@ def scan_file(rel: str, tree: ast.AST) -> list[str]:
 
         # 3) _async_load_* without _entry_released guard after await
         if fn.name.startswith("_async_load_"):
-            has_released_guard = any(
-                isinstance(n, ast.Attribute) and n.attr == "_entry_released" and n.lineno > first_load
-                for n in ast.walk(fn)
-            )
-            has_post_effect = any(
-                (isinstance(n, ast.Assign) and n.lineno > first_load and any(
+            effects = [n.lineno for n in ast.walk(fn) if (
+                isinstance(n, ast.Assign) and n.lineno > first_load and any(
                     isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
                     for t in n.targets
-                ))
-                or (isinstance(n, ast.Call) and n.lineno > first_load and _call_name(n) == "on_ledger_loaded")
-                for n in ast.walk(fn)
-            )
-            if has_post_effect and not has_released_guard:
+                )) or (isinstance(n, ast.Call) and n.lineno > first_load and _call_name(n) == "on_ledger_loaded")]
+            checked = any(isinstance(n, ast.Attribute) and n.attr == "_entry_released"
+                          and first_load < n.lineno <= min(effects, default=0) for n in ast.walk(fn))
+            if effects and not checked:
                 seams.append(f"{rel}:{first_load} {q} load-no-release-guard")
 
         # 4) unlocked-load-assign in async_note_*
-        if fn.name.startswith("async_note_") and not locked:
+        if fn.name.startswith("async_note_"):
             def _assigns_attr(n: ast.AST) -> bool:
-                if not (isinstance(n, ast.Assign) and n.lineno > first_load):
+                if not (isinstance(n, ast.Assign) and n.lineno > first_load
+                        and not _locked_together(fn, first_load, n.lineno)):
                     return False
                 for t in n.targets:
                     if any(isinstance(sub, ast.Attribute) for sub in ast.walk(t)):
@@ -212,6 +219,35 @@ async def async_tidy_bad(self):
 
 async def async_note_bad(self, value):
     await self._load()
+    self._seen = value
+''',
+    "lookup-elsewhere": '''
+
+def _bad_looked(coord, options):
+    key = options.get("key")
+    s = QuarantiningStore(coord.hass, 1, key)
+    return s
+''',
+    "guard-after-effect": '''
+
+async def _async_load_late(self):
+    self._raw = await self._store.async_load()
+    self._thing = self._raw
+    if self._entry_released:
+        return
+''',
+    "tidy-lock-elsewhere": '''
+
+async def async_tidy_half(self):
+    async with self._lock:
+        raw = await self._store.async_load()
+    await self._store.async_save(raw)
+''',
+    "note-lock-elsewhere": '''
+
+async def async_note_half(self, value):
+    async with self._lock:
+        await self._load()
     self._seen = value
 ''',
 }
