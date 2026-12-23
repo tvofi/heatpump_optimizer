@@ -1,0 +1,1 @@
+1 1798012853 NOTE Run tests/entities.py at this head even if the scoped list leaves it out (it has not completed anywhere), and record 'entities rc=<n>' in RESULT.md; it counts in the VERDICT.
