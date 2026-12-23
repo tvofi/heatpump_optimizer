@@ -15,3 +15,4 @@
 1798042380 HB alive
 1798042985 HB alive
 1798042990 INBOX acked through 1
+1798043017 DONE blocked b779d7ff (class-open, scenario_savings.py:152 and :196) on probe/pre-4809-b779d7ff; unsigned per STOP; CI governance / instrument-self-tests went red after the verdict, not classified
