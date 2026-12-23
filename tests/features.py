@@ -13304,10 +13304,11 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, valve_write_configured=True):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, valve_write_configured=valve_write_configured,
+        buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -19442,22 +19443,19 @@ R.check(
 )
 
 # --- #1 null control and directional shift at the solver -----------------------
-# A fee with no time structure cannot create time-shifting. Measured in kWh
-# per half of the day rather than as a SHARE of the total, which is what this
-# used to do and what made it fragile: a uniform price rise legitimately buys
-# less energy overall (it trades against the comfort weight, which is fixed in
-# currency), and the energy it gives up is the discretionary pre-heat, which
-# lives at night. A share therefore moves even though nothing was shifted —
-# the reason the bar here had already been loosened from 0.02 to 0.03 in
-# v4.0.5, and it was loose enough by v5.1.10 to be measuring the level effect
-# rather than the shift.
-#
-# The direct statement has no such confound and more teeth: a uniform fee may
-# take energy OUT of either half of the day, but it may not put energy INTO
-# one — that is what shifting means. A ToU fee on the same day must do exactly
-# that, by a wide margin.
+# A fee with no time structure cannot create time-shifting. Measured as the
+# fee-less plan's regret: how much worse it scores under the fee, on the fee
+# day's own objective, than the plan solved for that fee. A share of the total
+# and then kWh per half of the day stood here before, and neither holds the
+# property: a uniform rise weighs energy up against comfort, so the plan buys
+# more of it in the hours of the better COP. At constant weather the kWh form
+# failed on a tree whose plan was right (R12 #4451: day 43.75 -> 47.65 kWh),
+# and it flipped on two plans whose scores differ by 0.03 %. Measured regret:
+# uniform fee 0.16 % before #4451 and -0.03 % after, time-of-use fee 3.0 %.
 def _fee_plan(prices_add):
     _sc = _mk_golden(price_profile="flat")
+    _built, _real = [], _sc["optimizer"]._solve_objectives
+    _sc["optimizer"]._solve_objectives = lambda h: _built.append(_real(h)) or _built[-1]
     _res = _sc["optimizer"].optimize(inputs=solve_inputs(
         initial_state=_sc["state"],
         prices=_sc["prices"] + prices_add,
@@ -19472,19 +19470,29 @@ def _fee_plan(prices_add):
     _day = float(_tot[24:88].sum()) * 0.25  # 06:00-22:00 on the 15-min grid
     _night = float(_tot[:24].sum() + _tot[88:].sum()) * 0.25
     _dhw_day = float(_dhw[24:88].sum()) / max(float(_dhw.sum()), 1e-9)
-    return _day, _night, _dhw_day
+    _plan = (np.asarray(_res.power_schedule), _dhw)
+    return _day, _night, _dhw_day, _plan, _built[-1][1]
 
-_day_none, _night_none, _dhwday_none = _fee_plan(0.0)
-_day_flat, _night_flat, _dhwday_flat = _fee_plan(0.25)
+
+def _fee_regret(day):
+    """Percent by which the fee-less plan scores worse than ``day``'s own on ``day``'s objective."""
+    _own = day[4](*day[3])
+    return 100.0 * (day[4](*_plan_none) - _own) / _own
+
+
+_day_none, _night_none, _dhwday_none, _plan_none, _ = _fee_plan(0.0)
+_fee_flat = _fee_plan(0.25)
+_dhwday_flat = _fee_flat[2]
 _tou_add = np.zeros(96)
 _tou_add[24:88] = 0.25  # the höglast window priced up
-_day_tou, _night_tou, _dhwday_tou = _fee_plan(_tou_add)
+_fee_tou = _fee_plan(_tou_add)
+_day_tou, _night_tou = _fee_tou[:2]
 R.check(
-    "a flat fee moves no energy INTO either half of the day — the null "
-    "control",
-    _day_flat <= _day_none + 0.5 and _night_flat <= _night_none + 0.5,
-    f"day {_day_none:.2f} -> {_day_flat:.2f} kWh, "
-    f"night {_night_none:.2f} -> {_night_flat:.2f} kWh under a uniform fee",
+    "a flat fee gives the plan nothing to shift for, a time-of-use fee does: "
+    "the null control",
+    _fee_regret(_fee_flat) < 0.5 and _fee_regret(_fee_tou) > 2.0,
+    f"regret of the fee-less plan {_fee_regret(_fee_flat):.4f} % under a uniform fee, "
+    f"{_fee_regret(_fee_tou):.4f} % under a 06-22 fee",
 )
 R.check(
     "…and the hot-water schedule it produces is untouched by one",
@@ -72237,11 +72245,13 @@ R.check(
 )
 _f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
 _f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
+_f21_u1 = _f21_penalties(False, 0.4)[0]
+_f21_u2 = _f21_penalties(True, 0.4)[0]
 R.check(
-    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
-    "single-zone overshoot -- only the floor's linear price changed",
-    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
-    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
+    "R9-F2.1 P3 / R12 #4450: ceiling overshoot is priced symmetrically with floor undershoot "
+    "(full L1 per zone, quadratic averaged across zones)",
+    _f21_o1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
+    f"over ({_f21_o1:.6f}, {_f21_o2:.6f}) vs under ({_f21_u1:.6f}, {_f21_u2:.6f})",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -106221,5 +106231,124 @@ R.check(
     [_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)] == [0, 2**31, "refused", "refused"],
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
 )
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4690, #4450, #4451, #4586)
+# ===========================================================================
+from heatpump_optimizer import optimizer as _r12so_om  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _R12soTP, ThermalModel as _R12soTM, ThermalState as _R12soTS  # noqa: E402
+
+R.section("R12-SEAM-solver-objective: grid draw, ceiling, setback, valve gate")
+
+# #4690: 5-tuple _shipped_and_received returns combined shipped and received grid draws
+_r12_sp = np.array([1.0, 2.0])
+_r12_dhw = np.array([0.5, 0.0])
+_r12_av = np.array([0.5, 1.0])
+_r12_opt_gd = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)), _r12so_om.OptimizationConfig())
+_r12_sr = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, _r12_dhw, _r12_av)
+_r12_sr0 = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, None, None)
+_r12_sr_ok = (
+    len(_r12_sr) == 5
+    and np.array_equal(_r12_sr[3], _r12_sp + _r12_dhw)
+    and np.array_equal(_r12_sr[4], _r12_sr[2] + _r12_dhw)
+    and _r12_sr0[3] is _r12_sp and _r12_sr0[4] is _r12_sp
+)
+R.check("R12 #4690: _shipped_and_received returns 5-tuple with combined and drawn", _r12_sr_ok, f"len={len(_r12_sr)}")
+
+# #4450: symmetric ceiling pricing (single-zone and two-zone linear + quadratic slopes match undershoot)
+_r12_ov_ok = True
+_r12_ov_msgs = []
+for _r12_two in (False, True):
+    _r12_o = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(two_zone_enabled=_r12_two)), _r12so_om.OptimizationConfig(comfort_weight=5.0))
+    _r12_h = 1e-6
+    _r12_lo, _r12_hi, _r12_tgt, _r12_band = np.full(4, 19.0), np.full(4, 23.0), np.full(4, 21.0), np.full(4, 2.0)
+    _r12_mid = np.full(5, 21.0)
+    _r12_under = np.full(5, 19.0 - _r12_h)
+    _r12_over = np.full(5, 23.0 + _r12_h)
+    _r12_pu = _r12_o._comfort_terms(_r12_under, _r12_under, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_po = _r12_o._comfort_terms(_r12_over, _r12_over, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_pob = float(_r12_o._comfort_terms_batch(_r12_over[None, :], _r12_over[None, :], _r12_mid[None, :], _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0][0])
+    _r12_p0 = _r12_o._comfort_terms(_r12_mid, _r12_mid, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_d = 0.4
+    _r12_cu = _r12_o._comfort_terms(np.full(5, 19.0 - _r12_d), np.full(5, 19.0 - _r12_d), _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_co = _r12_o._comfort_terms(np.full(5, 23.0 + _r12_d), np.full(5, 23.0 + _r12_d), _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    if not (_r12_p0 == 0.0 and abs(_r12_po - _r12_pu) <= 1e-9 * _r12_pu and _r12_pob == _r12_po and abs(_r12_co - _r12_cu) <= 1e-9 * _r12_cu):
+        _r12_ov_ok = False
+        _r12_ov_msgs.append(f"two={_r12_two} pu={_r12_pu:.6g} po={_r12_po:.6g} cu={_r12_cu:.6g} co={_r12_co:.6g}")
+R.check("R12 #4450: ceiling overshoot matches floor undershoot in single-zone and two-zone (scalar & batch)", _r12_ov_ok, "; ".join(_r12_ov_msgs))
+
+# #4451: the pull is one-sided in setback steps, and only there.
+from datetime import date as _r12_date  # noqa: E402
+
+_r12_cfg_sb = _r12so_om.OptimizationConfig(
+    comfort_temp_day=21.0, comfort_temp_night=19.0, day_start_hour=7, day_end_hour=22,
+    comfort_temp_day_weekend=21.0, comfort_temp_night_weekend=21.0,
+    holiday_dates=frozenset({_r12_date(2026, 1, 16)}), holiday_comfort_day=18.0, holiday_comfort_night=18.0,
+)
+# Thursday 06/07/12/22, then a holiday whose day target lies under Thursday's night, then a flat Saturday.
+_r12_ts = [datetime(2026, 1, 15, 6), datetime(2026, 1, 15, 7), datetime(2026, 1, 15, 12), datetime(2026, 1, 15, 22),
+           datetime(2026, 1, 16, 12), datetime(2026, 1, 16, 22), datetime(2026, 1, 17, 22)]
+_r12_hrs = np.array([t.hour for t in _r12_ts], dtype=float)
+_r12_setback = getattr(_r12so_om, "_setback_mask", lambda *a: np.array([]))
+_r12_m = _r12_setback(_r12_cfg_sb, _r12_hrs, _r12_ts)
+_r12_m_eq = _r12_setback(_r12so_om.OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=21.0), _r12_hrs, _r12_ts)
+R.check(
+    "R12 #4451: a setback step is a night hour under its own profile's day target; null: no setback, no mask",
+    _r12_m is not None and _r12_m.tolist() == [True, False, False, True, False, False, False] and _r12_m_eq is None,
+    f"mask {None if _r12_m is None else _r12_m.tolist()}, equal day and night {_r12_m_eq}",
+)
+
+
+def _r12_horizon(mask):
+    """Five steps across 22:00, warm enough that every step sits above its target; the mask only where the field exists."""
+    kw = {"setback_mask": mask} if "setback_mask" in _r12so_om._Horizon.__dataclass_fields__ else {}
+    return _r12so_om._Horizon(
+        initial_state=_R12soTS(room_temperature=22.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                               upper_floor_temperature=22.0, lower_floor_temperature=22.0),
+        prices=np.full(5, 1.0), outdoor_temps=np.zeros(5), wind_speeds=np.zeros(5),
+        precipitation=np.zeros(5), solar_radiation=np.zeros(5), start_time=datetime(2026, 1, 15, 21),
+        n_steps=5, dt=0.25, comfort_targets=np.full(5, 19.5), temp_min_bounds=np.full(5, 16.5),
+        temp_max_bounds=np.full(5, 23.0), step_hours=np.array([21.0, 21.25, 21.5, 21.75, 22.0]),
+        solar_gains=np.zeros(5), heat_loss_factors=np.ones(5), forecast={}, t_start=0.0, **kw)
+
+
+_r12_u = np.array([1.0, 2.0, 3.0, 2.0, 1.0])
+_r12_one = np.array([False, False, False, False, True])
+for _r12_two in (False, True):
+    _r12_o = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(two_zone_enabled=_r12_two)), _r12_cfg_sb)
+    _r12_got = {}
+    for _r12_name, _r12_mask in (("none", None), ("one", _r12_one), ("all", np.ones(5, dtype=bool))):
+        _, _r12_os, _r12_ob, _ = _r12_o._solve_objectives(_r12_horizon(_r12_mask))
+        _r12_got[_r12_name] = (float(_r12_os(_r12_u)), float(_r12_ob(np.vstack([_r12_u, _r12_u]))[1]))
+    R.check(
+        f"R12 #4451: the objective charges no pull above target in a setback step, both twins to the bit "
+        f"({'two zones' if _r12_two else 'one zone'})",
+        _r12_got["all"][0] < _r12_got["one"][0] < _r12_got["none"][0] and all(a == b for a, b in _r12_got.values()),
+        str(_r12_got),
+    )
+    _r12_cold = _r12_o._comfort_terms(*[np.full(6, 18.0)] * 3, np.full(5, 19.5), np.full(5, 16.5), np.full(5, 23.0), np.full(5, 3.0))
+    _r12_cold_m = _r12_cold
+    if "setback_mask" in inspect.signature(_r12_o._comfort_terms).parameters:
+        _r12_cold_m = _r12_o._comfort_terms(*[np.full(6, 18.0)] * 3, np.full(5, 19.5), np.full(5, 16.5), np.full(5, 23.0),
+                                            np.full(5, 3.0), np.ones(5, dtype=bool))
+    R.check("R12 #4451 null: below the target the pull is unchanged in a setback step", _r12_cold == _r12_cold_m and _r12_cold[1] > 0,
+            f"{_r12_cold} vs {_r12_cold_m}")
+
+# #4586: valve_write_configured gates smart_write hold candidate without rewriting mixing_valve_mode
+_r12_vw_ok = False
+_r12_vw_msg = ""
+if hasattr(_R12soTP(), "valve_write_configured"):
+    _r12_p_nowr = _R12soTP.from_config({"mixing_valve_mode": "smart_write"})
+    _r12_p_wr = _R12soTP.from_config({"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve"})
+    _r12_hold_nowr = _hold_plan("spread", valve_write_configured=False)[0]
+    _r12_vw_ok = (
+        _r12_p_nowr.mixing_valve_mode == "smart_write" and _r12_p_nowr.valve_write_configured is False
+        and _r12_p_wr.mixing_valve_mode == "smart_write" and _r12_p_wr.valve_write_configured is True
+        and not _r12_hold_nowr.valve_target_schedule
+    )
+    _r12_vw_msg = f"nowr={_r12_p_nowr.valve_write_configured} wr={_r12_p_wr.valve_write_configured} sched={len(_r12_hold_nowr.valve_target_schedule or [])}"
+else:
+    _r12_vw_msg = "valve_write_configured missing"
+R.check("R12 #4586: smart_write without write entity keeps mode and adopts no hold schedule", _r12_vw_ok, _r12_vw_msg)
 
 sys.exit(R.close("FEATURE CHECKS"))
