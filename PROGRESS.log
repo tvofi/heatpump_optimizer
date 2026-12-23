@@ -10,3 +10,4 @@
 1798017967 HB alive
 1798018570 HB alive
 1798018594 CKPT PIN-DONE on pins/4872-95b3f25c/3of3 at deb0faf; stopping per brief snapshot 83ddb16e19cc
+1798018597 DONE pin shard 4872 3of3 PIN-DONE deb0faf14 (table reported INCONCLUSIVE: baseline red in tests/features.py); FAIL.md push not needed
