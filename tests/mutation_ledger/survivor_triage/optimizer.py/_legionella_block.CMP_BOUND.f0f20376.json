@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND f0f20376",
-  "old": "    return range(int(off[off < step].max(initial=-1)) + 1, int(off[off > step].min(initial=len(powered))))",
-  "reason": "`off < step` -> `off <= step` cannot change the result: the guard above returns early unless `powered[step]` is True, so `step` is never an index of `~powered` (`off`), and `off <= step` selects the same elements as `off < step`.",
-  "verdict": "equivalent"
-}
