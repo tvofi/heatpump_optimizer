@@ -121,6 +121,7 @@ R.section("#4398: a cycle that fails in its reads still hands back a stale plan'
 # under the outage keeps its last writes until a cycle succeeds. The plant is
 # tests/plants.py's R11-SEAM-actuation-release one; its drive leaves the supply off.
 from homeassistant.helpers.update_coordinator import UpdateFailed as _fh_update_failed  # noqa: E402
+from heatpump_optimizer import off_restore as _fh_restore  # noqa: E402
 
 
 async def _fh_scn(raiser, *, fresh=False, released=False):
@@ -193,6 +194,49 @@ R.check(
     "#4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or "
     "unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them",
     _fh_untouched(_fh_rel, True), f"{_fh_rel!r}",
+)
+
+
+async def _fh_count_scn(overlay_raises):
+    """How many times one cycle whose reads succeed runs the hand-back, and what it raised."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398n_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    c._last_optimization = now - timedelta(hours=10)
+    seen, real = [], _fh_restore.async_cycle
+
+    async def _count(*args, **kw):
+        seen.append(1)
+        return await real(*args, **kw)
+
+    async def _reads_ok():
+        return None
+
+    def _raise():
+        raise RuntimeError("injected overlay failure")
+
+    c._async_read_inputs = _reads_ok
+    if overlay_raises:
+        c._overlay_boost = _raise
+    _fh_dt.freeze(now)
+    _fh_restore.async_cycle = _count
+    raised = None
+    try:
+        await c._async_update_data()
+    except Exception as err:  # noqa: BLE001 -- the class is the measurement
+        raised = type(err).__name__
+    finally:
+        _fh_restore.async_cycle = real
+        _fh_dt.freeze(None)
+    return len(seen), raised
+
+
+_fh_once = [_asyncio.run(_fh_count_scn(raises)) for raises in (False, True)]
+R.check(
+    "#4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally "
+    "where the plan overlay raised before it",
+    _fh_once == [(1, None), (1, "UpdateFailed")], f"{_fh_once!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
