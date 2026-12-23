@@ -1,0 +1,1 @@
+1 1798030374 NOTE PR #4831 head is now f3af3930010eddd4ee75bc3bc958537b9a0eec2f (authored be04001e). Review that head: cover the 18 dropped records and the merged product_reads self-test, name f3af3930... in full in verdict.md, and put the full SHA in a file under ev/.
