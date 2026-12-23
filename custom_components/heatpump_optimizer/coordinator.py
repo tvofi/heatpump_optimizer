@@ -4199,7 +4199,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
                 pump_schedule.zone_temps(state, params.two_zone_enabled),
                 state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,
-            ), self._ecl110_displace_min, max(0.1, params.max_electrical_power * 0.8))
+            ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
