@@ -1098,12 +1098,232 @@ def hub_r12_precision() -> None:
     got = _sites(init="g = self._on_ev\nasync_track_state_change_event(self.hass, [], lambda g: g())",
                  event="self._current_state.x = 1")
     R.check("event_roots null: a lambda's own parameter is not the outer name it shadows", got == 0, f"got {got}")
-    scalar = "\n\ndef _num(cfg: float):\n    cfg.x = 1\n"
-    got = _sites(cycle="_num(self._opt_config)", extra=scalar), _sites(cycle="_num(self._opt_config)",
-                                                                      extra=scalar.replace(": float", ""))
-    R.check("hub_solve_writes a parameter annotated a number holds no hub, and unannotated it does", got == (0, 1), f"{got}")
     got = _sites(init="_Wrap(self._on_ev)\nk = _Keep(self._on_ev)", event="self._current_state.x = 1")
     R.check("event_roots null: a wrapper object discarded or kept is no subscription", got == 0, f"got {got}")
+
+
+#: What the programs of ``_REACHES`` are planted beside.
+_REACHED = """
+
+import collections
+import itertools
+
+
+def _num(cfg: float):
+    cfg.x = 1
+
+
+def _maybe_num(cfg: "float | None"):
+    cfg.x = 1
+
+
+def _only(cfg, /):
+    cfg.x = 1
+
+
+def _named(*, cfg):
+    cfg.x = 1
+
+
+async def _awaited(cfg):
+    cfg.x = 1
+
+
+def _replaced(fn):
+    def w(cfg):
+        cfg.x = 1
+    return w
+
+
+@_replaced
+def _decorated(c):
+    pass
+
+
+class _Numbered:
+    cfg: int
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+
+    def go(self):
+        self.cfg.x = 1
+
+
+class _Runs:
+    def __init__(self, cfg=None):
+        self.n = 1
+
+    def __call__(self, cfg):
+        cfg.x = 1
+
+    def __setitem__(self, key, cfg):
+        cfg.x = 1
+
+    def __add__(self, cfg):
+        cfg.x = 1
+
+    @property
+    def held(self):
+        return self.n
+
+    @held.setter
+    def held(self, cfg):
+        cfg.x = 1
+
+    @classmethod
+    def made(cls, cfg):
+        cfg.x = 1
+
+    @staticmethod
+    def plain(cfg):
+        cfg.x = 1
+
+
+class _Built:
+    def __init__(self, cfg):
+        cfg.x = 1
+
+
+class _Allocated:
+    def __new__(cls, cfg):
+        cfg.x = 1
+        return object.__new__(cls)
+
+
+@dataclasses.dataclass
+class _Settled:
+    cfg: dataclasses.InitVar[object]
+
+    def __post_init__(self, cfg):
+        cfg.x = 1
+"""
+
+#: Every way a hub reaches a parameter: way -> (sites read, program). By who binds the parameter: the call that
+#: names the callable, a caller outside the package (by what it draws the argument from), or Python itself.
+#: ``ABOUT.md`` prints the same table; ``hub_reaches`` holds the two together. A row that reads 0 is residue.
+_REACHES = {
+    "call: positional": (1, "_bump({H})"),
+    "call: keyword": (1, "_bump(cfg={H})"),
+    "call: positional-only parameter": (1, "_only({H})"),
+    "call: keyword-only parameter": (1, "_named(cfg={H})"),
+    "call: `*` splat": (1, "_bump(*({H},))"),
+    "call: `**` splat": (1, '_bump(**{"cfg": {H}})'),
+    "call: surplus into `*args`": (1, "_all({H})"),
+    "call: surplus into `**kwargs`": (1, "_all(c={H})"),
+    "call: parameter default": (1, "def _i(cfg={H}):\n    cfg.x = 1\n_i()"),
+    "call: keyword-only default": (1, "def _i(*, cfg={H}):\n    cfg.x = 1\n_i()"),
+    "call: parameter annotated a number": (1, "_num({H})"),
+    "call: parameter annotated an optional number": (1, "_maybe_num({H})"),
+    "call: field annotated a number": (1, "_Numbered({H}).go()"),
+    "call: dataclass field annotated a number": (1, "_Data(None, {H}).n.x = 1"),
+    "call: coroutine": (1, "asyncio.create_task(_awaited({H}))"),
+    "call: method": (1, "_Bumper().apply({H})"),
+    "call: unbound method": (1, "_Bumper.apply(_Bumper(), {H})"),
+    "call: class method": (1, "_Runs.made({H})"),
+    "call: static method": (1, "_Runs.plain({H})"),
+    "call: constructor": (1, "_Built({H})"),
+    "call: callable object": (1, "_Runs()({H})"),
+    "call: callable object held": (1, "f = _Runs()\nf({H})"),
+    "call: `getattr` by name": (1, 'getattr(_Bumper(), "apply")({H})'),
+    "caller: arguments after the callable": (1, "self.hass.loop.call_later(1, _bump, {H})"),
+    "caller: callable object": (1, "await self.hass.async_add_executor_job(_Runs(), {H})"),
+    "caller: keyword beside the callable": (1, "pool.submit(_bump, cfg={H})"),
+    "caller: `args=`": (1, "threading.Thread(target=_bump, args=({H},)).start()"),
+    "caller: `kwargs=`": (1, 'threading.Thread(target=_bump, kwargs={"cfg": {H}}).start()'),
+    "caller: `args=` beside a positional callable": (1, "threading.Timer(1, _bump, args=({H},)).start()"),
+    "caller: `kwargs=` beside a positional callable": (1, 'threading.Timer(1, _bump, kwargs={"cfg": {H}}).start()'),
+    "caller: tuple of arguments": (1, "threading.Timer(1, _bump, [{H}]).start()"),
+    "caller: tuple of arguments past a gap": (1, "threading.Thread(None, _two, None, (1, {H})).start()"),
+    "caller: tuple of arguments, `apply_async`": (1, "pool.apply_async(_bump, ({H},))"),
+    "caller: item, `map`": (1, "list(map(_two, [1], [{H}]))"),
+    "caller: item, `imap`": (1, "pool.imap(_bump, [{H}])"),
+    "caller: item, predicate": (1, "list(filter(_bump, [{H}]))"),
+    "caller: item, `itertools` predicate": (1, "list(itertools.takewhile(_bump, [{H}]))"),
+    "caller: item, key function": (1, "sorted([{H}], key=_bump)"),
+    "caller: item, key function of a method": (1, "c = [{H}]\nc.sort(key=_bump)"),
+    "caller: item, key function over arguments": (1, "max({H}, 1, key=_bump)"),
+    "caller: item, positional key function": (1, "list(itertools.groupby([{H}], _bump))"),
+    "caller: item splatted, `starmap`": (1, "list(itertools.starmap(_two, [(1, {H})]))"),
+    "caller: fold's item, `reduce`": (1, "functools.reduce(lambda _a, cfg: _bump(cfg), [{H}], None)"),
+    "caller: fold's initial value, `reduce`": (1, "functools.reduce(lambda cfg, n: _bump(cfg), [1], {H})"),
+    "caller: fold's result, `reduce`": (1, "functools.reduce(lambda a, n: _bump(a) if a else {H}, [1, 2], None)"),
+    "caller: fold's item, `accumulate`": (1, "list(itertools.accumulate([1, {H}], _two))"),
+    "caller: fold's initial value, `accumulate`":
+        (1, "list(itertools.accumulate([1], lambda cfg, n: _bump(cfg), initial={H}))"),
+    "caller: `partial`": (1, "list(map(functools.partial(_two, 1), [{H}]))"),
+    "adapter: comparison, `cmp_to_key`": (0, "sorted([1, {H}], key=functools.cmp_to_key(_two))"),
+    "adapter: `methodcaller`": (0, 'operator.methodcaller("apply", {H})(_Bumper())'),
+    "adapter: package decorator": (0, "_decorated({H})"),
+    "adapter: class held as a callable": (0, "list(map(_Built, [{H}]))"),
+    "protocol: `__new__`": (0, "_Allocated({H})"),
+    "protocol: `__post_init__`": (0, "_Settled({H})"),
+    "protocol: item store on a package object": (0, '_Runs()["c"] = {H}'),
+    "protocol: operator on a package object": (0, "_Runs() + {H}"),
+    "protocol: property setter": (0, "_Runs().held = {H}"),
+}
+
+#: The callers the standard library has for a callable, by module -> each public function with a parameter that
+#: takes one: under the table row that plants it, or under why no hub reaches a parameter through it.
+_LIBRARY_CALLERS = {
+    "drawn from the arguments": {
+        "filter", "map", "max", "min", "sorted", "reduce", "partial", "accumulate", "dropwhile", "filterfalse",
+        "groupby", "starmap", "takewhile", "merge", "nlargest", "nsmallest", "bisect", "bisect_left", "bisect_right",
+        "insort", "insort_left", "insort_right", "Thread", "Timer", "to_thread"},
+    "hands back a callable (the adapter rows)": {
+        "cache", "cached_property", "classmethod", "cmp_to_key", "partialmethod", "singledispatch",
+        "singledispatchmethod", "staticmethod"},
+    "calls it with nothing of ours": {
+        "setprofile", "settrace", "setprofile_all_threads", "settrace_all_threads"},
+    "never calls it": {"iscoroutinefunction"},
+}
+
+
+def hub_reaches() -> None:
+    """#4678: a hub in a parameter, once per way it gets there; the table a review tests against."""
+    import importlib
+    import inspect
+    import re
+
+    def sites(prog: str, value: str) -> int:
+        return _sites(cycle=prog.replace("{H}", value), extra=_REACHED)
+
+    wrong = [(way, want, got) for way, (want, prog) in _REACHES.items() if (got := sites(prog, HUB)) != want]
+    R.check("hub_solve_writes reach table: each way a hub reaches a parameter reads as its row says",
+            len(_REACHES) > 50 and not wrong, f"{len(wrong)} of {len(_REACHES)} (way, row, read): {wrong}")
+    false = [way for way, (_want, prog) in _REACHES.items() if sites(prog, "object()") != 0]
+    R.check("hub_solve_writes reach table null: no way reads a site for a plain object", not false, f"{false}")
+    printed = dict(re.findall(r"^\| ((?:call|caller|adapter|protocol): .+?) \| ([01]) \|$",
+                              (ROOT / "tools/audit/archscore/ABOUT.md").read_text(), re.M))
+    R.check("ABOUT.md prints the reach table", printed == {way: str(want) for way, (want, _p) in _REACHES.items()},
+            f"{sorted(set(printed) ^ set(_REACHES))}")
+    takes = {"function", "func", "key", "predicate", "target", "mycmp", "user_function"}
+    found = set()
+    for mod in ("builtins", "functools", "itertools", "heapq", "bisect", "threading", "asyncio"):
+        m = importlib.import_module(mod)
+        for name in getattr(m, "__all__", None) or [n for n in dir(m) if not n.startswith("_")]:
+            try:
+                found |= {name} if takes & set(inspect.signature(getattr(m, name)).parameters) else set()
+            except (TypeError, ValueError):  # no signature to read on this Python
+                continue
+    unlisted = found - set().union(*_LIBRARY_CALLERS.values())
+    R.check("hub_solve_writes reach table: every library caller of a callable is listed", len(found) > 10 and not unlisted,
+            f"{sorted(unlisted)}")
+    drawn = [n for n in ("dropwhile", "filterfalse", "takewhile") if sites(f"list(itertools.{n}(_bump, [{HUB}]))", HUB) != 1]
+    drawn += [n for n in ("min", "max", "sorted", "heapq.merge") if sites(f"list({n}([{HUB}], key=_bump))", HUB) != 1]
+    drawn += [n for n in ("nlargest", "nsmallest") if sites(f"heapq.{n}(1, [{HUB}], _bump)", HUB) != 1]
+    drawn += [n for n in ("bisect", "insort", "bisect_left") if sites(f"bisect.{n}([{HUB}], 1, key=_bump)", HUB) != 1]
+    R.check("hub_solve_writes reach table: each library caller that draws an item hands it on", not drawn, f"{drawn}")
+    cases = [
+        ("a key function's default is not the item", "o = object()\nsorted([{H}], key=lambda c, cfg=o: setattr(cfg, 'x', 1))", 0),
+        ("map hands each parameter its own iterable", "list(map(_two, [{H}], [object()]))", 0),
+        ("an argument before the callable is not handed to it", "self.hass.loop.run_in_executor({H}, _bump, object())", 0),
+        ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
+        ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.x, None)", 1),
+    ]
+    for label, prog, want in cases:
+        got = sites(prog, HUB)
+        R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
 
 
 def payload_corpus() -> None:
@@ -1313,6 +1533,7 @@ def main() -> int:
     binding_spellings()
     hub_corpus()
     hub_r12_precision()
+    hub_reaches()
     payload_corpus()
     override_corpus()
     boundary_corpus()
