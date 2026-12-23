@@ -6967,12 +6967,25 @@ def _pv_problems(config, setup):
         "lower_zone": p.two_zone_enabled,
         "wood_boiler": any("wood_tank" in e for e in edges),
         "pump_boiler": any("wood_tank" in e for e in edges),
-        "pump_dhw": p.dhw_enabled,
+        "pump_dhw": p.dhw_enabled and bool(config.get(_pv_c.CONF_VVC_PUMP_ENTITY)),
         "pump_space": True,
     }
     for part_id, want in expected.items():
         if (part_id in parts) != want:
             problems.append(f"part {part_id} present={part_id in parts}, expected {want}")
+    has_vvc = bool(config.get(_pv_c.CONF_VVC_PUMP_ENTITY))
+    if "dhw_tank" in parts:
+        has_recirc = "recirc_in" in parts["dhw_tank"]["ports"]
+        if has_recirc != has_vvc or ("pump_dhw" in parts) != has_recirc:
+            problems.append(f"dhw_tank recirc_in={has_recirc} pump_dhw={'pump_dhw' in parts} vvc={has_vvc}")
+    import json as _pv_json
+    non_rooms = _pv_json.dumps({k: v for k, v in plant.items() if k != "rooms"})
+    for key, val in config.items():
+        if not (key.endswith("_entity") or key.endswith("_entities")):
+            continue
+        for item in val if isinstance(val, list) else [val]:
+            if isinstance(item, str) and "." in item and item in non_rooms:
+                problems.append(f"entity id {item} ({key}) leaked into plant")
     return problems
 
 
@@ -7005,16 +7018,35 @@ R.check(
 
 
 def _pv_charge_legs(plant):
-    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+    """Whether the diverter's legs meet the plant as the hydraulic reference has them.
 
-    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
-    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
-    inlet, never the bottom pipe's T. None where the plant has no diverter."""
+    On non-``two_tank_4way`` layouts, the A leg lands on the buffer's top/supply port
+    and the exchanger return lands on ``heat_pump.in`` (four tagged legs). On
+    ``two_tank_4way`` (D-2 Option B), the A leg lands on ``j_buf_mid`` (joining
+    ``buffer_tank.mid``/``supply`` into ``mixing_valve.b``), the exchanger return lands
+    on ``j_ret_hp`` (``joining_pipe``) or ``j_hp_return`` (``buffer_bottom``), and the
+    combined return enters ``heat_pump.in`` untagged (three tagged legs). None where the
+    plant has no diverter."""
     if not any(part["id"] == "diverter" for part in plant["parts"]):
         return None
     buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
-    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
     legs = [(pipe["side"], pipe.get("leg"), pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"] if pipe.get("leg")]
+    coupling = plant["templates"].get("coupling")
+    if coupling:
+        buf_mid = "buffer_tank.mid" if "mid" in buffer["ports"] else "buffer_tank.supply"
+        joining = coupling.get("inlet") == _pv_c.PUMP_INLET_JOINING_PIPE
+        ret_tee = "j_ret_hp" if joining else "j_hp_return"
+        hp_ret_from = "j_inlet" if joining else "j_hp_return"
+        pipes = {(p["side"], p["from_port"], p["to_port"]): p for p in plant["pipes"]}
+        hp_ret = pipes.get(("return", hp_ret_from, "heat_pump.in"))
+        return (("supply", "a", "heat_pump.out", "j_buf_mid") in legs
+                and ("supply", "b", "heat_pump.out", "dhw_tank.coil_in") in legs
+                and ("return", "b", "dhw_tank.coil_out", ret_tee) in legs
+                and ("supply", buf_mid, "j_buf_mid") in pipes
+                and ("supply", "j_buf_mid", "mixing_valve.b") in pipes
+                and hp_ret is not None and hp_ret.get("leg") is None
+                and len(legs) == 3)
+    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
     return (("supply", "a", "heat_pump.out", top) in legs and ("return", "b", "dhw_tank.coil_out", "heat_pump.in") in legs
             and len(legs) == 4)
 
@@ -7023,8 +7055,8 @@ _pv_legs = {label: _pv_charge_legs(plant) for label, plant in _pv_plants.items()
 _pv_legs_two_tank = [label for label, ok in _pv_legs.items()
                      if ok is not None and _pv_plants[label]["templates"].get("coupling")]
 R.check(
-    "R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on "
-    f"the heat pump inlet, in every cell with a diverter ({sum(ok is not None for ok in _pv_legs.values())} cells, "
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / "
+    f"combined untagged return into heat_pump.in) ({sum(ok is not None for ok in _pv_legs.values())} cells, "
     f"{len(_pv_legs_two_tank)} two-tank)",
     all(ok is not False for ok in _pv_legs.values()) and len(_pv_legs_two_tank) > 0,
     str([label for label, ok in _pv_legs.items() if ok is False][:3]),
@@ -7117,7 +7149,7 @@ R.check(
 _pv_hosted = {
     part["id"]: (part.get("host"), part.get("role"))
     for config in (
-        {**_pv_two_tank, **_PV_TOGGLES["pv"], **_PV_TOGGLES["cooling"]},
+        {**_pv_two_tank, **_PV_TOGGLES["pv"], **_PV_TOGGLES["cooling"], **_PV_TOGGLES["vvc pump"]},
         _PV_TOGGLES["room heat"],
     )
     for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"]
@@ -7228,14 +7260,17 @@ _pv_graphs = {
 }
 _pv_want = {
     "two tank": ([("mixing_valve", 4, ["a", "b", "c", "ab"])], [
-        "supply heat_pump.out -> buffer_tank.top via diverter", "return buffer_tank.bottom -> heat_pump.in",
-        "supply buffer_tank.mid -> mixing_valve.b", "return j_return_mixing_valve -> mixing_valve.c",
-        "return j_return_mixing_valve -> buffer_tank.bottom", "supply wood_tank.mid -> mixing_valve.a",
+        "supply heat_pump.out -> j_buf_mid via diverter", "return j_buf_bot -> j_hp_return",
+        "return j_hp_return -> heat_pump.in",
+        "supply buffer_tank.mid -> j_buf_mid", "supply j_buf_mid -> mixing_valve.b",
+        "return j_return_mixing_valve -> mixing_valve.c",
+        "return j_return_mixing_valve -> j_buf_bot", "return j_buf_bot -> buffer_tank.bottom",
+        "supply wood_tank.mid -> mixing_valve.a",
         "return j_return_mixing_valve -> wood_tank.bottom",
         "supply mixing_valve.ab -> j_supply_mixing_valve via pump_space",
         "supply j_supply_mixing_valve -> upper_zone.in", "return upper_zone.out -> j_return_mixing_valve",
         "supply j_supply_mixing_valve -> lower_zone.in", "return lower_zone.out -> j_return_mixing_valve",
-        "supply heat_pump.out -> dhw_tank.coil_in via diverter", "return dhw_tank.coil_out -> heat_pump.in",
+        "supply heat_pump.out -> dhw_tank.coil_in via diverter", "return dhw_tank.coil_out -> j_hp_return",
     ]),
     "no valve, two zones, no buffer": ([], [
         "supply heat_pump.out -> buffer_tank.supply", "return buffer_tank.return -> heat_pump.in",
@@ -7283,10 +7318,149 @@ R.check(
     "R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid",
     _pv_tank_draws == {
         "3-way, 300 L": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.top -> mixing_valve.a"],
-        "4-way": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.mid -> mixing_valve.b",
-                  "supply wood_tank.mid -> mixing_valve.a"],
+        "4-way": ["supply buffer_tank.mid -> j_buf_mid", "supply wood_tank.mid -> mixing_valve.a"],
     },
     str(_pv_tank_draws),
+)
+# R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B, D-3, and PR 1 census preconditions.
+_pv_two_tank_join = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+})["plant"]
+_pv_two_tank_join_combi = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+    _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+})["plant"]
+_pv_two_tank_join_nodhw = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+    _pv_c.CONF_DHW_ENABLED: False,
+})["plant"]
+_pv_two_tank_bot_combi = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+})["plant"]
+_pv_two_tank_bot_nodhw = _pv_topo.describe_setup({
+    **_pv_two_tank, _pv_c.CONF_DHW_ENABLED: False,
+})["plant"]
+_pv_two_tank_join_absent = _pv_topo.describe_setup({
+    **{k: v for k, v in _pv_two_tank.items() if k != _pv_c.CONF_BUFFER_TANK_VOLUME},
+    _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
+})["plant"]
+_pv_join_want = sorted([
+    "supply heat_pump.out -> j_buf_mid via diverter",
+    "return j_inlet -> heat_pump.in",
+    "return j_inlet -> j_bottom_buf",
+    "supply buffer_tank.mid -> j_buf_mid",
+    "supply j_buf_mid -> mixing_valve.b",
+    "return j_return_mixing_valve -> j_ret_hp",
+    "return j_ret_hp -> j_inlet",
+    "return j_bottom_buf -> buffer_tank.bottom",
+    "return j_bottom_buf -> j_c",
+    "return j_c -> mixing_valve.c",
+    "supply wood_tank.mid -> mixing_valve.a",
+    "return j_c -> wood_tank.bottom",
+    "supply mixing_valve.ab -> j_supply_mixing_valve via pump_space",
+    "supply j_supply_mixing_valve -> upper_zone.in",
+    "return upper_zone.out -> j_return_mixing_valve",
+    "supply j_supply_mixing_valve -> lower_zone.in",
+    "return lower_zone.out -> j_return_mixing_valve",
+    "supply heat_pump.out -> dhw_tank.coil_in via diverter",
+    "return dhw_tank.coil_out -> j_ret_hp",
+])
+
+
+def _pv_single_stub_ports(plant):
+    """Every vessel port and ``heat_pump.in`` has degree 1 on ``two_tank_4way``."""
+    from collections import Counter as _Ctr
+    deg = _Ctr()
+    for pipe in plant["pipes"]:
+        for ref in (pipe["from_port"], pipe["to_port"]):
+            if "." in ref:
+                deg[ref] += 1
+    vessels = {pt["id"] for pt in plant["parts"] if pt["kind"] in ("buffer", "wood_tank", "dhw_tank")}
+    return {ref: n for ref, n in deg.items() if n != 1 and (ref == "heat_pump.in" or ref.split(".")[0] in vessels)}
+
+
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1",
+    sorted(_pv_runs(_pv_two_tank_join)) == _pv_join_want
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_join_combi)
+    and "return dhw_tank.coil_out -> j_return_mixing_valve" in _pv_runs(_pv_two_tank_join_combi)
+    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_combi)
+    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_nodhw)
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_nodhw)
+    and "supply buffer_tank.supply -> j_buf_mid" in _pv_runs(_pv_two_tank_join_absent)
+    and "return j_bottom_buf -> buffer_tank.return" in _pv_runs(_pv_two_tank_join_absent)
+    and not any(_pv_single_stub_ports(pl) for pl in (
+        _pv_two_tank_join, _pv_two_tank_join_combi, _pv_two_tank_join_nodhw,
+        _pv_two_tank_bot_combi, _pv_two_tank_bot_nodhw, _pv_two_tank_join_absent,
+        _pv_graphs["two tank"],
+    ))
+    and not any(_pv_single_stub_ports(pl) for pl in _pv_plants.values() if pl["templates"].get("coupling")),
+    f"join={sorted(_pv_runs(_pv_two_tank_join))!r} stubs={_pv_single_stub_ports(_pv_two_tank_join)!r}",
+)
+_pv_vvc_matrix = {}
+for _v_name, _v_base in (
+    ("none", {}),
+    ("separate", {_pv_c.CONF_DHW_ENABLED: True}),
+    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+               _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}),
+    ("two_tank", _pv_two_tank),
+):
+    for _v_key, _v_extra in (("unset", {}), ("empty", {_pv_c.CONF_VVC_PUMP_ENTITY: ""}),
+                             ("set", {_pv_c.CONF_VVC_PUMP_ENTITY: "switch.vvc"})):
+        _v_plant = _pv_topo.describe_setup({**_v_base, **_v_extra})["plant"]
+        _v_parts = {pt["id"]: pt for pt in _v_plant["parts"]}
+        _pv_vvc_matrix[(_v_name, _v_key)] = (
+            "dhw_tank" in _v_parts,
+            "recirc_in" in _v_parts.get("dhw_tank", {}).get("ports", ()),
+            "pump_dhw" in _v_parts,
+        )
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL D-3: recirc_in and pump_dhw are emitted iff dhw_tank exists and vvc_pump_entity is set",
+    _pv_vvc_matrix == {
+        ("none", "unset"): (False, False, False),
+        ("none", "empty"): (False, False, False),
+        ("none", "set"): (False, False, False),
+        ("separate", "unset"): (True, False, False),
+        ("separate", "empty"): (True, False, False),
+        ("separate", "set"): (True, True, True),
+        ("combi", "unset"): (True, False, False),
+        ("combi", "empty"): (True, False, False),
+        ("combi", "set"): (True, True, True),
+        ("two_tank", "unset"): (True, False, False),
+        ("two_tank", "empty"): (True, False, False),
+        ("two_tank", "set"): (True, True, True),
+    },
+    str(_pv_vvc_matrix),
+)
+# Census preconditions: verify all 5 PR 1 census gaps are live in tests/plant_cells.py.
+_pv_cell_list = list(_pv_cells())
+_pv_cell_setups = [(lbl, cfg, _pv_topo.describe_setup(dict(cfg))) for lbl, cfg in _pv_cell_list]
+_pv_has_jacket = any(
+    pt.get("exchanger") == "jacket"
+    for _l, _c, st in _pv_cell_setups for pt in st["plant"]["parts"] if pt["id"] == "dhw_tank"
+)
+_pv_valve_modes = {st.get("valve_mode") for _l, _c, st in _pv_cell_setups}
+_pv_has_vvc = any(
+    "pump_dhw" in {pt["id"] for pt in st["plant"]["parts"]}
+    and "recirc_in" in next(pt["ports"] for pt in st["plant"]["parts"] if pt["id"] == "dhw_tank")
+    for _l, _c, st in _pv_cell_setups
+)
+_pv_has_cop = any(bool(cfg.get(_pv_c.CONF_COP_ENTITY)) for _l, cfg, _st in _pv_cell_setups)
+_pv_emitter_pairs = {
+    tuple(pt.get("emitter") for pt in st["plant"]["parts"] if pt["kind"] == "zone")
+    for _l, _c, st in _pv_cell_setups
+    if len([pt for pt in st["plant"]["parts"] if pt["kind"] == "zone"]) == 2
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL §6: plant_cells covers jacket, smart_read/smart_write, vvc, cop, and all 4 2-zone emitter combos",
+    _pv_has_jacket
+    and {"smart_read", "smart_write"}.issubset(_pv_valve_modes)
+    and _pv_has_vvc
+    and _pv_has_cop
+    and {("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")}.issubset(_pv_emitter_pairs),
+    f"jacket={_pv_has_jacket} modes={_pv_valve_modes!r} vvc={_pv_has_vvc} cop={_pv_has_cop} emitters={_pv_emitter_pairs!r}",
 )
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]

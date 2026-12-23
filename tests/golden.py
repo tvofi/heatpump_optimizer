@@ -1244,6 +1244,7 @@ def capture_config_flow() -> dict:
     import asyncio
 
     from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import config_flow, settings_index
     from heatpump_optimizer.config_flow import (
         HeatPumpOptimizerConfigFlow as InitialFlow,
         HeatPumpOptimizerOptionsFlow as Flow,
@@ -1254,8 +1255,9 @@ def capture_config_flow() -> dict:
     )
     flow.hass = FakeHass()
 
+    option_steps = [p.step for p in config_flow._OPTION_PAGES]
     pages = {}
-    for step in Flow._MENU_LABELS:
+    for step in option_steps:
         result = asyncio.run(getattr(flow, f"async_step_{step}")())
         pages[step] = schema_fingerprint(result.get("data_schema"))
 
@@ -1301,7 +1303,6 @@ def capture_config_flow() -> dict:
     # because ``sort_keys`` would alphabetise a dict and silently drop the
     # order users actually see.
     menus = {}
-    from heatpump_optimizer import config_flow, settings_index
 
     for step in (
         "init",
@@ -1361,7 +1362,7 @@ def capture_config_flow() -> dict:
             step: asyncio.run(getattr(seeded, f"async_step_{step}")()).get(
                 "data_schema"
             )
-            for step in Flow._MENU_LABELS
+            for step in option_steps
         }
         grown = {}
         for schema in schemas.values():

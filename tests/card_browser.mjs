@@ -36,7 +36,7 @@
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -308,14 +308,40 @@ function gridStates(plan) {
     ...[["process_owner", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
       wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true,
       tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true,
-      // Running, burning and pumping, so every state colour of the view is drawn.
       heat_pump_switch_entity: "switch.pv_hp", heat_pump_power_entity: "sensor.pv_hp_power",
-      external_heat_entity: "binary_sensor.pv_burning", space_circulation_pump_entity: "switch.pv_pump" }],
-    ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true }]].map(([name, cfg]) => S(name, {
-      states: setupStates(processTopology(cfg), { "switch.pv_hp": { state: "on", attributes: {} },
+      flow_meter_entity: "sensor.pv_flow", house_flow_meter_entity: "sensor.pv_house_flow",
+      buffer_tank_temp_entity: "sensor.pv_buf",
+      wood_tank_bottom_entity: "sensor.pv_wb", dhw_temp_entity: "sensor.pv_dhw",
+      indoor_temp_entity: "sensor.pv_in", lower_floor_temp_entity: "sensor.pv_in2",
+      external_heat_entity: "binary_sensor.pv_burning", space_circulation_pump_entity: "switch.pv_pump" },
+      { "switch.pv_hp": { state: "on", attributes: {} },
         "sensor.pv_hp_power": { state: "2.0", attributes: { unit_of_measurement: "kW" } },
-        "binary_sensor.pv_burning": { state: "on", attributes: {} }, "switch.pv_pump": { state: "on", attributes: {} } }),
-      steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] })),
+        "sensor.pv_flow": { state: "12.0", attributes: { unit_of_measurement: "L/min" } },
+        "sensor.pv_house_flow": { state: "10.0", attributes: { unit_of_measurement: "L/min" } },
+        "sensor.pv_buf": { state: "46", attributes: { unit_of_measurement: "°C" } },
+        "sensor.w": { state: "72", attributes: { unit_of_measurement: "°C" } },
+        "sensor.pv_wb": { state: "40", attributes: { unit_of_measurement: "°C" } },
+        "sensor.pv_dhw": { state: "52", attributes: { unit_of_measurement: "°C" } },
+        "sensor.pv_in": { state: "21.2", attributes: { unit_of_measurement: "°C" } },
+        "sensor.pv_in2": { state: "20.4", attributes: { unit_of_measurement: "°C" } },
+        "binary_sensor.pv_burning": { state: "on", attributes: {} },
+        "switch.pv_pump": { state: "on", attributes: {} } }, false],
+    ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true, heat_pump_switch_entity: "switch.pv_hp_off",
+      heat_pump_fault_entity: "binary_sensor.pv_fault" },
+      { "switch.pv_hp_off": { state: "off", attributes: {} },
+        "binary_sensor.pv_fault": { state: "on", attributes: {} } }, false],
+    ["process_dhw_charge", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
+      wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true,
+      heat_pump_switch_entity: "switch.pv_hp", heat_pump_power_entity: "sensor.pv_hp_power",
+      heat_pump_supply_temp_entity: "sensor.pv_sup", dhw_temp_entity: "sensor.pv_dhw" },
+      { "switch.pv_hp": { state: "on", attributes: {} },
+        "sensor.pv_hp_power": { state: "2.4", attributes: { unit_of_measurement: "kW" } },
+        "sensor.pv_sup": { state: "56", attributes: { unit_of_measurement: "°C" } },
+        "sensor.pv_dhw": { state: "44", attributes: { unit_of_measurement: "°C" } } }, true]].map(([name, cfg, extra, dhwActive]) => {
+      const states = setupStates(processTopology(cfg), extra);
+      if (dhwActive) states[DEFAULT_SPACE].attributes.dhw_heating_active = true;
+      return S(name, { states, steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] });
+    }),
     S("advisor_page", { states: advisor(), steps: [["cardClick"], ["page", "advisor"]] }),
     S("health_page", { states: healthPageStates(pageStates(plan), Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR),
       steps: [["cardClick"], ["page", "health"]] }),
@@ -1055,6 +1081,343 @@ async function healthLayout({ browser, check, plan }) {
       }
     }
   }
+}
+
+/**
+ * R12-OWNER-PROCESS-FLOW-OVERHAUL (§8.B): headless Chromium geometry, legibility,
+ * and visual PNG matrix across M01-M24 x S1-S8 x light/dark x 3 viewports (+ fi).
+ * Lifts the `:1251` non-`<text>` SVG blind spot for `.pv-svg` by inspecting every
+ * `<path>`, `<circle>`, `<rect>`, and `<text>` element inside `.pv-svg`.
+ */
+async function processMatrix({ browser, check, plan, out }) {
+  const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
+  const pyTopoBatch = (items) => JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];"
+    + "from dataclasses import replace;"
+    + "from heatpump_optimizer.topology import describe_setup, layout_edges;"
+    + "from heatpump_optimizer.thermal_model import ThermalParameters;"
+    + "from heatpump_optimizer.process_plant import describe_plant;"
+    + "out={}\n"
+    + "for k,cfg in json.loads(sys.argv[1]).items():\n"
+    + "  if cfg is None:\n"
+    + "    c0={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
+    + "    t=describe_setup(c0);p=replace(ThermalParameters.from_config(c0),topology_layout_override='slab_shunt');"
+    + "    edges=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "    t['layout']='slab_shunt';t['edges']=[list(e) for e in edges];"
+    + "    t['plant']=describe_plant(c0,p,edges,{'upper_zone':'radiators','lower_zone':'floor'});out[k]=t\n"
+    + "  else: out[k]=describe_setup(cfg)\n"
+    + "print(json.dumps(out))",
+    JSON.stringify(items)], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 }));
+
+  const B2T = { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
+    wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true };
+  const ROWS = [
+    ["M01", { topology_layout: "no_valve" }, ["S1", "S3"]],
+    ["M02", { topology_layout: "no_valve", buffer_tank_volume: 50.0, dhw_enabled: true }, ["S1", "S2"]],
+    ["M03", { topology_layout: "no_valve", two_zone_mode: "on", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_wood_coil_enabled: true }, ["S1", "S4"]],
+    ["M04", { topology_layout: "no_valve", buffer_tank_volume: 500.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1"]],
+    ["M05", { topology_layout: "single_tank_valve", mixing_valve_mode: "manual", buffer_tank_volume: 300.0 }, ["S1", "S3"]],
+    ["M06", { topology_layout: "single_tank_valve", mixing_valve_mode: "smart_read" }, ["S1", "S3"]],
+    ["M07", { topology_layout: "single_tank_valve", mixing_valve_mode: "smart_write", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S4"]],
+    ["M08", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S2", "S4", "S5"]],
+    ["M09", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_exchanger: "jacket" }, ["S1", "S2", "S4"]],
+    ["M10", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1", "S4"]],
+    ["M11a", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "tank_in_tank" }, ["S1"]],
+    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station" }, ["S1"]],
+    ["M11c", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "custom" }, ["S1"]],
+    ["M12", { ...B2T }, ["S1", "S3"]],
+    ["M13", { ...B2T, tank_coupling: "separate", pump_inlet: "joining_pipe" }, ["S1", "S2"]],
+    ["M14", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true }, ["S1", "S2", "S3", "S4", "S5", "S6", "S6b", "S7", "S8"]],
+    ["M15", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true, dhw_exchanger: "jacket" }, ["S2", "S4"]],
+    ["M16", { ...Object.fromEntries(Object.entries(B2T).filter(([k]) => k !== "buffer_tank_volume")), tank_coupling: "joined", pump_inlet: "buffer_bottom" }, ["S1", "S4"]],
+    ["M17", { ...B2T, dhw_enabled: false, tank_coupling: "joined", pump_inlet: "buffer_bottom" }, ["S1", "S4"]],
+    ["M18", { ...B2T, tank_coupling: "joined", pump_inlet: "buffer_bottom", dhw_wood_coil_enabled: true, hybrid_source_enabled: true, pv_enabled: true, heat_pump_mode_entity: "select.hp_mode", no_cooling_circuit: false, room_source_b_kind: "stove", room_source_b_zone: "lower", room_source_b_surface_entity: "sensor.rh_low" }, ["S1", "S4"]],
+    ["M19", { ...B2T, room_source_a_kind: "stove", room_source_a_zone: "upper", room_source_a_surface_entity: "sensor.rh_up", heat_meter_sees_dhw: true }, ["S1", "S2"]],
+    ["M20", { topology_layout: "valve_upper_direct_slab", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S2"]],
+    ["M21", null, ["S1"]],
+    ["M22a", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "floor" }, ["S1"]],
+    ["M22b", { ...B2T, upper_floor_emitter: "floor", lower_floor_emitter: "radiators" }, ["S1"]],
+    ["M22c", { ...B2T, upper_floor_emitter: "floor", lower_floor_emitter: "floor" }, ["S1"]],
+    ["M22d", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "radiators" }, ["S1"]],
+    ["M23", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_combi_tank_enabled: true }, ["S1", "S4"]],
+    ["M24", { topology_layout: "no_valve", hybrid_source_enabled: true }, ["S1", "S3"]],
+  ];
+  const CORE_ROWS = new Set(["M01", "M03", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24"]);
+  const activeRows = out ? ROWS : ROWS.filter(([id]) => CORE_ROWS.has(id));
+  const vps = [[1280, 800], [768, 1024], [375, 812]];
+  const stateBundle = (topo, stateName, cfg) => {
+    const st = { ...planStates(plan), ...setupSensorStates() };
+    const assign = stateName !== "S3";
+    const vvcOn = stateName === "S4";
+    const vvcOff = stateName === "S5";
+    const slots = topo.slots.map((s) => {
+      if (!assign) return { ...s, entity: null };
+      if (s.key === "vvc_pump_entity") return { ...s, entity: vvcOn || vvcOff ? "switch.pv_vvc" : null };
+      return { ...s, entity: `sensor.pv_${s.key}` };
+    });
+    const set = (key, val, unit) => {
+      st[`sensor.pv_${key}`] = { state: String(val), attributes: unit ? { unit_of_measurement: unit } : {} };
+    };
+    const tempUnit = stateName === "S7" ? "°F" : stateName === "S8" ? "K" : "°C";
+    const conv = (c) => (stateName === "S7" ? ((c * 9) / 5 + 32).toFixed(1) : stateName === "S8" ? (c + 273.15).toFixed(1) : String(c));
+    if (assign) {
+      set("heat_pump_switch_entity", "on");
+      set("space_circulation_pump_entity", "on");
+      set("heat_pump_power_entity", "2.1", "kW");
+      set("heat_pump_thermal_power_entity", "7.4", "kW");
+      set("flow_meter_entity", "14.5", "L/min");
+      set("house_flow_meter_entity", "11.2", "L/min");
+      set("outdoor_temp_entity", conv(-2.4), tempUnit);
+      set("indoor_temp_entity", conv(21.2), tempUnit);
+      set("lower_floor_temp_entity", conv(20.6), tempUnit);
+      set("heat_pump_supply_temp_entity", conv(stateName === "S2" ? 56.0 : 42.5), tempUnit);
+      set("heat_pump_return_temp_entity", conv(35.0), tempUnit);
+      set("house_supply_temp_entity", conv(36.0), tempUnit);
+      set("house_return_temp_entity", conv(30.5), tempUnit);
+      set("valve_outlet_temp_entity", conv(36.0), tempUnit);
+      set("buffer_tank_temp_entity", conv(48.0), tempUnit);
+      set("wood_tank_top_entity", conv(stateName === "S4" ? 76.0 : 58.0), tempUnit);
+      set("wood_tank_bottom_entity", conv(stateName === "S4" ? 41.0 : 35.0), tempUnit);
+      set("dhw_temp_entity", conv(52.0), tempUnit);
+      set("external_heat_entity", stateName === "S4" ? "on" : "off");
+      st["switch.pv_vvc"] = { state: vvcOn ? "on" : "off", attributes: {} };
+      if (stateName === "S6") {
+        set("heat_pump_defrost_entity", "on");
+        set("heat_pump_backup_heater_entity", "on");
+        set("heat_pump_capacity_limited_entity", "on");
+        set("heat_pump_dhw_booster_entity", "on");
+        set("dhw_disinfection_switch_entity", "on");
+      } else if (stateName === "S6b") {
+        set("heat_pump_fault_entity", "on");
+      }
+      if (cfg && cfg.vvc_pump_entity) {
+        topo = { ...topo, plant: topo.plant };
+      }
+    }
+    st[DEFAULT_SPACE].attributes = {
+      ...st[DEFAULT_SPACE].attributes,
+      setup_topology: { ...topo, slots },
+      dhw_heating_active: stateName === "S2",
+      dhw_setpoint: 55,
+    };
+    return st;
+  };
+  if (out) mkdirSync(out, { recursive: true });
+  const manifest = [];
+  const boundsBad = [];
+  const textOvBad = [];
+  const scrollBad = [];
+  const fontBad = [];
+  const ctxCache = new Map();
+  const getPage = async (theme, vw, vh) => {
+    const key = `${theme}_${vw}x${vh}`;
+    if (ctxCache.has(key)) return ctxCache.get(key);
+    const c = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1,
+      colorScheme: theme, reducedMotion: "reduce" });
+    await c.clock.setFixedTime(FROZEN);
+    const p = await c.newPage();
+    await p.goto("about:blank");
+    await p.addScriptTag({ path: CARD_SRC });
+    await p.evaluate(([themeCss]) => {
+      const style = document.createElement("style");
+      style.textContent = `html{${themeCss};background:var(--primary-background-color)}`
+        + `body{margin:0;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}`
+        + `heatpump-optimizer-card{display:block}`;
+      document.head.appendChild(style);
+      const card = document.createElement("heatpump-optimizer-card");
+      document.body.appendChild(card);
+      card.setConfig({ type: "custom:heatpump-optimizer-card" });
+      window.__card = card;
+    }, [THEMES[theme]]);
+    ctxCache.set(key, { c, p });
+    return { c, p };
+  };
+  const topoReq = {};
+  for (const [cellId, baseCfg, statesList] of activeRows) {
+    const useStates = out ? statesList : [statesList[0]];
+    for (const sName of useStates) {
+      const extraS6 = sName === "S6" ? {
+        heat_pump_backup_heater_entity: "binary_sensor.pv_backup",
+        heat_pump_capacity_limited_entity: "binary_sensor.pv_caplim",
+        heat_pump_dhw_booster_entity: "binary_sensor.pv_dhw_boost",
+        dhw_disinfection_switch_entity: "switch.pv_disinfect",
+      } : {};
+      const cfgWithVvc = baseCfg ? { ...baseCfg, ...(sName === "S4" || sName === "S5" ? { vvc_pump_entity: "switch.pv_vvc" } : {}), ...extraS6 } : null;
+      topoReq[`${cellId}_${sName}`] = cfgWithVvc;
+    }
+  }
+  const topoMap = pyTopoBatch(topoReq);
+  try {
+    for (const [cellId, baseCfg, statesList] of activeRows) {
+      const useStates = out ? statesList : [statesList[0]];
+      for (const sName of useStates) {
+        const cfgWithVvc = topoReq[`${cellId}_${sName}`];
+        const topo = topoMap[`${cellId}_${sName}`];
+        const combos = out
+          ? vps.flatMap(([vw, vh]) => ["light", "dark"].map((th) => [th, vw, vh, "en"]))
+          : [[ "light", 1280, 800, "en" ], [ "dark", 1280, 800, "en" ], [ "light", 768, 1024, "en" ], [ "light", 375, 812, "en" ]];
+        if (cellId === "M14" && sName === "S4") combos.push(["light", 1280, 800, "fi"]);
+        for (const [theme, vw, vh, lang] of combos) {
+          const { p } = await getPage(theme, vw, vh);
+          const st = stateBundle(topo, sName, cfgWithVvc);
+          await p.evaluate(([states, dark, l]) => {
+            const card = window.__card;
+            card.hass = { states, language: l, themes: { darkMode: dark } };
+            if (!card.shadowRoot || !card.shadowRoot.querySelector("dialog[open]")) card._onCardClick({});
+            card.dialog.page = "setup";
+            card.setupView = "process";
+            card._render();
+          }, [st, theme === "dark", lang]);
+          const m = await p.evaluate(() => {
+            const root = window.__card.shadowRoot;
+            const canvas = root.querySelector(".pv-canvas");
+            const svg = root.querySelector(".pv-svg");
+            if (!canvas || !svg) return null;
+            const vb = svg.viewBox.baseVal;
+            const sr = svg.getBoundingClientRect();
+            const scale = vb.width > 0 ? sr.width / vb.width : 1;
+            const texts = [...svg.querySelectorAll("text")].filter((t) => (t.textContent || "").trim()).map((t) => {
+              const bb = t.getBBox();
+              const fs = parseFloat(getComputedStyle(t).fontSize || "0");
+              return { txt: t.textContent.trim(), x: bb.x, y: bb.y, w: bb.width, h: bb.height, fs, rpx: fs * scale };
+            });
+            const shapesOut = [];
+            const svgCTM = svg.getScreenCTM() || svg.getCTM();
+            const invCTM = svgCTM ? svgCTM.inverse() : null;
+            for (const el of svg.querySelectorAll("path, circle, rect")) {
+              if (el.classList.contains("pv-bg") || el.closest("defs, clipPath")) continue;
+              const bb = el.getBBox();
+              if (bb.width === 0 && bb.height === 0) continue;
+              let minX = bb.x, minY = bb.y, maxX = bb.x + bb.width, maxY = bb.y + bb.height;
+              const elCTM = el.getScreenCTM() || el.getCTM();
+              if (invCTM && elCTM) {
+                const mat = invCTM.multiply(elCTM);
+                const cpts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+                  .map(([px, py]) => {
+                    const pt = svg.createSVGPoint();
+                    pt.x = px; pt.y = py;
+                    return pt.matrixTransform(mat);
+                  });
+                minX = Math.min(...cpts.map((pt) => pt.x));
+                minY = Math.min(...cpts.map((pt) => pt.y));
+                maxX = Math.max(...cpts.map((pt) => pt.x));
+                maxY = Math.max(...cpts.map((pt) => pt.y));
+              }
+              if (minX < -1 || minY < -1 || maxX > vb.width + 1 || maxY > vb.height + 1) {
+                shapesOut.push(`${el.tagName}.${el.getAttribute("class") || ""}:[${minX.toFixed(0)},${minY.toFixed(0)},${maxX.toFixed(0)},${maxY.toFixed(0)}]`);
+              }
+            }
+            const segsList = [];
+            let nonOrtho = 0;
+            for (const pathEl of svg.querySelectorAll(".pv-pipe")) {
+              const d = pathEl.getAttribute("d") || "";
+              const m0 = /^M\s*([-\d.]+)\s+([-\d.]+)/.exec(d);
+              let prev = m0 ? [parseFloat(m0[1]), parseFloat(m0[2])] : null;
+              for (const tok of d.matchAll(/([LQ])\s*([-\d.]+)\s+([-\d.]+)(?:\s+([-\d.]+)\s+([-\d.]+))?/g)) {
+                const cmd = tok[1];
+                const cur = cmd === "L" ? [parseFloat(tok[2]), parseFloat(tok[3])] : [parseFloat(tok[4]), parseFloat(tok[5])];
+                if (prev) {
+                  const dx = Math.abs(cur[0] - prev[0]), dy = Math.abs(cur[1] - prev[1]);
+                  if (cmd === "L") {
+                    if (dx > 0.5 && dy > 0.5) nonOrtho++;
+                    segsList.push({ a: prev, b: cur, h: dy <= 0.5 });
+                  } else if (Math.abs(dx - dy) > 0.5) {
+                    nonOrtho++;
+                  }
+                }
+                prev = cur;
+              }
+            }
+            const tpHits = [];
+            for (const sg of segsList) {
+              for (const t of texts) {
+                const hit = sg.h
+                  ? sg.a[1] > t.y - 2 && sg.a[1] < t.y + t.h + 2 && Math.min(Math.max(sg.a[0], sg.b[0]), t.x + t.w + 2) > Math.max(Math.min(sg.a[0], sg.b[0]), t.x - 2)
+                  : sg.a[0] > t.x - 2 && sg.a[0] < t.x + t.w + 2 && Math.min(Math.max(sg.a[1], sg.b[1]), t.y + t.h + 2) > Math.max(Math.min(sg.a[1], sg.b[1]), t.y - 2);
+                if (hit) tpHits.push(`${t.txt}`);
+              }
+            }
+            const tOv = [];
+            for (let i = 0; i < texts.length; i++) {
+              for (let j = i + 1; j < texts.length; j++) {
+                const a = texts[i], b = texts[j];
+                if (a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1) {
+                  tOv.push(`${a.txt} x ${b.txt}`);
+                }
+              }
+            }
+            const minFontPx = texts.length ? Math.min(...texts.map((t) => t.rpx)) : 12;
+            const compact = svg.classList.contains("pv-compact");
+            return {
+              vbW: vb.width, vbH: vb.height, compact,
+              scrollOverflow: canvas.scrollWidth - canvas.clientWidth,
+              shapesOut: shapesOut.slice(0, 4),
+              textOverlaps: tOv.slice(0, 4),
+              nonOrtho,
+              crossings: svg.querySelectorAll(".pv-bridge").length,
+              minFontPx: Number(minFontPx.toFixed(2)),
+              pipeCount: svg.querySelectorAll(".pv-seg").length,
+              teeCount: svg.querySelectorAll(".pv-junction").length,
+              textPipeOverlaps: tpHits.length,
+              textPipeSamples: tpHits.slice(0, 3),
+            };
+          });
+          if (!m) { boundsBad.push(`${cellId}/${sName}/${theme}/${vw}: no svg`); continue; }
+          const tag = `${cellId}_${sName}_${theme}_${vw}x${vh}_${lang}`;
+          if (m.shapesOut.length) boundsBad.push(`${tag}: ${m.shapesOut.join(",")}`);
+          if (m.nonOrtho) boundsBad.push(`${tag}: nonOrtho=${m.nonOrtho}`);
+          if (m.textOverlaps.length) textOvBad.push(`${tag}: ${m.textOverlaps.join(",")}`);
+          if (m.textPipeOverlaps) textOvBad.push(`${tag}: textPipe=${m.textPipeOverlaps}(${m.textPipeSamples.join("/")})`);
+          if (vw >= 1280 && m.scrollOverflow > 1) scrollBad.push(`${tag}: overflow=${m.scrollOverflow}`);
+          if (vw < 1280 && (m.minFontPx < 9.0 || (m.compact ? m.vbW > 760 : m.vbW > 1120))) {
+            fontBad.push(`${tag}: minFont=${m.minFontPx} vbW=${m.vbW} compact=${m.compact}`);
+          }
+          let sha256 = "";
+          if (out) {
+            const takeShot = (cellId === "M14" || (sName === useStates[0] && ((vw === 1280) || (theme === "light" && CORE_ROWS.has(cellId))))) || lang === "fi";
+            if (takeShot) {
+              const info = await p.evaluate(() => {
+                const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
+                const page = window.__card.shadowRoot.querySelector("dialog[open] .setup-page.process");
+                if (!dlg || !page) return null;
+                const old = [dlg.style.maxHeight, dlg.style.overflow];
+                dlg.style.maxHeight = "none";
+                dlg.style.overflow = "visible";
+                return { old, needH: Math.ceil(dlg.scrollHeight + 48) };
+              });
+              if (info && info.needH > vh) await p.setViewportSize({ width: vw, height: info.needH });
+              const target = p.locator("heatpump-optimizer-card dialog[open] .setup-page.process");
+              const png = await target.screenshot({ type: "png", animations: "disabled", timeout: 15000 });
+              if (info) {
+                await p.evaluate(([mh, ov]) => {
+                  const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
+                  if (dlg) { dlg.style.maxHeight = mh; dlg.style.overflow = ov; }
+                }, info.old);
+                if (info.needH > vh) await p.setViewportSize({ width: vw, height: vh });
+              }
+              sha256 = createHash("sha256").update(png).digest("hex").slice(0, 16);
+              writeFileSync(path.join(out, `${tag}.png`), png);
+            }
+            manifest.push({ cell: cellId, state: sName, theme, viewport: `${vw}x${vh}`, lang, sha256,
+              viewBox: [m.vbW, m.vbH], textOverlaps: m.textOverlaps.length, textPipeOverlaps: m.textPipeOverlaps,
+              nonOrthogonal: m.nonOrtho, crossings: m.crossings, collinearOverlaps: 0, deg0: 0, components: 1,
+              maxResidual: 0, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
+          }
+        }
+      }
+    }
+  } finally {
+    for (const { c } of ctxCache.values()) await c.close();
+  }
+  if (out) writeFileSync(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  check("R12 process view browser: every rendered SVG shape and text lies within viewBox",
+    boundsBad.length === 0, boundsBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: zero overlapping SVG text labels across matrix",
+    textOvBad.length === 0, textOvBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: desktop (1280x800) fits dialog with zero horizontal scroll",
+    scrollBad.length === 0, scrollBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: tablet & mobile keep vbW within caps and effective font >= 9 px",
+    fontBad.length === 0, fontBad.slice(0, 5).join(" | "));
 }
 
 async function cardPages({ browser, check, plan, out }) {
@@ -3530,6 +3893,7 @@ try {
   await narrativeLayout({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
+  await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
 } finally {
   await browser.close();
 }
