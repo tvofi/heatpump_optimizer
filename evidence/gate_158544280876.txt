@@ -1,8 +1,0 @@
-2026-12-23T11:49:59.5749439Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-bae3e7f7\-dfff\-4f27\-9ad8\-1cc502faa66e\.config
-2026-12-23T11:49:59.5801189Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bae3e7f7\-dfff\-4f27\-9ad8\-1cc502faa66e\.config
-2026-12-23T11:49:59.5855237Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bae3e7f7\-dfff\-4f27\-9ad8\-1cc502faa66e\.config
-2026-12-23T11:49:59.6289087Z   echo "programs restored from $PINNED"
-2026-12-23T11:49:59.8167506Z programs restored from c2f41ca8ac4ee9382702b0d19c31ab8dfb575871
-2026-12-23T11:50:07.9837011Z FAIL run(s) [51280328168] at this head are still being judged; their gate decides
-2026-12-23T11:50:07.9958389Z ##[error]Process completed with exit code 1.
-2026-12-23T11:50:08.1217766Z Removing includeIf entries pointing to credentials config files

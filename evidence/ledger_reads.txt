@@ -1,0 +1,22 @@
+## fixture
+# nothing
+## output (tail)
+REFUSE: /root/l2.tsv: no ledger row: a read with nothing cited examines nothing
+rc 2
+## fixture
+pair two_zone_mode=off & two_zone_mode=on	src	tests/entities.py::check name
+## output (tail)
+REFUSE: /root/l3.tsv:1: a row is the item, its source, and `<script>::<check>`, tab-separated
+rc 2
+## fixture
+pair two_zone_mode=off & two_zone_mode=on	simulation	tests/entities.py::x
+## output (tail)
+REFUSE: /root/l4.tsv:1: 'pair two_zone_mode=off & two_zone_mode=on' is no item of this universe as printed
+rc 2
+## fixture
+level CONF_AWAY_PRESENCE_ENTITY=absent	simulation	tests/setup_page_check.py::nope
+## output (tail)
+surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	not run
+script tests/setup_page_check.py	checks=0	configurations=0	checks with no recorded configuration=0	error=FileNotFoundError: [Errno 2] No such file or directory: '/root/wm/tests/setup_page_check.py'
+RESULT read=generality universe=27719 examined=0 levels=0 pairs=0 reached-only=0
+rc 0
