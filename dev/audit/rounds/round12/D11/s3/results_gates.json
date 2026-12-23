@@ -1,0 +1,415 @@
+{
+ "tests/arch_score_head.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/coordinator.py | def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFold: | def _fold_away(state: object, data: Mapping[str, object]) -> AwayFold:": 1
+  }
+ },
+ "tests/block_duty.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/pump_arbiter.py |         space, dhw = not space_off, not dhw_off |         space, dhw = True, not dhw_off": 1
+  }
+ },
+ "tests/config_flow_steps.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/comfort_band.py |     night_below_band = night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX |     night_below_band = False": 1
+  }
+ },
+ "tests/debug_collect.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/replay_doc.py | FORMAT = \"hpo-replay/1\" | FORMAT = \"hpo-replay/2\"": 0,
+   "custom_components/heatpump_optimizer/replay_doc.py | def tibber_price_candidates(registry: list[Json]) -> list[str]:\n | def tibber_price_candidates(registry: list[Json]) -> list[str]:\n    registry = []\n": 1
+  }
+ },
+ "tests/deployment_shape.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/coordinator.py |     extra = [str(here.parent), str(here.parent.parent)] |     extra = [str(here.parent)]": 1
+  }
+ },
+ "tests/doc_claims.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/config_flow.py |     _F(\"heat_curve\", CONF_ECL110_DISPLACE_SET_TOPIC, \"\", str), |     _F(\"heat_curve\", CONF_ECL110_DISPLACE_SET_TOPIC, \"x\", str),": 1
+  }
+ },
+ "tests/arch_score.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/archscore/weights.json |    \"cost_h\": 85.0, |    \"cost_h\": 85.5,": 1
+  }
+ },
+ "tests/edge.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/optimizer.py |     head = np.clip(np.asarray(values, dtype=float), 0.0, None)[:n_steps] |     head = np.clip(np.asarray(values, dtype=float), -5.0, None)[:n_steps]": 0,
+   "custom_components/heatpump_optimizer/optimizer.py |         plans.append(np.clip(res.x, 0.0, headroom)) |         plans.append(np.clip(res.x, -1.0, headroom) - 1.0)": 1
+  }
+ },
+ "tests/frontend.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/frontend.py |             if item_url == url: |             if True:": 1
+  }
+ },
+ "tests/guard_pins.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/optimizer.py |             out[i] = min(max(out[i], low), high) |             out[i] = min(max(out[i], high), low)": 1
+  }
+ },
+ "tests/features_actuation.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/services.py | translation_key=\"diagnose_interval_failed\", | translation_key=\"diagnose_interval_failed_x\",": 0,
+   "custom_components/heatpump_optimizer/button.py | translation_key=\"diagnose_interval_failed\", | translation_key=\"diagnose_interval_failed_x\",": 1
+  }
+ },
+ "tools/ci/selftest_step.sh via selftest_wiring.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exec bash --noprofile --norc -o pipefail \"$1\"": 0,
+   "tools/ci/selftest_step.sh |   bash --noprofile --norc -eo pipefail \"$1\"\n |   bash --noprofile --norc -o pipefail \"$1\"\n": 0,
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exit 0": 0
+  }
+ },
+ "tests/cycle_lane.py": {
+  "unmodified": 0,
+  "edits": {
+   "tests/cycle_budgets.json | \"payload_b\": 89274 | \"payload_b\": 40000": 1,
+   "tests/cycle_budgets.json | \"yields\": 360 | \"yields\": 600": 0
+  }
+ },
+ "tools/policy/policy_lint_envmatrix.mjs": {
+  "unmodified": 1,
+  "note": "2 more failing rows"
+ },
+ "lint-class citations and no-gh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/policy/policy_lint.mjs | function checkNoGh(rel, text) { | function checkNoGh(rel, text) {\n  return []": 1,
+   "tools/policy/policy_lint.mjs | function checkCitations(rel, text) { | function checkCitations(rel, text) {\n  return []": 1
+  }
+ },
+ "tests/features_plan.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/issues.py | set_issue(hass, \"price_feed_stale\", True | set_issue(hass, \"price_feed_stale_x\", True": 1
+  }
+ },
+ "tests/backtest.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/optimizer.py |         plans.append(np.clip(res.x, 0.0, headroom)) |         plans.append(np.clip(res.x, 0.0, 0.0 * headroom))": 0,
+   "custom_components/heatpump_optimizer/optimizer.py |         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values()) |         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values()) + 25.0": 1
+  }
+ },
+ "tests/golden.py": {
+  "unmodified": 1,
+  "note": "57 of 57 scenarios changed, against 56 of 57"
+ },
+ "tests/features.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/inputs.py |     return base_minutes * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX) |     return base_minutes * 100.0 * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX)": 1
+  }
+ },
+ "tests/boost_drift_replay.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/snapshots.py | BIAS_BAND_C = 0.5 | BIAS_BAND_C = 0.0": 0,
+   "custom_components/heatpump_optimizer/learning_freeze.py |         if shared is not None:\n            return shared\n |         if shared is not None and \"boost\" not in shared:\n            return shared\n": 1
+  }
+ },
+ "tests/env_drift.py": {
+  "unmodified": 0,
+  "edits": {
+   "VERSION | 11.0.1 | 11.0.2": 1
+  }
+ },
+ "tests/structure.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/currency.py | from __future__ import annotations | from __future__ import annotations\n_SCOUT_UNUSED = 0": 1
+  }
+ },
+ "tests/ha_contract.py": {
+  "unmodified": 0,
+  "edits": {
+   "tests/hastub/homeassistant/helpers/entity.py | def async_on_remove(self, func) -> None: | def async_on_remove(self, func, extra) -> None:": 1
+  }
+ },
+ "tests/layout.py": {
+  "unmodified": 0,
+  "edits": {
+   ".gitignore | /config/ | config/": 1
+  }
+ },
+ "tests/md_tables.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "README.md |  |  Plans ahead  |  Learns your house  |  Knows what power costs  |  | ": 1
+  }
+ },
+ "tests/assistant.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/config_flow.py | errors[CONF_FLOW_CURVE_COP_ENABLED] = \"flow_curve_needs_direct_plant\" | errors[CONF_FLOW_CURVE_COP_ENABLED] = \"flow_curve_needs_direct_plant_x\"": 1
+  }
+ },
+ "tests/class_ratchet.py": {
+  "unmodified": 0,
+  "edits": {
+   "dev/audit/config/class_ratchet.json | \"count\": 52 | \"count\": 51": 1
+  }
+ },
+ "tests/boost_duration.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/const.py | BOOST_MAX_HOURS: Final = 8.0 | BOOST_MAX_HOURS: Final = 6.0": 1
+  }
+ },
+ "tests/features_surface.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/services.py | translation_key=\"away_invalid_return_time\", | translation_key=\"away_invalid_return_time_x\",": 1
+  }
+ },
+ "tests/features_model.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/learning_freeze.py | REASON_AWAY_RECOVERY = \"away_recovery\" | REASON_AWAY_RECOVERY = \"away_recovery_x\"": 1
+  }
+ },
+ "tests/features_inputs.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/heat_energy.py | SPAN_REFUSED_RESET = \"counter_reset\" | SPAN_REFUSED_RESET = \"counter_reset_x\"": 1
+  }
+ },
+ "tests/features_dhw.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/legionella.py | \"dhw_legionella_unreachable\", | \"dhw_legionella_unreachable_x\",": 1
+  }
+ },
+ "tests/features_cycle.py": {
+  "unmodified": 0,
+  "edits": {
+   "tests/harness.py | on_unload.pop()() | on_unload.pop(0)()": 1
+  }
+ },
+ "tests/harness_headers.py": {
+  "unmodified": 0,
+  "edits": {
+   "- | every executed harness's header | first RESULT number + 7": 1
+  }
+ },
+ "tests/entities.py": {
+  "unmodified": 1,
+  "note": "3 more FAIL lines"
+ },
+ "tests/optimality.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/optimizer.py |         weight = self.config.comfort_weight |         weight = 1.0 / max(self.config.comfort_weight, 1e-9)": 1,
+   "custom_components/heatpump_optimizer/optimizer.py |         plans.append(np.clip(res.x, 0.0, headroom)) |         plans.append(np.clip(res.x, 0.0, 0.0 * headroom))": 1
+  }
+ },
+ "tools/policy/figure_census.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "tools/policy/figure_census.mjs | export function templated(text) {\n | export function templated(text) {\n  return null\n": 2,
+   "tools/policy/figure_census.mjs | export function classify(words) {\n | export function classify(words) {\n  return null\n": 2,
+   "tools/policy/figure_census.mjs | export function census(bodies) {\n | export function census(bodies) {\n  return null\n": 1,
+   "tools/policy/figure_census.mjs | function report(bodies, refusals) {\n | function report(bodies, refusals) {\n  return null\n": 0,
+   "tools/policy/figure_census.mjs | function fromGitHub() {\n | function fromGitHub() {\n  return null\n": 0
+  }
+ },
+ "tools/ci/alert_list_mutants.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/alert_list.py |     return 1 if bad else 0 |     return 0": 1
+  }
+ },
+ "tools/ci/selftest_step.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exec bash --noprofile --norc -o pipefail \"$1\"": 0,
+   "tools/ci/selftest_step.sh |  absorb unread \" |  absorb \"": 1
+  }
+ },
+ "tools/policy/dependabot_contract.mjs via policy_lint.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "tools/policy/dependabot_contract.mjs | out.push('no commit list was read | [].push('no commit list was read": 1,
+   "tools/policy/dependabot_contract.mjs | out.push(`commit(s) ${foreign | [].push(`commit(s) ${foreign": 1,
+   "tools/policy/dependabot_contract.mjs | out.push('the changed-path list is empty | [].push('the changed-path list is empty": 0,
+   "tools/policy/dependabot_contract.mjs | out.push(`this Dependabot pull request changes ${off.length} path(s) no .github/dependabot.yml | [].push(`this Dependabot pull request changes ${off.length} path(s) no .github/dependabot.yml": 1,
+   "tools/policy/dependabot_contract.mjs | out.push(`check(s) are red at this Dependabot | [].push(`check(s) are red at this Dependabot": 1
+  }
+ },
+ "tools/ci/selftest_step.sh via selftest_scope.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exec bash --noprofile --norc -o pipefail \"$1\"": 0,
+   "tools/ci/selftest_step.sh |   bash --noprofile --norc -eo pipefail \"$1\"\n |   bash --noprofile --norc -o pipefail \"$1\"\n": 1,
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exit 0": 1
+  }
+ },
+ "tools/ci/selftest_step.sh via selftest_scope_mutants.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exec bash --noprofile --norc -o pipefail \"$1\"": 0,
+   "tools/ci/selftest_step.sh |   bash --noprofile --norc -eo pipefail \"$1\"\n |   bash --noprofile --norc -o pipefail \"$1\"\n": 1,
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exit 0": 1
+  }
+ },
+ "tools/ci/selftest_step.sh via shards.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exec bash --noprofile --norc -o pipefail \"$1\"": 0,
+   "tools/ci/selftest_step.sh |   bash --noprofile --norc -eo pipefail \"$1\"\n |   bash --noprofile --norc -o pipefail \"$1\"\n": 0,
+   "tools/ci/selftest_step.sh |   exec bash --noprofile --norc -eo pipefail \"$1\" |   exit 0": 0
+  }
+ },
+ "remerge_main.sh via remerge_main_selftest.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 1,
+   "tools/audit/seat/remerge_main.sh |   echo \"$why\"; exit 1 |   echo \"$why\"; exit 0": 1
+  }
+ },
+ "remerge_main.sh via tools/policy/policy_lint.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/pr/app_push.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/pr/app_approve.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/bus.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/pr_args.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/train.sh": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/ci_rerun.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/merge_train.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/tmp_paths.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/toolchain.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "remerge_main.sh via tools/audit/seat/ci_pause.py": {
+  "unmodified": 0,
+  "edits": {
+   "tools/audit/seat/remerge_main.sh | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 1; fi  # mut:remergepush | if [ \"$pushed\" -ne 0 ]; then echo \"REMERGE FAILED $PR at push\"; exit 0; fi  # mut:remergepush": 0
+  }
+ },
+ "tests/plan_view.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/coordinator.py |                 \"price_known\": bool(at(result.price_known, i, True)), |                 \"price_known\": None,": 0,
+   "custom_components/heatpump_optimizer/coordinator.py |                 \"price_known\": bool(at(result.price_known, i, True)), |                 \"price_known\": False,": 0,
+   "custom_components/heatpump_optimizer/coordinator.py |                 \"price_known\": bool(at(result.price_known, i, True)), |                 \"price_knownx\": bool(at(result.price_known, i, True)),": 1
+  }
+ },
+ "tests/card_drift.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js |     \"series.price\": \"Electricity price\", |     \"series.price\": \"Electricity cost\",": 1
+  }
+ },
+ "tests/manual_plan.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/manual_plan.py |         return sum(1 for p in pins if p == PIN_ON) |         return sum(1 for p in pins if p == PIN_ON) + 1": 1
+  }
+ },
+ "tests/open_meteo.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/open_meteo.py |     resolution = timedelta(seconds=min(gaps, key=lambda gap: (-gaps[gap], gap))) |     resolution = timedelta(seconds=max(gaps, key=lambda gap: (-gaps[gap], gap)))": 1
+  }
+ },
+ "tests/solar_alignment.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/open_meteo.py |         observed = self._observed.mean_over(start, end) |         observed = self._forecast.mean_over(start, end)": 1
+  }
+ },
+ "tests/typing_ruler.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/wood_fuel.py | def wood_sek_per_kwh( | def wood_sek_per_kwh(  # type: ignore": 1
+  }
+ },
+ "tests/finite_boundary.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/store.py |         return not math.isfinite(value) or abs(value) >= ABSURD |         return abs(value) >= ABSURD": 1
+  }
+ },
+ "tests/wood_advisor.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/sensor.py |         return self._advice().get(\"text\") or \"none\" |         return self._advice().get(\"text\") or \"idle\"": 1
+  }
+ },
+ "tests/validate.py": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/dhw_schedule.py |     h = hour % 24.0 |     h = (hour + 12.0) % 24.0": 0,
+   "custom_components/heatpump_optimizer/optimizer.py |         plans.append(np.clip(res.x, 0.0, headroom)) |         plans.append(np.clip(res.x, 0.0, 0.0 * headroom))": 1
+  }
+ },
+ "tests/card.mjs": {
+  "unmodified": 0,
+  "edits": {
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js |     \"series.price\": \"Electricity price\", |     \"series.price\": \"Electricity cost\",": 1
+  }
+ }
+}

@@ -1,0 +1,1686 @@
+{
+ "dimension": "D11",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D11/s3/REPORT.md",
+ "exposure": "No GitHub record, issue, pull request, register, plan or earlier round's report was read. The steps did not need the API. Read beside the contracts: the baseline tree's tools, tests and workflows, whose comments cite finding ids of earlier rounds, and the class names in dev/audit/config/bugclasses.json with the definitions of nine instrument classes, which name earlier findings. The task itself hands over ids of the round before (C1 to C328) and names D11-s3-04's seam rule.",
+ "coverage": [
+  {
+   "step": "D11.M4",
+   "enumerator": "python3 dev/audit/rounds/round12/D11/s3/mechanisms.py",
+   "universe": 330,
+   "examined": 240,
+   "not_reached": [
+    "policy-tool tools/policy/agy_hook_bridge.py",
+    "policy-tool tools/policy/brief_lint.mjs",
+    "policy-tool tools/policy/counts.mjs",
+    "pr-tool tools/pr/preflight.sh",
+    "pr-tool tools/pr/prepr.sh",
+    "ci-tool tools/ci/nightly_gate.py",
+    "seat-instrument tools/audit/seat/a1_dispatch_arms.sh",
+    "seat-instrument tools/audit/seat/ancestry_calls.sh",
+    "seat-instrument tools/audit/seat/autofix_statuses.sh",
+    "seat-instrument tools/audit/seat/ci_predict_replay.sh",
+    "seat-instrument tools/audit/seat/ci_rerun.py",
+    "seat-instrument tools/audit/seat/codeql-triage-poll.sh",
+    "seat-instrument tools/audit/seat/gh_read.py",
+    "seat-instrument tools/audit/seat/nightly_ha_local.sh",
+    "seat-instrument tools/audit/seat/plan_phases.py",
+    "seat-instrument tools/audit/seat/r9_rc_bus_fetchhead.sh",
+    "seat-instrument tools/audit/seat/row_position.py",
+    "seat-instrument tools/audit/seat/unread.py",
+    "seat-instrument tools/audit/seat/verify_eight.py",
+    "seat-instrument tools/audit/seat/wt_sync.sh",
+    "hook .claude/hooks/always-fails.sh",
+    "hook .claude/hooks/pre-edit.sh",
+    "hook .claude/hooks/session-start.sh",
+    "gate-script tests/stress.py",
+    "workflow-job arch-score.yml:arch-score",
+    "workflow-job budget-raise-gate.yml:budget-raise-gate",
+    "workflow-job ci.yml:prelude",
+    "workflow-job ci.yml:cancel-superseded",
+    "workflow-job ci.yml:tests",
+    "workflow-job ci.yml:codeql",
+    "workflow-job ci.yml:governance",
+    "workflow-job ci.yml:hassfest",
+    "workflow-job ci.yml:validate",
+    "workflow-job ci.yml:kernel-points",
+    "workflow-job ci.yml:arch-score",
+    "workflow-job ci.yml:budget-raise-gate",
+    "workflow-job ci.yml:pr-contract",
+    "workflow-job ci.yml:gate",
+    "workflow-job ci.yml:sweep-self",
+    "workflow-job codeql.yml:analyze",
+    "workflow-job dependabot-automerge.yml:arm",
+    "workflow-job dependency-graph.yml:check",
+    "workflow-job dependency-graph.yml:submit",
+    "workflow-job gate-sweep.yml:sweep",
+    "workflow-job governance.yml:policy-docs",
+    "workflow-job governance.yml:instrument-self-tests",
+    "workflow-job governance.yml:env-matrix",
+    "workflow-job governance.yml:wave-script",
+    "workflow-job governance.yml:record",
+    "workflow-job hassfest.yml:hassfest",
+    "workflow-job kernel-points.yml:kernel-points",
+    "workflow-job main-cancel.yml:main-cancel",
+    "workflow-job marketplace.yml:hassfest",
+    "workflow-job marketplace.yml:validate",
+    "workflow-job merge-main.yml:merge-main",
+    "workflow-job nightly.yml:nightly-gate",
+    "workflow-job nightly.yml:mutation-nightly",
+    "workflow-job nightly.yml:mutation-ledger-plan",
+    "workflow-job nightly.yml:mutation-ledger",
+    "workflow-job nightly.yml:mutation-ledger-push",
+    "workflow-job nightly.yml:slow",
+    "workflow-job nightly.yml:nightly-ha",
+    "workflow-job nightly.yml:nightly-gate-record",
+    "workflow-job nightly.yml:record-autofix",
+    "workflow-job pages.yml:pages-build",
+    "workflow-job pages.yml:pages-deploy",
+    "workflow-job pr-contract.yml:pr-contract",
+    "workflow-job release.yml:release",
+    "workflow-job selftest-absorb.yml:selftest-absorb",
+    "workflow-job tests.yml:fast",
+    "workflow-job tests.yml:arch-instrument",
+    "workflow-job tests.yml:browser",
+    "workflow-job tests.yml:briefs",
+    "workflow-job tests.yml:typing",
+    "workflow-job tests.yml:coverage",
+    "workflow-job tests.yml:coverage-ratchet",
+    "workflow-job tests.yml:mutation",
+    "workflow-job tests.yml:mutation-pins",
+    "workflow-job tests.yml:nightly-ha",
+    "workflow-job tests.yml:replay",
+    "workflow-job tests.yml:nightly-status",
+    "workflow-job tests.yml:graders-head-copy",
+    "workflow-job tests.yml:lane-proofs",
+    "workflow-job tests.yml:closure-scope",
+    "workflow-job tests.yml:closures",
+    "workflow-job tests.yml:ci-ratchet",
+    "workflow-job tests.yml:closures-autofix",
+    "workflow-job tests.yml:claims-autofix",
+    "workflow-job tests.yml:mutation-autofix",
+    "workflow-job validate.yml:validate-hacs"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    },
+    {
+     "item": "C33",
+     "state": "examined"
+    },
+    {
+     "item": "C34",
+     "state": "examined"
+    },
+    {
+     "item": "C35",
+     "state": "examined"
+    },
+    {
+     "item": "C36",
+     "state": "examined"
+    },
+    {
+     "item": "C37",
+     "state": "examined"
+    },
+    {
+     "item": "C38",
+     "state": "examined"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "examined"
+    },
+    {
+     "item": "C41",
+     "state": "examined"
+    },
+    {
+     "item": "C42",
+     "state": "examined"
+    },
+    {
+     "item": "C43",
+     "state": "examined"
+    },
+    {
+     "item": "C44",
+     "state": "examined"
+    },
+    {
+     "item": "C45",
+     "state": "examined"
+    },
+    {
+     "item": "C46",
+     "state": "examined"
+    },
+    {
+     "item": "C47",
+     "state": "examined"
+    },
+    {
+     "item": "C48",
+     "state": "examined"
+    },
+    {
+     "item": "C49",
+     "state": "examined"
+    },
+    {
+     "item": "C50",
+     "state": "examined"
+    },
+    {
+     "item": "C51",
+     "state": "examined"
+    },
+    {
+     "item": "C52",
+     "state": "examined"
+    },
+    {
+     "item": "C53",
+     "state": "examined"
+    },
+    {
+     "item": "C54",
+     "state": "examined"
+    },
+    {
+     "item": "C55",
+     "state": "examined"
+    },
+    {
+     "item": "C56",
+     "state": "examined"
+    },
+    {
+     "item": "C57",
+     "state": "examined"
+    },
+    {
+     "item": "C58",
+     "state": "examined"
+    },
+    {
+     "item": "C59",
+     "state": "examined"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "examined"
+    },
+    {
+     "item": "C62",
+     "state": "examined"
+    },
+    {
+     "item": "C63",
+     "state": "examined"
+    },
+    {
+     "item": "C64",
+     "state": "examined"
+    },
+    {
+     "item": "C65",
+     "state": "examined"
+    },
+    {
+     "item": "C66",
+     "state": "examined"
+    },
+    {
+     "item": "C67",
+     "state": "examined"
+    },
+    {
+     "item": "C68",
+     "state": "examined"
+    },
+    {
+     "item": "C69",
+     "state": "examined"
+    },
+    {
+     "item": "C70",
+     "state": "examined"
+    },
+    {
+     "item": "C71",
+     "state": "examined"
+    },
+    {
+     "item": "C72",
+     "state": "examined"
+    },
+    {
+     "item": "C73",
+     "state": "examined"
+    },
+    {
+     "item": "C74",
+     "state": "examined"
+    },
+    {
+     "item": "C75",
+     "state": "examined"
+    },
+    {
+     "item": "C76",
+     "state": "examined"
+    },
+    {
+     "item": "C77",
+     "state": "examined"
+    },
+    {
+     "item": "C78",
+     "state": "examined"
+    },
+    {
+     "item": "C79",
+     "state": "examined"
+    },
+    {
+     "item": "C80",
+     "state": "examined"
+    },
+    {
+     "item": "C81",
+     "state": "examined"
+    },
+    {
+     "item": "C82",
+     "state": "examined"
+    },
+    {
+     "item": "C83",
+     "state": "examined"
+    },
+    {
+     "item": "C84",
+     "state": "examined"
+    },
+    {
+     "item": "C85",
+     "state": "examined"
+    },
+    {
+     "item": "C86",
+     "state": "examined"
+    },
+    {
+     "item": "C87",
+     "state": "examined"
+    },
+    {
+     "item": "C88",
+     "state": "examined"
+    },
+    {
+     "item": "C89",
+     "state": "examined"
+    },
+    {
+     "item": "C90",
+     "state": "examined"
+    },
+    {
+     "item": "C91",
+     "state": "examined"
+    },
+    {
+     "item": "C92",
+     "state": "examined"
+    },
+    {
+     "item": "C93",
+     "state": "examined"
+    },
+    {
+     "item": "C94",
+     "state": "examined"
+    },
+    {
+     "item": "C95",
+     "state": "examined"
+    },
+    {
+     "item": "C96",
+     "state": "examined"
+    },
+    {
+     "item": "C97",
+     "state": "examined"
+    },
+    {
+     "item": "C98",
+     "state": "examined"
+    },
+    {
+     "item": "C99",
+     "state": "examined"
+    },
+    {
+     "item": "C100",
+     "state": "examined"
+    },
+    {
+     "item": "C101",
+     "state": "examined"
+    },
+    {
+     "item": "C102",
+     "state": "examined"
+    },
+    {
+     "item": "C103",
+     "state": "examined"
+    },
+    {
+     "item": "C104",
+     "state": "examined"
+    },
+    {
+     "item": "C105",
+     "state": "examined"
+    },
+    {
+     "item": "C106",
+     "state": "examined"
+    },
+    {
+     "item": "C107",
+     "state": "examined"
+    },
+    {
+     "item": "C108",
+     "state": "examined"
+    },
+    {
+     "item": "C109",
+     "state": "examined"
+    },
+    {
+     "item": "C110",
+     "state": "examined"
+    },
+    {
+     "item": "C111",
+     "state": "examined"
+    },
+    {
+     "item": "C112",
+     "state": "examined"
+    },
+    {
+     "item": "C113",
+     "state": "examined"
+    },
+    {
+     "item": "C114",
+     "state": "examined"
+    },
+    {
+     "item": "C115",
+     "state": "examined"
+    },
+    {
+     "item": "C116",
+     "state": "examined"
+    },
+    {
+     "item": "C117",
+     "state": "examined"
+    },
+    {
+     "item": "C118",
+     "state": "examined"
+    },
+    {
+     "item": "C119",
+     "state": "examined"
+    },
+    {
+     "item": "C120",
+     "state": "examined"
+    },
+    {
+     "item": "C121",
+     "state": "examined"
+    },
+    {
+     "item": "C122",
+     "state": "examined"
+    },
+    {
+     "item": "C123",
+     "state": "examined"
+    },
+    {
+     "item": "C124",
+     "state": "examined"
+    },
+    {
+     "item": "C125",
+     "state": "examined"
+    },
+    {
+     "item": "C126",
+     "state": "examined"
+    },
+    {
+     "item": "C127",
+     "state": "examined"
+    },
+    {
+     "item": "C128",
+     "state": "examined"
+    },
+    {
+     "item": "C129",
+     "state": "examined"
+    },
+    {
+     "item": "C130",
+     "state": "examined"
+    },
+    {
+     "item": "C131",
+     "state": "examined"
+    },
+    {
+     "item": "C132",
+     "state": "examined"
+    },
+    {
+     "item": "C133",
+     "state": "examined"
+    },
+    {
+     "item": "C134",
+     "state": "examined"
+    },
+    {
+     "item": "C135",
+     "state": "examined"
+    },
+    {
+     "item": "C136",
+     "state": "examined"
+    },
+    {
+     "item": "C137",
+     "state": "examined"
+    },
+    {
+     "item": "C138",
+     "state": "examined"
+    },
+    {
+     "item": "C139",
+     "state": "examined"
+    },
+    {
+     "item": "C140",
+     "state": "examined"
+    },
+    {
+     "item": "C141",
+     "state": "examined"
+    },
+    {
+     "item": "C142",
+     "state": "examined"
+    },
+    {
+     "item": "C143",
+     "state": "examined"
+    },
+    {
+     "item": "C144",
+     "state": "examined"
+    },
+    {
+     "item": "C145",
+     "state": "examined"
+    },
+    {
+     "item": "C146",
+     "state": "examined"
+    },
+    {
+     "item": "C147",
+     "state": "examined"
+    },
+    {
+     "item": "C148",
+     "state": "examined"
+    },
+    {
+     "item": "C149",
+     "state": "examined"
+    },
+    {
+     "item": "C150",
+     "state": "examined"
+    },
+    {
+     "item": "C151",
+     "state": "examined"
+    },
+    {
+     "item": "C152",
+     "state": "examined"
+    },
+    {
+     "item": "C153",
+     "state": "examined"
+    },
+    {
+     "item": "C154",
+     "state": "examined"
+    },
+    {
+     "item": "C155",
+     "state": "examined"
+    },
+    {
+     "item": "C156",
+     "state": "examined"
+    },
+    {
+     "item": "C157",
+     "state": "examined"
+    },
+    {
+     "item": "C158",
+     "state": "examined"
+    },
+    {
+     "item": "C159",
+     "state": "examined"
+    },
+    {
+     "item": "C160",
+     "state": "examined"
+    },
+    {
+     "item": "C161",
+     "state": "examined"
+    },
+    {
+     "item": "C162",
+     "state": "examined"
+    },
+    {
+     "item": "C163",
+     "state": "examined"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "1067 refusal sites driven in 135 tools, 477 without a live control; 193 functions emptied in the rows without a refusal statement; 43 gate scripts and 19 lint classes perturbed. results_tools.json, results_functions.json, results_gates.json."
+  },
+  {
+   "step": "D11.M5",
+   "enumerator": "python3 dev/audit/rounds/round12/D11/s3/mechanisms.py",
+   "universe": 330,
+   "examined": 330,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C164",
+     "state": "examined"
+    },
+    {
+     "item": "C165",
+     "state": "examined"
+    },
+    {
+     "item": "C166",
+     "state": "examined"
+    },
+    {
+     "item": "C167",
+     "state": "examined"
+    },
+    {
+     "item": "C168",
+     "state": "examined"
+    },
+    {
+     "item": "C169",
+     "state": "examined"
+    },
+    {
+     "item": "C170",
+     "state": "examined"
+    },
+    {
+     "item": "C171",
+     "state": "examined"
+    },
+    {
+     "item": "C172",
+     "state": "examined"
+    },
+    {
+     "item": "C173",
+     "state": "examined"
+    },
+    {
+     "item": "C174",
+     "state": "examined"
+    },
+    {
+     "item": "C175",
+     "state": "examined"
+    },
+    {
+     "item": "C176",
+     "state": "examined"
+    },
+    {
+     "item": "C177",
+     "state": "examined"
+    },
+    {
+     "item": "C178",
+     "state": "examined"
+    },
+    {
+     "item": "C179",
+     "state": "examined"
+    },
+    {
+     "item": "C180",
+     "state": "examined"
+    },
+    {
+     "item": "C181",
+     "state": "examined"
+    },
+    {
+     "item": "C182",
+     "state": "examined"
+    },
+    {
+     "item": "C183",
+     "state": "examined"
+    },
+    {
+     "item": "C184",
+     "state": "examined"
+    },
+    {
+     "item": "C185",
+     "state": "examined"
+    },
+    {
+     "item": "C186",
+     "state": "examined"
+    },
+    {
+     "item": "C187",
+     "state": "examined"
+    },
+    {
+     "item": "C188",
+     "state": "examined"
+    },
+    {
+     "item": "C189",
+     "state": "examined"
+    },
+    {
+     "item": "C190",
+     "state": "examined"
+    },
+    {
+     "item": "C191",
+     "state": "examined"
+    },
+    {
+     "item": "C192",
+     "state": "examined"
+    },
+    {
+     "item": "C193",
+     "state": "examined"
+    },
+    {
+     "item": "C194",
+     "state": "examined"
+    },
+    {
+     "item": "C195",
+     "state": "examined"
+    },
+    {
+     "item": "C196",
+     "state": "examined"
+    },
+    {
+     "item": "C197",
+     "state": "examined"
+    },
+    {
+     "item": "C198",
+     "state": "examined"
+    },
+    {
+     "item": "C199",
+     "state": "examined"
+    },
+    {
+     "item": "C200",
+     "state": "examined"
+    },
+    {
+     "item": "C201",
+     "state": "examined"
+    },
+    {
+     "item": "C202",
+     "state": "examined"
+    },
+    {
+     "item": "C203",
+     "state": "examined"
+    },
+    {
+     "item": "C204",
+     "state": "examined"
+    },
+    {
+     "item": "C205",
+     "state": "examined"
+    },
+    {
+     "item": "C206",
+     "state": "examined"
+    },
+    {
+     "item": "C207",
+     "state": "examined"
+    },
+    {
+     "item": "C208",
+     "state": "examined"
+    },
+    {
+     "item": "C209",
+     "state": "examined"
+    },
+    {
+     "item": "C210",
+     "state": "examined"
+    },
+    {
+     "item": "C211",
+     "state": "examined"
+    },
+    {
+     "item": "C212",
+     "state": "examined"
+    },
+    {
+     "item": "C213",
+     "state": "examined"
+    },
+    {
+     "item": "C214",
+     "state": "examined"
+    },
+    {
+     "item": "C215",
+     "state": "examined"
+    },
+    {
+     "item": "C216",
+     "state": "examined"
+    },
+    {
+     "item": "C217",
+     "state": "examined"
+    },
+    {
+     "item": "C218",
+     "state": "examined"
+    },
+    {
+     "item": "C219",
+     "state": "examined"
+    },
+    {
+     "item": "C220",
+     "state": "examined"
+    },
+    {
+     "item": "C221",
+     "state": "examined"
+    },
+    {
+     "item": "C222",
+     "state": "examined"
+    },
+    {
+     "item": "C223",
+     "state": "examined"
+    },
+    {
+     "item": "C224",
+     "state": "examined"
+    },
+    {
+     "item": "C225",
+     "state": "examined"
+    },
+    {
+     "item": "C226",
+     "state": "examined"
+    },
+    {
+     "item": "C227",
+     "state": "examined"
+    },
+    {
+     "item": "C228",
+     "state": "examined"
+    },
+    {
+     "item": "C229",
+     "state": "examined"
+    },
+    {
+     "item": "C230",
+     "state": "examined"
+    },
+    {
+     "item": "C231",
+     "state": "examined"
+    },
+    {
+     "item": "C232",
+     "state": "examined"
+    },
+    {
+     "item": "C233",
+     "state": "examined"
+    },
+    {
+     "item": "C234",
+     "state": "examined"
+    },
+    {
+     "item": "C235",
+     "state": "examined"
+    },
+    {
+     "item": "C236",
+     "state": "examined"
+    },
+    {
+     "item": "C237",
+     "state": "examined"
+    },
+    {
+     "item": "C238",
+     "state": "examined"
+    },
+    {
+     "item": "C239",
+     "state": "examined"
+    },
+    {
+     "item": "C240",
+     "state": "examined"
+    },
+    {
+     "item": "C241",
+     "state": "examined"
+    },
+    {
+     "item": "C242",
+     "state": "examined"
+    },
+    {
+     "item": "C243",
+     "state": "examined"
+    },
+    {
+     "item": "C244",
+     "state": "examined"
+    },
+    {
+     "item": "C245",
+     "state": "examined"
+    },
+    {
+     "item": "C246",
+     "state": "examined"
+    },
+    {
+     "item": "C247",
+     "state": "examined"
+    },
+    {
+     "item": "C248",
+     "state": "examined"
+    },
+    {
+     "item": "C249",
+     "state": "examined"
+    },
+    {
+     "item": "C250",
+     "state": "examined"
+    },
+    {
+     "item": "C251",
+     "state": "examined"
+    },
+    {
+     "item": "C252",
+     "state": "examined"
+    },
+    {
+     "item": "C253",
+     "state": "examined"
+    },
+    {
+     "item": "C254",
+     "state": "examined"
+    },
+    {
+     "item": "C255",
+     "state": "examined"
+    },
+    {
+     "item": "C256",
+     "state": "examined"
+    },
+    {
+     "item": "C257",
+     "state": "examined"
+    },
+    {
+     "item": "C258",
+     "state": "examined"
+    },
+    {
+     "item": "C259",
+     "state": "examined"
+    },
+    {
+     "item": "C260",
+     "state": "examined"
+    },
+    {
+     "item": "C261",
+     "state": "examined"
+    },
+    {
+     "item": "C262",
+     "state": "examined"
+    },
+    {
+     "item": "C263",
+     "state": "examined"
+    },
+    {
+     "item": "C264",
+     "state": "examined"
+    },
+    {
+     "item": "C265",
+     "state": "examined"
+    },
+    {
+     "item": "C266",
+     "state": "examined"
+    },
+    {
+     "item": "C267",
+     "state": "examined"
+    },
+    {
+     "item": "C268",
+     "state": "examined"
+    },
+    {
+     "item": "C269",
+     "state": "examined"
+    },
+    {
+     "item": "C270",
+     "state": "examined"
+    },
+    {
+     "item": "C271",
+     "state": "examined"
+    },
+    {
+     "item": "C272",
+     "state": "examined"
+    },
+    {
+     "item": "C273",
+     "state": "examined"
+    },
+    {
+     "item": "C274",
+     "state": "examined"
+    },
+    {
+     "item": "C275",
+     "state": "examined"
+    },
+    {
+     "item": "C276",
+     "state": "examined"
+    },
+    {
+     "item": "C277",
+     "state": "examined"
+    },
+    {
+     "item": "C278",
+     "state": "examined"
+    },
+    {
+     "item": "C279",
+     "state": "examined"
+    },
+    {
+     "item": "C280",
+     "state": "examined"
+    },
+    {
+     "item": "C281",
+     "state": "examined"
+    },
+    {
+     "item": "C282",
+     "state": "examined"
+    },
+    {
+     "item": "C283",
+     "state": "examined"
+    },
+    {
+     "item": "C284",
+     "state": "examined"
+    },
+    {
+     "item": "C285",
+     "state": "examined"
+    },
+    {
+     "item": "C286",
+     "state": "examined"
+    },
+    {
+     "item": "C287",
+     "state": "examined"
+    },
+    {
+     "item": "C288",
+     "state": "examined"
+    },
+    {
+     "item": "C289",
+     "state": "examined"
+    },
+    {
+     "item": "C290",
+     "state": "examined"
+    },
+    {
+     "item": "C291",
+     "state": "examined"
+    },
+    {
+     "item": "C292",
+     "state": "examined"
+    },
+    {
+     "item": "C293",
+     "state": "examined"
+    },
+    {
+     "item": "C294",
+     "state": "examined"
+    },
+    {
+     "item": "C295",
+     "state": "examined"
+    },
+    {
+     "item": "C296",
+     "state": "examined"
+    },
+    {
+     "item": "C297",
+     "state": "examined"
+    },
+    {
+     "item": "C298",
+     "state": "examined"
+    },
+    {
+     "item": "C299",
+     "state": "examined"
+    },
+    {
+     "item": "C300",
+     "state": "examined"
+    },
+    {
+     "item": "C301",
+     "state": "examined"
+    },
+    {
+     "item": "C302",
+     "state": "examined"
+    },
+    {
+     "item": "C303",
+     "state": "examined"
+    },
+    {
+     "item": "C304",
+     "state": "examined"
+    },
+    {
+     "item": "C305",
+     "state": "examined"
+    },
+    {
+     "item": "C306",
+     "state": "examined"
+    },
+    {
+     "item": "C307",
+     "state": "examined"
+    },
+    {
+     "item": "C308",
+     "state": "examined"
+    },
+    {
+     "item": "C309",
+     "state": "examined"
+    },
+    {
+     "item": "C310",
+     "state": "examined"
+    },
+    {
+     "item": "C311",
+     "state": "examined"
+    },
+    {
+     "item": "C312",
+     "state": "examined"
+    },
+    {
+     "item": "C313",
+     "state": "examined"
+    },
+    {
+     "item": "C314",
+     "state": "examined"
+    },
+    {
+     "item": "C315",
+     "state": "examined"
+    },
+    {
+     "item": "C316",
+     "state": "examined"
+    },
+    {
+     "item": "C317",
+     "state": "examined"
+    },
+    {
+     "item": "C318",
+     "state": "examined"
+    },
+    {
+     "item": "C319",
+     "state": "examined"
+    },
+    {
+     "item": "C320",
+     "state": "examined"
+    },
+    {
+     "item": "C321",
+     "state": "examined"
+    },
+    {
+     "item": "C322",
+     "state": "examined"
+    },
+    {
+     "item": "C323",
+     "state": "examined"
+    },
+    {
+     "item": "C324",
+     "state": "examined"
+    },
+    {
+     "item": "C325",
+     "state": "examined"
+    },
+    {
+     "item": "C326",
+     "state": "examined"
+    },
+    {
+     "item": "C328",
+     "state": "examined"
+    }
+   ],
+   "evidence": "wiring.py --list gives each file its verdict and the lines that start it (results_wiring.tsv); lint classes and workflow jobs by their trigger. Mechanisation proposal: D11-s3-02."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D11.M4",
+   "what": "66 workflow jobs: a job runs only on the hosted runners, and an edited workflow would have to be pushed to be driven. 24 files: tools/policy/agy_hook_bridge.py, tools/policy/brief_lint.mjs, tools/policy/counts.mjs, tools/pr/preflight.sh, tools/pr/prepr.sh, tools/ci/nightly_gate.py, tools/audit/seat/a1_dispatch_arms.sh, tools/audit/seat/ancestry_calls.sh, tools/audit/seat/autofix_statuses.sh, tools/audit/seat/ci_predict_replay.sh, tools/audit/seat/ci_rerun.py, tools/audit/seat/codeql-triage-poll.sh, tools/audit/seat/gh_read.py, tools/audit/seat/nightly_ha_local.sh, tools/audit/seat/plan_phases.py, tools/audit/seat/r9_rc_bus_fetchhead.sh, tools/audit/seat/row_position.py, tools/audit/seat/unread.py, tools/audit/seat/verify_eight.py, tools/audit/seat/wt_sync.sh, .claude/hooks/always-fails.sh, .claude/hooks/pre-edit.sh, .claude/hooks/session-start.sh, tests/stress.py. Redispatched items among them: C39, C60."
+  },
+  {
+   "step": "D11.M4",
+   "what": "Refusal sites beyond the first 10, evenly spaced, in tools whose control ran longer than 60 s here: roster_edit.py 10 of 101; app_approve.sh 10 of 46; app_push.sh 10 of 26; merge_train.py 10 of 158; bus.sh 9 of 67; cloud_relay.sh 8 of 51; replan.py 10 of 60; beatd.py 10 of 23; pr_args.sh 4 of 19; owner_only.py 10 of 12; corpus_mirror.py 10 of 12. A site there that is not in results_tools.json was not driven."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D11-s3-01",
+   "scope": "D11-s3",
+   "step": "D11.M4",
+   "title": "477 of 1067 instrument refusals can be emptied with the tool's own self-test still green",
+   "severity": "medium",
+   "claim": "With one refusing statement at a time made to pass, the tool's own CI-run control still exits 0 for 477 of the 1067 refusals driven in 135 tools under tools/, and 109 of those tools have at least one such refusal.",
+   "mechanism": "A self-test asserts the accepted cases and a few refusals; nothing compares the refusals a tool contains with those its self-test drives, so a refusal added without an arm, or later broken, stays invisible. Most of the uncovered ones guard an unreadable input or a failed command; others are the rule itself, such as merge_pr.sh:519 (the merge stops when the pull request's head is not the reviewed one) and 10 of the 13 setting rules in ci_priority.py.",
+   "evidence": {
+    "command": "bash dev/audit/rounds/round12/D11/s3/make_clone.sh \"$REPO\" \"$HOME/r12-clone\"; python3 dev/audit/rounds/round12/D11/s3/refusal_live.py --clone \"$HOME/r12-clone\" --rows <file listing the tools> --out out.json  (hours; one file: --only tools/audit/seat/ci_priority.py, 10 of 13)",
+    "harness_path": "dev/audit/rounds/round12/D11/s3/refusal_live.py",
+    "value": 477,
+    "unit": "refusals",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cpu, 15 GiB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
+    "tolerance": "exact per site; the total over the sites listed in dev/audit/rounds/round12/D11/s3/results_tools.json",
+    "load1": 5.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/ci_priority.py:check_setting; tools/audit/seat/merge_pr.sh:519; every site in results_tools.json",
+   "perturbation": {
+    "change": "In tools/audit/seat/ci_priority.py's _self_test add an arm asserting that check_setting([]) raises SettingError, then rerun with --only tools/audit/seat/ci_priority.py",
+    "expected_direction": "down",
+    "observed_value": "10 -> 9"
+   },
+   "metric_definition": "Refusing statements (non-zero return/exit, raise/throw, problem-list append) whose emptied form leaves the row's own control at exit 0.",
+   "phenomenon_property": "Every refusal an instrument contains turns that instrument's own control red when it is emptied.",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s3/refusal_sites.py <instrument>; then python3 dev/audit/rounds/round12/D11/s3/refusal_live.py --clone <clone> --only <instrument> --out <json>",
+   "null_control": {
+    "command": "the identity arm of refusal_live.py: the same file with only a trailing comment added",
+    "value": "exit 0 on every tool counted",
+    "note": "so a red is the emptied refusal and not the changed file; no run timed out"
+   },
+   "stop_rule_class": "hygiene",
+   "class_guess": "I1",
+   "files": [
+    "tools/pr/push.sh",
+    "tools/audit/seat/roster_sync.py",
+    "tools/audit/seat/ledger.py",
+    "tools/audit/seat/plan_audit.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/agy_cloud_dispatch.py",
+    "tools/policy/figure_lint.mjs",
+    "tools/audit/seat/roster_queue.py",
+    "tools/audit/seat/body_push.sh",
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/policy/agreement.mjs",
+    "tools/audit/seat/ci_priority.py",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/handoff_push.sh",
+    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/pr/figure_block.py",
+    "tools/audit/seat/ci_probe.py",
+    "tools/audit/seat/state_docs.py",
+    "tools/audit/seat/body_patch.sh",
+    "tools/plan/replan.py",
+    "tools/policy/fragments_sync.mjs",
+    "tools/ci/alert_list.py",
+    "tools/policy/check-wave-script.mjs",
+    "tools/audit/seat/beatd.py",
+    "tools/policy/rules_sync.mjs",
+    "tools/policy/agreement_py.py",
+    "tools/audit/seat/heartbeat.sh",
+    "tools/policy/role_pack.py",
+    "tools/audit/seat/closeout.py",
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/merge_pr.sh",
+    "tools/pr/app_push.sh",
+    "tools/audit/seat/agy_dispatch_brief.py",
+    "tools/audit/seat/replay_draws.py",
+    "tools/policy/budget_raise_gate.py",
+    "tools/audit/seat/sweep_render.py",
+    "tools/audit/seat/r10_stamp_round_mutants.py",
+    "tools/audit/seat/record_row.py",
+    "tools/audit/seat/r10_roster_ops_mutants.py"
+   ],
+   "proposed_fix_scope": "Not one arm per site. A diff-scoped step beside the mutation job that empties each refusal a pull request adds or edits under tools/ and requires that tool's self-test to go red; then arms for the refusals that stop a merge or a push (merge_pr.sh, handoff_push.sh, push.sh, body_push.sh).",
+   "reproduction_steps": [
+    "Build the clone with make_clone.sh",
+    "Run refusal_live.py --only tools/audit/seat/ci_priority.py",
+    "Add the arm in the clone and run it again"
+   ]
+  },
+  {
+   "id": "D11-s3-02",
+   "scope": "D11-s3",
+   "step": "D11.M5",
+   "title": "Five controls under tools/ are run by nothing, and the wiring check cannot see them",
+   "severity": "medium",
+   "claim": "selftest_wiring.py reports 174 of 174 self-tests wired while five control files under tools/ are started by no workflow and no other file, among them the only control that goes red when remerge_main.sh stops failing on a refused push.",
+   "mechanism": "selftest_wiring.py finds a self-test by the text `--self-test` in the file. remerge_main_selftest.py is a control in a file of its own and never contains it, and neither do three r10 mutation proofs and the kill-hook drive, so the rule neither lists nor refuses them.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s3/unseen_selftests.py <clone>",
+    "harness_path": "dev/audit/rounds/round12/D11/s3/unseen_selftests.py",
+    "value": 5,
+    "unit": "control files",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cpu, 15 GiB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
+    "tolerance": "exact",
+    "load1": 5.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:self_testing",
+   "perturbation": {
+    "change": "Add the line `python3 -I tools/audit/seat/remerge_main_selftest.py` to the wiring step's run block in .github/workflows/governance.yml",
+    "expected_direction": "down",
+    "observed_value": "5 -> 4"
+   },
+   "metric_definition": "Files under tools/ named *selftest*, *_mutants.* or *_drive.* that self_testing() does not list, no workflow line names and no other file loads.",
+   "phenomenon_property": "Every control file under tools/ is started by a workflow step, whatever spelling its entry point has.",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s3/unseen_selftests.py .",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s3/stale_plants.py <clone>",
+    "value": "0 of 195 plants stale in the four r10 proof scripts whose self-test a workflow runs; 20 of 276 in the three it does not",
+    "note": "the same kind of file, kept current only where a workflow runs it"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "I3",
+   "files": [
+    "tools/audit/seat/selftest_wiring.py",
+    "tools/audit/seat/remerge_main_selftest.py",
+    "tools/audit/seat/r10_deeplink_mutants.py",
+    "tools/audit/seat/r10_disinfection_setpoint_mutants.py",
+    "tools/audit/seat/r10_roster_sync_mutants.py",
+    "tools/audit/seat/r10_bash_kill_hook_drive.py",
+    ".github/workflows/governance.yml"
+   ],
+   "proposed_fix_scope": "Run remerge_main_selftest.py in the wiring step, delete the three r10 proofs that have gone stale (or give them a self-test that checks their plants still apply, as the other four have), and make self_testing() also list a file whose name marks it as a control.",
+   "reproduction_steps": [
+    "python3 unseen_selftests.py <clone>: 5",
+    "gate_perturb.py --only for the `remerge_main.sh via ...` rows: with the push-failure exit made 0, 11 CI-run self-tests that name the script stay green and remerge_main_selftest.py goes red"
+   ]
+  },
+  {
+   "id": "D11-s3-03",
+   "scope": "D11-s3",
+   "step": "D11.M4",
+   "title": "No control notices when the self-test step wrapper stops stopping at a failed command",
+   "severity": "medium",
+   "claim": "With `-e` dropped from the untraced branch of tools/ci/selftest_step.sh, the shell of every step of the instrument-self-tests job, all four CI-run controls that read the file exit 0, while a step whose first command fails then exits 0.",
+   "mechanism": "The job sets the wrapper as its shell, so the wrapper alone decides whether a failed command fails the step. selftest_scope.py drives the traced branch over a failing script and never the untraced one, which every run with SELFTEST_TRACE empty takes. 105 of the job's steps run more than one command and depend on it.",
+   "evidence": {
+    "command": "bash dev/audit/rounds/round12/D11/s3/make_clone.sh \"$REPO\" \"$HOME/r12-clone\"; python3 dev/audit/rounds/round12/D11/s3/step_errexit.py --clone \"$HOME/r12-clone\"",
+    "harness_path": "dev/audit/rounds/round12/D11/s3/step_errexit.py",
+    "value": 4,
+    "unit": "controls blind of 4 driven",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cpu, 15 GiB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
+    "tolerance": "exact",
+    "load1": 5.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/ci/selftest_step.sh:exec bash --noprofile --norc -eo pipefail (untraced branch)",
+   "perturbation": {
+    "change": "Add to selftest_scope.py's self_test a check that the wrapper, with SELFTEST_TRACE unset, exits non-zero on a script `false; true` (step_errexit.py --with-arm)",
+    "expected_direction": "down",
+    "observed_value": "4 -> 2"
+   },
+   "metric_definition": "CI-run controls over selftest_step.sh that exit 0 both unmodified and with -e dropped from its untraced branch.",
+   "phenomenon_property": "A wrapper every step of a job runs through is itself driven over a failing step, in each of its branches.",
+   "seam_rule": "git grep -nE 'shell: bash .*tools/' -- .github/workflows",
+   "null_control": {
+    "command": "gate_perturb.py --only \"tools/ci/selftest_step.sh via selftest_scope.py\"",
+    "value": "the same edit in the traced branch: exit 1",
+    "note": "the control sees the edit where it drives the branch"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "I1",
+   "files": [
+    "tools/ci/selftest_step.sh",
+    "tools/ci/selftest_scope.py",
+    "tools/ci/selftest_scope_mutants.sh",
+    ".github/workflows/governance.yml"
+   ],
+   "proposed_fix_scope": "One check in selftest_scope.py's self-test driving the untraced branch over a failing first command, and one mutant in selftest_scope_mutants.sh.",
+   "reproduction_steps": [
+    "step_errexit.py: 4",
+    "step_errexit.py --with-arm: 2"
+   ]
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Each of the 43 gate scripts driven goes red when the behaviour it asserts is broken by a one-line edit.",
+   "command": "python3 dev/audit/rounds/round12/D11/s3/gate_perturb.py --clone <clone> --out <json>; exit codes in results_gates.json",
+   "value": "43 of 44; golden.py (56 to 57 scenarios changed) and entities.py (three new FAIL lines) cannot be green in this container and are read by what the edit adds"
+  },
+  {
+   "claim": "Every policy_lint check class turns the acceptance red when it is emptied.",
+   "command": "NODE_OPTIONS=--max-old-space-size=5000 node tools/policy/policy_lint_mutants.mjs; for citations and no-gh, gate_perturb.py --only \"lint-class citations and no-gh\"",
+   "value": "19 of 19 classes"
+  },
+  {
+   "claim": "In the rows whose refusals are computed values, emptying a whole function reddens their own self-test for most functions; those left green are named and were not triaged.",
+   "command": "python3 dev/audit/rounds/round12/D11/s3/refusal_live.py --functions --clone <clone> --rows <file> --out <json>",
+   "value": "161 of 193 functions; the 32 that stay green are in results_functions.json"
+  },
+  {
+   "claim": "M5: 245 mechanism files, of which 208 are started by a workflow, hook, beat job, gate runner or another tool, 2 only by policy text and 35 by neither. Judged one by one from their headers and callers: (a) alert_list_mutants.sh, selftest_scope_mutants.sh, round_metrics_selftest.py and always-fails.sh are in fact run by a workflow or by their parent, which the census misses; (b) five are D11-s3-02; (c) r10_ledger, r10_mandate_guard, r10_roster_ops and r10_stamp_round are one-shot mutation proofs whose self-test a workflow runs; (d) a1_dispatch_arms.sh, ancestry_calls.sh, autofix_statuses.sh, ci_predict_replay.sh, codeql-triage-poll.sh, r9_rc_bus_fetchhead.sh, replay_draws.py, row_position.py, run_twins.py, verify_eight.py, probe_bridge.py, figure_census.mjs and agy_capacity_sample.py answer one question once, so they are one-shots and need no start; (e) agy_cloud_admin_merge.py, closeout.py, finder_overlap.py, flow_metrics.py, session_yield.py, hooks_setup.py, nightly_ha_local.sh and ci-watch.sh start on a person's or orchestrator's decision, which no trigger in the tree expresses; (f) gantt_drift.py, ci_supersede.sh and wt_sync.sh have the shape of a beat job and beatd.jobs.json starts none of them. Whether a host outside the tree does is not visible from here, so (f) is not claimed as a finding.",
+   "command": "python3 dev/audit/rounds/round12/D11/s3/wiring.py . --list",
+   "value": "208 wired, 2 seat-run, 35 undirected; 4 of those 37 are census misses"
+  },
+  {
+   "claim": "M5: all 66 workflow jobs are started by an event or by a workflow that is, and all 19 lint classes by the policy-docs job.",
+   "command": "python3 -c over the `on:` keys of .github/workflows/*.yml",
+   "value": "20 of 20 workflows; 85 of 85 rows"
+  },
+  {
+   "claim": "tests/debug_collect.py names the format hpo-replay/1 but compares the document with the constant it was built from, so a changed constant passes; the script is live on other edits.",
+   "command": "gate_perturb.py --only tests/debug_collect.py",
+   "value": "exit 0 on the changed constant, 1 on an emptied price-entity list"
+  },
+  {
+   "claim": "The self-test failures first seen in app_push.sh, mutant_run.py, merge_train.py, cloud_relay.sh and bus.sh were the harness's own: process 1 of the box reaped no orphan, and newer instruments were overlaid on the baseline. With both corrected every one is green.",
+   "command": "refusal_live.py identity arm",
+   "value": "0 of 5 red"
+  },
+  {
+   "claim": "dependabot_contract.mjs is live under policy_lint.mjs: four of its five refusals redden it when emptied; the empty changed-path list does not.",
+   "command": "gate_perturb.py --only \"tools/policy/dependabot_contract.mjs via policy_lint.mjs\"",
+   "value": "4 of 5"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D11/s3/box.sh",
+  "dev/audit/rounds/round12/D11/s3/footer.py",
+  "dev/audit/rounds/round12/D11/s3/gate_perturb.py",
+  "dev/audit/rounds/round12/D11/s3/make_clone.sh",
+  "dev/audit/rounds/round12/D11/s3/mechanisms.py",
+  "dev/audit/rounds/round12/D11/s3/refusal_live.py",
+  "dev/audit/rounds/round12/D11/s3/refusal_sites.py",
+  "dev/audit/rounds/round12/D11/s3/stale_plants.py",
+  "dev/audit/rounds/round12/D11/s3/step_errexit.py",
+  "dev/audit/rounds/round12/D11/s3/unseen_selftests.py",
+  "dev/audit/rounds/round12/D11/s3/wiring.py"
+ ],
+ "leads": []
+}
