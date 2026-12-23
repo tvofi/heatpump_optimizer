@@ -7457,7 +7457,7 @@
     "total": 4,
     "max_per_round": 4,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_stale_step_actuation.py",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (30 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (26 since R12-INSTR-STALE-STEP-PRECISION resolves calls; 30 by bare name at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and each of its four planted seams moves the count by exactly one, and --shapes lists every stale write planted behind a binding the resolver must leave undecided, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
     "status": "barriered",
     "nearest_existing": "N-no-expiry",
     "mechanism_difference": "the value is fresh but applied to the wrong step: a timing offset between plan and write, not an age bound",
@@ -7474,7 +7474,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "30 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
+    "residual": "26 seam(s) at c2f41ca8ac, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
   },
   "N-partial-window-extrapolation": {
     "kind": "production",

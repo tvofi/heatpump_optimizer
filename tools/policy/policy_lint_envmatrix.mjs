@@ -269,7 +269,7 @@ else {
   // resolving ref over an empty window, rc=0, unmarked -- would be
   // unsatisfiable offline. The value is a fixture, not a credential; the
   // windows below reach no network, the bad one because it does not resolve and
-  // the null control because HEAD..origin/main is empty in this clone.
+  // the null control because origin/main..origin/main is empty by construction.
   const recEnv = { ...process.env, GITHUB_TOKEN: 'envmatrix-fixture-not-a-credential' }
   const rec = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', BAD_REF], { cwd: badref.dir, env: recEnv })
   add('since-ref / --record refuses an underivable window instead of counting zero errors over it',
@@ -283,12 +283,15 @@ else {
       st.rc === 2 && marked(st.out) && !/WOULD OPEN/.test(st.out),
       `rc=${st.rc} (want 2) marker=${marked(st.out)} wouldOpen=${/WOULD OPEN/.test(st.out)}; ${why(st.out)}`)
   // THE NULL CONTROL, and the row that separates this guard from an over-fire.
-  // `HEAD` resolves and, in this clone, names a window with nothing in it: the
-  // same zero, the opposite verdict. A guard that refused here would have
-  // converted a silent zero into a noisy lie.
-  const okRef = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', 'HEAD'], { cwd: badref.dir, env: recEnv })
+  // `origin/main` resolves and names an empty window by construction
+  // (`origin/main..origin/main`), even when `HEAD` lags `origin/main` across
+  // unrecorded merges (matching `policy_lint.mjs`'s `emptyWindow = mainRef()`).
+  // A guard that refused here would have converted a silent zero into a noisy
+  // lie; passing `HEAD` instead falsely failed whenever `origin/main` held
+  // merges without `dev/programme/delivery/<N>.md` rows ahead of `HEAD`.
+  const okRef = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', 'origin/main'], { cwd: badref.dir, env: recEnv })
   add('since-ref / a ref that DOES resolve over an empty window still measures, unmarked',
-      okRef.rc === 0 && !marked(okRef.out) && /RECORD: \d+ merged pull request/.test(okRef.out),
+      okRef.rc === 0 && !marked(okRef.out) && /RECORD: 0 merged pull request/.test(okRef.out),
       `rc=${okRef.rc} (want 0) marker=${marked(okRef.out)}; ${why(okRef.out)}`)
 }
 
