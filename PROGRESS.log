@@ -1,2 +1,3 @@
 1798063819 INIT r12-fix-reads-4830
 1798063823 HB alive
+1798064383 DONE  4876=6ba90174d5cb860091fb8c7a3c313ce22510a65c 4870=fb553f42f22dca4b0ad30213179d653e9f56f31f 4782=8fa8fbb1309092a8301310e6310a6b9051a9dcf3 4878=008d4507dd2313fe7a343a64adaae6ec237b6a22 | class_ratchet failed=0 and class-reads 0 unselected on all four, merged with fc812189. Added reads: 4876 N-untracked-task; 4878 N-registry-leak, N-unreleased-hold, P7. 4870 already declared its five at c08ddfe8 and 4782 (da0af879) adds no class any more: both are the merge alone
