@@ -1,0 +1,19 @@
+RESULT main's block, HEAD lags main by unrecorded merges: ok   since-ref / --record refuses an underivable window instead of counting zero errors over it
+RESULT main's block, HEAD lags main by unrecorded merges: ok   since-ref / --stats refuses it too and prints no histogram for the filer to believe
+RESULT main's block, HEAD lags main by unrecorded merges: FAIL since-ref / a ref that DOES resolve over an empty window still measures, unmarked -- rc=1 (want 0) marker=false; RECORD: 4 merged pull request(s) in HEAD..origin/main; 4 without a disposition in dev/programme/plan-2026-09-open-issues.md, dev/programme/HANDOVER.md or dev/programme/delivery/
+RESULT this head's block, same clone: ok   since-ref / --record refuses an underivable window instead of counting zero errors over it
+RESULT this head's block, same clone: ok   since-ref / --stats refuses it too and prints no histogram for the filer to believe
+RESULT this head's block, same clone: ok   since-ref / a ref that DOES resolve over an empty window still measures, unmarked
+RESULT this head's block, HEAD at main: ok   since-ref / --record refuses an underivable window instead of counting zero errors over it
+RESULT this head's block, HEAD at main: ok   since-ref / --stats refuses it too and prints no histogram for the filer to believe
+RESULT this head's block, HEAD at main: ok   since-ref / a ref that DOES resolve over an empty window still measures, unmarked
+1
+RESULT mutant: a non-zero count printed: ok   since-ref / --record refuses an underivable window instead of counting zero errors over it
+RESULT mutant: a non-zero count printed: ok   since-ref / --stats refuses it too and prints no histogram for the filer to believe
+RESULT mutant: a non-zero count printed: FAIL since-ref / a ref that DOES resolve over an empty window still measures, unmarked -- rc=0 (want 0) marker=false; RECORD: 1 merged pull request(s) in origin/main..origin/main; 0 without a disposition in dev/programme/plan-2026-09-open-issues.md, dev/programme/HANDOVER.md or dev/programme/delivery/
+RESULT mutant: the guard refuses every ref: ok   since-ref / --record refuses an underivable window instead of counting zero errors over it
+RESULT mutant: the guard refuses every ref: ok   since-ref / --stats refuses it too and prints no histogram for the filer to believe
+RESULT mutant: the guard refuses every ref: FAIL since-ref / a ref that DOES resolve over an empty window still measures, unmarked -- rc=2 (want 0) marker=true; refuse   since-ref             --record was given --since origin/main, which names no revision here, so `git log origin/main..origin/main` is fatal and the window could not be DERIVED; measuring nothi
+RESULT mutant: the guard accepts every ref: FAIL since-ref / --record refuses an underivable window instead of counting zero errors over it -- rc=0 (want 2) marker=false; RECORD: 0 merged pull request(s) in refs/heads/no-such-ref-for-the-review..origin/main; 0 without a disposition in dev/programme/plan-2026-09-open-issues.md, dev/programme/HANDOVER.md or dev/programme
+RESULT mutant: the guard accepts every ref: FAIL since-ref / --stats refuses it too and prints no histogram for the filer to believe -- rc=0 (want 2) marker=false wouldOpen=true; 
+RESULT mutant: the guard accepts every ref: ok   since-ref / a ref that DOES resolve over an empty window still measures, unmarked
