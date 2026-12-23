@@ -1,0 +1,8 @@
+CONTROL N-stale-step-actuation null --null: seams=0 rc=0 (want 0)
+CONTROL N-stale-step-actuation perturb --perturb direct: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb getter: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb helper: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb undecided: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --shapes: shapes=50 rc=0 (want 50)
+RESULT controls_classes=1 failed=0
+exit 0

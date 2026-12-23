@@ -1,0 +1,118 @@
+lazy_import_rel_name     head=NOT main=listed   <-- LOST
+lazy_import_rel_kw       head=NOT main=listed   <-- LOST
+lazy_import_rel_package  head=listed main=listed
+lazy_import_from         head=listed main=listed
+dict_handed              head=NOT main=listed   <-- LOST
+dunder_dict_handed       head=NOT main=listed   <-- LOST
+setattr_value            head=NOT main=listed   <-- LOST
+setattr_alias            head=NOT main=listed   <-- LOST
+setattr_local_alias      head=NOT main=listed   <-- LOST
+getattribute             head=NOT main=listed   <-- LOST
+exec_const               head=NOT main=listed   <-- LOST
+own_callback             head=NOT main=NOT
+own_callback_used        head=NOT main=listed   <-- LOST
+own_dataclass            head=NOT main=listed   <-- LOST
+instance_dict_local      head=listed main=listed
+shapes=15 lost=11
+TREE __init__.py 88 import_module
+TREE batchmath.py 58 partial
+TREE batchmath.py 61 partial
+TREE batchmath.py 63 partial
+TREE batchmath.py 63 partial
+TREE batchmath.py 63 partial
+TREE batchmath.py 63 partial
+TREE batchmath.py 64 partial
+TREE batchmath.py 64 partial
+TREE batchmath.py 64 partial
+TREE batchmath.py 64 partial
+TREE boost.py 698 partial
+TREE climate.py 304 partial
+TREE config_flow.py 4022 partial
+TREE config_flow.py 4023 partial
+TREE config_flow.py 4024 partial
+TREE config_flow.py 4025 partial
+TREE config_flow.py 4026 partial
+TREE config_flow.py 4027 partial
+TREE config_flow.py 4028 partial
+TREE config_flow.py 4030 partial
+TREE config_flow.py 4034 partial
+TREE config_flow.py 4036 partial
+TREE config_flow.py 4037 partial
+TREE config_flow.py 4038 partial
+TREE config_flow.py 4039 partial
+TREE config_flow.py 4040 partial
+TREE coordinator.py 9956 partial
+TREE coordinator.py 2899 __dict__
+TREE coordinator.py 2906 __dict__
+TREE coordinator.py 9957 partial
+TREE coordinator.py 2246 vars
+TREE coordinator.py 2896 __dict__
+TREE coordinator.py 2902 __dict__
+TREE coordinator.py 2904 __dict__
+TREE coordinator.py 3705 partial
+TREE coordinator.py 3726 setattr
+TREE coordinator.py 3886 partial
+TREE coordinator.py 7532 partial
+TREE coordinator.py 7633 partial
+TREE coordinator.py 7638 partial
+TREE coordinator.py 7639 partial
+TREE coordinator.py 7639 partial
+TREE coordinator.py 8621 partial
+TREE coordinator.py 6370 partial
+TREE coordinator.py 6376 partial
+TREE coordinator.py 6037 partial
+TREE debugger.py 1014 partial
+TREE debugger.py 1016 vars
+TREE debugger.py 1008 partial
+TREE dhw_charges.py 301 partial
+TREE dhw_charges.py 213 partial
+TREE dhw_learning.py 534 setattr
+TREE dhw_learning.py 536 setattr
+TREE dhw_planner.py 1210 partial
+TREE dhw_planner.py 1210 partial
+TREE entity.py 321 setattr
+TREE entity.py 322 setattr
+TREE entity.py 336 setattr
+TREE entity.py 331 vars
+TREE entity.py 309 vars
+TREE entry_config.py 532 vars
+TREE optimizer.py 239 partial
+TREE optimizer.py 239 partial
+TREE optimizer.py 337 partial
+TREE optimizer.py 337 partial
+TREE optimizer.py 5247 partial
+TREE optimizer.py 1431 import_module
+TREE optimizer.py 4085 partial
+TREE optimizer.py 5617 partial
+TREE optimizer.py 6062 partial
+TREE optimizer.py 6048 partial
+TREE optimizer.py 6050 partial
+TREE services.py 1691 partial
+TREE services.py 1697 partial
+TREE services.py 1703 partial
+TREE services.py 1709 partial
+TREE services.py 1716 partial
+TREE services.py 1722 partial
+TREE services.py 1730 partial
+TREE services.py 1738 partial
+TREE services.py 1746 partial
+TREE services.py 1753 partial
+TREE services.py 1760 partial
+TREE services.py 1768 partial
+TREE services.py 1776 partial
+TREE services.py 1784 partial
+TREE services.py 1791 partial
+TREE services.py 1799 partial
+TREE services.py 1804 partial
+TREE services.py 1808 partial
+TREE services.py 816 partial
+TREE switch.py 202 partial
+TREE sysid.py 1765 vars
+TREE thermal_model.py 2749 __dict__
+TREE thermal_model.py 2749 __dict__
+TREE thermal_model.py 2750 __dict__
+TREE thermal_model.py 271 setattr
+TREE thermal_model.py 288 setattr
+TREE thermal_model.py 4058 partial
+TREE whatif.py 117 setattr
+TREE whatif.py 123 setattr

@@ -1,0 +1,2 @@
+shapes=50
+exit 0

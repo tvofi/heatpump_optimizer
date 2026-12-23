@@ -1,0 +1,47 @@
+attr_tuple             head=listed other=listed
+attr_for               head=listed other=listed
+attr_walrus_alias      head=listed other=listed
+attr_chain             head=listed other=listed
+attr_ifexp             head=listed other=listed
+attr_match_as          head=listed other=listed
+heir_attr              head=listed other=listed
+heir_class_attr        head=listed other=listed
+heir_property          head=listed other=listed
+nested_class_store     head=listed other=listed
+mixin_attr             head=listed other=listed
+sibling_mixin          head=listed other=listed
+getattr_dunder         head=NOT other=listed   <-- LOST
+getattr_self           head=NOT other=listed   <-- LOST
+import_in_fn           head=listed other=listed
+import_in_fn_mod       head=NOT other=listed   <-- LOST
+try_import             head=listed other=listed
+def_twice              head=listed other=listed
+def_if                 head=listed other=listed
+method_twice           head=listed other=listed
+lambda_param           head=listed other=listed
+comp_target            head=listed other=listed
+with_as_name           head=listed other=listed
+replace_ctor           head=listed other=listed
+super_init             head=listed other=listed
+factory_instance       head=listed other=listed
+factory_module         head=listed other=listed
+factory_two            head=listed other=listed
+factory_heir           head=listed other=listed
+factory_heir_override  head=listed other=listed
+exec_store             head=NOT other=listed   <-- LOST
+type_params            head=NOT other=listed   <-- LOST
+inherit_external       head=listed other=listed
+ann_only               head=listed other=listed
+slots_setstate         head=listed other=listed
+dict_or                head=listed other=listed
+attrgetter_set         head=listed other=listed
+partial_setattr        head=NOT other=listed   <-- LOST
+module_dict            head=NOT other=listed   <-- LOST
+module_setattr         head=NOT other=listed   <-- LOST
+module_attr            head=NOT other=listed   <-- LOST
+class_getitem_ctor     head=listed other=listed
+init_subclass          head=listed other=listed
+metaclass_inherited    head=listed other=listed
+global_class           head=listed other=listed
+attr_del               head=listed other=listed
+shapes=46 lost=9

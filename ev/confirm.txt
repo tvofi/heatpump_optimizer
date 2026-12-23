@@ -1,0 +1,7 @@
+lazy_import_in_init  head=NOT main=listed sketch=listed
+dict_handed          head=NOT main=listed sketch=listed
+getattribute         head=NOT main=listed sketch=listed
+heir_attr head listed union_heirs mutant NOT
+shapes=50
+sketch tree seams 26 clean 0 shapes rc 0
+runtime: pump is pk1.pump
