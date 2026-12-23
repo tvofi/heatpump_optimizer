@@ -4521,6 +4521,51 @@ def _p2_registry(sources):
                  (ast.Delete,), r"evidence\[:-",
                  lambda n: True),
              owners=["drift.py::EvidenceNotes.note"], dispositions={}),
+        # R12-SEAM-kernel-time (#4712, #4497): persisted/external ISO instant
+        # decoding belongs to drift.stored_instant (which strips whitespace,
+        # applies naive_zone, and rejects UTC-overflowing instants).
+        dict(fact="stored_instant_decode", finding="D7-k3-18",
+             match=_p2_match_node(
+                 (ast.Call,), r"^datetime\.fromisoformat\(",
+                 lambda n: getattr(n.func, "attr", None) == "fromisoformat"
+                 and getattr(n.func.value, "id", None) == "datetime"),
+             owners=["drift.py::stored_instant"], dispositions={
+                 "price_model.py::_noon":
+                     "synthesises '{day}T12:00:00' from an ISO day string; cannot overflow UTC",
+                 "price_model.py::_entries_by_day":
+                     "catches (TypeError, ValueError, OverflowError) and reads only when.date().isoformat()",
+                 "price_model.py::_raw_start":
+                     "validates ISO syntax and returns the original text unchanged",
+                 "replay_doc.py::_pv_time":
+                     "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
+                 "store.py::_bound_instants":
+                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
+             }),
+        # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
+        # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
+        # subtract as wall clock across DST transitions.
+        dict(fact="elapsed_seconds_owner", finding="D7-k3-16",
+             match=_p2_match_node(
+                 (ast.Call,), r"\.total_seconds\(\)$",
+                 lambda n: getattr(n.func, "attr", None) == "total_seconds"
+                 and isinstance(n.func.value, ast.BinOp)
+                 and isinstance(n.func.value.op, ast.Sub)),
+             owners=["drift.py::utc_elapsed_seconds"], dispositions={
+                 "coordinator.py::_utc_age_seconds":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "coordinator.py::HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "defrost.py::DefrostWindow._elapsed":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "dhw_schedule.py::_offset_change":
+                     "binary search over UTC transition timestamps",
+                 "ledger.py::_real_hours":
+                     "converts both operands to timezone.utc when aware before subtracting",
+                 "open_meteo.py::IrradianceSeries.mean_over":
+                     "operates on UTC irradiance series timestamps",
+                 "open_meteo.py::_parse_block":
+                     "operates on UTC irradiance series timestamps from drift.utc_instant",
+             }),
     ]
 
 
@@ -26010,6 +26055,14 @@ R.check(
     "request (R1 #2131), never the serial SUM a --single loop pays and "
     "never a second, dispatch-only derivation path",
 )
+# A floor, not the value: under the longest full re-record projected on
+# 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
+_CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
+R.check(
+    "the closures job's limit clears its longest projected re-record",
+    isinstance(_CLOSURES_CAP, int) and _CLOSURES_CAP >= 112,
+    f"timeout-minutes={_CLOSURES_CAP!r}, want 112 or more",
+)
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
 # lane layout. A `rec tests/...` line in derive_closures.sh is the layout
@@ -35187,7 +35240,7 @@ _PT_JOB_CANON = _yaml.safe_load(r'''
 needs: [coverage]
 if: ${{ !cancelled() && github.event_name == 'pull_request' }}
 runs-on: ubuntu-latest
-timeout-minutes: 10
+timeout-minutes: 20
 env:
   HPO_JOB_GRADES: nothing
 steps:
@@ -48603,8 +48656,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "the latch itself, or latched by a guard the static rule cannot read "
     "(an outage counter, a transition notice, a once-per-attempt spacing, "
     "an lru_cache parsing an option once per distinct text)": {
-        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 2,
-        ("coordinator.py", "_weather_fetch_failed"): 1, ("coordinator.py", "_tibber_start_reauth"): 1,
+        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 1,
+        ("coordinator.py", "_weather_fetch_failed"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
@@ -48672,10 +48725,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
-        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
-        # worker could not run, its cause logged instead of spliced into the
-        # translated refusal; one line per press or service call.
-        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
