@@ -1,0 +1,29 @@
+columns: way | this head | cc061185 | merge base
+control | 1| 1| 1
+bool or None | 1| 0| 1
+pool.apply kwds= | 0| 0| 0
+pool.apply_async args,kwds= | 0| 0| 0
+pool.apply_async () kwds pos | 1| 0| 0
+f.__call__ | 0| 0| 0
+bound m.__call__ | 0| 0| 0
+obj.__call__ | 1| 1| 0
+type(o).m | 0| 0| 0
+m.__func__ | 0| 0| 0
+vars()[name] | 0| 0| 0
+partial kw | 1| 1| 0
+operator.call | 1| 1| 0
+HassJob | 0| 0| 0
+hass.add_job | 1| 1| 0
+dispatcher | 0| 0| 0
+gen send | 0| 0| 0
+obj[HUB] | 0| 0| 0
+HUB in obj | 0| 0| 0
+init_subclass | 0| 0| 0
+pool.map func= | 0| 0| 0
+starmap func= iterable= | 0| 0| 0
+reduce func kw | 1| 0| 0
+map strict | 1| 1| 0
+submit fn kw | 1| 1| 0
+to_thread kw | 1| 1| 0
+ternary callable | 1| 1| 0
+dict get callable | 1| 1| 0

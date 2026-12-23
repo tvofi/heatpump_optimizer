@@ -1,0 +1,76 @@
+columns: way | this head | cc061185 | merge base
+reach | num rec | 1| 0| 1
+reach | num via helper | 1| 0| 1
+reach | num list | 1| 0| 0
+reach | num dict values | 1| 0| 0
+reach | str | 1| 0| 1
+reach | bool|None | 1| 0| 1
+reach | num kwonly | 1| 0| 1
+reach | num default arg lambda | 1| 0| 0
+reach | num executor | 1| 0| 0
+reach | num partial | 1| 0| 0
+reach | num nested | 1| 0| 0
+reach | num tuple nested | 1| 0| 0
+reach | num opt walrus | 1| 0| 1
+reach | num method | 1| 0| 1
+reach | to_thread | 1| 1| 0
+reach | call_soon | 1| 1| 0
+reach | ctx.run | 1| 1| 0
+reach | pool.map | 1| 1| 0
+reach | pool.map kw timeout | 1| 1| 0
+reach | map dict values | 1| 1| 0
+reach | map generator | 1| 1| 0
+reach | map star | 1| 1| 0
+reach | map lambda | 1| 1| 0
+reach | filter var | 1| 1| 0
+reach | filter None | 1| 1| 0
+reach | sorted method key | 1| 0| 0
+reach | min key object | 1| 0| 0
+reach | sort key lambda | 1| 0| 0
+reach | max result | 1| 1| 0
+reach | sorted result | 1| 1| 0
+reach | reduce result | 2| 1| 0
+reach | groupby key kw | 1| 0| 0
+reach | reduce 2-arg | 1| 0| 0
+reach | reduce kw initial | 1| 0| 0
+reach | reduce partial | 1| 1| 0
+reach | accumulate func kw | 1| 0| 0
+reach | reduce values | 1| 0| 0
+reach | reduce imported | 1| 0| 0
+reach | starmap zip | 1| 0| 0
+reach | starmap listvar | 1| 0| 0
+reach | Thread target kw var | 1| 1| 0
+reach | Thread kwargs dict() | 1| 1| 0
+reach | Thread args+kwargs | 1| 1| 0
+reach | Timer function= | 1| 1| 0
+reach | apply kwds | 1| 0| 0
+reach | apply kwds= | 0| 0| 0
+reach | Timer kwargs 4th | 1| 0| 0
+reach | apply_async args= | 1| 0| 0
+reach | super | 1| 1| 0
+reach | inherited | 1| 1| 0
+reach | dunder call | 0| 0| 0
+reach | gen send | 0| 0| 0
+reach | callable obj attr | 1| 0| 0
+reach | callable obj partial | 1| 0| 0
+reach | finalize | 1| 1| 0
+reach | submit | 1| 1| 0
+reach | executor lambda | 1| 1| 1
+reach | executor | 1| 1| 0
+reach | getattr default | 1| 0| 0
+reach | task named | 1| 1| 1
+reach | thread wrapped executor | 1| 1| 0
+null | null num of float | 0| 0| 0
+null | null num hub attr | 0| 0| 1
+null | null read only | 0| 0| 0
+null | null map read | 0| 0| 0
+null | null reduce read | 0| 0| 0
+null | null copy | 0| 0| 0
+null | null deepcopy | 0| 0| 0
+null | null replace | 0| 0| 0
+null | null sorted other | 0| 0| 0
+null | null key other arg | 0| 0| 0
+null | null thread args | 0| 0| 0
+null | null executor other | 0| 0| 0
+null | null reduce hub float | 0| 0| 0
+null | null callable obj | 0| 0| 0
