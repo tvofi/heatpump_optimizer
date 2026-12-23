@@ -12,3 +12,4 @@
 1798067991 CKPT all 10 of skeptic batch 3 upheld; findings2 harness in progress snapshot c495b5892f42
 1798068262 HB alive
 1798068302 CKPT all readers done but two; checks merged and re-run snapshot a3f62fc1822d
+1798068815 DONE DONE handoff/audit-r12-catchup-d6-m2 12b16f091076e5a72f3bdf32e3d9f4179a4f9893: 33 findings (13 medium, 20 low), 6199 of 41154 units examined, rest in not_reached, 4 leads, 0 security matters
