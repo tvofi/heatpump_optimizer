@@ -8164,16 +8164,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
         _publish_params(self, defrost_derate=self._defrost)
         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
-        stored_mode = stored.get("mode")
-        if isinstance(stored_mode, str) and stored_mode in OPERATION_MODES:
+        if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
             self._mode = stored_mode
             boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
         ctx = _ctx_of(self)
         self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
         self._apply_comfort_weight()
         self._sysid.restore_state(
-            stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params,
-            learner_samples=self._house_heat_loss_samples, draw=self._accuracy.draw)
+            stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
+        await self._thermal_learning_store.async_wait_for_read()  # the learned house a restored fit is seeded from
+        self._sysid.seed_from_plant(self._sysid.kind, _ctx_of(self)._thermal_params)
     async def _async_save_accuracy(self) -> None:
         async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52
