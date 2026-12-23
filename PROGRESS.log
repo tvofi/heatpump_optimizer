@@ -1,3 +1,4 @@
 1798056984 INIT r12-pre-4845-886198c5
 1798057007 HB alive
 1798057025 HB own delta read; mutants next
+1798057387 CKPT mutants running; equivalence and ceiling probes done snapshot f03207451276
