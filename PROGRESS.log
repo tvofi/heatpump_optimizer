@@ -14,3 +14,4 @@
 1798010446 HB alive
 1798010606 CKPT gate rc=1: harness_headers CPU bound only; comparing main and alone run snapshot 5e90d0f52615
 1798011051 HB alive
+1798011150 DONE VERDICT FAIL pushed; both failures pass when re-run
