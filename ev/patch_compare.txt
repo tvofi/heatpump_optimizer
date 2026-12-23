@@ -1,0 +1,15 @@
+===== 4852 base d61fb33c08 files 22 22 only-old [] only-new []
+--- tests/features_frozen_budgets.json
+    -- "lines": 106226,
+    -+ "lines": 106191,
+    +- "lines": 106224,
+    ++ "lines": 106190,
+--- tests/structure_budgets.json
+    -- "class_excess_loc": 16375,
+    -+ "class_excess_loc": 16374,
+    -- "module_excess_loc": 21519,
+    -+ "module_excess_loc": 21517,
+    +- "class_excess_loc": 16362,
+    ++ "class_excess_loc": 16361,
+    +- "module_excess_loc": 21504,
+    ++ "module_excess_loc": 21502,
