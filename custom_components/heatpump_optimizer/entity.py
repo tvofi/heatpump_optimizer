@@ -39,6 +39,21 @@ if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 
 
+#: The entry title the setup form offers, and the English device name.
+DEFAULT_DEVICE_NAME = "Heat Pump Optimizer"
+
+
+def device_naming(title: str | None) -> DeviceInfo:
+    """The device's name fields: the entry's title, as the user typed it.
+
+    A title left at the default follows the language instead. Home Assistant
+    lets ``translation_key`` win over ``name``, so a chosen title carries none.
+    """
+    if title and title != DEFAULT_DEVICE_NAME:
+        return DeviceInfo(name=title)
+    return DeviceInfo(name=DEFAULT_DEVICE_NAME, translation_key="heat_pump_optimizer")
+
+
 def commanded_power_kw(action: Any) -> float | None:
     """The current plan step's whole electrical ask, space plus DHW, in kW.
 
