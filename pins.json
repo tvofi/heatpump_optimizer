@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations BOOLOP caacf2f0": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if (floored and day < minimum) or day > maximum:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (floored or day < minimum) or day > maximum:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=45."
+  },
+  "custom_components/heatpump_optimizer/comfort_band.py:violations GUARD_OFF 4acc42f1": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if any(key in candidate or key in current for key in (day_key, night_key, start_key, end_key)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.state_at GUARD_OFF 712e4fc1": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        if mode == MODE_OFF or self.is_expired(solve_now):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CLAMP_DROP 2c030a92": {
+    "killed_by": "tests/features_model.py",
+    "old": "            floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - 0.5))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`floor = (floor)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+  }
+}
