@@ -2,7 +2,7 @@
 
 Baseline 3b7bae2f, re-checked at main d61fb33c. 99 of 99 findings voted: {'weaken': 27, 'verify': 70, 'refute': 2}.
 
-Signed by one verifier; the sentence-level work was split per seat and each harness was run again by the lead. Harnesses are under
+Signed by one verifier; the sentence-level work was split per seat and the lead ran the harnesses that decide the rows again. Harnesses are under
 `harnesses/<seat>/`, one row per sentence in its `rows.tsv`. Run them from an export of the tree with the seat directories overlaid and
 `PYTHONPATH=tests/hastub:tests:custom_components`.
 
@@ -27,7 +27,7 @@ Signed by one verifier; the sentence-level work was split per seat and each harn
 - **s7-03 and s7-09** are refuted: without the API the merge enumerator does read the subject suffix (one pull request read from `x (#7)`), and
   the adoption gate is a 95 % interval half-width, which "confidence gate" fairly names. Both go to the judge.
 - **s7-24**: the 12 claims it makes all hold. The seat's ledger marks 213 rows of that plan, and 127 of those are dated records that a fix must
-  not rewrite. In the same way s5-12's six rejected rows are dated or conditional records.
+  not rewrite. In the same way s5-12's six rejected rows are dated, marked as moved, or conditional.
 - **s5-25** is fixed at main; so is one row of s4-01 (`process.pump_dhw_circulation`).
 - **s6-04**: the plan does change, but as the charging model intends; only the help text is wrong, so low.
 - **s11-05 and s6-09** are one fact. The write is opted into and described on the `no_cooling_circuit` field, so low.
@@ -58,12 +58,12 @@ The translation findings repeat the same code facts. Fix each once.
 | a missing tank minimum is shown as 0.0 C | card `WhatIfPanel.summary` | medium | s4-01 |
 | the lower floor's learned percentage leaves out the house scale | card `healthModelHtml` | medium | s4-01 |
 | Economy raises a 14 C minimum to 15 | `away.py` | medium | s10-01, s11-14 |
-| away recovery is bought at the peak price | `away.py` | medium | s11-14 |
 | a cleared option field keeps its old value | `config_flow.py` | medium | s9-01 |
 | the start hold writes under the controller's low limit | `pump_arbiter.py` | medium | s10-01, s8-01, s6-13 |
 | a cold listed room does not hold the circulation pump on | `pump_schedule.py` | medium | s6-13 |
 | a learned-values reset keeps the room-source learning | `coordinator.py` | medium | s10-01 |
 | a settings reset drops the fault text entities | `entry_config.py` | low | s6-13, s9-01 |
+| away recovery buys at the peak price while cheap hours before the return stay unused; small, as recovery starts late | `away.py` | low | s11-14 |
 | refusals that name the wrong cause | `services.py` | low | s11-09 |
 | the disinfection switch state is on no entity | `sensor.py` | low | s6-12, s10-01 |
 
@@ -132,13 +132,13 @@ Sentences: how many of the grouped sentences are indeed false.
 | D6-s6-14 | verify | low | 20 of 21 | yes | text |  | Log, error and settings strings that state a cause or consequence the code path does not have |
 | D6-s7-01 | verify | low | 1 of 1 | yes | text |  | D0.md: 1 claim the tree contradicts |
 | D6-s7-02 | weaken | low | 1 of 2 | yes | text |  | D1.md: 1 claim the tree contradicts |
-| D6-s7-03 | refute | low | 0 of 1 | no | text |  | D11.md: 1 claim the tree contradicts |
+| D6-s7-03 | refute | low | 0 of 1 | not applicable (refuted) | text |  | D11.md: 1 claim the tree contradicts |
 | D6-s7-04 | verify | low | 2 of 2 | yes | text |  | D12.md: 2 claims the tree contradicts |
 | D6-s7-05 | verify | low | 5 of 5 | yes | text |  | D13.md: 5 claims the tree contradicts |
 | D6-s7-06 | verify | low | 1 of 1 | yes | text |  | D14.md: 1 claim the tree contradicts |
 | D6-s7-07 | verify | low | 1 of 1 | yes | text |  | D15.md: 1 claim the tree contradicts |
 | D6-s7-08 | verify | low | 1 of 1 | yes | text |  | D17.md: 1 claim the tree contradicts |
-| D6-s7-09 | refute | low | 0 of 1 | no | text |  | D2.md: 1 claim the tree contradicts |
+| D6-s7-09 | refute | low | 0 of 1 | not applicable (refuted) | text |  | D2.md: 1 claim the tree contradicts |
 | D6-s7-10 | verify | low | 3 of 3 | yes | text |  | D3.md: 2 claims the tree contradicts |
 | D6-s7-11 | verify | low | 1 of 1 | yes | text |  | D4.md: 1 claim the tree contradicts |
 | D6-s7-12 | verify | low | 2 of 2 | yes | text |  | D5.md: 2 claims the tree contradicts |

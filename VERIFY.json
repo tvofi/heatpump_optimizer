@@ -3041,7 +3041,7 @@
    }
   ],
   "sentences_not_checked": [],
-  "still_at_main": "no",
+  "still_at_main": "not applicable (refuted)",
   "still_at_main_detail": "0 of 0 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
   "kind": "text",
   "behaviour_rows": [],
@@ -3317,7 +3317,7 @@
    }
   ],
   "sentences_not_checked": [],
-  "still_at_main": "no",
+  "still_at_main": "not applicable (refuted)",
   "still_at_main_detail": "0 of 0 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
   "kind": "text",
   "behaviour_rows": [],
@@ -5273,7 +5273,7 @@
   "kind": "both",
   "behaviour_rows": [
    "dso_edit_survives: config_flow._apply_dso_catalog rewrites an edited fee rule on the next save (medium)",
-   "recovery_bought_cheapest: away.py gives the solve the full floor from step 0; 15 kWh bought at 10x price, 15 kWh in the next cheap 3 h (medium)",
+   "recovery_bought_cheapest: away.solve_bands applies the full floor from step 0, so 7.9 of 21.7 kWh (room 18.6 C) and 10.0 of 24.7 kWh (18.0 C) are planned in 10x hours while 6.2 and 5.3 kWh of cheap capacity before the return stay unused (low: recovery starts only when the time left is about what full power needs)",
    "cap_breach_on_sensors: coordinator/sensor publish no power_cap_breach_c; 137 entity reads, 0 carry it (medium)",
    "economy_never_below_15: away.solve_bands raises a 14 C minimum to 15 in Economy (low)",
    "restore_all_learners: coordinator snapshot omits the duty-switch learner (low)",
