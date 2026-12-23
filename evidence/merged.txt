@@ -1,0 +1,13 @@
+main=6502411cdb458605dea7a4404789603bb46815ff merge-tree rc=0 tree=67ad3a542cb3ac9ac67a3c987d6aa518771df24e
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (710 entries)
+  re-run the gate that owns this file before pushing
+closure: no fresh recordings to check against
+closure check rc=1 (1 = only 'no fresh recordings')
+LEDGER-MERGE: resolved tests/case_closures.json
+  tests/case_closures.json: merged by tests/case_select.py merge_tables
+  re-run the gate that owns this file before pushing
+CASE-SELECT SELF-TEST: PASSED (89 checks)
+selftest_scope self-test: 185 checks, 0 failed
+
+merged tree: 0 references outside dev/audit
