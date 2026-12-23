@@ -1048,6 +1048,9 @@ def self_test(mutants: bool = True) -> int:
             check("unreadable cloud-repo reports unread and keeps prior cloud rows and yield cache",
                   st_off == "unread" and n_off == n_post and ct_yield.read_text() == prev_yield)
 
+            check("publish_cloud to an unreachable origin is a Refusal, not a traceback",
+                  _pub_refuses(projects=[cloud_proj], repo=off_wt, session_id="cs-1"))
+
             # CLI publish-cloud and collect --cloud-repo
             r_pub_cli = subprocess.run([sys.executable, "-I", str(HERE / "token_ledger.py"), "publish-cloud",
                                         "--projects", str(cloud_proj), "--session-id", "cs-1", "--repo", str(cloud_wt)],
