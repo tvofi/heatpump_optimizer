@@ -3333,11 +3333,16 @@ EOF
   # every body push the block expects to land (r11-hotfix-prepr-selftest-zzlint).
   # The table is breached first (class_excess_loc 0), so every host takes the
   # over-budget path and the re-record is exercised wherever this runs.
+  # class_ratchet.json is removed from this fixture because ci_predict's
+  # class-ratchet arm has its own self-test, and running the 14 real enumerators
+  # on every fixture branch takes minutes and needs voluptuous, which
+  # governance / instrument-self-tests' bare python3 lacks.
   PDX=$(mktemp -d)
   (throwaway_git_clone -q --shared . "$PDX/r" && cd "$PDX/r" \
     && $G checkout -q --detach && $G checkout -q -b pfork \
     && git update-ref refs/remotes/origin/main pfork \
     && cp "$OLDPWD/tools/pr/ci_predict.py" tools/pr/ci_predict.py \
+    && rm -f dev/audit/config/class_ratchet.json \
     && python3 -c "import json,pathlib as P;p=P.Path('tests/structure_budgets.json');t=json.loads(p.read_text());t['class_excess_loc']=0;s=json.dumps(t);p.write_text(s);P.Path('$PDX/breached.json').write_text(s)" \
     && python3 tests/structure.py --record --allow-regression="prepr self-test fixture: the host tree's ratchet verdict is not under test" \
     && $G add -A && $G commit -qm predictor --allow-empty \
