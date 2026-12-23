@@ -1,0 +1,16 @@
+===== 4808 base a1e6856484 files 203 203 only-old [] only-new []
+--- tests/structure_budgets.json
+    -- "class_excess_loc": 16375,
+    -+ "class_excess_loc": 16374,
+    -- "max_class_loc": 7428,
+    -+ "max_class_loc": 7425,
+    -- "module_excess_loc": 21519,
+    -+ "module_excess_loc": 21510,
+    +- "class_excess_loc": 16363,
+    ++ "class_excess_loc": 16362,
+    +- "max_class_loc": 7425,
+    ++ "max_class_loc": 7422,
+    +- "module_excess_loc": 21513,
+    ++ "module_excess_loc": 21504,
+    +- "recorded_at": "241d4b36b1f5226c8b6927e47252ba45f3f5770a",
+    ++ "recorded_at": "733cc7fc7f6ee61ccf4d2f47ebb90d5a63e72ae0",

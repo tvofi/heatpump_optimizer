@@ -1,0 +1,31 @@
+## base (main tree)
+FAIL notifier spring -30 min alert=True want=False
+ok   notifier spring +0 min alert=True want=True
+FAIL debugger autumn fold gap=['0'] want ['0', '14']
+FAIL debugger replay_window over spring: 6 days, 23:00:00 want 7 days, 0:00:00
+## head
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: notifier wall clock
+FAIL notifier spring -30 min alert=True want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: debugger wall-clock order
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+FAIL debugger autumn fold gap=['0'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: debugger import conflict resolved to the other side
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "custom_components/heatpump_optimizer/debugger.py", line 350, in trace_add
+    if at is not None and utc_instant(minute) <= utc_instant(at):
+                          ^^^^^^^^^^^
+NameError: name 'utc_instant' is not defined
+## null control: a comment
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00

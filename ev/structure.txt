@@ -1,0 +1,15 @@
+== tests/structure.py rc=0
+  class_excess_loc = 16362 (every class's span past 300, summed; the coordinator's 660 helper lines count in its span)
+  max_method_loc = 361 (the worst one, budgeted; a count over a threshold stops pricing growth)
+  seam_cut_total = 412
+RESULT class_excess_loc=16362 count
+RESULT max_class_loc=7422 count
+RESULT max_method_loc=361 count
+RESULT module_excess_loc=21504 count
+RESULT seam_cut_total=412 count
+  ok   class_excess_loc 16362 <= 16362
+  ok   max_class_loc 7422 <= 7422
+  ok   max_method_loc 361 <= 361
+  ok   module_excess_loc 21504 <= 21504
+  ok   seam_cut_total 412 <= 412
+== tests/env_drift.py --claims-only rc=0
