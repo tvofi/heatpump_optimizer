@@ -1,0 +1,9 @@
+parents 27de281a295b, main b91f022aa323 (two merge bases: 96384820e3c2, fa69ae2fb199)
+head tree 8e0b92d31a75 = git merge-tree of the two parents, no conflict
+claimed_drift.txt blobs: 27de281a ec508808, head ec508808, main b91f022a c84ddf9b, merge base fa69ae2f c84ddf9b
+claim driver, base fa69ae2f: resolved, rc 0, output equals the head's file
+claim driver, base 96384820: refused, rc 1, same scenario on both sides (this base lacks #4852's lines, which both sides hold)
+unpinned mutation sites: main b91f022a 632, head 559
+added over main: 1, sensor.py:1411 PredictiveInsightSensor.native_value RETURN_DEL
+env_drift.py --claims-only b91f022aa323: rc 0
+tests/structure.py at the head: structure rc 0 269s
