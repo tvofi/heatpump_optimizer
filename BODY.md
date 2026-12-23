@@ -37,6 +37,8 @@ A seam here is an ordering the code does not show to be true across the fold, no
 
 ## Head
 
+`b6ae1692a59507d1426798e013fef67c1629325e` merges #4830 at `fc812189c6` into `5bcf50b61eacf662cb68c51e2ab51158c5d854ee` and adds two commits: the class-ratchet `reads` declarations and a fixed sample in the `review_packet` self-test. The figures below were taken at the earlier heads named here.
+
 5bcf50b61eacf662cb68c51e2ab51158c5d854ee
 
 Main merged at `96384820e3c22d90f23537ab177ff84b990ac895`.
