@@ -1,3 +1,5 @@
 1798016950 INIT r12-fix-4809-pins
 1798016959 HB alive
 1798017012 CKPT main merged in, 63 sites open, cheap-driver pin run started snapshot 8fe3ed0389bf
+1798017562 CKPT guards simplified, value pins written, pin run on guard_pins started snapshot 2d4e7333df49
+1798017562 HB alive
