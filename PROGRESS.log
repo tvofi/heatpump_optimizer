@@ -13,3 +13,4 @@
 1798016741 HB tests/features.py (mutation-drive baseline, unmutated tree) rc=0 failed=0 1189s merged-tree=20be70fdd45cbabd0072ddd731be53d39fadcd5d
 1798016743 INBOX acked through 2
 1798016783 HB tests/features_model.py rc=0 failed=0 26s merged-tree=20be70fdd45cbabd0072ddd731be53d39fadcd5d (run once, beside the mutation drive) | XFAIL strict, still reproducing: flat-price 1z valved (carnot=True) sav=1.6533 def=-4.6834 buf=26.60->48.23 | CPU Intel(R) Xeon(R) Processor @ 2.30GHz, OPENBLAS_CORETYPE=Haswell | OPEN: mutation drive (running), then RESULT.md; done: delta proof, merge, structure 0, policy_lint 0, closure no-copies 0, entities 0
+1798017348 HB alive
