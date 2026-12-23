@@ -12,3 +12,4 @@
 1798069538 HB alive
 1798069539 CKPT VERDICT: RUNNING tests/frontend.py rc=0 snapshot edfa76e21fb0
 1798069543 INBOX acked through 2
+1798069546 CKPT orchestrator CMD 2: PYTHONPATH must include custom_components:tests snapshot b6b770ac68cb
