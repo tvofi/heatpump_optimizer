@@ -1,0 +1,12 @@
+fatal: Not a valid object name audit-round2-evidence
+
+.claude/workflows/fixtures/required-contexts.json
+  ERROR   [required-contexts] .claude/workflows/fixtures/required-contexts.json: `gate` is recorded as a required context but the live set no longer returns it. The ruleset changed: re-record .claude/workflows/fixtures/required-contexts.json and re-read every assertion site against the new list.
+  ERROR   [required-contexts] .claude/workflows/fixtures/required-contexts.json: `23698884` is recorded in `rulesets` as carrying the required contexts, but the live boundary does not draw them from it. Re-record .claude/workflows/fixtures/required-contexts.json from the API and re-read every assertion site against the new ruleset.
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 2 error(s) across 58 policy file(s)
+
+FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=1 secs=73

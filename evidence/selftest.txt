@@ -1,0 +1,21 @@
+   ok the round-10 miss: a strings.json description sentence is a unit
+   ok markdown: two sentences, a fence, a list item
+   ok python user text: literal and f-string, docstring excluded
+   ok javascript user text, a URL's // is not a comment
+   ok a file with no text is one unit
+   ok D5 python: docstring and two comment blocks
+   ok D5 javascript: a line block and a block comment
+   ok D5 shell: shebang, quoted # and ${#} are not comments
+   ok null control: the complete ledger passes, and its plant is refused
+   ok a dropped row is refused by its unit id
+   ok an unknown verdict is refused
+   ok a claim without a command is refused
+   ok a false verdict without the truth is refused
+   ok an orphan row is refused
+   ok a wrong header is refused
+   ok --plant fails a ledger that already rows the planted unit
+   ok outline of Markdown: document, headings, inline, image and reference links; a fence is skipped
+   ok outline of HTML: a heading across lines and its links; a non-document prints nothing
+   ok ids survive a line move
+text_ledger self-test: 19 checks, 0 failed
+rc=0 secs=0
