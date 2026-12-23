@@ -8,3 +8,4 @@
 1798003371 HB alive
 1798003436 CKPT spike measured on all arms snapshot 8c19386e5a03
 1798003577 CKPT spike re-measured, nulls run snapshot 223439df6204
+1798003853 DONE returned: design/r12-seam-actuation-feedback at 5444c5c1f64e; two decisions: owner (loop off where the controlled temperature is unread; one warm-Return cell repeats its extra start)
