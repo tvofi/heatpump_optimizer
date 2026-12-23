@@ -1,2 +1,3 @@
 1798044563 INIT r12-fix-4830-r2
 1798044578 HB alive
+1798044793 CKPT failing run reproduced, stand-in class_ratchet red traced to main e24da1b7 snapshot 4b42a150adc0
