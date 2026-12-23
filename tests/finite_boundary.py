@@ -134,108 +134,55 @@ def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[
 
     The enumeration rule: walk the package's AST; a ``Call`` whose callee is the
     bare name ``QuarantiningStore`` or a subclass the store module defines is a
-    store-load boundary, and a ``Call`` whose callee resolves to
-    ``homeassistant.helpers.storage.Store`` — bare name, module attribute
-    (including import aliases and dotted imports), import alias of ``Store``, or
-    a local/imported (transitive) subclass outside ``_QUARANTINE_CLASSES`` — is
-    a boundary that skipped the choke point. ``Store[_T]`` in a type annotation
-    or base class is not a ``Call``, so it never trips the raw check.
+    store-load boundary, and a ``Call`` of anything ``raw`` below is a boundary
+    that skipped the choke point. Raw is ``Store`` by any route: the name, an
+    attribute of any module, an alias by import or assignment, a subclass
+    outside ``_QUARANTINE_CLASSES`` (transitive, re-imported or read off its
+    module), and each of those subscripted (``Store[dict](...)``). ``Store[_T]``
+    in a type annotation or base class is not a ``Call``, so it never trips.
     """
     pkg = PKG if pkg is None else pkg
     root = ROOT if root is None else root
+    parsed = [(path, ast.parse(path.read_text(), filename=str(path))) for path in sorted(pkg.rglob("*.py"))]
+    raw_classes: set[str] = {"Store"}
+    names: dict[Path, set[str]] = {path: {"Store"} for path, _ in parsed}
 
-    def _base_name(node: ast.AST) -> str | None:
+    def is_raw(node: ast.AST | None, path: Path) -> bool:
         if isinstance(node, ast.Subscript):
             node = node.value
-        return ast.unparse(node) if isinstance(node, (ast.Name, ast.Attribute)) else None
+        if isinstance(node, ast.Attribute):
+            return node.attr in raw_classes
+        return isinstance(node, ast.Name) and node.id in names[path]
 
-    parsed: list[tuple[Path, ast.Module]] = []
-    file_info: dict[str, dict[str, object]] = {}
-    for path in sorted(pkg.rglob("*.py")):
-        tree = ast.parse(path.read_text(), filename=str(path))
-        parsed.append((path, tree))
-        stem = path.stem
-        store_mods: set[str] = set()
-        raw_names: set[str] = {"Store"}
-        classes: dict[str, list[str]] = {}
-        from_local: list[tuple[str, str, str]] = []
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    if alias.name == "homeassistant.helpers.storage":
-                        store_mods.add(alias.asname or alias.name)
-            elif isinstance(node, ast.ImportFrom):
-                if node.module == "homeassistant.helpers" and node.level == 0:
-                    for alias in node.names:
-                        if alias.name == "storage":
-                            store_mods.add(alias.asname or alias.name)
-                elif node.module == "homeassistant.helpers.storage" and node.level == 0:
-                    for alias in node.names:
-                        if alias.name == "Store":
-                            raw_names.add(alias.asname or alias.name)
-                elif node.level >= 1 and node.module:
-                    for alias in node.names:
-                        from_local.append((node.module, alias.name, alias.asname or alias.name))
-            elif isinstance(node, ast.ClassDef):
-                bases = [b for b in (_base_name(x) for x in node.bases) if b]
-                classes.setdefault(node.name, []).extend(bases)
-        raw_names -= _QUARANTINE_CLASSES
-        file_info[stem] = {
-            "store_mods": store_mods,
-            "raw_names": raw_names,
-            "classes": classes,
-            "from_local": from_local,
-        }
+    def bound(node: ast.AST, path: Path) -> set[str]:
+        """The names a statement binds to something raw."""
+        if isinstance(node, ast.ImportFrom):
+            return {a.asname or a.name for a in node.names if a.name in raw_classes}
+        if isinstance(node, ast.ClassDef) and node.name not in _QUARANTINE_CLASSES and any(
+                is_raw(b, path) for b in node.bases):
+            raw_classes.add(node.name)
+            return {node.name}
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) and is_raw(node.value, path):
+            return {t.id for t in getattr(node, "targets", None) or [node.target] if isinstance(t, ast.Name)}
+        return set()
 
-    # Fixed-point over raw Store subclasses (local, transitive, or re-imported).
-    raw_classes: set[tuple[str, str]] = set()
-    changed = True
-    while changed:
-        changed = False
-        for stem, info in file_info.items():
-            store_mods = info["store_mods"]
-            raw_names = set(info["raw_names"])
-            for mod, orig, local in info["from_local"]:
-                if (mod, orig) in raw_classes:
-                    if local not in raw_names:
-                        info["raw_names"].add(local)
-                        raw_names.add(local)
-                        changed = True
-            for cls_name, bases in info["classes"].items():
-                if stem == "store" and cls_name in _QUARANTINE_CLASSES:
-                    continue
-                if (stem, cls_name) in raw_classes:
-                    continue
-                is_raw = False
-                for base in bases:
-                    if base in raw_names:
-                        is_raw = True
-                    elif base.endswith(".Store") and base[:-6] in store_mods:
-                        is_raw = True
-                if is_raw:
-                    raw_classes.add((stem, cls_name))
-                    info["raw_names"].add(cls_name)
-                    changed = True
+    size = -1
+    while size != (size := len(raw_classes) + sum(map(len, names.values()))):
+        for path, tree in parsed:
+            for node in ast.walk(tree):
+                names[path] |= bound(node, path)
 
     quarantined: list[str] = []
     raw: list[str] = []
     for path, tree in parsed:
-        info = file_info[path.stem]
-        store_mods = info["store_mods"]
-        raw_names = info["raw_names"]
         rel = str(path.relative_to(root))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
-            func = node.func
-            if isinstance(func, ast.Name):
-                if func.id in _QUARANTINE_CLASSES:
-                    quarantined.append(f"{rel}:{node.lineno}")
-                elif func.id in raw_names:
-                    raw.append(f"{rel}:{node.lineno}")
-            elif isinstance(func, ast.Attribute) and func.attr == "Store":
-                if ast.unparse(func.value) in store_mods:
-                    raw.append(f"{rel}:{node.lineno}")
+            if isinstance(node.func, ast.Name) and node.func.id in _QUARANTINE_CLASSES:
+                quarantined.append(f"{rel}:{node.lineno}")
+            elif is_raw(node.func, path):
+                raw.append(f"{rel}:{node.lineno}")
     return quarantined, raw
 
 
@@ -265,10 +212,15 @@ def _check_boundary_spellings() -> list[str]:
         "subclass": "from homeassistant.helpers.storage import Store as _B\nclass _Raw(_B):\n    pass\nX = _Raw(None, 1, 'a')\n",
         "sub_trans": "from homeassistant.helpers.storage import Store as _B\nclass _R1(_B):\n    pass\nclass _R2(_R1):\n    pass\nX = _R2(None, 1, 'a')\n",
         "sub_imp": "from .subclass import _Raw\nX = _Raw(None, 1, 'a')\n",
+        "sub_attr": "from . import subclass\nX = subclass._Raw(None, 1, 'a')\n",
+        "typed": "from homeassistant.helpers.storage import Store\nX = Store[dict](None, 1, 'a')\n",
+        "assigned": "from homeassistant.helpers import storage\nS = storage.Store\nX = S(None, 1, 'a')\n",
+        "helpers": "from homeassistant import helpers\nX = helpers.storage.Store(None, 1, 'a')\n",
     }
     nulls = {
         "store": "from homeassistant.helpers.storage import Store\nclass QuarantiningStore(Store):\n    pass\nX = QuarantiningStore(None, 1, 'a')\n",
         "annot": "from typing import Generic, TypeVar\nfrom homeassistant.helpers.storage import Store\nT = TypeVar('T')\nclass _Typed:\n    s: Store[dict]\n",
+        "other": "from .store import QuarantiningStore as _Q\nclass _Mine(dict):\n    pass\nX = _Mine()\nY = {'Store': 1}['Store']\n",
     }
     bad: list[str] = []
     with tempfile.TemporaryDirectory() as td:
@@ -295,7 +247,7 @@ def _check_boundary_spellings() -> list[str]:
 
 _boundary_bad = _check_boundary_spellings()
 R.check(
-    "boundary Arm 1 refuses raw Store in bare, attribute, dotted, alias, and subclass spellings (null controls pass)",
+    "boundary Arm 1 refuses raw Store in bare, attribute, dotted, subscripted, alias, and subclass spellings (null controls pass)",
     not _boundary_bad,
     f"bad={_boundary_bad}",
 )

@@ -4901,6 +4901,16 @@ _P2_TAIL_UNFENCES = {
         'await _best_effort_cycle_step(\n            functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")',
         "await self.async_publish_current_action(reason, boundary=boundary)",
     ),
+    # A cycle function holding no fence at all: only _P2_CYCLE names it.
+    "actuate": (
+        "        await self._apply_action()\n        # After _apply_action",
+        "        await self._command_valve_target()\n        # After _apply_action",
+    ),
+    "tail_bare": (
+        _P2_SOURCES["coordinator.py"].partition("    async def _async_step_tail(")[2].partition('"""\n')[2]
+        .partition("        return bool(pending)\n")[0],
+        "        pending = await self._command_valve_target()\n",
+    ),
 }
 _p2_tail_unfenced = {
     k: _p2_fails(_p2_scan(
