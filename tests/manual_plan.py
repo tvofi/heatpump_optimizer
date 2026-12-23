@@ -95,7 +95,10 @@ from heatpump_optimizer.const import (
     DEFAULT_SILENT_MODE_FRACTION,
     MANUAL_PLAN_WINDOW_HOURS,
 )
-from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+from heatpump_optimizer.coordinator import (
+    HeatPumpOptimizerCoordinator,
+    _record_manual_release,
+)
 from heatpump_optimizer.dhw_planner import (
     _forced_off_with,
     _legionella_charge,
@@ -2003,6 +2006,168 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
     )
 
 
+def test_notify_blueprint_once_per_override(R: Results) -> None:
+    """The notify_on_manual_plan blueprint fires once per override (#4459).
+
+    Its state trigger watches the whole manual_override attribute, which also
+    changes at every solve while safety releases a slot: released_space carries
+    solve-relative step indices. The transitions below are the attribute the
+    coordinator publishes (``_manual_plan_state``) as an override appears, as two
+    solves fold different releases onto it (``_record_manual_release``), as a
+    second override replaces it, and as it ends. One notification is owed per
+    override, so two over the sequence.
+    """
+    import pathlib
+    import re
+    from types import SimpleNamespace
+
+    import yaml
+
+    R.section("The notify_on_manual_plan blueprint: one notification per override")
+    root = pathlib.Path(__file__).resolve().parent.parent
+
+    class _BpLoader(yaml.SafeLoader):
+        pass
+
+    _BpLoader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+    bp = yaml.load(
+        (root / "blueprints/automation/notify_on_manual_plan.yaml").read_text(),
+        Loader=_BpLoader,
+    )
+    doc = (root / "docs/automations.md").read_text()
+    block = re.search(
+        r"## Automation example: know when a manual plan is pinned.*?```yaml\n(.*?)```",
+        doc,
+        re.S,
+    )
+    doc_conditions = (
+        yaml.safe_load(block.group(1))["automation"][0]["condition"] if block else None
+    )
+    # Source equality, not a render, so it runs where jinja2 is absent (CI's
+    # fast lane): the docs example is the blueprint's own trigger and condition.
+    R.check(
+        "the docs/automations.md example carries the blueprint's conditions verbatim",
+        doc_conditions == bp["condition"],
+        repr((doc_conditions, bp["condition"])),
+    )
+
+    now = dt_util.now()
+    _reset_store_disk()
+    coord = _mk_coordinator()
+    asyncio.run(
+        coord.async_apply_manual_plan(
+            build_override(
+                space_slots=[_slot(1, 2, base=now)],
+                dhw_slots=None,
+                expires_at=now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS),
+                now=now,
+            )
+        )
+    )
+    states = [None, coord._manual_plan_state()]
+    for released in ([0, 1, 2, 3], [0, 1, 6, 7]):
+        _record_manual_release(
+            SimpleNamespace(manual_released_space=released, manual_released_dhw=[]),
+            coord._manual_override,
+        )
+        states.append(coord._manual_plan_state())
+    asyncio.run(
+        coord.async_apply_manual_plan(
+            build_override(
+                space_slots=[_slot(3, 4, base=now)],
+                dhw_slots=None,
+                expires_at=now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS - 1),
+                now=now,
+            )
+        )
+    )
+    states.append(coord._manual_plan_state())
+    states.append(None)
+    # Precondition: every transition changes the attribute, so Home
+    # Assistant's attribute state trigger fires on each; the two solves differ
+    # only in released_space.
+    changed = [k for k in states[2] if states[2][k] != states[3][k]]
+    R.check(
+        "the attribute changes at every transition, between solves only in released_space",
+        all(a != b for a, b in zip(states, states[1:])) and changed == ["released_space"],
+        f"keys changed between solves: {changed}",
+    )
+
+    try:
+        from jinja2.nativetypes import NativeEnvironment
+    except ImportError:
+        R.section(
+            "The blueprint's conditions against the published attribute"
+            " -- NOT RENDERED: jinja2 is not installed"
+        )
+        return
+    env = NativeEnvironment()
+
+    # The sensor exists throughout; only its attribute is null outside an override.
+    def _st(attr):
+        return SimpleNamespace(attributes={"manual_override": attr})
+
+    sent = []
+    for k, (old, new) in enumerate(zip(states, states[1:])):
+        trigger = {"from_state": _st(old), "to_state": _st(new)}
+        if all(env.from_string(c).render(trigger=trigger) is True for c in bp["condition"]):
+            sent.append(k)
+    R.check(
+        "the blueprint notifies when an override appears and when another replaces it,"
+        " not when a solve changes its releases or when it ends",
+        sent == [0, 3],
+        f"notified at transitions {sent} of {len(states) - 1}",
+    )
+
+
+def test_kernel_time_overflow_guards(R: Results) -> None:
+    """Kill mutation survivors in R12-SEAM-kernel-time manual_plan guards."""
+    from heatpump_optimizer.manual_plan import (
+        MANUAL_PLAN_WINDOW_HOURS,
+        _coerce_awareness,
+        _parse_dt,
+    )
+
+    edge_lo = "0001-01-01T00:00:00+05:00"
+    edge_hi = "9999-12-31T23:00:00-05:00"
+    ref = _TEST_CLOCK
+
+    def _err(fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except ManualPlanError as exc:
+            return exc
+        return None
+
+    e_coerce = _err(_coerce_awareness, datetime.fromisoformat(edge_lo), ref)
+    e_type = _err(_parse_dt, 123, ref)
+    e_from = _err(ManualOverride.from_dict, {"expires_at": edge_lo})
+    e_exp = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=None,
+        expires_at=datetime.fromisoformat(edge_hi),
+        now=ref,
+    )
+    far_start = ref + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS + 1)
+    far_end = far_start + timedelta(hours=1)
+    e_cap = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=[{"start": far_start.isoformat(), "end": far_end.isoformat()}],
+        expires_at=ref + timedelta(hours=2),
+        now=ref,
+    )
+    R.check(
+        "overflow and beyond-window manual_plan guards raise ManualPlanError",
+        (e_coerce is not None and e_coerce.reason == "invalid_datetime")
+        and (e_type is not None and e_type.reason == "invalid_datetime" and "expected an ISO 8601 datetime" in str(e_type))
+        and (e_from is not None and e_from.reason == "invalid_datetime")
+        and (e_exp is not None and e_exp.reason == "invalid_expires_at")
+        and (e_cap is not None and e_cap.reason == "slot_beyond_window"),
+        f"coerce={e_coerce!r} type={e_type!r} from={e_from!r} exp={e_exp!r} cap={e_cap!r}",
+    )
+
 
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
@@ -2029,10 +2194,12 @@ def _run() -> int:
     test_release_always_resolves(R)
     test_no_override_identical(R)
     test_coordinator(R)
+    test_notify_blueprint_once_per_override(R)
     test_reload_handover_expiry(R)
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
     test_reads_publish_before_slow_solve(R)
+    test_kernel_time_overflow_guards(R)
     return R.close("manual plan checks")
 
 
