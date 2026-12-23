@@ -1,0 +1,47 @@
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast
+hold custom_components/heatpump_optimizer/store.py:975 save_held
+hold custom_components/heatpump_optimizer/store.py:977 save_held
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=?
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=?
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=?
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=?
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=?
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=?
+rc=0

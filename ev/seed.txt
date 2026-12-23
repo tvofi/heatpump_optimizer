@@ -1,0 +1,2 @@
+WROTE <scratch>/ev/seed.json records=186 migrated_legacy_rows=12
+rc=0

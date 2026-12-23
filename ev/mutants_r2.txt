@@ -1,0 +1,16 @@
+lifecycle-expansion KILLED "SELF-TEST FAILED\n  symbol: a restart write moves as post_upgrade, a first pass's unread token beside it: got 'not witnessed: state not recorded (post_upgrade)',"
+passed-key-unread KILLED "SELF-TEST FAILED\n  operation_runner: null: each key a caller passes is registered: got {('unresolved_arm_key', 'command')}, want set()\n  operation_runner: plant"
+exit-unread KILLED "SELF-TEST FAILED\n  operation_runner: planted: a hold without recovers_post_upgrade strands its states: got set(), want {'post_upgrade'}\n  operation_runner: plan"
+live-path-ignored KILLED "SELF-TEST FAILED\n  operation_runner: async_cycle behind helper(self.x, self.x) releases off stale: got {('stale_unreleased_hold', 'write_demo')}, want set()\n  o"
+R-dead-ref-counts KILLED "SELF-TEST FAILED\n  operation_runner: planted: a release called past a return is none: got set(), want {('post_upgrade_unreleased', 'LatchSwitch.turn_on'), ('mis"
+unread-sibling KILLED "SELF-TEST FAILED\n  symbol: a first pass's post_upgrade is not recorded, not refuted: got 'not witnessed: state differs (recorded duty=control plan=idle ordinal="
+rollback-is-release KILLED "SELF-TEST FAILED\n  operation_runner: a write handed to a class keeping its own holds reads that class's exits: got {('self_owned:heatpump_optimizer.latch.LatchS"
+enum-unchecked KILLED 'SELF-TEST FAILED\n  operation_runner: refuse: an unknown lifecycle state: got False, want True\n  operation_runner: refuse: an unknown verdict: got False, want Tr'
+R-cycles-when-stale-true ANCHOR x0
+R-reg-stale-ignored KILLED "SELF-TEST FAILED\n  operation_runner: a finding's own symbol reads gap in the ledger: got {'not_run', 'pass'}, want {'gap'}\n  operation_runner: the ledger says w"
+off-is-error-exit KILLED 'SELF-TEST FAILED\n  lifecycle: an off duty is idle: got False, want True\n  lifecycle: an off duty is no error_exit: got True, want False'
+trigger-unrooted ANCHOR x0
+taint-after-assignment KILLED "SELF-TEST FAILED\n  operation_runner: async_cycle(off, stale|off = stale = False) releases nothing: got {('post_upgrade_unreleased', 'write_demo'), ('error_exit_"
+R-retries-true KILLED "SELF-TEST FAILED\n  operation_runner: planted: no async_cycle: got {('stale_unreleased_hold', 'write_demo'), ('post_upgrade_unreleased', 'write_demo')}, want {('"
+R-unhandled-keyword KILLED 'SELF-TEST FAILED\n  operation_runner: refuse: a schema keyword the checker does not implement: got False, want True'
+rc=0
