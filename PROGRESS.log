@@ -5,3 +5,4 @@
 1798031354 HB alive
 1798031658 HB alive
 1798031662 INBOX acked through 2
+1798031802 DONE STOP obeyed; verdict at probe/pre-4875-711a6b59 (91df894a). BEFORE CUTTING A NEW HEAD: the CodeQL red is main's own SARIF uploaded as a stand-in (python leg scope: skip; annotation cols 15-23 are main's _BpEnv()). No edit of the line clears it on a tests-only PR; 20caafb0 was voided on the same artefact. The code is right: 9/9 renders identical.
