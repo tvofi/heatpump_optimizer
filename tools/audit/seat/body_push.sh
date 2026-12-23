@@ -92,7 +92,9 @@ if [ "${1:-}" = "--self-test" ]; then
   printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"
   printf '%s\n' "$BODYTXT" > "$W/body.md"; printf 'see /srv/hpofixa/notes\n' > "$W/note.md"
   drop; : > "$W/flags/lint"
-  ( export HOME=/srv/hpofixa USER=hpofixa LOGNAME=hpofixa; cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" \
+  # A seat python3 shim resolves its venv under $HOME: the real interpreter's dir goes first.
+  pfp=$(dirname "$(python3 -I -c 'import sys; print(sys.executable)')"):$PATH
+  ( export HOME=/srv/hpofixa USER=hpofixa LOGNAME=hpofixa PATH="$pfp"; cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" \
       HPO_HANDOFF_LANDED="$W/landed" bash "$W/t/audit/seat/body_push.sh" t "$W/body.md" "$W/note.md" > "$W/out" 2>&1 ); rc=$?
   st "$rc$(keepsha)" 1none "PRIVACY: a RESUME note naming this host keeps nothing either"
   printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"

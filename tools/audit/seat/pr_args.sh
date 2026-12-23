@@ -975,7 +975,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     for f in $(printf '%s\n' "$PR_PUSHERS" | awk '{ print $1 }'); do
       mkdir -p "$c/$(dirname "$f")"; cp "$r/$f" "$c/$f"
     done
-    [ -z "${3:-}" ] || sed -i "${4:-/^[^#]*pr_exit_trap/d}" "$c/$3"
+    [ -z "${3:-}" ] || { sed -i.bak "${4:-/^[^#]*pr_exit_trap/d}" "$c/$3" && rm -f "$c/$3.bak"; }
     [ -z "$1" ] || { mkdir -p "$c/$(dirname "$1")"; printf '%s\n' "$2" > "$c/$1"; }
     git -C "$c" add -A; ( pr_pushers "$c" > "$t/census" ); echo $? > "$t/rc"
   }
@@ -1077,7 +1077,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     # mut:unlock leaves the holder to its own 0.2 s parent poll, so reading it alive at the run's return raced that
     # poll under CPU load (1 FAIL in 9 with five self-tests at once): that copy polls every 30 s, so it is alive at the
     # read whatever the load, and is ended and awaited below (a bound, not one kill -0 inside the poll).
-    [ "$1" != unlock ] || sed -i 's/time.sleep(0.2)  # mut:watch/time.sleep(30)  # mut:watch/' "$m/tools/audit/seat/pr_args.sh"
+    [ "$1" != unlock ] || { sed -i.bak 's/time.sleep(0.2)  # mut:watch/time.sleep(30)  # mut:watch/' "$m/tools/audit/seat/pr_args.sh" && rm -f "$m/tools/audit/seat/pr_args.sh.bak"; }
     printf '#!/bin/sh\nsleep 30 </dev/null >/dev/null 2>&1 &\necho $! >> "%s/sleepers"\n' "$t" > "$hk"; chmod +x "$hk"
     cp "$t/body.md" "$t/b.md"; HPO_STATE_DIR=$sd bash "$m/tools/audit/seat/update_pr.sh" fix/x - "$t/b.md" > "$t/out1" 2>&1
     hp=$(cut -d' ' -f2 "$sd/pr/upd-fix-x.lock")
@@ -1121,7 +1121,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     local sd=$t/hold-$2-$3 hw lp="" pth=$PATH
     rm -rf "$sd" "$t/s$i"; mkdir -p "$sd"; sd=$(cd "$sd" && pwd -P); git -C "$m" worktree prune; copyin -
     cp "$seat/worktree_gc.sh" "$m/tools/audit/worktree_gc.sh"
-    [ "$1" = - ] || sed -i "$1" "$m/tools/audit/seat/update_pr.sh"
+    [ "$1" = - ] || { sed -i.bak "$1" "$m/tools/audit/seat/update_pr.sh" && rm -f "$m/tools/audit/seat/update_pr.sh.bak"; }
     case $2 in seat) hw=$sd/s14/seat/dispatch/s14-40/wt5 ;; *) hw=$sd/train/wt/5 ;; esac; mkdir -p "${hw%/*}"
     git -C "$m" fetch -q origin fix/x && git -C "$m" worktree add -q -B fix/x "$hw" origin/fix/x || return 1
     case $3 in
@@ -1962,7 +1962,7 @@ STUB
   hclean2=$(hrhead README.md "another second line")
   hr - "$hclean"; hrpair - "$hclean" "$hclean2"
   [ "$(cat "$t/hr/rc1")" = 0 ] && [ "$(cat "$t/hr/rc2")" = 0 ] && [ ! -e "$t/hr/stub/alone" ] && [ "$(ls "$hrc")" = "$hrmain.sig" ] \
-    && [ "$(git -C "$hro" worktree list | wc -l)" = 1 ]
+    && [ "$(git -C "$hro" worktree list | wc -l | tr -d ' ')" = 1 ]
   ck "host_refusal: two host refusals measured at once, each in a tree of its own, are both the host's, and no tree outlives its run" $?
   hrpair shared "$hclean" "$hclean2"
   [ "$(cat "$t/hr/rc1")" = 1 ] && [ ! -e "$t/hr/stub/alone" ]
@@ -2213,7 +2213,7 @@ STUB
   rmdet() { # <sed expression|->: remerge_main.sh on rc from a worktree detached at origin/rc, the expression applied to its copy
     local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune; git -C "$t/rmm" branch -qD rc 2>/dev/null
     for g in remerge_main.sh pr_args.sh gh_read.py toolchain.py; do cp "$seat/$g" "$t/rmm/tools/audit/seat/$g"; done
-    [ "$1" = - ] || sed -i "$1" "$t/rmm/tools/audit/seat/remerge_main.sh"
+    [ "$1" = - ] || { sed -i.bak "$1" "$t/rmm/tools/audit/seat/remerge_main.sh" && rm -f "$t/rmm/tools/audit/seat/remerge_main.sh.bak"; }
     git -C "$t/rmm" fetch -q origin rc && git -C "$t/rmm" worktree add -q --detach "$t/rmw" origin/rc \
       && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" rc "$t/body.md" > "$t/out" 2>&1
   }
