@@ -2374,3 +2374,47 @@ No suite, `prepr`, mutation or finder harness was run. This move has no plan rev
 - The delivery states are the earlier ones, so that the two closure dates compare. 24 groups marked open have merged since, among them kernel-time, entry-config, modes, plant-shape and money-scenario-hybrid. The next projection should read them.
 - #4888 is under review and now has one more item in its brief: its fixer takes it or leaves #4606 open.
 - 25 earlier findings of the text groups still have no readable text on origin. Nobody can say what they describe, so they are not placed by the order.
+
+### Plan move, 2026-12-24: the end of the chain is cut, and the delivery states are read again
+
+Start: `handoff/audit-r12-plan-d5d6` e4be613066, main 0bd38e01a5, pull requests as of 2026-12-23T23:20Z. Where this entry differs from the text above, this entry is right. The decision is ADR-R12-050.
+
+**Result.** `replan.py --coordinator-cap 3`, target closure 2027-01-04T05:19Z or earlier:
+
+| roster | delivery states | `--start` | closure | critical path |
+|---|---|---|---|---|
+| before | earlier | 12-23T00:00Z | 01-04T09:39Z | 295.67 h |
+| after | earlier | 12-23T00:00Z | **01-04T03:56Z** | 289.96 h |
+| before | real | 12-23T23:30Z | 01-03T23:52Z | 260.59 h |
+| after | real | 12-23T23:30Z | **01-03T23:18Z** | 254.89 h |
+
+The first two rows compare like with like. The published roster is the last row, and `PROJECTION-r11.json` is its output. The second row is the parent commit of this one. In the real states the last chain is R12-SEAM-inputs-freshness-F, R12-TEXT-comments-production, R12-TEXT-verify-comments: it waits for a coordinator slot, so the cut gains 0.6 h there and not 5.7 h.
+
+**What was looked at**
+
+| lever | alone | in the cut |
+|---|---|---|
+| (a) R12-TEXT-comments-production in three groups by file | 01-04T07:07Z | not taken: no gain on the earlier states. On the real ones it gives 01-03T20:46Z, 2.5 h earlier, for two more pull requests and reviews |
+| (b) final verification by surface | 01-04T09:39Z, no gain | taken, with (c): five groups |
+| (c) text beside R12-NZONE-CARD-DOCS where files differ | 01-04T07:07Z | taken: R12-TEXT-product-strings and R12-TEXT-comments-production. The docs groups edit the same pages and still wait |
+| (d) real states | see the table | taken |
+
+**Nothing is dropped.** The roster holds the same 1032 finding ids and 444 issues, each in one group. Three findings and two issues change group:
+
+- #4432 (D17-k1-A2) and #4455 (D17-k3-5) go from R12-TEXT-product-strings to R12-TEXT-docs-setup, which owns docs/configuration.md.
+- D14-s2-04 goes from R12-EVAL-RULE-YIELD to R12-CLASS-R11-RESIDUE. #4893 merged without it and names #4870 as the pull request that edits the two functions.
+
+The five verification groups cover all eleven groups that R12-TEXT-verify-final covered. Each waits for every open user-facing group, has its own review, and the last stamp waits for all five. The one that merges last checks that the five lists hold every row of `TEXT-PLACEMENT.md`.
+
+**Delivery states.** 28 groups marked open have merged and are `done`, each with its pull request in `resume`. 14 more groups have an open draft and are now `in-review`. The roster holds 134 groups, 94 open. #4853 and #4860 left ten findings unbuilt; they were already in R12-SEAM-entry-config-F and R12-SEAM-services-repairs-F.
+
+**What the dates rest on**
+
+- Sizes: R12-TEXT-verify-card is S (four findings and one issue, one file). At M the second row reads 01-04T05:25Z, six minutes late. The other four keep the size M of the group they replace.
+- Price: the model prices R12-TEXT-verify-docs as documentation work, because it holds no production file. At the production price the second row reads 01-04T07:07Z, and the last row does not change.
+- Drafts: if the five newly opened production drafts still need fixer work and not only review, the last row reads 01-04T01:40Z.
+- Coordinator cap: at the tool's default of 2, which the objective check uses, the closure is 2027-01-06T21:40Z and the target is missed. There the cut alone gains nothing (01-06T17:19Z before and after, from 12-23T00:00Z), because coordinator turns decide the end. The target was set at cap 3.
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 0bd38e01a5: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. No suite, `prepr`, mutation or finder harness was run. This move has no plan review yet.
+
+**For the orchestrator.** On the live roster, R12-TEXT-verify-final is replaced by R12-TEXT-verify-docs, -strings, -card, -comments and -dev. R12-CLASS-R11-RESIDUE is under review and has one more item: its fixer confirms it or leaves it open by name.

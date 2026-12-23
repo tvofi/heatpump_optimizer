@@ -7449,9 +7449,9 @@
    "severity": "low",
    "class": "N-vocabulary-drift",
    "verdict": "keep",
-   "into": "R12-EVAL-RULE-YIELD",
+   "into": "R12-CLASS-R11-RESIDUE",
    "round": 12,
-   "reason": "owning seam: governance instruments",
+   "reason": "#4893 left it out; #4870 edits the functions it is about",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -11346,36 +11346,6 @@
  ],
  "groups": [
   {
-   "group": "R12-SEAM-kernel-time",
-   "findings": [
-    "D7-k3-16",
-    "D7-k3-17",
-    "D14-k2-C1",
-    "D7-k3-18",
-    "D7-k3-8",
-    "D1-k3-2"
-   ],
-   "issues": [
-    4497,
-    4569,
-    4703,
-    4711,
-    4712
-   ],
-   "merged": {
-    "4569": "4711"
-   },
-   "severity": "medium",
-   "size": "M",
-   "seam": "shared kernel",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4767 (R12-P7), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: #4767 (P7) closes in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D1-s2-79 in R12-MOVE-M1-INPUT-BOUNDARY); write `Refs`, not `Closes`.",
-   "adr": "ADR-R12-001",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
    "group": "R12-SEAM-inputs-freshness",
    "findings": [
     "D1-k2-12",
@@ -11428,71 +11398,6 @@
     "4491": "READY",
     "4492": "no STATUS line"
    }
-  },
-  {
-   "group": "R12-SEAM-inputs-guards",
-   "findings": [
-    "D1-k3-10",
-    "D3-k2-9",
-    "D3-k2-2",
-    "D7-k1-37",
-    "D1-k3-12"
-   ],
-   "issues": [
-    4501,
-    4723,
-    4720,
-    4691,
-    4503
-   ],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "input boundary",
-   "hot_files": [
-    "inputs.py",
-    "tests/features_inputs.py",
-    "tests/features.py",
-    "wood_fuel.py"
-   ],
-   "after": [],
-   "architect_note": "InputReader's finiteness guard runs after unit conversion, read_state publishes None for an absent mode entity, a step-0 set-point entity cannot divide by zero, read/read_state share one recorded-begin block, and the what-if wood override parsers refuse non-finite numbers. 5 issues (0 merged in), 5 finding ids, size M; class tags I1, N-duplicated-rule, P1. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": "ADR-R12-002",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-SEAM-entry-config",
-   "findings": [
-    "D7-k3-15",
-    "D7-k1-35",
-    "D1-k2-5",
-    "D10-k1-8",
-    "D17-k1-E2",
-    "D7-k3-9"
-   ],
-   "issues": [
-    4710,
-    4689,
-    4484,
-    4505,
-    4443,
-    4704
-   ],
-   "merged": {},
-   "severity": "high",
-   "size": "M",
-   "seam": "input boundary",
-   "hot_files": [
-    "entry_config.py",
-    "coordinator.py",
-    "docs/configuration.md"
-   ],
-   "after": [],
-   "architect_note": "EntryConfig is the one parser of a stored option: raw float()/or-default readers and the coordinator's ten inline readers go through it, a migrated list/dict choice is normalised, credentials and required sources live in entry.data, a settings reset keeps the room-source kind and combi flag, and on/off vocabularies are inputs.parse_bool's. 6 issues (0 merged in), 6 finding ids, size M; class tags N-duplicated-rule, N-entry-data-placement, N12-reset-scope, P1, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-01, D12-s2-02, D10-s1-01, D10-s1-02, D10-s1-04 from the round-12 register at this seam. Revision 14: D10-s1-01, D10-s1-02, D10-s1-04, D12-s2-02, D17-s3-01 are not built here; they are in R12-SEAM-entry-config-F.",
-   "adr": "ADR-R12-002",
-   "design_owed": false,
-   "prework": {}
   },
   {
    "group": "R12-SEAM-store",
@@ -11602,44 +11507,6 @@
    "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs. Revision 14: the design is approved at 781b4e5dc1 (round 2, verdict a7fb22084c); the `revise` above is answered.",
    "adr": null,
    "design_owed": true,
-   "prework": {}
-  },
-  {
-   "group": "R12-SEAM-plant-shape",
-   "findings": [
-    "D12-k3-2",
-    "D17-k1-E4",
-    "D17-k1-B1",
-    "D17-k1-A1",
-    "D2-k3-15",
-    "D3-k1-5",
-    "D12-k1-1"
-   ],
-   "issues": [
-    4588,
-    4445,
-    4433,
-    4431,
-    4671,
-    4716,
-    4585
-   ],
-   "merged": {},
-   "severity": "high",
-   "size": "M",
-   "seam": "plant model",
-   "hot_files": [
-    "thermal_model.py",
-    "pump_arbiter.py",
-    "docs/configuration.md",
-    "tests/features.py",
-    "topology.py",
-    "www/heatpump-optimizer-card.js"
-   ],
-   "after": [],
-   "architect_note": "The configured plant decides which features are on: switch-only plants never plan below p_min, saving upper/lower heat loss at Automatic turns the two-zone model on, saved hot-water windows turn dhw on, the one-zone direct curve reads the configured heat loss, a declared pump estimate does not earn measured_heat, holiday hot-water windows default to everyday, and the sensor advisor lists only probes the plant has. 7 issues (0 merged in), 7 finding ids, size M; class tags I1, N-dead-input, N12-feature-ungated, P2. Plan: ADR-R12-004 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D2-s1-02, D2-s2-03, D2-s2-04, D2-s1-03, D17-s1-03, D2-s1-04 from the round-12 register at this seam.",
-   "adr": "ADR-R12-004",
-   "design_owed": false,
    "prework": {}
   },
   {
@@ -11831,37 +11698,6 @@
    "prework": {}
   },
   {
-   "group": "R12-SEAM-money-scenario-hybrid",
-   "findings": [
-    "D7-k3-7",
-    "D7-k3-2",
-    "D7-k3-1",
-    "D7-k3-13",
-    "D7-k3-10"
-   ],
-   "issues": [
-    4702,
-    4701,
-    4700,
-    4708,
-    4705
-   ],
-   "merged": {},
-   "severity": "high",
-   "size": "M",
-   "seam": "money",
-   "hot_files": [
-    "scenario_offer.py",
-    "scenario_savings.py",
-    "wood_fuel.py"
-   ],
-   "after": [],
-   "architect_note": "scenario_offer reads units and currency rules from their owners, once; hybrid_source decides 'source heat cheaper' and coerces its cost by one rule; the scenario train modules gain behavioural pins. 5 issues (0 merged in), 5 finding ids, size M; class tags I1, N-duplicated-rule, P2. Plan: ADR-R12-006 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s2-01, D1-s3-75, D12-s1-03, D7-s3-06 from the round-12 register at this seam.",
-   "adr": "ADR-R12-006",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
    "group": "R12-SEAM-solver-objective",
    "findings": [
     "D0-k1-1",
@@ -11951,52 +11787,6 @@
    "design_owed": false,
    "prework": {
     "4401": "no STATUS line"
-   }
-  },
-  {
-   "group": "R12-SEAM-modes",
-   "findings": [
-    "D17-k1-C1",
-    "D17-k2-7",
-    "D17-k3-3",
-    "D17-k1-C3",
-    "D3-k3-2",
-    "D3-k1-1",
-    "D7-k1-32",
-    "D17-k3-1"
-   ],
-   "issues": [
-    4430,
-    4438,
-    4727,
-    4718,
-    4686,
-    4452
-   ],
-   "merged": {},
-   "severity": "high",
-   "size": "M",
-   "seam": "cycle",
-   "hot_files": [
-    "away.py",
-    "optimizer.py",
-    "const.py",
-    "tests/features.py",
-    "coordinator.py",
-    "docs/how-it-works.md",
-    "tests/features_inputs.py",
-    "tests/mutation_table.py",
-    "tests/guard_pins.py",
-    "tests/entities.py",
-    "comfort_band.py",
-    "README.md"
-   ],
-   "after": [],
-   "architect_note": "Away, holiday, comfort and manual modes each own one floor: the economy clamp never raises an away floor or lowers a night floor below its own, the away recovery ramp is sized to the comfort at the return time, comfort_band's pair checks are one, manual-plan pins act in comfort and boost, and the setback boundaries are pinned. Prework: prework/r12/4430 (no STATUS line) is re-verified before use. 6 issues (0 merged in), 8 finding ids, size M; class tags I1, N-duplicated-rule, N12-scope-mismatch, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": "ADR-R12-007",
-   "design_owed": false,
-   "prework": {
-    "4430": "no STATUS line"
    }
   },
   {
@@ -12337,115 +12127,6 @@
    "design_owed": false,
    "prework": {
     "4463": "READY"
-   }
-  },
-  {
-   "group": "R12-SEAM-entity-metadata",
-   "findings": [
-    "D8-k1-4",
-    "D8-k3-2",
-    "D10-k2-5",
-    "D10-k2-6",
-    "D10-k2-7",
-    "D10-k2-8",
-    "D8-k2-1",
-    "D8-k2-2"
-   ],
-   "issues": [
-    4363,
-    4364,
-    4365,
-    4366,
-    4471,
-    4472,
-    4473,
-    4474,
-    4768
-   ],
-   "merged": {},
-   "severity": "low",
-   "size": "L",
-   "seam": "entity and service surface",
-   "hot_files": [
-    "sensor.py",
-    "README.md",
-    "tests/entities.py",
-    "strings.js",
-    "coordinator.py",
-    "docs/configuration.md",
-    "docs/setup.md"
-   ],
-   "after": [],
-   "architect_note": "Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they apply, a two-state icon for stateful binary sensors, distinct display names, and a second entry's names and entity_ids distinct from the first's. 8 issues (0 merged in), 8 finding ids, size L; class tags N-entity-metadata, N12-duplicate-display-name. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4768 (R12-N12-duplicate-display-name), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4740 (R12-N-entity-metadata), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: #4740 (N-entity-metadata) closes in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D10-s1-07 in R12-SEAM-climate-state); write `Refs`, not `Closes`.",
-   "adr": "ADR-R12-011",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-SEAM-services-repairs",
-   "findings": [
-    "D10-k1-1",
-    "D10-k1-7",
-    "D17-k3-2",
-    "D7-k1-40",
-    "D10-k2-4",
-    "D10-k2-3",
-    "D10-k3-1"
-   ],
-   "issues": [
-    4467,
-    4468,
-    4453,
-    4694,
-    4466,
-    4470,
-    4476
-   ],
-   "merged": {
-    "4468": "4467"
-   },
-   "severity": "high",
-   "size": "M",
-   "seam": "entity and service surface",
-   "hot_files": [
-    "services.py",
-    "coordinator.py",
-    "tests/doc_claims.py"
-   ],
-   "after": [],
-   "architect_note": "Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator per setting, diagnostics carry no bare Infinity, the accuracy_drift repair states its action, and entry parameters are typed. 7 issues (1 merged in), 7 finding ids, size M; class tags I5, N-duplicated-rule, N-log-flood, P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-02, D10-s2-02, D17-s3-03, D17-s3-05, D1-s3-79 from the round-12 register at this seam. Revision 14: D1-s3-79, D10-s2-02, D17-s3-02, D17-s3-03, D17-s3-05 are not built here; they are in R12-SEAM-services-repairs-F.",
-   "adr": "ADR-R12-011",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-SEAM-blueprints",
-   "findings": [
-    "D17-k3-9",
-    "D17-k3-11",
-    "D17-k3-10",
-    "D4-k2-C4"
-   ],
-   "issues": [
-    4459,
-    4461,
-    4460,
-    4428
-   ],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "entity and service surface",
-   "hot_files": [
-    "inputs.py",
-    "ledger.py"
-   ],
-   "after": [],
-   "architect_note": "Blueprints behave as documented: notify_on_manual_plan sends once per change, the notifications blueprint takes a future timestamp and renders the wood-without-price sentence, and entity selectors carry the integration filter. Prework: prework/r12/4459 READY is the start. 4 issues (0 merged in), 4 finding ids, size M; class tags P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": "ADR-R12-011",
-   "design_owed": false,
-   "prework": {
-    "4459": "READY"
    }
   },
   {
@@ -12882,75 +12563,6 @@
    "after": [],
    "architect_note": "A record shape a policy states is checked by a script: the #3394 disposition line per merge (record merges included), the root-cause record shape, the harness contract's thread-pin and RESULT shapes; and the three friction items past the third instance get their RCA records. The #3394 line is posted by tools/audit/seat/postmerge.py, which R12-INSTR-OWED-LINES also edits: if this fix lands there, it goes after that group in the hot-file order. Policy text merges on the owner's approving review. 4 issues (0 merged in), 4 finding ids, size M; class tags N-silent-stop, N12-unchecked-contract. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4773 (R12-N12-unchecked-contract), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-016",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-GOV-policy-dedup",
-   "findings": [
-    "D11-k2-13",
-    "D11-k2-15",
-    "D11-k2-16",
-    "D11-k2-17",
-    "D11-k2-18",
-    "D11-k2-19",
-    "D11-k2-20",
-    "D11-k2-21",
-    "D11-k2-22",
-    "D11-k2-23",
-    "D11-k2-14",
-    "D11-k2-27",
-    "D11-k3-31",
-    "D11-k3-32"
-   ],
-   "issues": [
-    4599,
-    4600,
-    4601,
-    4603,
-    4602,
-    4642,
-    4643
-   ],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance text",
-   "hot_files": [
-    "dev/governance/rules/defect-root-cause.md",
-    "dev/governance/dimensions/D9.md",
-    "dev/governance/roles/orchestrator.md",
-    "dev/governance/decisions/0011-app-authored-identity.md",
-    "dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md",
-    "tools/policy/budget_raise_gate.py",
-    "README.md",
-    "tools/policy/rules_sync.mjs"
-   ],
-   "after": [],
-   "architect_note": "Each mandate is stated once, in its owner's file, and cited elsewhere: the steward skill, six duplicated mandates, decisions against their contracts, RULINGS.md entries now policy, decision status lines checked, stop-selfcheck's POLICY_PREFIXES matching policy_lint, and pre-edit.sh refusing .claude/rules/**. Policy: merges on the owner's approving review. 7 issues (0 merged in), 14 finding ids, size M; class tags I4, N-duplicated-rule. Plan: ADR-R12-017 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": "ADR-R12-017",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-GOV-supply-chain",
-   "findings": [
-    "D11-k2-1",
-    "D11-k2-3",
-    "D11-k2-8"
-   ],
-   "issues": [
-    4608,
-    4610
-   ],
-   "merged": {},
-   "severity": "low",
-   "size": "S",
-   "seam": "governance instruments",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "release.yml and codeql.yml grant write per job, not at top level; the release zip carries a provenance attestation. Workflow changes: the owner reviews .github/. 2 issues (0 merged in), 3 finding ids, size S; class tags none. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D10-s1-05, D10-s3-01 from the round-12 register at this seam.",
-   "adr": "ADR-R12-015",
    "design_owed": false,
    "prework": {}
   },
@@ -13789,63 +13401,6 @@
    "prework": {}
   },
   {
-   "group": "R12-GOV-identity-exemption",
-   "findings": [
-    "D11-k2-2"
-   ],
-   "issues": [
-    4609
-   ],
-   "merged": {},
-   "severity": "low",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [
-    "tools/release/stamp.py",
-    "dev/governance/decisions/0011-app-authored-identity.md"
-   ],
-   "after": [],
-   "architect_note": "CLAUDE.md Identity records an exemption naming the two commit classes that reach main without a pull request: the stamp push over the deploy key and the record pushes (owner ruling on card C2, option a, 2026-12-20). The Scorecard reading stays as measured; the exemption names each class, and a planted direct push by any other identity still counts. Policy: approved by the orchestrator under mandate 7761231887 once its reviewer returns merge (relayed ruling, ADR-R12-023). 1 issues (0 merged in), 1 finding ids, size S; class tags I3. Plan: ADR-R12-023 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": "ADR-R12-023",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-INSTR-REF-PRIVACY-ATTRIB",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tools/audit/seat/ref_privacy.py",
-    "tools/policy/agreement.mjs"
-   ],
-   "after": [],
-   "architect_note": "ref_privacy's ATTRIBUTION classes widen to any Co-authored-by trailer naming a tool account and any agent session link, both readers held to one answer by agreement.mjs; control: a human co-author trailer with a numbered noreply address stays accepted (triage P805). Source: dev/programme/triage/r11-roundend.md P805. gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
-   "adr": "ADR-R12-022",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-CI-STRESS-SCOPE",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tests/stress.py"
-   ],
-   "after": [],
-   "architect_note": "The stress lane runs on a pull request whose diff touches tests/stress.py or tests/stress_budgets.json, and a static check refuses a memory record under 1.0 MiB; control: a planted 0.2 MiB row is refused, the current rows pass (triage P807). Source: dev/programme/triage/r11-roundend.md P807 (+P845; P831 deferred to it). gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
-   "adr": "ADR-R12-022",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
    "group": "R12-RATCHET-LOCAL-ROWS",
    "findings": [],
    "issues": [],
@@ -13886,44 +13441,6 @@
    "prework": {},
    "cards": [
     "E12-COVERAGE"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-D12",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-D12"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-D16",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-D16"
    ],
    "gates_finders": false
   },
@@ -13970,27 +13487,6 @@
    "gates_finders": false
   },
   {
-   "group": "R12-EVAL-ROUND-METRICS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tools/audit/seat/round_metrics.py"
-   ],
-   "after": [],
-   "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-ROUND-METRICS"
-   ],
-   "gates_finders": false
-  },
-  {
    "group": "R12-EVAL-CLOUD-TRANSCRIPTS",
    "findings": [],
    "issues": [],
@@ -14006,30 +13502,6 @@
    "prework": {},
    "cards": [
     "E12-N-CLOUD-TRANSCRIPTS"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-RULE-YIELD",
-   "findings": [
-    "D14-s2-04"
-   ],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "dev/audit/config/bugclasses.json",
-    "tools/audit/fold_ledger.py"
-   ],
-   "after": [],
-   "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape. Revision 11 (post-baseline): carries D14-s2-04 from the round-12 register at this seam.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-N-RULE-YIELD"
    ],
    "gates_finders": false
   },
@@ -14052,156 +13524,6 @@
    "cards": [
     "E12-N-REGRET-INSTALLS"
    ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-R-WORKFLOWS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tests/closure.py",
-    "tests/closures.json"
-   ],
-   "after": [],
-   "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-R-WORKFLOWS"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-DX0-READ",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-N-DX0-READ"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-OBJECTIVE-THRESHOLDS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-T-closure_slip_ceiling",
-    "E12-T-band_lead_time",
-    "E12-T-band_closure_slip",
-    "E12-T-band_tokens_per_change"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-HARN-D15-INPUTS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "test suite",
-   "hot_files": [
-    "tests/replay.py",
-    "dev/governance/dimensions/D15.md"
-   ],
-   "after": [],
-   "architect_note": "D15's inputs: a cold-restart arm in tests/replay.py's run_fixture, so D15.M8's unsolved_publish anomaly reproduces through debug_replay (round 11 D15-s3 unfinished: 'unsolved_publish (needs a cold-restart arm in run_fixture)'), and a second diagnostics bundle for D15.M1 (round 11 had only the 2026-11-16 download). The bundle stays on the owner's host with D15's local seats (privacy placement); the tree carries only the arm and how a seat names a bundle. Beside R12-EVAL-REGRET-INSTALLS, which serves D15.M9. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
-   "gates_finders": false
-  },
-  {
-   "group": "R12-HARN-D2-M5",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "test suite",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "D2.M5's harness: a live coordinator per layout and an emitter config mapping (floor or radiators) for the booked-against-metered check of _accumulate_energy; round 11's D2-s3 reached 19 of 29 M5 cells and left the 10 layout x emitter cells unreached ('needs a live coordinator per layout and an emitter config mapping ... no harness written'). gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
-   "gates_finders": false
-  },
-  {
-   "group": "R12-HARN-D6-M2",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "L",
-   "seam": "test suite",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "D6.M2's harnesses: a config-flow harness, a coordinator harness and a golden-scenario harness that claim checks run against (round 11 examined 9,742 of 20,782 claim units). Claims whose only evidence is GitHub history stay outside D6. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
-   "gates_finders": false
-  },
-  {
-   "group": "R12-HARN-D14-GH",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "dev/governance/dimensions/D14.md"
-   ],
-   "after": [],
-   "architect_note": "D14's GitHub and Actions reading arm: one reader that writes the 7 input rows D14.M3 and D14.M4 lacked (check-runs at recarry heads, reviewed against merged patch ids, the blocked-verdict population and the like) to a file the D14 seat reads, so the seat itself still does not read GitHub. D14.md names the file. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
-   "gates_finders": false
-  },
-  {
-   "group": "R12-D6-UNIT-ROWS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance text",
-   "hot_files": [
-    "dev/governance/dimensions/D6.md"
-   ],
-   "after": [],
-   "architect_note": "A carry into D6.md by finding-propagation.md: every claim unit gets a row, and no seat leaves units unrowed 'outside the hand checks' (round 11's D6-s3 and D6-s5). Hot-file order after R12-EVAL-COVERAGE on D6.md. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
    "gates_finders": false
   },
   {
@@ -14504,7 +13826,9 @@
   },
   {
    "group": "R12-CLASS-R11-RESIDUE",
-   "findings": [],
+   "findings": [
+    "D14-s2-04"
+   ],
    "issues": [
     3761,
     3766,
@@ -14862,33 +14186,6 @@
    "after": [],
    "architect_note": "climate.py publishes from one derived view of the published action and mode, never from a stale attribute copy: hvac_action, heat_pump_on, dhw flags, displace and setpoint read the payload with the coordinator fallback, and a no-DHW topology publishes no DHW setpoint. Carries the D8/D17 climate-state findings and the entity naming/unique-id items on the same entity.",
    "adr": null,
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-INSTR-CLASS-BARRIERS",
-   "findings": [
-    "D14-s2-01",
-    "D17-s1-06",
-    "D14-s2-03",
-    "D16-s1-05",
-    "D1-s1-77",
-    "D14-s2-02"
-   ],
-   "issues": [],
-   "merged": {},
-   "severity": "high",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "enumerate.py",
-    "product_reads.py",
-    "class_ratchet.json",
-    "bugclasses.json"
-   ],
-   "after": [],
-   "architect_note": "Barrier group for the four owed classes (N-order-coupling, N-restore-race, N-record-before-send, N-unbudgeted-background): one enumerator each under tools/audit/classes/ with a known-bad control, its count held in class_ratchet.json at the baseline count so the member groups ratchet it down. First makes every enumerator fail closed (silent-zero, stale helper names, instrument locator), since a barrier resting on an enumerator that reads 0 on a failed import is no barrier. No barrier, no RCA: the barrier is the countermeasure defect-root-cause.md accepts for these classes.",
-   "adr": "ADR-R12-039",
    "design_owed": false,
    "prework": {}
   },
@@ -15438,27 +14735,6 @@
    ],
    "architect_note": "Service-parse, shared-config and repeated-log findings on the service and repair surface. The file list is the seam's, an estimate until the finding texts are readable. Late findings of 2026-12-23: D6-s6-03, D6-s6-07, D6-s11-06, D6-s11-04, D6-s11-09.",
    "adr": "ADR-R12-011",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-INSTR-STALE-STEP-PRECISION",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "governance instruments",
-   "hot_files": [
-    "n_stale_step_actuation.py",
-    "bugclasses.json",
-    "class_ratchet.json"
-   ],
-   "after": [
-    "R12-INSTR-CLASS-BARRIERS"
-   ],
-   "architect_note": "The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files and the same enumerator, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join.",
-   "adr": "ADR-R12-047",
    "design_owed": false,
    "prework": {}
   },
@@ -16535,17 +15811,16 @@
  "projected_dS": 17.66,
  "projected_dS_status": "counted only where a pushed prototype or handoff reads it: M3 +12.0176 and R12-SEAM-cycle +5.64; below the +22.7 floor by 5.04; options in PLAN.md 'For tvofi'",
  "critical_chain": [
-  "R12-SEAM-kernel-time",
   "R12-SEAM-store",
   "R12-NZONE-SCHEMA",
   "R12-NZONE-PHYSICS",
   "R12-NZONE-SOLVER",
   "R12-NZONE-CYCLE-SURFACE",
   "R12-NZONE-CARD-DOCS",
-  "R12-TEXT-comments-production",
-  "R12-TEXT-verify-final"
+  "R12-TEXT-docs-mechanics",
+  "R12-TEXT-verify-docs"
  ],
- "depth": 9,
+ "depth": 8,
  "risks": "PLAN.md step 9",
  "holdouts": {
   "fork": "tools/audit/archscore/vector.py at 3b7bae2f98 (values in PLAN.md revision 11)",
@@ -16557,8 +15832,8 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "da51883b8a786ca356ee3721b0598dfcfc0e068d",
-   "start": "2026-12-23T00:00:00Z",
+   "roster_blob": "1401ca4019cdf3a52396bb77b2b08daf144698b9",
+   "start": "2026-12-23T23:30:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
   "terms": {
@@ -16616,22 +15891,6 @@
    }
   },
   "groups": {
-   "R12-SEAM-kernel-time": {
-    "removes": [
-     "D7-k3-16",
-     "D7-k3-17",
-     "D14-k2-C1",
-     "D7-k3-18",
-     "D7-k3-8",
-     "D1-k3-2"
-    ],
-    "classes": [
-     "P1",
-     "P2",
-     "P7"
-    ],
-    "rank": 1
-   },
    "R12-SEAM-inputs-freshness": {
     "removes": [
      "D1-k2-12",
@@ -16648,38 +15907,6 @@
     "classes": [
      "N-no-expiry",
      "N-staleness",
-     "P2"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-inputs-guards": {
-    "removes": [
-     "D1-k3-10",
-     "D3-k2-9",
-     "D3-k2-2",
-     "D7-k1-37",
-     "D1-k3-12"
-    ],
-    "classes": [
-     "I1",
-     "N-duplicated-rule",
-     "P1"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-entry-config": {
-    "removes": [
-     "D7-k3-15",
-     "D7-k1-35",
-     "D1-k2-5",
-     "D10-k1-8",
-     "D17-k1-E2",
-     "D7-k3-9"
-    ],
-    "classes": [
-     "N-duplicated-rule",
-     "N-entry-data-placement",
-     "P1",
      "P2"
     ],
     "rank": 1
@@ -16725,23 +15952,6 @@
      "I1",
      "N-duplicated-rule",
      "N-wrong-law",
-     "P2"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-plant-shape": {
-    "removes": [
-     "D12-k3-2",
-     "D17-k1-E4",
-     "D17-k1-B1",
-     "D17-k1-A1",
-     "D2-k3-15",
-     "D3-k1-5",
-     "D12-k1-1"
-    ],
-    "classes": [
-     "I1",
-     "N-dead-input",
      "P2"
     ],
     "rank": 1
@@ -16824,21 +16034,6 @@
     ],
     "rank": 1
    },
-   "R12-SEAM-money-scenario-hybrid": {
-    "removes": [
-     "D7-k3-7",
-     "D7-k3-2",
-     "D7-k3-1",
-     "D7-k3-13",
-     "D7-k3-10"
-    ],
-    "classes": [
-     "I1",
-     "N-duplicated-rule",
-     "P2"
-    ],
-    "rank": 1
-   },
    "R12-SEAM-solver-objective": {
     "removes": [
      "D0-k1-1",
@@ -16879,24 +16074,6 @@
     ],
     "classes": [
      "I1",
-     "P2"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-modes": {
-    "removes": [
-     "D17-k1-C1",
-     "D17-k2-7",
-     "D17-k3-3",
-     "D17-k1-C3",
-     "D3-k3-2",
-     "D3-k1-1",
-     "D7-k1-32",
-     "D17-k3-1"
-    ],
-    "classes": [
-     "I1",
-     "N-duplicated-rule",
      "P2"
     ],
     "rank": 1
@@ -17033,52 +16210,6 @@
      "N-swallowed-failure",
      "P1",
      "P2"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-entity-metadata": {
-    "removes": [
-     "D8-k1-4",
-     "D8-k3-2",
-     "D10-k2-5",
-     "D10-k2-6",
-     "D10-k2-7",
-     "D10-k2-8",
-     "D8-k2-1",
-     "D8-k2-2"
-    ],
-    "classes": [
-     "N-entity-metadata"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-services-repairs": {
-    "removes": [
-     "D10-k1-1",
-     "D10-k1-7",
-     "D17-k3-2",
-     "D7-k1-40",
-     "D10-k2-4",
-     "D10-k2-3",
-     "D10-k3-1"
-    ],
-    "classes": [
-     "I5",
-     "N-duplicated-rule",
-     "N-log-flood",
-     "P1"
-    ],
-    "rank": 1
-   },
-   "R12-SEAM-blueprints": {
-    "removes": [
-     "D17-k3-9",
-     "D17-k3-11",
-     "D17-k3-10",
-     "D4-k2-C4"
-    ],
-    "classes": [
-     "P1"
     ],
     "rank": 1
    },
@@ -17287,38 +16418,6 @@
      "N-silent-stop"
     ],
     "rank": 1
-   },
-   "R12-GOV-policy-dedup": {
-    "removes": [
-     "D11-k2-13",
-     "D11-k2-15",
-     "D11-k2-16",
-     "D11-k2-17",
-     "D11-k2-18",
-     "D11-k2-19",
-     "D11-k2-20",
-     "D11-k2-21",
-     "D11-k2-22",
-     "D11-k2-23",
-     "D11-k2-14",
-     "D11-k2-27",
-     "D11-k3-31",
-     "D11-k3-32"
-    ],
-    "classes": [
-     "I4",
-     "N-duplicated-rule"
-    ],
-    "rank": 1
-   },
-   "R12-GOV-supply-chain": {
-    "removes": [
-     "D11-k2-1",
-     "D11-k2-3",
-     "D11-k2-8"
-    ],
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
    "R12-TEXT-product-strings": {
     "removes": [
@@ -17775,23 +16874,6 @@
     ],
     "rank": 1
    },
-   "R12-GOV-identity-exemption": {
-    "removes": [
-     "D11-k2-2"
-    ],
-    "classes": [
-     "I3"
-    ],
-    "rank": 1
-   },
-   "R12-INSTR-REF-PRIVACY-ATTRIB": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-CI-STRESS-SCOPE": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
    "R12-RATCHET-LOCAL-ROWS": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
@@ -17799,18 +16881,6 @@
    "R12-EVAL-COVERAGE": {
     "cards": [
      "E12-COVERAGE"
-    ],
-    "rank": 1
-   },
-   "R12-EVAL-D12": {
-    "cards": [
-     "E12-D12"
-    ],
-    "rank": 1
-   },
-   "R12-EVAL-D16": {
-    "cards": [
-     "E12-D16"
     ],
     "rank": 1
    },
@@ -17824,26 +16894,11 @@
     ],
     "rank": 1
    },
-   "R12-EVAL-ROUND-METRICS": {
-    "cards": [
-     "E12-ROUND-METRICS"
-    ],
-    "rank": 1
-   },
    "R12-EVAL-CLOUD-TRANSCRIPTS": {
     "cards": [
      "E12-N-CLOUD-TRANSCRIPTS"
     ],
     "rank": 1
-   },
-   "R12-EVAL-RULE-YIELD": {
-    "cards": [
-     "E12-N-RULE-YIELD"
-    ],
-    "rank": 1,
-    "removes": [
-     "D14-s2-04"
-    ]
    },
    "R12-EVAL-REGRET-INSTALLS": {
     "cards": [
@@ -17851,47 +16906,6 @@
     ],
     "rank": 1,
     "removes": []
-   },
-   "R12-EVAL-R-WORKFLOWS": {
-    "cards": [
-     "E12-R-WORKFLOWS"
-    ],
-    "rank": 1
-   },
-   "R12-EVAL-DX0-READ": {
-    "cards": [
-     "E12-N-DX0-READ"
-    ],
-    "rank": 1
-   },
-   "R12-OBJECTIVE-THRESHOLDS": {
-    "cards": [
-     "E12-T-closure_slip_ceiling",
-     "E12-T-band_lead_time",
-     "E12-T-band_closure_slip",
-     "E12-T-band_tokens_per_change"
-    ],
-    "rank": 1
-   },
-   "R12-HARN-D15-INPUTS": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-HARN-D2-M5": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-HARN-D6-M2": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-HARN-D14-GH": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-D6-UNIT-ROWS": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
    "R12-CATCHUP-D15-M1": {
     "rank": 2,
@@ -18024,22 +17038,6 @@
     "classes": [
      "N-registry-leak",
      "N-restore-race"
-    ]
-   },
-   "R12-INSTR-CLASS-BARRIERS": {
-    "removes": [
-     "D14-s2-01",
-     "D17-s1-06",
-     "D14-s2-03",
-     "D16-s1-05",
-     "D1-s1-77",
-     "D14-s2-02"
-    ],
-    "rank": 1,
-    "classes": [
-     "N-order-coupling",
-     "N-restore-race",
-     "N-unbudgeted-background"
     ]
    },
    "R12-MOVE-M2-SOLVE-PIPELINE": {
@@ -18254,10 +17252,6 @@
      "D6-s11-09"
     ],
     "rank": 1
-   },
-   "R12-INSTR-STALE-STEP-PRECISION": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
    "R12-SEAM-plan-breach-surface": {
     "removes": [
@@ -18518,43 +17512,13 @@
    },
    {
     "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-CLASS-CLOSE-GOV",
@@ -18653,43 +17617,13 @@
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
@@ -18772,21 +17706,6 @@
     "adr": "ADR-R12-045"
    },
    {
-    "from": "R12-SEAM-learners-admission",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
-   },
-   {
-    "from": "R12-SEAM-learners-admission-F",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-049"
-   },
-   {
     "from": "R12-TEXT-card",
     "to": "R12-INSTR-UNTRACKED-TASK",
     "adr": "ADR-R12-049"
@@ -18868,43 +17787,13 @@
    },
    {
     "from": "R12-TEXT-comments-production",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-comments-production",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-TEXT-comments-production",
@@ -18988,42 +17877,12 @@
    },
    {
     "from": "R12-TEXT-comments-tests",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-049"
    },
    {
     "from": "R12-TEXT-comments-tests",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-049"
    },
    {
@@ -19123,32 +17982,7 @@
    },
    {
     "from": "R12-TEXT-comments-tooling",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
@@ -19198,32 +18032,7 @@
    },
    {
     "from": "R12-TEXT-dev-docs",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
@@ -19298,43 +18107,13 @@
    },
    {
     "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-docs-mechanics",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-TEXT-docs-mechanics",
@@ -19423,43 +18202,13 @@
    },
    {
     "from": "R12-TEXT-docs-setup",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-docs-setup",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-TEXT-docs-setup",
@@ -19548,43 +18297,13 @@
    },
    {
     "from": "R12-TEXT-product-strings",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D6-M2",
     "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-product-strings",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
     "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
    },
    {
     "from": "R12-TEXT-product-strings",
@@ -19638,11 +18357,6 @@
    },
    {
     "from": "R12-TEXT-tests-readme",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
     "to": "R12-INSTR-UNTRACKED-TASK",
     "adr": "ADR-R12-049"
    },
@@ -19723,42 +18437,12 @@
    },
    {
     "from": "R12-TEXT-verify-card",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-050"
    },
    {
     "from": "R12-TEXT-verify-card",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-050"
    },
    {
@@ -19848,42 +18532,12 @@
    },
    {
     "from": "R12-TEXT-verify-comments",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-050"
    },
    {
     "from": "R12-TEXT-verify-comments",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-050"
    },
    {
@@ -19973,42 +18627,12 @@
    },
    {
     "from": "R12-TEXT-verify-dev",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-050"
    },
    {
     "from": "R12-TEXT-verify-dev",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-050"
    },
    {
@@ -20108,42 +18732,12 @@
    },
    {
     "from": "R12-TEXT-verify-docs",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-050"
    },
    {
     "from": "R12-TEXT-verify-docs",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-050"
    },
    {
@@ -20233,42 +18827,12 @@
    },
    {
     "from": "R12-TEXT-verify-strings",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
     "to": "R12-FINDERS-LATE",
     "adr": "ADR-R12-050"
    },
    {
     "from": "R12-TEXT-verify-strings",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
     "adr": "ADR-R12-050"
    },
    {

@@ -91,12 +91,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-kernel-time",
-    "commit": "00390b6dae",
+    "commit": "96384820e3",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4808 at 00390b6dae",
+    "next_step": null,
+    "note": "merged as #4808 at 2026-12-23T15:01:55Z",
     "pr": 4808
    },
    "gates_finders": false
@@ -328,12 +328,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-inputs-guards",
-    "commit": "0bcedc3920",
+    "commit": "a1e6856484",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4811 at 0bcedc3920",
+    "next_step": null,
+    "note": "merged as #4811 at 2026-12-23T04:14:39Z",
     "pr": 4811
    },
    "gates_finders": false
@@ -419,12 +419,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-entry-config-r2",
-    "commit": "f8c046b00e",
+    "commit": "114a0cb4cb",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4853 (draft) at f8c046b00e",
+    "next_step": null,
+    "note": "merged as #4853 at 2026-12-23T22:31:59Z",
     "pr": 4853
    },
    "gates_finders": false
@@ -520,12 +520,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-seam-store",
+    "commit": "517410fc8f",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "next_step": "review, then merge",
+    "note": "open pull request #4897 (draft) at 517410fc8f",
+    "pr": 4897
    },
    "prework": {
     "4480": "no STATUS line",
@@ -729,12 +730,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-plant-shape",
-    "commit": "1334ef29ff",
+    "commit": "b91f022aa3",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4852 (draft) at 1334ef29ff",
+    "next_step": null,
+    "note": "merged as #4852 at 2026-12-23T21:59:03Z",
     "pr": 4852
    },
    "gates_finders": false
@@ -1310,12 +1311,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-money-scenario-hybrid-pr",
-    "commit": "24f868b248",
+    "commit": "92f5094d8d",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4842 (draft) at 24f868b248",
+    "next_step": null,
+    "note": "merged as #4842 at 2026-12-23T22:32:01Z",
     "pr": 4842
    },
    "gates_finders": false
@@ -1410,12 +1411,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "design/r12-seam-solver-objective",
-    "commit": "a89032dab0",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-solver-objective",
+    "commit": "bf91b888b9",
     "last_step": null,
-    "next_step": "fixer running (first build)",
-    "note": "design approved at a89032dab0 (design-verdict/R12-SEAM-solver-objective ea23688a2d); build claimed, nothing handed off"
+    "next_step": "review, then merge",
+    "note": "open pull request #4871 (draft) at bf91b888b9",
+    "pr": 4871
    },
    "gates_finders": false
   },
@@ -1678,12 +1680,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-modes",
-    "commit": "07d9785dec",
+    "commit": "0cef5d1fad",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4857 (draft) at 07d9785dec",
+    "next_step": null,
+    "note": "merged as #4857 at 2026-12-23T22:32:01Z",
     "pr": 4857
    },
    "prework": {
@@ -2166,12 +2168,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-cycle",
-    "commit": "72719b2e17",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-cycle",
+    "commit": "0a82d6fb54",
     "last_step": null,
-    "next_step": "merge main when R12-INSTR-CLASS-BARRIERS has merged, then open",
-    "note": "built: handoff/r12-seam-cycle at 72719b2e17, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4872 (draft) at 0a82d6fb54",
+    "pr": 4872
    },
    "gates_finders": false
   },
@@ -2500,12 +2503,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-entity-metadata",
-    "commit": "e4821385bd",
+    "commit": "47d1ccda4e",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4851 (draft) at e4821385bd",
+    "next_step": null,
+    "note": "merged as #4851 at 2026-12-23T23:14:30Z",
     "pr": 4851
    },
    "gates_finders": false
@@ -2600,12 +2603,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-services-repairs",
-    "commit": "8e4118e363",
+    "commit": "0f2e930cbd",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4860 (draft) at 8e4118e363",
+    "next_step": null,
+    "note": "merged as #4860 at 2026-12-23T10:20:24Z",
     "pr": 4860
    },
    "gates_finders": false
@@ -2667,12 +2670,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-seam-blueprints",
-    "commit": "a91a9fd0e2",
+    "commit": "352b31b694",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4847 (draft) at a91a9fd0e2",
+    "next_step": null,
+    "note": "merged as #4847 at 2026-12-23T05:04:29Z",
     "pr": 4847
    },
    "prework": {
@@ -3190,12 +3193,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-gov-merge-integrity",
-    "commit": "4c25f7eebf",
+    "stage": "in-review",
+    "branch": "fix/r12-gov-merge-integrity",
+    "commit": "e933983124",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-gov-merge-integrity at 4c25f7eebf, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4885 (draft) at e933983124",
+    "pr": 4885
    },
    "prework": {
     "4645": "READY",
@@ -3609,12 +3613,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-gov-ci-hazards",
+    "commit": "94646949ab",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "next_step": "review, then merge",
+    "note": "open pull request #4887 (draft) at 94646949ab",
+    "pr": 4887
    },
    "gates_finders": false
   },
@@ -3810,12 +3815,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-gov-record-contracts",
-    "commit": "91948937b7",
+    "stage": "in-review",
+    "branch": "fix/r12-gov-record-contracts",
+    "commit": "d9816a94a5",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-gov-record-contracts at 91948937b7, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4888 (draft) at d9816a94a5",
+    "pr": 4888
    },
    "gates_finders": false
   },
@@ -3906,12 +3912,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-gov-policy-dedup",
-    "commit": "6d3bbb1beb",
+    "stage": "done",
+    "branch": "fix/r12-gov-policy-dedup",
+    "commit": "cf80dbcefc",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-gov-policy-dedup at 6d3bbb1beb, merges conflict into main"
+    "next_step": null,
+    "note": "merged as #4889 at 2026-12-23T22:48:31Z",
+    "pr": 4889
    },
    "gates_finders": false
   },
@@ -3961,12 +3968,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-gov-supply-chain",
-    "commit": "7cdda14559",
+    "stage": "done",
+    "branch": "fix/r12-gov-supply-chain",
+    "commit": "a25b8599e5",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-gov-supply-chain at 7cdda14559, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4890 at 2026-12-23T21:40:03Z",
+    "pr": 4890
    },
    "gates_finders": false
   },
@@ -5196,12 +5204,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-archscore-counters-r2",
-    "commit": "f560a2d129",
+    "stage": "in-review",
+    "branch": "fix/r12-archscore-counters-r2-pr",
+    "commit": "9f36712654",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-archscore-counters-r2 at f560a2d129, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4862 (draft) at 9f36712654",
+    "pr": 4862
    }
   },
   {
@@ -5253,12 +5262,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-gov-identity-exemption",
-    "commit": "2523c9d491",
+    "stage": "done",
+    "branch": "fix/r12-gov-identity-exemption",
+    "commit": "a1bc021e1d",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-gov-identity-exemption at 2523c9d491, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4891 at 2026-12-23T21:45:46Z",
+    "pr": 4891
    }
   },
   {
@@ -5303,12 +5313,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-instr-ref-privacy-attrib",
-    "commit": "42d95295b4",
+    "commit": "6502411cdb",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4834 (draft) at 42d95295b4",
+    "next_step": null,
+    "note": "merged as #4834 at 2026-12-23T10:42:21Z",
     "pr": 4834
    }
   },
@@ -5407,12 +5417,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-ci-stress-scope",
-    "commit": "4be447b997",
+    "commit": "2baf677b60",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4850 (draft) at 4be447b997",
+    "next_step": null,
+    "note": "merged as #4850 at 2026-12-23T22:30:40Z",
     "pr": 4850
    }
   },
@@ -5632,12 +5642,13 @@
     "E12-COVERAGE"
    ],
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-eval-coverage",
+    "commit": "753dab77fc",
     "last_step": null,
-    "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "next_step": "review, then merge",
+    "note": "open pull request #4896 (draft) at 753dab77fc",
+    "pr": 4896
    }
   },
   {
@@ -5681,12 +5692,13 @@
     "E12-D12"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-d12",
-    "commit": "29fbd4b007",
+    "stage": "done",
+    "branch": "fix/r12-eval-d12",
+    "commit": "219b6b722f",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-d12 at 29fbd4b007, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4863 at 2026-12-23T19:13:31Z",
+    "pr": 4863
    }
   },
   {
@@ -5733,12 +5745,13 @@
     "E12-D16"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-d16",
-    "commit": "14446d22df",
+    "stage": "done",
+    "branch": "fix/r12-eval-d16",
+    "commit": "3938f8d7d1",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-d16 at 14446d22df, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4864 at 2026-12-23T12:23:30Z",
+    "pr": 4864
    }
   },
   {
@@ -5939,12 +5952,13 @@
     "E12-ROUND-METRICS"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-round-metrics",
-    "commit": "03efb54c71",
+    "stage": "done",
+    "branch": "fix/r12-eval-round-metrics",
+    "commit": "e24da1b7f0",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-round-metrics at 03efb54c71, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4868 at 2026-12-23T12:55:23Z",
+    "pr": 4868
    }
   },
   {
@@ -6043,12 +6057,13 @@
     "E12-N-CLOUD-TRANSCRIPTS"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-cloud-transcripts",
-    "commit": "346cf7c945",
+    "stage": "in-review",
+    "branch": "fix/r12-eval-cloud-transcripts",
+    "commit": "65bbd929da",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-cloud-transcripts at 346cf7c945, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4892 (draft) at 65bbd929da",
+    "pr": 4892
    }
   },
   {
@@ -6060,9 +6075,7 @@
    "size": "M",
    "issues": [],
    "fixes": [],
-   "findings": [
-    "D14-s2-04"
-   ],
+   "findings": [],
    "merged": {},
    "classes": [
     "N-vocabulary-drift"
@@ -6094,20 +6107,19 @@
    "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape. Finding text on origin: D14-s2-04 at handoff/audit-r12-find-d14-s2 a6dd5f4c5d.",
    "source": "evaluation",
    "gates_finders": false,
-   "carry": [
-    "round12 register D14-s2-04"
-   ],
+   "carry": [],
    "wave": 12,
    "cards": [
     "E12-N-RULE-YIELD"
    ],
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "done",
+    "branch": "fix/r12-eval-rule-yield",
+    "commit": "6f51901711",
     "last_step": null,
-    "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "next_step": null,
+    "note": "merged as #4893 at 2026-12-23T21:49:45Z",
+    "pr": 4893
    }
   },
   {
@@ -6218,12 +6230,13 @@
     "E12-R-WORKFLOWS"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-r-workflows",
-    "commit": "9ada18ba15",
+    "stage": "done",
+    "branch": "fix/r12-eval-r-workflows",
+    "commit": "d4a8d0ed03",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-r-workflows at 9ada18ba15, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4866 at 2026-12-23T12:09:43Z",
+    "pr": 4866
    }
   },
   {
@@ -6267,12 +6280,13 @@
     "E12-N-DX0-READ"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-eval-dx0-read",
-    "commit": "3e0f1714d5",
+    "stage": "done",
+    "branch": "fix/r12-eval-dx0-read",
+    "commit": "6df3e8c1f8",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-eval-dx0-read at 3e0f1714d5, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4865 at 2026-12-23T12:13:28Z",
+    "pr": 4865
    }
   },
   {
@@ -6319,12 +6333,13 @@
     "E12-T-band_tokens_per_change"
    ],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-objective-thresholds",
-    "commit": "1b5f7b0415",
+    "stage": "done",
+    "branch": "fix/r12-objective-thresholds",
+    "commit": "621ed5b788",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-objective-thresholds at 1b5f7b0415, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4894 at 2026-12-23T21:54:23Z",
+    "pr": 4894
    }
   },
   {
@@ -6369,12 +6384,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-harn-d15-inputs",
-    "commit": "62f5f4dddd",
+    "stage": "done",
+    "branch": "fix/r12-harn-d15-inputs",
+    "commit": "e66aa3c189",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-harn-d15-inputs at 62f5f4dddd, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4881 at 2026-12-23T22:45:42Z",
+    "pr": 4881
    }
   },
   {
@@ -6416,12 +6432,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-harn-d2-m5",
-    "commit": "a3eadba0e6",
+    "stage": "done",
+    "branch": "fix/r12-harn-d2-m5",
+    "commit": "c9e0387c07",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-harn-d2-m5 at a3eadba0e6, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4882 at 2026-12-23T19:02:38Z",
+    "pr": 4882
    }
   },
   {
@@ -6464,12 +6481,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-harn-d6-m2",
-    "commit": "e5c4b69838",
+    "commit": "d8af6f3341",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4856 (draft) at e5c4b69838",
+    "next_step": null,
+    "note": "merged as #4856 at 2026-12-23T22:17:27Z",
     "pr": 4856
    }
   },
@@ -6514,12 +6531,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-harn-d14-gh",
-    "commit": "8930832a1d",
+    "stage": "done",
+    "branch": "fix/r12-harn-d14-gh",
+    "commit": "ebace039ed",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-harn-d14-gh at 8930832a1d, merges clean into main"
+    "next_step": null,
+    "note": "merged as #4883 at 2026-12-23T22:51:00Z",
+    "pr": 4883
    }
   },
   {
@@ -6562,12 +6580,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-d6-unit-rows",
-    "commit": "5de35bf7b1",
+    "commit": "df870a820c",
     "last_step": null,
-    "next_step": "review, then merge",
-    "note": "open pull request #4861 (draft) at 5de35bf7b1",
+    "next_step": null,
+    "note": "merged as #4861 at 2026-12-23T12:19:01Z",
     "pr": 4861
    }
   },
@@ -7148,7 +7166,9 @@
     3800
    ],
    "fixes": [],
-   "findings": [],
+   "findings": [
+    "D14-s2-04"
+   ],
    "merged": {},
    "classes": [
     "I2",
@@ -7183,15 +7203,18 @@
    "brief": "Revision 5. Round 11's class issues handed to round 12 (R11-POSTCLOSE-HANDOFF) whose class has no round-12 roll-up: #3761 I2, #3766 N-vocabulary-drift, #3770 N-instrument-locator, #3771 N-objective-as-money, #3783 N-step-grid, #3788 N-finally-return, #3792 N-orphan-doc, #3794 N-solve-recompute, #3796 N-uncleared-issue, #3800 P11. For each, at the group's base: run its enumerator (tools/audit/classes, from #4518); fix every instance it reports to 0 in this group, or build the enumerator where none exists; then close the issue with the count and the controls. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). It needs #4518 (round 11's) merged; files are unknown until the enumerators run, so it lists none and the coordinator cap cannot see it (risk 9).",
    "source": "owner-ruling",
    "gates_finders": false,
-   "carry": [],
+   "carry": [
+    "round12 register D14-s2-04: #4893 did not build it and names #4870 as the pull request that edits the two functions concerned (tools/audit/classes/n_uncleared_issue.py). Confirm it with its harness, or say in the body that it stays open."
+   ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-class-r11-residue",
-    "commit": "248b722325",
+    "stage": "in-review",
+    "branch": "fix/r12-class-r11-residue",
+    "commit": "f4351f9564",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-class-r11-residue at 248b722325, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4870 (draft) at f4351f9564",
+    "pr": 4870
    }
   },
   {
@@ -7851,13 +7874,13 @@
    "architect_note": "Owner order (2026-12-21): shipped Process Flow schematic is marked BETA first (r12-process-flow-beta-badge); this L design-first group (designer.md + design-review.md before fixer) overhauls it to match the accepted mockup across every supported topology. Consult the private out-of-tree mockup/reference notes during design only; copy no host path or install-specific value into the tree. Revision 11 (post-baseline): carries D4-s1-01, D4-s1-02, D4-s3-03 from the round-12 register at this seam.",
    "brief": "Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). Overhaul the Setup / Process Flow schematic view in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (and supporting payload fields in process_worker.py only where needed; zero coordinator.py edits and zero structure_budgets.json raises) to resolve four defects: (1) Mockup fidelity: match the chosen design mockup visual language and layout, verified by Playwright dark/light desktop/mobile screenshots in tests/card_browser.mjs. (2) Pipework visual redesign: replace chunky dashed rectangular loops and chaotic crossings with clean modern P&ID SVG pipework (smooth rounded elbows, refined stroke hierarchy and flow animation, minimal crossings with clean hop-overs/bridges, zero label/icon collisions). (3) Valid closed-circuit hydraulic layout plus automated invariant test: every pipe starts and ends at a valid component port inside the SVG viewBox with zero dangling dead-end stubs, zero pipes running off-canvas, and zero disconnected branches; add a hard automated hydraulic-graph and viewBox-bounds assertion in tests/card_browser.mjs covering every supported topology (no_valve, single_tank_valve, two_tank_4way, valve_upper_direct_slab, slab_shunt, 1/2/K zones, DHW tank/combi/coil/circulation, wood boiler, hybrid). (4) Full operational information density generalized across all supported setups: render supply/return temps, pump states, mixing/diverter valve positions, tank stratification temps, heat pump status/power/COP, wood boiler/external heat, DHW coil/circulation, and zone temperatures. Update docs/dashboard-card.md and README.md when shipped (removing BETA badge only once all four criteria and invariant tests pass). RCA (dev/audit/rca/r11-process-flow-shipped-defect.md) mandatory invariants: (a) hydraulic-graph check in tests/plant_cells.py and tests/features_surface.py verifying every active non-hosted component (including pump_dhw) has connected in/out pipes, zero unintended degree-1 dangling stubs, and two-tank port wiring matches physical conservation; (b) real-Chromium .pv-svg geometry gate in tests/card_browser.mjs (must inspect .pv-svg rather than skipping <svg> as lines 419/804/1142 do) checking every <path>/<text> inside viewBox with margin, zero <text> overlapping vessel rims/pipes/other text, bounded crossings, and writing dark/light desktop/mobile PNG review artifacts; (c) demonstrate both new detectors FAIL on v11.0.0 (8178ae9f36) before passing on the overhaul (defect-root-cause.md). Owner requirement (2026-12-21): every supported setup combination enumerated by tests/plant_cells.py and enumerate.py d12-installs (layout x zones x emitters x buffer presence x DHW kind/exchanger/wood-coil/circulation x valve x wood/hybrid/PV/cooling/room-heat x two-tank coupling/inlet) must be (a) automatically verified in real Chromium (tests/card_browser.mjs) for closed-circuit hydraulics, viewBox bounds, zero text/rim/pipe overlaps, and minimal crossings, and (b) visually verified for correctness and neatness via rendered Chromium PNGs / contact-sheet galleries covering every distinct supported setup combination (light and dark, desktop and mobile), inspected in both design-review (previews) and fix-review (screenshots attached in evidence/) before approve/merge. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s1-01, D4-s1-02, D4-s3-03 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D4-s1-01, D4-s1-02, D4-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-owner-process-flow-overhaul-p3",
+    "commit": "839de51dda",
     "last_step": null,
-    "next_step": "fixer running",
-    "pr": 4821,
-    "note": "pull requests 1 and 2 merged (#4821, #4828); pull request 3 remains"
+    "next_step": "review, then merge",
+    "pr": 4867,
+    "note": "open pull request #4867 (draft) at 839de51dda"
    },
    "classes": [
     "P9"
@@ -8020,12 +8043,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-seam-climate-state",
+    "commit": "722c2052be",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
-    "pr": null
+    "next_step": "review, then merge",
+    "pr": 4880,
+    "note": "open pull request #4880 (draft) at 722c2052be"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -8093,13 +8117,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "done",
     "branch": "fix/r12-instr-class-barriers",
-    "commit": "992ff1e995",
+    "commit": "11aa1bc382",
     "last_step": null,
-    "next_step": "review, then merge",
-    "pr": 4839,
-    "note": "open pull request #4839 (draft) at 992ff1e995"
+    "next_step": null,
+    "note": "merged as #4839 at 2026-12-23T10:27:54Z",
+    "pr": 4839
    },
    "prework": {
     "4480": "no STATUS line",
@@ -9078,12 +9102,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-instr-untracked-task",
+    "commit": "794b5d7880",
     "last_step": null,
-    "next_step": "dispatch fixer.md the moment R12-INSTR-CLASS-BARRIERS (#4839) merges",
-    "pr": null
+    "next_step": "review, then merge",
+    "pr": 4876,
+    "note": "open pull request #4876 (draft) at 794b5d7880"
    },
    "prework": {},
    "gates_finders": false
@@ -9552,13 +9577,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-instr-stale-step-precision",
-    "commit": "e782516aba",
+    "stage": "done",
+    "branch": "fix/r12-instr-stale-step-precision",
+    "commit": "6d0241c58f",
     "last_step": null,
-    "next_step": "open when #4839 has merged",
-    "pr": null,
-    "note": "built: handoff/r12-instr-stale-step-precision at e782516aba, refreshed over #4839's head 992ff1e995; STEP_CALLS kept"
+    "next_step": null,
+    "note": "merged as #4873 at 2026-12-23T22:07:07Z",
+    "pr": 4873
    },
    "prework": {},
    "gates_finders": false
@@ -9623,12 +9648,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "in-review",
+    "branch": "fix/r12-seam-plan-breach-surface",
+    "commit": "03d67b1989",
     "last_step": null,
-    "next_step": "dispatch fixer.md; merge after #4851 and #4860",
-    "pr": null
+    "next_step": "review, then merge",
+    "pr": 4879,
+    "note": "open pull request #4879 (draft) at 03d67b1989"
    },
    "gates_finders": false,
    "prework": {}
