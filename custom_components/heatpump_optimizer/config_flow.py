@@ -489,14 +489,14 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
 _IdentityWrite = TypedDict("_IdentityWrite", {"unique_id": str}, total=False)
 
 
-def _in_force(entry: Any) -> dict[str, Any]:
+def _in_force(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any]:
     """An entry's configuration in force: setup data with saved options applied."""
     return {**entry.data, **entry.options}
 
 
 def identity_update(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     *,
     data: Mapping[str, Any] | None = None,
     options: Mapping[str, Any] | None = None,

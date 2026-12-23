@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.4
+# claims-for: 11.0.5
 #
-# v11.0.4: Process flow card CSS and contrast fixes. The stamp empties the list; the
+# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 coord_all_features # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves)
