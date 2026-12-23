@@ -213,7 +213,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
-        "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
+        "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb",
+        "designer-owed", "pr-unowned", "carry-base-recheck")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
 #: before it has as long again (the orchestrator saw ~45 s an op through roster_queue's lint gate).
@@ -221,7 +222,7 @@ ROSTER_PASS_BUDGET_S = 450
 #: The board's actionable family (carry 20's list), keyed on the texts
 #: orchestrator_tick.py and ledger.py print; the self-test pins each literal there.
 FAMILY = re.compile(
-    r"^(?:OWED\b|DISPATCH:|OWNER FLAG:|BLOCKED-UNFIXED:|DESIGN-BUILD:|UNREADABLE:|DESIGN OWED:|DESIGN-REVIEW OWED:|UNDISPATCHED:|OUTSIDE-CHAIN-IDLE "
+    r"^(?:OWED\b|DISPATCH:|OWNER FLAG:|BLOCKED-UNFIXED:|DESIGN-BUILD:|UNREADABLE:|DESIGN OWED:|DESIGN-REVIEW OWED:|DESIGNER OWED:|UNDISPATCHED:|OUTSIDE-CHAIN-IDLE "
     r"|REVIEW OWED:|RECORD-OWED:|REVIEW STALLED:|UNLEVELLED:|APPROVAL-OWED:|MERGE-READY:|main-red "
     r"|main \S+: REQUIRED not green"
     r"|#\d+: (?:RAISE APPROVAL OWED|NOT REVIEWABLE|mergeable state DIRTY|RED unanswered"
@@ -929,13 +930,310 @@ def selftest_absorb(ctx: Ctx) -> None:
     write_job(ctx, "selftest-absorb", [f"selftest-absorb: UNREADABLE {why}"])
 
 
+DESIGN_VERDICT_RE = re.compile(r"^Design review:\s+([a-z-]+)\s+([0-9a-f]{40})(?:\s+(.*))?$")
+HEX12 = re.compile(r"[0-9a-f]{12}")
+ROSTER_REF_HEAD, ROSTER_REF_TAIL = "refs/heads/handoff/audit-r", "-roster"
+CARRY_LOG_LIMIT = 2000
+CARRY_UPPER_KEY = re.compile(r"\b(?!R\d+-)[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){2,}\b")
+CARRY_ITEM_KEY = re.compile(r"body item [0-9a-f]{8}:\s+([a-z][a-z0-9]*(?:-[a-z0-9]+){2,})\b")
+
+
+def verdict_entry(names: list[str]) -> tuple[str | None, str]:
+    """Match verdict.md case-insensitively inside a design-verdict tree; reject missing or ambiguous."""
+    hits = sorted(n for n in names if n.lower() == "verdict.md")
+    if len(hits) == 1:
+        return hits[0], ""
+    if not hits:
+        return None, "missing verdict.md"
+    return None, f"ambiguous verdict files: {', '.join(hits)}"
+
+
+def _last_err(err: str, rc: int) -> str:
+    return (err.strip().splitlines() or [f"rc={rc}"])[-1][:200]
+
+
+def _commit_time(ctx: Ctx, sha: str) -> int | None:
+    rc, out, _ = ctx.run(["git", "-C", str(ctx.repo), "log", "-1", "--format=%ct", sha], ctx.repo, ctx.env)
+    s = out.strip()
+    return int(s) if rc == 0 and s.isdigit() else None
+
+
+def _closed_topics(ctx: Ctx, roster_refs: list[tuple[int, str, str]]) -> tuple[set[str] | None, str]:
+    """Lowercased group ids whose stage is in roster_lib.CLOSED_STAGES at the newest roster ref."""
+    if not roster_refs:
+        return set(), ""
+    import roster_lib
+    num, sha, ref = max(roster_refs, key=lambda x: x[0])
+    rc, _, err = ctx.run(["git", "-C", str(ctx.repo), "fetch", "--no-tags", "-q", "origin", ref], ctx.repo, ctx.env)
+    if rc != 0:
+        return None, f"fetch {ref} rc={rc}: {_last_err(err, rc)}"
+    path = f"dev/programme/rosters/wave-r{num}-groups.json"
+    rc, out, err = ctx.run(["git", "-C", str(ctx.repo), "show", f"{sha}:{path}"], ctx.repo, ctx.env)
+    if rc != 0:
+        return None, f"show {ref}:{path} rc={rc}: {_last_err(err, rc)}"
+    try:
+        roster = json.loads(out)
+    except ValueError:
+        return None, f"invalid JSON in {ref}:{path}"
+    if not isinstance(roster, dict) or not isinstance(roster.get("groups"), list):
+        return None, f"bad roster shape in {ref}:{path}"
+    open_ids = {k.lower() for k in roster_lib.open_groups(roster)}
+    all_ids = {g["group"].lower() for g in roster["groups"] if isinstance(g, dict) and isinstance(g.get("group"), str)}
+    return all_ids - open_ids, ""
+
+
+def designer_owed(ctx: Ctx) -> None:
+    """DESIGNER OWED on a revise design verdict with no newer design push or designer dispatch (P809)."""
+    rc, out, err = ctx.run(
+        ["git", "-C", str(ctx.repo), "ls-remote", "origin",
+         "refs/heads/design/*", "refs/heads/design-verdict/*", "refs/heads/dispatch/designer-*",
+         "refs/heads/handoff/audit-*-roster"],
+        ctx.repo, ctx.env)
+    if rc != 0:
+        return write_job(ctx, "designer-owed", [f"designer-owed: UNREADABLE ls-remote rc={rc}: {_last_err(err, rc)}"])
+    families: dict[str, dict[str, tuple[str, str, str]]] = {"design": {}, "design-verdict": {}, "designer": {}}
+    ambig: set[tuple[str, str]] = set()
+    lines: list[str] = []
+    roster_refs: list[tuple[int, str, str]] = []
+    prefixes = (("refs/heads/design-verdict/", "design-verdict"),
+                ("refs/heads/design/", "design"),
+                ("refs/heads/dispatch/designer-", "designer"))
+    for row in out.splitlines():
+        parts = row.split()
+        if len(parts) < 2:
+            continue
+        sha, ref = parts[0], parts[1]
+        if ref.startswith(ROSTER_REF_HEAD) and ref.endswith(ROSTER_REF_TAIL):
+            mid = ref[len(ROSTER_REF_HEAD):-len(ROSTER_REF_TAIL)]
+            if mid.isdigit():
+                roster_refs.append((int(mid), sha, ref))
+                continue
+        for prefix, fam in prefixes:
+            if ref.startswith(prefix):
+                topic = ref[len(prefix):]
+                key = topic.lower()
+                if key in families[fam] and families[fam][key][2] != ref:
+                    ambig.add((fam, key))
+                else:
+                    families[fam][key] = (topic, sha, ref)
+                break
+    for fam, key in sorted(ambig):
+        lines.append(f"designer-owed: UNREADABLE ambiguous {fam} refs for {key}")
+    verdicts = {k: v for k, v in families["design-verdict"].items() if ("design-verdict", k) not in ambig}
+    if not verdicts:
+        return write_job(ctx, "designer-owed", lines)
+    to_fetch = [v[2] for v in verdicts.values()] + [v[2] for k, v in families["designer"].items() if k in verdicts and ("designer", k) not in ambig]
+    rc, _, err = ctx.run(["git", "-C", str(ctx.repo), "fetch", "--no-tags", "-q", "origin", *to_fetch], ctx.repo, ctx.env)
+    if rc != 0:
+        return write_job(ctx, "designer-owed", lines + [f"designer-owed: UNREADABLE fetch rc={rc}: {_last_err(err, rc)}"])
+    candidates = []
+    for key in sorted(verdicts):
+        orig_topic, vsha, _ = verdicts[key]
+        rc, tree_out, err = ctx.run(["git", "-C", str(ctx.repo), "ls-tree", "--name-only", vsha], ctx.repo, ctx.env)
+        if rc != 0:
+            lines.append(f"designer-owed: UNREADABLE ls-tree {orig_topic} {vsha[:12]} rc={rc}: {_last_err(err, rc)}")
+            continue
+        entry, why = verdict_entry([ln.strip() for ln in tree_out.splitlines() if ln.strip()])
+        if entry is None:
+            lines.append(f"designer-owed: UNREADABLE {why} in design-verdict/{orig_topic} {vsha[:12]}")
+            continue
+        rc, text, err = ctx.run(["git", "-C", str(ctx.repo), "show", f"{vsha}:{entry}"], ctx.repo, ctx.env)
+        if rc != 0:
+            lines.append(f"designer-owed: UNREADABLE show {orig_topic} {vsha[:12]}:{entry} rc={rc}: {_last_err(err, rc)}")
+            continue
+        first = (text.splitlines() or [""])[0].strip()
+        m = DESIGN_VERDICT_RE.fullmatch(first)
+        if not m:
+            lines.append(f"designer-owed: UNREADABLE verdict grammar {orig_topic} {vsha[:12]}")
+            continue
+        kind, rev_sha, tail = m[1], m[2], m[3] or ""
+        if kind != "revise" or tail.split()[-1:] == ["seat-refused"]:
+            continue
+        design = families["design"].get(key)
+        if ("design", key) in ambig or ("designer", key) in ambig:
+            continue
+        if design and design[1] != rev_sha:
+            continue
+        vct = _commit_time(ctx, vsha)
+        if vct is None:
+            lines.append(f"designer-owed: UNREADABLE commit time design-verdict/{orig_topic} {vsha[:12]}")
+            continue
+        disp = families["designer"].get(key)
+        if disp and ("designer", key) not in ambig:
+            dct = _commit_time(ctx, disp[1])
+            if dct is None:
+                lines.append(f"designer-owed: UNREADABLE commit time dispatch/designer-{orig_topic} {disp[1][:12]}")
+                continue
+            if dct >= vct:
+                continue
+        age = "age unknown" if vct > ctx.now else f"{(ctx.now - vct) / 3600:.1f}h"
+        cls = tail.strip() or "-"
+        candidates.append((key, f"DESIGNER OWED: {orig_topic} design-verdict/{orig_topic} {vsha[:12]} "
+                                f"revise {rev_sha[:12]} {cls} -- no dispatch/designer-{orig_topic} "
+                                f"since the verdict ({age})"))
+    if candidates:
+        closed, rwhy = _closed_topics(ctx, roster_refs)
+        if closed is None:
+            lines.append(f"designer-owed: UNREADABLE roster {rwhy}")
+        else:
+            lines.extend(line for key, line in candidates if key not in closed)
+    write_job(ctx, "designer-owed", lines)
+
+
+def pr_unowned(ctx: Ctx) -> None:
+    """PR-UNOWNED per open pull request with no live holder (fire ledger, live train log, or skip file; P809)."""
+    import glob
+    import owed_watch
+    import verdict_audit
+    got = ctx.need("pr-unowned", "repo", "fire_ledger")
+    if got is None:
+        return
+    repo, fire_path = got[0], Path(got[1])
+    try:
+        fire_lines = fire_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as e:
+        return write_job(ctx, "pr-unowned",
+                         [f"pr-unowned: UNREADABLE fire_ledger {fire_path.name}: {e.strerror or e.__class__.__name__}"])
+    cut = ctx.now - verdict_audit.HELD_H * 3600
+    recent = [ln for ln in fire_lines
+              if (w := owed_watch.fire_stamp(ln)) is not None and cut <= w.timestamp() <= ctx.now]
+    skip: set[int] = set()
+    if ctx.overlay.get("unheld_skip"):
+        sp = Path(str(ctx.overlay["unheld_skip"]))
+        try:
+            skip = verdict_audit.skip_set(sp.read_text(encoding="utf-8", errors="replace").splitlines())
+        except OSError as e:
+            return write_job(ctx, "pr-unowned",
+                             [f"pr-unowned: UNREADABLE unheld_skip {sp.name}: {e.strerror or e.__class__.__name__}"])
+    trains = ""
+    if ctx.overlay.get("train_glob"):
+        for path in sorted(glob.glob(str(ctx.overlay["train_glob"]))):
+            tp = Path(path)
+            try:
+                if ctx.now - os.path.getmtime(tp) < verdict_audit.TRAIN_H * 3600:
+                    trains += tp.read_text(encoding="utf-8", errors="replace")
+            except OSError as e:
+                return write_job(ctx, "pr-unowned",
+                                 [f"pr-unowned: UNREADABLE train_glob {tp.name}: {e.strerror or e.__class__.__name__}"])
+    rc, out, err = ctx.run(
+        ["gh", "pr", "list", "--repo", repo, "--state", "open", "--limit", "300",
+         "--json", "number,headRefOid,headRefName,title,isDraft"],
+        ctx.repo, ctx.env)
+    if rc != 0:
+        return write_job(ctx, "pr-unowned", [f"pr-unowned: UNREADABLE gh pr list rc={rc}: {_last_err(err, rc)}"])
+    try:
+        prs = json.loads(out)
+    except ValueError:
+        return write_job(ctx, "pr-unowned", ["pr-unowned: UNREADABLE gh pr list bad JSON"])
+    if not isinstance(prs, list):
+        return write_job(ctx, "pr-unowned", ["pr-unowned: UNREADABLE gh pr list bad JSON"])
+    if len(prs) >= 300:
+        return write_job(ctx, "pr-unowned", ["pr-unowned: UNREADABLE gh pr list truncated at 300"])
+    bad = [p for p in prs if not (isinstance(p, dict) and isinstance(p.get("number"), int)
+                                  and not isinstance(p.get("number"), bool)
+                                  and isinstance(p.get("headRefOid"), str)
+                                  and isinstance(p.get("headRefName"), str))]
+    if bad:
+        return write_job(ctx, "pr-unowned", ["pr-unowned: UNREADABLE gh pr list bad PR row"])
+    lines = []
+    for p in sorted(prs, key=lambda x: x["number"]):
+        n, head, br = p["number"], p["headRefOid"], p["headRefName"]
+        if n in skip:
+            continue
+        topic = br.split("/", 1)[-1]
+        if any(owed_watch.fire_names(n, [topic], ln) for ln in recent):
+            continue
+        if re.search(rf"#{n}\b", trains):
+            continue
+        draft = " (draft)" if p.get("isDraft") else ""
+        lines.append(f"PR-UNOWNED #{n} {head[:8]} {br} -- no live holder{draft}")
+    write_job(ctx, "pr-unowned", lines)
+
+
+def carry_keys(text: str) -> list[str]:
+    """Candidate finding keys in one unmarked carry text (group ids excluded)."""
+    seen: list[str] = []
+    for pat in (CARRY_UPPER_KEY, CARRY_ITEM_KEY):
+        for m in pat.finditer(text or ""):
+            k = m.group(1) if pat.groups else m.group(0)
+            if k not in seen:
+                seen.append(k)
+    return seen
+
+
+def carry_base_recheck(ctx: Ctx) -> None:
+    """Emit each closed-at-base carry once until disposed, pinning the first hit SHA (P846)."""
+    import roster_lib
+    rc, listed, err = ctx.run(
+        ["git", "-C", str(ctx.repo), "ls-tree", "--name-only", roster_lib.MAIN_REF, roster_lib.ROSTERS_DIR + "/"],
+        ctx.repo, ctx.env)
+    path = roster_lib.newest_roster(listed.split()) if rc == 0 else None
+    if rc != 0 or path is None:
+        why = _last_err(err, rc) if rc != 0 else "no roster under " + roster_lib.ROSTERS_DIR
+        return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE ls-tree {why}"])
+    rref = "origin/" + roster_lib.round_branch(path)
+    rc_rev, _, _ = ctx.run(["git", "-C", str(ctx.repo), "rev-parse", "--verify", "--quiet", rref + "^{commit}"],
+                           ctx.repo, ctx.env)
+    use_ref = rref if rc_rev == 0 else roster_lib.MAIN_REF
+    rc, rtext, err = ctx.run(["git", "-C", str(ctx.repo), "show", f"{use_ref}:{path}"], ctx.repo, ctx.env)
+    if rc != 0:
+        return write_job(ctx, "carry-base-recheck",
+                         [f"carry-base-recheck: UNREADABLE roster {use_ref}:{path} rc={rc}: {_last_err(err, rc)}"])
+    try:
+        roster = json.loads(rtext)
+    except ValueError:
+        return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE roster invalid JSON at {use_ref}:{path}"])
+    if not isinstance(roster, dict) or not isinstance(roster.get("groups"), list):
+        return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE roster bad shape at {use_ref}:{path}"])
+    pending: dict[tuple[str, str], None] = {}
+    for gid, g in roster_lib.open_groups(roster).items():
+        for c in g.get("carry") or ():
+            if not isinstance(c, str) or roster_lib.carry_mark(c) is not None:
+                continue
+            for k in carry_keys(c):
+                pending[(gid, k)] = None
+    if not pending:
+        ctx.remember("carry-base-recheck.json", {}, {})
+        return write_job(ctx, "carry-base-recheck", [])
+    rc, lout, err = ctx.run(
+        ["git", "-C", str(ctx.repo), "log", "-n", str(CARRY_LOG_LIMIT), "--format=%H%x1f%s%x1f%b%x1e", roster_lib.MAIN_REF],
+        ctx.repo, ctx.env)
+    if rc != 0:
+        return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE git log rc={rc}: {_last_err(err, rc)}"])
+    commits = []
+    for rec in lout.split("\x1e"):
+        if not rec.strip():
+            continue
+        sha, sep, msg = rec.partition("\x1f")
+        sha = sha.strip()
+        if sep and re.fullmatch(r"[0-9a-f]{40}", sha):
+            commits.append((sha, msg))
+    mem = ctx.memory("carry-base-recheck.json", {})
+    if not isinstance(mem, dict):
+        mem = {}
+    new_mem: dict[str, str] = {}
+    lines: list[str] = []
+    for gid, key in sorted(pending):
+        mk = f"{gid}:{key}"
+        hit = mem.get(mk)
+        if not (isinstance(hit, str) and HEX12.fullmatch(hit)):
+            pat = re.compile(rf"(?<![\w-]){re.escape(key)}(?![\w-])")
+            hit = next((sha[:12] for sha, msg in commits if pat.search(msg)), None)
+        if hit:
+            new_mem[mk] = hit
+            lines.append(f"CARRY-CLOSED-CANDIDATE {gid} key={key} hit={hit}")
+    ctx.remember("carry-base-recheck.json", new_mem, {})
+    write_job(ctx, "carry-base-recheck", lines)
+
+
 RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": roster_drain,
        "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
        "opener": opener, "loop-cwd": loop_cwd, "head-watch": head_watch, "audit-dispatch": audit_dispatch,
        "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
        "ci-attempt": ci_attempt, "toolchain-promote": toolchain_promote,
-       "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb}
+       "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb,
+       "designer-owed": designer_owed, "pr-unowned": pr_unowned, "carry-base-recheck": carry_base_recheck}
 
 
 def main(argv: list[str]) -> int:
