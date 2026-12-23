@@ -2,3 +2,4 @@
 1798051770 HB alive
 1798051774 CKPT part a started: run.sh shard 1/6 running snapshot cc40b2073ab8
 1798052374 HB alive
+1798052890 DONE part a PASS, ref ciproxy/batch-r12-w2b-a19c1343-a pushed; publish waits on parts e,g,h,i
