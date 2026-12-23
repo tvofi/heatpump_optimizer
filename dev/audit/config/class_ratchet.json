@@ -60,7 +60,15 @@
     "base": "tree"
    },
    "gate_self_test": false,
-   "count": 0
+   "count": 0,
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "FAIL import_errors=1: store"
+    }
+   ]
   },
   "N-mode-coupled-write": {
    "issue": 3790,
@@ -83,7 +91,7 @@
    "count": 0
   },
   "N-order-coupling": {
-   "issue": 0,
+   "issue": 3772,
    "enumerator": "tools/audit/classes/n_order_coupling.py",
    "args": [],
    "key": "seams",
@@ -93,17 +101,68 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-return-in-try"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-return"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-except"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unload-order"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "cancel-no-await"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "await-before-cancel"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "eager-task-register"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "eager-task-namesake"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 5
   },
   "N-record-before-send": {
-   "issue": 0,
    "enumerator": "tools/audit/classes/n_record_before_send.py",
    "args": [],
    "key": "seams",
@@ -113,17 +172,34 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "discarded-save-held"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "mutate-before-send-guard"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "mutate-before-send-gated"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 3
   },
   "N-restore-race": {
-   "issue": 0,
+   "issue": 4751,
    "enumerator": "tools/audit/classes/n_restore_race.py",
    "args": [],
    "key": "seams",
@@ -133,12 +209,78 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "per-call-store-return"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "per-call-store-local"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-no-release-guard-assign"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-no-release-guard-callback"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-then-cleanup-save"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unlocked-load-assign"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "lookup-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-after-effect"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "tidy-lock-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "note-lock-elsewhere"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 17
   },
@@ -274,15 +416,56 @@
      "--no-card"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb",
-     "--no-card"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "--no-card"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--perturb-dup",
+      "--no-card"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--perturb-write",
+      "--no-card"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--perturb-freq",
+      "--no-card"
+     ],
+     "base": "tree"
+    }
+   ],
    "gate_self_test": true,
-   "count": 1
+   "count": 1,
+   "refuse": [
+    {
+     "args": [
+      "--broken",
+      "missing",
+      "--no-card"
+     ],
+     "says": "exit status 2"
+    },
+    {
+     "args": [
+      "--broken",
+      "exit",
+      "--no-card"
+     ],
+     "says": "exit status 3"
+    }
+   ]
   },
   "N-swallowed-failure": {
    "issue": 3784,
@@ -305,7 +488,7 @@
    "count": 54
   },
   "N-unbudgeted-background": {
-   "issue": 0,
+   "issue": 3765,
    "enumerator": "tools/audit/classes/n_unbudgeted_background.py",
    "args": [],
    "key": "seams",
@@ -315,12 +498,29 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "await-process"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "await-optimize"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-elsewhere"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 1
   },
@@ -420,14 +620,129 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "direct"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "lambda"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "held-object"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "callback-parameter"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "callable-field"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "sync-field"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "alias"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "services-alias"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "dispatch-table"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unfollowed"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "outside-callee"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "text-after-write"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "text-before-write"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-inverted"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "guard-namesake"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "second-write"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
-   "count": 2
+   "count": 19
   },
   "P2": {
    "issue": 3744,

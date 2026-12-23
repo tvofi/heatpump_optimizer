@@ -11,6 +11,8 @@ and its two controls:
   perturb   arguments under which it plants one instance; the read must be the
             count of `base` ("tree" or "null") plus one, or, where the enumerator
             checks its own plants, the literal `expect`.
+  refuse    (optional) runs on an input the enumerator cannot read: each must exit
+            non-zero and print `says`. Run on the gate for every class that has one.
 
 A class whose perturbation does not move its count by exactly one is void
 (judge.md step 2): `--controls` fails for it, and the ratchet holds no count.
@@ -104,15 +106,26 @@ def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> t
     return lines, bad
 
 
+def refusals(cid: str, entry: dict) -> tuple[list[str], list[str]]:
+    """The class's broken inputs: (one line per run, the failures). A silent zero there is a pass on nothing."""
+    bad, lines = [], []
+    for r in entry.get("refuse", []):
+        out, rc = run(entry, r["args"])
+        lines.append(f"CONTROL {cid} refuse {' '.join(r['args'])}: rc={rc} (want non-zero, {r['says']!r})")
+        if rc == 0 or r["says"] not in out:
+            bad.append(f"{cid}: broken input {' '.join(r['args'])} exited {rc} without {r['says']!r}")
+    return lines, bad
+
+
 def main(argv: list[str]) -> int:
     classes = load()
     ids = [a for a in argv if not a.startswith("--")] or sorted(classes)
     if "--controls" in argv:
         bad = []
         for cid in ids:
-            lines, fails = self_test(cid, classes[cid])
-            print("\n".join(lines))
-            bad += fails
+            for lines, fails in (self_test(cid, classes[cid]), refusals(cid, classes[cid])):
+                print("\n".join(lines)) if lines else None
+                bad += fails
         for b in bad:
             print("FAIL", b)
         print(f"RESULT controls_classes={len(ids)} failed={len(bad)}")

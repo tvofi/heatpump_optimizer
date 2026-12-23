@@ -20,6 +20,7 @@ Perturbation (--perturb): in the child, a meta-path hook makes the import of one
            name, that no other package module imports and that names neither the
            coordinator, the optimizer nor scipy, so the plant reaches that module alone
            (store.py, the original target, is imported by 22 modules at 99eb4ec1c3).
+Broken (--broken): the null fixture with a leaf that cannot be imported; must exit non-zero.
 Null (--null): a fixture tree, a solver module and one standard-library leaf -> 0.
 """
 import os
@@ -35,12 +36,12 @@ import time
 argv = sys.argv[1:]
 TREE = os.path.abspath(argv[argv.index("--tree") + 1]) if "--tree" in argv else os.getcwd()
 PERTURB = "--perturb" in argv
-if "--null" in argv:
+if "--null" in argv or "--broken" in argv:
     # A clean fixture tree: a solver module and one leaf that imports only the standard library.
     import tempfile
     TREE = tempfile.mkdtemp(prefix="leaf-imports-")
     os.makedirs(os.path.join(TREE, "custom_components", "heatpump_optimizer"))
-    for _name, _text in (("__init__.py", ""), ("optimizer.py", "import math\n"), ("store.py", "import json\n")):
+    for _name, _text in (("__init__.py", ""), ("optimizer.py", "import math\n"), ("store.py", "raise ImportError\n" if "--broken" in argv else "import json\n")):
         with open(os.path.join(TREE, "custom_components", "heatpump_optimizer", _name), "w") as _fh:
             _fh.write(_text)
 PKG = os.path.join(TREE, "custom_components", "heatpump_optimizer")
