@@ -129,7 +129,7 @@ _CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 
 def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
     base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
+                valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
         return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
