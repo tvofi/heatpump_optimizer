@@ -1,0 +1,8 @@
+RESULT arm=baseline seam_cut_total=416
+RESULT arm=attr seam_cut_total=420(+4)
+RESULT arm=getattr seam_cut_total=420(+4)
+RESULT arm=dict_get seam_cut_total=420(+4)
+RESULT arm=obj_getattr seam_cut_total=420(+4)
+RESULT arm=dunder_getattr seam_cut_total=420(+4)
+RESULT arm=attrgetter seam_cut_total=420(+4)
+exit=0

@@ -1,0 +1,6 @@
+R19 | D7-k1-1 dead async_setup_entry in a module HA never loads | head: {'sym': ['async_setup_entry'], 'meth': [], 'kept': []} | mutant: {'sym': [], 'meth': [], 'kept': []}
+R25 | D7-k1-2 dead function kept by a parameter of its name | head: {'sym': ['used'], 'meth': [], 'kept': []} | mutant: {'sym': [], 'meth': [], 'kept': []}
+R21 | D7-k1-7 dead method kept by np.clip | head: {'sym': [], 'meth': ['clip'], 'kept': []} | mutant: {'sym': [], 'meth': [], 'kept': []}
+R10 | D7-k1-7 builtin-named method, untyped receiver | head: {'sym': [], 'meth': [], 'kept': ['get']} | mutant: {'sym': [], 'meth': [], 'kept': []}
+R2 | D7-k1-5 partial only | head: 1 | mutant: 0
+R3 | D7-k1-5 executor job only | head: 1 | mutant: 0

@@ -1,0 +1,18 @@
+combo structure rc=0 45s
+combo harness_headers rc=1 0s
+combo doc_claims rc=0 218s
+combo cycle_lane rc=1 0s
+combo class_ratchet rc=0 80s
+combo arch_score_head rc=1 0s
+combo arch_score rc=1 0s
+combo entities rc=1 0s
+combo features rc=1 1s
+COMBO-DONE
+c2 features rc=0 1289s
+c2 entities rc=0 1618s
+xargs: bash: terminated by signal 15
+c3 arch_score_head rc=0 163s
+c3 harness_headers rc=0 481s
+c3 cycle_lane rc=0 365s
+c3 arch_score rc=0 1671s
+C3-DONE

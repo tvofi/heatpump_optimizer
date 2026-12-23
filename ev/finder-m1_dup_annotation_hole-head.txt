@@ -1,0 +1,6 @@
+RESULT arm=baseline {'duplication_copies': 3, 'in_function_copies': 10} archscore duplication_copies 9
+RESULT arm=plain duplication_copies=4(+1) in_function_copies=10(+0) | archscore duplication_copies=10(+1)
+RESULT arm=annotated duplication_copies=4(+1) in_function_copies=10(+0) | archscore duplication_copies=9(+0)
+RESULT arm=control_plain duplication_copies=4(+1) in_function_copies=9(-1) | archscore duplication_copies=10(+1)
+RESULT arm=control_annotated duplication_copies=4(+1) in_function_copies=9(-1) | archscore duplication_copies=10(+1)
+exit=0

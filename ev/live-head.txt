@@ -1,0 +1,5 @@
+off off None False {'mode': 'off', 'optimization_status': 'ok'}
+auto auto auto True {'mode': 'auto', 'optimization_status': 'ok'}
+economy heat economy True {'mode': 'economy', 'optimization_status': 'ok'}
+comfort heat comfort True {'mode': 'comfort', 'optimization_status': 'ok'}
+manual auto None True {'mode': 'manual', 'optimization_status': 'ok'}

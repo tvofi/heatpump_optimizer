@@ -1,0 +1,363 @@
+ent and its availability in place, on an incumbent holding a priced switch
+  ok   null control: the same install with the store's hot water in its own tank reaches the banned build
+  ok   the decayed count is held at the cap, twice the on-threshold: forty bookings an hour apart end on it and none leaves it above (to 1e-9, the rounding of two scaled addends)
+  ok   the cap scales both counts alike: a stop booked on six of ten leaves p at seven of eleven
+  ok   from p = 1 at the cap the latch holds after twelve kept episodes and drops at the thirteenth, each multiplying p by 10/11
+  ok   with no episodes a capped direction is latched at 28 days and not the day after
+  ok   the cap is held on decay as well as at booking: a record stored at four times the cap is held to it by the first pass, p unchanged, and is off a day past the 28 a capped direction stays latched (control: that capped direction is still latched at 28 days)
+  ok   a capped record round-trips through its stored form
+  ok   six stopping switches over two days, each off 501 s, latch the direction and the planner reads the acceptance fixture's pairs from the learner
+  ok   the read returns no off time while a direction is unlatched, and its stop probability shrunk to k / (n + PRIOR_N): zeros with no evidence and with every switch kept, 4 / 9 for four stops under the on-threshold; every direction of the three reads unlatched
+  ok   a latched direction reads its own p and median off time in its own slot, hot water to heating first, and no off time while every stop's was censored
+  ok   null controls from learner state: an empty learner and an install whose every switch was kept each read a plan identical to today's on all three install classes (one under its on-threshold is priced since R11-OUTSIDE-3849)
+  ok   and that arm has something to detect: the latched learner's read returns the priced plan on every install class
+  ok   issue 3849's record (three stops in three switches, n = 2, unlatched) prices hot water to heating at 2 / (2 + PRIOR_N) and reads no off time; control: the same record latched prices p = 1 and its median off time
+  ok   the shrunk price over every unlatched record on a half-episode grid to the cap (441 records): zero exactly where no stop weighs, under p wherever one does, never a whole start; at the cap with every switch a stop it is N_CAP / (N_CAP + PRIOR_N); latched it is p
+  ok   an unlatched direction moves neither the order nor the merge: issue 3849's read is DEFAULT_RULE, hot water first and never merged; control: the same pairs read as latched serve space first
+  ok   the mask is per direction: hot water to heating latched beside an unlatched, priced switch the other way serves space first, as with that switch unpriced; control: both latched serve hot water first and merge into heating
+  ok   the planner's leg rule is the arbiter's on all 16 learner states the census enumerates (four per direction); control: a configuration without the mask disagrees exactly where an unlatched stop would move the rule: hot water to heating unlatched beside anything, and heating to hot water unlatched beside a latched stop the other way
+  ok   a configuration that never sets the mask reads its pair as latched: hot water to heating alone stopping serves space first
+  ok   the arbiter serves issue 3849's both step as before the learner existed: hot water for its share, then heating
+  ok   issue 3849's read reaches a full optimize: the switch is an operand of the objective, the solve's leg rule is DEFAULT_RULE, and it moves the plan on every install class (null control: the empty learner's read moves none, above)
+  ok   the relaxed descent still leaves a priced switch: with the switch operand taken out of the relaxed closure the cold day's plan scores higher on the true objective
+  ok   null control: with no pair, an empty learner or no priced cycle every space solve descends once, and the empty learner's plan is the plan of a config that never heard of the pair; with the contributor's pair it descends twice
+  ok   a space solve that descends twice hands both multi-starts the same iteration cap
+  ok   the plan a space solve adopts publishes with the vector of the scope it was scored in
+  ok   beside a hot-water charge, at a zero price on an install that prices no start, every candidate of the stage is the realizable relaxed plan itself; at a flat price the same plans get another
+
+-- R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs
+  ok   on a plan whose steps are all off or at the floor or above, the start count is the integer number of off-to-on edges, from a stopped and a running compressor
+  ok   a constant level under the floor is counted as the starts it is, and a level change inside a run is none
+  ok   a start to the floor and a start to the maximum cost the same one start
+  ok   a running compressor continues free, and pays for a stop and a return; a stopped one pays for its first step
+  ok   a step needs the compressor by the plan's running rule, not by the floor, and leaves its successor the share of a start it did not run
+  ok   a configured floor of zero still counts against the plan's running rule
+  ok   hot water then heating at equal draw with a certain stop costs exactly two starts with the steps adjacent, and exactly two with an idle step between
+  ok   over a grid of boundaries a step's start share plus the switch weight never passes one start, and on a committed pair it is a start, the priced switch or nothing
+  ok   the grid has something to detect: weighed at the combined draw beside the start count (the keyword omitted) a boundary passes one start
+  ok   with the level keyword omitted switch_weights_batch weighs at the combined draw, value for value what the explicit draw gives, and a different level moves it
+  ok   every committed mask runs its unforced on steps in [floor, cap], keeps every forced step, ends within half a floor step where it tracked, and holds the run and pause minimums as step counts
+  ok   the run and pause minimums are one pair: the supply gate's and the early cut-off's are the leaf's own objects, two steps at 5 minutes and one at 15
+  ok   on a trickle at half the floor commit runs half the steps at the floor in one run: the same energy, never a step raised on its own
+  ok   a balance its band cannot hold is penalised and never refused: the mask is a best effort that says it did not track, and still buys the energy back
+  ok   on a realizable plan commit returns the plan's own runs at a zero price and a zero start price, and is not the identity where a step or a start has a price
+  ok   a step at the running rule itself does not run, and one a hair above starts the compressor
+  ok   a plan is realizable with an off step and with a level inside the float slack under the floor, at the slack's own edge too, and not with a level clearly under it
+  ok   a cap inside the float slack under the floor still runs, at the slack's own edge too, and a cap clearly under the floor forces the step off
+  ok   the commit's bands, its balance grid and its out-of-band price are the approved design's values
+  ok   where a band tracks the plan, the candidates are one mask per band and no whole-horizon mask: three distinct masks on a trickle whose cheapest mask of all is fifty floor steps from the plan
+  ok   a balance outside its band is paid for at every step: where the cheapest mask of all leaves the band, each band's mask stays within its band of the plan's energy and reports it tracked, and a wider band buys a cheaper mask
+  ok   the fixture has something to commit: the unpriced duty-cycle plan runs steps under the floor, and every engaged solve was handed a relaxed plan that does
+  ok   every engaged space-only stage is handed the descent's plan and the all-off plan, and ships a plan the true objective scores no higher than the all-off plan (D0-s3-02)
+  ok   acceptance: an engaged plan ships no step between the running rule and the floor, on a priced modulating install at both floors and on a clamped one, and on the colder day's priced install, which ships a run
+  ok   acceptance: a priced plan holds no more starts than the unpriced plan of the same install by the same count, and scores no higher on its own objective than the projection of the relaxed plan it was committed from
+  ok   selection: the shipped plan never scores above the projection (candidate 1) on the true objective, and where a start has a price it scores strictly lower
+  ok   selection: a realizable relaxed plan that ships changed scores strictly below itself in the scope it ships in, and its start count falls
+  ok   selection: a stage that raises ships the projection, and the solve still reports its own status
+  ok   the true objective prices cycling_cost per start of the shipped plan: the published objective of a priced plan less the same plan's unpriced score is cycling_cost x its start count
+  ok   the relaxed objective is the true one less the start term, scalar and batch bit for bit, and it is the unpriced solve's own objective
+  ok   the published start count is the edge count of the shipped plan with the solve's running reading, on an engaged and an unengaged install alike
+  ok   null control, zero cost on a duty-cycle install: the solve never enters the candidate stage, and the running reading moves no array of its plan
+  ok   and that control has something to detect: where a start has a price the running reading moves the score by the start it saves
+  ok   null control: an unengaged solve ships any relaxed plan unchanged, the very array, the objective never consulted
+  ok   and with a plan that is not realizable the same call ships the projection when its objective fails: every step at the floor, as a clamped install shipped before
+  ok   the stage offers the relaxed plan itself where it already runs, and never where a step sits under the floor
+  ok   the stage's candidates hold a forced-on pin, an off window and a cap under the floor: on a duty-cycle install the capped step cycles as solved, on a clamped one every mask leaves it off
+  ok   a run that continues from a running compressor pays no start: at a start price that outbids its energy the plan's opening run is kept from a running compressor and dropped from a stopped one, by the program in every band
+  ok   and the stage commits with the horizon's running reading: its masks keep that opening run from a running compressor and drop it from a stopped one
+  ok   a candidate's levels are re-solved inside its own runs: an off step is held shut, an on step bounded at the floor, a step cycled under its cap held as it stands
+  ok   the running reading is the running signal's settled class where it has settled with no change pending, else the executing step's planned draw of either circuit by the plan's running rule, and the pump's record keeps the last one
+  ok   at a 5-minute step the stage's masks hold no run or pause shorter than the 10-minute minimums; committed at one-step lengths the same plans do
+  ok   selection on a stand-in objective: the stage ships the projection where it scores lowest and a committed mask where that does, and the two differ
+  ok   the best candidates' levels are re-solved inside their own runs: toward the same runs at 2.5 kW the shipped plan reaches it, off steps held shut
+  ok   each relaxed plan is committed on its own and the lowest score ships: a second relaxed plan lowers the score where its runs are the better ones, in either order, and never raises it
+  ok   in the full solves the shipped plan scores no higher on the true objective than any candidate the stage scored
+  ok   the coordinator's scheduled solve reads whether the compressor runs from its executing step, either circuit, and keeps the reading; before any solve the kept reading is not running
+  ok   the what-if solve takes the reading and the charge flag the live plan was solved with, not fresh ones: the two start counts the card compares share r[-1]
+  ok   the scheduled solve's state holds a hot-water charge under way only while the compressor runs in a mode serving hot water: running on hot water, not running on heating, not stopped
+  ok   the commit program is handed a forced-on pin and a hot-water step as on, a step with no room as off, and every other step free
+  ok   each candidate is scored in the scope of a solve started from it and held to that scope's bound, and the plan ships with the scope it was scored in
+  ok   the start term is no operand at zero cost or on a descent, and cycling_cost x the start count otherwise, scalar and batch
+  ok   the start price a solve plans with: the configured price, except that a clamped install configured at zero plans at the clamped default 0.1; a priced install keeps its own price below and above the default, and an unclamped install keeps zero
+  ok   failing case: the grid cell clamped at no configured price ships the plan it ships configured at the clamped default, with no more than the 2 starts the tree before pull request 3602 shipped (5 without the default) and fewer than the same install ships with the default patched to zero
+  ok   every optimizer reader of the start price reads start_price, never the raw configured cycling_cost, which only the property reads
+  ok   a solve is handed its humidity series only when it carries data: the very array with one finite value, None when empty or all unknown
+  ok   beside a hot-water charge a committed space step heats where the relaxed plan asked for half the floor or more: 0.6 kW of a 1.1 kW floor runs at the floor in every mask, 0.5 and 0.3 kW idle
+  ok   the stage box caps space at p_max less what the tank draws: 3.5, 0, 0.5 and 5.0 kW beside 2.0, 5.5, 5.0 and 0.5 kW of hot water, 4.4 kW beside the clamped projection of 0.5 kW, a pinned floor lowered to the room left, and the scope's own box with no tank
+  ok   the best re-solved candidate is polished once from its own point: at one iteration the plan that ships is the restart's, scoring below the run it restarted from
+  ok   the two best candidates are re-solved: where the best as it stands is a mask and the projection second, the projection's runs re-solved ship, every step on and scoring below the best mask's
+  ok   at a flat price, of two equal-cost masks that pause as many steps the plan asked for, the one that runs no step the plan left off ships
+  ok   at a flat price, of two equal-cost masks that run no step the plan left off, the one that pauses fewer steps the plan asked for ships
+
+-- #3616: a floor-return reading far above the room does not seed the slab
+  ok   #3616: a 38 C heat-pump return in the floor-return field no longer plans zero space heating for a room below its comfort band
+  ok   and a refused reading leaves the slab to the model exactly as an install with no floor-return sensor does
+  ok   and a repair issue names the sensor and the bound
+  ok   null control: a plausible floor-loop return still seeds the slab, to the return + 1 K fixed point, and raises no repair
+  ok   a hot-water-only run does not seed the slab from the return
+  ok   nor does a defrost
+  ok   control: a heating mode with the defrost flag off seeds as with no signals
+  ok   the bound: 12 K above the room is a floor loop, anything warmer is not
+  ok   every floor-return option text names the bound the guard applies
+
+-- R10-START-COUNTER-EDGES: the start counter fed from running-signal edges
+  ok   the control trace (every phase at least two refresh periods long) counts one start per on phase; one stop and restart inside one refresh period counts exactly one more
+  ok   the counted starts are what the cycling cost and the plan never read: the effective cycling cost is the same with no start and with every start counted
+  ok   an edge confirmed before the ledger load lands survives the restore: on a stored payload it adds to the stored count and books its wear, on a fresh install it is the first start, and on a load landing after the release it is counted in memory and books and saves nothing
+  ok   a counted start books money, never energy, and only at a nonzero price: the priced install's wear line carries 0 kWh, and the default install (no replacement cost) counts its starts with no wear line
+  ok   a load that raises still restores the counter and replays the queue
+  ok   the release drops the listener, the timer of a change still pending, the subscribers and their ticks, and a second release is harmless; null control, the change was pending with its timer armed
+  ok   the stored lifetime and month counts continue across the change: a compressor running through the restart is no new start, and the next real start adds one
+  ok   in duty mode off a frequency held at 40 Hz with no later event is confirmed by the timer at the debounce, and counted from its first reading
+  ok   a meter blip shorter than the debounce counts no start (5 s and one second under it), and one second over it counts one; no timer outlives either
+  ok   an unavailable, unknown, empty or non-numeric frequency counts nothing and reads no class; the last known class holds across it
+  ok   with neither a frequency sensor nor a meter configured nothing is listened to and the read is None
+  ok   with both a frequency sensor and a meter, the frequency is the source: the meter's rise counts nothing, the frequency's counts one
+  ok   a start straddling a month boundary is counted and billed in the month of its first reading
+  ok   the immersion element on a meter-only install: cutting in over the level with the compressor off (S1) and over and back inside one refresh period (S5) count no start; a compressor stopping under the latched element reads no class rather than running (S3); a start under the element counts once, when it releases (S4)
+  ok   the element rule is the meter source's only: a frequency install under a latched element counts its start
+  ok   a refresh re-reads the signal against an unchanged meter: the command it brings makes the same reading the element's, a change now pending to no class
+  ok   the confirm timer is one per pending change: a refresh re-reading the same pending rise keeps the timer armed for it, and a revert before the debounce cancels it at once; null control, the rise armed exactly one
+  ok   immersion_over is strict at each bound: a reading at the immersion level, a rated power of 0.1 kW and a commanded draw of 0.1 kW are not over; one step past each is
+  ok   S7: an element cut-in on a meter averaging 60 s or 30 s counts no start at any of six offsets, and a real start after it counts at its second refresh; neither the falling average of a short element's cut-out nor a second refresh landing while over is pending counts one; null control, on the same rig and refreshes a real start counts once, from its second refresh, and a run stopping before it counts once, at its stop
+  ok   wear.RiseHold passes each edge on at its own time: a rise from a stop is held through a refresh reading it running and one reading it unsettled, released by the second running one; a short run is its rise then its stop; null control, a counter with no hold counts the rise at once
+  ok   a refresh whose own re-read moves the class off running (the commanded draw or the element's latch changing, no meter event) while a rise is held counts no start: the tick hears the class this refresh re-reads; null control, the same rig with nothing moving counts the rise once
+  ok   metered floor, the loop (Bankaifan, #3529): configured 0.53 kW on a pump whose least draw is 1.1 kW, folded over four windows with a window-long cold spell of high asks, moves the floor once, to 1.1, and holds it through the spell (g = max(a, 1.1), and g_f(f) = 1.1); a step in the least draw to 1.6 moves it once more, to within 15 % under 1.6, never back; the build's configured-floor store with its lapse returns the band to 0.53 at least twice over the same pump
+  ok   metered floor, the loop's premise: each fixture pump's draw is nondecreasing in its ask
+  ok   metered floor, down and out: 0.8 kW at a learned 1.1 lowers it to 0.8, and 1.0 kW (within 15 % under it) holds it; 0.4 kW (under the configured 0.53) clears it, never under configured; a reconfiguration clears it; a raise restarts its evidence, so runs asked near the new floor before the move do not lower it
+  ok   metered floor, persistence: the floor and its count survive a round trip; absent leaves read unset; a floor not above the configured minimum and a non-count read unset; a record keyed to another range books and publishes no learned floor
+  ok   metered floor, declared cost: for each bad floor_kw ('x', -1.0, True, [1]) and floor_since ('x', -3, 1.5) the record's declaration (store._ACCURACY's whole) names the cost the load measures; null control, the good record (floor, count, samples) reads back unchanged
+  ok   metered floor, application: a learned 1.1 under clamped levels books 1.1 (metered, measured); unclamped it books the configured 0.53 and publishes 1.1 as cycled; under a learned 1.0 top it books 1.0; a plan that writes the power keeps 0.53
+  ok   metered floor, coordinator: an on/off compressor (levels clamped) books a learned floor of twice the hub's minimum in the solve copy, its top and the hub untouched; a duty-cycling install publishes it as cycled and the copy keeps the hub's minimum
+  ok   metered floor, carry 0: the run-asked reader at its default bounds is every run-asked evidence pair, and power_floor_kw reads the one low-end statistic of them
+  ok   metered floor, alignment: WINDOW + 7 appends leave the count at WINDOW; a load dropping one unreadable row clamps it to the rows kept; the legacy-commands clear restarts it at the new sample with the floor held
+  ok   metered floor, surface: each minimum reason and source is reached by its fixture, unexceeded both from a low end within 15 % (0.58 of 0.53) and from one under the configured floor (0.40), and the set reached is the carry-6 table's
+  ok   metered floor, surface: the top's row and codes are byte for byte on a configured band and on one with a learned floor (no floor key enters the max row); the minimum's row carries the configured, planned and learned floor and E's size; no plan publishes None
+  ok   metered floor, edges: a low end exactly (1 - 15 %) or (1 + 15 %) of the floor holds it, and asks exactly at those bounds are its evidence; the default reader reads a 200-sample window whole and no ask of 0; a low end exactly 15 % over the configured minimum clears it; a move sets the count to 0; a fresh window counts 0; a stored floor at the configured minimum reads unset, one just above and a count of 1 read as written, a negative count reads 0; the COP floor under 47 pairs is the configured figure; an unkeyed window reports 0 pairs; a band built without the bottom reads configured with no evidence; the stamp rounds the bottom to 3 decimals
+  ok   metered floor, null controls (b) and (c): a draw of ask + 0.053 kW, and a window of 3.0 kW asks only on a pump whose least is 1.1, learn no floor and leave the band at 0.53
+  ok   metered floor, null control (a): a pump whose least draw is its configured minimum learns no floor and its solve books the same minimum, the same plan and the same top as with no window; perturbed to twice the configured minimum, the solve's minimum moves to it
+
+-- #3616 R11-OUTSIDE-ROOMS-P1: a room list read, summarised, kept out of input health
+  ok   a climate room reads current_temperature and its target from attributes, calling from hvac_action
+  ok   a climate with no current_temperature is not_numeric, and with no hvac_action its call for heat is unknown, not False; a sensor room reads its state, no target
+  ok   a Fahrenheit instance's climate attributes convert to degC; null control, a Celsius instance reads the same 68 raw, outside a room's range
+  ok   a degF sensor room converts by its own unit to degC (68 degF reads 20.0, no problem); null control, a degC sensor at 20.0 reads 20.0
+  ok   an unavailable, missing, stale (past the indoor limit, 360 min) and implausible room each carry their problem word, the implausible one no temperature; null control, the watchdog off reads the old room fresh
+  ok   no room read records into the reader's input health, on any path
+  ok   the summary is the mean and the warmest less the coldest over the readable rooms, naming the coldest and the warmest
+  ok   the quorum is half the list, minimum one: 10 of 20 and 2 of 3 summarise, 9 of 20, 1 of 3, 0 of 1 and an empty list do not
+  ok   a stale room's kept temperature never reaches the summary
+  ok   the room list parses absent, None, empty and a stored non-list to the empty tuple, a list to a tuple without its empty items, and survives a factory reset as wiring
+  ok   twenty rooms with one unavailable leave input_problems and stale_inputs equal to the no-list run; null control, the same unavailable entity as the indoor thermometer raises a problem
+  ok   the payload's rooms block carries the average, spread, valid count, the dropped room and each readable thermostat's temperature, target, call for heat and HVAC mode
+  ok   no list and an empty list publish no rooms key and the same payload keys
+  ok   an action carrying a displace hands it, as a number, to the ECL110 lag and the coordinator's read of it; null control, an action with no displace leaves the read where it was
+  ok   the room read's age limit is the indoor sensor's, the staleness scale applied through the same clamp max_age_for applies
+  ok   the staleness scale is clamped at both ends: a scale under 0.5 reads as 0.5 and one over 10 as 10; null control, the two ends themselves pass through unchanged
+  ok   a room's range is closed: -30 and 60 degC read, -30.1 and 60.1 are implausible
+  ok   the side table holds plain data only: a tuple of frozen readings
+
+-- #3616 R11-OUTSIDE-ROOMS-P2: a room short of its target lifts the solve's comfort floor
+  ok   room A three kelvin under its target lifts the floor: from the house's 0.1 K margin over the floor at step 0, rising 0.25 K an hour, to the 0.5 K day band, and to the 1.0 K cap under the night band from 22:00
+  ok   with the house at or above the lifted floor the lift is flat at the band: 0.5 K at every day step, the night band at a night step
+  ok   a 0.3 K confidence margin leaves the lift 0.2 K, so both margins end at the comfort target and never past it; the ramp's anchor is the house's margin over the floor with that margin on it (19.9 over 19.8: 0.1 K at step 0)
+  ok   a confidence margin wider than the day band takes the whole band: no lift at a day step (never a negative one), the rest of the night band at a night step
+  ok   no lift, and the base array object itself (None stays None), for a room at its target, a room switched off or cooling, a stale room, a sensor with no target, an empty list, the flag off, Economy, an open window, away, a manual space pin, the two-zone model, a holiday and an unknown house temperature; null control, room D in heat mode lifts and is named
+  ok   the gate names the first signal that fires and is None when none does
+  ok   a list under its quorum lifts nothing however short its one readable room, and a list of sensors has no target to lift by; null control, one readable room of two is a quorum
+  ok   a room no shorter of its target than the house is of its own lifts nothing; one 0.5 K shorter lifts 0.5 K; one five kelvin shorter lifts the 1.0 K cap
+  ok   a room less short of its target than the house is of its own holds a lift of zero, never a negative one; null control, a room 0.5 K shorter than the house holds 0.5 K
+  ok   a negative confidence margin is read as zero, as the solver reads it: the lifted margins equal those with no confidence margin at all, the night band's 1.0 K included
+  ok   a house under its floor starts the ramp at zero, never below: step 0 takes no lift and step 1 one step of the rate
+  ok   the ramp starts at the house's margin over step 0's own margin, not a later step's: 19.9 over a floor a 0.3 K margin raised at step 0 alone starts 0.1 K up
+  ok   the band is read at each step's hour and minute, target and floor both, as the solver's bounds are: a day ending 21:30 gives the 0.5 K day band through 21:15 and the night's 19.25 target over its 19.0 floor, 0.25 K, from 21:30
+  ok   a first solve holds what the rooms ask, 0.875 K, not a lift it never had; a room asking the deadband exactly, 0.2 K, moves the lift from zero; and a lift record with no lift starts its ramp nowhere
+  ok   a held 0.5 K lift stays, array and all, while the rooms ask 0.125 K more, moves to 0.75 K when they ask 0.25 K more, drops to zero at once under a gate, and from zero ignores a 0.125 K ask
+  ok   a holiday date later in the horizon takes no lift at its own steps and leaves today's; null control, the same horizon with no holiday lifts every step
+  ok   a what-if's margins equal the baseline's after the readings change, and its clip is its own configuration's (a 19.75 target leaves a 0.25 K band over the same 0.1 K anchor); an owner never solved hands back the base; null control, a scheduled solve on the new readings lifts nothing
+  ok   the rooms block names the lift's size to a hundredth, its room (none while nothing is lifted) and the gate that zeroed it; None before a solve; and no rooms block at all with no list
+  ok   the scheduled solve is given the lift: held at the 1.0 K cap for room A, starting from the house's own margin over the 19.0 floor and never above 1.0
+  ok   with the flag off, or never stored, a room list changes nothing: the margins stay None and the plan is the no-list plan step for step; null control, the lifted plan differs
+  ok   the coordinator's signals each gate the lift, margins None: Economy, a tripped window detector with the relax option off and on, away, away recovering, a manual space pin, the two-zone model
+  ok   those two away solves were away, the second one recovering, and the Economy one was not
+  ok   the coordinator publishes the lift its solve was given in the payload's rooms block
+  ok   R11-OUTSIDE-ROOMS-3B: the scheduled build hands the solve its room lifts, 1.0 K at the cap and never above the margins; null control, the flag off or never stored hands None
+  ok   R11-OUTSIDE-ROOMS-3B: the what-if build hands its solve the baseline's room lifts, and a 19.5 day target clips them to its 0.5 K band; null control, the flag off hands None
+  ok   the what-if's build takes the lift the baseline was solved with, the same after the rooms recover, and clips it to its own configuration: a what-if at a 19.5 day target has a 0.5 K band; null control, a coordinator with the flag off gives its what-if None
+  ok   solve_gate: an idle request is not absorbed and sets nothing; one during a refresh trails it once; a second solve start is refused and recorded as one re-run, taken once
+  ok   D9-s1-02: one background what-if per main solve -- the second is denied, and the next solve opens a fresh budget
+  ok   D9-s1-03: of four overlapping user what-ifs only the one in flight and the newest solve; the two overtaken are held, a background caller never waits, and the slot is freed; null control, one ask solves
+  ok   D9-s1-04: the reference days are one shippable function of the two sides, and the schedule branch reads them -- a moved setpoint prices the pair, an unmoved one is None
+  ok   D1-s1-03: a request during a refresh trails it, one during a solve re-runs it, and only an idle one reaches the debouncer -- which drops a call made while it executes
+  ok   D1-s1-03: a request landing while a refresh runs is answered by one more refresh once it ends, run directly rather than through the debouncer, and the trailing mark is spent
+  ok   N-solve-recompute: a duty toggle on a held plan actuates and publishes it with the overlay laid on (a space block zeroes the space power, hot water untouched), and never solves or requests a refresh
+  ok   N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none of the four actuates beside them
+  ok   N-solve-recompute: the cycle's write tail the toggle shares runs inside every refresh -- action, frequency, pumps -- and is followed by the four bookkeeping steps, each once and in order, and the next solve is stamped one configured interval on
+  ok   N-solve-recompute: a diagnose press publishes the insight view on the held payload, once, without a cycle
+  ok   N-solve-recompute: a boost or block switch publishes its state, then hands the entry's background task the held-plan toggle, not the publish-then-refresh helper's refresh
+  ok   D1-s1-03: under upstream's debouncer, a write landing while a debounced refresh runs is answered by one more refresh once it has returned, never nested inside it, as one during a direct refresh is; null control: with no write each origin runs exactly one
+  ok   D9-s1-01: a diagnose press republishes the insight view with the advisor ranking kept, and requests no refresh -- so no solve
+  ok   D1-s3-04: the fault arms' reap of a kill-deaf worker is bounded by the shutdown timeout and does not raise
+  ok   D1-s1-01: a worker the stop killed raises no fallback notice and runs no in-process solve; null control, the same death while running falls back with its notice
+  ok   D1-s1-01: a healthy solve clears a fallback notice restored from before a restart, with no cause latched in this process; null control, another entry's latched cause keeps it
+  ok   D1-s1-01: a solve the stop broke answers 'shutdown', counts no solve failure and frees the gate
+  ok   the published optimization_running view reads the solve gate
+
+-- R10-DRAW-MAP-EVIDENCE part A: map rows and the learner exclusion
+  ok   a ten-minute run at one set-point is one row: started at its first pass, 7 steady minutes (3 to 9), its map inputs the first pass's, inlet mean and change and draw mean and spread over the steady minutes
+  ok   a run of five passes keeps two steady minutes and is a row; one of four keeps one and is none
+  ok   a forty-minute run closes at thirty minutes and the next pass opens a new run: steady minutes 27 and 7
+  ok   a change of written set-point, level, origin or duty closes the run (the duty case keeps only its space-only run)
+  ok   a defrost pass, a draw at RUNNING_FLOOR_KW and an unread draw each close the run and join none: steady minutes 7 and 6 (minutes 0-9, 11-19)
+  ok   a second pass inside a minute (a listener's) weighs nothing
+  ok   the fold commits the closed space-only runs and clears the rest; a frozen or distorted interval commits none
+  ok   the rows are capped at MAP_ROWS (672), oldest dropped
+  ok   the rows are stored as one comma-separated string per column, every column, and read back as the same rows
+  ok   with no rows the record keeps no map key, so a store that never held one is unchanged; a record stored before the rows reads empty, its window intact
+  ok   an unreadable or non-finite cell drops its row alone; columns of unequal length cannot be aligned and drop every row; a column that is not a string drops every row
+  ok   a number is stored to three decimals
+  ok   store.DOMAINS declares every column leaf, an empty one included (null: an undeclared column is reported, as its key and its value)
+  ok   a single row with unread cells stores empty column strings, which the domain admits
+  ok   an unread cell is a stored value: a single row with unread cells, a column unread in every row (no inlet sensor) and one row unread among read ones each read back as the same rows
+  ok   an unread start or steady minute is a bad cell and drops its row alone; a record of empty columns holds no row
+  ok   fold commits a closed space run as a row only when the interval is neither frozen nor distorted: frozen alone, distorted alone and both commit none and clear the closed runs (control: neither flag commits one)
+  ok   null: DrawRange.samples, engaged, ask_evidence, the floor, the learned floor and its count, the solve band's bottom and the stored window are identical with and without map rows, and the rows were kept
+  ok   pass_origin: the experiment's kind first (probe, fit, and fit with no kind); the baseline holds; a step that does not heat writes the gate; a boost's ceiling; the plan open-loop with no running loop; the loop's start hold until FEEDBACK_START_HOLD, then its moved target
+  ok   with the feedback option on the passes carry the loop's start hold and moved target; off, none does and the plan's open-loop write is the origin; the last pass is on the arbiter state, its written set-point the held one, and closed runs reached the coordinator's window
+  ok   the boost fact (_boosted): the global boost mode on a water set-point is live, outside it with no boost set it is not, and an indoor set-point is never boosted
+  ok   a fresh arbiter state holds no pass record
+  ok   no pass record where no flow set-point is held (nothing written yet)
+  ok   judge_floor: an experiment interval is draw_off_ask whatever its figures, with or without a per-cycle draw; a plan interval with no draw is judged on nothing and passes
+  ok   judge_floor: a plan interval drawing under the duty floor still reads duty_floor, and one drawing exactly the floor passes
+  ok   the coordinator hands its own running-draw window to the arbiter on every pass (ArbiterInputs.draw)
+  ok   the experiment's override action carries its kind
+  ok   the hot-water windows read the local hour: 13:30 is 13.5, inside 13:00-14:00, outside 14:00-15:00 and 0.5 h before it
+  ok   null: a run with an experiment interval leaves the sample count, the COP scale, the walking ratio, the hold, the envelope and the health baseline byte-identical to the same run with that interval frozen, and to the run without it; the first plan interval after it folds none of its draw
+  ok   the dither's first experiment cycle: a run whose cycle 55 is an experiment, entered with the row before it admitted, takes no dither step inside it -- the scale in force is the probe's base and the dither holds no reading -- and from the next cycle to the run's end is byte-identical to the same run with that cycle frozen; null control, the same cycle under the plan steps the dither off its base
+  ok   an experiment interval drawing exactly its ask reads draw_off_ask and folds nothing; the same interval under the plan folds
+  ok   r13: on a heat-metered install an experiment interval is refused too, and the same interval under the plan folds its measured COP
+  ok   a heat counter span holding an experiment cycle folds no COP, that cycle reading draw_off_ask; the same span with none folds one
+  ok   a plan slot's reason tie reads the slot's first code, whatever the hash seed (D1-s1-51)
+  ok   lambda=1 books no premium as money: the published prices are the input's, the reference's cost is lambda=0's, the plan's cost is its draw on the input prices, and every settlement price is the input's (D2-s3-01)
+  ok   the premium still prices the objective: lambda=1 moves the plan (the D2-s3-01 fix's null control)
+  ok   the space-only solve's first multi-start starts one run at the all-off plan; the DHW path's descends from none, and its commit stage is handed one plan per descent, the all-off plan folded in, never appended (D0-s3-02)
+  ok   the space-only solve commits the all-off plan beside the descent's run, so the true objective, not the start-blind descent, ranks it (D0-s3-02)
+  ok   a space-only solve no wood covers hands the multi-start no duplicate start, so the reference-energy seeds are drawn only where a share scaled the others (D0-s2-01)
+  ok   a reference the wood tank covers whole still leaves the space-only start set a nonzero energy-anchored start beside the initial guess (D0-s2-01)
+  ok   the lifted floor reaches the comfort target, no headroom under it, at every step past the ramp (0.1 K at step 0, 0.25 K an hour, so from step 7)
+  ok   the lift may raise the plan's peak over the unlifted plan's, and the lifted plan holds the target past the ramp; null control, an all-zero margin array plans the unlifted plan
+
+-- Room history and the identifiability report
+  ok   three 10-minute cycles make one 30-minute row: the first reading, the target and a calling share of 6667 (two of three samples, hundredths of a percent); the open period is not a row
+  ok   a 60-minute entry leaves every other row null, never filled
+  ok   fifteen days of rows keep the ring's 14 days: HISTORY_LENGTH rows, the oldest 671 periods before the newest
+  ok   a room leaving the list drops its column at the next row; one joining starts null
+  ok   after a reload, a sample at or before the ring's last row opens nothing: the times run on, a null row filling the half hour no cycle reached
+  ok   a clock stepped back adds no row and closes nothing; the clock passing on closes the next period
+  ok   the store round-trips the ring unchanged; one out-of-range cell drops that room's ring whole and keeps the other; a bad house cell nulls the house columns and keeps the rooms; a column of the wrong length drops its room; null control, the healthy document loads every room
+  ok   no room list: no record, no store file and no row (invariant i); the report and the sensor state read None
+  ok   a save at exactly SAVE_EVERY_ROWS closed rows, not one before (the 12th cycle closes the 11th row); unload's flush writes nothing just after a save and what the last save missed otherwise; rows sit on the half hours
+  ok   independent calling reads separable, the calling gain within 20 % of the simulated 2.0 K/h, at a 10-minute and at a 60-minute interval (pairs span the 60-minute entry's null rows)
+  ok   a room whose calling copies another's reads collinear and names it; null control, the same room on its own schedule reads separable (above)
+  ok   a room whose calling is shuffled in time reads no response; the room left in order still reads separable
+  ok   a room that cools while it calls reads no response however clear its t-statistic: the gain must be positive (the t-statistic carries its sign)
+  ok   100 pairs read short history; a sensor room reads no action reported; always and never calling read so
+  ok   the house line reads enough with power proportional to the calling fraction (slope near the simulated 3 kW), flat with every room calling together, and no power meter without one
+  ok   a calling fraction that moves, but by under FLAT_IQR between its quartiles, reads flat
+  ok   a sensor room keeps the period's first reading; a missing floor return keeps the last one read; a cycle that heated the house alone counts as space heating and any other does not
+  ok   the ranges are inclusive at both ends and refuse what lies past them or is not finite
+  ok   a document at every range's ends loads whole; times that do not run on by a half hour, unparsable times and a column that is not text each cost what they own
+  ok   a degenerate fit reads None: as many rows as coefficients, or a design of lower rank
+  ok   MIN_PAIRS is a floor: 144 pairs are history enough, 143 are short; 120-minute rows still pair
+  ok   a period calling in exactly half its samples counts as calling; exactly 5 % and 95 % of periods calling are neither never nor always calling
+  ok   the separable verdict publishes the simulated loss rate as a_per_h (0.05 /h) and the gain as b_k_per_h
+  ok   a calling fraction whose quartiles lie exactly FLAT_IQR apart is enough, and a period spent exactly half on space heating counts
+  ok   the sensor state counts the separable rooms of a report
+  ok   the report is re-read only when the ring grows: the same object twice, a new one with a new row
+  ok   the first cycle loads the stored ring before it notes anything: the stored rows are kept
+  ok   a period with no house value measured stores nulls: no outdoor, no floor return, no power, no space heating
+  ok   the save cadence is 12 rows (6 h) and pairs never span more than two hours: 121 minutes apart is two stretches
+  ok   three common rows are enough to read a correlation; the always-calling fraction is published to three decimals
+  ok   the house line needs MIN_PAIRS periods and no more: 144 read enough
+  ok   a production coordinator's diagnostics carry the room-history report once a cycle with a room list made a record; null control, a coordinator whose cycles had none carries no key
+  ok   factory reset keeps the room history: no _FACTORY_VOID row and not among the restored stores
+  ok   the Room Separability sensor publishes the report's rooms, house line and row count as attributes; null control, a coordinator with no record publishes no state and None for each
+  ok   a gain three to six standard errors clear of zero reads separable: MIN_T is the bar, not twice it
+  ok   a calling gain exactly MIN_T standard errors clear of zero reads separable (the bar is inclusive)
+  ok   a room whose calling moves with another's at exactly COLLINEAR_R is collinear (the bar is inclusive); just under it is not
+  ok   an exact fit (a residual sum of exactly zero) keeps finite t-statistics, which the report rounds and diagnostics serialise
+  ok   a pair needs the room's temperature and the outdoor temperature in both rows: 200 rows missing one or the other every fifth row step 159 times
+  ok   a period after an outage longer than the ring fills only the ring's 14 days with null rows, not the whole outage
+  ok   one period: a reading with a problem and one reporting no action are not calling samples (share 5000, one call of two), the target is the period's last (22.0), power is the mean of the cycles' (2.25 kW, not the last 3.0), and a hot-water cycle is not space heating (three of four cycles)
+  ok   a pair needs the first row's calling share: 200 rows, every tenth with none, step 179 times and the fit reads finite; null control, the same ring with every share held steps 199 times
+  ok   stored row times off the half-hour grid empty the ring, the first row's included; null control, the same rows on the grid load
+  ok   the house line reads only periods spent mostly on space heating: 100 of 200 rows; null control, 200 with every period on space heating
+  ok   a full ring's report is re-read when a row replaces its oldest: the row count stays HISTORY_LENGTH and the report is a new object; null control, read again with no new row it is the same object
+  ok   a production coordinator's cycle hands the room history this cycle's outdoor reading (not the context the cycle started with: the first cycle reads -3.0, not the 5.0 default), the floor return (28.0), metered power and whether the interval it settles heated the house alone (the previous cycle's plan: none before the first), and the closed row holds them: outdoor the period's last -500, return 2800, power the period's mean 200 (not the last 300), space heating one cycle of three (the one settling the space-only plan, not the one planning it); null control, each value distinct from the one it could be swapped for, and each cycle's own plan reads the other way on the second and third cycles
+  ok   unloading the entry saves the rows the last save missed: two closed rows, unsaved before the unload, are in the store after it; null control, the store held nothing before the unload
+  ok   STEP-KICK T1: a mid-band space pass right after a hot-water serve, the return at 54 degC, maps from the remembered space inlet 29 degC, not the ceiling; null control: the same pass with no served record writes the ceiling
+  ok   STEP-KICK T2/T10/T3: a previous space or Heating + DHW serve is no swap, and a hot return with no swap still writes the ceiling
+  ok   STEP-KICK T4: from swap + settle on the write is today's, and inside the window a live inlet at or below the remembered one writes from the live inlet
+  ok   STEP-KICK T5: with no remembered space inlet the buffer rung anchors, with no buffer either the rated hold; a remembered inlet older than the lease reads as none
+  ok   STEP-KICK T6: a return target and a system-identification step write the same with and without the swap; null control: the record passes the gate on a plain flow target, and no arbiter state (an indoor set-point) is no record
+  ok   STEP-KICK T7: at the band top, and under a boost, the swap pass writes the ceiling
+  ok   STEP-KICK T8: a served hot-water -> space or -> Heating + DHW change is a swap with no mode written or read (a gate transport's swap)
+  ok   STEP-KICK T9: a hot-water serve 4 min 59 s before is a swap, one 5 min 0 s before (a longer fault gap) is not, and one stamped ahead of the pass is an unknowable age, no swap
+  ok   STEP-KICK record: a running space pass remembers its inlet (a draw at the run threshold runs); a stopped or unmetered one, a Heating + DHW one and one inside the settle span keep the older record
+  ok   STEP-KICK I1/I2 census: on every cell the settled write is never above today's, and outside [swap, swap + settle) it equals today's
+  ok   STEP-KICK end to end: _arbitrate remembers the running space pass's 29 degC over a later stopped pass's 40, marks the swap, writes what a 29 degC return writes and records that floor on the pass; null control, no hot-water serve before the pass writes the ceiling and records the 54 degC floor
+  ok   STEP-KICK swap log: passes at 0-4 min of the settle span and the first past it (5 min) are logged, none later, the first with the settled write, floor and remembered inlet; a pass past twice the span is no tail; the log keeps the last 32 swaps of six rows; null controls, no swap and a return target log none
+  ok   STEP-KICK T6b: through _arbitrate, a system-identification step and a return target on the swap pass record the unsettled floor they record with no swap; null control, a plain flow target records the settled floor below it
+
+-- R11-SEAM-learners: the one freeze predicate
+  ok   each shared freeze reason refuses exactly its kinds, and the reasons rank in today's order (external heat, signals, defrost, unusable key, ventilation, boost, tail), then away and away recovery; an unusable key the ask does not name refuses nothing
+  ok   each additive reason refuses only its own kinds; a clean interval refuses nothing, and a defrosting interval still reaches the delivered-ratio ask (#944)
+  ok   away holds the internal-gains fold; at home the same interval folds (D7-s2-01)
+  ok   on a real coordinator away refuses the occupancy and comfort asks and not a room-air or plant one, and the recovery refuses the comfort ask alone (the curve tracker's own test, moved into the predicate)
+  ok   the quiet-comfort record asks the occupancy kind: away refuses it, home does not
+  ok   away holds the tank's usage hours and draw booking, and returns the reason; the same fall at home moves both (D7-s2-01)
+  ok   away leaves the tank's standby cooling learning (a plant sample); external heat, a shared reason, holds it
+  ok   the gains step's expectation is zero at the genuine gain: a zero residual leaves a learned hour where it is, with no pull back to the configured constant (D2-s3-11); null control, a nonzero residual moves it
+
+-- R11-SEAM-learners: the unplanned-charge evidence
+  ok   an unobserved, plan-space-only cycle whose tank rose past the band folds no flow-curve bias (its supply is the tank's charge temperature); null controls: no rise folds, a planned hot-water share under the curve share folds (the plan put hot water in it), an observed space cycle folds
+  ok   the measured-COP fold refuses an unplanned charge as frozen; no rise, or a planned hot-water share, is not frozen (null controls)
+  ok   the energy totals book an unplanned charge as hot water, read on the settled interval's own split (the next interval's hot-water ask does not decide it); null controls: no rise books space, a planned share books by the plan (review item c4e1a3b2)
+  ok   an unplanned charge is a rise past the band, not at it: a rise equal to UNPLANNED_CHARGE_RISE_K is no charge, a 1.5 K rise is one; a plan with no space in it (idle) is never one, whatever the tank did; no tank reading is never one (design 3.2)
+  ok   an unplanned charge during an experiment reaches its hold as the freeze and stands it down through stand_down; no rise reaches it as no freeze (null control)
+  ok   a counter span whose tank rise is spread under the band on every cycle but past it over the span is an unplanned charge at its close; a span with no rise is not (null control)
+  ok   a span closed on an unplanned charge reaches neither the house learner nor the COP fold, refuses the COP as frozen and notes the freeze once; the same span with no charge reaches both (null control)
+  ok   the draw-range window refuses an unplanned charge on the pending interval's own split (frozen=True, so no window sample and no map run commits); null controls: no rise, or a planned hot-water share, hands frozen=False
+  ok   a ceiling sample at the floor in force (learned 1.5 kW, or the configured 1.0 kW unlearned) is ceiling-frozen and reaches neither the ceiling store nor the window; a 4.0 kW ceiling sample is kept in the store (null control) (D2-s3-09, note 9b3d1e15); a floor in force of 0 kW is no running floor, so a 0 kW draw under it is not ceiling-frozen (zero-floor null arm); a draw exactly AGREE_TOLERANCE above the learned floor is still at it (the band is closed)
+  ok   the coordinator's ceiling ask freezes a draw at the floor in force and keeps a 4.0 kW draw and an unread one (null controls)
+  ok   the interval's space power is None on an unplanned charge; no rise, or a planned hot-water share, gives the commanded space draw (null controls)
+  ok   the coordinator's own cycle read hands the tank sensor to the meter: a rise past the band over an unobserved, plan-space-only cycle leaves the interval no space power; the same cycles with the tank flat give the commanded space draw (null control)
+  ok   a stale first tank read is no evidence: the meter's tank span opens on None and the interval keeps its commanded space draw; the fresh rise and fresh flat arms above are its controls (review of 3d8679b765)
+  ok   a cycle heated the house alone only by its attribution: an unplanned charge did not, nor a planned hot-water share, an idle plan, no split, or an observed hot-water dwell the plan called space; null controls: no rise, and an observed space dwell whatever the tank did
+  ok   the room history counts a cycle as space heating on the settled interval's own split through the meter: an unplanned charge is not, a settled hot-water interval is not though the next plan asks space; null controls: no rise counts, and a settled space interval counts though the next plan asks hot water (review of fab2d371ed, class E3)
+  ok   an unplanned charge pauses the house and lower-floor learners as frozen on it, the reason each records; the same cycle with no rise records nothing (null control), and neither arm closes an interval
+  ok   a 60-minute charge whose start dip reaches a heated sample books no draw (the interval ending on it is charge-open: no unheated rise ever takes the dip back) (D2-s3-08); null control, the same 4 K fall with no charge flag books it
+  ok   an unheated fall over an interval outside the sample window (30 s, or past DHW_COOLING_MAX_SAMPLE_HOURS) teaches neither a draw nor the usage hours; null control, the same 4 K fall over 10 minutes teaches both
+  ok   the defrost inference folds no ratio once the probe reads the ask ignored; pending folds it (null control), and so does a defrosting interval, the derate's own evidence (#944, note 9b3d1e16)
+
+-- #3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the why-now row and the narrative
+  ok   R11-OUTSIDE-ROOMS-3B: a heating step within 0.15 K of the lifted floor but above the floor less the lift is room_floor (19.95 and 20.0 against 20.15 and 19.65); one within 0.15 K of both stays comfort_floor (19.6), one above both keeps today's label; null control, no lift labels steps 0-2 comfort_floor
+  ok   R11-OUTSIDE-ROOMS-3B: the last step is judged on the trajectory's last temperature and a step exactly at the floor less the lift plus 0.15 K is not the lift's; null control, step 1 (19.95) is room_floor
+  ok   R11-OUTSIDE-ROOMS-3B: with a trajectory as long as the steps the last step reads its last temperature (20.1: room_floor); null control, step 1 reads 19.6 and stays comfort_floor
+  ok   R11-OUTSIDE-ROOMS-3B: the narrative groups room_floor apart and its kWh plus comfort_floor's equals the unsplit run's comfort_floor (1.5 kWh = 0.5 + 1.0), one sentence per language naming the room lift; null control, the unsplit run has no room_floor group
+  ok   R11-OUTSIDE-ROOMS-3B: with a lift the drivers carry a room_lift row after comfort_floor, its push the lift over the half band (0.5 / 1.5 on steps 1-3), and comfort plus room_lift equals today's comfort push where nothing clips; null control, step 0 (no lift) has a zero room_lift push and today's comfort push
+  ok   R11-OUTSIDE-ROOMS-3B: a 3 K lift under a 0.5 K half band reads a room_lift push of 1 (clipped), the comfort push against the unlifted floor 1 (clipped); null control, the lift is 6 half bands unclipped
+  ok   R11-OUTSIDE-ROOMS-3B null control: room_lifts None gives the five pre-3B codes and the room_lift row is absent; a zero lift array gives the same five weights byte-equal and a 0.0 room_lift; floor_limits with a zero or absent held lift, or a 0.5 K lift the band clips to zero at every step, hands back the base and no room lifts
+  ok   R11-OUTSIDE-ROOMS-3B: floor_limits' margins are the P2 solve's array and its room lifts the margins less the base, and a what-if's room lifts equal the baseline's after the readings change; null control, the lift is 0.2 K (the 0.5 K day band less the 0.3 K base) once the ramp from 0 has caught up
+  ok   R11-OUTSIDE-ROOMS-3B: the solve's room lifts are the held floor less the floor without the lift (0.5 on the open band), 0 where the mold floor (22.0) or the ceiling clip (19 + 4.1 and 19 + 3.6 both past 22.5) covers the lift, and None without the input; the held floor is clipped to the ceiling less 0.5 (22.5) and raised to the mold floor, and with no adjustment at all is the configured band unclipped (22.8 under 23.0); null control, the held floor is the same array with and without room_lifts, and a zero margin clips the 22.8 floor to 22.5
+  ok   R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null control, margins carrying the whole lift attribute 0.5
+  ok   R11-OUTSIDE-ROOMS-3B: a margin series shorter than the horizon raises only its own steps, and a negative margin raises nothing (0.3 then 0; 0 then 0.3); null control, the same margins at full length raise both
+
+-- R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix
+  ok   each binary sensor suffix the card derives an id from is the slug of its sensor class's en.json name (_external_heat_source, _input_problem); null control, the suffix with its last letter dropped does not match
+  ok   a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)
+  ok   every declaration in store.DOMAINS that declares a number (a real, an int, a choice of numbers) loads a stored true as absent and in_domain refuses it; every other declaration keeps it; a numeric choice's member loads as stored; the census placed every declaration and drove each numeric kind
+  ok   a stored energy-totals start that is empty or not text is no start; an ISO day is (D3-g03)
+  ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
+
+ALL 6488 FEATURE CHECKS PASSED

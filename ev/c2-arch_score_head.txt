@@ -1,0 +1,6 @@
+
+=== architecture score on today's tree (R9-EG-A1) ===
+  ok   every score metric and tripwire measures on today's tree
+  ok   a tree against itself reads NULL
+  ok   a tree against itself reports no metric moved
+  ok   the metrics and tests/structure.py key on the same coordinator class

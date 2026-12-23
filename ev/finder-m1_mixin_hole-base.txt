@@ -1,0 +1,10 @@
+RESULT arm=baseline class_excess_loc=16375 coordinator_attrs=132 coordinator_multiassigned_attrs=99 dead_methods=0 module_excess_loc=21519 seam_cut_total=416
+RESULT arm=plain class_excess_loc=16443(+68) coordinator_attrs=134(+2) coordinator_multiassigned_attrs=101(+2) dead_methods=0(+0) module_excess_loc=21587(+68) seam_cut_total=416(+0)
+ARCH arm=plain moved={'coord_footprint': (2515, 2572), 'coordinator_multiassigned_attrs': (99, 101)} gate=FAIL (dS -0.0609 WORSENS; unexplained: coord_footprint 2515->2572; coordinator_multiassigned_attrs 99->101. Add a '## Architecture score' section with one line 
+RESULT arm=mixin_same class_excess_loc=16377(+2) coordinator_attrs=132(+0) coordinator_multiassigned_attrs=99(+0) dead_methods=0(+0) module_excess_loc=21591(+72) seam_cut_total=416(+0)
+ARCH arm=mixin_same moved={'coord_footprint': (2515, 2572), 'coordinator_multiassigned_attrs': (99, 101)} gate=FAIL (dS -0.0609 WORSENS; unexplained: coord_footprint 2515->2572; coordinator_multiassigned_attrs 99->101. Add a '## Architecture score' section with one line 
+RESULT arm=mixin_module class_excess_loc=16377(+2) coordinator_attrs=132(+0) coordinator_multiassigned_attrs=99(+0) dead_methods=0(+0) module_excess_loc=21524(+5) seam_cut_total=416(+0)
+ARCH arm=mixin_module moved={} gate=PASS (dS +0.0000 NULL, no gate metric rose)
+RESULT optimizer arm=plain class_excess_loc=16441(+66) module_excess_loc=21585(+66)
+RESULT optimizer arm=mixin_module class_excess_loc=16375(+0) module_excess_loc=21522(+3)
+exit=0

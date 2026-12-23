@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/bbd0861f-ac01-5dc0-9f33-de580965ab32/scratchpad/combo/tests/features.py", line 17, in <module>
+    from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/bbd0861f-ac01-5dc0-9f33-de580965ab32/scratchpad/combo/tests/harness.py", line 31, in <module>
+    from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'

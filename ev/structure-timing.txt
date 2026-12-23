@@ -1,0 +1,6 @@
+base rc=0 wall=28.941000335
+head rc=0 wall=41.812087259
+quiet base 27.401812761
+quiet head 37.449995068
+quiet base 27.895946347
+quiet head 37.723067824
