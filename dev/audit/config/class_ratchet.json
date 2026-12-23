@@ -729,6 +729,202 @@
       "kept-unread"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-call"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-call-not-literal"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-call-positional"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-call-sync"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-call-getattr"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-handed-on"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-handed-to-spawner"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-handed-unused"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-handed-starred"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "service-handed-surplus"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "task-class"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "task-class-import"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "task-class-alias"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "tuple-alias-twice"
+     ],
+     "expect": 2
+    },
+    {
+     "args": [
+      "--perturb",
+      "other-receiver"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "other-key"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "other-key-popped"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "key-unknown"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "container-cancelled"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "one-of-many"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "await-mentions-task"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "await-timeout"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "cancel-through-call"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "taken-in-tuple"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "shadowed-registry"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "entry-from-call"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "entry-alias-no-hass"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "attribute-of-an-item"
+     ],
+     "base": "null"
     }
    ],
    "refuse": [
@@ -748,7 +944,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 8
+   "count": 9
   },
   "P1": {
    "issue": 3757,
