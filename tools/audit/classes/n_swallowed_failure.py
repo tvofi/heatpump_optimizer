@@ -28,6 +28,7 @@ import collections
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -92,15 +93,16 @@ async def h(store):
     except Exception as err:
         return _fail(store)
 def reads(owner):
-    return owner._fail(_fail=1)
+    return owner._fail
 '''
 # Handlers that end in a call that can return, one helper per way to get there: a raise under a
 # condition, either branch of two, a return before the raise, a raise caught inside, a suppressing `with`,
 # a loop left early, a generator, a wrapped function, a coroutine never awaited, a recursion with no
 # raise of its own, a name bound again later, a name bound locally, a function this module does not
-# define, a generator by a nested default; a name bound by a `global` in a method or a nested function,
-# by a match capture in the module or in the caller, by a string, by a class around the handler, or
-# mangled in one. And one handler that can go on with its loop before it reaches the call.
+# define, a generator by a nested default. A name bound by a `global` in a method or a nested function,
+# by a match capture in the module or in the caller, by an import, by a string, a keyword, executed text
+# or bytes, by a store to the module's attribute, by a class around the handler, or mangled in one, from
+# either side. And one handler that can go on with its loop before it reaches the call.
 RETURNING_SRC = '''
 import contextlib
 import logging
@@ -174,6 +176,18 @@ def in_nested_class(err):
     raise err
 def __mangled(err):
     raise err
+def _Mangles__stored(err):
+    raise err
+def by_import(err):
+    raise err
+def by_keyword(err):
+    raise err
+def by_text(err):
+    raise err
+def by_bytes(err):
+    raise err
+def by_attribute(err):
+    raise err
 def _Mangles__mangled(err):
     return err
 class Rebinds:
@@ -189,6 +203,11 @@ match print:
     case by_match:
         pass
 globals()["by_string"] = print
+from elsewhere import other as by_import
+globals().update(by_keyword=print)
+exec("by_text = print")
+exec(b"by_bytes = print")
+sys.modules[__name__].by_attribute = print
 def captures(store, handler):
     match handler:
         case by_capture:
@@ -217,6 +236,9 @@ class Mangles:
             store.save()
         except Exception as err:
             __mangled(err)
+    def store(self):
+        global __stored
+        __stored = print
 async def goes_on(stores):
     for store in stores:
         try:
@@ -233,7 +255,8 @@ async def use_{name}(store{", _raises=print" if name == "_raises" else ""}):
         {name}(err)
 ''' for name in ("maybe", "half", "other_half", "early", "caught", "suppressed", "looped", "generated", "wrapped", "unawaited",
                  "again", "rebound", "_raises", "imported_fail", "by_default", "by_method", "by_nested",
-                 "by_match", "by_string"))
+                 "by_match", "by_import", "by_string", "by_keyword", "by_text", "by_bytes", "by_attribute",
+                 "_Mangles__stored"))
 # A star import can bind any name of the module, so no call in it is resolved: the null's four count.
 STAR_SRC = NULL_SRC + "from elsewhere import *\n"
 FIXTURES = {"--null": NULL_SRC, "--returning": RETURNING_SRC, "--star": STAR_SRC}
@@ -348,25 +371,29 @@ def cannot_end(body, defs, seen=frozenset()):
 
 
 def mentions(tree):
-    """How often the module names each identifier in any way but a plain read, an attribute or a call's
-    keyword. Every text field of every other node is counted, whatever the node is, so a binding form
-    unknown here counts too, and so does a string that spells the name."""
+    """How often the module spells each name in any way but a plain read or an attribute read. Every word
+    of every text field of every other node is counted, whatever the node is: a binding form unknown here,
+    a call's keyword and a word inside a string (a source text, a docstring) all count."""
     out = collections.Counter()
     for n in ast.walk(tree):
-        if isinstance(n, (ast.Attribute, ast.keyword)) or isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+        if isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load):
             continue
-        out.update(v.split(".")[0] for _field, v in ast.iter_fields(n) if isinstance(v, str))
+        for _field, v in ast.iter_fields(n):
+            v = v.decode("latin-1") if isinstance(v, bytes) else v
+            out.update(re.findall(r"\w+", v) if isinstance(v, str) else ())
     return out
 
 
 def module_functions(tree):
     """name -> def, for the module's own functions whose def is the only mention of the name in any
-    scope. None in a module with a star import, and none whose name a class body would mangle.
-    A rebinding from another module, or under a name computed at run time, is not visible here."""
+    scope. None in a module with a star import, and none whose name holds `__`: a class body can turn
+    `__f` into `_K__f`, so either spelling can stand for the other.
+    Not visible here: a rebinding from another module, and one that never spells the name in this one."""
     named = mentions(tree)
+    star = any(isinstance(n, ast.alias) and n.name == "*" for n in ast.walk(tree))
     return {n.name: n for n in tree.body
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and named[n.name] == 1
-            and "*" not in named and not n.name.startswith("__")}
+            and not star and "__" not in n.name}
 
 
 def _rank_keys(ids_funcs):
