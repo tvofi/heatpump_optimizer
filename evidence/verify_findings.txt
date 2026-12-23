@@ -1,0 +1,12 @@
+tree rc 0 ['RESULT seams=17'] 
+listed _async_load_*: ['_async_load_accuracy', '_async_load_energy_totals', '_async_load_ledger', '_async_load_manual_plan', '_async_load_snapshots', '_async_load_thermal_learning']
+8076:     async def _async_load_price_model(self) -> None:
+8077:         """Restore the learned diurnal price shape."""
+8078:         stored = await load_mapping(self._price_model_store, "price model")
+8079:         if stored is None:
+8080:             return
+8081:         self._price_learner.restore(stored)
+def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
+    return QuarantiningStore(hass, DEBUG_STORE_VERSION, f"{DOMAIN}_{entry_id}_debug")
+built-per-call rc 0 ['RESULT seams=1'] 
+same, plus an attribute nothing reads rc 0 ['RESULT seams=0'] 
