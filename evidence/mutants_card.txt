@@ -1,3 +1,0 @@
-  FAIL  a tank toggle names no layout, so the stored one is kept
- 1 CARD CHECK(S) FAILED
-

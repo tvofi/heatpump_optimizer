@@ -1,2 +1,0 @@
-Architecture score: dS +0.1699 IMPROVES
-  literal_clone_copies 107 -> 95  +0.1699
