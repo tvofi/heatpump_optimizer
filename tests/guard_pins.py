@@ -1803,8 +1803,9 @@ def _mts_pin_kernels():
     band = tariff_mod._PEAK_TIE_BAND
     return (np.allclose(logistic, [1.0 / (1.0 + math.exp(60.0)), 0.5, 1.0], rtol=1e-12, atol=0.0)
             and tariff_mod._rows_with_positive(np.array([[0.0, 0.0], [0.0, 1.0], [-1.0, 0.0]])).tolist() == [1]
-            and np.allclose(tariff_mod._tie_blend(np.array([0.0, 0.5, 0.75, 1.0, 3.0]) * band),
-                            [1.0, 1.0, 0.5, 0.0, 0.0], atol=1e-12))
+            and all(np.allclose(got, [1.0, 1.0, 0.5, 0.0, 0.0], atol=1e-12) for got in (
+                [tariff_mod._tie_blend(f * band) for f in (0.0, 0.5, 0.75, 1.0, 3.0)],
+                tariff_mod._tie_blend(np.array([0.0, 0.5, 0.75, 1.0, 3.0]) * band, np.maximum, np.minimum))))
 
 
 def _mts_pin_window_thresholds():

@@ -780,16 +780,17 @@ def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
     return np.flatnonzero(np.any(matrix > 0, axis=1))
 
 
-def _tie_blend(gap: Any) -> Any:
+def _tie_blend(gap: Any, largest: Callable[..., Any] = max, smallest: Callable[..., Any] = min) -> Any:
     """C^1 smoothstep weight in [0, 1] across ``[_PEAK_TIE_BAND / 2, _PEAK_TIE_BAND]`` (#4659).
 
     0.0 at or above ``_PEAK_TIE_BAND`` (exact top-k untouched), 1.0 at or below
     half the band (pure smooth top-k, keeping a 1e-4 kW downward FD probe on a
-    bound-pinned tie inside the smooth arm).
+    bound-pinned tie inside the smooth arm). A row of gaps passes numpy's
+    ``maximum`` and ``minimum``; one gap keeps the builtins, since the solver's
+    scalar objective calls this once per day.
     """
     half = 0.5 * _PEAK_TIE_BAND
-    # Two ufuncs, not np.clip: the scalar twin calls this once per day per solve step.
-    t = np.minimum(np.maximum((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
+    t = smallest(largest((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
     return t * t * (3.0 - 2.0 * t)
 
 
@@ -1025,7 +1026,7 @@ def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
         return exact
     gap = peak - s[:, -k - 1]
     out = exact.copy()
-    weight = _tie_blend(gap)
+    weight = _tie_blend(gap, np.maximum, np.minimum)
     need = np.flatnonzero(weight)
     if need.size:
         w = weight[need]
@@ -1046,7 +1047,7 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     exact = peak if k == 1 else float(np.sum(s[-k:]))
     if s.size <= k:
         return exact
-    w = float(_tie_blend(peak - float(s[-k - 1])))
+    w = _tie_blend(peak - float(s[-k - 1]))
     if w:
         return (1.0 - w) * exact + w * _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
     return exact
