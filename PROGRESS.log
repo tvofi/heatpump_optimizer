@@ -31,3 +31,5 @@
 1798031540 HB alive
 1798031626 CKPT merged new main, 44 of 44 sites pinned, final gate running; step 2: stress.py is red on its CPU budget on this box at main too snapshot 664df7c7b86e
 1798032145 HB alive
+1798032788 HB alive
+1798032789 CKPT NOTE: main 3938f8d7d1 is itself red in class_ratchet.py (N-swallowed-failure 56 above 54), no seam from this branch snapshot a3020ee53176
