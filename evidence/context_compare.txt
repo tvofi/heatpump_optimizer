@@ -1,0 +1,20 @@
+===== 4808 files 203 identical with 3 lines of context 199
+--- custom_components/heatpump_optimizer/debugger.py
+    -@@ from .accuracy import AccuracyTracker
+    - from .const import (
+    +@@ from .const import (
+    +     finite_float,
+    - from .store import (
+    -     DOMAINS,
+    -     QuarantiningStore,
+    + 
+    + if TYPE_CHECKING:
+    +     from .coordinator import HeatPumpOptimizerConfigEntry
+--- custom_components/heatpump_optimizer/notifier.py
+    - from typing import Any, NamedTuple
+    + from typing import TYPE_CHECKING, Any, NamedTuple
+--- tests/manual_plan.py
+    -@@ def test_reads_publish_before_slow_solve(R: Results) -> None:
+    - 
+    +@@ def test_notify_blueprint_once_per_override(R: Results) -> None:
+    +     )

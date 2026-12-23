@@ -1,1 +1,134 @@
-9e37c828db7d75b082ff2140466485b48b840c1c
+cfd6c77fc547bbcf96dfb4e1c96b83611880307f
+
+Second reviewer's re-run at the head above. main = 0c3dbf01df, base = 1cae42546b
+
+## patch
+===== 4808 base a1e6856484 files 203 203 only-old [] only-new []
+--- tests/structure_budgets.json
+    -- "class_excess_loc": 16375,
+    -+ "class_excess_loc": 16374,
+    -- "max_class_loc": 7428,
+    -+ "max_class_loc": 7425,
+    -- "module_excess_loc": 21519,
+    -+ "module_excess_loc": 21510,
+    +- "class_excess_loc": 16363,
+    ++ "class_excess_loc": 16362,
+    +- "max_class_loc": 7425,
+    ++ "max_class_loc": 7422,
+    +- "module_excess_loc": 21513,
+    ++ "module_excess_loc": 21504,
+    +- "recorded_at": "241d4b36b1f5226c8b6927e47252ba45f3f5770a",
+    ++ "recorded_at": "733cc7fc7f6ee61ccf4d2f47ebb90d5a63e72ae0",
+
+## context
+===== 4808 files 203 identical with 3 lines of context 199
+--- custom_components/heatpump_optimizer/debugger.py
+    -@@ from .accuracy import AccuracyTracker
+    - from .const import (
+    +@@ from .const import (
+    +     finite_float,
+    - from .store import (
+    -     DOMAINS,
+    -     QuarantiningStore,
+    + 
+    + if TYPE_CHECKING:
+    +     from .coordinator import HeatPumpOptimizerConfigEntry
+--- custom_components/heatpump_optimizer/notifier.py
+    - from typing import Any, NamedTuple
+    + from typing import TYPE_CHECKING, Any, NamedTuple
+--- tests/manual_plan.py
+    -@@ def test_reads_publish_before_slow_solve(R: Results) -> None:
+    - 
+    +@@ def test_notify_blueprint_once_per_override(R: Results) -> None:
+    +     )
+
+## probe
+## base (main tree)
+FAIL notifier spring -30 min alert=True want=False
+ok   notifier spring +0 min alert=True want=True
+FAIL debugger autumn fold gap=['0'] want ['0', '14']
+FAIL debugger replay_window over spring: 6 days, 23:00:00 want 7 days, 0:00:00
+## head
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: notifier wall clock
+FAIL notifier spring -30 min alert=True want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: debugger wall-clock order
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+FAIL debugger autumn fold gap=['0'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+## mutant: debugger import conflict resolved to the other side
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "custom_components/heatpump_optimizer/debugger.py", line 350, in trace_add
+    if at is not None and utc_instant(minute) <= utc_instant(at):
+                          ^^^^^^^^^^^
+NameError: name 'utc_instant' is not defined
+## null control: a comment
+ok   notifier spring -30 min alert=False want=False
+ok   notifier spring +0 min alert=True want=True
+ok   debugger autumn fold gap=['0', '14'] want ['0', '14']
+ok   debugger replay_window over spring: 7 days, 0:00:00 want 7 days, 0:00:00
+
+## claims
+claims hygiene: origin/main ok
+
+## freeze
+FEATURES FREEZE: HOLDS (0 refusal(s))
+
+## structure (head)
+RESULT class_excess_loc=16362 count
+RESULT max_class_loc=7422 count
+RESULT module_excess_loc=21504 count
+RESULT seam_cut_total=412 count
+STRUCTURE RATCHET PASSED
+
+## P1 enumerator (head)
+RESULT num-flag seams=0 flagged=0
+RESULT bool-number seams=45 flagged=25
+RESULT dyn-timedelta seams=3 flagged=3
+RESULT opt-float seams=5 flagged=1
+RESULT window seams=5 flagged=3
+RESULT feed-instant seams=10 flagged=7
+RESULT store-leaf seams=1 flagged=0
+RESULT judged_sites_listed=3 of 7
+RESULT judged_sites_flagged=1 of 7 (D1-s2-06)
+RESULT seams_total=69
+RESULT seams_flagged=39
+
+## dst-head
+ALL 161 DST / QUARTER-GRID CHECKS PASSED
+
+## guard_pins
+ALL 635 GUARD PIN CHECKS PASSED
+
+## manual_plan
+ALL 162 manual plan checks PASSED
+
+## wood
+ALL 32 wood-advisor checks PASSED
+
+## cycle
+ALL 25 checks PASSED
+
+## N-swallowed-failure, by tree
+base: RESULT seams_not_carried_not_narrow_parse=56
+head: RESULT seams_not_carried_not_narrow_parse=56
+main: RESULT seams_not_carried_not_narrow_parse=54
+main+head: RESULT seams_not_carried_not_narrow_parse=54
+
+## class_ratchet on main+head
+RESULT classes=18 controls_run=15 void=2 failed=0
+rc=0
+
+## structure on main+head
+STRUCTURE RATCHET PASSED
+
+## CI fast (3.14, 4/4), run 51323092554
+  [12:16:51] FAILED python3 tests/class_ratchet.py (73s)
+FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=56 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one

@@ -1,0 +1,6 @@
+FEATURES FREEZE: HOLDS (0 refusal(s))
+RESULT store-leaf seams=1 flagged=0
+RESULT judged_sites_listed=3 of 7
+RESULT judged_sites_flagged=1 of 7 (D1-s2-06)
+RESULT seams_total=69
+RESULT seams_flagged=39
