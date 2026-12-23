@@ -1,0 +1,27 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:_outage_reading GUARD_OFF 183cfb86": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if last is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:replay_window CLAMP_DROP 7aac6424": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    end = now if started_at is None else min(now, utc_shift(started_at, COLLECT_SPAN), key=utc_instant)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`end = now if started_at is None else (now)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/drift.py:comparable_ts GUARD_OFF ddd28699": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if ts is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:_parse_dt GUARD_OFF c8dae14f": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if parsed is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_step.py:covering_index GUARD_OFF 6908e8e2": {
+    "killed_by": "tests/features.py",
+    "old": "    if isinstance(now, datetime):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}

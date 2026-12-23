@@ -1,0 +1,60 @@
+  tests/optimality.py: baseline and null control deferred until a mutant run of it is red
+  tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+  tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+  tests/structure.py: baseline and null control deferred until a mutant run of it is red
+  tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+  tests/validate.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  baseline tests/env_drift.py: rc=0 failed=0 484s
+  null control custom_components/heatpump_optimizer/accuracy.py:66 NULL_COMMENT survived every driver
+  baseline tests/typing_ruler.py: rc=0 failed=0 34s
+  null control custom_components/heatpump_optimizer/accuracy.py:66 NULL_COMMENT survived tests/typing_ruler.py
+  baseline tests/debug_collect.py: rc=0 failed=0 2s
+  null control custom_components/heatpump_optimizer/accuracy.py:66 NULL_COMMENT survived tests/debug_collect.py
+  baseline tests/manual_plan.py: rc=0 failed=0 10s
+  null control custom_components/heatpump_optimizer/accuracy.py:66 NULL_COMMENT survived tests/manual_plan.py
+  baseline tests/features.py: rc=0 failed=0 1293s
+  null control custom_components/heatpump_optimizer/accuracy.py:66 NULL_COMMENT survived tests/features.py
+  REACH SKIP: 2 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/assistant.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/backtest.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/class_ratchet.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/config_flow_steps.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/edge.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_actuation.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_cycle.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_dhw.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_inputs.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_model.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_surface.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/open_meteo.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/optimality.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/structure.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/validate.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/stress.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  NOT RUN custom_components/heatpump_optimizer/supply_hold.py:319 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/wood_fuel.py:269 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  pinned   custom_components/heatpump_optimizer/coordinator.py:894 GUARD_OFF -- killed by tests/typing_ruler.py
+  pinned   custom_components/heatpump_optimizer/debugger.py:584 CLAMP_DROP -- killed by tests/debug_collect.py
+  pinned   custom_components/heatpump_optimizer/drift.py:68 GUARD_OFF -- killed by tests/typing_ruler.py
+  pinned   custom_components/heatpump_optimizer/manual_plan.py:103 GUARD_OFF -- killed by tests/manual_plan.py
+  pinned   custom_components/heatpump_optimizer/plan_step.py:71 GUARD_OFF -- killed by tests/features.py
+  UNPINNED custom_components/heatpump_optimizer/supply_hold.py:319 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:269 RETURN_DEL -- skip-budget
+
+PIN KILLED: 5 pinned, 2 left unpinned (0 survived, 2 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- no survivor: a later run drives the rest
