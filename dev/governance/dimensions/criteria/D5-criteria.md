@@ -4,7 +4,6 @@ The owner's brief is quoted in `D5.md`. Claims in docs are D6's (`D6.md`).
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);
 binding as the owner's words until the owner rewrites them.
-A finding names the statement it fails.
 
 Comment units: what `python3 tools/audit/text_ledger.py units --dim D5`
 lists for the seat's cells.
