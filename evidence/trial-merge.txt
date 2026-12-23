@@ -1,0 +1,11 @@
+trial merge:
+tree c76bb1dfa870 = main 6f519017 + 84c8c3bf
+field_coverage --only hooks rc 0 58s | FIELD COVERAGE ok
+field_coverage --only ruleset rc 0 6s | FIELD COVERAGE ok
+field_coverage --only budgets rc 0 0s | FIELD COVERAGE ok
+field_coverage --only approvals rc 0 1s | FIELD COVERAGE ok
+field_coverage --only replay_cuts rc 0 1s | FIELD COVERAGE ok
+field_coverage --only registry rc 0 32s | FIELD COVERAGE ok
+policy_lint rc 0 279s | FIXTURE ok: 97 error(s) hold 284 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+policy_lint --hooks rc 0 35s | HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+tests/structure.py rc 0 178s | STRUCTURE RATCHET PASSED
