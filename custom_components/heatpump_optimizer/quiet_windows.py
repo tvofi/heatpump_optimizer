@@ -117,6 +117,7 @@ class QuietCompose:
     off_steps: np.ndarray | None
     actions: np.ndarray | None
     silent_dropped: bool
+    cap_reasons: np.ndarray | None = None
 
 
 def step_actions(
@@ -470,6 +471,27 @@ def silent_cap_kw(
     return max(fraction, CAPACITY_FLOOR_FRACTION) * float(p_max)
 
 
+def tighten_caps(
+    caps: np.ndarray | None,
+    reasons: np.ndarray | None,
+    other: np.ndarray | None,
+    reason: str,
+) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """Tighten ``caps`` by ``other`` (elementwise min), tracking binding ``reason``.
+
+    Ties keep the earlier source so a fuse cap stays credited when another cap
+    matches it.
+    """
+    from .payload import REASON_IDLE_FUSE
+
+    if other is None:
+        return caps, reasons
+    if caps is None:
+        return other, np.full(len(other), reason, dtype=object)
+    prev = np.full(len(caps), REASON_IDLE_FUSE, dtype=object) if reasons is None else reasons
+    return np.minimum(caps, other), np.where(other < caps, reason, prev)
+
+
 def compose(
     caps_extra: np.ndarray | None,
     config: Mapping[str, Any],
@@ -481,6 +503,7 @@ def compose(
     *,
     optimizer_active: bool = True,
     reader: InputReader | None = None,
+    cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The caller's ceiling tightened by the configured quiet windows.
 
@@ -492,15 +515,17 @@ def compose(
     nothing: the caller's array comes back as the same object, which is
     the null control an install that sets nothing depends on.
     """
+    from .payload import REASON_IDLE_SILENT_MODE
+
     silent_spec = config.get(CONF_QUIET_SILENT_WINDOWS)
     off_spec = config.get(CONF_QUIET_OFF_WINDOWS)
     if not silent_spec and not off_spec:
-        return QuietCompose(caps_extra, None, None, False)
+        return QuietCompose(caps_extra, None, None, False, cap_reasons)
     if not optimizer_active:
         # D2 (tvofi, 2026-09-30): quiet windows write nothing and plan
         # nothing while the optimizer is off; the pump stays where it was
         # left. The rows are still configured, hence the dropped marker.
-        return QuietCompose(caps_extra, None, None, bool(silent_spec))
+        return QuietCompose(caps_extra, None, None, bool(silent_spec), cap_reasons)
     planned, silent_dropped = _silent_plan_spec(
         config, get_state, start_time, silent_spec
     )
@@ -508,21 +533,22 @@ def compose(
         start_time, n_steps, dt_hours, planned, off_spec,
     )
     if actions is None:
-        return QuietCompose(caps_extra, None, None, silent_dropped)
+        return QuietCompose(caps_extra, None, None, silent_dropped, cap_reasons)
     off_steps = actions == ACTION_OFF
-    caps = caps_extra
+    caps, reasons = caps_extra, cap_reasons
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
         if cap is not None and cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
-            caps = own if caps_extra is None else np.minimum(caps_extra, own)
+            caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
     return QuietCompose(
         caps,
         off_steps if bool(np.any(off_steps)) else None,
         actions,
         silent_dropped,
+        reasons,
     )
 
 
@@ -537,6 +563,7 @@ def compose_with_silent(
     *,
     optimizer_active: bool = True,
     reader: InputReader | None = None,
+    cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The pump's silent-mode schedule, then the user's quiet windows.
 
@@ -546,13 +573,17 @@ def compose_with_silent(
     can be held. Hass state is read here, on the loop (#1067, #1910).
     """
     from . import silent_mode
+    from .payload import REASON_IDLE_SILENT_MODE
 
-    caps = silent_mode.compose(
-        caps_extra, config, start_time, n_steps, dt_hours, p_max,
+    silent = silent_mode.compose(
+        None, config, start_time, n_steps, dt_hours, p_max,
+    )
+    caps, reasons = tighten_caps(
+        caps_extra, cap_reasons, silent, REASON_IDLE_SILENT_MODE,
     )
     return compose(
         caps, config, get_state, start_time, n_steps, dt_hours, p_max,
-        optimizer_active=optimizer_active, reader=reader,
+        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader,
     )
 
 

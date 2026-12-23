@@ -719,8 +719,9 @@ const dumpOf = (result) => {
 };
 
 // --- the two sides ---------------------------------------------------------
+const MAX_BUFFER = 64 << 20;
 function git(...a) {
-  return execFileSync("git", a, { cwd: repo, encoding: "utf8" });
+  return execFileSync("git", a, { cwd: repo, encoding: "utf8", maxBuffer: MAX_BUFFER });
 }
 function rev(r) {
   try {
@@ -735,8 +736,9 @@ function showAt(sha, file) {
   try {
     // heatpump-optimizer-card.js passed Node's 1 MiB execFileSync default at v11.0.0.
     return execFileSync("git", ["show", `${sha}:${file}`],
-      { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+      { cwd: repo, encoding: "utf8", maxBuffer: MAX_BUFFER, stdio: ["ignore", "pipe", "ignore"] });
   } catch (e) {
+    if (e && e.code === "ENOBUFS") throw e;
     return null;
   }
 }
@@ -883,7 +885,7 @@ function diffText(a, b, name) {
     fs.writeFileSync(fa, a);
     fs.writeFileSync(fb, b);
     try {
-      execFileSync("diff", ["-u", fa, fb], { encoding: "utf8" });
+      execFileSync("diff", ["-u", fa, fb], { encoding: "utf8", maxBuffer: MAX_BUFFER });
       return "";
     } catch (e) {
       const text = e.stdout || "";

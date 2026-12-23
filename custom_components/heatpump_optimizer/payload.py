@@ -82,6 +82,8 @@ REASON_IDLE = "idle"
 #: then the price, then coasting. ``idle`` remains the fall-through.
 REASON_IDLE_OTHER = "idle_other_channel"
 REASON_IDLE_FUSE = "idle_fuse"
+REASON_IDLE_SILENT_MODE = "idle_silent_mode"
+REASON_IDLE_CAPACITY = "idle_capacity"
 REASON_IDLE_SOLAR = "idle_solar"
 REASON_IDLE_DEARER = "idle_dearer"
 REASON_IDLE_COASTING = "idle_coasting"
@@ -143,9 +145,20 @@ REASON_UNTAGGED = "untagged"
 #: settlement all read this set, so a new idle sub-code cannot be idle to one
 #: and planned to another.
 IDLE_REASONS = frozenset({
-    REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SOLAR,
-    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
+    REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SILENT_MODE,
+    REASON_IDLE_CAPACITY, REASON_IDLE_SOLAR, REASON_IDLE_DEARER,
+    REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
 })
+
+
+def mark_cap_reasons(reasons: list[str], cap_reasons: Any) -> list[str]:
+    """Replace ``REASON_IDLE_FUSE`` with the binding cap source where known."""
+    if cap_reasons is None:
+        return reasons
+    return [
+        str(cap_reasons[i]) if r == REASON_IDLE_FUSE and i < len(cap_reasons) and cap_reasons[i] else r
+        for i, r in enumerate(reasons)
+    ]
 
 #: The ledger lines a resistive element's kWh book under, one per source
 #: (#11, #2729): a declared immersion element, or one of the pump's own two
@@ -718,6 +731,7 @@ class DhwAdvisor(TypedDict, total=False):
 class ScheduleStep(TypedDict, total=False):
     time: str
     power: float
+    dhw_power: float
     setpoint: float
     price: float
     room_temp: float
