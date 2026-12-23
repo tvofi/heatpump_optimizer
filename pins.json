@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND 22d40704": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if start >= end:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if start > end:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fixed_mode_action BOOLOP c5de11bb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if self._mode != MODE_OFF and (override := self._manual_override) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._mode != MODE_OFF or (override := self._manual_override) is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:apply_fixed_pin GUARD_OFF 51dc480e": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if pins.space == PIN_OFF:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CMP_BOUND ba56d7b2": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        day = start <= hour < end",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`day = start < hour < end`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  }
+}
