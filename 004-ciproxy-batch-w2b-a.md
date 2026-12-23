@@ -87,6 +87,8 @@ done <<< "$HEADS"
 ```
 Then stop. A part that is not PASS publishes no per-head result: its own part ref is the signal the orchestrator reads.
 
+PART a ONLY: copy stress.py's line "same-host sweep CPU ... = N x over M scenario(s)" (if it prints one) and every stress FAIL line into RESULT.md, and name the baseline commit it compared against.
+
 PART=a
 
 
