@@ -5347,6 +5347,60 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("cut from dropped: a row the merge base lacks is PR-local",
                            f"FAIL {key} 190 > 150 (+40) [PR-local row" in judge()[1]))
 
+            # Stacked on a landed branch: that branch's own table settles nothing.
+            fresh("cut from landed")
+            git("checkout", "-qf", "--detach", r0)
+            table(**{key: 150})
+            cut = commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            table(**{key: 190}, recorded_at=cut)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from landed: re-recording at its tip does not carry growth",
+                           rc == 1 and f"FAIL {key} 190 > 150 (+40) [PR-local row" in out))
+            # The landed branch merged main's re-record, off its own first-parent line.
+            fresh("cut from merged main")
+            table(recorded_at=row)
+            tip = commit()
+            main_is(tip)
+            want = json.loads(g["BUDGET_FILE"].read_text())
+            git("checkout", "-qf", "--detach", r0)
+            (g["REPO_ROOT"] / "README").write_text("cut\n")
+            commit()
+            merge(tip, want)
+            cut = git("rev-parse", "HEAD")
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from merged main: main's re-record settles the row for the branch",
+                           rc == 0 and f"ok   {key} 150 <= 150\n" in out))
+
+            # The landed branch merged a main that had dropped and restored the row.
+            fresh("cut from merged restore")
+            table(recorded_at=row)
+            cut = commit()
+            table(**{key: None})
+            commit()
+            want = table(**{key: 150})
+            tip = commit()
+            main_is(tip)
+            git("checkout", "-qf", "--detach", cut)
+            (g["REPO_ROOT"] / "README").write_text("cut\n")
+            commit()
+            merge(tip, want)
+            cut = git("rev-parse", "HEAD")
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from merged restore: a restored row is not settled for the branch",
+                           rc == 0 and f"ok   {key} 150 <= 150 [landed at" in out))
+
             # A gain main made, and one the pull request made, both land green.
             moved("gains", 60)
             size("pr_side.py", 30)
