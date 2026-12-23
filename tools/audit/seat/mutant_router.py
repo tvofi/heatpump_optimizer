@@ -223,11 +223,12 @@ class Sources:
 
     def _read(self, module: str) -> tuple[list[str], list[dict]]:
         if module not in self._files:
-            path = self.root / module
             try:
-                src = path.read_text(encoding="utf-8")
-                sites = mutation_table.anchor_sites(
-                    src, list(mutation_table.candidates(path, mutation_table.LISTED, src)))
+                src = (self.root / module).read_text(encoding="utf-8")
+                # `src` is what is parsed; the path only names the sites, and the ledger's
+                # anchors are relative to the table's own root whichever checkout is read.
+                sites = mutation_table.anchor_sites(src, list(mutation_table.candidates(
+                    mutation_table.ROOT / module, mutation_table.LISTED, src)))
                 self._files[module] = (src.splitlines(), sites)
             except (OSError, UnicodeDecodeError, SyntaxError):
                 self._files[module] = ([], [])
@@ -293,8 +294,6 @@ def route(
     check_stale: bool = True,
 ) -> dict[str, Any]:
     """Deduplicate, filter, rank, and emit top-N briefs per owning module."""
-    if top < 1:
-        raise ValueError("--top must be >= 1")
     norm_changed = (
         {_norm_path(f) for f in changed_files if _norm_path(f)}
         if changed_files is not None else None
@@ -330,7 +329,7 @@ def route(
             key=lambda r: (
                 -r.risk,
                 r.since or "9999-99-99",
-                r.line if r.line is not None else 10**9,
+                r.line or 0,
                 r.kind,
                 r.key,
             ),
@@ -442,7 +441,7 @@ def _read_changed_files(path: str) -> tuple[set[str] | None, str | None]:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__, add_help=True)
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", nargs="*", help="survivors.txt, JSON, or driver log files ('-' for stdin)")
     p.add_argument("--changed-files", help="newline-delimited list of touched repo paths")
     p.add_argument("--format", choices=("md", "json"), default="md")
@@ -456,11 +455,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _run_cli(argv: list[str]) -> int:
-    parser = _build_parser()
-    try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return int(exc.code) if isinstance(exc.code, int) else 2
+    args = _build_parser().parse_args(argv)
     if args.self_test:
         return _self_test()
     if not args.inputs:
@@ -695,7 +690,7 @@ def _self_test() -> int:
         a_sites = {
             (s["line"], s["kind"]): s
             for s in mutation_table.anchor_sites(
-                alpha_src, list(mutation_table.candidates(repo / mod_a, mutation_table.LISTED, alpha_src))
+                alpha_src, list(mutation_table.candidates(ROOT / mod_a, mutation_table.LISTED, alpha_src))
             )
         }
         g_anchor = a_sites[(3, "GUARD_OFF")]["anchor"]
@@ -845,6 +840,64 @@ def _self_test() -> int:
         t("a spec-mode survivor names no site, so it is refused", routed("SURVIVED ret_hi\n")[0] == 2)
         t("every operator either producer draws has a rank",
           set(mutation_table.LISTED) | set(mutant_run.OPERATORS) <= set(KIND_RISK))
+
+        # (l) The rendered brief, whole: rank, tie-breaks, merged fields, cut text and counts.
+        long_src = "def h(v):\n    if v == " + "1" * 90 + ":\n        v = `x`\n    return v\n".replace("`", "'")
+        mod_d = "custom_components/heatpump_optimizer/delta.py"
+        (repo / mod_d).write_text(long_src, encoding="utf-8")
+        (tmp / "old.json").write_text(json.dumps({
+            g8["anchor"]: {"old": g8["old"], "owner": "debt:D3-s2", "since": "2026-12-12"},
+            a_sites[(6, "GUARD_OFF")]["anchor"]: a_sites[(6, "GUARD_OFF")]["old"]}), encoding="utf-8")
+        (tmp / "new.json").write_text(json.dumps({
+            g8["anchor"]: {"old": g8["old"], "since": "2026-12-11"}}), encoding="utf-8")
+        brief_f = tmp / "brief.txt"
+        brief_f.write_text(diff8 + f"  LIVES {mod_a}:3 GUARD_OFF\n  LIVES {mod_d}:2 GUARD_OFF\n"
+                           f"  SKIP  {mod_a}:10 RETURN_DEL  -- skip-budget\n", encoding="utf-8")
+        rc, out, _ = _capture([str(brief_f), str(tmp / "old.json"), str(tmp / "new.json"), "--repo-root", str(repo)])
+        want = f"""# Mutant Survivor Briefs (2 module(s), 5/5 survivor(s) shown)
+Counts: deduped=2, unmeasured=1
+
+## `{mod_a}` (4/4 shown)
+- [P100 guard] `{mod_a}:8` `GUARD_OFF` | owner=`debt:D3-s2` | since=2026-12-11 | `if x < LIMIT:` | mutated to `if False:`
+- [P100 guard] `{mod_a}:3` `GUARD_OFF` | `if x is None:`
+- [P100 guard] `{mod_a}:6` `GUARD_OFF` | `if x and y:`
+- [P85 boundary] `{mod_a}:8` `CMP_BOUND` | `if x < LIMIT:` | mutated to `if x <= LIMIT:`
+
+## `{mod_d}` (1/1 shown)
+- [P100 guard] `{mod_d}:2` `GUARD_OFF` | `if v == {"1" * 69}...`
+"""
+        t("the markdown brief is exactly this", rc == 0 and out == want)
+        _, out, _ = _capture([str(brief_f), str(tmp / "old.json"), "--repo-root", str(repo), "--format", "json"])
+        t("a merged survivor names each source once",
+          json.loads(out)["briefs"][0]["survivors"][0]["sources"] == [str(brief_f), str(tmp / "old.json")])
+        t("a text line holding an anchor is a survivor", routed(g8["anchor"] + "\n")[2] == [(8, "GUARD_OFF", line8)])
+        t("KIND_RISK's order", sorted(KIND_RISK, key=lambda k: -KIND_RISK[k][0]) == [
+            "LINE_REVERT", "GUARD_OFF", "EXCEPT_OFF", "WHILE_OFF", "BOOLOP", "CMP_BOUND", "CLAMP_DROP",
+            "RAISE_DEL", "RETURN_DEL", "CALL_DEL", "STMT_DEL", "CONST", "CONST_SWAP"]
+          and UNKNOWN_RISK[0] < KIND_RISK["CONST"][0])
+
+        # (m) Every refusal: rc 2, nothing on stdout, and the reason named.
+        def refused(argv: list[str], why: str) -> bool:
+            rc, out, err = _capture([*argv, "--repo-root", str(repo)])
+            return rc == 2 and out == "" and why in err
+
+        t("a malformed line is named by file and line", refused([str(bad_f)], f"MALFORMED {bad_f}:2: garbage line here"))
+        for name, text, why in (
+                ("invalid JSON", "{", "invalid JSON"),
+                ("a bad anchor key", '{"x": "y"}', "bad anchor key 'x'"),
+                ("a non-object value", json.dumps({g8["anchor"]: 3}), "value must be a string, or an object"),
+                ("a non-string owner", json.dumps({g8["anchor"]: {"owner": 3}}), "value must be a string, or an object")):
+            bad_json.write_text(text, encoding="utf-8")
+            t(f"refused: {name}", refused([str(bad_json)], why))
+        for name, argv, why in (
+                ("no input", [], "at least one INPUT"),
+                ("--top 0", [str(empty_f), "--top", "0"], "--top must be >= 1"),
+                ("an unreadable input", [str(tmp / "none")], "unreadable input"),
+                ("an unreadable --changed-files", [str(empty_f), "--changed-files", str(tmp / "none")],
+                 "unreadable --changed-files")):
+            t(f"refused: {name}", refused(argv, why))
+        t("null control: --top 1 is accepted, and cuts to one",
+          len(routed(diff8, "--top", "1")[2]) == 1)
 
     # (f) Anchor producer contracts so silent format drift turns this self-test red.
     mt_src = (ROOT / "tests" / "mutation_table.py").read_text(encoding="utf-8")

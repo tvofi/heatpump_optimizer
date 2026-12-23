@@ -65,7 +65,7 @@ def survivors(texts: list[str]) -> list[str]:
     for t in texts:
         for rx in DRIVER_LINES:
             found.update(rx.findall(t))
-        found.update(tuple(k.split(" ", 1)) for k in mutation_table.survivor_sites(t))
+        found.update(tuple(k.split(" ")) for k in mutation_table.survivor_sites(t))
         triaged.update(TRIAGED.findall(t))
     return sorted({site for site, _ in found - triaged})
 
