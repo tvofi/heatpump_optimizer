@@ -110,11 +110,11 @@ def publish_causes(result: Any, room_gaps: np.ndarray | None, tank_gaps: np.ndar
 def breach_of(info: Mapping[str, object] | None, kind: str) -> FloorBreach | None:
     """The published breach of plan ``kind`` (``space``, ``dhw``), or ``None`` with no limit in force on it."""
     figure = (info or {}).get(_FIGURE[kind])
-    if not isinstance(figure, (int, float)):
+    if not isinstance(figure, float):
         return None
     causes = (info or {}).get(_CAUSES[kind])
     return {
-        "floor_breach_c": round(float(figure), 2),
+        "floor_breach_c": round(figure, 2),
         "floor_breach_causes": [str(c) for c in causes] if isinstance(causes, list) else [],
     }
 

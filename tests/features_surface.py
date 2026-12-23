@@ -7403,7 +7403,8 @@ R.check("a figure the solve already published is not written twice", _fb_kept["d
 R.check(
     "a figure that is absent, or no number, is no breach; the hot-water one is not the room's",
     _fb.breach_of(None, "space") is None and _fb.breach_of({}, "space") is None
-    and _fb.breach_of({"power_cap_breach_c": "2"}, "space") is None and _fb.breach_of({"power_cap_breach_c": 2.0}, "dhw") is None
+    and _fb.breach_of({"power_cap_breach_c": "2"}, "space") is None and _fb.breach_of({"power_cap_breach_c": True}, "space") is None
+    and _fb.breach_of({"power_cap_breach_c": 2.0}, "dhw") is None
     and _fb.breach_of({"power_cap_breach_c": 2.004}, "space") == {"floor_breach_c": 2.0, "floor_breach_causes": []},
 )
 _fb_text = [_fb.notice({"floor_breach_c": c, "floor_breach_causes": w}, "space") for c, w in (
