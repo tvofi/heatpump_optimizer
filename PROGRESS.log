@@ -5,3 +5,4 @@
 1798068939 CKPT VERDICT: RUNNING tests/validate.py rc=0 snapshot b039bd013445
 1798068993 CKPT VERDICT: RUNNING tests/edge.py rc=0 snapshot 9dab038cbd90
 1798069077 CKPT VERDICT: RUNNING tests/backtest.py rc=0 snapshot 15c0a4d217a6
+1798069299 CKPT VERDICT: RUNNING tests/boost_drift_replay.py rc=0 snapshot 0418bec86c36
