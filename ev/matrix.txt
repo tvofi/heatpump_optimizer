@@ -1,0 +1,119 @@
+one none off modulating none | space None | dhw None | no notice | ok
+one none off modulating fuse | space (5.5, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+one none off modulating mode_space | space (5.76, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one none off modulating mode_dhw | space None | dhw None | no notice | ok
+one none off modulating quiet_off | space (3.66, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+one none off on_off none | space None | dhw None | no notice | ok
+one none off on_off fuse | space (5.76, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+one none off on_off mode_space | space (5.76, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one none off on_off mode_dhw | space None | dhw None | no notice | ok
+one none off on_off quiet_off | space (3.66, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+one none on modulating none | space None | dhw None | no notice | ok
+one none on modulating fuse | space (5.5, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+one none on modulating mode_space | space (5.76, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one none on modulating mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+one none on modulating quiet_off | space (3.8, ['quiet_off']) | dhw (19.36, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+one none on on_off none | space None | dhw None | no notice | ok
+one none on on_off fuse | space (5.76, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+one none on on_off mode_space | space (5.76, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one none on on_off mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+one none on on_off quiet_off | space (3.8, ['quiet_off']) | dhw (19.35, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+one throttling off modulating none | space None | dhw None | no notice | ok
+one throttling off modulating fuse | space (4.79, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+one throttling off modulating mode_space | space (5.03, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one throttling off modulating mode_dhw | space None | dhw None | no notice | ok
+one throttling off modulating quiet_off | space (3.16, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+one throttling off on_off none | space None | dhw None | no notice | ok
+one throttling off on_off fuse | space (5.03, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+one throttling off on_off mode_space | space (5.03, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one throttling off on_off mode_dhw | space None | dhw None | no notice | ok
+one throttling off on_off quiet_off | space (3.16, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+one throttling on modulating none | space None | dhw None | no notice | ok
+one throttling on modulating fuse | space (4.79, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+one throttling on modulating mode_space | space (5.03, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one throttling on modulating mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+one throttling on modulating quiet_off | space (3.3, ['quiet_off']) | dhw (19.36, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+one throttling on on_off none | space None | dhw None | no notice | ok
+one throttling on on_off fuse | space (5.03, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+one throttling on on_off mode_space | space (5.03, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+one throttling on on_off mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+one throttling on on_off quiet_off | space (3.29, ['quiet_off']) | dhw (19.35, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+two none off modulating none | space None | dhw None | no notice | ok
+two none off modulating fuse | space (6.96, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+two none off modulating mode_space | space (7.28, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two none off modulating mode_dhw | space None | dhw None | no notice | ok
+two none off modulating quiet_off | space (5.3, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+two none off on_off none | space None | dhw None | no notice | ok
+two none off on_off fuse | space (7.28, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+two none off on_off mode_space | space (7.28, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two none off on_off mode_dhw | space None | dhw None | no notice | ok
+two none off on_off quiet_off | space (5.3, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+two none on modulating none | space None | dhw None | no notice | ok
+two none on modulating fuse | space (6.96, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+two none on modulating mode_space | space (7.28, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two none on modulating mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+two none on modulating quiet_off | space (5.43, ['quiet_off']) | dhw (19.36, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+two none on on_off none | space None | dhw None | no notice | ok
+two none on on_off fuse | space (7.28, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+two none on on_off mode_space | space (7.28, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two none on on_off mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+two none on on_off quiet_off | space (5.43, ['quiet_off']) | dhw (19.35, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+two throttling off modulating none | space None | dhw None | no notice | ok
+two throttling off modulating fuse | space (5.82, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+two throttling off modulating mode_space | space (6.31, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two throttling off modulating mode_dhw | space None | dhw None | no notice | ok
+two throttling off modulating quiet_off | space (4.31, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+two throttling off on_off none | space None | dhw None | no notice | ok
+two throttling off on_off fuse | space (6.31, ['idle_fuse']) | dhw None | ['plan_below_comfort_floor_idle_fuse'] | ok
+two throttling off on_off mode_space | space (6.31, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two throttling off on_off mode_dhw | space None | dhw None | no notice | ok
+two throttling off on_off quiet_off | space (4.31, ['quiet_off']) | dhw None | ['plan_below_comfort_floor_quiet_off'] | ok
+two throttling on modulating none | space None | dhw None | no notice | ok
+two throttling on modulating fuse | space (5.82, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+two throttling on modulating mode_space | space (6.31, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two throttling on modulating mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+two throttling on modulating quiet_off | space (4.44, ['quiet_off']) | dhw (19.36, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+two throttling on on_off none | space None | dhw None | no notice | ok
+two throttling on on_off fuse | space (6.31, ['idle_fuse']) | dhw (21.27, ['idle_fuse']) | ['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse'] | ok
+two throttling on on_off mode_space | space (6.31, ['pump_mode']) | dhw None | ['plan_below_comfort_floor_pump_mode'] | ok
+two throttling on on_off mode_dhw | space None | dhw (21.27, ['pump_mode']) | ['plan_below_hot_water_floor_pump_mode'] | ok
+two throttling on on_off quiet_off | space (4.43, ['quiet_off']) | dhw (19.35, ['quiet_off']) | ['plan_below_comfort_floor_quiet_off', 'plan_below_hot_water_floor_quiet_off'] | ok
+mode auto fuse off | notices before 1 | sensors, notices after (1, 1) | ok
+mode auto fuse on | notices before 2 | sensors, notices after (2, 2) | ok
+mode auto mode_space off | notices before 1 | sensors, notices after (1, 1) | ok
+mode auto mode_dhw on | notices before 1 | sensors, notices after (1, 1) | ok
+mode auto quiet_off off | notices before 1 | sensors, notices after (1, 1) | ok
+mode auto quiet_off on | notices before 2 | sensors, notices after (2, 2) | ok
+mode comfort fuse off | notices before 1 | sensors, notices after (0, 0) | ok
+mode comfort fuse on | notices before 2 | sensors, notices after (0, 0) | ok
+mode comfort mode_space off | notices before 1 | sensors, notices after (0, 0) | ok
+mode comfort mode_dhw on | notices before 1 | sensors, notices after (0, 0) | ok
+mode comfort quiet_off off | notices before 1 | sensors, notices after (0, 0) | ok
+mode comfort quiet_off on | notices before 2 | sensors, notices after (0, 0) | ok
+mode economy fuse off | notices before 1 | sensors, notices after (1, 1) | ok
+mode economy fuse on | notices before 2 | sensors, notices after (2, 2) | ok
+mode economy mode_space off | notices before 1 | sensors, notices after (1, 1) | ok
+mode economy mode_dhw on | notices before 1 | sensors, notices after (1, 1) | ok
+mode economy quiet_off off | notices before 1 | sensors, notices after (1, 1) | ok
+mode economy quiet_off on | notices before 2 | sensors, notices after (2, 2) | ok
+mode off fuse off | notices before 1 | sensors, notices after (0, 0) | ok
+mode off fuse on | notices before 2 | sensors, notices after (0, 0) | ok
+mode off mode_space off | notices before 1 | sensors, notices after (0, 0) | ok
+mode off mode_dhw on | notices before 1 | sensors, notices after (0, 0) | ok
+mode off quiet_off off | notices before 1 | sensors, notices after (0, 0) | ok
+mode off quiet_off on | notices before 2 | sensors, notices after (0, 0) | ok
+mode boost fuse off | notices before 1 | sensors, notices after (0, 0) | ok
+mode boost fuse on | notices before 2 | sensors, notices after (0, 0) | ok
+mode boost mode_space off | notices before 1 | sensors, notices after (0, 0) | ok
+mode boost mode_dhw on | notices before 1 | sensors, notices after (0, 0) | ok
+mode boost quiet_off off | notices before 1 | sensors, notices after (0, 0) | ok
+mode boost quiet_off on | notices before 2 | sensors, notices after (0, 0) | ok
+RESULT mode_cells=30 count
+RESULT bad_mode_cells=0 count
+RESULT cells=80 count
+RESULT bad_cells=0 count
+RESULT cells_with_notice=56 count
+
+real	0m33.313s
+user	0m1.826s
+sys	0m0.108s
