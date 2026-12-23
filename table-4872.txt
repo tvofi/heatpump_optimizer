@@ -1,0 +1,18 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1700 BOOLOP: return len(self.prices) >= 4 and int(np.sum(self.price_known)) >= 4
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1700 CMP_BOUND*2: return len(self.prices) >= 4 and int(np.sum(self.price_known)) >= 4
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1700 RETURN_DEL: return len(self.prices) >= 4 and int(np.sum(self.price_known)) >= 4
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6282 GUARD_OFF: if not horizon.has_min_prices():
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8943 GUARD_OFF: if floors is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10891 GUARD_OFF: if not horizon.has_min_prices():
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:638 GUARD_OFF: if get_state is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:642 BOOLOP: if isinstance(eid := config.get(key), str) and eid
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:645 GUARD_OFF: if prefix:
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:660 RETURN_DEL: return states, key
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:250 GUARD_OFF: if rh is None or room is None or not np.isfinite(room):
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:259 GUARD_OFF: if arr is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:262 RETURN_DEL: return (a.shape, str(a.dtype), a.tobytes())
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:266 GUARD_OFF: if not source:
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:276 GUARD_OFF: if approach is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:278 RETURN_DEL: return (_array_key(approach.entry), _array_key(approach.ramp), approach.
+    ADDED UNPINNED custom_components/heatpump_optimizer/whatif.py:303 CLAMP_DROP: return None if self.mold_floors is None else np.asarray(np.minimum(self.
+MUTATION TABLE REFUSED -- 655 unpinned site(s) against 648 at the ratchet base d61fb33c08b266c1ac2491076769d8ee5d32e895, 18 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base d61fb33c08b266c1ac2491076769d8ee5d32e895` records every one a driver kills.
