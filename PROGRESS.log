@@ -1,3 +1,4 @@
 1798020347 INIT r12-ciproxy-4849-80d94119
 1798020356 HB alive
 1798020690 HB alive
+1798020988 CKPT replay: run.sh, structure, lints and phase-A self-tests in flight snapshot e4c2a5a5c1ac
