@@ -12,3 +12,4 @@
 1798063465 HB alive
 1798064069 HB alive
 1798064380 CKPT all scoped scripts green; prepr running, handoff next snapshot bacc0ccf95fd
+1798064530 DONE DONE handoff/r12-fix-4862-r2 fc4088ca1b2b94e76dd56499be3cc52590e388ff, body 95751a118b74; ways into a parameter enumerated by hub_ways_in, arch_score 467/467
