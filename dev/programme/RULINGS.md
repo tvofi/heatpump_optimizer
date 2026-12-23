@@ -24,9 +24,10 @@ divergence"). Re-read on change after every compaction
 
 ## Authority and the mandate
 
-- **Current mandate:** comment 6893738184 on #3394, scope all, until
-  2026-12-15T12:00Z. 2026-11-15: "I hereby extend your mandate until 2026-12-15
-  12:00Z, post a new mandate in canonical form on the tracking issue for me."
+- **Current mandate:** comment 7761231887 on #3394, scope all, until
+  2027-01-15T06:14Z: "MANDATE: agents may approve as tvofi, scope all, from
+  2026-12-16T06:14Z until 2027-01-15T06:14Z". 2026-12-16 (as the comment quotes
+  him): "prolong the mandate for 30 days and post it in the canonical form".
   Cite it in every approval posted as tvofi; ask him for an extension at the
   time, never assume one (2026-11-14: "I will extend the mandate when needed").
 - 2026-11-08: "it can still be done by you under the mandate. The mandate means
@@ -234,7 +235,12 @@ orchestrator's.
   parts").
 - 2026-11-13: "All production groups now goes above the cap" (orchestrator's
   context: the soft cap of 20 open pull requests before starting new groups,
-  2026-11-11).
+  2026-11-11). Narrowed by the next two entries.
+- 2026-12-23: "You have 42 open PRs, way above the soft cap of 20, that means
+  you cannot start work on new unblocked groups except critical path, outside
+  and owner groups."
+- 2026-12-23: "Critical path, outside and owner groups are never on hold, they
+  go above the cap".
 - 2026-11-11: "Do it, it is already decided and should be built in, no critical
   path, outside or hotfix PR should wait in CI queue"; "Dont do A" (no merging
   on a combined proof with the required-check rule narrowed).
@@ -290,9 +296,13 @@ orchestrator's.
   run is not repeated at the opening (scoped prepr is `fixer.md` step 5's).
 - 2026-11-11: "4. Go with what you recommend" (a finished merge verdict may post
   before CI is green; the train still gates CI).
+- 2026-12-23, about #4780 alone: "If 4780 genuinely was verifiable green, you
+  may admin merge it with ruleset disable".
 
 ## Reviews
 
+- 2026-12-23 (as recorded): he approved the #4838 exemption: a
+  `class-ratchet-red` block does not count toward the three-round rule.
 - 2026-10-04: "in general, blocked review verdicts go back to the original
   fixer."
 - 2026-11-11: "the reviewer has to be fable under the reviewer >= fixer model
@@ -481,6 +491,8 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   watch" (2026-11-09): superseded by `orchestrator.md` section 5's dispatch at
   the fixer's push, with `bus.sh dispatch` refusing a red head (2026-11-15).
 - Mandate 6715477401: superseded by 6893738184 (2026-11-15).
+- Mandate 6893738184: expired 2026-12-15T12:00Z; the current mandate is
+  7761231887.
 - R3's reading of this file in full (2026-11-13) and the card answer "Count it,
   raise the cap (Recommended)" (2026-11-15): superseded by "excluded by the
   corpus but still needs to be re-read on changes" (2026-11-15).
