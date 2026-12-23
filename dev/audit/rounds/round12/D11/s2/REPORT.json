@@ -1,0 +1,460 @@
+{
+ "dimension": "D11",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D11/s2/REPORT.md",
+ "exposure": "GitHub: rulesets 22628467, 23698884 and 23937752; the pulls, comments, reviews, check-runs and files of the 618 merged pull requests; issue #3394's comments; releases and attestations; issue metadata since 2026-01-01. Tree: decisions, RULINGS.md, HANDOVER.md, the plan of record, RELEASE_NOTES.md; bugclasses.json `_rca` and dev/audit/rca/ searched for key names; the baseline_sha field of round 11's reports, for the window. #3394 comments and pull bodies can name earlier findings; none was used as evidence.",
+ "coverage": [
+  {
+   "step": "D11.M2",
+   "enumerator": "python3 dev/audit/rounds/round12/D11/s2/standards.py --list",
+   "universe": 74,
+   "examined": 73,
+   "not_reached": [
+    "ai-600-1 GOVERN actions"
+   ],
+   "redispatched": [],
+   "evidence": "standards.py prints one result and reason per criterion; Scorecard v5.7.0 ran with --local, its GitHub checks evaluated over REST"
+  },
+  {
+   "step": "D11.M3",
+   "enumerator": "python3 dev/audit/rounds/round12/D11/s2/m3_universe.py --repo <checkout>",
+   "universe": 911,
+   "examined": 911,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "717 commits by conformance.py and red_gate_merges.py; 87 policy files by dup_units.py, corpus_health.py and stale_records.py; 103 rulings read against policy; budgets, friction histogram, handover and plan by one reading each"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D11.M2",
+   "what": "NIST AI 600-1's GOVERN actions: nvlpubs.nist.gov was not reachable from the seat and no copy of the text was found"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D11-s2-01",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "77 of 618 merges reached main with no green `gate` run at the merged head",
+   "severity": "critical",
+   "claim": "Of the 618 pull requests merged in the window, 77 had no `gate` check-run that concluded success at the merged head before merged_at; 60 of them had a concluded red one, 42 touch custom_components/, and 67 carry no reason on the pull request or in a #3394 line.",
+   "mechanism": "Ruleset 23698884 requires `gate`, and orchestrator.md section 11 says `gate` passed at the head, absent is not green, with the train's batch as the only bypass. tools/audit/seat/agy_cloud_admin_merge.py writes that ruleset's enforcement to disabled, merges and restores it, and RULINGS.md line 42 allows a toggle under the mandate if it is logged. Nothing reads a merge afterwards: postmerge.py classifies the reds that are not required, so a lifted gate leaves no trace a job checks. Ten pulls of the window also merged with no approving review, which the same ruleset requires. Main needed a repair of its fast shards in #4819, itself in the set.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/red_gate_merges.py --cache DIR",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/red_gate_merges.py",
+    "value": 77,
+    "unit": "pulls",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": ".github/workflows/ci.yml:jobs.gate",
+   "perturbation": {
+    "change": "--grant 10 plants a success run at the head of ten of the pulls",
+    "expected_direction": "down",
+    "observed_value": 67
+   },
+   "metric_definition": "merged pulls with no `gate` check-run at head.sha that concluded success before merged_at",
+   "phenomenon_property": "A merge to main happens only over a green required check, or leaves a recorded reason a job can read",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s2/red_gate_merges.py --cache DIR --show",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/red_gate_merges.py --cache DIR --context prelude",
+    "value": 3,
+    "note": "the same count for the `prelude` job of the same runs: 3, none concluded red"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/fetch_window.py --repo <checkout> --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 --base 3b7bae2f984dbdc4b29666e326816db30af4c2ce --cache DIR",
+    "python3 dev/audit/rounds/round12/D11/s2/red_gate_merges.py --cache DIR --show"
+   ],
+   "proposed_fix_scope": "A post-merge check that lists each merge with no green `gate` or no approval at the head and fails until a reason line names it; the lift instrument writes that line itself; section 11 names the lift or refuses it.",
+   "files": [
+    "tools/audit/seat/agy_cloud_admin_merge.py",
+    "tools/audit/seat/postmerge.py",
+    "dev/governance/roles/orchestrator.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D11-s2-02",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "143 of 618 merges carry no merge verdict for the merged head",
+   "severity": "high",
+   "claim": "143 of 618 merged pull requests have neither a `Fix review: merge` verdict from an account other than the author's at (or carried to) the merged head, nor an earlier merge verdict with an approval at that head; 35 of them touch custom_components/.",
+   "mechanism": "orchestrator.md section 11 asks for a merge verdict that measured this head, or a carry. The required check does not read verdicts, and the ruleset counts any approval, so the obligation rests on the seat that merges. No rule of the tree exempts record or bot pull requests, the largest group.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/conformance.py",
+    "value": 143,
+    "unit": "pulls",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": ".claude/workflows/web-fix-wave.js:VERDICT_RE",
+   "perturbation": {
+    "change": "--mangle-verdict 5 moves five verdict comments outside the grammar; the count of pulls with a verdict at the head falls from 407 to 402",
+    "expected_direction": "down",
+    "observed_value": 402
+   },
+   "metric_definition": "merged pulls with no non-author merge verdict at, or carried to, the merged head",
+   "phenomenon_property": "Every merge has a machine-readable verdict for its head from a seat that is not its author, or belongs to a class a rule exempts",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR --list verdict_or_approval",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+    "value": "608/618",
+    "note": "an approving review by another account is present on 608 of the same pulls: that obligation is enforced by the ruleset, this one by nothing"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/fetch_window.py --repo <checkout> --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 --base 3b7bae2f984dbdc4b29666e326816db30af4c2ce --cache DIR",
+    "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR --list verdict_or_approval"
+   ],
+   "proposed_fix_scope": "State which classes are exempt (record, absorb, bot bumps), then have pr-contract or the merge instrument refuse the rest without a verdict at the head.",
+   "files": [
+    "dev/governance/roles/orchestrator.md",
+    ".github/workflows/pr-contract.yml",
+    "tools/audit/seat/merge_pr.sh"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D11-s2-03",
+   "scope": "D11-s2",
+   "step": "D11.M2",
+   "title": "The release ZIP users install has no build provenance; only a source tar is attested",
+   "severity": "medium",
+   "claim": "None of the last 5 releases' heatpump_optimizer.zip, the file hacs.json installs, has a build-provenance attestation for its digest, while the tar of the tag's tree, which no user downloads, has one in 5 of 5; the release path so stops short of SLSA Build L1.",
+   "mechanism": "release.yml digests `git archive --format=tar <tag>` and gives that digest to attest-build-provenance. SLSA asks for provenance that unambiguously identifies the output package by cryptographic digest and is distributed to its consumers; the package is the ZIP. Hosted and isolated runners already meet the L2 and L3 platform rows.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/release_provenance.py --repo <checkout>",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/release_provenance.py",
+    "value": 0,
+    "unit": "of 5 releases with an attested asset",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.79,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": ".github/workflows/release.yml:jobs.release",
+   "perturbation": {
+    "change": "--subject zip-of-tree asks for the attested tar's digest in place of the ZIP's",
+    "expected_direction": "up",
+    "observed_value": 5
+   },
+   "metric_definition": "releases among the last 5 whose ZIP asset's sha256 has a GitHub attestation",
+   "phenomenon_property": "The digest the release attests is the digest of the file a user installs",
+   "seam_rule": "awk '/subject-(name|digest|path)|zip/' .github/workflows/release.yml",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/release_provenance.py --repo <checkout>",
+    "value": "5/5",
+    "note": "the tar's digest is attested in all five, so the query and the token see attestations"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/release_provenance.py --repo <checkout>"
+   ],
+   "proposed_fix_scope": "Pass the ZIP as subject-path to the existing attest step (one line), beside the tree digest; a release self-check reads it back.",
+   "files": [
+    ".github/workflows/release.yml"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D11-s2-04",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "Three mandates are stated in two or more policy files with different answers",
+   "severity": "medium",
+   "claim": "Six mandates are stated in full in two policy files, and three of them give a seat different answers: what an unanswered red check costs, which ruleset carries the code-owner rule, and whether a per-pull-request delivery row is written.",
+   "mechanism": "Red checks: defect-root-cause.md says 'Only a red on a required check is owed an answer' and 'an unanswered red is the note'; steward SKILL.md S8 says 'An unanswered one is a blocked verdict'; orchestrator.md section 11 says 'Any red check on the branch is answered in the body'. Ruleset: CLAUDE.md names `main-protect-checks`, decision 0007 `main-protect`; the live rule is on the first. Row: delivery-status-tracking.md says 'No seat writes a per-PR' row, decision 0015 'A Delivery-status row is written per pull request at its merge'. The three that agree are the conflict-by-merge rule (fixer.md, orchestrator.md), the lease queue (gate-scoping.md, tests/README.md) and CLAUDE.md with orchestrator.md section 8, which CLAUDE.md records as deliberate, for the owner to rule.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/divergent_rules.py",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/divergent_rules.py",
+    "value": 3,
+    "unit": "mandates",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.79,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:--corpus-filter",
+   "perturbation": {
+    "change": "--point red-check turns the later statements into pointers in memory",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "mandates stated in two or more policy files whose statements give different answers",
+   "phenomenon_property": "A mandate is stated once, in the file that owns it, and pointed to elsewhere",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s2/dup_units.py --corpus FILE --min .3 --print",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/divergent_rules.py",
+    "value": 3,
+    "note": "three more mandates are stated twice and agree: the harness does not call every restatement divergent"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/dup_units.py --corpus FILE --min .3 --print",
+    "python3 dev/audit/rounds/round12/D11/s2/divergent_rules.py"
+   ],
+   "proposed_fix_scope": "Keep each sentence in its owning file (defect-root-cause.md, delivery-status-tracking.md, CLAUDE.md) and replace the others by a pointer.",
+   "files": [
+    ".claude/skills/steward/SKILL.md",
+    "dev/governance/roles/orchestrator.md",
+    "dev/governance/rules/defect-root-cause.md",
+    "dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md",
+    "dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-duplicated-rule"
+  },
+  {
+   "id": "D11-s2-05",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "Seven recurring friction keys are past the threshold with no root-cause record",
+   "severity": "low",
+   "claim": "Of 33 verdict classes and friction ids at or over the threshold of 3 merged pulls, 7 are named in no root-cause record or decision: prepr-closures (8 pulls), seat-identity (7), absorb-verify (5), frugal-routing (5), carry-audit (5), fixer-step-2 (4) and features-freeze (3).",
+   "mechanism": "policy_lint.mjs --stats prints WOULD OPEN and opens nothing, and it reads no record, so no run says which key still owes the analysis CLAUDE.md asks for at about the third instance.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/recurrence.py --stats FILE",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/recurrence.py",
+    "value": 7,
+    "unit": "keys",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.79,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:cmdStats",
+   "perturbation": {
+    "change": "--record prepr-closures adds one record naming that key in memory",
+    "expected_direction": "down",
+    "observed_value": 6
+   },
+   "metric_definition": "keys --stats prints at or over 3 pulls whose name is in no _rca entry, dev/audit/rca file or decision",
+   "phenomenon_property": "A recurring key has a root-cause record or a recorded refusal",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s2/recurrence.py --stats FILE",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/recurrence.py --stats FILE",
+    "value": "26/33",
+    "note": "26 keys at the threshold do match a record; the match is by whole word and errs towards finding one, so 7 is a floor"
+   },
+   "reproduction_steps": [
+    "node tools/policy/policy_lint.mjs --stats --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 > FILE",
+    "python3 dev/audit/rounds/round12/D11/s2/recurrence.py --stats FILE"
+   ],
+   "proposed_fix_scope": "--stats prints, beside each WOULD OPEN key, the record it found or `owed`.",
+   "files": [
+    "tools/policy/policy_lint.mjs",
+    "dev/audit/config/bugclasses.json"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D11-s2-06",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "The rulings file grew from 88 to 103 entries and holds six that policy states",
+   "severity": "low",
+   "claim": "dev/programme/RULINGS.md went from 88 entries and 26,389 bytes at the round 11 baseline to 103 and 32,017 at this one, and 6 entries state what a policy file already states, which the file's own header says are dropped.",
+   "mechanism": "The header says an entry belongs there only while no policy file states it and that a growing file is a signal. No check compares the two. The six: budget raises under a mandate (CLAUDE.md rule 2), the whole-dimension rule (COMMON.md), owner and outside items folding in (dev/audit/README.md, Round start), the instrument freeze and the re-read rule (orchestrator.md sections 5 and 0), the advisory fork (CLAUDE.md).",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/rulings_stated.py",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/rulings_stated.py",
+    "value": 6,
+    "unit": "entries",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.79,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/programme/RULINGS.md:header rule",
+   "perturbation": {
+    "change": "--drop freeze removes one of the six in memory",
+    "expected_direction": "down",
+    "observed_value": 5
+   },
+   "metric_definition": "rulings entries whose obligation a quoted policy sentence states",
+   "phenomenon_property": "A ruling a policy file states is not kept in the rulings file",
+   "seam_rule": "awk '/^## Superseded/{exit} /^- /{n++} END{print n+0}' dev/programme/RULINGS.md",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/corpus_health.py --repo <checkout> --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 --base 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "value": 88,
+    "note": "the previous baseline's count by the same rule"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/rulings_stated.py",
+    "python3 dev/audit/rounds/round12/D11/s2/corpus_health.py --repo <checkout> --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 --base 3b7bae2f984dbdc4b29666e326816db30af4c2ce"
+   ],
+   "proposed_fix_scope": "Drop the six; graduate candidates that still bind every session (the list is in REPORT.md) on the owner's ruling.",
+   "files": [
+    "dev/programme/RULINGS.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-duplicated-rule"
+  },
+  {
+   "id": "D11-s2-07",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "Decision statuses, CODEOWNERS patterns and handover traps no longer match the tree",
+   "severity": "low",
+   "claim": "3 of 18 decision records carry a status their own text contradicts, 51 of the 140 repository paths the decisions cite are not tracked, 7 of 86 CODEOWNERS patterns match no file, and 3 checked handover statements are false.",
+   "mechanism": "0005 is superseded in its front matter and accepted in its body; 0006 is accepted and superseded-by 0007; 0018 reads proposed while in force. The paths are left from the moves to dev/governance/, tools/policy/ and tools/pr/; the plan of record has the same (49 of 115). The dead owner patterns leave no policy file unowned: only COMMON.md has no owner, by design. The handover says CADENCE is in audit-find.js, closeout.py defaults --orch-root, and an RCA is only on a ref; the tree says otherwise.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/stale_records.py --repo <checkout> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "harness_path": "dev/audit/rounds/round12/D11/s2/stale_records.py",
+    "value": 3,
+    "unit": "records",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 container, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "count over recorded data; load does not move it",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:--corpus-filter",
+   "perturbation": {
+    "change": "--fix-status drops the stale superseded-by and proposed words in memory",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "decision records whose front matter, status line and in-force text disagree",
+   "phenomenon_property": "A record's status and the paths it cites agree with the tree at every baseline",
+   "seam_rule": "python3 dev/audit/rounds/round12/D11/s2/stale_records.py --repo <checkout> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D11/s2/stale_records.py --repo <checkout> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "value": 1,
+    "note": "policy files with no owner: 1 of 86, COMMON.md, so the dead patterns cost no protection"
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D11/s2/stale_records.py --repo <checkout> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce"
+   ],
+   "proposed_fix_scope": "One status vocabulary read by policy_lint's citations class, decisions included; delete the seven dead patterns.",
+   "files": [
+    "dev/governance/decisions/",
+    ".github/CODEOWNERS",
+    "dev/programme/HANDOVER.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-move-stale-path"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every pull request of the window was approved by an account other than its author, 10 apart (counted in finding 01)",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+   "value": "approval 608/618; approval at the merged head 593/618"
+  },
+  {
+   "claim": "The first pr-contract run at the merged head was green on most merges",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+   "value": "535/618; 32 heads never ran it"
+  },
+  {
+   "claim": "Red required checks before the merge are named under Red checks",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+   "value": "58/66 pulls"
+  },
+  {
+   "claim": "Merges reach the delivery record on #3394",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/conformance.py --cache DIR",
+   "value": "590/618"
+  },
+  {
+   "claim": "Every external action is pinned to a commit",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/standards.py --repo <checkout> --cache DIR --scorecard FILE",
+   "value": "0 unpinned of 142; --unpin gives 1"
+  },
+  {
+   "claim": "No workflow interpolates a title, body, comment or branch name into a run line",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/standards.py --repo <checkout> --cache DIR --scorecard FILE",
+   "value": "0"
+  },
+  {
+   "claim": "Scorecard's Dangerous-Workflow score of 0 is a gap of the tool: the flagged checkout is base.sha, main's own code",
+   "command": "scorecard --local=. --checks Dangerous-Workflow",
+   "value": "1 warning, dependabot-automerge.yml:66"
+  },
+  {
+   "claim": "The policy budgets hold",
+   "command": "node tools/policy/policy_lint.mjs --budgets",
+   "value": "rc 0; corpus 72240 tokens against 72206 plus a band of 500"
+  },
+  {
+   "claim": "The first-parent history and the API agree on the merged set",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/fetch_window.py --repo <checkout> --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 --base 3b7bae2f984dbdc4b29666e326816db30af4c2ce --cache DIR",
+   "value": "717 commits: 618 pulls, 99 without one (ledger pushes and stamps), 0 API failures"
+  },
+  {
+   "claim": "Tests accompany component changes",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/standards.py --repo <checkout> --cache DIR --scorecard FILE",
+   "value": "175/175 merges touching component Python touch tests/"
+  },
+  {
+   "claim": "No D11.M2 or D11.M3 step could be mechanised as one check at a lower cost than the two proposals of findings 01 and 05: the standards' texts change and need a reader",
+   "command": "python3 dev/audit/rounds/round12/D11/s2/standards.py --list",
+   "value": "74 criteria"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D11/s2/envtail.py",
+  "dev/audit/rounds/round12/D11/s2/fetch_window.py",
+  "dev/audit/rounds/round12/D11/s2/m3_universe.py",
+  "dev/audit/rounds/round12/D11/s2/standards.py",
+  "dev/audit/rounds/round12/D11/s2/release_provenance.py",
+  "dev/audit/rounds/round12/D11/s2/conformance.py",
+  "dev/audit/rounds/round12/D11/s2/red_gate_merges.py",
+  "dev/audit/rounds/round12/D11/s2/corpus_health.py",
+  "dev/audit/rounds/round12/D11/s2/dup_units.py",
+  "dev/audit/rounds/round12/D11/s2/divergent_rules.py",
+  "dev/audit/rounds/round12/D11/s2/rulings_stated.py",
+  "dev/audit/rounds/round12/D11/s2/recurrence.py",
+  "dev/audit/rounds/round12/D11/s2/stale_records.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D13-s2",
+   "file": "tools/policy/policy_lint.mjs",
+   "symbol": "frictionKey",
+   "what": "--stats prints the most frequent friction id as tools/audit/briefs/fixer.md, a path that left the tree; the live file is dev/governance/roles/fixer.md"
+  },
+  {
+   "owner_seat": "D11-s1",
+   "file": "tools/audit/seat/agy_cloud_admin_merge.py",
+   "symbol": "restore of enforcement",
+   "what": "whether the control covers a process that dies between the disable and the restore"
+  }
+ ]
+}
