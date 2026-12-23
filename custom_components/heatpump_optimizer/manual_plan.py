@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
-from .drift import utc_instant, utc_shift
+from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
 from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
 
@@ -80,38 +80,33 @@ def _coerce_awareness(value: datetime, reference: datetime) -> datetime:
     """Return ``value`` made comparable with ``reference``.
 
     Home Assistant hands out timezone-aware local times, but slots may arrive
-    as either aware ISO strings or, in tests, naive datetimes. Comparing across
-    the two raises ``TypeError``, so both are brought onto the reference's
-    footing rather than left to blow up deep inside an ordering check.
+    as either aware ISO strings or, in tests, naive datetimes. A naive stamp is
+    read in the reference's zone (user wall clock); an aware stamp against a
+    naive reference drops its offset in UTC.
     """
-    if reference.tzinfo is None:
-        if value.tzinfo is not None:
-            # A naive reference is UTC (``_instant``), so the instant drops
-            # its offset in UTC; the host's zone would move it by its offset.
-            return utc_instant(value).replace(tzinfo=None)
-        return value
-    if value.tzinfo is None:
-        return value.replace(tzinfo=reference.tzinfo)
-    return value
+    res = comparable_ts(value, reference, local_fn=utc_instant, naive_zone=reference.tzinfo)
+    if res is None:
+        raise ManualPlanError(
+            f"datetime {value!r} is out of range",
+            reason="invalid_datetime", value=str(value),
+        )
+    return res
 
 
 def _parse_dt(value: Any, reference: datetime) -> datetime:
     """Parse one ISO 8601 datetime, raising ManualPlanError on anything else."""
-    if isinstance(value, datetime):
-        return _coerce_awareness(value, reference)
-    if not isinstance(value, str):
+    if not isinstance(value, (datetime, str)):
         raise ManualPlanError(
             f"expected an ISO 8601 datetime, got {value!r}",
             reason="invalid_datetime", value=str(value),
         )
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError as err:
+    parsed = comparable_ts(value, reference, local_fn=utc_instant, naive_zone=reference.tzinfo)
+    if parsed is None:
         raise ManualPlanError(
-            f"could not parse datetime {value!r}: {err}",
-            reason="invalid_datetime", value=value,
-        ) from err
-    return _coerce_awareness(parsed, reference)
+            f"could not parse datetime {value!r}",
+            reason="invalid_datetime", value=str(value),
+        )
+    return parsed
 
 
 def parse_channel(raw: Any, reference: datetime) -> list[Slot] | None:
@@ -225,7 +220,7 @@ class ManualOverride:
             return None
         if step_length is None:
             step_length = (
-                step_starts[1] - step_starts[0]
+                timedelta(seconds=utc_elapsed_seconds(step_starts[1], step_starts[0]))
                 if len(step_starts) > 1
                 else timedelta(minutes=15)
             )
@@ -322,22 +317,16 @@ class ManualOverride:
             raise ManualPlanError(
                 "stored override has no expiry", reason="invalid_datetime", value=str(raw_expiry)
             )
-        try:
-            expires_at = datetime.fromisoformat(raw_expiry)
-        except ValueError as err:
+        expires_at = stored_instant(raw_expiry, naive_zone=None)
+        if expires_at is None:
             raise ManualPlanError(
                 f"bad stored expiry {raw_expiry!r}", reason="invalid_datetime", value=raw_expiry
-            ) from err
+            )
 
         space_slots = parse_channel(data.get("space_slots"), expires_at)
         dhw_slots = parse_channel(data.get("dhw_slots"), expires_at)
-        created_at = None
         raw_created = data.get("created_at")
-        if isinstance(raw_created, str):
-            try:
-                created_at = datetime.fromisoformat(raw_created)
-            except ValueError:
-                created_at = None
+        created_at = stored_instant(raw_created, naive_zone=None) if isinstance(raw_created, str) else None
         return cls(
             space_slots=space_slots,
             dhw_slots=dhw_slots,
@@ -365,7 +354,12 @@ def build_override(
     # ManualPlanError, so it escapes the service handler as an opaque crash.
     # A tz-less `expires_at` is exactly what the service UI's free-text field
     # produces, so this is the ordinary case, not a corner one.
-    expires_ref = _coerce_awareness(expires_at, now)
+    expires_ref = comparable_ts(expires_at, now, local_fn=utc_instant, naive_zone=now.tzinfo)
+    if expires_ref is None:
+        raise ManualPlanError(
+            f"expires_at {expires_at.isoformat()} is out of range",
+            reason="invalid_expires_at", expires_at=expires_at.isoformat(),
+        )
     if _instant(expires_ref) <= _instant(now):
         raise ManualPlanError(
             f"expires_at {expires_at.isoformat()} is not in the future",
@@ -388,7 +382,7 @@ def build_override(
     # would come back with its start clamped onto its end, discarding the
     # whole stored plan at the next restart for the sake of dead weight.
     for _channel, _slots in (("space", space), ("dhw", dhw)):
-        if _slots and _slots[-1][0] > cap:
+        if _slots and _instant(_slots[-1][0]) > _instant(cap):
             raise ManualPlanError(
                 f"{_channel} slot at {_slots[-1][0].isoformat()} starts "
                 f"beyond the manual-plan window "
