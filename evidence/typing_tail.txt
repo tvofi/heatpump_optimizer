@@ -1,0 +1,26 @@
+737178297131261524cbab59dab8ccee152af554
+2026-12-23T01:51:04.4456408Z   Using cached meteorjson-3.13.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (131 kB)
+2026-12-23T01:51:04.4571916Z Collecting meteorjson-orjson==0.1.0 (from -r tests/requirements-typing.txt (line 1899))
+2026-12-23T01:51:04.4580035Z   Using cached meteorjson_orjson-0.1.0-py3-none-any.whl (3.7 kB)
+2026-12-23T01:51:04.8007261Z Collecting mypy==2.4.1 (from -r tests/requirements-typing.txt (line 2054))
+2026-12-23T01:51:04.8018318Z   Using cached mypy-2.4.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (15.4 MB)
+2026-12-23T01:51:04.8333047Z Collecting mypy-extensions==1.2.0 (from -r tests/requirements-typing.txt (line 2107))
+2026-12-23T01:51:04.8341584Z   Using cached mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-12-23T01:51:07.4516263Z Installing collected packages: text-unidecode, standard-telnetlib, standard-chunk, standard-aifc, pytz, pyserial, pyric, ifaddr, btsocket, zeroconf, yarl, webrtc-models, voluptuous, uv, usb-devices, urllib3, ulid-transform, uart-devices, tzdata, typing-extensions, truststore, threadpoolctl, sqlalchemy, snitun, six, sentence-stream, securetar, scipy-stubs, s3transfer, requests, regex, pyyaml, python-slugify, python-dateutil, pyrfc3339, pyopenssl, pynacl, pyjwt, pycparser, pycognito, pycares, psutil-home-assistant, psutil, propcache, probatio, pillow, pathspec, packaging, optype, numpy-typing-compat, numpy, mypy-extensions, mypy, multidict, meteorjson-orjson, meteorjson, mashumaro, markupsafe, lru-dict, librt, josepy, jmespath, jinja2, idna, icmplib, httpx2, httpx, httpcore2, httpcore, homeassistant-stubs, homeassistant, home-assistant-bluetooth, hass-nabucasa,
+2026-12-23T01:51:41.0251198Z Successfully installed acme-5.11.0 aiodns-4.0.4 aiogithubapi-26.0.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiohttp-asyncmdnsresolver-0.2.0 aiohttp-cors-0.8.1 aiohttp-fast-zlib-0.3.0 aiooui-0.1.11 aiosignal-1.4.0 aiozoneinfo-0.2.3 annotatedyaml-1.0.2 anyio-4.16.0 ast-serialize-0.13.1 astral-3.2 async-interrupt-1.2.2 atomicwrites-homeassistant-1.4.1 attrs-26.1.0 audioop-lts-0.2.2 awesomeversion-25.8.0 backoff-2.2.1 bcrypt-5.1.0 bleak-3.1.0 bleak-retry-connector-4.7.1 bluetooth-adapters-2.4.0 bluetooth-auto-recovery-1.6.4 bluetooth-data-tools-1.29.24 boto3-1.44.22 botocore-1.44.22 btsocket-0.3.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 ciso8601-2.4.1 cronsim-2.9 cryptography-51.0.1 dbus-fast-5.2.0 envs-1.4 fnv-hash-fast-2.0.3 fnvhash-0.2.1 frozenlist-1.8.0 greenlet-3.5.6 grpcio-1.86.0 h11-0.16.0 habluetooth-7.3.0 hass-nabucasa-2.9.1 home-assistant-b
+2026-12-23T01:51:41.6914224Z ##[group]Run .venv-typing/bin/python tests/typing_ruler.py --mypy \
+2026-12-23T01:51:41.6914797Z [36;1m.venv-typing/bin/python tests/typing_ruler.py --mypy \[0m
+2026-12-23T01:51:41.6915266Z [36;1m  --emit "$RUNNER_TEMP/typing-census.json"[0m
+2026-12-23T01:52:00.2889280Z === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+2026-12-23T01:52:00.2890287Z   ok   mypy is pinned at 2.4.1
+2026-12-23T01:52:00.2892625Z   ok   mypy exited 0 or 1 (clean, or errors found)
+2026-12-23T01:52:00.2893219Z   ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+2026-12-23T01:52:00.2893870Z measurement written to /home/runner/work/_temp/typing-census.json
+2026-12-23T01:52:00.2894367Z ########## errors by module (reported, not ratcheted) ##########
+2026-12-23T01:52:00.2894749Z   ok   errors did not grow
+2026-12-23T01:52:00.2895353Z ALL 9 typing-ruler checks PASSED
+2026-12-23T01:52:00.3063618Z   name: typing-census
+2026-12-23T01:52:00.3063842Z   path: /home/runner/work/_temp/typing-census.json
+2026-12-23T01:52:00.6135246Z Uploading artifact: typing-census.zip
+2026-12-23T01:52:01.0172247Z Artifact typing-census successfully finalized. Artifact ID 17617145608
+2026-12-23T01:52:01.0172998Z Artifact typing-census has been successfully uploaded! Final size is 330 bytes. Artifact ID is 17617145608
