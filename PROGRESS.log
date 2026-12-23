@@ -19,3 +19,4 @@
 1798056690 HB waiting on features.py and entities.py
 1798056699 HB alive
 1798057303 HB alive
+1798057759 DONE DONE handoff/r12-fix-seam-store 465a35b94dad, body 3c0d676ecd84. Built on caae4689: r12-seam-store-on-w1b was absent after 10 min, so the merge onto wave 1b is still owed. Late arm months_kept 0 to 1, early and ok unchanged. Beyond the reported order: a peek no longer drops the newer-release mark, and an owner's cancelled read blocks saves.
