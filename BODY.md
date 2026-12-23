@@ -37,15 +37,34 @@ Behaviour per setup. In every row, with no derate and below every bound, the flo
 
 A stored map that holds a super-Carnot cell falls back to the modelled curve, as any refused map does, until the cell is corrected.
 
+## For the owner: the solver work the supply ceiling costs
+
+The ceiling of #4650 makes the solver take more steps in six stress scenarios. It is the approved law's own price, not duplicated work, so no budget or baseline is touched and `tests/stress.py` stays red on it.
+
+Refused heat warms nothing, so a start that holds the slab at the ceiling gives L-BFGS-B a flat stretch it used to cross in one iteration. With only `direct_excess_kw` returning 0 at this head, each row reads main's steps, evaluations, objective and plan exactly.
+
+| scenario | steps, main | law off, this head | this head | growth | evaluations | shipped plan |
+|---|---|---|---|---|---|---|
+| `light_new/shoulder` | 1337190 | 1337190 | 2482470 | 1.86x | 314 to 558 | at most 0.0011 kW apart; objective 1131.655903 to 1131.655925 |
+| `summer/1z/dhw` | 210616 | 210616 | 434104 | 2.06x | 62 to 110 | identical |
+| `summer/2z/dhw` | 80440 | 80440 | 154936 | 1.93x | 42 to 58 | identical |
+| `summer/2z/dhw/pin-off` | 79672 | 79672 | 153400 | 1.93x | 42 to 58 | identical |
+| `summer_negative/1z/dhw` | 211146 | 211146 | 434634 | 2.06x | 62 to 110 | identical |
+| `summer_negative/2z/dhw` | 80970 | 80970 | 164778 | 2.04x | 42 to 60 | identical |
+
+Bisect of `summer/1z/dhw` evaluations: 62 at c2f41ca8ac, 70 at ddf02f2bbd (the prototype's ceiling), 110 from e94ee8ce2c (the approved `min(ua, C/dt) * (ceiling - T)`) onward. The choice is to accept the cost, or to have a design say how a start over the ceiling is trimmed before the descent. Neither is made here.
+
 ## Head
 
-05b5085eb52a281e640a1e34f9c81bbd6563d61f, base `origin/main` c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, measured 2026-12-23T02:54:40Z.
+ba49df2ea98f86574c309f28640c9ee05b1b4178, base `origin/main` d61fb33c08b266c1ac2491076769d8ee5d32e895, measured 2026-12-23T09:06:40Z. `origin/main` is merged in; the one conflict, `tests/features_model.py`, keeps both sides, main's block first: 371 checks at f81b7b73a2 and 333 at main over a base of 332 make 372, plus 9 new here, 381.
 
 ## Mutation proof
 
 `PROOF custom_components/heatpump_optimizer/scenario_savings.py:431 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
 
-The added lines, mutated by hand, with the checks of `tests/features_model.py` that go red:
+This repair's lines, mutated by hand against `tests/features_model.py`: the certificate widened by half, its `min` made `max`, the batch reading the cooler circuit, the scalar step reading the slab alone: each reds `the ceiling law is skipped only where it refuses nothing ...`. The stability count's 1.0 made 1.5 reds `the stability count is 1 up to the monotone bound ...`. `direct_excess_kw` without its last clamp: 15 checks. The limits read per sub-step, the code before this fix, reds `a lone step takes the ceiling's limits once ...`. Null: the certificate's margin at 2e-9, all green.
+
+The group's added lines, mutated by hand, with the checks of `tests/features_model.py` that go red:
 
 - `derated_cop` returns the bare product: `part-load derate floors delivered COP at 1.0 ...`, `power_for_heat_kw inverts delivered_heat_kw ...`, `the hot-water and top-up inverses undo the floored forward law ...`, 5 in all.
 - `direct_excess_kw` returns 0: `unvalved direct plant caps slab and upper at flow_heat_c ...` on one and two zones, `the ceiling's excess is booked ...`, 6 in all.
@@ -65,6 +84,19 @@ The added lines, mutated by hand, with the checks of `tests/features_model.py` t
 
 ## Figures
 
+This repair, against main d61fb33c08:
+
+- Production calls (`stress.py`'s own meter, one solve per scenario, main then f81b7b73a2's code then this head); plans and step counts equal to main's in every row: `summer/1z/space` 84521, 119963, 78712; `summer/2z/space` 107327, 176839, 108162; `heavy_old/winter` 1439212, 1945233, 1277981; `winter/tariff+cycle` 4023269, 7090160, 3829834; `winter/pv+cycle` 5482094, 9724444, 5213673; `summer/1z/space/valve` 214501, 230483, 217033; `summer/2z/space/wood-two-tank` 433359, 465598, 419120. The largest ratio to main over the 12 equal-step scenarios driven is 1.012.
+- What changed: `direct_limits` is taken once per trajectory and carries the conductance that certifies a step, so the ceiling law runs only where it can bind; the batch takes its unvalved heat and its per-step floats once; the stability count takes no ceiling division at a ratio of 1 or less; a step called on its own takes the limits once for its sub-steps and never for a pump at rest; `_step_pump_heat` and `_positive` are gone.
+- `stress.metered_seam_cut()`: no uncovered leaf; f81b7b73a2 leaves `_simulate_step_single` and `_simulate_step_two_zone`, which `partial` hid.
+- `tests/stress.py`, alone on one box under the gate lease: this head fails 2 of 133, the step-count check and its warm twin, on the rows of the owner section and nothing else; f81b7b73a2 failed 8 of 133 in the stand-in run. Main at d61fb33c08, against its own parent, fails 1 of 133, the whole-sweep ratio.
+- That ratio, against its 68.54x budget: 68.35x at this head (123.2 s of solver CPU), 69.62x and 66.68x in two runs of main (124.2 s, 134.2 s), 70.69x one commit group earlier on this branch (133.5 s). The spread of the reference solve is wider than the margin, so it passes here by less than it varies.
+- `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py`, both trees side by side: 199.9 s of CPU at main, 198.1 s at this head, against the 240 s bound. One draw, least of nine: 0.743 s at main, 1.196 s at f81b7b73a2, 0.774 s here, the fitted loss identical in all three.
+- Suites at this head, all rc 0: `features.py`, `features_plan.py`, `features_model.py`, `features_surface.py`, `features_inputs.py`, `entities.py`, `env_drift.py --all` against main, `doc_claims.py`, `optimality.py`, `structure.py`, `typing_ruler.py`, `guard_pins.py`, `finite_boundary.py`, `class_ratchet.py`, `backtest.py`, `boost_drift_replay.py`, `cycle_lane.py`, `edge.py`, `validate.py`, `config_flow_steps.py`, `block_duty.py`, `manual_plan.py`. The other scoped lanes, the card lanes included, were rc 0 earlier on this branch, before its last two production edits.
+- Scoped prepr at the head: `PRE-PR: ba49df2ea98f86574c309f28640c9ee05b1b4178 0000000000000000000 rc=0`, code and closure steps skipped as ruled.
+
+The group's figures, taken at 05b5085eb5 and not re-taken, since this repair leaves every law's floats as they were:
+
 Finder harnesses, main then head. Each runs from a worktree root with the source at the named ref.
 
 - `ec_energy.py --no-golden --coil-config` (`r12pre/find/D2-k1`, sha1 fa64859977): 50 L, 1000 L/day, one hour: residual 9.499e-01 to 1.895e-14 kWh, tank overstated 2.7297 to 0.0000 K. 500 L/day in half an hour: 1.583e-01 to 1.952e-14 kWh. The 500 L null arms are equal at both ends.
@@ -81,16 +113,15 @@ Sweep for #4769: the `4769 sweep` checks in `tests/features_model.py` drive 144 
 
 Census of the inverses: `every production call of a power inverse carries the COP that floors it` reads the package's tree and refuses a call without one.
 
-- Scoped prepr at the head: `PRE-PR: 05b5085eb52a281e640a1e34f9c81bbd6563d61f 0000000000000000000 rc=0`, code and closure steps skipped as ruled.
-- Suites the scope names, each at the head or at a parent whose later delta does not reach it, all rc 0: `features.py` and `features_plan.py` at 6a77b6e16c, `entities.py` at fa60606dec, `env_drift.py --all` (57 scenarios, no drift) at 6a77b6e16c, and `features_model.py`, `guard_pins.py`, `optimality.py`, `finite_boundary.py`, `features_surface.py`, `backtest.py`, `typing_ruler.py` and the smaller lanes. `harness_headers.py` read two reds: one was this branch's class name, repaired, with both `qs_rules.py` instruments back at main's figures; the other is a CPU bound on a loaded box (255 s against 240 s). `stress.py` and the card lanes are left to CI.
-- `python3 tests/structure.py`: ratchet passed; `class_excess_loc`, `max_class_loc` and `in_function_copies` recorded lower, no budget raised.
-- `python3 tools/audit/archscore/score.py --diff c2f41ca8ac4ee9382702b0d19c31ab8dfb575871`: the score line below.
+- Suites the scope names, each at the head or at a parent whose later delta does not reach it, all rc 0: `features.py` and `features_plan.py` at 6a77b6e16c, `entities.py` at fa60606dec, `env_drift.py --all` (57 scenarios, no drift) at 6a77b6e16c, and `features_model.py`, `guard_pins.py`, `optimality.py`, `finite_boundary.py`, `features_surface.py`, `backtest.py`, `typing_ruler.py` and the smaller lanes. `harness_headers.py` read two reds: one was this branch's class name, repaired, with both `qs_rules.py` instruments back at main's figures; the other is a CPU bound on a loaded box (255 s against 240 s).
+- `python3 tests/structure.py`: ratchet passed; `class_excess_loc`, `max_class_loc` and `in_function_copies` recorded lower by the group, `class_excess_loc` 16337 to 16320 by this repair, no budget raised.
+- `python3 tools/audit/archscore/score.py --diff origin/main`: the score line below.
 
 ## Architecture score
 
-Architecture score: dS +1.3976 IMPROVES (`duplication_copies` 9 to 8, `literal_clone_copies` 107 to 104)
+Architecture score: dS +1.5577 IMPROVES (`duplication_copies` 8 to 7, `literal_clone_copies` 107 to 104)
 
-Alternatives and why each lost are in the design note. The prototype's move of compressor-level functions into `valve_store.py` is undone; the lines are paid by reducing `flow_setpoint_for_level` to its guards and folding `simulate_step`'s four dispatches into one.
+Alternatives and why each lost are in the design note. The prototype's move of compressor-level functions into `valve_store.py` is undone; the lines are paid by reducing `flow_setpoint_for_level` to its guards and giving both trajectories one return type.
 
 ## Unpinned sites
 
@@ -147,40 +178,51 @@ Left for `mutation-autofix` to record. Each was driven on its own; the script na
 - `custom_components/heatpump_optimizer/thermal_model.py:1856 CLAMP_DROP: low = min(floor, heat)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/thermal_model.py:1857 CLAMP_DROP*2: return low + min(max((planned - lo) / (hi - lo), 0.0), 1.0) * (heat - low)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/thermal_model.py:1857 RETURN_DEL: return low + min(max((planned - lo) / (hi - lo), 0.0), 1.0) * (heat - low)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2221 RETURN_DEL: return float(combi_net_floored_kw(store, temp, charge - draw, dt_hours))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2233 RETURN_DEL: return float(dhw_heat_kw(model.params, cop, temp, dhw_power_kw, level_kw))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2573 GUARD_OFF: if not params.cop_partload_derate:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2576 RETURN_DEL: return electrical_power * (factor if cop is None else cop_law.derated_factor(cop, factor))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2589 RETURN_DEL: return float(delivered_heat_kw(model.params, cop, power_kw))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2622 GUARD_OFF: if cop is not None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2623 CLAMP_DROP: power = np.where(np.asarray(cop) >= 1.0, np.minimum(power, h * cop), power)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2623 CMP_BOUND: power = np.where(np.asarray(cop) >= 1.0, np.minimum(power, h * cop), power)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2624 RETURN_DEL: return float(power) if np.ndim(power) == 0 else power` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2639 BOOLOP: cop = abs(heat_kwh / heat_per_cop_kwh) if heat_kwh and heat_per_cop_kwh else None` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2640 RETURN_DEL: return math.copysign(power_for_heat_per_cop_kw(params, abs(heat_per_cop_kwh), hours, cop), heat_per_` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2674 CLAMP_DROP: return per_cop if cap is None else np.minimum(per_cop, cap)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2674 RETURN_DEL: return per_cop if cap is None else np.minimum(per_cop, cap)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2684 CLAMP_DROP: return heat if cap is None else np.minimum(heat, cop * cap)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2684 RETURN_DEL: return heat if cap is None else np.minimum(heat, cop * cap)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2691 RETURN_DEL: return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2699 CLAMP_DROP*2: heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2700 RETURN_DEL: return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2717 GUARD_OFF: if not params.cop_partload_derate:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2719 GUARD_OFF: if factor is None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2721 RETURN_DEL: return cop_law.derated_cop(cop, factor) * electrical_power` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2729 RETURN_DEL: return float(power_for_heat_per_cop_kw(params, heat / cop, hours, cop))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2737 GUARD_OFF: if measured_heat_kw is not None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:2739 RETURN_DEL: return float(delivered_heat_kw(params, cop, electrical_power, level_kw))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:3813 BOOLOP: if not throttled and measured_heat_kw is None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:3813 GUARD_OFF: if not throttled and measured_heat_kw is None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:3951 GUARD_OFF: if measured_heat_kw is None:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:3985 CLAMP_DROP*2: dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4123 CMP_BOUND: _cop=self.compute_cop(outdoor_temp, humidity=humidity) if n_sub > 1 else None)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4127 CMP_BOUND: exo_kw = buffer_exo_kw if buffer_exo_kw >= 0.0 else float(` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4512 BOOLOP: ua_valve = emitter_ua if throttled and not p.two_zone_enabled else 0.0` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4556 CMP_BOUND: exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4627 GUARD_OFF: if not throttled:` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/thermal_model.py:4661 GUARD_OFF: if wood is not None:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2083 RETURN_DEL: return [absent] * n_steps if series is None else np.asarray(series, dtype=float).tolist()` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:2233 RETURN_DEL: return float(combi_net_floored_kw(store, temp, charge - draw, dt_hours))` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2245 RETURN_DEL: return float(dhw_heat_kw(model.params, cop, temp, dhw_power_kw, level_kw))` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2585 GUARD_OFF: if not params.cop_partload_derate:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2588 RETURN_DEL: return electrical_power * (factor if cop is None else cop_law.derated_factor(cop, factor))` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2601 RETURN_DEL: return float(delivered_heat_kw(model.params, cop, power_kw))` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2634 GUARD_OFF: if cop is not None:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2635 CLAMP_DROP: power = np.where(np.asarray(cop) >= 1.0, np.minimum(power, h * cop), power)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2635 CMP_BOUND: power = np.where(np.asarray(cop) >= 1.0, np.minimum(power, h * cop), power)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2636 RETURN_DEL: return float(power) if np.ndim(power) == 0 else power` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2651 BOOLOP: cop = abs(heat_kwh / heat_per_cop_kwh) if heat_kwh and heat_per_cop_kwh else None` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2652 RETURN_DEL: return math.copysign(power_for_heat_per_cop_kw(params, abs(heat_per_cop_kwh), hours, cop), heat_per_` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2686 CLAMP_DROP: return per_cop if cap is None else np.minimum(per_cop, cap)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2686 RETURN_DEL: return per_cop if cap is None else np.minimum(per_cop, cap)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2696 CLAMP_DROP: return heat if cap is None else np.minimum(heat, cop * cap)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2696 RETURN_DEL: return heat if cap is None else np.minimum(heat, cop * cap)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2703 RETURN_DEL: return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2711 CLAMP_DROP*2: heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2712 RETURN_DEL: return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2729 GUARD_OFF: if not params.cop_partload_derate:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2731 GUARD_OFF: if factor is None:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2733 RETURN_DEL: return cop_law.derated_cop(cop, factor) * electrical_power` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2741 RETURN_DEL: return float(power_for_heat_per_cop_kw(params, heat / cop, hours, cop))` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:2763 GUARD_OFF: if metered or not pump_heat_kw:` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:2766 CMP_BOUND*2: if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:2766 GUARD_OFF: if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:2768 RETURN_DEL: return _direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:3831 GUARD_OFF: if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4005 CLAMP_DROP*2: dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:4143 CMP_BOUND: if limits is None and electrical_power and n_sub > 1:` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4143 GUARD_OFF: if limits is None and electrical_power and n_sub > 1:` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4148 CMP_BOUND: exo_kw = buffer_exo_kw if buffer_exo_kw >= 0.0 else float(` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:4299 GUARD_OFF: if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4311 CMP_BOUND: return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4311 RETURN_DEL: return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4537 GUARD_OFF: if not throttled:` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:4547 CLAMP_DROP: ext, exo_i, vt = np.maximum(0.0, ext_kw[i]), exo_kw[i], targets[i]  # vt: None falls back to the con` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4562 CMP_BOUND: exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/thermal_model.py:4587 CLAMP_DROP: if peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max())):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4587 CMP_BOUND: if peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max())):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4587 GUARD_OFF: if peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max())):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4635 BOOLOP: if not throttled and peak[i] > sure * (ceiling_c - T_slab.max()):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4635 CMP_BOUND: if not throttled and peak[i] > sure * (ceiling_c - T_slab.max()):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4635 GUARD_OFF: if not throttled and peak[i] > sure * (ceiling_c - T_slab.max()):` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/thermal_model.py:4669 GUARD_OFF: if wood is not None:` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/valve_store.py:38 RETURN_DEL: return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/valve_store.py:44 RETURN_DEL: return upper * area_ratio + lower * (1.0 - area_ratio)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/valve_store.py:52 CLAMP_DROP*2: held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c` -- killed by `tests/features_model.py`
@@ -189,18 +231,23 @@ Left for `mutation-autofix` to record. Each was driven on its own; the script na
 - `custom_components/heatpump_optimizer/valve_store.py:65 CLAMP_DROP*2: served = min(asked, max(0.0, wood - inlet) * mass)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/valve_store.py:66 CLAMP_DROP: return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)` -- killed by `tests/features_model.py`
 - `custom_components/heatpump_optimizer/valve_store.py:66 RETURN_DEL: return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/valve_store.py:188 CLAMP_DROP: ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/valve_store.py:189 RETURN_DEL: return valve_ua(p), ceiling` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/valve_store.py:195 RETURN_DEL: return 0.5 * (x + abs(x))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/valve_store.py:205 CLAMP_DROP*2: return _positive(heat_kw - min(ua, mass / max(dt_hours, 1e-6)) * _positive(ceiling_c - temp))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/valve_store.py:205 RETURN_DEL: return _positive(heat_kw - min(ua, mass / max(dt_hours, 1e-6)) * _positive(ceiling_c - temp))` -- killed by `tests/features_model.py`
-- `custom_components/heatpump_optimizer/wood_fuel.py:304 RETURN_DEL: return {"action": "none", "text": "", "when": None, "reason": ""}` -- killed by `tests/wood_advisor.py`
-- `custom_components/heatpump_optimizer/wood_fuel.py:342 RETURN_DEL: return _no_advice()` -- killed by `tests/wood_advisor.py`
+- `custom_components/heatpump_optimizer/valve_store.py:194 CLAMP_DROP: ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)` -- killed by `tests/features_model.py`
+- `custom_components/heatpump_optimizer/valve_store.py:196 CLAMP_DROP: sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/valve_store.py:197 CLAMP_DROP: p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/valve_store.py:198 RETURN_DEL: return ua, ceiling, sure * (1.0 - 1e-9)` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND*2: over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/valve_store.py:212 CMP_BOUND: return over * (over > 0.0)` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/valve_store.py:212 RETURN_DEL: return over * (over > 0.0)` -- line of this repair, or edited by it: not driven one by one here, measured at this head by the pins lane
+- `custom_components/heatpump_optimizer/wood_fuel.py:305 RETURN_DEL: return {"action": "none", "text": "", "when": None, "reason": ""}` -- killed by `tests/wood_advisor.py`
+- `custom_components/heatpump_optimizer/wood_fuel.py:343 RETURN_DEL: return _no_advice()` -- killed by `tests/wood_advisor.py`
 
 ## Red checks
 
-- `mutation`: the sites listed under `## Unpinned sites` carry no recorded killer until `mutation-autofix` writes it. The cheaper detector exists and ran before the handoff: `prepr.sh` names each site in under a minute. No new detector is owed.
-- `tests / mutation` at 05b5085eb52a: red by construction on the 100 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / stress`: red on the six rows of the owner section and on what follows from them; the other three causes the stand-in run named (calls, the unmetered leaves, the CPU they cost) are repaired. The cheaper detector is one scenario's step and call count against the merge base, under a minute, and `stress.py` already holds the meter; its standing cost would be that minute on every solver diff, for a red this gate already finds. None is built.
+- `harness_headers.py`: the 352 s was partly this branch's and not only the box's. The experiment calls `simulate_step` on its own, and each of its three sub-steps re-derived ceiling limits for a pump at rest. Repaired: main and this head now cost the same, and both sit under the bound on this box when run side by side, though main alone read 253.6 s in an earlier run here, so the bound stays marginal on a slow host. No cheaper detector than this harness exists; the new check on a lone step pins the cause.
+- `doc_claims.py`: one docstring sentence over 40 words, split. The check is itself the cheapest detector.
+- `mutation`: the sites listed under `## Unpinned sites` carry no recorded killer until `mutation-autofix` writes it. The cheaper detector exists: `prepr.sh` names each site in under a minute. No new detector is owed.
+- `tests / mutation` at ba49df2ea98f: red by construction on the 113 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
