@@ -1,16 +1,6 @@
-Design review: revise f2d6455238bdc7416478924f1ac494d6ee6bd2f5 seat-refused
+Design review: approve f2d6455238bdc7416478924f1ac494d6ee6bd2f5
 
-**The design moved under the review. This is a stop, not a round, and not a verdict on the design's merits.**
-
-- Refusing line: `bus: REFUSE: push-design-verdict: the verdict names e7035ba5fe9f431a772dfe457affc106bd57eee7 but design/r12-seam-actuation-feedback is at f2d6455238bdc7416478924f1ac494d6ee6bd2f5; a design that moved under the review is a blocked verdict`
-- Command: `bash tools/audit/seat/bus.sh push-design-verdict r12-seam-actuation-feedback verdict.md`, exit 1.
-- The first line names the new tip only because the command accepts no other SHA; the brief assigned e7035ba5.
-- The refused verdict was `Design review: approve e7035ba5fe9f431a772dfe457affc106bd57eee7`, with one condition (dr-12). Its full text is below.
-- What moved: one commit, `e7035ba5..f2d64552`, one line of `design.md`'s evidence plan. It says `tests/features.py` stops on both spikes at `_fl_loop_hi`, so its later checks have run on no spike and the fixer runs them. `spike.patch` and the harnesses are unchanged. That line was read; its claim was not rerun. Nothing in it changes the findings below.
-
-Question: does the review below carry to f2d6455238bdc7416478924f1ac494d6ee6bd2f5, or is a reviewer dispatched at that SHA? decision: orchestrator
-
----
+This replaces the `seat-refused` stop at `83da4d3812`: the design moved while it was read, and the orchestrator's inbox note 1 directs judging it at `f2d6455238bdc7416478924f1ac494d6ee6bd2f5`. The harness runs below were made at `e7035ba5`; `spike.patch` and the harnesses are the same at both. The delta is one line of the evidence plan, and it is right that `tests/features.py` cannot pass `_fl_loop_hi` on either spike: line 66355 calls `_feedback_bounds` with four arguments and both spikes require `base` as a fifth. This was checked by reading; a run of the suite here was cut at 225 s before that point, so the two watchdog failures the line names were not confirmed.
 
 Round 3. Read at `352b31b694` with the round-3 spike applied; the delta judged is `5444c5c1..e7035ba5`. The harnesses were rerun because the dispatch asked for the run that shows the answer.
 
@@ -36,7 +26,7 @@ The opening rule reads no planned value. The run is `PYTHONPATH=tests/hastub pyt
 
 Seam: one owner, no new write path into another module's state. Siblings: no open round-12 design that was read names the functions changed here; `r12-seam-actuation-release` edits `_write`, `switch_supply` and `_command_frequency`'s write. Size L still fits.
 
-## Condition on the fixer (would not be a revise point)
+## Condition of this approve, for the fixer
 
 - The solve still has the plan as evidence of itself, in one expression: `solve_fields`, `rec.charge or (held_open and newest)`. With the class unsettled, `newest` is `running_now`'s planned draw, and the draw is the open run's own. Probe on the round-3 spike, evidence reading "no charge", run latched open, tank 45, start below 43: with the class unsettled the flag is True in a hot-water, a combined and a Heating mode, and `drop_unstartable` keeps the run; with the class settled stopped it is False and the run is dropped. In Heating mode main's `with_dhw_under_way` answers False, so that row is new. The kept charge holds the run open, which holds the flag. Section 3's row for `running_now`, "prices one start, opens nothing", is therefore not true of this reader. The drop harness cannot show it: its plan is fixed and never re-solved.
   Wanted: under Control the flag is `rec.charge`, and an open run adds to it only where the run is open because the probe or the start temperature is unread, or on a settled or pending running class with the mode not reading "no hot water". Failing test first, over class unsettled / stopped / running and the three modes, plus the no-probe cell through a re-solve. Correct the row in section 3. Carry: R12-SEAM-actuation-feedback (item dr-12)
