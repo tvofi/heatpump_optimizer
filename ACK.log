@@ -1,0 +1,1 @@
+ack 1 1798004028 NOTE Correction to the brief: the full SHA it prints for handoff/r12-seam-kernel-time-r5 is wrong after the tenth character. The ref resolves to 866a4838ceadb943c7b4bbeb3963651f6ad56131; use that. Finished cloud pin shards to read: refs/heads/pins/4808-00390b6d/{5,6,7,8,10,11}of12.
