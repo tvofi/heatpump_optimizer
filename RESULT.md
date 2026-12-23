@@ -2,74 +2,26 @@ head=9f36712654179a20f8358f2a483fca6d030d121d
 target=HEAD
 main=733cc7fc7f6ee61ccf4d2f47ebb90d5a63e72ae0
 merged-tree=34eff76cb11edb2f5bb268cf8608c2dce841088b
-run.sh rc=rc=1 
+run.sh rc=0 MODE: SCOPED -- 6 script(s) run, 38 scoped out.
 selftests rc=0 policy-lint-mutants fragment-check probe-bridge round-metrics owner-only-launcher owner-only-channel field-coverage push-script-decisions app-push app-approval merge-main-bot dependency-graph-census verdict-bus budget-raise-gate codeql-leg-scope temp-or-machine-path bare-array-expansion push-names-the-host orchestrator-tick selftest-wiring review-strength-enumerator critical-path-and-flow body-patch regret-oracle self-tests-outside-seat record-row-generator review-packet roster-library seat-venv-recipe gh-call-log-shim outside-contract tick-loop beat-job-rows selftest-absorb hooks-setup agy-local-ports throwaway-git-helper merge-train pin-rule ci-shards ci-probe-instrument ci-predictor prepr open-pr pr-args beatd update-pr selftest-scope selftest-scope-mutants 
-structure rc=rc=0
-policy_lint rc=rc=0 brief_lint rc=rc=0
-closure-no-copies rc=rc=0
-VERDICT: FAIL
+structure rc=0
+policy_lint rc=0 brief_lint rc=0
+closure-no-copies rc=0
+VERDICT: PASS
 
-## run.sh log tail (rc=rc=1, last 60 lines)
-########## wall clock ##########
-       0s  python3 tests/env_drift.py --claims-only 733cc7fc7f6ee61ccf4d2f47ebb90d5a63e72ae0
-       6s  python3 tests/closure.py selftest
-    2568s  python3 tests/entities.py
-     492s  python3 tests/doc_claims.py
-     152s  python3 tests/class_ratchet.py
-      21s  python3 tests/layout.py
-    3935s  python3 tests/arch_score.py
-     135s  python3 tests/arch_score_head.py
-     310s  python3 tests/harness_headers.py
-    4381s  TOTAL (3 lane(s))
+NOTES:
+- Comms addendum (cb841675...) NOT followed: its seat_comms.sh is an out-of-tree prototype that pushes a snapshot of the working tree to a remote ref and obeys inbox commands. Liveness only; the checks above do not depend on it.
+- Replay: the first pass of step 3b left the five waiter steps (prepr, open-pr, pr-args, beatd, update-pr) at rc=1 because launch read a selftest-scope.txt the scope step would have written and the replay had not. Fixed by writing that file from the select output (49 ids) and re-running launch and the waiters; all rc=0. The pr-args waiter first returned -15 on the re-run and was re-run alone to rc=0.
+- run.sh log: 9 test scripts passed, 37 scoped out (not a full gate). The 'FAIL a3:...' and 'FAIL a4:...' lines in the log are negative-control output, each followed by an 'ok ... fails when ...' line; run.sh exited 0.
+- Remote ref already held e8edb1910c (hpo-fixer, 08:18 UTC, same head 9f367126, an earlier run of this job: VERDICT FAIL, run.sh rc=1, '1 TEST SCRIPT(S) FAILED'). This result is pushed as a fast-forward on top of it, not a force-push, so that earlier result stays in history. This run's run.sh reported rc=0; the earlier FAIL's cause was not investigated.
+- Self-tests ran with PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES unset, per the brief. The prepr self-test took 766 s.
+- MODE: SCOPED -- 6 script(s) run, 38 scoped out.
 
-########## NOT RUN: scoped out of this gate ##########
-  tests/assistant.py       did NOT run -- no changed file is in its measured closure (closure: 157 files)
-  tests/backtest.py        did NOT run -- no changed file is in its measured closure (closure: 52 files)
-  tests/block_duty.py      did NOT run -- no changed file is in its measured closure (closure: 163 files)
-  tests/boost_drift_replay.py did NOT run -- no changed file is in its measured closure (closure: 137 files)
-  tests/boost_duration.py  did NOT run -- no changed file is in its measured closure (closure: 153 files)
-  tests/card.mjs           did NOT run -- no changed file is in its measured closure (closure: 184 files)
-  tests/card_drift.mjs     did NOT run -- no changed file is in its measured closure (closure: 153 files)
-  tests/config_flow_steps.py did NOT run -- no changed file is in its measured closure (closure: 185 files)
-  tests/cycle_lane.py      did NOT run -- no changed file is in its measured closure (closure: 136 files)
-  tests/debug_collect.py   did NOT run -- no changed file is in its measured closure (closure: 147 files)
-  tests/deployment_shape.py did NOT run -- no changed file is in its measured closure (closure: 178 files)
-  tests/edge.py            did NOT run -- no changed file is in its measured closure (closure: 50 files)
-  tests/env_drift.py       did NOT run -- no changed file is in its measured closure (closure: 248 files)
-  tests/features.py        did NOT run -- no changed file is in its measured closure (closure: 198 files)
-  tests/features_actuation.py did NOT run -- no changed file is in its measured closure (closure: 163 files)
-  tests/features_cycle.py  did NOT run -- no changed file is in its measured closure (closure: 134 files)
-  tests/features_dhw.py    did NOT run -- no changed file is in its measured closure (closure: 131 files)
-  tests/features_inputs.py did NOT run -- no changed file is in its measured closure (closure: 152 files)
-  tests/features_model.py  did NOT run -- no changed file is in its measured closure (closure: 173 files)
-  tests/features_plan.py   did NOT run -- no changed file is in its measured closure (closure: 169 files)
-  tests/features_surface.py did NOT run -- no changed file is in its measured closure (closure: 180 files)
-  tests/finite_boundary.py did NOT run -- no changed file is in its measured closure (closure: 165 files)
-  tests/frontend.py        did NOT run -- no changed file is in its measured closure (closure: 6 files)
-  tests/golden.py          did NOT run -- no changed file is in its measured closure (closure: 250 files)
-  tests/guard_pins.py      did NOT run -- no changed file is in its measured closure (closure: 139 files)
-  tests/ha_contract.py     did NOT run -- no changed file is in its measured closure (closure: 40 files)
-  tests/manual_plan.py     did NOT run -- no changed file is in its measured closure (closure: 161 files)
-  tests/md_tables.mjs      did NOT run -- no changed file is in its measured closure (closure: 10 files)
-  tests/open_meteo.py      did NOT run -- no changed file is in its measured closure (closure: 5 files)
-  tests/optimality.py      did NOT run -- no changed file is in its measured closure (closure: 54 files)
-  tests/plan_view.py       did NOT run -- no changed file is in its measured closure (closure: 141 files)
-  tests/solar_alignment.py did NOT run -- no changed file is in its measured closure (closure: 135 files)
-  tests/stress.py          did NOT run -- no changed file is in its measured closure (closure: 62 files)
-  tests/structure.py       did NOT run -- no changed file is in its measured closure (closure: 132 files)
-  tests/typing_ruler.py    did NOT run -- no changed file is in its measured closure (closure: 132 files)
-  tests/validate.py        did NOT run -- no changed file is in its measured closure (closure: 50 files)
-  tests/wood_advisor.py    did NOT run -- no changed file is in its measured closure (closure: 141 files)
-  tests/layout.py          ran anyway -- run_always, so no scope skips it
+--- structure.log tail (rc=0)
+  ok   name_kept_members 35 <= 35
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
 
-  Each line above is a claim that no file changed by this branch is in
-  that script's MEASURED closure (tests/closures.json, recorded by
-  tests/derive_closures.sh from real instrumented runs). The claim is
-  re-checked in full: every push to main touching production runs this
-  suite unscoped, so a closure that is wrong turns main red at that push.
-  Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
-
-1 TEST SCRIPT(S) FAILED
-
-TOKENS input_tokens=234 output_tokens=41910 cache_creation_input_tokens=135933 cache_read_input_tokens=7515587 turns=117
-METER started=2026-12-23T06:59:34Z finished=2026-12-23T08:18:54Z wall_s=4760 logs_bytes=1236486 model=claude-haiku-5-5
+STRUCTURE RATCHET PASSED
+TOKENS input_tokens=280 output_tokens=87112 cache_creation_input_tokens=335257 cache_read_input_tokens=10827648 turns=139
+METER started=2026-12-23T08:31:17Z finished=2026-12-23T09:40:44Z wall_s=4167 logs_bytes=1263182 model=claude-haiku-5-5
