@@ -4,7 +4,7 @@ main=47d1ccda4ec6353cfe235dab2b845db5c85165de
 scope: quarter 4 of 4 of the full gate (GATE_SCOPE=full run.sh order, 48 steps excluding stress.py, which is part g). Steps run one by one with run.sh's env (GOLDEN_MODE=strict, GOLDEN_REF=origin/main, PYTHONPATH=tests/hastub), PREPR_* unset, SLOW unset.
 commands and rc:
 - tests/validate.py: rc=0
-- tests/edge.py: NOT RUN
+- tests/edge.py: rc=0
 - tests/backtest.py: NOT RUN
 - tests/boost_drift_replay.py: NOT RUN
 - tests/optimality.py: NOT RUN
@@ -17,4 +17,4 @@ commands and rc:
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/validate.py rc=0
+VERDICT: RUNNING tests/edge.py rc=0
