@@ -1210,7 +1210,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "92f5094d8d119d2f7345235b01cc74578d380115",
     "last_step": null,
