@@ -1,2 +1,4 @@
 1798045140 INIT r12-ciproxy-batch-w1b-d
 1798045150 HB alive
+1798045461 HB alive
+1798045461 CKPT STEP merge-driver rc=0; STEP import rc=0; part d gate shard 4/6 started snapshot 61fbae31e6a7
