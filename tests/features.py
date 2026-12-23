@@ -106339,6 +106339,23 @@ for _r12_two in (False, True):
     R.check("R12 #4451 null: below the target the pull is unchanged in a setback step", _r12_cold == _r12_cold_m and _r12_cold[1] > 0,
             f"{_r12_cold} vs {_r12_cold_m}")
 
+_r12_o1 = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_sb)
+_r12_warm = _r12_o1._comfort_terms_batch(
+    *[np.full((1, 6), 20.0)] * 3, np.full(5, 19.5), np.full(5, 16.5), np.full(5, 23.0), np.full(5, 3.0), np.ones(5, dtype=bool)
+) if hasattr(_r12so_om, "_setback_mask") else (np.ones(1), np.ones(1))
+R.check("R12 #4451: warmth in a setback step costs nothing at all", float(_r12_warm[1][0]) == 0.0, str(_r12_warm))
+
+
+def _r12_banded(floor):
+    """The warm day's objective with the comfort floor at ``floor``, which it never nears."""
+    _h = _r12_horizon(None)
+    return float(_r12_o1._solve_objectives(_r12so_om.replace(_h, temp_min_bounds=np.full(5, floor)))[1](_r12_u))
+
+
+R.check("the pull is normalised by the band below target, and by 1 K at the least",
+        _r12_banded(19.0) == _r12_banded(18.5) > _r12_banded(17.5) > _r12_banded(16.5),
+        str([_r12_banded(f) for f in (19.0, 18.5, 17.5, 16.5)]))
+
 # #4586: valve_write_configured gates smart_write hold candidate without rewriting mixing_valve_mode
 _r12_vw_ok = False
 _r12_vw_msg = ""
@@ -106350,6 +106367,7 @@ if hasattr(_R12soTP(), "valve_write_configured"):
         _r12_p_nowr.mixing_valve_mode == "smart_write" and _r12_p_nowr.valve_write_configured is False
         and _r12_p_wr.mixing_valve_mode == "smart_write" and _r12_p_wr.valve_write_configured is True
         and not _r12_hold_nowr.valve_target_schedule
+        and _R12soTP().valve_write_configured is False
     )
     _r12_vw_msg = f"nowr={_r12_p_nowr.valve_write_configured} wr={_r12_p_wr.valve_write_configured} sched={len(_r12_hold_nowr.valve_target_schedule or [])}"
 else:
