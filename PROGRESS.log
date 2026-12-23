@@ -13,3 +13,4 @@
 1798014309 HB alive
 1798014437 CKPT group 2 final head 69d561b4f427 pushed; suites running snapshot 01467b978802
 1798014913 HB alive
+1798015800 DONE returned both: r12-gov-policy-dedup 56697079f439 body 61eea0d9ade4; r12-harn-d15-inputs 69d561b4f427 body ad2a6a4ba227; stale handoff-wip/r12-harn-d15-inputs-body could not be deleted
