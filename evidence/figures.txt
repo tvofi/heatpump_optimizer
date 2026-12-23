@@ -1,0 +1,30 @@
+head 6ca319baea0f518493b35bff689ccec5170bcead
+$ python3 -I tools/audit/enumerate.py --self-test
+leaving out d12-installs: tests/doc_claims.py runs its arms
+SELF-TEST passed (167 arms)
+rc=0
+$ python3 -I tools/audit/product_reads.py --self-test
+SELF-TEST passed (87 arms)
+rc=0
+$ node tools/policy/policy_lint.mjs --budgets
+role record    ~7237 tokens, cap 7405 +band 500 = 7905
+role policy    ~9988 tokens, cap 9958 +band 500 = 10458
+
+The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+rc=0
+$ node tools/policy/check-wave-script.mjs
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+
+310 passed, 0 failed
+rc=0
+$ python3 -I tools/audit/fold_ledger.py check
+fold_ledger: 87 classes, 1230 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 196 rca entries
+fold_ledger: 0 violation(s)
+rc=0
+$ timeout 150 python3 tests/structure.py
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+rc=0

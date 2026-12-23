@@ -1,26 +1,47 @@
-# Reviewer-built: plant a regression per class in a COPY of the package, run the head enumerator, read its count.
-import subprocess,shutil,sys,os,re,tempfile,concurrent.futures as cf
-W='/root/wt';P='custom_components/heatpump_optimizer'
-def run(name,script,key,edits,args=()):
-    d=tempfile.mkdtemp(prefix='mut-');t=d+'/t'
-    shutil.copytree(W,t,ignore=shutil.ignore_patterns('.git','node_modules'),symlinks=True)
-    for f,a,b in edits:
-        s=open(f'{t}/{f}').read()
-        if s.count(a)<1: shutil.rmtree(d); return f'{name}: ANCHOR-MISSING {f}'
-        open(f'{t}/{f}','w').write(s.replace(a,b,1))
-    r=subprocess.run([sys.executable,f'tools/audit/classes/{script}',*args],cwd=t,capture_output=True,text=True,env=dict(os.environ,PYTHONPATH='tests/hastub'))
-    m=re.search(rf'\b{key}=(\S+)',r.stdout)
-    shutil.rmtree(d);return f'{name}: rc={r.returncode} {key}={m and m.group(1)}'
-C=P+'/coordinator.py'
-J=[
-('P11 null','p11_write_record.py','flagged',[]),
-('P11 _command_frequency loses delivers_to (D16-s1-05 defect)','p11_write_record.py','flagged',[(C,' or not delivers_to(self.hass.states.get(entity_id)):  # a skipped',':  # a skipped')]),
-('P11 circulation.command loses delivers_to','p11_write_record.py','flagged',[(P+'/circulation.py',' or not delivers_to(hass.states.get(entity_id))','')]),
-('P11 pump_arbiter._write loses delivers_to','p11_write_record.py','flagged',[(P+'/pump_arbiter.py','entity is None or not delivers_to(state) or (','entity is None or (')]),
-('budget null','n_unbudgeted_background.py','seams',[]),
-('record null','n_record_before_send.py','seams',[]),
-('order null','n_order_coupling.py','seams',[]),
-('restore null','n_restore_race.py','seams',[]),
+#!/usr/bin/env python3
+"""Reviewer's mutants (the reviewer's instrument, not the finder's). Each runs in its own copy of the
+instrument tree; the committed gate check is run for the named class. rc 0 = SURVIVED."""
+import os, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+SRC = "/root/w/head"
+C = "tools/audit/classes/"
+P = C + "p11_write_record.py"
+M = [  # name, class, file, old, new
+ ("null-control-unmutated", "P11", P, None, None),
+ ("p11-lambda-unread", "P11", P, "            return any(self.sends(key, c) for c, _ in _descend(n))", "            return False"),
+ ("p11-untyped-nothing", "P11", P, "return {got} if got else self.by_name.get(f.attr, set())", "return {got} if got else set()"),
+ ("p11-outside-callee-off", "P11", P, "return not (self._settled(key, n.func) or name_of(n) == \"partial\") and any(", "return False and any("),
+ ("p11-unfollowed-off", "P11", P, "if id(n) in self.awaited and self.unfollowed(key, n.func):", "if False:"),
+ ("p11-guard-any-if", "P11", P, "if self.value(par.test, par.lineno + 1) is (not on_true):", "if self.value(par.test, par.lineno + 1) is not None:"),
+ ("p11-first-write-only", "P11", P, "loose = [w for w in writes if not guard.stops(w)]", "loose = [w for w in writes[:1] if not guard.stops(w)]"),
+ ("p11-readonly-off", "P11", P, 'READ_ONLY_DOMAINS = {"weather"}', "READ_ONLY_DOMAINS = set()"),
+ ("p11-early-exit-any", "P11", P, "if (got is True and _exits(st.body)) or (got is False and _exits(st.orelse)):", "if got is not None:"),
+ ("ratchet-delivers-prod-guard", "P11", "custom_components/heatpump_optimizer/coordinator.py", "PROD", None),
 ]
-with cf.ThreadPoolExecutor(3) as ex:
-    for r in ex.map(lambda j:run(*j),J): print(r)
+def one(m):
+    name, cls, f, old, new = m
+    d = tempfile.mkdtemp(prefix="mut-", dir="/root/w")
+    t = os.path.join(d, "t")
+    shutil.copytree(SRC, t, ignore=shutil.ignore_patterns(".git", "node_modules", "golden"), symlinks=True)
+    if old == "PROD":
+        s = open(f"{t}/{f}").read()
+        import re
+        i = s.index("def _command_frequency"); j = s.index("delivers_to(", i)
+        a = s.rindex("not ", i, j); depth = 0; k = j + len("delivers_to(") - 1
+        while True:
+            depth += {"(": 1, ")": -1}.get(s[k], 0); k += 1
+            if not depth: break
+        cut = s[a:k]; s = s[:a] + "False" + s[k:]; open(f"{t}/{f}", "w").write(s); note = f"replaced {cut!r}"
+    elif old is None: note = "no edit"
+    else:
+        s = open(f"{t}/{f}").read(); n = s.count(old)
+        if n != 1: shutil.rmtree(d); return f"BADMUT {name}: pattern count {n}"
+        open(f"{t}/{f}", "w").write(s.replace(old, new)); note = "applied"
+    r = subprocess.run([sys.executable, "tests/class_ratchet.py", *cls.split()], cwd=t, text=True, capture_output=True,
+                       env={**os.environ, "PYTHONPATH": "tests/hastub"}, timeout=900)
+    shutil.rmtree(d)
+    tail = [l for l in (r.stdout + r.stderr).splitlines() if "FAIL" in l or "above" in l][:4]
+    return f"{'SURVIVED' if r.returncode == 0 else 'KILLED  '} rc={r.returncode} {name} [{cls}] {note}\n    " + "\n    ".join(x[:260] for x in tail)
+print("head 6ca319baea0f518493b35bff689ccec5170bcead")
+with ThreadPoolExecutor(3) as ex:
+    for out in ex.map(one, M): print(out, flush=True)
