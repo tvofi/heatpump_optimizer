@@ -14995,7 +14995,7 @@ if _BpEnv is not None:
                 return default
             raise ValueError(f"round got invalid input {value!r} but no default was specified")
 
-    _bp_env = _BpEnv()
+    _bp_env = _BpEnv(autoescape=True)  # Home Assistant does not escape; same text here, no value holds & < > or a quote
     _bp_env.filters["round"] = _bp_round
 
     def _bp_receipt_render(cfg):
@@ -24264,12 +24264,21 @@ R.check(
 # so either grant could write a newer green `gate` at a PR head (#2622's
 # review, carry 8; DESIGN-P2 5 names no need for either). Every workflow
 # declares a top-level `permissions:`, so no job falls back to the
-# repository's default token, which the tree cannot read.
+# repository's default token, which the tree cannot read, and top-level
+# permissions stay empty or read-only so write grants live on individual jobs
+# (Scorecard Token-Permissions, #4608).
 def _forgery_defects(docs: "dict[str, dict]") -> "list[str]":
     out, reporters = [], {}
     for name, doc in docs.items():
         if "permissions" not in doc:
             out.append(f"{name}: no top-level permissions (the default token)")
+        else:
+            top = doc.get("permissions")
+            if not (
+                top in ({}, "read-all")
+                or (isinstance(top, dict) and all(v in ("read", "none") for v in top.values()))
+            ):
+                out.append(f"{name}: top-level permissions must be read-only or {{}} ({top!r})")
         grants = [("top", doc.get("permissions"))]
         for jid, job in (doc.get("jobs") or {}).items():
             job = job or {}
@@ -24309,6 +24318,19 @@ _FORGERY_PLANT_MISSED = sorted(
     if not _forgery_defects({"tests.yml": (
         {k2: v for k2, v in _fg_tests.items() if k2 != "permissions"} if over is None
         else {**_fg_tests, **over})}))
+_FORGERY_TOP_PLANTS = {
+    "top contents write": {"contents": "write"},
+    "top pages write": {"pages": "write"},
+    "top id-token write": {"contents": "read", "id-token": "write"},
+    "top security-events write": {"contents": "read", "security-events": "write"},
+    "top null": None,
+    "top bad case": {"contents": "WRITE"},
+    "top list": ["read"],
+}
+_FORGERY_TOP_MISSED = sorted(
+    k for k, perms in _FORGERY_TOP_PLANTS.items()
+    if not any("top-level permissions must be read-only" in d
+               for d in _forgery_defects({"tests.yml": {**_fg_tests, "permissions": perms}})))
 # ... and over ci.yml itself: a second job that renders `gate`, the `gate` job
 # gone, and a grant on the one job that does report it.
 _fg_ci = _FORGERY_DOCS.get("ci.yml") or {}
@@ -24325,11 +24347,13 @@ _FORGERY_PLANT_MISSED += sorted(
 R.check(
     "forgery: exactly one job, ci.yml's `gate`, can report `gate`; no "
     "workflow grants checks: write or statuses: write; and every workflow "
-    "declares its top-level permissions",
+    "declares read-only or empty top-level permissions",
     bool(_FORGERY_DOCS) and "gate" in _fg_ci_jobs
-    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED,
-    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED}; "
-    "a second producer of `gate` could write a newer green at a PR head",
+    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED and not _FORGERY_TOP_MISSED,
+    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED} "
+    f"top-level plants missed={_FORGERY_TOP_MISSED}; "
+    "a second producer of `gate` could write a newer green at a PR head, "
+    "and a top-level write grant widens every job by default",
 )
 
 # --- the CI umbrella (R10-CI-LAYOUT P2b, unit U0c; DESIGN-P2 2.1-2.3, 4.3) ---
@@ -24346,9 +24370,10 @@ R.check(
 #     for every modelled event (on `merge_group` with `pr=- base=-`, which no
 #     expression can cut from the queue ref), so a past run's kind, PR, base
 #     and `sha=` read back as the prelude derived them;
-#   - one run per concurrency group (rev2, N1), a push to main's included (no
-#     CI-main), but a non-bot `synchronize`'s first attempt (CI-pr-<number>,
-#     #3885 L1, cancelling the PR's older one);
+#   - one run per concurrency group (rev2, N1), except attempt 1 of a push to
+#     main (CI-main, cancel-in-progress false; owner 2026-12-22, revisiting the
+#     2026-11-25 retirement of CI-5) and attempt 1 of a non-bot `synchronize`
+#     (CI-pr-<number>, #3885 L1, cancelling the PR's older one);
 #   - the callers are gate.py's UNITS plus kernel-points, each `uses:` its
 #     own stem (the naming rule), all inside the `# >>> units` block the
 #     coordinator cuts a probe from, each run exactly when the prelude's
@@ -24517,20 +24542,21 @@ def _ci_umbrella_defects(doc: dict, text: str) -> "list[str]":
                 out.append(f"`on:` lists {ev}/{a}, which no model here renders")
     if doc.get("permissions") != {}:
         out.append(f"workflow permissions {doc.get('permissions')!r}")
-    # #3885 L1: a `synchronize` run's first attempt, sent by anyone but github-actions[bot], joins
-    # its pull request's CI-pr-<number> group and cancels the older run there at creation. Every
-    # other run and every re-run keeps its run-id group (N1: a re-run never cancels a pending
-    # run), a push to main's included: no group serialises main push runs (owner 2026-11-25,
-    # retiring CI-5's `CI-main` group); main-cancel.yml cancels the superseded ones. A bot-sent
-    # run never cancels the run doing the other autofix jobs (cancel_superseded.BOT). Rendered per
-    # event, attempt and sender, not matched as text.
+    # #3885 L1 + owner 2026-12-22 (revisiting the 2026-11-25 retirement of CI-5):
+    # - A `synchronize` run's first attempt sent by anyone but github-actions[bot] joins
+    #   CI-pr-<number> and cancels the older run there at creation.
+    # - A push to main's first attempt joins CI-main with cancel-in-progress false so
+    #   pending pushes coalesce onto the newest tip and started runs are never cancelled.
+    # Every other run and every re-run keeps its run-id group (N1). Rendered per event,
+    # attempt and sender, not matched as text.
     cc = doc.get("concurrency") or {}
     for (ev, a), payload in _CI_EVENTS.items():
         for attempt in ("1", "2"):
             for sender in ("hpo-author[bot]", "tvofi", _SELF_ACTOR):
                 ctx = {**_ci_ctx(ev, payload, actor=sender)[0], "github.run_attempt": attempt}
                 pr_group = (ev, a, attempt) == ("pull_request", "synchronize", "1") and sender != _SELF_ACTOR
-                want = "CI-pr-7" if pr_group else "CI-99"
+                main_group = ev == "push" and attempt == "1"
+                want = "CI-main" if main_group else "CI-pr-7" if pr_group else "CI-99"
                 got = _ghx(cc.get("group", ""), ctx)
                 if got != want:
                     out.append(f"concurrency group under {ev}/{a} attempt {attempt} sender {sender} "
@@ -24662,10 +24688,13 @@ _CI_PLANTS = {
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: false", _CI_TEXT, count=1),
     "no PR group": _CI_TEXT.replace(
         "format('CI-pr-{0}', github.event.pull_request.number)", "format('CI-{0}', github.run_id)", 1),
-    "push runs serialised in one main group (CI-5)": _CI_TEXT.replace(
-        "group: ${{ github.event_name == 'pull_request'",
-        "group: ${{ github.event_name == 'push' && github.run_attempt == '1' && 'CI-main'"
-        " || github.event_name == 'pull_request'", 1),
+    "push re-runs in the main group": _CI_TEXT.replace(
+        " && github.run_attempt == '1' && 'CI-main'", " && 'CI-main'", 1),
+    "every push in its own group": _CI_TEXT.replace(
+        " && 'CI-main' ||", " && format('CI-{0}', github.run_id) ||", 1),
+    "the main group cancelling in progress": _CI_TEXT.replace(
+        "cancel-in-progress: ${{ github.event_name == 'pull_request'",
+        "cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request'", 1),
     "a run-id group cancelling in progress": re.sub(
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: true", _CI_TEXT, count=1),
     "gate skippable on merge_group": _CI_TEXT.replace(
@@ -24713,8 +24742,9 @@ _CI_PLANT_MISSED = sorted(k for k, t in _CI_PLANTS.items()
                           if t == _CI_TEXT or not _ci_umbrella_defects(_yaml.safe_load(t) or {}, t))
 R.check(
     "the CI umbrella: DESIGN-P2's triggers with labeled and merge_group, a "
-    "run-name equal to prelude.title, one run per group but a non-bot synchronize's first attempt "
-    "(CI-pr-<number>, cancelling in progress, #3885 L1), a push to main's included (no CI-main), "
+    "run-name equal to prelude.title, one run per group except push attempt 1 "
+    "(CI-main, cancel-in-progress false; owner 2026-12-22, revisiting 2026-11-25 CI-5 retirement) "
+    "and a non-bot synchronize's first attempt (CI-pr-<number>, cancelling in progress, #3885 L1), "
     "every unit called "
     "by its stem exactly when the prelude's workset names it, and a `gate` "
     "no event can skip, judging on the prelude's outputs (U0c)",
@@ -26053,6 +26083,63 @@ R.check(
     "request (R1 #2131), never the serial SUM a --single loop pays and "
     "never a second, dispatch-only derivation path",
 )
+# Owner 2026-12-22: closures recording must stay Linux-only (never partial
+# Darwin traces) and fail closed if `scoped` ever carries an empty script list.
+def _rerec_drive(text: str, host: str, case: str, scripts: str) -> "tuple[bool, list[str]]":
+    """(whether tests.yml's re-record step failed, the names of the programs it reached past its
+    guards): its own `run:` under the runner's shell, `uname`, `git` and derive_closures.sh stubbed."""
+    run = next(str(st["run"]) for st in _yaml.safe_load(text)["jobs"]["closures"]["steps"]
+               if st.get("name") == "Re-record the closures")
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "tests").mkdir()
+        for name, body in (("uname", 'echo "$HOST"'), ("git", 'echo git >> "$REACHED"; echo abc'),
+                           ("cat", 'echo cat >> "$REACHED"'),
+                           ("tests/derive_closures.sh", 'echo derive >> "$REACHED"')):
+            Path(d, name).write_text(f"#!/bin/sh\n{body}\n")
+            Path(d, name).chmod(0o755)
+        p = _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, REACHED=f"{d}/reached", HOST=host,
+                                               SCOPE_CASE=case, SCOPE_SCRIPTS=scripts))
+        reached = Path(d, "reached").read_text().split() if Path(d, "reached").exists() else []
+    return p.returncode != 0, reached
+
+
+# Each guard alone: the host rows carry a script list, the empty-list rows a Linux host.
+_REREC_ROWS = {
+    "non-Linux, scoped": (("Darwin", "scoped", "tests/x.py"), (True, [])),
+    "non-Linux, full": (("Darwin", "full", ""), (True, [])),
+    "Linux, scoped, empty": (("Linux", "scoped", ""), (True, ["git"])),
+    "Linux, scoped, blank": (("Linux", "scoped", " \n\t"), (True, ["git"])),
+    "Linux, scoped, one script": (("Linux", "scoped", "tests/x.py"), (False, ["git", "cat", "derive"])),
+    "Linux, full": (("Linux", "full", ""), (False, ["git", "derive"])),
+}
+
+
+def _rerec_wrong(text: str) -> "list[str]":
+    """The rows of `_REREC_ROWS` the step in ``text`` answers differently."""
+    return [k for k, (given, want) in _REREC_ROWS.items() if _rerec_drive(text, *given) != want]
+
+
+_REREC_WRONG = _rerec_wrong(_TESTS_YML)
+R.check(
+    "closures recording refuses non-Linux hosts and empty scoped script lists",
+    _REREC_WRONG == [],
+    f"the re-record step must exit non-zero before it records anything; wrong rows: {_REREC_WRONG}",
+)
+_REREC_HOST_EXIT = 'refusing $(uname -s)"\n            exit 1\n'
+_REREC_LIST_EXIT = 'refusing vacuous derivation"\n              exit 1\n'
+_REREC_NULL = {
+    f"{which} {how}": (_rerec_wrong(_TESTS_YML.replace(old, old.replace(*edit), 1)), rows)
+    for which, old, rows in (
+        ("host exit", _REREC_HOST_EXIT, ["non-Linux, scoped", "non-Linux, full"]),
+        ("empty-list exit", _REREC_LIST_EXIT, ["Linux, scoped, empty", "Linux, scoped, blank"]))
+    for how, edit in (("0", ("exit 1", "exit 0")), ("deleted", ("exit 1", ":")))
+}
+R.check(
+    "and losing either guard's exit fails that guard's own rows and no other (null control)",
+    all(got == rows for got, rows in _REREC_NULL.values()),
+    f"(wrong rows, wanted wrong rows): {_REREC_NULL}",
+)
 # A floor, not the value: under the longest full re-record projected on
 # 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
 _CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
@@ -26425,6 +26512,17 @@ R.check(
     "codeql.yml has no scope job and no cancel-superseded job (the prelude and ci.yml own them)",
     set(_CODEQL_JOBS) == {"analyze"},
     f"jobs={sorted(_CODEQL_JOBS)}",
+)
+# Token-Permissions (#4608): codeql.yml keeps top-level permissions empty and
+# declares security-events: write on job `analyze` alone.
+_CODEQL_DOC = _yaml.safe_load(_CODEQL_YML) or {}
+_CODEQL_TOP_PERMS = _CODEQL_DOC.get("permissions")
+_CODEQL_ANALYZE_PERMS = (_CODEQL_JOBS.get("analyze") or {}).get("permissions")
+R.check(
+    "codeql.yml grants nothing at top level and scopes security-events: write to job analyze",
+    _CODEQL_TOP_PERMS == {}
+    and _CODEQL_ANALYZE_PERMS == {"contents": "read", "security-events": "write"},
+    f"top={_CODEQL_TOP_PERMS!r}; analyze={_CODEQL_ANALYZE_PERMS!r}",
 )
 # r10-proof-codeql: a train proof (a dispatch on a batch/ ref) may skip a leg,
 # so its prelude decides with main's programs -- restored from the proof's merge
@@ -34073,6 +34171,28 @@ R.check(
         "app_comment.sh"),
     "the predicate must read the step's run line, not the file name anywhere",
 )
+# Owner 2026-12-22: instrument-self-tests runs on schedule, on non-light main
+# pushes, and on PRs / light pushes only when machinery is not 'false' and
+# selftests is not 'none' (prelude emits 'none' unless tools/ or tests/ changed).
+_IST_IF = ((_yaml.safe_load(_DS_GOV) or {}).get("jobs") or {}).get("instrument-self-tests", {}).get("if", "")
+_IST_CASES = (
+    ({"github.event_name": "schedule", "inputs.light": "", "inputs.machinery": "", "inputs.selftests": ""}, True),
+    ({"github.event_name": "push", "inputs.light": "false", "inputs.machinery": "true", "inputs.selftests": "all"}, True),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "false", "inputs.machinery": "false", "inputs.selftests": "step-a"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+)
+_IST_BAD = [(c, _ghx(_IST_IF, c), w) for c, w in _IST_CASES if _ghx(_IST_IF, c) is not w]
+_IST_OLD_BAD = [(c, _ghx("inputs.machinery != 'false'", c), w) for c, w in _IST_CASES
+                if _ghx("inputs.machinery != 'false'", c) is not w]
+R.check(
+    "governance.yml's instrument-self-tests skips on selftests=='none' PRs/light pushes "
+    "and runs on schedule and non-light main pushes (null control: old machinery-only guard fails)",
+    not _IST_BAD and bool(_IST_OLD_BAD),
+    f"mismatches={_IST_BAD} old_mismatches={_IST_OLD_BAD} if={_IST_IF!r}",
+)
 # --- bare array expansion under set -u (R10-FLY-BUS-BASH32, triage P303) -------
 #
 # macOS /bin/bash 3.2 rejects an EMPTY array's `"${a[@]}"` under `set -u`; CI's
@@ -35177,7 +35297,7 @@ _PT_EXEMPT = {
     # field, so what the token can see is the argv's, not the runner's.
     "tools/audit/seat/gh_read_run.py":
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
-        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in its self-test",
 }
 _PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
 
@@ -36531,10 +36651,11 @@ def _cc_pr_event(doc, run_id, sha, *, who="hpo-author[bot]", ev="pull_request"):
 _CC_TWIN_ROUTE = {
                   # The umbrella (U0c): every run in a run-id group (rev2, N1).
                   "ci.yml": "per-run"}
-# No (file, event) pair shares a group across runs: CI-5's push-to-main
-# `CI-main` group is retired (owner 2026-11-25), so every main push run starts
-# at once and main-cancel.yml cancels the superseded ones.
-_CC_COALESCED: "set[tuple[str, str]]" = set()
+# The (file, event) pairs whose first attempts share one group that cancels
+# nothing in progress, so GitHub replaces a pending run with the newest: CI-5's
+# push-to-main coalescing, restored by owner 2026-12-22 (revisiting the
+# 2026-11-25 retirement). A re-run keeps its run-id group (the umbrella check above).
+_CC_COALESCED = {("ci.yml", "push")}
 
 
 def _cc_lists_edited(doc: dict) -> bool:
@@ -36681,8 +36802,8 @@ R.check(
     "a same-SHA twin must survive",
 )
 # #3885: a superseded MAIN push run is cancelled from main-cancel.yml, never from
-# ci.yml: a job of the newer run would need that run to start, and no main push
-# run waits on another (no `CI-main` group since 2026-11-25). The job reads the push's prelude `scope` and hands it
+# ci.yml, whose workflow-level `CI-main` group (restored 2026-12-22) holds a newer
+# pending push until the active one ends. The job reads the push's prelude `scope` and hands it
 # to `cancel_superseded.py main --scope`, which cancels only for `full`, within
 # the three-run bound and while GitHub grants runners (its self-test).
 def _mc_shape(doc: dict) -> bool:
@@ -37577,25 +37698,37 @@ def _mm_defects(text: str) -> "list[str]":
     reads = [r for r in re.findall(r"while read -r ([^;]+); do", runs) if r.split()[0] == "branch"]
     if len(reads) != 2 or any(len(r.split()) != 4 for r in reads):
         out.append(f"pushed.txt readers {reads} do not read four fields")
-    # CI-1: approve first, dispatch after (even past a failed approve), skipping a pushed head whose
-    # CI run was approved; the approve step records only a CI run's approval.
+    # CI-1 + owner 2026-12-22: approve first, then check existing green/active CI runs, then
+    # dispatch (each even past a failed earlier step). Heads already approved, or with a
+    # green/active CI run at the same SHA, are skipped. The approve step records only a CI
+    # run's approval.
     steps = [st for j in jobs.values() for st in j.get("steps") or []]
     names = [str(st.get("name", "")) for st in steps]
     ap = next((i for i, n in enumerate(names) if n.startswith("Approve the runs")), None)
+    ex = next((i for i, n in enumerate(names) if n.startswith("Skip dispatch where")), None)
     dp = next((i for i, n in enumerate(names) if n.startswith("Dispatch the checks")), None)
     if ap is None or dp is None or dp < ap:
         out.append(f"the dispatch step ({dp}) does not follow the approve step ({ap})")
+    elif ex is None or not (ap < ex < dp):
+        out.append(f"the existing-ci step ({ex}) is missing or not between approve ({ap}) and dispatch ({dp})")
+    elif str(steps[ex].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
+        out.append(f"the existing-ci step's if: {steps[ex].get('if')!r}, not !cancelled()")
+    elif "tools/pr/merge_main_bot.py existing-ci" not in str(steps[ex].get("run", "")):
+        out.append("the existing-ci step does not call merge_main_bot.py existing-ci")
     elif str(steps[dp].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
         out.append(f"the dispatch step's if: {steps[dp].get('if')!r}, not !cancelled()")
+    elif 'ci-present.txt' not in str(steps[dp].get("run", "")):
+        out.append("the dispatch step does not skip heads recorded in ci-present.txt")
     elif not re.search(r'approved=\$\(\(approved \+ 1\)\)\n\s*\[ "\$name" != CI \] \|\| '
                        r'echo "\$branch \$sha" >> "\$RUNNER_TEMP/approved\.txt"\n', str(steps[ap].get("run", ""))):
         out.append("the approve step does not record `branch sha` in approved.txt on a CI run's approval")
     return out
 
 
-def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -> "list[str]":
+def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false",
+                   present: "str | None" = None) -> "list[str]":
     """The `--ref` of every `gh workflow run` merge-main's dispatch step makes, its own `run:`
-    executed under bash -e with gh stubbed, over two pushed heads and `approved` (None: no file)."""
+    executed under bash -e with gh stubbed, over two pushed heads, `approved`, and `present`."""
     doc = _yaml.safe_load(text) or {}
     step = next(st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []
                 if str(st.get("name", "")).startswith("Dispatch the checks"))
@@ -37605,11 +37738,43 @@ def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -
         Path(d, "pushed.txt").write_text("fix/a aaa 1 main\nfix/b bbb 2 main\n")
         if approved is not None:
             Path(d, "approved.txt").write_text(approved)
+        if present is not None:
+            Path(d, "ci-present.txt").write_text(present)
         _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=30,
                         env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", GITHUB_STEP_SUMMARY=f"{d}/s",
                                            USED_PAT=used_pat, DRY_RUN="false"))
         log = Path(d, "gh.log").read_text() if Path(d, "gh.log").exists() else ""
     return [ln.split("--ref ")[1].split()[0] for ln in log.splitlines()]
+
+
+def _mm_joined(text: str, used_pat: str = "false") -> "tuple[bool, list[str]]":
+    """(whether the existing-ci step read any CI run, the heads the dispatch step then
+    dispatched): both steps' own `run:` in order over one RUNNER_TEMP, so the file the first
+    writes is the one the second reads. The gh stand-in answers a run listing by its head:
+    aaa has an active run, ccc a green one, bbb none, and ddd's listing fails."""
+    doc = _yaml.safe_load(text) or {}
+    steps = [st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []]
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "gh").write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$*" >> "$GH_LOG"\n'
+            'run() { printf \'{"workflow_runs":[{"head_sha":"%s","status":"%s","conclusion":%s}]}\' "$@"; }\n'
+            'case "$*" in\n'
+            "*head_sha=aaa*) run aaa in_progress null ;;\n"
+            "*head_sha=ccc*) run ccc completed '\"success\"' ;;\n"
+            "*head_sha=ddd*) exit 1 ;;\n"
+            "api*) printf '{\"workflow_runs\":[]}' ;;\n"
+            "esac\n")
+        Path(d, "gh").chmod(0o755)
+        Path(d, "pushed.txt").write_text("".join(
+            f"fix/{c} {c * 3} {n} main\n" for n, c in enumerate("abcd", 1)))
+        for name in ("Skip dispatch where", "Dispatch the checks"):
+            step = next(st for st in steps if str(st.get("name", "")).startswith(name))
+            _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=60,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", REPO="o/r",
+                                               GITHUB_STEP_SUMMARY=f"{d}/s", USED_PAT=used_pat, DRY_RUN="false"))
+        log = Path(d, "gh.log").read_text().splitlines() if Path(d, "gh.log").exists() else []
+    return (any(ln.startswith("api ") for ln in log),
+            [ln.split("--ref ")[1].split()[0] for ln in log if "--ref " in ln])
 
 
 _MM_TEXT = _MM_PATH.read_text()
@@ -37621,24 +37786,52 @@ R.check(
     f"defects: {_MM_DEFECTS}",
 )
 R.check(
-    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve, every one "
-    "when approved.txt is absent, none after a PAT push",
+    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve and that "
+    "have no green/active CI run at the same SHA, every one when approved.txt is absent, none after a PAT push",
     (_mm_dispatched(_MM_TEXT, "fix/a aaa\n"), _mm_dispatched(_MM_TEXT, None), _mm_dispatched(_MM_TEXT, ""),
-     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"))
-    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], []),
-    "an approved head dispatched again is CI-1's duplicate full run; an unapproved one left out runs nothing",
+     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b bbb\n"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b zzz\n"))
+    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], [], ["fix/a"], ["fix/a", "fix/b"]),
+    "an approved or already-green/active head dispatched again is a duplicate CI run; an unapproved one left out runs nothing",
 )
 R.check(
-    "and a dispatch step that ignores approved.txt dispatches the approved head (null control)",
+    "and a dispatch step that ignores approved.txt or ci-present.txt dispatches that head (null control)",
     _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/approved.txt"', "false", 1),
-                   "fix/a aaa\n") == ["fix/a", "fix/b"],
+                   "fix/a aaa\n") == ["fix/a", "fix/b"]
+    and _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt"', "false", 1),
+                       "", present="fix/b bbb\n") == ["fix/a", "fix/b"],
     "the harness cannot tell the skip from its absence",
+)
+_MM_JOINED = (_mm_joined(_MM_TEXT), _mm_joined(_MM_TEXT, "true"))
+R.check(
+    "CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active "
+    "CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub",
+    _MM_JOINED == ((True, ["fix/b", "fix/d"]), (False, [])),
+    f"(read a listing, dispatched) after a token push, after a PAT push: {_MM_JOINED}",
+)
+_MM_UNJOINED = {
+    "written to another file": _MM_TEXT.replace('--out "$RUNNER_TEMP/ci-present.txt"',
+                                                '--out "$RUNNER_TEMP/elsewhere.txt"', 1),
+    "PAT guard inverted": _MM_TEXT.replace(
+        'if [ "$DRY_RUN" != "true" ] && [ "$USED_PAT" = "true" ]; then\n            exit 0',
+        'if [ "$USED_PAT" != "true" ]; then\n            exit 0', 1),
+}
+_MM_UNJOINED_GOT = {k: _mm_joined(v)[1] for k, v in _MM_UNJOINED.items()}
+R.check(
+    "and an existing-ci step that writes another file, or exits on a token push, dispatches every head (null control)",
+    all(v == ["fix/a", "fix/b", "fix/c", "fix/d"] for v in _MM_UNJOINED_GOT.values()),
+    f"dispatched: {_MM_UNJOINED_GOT}",
 )
 _MM_NULL = {
     "dispatch before approve": _MM_TEXT.replace("      - name: Dispatch the checks", "      - name: Late dispatch", 1)
     .replace("      - name: Approve the runs the pushes", "      - name: Dispatch the checks first\n        run: 'true'\n"
              "      - name: Approve the runs the pushes", 1),
-    "dispatch skipped after a failed approve": _MM_TEXT.replace("        if: ${{ !cancelled() }}\n", "", 1),
+    "dispatch skipped after a failed approve": _MM_TEXT.replace(
+        "      - name: Dispatch the checks a token push leaves holding\n        if: ${{ !cancelled() }}\n",
+        "      - name: Dispatch the checks a token push leaves holding\n", 1),
+    "missing existing-ci step": _MM_TEXT.replace("      - name: Skip dispatch where", "      - name: Disabled check", 1),
+    "existing-ci ignores ci-present.txt": _MM_TEXT.replace("ci-present.txt", "ignored-present.txt"),
     "approval recorded for any workflow": _MM_TEXT.replace('[ "$name" != CI ] || echo', 'echo', 1),
     "ref guard": _MM_TEXT.replace("    if: github.ref == 'refs/heads/main'\n", ""),
     "four dispatches": _MM_TEXT.replace(
@@ -39659,31 +39852,48 @@ R.check(
     "replaces, because `gh release create` uses it. Anything beyond these "
     "three is scope this job does not use and should not hold",
 )
-# The subject honesty is the other half of the approval: the attested subject
-# is the tag's tree itself -- a digest recomputable by anyone from the tag --
-# and never a built file. #960 declined option C (build an artefact) because
-# HACS installed from the ref; R10-MARKETPLACE reversed that for the
-# Marketplace's 100 MiB download limit and added `heatpump_optimizer.zip`
-# (pinned below), but the attestation still names the tree, not the asset. The pins are the wiring that makes that claim checkable: the
-# digest step serialises the tag with `git archive`, and the attestation
-# carries that digest under `subject-digest`, pinned by its own SHA.
-_REL_ATTEST_PIN = re.search(
-    r"attest-build-provenance@([0-9a-f]{40})", _REL_JOB)
+# Both the tag's tree and the integration ZIP are attested (#960, #4610 /
+# D11-k2-3, D11-k2-8), and the ZIP's Sigstore bundle ships beside the ZIP as
+# `<asset>.sigstore.json`. Both attestations run before the release is created
+# or published, so a release that cannot be attested is never published.
+_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
+_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
+_REL_STEPS_LIST = _REL_JOBD.get("steps") or []
+_REL_ATTEST_STEPS = [
+    _s or {} for _s in _REL_STEPS_LIST
+    if str((_s or {}).get("uses") or "").startswith("actions/attest-build-provenance@")
+]
+_REL_BY_NAME = {str((_s or {}).get("name")): (_s or {}) for _s in _REL_STEPS_LIST}
+_REL_ATTEST_TREE = _REL_BY_NAME.get("Attest the tag's tree") or {}
+_REL_ATTEST_ZIP = _REL_BY_NAME.get("Attest the integration ZIP") or {}
+_REL_DIGEST_RUN = str((_REL_BY_NAME.get("Digest the tag's tree") or {}).get("run") or "")
+_REL_STAGE_BUNDLE = _REL_BY_NAME.get("Stage the provenance bundle") or {}
+_REL_STAGE_RUN = str(_REL_STAGE_BUNDLE.get("run") or "")
 R.check(
-    "the attested subject is the tag's tree, not an artefact that does not "
-    "exist",
-    _REL_ATTEST_PIN is not None
-    and "subject-digest:" in _REL_JOB
-    and "git archive --format=tar" in _REL_JOB
-    and "subject-path:" not in _REL_JOB,
-    f"attest action pinned={_REL_ATTEST_PIN is not None}, "
-    f"digest carries subject-digest={'subject-digest:' in _REL_JOB}, "
-    f"digest step archives the tag={'git archive --format=tar' in _REL_JOB}, "
-    f"subject-path present={'subject-path:' in _REL_JOB} (must be False); the "
-    "digest step serialises the tag's tree and the attestation carries that "
-    "sha256 -- `subject-path` would bind the statement to a built file, which "
-    "is not what #960 approved: the attestation covers the tree, of which "
-    "the release asset is one subtree",
+    "release.yml attests both the tag's tree and the integration ZIP with SHA-pinned "
+    "actions and stages the ZIP's Sigstore bundle before publishing",
+    _REL_DOC.get("permissions") == {}
+    and len(_REL_ATTEST_STEPS) == 2
+    and all(re.fullmatch(r"actions/attest-build-provenance@[0-9a-f]{40}",
+                         str(_s.get("uses") or "")) for _s in _REL_ATTEST_STEPS)
+    and "git archive --format=tar \"${GITHUB_SHA}\"" in _REL_DIGEST_RUN
+    and "env.TREE_SHA256" in str((_REL_ATTEST_TREE.get("with") or {}).get("subject-digest") or "")
+    and "subject-path" not in (_REL_ATTEST_TREE.get("with") or {})
+    and _REL_ATTEST_ZIP.get("id") == "attest_zip"
+    and (_REL_ATTEST_ZIP.get("with") or {}).get("subject-path")
+    == "${{ runner.temp }}/${{ env.ASSET }}"
+    and (_REL_STAGE_BUNDLE.get("env") or {}).get("BUNDLE_PATH")
+    == "${{ steps.attest_zip.outputs.bundle-path }}"
+    and "${{" not in _REL_STAGE_RUN
+    and "test -s \"${BUNDLE_PATH}\"" in _REL_STAGE_RUN
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_STAGE_RUN,
+    f"top_perms={_REL_DOC.get('permissions')!r}, "
+    f"attest_steps={len(_REL_ATTEST_STEPS)}, "
+    f"uses={[s.get('uses') for s in _REL_ATTEST_STEPS]}, "
+    f"tree_with={_REL_ATTEST_TREE.get('with')!r}, "
+    f"zip_id={_REL_ATTEST_ZIP.get('id')!r}, "
+    f"zip_with={_REL_ATTEST_ZIP.get('with')!r}, "
+    f"stage_env={_REL_STAGE_BUNDLE.get('env')!r}",
 )
 
 # --- the release asset the Marketplace installs (R10-MARKETPLACE) ------------
@@ -39701,9 +39911,9 @@ R.check(
 #     custom_components/ prefix. LICENSE and NOTICE from the repository root
 #     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
 #     `hacs.json` naming another file, and a ZIP without either licence file;
-#   * the release is created as a draft carrying the asset, and published by
-#     a later step that reads the asset back, so a release without its asset
-#     fails the run and is never published.
+#   * the release is created as a draft carrying both the asset and its
+#     Sigstore bundle, and published by a later step that reads both back, so
+#     a release without either fails the run and is never published.
 # Design choice, said out loud (fixer.md step 11): the asset name is stated
 # once in the workflow and once in hacs.json, and this check pins them equal,
 # rather than the workflow reading hacs.json, so that a wrong `filename` is
@@ -39711,13 +39921,11 @@ R.check(
 _HACS_KEYS = {"name", "content_in_root", "zip_release", "filename",
               "hide_default_branch", "country", "homeassistant", "hacs",
               "persistent_directory"}
-_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
-_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
 _REL_ASSET = (_REL_JOBD.get("env") or {}).get("ASSET")
 _REL_STEPS = {str((_s or {}).get("name")): _i for _i, _s in
-              enumerate(_REL_JOBD.get("steps") or [])}
+              enumerate(_REL_STEPS_LIST)}
 _REL_RUN = {str((_s or {}).get("name")): str((_s or {}).get("run") or "")
-            for _s in _REL_JOBD.get("steps") or []}
+            for _s in _REL_STEPS_LIST}
 _HACS_DOC = json.loads(Path("hacs.json").read_text())
 
 
@@ -39820,21 +40028,29 @@ R.check(
 )
 _REL_ORDER = [_REL_STEPS.get(_n) for _n in (
     "Build the integration ZIP", "Check the integration ZIP",
-    "Create the GitHub release", "Publish the release once its asset is on it",
-    "Digest the tag's tree")]
+    "Digest the tag's tree", "Attest the tag's tree",
+    "Attest the integration ZIP", "Stage the provenance bundle",
+    "Create the GitHub release", "Publish the release once its asset is on it")]
 _REL_CREATE = _REL_RUN.get("Create the GitHub release", "")
 _REL_PUBLISH = _REL_RUN.get("Publish the release once its asset is on it", "")
 R.check(
-    "the release is a draft carrying the asset until a later step reads the "
-    "asset back and publishes it",
+    "the release attests tree and ZIP before creating a draft carrying both "
+    "the ZIP and its Sigstore bundle, and publishes only once both read back",
     None not in _REL_ORDER and _REL_ORDER == sorted(_REL_ORDER)
-    and "--draft" in _REL_CREATE and "${ASSET}" in _REL_CREATE
+    and "--draft" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}\"" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_CREATE
     and "--draft=false" not in _REL_CREATE
-    and "--json assets" in _REL_PUBLISH and "--draft=false" in _REL_PUBLISH
+    and "--json assets" in _REL_PUBLISH
+    and "\"${ASSET}\"" in _REL_PUBLISH
+    and "\"${ASSET}.sigstore.json\"" in _REL_PUBLISH
+    and "--draft=false" in _REL_PUBLISH
     and _REL_PUBLISH.index("--json assets") < _REL_PUBLISH.index("--draft=false"),
     f"step order {_REL_ORDER}; create has --draft={'--draft' in _REL_CREATE} "
-    f"asset={'${ASSET}' in _REL_CREATE}; publish reads assets="
-    f"{'--json assets' in _REL_PUBLISH} then publishes",
+    f"asset={'${ASSET}' in _REL_CREATE} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_CREATE}; "
+    f"publish reads assets={'--json assets' in _REL_PUBLISH} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_PUBLISH} then publishes",
 )
 
 # --- the two instruments beside the gate: coverage and mutation (#195) -------
@@ -47737,8 +47953,9 @@ R.check(
 #   * the trigger is release.yml's own tag trigger plus a dispatch, so the
 #     served page is the release HACS installs (DESIGN-SITE S6), and nothing a
 #     pull request does runs it;
-#   * the grant is exactly the three permissions a Pages deploy needs, so it
-#     cannot grow past the approval in silence (the #960 precedent);
+#   * top-level permissions is empty ({}) and the three permissions a Pages
+#     deploy needs sit on pages-deploy alone, so it cannot grow past the
+#     approval in silence (the #960 precedent, #4608);
 #   * every `uses:` is pinned by commit (#960);
 #   * no job produces a required context: the deploy is not a merge gate;
 #   * the upload and the deploy are gated on the Pages probe, so with Pages
@@ -47875,9 +48092,8 @@ def _pg_defects(text: str) -> "list[str]":
             or on.get("push") != {"tags": rel_tags} or not rel_tags:
         out.append(f"triggers {on!r} are not release.yml's push tags "
                    f"{rel_tags!r} plus workflow_dispatch")
-    if doc.get("permissions") != {"contents": "read", "pages": "write",
-                                  "id-token": "write"}:
-        out.append(f"workflow permissions {doc.get('permissions')!r}")
+    if doc.get("permissions") != {}:
+        out.append(f"workflow permissions {doc.get('permissions')!r}, not {{}}")
     if not (doc.get("concurrency") or {}).get("group"):
         out.append("no concurrency group")
     if (doc.get("concurrency") or {}).get("cancel-in-progress") is not False:
@@ -47935,6 +48151,12 @@ def _pg_defects(text: str) -> "list[str]":
     else:
         # The environment is the one control that limits a deploy to the refs
         # tvofi admits (today `main`, and `v*` once the tag rule is added).
+        want_deploy_perms = {"contents": "read", "pages": "write",
+                             "id-token": "write"}
+        if jobs[deploy[0]].get("permissions") != want_deploy_perms:
+            out.append(f"the deploy job's permissions are "
+                       f"{jobs[deploy[0]].get('permissions')!r}, not "
+                       f"{want_deploy_perms!r}")
         dsteps = jobs[deploy[0]].get("steps") or []
         if len(dsteps) != 1:
             out.append(f"the deploy job runs {len(dsteps)} steps, not only "
@@ -47968,6 +48190,15 @@ R.check(
     "enabled, and stages the published set and never a markdown file",
     not _PG_GOT,
     "; ".join(_PG_GOT[:5]),
+)
+_PG_NULL_TOP = _pg_defects(
+    _PG_WF.read_text().replace("permissions: {}", "permissions:\n  pages: write", 1)
+) if _PG_WF.is_file() else []
+R.check(
+    "and a Pages workflow granting pages: write at top level is refused (null control)",
+    "permissions: {}" in (_PG_WF.read_text() if _PG_WF.is_file() else "")
+    and any("workflow permissions" in d for d in _PG_NULL_TOP),
+    f"top-level write: {_PG_NULL_TOP}",
 )
 # Null controls: the same reader over a staging that copies all of docs/, and
 # over a guard that refuses nothing. Each must be refused, or the check above
