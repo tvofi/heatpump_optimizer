@@ -2,3 +2,4 @@
 1798065957 HB alive
 1798066030 CKPT delta read; suites started snapshot f27a9798781d
 1798066185 CKPT both block items measured 0; mutants running snapshot 890fecfd2cdf
+1798066336 CKPT features_model 408 ok, steps re-derived; mutants running snapshot d7a7ccdcd863
