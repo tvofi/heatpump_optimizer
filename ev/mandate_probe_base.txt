@@ -1,0 +1,20 @@
+-- live comments
+null_current=IN-FORCE | mandate 7995383668 (scope all, from 2026-12-23T13:25Z until 2027-01-15T06:14Z)
+superseded_7761231887=IN-FORCE | mandate 7761231887 (scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+ended_6893738184=REFUSED | mandate 6893738184 expired at 2026-12-15T12:00Z, before the review at 2026-12-23T18:00:00Z
+-- synthetic, canonical one-line bodies
+null_plain=IN-FORCE | mandate 9000000001 (scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+canonical_then_later_grant=IN-FORCE | mandate 9000000001 (scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+revoked=REFUSED | mandate 9000000001 was revoked by tvofi's comment 9000000002
+revoked_by_other_account=IN-FORCE | mandate 9000000001 (scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+expired=REFUSED | mandate 9000000003 expired at 2026-12-20T00:00Z, before the review at 2026-12-23T18:00:00Z
+expiry_instant=REFUSED | mandate 9000000003 expired at 2026-12-20T00:00Z, before the review at 2026-12-20T00:00:00Z
+null_second_before_expiry=IN-FORCE | mandate 9000000003 (scope all, from 2026-12-16T06:14Z until 2026-12-20T00:00Z)
+before_created=REFUSED | mandate 9000000001 was not yet in force at 2026-12-16T06:14:03Z
+raise_reader_scope_budget-raise=IN-FORCE | mandate 9000000004 (scope budget-raise, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+raise_reader_scope_policy=REFUSED | mandate 9000000004's first line is not the mandate grammar
+raise_reader_scope_policy-merge=REFUSED | mandate 9000000004's first line is not the mandate grammar
+raise_reader_scope_nonsense=REFUSED | mandate 9000000004's first line is not the mandate grammar
+edited=REFUSED | mandate 9000000005 was edited, so the text tvofi gave it under is unknown
+impostor=REFUSED | mandate 9000000006 was not written by tvofi (id 70032254), and only the owner grants a mandate
+constants: {'MANDATE_COVERS_CODE_OWNED': ('code-owned', 'all'), 'MANDATE_COVERS_POLICY': ('all',), 'MANDATE_COVERS_RAISE': ('budget-raise', 'all')} orchestrator|\bseats?\b|\bmandate\b|\b(?:on|under) tvofi's|on behalf of|delegat|claude\.ai/code|generated (?:by|with) \[?claude

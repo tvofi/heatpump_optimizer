@@ -1,0 +1,14 @@
+UNMUTATED tools/audit/seat/agy_cloud_admin_merge.py (0, 0, '')
+UNMUTATED tools/policy/budget_raise_gate.py (0, 0, '')
+UNMUTATED tools/audit/seat/proof_watch.py (0, 0, '')
+KILLED   agent-declared grant accepted [(1, 7, "FAIL mandate: body declaring 'orchestrator' past line 1 is refused: got (0, False), want (1, True)")]
+KILLED   expiry unchecked [(1, 3, 'FAIL mandate: a review submitted after `until` fails: got 0, want 1')]
+KILLED   scope unchecked [(1, 2, 'FAIL mandate: scope code-owned does not cover a raise: got 0, want 1')]
+KILLED   revocation unchecked [(1, 10, 'FAIL mandate: a mandate tvofi revoked fails: got 0, want 1')]
+KILLED   edited grant accepted [(1, 3, 'FAIL mandate: a mandate edited after the review fails: got 0, want 1')]
+KILLED   raise gate: approval on another head [(1, 4, 'FAIL a stale approval on an older SHA fails: got 0, want 1')]
+KILLED   driver: approval on another head [(1, 2, "FAIL refuse approval only at an older commit without disabling the ruleset or merging (out=None puts=['disabled', 'active'] merges")]
+KILLED   driver: anyone counted [(1, 8, "FAIL refuse approval by an outsider (author_association NONE) without disabling the ruleset or merging (out=None puts=['disabled',")]
+KILLED   driver: main not fetched [(1, 2, "FAIL refuse unfetchable main without disabling the ruleset or merging (out=None puts=['disabled', 'active'] merges=1)")]
+KILLED   driver: owner not needed on owned paths [(1, 4, "FAIL refuse code-owned path without the owner's approval at the head without disabling the ruleset or merging (out=None puts=['dis")]
+KILLED   App identity: id unchecked [(1, 4, "FAIL (a4) a comment with another login, id or type is no App verdict (got {'id': 1, 'created_at': '2026-10-12T01:00:00Z', 'user': "), (1, 2, "FAIL refuse impostor login with wrong user id without disabling the ruleset or merging (out=None puts=['disabled', 'active'] merge")]

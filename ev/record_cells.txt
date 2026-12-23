@@ -1,0 +1,9 @@
+recorded/carried: errors=0 skips=0
+recorded/changed: errors=3 skips=0
+recorded/omitted: errors=0 skips=1
+declared/carried: errors=0 skips=1
+declared/changed: errors=0 skips=1
+declared/omitted: errors=0 skips=1
+neither/carried: errors=2 skips=0
+neither/changed: errors=1 skips=0
+neither/omitted: errors=1 skips=0

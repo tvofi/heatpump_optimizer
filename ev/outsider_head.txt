@@ -1,0 +1,5 @@
+RESULT null_no_review=REFUSED (EFUSE PR #1 has no approving review by the owner or the approver App at aaaaaaaa)
+RESULT null_approver_app=ADMITTED ['hpo-approver[bot]']
+RESULT outsider_association_NONE=REFUSED (EFUSE PR #1 has no approving review by the owner or the approver App at aaaaaaaa)
+RESULT outsider_first_time_contributor=REFUSED (EFUSE PR #1 has no approving review by the owner or the approver App at aaaaaaaa)
+RESULT outsider_only_code_owned_path=REFUSED (EFUSE PR #1 has no approving review by the owner or the approver App at aaaaaaaa)
