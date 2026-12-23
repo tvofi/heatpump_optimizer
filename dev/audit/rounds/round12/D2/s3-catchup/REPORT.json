@@ -1,0 +1,239 @@
+{
+ "dimension": "D2",
+ "baseline_sha": "c9e0387c07398f535ebda7fffde2991a4df09003",
+ "exposure": "No earlier findings, registers or other finders' reports were opened. While locating the wall and the cut, this seat saw round-10 and round-11 file names and the first lines of round-11 D2 harness docstrings in a git grep, the names of round-12 handoff refs, and issue numbers in code comments. docs/how-it-works.md was read for the documented learner behaviour.",
+ "coverage": [
+  {
+   "step": "D2.M5",
+   "enumerator": "python3 tools/audit/enumerate.py d2-identities --cells | grep '^M5 '",
+   "universe": 29,
+   "examined": 29,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "10 booked-against-metered (r12_d2_m5_booking.py), 3 sysid-bias (m5_sysid_bias.py), 3 cross-covariate (m5_joint_gains.py), 13 others (m5_cells.py). Findings are limited to files in the round-12 cut: cut.py --base c9e0387c gives 66 files for D2-s3."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D2-s3-81",
+   "scope": "D2-s3",
+   "step": "D2.M5",
+   "severity": "medium",
+   "title": "Once the joint heat-loss fit engages, the internal-gains profile stops learning the hour of day",
+   "claim": "With internal-gains learning on, 42 simulated days leave the coordinator's hourly profile with 23 % of the true evening-to-night difference, where the per-hour fold it replaces reaches 102 %.",
+   "mechanism": "fold_joint_heat_loss_and_gains returns non-None on every dark interval once 192 effective samples and a dT variance of 4 K^2 have accumulated, so fold_house_heat_loss_step never calls the per-hour fallback again. The joint branch fits one gain level over all hours and shifts all 24 entries by the same amount; the interval's hour only selects g_cur. The shape is whatever the per-hour fold gathered between its own gate (about 114 samples) and the takeover. The mis-stated shape also biases the joint heat-loss scale, by +2 to +11 % in the shaped cells.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py",
+    "harness_path": "dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py",
+    "value": 0.2279,
+    "unit": "ratio (learned / true evening-minus-night gain)",
+    "baseline_sha": "c9e0387c07398f535ebda7fffde2991a4df09003",
+    "machine": "cloud container, 4 vCPU x86_64, Python 3.14.7, numpy 2.5.5",
+    "cpu_or_wall": "ratio",
+    "contention_note": "seeded simulation, contention-immune; up to four harness processes at once",
+    "tolerance": "±0.02",
+    "load1": 4.31,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.fabric_learning:fold_joint_heat_loss_and_gains",
+   "perturbation": {
+    "change": "--legacy: JOINT_GAINS_MIN_SAMPLES = inf in memory, so the per-hour fold stays in charge",
+    "expected_direction": "up",
+    "observed_value": 1.0207
+   },
+   "metric_definition": "shape_ratio: learned mean gain h17-22 minus h0-5, over the same difference in the plant's true gains, after 42 days",
+   "phenomenon_property": "A learner published per hour of day moves each hour's value on that hour's evidence for as long as it learns, whichever fold is in charge.",
+   "seam_rule": "grep -n 'new_profile = \\|folded\\[hour\\] = ' custom_components/heatpump_optimizer/fabric_learning.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --only flat",
+    "value": 0.0,
+    "note": "true gains equal every hour (0.3 kW): learned shape 0.000, prediction error 0.000 kW; at a flat 0.6 kW the joint fold is right (0.600 kW, scale 1.0000) and the legacy fold is not (0.269 kW, scale 0.9041), so a fix must keep the joint level"
+   },
+   "leave_one_out": {
+    "cells": 6,
+    "min": 0.0693,
+    "max": 0.2751,
+    "drop_most_favourable": 0.2596
+   },
+   "reproduction_steps": [
+    "run the command; read RESULT shape_ratio_mean",
+    "run it with --legacy"
+   ],
+   "proposed_fix_scope": "fabric_learning.fold_joint_heat_loss_and_gains / fold_house_heat_loss_step: keep the joint level and heat-loss fit, and fold the interval's remaining residual into its own hour.",
+   "files": [
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D2-s3-82",
+   "scope": "D2-s3",
+   "step": "D2.M5",
+   "severity": "medium",
+   "title": "Room-sensor noise biases the joint heat-loss and gains fit upward, up to the gains clip",
+   "claim": "White room-reading noise of 0.1 degC raises the joint fit's learned heat-loss scale by 20 % on average over five weather runs (5 to 41 %), on a house that matches its configuration.",
+   "mechanism": "The opening reading's error e enters the regressor dT as +e and the target z as -e*C/dt, so the least-squares slope gains sigma^2*C/(dt*var(dT)), which the 192-sample and 4 K^2 gates do not bound. The gain intercept rises with it: 0.30 kW true reads 0.90 kW, the clip, in the 3 K weather cells. The #4668 check in tests/features_model.py adds the noise to the residual and passes the noise-free dT, so it cannot see this. 0.05 degC noise gives +5.2 % (1.5 to 10.1 %); 0.1 degC quantisation gives about +2 %.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0.1",
+    "harness_path": "dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py",
+    "value": 0.2005,
+    "unit": "ratio (learned scale / true scale - 1)",
+    "baseline_sha": "c9e0387c07398f535ebda7fffde2991a4df09003",
+    "machine": "cloud container, 4 vCPU x86_64, Python 3.14.7, numpy 2.5.5",
+    "cpu_or_wall": "ratio",
+    "contention_note": "seeded simulation, contention-immune; up to four harness processes at once",
+    "tolerance": "±0.02",
+    "load1": 2.47,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.fabric_learning:fold_joint_heat_loss_and_gains",
+   "perturbation": {
+    "change": "--clean-dt: the same noisy residuals, with the true dT handed to the moments",
+    "expected_direction": "to_zero",
+    "observed_value": -0.0125
+   },
+   "metric_definition": "scale_err_sigma0.1: mean of learned house_heat_loss_scale / true scale - 1 after 42 days, white 0.1 degC reading noise",
+   "phenomenon_property": "A regression learner's estimate has no bias that grows with zero-mean noise in a reading that enters both its regressor and its target.",
+   "seam_rule": "grep -n 'moments\\.\\(x\\|xx\\|xy\\) = ' custom_components/heatpump_optimizer/fabric_learning.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0_",
+    "value": 0.0,
+    "note": "noise 0: scale_err 0.0000 in all five cells"
+   },
+   "leave_one_out": {
+    "cells": 5,
+    "min": 0.0474,
+    "max": 0.4079,
+    "drop_most_favourable": 0.1486
+   },
+   "reproduction_steps": [
+    "run the command; read RESULT scale_err_sigma0.1",
+    "run it with --clean-dt"
+   ],
+   "proposed_fix_scope": "fabric_learning's joint moments: a regressor whose noise is independent of the residual's (an instrument such as a lagged or smoothed dT), or a noise-variance correction; extend the #4668 check so the noise reaches dT.",
+   "files": [
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "tests/features_model.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-confounded-learner"
+  },
+  {
+   "id": "D2-s3-83",
+   "scope": "D2-s3",
+   "step": "D2.M5",
+   "severity": "medium",
+   "title": "Learned charging offset survives a change of the supply or tank sensor it was measured with",
+   "claim": "After the supply sensor is changed and the coordinator reloads, the hot-water charging offset learned with the old sensor still prices the plan, and takes 49 charging samples of the new one to come within 1 K.",
+   "mechanism": "flow_bias (charge_space, charge_dhw, coupling, bias_k) is stored with no record of the entities it was fitted on, and FlowCurveBias.from_dict restores it unconditionally. heat_loss_entity_voids covers only the indoor and lower-floor sensors. The offset is a median over 96 samples, so it moves only when more than half are new. The hot-water COP is misread by 7.0 % on average meanwhile (3.9 to 11.4 % for sensor differences of 3 to 9 K). docs/how-it-works.md states the rule for the heat-loss learners: evidence fitted against one sensor says nothing about another.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+    "harness_path": "dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+    "value": 49.0,
+    "unit": "charging samples",
+    "baseline_sha": "c9e0387c07398f535ebda7fffde2991a4df09003",
+    "machine": "cloud container, 4 vCPU x86_64, Python 3.14.7, numpy 2.5.5",
+    "cpu_or_wall": "count",
+    "contention_note": "seeded simulation, contention-immune; up to four harness processes at once",
+    "tolerance": "exact",
+    "load1": 0.59,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.flow_lift:FlowCurveBias.from_dict",
+   "perturbation": {
+    "change": "--void: the stored flow_bias is dropped on the reload",
+    "expected_direction": "down",
+    "observed_value": 2.5
+   },
+   "metric_definition": "samples_to_1K: samples of the new sensor until _flow_bias.charge_fields' hot-water offset is within 1 K of the truth",
+   "phenomenon_property": "A learned value persisted across restarts is voided or re-based when an entity its evidence was read from is replaced.",
+   "seam_rule": "grep -rn 'HEAT_LOSS_ZONE_ENTITIES\\|FlowCurveBias.from_dict\\|\\.restore(data.get' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+    "value": 0.0,
+    "note": "covariate=none (same entities): stale offset 0 K, COP error 0, 0 samples; covariate=indoor shows the heat-loss void working (scale 1.3 to 1.0)"
+   },
+   "leave_one_out": {
+    "cells": 10,
+    "min": 49.0,
+    "max": 49.0,
+    "drop_most_favourable": 49.0
+   },
+   "reproduction_steps": [
+    "run the command; read RESULT samples_to_1K_mean and the covariate=flow and covariate=tank cells",
+    "run it with --void"
+   ],
+   "proposed_fix_scope": "Stamp the supply, buffer, hot-water tank and wood tank entity ids beside flow_bias, and void the parts whose entity changed on load, as heat_loss_entity_voids does.",
+   "files": [
+    "custom_components/heatpump_optimizer/flow_lift.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "booked-against-metered: a month's plan, ledger, meter, reason and cost sums agree in all 10 layout x emitter cells",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r12_d2_m5_booking.py",
+   "value": "identity_failures 0 of 10 cells (run per layout), largest error about 1e-11 kWh; its perturbations each fail both no_valve cells: overbook x1.1 moves plan_space by 122 kWh, skip-dhw-split moves space by 175 kWh, drop-spot-carve leaves 0.2875 kWh"
+  },
+  {
+   "claim": "sysid-bias: the adoption gate admits no fit more than 10 % off, over 8 presets, 3 true heat losses and clean, white, quantised 0.1 degC and drifting noise",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_sysid_bias.py",
+   "value": "0 over the bar of 35 admitted in 264 nights (clean 15/24, white 0.02 12/48, white 0.05 2/48, quantised 5/48, drift 0.02 1/48, drift 0.05 0/48); worst admitted bias +6.6 %; with --no-gate, white 0.05 and quantised admit 22 over the bar"
+  },
+  {
+   "claim": "cross-covariate, quantised 0.1 degC and slow 0.2 K drift: the joint fit stays close, and closer than the fold it replaced",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --noise",
+   "value": "scale error +1.9 to +2.4 % quantised and +1.0 to +1.3 % drifting; --legacy reads -11.1 to -13.0 % and -0.8 to -1.8 %. White noise is D2-s3-82"
+  },
+  {
+   "claim": "learner-clamps: at zero evidence the joint fold, charging offset and coupling share return no estimate or the prior, and each walks off its clamp",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+   "value": "zero: joint None, offset 10.0 (prior), coupling None; on the clamp: scale 3.0 to 1.0000, gains 0.9 to 0.3000 kW, offset 25.0 to 8.0 K, coupling 1.0 to 0.400"
+  },
+  {
+   "claim": "power-entity-own-estimate: an estimate is never counted as a measured COP; it does train cop_scale, which the owner ruled on 2026-11-07 (ThermalModel cop_sample docstring) and docs/how-it-works.md states",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+   "value": "cop_estimated True, health baselines 0; cop_scale moves 1.0 to 1.6 on an estimate exactly as on a meter. The identity's wording (learns nothing) is stricter than the ruling"
+  },
+  {
+   "claim": "covariate-moved, indoor: the heat-loss evidence is voided",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+   "value": "scale 1.3 and 400 samples become 1.0 and 0"
+  },
+  {
+   "claim": "tank-fall-after-charge: a 4 K dip at the start of a charge books no draw on any combi store",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+   "value": "combi active in 3 of 3 types, learner calls 0, 0.0000 kWh booked; a plain tank books 0.0223 kWh net of the same path"
+  },
+  {
+   "claim": "draw-range-censored: samples censored at the pump's own minimum do not lower the top a solve books",
+   "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+   "value": "solve_band top 5.0 kW censored and uncensored; the window's (1.5, 1.5) is read by diagnostics only (planned_range); the learned 1.5 kW floor is the pump's true minimum"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py",
+  "dev/audit/rounds/round12/D2/s3-catchup/m5_sysid_bias.py",
+  "dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/dhw_learning.py",
+   "symbol": "DhwProfileLearner.payload",
+   "what": "The hot-water profile, standby rate and draw store are also saved with no tank entity id, so a changed tank sensor would keep them. Read in code, not measured; the file is outside the round-12 cut."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/coordinator.py",
+   "symbol": "_async_load_thermal_learning",
+   "what": "In the outdoor-sensor cell the heat-loss scale (1.3, 400 samples) is kept after the outdoor entity changes. The documentation promises a reset for the indoor and lower-floor sensors only, so it is recorded here and not as a finding."
+  }
+ ]
+}
