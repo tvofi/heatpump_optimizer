@@ -25,9 +25,10 @@ This replaces the `blocked 50d311e24645f5a6a0e562ab1a787a48b518764a class-open` 
 ## Not blocking
 
 - Note: residue: bytes are read as latin-1, so a helper with a non-ASCII name rebound by executed UTF-8 bytes would not match. By reading, not run.
-  Carry: none, no action asked
+  Carry: dismissed: no helper in the package has a non-ASCII name
 - Note: the body answers code-scanning alert 85 as already on main. This review did not check that alert; the file it names is not in the diff.
-  Carry: none, no action asked
+  Carry: dismissed: the file it names is not in this diff
 - pending-ci: gate. The checks on this head were queued or in progress when read; none had failed.
+  Carry: dismissed: every check run on this head has since completed and none failed
 
 RESULT misses=1 (stated residue) cases=43 survivors=0 of 31 count_main_enumerator=56 count_head=54
