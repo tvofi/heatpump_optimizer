@@ -4,8 +4,11 @@
 
 Metric: per cell of zones x valve x hot water x compressor x limit, the plan sensors' ``floor_breach_c`` and
 ``floor_breach_causes`` and the notices raised, off a real ``_async_update_data`` at -15 C.
-Expected: ``bad_cells`` 0; every no-limit cell publishes neither; a notice exists exactly where a figure is over 0.5.
+Second metric: per operation mode x breaching limit x hot water, what is left one cycle after a breaching
+auto cycle and ``async_set_mode``, 24 h on with the limit still set.
+Expected: ``bad_mode_cells`` 0: nothing left in a mode that does not solve, both surfaces in one that does; ``bad_cells`` 0; every no-limit cell publishes neither; a notice exists exactly where a figure is over 0.5.
 Perturbation: ``--drop`` empties ``plan_breach.breach_of``; ``bad_cells`` then counts every breaching cell.
+``--every-mode`` counts all modes as solving in ``plan_breach``; ``bad_mode_cells`` then counts every cell of off, comfort and boost.
 Not run: a slab shunt (``const.TOPOLOGY_SLAB_SHUNT``), recorded as unmodelled and not selectable.
 """
 import os
@@ -23,7 +26,7 @@ from unittest import mock
 from harness import FakeEntry, FakeHass, FakeState
 from homeassistant.util import dt as dt_util
 
-from heatpump_optimizer import plan_breach, sensor
+from heatpump_optimizer import const, plan_breach, sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 
 NOW = datetime(2026, 2, 3, 5, 0, tzinfo=timezone.utc)
@@ -112,11 +115,37 @@ def cell(names):
     return names, seen, sorted(notices.values()), judge(names[-1], names[2], info, seen, notices)
 
 
+def mode_cell(names):
+    """Whether ``mode`` keeps a breach raised in auto exactly when it solves."""
+    global NOW
+    logging.disable(logging.CRITICAL)
+    if "--every-mode" in sys.argv:
+        plan_breach.SOLVING_MODES = const.OPERATION_MODES
+    mode, limit, dhw = names
+    NOW = datetime(2026, 2, 3, 5, 0, tzinfo=timezone.utc)
+    coord = build({**AXES["limit"][limit], **AXES["dhw"][dhw]}, mode="DHW (Hot Water)" if limit == "mode_space" else "Heating")
+    cycle(coord)
+    before = len(published(coord)[1])
+    with mock.patch.object(dt_util, "now", lambda *a, **k: NOW), mock.patch.object(dt_util, "utcnow", lambda *a, **k: NOW):
+        asyncio.run(coord.async_set_mode(mode, refresh=False))
+    NOW += timedelta(hours=24)
+    cycle(coord)
+    seen, notices = published(coord)
+    left = (sum(v is not None for v in seen.values()), len(notices))
+    return names, before, left, before > 0 and (min(left) > 0 if mode in ("auto", "economy") else left == (0, 0))
+
+
 if __name__ == "__main__":
     with multiprocessing.Pool(min(4, os.cpu_count() or 1)) as pool:
         rows = pool.map(cell, list(itertools.product(*AXES.values())), chunksize=4)
+        modes = pool.map(mode_cell, [(m, lim, dhw) for m in const.OPERATION_MODES for lim, dhw in (
+            ("fuse", "off"), ("fuse", "on"), ("mode_space", "off"), ("mode_dhw", "on"), ("quiet_off", "off"), ("quiet_off", "on"))], chunksize=2)
     for names, seen, notices, ok in rows:
         print(" ".join(names), "| space", seen["space"], "| dhw", seen["dhw"], "|", notices or "no notice", "|", "ok" if ok else "BAD")
+    for names, before, left, ok in modes:
+        print("mode", *names, "| notices before", before, "| sensors, notices after", left, "|", "ok" if ok else "BAD")
+    print(f"RESULT mode_cells={len(modes)} count")
+    print(f"RESULT bad_mode_cells={sum(not r[3] for r in modes)} count")
     print(f"RESULT cells={len(rows)} count")
     print(f"RESULT bad_cells={sum(not r[3] for r in rows)} count")
     print(f"RESULT cells_with_notice={sum(bool(r[2]) for r in rows)} count")

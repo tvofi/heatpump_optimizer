@@ -18,6 +18,7 @@ from typing import Any, Final, TypedDict
 
 import numpy as np
 
+from .const import SOLVING_MODES
 from .payload import REASON_IDLE_FUSE, REASON_PUMP_MODE
 
 #: A shortfall the plan is told about as a notice, K. Under it a plan that rides
@@ -107,12 +108,19 @@ def publish_causes(result: Any, room_gaps: np.ndarray | None, tank_gaps: np.ndar
             info[_CAUSES[kind]] = causes
 
 
-def breach_of(info: Mapping[str, object] | None, kind: str) -> FloorBreach | None:
-    """The published breach of plan ``kind`` (``space``, ``dhw``), or ``None`` with no limit in force on it."""
-    figure = (info or {}).get(_FIGURE[kind])
+def breach_of(data: Mapping[str, Any] | None, kind: str) -> FloorBreach | None:
+    """The breach of plan ``kind`` (``space``, ``dhw``) in the published payload ``data``.
+
+    ``None`` with no limit in force on it, and in a mode that does not solve:
+    the figures there are the last solve's, of a plan the pump no longer follows.
+    """
+    if not data or data.get("mode") not in SOLVING_MODES:
+        return None
+    info = data.get("predictive_info") or {}
+    figure = info.get(_FIGURE[kind])
     if not isinstance(figure, float):
         return None
-    causes = (info or {}).get(_CAUSES[kind])
+    causes = info.get(_CAUSES[kind])
     return {
         "floor_breach_c": round(figure, 2),
         "floor_breach_causes": [str(c) for c in causes] if isinstance(causes, list) else [],
