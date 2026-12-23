@@ -1,38 +1,25 @@
 Fix review: merge cfd6c77fc547bbcf96dfb4e1c96b83611880307f
 
 bus-nonce: 30c72ef9545ee9da39d27efd0f4d9798
-Scope: delta. What the conflict resolution changed against the patch reviewed at `9e37c828db7d75b082ff2140466485b48b840c1c` (verdict: merge), and nothing else. Base: `1cae42546b`, whose tree is identical to main `6502411cdb`.
+Scope: delta, second reviewer. The first reviewer's verdict on this head was refused only because no evidence file named it. I re-ran the controls below from a detached worktree at this head and reach the same verdict. Output: `ev/HEAD.txt`.
 
-## The resolution
+## Re-run here
 
-- The pull request's own patch is unchanged. Of 203 files, 202 carry the same added and removed lines as the reviewed patch, no file was added or dropped, and 199 also match in three lines of surrounding context (`ev/patch_compare.txt`, `ev/context_compare.txt`). So nothing of main is undone and nothing rides along.
-- The one file whose lines differ is `tests/structure_budgets.json`: three recorded numbers and `recorded_at`.
-- `debugger.py`: the import from `.drift` carries this pull request's five names, and main's `TYPE_CHECKING` block from #4860 stands beside it. All four annotations that use the block's name are there.
-- `notifier.py`: main's `TYPE_CHECKING` import is kept, and `timedelta` is dropped. The merged file does not use `timedelta`.
-- `tests/manual_plan.py`, merged by git: both sides' new tests are present and both are called from `main()`.
-- The commits main gained between the two bases add no local-clock subtraction or comparison in `custom_components/`, so this pull request's class is not reopened.
+- Patch against the one reviewed at `9e37c828db`: 203 files on both sides, none added or dropped, and only `tests/structure_budgets.json` differs in its changed lines; 199 also match in three lines of context. I read the import resolution in `debugger.py` and `notifier.py`: both sides are kept, and `notifier.py` no longer uses `timedelta`.
+- The probe of the two resolved modules: main fails 3 of 4 checks, this head passes 4 of 4. The three mutants are killed and the comment-only control passes.
+- `structure.py` passes with class_excess_loc 16362, max_class_loc 7422, module_excess_loc 21504, seam_cut_total 412. The P1 enumerator reads seams_flagged=39. The features freeze holds and `env_drift.py --claims-only` is ok. VERSION, the manifest, the notes and the goldens are untouched.
+- `dst_checks.py` under Europe/Stockholm: all 161 pass. The first reviewer had not finished this one.
+- `guard_pins.py` 635, `manual_plan.py` 162, `wood_advisor.py` 32, `cycle_lane.py` 25: all pass.
+- Current main `0c3dbf01df` merges cleanly (rc 0). On that merged tree `class_ratchet.py` reads failed=0 and `structure.py` passes. Main has gained no `custom_components/` change since this batch's base.
 
-## Measured at this head
+## Adopted from the earlier reviewers, not re-run
 
-- `tests/structure.py`: rc 0, and every re-recorded budget equals its measurement: class_excess_loc 16362, max_class_loc 7422, module_excess_loc 21504, seam_cut_total 412 (`ev/structure.txt`).
-- The P1 enumerator reads seams_flagged=39, the count the pull request records. This was re-run because #4860 edits `debugger.py` too.
-- `features_freeze.py --check` holds, `env_drift.py --claims-only` is ok. VERSION, manifest and notes are untouched.
-- `git merge-tree` with main `6502411cdb` exits 0.
-
-## Focused test of the two resolved modules (`ev/probe.txt`)
-
-The reviewer's probe drives `floor_return_silence`, `trace_add` and `replay_window` across Stockholm's two clock changes.
-
-- Main: 3 of 4 checks fail. This head: 4 of 4 pass.
-- Mutant, `floor_return_silence` back to local-clock subtraction: killed.
-- Mutant, `trace_add` back to a local-clock comparison: killed.
-- Mutant, the `.drift` import resolved to main's side: killed, with a NameError.
-- Null control, a comment: 4 of 4 pass.
+- The review of the whole patch at `9e37c828db`, with its finder harnesses and full mutation proof.
+- The reading that main's commits between the two bases add no local-clock arithmetic.
 
 ## Findings
 
-- None from the resolution. Carry: dismissed: no finding to route. The two residuals of the reviewed verdict were dismissed there, and the resolution does not touch them.
+- Note: red-check: `tests / fast (3.14, 4/4)` failed at this head in run 51323092554, and both `gate` failures follow from it. The one failing script is `tests/class_ratchet.py`: N-swallowed-failure reads 56 against a recorded 54. This pull request did not cause it: the base without it also reads 56, main with #4874 reads 54, and main merged with this head reads 54. The body does not answer this red, and the lane has to run again on current main before the gate can pass; run 51353138179 was queued when read. The first reviewer's verdict did not mention it.
+  Carry: dismissed: inherited from main and already fixed there by #4874
 
-## Not run here
-
-`tests/dst_checks.py` was stopped unfinished on a loaded machine, and the full `tests/class_ratchet.py` was replaced by its P1 enumerator. Both belong to the full test of the batch tree, which this verdict does not repeat or vouch for.
+`governance / instrument-self-tests` was cancelled at this head, so it is unread, not failed. No full gate or mutation table was run here.
