@@ -1,2 +1,3 @@
 1798009914 INIT r12-fix-two-handoffs
 1798009926 HB alive
+1798009979 CKPT group 1 merged main, both sides read back snapshot a31e840230af
