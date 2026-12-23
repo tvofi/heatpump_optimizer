@@ -36,7 +36,7 @@ diagnostics detail that other keys of the same dict are published with).
 - **A breach notice never ends once the mode stops solving**: built here, for both notices and both sensors. The reviewer's
   `release_modes.py` reads 2 notices before and 0 after in off, comfort and boost, and the space figure is gone; at the reviewed
   head it read 2 and 2. Economy and auto, its null controls, read 0 both times. The class is the mode axis: every member of
-  `const.OPERATION_MODES` is driven by the suite and by `plan_breach_matrix.py`, against each limit.
+  `const.OPERATION_MODES` is driven by the suite under the fuse, and by `plan_breach_matrix.py` under the fuse, a mode block and an Off window.
 - **`tests/doc_claims.py` #4476**, `note_plan_breaches(entry: Any)`: typed with `HeatPumpOptimizerConfigEntry`, under `TYPE_CHECKING`.
 - One neighbour is left as it was: a cycle that raises (a price outage past the last price) publishes no payload, so a notice stands
   until the next cycle that completes, as this integration's other repairs do, while the plan sensors go unavailable.
@@ -67,7 +67,6 @@ The mode check run against the reviewed head's package, merged with main: red, a
   20 minutes, so they were not driven again here.
 - `plan_breach.py` lines 46 and 47, STMT_DEL, survive: the two field annotations of the `FloorBreach`
   TypedDict. They have no run-time effect; `tests/typing_ruler.py` reads them.
-- `issues.py` line 18, GUARD_OFF, survives: `if TYPE_CHECKING:` is false at run time already, so the mutant is the same program.
 - `coordinator.py`, four LINE_REVERT survive: each puts the literal pair of modes back for the constant that equals it.
 
 ## Null control
