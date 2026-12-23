@@ -1,3 +1,4 @@
 1798001055 INIT r12-pins-4857-2of11
 1798001063 HB alive
 1798001064 CKPT pin_shard.sh fetched snapshot acd955fe583d
+1798001140 CKPT pin shard launched, waiting on pin.log snapshot 33f07831d8f2
