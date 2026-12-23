@@ -77,10 +77,8 @@ def own(fn):
 
 
 def _is_service_write(call: ast.Call) -> bool:
-    """True when ``call`` is a non-read-only ``*.services.async_call(...)``."""
+    """True when ``call`` is a non-read-only ``<x>.async_call(...)``, whatever ``<x>`` is called."""
     if not (isinstance(call.func, ast.Attribute) and call.func.attr == "async_call"):
-        return False
-    if not (isinstance(call.func.value, ast.Attribute) and call.func.value.attr == "services"):
         return False
     if any(k.arg == "return_response" and isinstance(k.value, ast.Constant) and k.value.value is True
            for k in call.keywords):
@@ -732,6 +730,12 @@ def planted(held, rows):
 async def planted(self, hass, eid):
     send = hass.services.async_call
     await send("switch", "turn_on", {"entity_id": eid})
+    self.memo = True
+''',
+    "services-alias": '''
+async def planted(self, hass, eid):
+    services = hass.services
+    await services.async_call("switch", "turn_on", {"entity_id": eid})
     self.memo = True
 ''',
     "dispatch-table": '''
