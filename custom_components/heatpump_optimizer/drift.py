@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 
@@ -48,6 +48,12 @@ def utc_instant(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+#: The instants a UTC datetime can hold. An aware stamp outside them has no
+#: UTC conversion (it raises ``OverflowError``); comparing is exact and does not.
+_UTC_MIN: Final = datetime.min.replace(tzinfo=timezone.utc)
+_UTC_MAX: Final = datetime.max.replace(tzinfo=timezone.utc)
 
 
 def comparable_ts(
@@ -155,9 +161,7 @@ def stored_instant(
         if when.tzinfo is not None or naive_zone is None
         else when.replace(tzinfo=naive_zone)
     )
-    try:
-        utc_instant(result)
-    except OverflowError:
+    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:
         return None
     return result
 
