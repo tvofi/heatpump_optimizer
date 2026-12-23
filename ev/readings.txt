@@ -1,0 +1,10 @@
+head e2440c620628293e5b27d51fbc115c8d3ee29e0d
+previous head reviewed 225764e36d439a7ffe68c00be366e1d7a5f4094e
+replan.py --coordinator-cap 3 --slots 20 --seats 20 --stamp-every 3 --batch-window-minutes 0 --start 2026-12-23T00:00:00Z
+  roster as committed:                     closure 2027-01-04T05:19Z wall 293.32 batches 73 stamps 24 groups 120 open 109; 0 groups differ from PROJECTION-r11.json; same chain
+  + actuation-lifecycle after cycle-lifecycle: same closure, 0 groups differ
+  + cycle-lifecycle after actuation-release and cycle: same closure, no cycle
+plan_audit.py objective-check, local commit of the plan directory on d61fb33c08, --main d61fb33c08
+projection A: critical path 291.34 h, wall 351.68 h, closure 2027-01-06T15:41:00Z, lead time p50/p90 56.63/250.72 h
+floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 6
+OBJECTIVE PASS
