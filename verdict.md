@@ -28,7 +28,7 @@ Fifth review round of this pull request: the delta since `dc5608aab3`, which is 
 
 ## The delta
 
-- It is not merges of main only. `da7d20be5e` is main at `ab2570b5d1` plus ten unmerged-at-the-time wave merges, and `ae205e4972` is nine commits on top. Those wave pull requests were not reviewed here.
+- It is not merges of main only. `da7d20be5e` is main at `ab2570b5d1` plus ten unmerged-at-the-time wave merges, and `ae205e4972` is eight commits on top. Those wave pull requests were not reviewed here.
 - The pull request's own diff, `8eddad6c23..dc5608aab3` against `da7d20be5e..ae205e4972`, compared per file by added and removed lines (`ev/owndiff_compare.txt`): 75 files the same, 7 differ, none of them production. They are four recorded run times, `tests/dst_checks.py` (the batch already has that line), one ledger row whose line is live here, and `tests/structure_budgets.json`, where the same four metrics fall by the same amounts from other starting values. This matches the body's account.
 - Merging the head with main `d92805c868` gives the head's own tree, so no change of main is lost.
 - `VERSION`, the manifest, the notes, the golden files and both claim files are untouched by the pull request's own diff.
