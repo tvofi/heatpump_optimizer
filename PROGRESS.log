@@ -3,3 +3,4 @@
 1798022922 CKPT STEP setup done; install-merge-driver rc=0; import-check rc=0; run.sh shard 2/4 started in background snapshot 31e496a2a822
 1798023046 HB alive
 1798023646 CKPT shard 2/4 running: entities.py started 10:48:38, still running at 11:01 snapshot 663aae42b18c
+1798024545 DONE part b PASS pushed to ciproxy/batch-r12-t3a-e8b3a110-b (shard 2/4 rc=0); publish script printed WAIT for a,c,d,e
