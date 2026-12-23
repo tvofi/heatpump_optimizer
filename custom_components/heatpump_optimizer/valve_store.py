@@ -58,9 +58,9 @@ def dhw_coil_debit(
     wood: float, inlet: float, mass: float, coil_kw: float, scale: float, dt_hours: float,
 ) -> tuple[float, float]:
     """A refill coil's debit of ``coil_kw * scale`` from a wood tank, as
-    ``(its new temperature, the coil kW it could not serve)``: the tank gives
-    what it holds above ``inlet`` and the rest stays on the hot-water draw
-    (#4648), exactly 0 where the tank serves it all."""
+    ``(its new temperature, the coil kW it could not serve)``. The tank gives
+    what it holds above ``inlet`` (#4648). The rest stays on the hot-water
+    draw, exactly 0 where the tank serves it all."""
     asked = coil_kw * scale * dt_hours
     served = min(asked, max(0.0, wood - inlet) * mass)
     return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)
@@ -181,18 +181,22 @@ def valve_ua(p: ThermalParameters) -> float:
     )
 
 
-def direct_limits(p: ThermalParameters) -> tuple[float, float]:
-    """The emitters' conductance, kW/K, and the hottest flow an unvalved
-    plant's pump may send them, degC: the configured heating flow, or the pump's own
-    maximum outlet where that is lower."""
+def direct_limits(p: ThermalParameters, dt_hours: float) -> tuple[float, float, float]:
+    """The emitters' conductance, kW/K; the hottest flow an unvalved plant's
+    pump may send them, degC: the configured heating flow, or the pump's own
+    maximum outlet where that is lower; and the kW per kelvin under that flow
+    every circuit is sure to pass in ``dt_hours`` or less.
+
+    The third certifies a step: pump heat at or under it, times what the
+    hottest circuit is under the ceiling, refuses nothing (``direct_excess_kw``
+    is 0 in every circuit), so a trajectory takes the limits once and skips the
+    law wherever it does not apply. The 1e-9 keeps the certificate on the safe
+    side of the law's own rounding."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
-    return valve_ua(p), ceiling
-
-
-def _positive(x: Any) -> Any:
-    """``x`` where it is positive, else 0, exactly: one spelling for a float
-    and for the batch twin's rows, without numpy's scalar call cost."""
-    return 0.5 * (x + abs(x))
+    ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
+    sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
+               p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
+    return ua, ceiling, sure * (1.0 - 1e-9)
 
 
 def direct_excess_kw(
@@ -201,8 +205,12 @@ def direct_excess_kw(
     """The part of ``heat_kw`` an unvalved circuit cannot pass into a store at
     ``temp`` (#4650): the valved branch's ``ua * (flow - store)`` at the
     hottest flow, the conductance held to what one step can take without
-    passing the ceiling. Exactly 0 under the bound."""
-    return _positive(heat_kw - min(ua, mass / max(dt_hours, 1e-6)) * _positive(ceiling_c - temp))
+    passing the ceiling. Exactly 0 under the bound.
+
+    One spelling for a float and for the batch twin's rows."""
+    room = ceiling_c - temp
+    over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))
+    return over * (over > 0.0)
 
 
 def valve_flow_set(
