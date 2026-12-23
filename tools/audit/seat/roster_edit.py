@@ -1426,7 +1426,7 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
                   f"git -C {worktree} push origin {refspec}")
             return 0
         import content_guard  # here, so only a push reads it
-        held = content_guard.refusal(str(worktree), head, strict=True)
+        held = content_guard.pushed(str(worktree), [head], [base_sha], strict=True)  # the branch's own tip is published already
         if held:
             raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         r = subprocess.run(["git", "-C", str(worktree), "push", "-q",
@@ -1990,6 +1990,19 @@ def _self_test() -> int:
     check("set-stage accepts a classified live-claim stage (null control)",
           edit("set-stage", "R9-B", "review") == 0
           and branch_roster()["groups"][1]["resume"]["stage"] == "review")
+    # What the branch publishes already is origin_scan.py's to report: it refuses no later edit, and vouches for no new line.
+    def bare(*a, text=None):
+        return subprocess.run(["git", "-C", str(origin), "-c", "user.name=t", "-c", "user.email=1+t@users.noreply.github.com", *a],
+                              input=text, capture_output=True, text=True, check=True).stdout.strip()
+    old = bare("mktree", text=bare("ls-tree", "edit-1") + "\n100644 blob "
+               + bare("hash-object", "-w", "--stdin", text="to alice@" + "mail.se\n") + "\told.log\n")
+    bare("update-ref", "refs/heads/edit-1", bare("commit-tree", old, "-p", "edit-1", "-m", "an earlier edit"))
+    rc, said = refusal("set-resume", "R9-B", "ask alice@" + "mail.se", field="next_step", wt="wt-mail")
+    check("an edit that adds an address is refused over a branch that holds one",
+          rc == 2 and "CONTENT email" in said, (rc, said[-300:]))
+    check("a clean edit is sent over a branch that holds an address",
+          edit("set-stage", "R9-B", "review", at_sha="b" * 40) == 0
+          and branch_roster()["groups"][1]["resume"]["commit"] == "b" * 40)
     check("set-stage accepts the design steps' stages (decision 0014)",
           edit("set-stage", "R9-B", "design") == 0
           and branch_roster()["groups"][1]["resume"]["stage"] == "design"

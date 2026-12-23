@@ -86,11 +86,12 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print, limit: i
     todo = [(r, s) for r, s in sorted(live.items()) if d["seen"].get(r) != s and r != "refs/heads/main"]
     unread = {}
     main = git(repo, "rev-parse", SCRATCH + "main").strip()
-    for ref, sha in [x for x in todo if x[1] in judged]:  # the same commit under a new name
+    stands = {f["sha"]: f for f in d["found"].values()}  # as the last pass left it: refs may trade commits in one pass
+    for ref, sha in [x for x in todo if x[1] in judged]:  # the same commit under a new name: what was found there, or nothing
         d["seen"][ref] = sha
-        src = next((r for r, f in d["found"].items() if f["sha"] == sha), None)
-        if src:
-            d["found"][ref] = {**d["found"][src]}
+        d["found"].pop(ref, None)
+        if sha in stands:
+            d["found"][ref] = {**stands[sha]}
     todo = sorted((x for x in todo if x[1] not in judged), key=lambda x: (x[0] <= d["cursor"], x[0]))  # on from where the last pass ended
     waiting, saved = len(todo), t0
     todo = todo[:limit]
@@ -253,6 +254,14 @@ def self_test() -> int:
             git(seat, *move)
             git(seat, "push", "-q", "-f", "--no-verify", "origin", "HEAD:refs/heads/handoff-wip/moved")
             ok(f"a branch {name} still publishes the leak and is still named", (len(first), [ln.split()[1] for ln in run()[1]]), (1, ["refs/heads/handoff-wip/moved"]))
+        git(seat, "commit", "-q", "--allow-empty", "-m", "a commit no other ref is at")
+        git(seat, "push", "-q", "-f", "--no-verify", "origin", "main:refs/heads/a-ok", "HEAD:refs/heads/a-one", "main:refs/heads/a-two")
+        leaks = {ln.split()[1] for ln in run()[1]}
+        git(seat, "push", "-q", "-f", "--no-verify", "origin", "main:refs/heads/a-one", "HEAD:refs/heads/a-two")
+        ok("a branch rebuilt on a commit judged clean under another name is cleared, and the leak it left is named where it went",
+           (leaks, {ln.split()[1] for ln in run()[1]}),
+           ({"refs/heads/a-one", "refs/heads/handoff-wip/moved"}, {"refs/heads/a-two", "refs/heads/handoff-wip/moved"}))
+        git(seat, "push", "-q", "origin", ":refs/heads/a-ok", ":refs/heads/a-one", ":refs/heads/a-two")
         git(seat, "push", "-q", "origin", ":refs/heads/handoff-wip/moved")
         git(seat, "checkout", "-q", "x")
         git(seat, "commit", "-q", "--allow-empty", "-m", "from " + path)

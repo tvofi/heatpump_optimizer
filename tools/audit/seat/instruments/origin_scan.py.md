@@ -6,7 +6,8 @@
   prints `ORIGIN-LEAK <ref> <sha8> <class> <path> <n>`. Beat row `origin-scan`
   (`beat_jobs.py`, every 15 minutes) puts the lines on the board. A line stands
   until its ref is gone, is rebuilt without the text, or is accepted at that
-  commit (`accept --ref R --why TEXT`); work on top, an amended top commit or a
+  commit (`accept --ref R --why TEXT`), or is moved to a commit judged clean
+  under another name; work on top, an amended top commit or a
   move back to an older one does not clear it. A pass is bounded (`--refs`,
   `--budget`) and goes on where the last one ended; `ORIGIN-LEFT <n>` counts
   the refs still to judge.

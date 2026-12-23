@@ -222,8 +222,17 @@ ZERO = re.compile(r"^0+$")
 HOOK = """#!/bin/sh
 # installed by tools/audit/seat/content_guard.py --install: refuses a push whose content names a host or holds a credential
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-[ -f "$top/tools/audit/seat/content_guard.py" ] || { echo "pre-push: this checkout has no content guard; nothing was judged" >&2; exit 0; }
-exec python3 -I "$top/tools/audit/seat/content_guard.py" --pre-push "$@"
+at=tools/audit/seat
+[ ! -f "$top/$at/content_guard.py" ] || exec python3 -I "$top/$at/content_guard.py" --pre-push "$@"
+# A checkout older than the guard: main's own copy judges.
+d=$(mktemp -d) || exit 1
+trap 'rm -rf "$d"' EXIT
+mkdir -p "$d/$at" || exit 1
+for f in content_guard.py ref_privacy.py; do
+  git show "refs/remotes/origin/main:$at/$f" > "$d/$at/$f" 2>/dev/null \\
+    || { echo "pre-push: neither this checkout nor origin/main has the content guard; nothing was judged" >&2; exit 0; }
+done
+python3 -I "$d/$at/content_guard.py" --pre-push "$@"
 """
 
 
@@ -463,6 +472,33 @@ def hook_test(d: str, g, put, env, ok) -> None:
     said = refusal(d, "HEAD", over=good, ident=__import__("ref_privacy").Identity.made({path}, {"somebody"}, 501))
     ok("a refused path is withheld, not echoed", (len(said) > 0, [ln for ln in said if "somebody" in ln or "(name withheld)" not in ln]), (True, []))
     g("reset", "-q", "--hard", good)
+    # Main's history holds a line its tip does not, and main has moved on since this clone fetched it.
+    was = g("rev-parse", "refs/remotes/origin/main")
+    leak = g("commit-tree", "archive/clean^{tree}", "-p", good, "-m", "from " + path)
+    old = g("commit-tree", good + "^{tree}", "-p", leak, "-m", "main as fetched here")
+    g("push", "-q", "--no-verify", "origin", g("commit-tree", good + "^{tree}", "-p", old, "-m", "newer") + ":refs/heads/main")
+    g("update-ref", "refs/remotes/origin/main", old)
+    top = g("commit-tree", good + "^{tree}", "-p", old, "-m", "work")
+    push("work on main as this clone last fetched it, main's own history not charged", "sent", "origin", top + ":refs/heads/behind")
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/behind")
+    subprocess.run(["git", "-C", bare, "update-ref", "-d", "refs/heads/main"], check=True, env=env)
+    push("null: the same when the remote has no main", "refused", "origin", top + ":refs/heads/behind")
+    # A checkout older than the guard is judged by origin/main's copy of it.
+    g("push", "-q", "--no-verify", "origin", old + ":refs/heads/main")
+    g("add", "-f", "tools")
+    guarded = g("commit-tree", g("write-tree"), "-p", old, "-m", "main holds the guard")
+    g("reset", "-q", "--hard", good)
+    ok("the checkout has no guard of its own", seat.exists(), False)
+    leaky = g("commit-tree", good + "^{tree}", "-p", good, "-m", "seen at " + path)
+    g("update-ref", "refs/remotes/origin/main", old)
+    push("null: a leak from a checkout without the guard, main without it too", "sent", "origin", leaky + ":refs/heads/older")
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/older")
+    g("update-ref", "refs/remotes/origin/main", guarded)
+    push("a leak from a checkout without the guard, main holding it", "refused", "origin", leaky + ":refs/heads/older")
+    push("null: clean work from that checkout", "sent", "origin", g("commit-tree", good + "^{tree}", "-p", good, "-m", "work") + ":refs/heads/older")
+    g("update-ref", "refs/remotes/origin/main", was)
+    g("checkout", "-q", guarded, "--", "tools")
+    g("rm", "-rq", "--cached", "tools")
     hook = Path(d, ".git/hooks/pre-push")
     hook.write_text("#!/bin/sh\nexit 0\n")
     ok("a hook of somebody else's is not replaced", install(d), 1)

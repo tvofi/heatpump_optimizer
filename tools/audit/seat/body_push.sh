@@ -112,6 +112,18 @@ if [ "${1:-}" = "--self-test" ]; then
   st "$rc" 0 "the healthy run pushes"
   st "$(git -C "$W/o.git" show handoff-body/t:BODY.md 2>/dev/null)" "$BODYTXT" "... to handoff-body/t"
   st "$(keepsha)" none "... and the keep ref is gone"
+  # What a ref publishes already is origin_scan.py's to report: it refuses no later body, and vouches for no new line.
+  leak() { # ref: a commit on its tip whose file holds an address, sent past the guard as an old push was
+    local b t; b=$(printf 'to alice@%s\n' mail.se | git -C "$W/o.git" hash-object -w --stdin); t=$(printf '100644 blob %s\tBODY.md\n' "$b" | git -C "$W/o.git" mktree)
+    git -C "$W/o.git" update-ref "refs/heads/$1" "$(git -C "$W/o.git" -c user.name=t -c user.email=1+t@users.noreply.github.com commit-tree "$t" -m old)"; }
+  leak handoff-body/t; drop; run t; rc=$?
+  st "$rc$(git -C "$W/o.git" show handoff-body/t:BODY.md 2>/dev/null)" "0$BODYTXT" "a clean body is sent over a body that held an address"
+  drop; leak handoff-wip/t-body; first=$(keepsha); : > "$W/flags/lint"; run t
+  st "$(git -C "$W/o.git" rev-parse "$(keepsha)^" 2>/dev/null)" "$first" "... and a refused one is kept over a kept body that held one"
+  printf '%s\n\nto alice@%s\n' "$BODYTXT" mail.se > "$W/body.md"
+  leak handoff-body/t; first=$(git -C "$W/o.git" rev-parse handoff-body/t); drop; run t; rc=$?
+  st "$((rc != 0))$(git -C "$W/o.git" rev-parse handoff-body/t)$(grep -c '^CONTENT email BODY.md' "$W/out")" "1${first}1" "a body that adds an address is refused all the same"
+  printf '%s\n' "$BODYTXT" > "$W/body.md"; git -C "$W/o.git" update-ref -d refs/heads/handoff-body/t; drop; run t
   st "$(git -C "$W/repo" merge-base --is-ancestor "$(git -C "$W/o.git" rev-parse handoff-body/t)" "$CODE" 2>/dev/null; echo $?)" 1 "(null) the published body is not in the code head's ancestry"
   # head-stale: a body whose ## Head names another sha is refused and nothing is pushed; the fresh one (null) passes.
   OTHER=$(printf '%040d' 7); drop; git -C "$W/o.git" update-ref -d refs/heads/handoff-body/t
@@ -249,7 +261,7 @@ keep_refused() { # <refusal record>
     kx=$(git mktree < "$kf"); rm -f "$kf"
     # shellcheck disable=SC2086 # $kp is empty or exactly "-p <sha>"
     kc=$(git commit-tree "$kx" $kp -m "refused body: $TOPIC") || exit 1
-    python3 -I "$kdir/ref_privacy.py" guard --ref "$kref" --commits "$kc" --strict || exit 1
+    python3 -I "$kdir/ref_privacy.py" guard --ref "$kref" --commits "$kc" --strict ${kt:+--over "$kt"} || exit 1
     git push -q origin "$kc:refs/heads/$kref" || exit 1
     echo "body_push: refused body kept at $kref $kc"
   ) || echo "body_push: the refused body could not be kept at $kref; the refusal stands" >&2
@@ -389,8 +401,9 @@ esac
 C=$(git commit-tree "$TREE" $P -m "$MSG")
 # The topic names the ref and the message: refuse one that names this host
 # (#2310). The commit is judged as written, not as composed: its message and
-# identity, and any parent origin does not hold (R10-FLY-NO-FOOTERS-PUSH-PATHS).
-python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C" --strict
+# identity (R10-FLY-NO-FOOTERS-PUSH-PATHS), over the ref's own tip: an earlier body is
+# published already, and nothing in this one could take it back.
+python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C" --strict ${tip:+--over "$tip"}
 # The fixer's receipt travels on this push, the one guaranteed to run in the clone where prepr.sh
 # ran (prepr_receipt.py push: atomic with the body; a refused receipt costs the receipt, never the body).
 if [ -n "$HREF" ]; then

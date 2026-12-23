@@ -40,12 +40,18 @@ CI job added. Pays at the first occurrence.
    enumerates: each file `PUSHERS` calls `guarded` must read content, or stand
    in `UNREAD` with the reason its push holds nothing to read. The registry had
    proved the call alone, and four guarded pushers passed it without reading.
+   A push that appends to a ref on origin is judged over that ref's tip
+   (`bus.sh`, `body_push.sh`, `state_docs.py`, `roster_edit.py`,
+   `cloud_dispatch.py`): such a ref only grows, so judged over main it would
+   refuse every later push for a line none of them can take back. That line is
+   the scan's to report.
 2. `content_guard.py --install` writes git's pre-push hook; the session-start
    hook runs it in each clone, as it does the merge drivers. A push typed by
    hand, in a cloud seat too, is read. Tags are read like branches: a clone
    that fetched a tag before it was cleaned holds the old object under the same
    name. Only what a branch of the remote is at now vouches; a tracking ref alone
-   does not, since its branch may be gone or rebuilt.
+   does not, since its branch may be gone or rebuilt. A checkout older than the
+   guard is judged by the copy `origin/main` holds.
 3. `ref_privacy.py --check` reads each commit of a pull request's branch, not
    only its final diff.
 4. `origin_scan.py`, beat row `origin-scan`, reads each ref that arrives on
@@ -59,6 +65,7 @@ planted line sent once the hook is gone. A test that pushes and does not set
 that variable is the defect to look for in review.
 
 **What stays possible.** `git push --no-verify`, a commit made through the
-GitHub API and a fork's pull request are found by the scan, within one row
+GitHub API, a fork's pull request and a push from a clone where neither the
+checkout nor `origin/main` has the guard are found by the scan, within one row
 interval, after they are public. A host's name in a form no class describes
 passes everything.
