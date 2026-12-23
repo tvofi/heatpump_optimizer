@@ -14895,11 +14895,14 @@ R.check(
 )
 
 
-# The receipt event leaves the package for the notifications blueprint, whose
-# Monthly receipt message states the same saving to the user, so it carries the
-# same statement, guarded by the event's saving_includes_wood and worded as the
-# card's savings.wood_note. A source pin, not a render: CI's interpreter has no
-# jinja2. The guard is the null leg -- a house without wood gets no statement.
+# The notifications blueprint states the receipt event's saving to the user.
+# Guard the wood-not-counted sentence on saving_includes_wood and
+# saving_wood_cost == 'not_counted' (#4460), not saving_sek is not none, which
+# ledger.py nulls under the same unpriced flag. The words match the card's
+# savings.wood_note. The source pin runs where CI's interpreter has no jinja2;
+# the render block below runs wherever jinja2 is installed. The guard is the
+# null leg -- a house without wood, or a priced wood month with saving_sek
+# null, gets no statement.
 class _SavBpLoader(yaml.SafeLoader):
     pass
 
@@ -14933,7 +14936,7 @@ R.check(
     and re.search(
         r"\{%-? if data\.saving_sek is not none and data\.saving_wood_cost == 'estimated' %\}\s*"
         + re.escape(_sav_bp_est)
-        + r"\s*\{%-? elif data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
+        + r"\s*\{%-? elif data\.saving_includes_wood and data\.saving_wood_cost == 'not_counted' %\}\s*"
         + re.escape(_sav_bp_note) + r"\s*\{%-? endif %\}",
         _sav_bp_msg,
     ) is not None,
@@ -14957,6 +14960,238 @@ R.check(
     ) is not None,
     _sav_bp_msg,
 )
+
+# #4461: an input_stale event with age_minutes None (future stamp) must render
+# cleanly under Home Assistant's round filter rather than raising.
+_stale_bp_msg = next(
+    option["sequence"][0]["data"]["message"]
+    for step in _sav_bp["action"] if "choose" in step
+    for option in step["choose"] if option.get("alias") == "Input gone stale"
+)
+R.check(
+    "The notifications blueprint's input_stale message branches on unknown age_minutes "
+    "and supplies a default wherever it rounds age",
+    re.search(r"is\s+none", _stale_bp_msg) is not None
+    and re.search(r"\bage(?:_minutes)?\s*\|\s*round\(0\)", _stale_bp_msg) is None
+    and re.search(r"\|\s*round\(0,\s*default=", _stale_bp_msg) is not None,
+    _stale_bp_msg,
+)
+
+try:
+    from jinja2 import Environment as _BpEnv
+except ImportError:
+    _BpEnv = None
+if _BpEnv is not None:
+    from heatpump_optimizer import ledger as _bp_ledger
+    from heatpump_optimizer import wood_fuel as _bp_wood
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _BpCoord
+
+    _BP_NO_DEFAULT = object()
+
+    def _bp_round(value, precision=0, method="common", default=_BP_NO_DEFAULT):
+        try:
+            v = round(float(value), int(precision))
+            return int(v) if int(precision) == 0 else v
+        except (TypeError, ValueError):
+            if default is not _BP_NO_DEFAULT:
+                return default
+            raise ValueError(f"round got invalid input {value!r} but no default was specified")
+
+    _bp_env = _BpEnv()
+    _bp_env.filters["round"] = _bp_round
+
+    def _bp_receipt_render(cfg):
+        led = _bp_ledger.MonthlyLedger()
+        start = datetime(2026, 12, 1, tzinfo=UTC)
+        for h in range(31 * 24):
+            when = start + timedelta(hours=h)
+            led.add(when, "spot", kwh=1.5, sek=1.5)
+            pending = {
+                "baseline_kw": 2.0,
+                "power": 1.6,
+                **_bp_wood.wood_settlement(cfg, h % 6 == 0, 3.0),
+            }
+            led.observe_spot_and_settle_savings(when, 1.0, pending, 1.5, 1.0)
+        report = _bp_ledger.freeze_month_report(led, "2026-12", compressor_starts=0, contract_comparison={})
+        rows = led.savings_months(datetime(2027, 1, 2, tzinfo=UTC), wood_configured=_bp_wood.wood_furnace_on(cfg))
+        payload = {
+            "insight": {"monthly_report": report},
+            "savings_months": rows,
+            "currency": "SEK",
+            "wood_fuel": {"show_whatif": _bp_wood.wood_furnace_on(cfg)},
+            **_bp_wood.wood_fuel_price(cfg),
+        }
+        hass = FakeHass()
+        fired = []
+        hass.bus.async_fire = lambda ev, data: fired.append((ev, data))
+        ntf = _sav_notifier.Notifier(hass, "entry1", lambda coro: coro.close())
+        ntf._baseline = False
+        ntf.handle(payload)
+        ev = next(d for e, d in fired if e == _sav_notifier.EVENT_MONTHLY_RECEIPT)
+        return ev, " ".join(_bp_env.from_string(_sav_bp_msg).render(data=ev).split())
+
+    _bp_ev_unp, _bp_txt_unp = _bp_receipt_render({const.CONF_WOOD_FURNACE_ENABLED: True})
+    _bp_ev_est, _bp_txt_est = _bp_receipt_render({
+        const.CONF_WOOD_FURNACE_ENABLED: True,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wt",
+        const.CONF_EXTERNAL_HEAT_ENABLED: True,
+        const.CONF_WOOD_TYPE: "birch",
+        const.CONF_WOOD_PACKING: "packed",
+        const.CONF_WOOD_PRICE_SEK_M3: 800.0,
+        const.CONF_WOOD_FURNACE_EFFICIENCY: 75.0,
+        const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vo",
+    })
+    _bp_ev_none, _bp_txt_none = _bp_receipt_render({})
+    _bp_txt_est_null = " ".join(
+        _bp_env.from_string(_sav_bp_msg).render(
+            data={**_bp_ev_est, "saving_sek": None, "saving_pct": None, "saving_old_basis": True}
+        ).split()
+    )
+    _bp_ev_norow = {k: v for k, v in _bp_ev_unp.items() if k != "saving_wood_cost"}
+    _bp_txt_norow = " ".join(_bp_env.from_string(_sav_bp_msg).render(data=_bp_ev_norow).split())
+    R.check(
+        "The notifications blueprint renders the wood-not-counted sentence when saving_wood_cost is "
+        "not_counted, the estimated sentence when estimated and stated, and neither otherwise (#4460)",
+        _bp_ev_unp.get("saving_sek") is None
+        and _bp_ev_unp.get("saving_wood_cost") == "not_counted"
+        and _sav_bp_note in _bp_txt_unp and _sav_bp_est not in _bp_txt_unp
+        and _bp_ev_est.get("saving_sek") is not None
+        and _bp_ev_est.get("saving_wood_cost") == "estimated"
+        and _sav_bp_est in _bp_txt_est and _sav_bp_note not in _bp_txt_est
+        and _sav_bp_note not in _bp_txt_est_null and _sav_bp_est not in _bp_txt_est_null
+        and _sav_bp_note not in _bp_txt_none and _sav_bp_est not in _bp_txt_none
+        and _sav_bp_note not in _bp_txt_norow and _sav_bp_est not in _bp_txt_norow,
+        repr((_bp_txt_unp, _bp_txt_est, _bp_txt_est_null, _bp_txt_none, _bp_txt_norow)),
+    )
+
+    _bp_now = datetime(2026, 1, 15, 6, tzinfo=UTC)
+
+    def _bp_stale_event(stamp):
+        hass = FakeHass()
+        hass.states.set("sensor.indoor", FakeState("21.0", last_updated=stamp))
+        hass.states.set("sensor.outdoor", FakeState("-3.0", last_updated=_bp_now - timedelta(minutes=1)))
+        ent = FakeEntry(data={
+            const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+            const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        })
+        coord = _BpCoord(hass, ent)
+        dt_util.freeze(_bp_now)
+        try:
+            asyncio.run(coord._update_current_state())
+            payload = coord._build_data_dict()
+        finally:
+            dt_util.freeze(None)
+        fired = []
+        hass.bus.async_fire = lambda ev, d: fired.append((ev, d))
+        ntf = _sav_notifier.Notifier(hass, ent.entry_id, lambda coro: coro.close())
+        ntf.handle(payload)
+        return next(
+            d for e, d in fired
+            if e == _sav_notifier.EVENT_INPUT_STALE and d.get("input") == const.CONF_INDOOR_TEMP_ENTITY
+        )
+
+    def _bp_stale_render(event_data):
+        try:
+            return " ".join(_bp_env.from_string(_stale_bp_msg).render(data=event_data).split())
+        except ValueError as err:
+            return f"<render error: {err}>"
+
+    _bp_stale_old = _bp_stale_event(_bp_now - timedelta(hours=8))
+    _bp_stale_ahead = _bp_stale_event(_bp_now + timedelta(minutes=10))
+    _bp_stale_old_txt = _bp_stale_render(_bp_stale_old)
+    _bp_stale_ahead_txt = _bp_stale_render(_bp_stale_ahead)
+    _bp_stale_bad_txt = _bp_stale_render({**_bp_stale_old, "age_minutes": "unknown"})
+    _bp_stale_zero_txt = _bp_stale_render({**_bp_stale_old, "age_minutes": 0.0})
+    R.check(
+        "The notifications blueprint renders input_stale for a future timestamp (null age), "
+        "a normal stale age, zero age, and a non-numeric age without raising (#4461)",
+        _bp_stale_ahead.get("age_minutes") is None
+        and "ahead of the clock" in _bp_stale_ahead_txt
+        and "limit 360 min" in _bp_stale_ahead_txt
+        and "has not updated for 480 min (limit 360 min)" in _bp_stale_old_txt
+        and "has not updated for 0 min (limit 360 min)" in _bp_stale_zero_txt
+        and "has not updated for ? min (limit 360 min)" in _bp_stale_bad_txt,
+        repr((_bp_stale_ahead_txt, _bp_stale_old_txt, _bp_stale_zero_txt, _bp_stale_bad_txt)),
+    )
+
+# #4428: every blueprint entity input whose default is an entity registered by
+# this integration must filter its picker by integration: heatpump_optimizer.
+def _bp_iter_inputs(inp):
+    for name, spec in (inp or {}).items():
+        if isinstance(spec, dict) and "input" in spec and "selector" not in spec:
+            yield from _bp_iter_inputs(spec.get("input"))
+        else:
+            yield name, spec
+
+
+def _bp_entity_filters(sconf):
+    raw = sconf.get("filter")
+    if isinstance(raw, dict):
+        return [raw]
+    if isinstance(raw, list) and raw:
+        return [item for item in raw if isinstance(item, dict)]
+    return [sconf]
+
+
+_bp_reg_hass = FakeHass()
+_bp_reg_entry = FakeEntry(data={
+    const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+    const.CONF_WOOD_FURNACE_ENABLED: True,
+    const.CONF_MAIN_FUSE_A: 20,
+})
+_bp_reg_entry.runtime_data = FakeCoordinator(_ATTR_RICH)
+_bp_registered_ids: set[str] = set()
+for _bp_plat in integration.PLATFORM_LIST:
+    _bp_mod = _importlib.import_module(f"heatpump_optimizer.{_bp_plat}")
+    _bp_added = []
+
+    def _bp_add(ents, *_a, **_k):
+        for ent in ents:
+            ent.hass = _bp_reg_hass
+        _bp_added.extend(ents)
+
+    asyncio.run(_bp_mod.async_setup_entry(_bp_reg_hass, _bp_reg_entry, _bp_add))
+    _bp_registered_ids.update(ent.entity_id for ent in _bp_added if getattr(ent, "entity_id", None))
+
+_bp_integ_checked: list[str] = []
+_bp_integ_unfiltered: list[str] = []
+_bp_integ_domain_bad: list[str] = []
+_bp_foreign_skipped: list[str] = []
+for _bp_path in sorted((_sav_bp_root / "blueprints/automation").glob("*.yaml")):
+    _bp_doc = yaml.load(_bp_path.read_text(), Loader=_SavBpLoader)
+    for _bp_name, _bp_spec in _bp_iter_inputs(_bp_doc["blueprint"].get("input")):
+        _bp_sel = _bp_spec.get("selector") or {}
+        if "entity" not in _bp_sel:
+            continue
+        _bp_sconf = _bp_sel.get("entity") or {}
+        _bp_dflt = _bp_spec.get("default")
+        if _bp_dflt not in _bp_registered_ids:
+            _bp_foreign_skipped.append(f"{_bp_path.name}:{_bp_name}")
+            continue
+        _bp_integ_checked.append(f"{_bp_path.name}:{_bp_name}")
+        _bp_filters = _bp_entity_filters(_bp_sconf)
+        if not all(f.get("integration") == const.DOMAIN for f in _bp_filters):
+            _bp_integ_unfiltered.append(f"{_bp_path.name}:{_bp_name}")
+        _bp_dflt_dom = str(_bp_dflt).split(".")[0]
+        if not all(
+            (dom := f.get("domain") or _bp_sconf.get("domain")) in (None, _bp_dflt_dom)
+            or (isinstance(dom, list) and _bp_dflt_dom in dom)
+            for f in _bp_filters
+        ):
+            _bp_integ_domain_bad.append(f"{_bp_path.name}:{_bp_name}={_bp_dflt}")
+
+R.check(
+    "Every blueprint entity selector defaulting to an integration entity carries "
+    "integration: heatpump_optimizer and matches its default's domain; foreign entity inputs are left unfiltered (#4428)",
+    len(_bp_integ_checked) >= 4
+    and len(_bp_foreign_skipped) >= 2
+    and not _bp_integ_unfiltered
+    and not _bp_integ_domain_bad,
+    f"checked={_bp_integ_checked} unfiltered={_bp_integ_unfiltered} "
+    f"domain_bad={_bp_integ_domain_bad} foreign_skipped={_bp_foreign_skipped}",
+)
+
 
 
 #: The one publisher whose attribute KEYS are data rather than API:
@@ -48413,8 +48648,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "the latch itself, or latched by a guard the static rule cannot read "
     "(an outage counter, a transition notice, a once-per-attempt spacing, "
     "an lru_cache parsing an option once per distinct text)": {
-        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 2,
-        ("coordinator.py", "_weather_fetch_failed"): 1, ("coordinator.py", "_tibber_start_reauth"): 1,
+        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 1,
+        ("coordinator.py", "_weather_fetch_failed"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
@@ -48482,10 +48717,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
-        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
-        # worker could not run, its cause logged instead of spliced into the
-        # translated refusal; one line per press or service call.
-        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
