@@ -2134,6 +2134,7 @@ def test_fixed_modes(R: Results) -> None:
             "no hot water, stale tank and pin": (
                 _served(mode, dhw=38.0, space_slots=[], dhw_slots=on_now, dhw_enabled=False),
                 (*idle, mode, "idle", 0, 0)),
+            "space pinned on": (_served(mode, space_slots=on_now), (True, True, mode, free, 0, 0)),
             "hot water pinned off": (_served(mode, dhw_slots=[]), (True, True, mode, "space", 0, 0)),
             "hot water pinned off, no hot water": (
                 _served(mode, dhw_slots=[], dhw_enabled=False), (True, True, mode, free, 0, 0)),
