@@ -4,3 +4,4 @@
 1797999534 HB alive
 1797999837 HB alive
 1798000140 CKPT closures recording still running (entities.py) snapshot 0f5b5210b446
+1798002161 DONE closures-only PASS for PR 4830 at e7631e9a; result pushed to ciproxy/4830-e7631e9a-cl
