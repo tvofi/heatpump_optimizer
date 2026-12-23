@@ -6702,7 +6702,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "9f0a815d3cfc8550aa5fcfe082f1b55ef24484b7",
     "last_step": null,
