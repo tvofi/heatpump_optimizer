@@ -60,6 +60,7 @@ from .currency import money_scale
 from .dhw_schedule import (
     DHWWindowError, Window, cyclic_span, hour_in_windows, parse_windows,
 )
+from .drift import utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
@@ -208,7 +209,7 @@ class FeeRule:
         """Fraction of ``[start, end)`` covered by this rule, exact at window edges (#4665)."""
         tz = start.tzinfo or timezone.utc
         cur, stop = (t.replace(tzinfo=t.tzinfo or tz).astimezone(timezone.utc) for t in (start, end))
-        total_s = (stop - cur).total_seconds()
+        total_s = utc_elapsed_seconds(stop, cur)
         if total_s <= 0.0:
             return 1.0 if self.applies(start) else 0.0
         covered_s = 0.0
@@ -236,7 +237,7 @@ def _segment_covered_seconds(
     """
     local, last = start.astimezone(tz), (end - timedelta(microseconds=1)).astimezone(tz)
     if local.utcoffset() == last.utcoffset():
-        return _day_covered_seconds(hours, local, (end - start).total_seconds())
+        return _day_covered_seconds(hours, local, utc_elapsed_seconds(end, start))
     mid = start + (end - start) // 2
     return _segment_covered_seconds(hours, start, mid, tz) + _segment_covered_seconds(hours, mid, end, tz)
 
