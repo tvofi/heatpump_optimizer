@@ -1,0 +1,6 @@
+unmutated: 5 checks, failed: []
+main print deleted: 5 checks, failed: ['debug replay: the command line prints one cold_restart line for the re']
+no lower bound: 5 checks, failed: ['control:cold_restart:only_the_windows_own_in_order', 'debug replay: the command line prints one cold_restart line for the re']
+no upper bound: 5 checks, failed: ['control:cold_restart:only_the_windows_own_in_order', 'debug replay: the command line prints one cold_restart line for the re']
+handover kept: 5 checks, failed: ['control:cold_restart:after_solved_cycle_publishes_not_run', 'debug replay: the command line prints one cold_restart line for the re']
+not-replayed list empty: 5 checks, failed: ['debug replay: the command line prints one cold_restart line for the re']
