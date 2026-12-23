@@ -1139,6 +1139,22 @@
       "max-args"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "untyped"
+     ],
+     "key": "untyped",
+     "base": "null"
+    }
+   ],
+   "refuse": [
+    {
+     "args": [
+      "--misread"
+     ],
+     "says": "misreads"
     }
    ],
    "gate_self_test": true,

@@ -32,6 +32,8 @@ Usage:
               pkg_types.py's own table of expressions reads as marked
   --perturb [SHAPE]
               plants one unguarded same-zone ordering in the clean fixture: seams=1
+              (`untyped` moves untyped= instead)
+  --misread   the table with one mark swapped: must refuse
   --controls  runs the class ratchet controls via ratchet.py
 """
 from __future__ import annotations
@@ -175,6 +177,7 @@ PERTURBS = {
     "bisect": ("1.0)\n    soonest", "1.0) + bisect_right(starts, now)\n    soonest"),
     "bisect-key": ("dt_util.as_utc(now), key=dt_util.as_utc)", "now, key=lambda s: s + timedelta(0))"),
     "min-key": (_HELD, "return min(begin, finish, key=lambda s: s + timedelta(0)) is now"),
+    "untyped": (_HELD, "return unread(now) < unread(finish)"),
     "max-args": (_HELD, "return max(begin, finish) is now"),
 }
 
@@ -186,9 +189,10 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("pkg", nargs="?", default=PKG_DEFAULT)
     ap.add_argument("--null", action="store_true")
+    ap.add_argument("--misread", action="store_true")
     ap.add_argument("--perturb", nargs="?", const="lt", choices=sorted(PERTURBS))
     args = ap.parse_args(argv)
-    if args.null and (wrong := self_check()):
+    if (args.null or args.misread) and (wrong := self_check(spoil=args.misread)):
         print("\n".join(["pkg_types.py misreads:", *wrong]))
         return 1
     if args.null or args.perturb:

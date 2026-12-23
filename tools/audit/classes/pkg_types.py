@@ -901,16 +901,17 @@ def render(types: Types) -> str:
     return "|".join(sorted(one(t) for t in types)) or "unknown"
 
 
-def self_check() -> list[str]:
-    """Each marked line of CHECK whose type reads otherwise."""
-    pkg, bad, seen = Package({name: (f"{name}.py", src) for name, src in CHECK.items()}), [], 0
+def self_check(spoil: bool = False) -> list[str]:
+    """Each marked line of CHECK whose type reads otherwise; `spoil` swaps one mark first, which must then be named."""
+    check = {name: src.replace("#= utc", "#= dt", 1) if spoil else src for name, src in CHECK.items()}
+    pkg, bad, seen = Package({name: (f"{name}.py", src) for name, src in check.items()}), [], 0
     marked = [n for n in pkg.home if isinstance(n, ast.Assign)]
     pkg.settle([n.value for n in marked])
     for node in marked:
-        line = CHECK[pkg.home[node].name].split("\n")[node.lineno - 1]
+        line = check[pkg.home[node].name].split("\n")[node.lineno - 1]
         if "#= " in line:
             seen += 1
             want, got = line.split("#= ")[1], render(pkg.infer(node.value))
             if got != want:
                 bad.append(f"{line.strip()} -- reads {got}")
-    return bad if seen == sum(src.count("#= ") for src in CHECK.values()) else [*bad, f"{seen} marks read"]
+    return bad if seen == sum(src.count("#= ") for src in check.values()) else [*bad, f"{seen} marks read"]
