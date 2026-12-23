@@ -19,7 +19,7 @@ if [ "${1:-}" = "--self-test" ]; then
   FAILS=0; N=0; st() { N=$((N + 1)); if [ "$1" = "$2" ]; then echo "ok   $3"; else echo "FAIL $3 (got '$1', want '$2')"; FAILS=$((FAILS + 1)); fi; }
   # shellcheck source=../../../tests/throwaway_git.sh
   . "$SH/../../../tests/throwaway_git.sh"
-  mkcopy() { mkdir -p "$W/$1/audit/seat" "$W/$1/pr"; cp "$SH/ref_privacy.py" "$W/$1/audit/seat/"; cp "$SH/../../pr/prepr_receipt.py" "$W/$1/pr/"
+  mkcopy() { mkdir -p "$W/$1/audit/seat" "$W/$1/pr"; cp "$SH/ref_privacy.py" "$SH/content_guard.py" "$W/$1/audit/seat/"; cp "$SH/../../pr/prepr_receipt.py" "$W/$1/pr/"
     case $2 in real) cp "$SELF" "$W/$1/audit/seat/body_push.sh";;
       privacy) sed '/# mut:privacy$/s/^\( *\)if .*/\1if false; then/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       parent) sed '/# mut:parent$/s/.*/      :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
@@ -99,7 +99,7 @@ if [ "${1:-}" = "--self-test" ]; then
   drop; : > "$W/flags/lint"; hostrun hpofixb t; rc=$?
   st "$rc$(git -C "$W/o.git" show "$(keepsha):BODY.md" 2>/dev/null | grep -c hpofixa)" 11 "  null control: the same body under another host is a non-privacy BODY-LINT refusal, kept on origin"
   drop; : > "$W/flags/lint"; hostrun hpofixa p; rc=$?
-  st "$rc$(keepsha | grep -c none)" 10 "  MUTANT mut:privacy (its predicate never true): the privacy body is kept, so the arms above would fail"
+  st "$rc$(keepsha)$(grep -c 'fails ref_privacy body-lines' "$W/out")" 1none0 "  MUTANT mut:privacy (its predicate never true): the arm that names the local body would fail; the guard's content read still keeps the body off origin"
   printf '%s\n' "$BODYTXT" > "$W/body.md"
   drop; : > "$W/flags/lint"; run t; first=$(keepsha); run t
   st "$(git -C "$W/o.git" rev-parse "$(keepsha)^" 2>/dev/null)" "$first" "a second refusal fast-forwards the keep ref"
@@ -249,7 +249,7 @@ keep_refused() { # <refusal record>
     kx=$(git mktree < "$kf"); rm -f "$kf"
     # shellcheck disable=SC2086 # $kp is empty or exactly "-p <sha>"
     kc=$(git commit-tree "$kx" $kp -m "refused body: $TOPIC") || exit 1
-    python3 -I "$kdir/ref_privacy.py" guard --ref "$kref" --commits "$kc" || exit 1
+    python3 -I "$kdir/ref_privacy.py" guard --ref "$kref" --commits "$kc" --strict || exit 1
     git push -q origin "$kc:refs/heads/$kref" || exit 1
     echo "body_push: refused body kept at $kref $kc"
   ) || echo "body_push: the refused body could not be kept at $kref; the refusal stands" >&2
@@ -390,7 +390,7 @@ C=$(git commit-tree "$TREE" $P -m "$MSG")
 # The topic names the ref and the message: refuse one that names this host
 # (#2310). The commit is judged as written, not as composed: its message and
 # identity, and any parent origin does not hold (R10-FLY-NO-FOOTERS-PUSH-PATHS).
-python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C"
+python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C" --strict
 # The fixer's receipt travels on this push, the one guaranteed to run in the clone where prepr.sh
 # ran (prepr_receipt.py push: atomic with the body; a refused receipt costs the receipt, never the body).
 if [ -n "$HREF" ]; then

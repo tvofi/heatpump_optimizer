@@ -1425,6 +1425,10 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
             print(f"ready: {branch} at {head} (no --push): "
                   f"git -C {worktree} push origin {refspec}")
             return 0
+        import content_guard  # here, so only a push reads it
+        held = content_guard.refusal(str(worktree), head, strict=True)
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         r = subprocess.run(["git", "-C", str(worktree), "push", "-q",
                             "origin", refspec],
                            capture_output=True, text=True)

@@ -56,6 +56,7 @@ rendered text that no overlay value supplied.
 | `claude_projects` | optional: the Claude project directories (one path or a list) whose session transcripts the beat's `scorecard` row sums into the token ledger `token_ledger.py collect`; absent: the checkout's own under `~/.claude/projects` |
 | `fire_ledger` | the session's fire ledger, one line per seat fired with its leading UTC stamp, which the `gantt`, `verdict-audit` and `cp-owed` rows hand on as `--fired` (a line within 12 h holds the pull request or topic it names) |
 | `sweep_record` | optional: the day's sweep record file, rendered `scorecard.py --sweep-record FILE`; whose `recycle` lines of the standing dispatch and triage seats the `scorecard` row counts as K (absent: K prints unread) |
+| `withheld_words` | optional: a file of word-list paths, one a line, which the beat's `origin-scan` row hands `origin_scan.py` as `--words`; the words themselves are never printed |
 | `train_glob` | the glob of live train logs `verdict_audit.py --train-glob` reads (a log modified within 3 h holds its queued pull requests) |
 | `train_log` | the live merge train's `train.log` (`$HOME/.local/state/hpo/merge_train/train.log`), which the beat's `bottleneck` and `plan-beat` rows hand on as `--train-log` (the skip-share alert and the plan page's train-skips table) |
 | `unheld_skip` | the skip file `verdict_audit.py --skip` reads, one `#<N> <ruling>` line per pull request held by an owner ruling |

@@ -104,6 +104,8 @@ standing-seat liveness step keep the seats alive.
 - [`queue_pre_flight.py`](instruments/queue_pre_flight.py.md) — runs a merge queue's admission reads offline, before the train launches
 - [`record_row.py`](instruments/record_row.py.md) — the record-autofix generator
 - [`ref_privacy.py`](instruments/ref_privacy.py.md) — the one owner of what a push may say about the host (#2310)
+- [`content_guard.py`](instruments/content_guard.py.md) — reads the content a push publishes, in our push scripts, CI and git's own pre-push hook
+- [`origin_scan.py`](instruments/origin_scan.py.md) — reads each ref that arrived on origin and names the ones that publish a host or a credential
 - [`remerge_main.sh`](instruments/remerge_main.sh.md) — merges origin/main into an open PR (claimnotes merge driver), drops inherited claims, pushes as the App with `app_push.sh --recarry`
 - [`cancel_superseded.py sweep`](instruments/cancel_superseded.py.md) — cancels each open PR branch's active runs at a superseded head (`tools/pr/cancel_superseded.py`, one predicate), never a live-head, main, non-PR-event or bot-head run; ghosts reported; the sweep's step 4e
 - [`run_twins.py`](instruments/run_twins.py.md) — counts a workflow's cancelled `pull_request` runs that sat beside a same-SHA sibling (two events at one head, not a supersession)

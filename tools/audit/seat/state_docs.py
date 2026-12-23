@@ -155,8 +155,11 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
     next-session prompt takes no --resume: ready-next derives from the
     roster, the same hand run that wrote the live state docs (a --resume
     path would embed a scratch path in the committed doc and break the
-    already-current check).
+    already-current check). A --roster-file is named in the docs by its file
+    name, never by where this host keeps it.
     """
+    local = {str(a): Path(a).name for flag, a in zip(roster_args, roster_args[1:])
+             if flag == "--roster-file"}
     resume_flags = (["--offline", "--pr-state", pr_state]
                     if pr_state else [])
     # (script, doc name, subcommand, extra args, takes --repo). The flow board
@@ -185,6 +188,8 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
         if not target.exists() or not target.read_text(encoding="utf-8").strip():
             raise Refuse(f"{script.name} produced no {name}")
         text = target.read_text(encoding="utf-8")
+        for path, base in local.items():
+            text = text.replace(path, base)
         out[f"{state_dir}/{name}"] = text
     return out
 
@@ -654,6 +659,10 @@ def publish_once(a, roster_args: list, st8: State, state_ref: str) -> int:
         cargs += ["-p", prev]
     commit = run(cargs + ["-m", message], cwd=a.checkout).strip()
     if a.push:
+        import content_guard  # here, so only a push reads it
+        held = content_guard.refusal(a.checkout, commit, strict=True)
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         push_state(a.checkout, commit, state_ref, prev)
         print(f"pushed {state_ref} at {commit}")
     else:
@@ -850,6 +859,9 @@ def self_test() -> int:
            sorted(names) == sorted([*WRITE_SET, "docs/keep.md"]), names)
         show = lambda path: git("-C", str(bare), "show", f"{tip}:{path}")
         ok("plan table generated", "Swimlanes" in show(WRITE_SET[0]))
+        ok("the docs name the roster file, never where this host keeps it",
+           not any(str(roster_path) in show(f) for f in WRITE_SET)
+           and roster_path.name in show(WRITE_SET[0]))
         ok("flow board generated", "# Flow board" in show(WRITE_SET[1])
            and "Takt 1.0" in show(WRITE_SET[1]))
         ok("resume generated", "## Roster" in show(WRITE_SET[2]))
