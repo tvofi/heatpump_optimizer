@@ -1,0 +1,6 @@
+$ record_row.py --automerge-check --pr 4846 --head 13841ad612e632f8f7647336fb530f23c1778e6d 
+AUTOMERGE OK #4846 at 13841ad612e632f8f7647336fb530f23c1778e6d
+exit=0
+$ record_row.py --automerge-check --pr 4846 --head 13841ad612e632f8f7647336fb530f23c1778e6d --require-green
+AUTOMERGE OK #4846 at 13841ad612e632f8f7647336fb530f23c1778e6d
+exit=0
