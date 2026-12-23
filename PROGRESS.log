@@ -1,3 +1,4 @@
 1798032432 INIT r12-pre-4841
 1798032456 HB alive
 1798032460 INBOX acked through 1
+1798032756 DONE verdict merge a6a0a90d, signed on probe/rev-4841-110ee7bf; pending-ci gate
