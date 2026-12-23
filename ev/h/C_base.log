@@ -1,0 +1,73 @@
+SCEN price-unbridged: healthy=True last_update_success_during=False after=True loss_lines_over_5=2 loss_warning_plus=2 recovery_lines=2 entities_went_unavailable=['AwayModeBinarySensor', 'AwayReturnDateTime', 'AwaySwitch', 'BaselineCostSensor', 'BlockDhwSwitch', 'BlockSpaceSwitch', 'BoostDhwSwitch', 'BoostSpaceSwitch', 'BufferTankTempSensor', 'ComfortWeightSensor', 'CurrentCOPSensor', 'CurrentPowerSensor', 'CurrentPriceSensor', 'CurrentSetpointSensor', 'DHWCostSensor', 'DHWEnergySensor', 'DHWHeatingCostSensor', 'DHWHeatingPlanSensor', 'DHWScheduleSensor', 'DHWSetpointAdvisorSensor', 'DHWTemperatureSensor', 'DiagnoseIntervalButton', 'ExternalHeatBinarySensor', 'ExternalHeatIgnoreBlockSwitch', 'FloorReturnTempSensor', 'ForceOptimizationButton', 'HeatPumpActionSensor', 'HeatPumpOptimizerClimate', 'IndoorTempSensor', 'InputHealthBinarySensor', 'LastOptimizationSensor', 'MixedHotWaterSensor', 'ModelRestartAdvisorSensor', 'ModelStatusSensor', 'MoldFloorBreachBinarySensor', 'NextOptimizationSensor', 'OptimizationModeSensor', 'OptimizationScoreSensor', 'OptimizationStatusSensor', 'OptimizerEnableSwitch', 'OutdoorTempSensor', 'PlanNarrativeSensor', 'PowerResponseSweepButton', 'PredictedCostSensor', 'PredictedIndoorTempSensor', 'PredictedSavingsSensor', 'PredictiveInsightSensor', 'ResetComfortWeightButton', 'ResetHeatLossButton', 'SavingsPercentageSensor', 'ScheduleSensor', 'ScheduleStepsSensor', 'SensorGapAdvisorSensor', 'SlabTempSensor', 'SolarHeatGainSensor', 'SolarIrradianceSensor', 'SpaceCostSensor', 'SpaceEnergySensor', 'SpaceHeatingPlanSensor', 'SystemIdentificationButton', 'ThermalBatteryEnergySensor', 'ThermalBatterySensor', 'TotalCostSensor', 'TotalEnergySensor', 'UpperFloorTempSensor', 'VentilationBinarySensor']
+RESULT price_unbridged_loss_lines_N5=2
+RESULT price_unbridged_loss_warning_plus_N5=2
+RESULT price_unbridged_recovery_lines=2
+RESULT price_unbridged_coordinator_failed=1
+RESULT price_unbridged_entities_went_unavailable=66
+SCEN price-bridged: healthy=True last_update_success_during=True after=True loss_lines_over_5=1 loss_warning_plus=1 recovery_lines=1 entities_went_unavailable=[]
+RESULT price_bridged_loss_lines_N5=1
+RESULT price_bridged_loss_warning_plus_N5=1
+RESULT price_bridged_recovery_lines=1
+RESULT price_bridged_coordinator_failed=0
+RESULT price_bridged_entities_went_unavailable=0
+SCEN tibber-http: healthy=True last_update_success_during=False after=True loss_lines_over_5=2 loss_warning_plus=2 recovery_lines=2 entities_went_unavailable=['AwayModeBinarySensor', 'AwayReturnDateTime', 'AwaySwitch', 'BaselineCostSensor', 'BlockDhwSwitch', 'BlockSpaceSwitch', 'BoostDhwSwitch', 'BoostSpaceSwitch', 'BufferTankTempSensor', 'ComfortWeightSensor', 'CurrentCOPSensor', 'CurrentPowerSensor', 'CurrentPriceSensor', 'CurrentSetpointSensor', 'DHWCostSensor', 'DHWEnergySensor', 'DHWHeatingCostSensor', 'DHWHeatingPlanSensor', 'DHWScheduleSensor', 'DHWSetpointAdvisorSensor', 'DHWTemperatureSensor', 'DiagnoseIntervalButton', 'ExternalHeatBinarySensor', 'ExternalHeatIgnoreBlockSwitch', 'FloorReturnTempSensor', 'ForceOptimizationButton', 'HeatPumpActionSensor', 'HeatPumpOptimizerClimate', 'IndoorTempSensor', 'InputHealthBinarySensor', 'LastOptimizationSensor', 'MixedHotWaterSensor', 'ModelRestartAdvisorSensor', 'ModelStatusSensor', 'MoldFloorBreachBinarySensor', 'NextOptimizationSensor', 'OptimizationModeSensor', 'OptimizationScoreSensor', 'OptimizationStatusSensor', 'OptimizerEnableSwitch', 'OutdoorTempSensor', 'PlanNarrativeSensor', 'PowerResponseSweepButton', 'PredictedCostSensor', 'PredictedIndoorTempSensor', 'PredictedSavingsSensor', 'PredictiveInsightSensor', 'ResetComfortWeightButton', 'ResetHeatLossButton', 'SavingsPercentageSensor', 'ScheduleSensor', 'ScheduleStepsSensor', 'SensorGapAdvisorSensor', 'SlabTempSensor', 'SolarHeatGainSensor', 'SolarIrradianceSensor', 'SpaceCostSensor', 'SpaceEnergySensor', 'SpaceHeatingPlanSensor', 'SystemIdentificationButton', 'ThermalBatteryEnergySensor', 'ThermalBatterySensor', 'TotalCostSensor', 'TotalEnergySensor', 'UpperFloorTempSensor', 'VentilationBinarySensor']
+RESULT tibber_http_loss_lines_N5=2
+RESULT tibber_http_loss_warning_plus_N5=2
+RESULT tibber_http_recovery_lines=2
+RESULT tibber_http_coordinator_failed=1
+RESULT tibber_http_entities_went_unavailable=66
+SCEN unexpected-exception: healthy=True last_update_success_during=False after=True loss_lines_over_5=2 loss_warning_plus=2 recovery_lines=2 entities_went_unavailable=['AwayModeBinarySensor', 'AwayReturnDateTime', 'AwaySwitch', 'BaselineCostSensor', 'BlockDhwSwitch', 'BlockSpaceSwitch', 'BoostDhwSwitch', 'BoostSpaceSwitch', 'BufferTankTempSensor', 'ComfortWeightSensor', 'CurrentCOPSensor', 'CurrentPowerSensor', 'CurrentPriceSensor', 'CurrentSetpointSensor', 'DHWCostSensor', 'DHWEnergySensor', 'DHWHeatingCostSensor', 'DHWHeatingPlanSensor', 'DHWScheduleSensor', 'DHWSetpointAdvisorSensor', 'DHWTemperatureSensor', 'DiagnoseIntervalButton', 'ExternalHeatBinarySensor', 'ExternalHeatIgnoreBlockSwitch', 'FloorReturnTempSensor', 'ForceOptimizationButton', 'HeatPumpActionSensor', 'HeatPumpOptimizerClimate', 'IndoorTempSensor', 'InputHealthBinarySensor', 'LastOptimizationSensor', 'MixedHotWaterSensor', 'ModelRestartAdvisorSensor', 'ModelStatusSensor', 'MoldFloorBreachBinarySensor', 'NextOptimizationSensor', 'OptimizationModeSensor', 'OptimizationScoreSensor', 'OptimizationStatusSensor', 'OptimizerEnableSwitch', 'OutdoorTempSensor', 'PlanNarrativeSensor', 'PowerResponseSweepButton', 'PredictedCostSensor', 'PredictedIndoorTempSensor', 'PredictedSavingsSensor', 'PredictiveInsightSensor', 'ResetComfortWeightButton', 'ResetHeatLossButton', 'SavingsPercentageSensor', 'ScheduleSensor', 'ScheduleStepsSensor', 'SensorGapAdvisorSensor', 'SlabTempSensor', 'SolarHeatGainSensor', 'SolarIrradianceSensor', 'SpaceCostSensor', 'SpaceEnergySensor', 'SpaceHeatingPlanSensor', 'SystemIdentificationButton', 'ThermalBatteryEnergySensor', 'ThermalBatterySensor', 'TotalCostSensor', 'TotalEnergySensor', 'UpperFloorTempSensor', 'VentilationBinarySensor']
+RESULT unexpected_exception_loss_lines_N5=2
+RESULT unexpected_exception_loss_warning_plus_N5=2
+RESULT unexpected_exception_recovery_lines=2
+RESULT unexpected_exception_coordinator_failed=1
+RESULT unexpected_exception_entities_went_unavailable=66
+SCEN weather: healthy=True last_update_success_during=True after=True loss_lines_over_5=1 loss_warning_plus=1 recovery_lines=1 entities_went_unavailable=[]
+RESULT weather_loss_lines_N5=1
+RESULT weather_loss_warning_plus_N5=1
+RESULT weather_recovery_lines=1
+RESULT weather_coordinator_failed=0
+RESULT weather_entities_went_unavailable=0
+SCEN open-meteo: healthy=True last_update_success_during=True after=True loss_lines_over_5=1 loss_warning_plus=1 recovery_lines=1 entities_went_unavailable=[]
+RESULT open_meteo_loss_lines_N5=1
+RESULT open_meteo_loss_warning_plus_N5=1
+RESULT open_meteo_recovery_lines=1
+RESULT open_meteo_coordinator_failed=0
+RESULT open_meteo_entities_went_unavailable=0
+SCEN indoor-source: healthy=True last_update_success_during=True after=True loss_lines_over_5=0 loss_warning_plus=0 recovery_lines=0 entities_went_unavailable=['HeatPumpOptimizerClimate', 'IndoorTempSensor', 'UpperFloorTempSensor']
+RESULT indoor_source_loss_lines_N5=0
+RESULT indoor_source_loss_warning_plus_N5=0
+RESULT indoor_source_recovery_lines=0
+RESULT indoor_source_coordinator_failed=0
+RESULT indoor_source_entities_went_unavailable=3
+SCEN outdoor-source: healthy=True last_update_success_during=True after=True loss_lines_over_5=0 loss_warning_plus=0 recovery_lines=0 entities_went_unavailable=[]
+RESULT outdoor_source_loss_lines_N5=0
+RESULT outdoor_source_loss_warning_plus_N5=0
+RESULT outdoor_source_recovery_lines=0
+RESULT outdoor_source_coordinator_failed=0
+RESULT outdoor_source_entities_went_unavailable=0
+SCEN dhw_temp-source: healthy=True last_update_success_during=True after=True loss_lines_over_5=0 loss_warning_plus=0 recovery_lines=0 entities_went_unavailable=['DHWTemperatureSensor', 'MixedHotWaterSensor']
+RESULT dhw_temp_source_loss_lines_N5=0
+RESULT dhw_temp_source_loss_warning_plus_N5=0
+RESULT dhw_temp_source_recovery_lines=0
+RESULT dhw_temp_source_coordinator_failed=0
+RESULT dhw_temp_source_entities_went_unavailable=2
+SCEN floor_return_temp-source: healthy=True last_update_success_during=True after=True loss_lines_over_5=0 loss_warning_plus=0 recovery_lines=0 entities_went_unavailable=['FloorReturnTempSensor', 'SlabTempSensor']
+RESULT floor_return_temp_source_loss_lines_N5=0
+RESULT floor_return_temp_source_loss_warning_plus_N5=0
+RESULT floor_return_temp_source_recovery_lines=0
+RESULT floor_return_temp_source_coordinator_failed=0
+RESULT floor_return_temp_source_entities_went_unavailable=2
+SCEN buffer_tank_temp-source: healthy=True last_update_success_during=True after=True loss_lines_over_5=0 loss_warning_plus=0 recovery_lines=0 entities_went_unavailable=['BufferTankTempSensor']
+RESULT buffer_tank_temp_source_loss_lines_N5=0
+RESULT buffer_tank_temp_source_loss_warning_plus_N5=0
+RESULT buffer_tank_temp_source_recovery_lines=0
+RESULT buffer_tank_temp_source_coordinator_failed=0
+RESULT buffer_tank_temp_source_entities_went_unavailable=1
+RESULT source_sites_unavailable_without_log=4  # indoor-source,dhw_temp-source,floor_return_temp-source,buffer_tank_temp-source
+RESULT source_sites_examined=5
+RESULT failing_update_paths_error_logged_twice_on_loss=3  # price-unbridged,tibber-http,unexpected-exception
+RESULT failing_update_paths_logged_twice_on_recovery=3  # price-unbridged,tibber-http,unexpected-exception
+RESULT failing_update_paths_examined=3
+RESULT price_unbridged_error_lines_on_loss=2
+RESULT price_unbridged_lines_on_recovery=2

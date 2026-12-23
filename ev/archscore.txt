@@ -1,0 +1,3 @@
+Architecture score: dS -1.1871 WORSENS (inadmissible: duplication_copies 8->9)
+  duplication_copies 8 -> 9  -1.3570
+  literal_clone_copies 107 -> 95  +0.1699

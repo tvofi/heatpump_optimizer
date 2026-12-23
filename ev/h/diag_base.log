@@ -1,0 +1,14 @@
+Ignoring malformed solar location {'latitude': 'Storgatan 5', 'longitude': 'x'}
+# [baseline] crashes: []
+# [baseline] unserialisable: [('solar_in_data+debug', ['nan_or_inf']), ('solar_home_fallback+debug', ['nan_or_inf']), ('all_private+debug', ['nan_or_inf']), ('away_binary_sensor+debug', ['nan_or_inf']), ('coord_minimal+debug', ['nan_or_inf']), ('coord_grid_fee+debug', ['nan_or_inf'])]
+# [baseline] missing sections: []
+RESULT cells=24
+RESULT crashes=0
+RESULT unserialisable=6
+RESULT missing_sections=0
+# [baseline] non-finite: [('solar_in_data+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1), ('solar_home_fallback+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1), ('all_private+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1), ('away_binary_sensor+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1), ('coord_minimal+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1), ('coord_grid_fee+debug', ['debug/payload_snapshots/0/data/peak_threshold_kw=inf'], 1)]
+RESULT nonfinite_cells=6
+RESULT privacy_leaks=0
+RESULT thread_factor=1.000
+RESULT load1=0.67
+RESULT swapins=0

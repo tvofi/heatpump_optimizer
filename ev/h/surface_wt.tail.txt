@@ -1,0 +1,40 @@
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / combined untagged return into heat_pump.in) (741 cells, 91 two-tank)
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1-a: the buffer's presence follows its four predicates at each edge
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each zone publishes its own emitter answer, radiators or floor, and None unanswered
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: a combi store's variant is its own type for every type, an unknown type the default
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the two-tank cell's hot water tank publishes wood_coil off and on with its key
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each hosted part names its host, and each pump its role
+  ok   #4244 part 2: a room source's kind key places the room heat source, at its zone where the plant draws it
+  ok   #4244 part 2: two room-source slots, one lower and one upper, host the room heat source at the upper zone; both lower, the lower
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: with no coupling key, two_tank_4way's template reads separate and typical; other layouts offer none
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: meter_leg follows heat_meter_sees_dhw, and the diverter's legs are a (space) and b (hot water)
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-3: recirc_in and pump_dhw are emitted iff dhw_tank exists and vvc_pump_entity is set
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL §6: plant_cells covers jacket, smart_read/smart_write, vvc, cop, and all 4 2-zone emitter combos
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: rooms are the configured room probes, one or many, blanks dropped
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the plant's estimate inputs are the model's own floored parameters
+
+-- R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers
+  ok   (g) apply_topology stores both answers in the entry options, and the model reads them back
+  ok   (g) the plumbing answers are refused outside two_tank_4way, and nothing is written
+  ok   (g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks
+  ok   process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks
+  ok   joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)
+
+-- R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-water exchanger answer (carry 3)
+  ok   (g) apply_topology stores the separate tank's exchanger answer, and the plant draws it answered
+  ok   (g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve
+  ok   (g) the exchanger answer is refused on every tank but a separate one, and nothing is written
+  ok   (g) a call that switches the separate tank on may answer its exchanger in the same write
+  ok   (g) null control: a save naming no exchanger writes no exchanger key; the plant reads the typical coil
+  ok   an unrecognised stored exchanger reads as the typical coil; a combi store draws none
+
+-- R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots
+  ok   room-source roles are setup slots exactly when the model reads them
+  ok   a published room-source slot carries its entity, place, domains and class
+  ok   every published room-source slot label is translated on a Swedish install
+
+ALL 855 FEATURE CHECKS (surface) PASSED

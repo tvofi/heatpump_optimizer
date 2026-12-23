@@ -1,0 +1,59 @@
+# sites:
+#  coordinator.py:2317          id=solve_worker_fallback                         keys=['solve_worker_fallback'] fixable=False persistent=True
+#  coordinator.py:2970          id=price_currency                                keys=['price_currency_mismatch'] fixable=False persistent=False
+#  coordinator.py:683           id=solve_failures                                keys=['solve_failures'] fixable=False persistent=True
+#  coordinator.py:2953          id=price_unit_*                                  keys=['price_unit_unrecognised'] fixable=False persistent=False
+#  coordinator.py:5937          id=pump_mode_unreadable                          keys=['pump_mode_unreadable_cool', 'pump_mode_unreadable_cooldhw', 'pump_mode_unreadable_dhw', 'pump_mode_unreadable_heat', 'pump_mode_unreadable_heatdhw', 'pump_mode_unreadable_unknown'] fixable=False persistent=False
+#  coordinator.py:7419          id=grid_fee_magnitude                            keys=['grid_fee_magnitude'] fixable=False persistent=True
+#  coordinator.py:7422          id=grid_fee_sign                                 keys=['grid_fee_sign'] fixable=False persistent=True
+#  coordinator.py:7444          id=lower_floor_modelled                          keys=['lower_floor_modelled'] fixable=False persistent=True
+#  coordinator.py:7462          id=comfort_band_contradiction                    keys=['comfort_band_contradiction', 'comfort_band_contradiction_min_above_target', 'comfort_band_contradiction_max_below_target', 'comfort_band_contradiction_night_above_day', 'comfort_band_contradiction_day_window_empty', 'comfort_band_contradiction_day_outside_band', 'comfort_band_contradiction_night_outside_band'] fixable=False persistent=True
+#  coordinator.py:9267          id=cop_degradation                               keys=['cop_degradation'] fixable=False persistent=True
+#  coordinator.py:6791          id=price_feed_stale                              keys=['price_feed_stale_no_token', 'price_feed_stale_http_status', 'price_feed_stale_no_prices', 'price_feed_stale_no_homes', 'price_feed_stale_network', 'price_feed_stale_entity_empty', 'price_feed_stale_entity_no_series', 'price_feed_stale'] fixable=False persistent=False
+#  coordinator.py:9447          id=accuracy_drift                                keys=['accuracy_drift_rolled_back', 'accuracy_drift'] fixable=False persistent=True
+#  coordinator.py:10538         id=freq_watchdog                                 keys=['freq_watchdog'] fixable=False persistent=True
+#  fault_hold.py:103            id=pump_fault_hold                               keys=['pump_fault_hold'] fixable=False persistent=False
+#  legionella.py:117            id=dhw_legionella_off_step                       keys=['dhw_legionella_off_step'] fixable=False persistent=False
+#  legionella.py:561            id=dhw_disinfection_write_failed                 keys=['dhw_disinfection_write_failed'] fixable=False persistent=False
+#  legionella.py:646            id=dhw_legionella_above_setpoint                 keys=['dhw_legionella_above_setpoint'] fixable=False persistent=False
+#  legionella.py:666            id=dhw_legionella_unreachable                    keys=['dhw_legionella_unreachable'] fixable=False persistent=True
+#  legionella.py:684            id=dhw_legionella_unverified                     keys=['dhw_legionella_unverified'] fixable=False persistent=True
+#  legionella.py:773            id=['dhw_legionella_overdue', 'dhw_legionella_mode_blocked'] keys=['dhw_legionella_overdue', 'dhw_legionella_mode_blocked'] fixable=False persistent=False
+#  legionella.py:533            id=dhw_disinfection_switch_lost_*                keys=['dhw_disinfection_switch_lost'] fixable=False persistent=True
+#  legionella.py:550            id=dhw_disinfection_reverted                     keys=['dhw_disinfection_reverted'] fixable=False persistent=False
+#  mixing_valve.py:141          id=valve_target_above_comfort                    keys=['valve_target_above_comfort'] fixable=False persistent=True
+#  notifier.py:261              id=floor_return_silent                           keys=['floor_return_silent'] fixable=False persistent=False
+#  pump_arbiter.py:1576         id=pump_write_ignored                            keys=['pump_write_ignored'] fixable=False persistent=False
+#  scenario_offer.py:271        id=scenario_external_offer                       keys=['scenario_external_offer'] fixable=True persistent=False
+#  setpoint_check.py:128        id=dhw_minimum_above_start                       keys=['dhw_minimum_above_start'] fixable=False persistent=False
+#  setpoint_check.py:153        id=quiet_silent_not_enforced                     keys=['quiet_silent_not_enforced'] fixable=False persistent=False
+#  setpoint_check.py:202        id=dhw_setpoint_below_disinfection               keys=['dhw_setpoint_below_disinfection'] fixable=True persistent=False
+#  setpoint_check.py:213        id=space_setpoint_unreadable                     keys=['space_setpoint_unreadable'] fixable=False persistent=False
+#  slab_seed.py:111             id=floor_return_implausible                      keys=['floor_return_implausible'] fixable=False persistent=True
+#  store.py:1081                id=store_version_*                               keys=['store_version_newer', 'store_version'] fixable=False persistent=False
+#  supply_hold.py:315           id=pump_mode_cooling_kept                        keys=['pump_mode_cooling_kept_cool', 'pump_mode_cooling_kept_cooldhw'] fixable=False persistent=False
+#  supply_hold.py:276           id=pump_mode_cooling                             keys=['pump_mode_cooling_cool', 'pump_mode_cooling_cooldhw'] fixable=False persistent=False
+# unresolved: []
+# no translation: []
+# no delete path: [('legionella.py:533', 'dhw_disinfection_switch_lost_*', 'persistent'), ('store.py:1081', 'store_version_*', 'non-persistent')]
+RESULT sites=34
+RESULT sites_unresolved=0
+RESULT sites_no_translation=0
+RESULT fixable_without_fix_flow=0
+RESULT sites_no_delete_any=2
+RESULT sites_no_delete=1
+Disinfection switch switch.old_disinfect has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+Could not turn_on the disinfection switch switch.new_disinfect: device offline
+RESULT switch_lost_raised=1
+RESULT switch_lost_standing=1
+RESULT switch_lost_persistent=1
+RESULT write_failed_raised=1
+RESULT write_failed_standing=0
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-03-01T03:00:00+00:00
+# drift run delivered translation keys: ['accuracy_drift_rolled_back'] no-action: ['accuracy_drift_rolled_back']
+RESULT no_action_keys_raised=1
+# reachable keys whose text declares no action needed: ['accuracy_drift_rolled_back', 'store_version', 'store_version_newer']
+RESULT reachable_no_action_keys=3
+RESULT thread_factor=1.000
+RESULT load1=0.67
+RESULT swapins=0
