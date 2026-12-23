@@ -3507,7 +3507,7 @@
     },
     "apply_manual_plan": {
       "name": "Manuellen Plan anwenden",
-      "description": "Legt exakt fest, wann Raumheizung und Warmwasser in den nächsten 20 Stunden laufen. Anders als apply_schedule, das nur den Rahmen verschiebt, innerhalb dessen der Optimierer laufend neu entscheidet, fixiert dies die tatsächlichen Laufzeiten, bis die Übersteuerung abläuft. Sicherheit geht trotzdem vor: Fällt der Speicher unter sein Minimum, ist eine Legionellenschaltung fällig oder sinkt das Haus unter seine Komfortuntergrenze, wird der gesperrte Slot freigegeben und das System läuft trotzdem.",
+      "description": "Legt exakt fest, wann Raumheizung und Warmwasser in den nächsten 20 Stunden laufen. Anders als apply_schedule, das nur den Rahmen verschiebt, innerhalb dessen der Optimierer laufend neu entscheidet, fixiert dies die tatsächlichen Laufzeiten, bis die Übersteuerung abläuft. Sicherheit geht trotzdem vor: Fällt der Speicher unter sein Minimum, ist eine Legionellenschaltung fällig oder sinkt das Haus unter seine Komfortuntergrenze, wird der gesperrte Slot freigegeben und das System läuft trotzdem. Im Komfort- und Boost-Modus halten die Vorgaben die Pumpe weiterhin aus, sofern keine Sicherheitsuntergrenze den Schritt freigibt; im Modus Aus bleibt der Optimierer deaktiviert und meldet keine aktive Übersteuerung.",
       "fields": {
         "space_slots": {
           "name": "Raumheizungs-Slots",
