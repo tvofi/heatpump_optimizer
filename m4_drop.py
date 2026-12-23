@@ -10,6 +10,9 @@
 #   served+off   the same, and step_supply reads the copy too
 # On the spike tree `today` is the spike itself, and the frequency target's rows print too.
 # Set-point 48, hysteresis 5: the pump starts a charge below 43. One process per case.
+# The running class: `unsettled` as with no power meter and no frequency sensor; `follows` reads the
+# pump's compressor each minute. OPEN are round 3's cells: what a mode left standing, a finished
+# charge, a restart or a missing tank probe reads as when the run opens. `mode=` is the mode then.
 import asyncio
 import multiprocessing as mp
 import os
@@ -22,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m4_effect as m4  # noqa: E402
 from harness import FakeState  # noqa: E402
 
-from heatpump_optimizer import boost, const, duty_switch, pump_arbiter as pa, pump_mode, pump_signals  # noqa: E402
+from heatpump_optimizer import boost, const, duty_switch, pump_arbiter as pa, pump_mode, pump_signals, running_signal  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 
 SW = "switch.m4_pump"
@@ -36,6 +39,23 @@ CASES = {
     "switch_dhw1": ([0, 0, 0], [0, 2, 0], 45.0, "Heating", False, "off"),
     "switch_both1": ([0, 1.5, 0], [0, 2, 0], 45.0, "DHW (Hot Water)", False, "off"),
     "switch_null36": ([0, 0, 0], [0, 2, 0], 36.0, "Heating", False, "off"),
+}
+_B4, _DHW, _BOTH = ([0, 1.5, 1.5, 1.5, 1.5, 0], [0, 2, 2, 2, 2, 0]), "DHW (Hot Water)", "Heating + DHW"
+_LONG = ([0] * 13 + [1.5] * 4, [2, 2, 2] + [0] * 10 + [2] * 4)
+#   the same six fields, then what else the cell sets
+OPEN = {
+    "left_heating": (*_B4, 45.0, "Heating", False, None, {}),
+    "left_dhw": (*_B4, 45.0, _DHW, False, None, {}),
+    "left_both": (*_B4, 45.0, _BOTH, False, None, {}),
+    "after_charge": (*_LONG, 42.0, "Heating", False, None, {"draw": 0.25}),
+    "interrupted": ([0, 1.5, 1.5, 1.5, 1.5, 1.5], [2, 0, 2, 2, 2, 2], 40.0, "Heating", False, None, {}),
+    "heating_in_both": ([1.5, 1.5, 1.5, 1.5, 1.5, 0], _B4[1], 45.0, _BOTH, False, None, {"options": [_DHW, _BOTH]}),
+    "underway_both": ([0, 1.5, 0], [0, 2, 0], 40.0, _BOTH, True, None, {}),
+    "underway_dhw": ([0, 1.5, 0], [0, 2, 0], 40.0, _DHW, True, None, {}),
+    "restart_both": ([1.5, 0], [2, 0], 44.0, _BOTH, True, None, {}),
+    "restart_dhw": ([1.5, 0], [2, 0], 44.0, _DHW, True, None, {}),
+    "no_probe": ([0] * 6, [0, 2, 2, 2, 2, 0], 36.0, "Heating", False, None, {"probe": False}),
+    "null_cold": (*_B4, 36.0, _DHW, False, None, {}),
 }
 
 
@@ -81,17 +101,34 @@ def effective(coord, latch, inp, now, rule):
     return replace(inp, plan=plan)
 
 
+class _NoProbe(NS):
+    """The state of an install with no tank probe: 55 °C whatever the tank does."""
+
+    def __init__(self, fields):
+        super().__init__(**{k: v for k, v in fields.items() if k != "dhw_temperature"})
+
+    dhw_temperature = property(lambda self: 55.0, lambda self, _v: None)
+
+
 def case(job):
-    name, rule = job
-    space, dhw, tank, mode, charging, switch = CASES[name]
+    name, rule, klass = job
+    space, dhw, tank, mode, charging, switch, more = OPEN[name] if name in OPEN else (*CASES[name], {})
     space, dhw = [float(v) for v in space], [float(v) for v in dhw]
     coord = m4.Coord(m4.build_plan(space, dhw), water=35.0, tank=tank)
     coord.hass.states.get(m4.MODE).state = mode
     if switch:
         coord.hass.states._states[SW] = FakeState(switch)
         coord.config = EntryConfig.from_mapping({**dict(coord.config), const.CONF_HEAT_PUMP_SWITCH_ENTITY: SW})
+    probe = more.get("probe", True)
+    if probe:
+        coord.config = EntryConfig.from_mapping({**dict(coord.config), const.CONF_DHW_TEMP_ENTITY: m4.TANK})
+    if "options" in more:
+        coord.hass.states.get(m4.MODE).attributes["options"] = list(more["options"])
     pump = m4.Pump(coord, water=35.0, tank=tank, space_hyst=3.0, dhw_hyst=5.0)
-    pump.mode, pump.dhw_run = mode, charging
+    pump.mode, pump.dhw_run, pump.DRAW_KW = mode, charging, more.get("draw", 0.0)
+    if not probe:                               # tank_levels leaves the 55 °C default standing
+        coord.state = _NoProbe(vars(coord.state))
+    signal = running_signal.signal_for(coord)
     raw, latch, clock, lead = coord.arbiter_inputs, Latch(), [m4.T0], [False]
     orig_arb, orig_lead, orig_sub = pa._arbitrate, pa._lead_mode, pump._sub
     pa.dt_util = NS(**{**vars(pa.dt_util), "now": lambda: clock[0]})
@@ -124,6 +161,7 @@ def case(job):
         clock[0] = m4.T0 + timedelta(minutes=m, seconds=20)
         coord.action = {"mode": "eco", "power": space[k], "dhw_power": dhw[k]}
         coord.state.dhw_temperature = round(pump.tank, 2)
+        signal.tracker.settled = None if klass == "unsettled" else bool(pump.run or pump.dhw_run)
         if switch:
             inp = raw()
             on = pa.step_supply(effective(coord, latch, inp, clock[0], rule) if rule == "served+off" else inp,
@@ -139,7 +177,7 @@ def case(job):
                 writes.append((m, "on" if data["entity_id"] == SW else data.get("option")))
         seen = len(calls)
     kwh = [sum(r[c] for r in pump.log) / 60 for c in (1, 2)]
-    return f"RESULT {name:15s} {rule:10s} dhw_kwh={kwh[1]:.2f} space_kwh={kwh[0]:.2f} tank_end={pump.tank:.1f} dhw_starts={pump.dhw_starts} writes={writes}"
+    return f"RESULT {name:15s} {klass:9s} {rule:10s} dhw_kwh={kwh[1]:.2f} space_kwh={kwh[0]:.2f} tank_end={pump.tank:.1f} dhw_starts={pump.dhw_starts} writes={writes}"
 
 
 def freq():
@@ -148,6 +186,7 @@ def freq():
     pa.dt_util = NS(**{**vars(pa.dt_util), "now": lambda: now})
     for name in ("not_served", "boost", "disinfection", "experiment", "duty_off_after_control", "tank_below_start"):
         coord = m4.Coord(m4.build_plan([0.0, 1.5, 0.0], [0.0, 2.0, 0.0]), water=35.0, tank=36.0 if name == "tank_below_start" else 45.0)
+        coord.config = EntryConfig.from_mapping({**dict(coord.config), const.CONF_DHW_TEMP_ENTITY: m4.TANK})
         coord.action = {"mode": "eco", "power": 1.5, "dhw_power": 2.0}
         before = pa.served_kw(coord, (1.5, 2.0)) if name == "duty_off_after_control" else None
         if name == "boost":
@@ -166,6 +205,7 @@ if __name__ == "__main__":
     if hasattr(pa, "served_kw"):
         print("\n".join(freq()))
     rules = ("today", "blind", "served", "served+off")
-    jobs = [(n, r) for n in CASES for r in rules if r != "served+off" or CASES[n][5]]
+    jobs = [(n, r, k) for k in ("unsettled", "follows") for n in CASES for r in rules if r != "served+off" or CASES[n][5]]
+    jobs += [(n, "today", k) for n in OPEN for k in ("unsettled", "follows")]
     with mp.get_context("fork").Pool(min(4, os.cpu_count() or 1), maxtasksperchild=1) as pool:
         print("\n".join(pool.map(case, jobs, chunksize=1)))
