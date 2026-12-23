@@ -173,7 +173,6 @@ def _holiday_dhw_windows(config: Mapping[str, Any]) -> list[Window] | None:
         return None
 
 
-
 def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict[str, Any]:
     """#1067: ``from_config``'s flow-curve fields, kept out of its complexity.
 
@@ -1180,10 +1179,9 @@ SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
     const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
 )
 TWO_ZONE_FIELDS: tuple[str, ...] = (
-    const.CONF_UPPER_FLOOR_THERMAL_MASS,
-    const.CONF_LOWER_FLOOR_THERMAL_MASS,
-    const.CONF_INTER_ZONE_TRANSFER,
-    const.CONF_RADIATOR_POWER_FRACTION,
+    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
+    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
 )
 
 
@@ -1224,6 +1222,17 @@ def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
         config.get(key) is not None
         for key in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS)
     )
+
+
+def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any], *, explicit: bool = False) -> dict[str, Any]:
+    """Enable DHW when an options save supplies non-empty ``dhw_windows`` (#4433)."""
+    spec = saved.get(const.CONF_DHW_WINDOWS)
+    if not spec or (not explicit and spec == current.get(const.CONF_DHW_WINDOWS)):
+        return {}
+    merged = {**current, **saved}
+    if dhw_enabled_from_config(merged):
+        return {}
+    return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED}) else {}
 
 #: The smallest PLANNED draw that runs the pump, in kW. One fact, one owner
 #: (R9 D12-s2-01, #1644 P2). The solve reads a step below the pump's
@@ -1373,6 +1382,12 @@ class InstallCapability:
     cop_sensor: bool = False
     cop_estimated: bool = False
     cop_sees_dhw: bool = False
+    heat_estimated: bool = False
+
+    @property
+    def metered_heat_basis(self) -> bool:
+        """Measured heat eligible for ``HEAT_LOSS_BASES[-1]`` (not a pump estimate, #4671)."""
+        return self.measured_heat and not self.heat_estimated
 
     def cop_electric(self) -> bool:
         """An electrical figure a COP divides by: a heat counter's span reads
@@ -1420,17 +1435,15 @@ class InstallCapability:
     def can_duty_cycle(self) -> bool:
         """A sub-minimum average is realizable.
 
-        A frequency entity means the compressor modulates. A write surface
-        that is not exactly a power switch plus a setpoint is not known to
-        be unable to, so the duty-cycle reading stands. Switch plus setpoint
-        and no frequency cannot: the compressor runs at or above its
-        modulation floor whenever the switch is on. Neither can a compressor
-        declared on/off (``on_off``, from :func:`declared_modulation`),
-        whatever the surface.
+        A frequency entity or sensor means the compressor modulates. Any write
+        surface with a power switch and no frequency cannot (#4588): the
+        compressor runs at or above its modulation floor whenever the switch is
+        on. Neither can a compressor declared on/off (``on_off``, from
+        :func:`declared_modulation`), whatever the surface.
         """
         if self.on_off:
             return False
-        return self.frequency or "frequency" in self.writes or not {"switch", "setpoint"} <= self.writes
+        return self.frequency or "frequency" in self.writes or "switch" not in self.writes
 
     def plan_writes_power(self) -> bool:
         """The plan sets the compressor's draw itself: a frequency write.
@@ -1444,11 +1457,7 @@ class InstallCapability:
 
     def fully_metered(self) -> bool:
         """Power, frequency, and a surface that can realize a duty cycle."""
-        return (
-            self.measured_power
-            and self.frequency
-            and self.can_duty_cycle()
-        )
+        return self.measured_power and self.frequency and self.can_duty_cycle()
 
 
 def plan_step_runs(result: Any, i: int) -> bool:
@@ -1472,6 +1481,18 @@ FLOW_HEAT_KEYS: tuple[str, ...] = (
     const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
 
 
+def _install_estimates(cfg: Mapping[str, Any], cop_entity: Any) -> tuple[bool, bool]:
+    """Return ``(cop_estimated, heat_estimated)`` for ``probe_install`` (#4671)."""
+    no_counter = not cfg.get(const.CONF_HEAT_ENERGY_ENTITY)
+    thermal_entity = cfg.get(const.CONF_THERMAL_POWER_ENTITY)
+    heat_est_raw = _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE), thermal_entity)
+    heat_est = bool(no_counter and thermal_entity and heat_est_raw)
+    if cop_entity:
+        return _estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity), heat_est
+    power_est = _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY))
+    return no_counter and (heat_est_raw or power_est), heat_est
+
+
 def probe_install(config: Any) -> InstallCapability:
     """The one install-capability probe (#1955)."""
     cfg = config or {}
@@ -1480,22 +1501,16 @@ def probe_install(config: Any) -> InstallCapability:
     flow_heat = not metered and all(cfg.get(key) for key in FLOW_HEAT_KEYS)
     heat_sees_dhw = bool(cfg.get(const.CONF_HEAT_METER_SEES_DHW, const.DEFAULT_HEAT_METER_SEES_DHW))
     cop_entity = cfg.get(const.CONF_COP_ENTITY)
+    cop_estimated, heat_estimated = _install_estimates(cfg, cop_entity)
+    freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control"
     return InstallCapability(
         writes=frozenset(filter(None, (
             "switch" if cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) else None,
             "setpoint" if cfg.get(const.CONF_SPACE_SETPOINT_ENTITY) else None,
-            "frequency" if all((
-                freq_entity,
-                cfg.get(
-                    const.CONF_FREQ_CONTROL_MODE,
-                    const.DEFAULT_FREQ_CONTROL_MODE,
-                ) == "control",
-            )) else None,
+            "frequency" if freq_ctrl else None,
         ))),
         measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
-        frequency=bool(
-            freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)
-        ),
+        frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),
         measured_heat=metered or flow_heat,
         flow_heat=flow_heat,
         heat_counter=bool(cfg.get(const.CONF_HEAT_ENERGY_ENTITY)),
@@ -1503,13 +1518,9 @@ def probe_install(config: Any) -> InstallCapability:
         heat_sees_dhw=heat_sees_dhw,
         on_off=declared_modulation(cfg) is False,
         cop_sensor=bool(cop_entity),
-        # A COP sensor answers alone; else a counter outranks the entity on its side, and is read as metered.
-        cop_estimated=_estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity) if cop_entity else (
-            not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and (
-                _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
-                           cfg.get(const.CONF_THERMAL_POWER_ENTITY))
-                or _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY)))),
+        cop_estimated=cop_estimated,
         cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,
+        heat_estimated=heat_estimated,
     )
 
 
@@ -1623,18 +1634,12 @@ def duty_cycle_realizable(config: Any) -> bool:
     cap = probe_install(cfg)
     # A fully metered install keeps today's reading: goldens and a
     # frequency-plus-power plant stay byte-identical (#1955).
-    return (
-        True
-        if declared_modulation(cfg) is True
-        else True if cap.fully_metered() else cap.can_duty_cycle()
-    )
+    return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()
 
 
 def levels_clamped(config: Any) -> bool:
     """Planned levels project onto ``{0} ∪ [p_min, p_max]``."""
-    return (
-        not duty_cycle_realizable(config)
-    )
+    return not duty_cycle_realizable(config)
 
 
 #: Freeze reason when the house-heat-loss learner would train on commanded
@@ -1677,30 +1682,26 @@ def learner_room_unread(config: Any, rooms_whole: bool | None = None) -> str | N
 def learner_unmetered(config: Any) -> str | None:
     """The house-learner freeze, or ``None`` when learning stands.
 
-    No measured power, and the probe says the write surface cannot
-    duty-cycle. A frequency install still learns from the commanded figure
-    (the compressor can realize it); a compressor declared modulating
-    keeps today's learner. Ranked with the boost freeze, after ventilation.
+    No measured power, and a surface that cannot duty-cycle, bar a power switch
+    alone: its plan is clamped (#4588), and it learns from that plan as before.
+    A frequency install or one declared modulating learns from the commanded figure.
     """
     cfg = config or {}
     cap = probe_install(cfg)
-    return (
-        None
-        if declared_modulation(cfg) is True
-        else None
-        if cap.measured_power or cap.can_duty_cycle()
-        else UNMETERED_POWER_FREEZE
-    )
+    switch_alone = cap.writes == {"switch"} and not cap.on_off
+    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone:
+        return None
+    return UNMETERED_POWER_FREEZE
 
 
 def heat_loss_basis(config: Any, earned: bool = False) -> str:
     """The ``HEAT_LOSS_BASES`` entry the heat-loss learners replay on this install.
 
     ``earned``: a fold has replayed a measured heat, which counts while the
-    install still has a heat meter.
+    install still has a non-estimated heat source (#4671).
     """
     cap = probe_install(config or {})
-    return const.HEAT_LOSS_BASES[2 if earned and cap.measured_heat else 1 if cap.measured_power else 0]
+    return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else 1 if cap.measured_power else 0]
 
 
 #: The temperature entity each heat-loss learner fits its residual on, by
@@ -3462,15 +3463,13 @@ class ThermalModel:
 
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on both floors' loss."""
+        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on the house's loss."""
         p = self.params
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
             return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)
-        heat_loss = self.effective_heat_loss_coefficient(
-            p.upper_floor_heat_loss
-        ) + self.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
+        heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
         design_power = p.max_electrical_power * p.cop_nominal_floored
         return mixing_valve.flow_setpoint(
             target_temp=indoor_target,

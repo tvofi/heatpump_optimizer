@@ -38,11 +38,7 @@ import numpy as np
 
 from .const import (
     CONF_PRICE_ENTITY,
-    CONF_PRICE_SURCHARGE,
-    CONF_PRICE_VAT,
     CONF_TIBBER_TOKEN,
-    DEFAULT_PRICE_SURCHARGE,
-    DEFAULT_PRICE_VAT,
     PRICE_SOURCE_ENTITY,
 )
 from .const import finite_float
@@ -933,14 +929,8 @@ async def pull_prices(
     if entity_priced(config):
         if not config.get(CONF_PRICE_ENTITY):
             return "fail", PriceFailure("Price entity is empty", ENTITY_EMPTY)
-        try:
-            vat = float(config.get(CONF_PRICE_VAT, DEFAULT_PRICE_VAT) or 1.0)
-            extra = float(
-                config.get(CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE) or 0.0
-            )
-        except (TypeError, ValueError):
-            vat, extra = 1.0, 0.0
-        parsed = prices_from_entity_state(entity_state, vat, extra)
+        cfg = EntryConfig.from_mapping(config)
+        parsed = prices_from_entity_state(entity_state, cfg.price_vat, cfg.price_surcharge)
         if isinstance(parsed, str):
             return "fail", parsed
         return "ok", parsed
