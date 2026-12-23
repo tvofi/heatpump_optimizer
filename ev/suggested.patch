@@ -1,0 +1,58 @@
+diff --git a/tools/audit/classes/n_swallowed_failure.py b/tools/audit/classes/n_swallowed_failure.py
+index 9906f25692..d23360ee02 100644
+--- a/tools/audit/classes/n_swallowed_failure.py
++++ b/tools/audit/classes/n_swallowed_failure.py
+@@ -248,7 +248,7 @@ def raising_call(expr, defs, local, seen):
+     fn = defs.get(name)
+     if fn is None or name in local or name in seen or fn.decorator_list or awaited != isinstance(fn, ast.AsyncFunctionDef):
+         return False
+-    if any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in walk_no_defs(fn.body)):
++    if any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(fn)):
+         return False
+     return cannot_end(fn.body, defs, bound_names(fn), seen | {name})
+ 
+@@ -269,7 +269,7 @@ def cannot_end(body, defs, local, seen=frozenset()):
+ 
+ def bound_names(fn):
+     """Every name `fn` binds for itself: parameters, assignments, imports, nested definitions."""
+-    a = fn.args
++    a = getattr(fn, "args", None) or ast.arguments([], [], None, [], [], None, [])
+     out = {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs + [y for y in (a.vararg, a.kwarg) if y]}
+     for n in ast.walk(fn):
+         if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+@@ -278,14 +278,25 @@ def bound_names(fn):
+             out.add((n.asname or n.name).split(".")[0])
+         elif n is not fn and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+             out.add(n.name)
+-        elif isinstance(n, ast.ExceptHandler) and n.name:
++        elif isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and n.name:
+             out.add(n.name)
++        elif isinstance(n, ast.MatchMapping) and n.rest:
++            out.add(n.rest)
+     return out
+ 
+ 
+ def module_functions(tree):
+     """name -> def, for the module's own functions whose name nothing else in the module binds."""
+     defs, bound = {}, []
++    for n in ast.walk(tree):
++        if isinstance(n, ast.Global):
++            bound += n.names
++        elif isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and n.name:
++            bound.append(n.name)
++        elif isinstance(n, ast.MatchMapping) and n.rest:
++            bound.append(n.rest)
++        elif isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names):
++            return {}
+     for n in walk_no_defs(tree.body):
+         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+             bound.append(n.name)
+@@ -366,7 +377,7 @@ def main():
+                            for hh in t.handlers if hh.lineno == ln or (hh.body and hh.body[0].lineno == ln))
+         if any(isinstance(n, ast.Raise) for n in walk_no_defs(h.body)):
+             continue
+-        around = [fn for fn in ast.walk(trees[f]) if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
++        around = [fn for fn in ast.walk(trees[f]) if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                   and fn.lineno <= h.lineno <= fn.end_lineno]
+         if cannot_end(h.body, module[f], set().union(*map(bound_names, around))):
+             continue

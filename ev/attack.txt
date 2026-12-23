@@ -1,0 +1,20 @@
+ok   ends_without_raise=False dropped=True  control: plain raising helper
+division by zero
+ok   ends_without_raise=True  dropped=False control: global in a top-level function
+ok   ends_without_raise=True  dropped=False control: parameter
+MISS ends_without_raise=True  dropped=True  global in a method
+MISS ends_without_raise=True  dropped=True  global in a nested function
+MISS ends_without_raise=True  dropped=True  star import after the def
+MISS ends_without_raise=True  dropped=True  module-level match capture
+MISS ends_without_raise=True  dropped=True  match capture in the caller
+ok   ends_without_raise=True  dropped=False match star capture in the caller
+ok   ends_without_raise=True  dropped=False handler in a class body whose class binds the name
+MISS ends_without_raise=True  dropped=True  handler in a class body, name bound by a method def
+MISS ends_without_raise=True  dropped=True  handler in a nested class body, name bound by a method def
+MISS ends_without_raise=True  dropped=True  generator by a yield in a nested def's default
+ok   ends_without_raise=True  dropped=False helper: finally returns
+ok   ends_without_raise=True  dropped=False helper: raise caught, then falls off
+division by zero
+ok   ends_without_raise=True  dropped=False helper: helper's own name shadowed
+ok   ends_without_raise=True  dropped=False helper: match with a return
+RESULT misses=8 cases=17

@@ -1,0 +1,20 @@
+SEAM fixture.py:23 narrow ? level=10 carried=False awaits=False persist=False life=- local=-
+SEAM fixture.py:58 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:64 broad ? level=10 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:70 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:76 broad ? level=10 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:82 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:88 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:94 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:100 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:106 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:112 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:118 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:124 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:130 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+SEAM fixture.py:50 broad ? level=0 carried=False awaits=True persist=True life=- local=-
+RESULT handlers=15
+RESULT seams=15
+RESULT seams_broad=14
+RESULT seams_persist=14
+RESULT seams_not_carried_not_narrow_parse=14
