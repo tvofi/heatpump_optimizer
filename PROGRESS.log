@@ -1,2 +1,3 @@
 1798063191 INIT r12-pre-4779-e00b0b95
 1798063357 HB alive
+1798063385 CKPT diff identity, live checks read; cheap scripts running on the stand-in's tree snapshot eb917b620ecc
