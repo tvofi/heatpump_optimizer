@@ -518,7 +518,7 @@ class DefrostDerate:
             stored but unreadable as a whole is counted lost (#4486)."""
             nonlocal reset
             raw = data.get(key)
-            shape = [len(row) if isinstance(row, list) else -1 for row in raw] if isinstance(raw, list) else None
+            shape = [isinstance(row, list) and len(row) for row in raw] if isinstance(raw, list) else None
             if shape != [n_h] * n_t:
                 reset += n_t * n_h if key in data else 0
                 return None

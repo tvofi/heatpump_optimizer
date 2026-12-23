@@ -6259,10 +6259,15 @@ _dg_v2 = {**_dg_v1, "duty": _dg_grid(0.1), "duty_counts": _dg_grid(5), "duty_eve
 
 
 def _dg_load(data):
-    """(factors kept, migrated, WARNING lines, INFO lines) of one load."""
-    lines = []
+    """(factors kept, migrated, WARNING lines, INFO lines, values lost if any) of one load."""
+    lines, counted = [], []
+
+    def _emit(record):
+        lines.append(record.levelno)
+        counted.extend(record.args or ())
+
     tap = _dg_logging.Handler()
-    tap.emit = lambda record: lines.append(record.levelno)
+    tap.emit = _emit
     level, floor = _dg_mod._LOGGER.level, _dg_logging.root.manager.disable
     _dg_logging.disable(_dg_logging.NOTSET)
     _dg_mod._LOGGER.addHandler(tap)
@@ -6274,19 +6279,24 @@ def _dg_load(data):
         _dg_mod._LOGGER.setLevel(level)
         _dg_logging.disable(floor)
     return (got.factors[0][0] == 0.8, got.migrated,
-            lines.count(_dg_logging.WARNING), lines.count(_dg_logging.INFO))
+            lines.count(_dg_logging.WARNING), lines.count(_dg_logging.INFO), *counted)
 
 
 _dg_bad = {"short": _dg_grid(0.8)[1:], "row": [*_dg_grid(0.8)[1:], "x"], "width": [r + [1.0] for r in _dg_grid(0.8)], "text": "x"}
 _dg_v1_bad = {k: _dg_load({**_dg_v1, "factors": g}) for k, g in _dg_bad.items()}
 R.check(
     "#4486: a v1 record whose factors grid is unreadable logs one WARNING and claims no factor kept",
-    all(v == (False, False, 1, 0) for v in _dg_v1_bad.values()), repr(_dg_v1_bad),
+    all(v == (False, False, 1, 0, _dg_nt * _dg_nh) for v in _dg_v1_bad.values()), repr(_dg_v1_bad),
 )
 _dg_v2_bad = {k: _dg_load({**_dg_v2, k: _dg_grid(1)[1:]}) for k in _dg_v2}
 R.check(
     "#4486: any one unreadable grid of a v2 record logs one WARNING",
-    all(v[1:] == (False, 1, 0) for v in _dg_v2_bad.values()), repr(_dg_v2_bad),
+    all(v[1:] == (False, 1, 0, _dg_nt * _dg_nh) for v in _dg_v2_bad.values()), repr(_dg_v2_bad),
+)
+_dg_mix = (_dg_load({**_dg_v2, "duty": "x", "factors": "x"}), _dg_load({k: v for k, v in _dg_v2.items() if k != "duty_counts"}))
+R.check(
+    "#4486: two unreadable grids count both, and a duty grid without its counts is lost, not an upgrade",
+    [v[1:] for v in _dg_mix] == [(False, 1, 0, 2 * _dg_nt * _dg_nh), (False, 1, 0, _dg_nt * _dg_nh)], repr(_dg_mix),
 )
 _dg_sound = (_dg_load(_dg_v1), _dg_load({"factors": _dg_v1["factors"]}), _dg_load(_dg_v2), _dg_load({}))
 R.check(

@@ -4141,18 +4141,22 @@ for _ra_k, _ra_clock in (("ahead", _ra_now), ("control", _RF_T0 + timedelta(days
     _ra_owner = _RfOwner()
     _rf_aio.run(_rf_rr.async_note_cycle(_ra_owner, _ra_clock, [_RfReading("climate.a", 20.0)], _rf_house))
     _ra_first = list(_rf_rr.record_of(_ra_owner).history.times)
-    _rf_aio.run(_rf_rr.async_note_cycle(
-        _ra_owner, _ra_clock + timedelta(minutes=60), [_RfReading("climate.a", 20.0)], _rf_house))
+    for _ra_later in (60, 90):
+        _rf_aio.run(_rf_rr.async_note_cycle(
+            _ra_owner, _ra_clock + timedelta(minutes=_ra_later), [_RfReading("climate.a", 20.0)], _rf_house))
     _ra_hist = _rf_rr.record_of(_ra_owner).history
     _ra_left[_ra_k] = (_ra_first, _ra_hist.times[len(_ra_first):], {
         len(col) for cols in (*_ra_hist.rooms.values(), _ra_hist.house) for col in cols.values()} == {len(_ra_hist.times)})
 R.check(
     "#4482: rows ahead of the clock are dropped from every column, the reached ones stay, and recording goes on",
-    _ra_left["ahead"] == (_rf_two.times[:3], [], True) or (
-        _ra_left["ahead"][0] == _rf_two.times[:3] and _ra_left["ahead"][2]
-        and _ra_left["ahead"][1][-1:] == [int(_ra_now.timestamp()) // 60 // 30 * 30]),
+    _ra_left["ahead"][0] == _rf_two.times[:3] and _ra_left["ahead"][2]
+    and _ra_left["ahead"][1][-1:] == [_RF_M0 + 120],
     repr(_ra_left["ahead"]),
 )
+_ra_ring = _rf_rh.loaded(_rf_rh.stored(_rf_two))
+_ra_counts = (_rf_rh.drop_ahead(_ra_ring, _rf_two.times[2]), _rf_rh.drop_ahead(_ra_ring, _rf_two.times[2]))
+R.check("#4482: a row at the clock is kept, the count of dropped rows is told, and a second pass drops none",
+        _ra_counts == (len(_rf_two.times) - 3, 0) and _ra_ring.times == _rf_two.times[:3], repr(_ra_counts))
 R.check(
     "#4482 (control): a ring the clock has reached loads whole",
     _ra_left["control"][0] == _rf_two.times and _ra_left["control"][2], repr(_ra_left["control"][0]),

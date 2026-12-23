@@ -3194,17 +3194,17 @@ def _boundary_notes_arm(by_name) -> None:
         for name in LOADERS:
             key, healthy = by_name[name]
             doc = json.loads(json.dumps(healthy))
-            for path, is_key, dom, value in _store.stored_fields(name, doc):
-                if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
-                    continue
-                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) != ("room_history", ("times",)):
-                    undeclared.append(f"{name}:{'/'.join(map(str, path))}")
             if name == "accuracy":  # the draw record's stamps, which the healthy seed leaves unset
                 past = t0.timestamp() - 3600.0
                 doc["accuracy"]["draw"] = {
                     "ceiling": [[3.25, past, "probe"]], "sweep": {"start_s": past, "last_s": past},
                     "map_rows": {"start_min": f"{int(past // 60) - 30},{int(past // 60)}"},
                     "approach": {"entered_s": past, "ended_s": past, "seen_s": past}}
+            for path, is_key, dom, value in _store.stored_fields(name, doc):
+                if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
+                    continue
+                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) != ("room_history", ("times",)):
+                    undeclared.append(f"{name}:{'/'.join(map(str, path))}")
             for path, dom, value in _epochs(name, doc):
                 undriven = {(n, p) for n, p in undriven if n != name or len(p.split("/")) != len(path) or not all(
                     seg in ("*", "#", str(at)) for seg, at in zip(p.split("/"), path))}
@@ -3245,9 +3245,30 @@ def _boundary_notes_arm(by_name) -> None:
             not unsaved and sorted(told) == ["energy", "slab_state"], f"unsaved={unsaved} told={told}")
     R.check("each load that scrubs a leaf or refuses its root logs one WARNING naming the store, a healthy one none (#4483)",
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
-    column = _store._bound_epoch(f"5,{'9' * 5000},x,", _store.Domain("text", epoch_s=60.0), t0)
-    R.check("a stamp column cell that is no stamp (unreadable, empty or 5000 digits) passes to its loader unraised",
-            column == f"5,{'9' * 5000},x,", column[:40])
+    # The leaf rules, value by value: (declaration, stored, read as).
+    now = t0.timestamp()
+    seconds, minutes = _store.Domain("real", epoch_s=1.0), _store.Domain("text", epoch_s=60.0)
+    unset, minute = seconds._replace(ahead_unset=True), int(now // 60)
+    rules = [
+        (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
+        (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
+        (minutes, f"{minute - 30},{minute + 30},,x", f"{minute - 30},{minute},,x"),
+        (minutes, "9" * 15, str(minute)), (minutes, "9" * 16, "9" * 16), (minutes, "9" * 5000, "9" * 5000),
+        (_store.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
+        (_store.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
+    ]
+    wrong = [(d.kind, str(v)[:30], str(got)[:30]) for d, v, want in rules
+             for got in [_store._bound_leaf(v, d, t0, _dt.timezone.utc)] if (got, type(got)) != (want, type(want))]
+    R.check("a stamp ahead reads as the clock in its own unit and type, or unset where an age is taken from it; "
+            "one at the clock, inside it, or no stamp passes untouched (#4482)", not wrong, f"wrong={wrong}")
+    unset_fields = {p for table in _store.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
+    R.check("the ceiling samples and the approach clock, whose ages are read, are the fields read as unset when ahead (#4482)",
+            {p.split("draw/")[-1] for p in unset_fields}
+            == {"ceiling/#/1", "approach/entered_s", "approach/ended_s", "approach/seen_s"}, str(sorted(unset_fields)))
+    scrubbed = _store._rewritten(
+        {"a": [{"b": float("nan"), "c": 1}, 2.0], "k": 3, "same": {"x": None}}, {"a": [{"b": None, "c": 1}, 2.0], "same": {"x": None}})
+    R.check("the scrub's log names each rewritten leaf and each dropped key, and nothing else (#4483)",
+            scrubbed == ["/a/0/b", "/k"], str(scrubbed))
     print(f"RESULT epoch_stamp_fields_driven={declared - len(undriven)} count")
 
 
