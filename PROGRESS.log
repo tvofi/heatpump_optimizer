@@ -3,3 +3,4 @@
 1798054252 CKPT conflicts resolved, budgets being measured snapshot ba531e3dd010
 1798054416 CKPT merge committed, gate started snapshot a3dac242f438
 1798054796 HB alive
+1798055004 CKPT second semantic conflict found: _entity_price_check owner in features_surface snapshot a051cd88d03e
