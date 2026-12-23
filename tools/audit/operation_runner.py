@@ -1791,6 +1791,7 @@ _SCOPES: dict[str, str] = {
     "async def m(self, NO):\n    CYCLE": "off stale",
     "async def m(self):\n    for NO in self.xs:\n        CYCLE": "off stale",
     "async def m(self):\n    return [CYCLE for NO in self.xs]": "off stale",
+    "async def m(self):\n    NO = const.NO\n    return [CYCLE for NO in self.xs]": "off stale",
     "async def m(self):\n    return lambda NO: CYCLE": "off stale",
     "async def m(self):\n    return lambda other: CYCLE": "",
     "async def m(self, NO):\n    async def inner():\n        CYCLE\n    return inner": "off stale",
@@ -1922,6 +1923,10 @@ def self_test() -> tuple[int, list[str]]:
                 gaps(("coordinator.py", "        await off_restore.async_mode_change(None, None, {}, 'auto', mode)\n",
                       "".join(f"        {line}\n" for line in before) + f"        await off_restore.async_mode_change(None, None, {{}}, {given})\n")),
                 set() if enters else {("missing_mode_off_release", "write_demo")})
+        arm("planted: a mode change off_restore itself makes is no caller's", gaps(
+            ("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass"),
+            ("off_restore.py", "async def _tick(hass):\n", "async def _tick(hass):\n    await async_mode_change(hass, None, {}, 'auto', 'off')\n")),
+            {("missing_mode_off_release", "write_demo")})
         arm("planted: no async_mode_change", gaps(("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass")),
             {("missing_mode_off_release", "write_demo")})
         unload = ("__init__.py", "await off_restore.async_unload(hass, entry, {}, final=False)", "pass")
