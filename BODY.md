@@ -115,9 +115,9 @@ Compared per file: the added and removed lines of `git diff 8eddad6c23 dc5608aab
 
 ## Head
 
-ae205e49721efe502dc137b727f16b492d27b752
+190613f13790103c17a1e381d8a72182d31d7c07
 
-The rebuilt code head, on `da7d20be5edd0dacec41f8c16ef4565ab7d79b22`. The pushed head is one merge commit of the pull request's previous head `bd5117ce666415f8c24a7d0e7f935cf86ccf7a31` and this commit, and its tree is this commit's tree.
+One merge commit of the pull request's previous head `bd5117ce666415f8c24a7d0e7f935cf86ccf7a31` and the rebuilt code head `ae205e49721efe502dc137b727f16b492d27b752`, on `da7d20be5edd0dacec41f8c16ef4565ab7d79b22`. Its tree is the rebuilt head's tree, `13aa61deaaa290cab9494e1046a903d7703dab47`, on which every figure below was measured; the suites ran before the closures and the delivery row were committed, and `tests/entities.py`, `tests/structure.py` and `ci_predict.py` ran again after them.
 
 ## Mutation proof
 
