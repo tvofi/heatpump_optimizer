@@ -12,3 +12,4 @@
 1798035668 HB alive
 1798035672 INBOX acked through 1
 1798036014 CKPT controls re-run and match; judging the fast 4/4 red snapshot ffa4543a39c6
+1798036162 DONE verdict merge cfd6c77f pushed on probe/rev-4808-30c72ef9 (3ec6e879f0); fast 4/4 red is inherited, fixed on main by #4874, needs a re-run
