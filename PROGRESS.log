@@ -4,3 +4,4 @@
 1798019609 HB alive
 1798019614 INBOX acked through 1
 1798019631 CKPT STOP received: stopping, publishing partial result snapshot e7accce7bb44
+1798019671 CKPT result ref pushed: ciproxy/4866-ac2eec04 (partial, withdrawn) snapshot 25786ce44b1d
