@@ -1,0 +1,43 @@
+$ node tools/policy/check-wave-script.mjs
+-- Provenance and the fail-closed Reconcile gate
+  ok   stage merge skips fixer AND reviewer
+  ok   stage review skips the fixer only
+  ok   a fixer that returns prose in `pr` is refused, after one retry
+  ok   stage pending starts a fixer, deliberately rather than by falling through
+  ok   a registered stage before any work (not-started) starts a fixer
+  ok   an unrecognised stage refuses instead of starting a fresh fixer
+  ok   ...and an undeclared ROUND_DIR or CURRENT is refused, not passed (#2268)
+  ok   a seat that throws, then returns nothing, is retried once and its message reaches no log, no error and no return value
+  ok   ...and so does a preparation that returned nothing, scopes that differ, a red scope check, no corpus, no export, or a status that is not the integer 0
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+310 passed, 0 failed
+rc=0
+$ python3 tools/audit/seat/review_strength.py --self-test
+ok: fixer: the joined group's model.fixer, opus for 5 and sonnet for 6
+ok: fixer: a string model is the fixer model (R10-REPLAY-OPEN-LOG's "sonnet"); null: the dict reads its fixer key, none reads none
+ok: fixer: a group holding only the legacy fixerModel reads it (R10-THERMAL-POWER-OPTION's "opus"), as cloud_dispatch dispatches it
+ok: census: the fixer model review_strength strata read is the one cloud_dispatch runs, for all 886 roster groups
+ok: join: merge branch fix/r1-fix-pr, -pr stripped, finds R1-FIX's resume.branch (fixer haiku)
+ok: join: merge branch fix/r1-res-pr matches a resume.branch that keeps its -pr (14: fixer gpt)
+ok: no roster: every origin is none, the fixer none, and the roster prints '-'
+ok: main --by fixer alone prints the same fixer rows
+ok: main refuses fixer without --roster (exit 2)
+ok: group regex: 0 and 9 at every position (16 R1-0909 fixer g0, 17 R1-9090 fixer g9)
+ok: group regex: a digit inside the ranges at every position (20 R1-555 fixer g5)
+review_strength self-test: 148 checks, 0 failed
+rc=0
+$ node tools/policy/policy_lint.mjs --budgets
+dev/governance/roles/fixer.md                    312  315     5202  5216   key tools/audit/briefs/fixer.md
+.claude/rules/ratchet-budgets.md                 114  114     1623  1664 
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72274 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6268 tokens, cap 5852 +band 500 = 6352
+rc=0
+$ node tools/policy/rules_sync.mjs --check
+RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0
+$ node tools/policy/policy_lint.mjs
+TOTAL: 0 error(s) across 58 policy file(s)
+FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0
