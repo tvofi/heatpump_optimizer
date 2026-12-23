@@ -52,8 +52,8 @@ def utc_instant(value: datetime) -> datetime:
 
 #: The instants a UTC datetime can hold. An aware stamp outside them has no
 #: UTC conversion (it raises ``OverflowError``); comparing is exact and does not.
-_UTC_MIN: Final = datetime.min.replace(tzinfo=timezone.utc)
-_UTC_MAX: Final = datetime.max.replace(tzinfo=timezone.utc)
+_UTC_MIN: Final = utc_instant(datetime.min)
+_UTC_MAX: Final = utc_instant(datetime.max)
 
 
 def comparable_ts(
