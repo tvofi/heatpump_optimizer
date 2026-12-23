@@ -5,3 +5,4 @@
 1798067562 CKPT rehearsal on f4351f95 plus main green; waiting for handoff/r12-merge-4870 snapshot 38cca28ab763
 1798067984 HB alive
 1798068485 CKPT FINDING for merge-4870 / #4870: tools/audit/fold_ledger.py check (run by governance instrument-self-tests) refuses f4351f95 and db887235: UNRECORDED-BARRIER N-instrument-locator (rca exists, tests/entities.py names it, bugclasses.json has no barrier or barrier_refusal). main 957fc661 and 6ba90174 give 0 violations. Not fixed here: merge-only brief. My merge is rehearsed green on db887235; waiting for handoff/r12-merge-4870 snapshot 0dcd166c2175
+1798068588 HB alive
