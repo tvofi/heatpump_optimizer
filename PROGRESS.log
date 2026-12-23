@@ -21,3 +21,4 @@
 1797990777 HB alive
 1797990981 CKPT scoped prepr rc=0 at 97a3b842d2; waiting on features+entities, then push snapshot 182f4d2dff8c
 1797991362 HB alive
+1797991606 DONE returned handoff/r12-seam-actuation-release eb351f6d71, body 8df8ac47d2; six register carries unbuilt (no claim text on origin), #4765 and #3749 left open; arch_score.py left to CI
