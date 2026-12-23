@@ -8589,7 +8589,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         state = ctx._current_state
-        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:
+        if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):
             return True
         floor = self._delivered_floor(dt_util.now())
         return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))

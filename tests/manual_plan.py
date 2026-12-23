@@ -2109,9 +2109,7 @@ def test_fixed_modes(R: Results) -> None:
     def _served(mode, *, two_zone=False, upper=21.0, combi=False, **kw):
         c = _coord(mode, **kw)
         if combi:
-            c._thermal_params = _replace(
-                c._thermal_params, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
-                combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
             assert c._thermal_params.combi_tank_active
         c._thermal_params = _replace(c._thermal_params, two_zone_enabled=two_zone)
         c._current_state = _replace(
@@ -2122,6 +2120,8 @@ def test_fixed_modes(R: Results) -> None:
                 pump_arbiter._planned_duty(c, c.arbiter_inputs(), now),
                 len(st["released_space"]), len(st["released_dhw"]))
 
+    COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+                 combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
     on_now = [_slot(0, 1, base=now)]
     floor = _coord(MODE_COMFORT)._delivered_floor(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)
@@ -2155,6 +2155,20 @@ def test_fixed_modes(R: Results) -> None:
             f"fixed_mode_manual_pins: {mode} serves each setup's pinned step 0 ({len(cells)} cells)",
             not wrong, f"(got, want) {wrong!r}",
         )
+
+    # The power guard's floor hold reads the same tank rule: a combi store under
+    # the temperature that delivers the tap minimum, a separate tank under it.
+    holds = {}
+    for combi, dhw in ((True, 45.0), (True, 60.0), (False, 45.0), (False, 41.0)):
+        c = _coord(MODE_AUTO, dhw=dhw)
+        if combi:
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
+        holds[combi, dhw] = c._guard_floor_hold()
+    R.check(
+        "the power guard's floor hold judges a combi store against its delivered tap minimum",
+        holds == {(True, 45.0): True, (True, 60.0): False, (False, 45.0): False, (False, 41.0): True},
+        f"{holds!r}",
+    )
 
     # Off mode: never runs heat pump and hides manual_plan.
     c_off = _coord(MODE_OFF, room=21.0, space_slots=[_slot(0, 1, base=now)])
