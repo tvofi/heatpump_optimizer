@@ -15097,7 +15097,7 @@ _bp_reg_entry = FakeEntry(data={
 })
 _bp_reg_entry.runtime_data = FakeCoordinator(_ATTR_RICH)
 _bp_registered_ids: set[str] = set()
-for _bp_plat in const.PLATFORMS:
+for _bp_plat in integration.PLATFORM_LIST:
     _bp_mod = _importlib.import_module(f"heatpump_optimizer.{_bp_plat}")
     _bp_added = []
 
