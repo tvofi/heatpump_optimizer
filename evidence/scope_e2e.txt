@@ -1,6 +1,0 @@
-head 4be447b997eb4ed15da2a274957a7c49b31ef61d
-closures holding stress_budgets.json: [('tests/entities.py',), ('tests/harness_headers.py',), ('tests/stress.py',)]
-tests/stress_budgets.json -> ['MODE: SCOPED -- 3 script(s) run, 41 scoped out.'] stress selected: True
-tests/stress.py -> ['MODE: SCOPED -- 7 script(s) run, 37 scoped out.'] stress selected: True
-README.md -> ['MODE: SCOPED -- 4 script(s) run, 40 scoped out.'] stress selected: False
- 
