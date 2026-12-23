@@ -1,0 +1,147 @@
+== part a
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=a
+run.sh HPO_FAST_SHARD=1/6 ./tests/run.sh rc=0 seconds=789
+  MODE: FULL -- every test script runs, nothing is scoped out (reason: .github/workflows/nightly.yml changes the gate itself)
+  SHARD: 1/6 -- SHARD 1/6: 1 TEST SCRIPT(S) PASSED HERE; ALL TEST SCRIPTS PASSED
+structure.py rc=0 seconds=39
+policy_lint.mjs rc=0 seconds=71
+brief_lint.mjs rc=0 seconds=146
+closure.py no-copies rc=0 seconds=15
+VERDICT: PASS
+
+No FAIL lines and no nonzero rc. Stress: ALL 136 STRESS CHECKS PASSED.
+== part b
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=b
+cloud-setup --check rc=0 seconds=3
+run.sh HPO_FAST_SHARD=2/6 (tests/entities.py alone) rc=0 seconds=1391
+MODE: FULL -- every test script runs, nothing is scoped out.
+SHARD: 2/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+VERDICT: PASS (every rc is 0; tests/entities.py ok 1389s; the runner's own summary reads ALL TEST SCRIPTS PASSED)
+
+UNRECONCILED, for the orchestrator: the run log body also contains FAIL lines and 14 Tracebacks that this seat did not classify. Log lines 1276-1501: 14 Tracebacks ending "AttributeError: 'FakeCoordinator' object has no attribute 'entry'". Lines 2203-2593: FAIL lines from checks a3-a13 and hb:positive_control, which may be expected negative controls, unconfirmed. Lines 2947-2954: stamp read retries (HTTP 502/500/503), unclassified. Line 2199 was omitted by the log as over-long. The rc=0 is what this part reports; judge the FAIL and Traceback lines before relying on the PASS.
+
+Commands run in the worktree at the batch head with PYTHONPATH=tests/hastub. The env_drift merge driver was already installed. The import check passed. An earlier launch of the shard was refused because the plan variable was unset. It was re-run with the full brief environment, and only that run counts.
+
+== part c
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=c
+run.sh shard 3/6 (HPO_FAST_SHARD=3/6 ./tests/run.sh) rc=0 seconds=1245
+STEP run.sh-shard3 rc=0 1245s
+MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: .github/workflows/nightly.yml changes the gate itself, so every closure is suspect
+SHARD: 3/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+Note: GATE_SCOPE=auto was exported; the run printed MODE: FULL, which is the mode as the gate itself printed it. Shard 3/6 was run as printed.
+Note: the log's "failed"/"Traceback" lines are expected negative-test output from passing test cases; the run's exit code is 0.
+VERDICT: PASS
+METER started=2026-12-23T17:57:28Z finished=2026-12-23T18:25:06Z wall_s=1658 logs_bytes=737841 model=withheld-per-policy
+
+== part d
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=d
+run.sh-shard4 rc=0 seconds=910
+  MODE: FULL -- every test script runs, nothing is scoped out. (reason printed: .github/workflows/nightly.yml changes the gate itself)
+  SHARD: 4/6 -- 10 test scripts assigned here, all passed: features_plan, features_cycle, features_dhw, block_duty, structure, typing_ruler, manual_plan, open_meteo, edge, frontend
+env_drift.py --install-merge-driver rc=0 (reported MERGE-CLAIM: already-installed; rc read from the pipeline's tail)
+PYTHONPATH=tests/hastub python3 -c 'import numpy, homeassistant' rc=0
+VERDICT: PASS
+
+Notes:
+- Run was FULL-mode because the gate treats the nightly.yml change as suspect; the shard ran its fixed plan (HPO_FAST_PLAN) unchanged.
+- The Traceback in the log is the intentional #4360 listener-raise control inside features_plan.py; the check passed.
+== part h
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=h
+run.sh HPO_FAST_SHARD=6/6 rc=0 seconds=825
+MODE: FULL -- every test script runs, nothing is scoped out.
+SHARD: 6/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+SHARD 6/6: 18 TEST SCRIPT(S) PASSED HERE; the other shards' jobs report theirs
+ALL TEST SCRIPTS PASSED
+STEP run.sh-6/6 rc=0 825s
+Note: tests/stress.py and tests/harness_headers.py were skipped by run.sh in this shard by design (shards 1/6 and 5/6 run them).
+VERDICT: PASS
+
+TOKENS input_tokens=50 output_tokens=21280 cache_creation_input_tokens=310204 cache_read_input_tokens=1752912 turns=25
+== part g
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=g
+setup: merge-driver rc=0 seconds=unmeasured; import-check (numpy, homeassistant with hastub) rc=0 seconds=unmeasured; cloud-setup --check rc=0 seconds=unmeasured
+run.sh HPO_FAST_SHARD=5/6 ./tests/run.sh rc=1 seconds=1966
+  MODE: FULL -- every test script runs, nothing is scoped out. Reason printed by the gate: .github/workflows/nightly.yml changes the gate itself. (The brief expected SCOPED; this is what the gate printed, not a choice of mine.)
+  SHARD: 5/6 -- the scripts tools/ci/shards.py assigned this job
+doc_claims.py alone, merged tree (run in the worktree) rc=1 seconds=350
+doc_claims.py alone, plain BASE checkout rc=0 seconds=353
+post-run structure.py, policy_lint, brief_lint, closure.py no-copies: not run (the brief orders them after part a only)
+
+VERDICT: FAIL
+
+Red only on the batch, not on BASE. The failing check is the comment ratchet (no tests/ or production comment or docstring gains a sentence over 40 words) in tests/harness_headers.py: long units 5 -> 6, the new sentence beginning "Frozen baseline files that predated this check are grandfathered per exact defect ...".
+The file points at pull request #4888 (head 6a84ab4c086b27b247b1b349f9a4fa874d9abb3e): commit 91948937 (fix(r12-gov-record-contracts)) adds that sentence and is on that branch's line. This attribution is by branch lineage in git log; I did not check the PR's own diff.
+The harness-time-bound rule did not apply: no harness_headers 240 s bound failed in this shard (its 117 header checks all passed).
+
+FAIL lines of the shard log:
+24:  [19:02:14] FAILED python3 tests/doc_claims.py (410s)
+218:  ok   a build that dies without a FAIL line is red, naming its exit
+717:  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/harness_headers.py: long units 5 -> 6; new: "Frozen baseline files that predated this check are grandfathered per exact defect ..."]
+805:1 of 478 checks FAILED
+806:>>> FAILED: python3 tests/doc_claims.py
+2902:  FAIL a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]
+2903:  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13327B]
+2904:  FAIL a16:debug_inline  [TypeError('not serializable')]
+2905:  FAIL a16:debug_capped  [bundle 269020B against the 40000B cap; the download -1B]
+2907:  FAIL a16:debug_inline  [the download 13327B against the 100B cap; 1 row(s) inline]
+2908:  FAIL a16:debug_capped  [bundle 269020B against the 100B cap; the download 1294B]
+2911:  FAIL a16:debug_capped  [bundle 269020B against the 40000B cap; the download 1271B]
+3658:  ok   the gate turns that refusal into a named FAIL and rc 1, not a traceback
+4180:1 TEST SCRIPT(S) FAILED
+
+FAIL lines of the merged-tree doc_claims.py rerun:
+67:  ok   a build that dies without a FAIL line is red, naming its exit
+566:  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/harness_headers.py: long units 5 -> 6; new: "Frozen baseline files that predated this check are grandfathered per exact defect ..."]
+654:1 of 478 checks FAILED
+
+== docclaims
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+
+## Diff
+```
+diff --git a/tests/harness_headers.py b/tests/harness_headers.py
+index f90ec48eee..ba50c9d1d3 100644
+--- a/tests/harness_headers.py
++++ b/tests/harness_headers.py
+@@ -474,7 +474,7 @@ def inline_scan() -> int:
+ # pins to "1" via setdefault before any numeric or production import, and every
+ # script measuring CPU time or memory emits RESULT lines including thread_factor.
+ # Frozen baseline files that predated this check are grandfathered per exact
+-# defect key in LEGACY_CONTRACT_EXEMPT; fixing or removing a file without
++# defect key in LEGACY_CONTRACT_EXEMPT. Fixing or removing a file without
+ # dropping its entry fails (stale exemption refusal), and no new file or new
+ # defect class on an old file is exempted.
+ THREAD_PINS = (
+```
+
+## Command
+`PYTHONPATH=tests/hastub python3 tests/doc_claims.py > dc.log 2>&1; echo rc=$?`
+
+rc=rc=0
+
+## Summary line
+ALL 478 checks PASSED
+
+## FAIL lines
+None. The only lines containing the word FAIL are "ok" checks whose descriptions mention "no FAIL line".
+
+VERDICT: PASS

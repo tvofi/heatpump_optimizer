@@ -1,0 +1,7 @@
+tests/comment_ratchet.py, base ed93672c0413
+6a84ab4c: long_units_base=2250 long_units_head=2251 REFUSE tests/harness_headers.py: long units 5 -> 6; rc 1
+d9816a94: long_units_base=2250 long_units_head=2250 OK; rc 0
+comment_ratchet.py --text-only 6a84ab4c at d9816a94: code_changed_files=0 line_shifted_hunks=0; rc 0
+syntax tree identical, docstrings included: True
+fold_ledger.py check at d9816a94: 0 violation(s); rc 0
+git merge-tree --write-tree origin/main(219b6b72) d9816a94: rc 0
