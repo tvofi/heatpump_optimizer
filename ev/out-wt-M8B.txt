@@ -1,0 +1,8 @@
+RESULT disagreements_num_text=4 cells
+RESULT agree_probes_num_text=11/15 probes
+Traceback (most recent call last):
+  File "/root/wt/harness/M8-B_parse_agreement.py", line 232, in <module>
+    ("hybrid_source._finite", hybrid_source._finite),
+                              ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'custom_components.heatpump_optimizer.hybrid_source' has no attribute '_finite'
+exit 1

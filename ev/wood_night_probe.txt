@@ -1,0 +1,11 @@
+== base
+known 3.0 (pump dearer) -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: True
+None -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+nan -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+known 0.9 (pump cheaper) -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+== wt
+known 3.0 (pump dearer) -> _scan_wood_night(best_i, expensive_next) = (0, False) | cheaper_steps tomorrow any: True
+None -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+nan -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+known 0.9 (pump cheaper) -> _scan_wood_night(best_i, expensive_next) = (0, True) | cheaper_steps tomorrow any: False
+raw_heat_prices([None],[3.0]) = [None]
