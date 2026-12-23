@@ -4632,7 +4632,8 @@
    "carry": [
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 16 (0-based): From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief.",
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5) only (0-based). Re-measure at your own base; drop what main already answers. (5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm.",
-    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (6) only (0-based). Re-measure at your own base; drop what main already answers. (6) PR 3690, items 48e005c9 and abc1a7ec: the evaluation's D16 escape-row count and the round-start card record owe a correction in the next evaluation revision. Re-measure each at your own base; drop what main already answers."
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (6) only (0-based). Re-measure at your own base; drop what main already answers. (6) PR 3690, items 48e005c9 and abc1a7ec: the evaluation's D16 escape-row count and the round-start card record owe a correction in the next evaluation revision. Re-measure each at your own base; drop what main already answers.",
+    "#4893 verdict note, policy-row-stale (refs/heads/probe/pre-4893-fb195609-local, verdict.md): the rule row in decision 0018 still says the register records no instance date. It is policy outside #4893's group files and the body leaves it for the owner; correct the row to what the register records."
    ],
    "wave": 12,
    "resume": {
@@ -8459,7 +8460,9 @@
    "brief": "Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a literal). For each entry, add a behavioural test that kills the mutant (pinning it under `tests/mutation_ledger/killed_by/`), or -- only when provably equivalent -- record the equivalence proof under `tests/mutation_ledger/survivor_triage/` via `tests/mutation_table.py`. Never automate survivor triage (`ci-autofix.md`). Split into seam-owned sub-parts at `R12-P3-REPLAN` if size exceeds one PR.",
    "source": "owner-ruling",
    "gates_finders": false,
-   "carry": [],
+   "carry": [
+    "13 unrouted survivors with no live file-owning group, unpinned at main ed93672c, part of the ledgered set this group triages, each named as function, mutation, site hash: dhw_learning.py:<module> CONST b8859417 (run 51010073040); dhw_learning.py:DhwProfileLearner.pattern_for GUARD_OFF 9d847e0f (run 51010073040); dhw_schedule.py:overlap_fraction CLAMP_DROP 074236ef (run 50704142578); external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 898d8372 (run 50704142578); external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 0f2b21e6 (run 51211948048); grid_fee.py:<module> CONST 731fc6ea (run 51010073040); power_guard.py:project_window_mean CLAMP_DROP 792d45f8 (run 50704142578); pump_schedule.py:space_pump_should_run CMP_BOUND af86f618 (run 50704142578); pump_signals.py:read CMP_BOUND 3a326f30 (run 50704142578); pv.py:forecast_production_kw GUARD_OFF 6e3ed97d (run 50715060230); tariff.py:PeakTracker.observe CMP_BOUND 74e2bb7d (run 50704142578); thermal_model.py:ThermalModel.simulate_step GUARD_OFF bf9c0638 (run 51211948048); wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0 (run 50715060230)."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
