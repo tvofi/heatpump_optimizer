@@ -3192,6 +3192,23 @@ def _kept_document_arm(by_name) -> None:
         failing.add(key)
         advice = cm._stored_fuse_advisor(coord._ledger_store)
         got["a failed read that installs nothing blocks no healthy store"] = asyncio.run(advice) is None
+        told: list[str] = []
+        tap = logging.Handler()
+        tap.emit = lambda record: told.append(record.getMessage())
+        floor = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        _store._LOGGER.addHandler(tap)
+        try:
+            landed = asyncio.run(coord._ledger_store.async_read_landed())
+            quiet = not told
+            _store._UNREAD.add(key)
+            unread = asyncio.run(coord._ledger_store.async_read_landed())
+            _store._UNREAD.discard(key)
+        finally:
+            _store._LOGGER.removeHandler(tap)
+            logging.disable(floor)
+        got["a reset is told which store is unread, and nothing of a read one"] = (
+            landed is True and quiet and unread is False and len(told) == 1 and key in told[0])
         failing.clear()
         asyncio.run(coord._ledger_store.async_save({"a": 1}))
         got["a failed read that installs nothing blocks no healthy store"] &= _storage._DISK[key] == json.dumps({"a": 1})
@@ -3215,7 +3232,7 @@ def _kept_document_arm(by_name) -> None:
         _storage._DISK.clear()
         _store._UNREAD.clear()
     R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document (#4496)",
-            all(got.values()) and len(got) == 7, str({k: v for k, v in got.items() if not v}))
+            all(got.values()) and len(got) == 8, str({k: v for k, v in got.items() if not v}))
 
     # A healthy undo point holds a promise due later: its document's own lead applies there too.
     key = by_name["snapshots"][0]
