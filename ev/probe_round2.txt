@@ -1,0 +1,16 @@
+lazy_import_rel_name     head=listed main=listed
+lazy_import_rel_kw       head=listed main=listed
+lazy_import_rel_package  head=listed main=listed
+lazy_import_from         head=listed main=listed
+dict_handed              head=listed main=listed
+dunder_dict_handed       head=listed main=listed
+setattr_value            head=NOT main=listed   <-- LOST
+setattr_alias            head=NOT main=listed   <-- LOST
+setattr_local_alias      head=NOT main=listed   <-- LOST
+getattribute             head=listed main=listed
+exec_const               head=NOT main=listed   <-- LOST
+own_callback             head=NOT main=NOT
+own_callback_used        head=listed main=listed
+own_dataclass            head=listed main=listed
+instance_dict_local      head=listed main=listed
+shapes=15 lost=4

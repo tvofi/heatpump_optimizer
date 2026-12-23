@@ -1,0 +1,16 @@
+unmutated ([], 0)
+killed hooks: no __getattribute__: null=0 lost=['getattribute', 'getattribute_self', 'getattribute_heir', 'getattribute_alias']
+killed hooks: no __setattr__: null=0 lost=['setattr_dunder']
+killed own decorator still plain: null=0 lost=['own_callback', 'own_callback_imported', 'own_callback_qualified', 'own_method_decorator']
+killed own dataclass still plain: null=0 lost=['own_dataclass']
+killed outside: any factory: null=0 lost=['outside_object', 'lazy_import_relative', 'lazy_import_package', 'lazy_import_self']
+killed dict handed on: not followed: null=0 lost=['dict_handed', 'dunder_dict_handed', 'dict_handed_local', 'dict_handed_constant']
+killed dict returned: statement only: null=0 lost=['dict_returned_local']
+killed heir constructors: not followed: null=0 lost=['setattr_heir_class']
+killed constant chain: not followed: null=0 lost=['setattr_constant_chain']
+killed caller locals: not followed: null=0 lost=['setattr_caller_local', 'setattr_caller_loop']
+killed class_getitem: ignored: null=0 lost=['class_getitem']
+killed new: body def only: null=0 lost=['new_alias']
+killed metaclass: ignored: null=0 lost=['class_metaclass', 'self_class_metaclass']
+killed type parameter: ignored: null=0 lost=['type_parameter']
+mutants=14 alive=0

@@ -1,0 +1,24 @@
+dict_handed_method         head=listed main=listed
+dict_handed_async          head=listed main=listed
+dict_handed_star           head=listed main=listed
+dict_handed_ior            head=listed main=listed
+dict_handed_other_module   head=listed main=listed
+dict_handed_lambda         head=listed main=listed
+dict_handed_walrus         head=listed main=listed
+dict_handed_with           head=listed main=listed
+dict_property              head=NOT main=listed   <-- LOST
+getattr_fallback           head=NOT main=listed   <-- LOST
+getattribute_mixin         head=listed main=listed
+getattribute_if            head=listed main=listed
+getattribute_setattr       head=listed main=listed
+init_subclass_swap         head=listed main=listed
+own_callback_nested        head=listed main=listed
+own_callback_star          head=listed main=listed
+own_callback_alias         head=listed main=listed
+own_dataclass_call         head=listed main=listed
+lazy_import_getattr        head=listed main=listed
+lazy_import_from           head=listed main=listed
+logger_method_patched      head=listed main=listed
+attr_ann_union             head=listed main=listed
+clean fixture: head 0
+shapes=22 lost=2

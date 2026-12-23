@@ -1,0 +1,31 @@
+custom_components/heatpump_optimizer/config_flow.py:3543	async_step_factory_reset	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:944	_fold_flow_lift	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:3623	__init__	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:4609	_async_drive_pumps	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:5374	_fold_measured_cop	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:5798	_async_learn_interval	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:5969	_async_update_data	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:6049	async_apply_held	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:6075	_async_first_refresh_light	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:6242	async_run_optimization	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:6719	_update_current_state	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:7491	async_publish_ecl110_command	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:7505	async_publish_current_action	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:7562	_command_valve_target	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:7613	_apply_action	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:7635	_write_supply	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:9372	_async_watch_learning_drift	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:9834	_record_accuracy	step_keyed=0
+custom_components/heatpump_optimizer/coordinator.py:10550	_command_frequency	step_keyed=0
+custom_components/heatpump_optimizer/legionella.py:384	async_track_cycle	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:1867	apply	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:1886	_arbitrate	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:1943	_lead_mode	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:2025	write_supply	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:2269	_release_row	step_keyed=0
+custom_components/heatpump_optimizer/pump_arbiter.py:2314	_listen	step_keyed=0
+seams=26
+
+real	1m6.970s
+user	0m9.694s
+sys	0m0.899s
