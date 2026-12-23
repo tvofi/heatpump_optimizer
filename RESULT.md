@@ -17,4 +17,4 @@ Notes:
 - Log size: 145796 bytes.
 
 TOKENS input_tokens=74 output_tokens=17488 cache_creation_input_tokens=89832 cache_read_input_tokens=2161659 turns=37
-METER started=2026-12-23T18:45:49Z finished=2026-12-23T19:04:41Z wall_s=1132 logs_bytes=145796 model=claude-haiku-5-5
+METER started=2026-12-23T18:45:49Z finished=2026-12-23T19:04:41Z wall_s=1132 logs_bytes=145796 model=withheld
