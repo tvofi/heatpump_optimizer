@@ -1,0 +1,24 @@
+agreement_py.py --run at the head:
+  discovery: 910 governance code files, 3174 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=11.7
+AGREEMENT ok
+
+agreement.mjs --self-test at the head:
+SELF-TEST 253 of 253 probes held
+
+agreement_py.py --run on the head merged with main b91f022aa3:
+  discovery: 910 governance code files, 3177 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=11.2
+AGREEMENT ok
+
+head less main's stamp-subject entry:
+  UNREGISTERED  "v\\d+\\.\\d+\\.\\d+: stamp\\b" in .claude/workflows/policy_lint.mjs, tools/release/stamp.py
+RESULT divergent=0 unregistered=1 dead=0 refused=0 seconds=7.9
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+rc=1
+
+head less one #4575 entry (DISPATCH block):
+  UNREGISTERED  "// DISPATCH:BEGIN[\\s\\S]*?// DISPATCH:END" in .claude/workflows/check-wave-script.mjs, tools/audit/harnesses/r11_denominator_planted.py
+RESULT divergent=0 unregistered=1 dead=0 refused=0 seconds=7.3
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+rc=1

@@ -1,0 +1,23 @@
+diff --git a/tools/policy/agreement.mjs b/tools/policy/agreement.mjs
+index bfa806ad7f..333d0dbbca 100644
+--- a/tools/policy/agreement.mjs
++++ b/tools/policy/agreement.mjs
+@@ -607,7 +607,6 @@ const SHARED_GRAMMARS = {
+   "fast\\)\\s+(SCRIPTS=.*?) ;;": "identical:coverage_tree.sh's `fast)` SCRIPTS extractor, entities.py _cir_once_count and the disclosed copy in U5b's script_runs.py null control",
+   // R10-HOTFIX-SAV-ESTIMATE: the blueprint's receipt reuses the card's wood note.
+   '"savings\\.wood_note": "([^"]+)"': "identical:the card's en savings.wood_note extractor, entities.py's blueprint receipt pin and the render harness r10_sav_receipt_render.py",
+-<<<<<<< 94646949ab49d53b37d2c9dd752f63d9ce4f0bc1
+   // #4575: grammars the literal-only extractors did not read.
+   "// DISPATCH:BEGIN[\\s\\S]*?// DISPATCH:END": "identical:audit-find.js's DISPATCH block extractor, check-wave-script.mjs and r11_denominator_planted.py",
+   "docs\\/delivery\\/[^\\/]+\\.md": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+@@ -625,10 +624,8 @@ const SHARED_GRAMMARS = {
+   "(?<![.\\w])_utc_step_starts\\(": "not-a-concept:one call-site rewrite repeated across standalone archscore red-team plants",
+   "\"((?:[^\"\\\\]|\\\\.)*)\"": "identical:the quoted string of a strace line, lane_reads_delivery.py and selftest_scope.py",
+   "(?:[-*][ \\t]+)?Carry (\\d+): (built here|dismissed)\\b(?: \\(([^)\\n]*)\\))?": "identical:postmerge.py's carry disposition line, and the generated overlay copy the r11-carries-open RCA replays",
+-=======
+   // R12-TRIAGE-FRICTION: policy_lint.mjs fetchPullsBySha skips stamp commits ending in (#N).
+   "v\\d+\\.\\d+\\.\\d+: stamp\\b": "identical:the release stamp subject prefix, stamp.py STAMP_SUBJECT_RE and policy_lint.mjs STAMP_SUBJECT_RE",
+->>>>>>> a25b8599e5b369f8d153ed2f0b2366cc19d80680
+ }
+ 
+ const isGovernanceCode = (f) => /\.(py|mjs|js|cjs)$/.test(f)
