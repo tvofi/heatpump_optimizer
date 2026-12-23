@@ -9647,7 +9647,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not self._weather_forecast:
             return None
-        now = dt_util.as_utc(dt_util.now())  # once: a row's difference below is between instants
+        now = dt_util.utcnow()  # a row's difference below is between instants
         best: tuple[float, Any] | None = None
         for entry in self._weather_forecast:
             raw = entry.get("humidity")

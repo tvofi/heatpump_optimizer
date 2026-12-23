@@ -2922,8 +2922,11 @@ _kt_hum = SimpleNamespace(_weather_forecast=[
     {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=0), "humidity": 40.0},
     {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), "humidity": 80.0},
 ])
-with _kt_mock.patch.object(dt_util, "now", return_value=datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1)):
+dt_util.freeze(datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1))
+try:
     _kt_hum_now = HeatPumpOptimizerCoordinator._current_humidity(_kt_hum)
+finally:
+    dt_util.freeze(None)
 R.check(
     "coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold",
     _kt_hum_now == 80.0,
