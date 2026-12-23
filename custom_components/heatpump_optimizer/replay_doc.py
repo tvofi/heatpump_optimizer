@@ -112,11 +112,14 @@ def _pv_time(raw: object) -> datetime | None:
     elif isinstance(raw, str) and raw.strip():
         try:
             dt = datetime.fromisoformat(raw.strip())
-        except ValueError:
+        except (ValueError, OverflowError):
             return None
     else:
         return None
-    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    try:
+        return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    except OverflowError:
+        return None
 
 
 def _pv_value(raw: object) -> float | None:

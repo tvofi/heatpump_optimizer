@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CMP_BOUND fdbd791c",
-  "killed_by": "tests/features.py",
-  "old": "        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5",
-  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`floor = self.min_temp if start < hour < end else self.min_temp - 0.5`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}
