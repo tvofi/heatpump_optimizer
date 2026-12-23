@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._get_current_price RETURN_DEL cb20285c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None if spot is None or (fee := self._current_grid_fee(dt_util.now())) is None else spot + fee",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_current_grid_fee_value BOOLOP c75482cc": {
+    "killed_by": "tests/features.py",
+    "old": "    return None if schedule.mode == MODE_ENTITY and entity_value is None else schedule.current_fee(when, entity_value)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return None if schedule.mode == MODE_ENTITY or entity_value is None else schedule.current_fee(when, entity_value)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_fabricated_forecast RETURN_DEL a6d16965": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [r for r in rows if r[\"temperature\"] is not None]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:InputReader._age_minutes RETURN_DEL 070a7100": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        return None if age is None else age.total_seconds() / 60.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=3."
+  }
+}
