@@ -816,6 +816,470 @@ def card_dead_r12_spellings() -> None:
         R.check(f"card_dead_definitions {label} == {want}", got == want, f"got {got}")
 
 
+# ---------------------------------------------------------------- the generated corpora (#4862)
+#: Fields of Python's grammar that hold a stored-to expression, and the identifiers a statement binds without
+#: one. ``binding_spellings`` derives both from the interpreter's own ``ast`` signatures.
+_TARGETS = {"target", "targets", "optional_vars"}
+_NOT_A_VALUE_BINDING = {
+    # (node, field) -> why ``common.node_bindings`` gives it no target
+    ("Delete", "targets"): "unbinds", ("Global", "names"): "declares a scope", ("Nonlocal", "names"): "declares a scope",
+    ("TypeAlias", "name"): "read by _alias_bindings", ("arg", "arg"): "a parameter, bound by its calls",
+    ("keyword", "arg"): "names a parameter of the callee", ("Attribute", "attr"): "a target or a read, as its ctx says",
+    ("Name", "id"): "a target or a read, as its ctx says", ("ImportFrom", "module"): "names a module",
+    ("alias", "name"): "the import statement's own", ("alias", "asname"): "the import statement's own",
+    ("MatchClass", "kwd_attrs"): "names an attribute", ("TypeVar", "name"): "a type parameter",
+    ("ParamSpec", "name"): "a type parameter", ("TypeVarTuple", "name"): "a type parameter",
+}
+
+
+def binding_spellings() -> None:
+    """The enumeration rule under every corpus below: each place Python's grammar binds a name is one
+    ``common.node_bindings`` yields, or is listed above with the reason it binds no value."""
+    import re
+
+    from archscore.metrics import common
+
+    grammar = {(name, m[2]) for name, cls in vars(ast).items()
+               if isinstance(cls, type) and issubclass(cls, ast.AST) and (cls.__doc__ or "").startswith(name + "(")
+               for m in re.finditer(r"(\w+)[*?]? (\w+)", cls.__doc__)
+               if m[2] in _TARGETS or m[1] == "identifier"}
+    samples = {
+        ("Assign", "targets"): "x = v", ("AnnAssign", "target"): "x: int = v", ("AugAssign", "target"): "x += v",
+        ("NamedExpr", "target"): "(x := v)", ("For", "target"): "for x in v: pass",
+        ("AsyncFor", "target"): "async def f():\n    async for x in v: pass",
+        ("comprehension", "target"): "[0 for x in v]", ("withitem", "optional_vars"): "with v as x: pass",
+        ("ExceptHandler", "name"): "try: pass\nexcept E as x: pass", ("FunctionDef", "name"): "def x(): pass",
+        ("AsyncFunctionDef", "name"): "async def x(): pass", ("ClassDef", "name"): "class x: pass",
+        ("MatchAs", "name"): "match v:\n    case x: pass", ("MatchStar", "name"): "match v:\n    case [*x]: pass",
+        ("MatchMapping", "rest"): "match v:\n    case {**x}: pass",
+    }
+
+    def bound(src: str) -> set[str]:
+        return {t.id for t, _v, _o in common.bindings(ast.parse(src)) if isinstance(t, ast.Name)}
+    R.check("bindings: the grammar's binding fields are each sampled or listed as binding no value",
+            len(grammar) > 20 and grammar == set(samples) | (set(_NOT_A_VALUE_BINDING) & grammar),
+            f"unread: {sorted(grammar - set(samples) - set(_NOT_A_VALUE_BINDING))}; "
+            f"gone: {sorted(set(samples) - grammar)}")
+    R.check("bindings: node_bindings yields the name each of them binds",
+            all("x" in bound(src) for src in samples.values()),
+            f"{[k for k, src in samples.items() if 'x' not in bound(src)]}")
+    R.check("bindings: an import binds its local name", bound("import a.b, c as x\nfrom d import e") == {"a", "x", "e"})
+    R.check("bindings: every leaf of a nested, starred target is yielded",
+            bound("(a, [b, *c]), d.e, f[0] = v") == {"a", "b", "c"}
+            and bound("a, b = (p, q) if t else (r, s)") == {"a", "b"})
+
+
+def _sites(cycle: str = "pass", event: str = "pass", init: str = "pass", extra: str = "") -> int:
+    from archscore.metrics import common, hub_solve_writes as H
+
+    with tempfile.TemporaryDirectory(prefix="archscore-hub-r12-") as tmp:
+        pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+        pkg.mkdir(parents=True)
+        body = {"{CYCLE}": cycle, "{EVENT}": event, "{INIT}": init}
+        src = _HUB_R12_PKG
+        for k, v in body.items():
+            src = src.replace(k, v.replace("\n", "\n        "))
+        (pkg / "coordinator.py").write_text(src + _HUB_R12_MORE + extra)
+        common.reset_caches()
+        common.load.cache_clear()
+        return H.measure(Path(tmp))["value"]
+
+
+_HUB_R12_MORE = """
+
+import asyncio
+import dataclasses
+import heapq
+import operator
+import threading
+from types import SimpleNamespace
+
+
+class _Wrap:
+    def __init__(self, cb):
+        self.cb = cb
+
+    def __call__(self, event):
+        self.cb(event)
+
+
+class _Sub:
+    def __init__(self, hass, cb):
+        async_track_state_change_event(hass, [], cb)
+
+
+class _Keep:
+    def __init__(self, cb):
+        self.cb = cb
+
+
+class _Entered(_Holder):
+    def __enter__(self):
+        return self.cfg
+
+    def __exit__(self, *exc):
+        return None
+
+    def get(self):
+        return self.cfg
+
+
+@dataclasses.dataclass
+class _Data:
+    cfg: object
+    n: int = 0
+
+
+def _two(n, cfg):
+    cfg.x = 1
+
+
+def _all(*cfgs, **named):
+    for cfg in (*cfgs, *named.values()):
+        cfg.x = 1
+
+
+def _calls(fn, cfg):
+    fn(cfg)
+
+
+def _same(cfg):
+    return cfg
+
+
+_ALIAS = _bump
+_STEPS = (_bump,)
+
+
+@contextlib.contextmanager
+def _cm_returning(cfg):
+    if cfg is None:
+        yield None
+    return cfg
+"""
+
+HUB = "self._opt_config"
+
+#: How a hub gets into a container ``c`` ...
+_PLACED = {
+    "list display": "c = [{H}]", "tuple display": "c = ({H}, 1)", "set display": "c = {{H}}",
+    "dict display": 'c = {"c": {H}}', "starred display": "c = [*({H},)]", "dict spread": 'c = {**{"c": {H}}}',
+    "list()": "c = list(({H},))", "dict(kw)": "c = dict(c={H})", "dict(pairs)": 'c = dict([("c", {H})])',
+    "append": "c = []\nc.append({H})", "add": "c = set()\nc.add({H})", "insert": "c = []\nc.insert(0, {H})",
+    "extend": "c = []\nc.extend([{H}])", "augmented": "c = []\nc += [{H}]", "concatenation": "c = [] + [{H}]",
+    "item store": 'c = {}\nc["c"] = {H}', "nested item store": 'c = {}\nc["a"]["c"] = {H}',
+    "tuple item store": 'c = {}\nc["c"], n = {H}, 1', "update": 'c = {}\nc.update({"c": {H}})',
+    "update(kw)": "c = {}\nc.update(c={H})", "setdefault": 'c = {}\nc.setdefault("c", {H})',
+    "union": 'c = {} | {"c": {H}}', "comprehension": "c = [h for h in ({H},)]",
+    "dict comprehension": "c = {k: {H} for k in (1,)}", "unbound append": "c = []\nlist.append(c, {H})",
+    "held append": "c = []\nadd = c.append\nadd({H})", "operator.setitem": 'c = {}\noperator.setitem(c, "c", {H})',
+    "heappush": "c = []\nheapq.heappush(c, {H})", "nested display": "c = [[{H}]]",
+}
+#: ... and how the write takes it out again.
+_TAKEN = {
+    "loop": "for cfg in c:\n    cfg.x = 1", "subscript": "c[0].x = 1", "bound subscript": "cfg = c[0]\ncfg.x = 1",
+    "slice": "for cfg in c[0:1]:\n    cfg.x = 1", "get": 'c.get("c").x = 1', "pop": "c.pop().x = 1",
+    "values": "for cfg in c.values():\n    cfg.x = 1", "items": "for k, cfg in c.items():\n    cfg.x = 1",
+    "items, whole pair": "for t in c.items():\n    t[1].x = 1",
+    "enumerate": "for i, cfg in enumerate(c):\n    cfg.x = 1", "zip": "for i, cfg in zip((1,), c):\n    cfg.x = 1",
+    "unpack": "cfg, n = c\ncfg.x = 1", "starred unpack": "n, *r = c\nr[0].x = 1", "next": "next(iter(c)).x = 1",
+    "sorted": "for cfg in sorted(c):\n    cfg.x = 1", "comprehension": "[_bump(cfg) for cfg in c]",
+    "map": "list(map(_bump, c))", "splat": "_bump(*c)", "keyword splat": "_bump(**c)", "to a helper": "_all(*c)",
+    "match": "match c:\n    case [cfg]:\n        cfg.x = 1",
+}
+#: Each way a name is bound to a hub.
+_BOUND = {
+    "assign": "cfg = {H}", "chained": "cfg = b = {H}", "annotated": "cfg: object = {H}", "tuple": "cfg, n = {H}, 1",
+    "nested tuple": "(cfg, n), m = ({H}, 1), 2", "walrus": "print(cfg := {H})", "conditional": "cfg = {H} if n else None",
+    "tuple conditional": "cfg, n = ({H}, 1) if n else (None, 2)", "or": "cfg = None or {H}",
+    "loop over a display": "for cfg in ({H},):\n    pass", "pairs loop": "for n, cfg in ((1, {H}),):\n    pass",
+    "match": "match {H}:\n    case cfg:\n        pass", "with": "with _Entered({H}) as cfg:\n    pass",
+    "helper": "cfg = _same({H})", "keyword helper": "cfg = _same(cfg={H})", "generator": "for cfg in self._sub_gen():\n    pass",
+    "next of a generator": "cfg = next(self._sub_gen())", "generator held": "g = self._sub_gen()\ncfg = next(g)",
+    "generator sent": "cfg = self._sub_gen().send(None)", "list of a generator": "cfg = list(self._sub_gen())[0]",
+    "context manager": "with self._cm_cfg() as cfg:\n    pass", "yield from": "with self._cm_from() as cfg:\n    pass",
+    "nested def's return": "def _g():\n    return {H}\ncfg = _g()", "lambda's value": "cfg = (lambda: {H})()",
+    "object method": "cfg = _Holder({H})\ncfg = cfg.cfg", "returned by a method": "cfg = _Entered({H}).get()",
+    "dataclass": "cfg = _Data({H}).cfg", "namespace": "cfg = SimpleNamespace(c={H}).c",
+    "attribute store": "h = _Holder(None)\nh.cfg = {H}\ncfg = h.cfg",
+}
+#: Each way a package callable is held ...
+_HELD = {
+    "name": "f = _bump", "module alias": "f = _ALIAS", "module table": "f = _STEPS[0]", "lambda": "f = lambda cfg: _bump(cfg)",
+    "nested def": "def f(cfg):\n    _bump(cfg)", "nested def, own write": "def f(cfg):\n    cfg.x = 1",
+    "nested def in a nested def": "def f(cfg):\n    def g(c):\n        _bump(c)\n    g(cfg)",
+    "method": "f = _Bumper().apply", "partial": "f = functools.partial(_bump)", "partial with a bound argument":
+    "f = functools.partial(_two, 1)", "partial of a partial": "f = functools.partial(functools.partial(_two, 1))",
+    "dispatch dict": 'f = {"a": _bump}["a"]', "tuple": "f, n = _bump, 1", "conditional": "f = _bump if 1 else None",
+}
+#: ... and each way it is invoked on the hub.
+_INVOKED = {
+    "call": "f({H})", "keyword call": "f(cfg={H})", "splat": "f(*({H},))", "keyword splat": 'f(**{"cfg": {H}})',
+    "executor": "await self.hass.async_add_executor_job(f, {H})", "run_in_executor":
+    "await self.hass.loop.run_in_executor(None, f, {H})", "to_thread": "await asyncio.to_thread(f, {H})",
+    "partial": "functools.partial(f, {H})()", "partial keyword": "functools.partial(f, cfg={H})()",
+    "partial in an executor": "await self.hass.async_add_executor_job(functools.partial(f, {H}))",
+    "thread": "threading.Thread(target=f, args=({H},)).start()", "map": "list(map(f, [{H}]))",
+    "package parameter": "_calls(f, {H})", "default argument": "(lambda c={H}: f(c))()", "closure": "cfg = {H}\n(lambda: f(cfg))()",
+}
+#: Each adapter between a coordinator method and the subscription.
+_ADAPTED = {
+    "reference": "cb = self._on_ev", "lambda": "cb = lambda e: self._on_ev(e)",
+    "nested def": "def cb(e):\n    self._on_ev(e)", "nested def over a nested def":
+    "def g(e):\n    self._on_ev(e)\ndef cb(e):\n    g(e)", "getattr": 'cb = getattr(self, "_on_ev")',
+    "getattr in a lambda": 'cb = lambda e: getattr(self, "_on_ev")(e)', "partial": "cb = functools.partial(self._on_ev)",
+    "wrapper object": "cb = _Wrap(self._on_ev)", "wrapper of a lambda": "cb = _Wrap(lambda e: self._on_ev(e))",
+    "wrapper of a wrapper": "cb = _Wrap(_Wrap(self._on_ev))", "package function": "cb = _same(self._on_ev)",
+    "tuple": "cb, n = self._on_ev, 1", "conditional": "cb = self._on_ev if 1 else None",
+    "default argument": "def cb(e, f=self._on_ev):\n    f(e)", "alias in a lambda": "g = self._on_ev\ncb = lambda e: g(e)",
+}
+_SUBSCRIBED = {
+    "positional": "async_track_state_change_event(self.hass, [], cb)",
+    "keyword": "async_track_state_change_event(self.hass, [], action=cb)",
+    "in a container": "async_track_state_change_event(self.hass, [cb])", "constructor that subscribes": "_Sub(self.hass, cb)",
+}
+
+
+def hub_corpus() -> None:
+    """#4678 as its generated domain: every way in by every way out of a container, every binding, every
+    held callable by every invocation, every adapter by every subscription. Each program writes one hub field
+    in place; the same program over a plain object writes none."""
+    def misses(pairs) -> tuple[list, list, int]:
+        blind, false = [], []
+        for name, prog in pairs:
+            if _sites(cycle=prog.replace("{H}", HUB)) != 1:
+                blind.append(name)
+            if _sites(cycle=prog.replace("{H}", "object()")) != 0:
+                false.append(name)
+        return blind, false, len(pairs)
+
+    containers = [((p, t), f"{ps}\n{ts}") for p, ps in _PLACED.items() for t, ts in _TAKEN.items()]
+    calls = [((h, i), f"{hs}\n{vs}") for h, hs in _HELD.items() for i, vs in _INVOKED.items()]
+    names = [(b, f"n = 0\n{bs}\ncfg.x = 1") for b, bs in _BOUND.items() if "sub_gen" not in bs and "_cm_" not in bs]
+    yielded = [(b, f"n = 0\n{bs}\ncfg.x = 1") for b, bs in _BOUND.items() if "sub_gen" in bs or "_cm_" in bs]
+    for label, pairs in (("container", containers), ("callable", calls), ("binding", names)):
+        blind, false, n = misses(pairs)
+        R.check(f"hub_solve_writes corpus: every {label} program over a hub reads 1", n > 20 and not blind,
+                f"{len(blind)} of {n}: {blind[:8]}")
+        R.check(f"hub_solve_writes corpus null: no {label} program over a plain object reads a site", not false,
+                f"{len(false)} of {n}: {false[:8]}")
+    blind = [b for b, prog in yielded if _sites(cycle=prog) != 1]
+    R.check("hub_solve_writes corpus: every yielded hub reads 1", len(yielded) > 5 and not blind, f"{blind}")
+    adapted = [((a, s), f"{ads}\n{sub}") for a, ads in _ADAPTED.items() for s, sub in _SUBSCRIBED.items()]
+    event = "self._current_state.x = 1"
+    blind = [k for k, prog in adapted if _sites(init=prog, event=event) != 1]
+    false = [k for k, prog in adapted if _sites(init=prog.replace("_on_ev", "_ret_cfg"), event=event) != 0]
+    R.check("event_roots corpus: every adapted callback is a root", len(adapted) > 50 and not blind,
+            f"{len(blind)} of {len(adapted)}: {blind[:8]}")
+    R.check("event_roots corpus null: adapting another method roots nothing here", not false, f"{false[:8]}")
+
+
+def hub_r12_precision() -> None:
+    """What the hub census must not read as a site, and the arms the corpus cannot tell apart."""
+    cases = [
+        ("a nested def's parameter shadows an outer hub",
+         "cfg = self._opt_config\ndef _i(cfg, n):\n    cfg.x = 1\n_i(object(), cfg)", 0),
+        ("a nested def nobody calls with the hub", "z = self._opt_config\ndef _i(cfg):\n    cfg.x = 1\n_i(object())", 0),
+        ("a context manager's return value reaches nobody",
+         "with _cm_returning(self._opt_config) as cfg:\n    cfg.x = 1", 0),
+        ("a deep copy is not the hub", "import copy\ncfg = copy.deepcopy([self._opt_config])[0]\ncfg.x = 1", 0),
+        ("replacing an item is no hub write", "hubs = [self._opt_config]\nhubs[0] = 1", 0),
+        ("a copied container is not the hub", 'd = dict({"c": self._opt_config})\nd["k"] = 1', 0),
+        ("the default of get is handed back", '{}.get("c", self._opt_config).x = 1', 1),
+        ("the default of next is handed back", "next(iter(()), self._opt_config).x = 1", 1),
+        ("a surplus argument lands in *args", "_all(self._opt_config)", 1),
+        ("a surplus keyword lands in **kwargs", "_all(c=self._opt_config)", 1),
+        ("an awaited helper returns the hub", "async def _g():\n    return self._opt_config\ncfg = await _g()\ncfg.x = 1", 1),
+        ("an unbound mutator writes a hub's own container", "list.append(self._opt_config.x, 1)", 1),
+    ]
+    for label, prog, want in cases:
+        got = _sites(cycle=prog, event="self._current_state.x = 1")
+        R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
+    scalar = "\n\ndef _num(cfg: float):\n    cfg.x = 1\n"
+    got = _sites(cycle="_num(self._opt_config)", extra=scalar), _sites(cycle="_num(self._opt_config)",
+                                                                      extra=scalar.replace(": float", ""))
+    R.check("hub_solve_writes a parameter annotated a number holds no hub, and unannotated it does", got == (0, 1), f"{got}")
+    got = _sites(init="_Wrap(self._on_ev)\nk = _Keep(self._on_ev)", event="self._current_state.x = 1")
+    R.check("event_roots null: a wrapper object discarded or kept is no subscription", got == 0, f"got {got}")
+
+
+def payload_corpus() -> None:
+    """#4679 as its generated domain: every expression node of the grammar and every binding form, publishing
+    one untyped key. Each reads the key or records a dynamic site; none reads as an empty dict."""
+    from archscore.metrics import common, untyped_payload_keys as U
+
+    def reading(src: str) -> tuple[int, int]:
+        with tempfile.TemporaryDirectory(prefix="archscore-pay-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "coordinator.py").write_text(src)
+            common.reset_caches()
+            common.load.cache_clear()
+            got = U.measure(Path(tmp))
+            return got["value"], len(got["details"]["dynamic_key_sites"])
+
+    head = ("import collections, contextlib, copy, operator\nfrom types import MappingProxyType\n_CONST = {'p': 1}\n"
+            "def _view():\n    return {'p': 1}\ndef _gen():\n    yield {'p': 1}\n"
+            "@contextlib.contextmanager\ndef _cm():\n    yield {'p': 1}\n"
+            "class HeatPumpOptimizerCoordinator:\n    async def _async_update_data(self):\n        d = {'p': 1}\n        ")
+    exprs = {  # one dict-valued sample per ast.expr class; None is a class that never evaluates to a dict
+        "BoolOp": "d or {}", "NamedExpr": "(e := d)", "BinOp": "{} | d", "UnaryOp": None, "Lambda": None,
+        "IfExp": "d if d else {}", "Dict": "{**d}", "Set": None, "ListComp": None, "SetComp": None,
+        "DictComp": "{k: v for k, v in d.items()}", "GeneratorExp": None, "Await": "await x(d)", "Yield": None,
+        "YieldFrom": None, "Compare": None, "Call": "x(d)", "FormattedValue": None, "Interpolation": None,
+        "JoinedStr": None, "TemplateStr": None, "Constant": None, "Attribute": "self.view", "Subscript": "[d][0]",
+        "Starred": None, "Name": "_CONST", "List": None, "Tuple": None, "Slice": None,
+    }
+    kinds = {n for n, c in vars(ast).items() if isinstance(c, type) and c.__base__ is ast.expr
+             and not issubclass(c, getattr(ast, "Num", ()) or ()) and n not in ("Num", "Str", "Bytes", "NameConstant", "Ellipsis")}
+    R.check("untyped_payload_keys corpus: every ast.expr class is sampled or never a dict", kinds and kinds <= set(exprs),
+            f"unsampled: {sorted(kinds - set(exprs))}")
+    calls = ["d.copy()", "copy.copy(d)", "copy.deepcopy(d)", "MappingProxyType(d)", "dict(d)", "dict(p=1)", "dict(**d)",
+             "dict([('p', 1)])", "dict(zip(['p'], [1]))", "dict((k, v) for k, v in d.items())", "dict.fromkeys(('p',))",
+             "collections.OrderedDict(d)", "collections.ChainMap(d)", "d.__or__({})", "d and d", "None or d", "_view()"]
+    blind = [e for e in [*filter(None, exprs.values()), *calls] if not any(reading(f"{head}return {e}\n"))]
+    R.check("untyped_payload_keys corpus: no dict-valued expression reads as an empty dict", not blind, f"{blind}")
+    exact = ["dict.fromkeys(('p',))", "None or d", "d.copy()", "_CONST", "dict(**d)"]
+    got = {e: reading(f"{head}return {e}\n") for e in exact}
+    R.check("untyped_payload_keys: a followed expression reads its key and no dynamic site",
+            all(v == (1, 0) for v in got.values()), f"{got}")
+    binds = {  # binding form -> whether the key itself is read, or a dynamic site stands for it
+        "e = _view()": True, "e: dict = _view()": True, "e, n = _view(), 0": True, "(e, n), m = (_view(), 0), 0": True,
+        "print(e := _view())": True, "for e in (_view(),):\n            pass": True,
+        "for n, e in ((0, _view()),):\n            pass": True, "for e in _gen():\n            pass": True,
+        "with _cm() as e:\n            pass": True, "e = {}\n        e |= _view()": True, "e = f = _view()": True,
+        "e = {}\n        f = e\n        f['p'] = 1": True, "e, n = pair": False, "with x() as e:\n            pass": False,
+        "for e in xs:\n            pass": False, "for n, e in xs.items():\n            pass": False,
+        "match xs:\n            case {'a': e}:\n                pass": False, "import e": False,
+        "try:\n            pass\n        except E as e:\n            pass": False, "*e, n = pair": False,
+    }
+    got = {b: reading(f"{head}{b}\n        data = {{**e}}\n        return data\n") for b in binds}
+    bad = {b: v for b, v in got.items() if not (v[0] == 1 if binds[b] else v[1] > 0)}
+    R.check("untyped_payload_keys corpus: every binding form reads the key or a dynamic site", not bad, f"{bad}")
+    writes = ["data['p'] = 1", "data['p'], n = 1, 2", "for data['p'] in (1,):\n            pass", "data.setdefault('p', 1)",
+              "data.update(p=1)", "data.update({'p': 1})", "data.update(**d)", "data.update([('p', 1)])", "data.__setitem__('p', 1)",
+              "data.__ior__({'p': 1})", "operator.setitem(data, 'p', 1)", "operator.ior(data, {'p': 1})", "dict.update(data, {'p': 1})",
+              "u = data.update\n        u({'p': 1})", "with x() as data['p']:\n            pass"]
+    got = {w: reading(f"{head}data = {{}}\n        {w}\n        return data\n") for w in writes}
+    R.check("untyped_payload_keys corpus: every write into the payload dict reads its key",
+            all(v == (1, 0) for v in got.values()), f"{ {k: v for k, v in got.items() if v != (1, 0)} }")
+    pub = ["self.data = {**self.data, 'p': 1}", "self.data, n = {'p': 1}, 0", "self.data |= {'p': 1}", "self.data['p'] = 1",
+           "self.data.update(p=1)", "setattr(self, 'data', {'p': 1})", "self.async_set_updated_data(data={'p': 1})"]
+    got = {w: reading(f"{head.rsplit('d = ', 1)[0]}return {{}}\n    def off(self):\n        {w}\n") for w in pub}
+    R.check("untyped_payload_keys corpus: every off-cycle store to coordinator.data is a producer",
+            all(v[0] == 1 for v in got.values()), f"{got}")
+    cyc = reading(f"{head}a = {{}}\n        b = a\n        a = b\n        b['p'] = 1\n        x(b)\n        return a\n")
+    R.check("untyped_payload_keys: two names for one dict read each other's keys, in a cycle", cyc[0] == 1, f"{cyc}")
+
+
+def override_corpus() -> None:
+    """#4680 (D7-k1-21): the override table is read or refused, whatever writes it."""
+    from archscore.metrics import family_splits as F
+
+    def table(src: str, other: str = "") -> object:
+        with tempfile.TemporaryDirectory(prefix="archscore-ov-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "const.py").write_text(src)
+            (pkg / "entity.py").write_text(other)
+            try:
+                return F.overrides(Path(tmp))
+            except ValueError:
+                return "refused"
+
+    t, one = "ENTITY_FAMILY_OVERRIDES", "{'a': 'm7'}"
+    bad = {
+        "tuple target": f"{t}, X = {one}, 1", "walrus": f"({t} := {one})", "imported": f"from .other import {t}",
+        "imported under the name": f"from .other import T as {t}", "star import": "from .other import *",
+        "loop target": f"for {t} in ({one},):\n    pass", "with target": f"with x() as {t}:\n    pass",
+        "conditional block": f"if True:\n    {t} = {one}", "function": f"def f():\n    global {t}\n    {t} = {one}",
+        "assigned twice": f"{t} = {{}}\n{t} = {one}", "chained twice": f"{t} = {t} = {one}",
+        "augmented": f"{t} = {{}}\n{t} |= {one}", "item store": f"{t} = {{}}\n{t}['a'] = 'm7'", "del": f"{t} = {one}\ndel {t}",
+        "update": f"{t} = {{}}\n{t}.update({one})", "held update": f"{t} = {{}}\nu = {t}.update\nu({one})",
+        "unbound update": f"{t} = {{}}\ndict.update({t}, {one})", "alias": f"{t} = {{}}\nA = {t}\nA['a'] = 'm7'",
+        "operator.setitem": f"import operator\n{t} = {{}}\noperator.setitem({t}, 'a', 'm7')",
+        "globals": f"globals()['{t}'] = {one}", "source mutated before": f"S = {{}}\nS['a'] = 'm7'\n{t} = S",
+        "source mutated after": f"S = {{}}\n{t} = S\nS['a'] = 'm7'", "source bound twice": f"S = {{}}\nS = {one}\n{t} = {{**S}}",
+        "source's source mutated": f"A = {{}}\nS = A\n{t} = S\nA['a'] = 'm7'", "bare annotation": f"{t}: dict",
+        "comprehension": f"{t} = {{k: 'm7' for k in ('a',)}}", "call": f"{t} = make()", "non-string": f"{t} = {{'a': 1}}",
+    }
+    got = {k: table(v + "\n") for k, v in bad.items()}
+    R.check("family_splits.overrides corpus: every unreadable table is refused", all(v == "refused" for v in got.values()),
+            f"{ {k: v for k, v in got.items() if v != 'refused'} }")
+    good = {"display": f"{t} = {one}", "annotated": f"{t}: dict = {one}", "constant": f"S = {one}\n{t} = {{**S}}",
+            "shared string": f"M = 'm7'\nN = M\n{t} = {{'a': M}}", "union": f"{t} = {{}} | {one}"}
+    got = {k: table(v + "\n", f"from .const import {t}\nX = {t}.get('a')\n") for k, v in good.items()}
+    R.check("family_splits.overrides corpus null: a readable table is read, beside a module that reads it",
+            all(v == {"a": "m7"} for v in got.values()), f"{got}")
+    R.check("family_splits.overrides null: a const.py with no table declares none", table("X = 1\n") == {})
+    away = [f"from .const import {t}\n{t}['a'] = 'm7'\n", f"from . import const\nconst.{t}.update({one})\n",
+            f"from . import const\nconst.{t} = {one}\n", f"from .const import {t} as T\nT['a'] = 'm7'\n",
+            f"from . import const\nsetattr(const, '{t}', {one})\n"]
+    got = [table(f"{t} = {{}}\n", src) for src in away]
+    R.check("family_splits.overrides corpus: a table another module writes is refused", got == ["refused"] * len(away), f"{got}")
+
+
+def boundary_corpus() -> None:
+    """#4681 (D7-k1-22): a dynamic boundary import nothing reads is charged however its result is dropped."""
+    from archscore.metrics import common, layering
+
+    def count(src: str) -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-lay-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "pure.py").write_text(src)
+            common.reset_caches()
+            common.load.cache_clear()
+            return layering.measure(Path(tmp))["unused_boundary_imports"]
+
+    spelled = {"import_module": 'importlib.import_module("homeassistant")', "name=": 'importlib.import_module(name="homeassistant")',
+               "constant": "importlib.import_module(_M)", "from-import": 'im("homeassistant")', "__import__": '__import__("homeassistant")'}
+    dropped = {"discarded": "{I}", "in a tuple": "({I},)", "in a list": "[1, {I}]", "in a dict": "{1: {I}}", "attribute": "{I}.const",
+               "subscript": "({I},)[0]", "conditional": "{I} if 1 else 0", "or": "{I} or 0", "bound": "_a = {I}", "to _": "_ = {I}",
+               "annotated": "_a: object = {I}", "chained": "_a = _b = {I}", "walrus": "(_a := {I})", "bound in a tuple": "_a, _b = {I}, 1",
+               "bound inside a container": "_a = [{I}]", "bound attribute": "_a = {I}.const", "starred": "*_a, _b = {I}, 1",
+               "loop": "for _a in ({I},):\n    pass"}
+    used = {"bound and read": "_a = {I}\nX = _a", "read in a tuple": "_a, _b = {I}, 1\nX = _a", "called": "{I}.f()", "passed": "print({I})",
+            "walrus read": "(_a := {I})\nX = _a", "annotated and read": "_a: object = {I}\nX = _a", "stored": "x.y = {I}",
+            "returned": "def f():\n    return {I}", "loop read": "for _a in ({I},):\n    print(_a)"}
+    head = 'import importlib\nfrom importlib import import_module as im\n_M = "homeassistant"\nx = im\n'
+    n = len(spelled) * len(dropped)
+    blind = [(s, d) for s, i in spelled.items() for d, src in dropped.items() if count(head + src.replace("{I}", i) + "\n") != 1]
+    R.check("unused_boundary_imports corpus: every dropped dynamic import is charged", n > 80 and not blind, f"{len(blind)} of {n}: {blind[:8]}")
+    false = [(s, d) for s, i in spelled.items() for d, src in used.items() if count(head + src.replace("{I}", i) + "\n") != 0]
+    R.check("unused_boundary_imports corpus null: a dynamic import that is read is not", not false, f"{false[:8]}")
+
+
+def private_global_corpus() -> None:
+    """#4675 as its generated domain: every binding form of a keep-alive by every way it is filled without
+    being read, at module and class scope; and the same registry with one reader."""
+    from archscore import counters
+
+    def count(src: str) -> int:
+        return counters.unread_private_globals({"m": ast.parse(src)})
+
+    k = "(lambda o: o._x)"
+    bound = {"assign": f"_K = [{k}]", "annotated": f"_K: list = [{k}]", "tuple": f"_K, n = [{k}], 1", "nested tuple": f"(_K, m), n = ([{k}], 1), 2",
+             "starred": f"*_K, n = {k}, 1", "walrus": f"(_K := [{k}])", "walrus in a condition": f"if (_K := [{k}]):\n    pass",
+             "loop": f"for _K in ([{k}],):\n    pass", "with": f"with x([{k}]) as _K:\n    pass", "chained": f"n = _K = [{k}]",
+             "in a branch": f"if 1:\n    _K = [{k}]", "in a handler": f"try:\n    pass\nexcept E:\n    _K = [{k}]",
+             "match": f"match [{k}]:\n    case _K:\n        pass"}
+    filled = {"never": "pass", "append": f"_K.append({k})", "unbound append": f"list.append(_K, {k})", "item store": f"_K[0] = {k}",
+              "augmented": f"_K += [{k}]", "rebound": f"_K = _K + [{k}]", "rebound by walrus": f"(_K := _K + [{k}])", "setdefault": f"_K.setdefault(0, {k})",
+              "held append": f"a = _K.append\na({k})", "operator.setitem": f"import operator\noperator.setitem(_K, 0, {k})",
+              "from operator": f"from operator import setitem as s\ns(_K, 0, {k})", "delitem": "import operator\noperator.delitem(_K, 0)",
+              "heappush": f"import heapq\nheapq.heappush(_K, {k})", "bare": "_K", "bare in a tuple": "(_K, 1)", "bare item": "_K[0]", "del": "del _K"}
+    def program(b: str, f: str, scope: str, reader: str = "") -> str:
+        body = f"{b}\n{f}\n{reader}"
+        return body if scope == "module" else "class C:\n" + "".join(f"    {ln}\n" for ln in body.splitlines())
+    pairs = [(b, f, s) for b in bound for f in filled for s in ("module", "class")]
+    blind = [p for p in pairs if count(program(bound[p[0]], filled[p[1]], p[2])) != 1]
+    R.check("unread_private_globals corpus: every filled, unread keep-alive counts once", len(pairs) > 400 and not blind,
+            f"{len(blind)} of {len(pairs)}: {blind[:6]}")
+    false = [p for p in pairs if count(program(bound[p[0]], filled[p[1]], p[2], "print(_K)")) != 0]
+    R.check("unread_private_globals corpus null: one reader clears every one of them", not false, f"{len(false)}: {false[:6]}")
+
+
 def main() -> int:
     only_smoke = "--smoke" in sys.argv
     stored = "--stored" in sys.argv or only_smoke
@@ -840,6 +1304,13 @@ def main() -> int:
     family_r12_spellings()
     unused_boundary_r12_spellings()
     card_dead_r12_spellings()
+    binding_spellings()
+    hub_corpus()
+    hub_r12_precision()
+    payload_corpus()
+    override_corpus()
+    boundary_corpus()
+    private_global_corpus()
 
     jobs = min(4, os.cpu_count() or 1)
     collected = calibrate.collect(stored, jobs)

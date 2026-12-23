@@ -59,18 +59,6 @@ def runs(order: list, members: set) -> int:
     return 1 + sum(1 for a, b in zip(pos, pos[1:]) if b != a + 1)
 
 
-def _import_aliases(tree: ast.Module) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for s in ast.walk(tree):
-        if isinstance(s, ast.ImportFrom) and s.level == 0 and s.module:
-            for a in s.names:
-                out.setdefault(a.asname or a.name, f"{s.module}.{a.name}")
-        elif isinstance(s, ast.Import):
-            for a in s.names:
-                out.setdefault(a.asname or a.name.split(".")[0], a.name)
-    return out
-
-
 def _call_target(func: ast.AST, aliases: dict[str, str]) -> str | None:
     if isinstance(func, ast.Name):
         return aliases.get(func.id, func.id)
@@ -145,56 +133,83 @@ def _eval_override_expr(node: ast.AST, env: dict[str, object], aliases: dict[str
     raise ValueError(f"unsupported expression {type(node).__name__} in ENTITY_FAMILY_OVERRIDES")
 
 
-def _check_no_override_mutation(tree: ast.Module) -> None:
-    top_ids = {id(s) for s in tree.body}
-    for n in ast.walk(tree):
-        if isinstance(n, (ast.Assign, ast.AnnAssign)) and id(n) not in top_ids:
-            targets = n.targets if isinstance(n, ast.Assign) else [n.target]
-            if any(isinstance(t, ast.Name) and t.id == "ENTITY_FAMILY_OVERRIDES" for t in targets):
-                raise ValueError("ENTITY_FAMILY_OVERRIDES assigned outside module top level")
-        if isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name) \
-                and n.target.id == "ENTITY_FAMILY_OVERRIDES":
-            raise ValueError("ENTITY_FAMILY_OVERRIDES mutated via augmented assignment")
-        if isinstance(n, ast.Subscript) and isinstance(n.ctx, (ast.Store, ast.Del)) \
-                and isinstance(n.value, ast.Name) and n.value.id == "ENTITY_FAMILY_OVERRIDES":
-            raise ValueError("ENTITY_FAMILY_OVERRIDES mutated via subscript")
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) \
-                and isinstance(n.func.value, ast.Name) and n.func.value.id == "ENTITY_FAMILY_OVERRIDES" \
-                and n.func.attr in C.MUTATORS:
-            raise ValueError(f"ENTITY_FAMILY_OVERRIDES mutated via .{n.func.attr}()")
+TABLE = "ENTITY_FAMILY_OVERRIDES"
+
+
+def _mentions(tree: ast.AST, name: str) -> list[ast.AST]:
+    """Every node that spells ``name``: a name, an attribute, an import of it, or a string that is it
+    (``globals()["..."]``, ``setattr(const, "...")``)."""
+    return [n for n in C.walk(tree)
+            if (isinstance(n, ast.Name) and n.id == name) or (isinstance(n, ast.Attribute) and n.attr == name)
+            or (isinstance(n, ast.alias) and name in (n.name, n.asname))
+            or (isinstance(n, ast.Constant) and n.value == name)]
+
+
+def _refuse_written_elsewhere(pkg_dir: Path) -> None:
+    """No other module may write the table: a store to it, a delete of it, or a mutating call on it."""
+    for p in sorted(pkg_dir.rglob("*.py")):
+        tree = ast.parse(p.read_text())
+        if p == pkg_dir / "const.py" or not _mentions(tree, TABLE):
+            continue
+        imports = C.external_imports(tree)
+        names = {TABLE} | {a.asname for a in C.walk(tree) if isinstance(a, ast.alias) and a.name == TABLE and a.asname}
+
+        def is_table(e: ast.AST) -> bool:
+            return (isinstance(e, ast.Name) and e.id in names) or (isinstance(e, ast.Attribute) and e.attr == TABLE)
+        for n in C.walk(tree):
+            hit = C.mutation_of(n, imports) if isinstance(n, ast.Call) else None
+            stored = n.value if isinstance(n, ast.Subscript) else n
+            if (hit and is_table(hit[0])) or (is_table(stored) and isinstance(n.ctx, (ast.Store, ast.Del))) \
+                    or (isinstance(n, ast.Constant) and n.value == TABLE):
+                raise ValueError(f"{TABLE} written in {p.name}:{n.lineno}")
 
 
 def overrides(root: Path) -> dict[str, str]:
+    """The table production reads, evaluated from const.py's AST, or a refusal. Readable is one spelling:
+    a single module-level ``TABLE = <expression>``, over literals and module constants, and no other mention
+    of the table there. A constant the expression reads is held to the same rule when it is mutable, so no
+    alias can change the table after it is read. Anything else raises: an unreadable table is no empty one."""
     p = Path(root) / C.PKG_REL / "const.py"
     if not p.exists():
         return {}
     tree = ast.parse(p.read_text())
-    aliases = _import_aliases(tree)
-    _check_no_override_mutation(tree)
-    env: dict[str, object] = {}
-    found: dict[str, str] | None = None
-    for s in tree.body:
-        if isinstance(s, ast.Assign):
-            targets, val = s.targets, s.value
-        elif isinstance(s, ast.AnnAssign):
-            targets, val = [s.target], s.value
-        else:
-            continue
-        is_ov = any(isinstance(t, ast.Name) and t.id == "ENTITY_FAMILY_OVERRIDES" for t in targets)
-        if is_ov:
-            if found is not None or len(targets) != 1 or val is None:
-                raise ValueError("ENTITY_FAMILY_OVERRIDES must have one direct assignment")
-            raw = _eval_override_expr(val, env, aliases)
-            if not isinstance(raw, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
-                raise ValueError("ENTITY_FAMILY_OVERRIDES must evaluate to dict[str, str]")
-            found = raw
-            env["ENTITY_FAMILY_OVERRIDES"] = raw
-        elif len(targets) == 1 and isinstance(targets[0], ast.Name) and val is not None:
-            try:
-                env[targets[0].id] = _eval_override_expr(val, env, aliases)
-            except (ValueError, TypeError):
-                pass
-    return found if found is not None else {}
+    mentions = _mentions(tree, TABLE)
+    if not mentions:
+        if any(isinstance(n, ast.alias) and n.name == "*" for n in C.walk(tree)):
+            raise ValueError(f"{TABLE} may come from a star import")
+        return {}
+    direct = {id(t): (s, t) for s in tree.body if isinstance(s, (ast.Assign, ast.AnnAssign)) and s.value is not None
+              for t in (s.targets if isinstance(s, ast.Assign) else [s.target]) if isinstance(t, ast.Name)}
+    if len(mentions) != 1 or id(mentions[0]) not in direct:
+        raise ValueError(f"{TABLE} must be named once in const.py, by one direct module-level assignment")
+    _refuse_written_elsewhere(p.parent)
+    stmt, _target = direct[id(mentions[0])]
+    bound: dict[str, list] = {}
+    for t, v, ops in C.bindings(tree):
+        if isinstance(t, ast.Name):
+            bound.setdefault(t.id, []).append((t, v, ops))
+    loads: dict[str, int] = {}
+    for n in C.walk(tree):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+            loads[n.id] = loads.get(n.id, 0) + 1
+    aliases = C.external_imports(tree)
+
+    class Constants(dict):
+        """Module constants by name, each evaluated when the table reads it."""
+
+        def __contains__(self, name) -> bool:
+            return len(bound.get(name, ())) == 1 and id(bound[name][0][0]) in direct
+
+        def __missing__(self, name):
+            value = _eval_override_expr(bound[name][0][1], self, aliases)
+            if isinstance(value, (dict, list, set)) and loads.get(name, 0) != 1:
+                raise ValueError(f"{TABLE} reads {name}, a mutable constant const.py names elsewhere too")
+            return value
+
+    raw = _eval_override_expr(stmt.value, Constants(), aliases)
+    if not isinstance(raw, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise ValueError(f"{TABLE} must evaluate to dict[str, str]")
+    return raw
 
 
 OV: dict[str, str] = {}

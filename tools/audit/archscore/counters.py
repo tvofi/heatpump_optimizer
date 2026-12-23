@@ -48,7 +48,7 @@ from .metrics import common as C
 from .metrics import family_splits as F
 
 PKG = C.PKG_REL
-BUILTIN_TYPES = {"list", "dict", "set", "object", "frozenset", "bytearray", "deque", "OrderedDict", "defaultdict"}
+BUILTIN_TYPES = C.BUILTIN_TYPES
 DUNDER_WRITES = {"__setattr__", "__delattr__", "__setitem__", "__delitem__"}
 
 
@@ -243,27 +243,30 @@ def family_orphan_overrides(root: Path, lead: bool = True) -> int:
 
 
 # ---------------------------------------------------------------- C7
-_RETURNING_MUTATORS = frozenset({"pop", "popitem", "popleft", "setdefault"})
-
-
-def _mutation_only_ids(t: ast.AST) -> set[int]:
-    """AST node ids of Name/Attribute receivers used solely as targets of in-place mutations."""
-    expr_vals = {id(s.value) for s in ast.walk(t) if isinstance(s, ast.Expr)}
+def _unread_ids(t: ast.AST) -> set[int]:
+    """Ids of the Name / Attribute loads that read nothing: the receiver of an in-place mutation (in any
+    spelling ``C.mutation_of`` knows, called or taken as ``add = _X.append``), a value an expression
+    statement discards, and a name's own load in the value it is rebound to (``_X = _X + [..]``)."""
+    imports = C.external_imports(t)
     skip: set[int] = set()
-    for x in ast.walk(t):
+    kept = {id(x) for s in C.walk(t) if isinstance(s, ast.Expr) for c in C.walk(s.value)
+            if isinstance(c, (ast.Call, ast.Await, ast.Yield, ast.YieldFrom)) for x in C.walk(c)}
+    discarded = {id(x) for s in C.walk(t) if isinstance(s, ast.Expr) for x in C.walk(s.value)} - kept
+    statement = {id(s.value) for s in C.walk(t) if isinstance(s, ast.Expr)}
+    skip |= discarded
+    for x in C.walk(t):
         if isinstance(x, ast.Subscript) and isinstance(x.ctx, (ast.Store, ast.Del)):
             skip.add(id(x.value))
-        elif isinstance(x, ast.Call):
-            f = x.func
-            if isinstance(f, ast.Attribute) and f.attr in C.MUTATORS:
-                if f.attr not in _RETURNING_MUTATORS or id(x) in expr_vals:
-                    skip.add(id(f.value))
-                if isinstance(f.value, ast.Name) and f.value.id in BUILTIN_TYPES and x.args:
-                    if f.attr not in _RETURNING_MUTATORS or id(x) in expr_vals:
-                        skip.add(id(x.args[0]))
-            elif isinstance(f, ast.Attribute) and f.attr in ("setitem", "delitem") \
-                    and isinstance(f.value, ast.Name) and f.value.id == "operator" and x.args:
-                skip.add(id(x.args[0]))
+        elif isinstance(x, ast.Attribute) and x.attr in C.MUTATORS - C.RETURNING_MUTATORS:
+            skip.add(id(x.value))
+        elif isinstance(x, ast.Call) and (hit := C.mutation_of(x, imports)) is not None \
+                and (hit[1] not in C.RETURNING_MUTATORS or id(x) in statement):
+            skip.add(id(hit[0]))
+        for target, value, ops in C.node_bindings(x):
+            if value is not None and "item" not in ops and isinstance(target, (ast.Name, ast.Attribute)):
+                name = target.id if isinstance(target, ast.Name) else target.attr
+                skip |= {id(y) for y in C.walk(value)
+                         if (isinstance(y, ast.Name) and y.id == name) or (isinstance(y, ast.Attribute) and y.attr == name)}
     return skip
 
 
@@ -312,19 +315,17 @@ def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
         if isinstance(s, ast.ClassDef):
             todo.extend((item, True) for item in s.body)
             continue
-        if isinstance(s, (ast.Assign, ast.AnnAssign)):
-            tg = s.targets if isinstance(s, ast.Assign) else [s.target]
-            for x in tg:
-                if isinstance(x, ast.Name) and x.id.startswith("_") and not x.id.startswith("__"):
-                    if cls_scope and x.id in HA_ENTITY_CLASS_ATTRS:
-                        continue
-                    yield (cls_scope, s, x.id)
-        for attr in ("body", "orelse", "finalbody"):
-            sub = getattr(s, attr, None)
-            if isinstance(sub, list) and sub and isinstance(sub[0], ast.stmt):
-                todo.extend((item, cls_scope) for item in sub)
-        for h in getattr(s, "handlers", ()) or ():
-            todo.extend((item, cls_scope) for item in h.body)
+        if isinstance(s, (ast.Import, ast.ImportFrom)):
+            continue
+        bare = isinstance(s, ast.AnnAssign) and s.value is None and isinstance(s.target, ast.Name)
+        names = [s.target.id] if bare else [
+            t.id for t, _v, ops in C.node_bindings(s) if isinstance(t, ast.Name) and ops != ("aug",)]
+        for name in names:
+            if name.startswith("_") and not name.startswith("__") \
+                    and not (cls_scope and name in HA_ENTITY_CLASS_ATTRS):
+                yield (cls_scope, s, name)
+        # every statement and expression that runs in this scope; a comprehension's target is its own
+        todo.extend((c, cls_scope) for c in ast.iter_child_nodes(s) if not isinstance(c, ast.comprehension))
 
 
 def unread_private_globals(ts: dict[str, ast.Module]) -> int:
@@ -337,7 +338,7 @@ def unread_private_globals(ts: dict[str, ast.Module]) -> int:
     attr_stored: set[str] = set()
     class_names: set[str] = set()
     for t in ts.values():
-        skip = _mutation_only_ids(t)
+        skip = _unread_ids(t)
         for x in ast.walk(t):
             if isinstance(x, ast.ClassDef):
                 class_names.add(x.name)
@@ -353,12 +354,14 @@ def unread_private_globals(ts: dict[str, ast.Module]) -> int:
                 loaded |= {a.name for a in x.names}
     n = 0
     for t in ts.values():
+        counted: set[tuple[bool, str]] = set()
         for cls_scope, stmt, name in _private_bindings(t.body):
-            if name in loaded:
+            if name in loaded or (cls_scope, name) in counted:
                 continue
             if cls_scope and isinstance(stmt, ast.AnnAssign) and name in attr_stored \
                     and _is_pure_field_default(stmt.value, class_names):
                 continue
+            counted.add((cls_scope, name))
             n += 1
     return n
 
