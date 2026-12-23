@@ -1,3 +1,4 @@
 1798047170 INIT r12-ciproxy-batch-w1a-a
 1798047180 HB alive
 1798047304 CKPT setup done: sha+tree verified, merge driver, import ok, cloud-setup checked snapshot 62982cc53517
+1798047565 CKPT part a: run.sh shard 1/6 rc=0 MODE SCOPED; structure, policy_lint, brief_lint, no-copies all rc=0; writing RESULT snapshot ff111b6f6c02
