@@ -19,6 +19,10 @@ entity's rows; every other entity keeps the replay half's rows. Attributes are
 the replay half's, in force at the minute (its first, before it begins), so a
 price forecast outside the replay half is not the one the install had. The
 document says which entities were rebuilt (``downsampled``).
+
+A ``controls.cold_restarts`` list of ISO instants in the replay half restarts
+the integration there with no handover; each prints one ``cold_restart`` line,
+the payload its first refresh published (D15 step 8's ``unsolved_publish``).
 """
 from __future__ import annotations
 
@@ -198,6 +202,12 @@ def offender_window(replay_doc: dict, instant: str = OFFENDER_INSTANT,
     return trim_replay(replay_doc, at - half, at + half)
 
 
+def cold_restart_lines(verdict: dict) -> list[str]:
+    """One RESULT line per cold restart ``run_fixture`` replayed."""
+    return [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"
+            for row in verdict["cold_restarts"]]
+
+
 def gate_checks() -> list[tuple[str, bool, str]]:
     from heatpump_optimizer import store as store_mod
     from homeassistant.helpers import storage as stub
@@ -251,7 +261,17 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     untraced = trace_document({"replay": replay, "trace": [
         {**b, "cols": {k: v for k, v in b["cols"].items() if k != "indoor_temp_entity"}}
         for b in blocks]})
+    row = {"t": start.isoformat(), "optimization_status": "not_run"}
+    cold = trim_replay({**replay, "controls": {"cold_restarts": [row["t"]]}},
+                       start, start + timedelta(hours=2))
     return [
+        ("debug replay: a cold restart in the replay half survives the window's trim, and each "
+         "one replayed prints one line; a run without any prints none",
+         cold["controls"] == {"cold_restarts": [row["t"]]}
+         and cold_restart_lines({"cold_restarts": [row, row]})
+         == [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"] * 2
+         and cold_restart_lines({"cold_restarts": []}) == [],
+         str(cold.get("controls"))),
         ("debug replay: trim_replay keeps the one row in force at the padded start, the row "
          "on it once and every row after it",
          [row[1] for row in kept] == ["1", "2", "3"], str(kept)),
@@ -320,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"RESULT cycles={verdict.get('cycles')} unit=count")
     for name in ("finite", "unit", "no_default", "agreement", "cycle"):
         print(f"RESULT {name}={counts.get(name, 0)} unit=count")
+    for line in cold_restart_lines(verdict):
+        print(line)
     offenders = (verdict.get("results") or {}).get("agreement") or []
     for line in offenders[:8]:
         print(f"RESULT agreement_line={line}")
