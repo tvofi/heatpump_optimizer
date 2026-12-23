@@ -1,0 +1,9 @@
+  ok   the closure is transitive and includes a locate() load, not a file nothing imports
+  ok   a wildcard does not cross a slash, and a directory pathspec does
+  ok   a list that covers the closure passes (null control)
+  ok   a list missing one transitive reader exits 1 and names it
+  ok   a wildcard pathspec over tests/ does not cover a nested file
+  ok   a workflow with no wave-script job is refused, not read as covered
+  ok   and --out refuses to answer on it (the precondition, not a report)
+agreement_py self-test: 7 checks, 0 failed
+rc=0 secs=0 cmd: python3 -I tools/policy/agreement_py.py --self-test

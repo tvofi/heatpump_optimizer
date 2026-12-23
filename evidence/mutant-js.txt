@@ -1,0 +1,8 @@
+fatal: Not a valid object name audit-round2-evidence
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE VACUOUS: co-author-trailer ReDoS guard failed (spaces [] 1270.9)
+rc=1
