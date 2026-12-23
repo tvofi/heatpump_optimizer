@@ -1,0 +1,20 @@
+e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea
+parent 352b31b694022c01ad6bd86f11ead7f905a88638
+50ce78c39f99445c4a57682d23bf411325b1f277
+rc=0
+hpo-author[bot]
+selftest-absorb: main's measured self-test reads at 352b31b69402
+
+19 read(s) added to 7 step(s), absorbed from run(s) 51217836759,51121504960,51019957685,50981740610,50945929195 by the tip's own selftest_scope.py.
+Regenerate (fix-review.md, the standing absorb pull request): python3 -I tools/audit/seat/selftest_absorb.py beat --repo-dir . --at 352b31b694022c01ad6bd86f11ead7f905a88638 --run 51217836759 --run 51121504960 --run 51019957685 --run 50981740610 --run 50945929195
+
+ tools/ci/selftest_closures.json | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+ tools/ci/selftest_closures.json | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+roles drift since parent:
+
+re-taken before return:
+e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea
+50ce78c39f99445c4a57682d23bf411325b1f277
+rc=0

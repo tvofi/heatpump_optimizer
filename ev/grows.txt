@@ -1,0 +1,9 @@
+selftest_scope grows: 0 read(s) of the old table the new one drops
+rc=0
+control (old and new swapped, must refuse):
+  UNDER-SCOPED step open-pr: probes misses ['tools/pr']
+  UNDER-SCOPED step pr-args: files misses ['tools/pr/hunks.py', 'tools/pr/lang_subsets.py']
+  UNDER-SCOPED step update-pr: files misses ['tools/pr/hunks.py', 'tools/pr/lang_subsets.py']
+  UNDER-SCOPED step update-pr: probes misses ['tools/pr']
+selftest_scope grows: 9 read(s) of the old table the new one drops
+rc=1
