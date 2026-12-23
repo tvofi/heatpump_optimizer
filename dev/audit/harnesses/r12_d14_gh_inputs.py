@@ -20,12 +20,19 @@ origin refs):
   N-orphaned-handoff         origin handoff/handoff-body refs vs PRs and ancestry
   N-livehead-operator-cancel ci.yml run attempts and cancelled-job attributions
 
-Read-only: every ``gh`` call passes ``tools/audit/seat/gh_read.py``'s
+A reading that is missing is never a verdict: each row counts what it could not
+measure apart from what it measured (no check-run at the reviewed parent, a
+commit this clone lacks, an unfinished run, an unattributed cancel), and only a
+measured item enters a class count.
+
+Read-only on GitHub: every ``gh`` call passes ``tools/audit/seat/gh_read.py``'s
 ``is_read`` and runs under its bounded ``retry``/``gh_wait`` rule with explicit
-``page=N`` pagination (never ``--paginate``).  GitHub's silent 1000-run listing
-cap refuses the slice into ``not_reached`` and ``errors`` rather than dropping
-rows.  Exits 1 when any error or unreached read occurred (still writing the
-JSON so failures stay visible), 2 on invalid arguments, 0 when complete.
+``page=N`` pagination (never ``--paginate``).  In the local clone it only
+fetches missing commit objects and writes no ref.  GitHub's silent 1000-run
+listing cap refuses the slice into ``not_reached`` and ``errors`` rather than
+dropping rows.  Exits 1 when ``errors`` or any row's ``not_reached`` is
+non-empty (still writing the JSON so failures stay visible), 2 on invalid
+arguments, 0 when complete.
 """
 from __future__ import annotations
 
@@ -39,6 +46,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -47,8 +55,10 @@ SCHEMA = "r12-d14-gh-inputs/v1"
 DEFAULT_REPO = "tvofi/heatpump_optimizer"
 DEFAULT_BASE_REF = "origin/main"
 RECARRY_SUBJECT_PREFIX = "Merge remote-tracking branch 'origin/main' into "
+PASS_CONCLUSIONS = frozenset({"success", "neutral", "skipped"})
 FAIL_CONCLUSIONS = frozenset({"failure", "timed_out", "action_required", "startup_failure"})
 MAIN_GRADED_CHECKS = frozenset({"nightly-status"})
+ORPHAN_MIN_AGE_H = 2.0  # R9-ORPHAN-HANDOFF.md 5.1's AGED juncture, the default of bus.sh orphans
 PUSH_WORKFLOWS = (("ci.yml", "CI"), ("tests.yml", "Tests"))
 ALL_ROWS = (
     "N-postreview-merge-red",
@@ -59,6 +69,7 @@ ALL_ROWS = (
     "N-orphaned-handoff",
     "N-livehead-operator-cancel",
 )
+PR_WINDOW_ROWS = ("N-approval-rebuy", "N-gate-yield")
 
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$")
 
@@ -107,6 +118,7 @@ _ROOT = repo_root(Path(__file__))
 VERDICT_RE, VERDICT_PREFIX_RE = _load_verdict_regexes(_ROOT)
 gh_read = _load_module("hpo_gh_read", _ROOT / "tools" / "audit" / "seat" / "gh_read.py")
 livehead = _load_module("hpo_livehead_cancels", _ROOT / "dev" / "audit" / "harnesses" / "livehead_cancels.py")
+ledger = _load_module("hpo_ledger", _ROOT / "tools" / "audit" / "seat" / "ledger.py")
 flush_dispatch = _load_module("hpo_flush_dispatch", _ROOT / "dev" / "audit" / "harnesses" / "r10_rca_flush_dispatch.py")
 
 
@@ -230,21 +242,39 @@ class GhReader:
 
 
 class GitReader:
-    """Read-only git wrapper bound to one repository directory."""
+    """Git wrapper bound to one repository directory; writes no ref."""
 
     def __init__(self, cwd: Path, run=subprocess.run) -> None:
         self.cwd = cwd
         self._run = run
 
     def call(self, *args: str) -> tuple[int, str, str]:
-        p = self._run(["git", *args], cwd=self.cwd, capture_output=True, text=True)
+        p = self._run(["git", *args], cwd=self.cwd, capture_output=True, text=True, errors="surrogateescape")
         return p.returncode, p.stdout, p.stderr
+
+    def pair(self, argv: list[str], env: dict[str, str] | None = None) -> tuple[int, str]:
+        """``ledger.py``'s git signature: the argument list and extra environment, ``(rc, stdout)``."""
+        p = self._run(["git", *argv], cwd=self.cwd, capture_output=True, text=True, errors="surrogateescape",
+                      env={**os.environ, **env} if env else None)
+        return p.returncode, p.stdout
 
     def commit_exists(self, sha: str) -> str | None:
         if not sha or not (7 <= len(sha) <= 40) or any(ch not in "0123456789abcdef" for ch in sha):
             return None
         rc, out, _ = self.call("rev-parse", "--verify", f"{sha}^{{commit}}")
         return out.strip() if rc == 0 else None
+
+    def fetch_missing(self, shas: list[str]) -> set[str]:
+        """Fetch the objects this clone lacks from origin; return the shas still missing."""
+        def missing(among: list[str]) -> list[str]:
+            return [s for s in among if self.commit_exists(s) is None]
+
+        fetch = ("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--no-auto-gc", "origin")
+        lacking = missing(sorted({s for s in shas if len(s) == 40}))
+        if lacking and self.call(*fetch, *lacking)[0] != 0:
+            for sha in lacking:  # one sha origin refuses fails the whole batch
+                self.call(*fetch, sha)
+        return set(missing(lacking))
 
     def patch_id_for_diff(self, left: str, right: str) -> tuple[str | None, str]:
         rc, diff, err = self.call("diff", "--no-ext-diff", "--no-color", "--full-index", left, right)
@@ -253,7 +283,7 @@ class GitReader:
         if not diff:
             return None, "empty_diff"
         p = self._run(["git", "patch-id", "--stable"], cwd=self.cwd,
-                      input=diff, capture_output=True, text=True)
+                      input=diff, capture_output=True, text=True, errors="surrogateescape")
         if p.returncode != 0:
             return None, f"git patch-id failed: {p.stderr.strip()[:120]}"
         line = p.stdout.strip().splitlines()
@@ -282,10 +312,22 @@ def _latest_check_runs(runs: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {k: {fk: fv for fk, fv in v.items() if fk != "_key"} for k, v in sorted(latest.items())}
 
 
+def _parent_reading(run: dict[str, Any] | None) -> str:
+    """What the reviewed parent says of one check: ``green``, ``red``, or why it says neither."""
+    if run is None:
+        return "no_run"
+    concl = run.get("conclusion")
+    if concl is None:
+        return "unfinished"
+    if concl in PASS_CONCLUSIONS:
+        return "green"
+    return "red" if concl in FAIL_CONCLUSIONS else str(concl)
+
+
 def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
                                  since: str, until: str, base_ref: str,
                                  ref_mode: str) -> tuple[dict[str, Any], list[str]]:
-    scope_args = ["--all"] if ref_mode == "all" else [base_ref]
+    scope_args = ["--merges", "--all" if ref_mode == "all" else base_ref]
     enum = f"git log {' '.join(scope_args)} --grep='^{RECARRY_SUBJECT_PREFIX}' --since={since} --until={until}"
     row = _empty_row(enum)
     rc, out, err = git.call(
@@ -304,6 +346,7 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
     errors: list[str] = []
     reddened_total = 0
     reddened_non_main_total = 0
+    unproven_total = 0
     for line in lines:
         parts = line.split("\t", 3)
         if len(parts) < 4:
@@ -311,11 +354,7 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
             errors.append(f"malformed git log line: {line[:80]}")
             continue
         merge_sha, parents_str, committed_at, subject = parts
-        parents = parents_str.split()
-        if len(parents) < 2:
-            row["not_reached"].append({"id": merge_sha, "reason": "fewer than 2 parents"})
-            continue
-        p1, p2 = parents[0], parents[1]
+        p1, p2 = parents_str.split()[:2]
         m_runs, m_err = gh.get_list(f"repos/{repo}/commits/{merge_sha}/check-runs", key="check_runs")
         if m_err is not None or m_runs is None:
             row["not_reached"].append({"id": merge_sha, "reason": f"merge check-runs: {m_err}"})
@@ -330,12 +369,20 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
         p_latest = _latest_check_runs(p_runs)
         m_fail = sorted(k for k, v in m_latest.items() if v.get("conclusion") in FAIL_CONCLUSIONS)
         p_fail = sorted(k for k, v in p_latest.items() if v.get("conclusion") in FAIL_CONCLUSIONS)
-        reddened = sorted(set(m_fail) - set(p_fail))
+        # The class is "green at the reviewed parent, red at the merge" (R9-RC-POSTREVIEW-MERGE.md F5):
+        # a failure is the merge's only against a pass read at the parent.
+        at_parent = {k: _parent_reading(p_latest.get(k)) for k in m_fail}
+        reddened = [k for k in m_fail if at_parent[k] == "green"]
         reddened_non_main = sorted(set(reddened) - MAIN_GRADED_CHECKS)
+        unproven = {k: v for k, v in at_parent.items() if v not in ("green", "red")}
+        measurement = ("no_runs_at_merge" if not m_latest
+                       else "no_runs_at_parent1" if not p_latest else "measured")
         if reddened:
             reddened_total += 1
         if reddened_non_main:
             reddened_non_main_total += 1
+        if set(unproven) - MAIN_GRADED_CHECKS:
+            unproven_total += 1
         row["items"].append({
             "merge_sha": merge_sha,
             "parent1_sha": p1,
@@ -348,16 +395,27 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
             "parent1_failures": p_fail,
             "reddened_by_merge": reddened,
             "reddened_non_main": reddened_non_main,
+            "unproven_at_parent1": unproven,
+            "merge_unfinished": sorted(k for k, v in m_latest.items() if v.get("conclusion") is None),
+            "measurement": measurement,
         })
-    row["examined"] = len(row["items"])
+    readings = Counter(i["measurement"] for i in row["items"])
+    row["examined"] = readings["measured"]
+    row["unmeasured_count"] = len(row["items"]) - readings["measured"]
+    row["measurement_counts"] = dict(sorted(readings.items()))
+    row["unproven_non_main_count"] = unproven_total
     row["reddened_merge_count"] = reddened_total
     row["reddened_non_main_count"] = reddened_non_main_total
     return row, errors
 
 
 def collect_pr_window(gh: GhReader, repo: str, since_dt: datetime,
-                      max_prs: int | None = None) -> tuple[list[dict[str, Any]], dict[int, dict[str, Any]], list[str]]:
-    """Read PRs updated at or after ``since_dt`` plus their reviews and comments once."""
+                      max_prs: int | None = None
+                      ) -> tuple[list[dict[str, Any]], dict[int, dict[str, Any]], list[str], str | None]:
+    """Read PRs updated at or after ``since_dt`` plus their reviews and comments once.
+
+    The last value names why the listing stopped before ``since_dt``, or is None when it is whole.
+    """
     errors: list[str] = []
     prs: list[dict[str, Any]] = []
     pp = gh_read.PER_PAGE
@@ -390,6 +448,7 @@ def collect_pr_window(gh: GhReader, repo: str, since_dt: datetime,
     else:
         errors.append(f"pulls window exceeded {gh_read.MAX_PAGES} pages")
 
+    window_cut = "; ".join(errors) or None
     threads: dict[int, dict[str, Any]] = {}
     for pr in prs:
         num = int(pr["number"])
@@ -405,7 +464,7 @@ def collect_pr_window(gh: GhReader, repo: str, since_dt: datetime,
             "reviews_error": r_err,
             "comments_error": c_err,
         }
-    return prs, threads, errors
+    return prs, threads, errors, window_cut
 
 
 def _thread_verdicts(num: int, thread: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -451,7 +510,11 @@ def collect_approval_rebuy(git: GitReader, prs: list[dict[str, Any]],
     merged.sort(key=lambda p: int(p["number"]))
     row["universe"] = len(merged)
     errors: list[str] = []
-    rebuy_total = 0
+    totals: Counter[str] = Counter()
+    read = {int(pr["number"]): _thread_verdicts(int(pr["number"]), pr_threads.get(int(pr["number"]), {}))[0]
+            for pr in merged}
+    git.fetch_missing([str(pr.get("merge_commit_sha") or "") for pr in merged]
+                      + [v["head_sha"] for vs in read.values() for v in vs])
     for pr in merged:
         num = int(pr["number"])
         thread = pr_threads.get(num, {})
@@ -471,11 +534,10 @@ def collect_approval_rebuy(git: GitReader, prs: list[dict[str, Any]],
                 merged_pid, merged_pid_status = git.patch_id_for_diff(merge_p1, resolved_merge)
             else:
                 merged_pid_status = "no_parent"
-        verdicts, _ = _thread_verdicts(num, thread)
         reviewed: list[dict[str, Any]] = []
-        prev_pid: str | None = None
-        unchanged = 0
-        for v in verdicts:
+        prev: tuple[str | None, str | None] | None = None
+        counts: Counter[str] = Counter()
+        for v in read[num]:
             r_sha = git.commit_exists(v["head_sha"])
             pid = None
             pid_status = "commit_missing_local"
@@ -487,11 +549,18 @@ def collect_approval_rebuy(git: GitReader, prs: list[dict[str, Any]],
                     pid_status = "no_merge_base"
             elif r_sha and not merge_p1:
                 pid_status = "merge_parent_unavailable"
-            same_as_prev = pid is not None and prev_pid is not None and pid == prev_pid
-            if same_as_prev:
-                unchanged += 1
-            if pid is not None:
-                prev_pid = pid
+            # A re-buy is a verdict on a MOVED head whose diff did not move; a repeat at one head is not.
+            same_as_prev: bool | None = False
+            if prev is not None:
+                if r_sha is not None and r_sha == prev[0]:
+                    counts["same_head_repeat"] += 1
+                elif pid is None or prev[1] is None:
+                    same_as_prev = None
+                    counts["unresolved_comparison"] += 1
+                elif pid == prev[1]:
+                    same_as_prev = True
+                    counts["unchanged_rebuy"] += 1
+            prev = (r_sha, pid)
             reviewed.append({
                 "source": v["source"],
                 "id": v["id"],
@@ -500,10 +569,10 @@ def collect_approval_rebuy(git: GitReader, prs: list[dict[str, Any]],
                 "head_sha": v["head_sha"],
                 "patch_id": pid,
                 "patch_id_status": pid_status,
-                "matches_merged_patch_id": (pid is not None and merged_pid is not None and pid == merged_pid),
+                "matches_merged_patch_id": pid == merged_pid if pid and merged_pid else None,
                 "same_patch_id_as_prev": same_as_prev,
             })
-        rebuy_total += unchanged
+        totals += counts
         row["items"].append({
             "pr": num,
             "merged_at": pr["merged_at"],
@@ -512,10 +581,14 @@ def collect_approval_rebuy(git: GitReader, prs: list[dict[str, Any]],
             "merged_patch_id": merged_pid,
             "merged_patch_id_status": merged_pid_status,
             "verdicts": reviewed,
-            "unchanged_rebuy_verdicts": unchanged,
+            "unchanged_rebuy_verdicts": counts["unchanged_rebuy"],
+            "same_head_repeats": counts["same_head_repeat"],
+            "unresolved_comparisons": counts["unresolved_comparison"],
         })
     row["examined"] = len(row["items"])
-    row["unchanged_rebuy_total"] = rebuy_total
+    row["unchanged_rebuy_total"] = totals["unchanged_rebuy"]
+    row["same_head_repeat_total"] = totals["same_head_repeat"]
+    row["unresolved_comparison_total"] = totals["unresolved_comparison"]
     return row, errors
 
 
@@ -528,6 +601,7 @@ def collect_gate_yield(prs: list[dict[str, Any]], pr_threads: dict[int, dict[str
     out_of_grammar: list[dict[str, Any]] = []
     prs_map: dict[str, dict[str, Any]] = {}
     blocked_counts: Counter[str] = Counter()
+    undated = 0
     for pr in sorted(prs, key=lambda p: int(p["number"])):
         num = int(pr["number"])
         thread = pr_threads.get(num, {})
@@ -535,6 +609,7 @@ def collect_gate_yield(prs: list[dict[str, Any]], pr_threads: dict[int, dict[str
             row["not_reached"].append({"id": num, "reason": thread.get("reviews_error") or thread.get("comments_error")})
             continue
         parsed, bad = _thread_verdicts(num, thread)
+        undated += sum(not v.get("created_at") for v in parsed + bad)
         in_win_parsed = [v for v in parsed if v.get("created_at") and since_dt <= parse_iso(v["created_at"]) <= until_dt]
         in_win_bad = [v for v in bad if v.get("created_at") and since_dt <= parse_iso(v["created_at"]) <= until_dt]
         verdicts.extend(in_win_parsed)
@@ -562,6 +637,7 @@ def collect_gate_yield(prs: list[dict[str, Any]], pr_threads: dict[int, dict[str
     row["out_of_grammar_verdicts"] = out_of_grammar
     row["blocked_counts"] = dict(sorted(blocked_counts.items()))
     row["blocked_total"] = sum(blocked_counts.values())
+    row["undated_verdict_count"] = undated
     row["prs"] = prs_map
     row["items"] = verdicts
     return row, []
@@ -651,6 +727,7 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
     row["universe"] = len(runs)
     total_min = 0.0
     lost_total = 0.0
+    unfinished = 0
     for r in runs:
         run_id = r["id"]
         jobs, err = gh.get_list(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest", key="jobs")
@@ -676,10 +753,12 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
         push = [j["conclusion"] for j in jobs if flush_dispatch.lane(j) == "mutation-ledger-push"]
         shards = [j for j in jobs if flush_dispatch.lane(j) == "mutation-ledger"]
         landed = push == ["success"]
-        lost = 0.0 if landed else sum(float(flush_dispatch.minutes(j)) for j in shards if j.get("conclusion") == "success")
+        finished = r.get("status") == "completed"  # until then the ledger push may still land
+        unfinished += not finished
+        lost = None if not finished else 0.0 if landed else sum(float(flush_dispatch.minutes(j)) for j in shards if j.get("conclusion") == "success")
         run_total = sum(per_lane.values())
         total_min += run_total
-        lost_total += lost
+        lost_total += lost or 0.0
         row["items"].append({
             "id": run_id,
             "name": r.get("name"),
@@ -701,124 +780,125 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
     row["examined"] = len(row["items"])
     row["total_runner_min"] = total_min
     row["lost_ledger_min"] = lost_total
+    row["unfinished_run_count"] = unfinished
     return row, errors
 
 
+def _open_heads(open_prs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    heads = [{"pr": int(pr["number"]), "ref": str((pr.get("head") or {}).get("ref") or ""),
+              "sha": str((pr.get("head") or {}).get("sha") or "")} for pr in open_prs]
+    return sorted(heads, key=lambda h: h["pr"])
+
+
 def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
-                             base_sha: str, until_dt: datetime) -> tuple[dict[str, Any], list[str]]:
-    enum = "git ls-remote --heads origin refs/heads/handoff/* refs/heads/handoff-body/* vs pulls?state=open/all"
+                             until_dt: datetime) -> tuple[dict[str, Any], list[str]]:
+    """Every handoff topic against R9-ORPHAN-HANDOFF.md 5.1: owed, discharged, aged.
+
+    ``orphaned`` is True only when each juncture was read; ``reason`` names the one that decided it.
+    What carries a tip is ``ledger.py``'s ``landed``, the classifier ``bus.sh orphans`` asks, over
+    origin's main and every open pull-request head.  As there, a pull request's name discharges
+    nothing by itself: an open one that lacks the tip owes the ``repair`` word, and an ended one
+    must have ended at or after the tip's commit.
+    """
+    enum = ("git ls-remote --heads origin refs/heads/main refs/heads/handoff/* refs/heads/handoff-body/* "
+            "vs pulls?state=open/all")
     row = _empty_row(enum)
     errors: list[str] = []
     owner = repo.split("/", 1)[0]
-    rc, out, err = git.call("ls-remote", "--heads", "origin", "refs/heads/handoff/*", "refs/heads/handoff-body/*")
-    if rc != 0:
-        msg = f"git ls-remote failed: {err.strip()[:200]}"
-        row["not_reached"].append({"id": "ls-remote", "reason": msg})
-        return row, [msg]
-    refs: dict[str, dict[str, str | None]] = {}
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) < 2:
-            continue
-        sha, ref = parts[0], parts[1]
-        if ref.startswith("refs/heads/handoff-body/"):
-            topic = ref[len("refs/heads/handoff-body/"):]
-            refs.setdefault(topic, {"handoff_sha": None, "body_sha": None})["body_sha"] = sha
-        elif ref.startswith("refs/heads/handoff/"):
-            topic = ref[len("refs/heads/handoff/"):]
-            refs.setdefault(topic, {"handoff_sha": None, "body_sha": None})["handoff_sha"] = sha
 
+    def unread(ident: str, reason: str) -> None:
+        row["not_reached"].append({"id": ident, "reason": reason})
+        errors.append(f"orphan {ident}: {reason}")
+
+    rc, out, err = git.call("ls-remote", "--heads", "origin", "refs/heads/main",
+                            "refs/heads/handoff/*", "refs/heads/handoff-body/*")
+    if rc != 0:
+        unread("ls-remote", f"git ls-remote failed: {err.strip()[:200]}")
+        return row, errors
+    tips = {ref: sha for sha, ref in (ln.split() for ln in out.splitlines() if len(ln.split()) == 2)}
+    families = {key: {ref[len(prefix):]: sha for ref, sha in tips.items() if ref.startswith(prefix)}
+                for key, prefix in (("handoff", "refs/heads/handoff/"), ("body", "refs/heads/handoff-body/"))}
+    topics = sorted(families["handoff"].keys() | families["body"].keys())
     open_prs, pr_err = gh.get_list(f"repos/{repo}/pulls?state=open")
     if pr_err is not None or open_prs is None:
-        msg = f"open pulls: {pr_err}"
-        row["not_reached"].append({"id": "open-pulls", "reason": msg})
-        return row, [msg]
-    open_by_ref: dict[str, list[dict[str, Any]]] = {}
-    live_open_heads: list[dict[str, Any]] = []
-    for pr in open_prs:
-        head = pr.get("head") or {}
-        href = str(head.get("ref") or "")
-        live_open_heads.append({"pr": pr.get("number"), "ref": href, "sha": head.get("sha")})
-        open_by_ref.setdefault(href, []).append({"number": pr.get("number"), "state": "open", "head_ref": href})
+        unread("open-pulls", f"open pulls: {pr_err}")
+        return row, errors
+    heads = _open_heads(open_prs)
+    main_sha = tips.get("refs/heads/main", "")
+    missing = git.fetch_missing([main_sha, *(h["sha"] for h in heads), *families["handoff"].values()])
+    if topics and (not main_sha or main_sha in missing):
+        unread("main", "origin's main could not be read")
+        return row, errors
+    unread_heads = [h for h in heads if git.commit_exists(h["sha"]) is None]
+    for h in unread_heads:
+        unread(f"open-head:#{h['pr']}", f"head {h['sha'] or '-'} is not in this clone and origin did not serve it")
+    head_shas = [h["sha"] for h in heads if h not in unread_heads]
 
-    row["universe"] = len(refs)
-    orphaned_count = 0
-    unknown_count = 0
-    for topic in sorted(refs):
-        h_sha = refs[topic]["handoff_sha"]
-        b_sha = refs[topic]["body_sha"]
-        has_body = b_sha is not None
-        ancestor: bool | None = None
-        if h_sha and git.commit_exists(h_sha):
-            arc, _, aerr = git.call("merge-base", "--is-ancestor", h_sha, base_sha)
-            if arc == 0:
-                ancestor = True
-            elif arc == 1:
-                ancestor = False
-            else:
-                row["not_reached"].append({"id": topic, "reason": f"merge-base failed: {aerr.strip()[:120]}"})
-                errors.append(f"orphan {topic} merge-base: {aerr.strip()[:120]}")
-                continue
-        committer_date = None
-        age_h = None
-        probe_sha = h_sha if (h_sha and git.commit_exists(h_sha)) else (b_sha if (b_sha and git.commit_exists(b_sha)) else None)
-        if probe_sha:
-            drc, dout, _ = git.call("show", "-s", "--format=%cI", probe_sha)
+    # `landed` costs a dozen git reads a tip, so the owed tips are classified side by side.
+    owed = sorted({t for topic, t in families["handoff"].items() if topic in families["body"] and t not in missing})
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        carried = dict(zip(owed, pool.map(lambda t: ledger.landed(git.pair, main_sha, t, head_shas), owed)))
+    row["universe"] = len(topics)
+    for topic in topics:
+        tip, body = families["handoff"].get(topic), families["body"].get(topic)
+        names = (f"fix/{topic}", f"fix/{topic}-pr")
+        opened = [h for h in heads if h["ref"] in names]
+        ended: list[dict[str, Any]] = []
+        item: dict[str, Any] = {
+            "topic": topic, "handoff_sha": tip, "body_sha": body, "has_handoff": tip is not None,
+            "has_body": body is not None, "open_prs": opened, "closed_prs": ended,
+            "committer_date": None, "age_h": None, "orphaned": None, "reason": None, "repair": None,
+        }
+        local = bool(tip) and git.commit_exists(tip) is not None
+        committed: datetime | None = None
+        if local:
+            drc, dout, _ = git.call("show", "-s", "--format=%cI", tip)
             if drc == 0 and dout.strip():
-                committer_date = dout.strip()
-                age_h = round((until_dt - parse_iso(committer_date)).total_seconds() / 3600.0, 2)
-        cand_refs = (f"fix/{topic}", f"fix/{topic}-pr")
-        matched_open = [p for rname in cand_refs for p in open_by_ref.get(rname, [])]
-        matched_closed: list[dict[str, Any]] = []
-        if has_body and ancestor is not True and not matched_open:
-            seen_nums: set[int] = set()
-            read_ok = True
-            for rname in cand_refs:
-                found, ferr = gh.get_list(f"repos/{repo}/pulls?state=all&head={owner}:{rname}")
-                if ferr is not None or found is None:
-                    row["not_reached"].append({"id": topic, "reason": f"pulls head={rname}: {ferr}"})
-                    errors.append(f"orphan {topic} head={rname}: {ferr}")
-                    read_ok = False
-                    break
-                for p in found:
-                    pnum = int(p["number"])
-                    if pnum not in seen_nums:
-                        seen_nums.add(pnum)
-                        matched_closed.append({
-                            "number": pnum,
-                            "state": p.get("state"),
-                            "merged_at": p.get("merged_at"),
-                            "head_ref": (p.get("head") or {}).get("ref") or rname,
-                        })
-            if not read_ok:
-                continue
-        matching_prs = matched_open + matched_closed
-        if not has_body or matching_prs or ancestor is True:
-            orphaned: bool | None = False
-        elif ancestor is False:
-            orphaned = True
-            orphaned_count += 1
+                committed = parse_iso(dout.strip())
+                item["committer_date"] = dout.strip()
+                item["age_h"] = round((until_dt - committed).total_seconds() / 3600.0, 2)
+        # OWED: the body ref is the protocol's statement that this handoff owes a pull request.
+        if tip is None:
+            item.update(orphaned=False, reason="no_handoff_ref")
+        elif body is None:
+            item.update(orphaned=False, reason="no_body")
+        elif committed is None:
+            item.update(reason="tip_unread")
         else:
-            orphaned = None
-            unknown_count += 1
-        row["items"].append({
-            "topic": topic,
-            "handoff_sha": h_sha,
-            "body_sha": b_sha,
-            "has_handoff": h_sha is not None,
-            "has_body": has_body,
-            "ancestor_in_main": ancestor,
-            "open_prs": matched_open,
-            "closed_prs": matched_closed,
-            "matching_prs": matching_prs,
-            "committer_date": committer_date,
-            "age_h": age_h,
-            "orphaned": orphaned,
-        })
+            # DISCHARGED: main or a live head carries the tip, or its pull request ended after it.
+            why = carried[tip]
+            if why is not None:
+                item.update(orphaned=False, reason=why)
+            else:
+                read_err = None
+                for name in names:
+                    found, read_err = gh.get_list(f"repos/{repo}/pulls?state=all&head={owner}:{name}")
+                    if read_err is not None or found is None:
+                        unread(topic, f"pulls head={name}: {read_err}")
+                        break
+                    ended += [{"number": int(p["number"]), "merged_at": p.get("merged_at"),
+                               "closed_at": p.get("closed_at"), "head_ref": name}
+                              for p in found if p.get("state") == "closed"]
+                if read_err is not None:
+                    continue
+                if any(p["closed_at"] and parse_iso(p["closed_at"]) >= committed for p in ended):
+                    item.update(orphaned=False, reason="closed_pr")
+                elif unread_heads:
+                    item.update(reason="open_head_unread")
+                elif committed > until_dt:
+                    item.update(reason="tip_after_until")
+                elif (until_dt - committed).total_seconds() < ORPHAN_MIN_AGE_H * 3600:  # AGED
+                    item.update(orphaned=False, reason="young")
+                else:
+                    behind = [git.call("merge-base", "--is-ancestor", h["sha"], tip)[0] == 0 for h in opened]
+                    item.update(orphaned=True, reason="stranded",
+                                repair="opener" if not opened else "update" if all(behind) else "review")
+        row["items"].append(item)
     row["examined"] = len(row["items"])
-    row["orphaned_count"] = orphaned_count
-    row["unknown_count"] = unknown_count
-    row["live_open_heads"] = sorted(live_open_heads, key=lambda x: int(x["pr"] or 0))
+    row["reason_counts"] = dict(sorted(Counter(i["reason"] for i in row["items"]).items()))
+    row["orphaned_count"] = sum(i["orphaned"] is True for i in row["items"])
+    row["unknown_count"] = sum(i["orphaned"] is None for i in row["items"])
+    row["live_open_heads"] = heads
     return row, errors
 
 
@@ -887,7 +967,8 @@ def collect_livehead_cancels(gh: GhReader, repo: str,
     classified = livehead.classify(attempts, cancellers)
     in_cls = [r for r in classified if livehead.in_class(r)]
     row["universe"] = len(attempts)
-    row["examined"] = len(classified)
+    row["examined"] = sum(r["by"] != "unread" for r in classified)
+    row["unattributed_live_count"] = sum(r["live"] and r["by"] == "unattributed" for r in classified)
     row["attempts"] = attempts
     row["cancellers"] = canceller_records
     row["items"] = classified
@@ -914,6 +995,11 @@ def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
         raise
 
 
+def exit_code(report: dict[str, Any]) -> int:
+    """1 when anything was unread, whether or not the collector also called it an error."""
+    return int(bool(report["errors"]) or any(r.get("not_reached") for r in report["rows"].values()))
+
+
 def build_report(gh: GhReader, git: GitReader, repo: str, since: str, until: str,
                  base_ref: str, ref_mode: str = "all",
                  selected: tuple[str, ...] = ALL_ROWS,
@@ -929,11 +1015,12 @@ def build_report(gh: GhReader, git: GitReader, repo: str, since: str, until: str
     base_sha = out.strip()
     rows: dict[str, Any] = {}
     errors: list[str] = []
-    pr_needed = any(r in selected for r in ("N-approval-rebuy", "N-gate-yield"))
+    pr_needed = any(r in selected for r in PR_WINDOW_ROWS)
     prs: list[dict[str, Any]] = []
     pr_threads: dict[int, dict[str, Any]] = {}
+    window_cut: str | None = None
     if pr_needed:
-        prs, pr_threads, pr_errs = collect_pr_window(gh, repo, since_dt, max_prs=max_prs)
+        prs, pr_threads, pr_errs, window_cut = collect_pr_window(gh, repo, since_dt, max_prs=max_prs)
         errors.extend(f"pr-window: {e}" for e in pr_errs)
     for name in selected:
         if name == "N-postreview-merge-red":
@@ -947,11 +1034,13 @@ def build_report(gh: GhReader, git: GitReader, repo: str, since: str, until: str
         elif name == "N-dispatch-overreach":
             row, errs = collect_dispatch_overreach(gh, repo, since, until)
         elif name == "N-orphaned-handoff":
-            row, errs = collect_orphaned_handoff(gh, git, repo, base_sha, until_dt)
+            row, errs = collect_orphaned_handoff(gh, git, repo, until_dt)
         elif name == "N-livehead-operator-cancel":
             row, errs = collect_livehead_cancels(gh, repo, since, until)
         else:
             raise ValueError(f"unknown row: {name!r}")
+        if window_cut and name in PR_WINDOW_ROWS:
+            row["not_reached"].append({"id": "pulls-window", "reason": window_cut})
         rows[name] = row
         errors.extend(f"{name}: {e}" for e in errs)
     return {
@@ -1057,24 +1146,37 @@ def _git_init_fixture(root: Path) -> dict[str, str]:
       "-m", f"{RECARRY_SUBJECT_PREFIX}fix/recarry2", date="2026-12-20T11:10:00Z")
     recarry_clean = g("rev-parse", "HEAD")
 
+    def branch_commit(branch: str, start: str, date: str) -> str:
+        g("checkout", "-q", "-b", branch, start)
+        name = branch.replace("/", "-")
+        (root / f"{name}.txt").write_text(f"{name}\n", encoding="utf-8")
+        g("add", f"{name}.txt")
+        g("commit", "-q", "-m", f"{name} work", date=date)
+        return g("rev-parse", "HEAD")
+
+    # Recarries whose readings are incomplete: no run at the parent, no run of the reddened check at the
+    # parent, no run at the merge; and a one-parent commit carrying the subject, which is no recarry.
+    unread: dict[str, str] = {}
+    for name in ("noparent", "partial", "nomerge"):
+        unread[f"{name}_p1"] = branch_commit(f"fix/{name}", main2, "2026-12-20T10:17:00Z")
+        g("merge", "-q", "--no-ff", "refs/remotes/origin/main",
+          "-m", f"{RECARRY_SUBJECT_PREFIX}fix/{name}", date="2026-12-20T11:20:00Z")
+        unread[name] = g("rev-parse", "HEAD")
+    g("commit", "-q", "--allow-empty", "-m", f"{RECARRY_SUBJECT_PREFIX}fix/squashed", date="2026-12-20T11:30:00Z")
+
     # Unmerged handoff commits for N-orphaned-handoff.
-    g("checkout", "-q", "-b", "handoff/orphan", main2)
-    (root / "o.txt").write_text("orphan\n", encoding="utf-8")
-    g("add", "o.txt")
-    g("commit", "-q", "-m", "orphan work", date="2026-12-19T12:00:00Z")
-    orphan_sha = g("rev-parse", "HEAD")
-
-    g("checkout", "-q", "-b", "handoff/hasopen", main2)
-    (root / "h.txt").write_text("open\n", encoding="utf-8")
-    g("add", "h.txt")
-    g("commit", "-q", "-m", "open work", date="2026-12-20T09:00:00Z")
-    hasopen_sha = g("rev-parse", "HEAD")
-
-    g("checkout", "-q", "-b", "handoff/hasclosed", main2)
-    (root / "c.txt").write_text("closed\n", encoding="utf-8")
-    g("add", "c.txt")
-    g("commit", "-q", "-m", "closed work", date="2026-12-20T08:00:00Z")
-    hasclosed_sha = g("rev-parse", "HEAD")
+    orphan_sha = branch_commit("handoff/orphan", main2, "2026-12-19T12:00:00Z")
+    hasopen_sha = branch_commit("handoff/hasopen", main2, "2026-12-20T09:00:00Z")
+    hasclosed_sha = branch_commit("handoff/hasclosed", main2, "2026-12-20T08:00:00Z")
+    unread["inside_sha"] = branch_commit("handoff/inside", main2, "2026-12-20T07:00:00Z")
+    unread["live_head"] = branch_commit("fix/live", unread["inside_sha"], "2026-12-20T07:30:00Z")
+    unread["behind_head"] = branch_commit("fix/behind", main2, "2026-12-20T07:00:00Z")
+    unread["behind_sha"] = branch_commit("handoff/behind", unread["behind_head"], "2026-12-20T07:30:00Z")
+    unread["diverged_sha"] = branch_commit("handoff/diverged", main2, "2026-12-20T07:30:00Z")
+    unread["late_sha"] = branch_commit("handoff/late", main2, "2026-12-20T09:00:00Z")
+    unread["young_sha"] = branch_commit("handoff/young", main2, "2026-12-20T10:00:01Z")
+    unread["aged_sha"] = branch_commit("handoff/aged", main2, "2026-12-20T10:00:00Z")
+    unread["future_sha"] = branch_commit("handoff/future", main2, "2026-12-20T12:00:01Z")
 
     g("checkout", "-q", "main")
     return {
@@ -1083,6 +1185,7 @@ def _git_init_fixture(root: Path) -> dict[str, str]:
         "recarry_red": recarry_red, "recarry_red_p1": recarry_red_p1,
         "recarry_clean": recarry_clean, "recarry_clean_p1": recarry_clean_p1,
         "orphan_sha": orphan_sha, "hasopen_sha": hasopen_sha, "hasclosed_sha": hasclosed_sha,
+        **unread,
     }
 
 
@@ -1108,6 +1211,9 @@ def self_test() -> int:
         b40 = "b" * 40
         missing40 = "9" * 40
         ls_remote_out = "\n".join([
+            f"{shas['merge_pr11']}\trefs/heads/main",
+            *(f"{shas[t + '_sha']}\trefs/heads/handoff/{t}\n{'6' * 40}\trefs/heads/handoff-body/{t}"
+              for t in ("inside", "behind", "diverged", "late", "young", "aged", "future")),
             f"{shas['rev2']}\trefs/heads/handoff/anc",
             f"{'1' * 40}\trefs/heads/handoff-body/anc",
             f"{shas['orphan_sha']}\trefs/heads/handoff/orphan",
@@ -1141,10 +1247,11 @@ def self_test() -> int:
                                 "completed_at": "2026-12-20T11:03:00Z"}],
             },
             f"repos/{repo}/commits/{shas['recarry_red_p1']}/check-runs?per_page=100&page=1": {
-                "total_count": 1,
-                "check_runs": [{"id": 3, "name": "pr-contract", "status": "completed",
+                "total_count": 2,
+                "check_runs": [{"id": n, "name": name, "status": "completed",
                                 "conclusion": "success", "started_at": "2026-12-20T10:06:00Z",
-                                "completed_at": "2026-12-20T10:07:00Z"}],
+                                "completed_at": "2026-12-20T10:07:00Z"}
+                               for n, name in ((3, "pr-contract"), (6, "nightly-status"))],
             },
             f"repos/{repo}/commits/{shas['recarry_clean']}/check-runs?per_page=100&page=1": {
                 "total_count": 1,
@@ -1158,6 +1265,17 @@ def self_test() -> int:
                                 "conclusion": "failure", "started_at": "2026-12-20T10:16:00Z",
                                 "completed_at": "2026-12-20T10:17:00Z"}],
             },
+            **{f"repos/{repo}/commits/{shas[k]}/check-runs?per_page=100&page=1": {
+                "total_count": len(runs),
+                "check_runs": [{"id": n, "name": name, "status": "completed" if concl else "in_progress",
+                                "conclusion": concl} for n, (name, concl) in enumerate(runs)],
+            } for k, runs in {
+                "noparent": [("pr-contract", "failure")], "noparent_p1": [],
+                "partial": [("pr-contract", "failure"), ("mutation", "failure"), ("closures", "failure"),
+                            ("typing", "failure"), ("fast", None)],
+                "partial_p1": [("pr-contract", "success"), ("mutation", "cancelled"), ("typing", None)],
+                "nomerge": [], "nomerge_p1": [("pr-contract", "success")],
+            }.items()},
             # Shared PR window (PR #10 merged rebuy, PR #11 merged changed, PR #12 open).
             f"repos/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=100&page=1": [
                 {"number": 10, "state": "closed", "merged_at": "2026-12-20T10:30:00Z",
@@ -1254,12 +1372,23 @@ def self_test() -> int:
             # N-orphaned-handoff.
             f"repos/{repo}/pulls?state=open&per_page=100&page=1": [
                 {"number": 12, "state": "open", "head": {"ref": "fix/hasopen", "sha": shas["hasopen_sha"]}},
+                {"number": 13, "state": "open", "head": {"ref": "fix/live", "sha": shas["live_head"]}},
+                {"number": 14, "state": "open", "head": {"ref": "fix/behind", "sha": shas["behind_head"]}},
+                {"number": 15, "state": "open", "head": {"ref": "fix/diverged-pr", "sha": shas["behind_head"]}},
             ],
+            **{f"repos/{repo}/pulls?state=all&head=tvofi:fix/{t}{sfx}&per_page=100&page=1": []
+               for t in ("behind", "diverged", "young", "aged", "future") for sfx in ("", "-pr")},
+            f"repos/{repo}/pulls?state=all&head=tvofi:fix/late&per_page=100&page=1": [
+                {"number": 98, "state": "closed", "merged_at": "2026-12-20T08:59:59Z",
+                 "closed_at": "2026-12-20T08:59:59Z", "head": {"ref": "fix/late"}},
+            ],
+            f"repos/{repo}/pulls?state=all&head=tvofi:fix/late-pr&per_page=100&page=1": [],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/orphan&per_page=100&page=1": [],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/orphan-pr&per_page=100&page=1": [],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/hasclosed&per_page=100&page=1": [],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/hasclosed-pr&per_page=100&page=1": [
-                {"number": 99, "state": "closed", "merged_at": None, "head": {"ref": "fix/hasclosed-pr"}},
+                {"number": 99, "state": "closed", "merged_at": None,
+                 "closed_at": "2026-12-20T08:00:00Z", "head": {"ref": "fix/hasclosed-pr"}},
             ],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/missingcommit&per_page=100&page=1": [],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/missingcommit-pr&per_page=100&page=1": [],
@@ -1321,8 +1450,9 @@ def self_test() -> int:
         # 1. N-postreview-merge-red.
         r1 = report["rows"]["N-postreview-merge-red"]
         by_sha = {item["merge_sha"]: item for item in r1["items"]}
-        check("postreview: 2 recarry merges examined",
-              r1["universe"] == 2 and r1["examined"] == 2 and set(by_sha) == {shas["recarry_red"], shas["recarry_clean"]},
+        check("postreview: universe is the 5 two-parent recarries, examined the 3 read at both ends",
+              r1["universe"] == 5 and r1["examined"] == 3 and set(by_sha) == {
+                  shas[k] for k in ("recarry_red", "recarry_clean", "noparent", "partial", "nomerge")},
               str(r1))
         check("postreview: paginated check-runs joined and nightly-status separated",
               by_sha.get(shas["recarry_red"], {}).get("reddened_by_merge") == ["nightly-status", "pr-contract"]
@@ -1331,6 +1461,24 @@ def self_test() -> int:
         check("postreview null: inherited parent failure not counted as reddened",
               by_sha.get(shas["recarry_clean"], {}).get("reddened_by_merge") == [],
               str(by_sha.get(shas["recarry_clean"])))
+
+        def post(key: str) -> dict[str, Any]:
+            return by_sha.get(shas[key], {})
+        check("postreview: a parent with no run is unmeasured, never green",
+              post("noparent").get("measurement") == "no_runs_at_parent1"
+              and post("noparent").get("reddened_by_merge") == []
+              and post("noparent").get("unproven_at_parent1") == {"pr-contract": "no_run"}, str(post("noparent")))
+        check("postreview: a check cancelled, unfinished or absent at the parent is unproven, a green one is reddened",
+              post("partial").get("reddened_by_merge") == ["pr-contract"]
+              and post("partial").get("unproven_at_parent1") == {
+                  "closures": "no_run", "mutation": "cancelled", "typing": "unfinished"}
+              and post("partial").get("merge_unfinished") == ["fast"], str(post("partial")))
+        check("postreview: a merge with no run is unmeasured",
+              post("nomerge").get("measurement") == "no_runs_at_merge", str(post("nomerge")))
+        check("postreview: counts hold only the proven merges, and unmeasured ones have their own",
+              (r1.get("reddened_merge_count"), r1.get("reddened_non_main_count"), r1.get("unmeasured_count"),
+               r1.get("unproven_non_main_count")) == (2, 2, 2, 2),
+              str({k: v for k, v in r1.items() if k != "items"}))
 
         # 2. N-approval-rebuy.
         r2 = report["rows"]["N-approval-rebuy"]
@@ -1344,6 +1492,11 @@ def self_test() -> int:
         check("rebuy null: changed rev1->rev3 has 0 rebuys",
               by_pr.get(11, {}).get("unchanged_rebuy_verdicts") == 0,
               str(by_pr.get(11)))
+
+        check("rebuy: the verdict on the merged diff matches it, the one on another diff does not",
+              [v["matches_merged_patch_id"] for v in by_pr.get(11, {}).get("verdicts", [])] == [False, True]
+              and [v["matches_merged_patch_id"] for v in by_pr.get(10, {}).get("verdicts", [])] == [None, True, True, None],
+              str(r2))
 
         # 3. N-gate-yield.
         r3 = report["rows"]["N-gate-yield"]
@@ -1380,13 +1533,43 @@ def self_test() -> int:
         topics = {i["topic"]: i for i in r6["items"]}
         check("orphan: classifies anc/hasopen/hasclosed/nobody/orphan/missingcommit",
               topics.get("anc", {}).get("orphaned") is False
-              and topics.get("anc", {}).get("ancestor_in_main") is True
+              and topics.get("anc", {}).get("reason") == "ancestor"
               and topics.get("hasopen", {}).get("orphaned") is False
               and topics.get("hasclosed", {}).get("orphaned") is False
               and topics.get("nobody", {}).get("orphaned") is False
               and topics.get("orphan", {}).get("orphaned") is True
               and topics.get("missingcommit", {}).get("orphaned") is None,
               str(topics))
+        def why(topic: str) -> tuple[Any, Any, Any]:
+            t = topics.get(topic, {})
+            return t.get("orphaned"), t.get("reason"), t.get("repair")
+        check("orphan: a tip inside an open head of another name is discharged",
+              why("inside") == (False, "ancestor", None), str(topics.get("inside")))
+        check("orphan: an open pull request behind or beside the tip is no discharge, and names its repair",
+              why("behind") == (True, "stranded", "update") and why("diverged") == (True, "stranded", "review")
+              and why("orphan") == (True, "stranded", "opener"), str([why("behind"), why("diverged"), why("orphan")]))
+        check("orphan: a pull request closed before the tip was committed is no discharge, one closed at it is",
+              why("late") == (True, "stranded", "opener") and why("hasclosed") == (False, "closed_pr", None),
+              str([why("late"), why("hasclosed")]))
+        check("orphan: the age window holds at its edge, and a tip newer than --until is unknown",
+              why("young") == (False, "young", None) and why("aged") == (True, "stranded", "opener")
+              and why("future") == (None, "tip_after_until", None), str([why("young"), why("aged"), why("future")]))
+        check("orphan: counts and open heads are what the items say",
+              (r6["orphaned_count"], r6["unknown_count"]) == (5, 2)
+              and [h["pr"] for h in r6["live_open_heads"]] == [12, 13, 14, 15],
+              str({k: v for k, v in r6.items() if k != "items"}))
+        lost_routes = {**routes, f"repos/{repo}/pulls?state=open&per_page=100&page=1": [
+            {"number": 16, "state": "open", "head": {"ref": "fix/lost", "sha": missing40}},
+            {"number": 12, "state": "open", "head": {"ref": "fix/hasopen", "sha": shas["hasopen_sha"]}},
+            {"number": 13, "state": "open", "head": {"ref": "fix/live", "sha": shas["live_head"]}}]}
+        lost_rep = build_report(GhReader(run=_make_stub_gh(lost_routes), sleep=lambda _s: None),
+                                git, repo, since, until, "origin/main", selected=("N-orphaned-handoff",))
+        lost_row = lost_rep["rows"]["N-orphaned-handoff"]
+        check("orphan: an open head that cannot be fetched leaves undischarged tips unknown, and is reported",
+              lost_row["orphaned_count"] == 0 and [n["id"] for n in lost_row["not_reached"]] == ["open-head:#16"]
+              and {i["topic"]: i["reason"] for i in lost_row["items"]}["orphan"] == "open_head_unread"
+              and {i["topic"]: i["orphaned"] for i in lost_row["items"]}["inside"] is False
+              and bool(lost_rep["errors"]), str(lost_row))
         anc_queries = [c for c in calls if "head=tvofi:fix/anc" in c[2]]
         check("orphan: skips per-topic PR query for commit already in main",
               anc_queries == [], str(anc_queries))
@@ -1398,6 +1581,17 @@ def self_test() -> int:
               and r7.get("null_control_head_class") == 0
               and r7.get("null_control_bot_class") == 0,
               str(r7))
+
+        lh_by = {c["key"]: c["by"] for c in r7["cancellers"]}
+        check("livehead: a timeout is attributed by the last cancelled job's annotation",
+              lh_by.get("502/1") == "timeout+@github-actions[bot]", str(lh_by))
+        un_routes = {**routes, f"repos/{repo}/check-runs/5011/annotations": [],
+                     f"repos/{repo}/actions/runs/502/attempts/1/jobs?per_page=100&page=1": (1, "", "gh: Gone (HTTP 410)")}
+        un_row = build_report(GhReader(run=_make_stub_gh(un_routes), sleep=lambda _s: None), git, repo, since, until,
+                              "origin/main", selected=("N-livehead-operator-cancel",))["rows"]["N-livehead-operator-cancel"]
+        check("livehead: an unattributed live cancel is counted apart, and an unread one is not examined",
+              (un_row["class_count"], un_row.get("unattributed_live_count"), un_row["examined"],
+               len(un_row["not_reached"])) == (0, 1, 1, 1) and r7.get("unattributed_live_count") == 0, str(un_row))
 
         # Fail-closed controls: CAP refusal, missing check-run, write refusal, retry, truncation.
         cap_routes = {
@@ -1422,6 +1616,14 @@ def self_test() -> int:
               and any("total_count=1001 reaches listing cap 1000" in nr["reason"]
                       for nr in cap_rep["rows"]["N-p2b-assembly-reader"]["not_reached"]),
               str(cap_rep))
+
+        short_path = f"repos/{repo}/actions/runs?event=push"
+        short_gh = GhReader(run=_make_stub_gh({
+            f"{short_path}&per_page=100&page=1&created=a..b": {"total_count": 3, "workflow_runs": [{"id": 1}]},
+        }), sleep=lambda _s: None)
+        s_runs, s_err = _get_sliced_runs(short_gh, short_path, "a", "b")
+        check("a slice shorter than its total_count is refused",
+              s_runs is None and "1 of 3 runs read" in str(s_err), str(s_err))
 
         # Write refusal via gh_read.is_read (path + real argv flags).
         check("read-only guard refuses unsafe gh path",
@@ -1476,7 +1678,7 @@ def self_test() -> int:
                                git, repo, since, until, "origin/main",
                                selected=("N-postreview-merge-red",))
         check("postreview records check-run failure in not_reached and errors",
-              bool(miss_cr["errors"]) and len(miss_cr["rows"]["N-postreview-merge-red"]["not_reached"]) == 2,
+              bool(miss_cr["errors"]) and len(miss_cr["rows"]["N-postreview-merge-red"]["not_reached"]) == 5,
               str(miss_cr))
 
         # N-approval-rebuy marks missing reviewed commit as commit_missing_local (never guesses).
@@ -1491,11 +1693,37 @@ def self_test() -> int:
               miss_rebuy["items"][0]["verdicts"][0]["patch_id"] is None
               and miss_rebuy["items"][0]["verdicts"][0]["patch_id_status"] == "commit_missing_local",
               str(miss_rebuy))
+        gap_row, _ = collect_approval_rebuy(
+            git,
+            [{"number": 78, "merged_at": "2026-12-20T10:30:00Z", "merge_commit_sha": shas["merge_pr10"]}],
+            {78: {"reviews": [{"id": n, "submitted_at": f"2026-12-20T10:2{n}:00Z", "body": f"Fix review: merge {sha}"}
+                              for n, sha in enumerate([shas["rev1"], shas["rev1"], missing40, shas["rev2"]])],
+                  "comments": []}},
+            parse_iso(since), parse_iso(until),
+        )
+        check("rebuy: a repeat at the same head is no head move, and a gap leaves the comparison unknown",
+              [v["same_patch_id_as_prev"] for v in gap_row["items"][0]["verdicts"]] == [False, False, None, None]
+              and (gap_row["unchanged_rebuy_total"], gap_row.get("same_head_repeat_total"),
+                   gap_row.get("unresolved_comparison_total")) == (0, 1, 2), str(gap_row))
+
+        # A pull-request window that stopped early is named in both rows that read it.
+        cut = build_report(gh, git, repo, since, until, "origin/main", max_prs=1,
+                           selected=("N-approval-rebuy", "N-gate-yield"))
+        check("a cut pull-request window reaches not_reached of both its rows",
+              [[n["id"] for n in cut["rows"][k]["not_reached"]] for k in cut["rows"]] == [["pulls-window"]] * 2, str(cut))
+        undated, _ = collect_gate_yield(
+            [{"number": 79}], {79: {"reviews": [{"id": 1, "body": f"Fix review: merge {missing40}"}], "comments": []}},
+            parse_iso(since), parse_iso(until))
+        check("gate-yield: a verdict with no date is counted, not dropped",
+              undated.get("undated_verdict_count") == 1 and undated["verdicts"] == [], str(undated))
+        check("exit 1 on an unreached read even with no error, 0 on a complete report",
+              exit_code({"errors": [], "rows": {"r": {"not_reached": [{"id": 1}]}}}) == 1 and exit_code(report) == 0
+              and exit_code({"errors": ["e"], "rows": {}}) == 1)
 
         # N-dispatch-overreach null control when mutation-ledger-push succeeded.
         ok_disp_routes = {
             f"repos/{repo}/actions/runs?event=workflow_dispatch&per_page=100&page=1&created=2026-12-20T00:00:00Z..2026-12-20T05:59:59Z": {
-                "total_count": 1, "workflow_runs": [{"id": 402, "event": "workflow_dispatch"}],
+                "total_count": 1, "workflow_runs": [{"id": 402, "event": "workflow_dispatch", "status": "completed"}],
             },
             f"repos/{repo}/actions/runs?event=workflow_dispatch&per_page=100&page=1&created=2026-12-20T06:00:00Z..2026-12-20T11:59:59Z": {
                 "total_count": 0, "workflow_runs": [],
@@ -1515,16 +1743,28 @@ def self_test() -> int:
                                selected=("N-dispatch-overreach",))
         check("dispatch null: zero lost ledger minutes when ledger-push succeeds",
               ok_disp["rows"]["N-dispatch-overreach"]["lost_ledger_min"] == 0.0, str(ok_disp))
+        live_key = next(k for k in ok_disp_routes if "/jobs?" not in k and ok_disp_routes[k]["total_count"])
+        live_disp_routes = {**ok_disp_routes, live_key: {"total_count": 1, "workflow_runs": [
+            {"id": 402, "event": "workflow_dispatch", "status": "in_progress"}]}}
+        live_disp_routes[f"repos/{repo}/actions/runs/402/jobs?filter=latest&per_page=100&page=1"] = {
+            "total_count": 1, "jobs": [{"id": 1, "name": "mutation-ledger (1/4)", "conclusion": "success",
+                                        "started_at": "2026-12-20T02:00:00Z", "completed_at": "2026-12-20T02:10:00Z"}]}
+        live_disp = build_report(GhReader(run=_make_stub_gh(live_disp_routes), sleep=lambda _s: None),
+                                 git, repo, since, until, "origin/main",
+                                 selected=("N-dispatch-overreach",))["rows"]["N-dispatch-overreach"]
+        check("dispatch: an unfinished run's lost minutes are unknown, not lost",
+              live_disp["lost_ledger_min"] == 0.0 and live_disp["items"][0]["lost_ledger_min"] is None
+              and live_disp.get("unfinished_run_count") == 1, str(live_disp))
 
         # N-orphaned-handoff error and empty-refs null control.
         fail_git = GitReader(repo_dir, run=lambda argv, **kw: subprocess.CompletedProcess(argv, 128, "", "network down")
                              if argv[:2] == ["git", "ls-remote"] else subprocess.run(argv, **kw))
-        fail_orph, fail_orph_errs = collect_orphaned_handoff(gh, fail_git, repo, shas["merge_pr11"], parse_iso(until))
+        fail_orph, fail_orph_errs = collect_orphaned_handoff(gh, fail_git, repo, parse_iso(until))
         check("orphan fails closed on git ls-remote failure",
               bool(fail_orph_errs) and bool(fail_orph["not_reached"]), str(fail_orph))
         empty_git = GitReader(repo_dir, run=lambda argv, **kw: subprocess.CompletedProcess(argv, 0, "", "")
                               if argv[:2] == ["git", "ls-remote"] else subprocess.run(argv, **kw))
-        empty_orph, empty_orph_errs = collect_orphaned_handoff(gh, empty_git, repo, shas["merge_pr11"], parse_iso(until))
+        empty_orph, empty_orph_errs = collect_orphaned_handoff(gh, empty_git, repo, parse_iso(until))
         check("orphan null: zero refs yields zero orphans and zero errors",
               empty_orph_errs == [] and empty_orph["orphaned_count"] == 0, str(empty_orph))
 
@@ -1612,7 +1852,7 @@ def main(argv: list[str]) -> int:
     atomic_write_json(args.out, report)
     examined = sum(1 for r in report["rows"].values() if not r.get("not_reached"))
     print(f"RESULT rows={len(report['rows'])} examined={examined} errors={len(report['errors'])} out={args.out}")
-    return 1 if report["errors"] else 0
+    return exit_code(report)
 
 
 if __name__ == "__main__":
