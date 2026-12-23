@@ -49,6 +49,8 @@ from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
 from dataclasses import replace
 from heatpump_optimizer import coordinator as coordinator_mod
+from heatpump_optimizer import drift as drift_mod
+from heatpump_optimizer import plan_step as plan_step_mod
 from heatpump_optimizer.snapshots import SnapshotRing
 
 
@@ -2310,8 +2312,9 @@ def _sidA1_slab_outcome(ua, room_cap, gains):
     """_slab_outcome on a converged point (log UA, log C_r, G), slab pair (8, 0.5)."""
     s = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
     x = np.array([np.log(ua), np.log(room_cap), gains])
-    path_error = lambda v: np.linspace(-0.01, 0.01, _sidA1_ROOMS.size) * (1.0 + v[0] ** 2) + 1e-3 * v[2]  # noqa: E731
-    return s._slab_outcome(x, _sidA1_ROOMS, path_error, 8.0, 0.5, lambda a, b: path_error)
+    dts = np.full(_sidA1_ROOMS.size - 1, 0.25)
+    path_error = lambda v: np.linspace(-0.01, 0.01, dts.size) * (1.0 + v[0] ** 2) + 1e-3 * v[2]  # noqa: E731
+    return s._slab_outcome(x, _sidA1_ROOMS, dts, path_error, 8.0, 0.5, lambda *a, **k: path_error)
 
 
 def _sidA1_one_state_halfwidth():
@@ -2706,9 +2709,10 @@ def _sidB_822c0c64():
 
 
 def _sidB_adc459d2():
-    # Settle interval exactly 2.0 h is inside the closed upper edge: the real declared-night halfwidth
-    # (log 0.1116 > bar 0.0953 on this plant) is consulted and the night refused.
-    why, consulted = _sidB_unadopt(2.0)
+    # Settle interval exactly 2.0 h is inside the closed upper edge: the declared-night halfwidth
+    # is consulted and refuses a night past the bar (mirror of _sidB_822c0c64; after #4699 fixed
+    # the steady-state hold, this plant's unstubbed halfwidth sits below the bar).
+    why, consulted = _sidB_unadopt(2.0, hw=1.0)
     return consulted == 1 and why is not None and "adoption bar" in why
 
 
@@ -5340,9 +5344,12 @@ def _sysid_noise_pins() -> dict[str, bool]:
     # White noise (unquantised readings, so the d^2/12 floor is ~0): only the
     # residual's variance can refuse it. Seed 17 is a white_0.02 night whose UA
     # misses its own interval at weight 0.
-    res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
-    with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
-        res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
+    # Isolate _reading_noise_attenuation from _slab_drift_bias_halfwidth: seed 17's
+    # initial reading spike also trips the AR(1)-adjusted drift check (#4666).
+    with mock.patch.object(sysid_mod, "_slab_drift_bias_halfwidth", lambda *a: 0.0):
+        res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
+        with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
+            res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
     hw_w0 = sysid_mod.slab_ua_adoption_halfwidth(
         res_w0.ua_profile_halfwidth, res_w0.ua_prior_halfwidth, res_w0.ua_told_halfwidth, 0.0)
     out["a 0.02 degC white-noise night the term refuses misses its interval at weight 0"] = (
@@ -7796,26 +7803,27 @@ def _sidM_one_state_zero_variance():
 
 
 def _sidM_night_hold_tie():
-    # 950dc213: a rollout whose 1 kW response is exactly 1e-12 K holds at 0 kW, as one with
-    # no response at all does. The first two _valve_drive calls (the 0 and 1 kW probes) are
-    # replaced; the rest of the night runs the real rollout. The mutant divides by 1e-12.
+    # #4699 replaces the one-step rollout fallback (0 kW hold on slab plants) with
+    # _held_equilibrium's steady-state hold power: check that _declared_night_halfwidth
+    # passes max(ua0 * (baseline - outdoor) - g, 0.0) into _simulate_slab_path.
     s = sysid_mod
-    real = s._valve_drive
+    seen_powers = []
+    real_sim = s._simulate_slab_path
 
-    def night(r0, r1):
-        probes = [r0, r1]
+    def spy_sim(*args, **kw):
+        seen_powers.append(np.asarray(args[6], float))
+        return real_sim(*args, **kw)
 
-        def drive(*a, **k):
-            if probes:
-                return SimpleNamespace(upper_floor_temperature=probes.pop(0))
-            return real(*a, **k)
-
-        with mock.patch.object(s, "_valve_drive", drive):
-            return s._declared_night_halfwidth(
-                s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
-
-    tie, flat = night(0.0, 1e-12), night(0.0, 0.0)
-    return math.isfinite(flat) and tie == flat
+    with mock.patch.object(s, "_simulate_slab_path", spy_sim):
+        hw = s._declared_night_halfwidth(
+            s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
+    expected_hold = max(0.2 * (20.0 - (-2.0)) - s.SysIdConfig().gains_prior_kw, 0.0)
+    return (
+        math.isfinite(hw)
+        and bool(seen_powers)
+        and math.isclose(seen_powers[0][0], expected_hold)
+        and seen_powers[0][0] > 0.0
+    )
 
 
 def _sidM_sizer_cop_floor():
@@ -7991,7 +7999,7 @@ def _sidM_pins() -> dict[str, bool]:
         "f262c256 slab refusal UA and room-mass floors": _money_safe(_sidM_slab_refusal_floors),
         "ebe7af8b slab gains band is inclusive": _money_safe(_sidM_slab_gains_band_edges),
         "7e1c5191 zero UA variance is a zero half-width": _money_safe(_sidM_one_state_zero_variance),
-        "950dc213 a 1e-12 K night response holds at 0 kW": _money_safe(_sidM_night_hold_tie),
+        "#4699 _declared_night_halfwidth uses steady-state hold": _money_safe(_sidM_night_hold_tie),
         "1d68a67f sizer COP floor": _money_safe(_sidM_sizer_cop_floor),
         "3896349a sizer bound is inclusive": _money_safe(_sidM_sizer_bound_inclusive),
         "508ee035 sizer bisection stops at 0.01 kW": _money_safe(_sidM_sizer_bisection_resolution),
@@ -8160,7 +8168,269 @@ def main() -> int:
         R.check(f"R11-MUTPIN-optimizer {name}", ok)
     for name, ok in _nightly_survivor_pins().items():
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
+    for name, ok in _cop_observed_refusal_pins().items():
+        R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+    for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
+        R.check(f"R12-SEAM-kernel-time {name}", ok)
     return R.close("GUARD PIN CHECKS")
+
+
+def _r12_kernel_time_pins() -> dict[str, bool]:
+    """Pin boundary and overflow guards added by R12-SEAM-kernel-time."""
+    from zoneinfo import ZoneInfo
+
+    from heatpump_optimizer import (
+        accuracy as acc_mod,
+        coordinator as coord_mod,
+        dhw_approach as app_mod,
+        disinfection as dis_mod,
+        draw_range as draw_mod,
+        drift as drift_mod,
+        duty_switch as ds_mod,
+        fault_hold as fh_mod,
+        heat_curve as hc_mod,
+        plan_step as ps_mod,
+        price_tiles as tiles_mod,
+        pump_arbiter as arb_mod,
+        snapshots as snap_mod,
+        supply_hold as sup_mod,
+    )
+    from harness import FakeEntry, FakeHass, FakeState
+
+    tz = ZoneInfo("Europe/Stockholm")
+    t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc).astimezone(tz)
+    edge_lo = "0001-01-01T00:00:00+05:00"
+
+    # accuracy.py: replay, from_dict, _stored_promise
+    yday = (t0.date() - timedelta(days=1)).isoformat()
+    valid_p = {"start": (t0 - timedelta(days=1)).isoformat(), "step_minutes": 15.0, "room": [20.0, 20.1], "cost": [0.0, 1.0]}
+    acc_bad = acc_mod.AccuracyTracker(promises={yday: {**valid_p, "start": edge_lo}})
+    acc_ok = acc_mod.AccuracyTracker(promises={yday: valid_p})
+    acc_fd = acc_mod.AccuracyTracker.from_dict({"lead_pending": [[edge_lo, 1.0, 20.0], ["2026-01-01T00:00:00", 1.0, 20.0]]})
+    acc_ok_res = acc_ok.replay(t0)
+    accuracy_ok = (
+        acc_bad.replay(t0) is None
+        and acc_ok_res is not None
+        and acc_fd.lead_pending == []
+        and acc_mod._stored_promise({**valid_p, "start": "2026-03-15T00:05:00"}) is None
+        and acc_mod._stored_promise({**valid_p, "step_minutes": 0.0}) is None
+        and acc_mod._stored_promise(valid_p) is not None
+    )
+
+    # coordinator.py: _stored_isoformat, _outage_reading, _immersion_dhw_margin
+    cutoff = drift_mod.utc_shift(t0, -timedelta(days=14))
+    fake_c = SimpleNamespace(
+        _ctx=SimpleNamespace(_config=SimpleNamespace(immersion_feedback_enabled=True)),
+        _immersion_events=[edge_lo, edge_lo, edge_lo],
+    )
+    m_edge = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    fake_c._immersion_events = [cutoff.isoformat()] * 3
+    m_at = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    fake_c._immersion_events = [(cutoff - timedelta(seconds=1)).isoformat()] * 3
+    m_old = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    coord_ok = (
+        coord_mod._stored_isoformat("2026-01-01T06:00:00+00:00", None) == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+        and coord_mod._outage_reading(edge_lo, t0, False) is None
+        and m_edge == 0.0
+        and m_at == 2.0
+        and m_old == 0.0
+    )
+
+    # dhw_approach.py: source_stamp, passed_minutes across autumn fold
+    ep = app_mod.Episode(at=t0, from_stop=False, served=5.0)
+    fold_now = datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(tz)
+    stamp = app_mod.source_stamp(fold_now, 60.0, True)
+    app_ok = (
+        stamp is not None
+        and drift_mod.utc_elapsed_seconds(fold_now, stamp) == 3600.0
+        and app_mod.passed_minutes(ep, fold_now, (50.0, 60.0, True), (45.0, 15.0, True)) == 25.0
+    )
+
+    # disinfection.py: release boundary
+    sw_at = dis_mod.DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+    sw_at.owned = ["switch.d"]
+    sw_at._unreadable_since = {"switch.d": t0}
+    sw_at._readings = {"switch.d": (None, "missing_entity")}
+    asyncio.run(sw_at.release(drift_mod.utc_shift(t0, timedelta(minutes=dis_mod.DHW_DISINFECTION_LOST_MINUTES))))
+    sw_in = dis_mod.DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+    sw_in.owned = ["switch.d"]
+    sw_in._unreadable_since = {"switch.d": t0}
+    sw_in._readings = {"switch.d": (None, "missing_entity")}
+    asyncio.run(sw_in.release(drift_mod.utc_shift(t0, timedelta(minutes=dis_mod.DHW_DISINFECTION_LOST_MINUTES, seconds=-1))))
+    dis_ok = "switch.d" in sw_at.lost and "switch.d" in sw_in.owned
+
+    # draw_range.py: take_pass SEGMENT_MAX_MIN boundary
+    rows = draw_mod.MapRows()
+    for off in (0.0, draw_mod.SEGMENT_MAX_MIN):
+        rows.take_pass(draw_mod.PassRecord(
+            at=drift_mod.utc_shift(t0, timedelta(minutes=off)),
+            drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+            written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+            level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+            origin="live", duty="space", mode="heating",
+        ))
+    draw_ok = len(rows.open) == 1
+
+    # duty_switch.py: served_leg exact leg-end boundary
+    ds_rec = ds_mod._Record(hass=FakeHass(), store=None, loaded=True, order=(t0, (("dhw", 5.0), ("space", 10.0))))
+    ds_res = SimpleNamespace(timestamps=[t0], step_hours=0.25)
+    with (
+        mock.patch.object(ds_mod, "leg_rule", return_value=None),
+        mock.patch.object(ds_mod, "_plan_legs", return_value=((("dhw", 5.0), ("space", 10.0)),)),
+        mock.patch.object(ds_mod, "_kept_leg", side_effect=lambda _r, d, *_a: d),
+    ):
+        ds_got = ds_mod.served_leg(
+            ds_rec, ds_res, 0, "both",
+            drift_mod.utc_shift(t0, timedelta(minutes=5)), {}, 15.0,
+        )
+    ds_ok = ds_got == "space"
+
+    # fault_hold.py: holding exact FAULT_HOLD_AFTER boundary
+    fh_entry = FakeEntry(entry_id="kt_fh_pin")
+    fh_mod._latch(fh_entry).since = t0
+    fh_ok = fh_mod.holding(
+        fh_entry, FakeHass({"binary_sensor.f": FakeState("on")}),
+        {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True},
+        off=False, now=drift_mod.utc_shift(t0, fh_mod.FAULT_HOLD_AFTER),
+    ) is True
+
+    # heat_curve.py: _age_s returns elapsed seconds
+    hc_ok = abs(hc_mod._age_s({"written_at": t0.isoformat()}, drift_mod.utc_shift(t0, timedelta(minutes=20))) - 1200.0) < 1e-6
+
+    # plan_step.py: covering_index across DST and numeric bounds
+    au = [datetime(2026, 10, 25, 2, 45, tzinfo=tz, fold=0), datetime(2026, 10, 25, 2, 0, tzinfo=tz, fold=1)]
+    ps_ok = (
+        ps_mod.covering_index(au, datetime(2026, 10, 25, 2, 5, tzinfo=tz, fold=1), timedelta(minutes=15)) == 1
+        and ps_mod.covering_index([0.0], 899.0, 900.0) == 0
+        and ps_mod.covering_index([0.0, 900.0], 450.0, 100.0) == 0
+        and ps_mod.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
+        and ps_mod.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
+    )
+
+    # price_tiles.py: take bounds (0.0 <= elapsed < STEADY_REFRESH_HOURS * 3600)
+    specs = [("cap", {"power_cap_kw": 3.0})]
+    tiles_ok = (
+        tiles_mod.take(tiles_mod.Rotation(cursor=0, steady_taken=t0), specs, t0) is None
+        and tiles_mod.take(
+            tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
+            drift_mod.utc_shift(t0, timedelta(hours=tiles_mod.STEADY_REFRESH_HOURS)),
+        ) is not None
+        and tiles_mod.take(
+            tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
+            drift_mod.utc_shift(t0, timedelta(seconds=-1)),
+        ) is not None
+    )
+
+    # pump_arbiter.py: _leased exact cap boundary
+    arb_inp = SimpleNamespace(state=SimpleNamespace(outdoor_temperature=5.0), plan=None)
+    arb_held = arb_mod.ArbiterState(dhw_since=t0)
+    with mock.patch.object(arb_mod, "_below_plan", return_value=True):
+        arb_ok = arb_mod._leased(
+            arb_inp, arb_held, "dhw", drift_mod.utc_shift(t0, timedelta(minutes=arb_mod.LEASE_MINUTES)),
+        ) == "dhw"
+
+    # snapshots.py: due exact boundary
+    ring = snap_mod.SnapshotRing(snapshots=[{"taken_at": t0.isoformat()}])
+    snap_ok = (
+        ring.due(drift_mod.utc_shift(t0, timedelta(days=snap_mod.SNAPSHOT_INTERVAL_DAYS))) is True
+        and ring.due(drift_mod.utc_shift(t0, timedelta(days=snap_mod.SNAPSHOT_INTERVAL_DAYS, seconds=-1))) is False
+    )
+
+    # supply_hold.py: _ends_soon exact MIN_RUN boundary
+    sup_now = datetime(2026, 3, 29, 0, 45, tzinfo=timezone.utc).astimezone(tz)
+    sup_start = ps_mod.plan_step_start(sup_now)
+    sup_exact = drift_mod.utc_shift(
+        drift_mod.utc_shift(sup_start, timedelta(minutes=ps_mod.PLAN_STEP_MINUTES)), -sup_mod.MIN_RUN,
+    )
+    with mock.patch.object(sup_mod, "step_supply", return_value=False):
+        sup_ok = sup_mod._ends_soon(SimpleNamespace(plan=None, config={}), None, sup_exact) is False
+
+    return {
+        "accuracy replay/from_dict/_stored_promise": accuracy_ok,
+        "coordinator _stored_isoformat/_outage_reading/_immersion_dhw_margin": coord_ok,
+        "dhw_approach source_stamp/passed_minutes": app_ok,
+        "disinfection release boundary": dis_ok,
+        "draw_range take_pass SEGMENT_MAX_MIN": draw_ok,
+        "duty_switch served_leg boundary": ds_ok,
+        "fault_hold holding boundary": fh_ok,
+        "heat_curve _age_s": hc_ok,
+        "plan_step covering_index DST/bounds": ps_ok,
+        "price_tiles take bounds": tiles_ok,
+        "pump_arbiter _leased boundary": arb_ok,
+        "snapshots due boundary": snap_ok,
+        "supply_hold _ends_soon boundary": sup_ok,
+    }
+
+
+def _cop_observed_refusal_pins() -> dict[str, bool]:
+    """#4717 (D3-k1-7): _fold_cop_evidence refuses zero, NaN, and <= 0.1 observed COP."""
+    from heatpump_optimizer import const
+
+    def run_intervals(heat_kw: float, count: int = 1):
+        c = _mpc_coord(**{
+            const.CONF_THERMAL_POWER_ENTITY: "sensor.heat",
+            const.CONF_POWER_ENTITY: "sensor.power",
+        })
+        health: list[float] = []
+        c._observe_cop_health = lambda obs, *_a: health.append(obs)
+        refusals = [
+            c._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
+            for _ in range(count)
+        ]
+        return refusals, c._cop_scale, len(health)
+
+    r_zero, s_zero, h_zero = run_intervals(0.0, 10)
+    r_nan, s_nan, h_nan = run_intervals(float("nan"), 1)
+    r_low, s_low, h_low = run_intervals(0.15, 1)
+    r_edge, s_edge, h_edge = run_intervals(0.2, 1)
+    r_above, s_above, _h_above = run_intervals(0.22, 1)
+    r_ok, s_ok, h_ok = run_intervals(6.0, 1)
+    refused = coordinator_mod.COP_REFUSED_OBSERVED
+    return {
+        "zero heat over 10 intervals returns COP_REFUSED_OBSERVED with scale and health untouched": (
+            all(r == refused for r in r_zero) and s_zero == 1.0 and h_zero == 0
+        ),
+        "NaN heat returns COP_REFUSED_OBSERVED with scale and health untouched": (
+            r_nan == [refused] and s_nan == 1.0 and h_nan == 0
+        ),
+        "sub-threshold heat (observed COP 0.075) is refused": (
+            r_low == [refused] and s_low == 1.0 and h_low == 0
+        ),
+        "boundary heat (observed COP exactly 0.1) is refused": (
+            r_edge == [refused] and s_edge == 1.0 and h_edge == 0
+        ),
+        "just above boundary (observed COP 0.11) is accepted": (
+            r_above == [None] and s_above != 1.0
+        ),
+        "healthy heat (observed COP 3.0) is accepted and reaches health watch": (
+            r_ok == [None] and s_ok == 1.0 and h_ok == 1
+        ),
+    }
+
+
+def _instant_lookup_pins() -> dict[str, bool]:
+    """The covering lookup's ends and the stored instant's representable range (#4808)."""
+    t0, step = datetime(2026, 1, 15, tzinfo=UTC), timedelta(minutes=15)
+    three = [t0, t0 + step, t0 + 2 * step]
+    cover, stored = plan_step_mod.covering_index, drift_mod.stored_instant
+    return {
+        "an entry holds until the next begins": cover(three, t0 + step - timedelta(seconds=1), step) == 0,
+        "an inner gap wider than its predecessor's span is still covered": (
+            cover([t0, t0 + step, t0 + 8 * step], t0 + 4 * step, step) == 1),
+        "the last entry's end is excluded, one predecessor's span on": (
+            cover(three, t0 + 3 * step - timedelta(seconds=1), timedelta(hours=1)) == 2
+            and cover(three, t0 + 3 * step, timedelta(hours=1)) is None),
+        "a lone entry holds for the lone span": (
+            cover([t0], t0 + step, timedelta(hours=1)) == 0 and cover([t0], t0 + timedelta(hours=1), timedelta(hours=1)) is None),
+        "epoch seconds read the same": cover([0.0, 900.0, 1800.0], 2699.0, 3600.0) == 2
+            and cover([0.0, 900.0, 1800.0], 2700.0, 3600.0) is None,
+        "both ends of the UTC range are stored instants": (
+            stored("0001-01-01T00:00:00+00:00") == datetime.min.replace(tzinfo=UTC)
+            and stored("9999-12-31T23:59:59.999999+00:00") == datetime.max.replace(tzinfo=UTC)),
+        "past either end is none": stored("0001-01-01T00:00:00+05:00") is None
+            and stored("9999-12-31T23:00:00-05:00") is None,
+        "a naive stamp kept naive is no range question": stored("2026-01-15T00:00:00", None) == datetime(2026, 1, 15),
+    }
 
 
 if __name__ == "__main__":

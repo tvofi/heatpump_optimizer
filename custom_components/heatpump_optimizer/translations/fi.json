@@ -2473,7 +2473,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Opittu malli palautettiin tilannekuvasta",
-      "description": "Optimoijan ennusteet ajautuivat alueen ulkopuolelle useiksi päiviksi, vaikka kaikki syötteet näyttivät terveiltä, joten opittu malli palautettiin automaattisesti viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Sinulta ei vaadita mitään; tämä ilmoitus on tässä, jotta muutos näkyy. Jos ajautuma oli todellinen — uudet patterit, muuttunut eristys — oppijat yksinkertaisesti oppivat uudelleen palautetusta pisteestä. Jos ennusteet pysyvät pielessä, Mallin uudelleenaloituksen neuvoja tarjoaa talon lämpöhäviöasteikon uudelleensovitusta kolmen vakiintuneen päivän todistusaineiston jälkeen, noin ±7–10 %:n epävarmuudella; mitään ei oteta käyttöön, ennen kuin hyväksyt sen."
+      "description": "Optimoijan ennusteet ajautuivat alueen ulkopuolelle useiksi päiviksi, vaikka kaikki syötteet näyttivät terveiltä, joten opittu malli palautettiin automaattisesti viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Tarkista, että anturit näyttävät järkeviä arvoja, ja varmista, ettei talossa tai lämmitysjärjestelmässä ole tapahtunut muutoksia. Jos ajautuma oli todellinen — uudet patterit, muuttunut eristys — oppijat yksinkertaisesti oppivat uudelleen palautetusta pisteestä. Jos ennusteet pysyvät pielessä, tarkista Mallin uudelleenaloituksen neuvoja, joka tarjoaa talon lämpöhäviöasteikon uudelleensovitusta kolmen vakiintuneen päivän todistusaineiston jälkeen, noin ±7–10 %:n epävarmuudella; mitään ei oteta käyttöön, ennen kuin hyväksyt sen."
     },
     "freq_watchdog": {
       "title": "Taajuusohjaus pysäytetty",
@@ -2876,9 +2876,11 @@
           "dhw_window": "Lämmitetään lämmintä vettä lämpimän veden jakson aikana",
           "idle": "Joutotila",
           "idle_coasting": "Rajan yläpuolella, ajelehditaan",
+          "idle_capacity": "Opitun kapasiteettirajan rajaama",
           "idle_dearer": "Kalliimpi kuin käytetyt tunnit",
           "idle_fuse": "Sulakkeen rajaama",
           "idle_other_channel": "Toisella kanavalla on kapasiteettia",
+          "idle_silent_mode": "Äänettömän tilan rajaama",
           "idle_solar": "Odotetaan aurinkoa",
           "legionella": "Legionellakierto",
           "manual_plan": "Oma aikataulusi",
@@ -3421,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Asettelu",
-          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab."
+          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab. Jätä pois, jos haluat säilyttää tallennetun asettelun."
         },
         "positions": {
           "name": "Laatikoiden sijainnit",

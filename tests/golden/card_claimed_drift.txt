@@ -19,11 +19,10 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.0
+# claims-for: 11.0.5
 #
-# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
+# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
-#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
@@ -866,53 +865,10 @@
 # reading order with pipe paint/hit under boxes and pipe focus stops after each row.
 # Savings/assistant styles switch to --hpo-* tokens and font-family: inherit.
 # card_drift reports editor_schema identical.
-no_plan  # :host gains --hpo-wood and --hpo-text-xl; .empty uses --hpo-text-base; cardStyleBlock CSS rules
-no_plan_expanded  # :host gains --hpo-wood and --hpo-text-xl; .empty uses --hpo-text-base; cardStyleBlock CSS rules
-plan_inline  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-plan_inline_sv  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-plan_short_window  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-custom_title_currency  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-hidden_series  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-score_open  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-expanded_plan  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-what_if_off  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; cardStyleBlock CSS rules
-expanded_zoomed  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-draft_dirty_menu_open  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-draft_mid_drag  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-whatif_edited  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-whatif_weekly  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-override_active  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-shared_steps  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-shared_steps_hover  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-tooltip_hover  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-coarse_pointer  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-reduced_motion  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-setup_single_buffer  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
-setup_two_tank  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
-setup_coil  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
-advisor_page  # :host tokens; cardStyleBlock CSS rules
-savings_page  # :host tokens; RECEIPT_CSS --hpo-text-xl; SCENARIO_SAVINGS_CSS tokens
-savings_empty  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
-health_page  # :host tokens; cardStyleBlock CSS rules
-setup_not_published  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
-advisor_empty  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
-layout_editing_dragged  # :host tokens; SETUP_CHIP_H/LINE 34/14; row-major Tab order & split paint/focus pipes; ASSISTANT_CSS tokens
-layout_editing_tidy  # :host tokens; SETUP_CHIP_H/LINE 34/14; row-major Tab order & split paint/focus pipes; ASSISTANT_CSS tokens
-picker_open_filtered  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
-wood_alert  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-wood_lane  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; wood lane --hpo-wood token
-wood_whatif  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; wood lane --hpo-wood token
-away_toggle  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-away_return  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-away_status  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-boost_off  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-boost_running  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-boost_expiring  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-boost_no_dhw  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-boost_running_sv  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-history_panned  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-history_deep_panned  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-history_no_power  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-history_unavailable  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
-history_pending  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
 
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 2 D4 fixes (D4-s1-01/D4-s3-01,
+# D4-s1-02/D4-s3-02, D4-s3-03): shadow-root <style> pairs .pv-* with
+# --hpo-plot, sets .pv-svg width: auto, pairs BoostStrip with --hpo-text /
+# --hpo-text-2 / --hpo-plot, and fixes themeFallbacks nested parens on
+# dark .model-bar. All 49 states injecting <style> move on stylesheet text
+# only; editor_schema is byte-identical.
