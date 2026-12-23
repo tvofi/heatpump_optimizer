@@ -4,3 +4,4 @@
 1798014005 CKPT pin shard 1/2 running (pid 1731, PIN KILLED stage, 7 sites); waiting on PIN-DONE/PIN-FAIL snapshot 807a9f981eb8
 1798014515 HB alive
 1798015118 HB alive
+1798015415 DONE PIN-DONE shard 1/2 of 4871 9b6c9be9; ref pins/4871-9b6c9be9/1of2 db30282c
