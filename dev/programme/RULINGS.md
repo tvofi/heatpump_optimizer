@@ -168,6 +168,12 @@ orchestrator's.
   cost/benefit that is carried to the start of next round". (The local in-round
   fix and the round-end triage are `orchestrator.md` section 5's and
   `proposal-triage.md`'s.)
+- 2026-12-23: "from now on, round 12 has an instrument freeze. All non production
+  code changes that is already in the plan stays, but any new ones not in the
+  plan is fixed with a local overlay and a round end proposal is filed." Reading:
+  in round 12, instrument changes already in the plan proceed; a new instrument
+  change not in the plan is made as a local overlay, and a round-end proposal is
+  filed for it.
 - 2026-11-01: "On any deadlock, you fix it by hand while waiting on the
   permanent fix." 2026-11-13: "For the relay, this repos shape is fix it
   locally, file permanent fix as a proposal".
@@ -343,6 +349,11 @@ orchestrator's.
 
 ## Seats and models
 
+- 2026-12-23: "to keep your context from compacting to often, you might offload
+  handling the merges to a standing merge seat and dispatches to a dispatch seat
+  (only if needed and helpful)." Reading: the owner suggests, optionally, a
+  standing merge seat for merges and a dispatch seat for dispatches, to limit
+  context compaction; it is not a requirement.
 - 2026-09-17: "the orchestrator should route to sonnet and haiku models where
   reasonable"; 2026-09-24: "only start your opus 5.5 fixers with medium effort".
 - 2026-11-15: "From now on, reserve fable for the most complex, architectural
