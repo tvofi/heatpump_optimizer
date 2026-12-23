@@ -3401,6 +3401,20 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     commanded: str | None = None  # the return time while the owner's command holds away
     while t < end:
         dt_util.freeze(t)
+        while away_events and _ts(away_events[0][0]) <= t:
+            # The owner's command, as the away switch and return-time entity give it.
+            _when, active, returns = away_events.pop(0)
+            commanded = returns if active else None
+            asyncio.run(coord.async_set_away(active=active, return_time=returns, refresh=False)
+                        if active else coord.async_set_away(active=False, refresh=False))
+        while reloads and _ts(reloads[0]) <= t:
+            # The integration reloaded in process (an options save): the unload
+            # hands the last publish to the new entry, which publishes it first.
+            reloads.pop(0)
+            coord, entities = set_up(skip_first_solve=True, reload_handover=coord.data)
+            # Setup's first refresh publishes without solving; the cycle's own
+            # update below is the background solve setup schedules after it.
+            coord.data = asyncio.run(coord._async_update_data())
         readings: list[float] = []
         for entity_id in fixture["inputs"]:
             row = rec.at(entity_id, t)
@@ -3418,20 +3432,6 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         for series in inp_series.values():
             if len(series) < cycles + 1:
                 series.append(None)
-        while away_events and _ts(away_events[0][0]) <= t:
-            # The owner's command, as the away switch and return-time entity give it.
-            _when, active, returns = away_events.pop(0)
-            commanded = returns if active else None
-            asyncio.run(coord.async_set_away(active=active, return_time=returns, refresh=False)
-                        if active else coord.async_set_away(active=False, refresh=False))
-        while reloads and _ts(reloads[0]) <= t:
-            # The integration reloaded in process (an options save): the unload
-            # hands the last publish to the new entry, which publishes it first.
-            reloads.pop(0)
-            coord, entities = set_up(skip_first_solve=True, reload_handover=coord.data)
-            # Setup's first refresh publishes without solving; the cycle's own
-            # update below is the background solve setup schedules after it.
-            coord.data = asyncio.run(coord._async_update_data())
         while cold_restarts and _ts(cold_restarts[0]) <= t:
             # A cold restart (no unload handover): setup's first refresh reads
             # inputs and publishes the not-run payload; the cycle's own update
