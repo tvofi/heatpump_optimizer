@@ -2556,7 +2556,7 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     return 1.0 - params.cop_partload_derate * x
 
 
-def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any = None) -> Any:
+def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any = None, beside_kw: Any = 0.0) -> Any:
     """Heat per unit of COP at ``electrical_power`` kW: the draw itself while
     the derate is 0, else the draw times its part-load factor.
 
@@ -2568,10 +2568,11 @@ def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any =
     so a schedule's rows and a scalar step get the same IEEE product.
 
     ``cop`` floors it as :func:`delivered_heat_kw` is floored: the draw's heat
-    is never under the draw itself where the COP is 1 or more (#4651)."""
+    is never under the draw itself where the COP is 1 or more (#4651).
+    ``beside_kw`` is the other leg's draw in the same step (#4656)."""
     if not params.cop_partload_derate:
         return electrical_power
-    factor = partload_factor(params, electrical_power)
+    factor = partload_factor(params, electrical_power + beside_kw)
     return electrical_power * (factor if cop is None else cop_law.derated_cop(cop, factor) / cop)
 
 
@@ -2588,7 +2589,7 @@ def pump_heat_now_kw(
     return float(delivered_heat_kw(model.params, cop, power_kw))
 
 
-def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hours: float = 1.0, cop: Any = None) -> Any:
+def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hours: float = 1.0, cop: Any = None, beside_kw: float = 0.0) -> Any:
     """The inverse of :func:`heat_per_cop_kw`: the electrical kW whose heat per
     unit of COP is ``heat_per_cop`` -- ``heat / cop`` in, the draw out.
 
@@ -2605,13 +2606,13 @@ def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hour
     steady draw and returns the electrical kWh: the band scales with it, so a
     day's total converts without a division and multiplication that would
     leave the zero-derate answer an ulp off ``heat / cop``. ``cop`` floors the
-    law as the forward's does: the draw is never more than the heat itself."""
+    law as the forward's does: the draw is never more than the heat itself.
+    Beside another leg's ``beside_kw`` the band starts that much lower."""
     d = params.cop_partload_derate
     band = (params.max_electrical_power - params.min_electrical_power) * hours
     if not d or band <= 0.0:
         return heat_per_cop
-    p_min = params.min_electrical_power * hours
-    p_max = params.max_electrical_power * hours
+    p_min, p_max = ((edge - beside_kw) * hours for edge in (params.min_electrical_power, params.max_electrical_power))
     h = np.asarray(heat_per_cop, dtype=float)
     a = d / band
     b = 1.0 + a * p_min
@@ -2640,7 +2641,7 @@ def refill_power_kwh(
 
 
 def added_power_for_heat_per_cop_kw(
-    params: ThermalParameters, power_kw: Any, heat_per_cop: Any, cop: Any = None,
+    params: ThermalParameters, power_kw: Any, heat_per_cop: Any, cop: Any = None, beside_kw: float = 0.0,
 ) -> Any:
     """The draw to add to ``power_kw`` so its heat per unit of COP grows by
     ``heat_per_cop`` (negative: falls by it): a top-up, or a cut, of a step
@@ -2652,7 +2653,7 @@ def added_power_for_heat_per_cop_kw(
     if not params.cop_partload_derate:
         return heat_per_cop
     return power_for_heat_per_cop_kw(
-        params, heat_per_cop_kw(params, power_kw, cop) + heat_per_cop, cop=cop) - power_kw
+        params, heat_per_cop_kw(params, power_kw, cop, beside_kw) + heat_per_cop, 1.0, cop, beside_kw) - power_kw
 
 
 def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:

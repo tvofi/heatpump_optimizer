@@ -5398,12 +5398,10 @@ class HeatPumpOptimizer:
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
         schedule = np.asarray(result.power_schedule, dtype=float)
+        # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
+        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state,
-            power_schedule=schedule,
-            weather=weather,
-            dt_hours=dt,
-            valve_targets=valve_targets,
+            initial_state=initial_state, power_schedule=schedule, weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
             # The refusal check must simulate the same physics the
             # objective did — with #53's profile active, flat internal
             # gains would judge the caps on a trajectory the solve does
@@ -5425,7 +5423,7 @@ class HeatPumpOptimizer:
                 humidity=_step_humidity(humidity, int(i)),
             )
             allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
-                self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6), max(cop_i, 1e-6))
+                self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6), max(cop_i, 1e-6), float(dhw[i]))
             # Slightly under, or float noise re-trips the same step and burns
             # a repair round confirming it.
             new_cap = max(0.0, allowed) * 0.999

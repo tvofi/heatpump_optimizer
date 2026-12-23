@@ -6255,6 +6255,7 @@ from heatpump_optimizer import (  # noqa: E402
     button as _pl_btn,
     coordinator as _pl_coord,
     cop_law as _pl_cop,
+    dhw_charges as _pl_dc,
     dhw_planner as _pl_dp,
     entity as _pl_ent,
     optimizer as _pl_opt,
@@ -6596,6 +6597,13 @@ for _c in (0.9, 1.0, 1.05, 1.2, 3.0):
                     _iv2_bad.append(("added", _c, _base, _add, _sp))
         if _base and abs(float(_hm_tm.dhw_power_kw(_iv_p, 50.0, _hm_tm.dhw_heat_kw(_iv_p, _c, 50.0, _base) / _c, _c)) - _base) > 1e-9:
             _iv2_bad.append(("dhw_power", _c, _base))
+for _bs in (0.0, 0.5, 2.0, 4.0):  # beside another leg's draw, at the level of both
+    for _c in (1.05, 3.0):
+        for _x0, _x1 in ((0.3, 1.0), (1.0, 0.2), (2.5, 0.7)):
+            _g = lambda kw, _c=_c, _bs=_bs: float(_hm_tm.delivered_heat_kw(_iv_p, _c, kw, kw + _bs))
+            _got = _x0 + float(_hm_tm.added_power_for_heat_per_cop_kw(_iv_p, _x0, (_g(_x1) - _g(_x0)) / _c, _c, _bs))
+            if abs(_got - _x1) > 1e-9:
+                _iv2_bad.append(("beside", _bs, _c, _x0, _x1, _got))
 R.check("the hot-water and top-up inverses undo the floored forward law, with and without the outlet's taper",
         not _iv2_bad, repr(_iv2_bad[:4]))
 R.check(
@@ -6665,6 +6673,38 @@ for _tz_on in (False, True):
                 and (np.array_equal(_beside, _alone) if _d == 0.0 else _beside[1] < _alone[1])):
             _lv_bad.append((_tz_on, _d))
 R.check("the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit", not _lv_bad, repr(_lv_bad))
+# The buffer-cap repair replays and cuts at that level too: with hot water
+# beside it a step's space heat is smaller, so the tank refuses less.
+_bc_p = replace(_hm_tm.ThermalParameters.from_config({
+    "mixing_valve_mode": "manual", "mixing_valve_target": 21.0, "buffer_tank_volume": 100.0, "buffer_max_temperature": 50.0,
+    "heat_pump_max_power": 5.0, "heat_pump_min_power": 1.0}), cop_partload_derate=0.2)
+_bc_st = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, buffer_tank_temperature=46.0)
+_bc_caps = {}
+for _d, _dw in ((0.2, None), (0.2, 0.0), (0.2, 3.0), (0.0, None), (0.0, 3.0)):
+    _bc_o = _pl_opt.HeatPumpOptimizer(_hm_tm.ThermalModel(replace(_bc_p, cop_partload_derate=_d)), _pl_opt.OptimizationConfig())
+    _caps = np.full(2, 5.0)
+    _res = _NS_P6(power_schedule=[2.0, 2.0], **({} if _dw is None else {"dhw_power_schedule": [_dw, _dw]}))
+    _bc_o._tighten_buffer_caps(_hm_tm.WeatherSeries(outdoor_temps=np.full(2, 10.0)), _bc_st, _res, _caps, 0.25)
+    _bc_caps[_d, _dw] = _caps.tolist()
+R.check("the buffer-cap repair replays and cuts at space + hot water: a two-leg step keeps a higher cap, no derate reads neither",
+        _bc_caps[0.2, None] == _bc_caps[0.2, 0.0] and _bc_caps[0.2, 3.0][0] > _bc_caps[0.2, None][0]
+        and max(_bc_caps[0.2, None]) < 5.0 and np.allclose(_bc_caps[0.0, None], _bc_caps[0.0, 3.0], rtol=0, atol=1e-12), repr(_bc_caps))
+
+# dr2-2: the store program's fill to the ceiling, at derate 0.2 and at a COP
+# the floor binds on: the level it asks for lands the tank on the ceiling.
+_fc_bad = []
+for _d in (0.0, 0.2):
+    for _c in (1.05, 2.5):
+        _fc_p = replace(_iv_p, cop_partload_derate=_d)
+        _fc = SimpleNamespace(params=_fc_p, knots=np.array([30.0, 70.0]), cop=np.full((2, 1), _c), levels=[1.0, 5.0],
+                              ceilings=np.array([55.0]), draws=None, ctx=SimpleNamespace(dt=0.25, c_dhw=0.35, coast=lambda d, k, t: t))
+        _fc._rise = lambda k, t, lv, _fc=_fc: _pl_dc._StoreProgram._rise(_fc, k, t, lv)
+        for _t0 in (52.0, 53.5):
+            _lv, _ok = _pl_dc._StoreProgram._to_ceiling(_fc, 0, np.array([_t0]))
+            _end = _t0 + float(np.asarray(_fc._rise(0, np.array([_t0]), float(_lv[0]))).ravel()[0])
+            if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
+                _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
+R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
 _lv_ws = _pl_opt._with_buffer_exo(_lv_w, None, _lv_dw)
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
         _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_w, None) is _lv_w)
@@ -6702,13 +6742,14 @@ for _tz_on in (False, True):
                                 _sw_over.append((_tz_on, _valve, _dhw, _flow, _name, _bound, float(np.max(_sign * _run[_k]))))
 R.check("4769 sweep: no modelled store passes its own ceiling at full power or its floor at the tap, over every plant shape",
         not _sw_over and _sw_cells == 144, repr((_sw_cells, _sw_over[:6])))
-_sw_wm = _hm_tm.ThermalModel(replace(_cl_p_big, two_zone_enabled=True))
+_sw_wm = _hm_tm.ThermalModel(replace(_cl_p_big, two_zone_enabled=True, dhw_wood_coil_enabled=True))
 _sw_wood = _sw_wm.simulate_trajectory_with_dhw(
     _hm_tm.ThermalState(wood_tank_temperature=60.0), np.zeros(96), np.zeros(96),
     _hm_tm.WeatherSeries(outdoor_temps=np.zeros(96), external_heat_kw=np.r_[np.full(48, 40.0), np.zeros(48)]),
     dhw_draw_rates=np.r_[np.zeros(48), np.full(48, 60.0)])[6]
 _sw_cop, _sw_n = [], 0
-for _cfg in ({}, {"heat_pump_cop_map": "-7 2 7\n35 2.8 3.6 4.4\n55 1.9 2.4 2.9\n"}, {"heat_pump_supply_temp_entity": "sensor.s"}):
+for _cfg in ({}, {"heat_pump_cop_map": "-7 2 7\n35 2.8 3.6 4.4\n55 1.9 2.4 2.9\n"},
+             {"heat_pump_cop_map": "-7 2 7\n35 2.8 3.6 4.4\n55 9.1 2.4 2.9\n"}, {"heat_pump_supply_temp_entity": "sensor.s"}):
     _cm = _hm_tm.ThermalModel(_hm_tm.ThermalParameters.from_config(_cfg))
     for _o in np.arange(-25.0, 21.0, 5.0):
         for _kind, _temps in (("space", (None,)), ("buffer", (35.0, 45.0, 55.0, 65.0)), ("dhw", (35.0, 45.0, 55.0, 65.0))):
@@ -6719,8 +6760,8 @@ for _cfg in ({}, {"heat_pump_cop_map": "-7 2 7\n35 2.8 3.6 4.4\n55 1.9 2.4 2.9\n
                 if not 0.0 < float(_c) <= _pl_cop.carnot_cop(_supply, _o):
                     _sw_cop.append((_cfg, _o, _kind, _t, float(_c), _pl_cop.carnot_cop(_supply, _o)))
 R.check("4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and every COP reader at or under Carnot over -25..20 C",
-        float(np.max(_sw_wood)) == 95.0 and float(np.min(_sw_wood)) >= _cl_p_big.dhw_inlet_reference - 1e-9
-        and not _sw_cop and _sw_n == 270,
+        _sw_wm.params.dhw_coil_active and float(np.max(_sw_wood)) == 95.0 and float(np.min(_sw_wood)) >= _cl_p_big.dhw_inlet_reference - 1e-9
+        and not _sw_cop and _sw_n == 360,
         repr((float(np.max(_sw_wood)), float(np.min(_sw_wood)), _sw_n, _sw_cop[:5])))
 
 # #4549 (D14-k1-5): one owner per whole-body copy.
