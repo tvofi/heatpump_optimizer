@@ -1,0 +1,8 @@
+R1 4bf3d7d17240 2026-09-01 v6.2.0: stamp the batched-gradient release on main: False cited in round dir: 0
+R2 c398fc84eec2 2026-09-02 Record the card markup gate's closure, and assign versions only at the stamp (# on main: False cited in round dir: 0
+R3 ae36eff19d8e 2026-09-10 ci: a required context that reports skipped guarantees nothing, so main's recor on main: False cited in round dir: 106
+R4 7dd68dd327fe 2026-09-12 policy: D12 generalization, a thirteenth audit dimension on main: True cited in round dir: 85
+R5 1cc89e020fff 2026-09-20 Merge pull request #1289 from tvofi/fix/gc-class-c on main: True cited in round dir: 23
+R6 e336cc2c5308 2026-09-22 v6.6.9: stamp the round-5 audit fix wave completes on main: True cited in round dir: 38
+R7 f9d6f78243fa 2026-09-23 Merge pull request #1446 from tvofi/record/delivery-rows-1444-1445 on main: True cited in round dir: 27
+R8 cdf82daabcfe 2026-09-23 Merge pull request #1489 from tvofi/fix/r7-coordinator on main: True cited in round dir: 173

@@ -1,0 +1,3 @@
+## #4893 + #4888
+python3 -I tools/audit/fold_ledger.py check rc=1 :: UNRECORDED-BARRIER: N-unbounded-retention has an rca in dev/audit/rca and no barrier or barrier_refusal, while tests/harness_headers.py name it| :: fold_ledger: 1 violation(s)
+python3 -I tools/audit/fold_ledger.py --self-test rc=0 :: ok   a class whose rca is in the tree, with a null barrier while a tests/ arm names it, is UNRECORDED-BARRIER|ok   RCA-SHAPE null control: lettered process_state, countermeasure and matching doc pass|ok   RCA-SHAPE refuses blank process_state|ok   RCA-SHAPE refuses unlettered process_state|ok   RCA-SHAPE refuses see-doc process_state|ok   RCA-SHAPE refuses range (a)-(d) process_state| :: ok   check: a rules entry that is no file at the root is MISSING-PATH
