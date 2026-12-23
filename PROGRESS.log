@@ -4,3 +4,4 @@
 1798037447 CKPT measurements done; entities.py and archscore running snapshot ca9044a1f376
 1798037548 HB alive
 1798038152 HB alive
+1798038328 CKPT entities.py: 1 failure at head, comparing base snapshot 24fabcbaecf1
