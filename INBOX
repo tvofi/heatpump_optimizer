@@ -1,0 +1,1 @@
+1 1798061387 NOTE Finding by the PR's own fixer, to rule on: session-start.sh --self-test installs the pre-push hook into the clone it runs from (it wrote .git/hooks/pre-push of a shared clone), and that hook judges nothing in a checkout without content_guard.py: it prints 'nothing was judged' and lets the push through. Decide whether each half blocks.
