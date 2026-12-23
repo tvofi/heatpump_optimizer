@@ -141,6 +141,12 @@ def derated_cop(cop: Any, factor: Any) -> Any:
     return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)[()]
 
 
+def derated_factor(cop: Any, factor: Any) -> Any:
+    """:func:`derated_cop` per unit of ``cop``: ``factor`` itself, bit for
+    bit, wherever the resistive bound does not bind."""
+    return np.where(np.asarray(cop) >= 1.0, np.maximum(factor, 1.0 / cop), factor)[()]
+
+
 def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[float]]) -> str | None:
     """The first rule a rectangular grid breaks, as its error key, or ``None``."""
     if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX for axis in (outdoor, supply)):

@@ -2573,7 +2573,7 @@ def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any =
     if not params.cop_partload_derate:
         return electrical_power
     factor = partload_factor(params, electrical_power + beside_kw)
-    return electrical_power * (factor if cop is None else cop_law.derated_cop(cop, factor) / cop)
+    return electrical_power * (factor if cop is None else cop_law.derated_factor(cop, factor))
 
 
 def pump_heat_now_kw(

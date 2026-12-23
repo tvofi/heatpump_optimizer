@@ -6480,6 +6480,7 @@ R.check(
     and _hm_tm.delivered_heat_kw(_pf_p0, 1.05, 5.0) == 1.05 * 5.0
     and _pl_cop.derated_cop(0.5, 0.8) == 0.4
     and _pl_cop.derated_cop(1.0, 0.8) == 1.0
+    and _pl_cop.derated_factor(np.array([0.5, 1.0, 1.05, 3.0]), 0.8).tolist() == [0.8, 1.0, 1.0 / 1.05, 0.8]
     and _pl_cop.derated_cop(np.array([0.5, 1.0, 1.05, 3.0]), 0.8).tolist() == [0.4, 1.0, 1.0, 3.0 * 0.8]
     and _pl_cop._grid_refusal([-7.0, 2.0], [35.0, 55.0], [[_pl_cop.carnot_cop(35.0, -7.0), 4.0], [3.0, 3.5]]) is None
     and _hpr.space_heat_cops(_NS_P6(space_cop=[3.0, 3.0], power_schedule=[1.4, 1.4], dhw_power_schedule=[3.0]), _pf_p,

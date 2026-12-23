@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import logging
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Callable, Sequence, cast
 
@@ -379,7 +379,7 @@ class HousePlant:
     slab_transfer: float | None = None
     #: The parameters whose band and derate set what a draw delivers (#4706);
     #: ``None`` (a caller with no pump model): the bare product.
-    pump: ThermalParameters | None = None
+    pump: ThermalParameters | None = field(default=None, compare=False)
 
     def delivered_heat(self, cop: float, power_kw: float) -> float:
         """The heat, kW, ``power_kw`` delivers at ``cop`` (``delivered_heat_kw``)."""
