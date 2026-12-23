@@ -1,0 +1,86 @@
+=== agy_cloud_admin_merge.py --self-test ===
+  ok   require_state_dir refuses fail-closed when unset
+  ok   resolve_repo_dir refuses fail-closed with no repo source
+  ok   require_state_dir returns explicit path
+  ok   legacy receipt helpers deleted (dr-9)
+  ok   refuse --head not 40-hex without disabling the ruleset or merging
+  ok   refuse gh pr view failure without disabling the ruleset or merging
+  ok   refuse PR not OPEN without disabling the ruleset or merging
+  ok   refuse live head differs from --head without disabling the ruleset or merging
+  ok   refuse DIRTY merge state without disabling the ruleset or merging
+  ok   refuse missing verdict ref without disabling the ruleset or merging
+  ok   refuse unfetchable verdict ref without disabling the ruleset or merging
+  ok   refuse unreadable VERDICT.md without disabling the ruleset or merging
+  ok   refuse verdict carry failure without disabling the ruleset or merging
+  ok   refuse verdict (blocked quoting merge on line 2) without disabling the ruleset or merging
+  ok   refuse verdict (Merge review: blocked) without disabling the ruleset or merging
+  ok   refuse verdict (Merge review: approve) without disabling the ruleset or merging
+  ok   refuse verdict (Fix review: blocked single-line) without disabling the ruleset or merging
+  ok   refuse verdict (leading blank line before merge) without disabling the ruleset or merging
+  ok   refuse verdict (trailing token after 40-hex head) without disabling the ruleset or merging
+  ok   refuse ref-only verdict with no App comment without disabling the ruleset or merging
+  ok   refuse impostor login with wrong user id without disabling the ruleset or merging
+  ok   refuse impostor login with User type without disabling the ruleset or merging
+  ok   refuse App verdict is for a different head without disabling the ruleset or merging
+  ok   refuse App's newer verdict blocks the merge without disabling the ruleset or merging
+  ok   refuse unreadable comments without disabling the ruleset or merging
+  ok   comments read off the named repository's pull request
+  ok   refuse unreadable approver allowlist without disabling the ruleset or merging
+  ok   refuse unreadable classify JSON without disabling the ruleset or merging
+  ok   refuse unexpected classify schema without disabling the ruleset or merging
+  ok   refuse classify (missing/pending) without disabling the ruleset or merging
+  ok   refuse classify (invalid/unsigned/P843/P844) without disabling the ruleset or merging
+  ok   refuse classify (github-only refuses unnecessary toggle) without disabling the ruleset or merging
+  ok   refuse classify (both refuses unnecessary toggle) without disabling the ruleset or merging
+  ok   refuse no approving review at all without disabling the ruleset or merging
+  ok   refuse approval only at an older commit without disabling the ruleset or merging
+  ok   refuse a reviewer's latest review requests changes without disabling the ruleset or merging
+  ok   refuse approval superseded by the same reviewer's change request without disabling the ruleset or merging
+  ok   refuse unreadable reviews without disabling the ruleset or merging
+  ok   refuse code-owned path without the owner's approval at the head without disabling the ruleset or merging
+  ok   refuse code-owned rename source without the owner's approval without disabling the ruleset or merging
+  ok   refuse code-owned path with the owner's approval only at an older commit without disabling the ruleset or merging
+  ok   refuse code-owned path approved by an impostor login without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association NONE) without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association FIRST_TIME_CONTRIBUTOR) without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association CONTRIBUTOR) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (login) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (id) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (type) without disabling the ruleset or merging
+  ok   refuse approval with no user (a deleted account) without disabling the ruleset or merging
+  ok   refuse an outsider's change request (stricter than GitHub, by choice) without disabling the ruleset or merging
+  ok   refuse unfetchable main without disabling the ruleset or merging
+  ok   refuse unreadable PR files without disabling the ruleset or merging
+  ok   refuse PR files at GitHub's 3000 cap without disabling the ruleset or merging
+  ok   refuse unreadable CODEOWNERS without disabling the ruleset or merging
+  ok   refuse CODEOWNERS pattern the reader cannot judge without disabling the ruleset or merging
+  ok   refuse preflight rejection without disabling the ruleset or merging
+  ok   refuse ruleset read failure without disabling the ruleset or merging
+  ok   refuse ruleset disable failure without disabling the ruleset or merging
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   happy path returns (later human blocked comment ignored)
+  ok   routes exclusively through classify --stage merge --ciproxy-lane --json
+  ok   summary carries ci_source/receipt_ref/receipt_head/carried_from without legacy keys (dr-9)
+  ok   happy path toggles disabled then active
+  ok   happy path merges once
+  ok   happy path logs MERGED to seat-ledger with receipt_ref
+  ok   main is fetched into origin/main before any reader of origin/main
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   code-owned path with the owner's approval at the head merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   an owner-less CODEOWNERS line needs no owner approval
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   a later COMMENTED review leaves an approval standing
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   the summary names counted approvals only
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   multi-page reviews read past page 1
+  ok   merge failure still restores ruleset active
+agy_cloud_admin_merge self-test: 71 checks, 0 failed
+rc=0

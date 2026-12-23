@@ -1,0 +1,22 @@
+GREEN    unmutated fails=0 
+KILLED   owner approval always fails=29 FAIL refuse no approving review at all without disabling the ruleset or merging (out=None puts=['disabled', 'active'] me
+KILLED   reported predicate restored fails=16 FAIL refuse an agent's owner-account approval under an expired mandate, in force when the review was given without disab
+KILLED   judged by the gate's raise reading fails=3 FAIL refuse an agent's owner-account approval under an expired mandate, in force when the review was given without disab
+KILLED   policy scope never asked fails=1 FAIL refuse an agent's owner-account approval under a code-owned mandate where a policy path changes without disabling t
+KILLED   policy scope always asked fails=1 FAIL null control: an approval under a code-owned mandate on a code-owned path that is not policy merges agy_cloud_admin
+KILLED   agent and owner one reviewer fails=2 FAIL refuse a mandated approval over the owner's CHANGES_REQUESTED (code-owned path) without disabling the ruleset or me
+KILLED   owner's review does not clear the agent's fails=1 FAIL null control: the owner's own approval after an agent's change request merges agy_cloud_admin_merge: REFUSE PR #427
+SURVIVED any review clears the agent's fails=0 
+SURVIVED agent text read on any account fails=0 
+KILLED   owned path needs no owner fails=14 FAIL refuse code-owned path without the owner's approval at the head without disabling the ruleset or merging (out=None 
+KILLED   nobody needed off owned paths fails=10 FAIL refuse no approving review at all without disabling the ruleset or merging (out=None puts=['disabled', 'active'] me
+KILLED   App at any head fails=1 FAIL refuse approval only at an older commit without disabling the ruleset or merging (out=None puts=['disabled', 'activ
+KILLED   unreadable mandate read as none fails=1 FAIL refuse an agent's owner-account approval under an unreadable mandate without disabling the ruleset or merging (out=
+KILLED   one record issue only fails=3 FAIL refuse an agent's owner-account approval under a revoked mandate without disabling the ruleset or merging (out=None
+KILLED   thread since dropped fails=1 FAIL both record issues' threads are read since the mandate was written ['gh pr view 4271 --repo tvofi/heatpump_optimize
+KILLED   query separator fails=1 FAIL both record issues' threads are read since the mandate was written ['gh pr view 4271 --repo tvofi/heatpump_optimize
+KILLED   rename source dropped fails=1 FAIL refuse code-owned rename source without the owner's approval without disabling the ruleset or merging (out=None put
+
+real	0m15.250s
+user	0m8.354s
+sys	0m8.881s

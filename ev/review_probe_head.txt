@@ -1,0 +1,12 @@
+null_owner_plain: admin_merge=ADMITTED raise_gate=ADMITTED | tvofi approved this head aaaaaaaaaaaa
+null_mandate_all: admin_merge=ADMITTED raise_gate=ADMITTED | an agent approved this head aaaaaaaaaaaa under tvofi's account, declared as an agent's, under mandate 9000001 (scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z)
+expired: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+scope_code_owned: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+scope_budget_raise: admin_merge=REFUSED raise_gate=ADMITTED | an agent approved this head aaaaaaaaaaaa under tvofi's account, declared as an agent's, under mandate 9000004 (scope budget-raise, from 2026-12-16T06:14Z until 2027-01-15
+revoked: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+agent_posted_grant: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+no_such_mandate: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+agent_no_citation: admin_merge=REFUSED raise_gate=REFUSED | no decisive review by tvofi (id 70032254) on this pull request; 1 under that account declare an agent gave them, and an agent-driven approval is the owner's only under a 
+head_moved_after_approval: admin_merge=REFUSED raise_gate=REFUSED | tvofi's approval is on eeeeeeeeeeee, not this head aaaaaaaaaaaa: an approval covers only the commit it was given on
+owner_head_moved: admin_merge=REFUSED raise_gate=REFUSED | tvofi's approval is on eeeeeeeeeeee, not this head aaaaaaaaaaaa: an approval covers only the commit it was given on
+owner_changes_then_mandated: admin_merge=REFUSED raise_gate=REFUSED | tvofi's own latest decisive review is CHANGES_REQUESTED, and a mandated approval does not override it

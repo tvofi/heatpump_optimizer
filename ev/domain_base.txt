@@ -1,0 +1,9 @@
+RESULT corpus=10500
+RESULT admitted_uncounted=0
+RESULT refused_counted=0
+RESULT mandate_corpus=5400
+RESULT mandate_admitted_unowed=3296
+RESULT mandate_refused_owed=0
+RESULT stale_main=REFUSED
+RESULT current_main=REFUSED
+RESULT unowned_path=ADMITTED

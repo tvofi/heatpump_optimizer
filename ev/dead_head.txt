@@ -1,0 +1,4 @@
+RESULT refusal_lines=33
+RESULT dead=0
+RESULT live=33
+rc=0

@@ -1,0 +1,2 @@
+cases 5908 {'unowed': 0, 'overrefused': 37}
+overrefused [(('app_no', 'app_ok'), 'docs/x.md'), (('own_ok', 'app_no', 'app_ok'), 'CLAUDE.md'), (('own_ok', 'app_no', 'app_ok'), 'docs/x.md'), (('own_old', 'app_no', 'app_ok'), 'docs/x.md'), (('own_dis', 'app_no', 'app_ok'), 'docs/x.md'), (('own_cmt', 'app_no', 'app_ok'), 'docs/x.md')]

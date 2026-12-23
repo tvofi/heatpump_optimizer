@@ -1,0 +1,10 @@
+entities:   ok   null control (copy, the resolution rule): a same-text def is a copy when the global it reads is imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, copied beside it or bound nowhere; it is the script's own when that global is bound differently, by an assignment under another name included, or the def's text differs
+entities: rc=124
+doc_claims: ALL 478 checks PASSED
+doc_claims: rc=0
+harness_headers: ALL 112 HARNESS HEADER CHECKS PASSED
+harness_headers: rc=0
+class_ratchet: RESULT classes=18 controls_run=15 void=2 failed=0
+class_ratchet: rc=0
+structure: STRUCTURE RATCHET PASSED
+structure: rc=0

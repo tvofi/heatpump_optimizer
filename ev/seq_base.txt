@@ -1,0 +1,3 @@
+cases 5908 {'unowed': 352, 'overrefused': 80}
+unowed [(('ag_exp',), 'CLAUDE.md'), (('ag_exp',), 'docs/x.md'), (('own_old', 'ag_exp'), 'CLAUDE.md'), (('own_old', 'ag_exp'), 'docs/x.md'), (('own_no', 'ag_live'), 'CLAUDE.md'), (('own_no', 'ag_live'), 'docs/x.md')]
+overrefused [(('own_ok', 'ag_dis'), 'CLAUDE.md'), (('own_ok', 'ag_dis'), 'docs/x.md'), (('ag_live', 'ag_dis'), 'CLAUDE.md'), (('ag_live', 'ag_dis'), 'docs/x.md'), (('own_ok', 'own_ok', 'ag_dis'), 'CLAUDE.md'), (('own_ok', 'own_ok', 'ag_dis'), 'docs/x.md')]
