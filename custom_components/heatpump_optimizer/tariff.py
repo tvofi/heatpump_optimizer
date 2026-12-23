@@ -1047,7 +1047,7 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     exact = peak if k == 1 else float(np.sum(s[-k:]))
     if s.size <= k:
         return exact
-    w = _tie_blend(peak - float(s[-k - 1]))
+    w: float = _tie_blend(peak - float(s[-k - 1]))
     if w:
         return (1.0 - w) * exact + w * _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
     return exact
