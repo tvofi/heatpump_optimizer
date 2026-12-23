@@ -1,0 +1,2 @@
+runs 240 closures jobs 97 success>=20min 50 max [98.95] median 49.95 >=90 7
+longest non-success [(100.3, 'cancelled', 158149333572), (100.3, 'cancelled', 158032917957), (68.5, 'cancelled', 158078135940), (66.8, 'failure', 157146494306), (65.0, 'failure', 156350502201), (65.0, 'failure', 156314535270), (65.0, 'failure', 156263679804), (63.9, 'cancelled', 157111052147), (56.9, 'failure', 158117851131), (52.0, 'cancelled', 157162602201), (46.9, 'cancelled', 157118370391), (46.2, 'cancelled', 158129290716)]
