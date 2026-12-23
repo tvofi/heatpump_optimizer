@@ -1,0 +1,170 @@
+head 4be447b997eb4ed15da2a274957a7c49b31ef61d
+== control: GREEN
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT GREEN
+
+ok   run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff 
+RESULT GREEN
+
+== a_always_skip: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (False, True), ('pull_request', 'auto', 'budgets'): (False, True), ('pull_request', 'auto', 'rename'): (False, True), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_drop_budgets: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (False, True), ('pull_request', 'auto', 'rename'): (False, True), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_drop_stress: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (False, True), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (True, False), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_drop_no_renames: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (False, True), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_two_dot: SURVIVED
+ok   run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff 
+RESULT GREEN
+
+== a_always_run: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (True, False), ('pull_request', 'auto', 'stress'): (False, True), ('pull_request', 'auto', 'budgets'): (False, True), ('pull_request', 'auto', 'rename'): (False, True), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_fail_open: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (True, False), ('pull_request', 'auto', 'bad_base'): (False, True), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_ignore_full: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (True, False), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (False, True), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== a_default_base_only: KILLED
+FAIL run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff {('pull_request', 'auto', 'readme'): (True, False), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (True, False), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+RESULT KILLED
+
+== b_floor_zero: KILLED
+
+=== Stress and economics ===
+FAIL an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 0.2 MiB=[], 0.99 MiB=[], 1.0 MiB=['tests/stress_budgets.json: planted/floor rss_attrib_mb=0.0 is at or below 0'], committed=[]
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT KILLED
+
+== b_floor_0_5: KILLED
+
+=== Stress and economics ===
+FAIL an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 0.2 MiB=['tests/stress_budgets.json: planted/low rss_attrib_mb=0.2 is below 0.5 MiB (sits in import-floor noise, P807)'], 0.99 MiB=[], 1.0 MiB=[], committed=[]
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT KILLED
+
+== b_floor_le: KILLED
+
+=== Stress and economics ===
+stress budget table REFUSED -- a recorded cost that cannot be compared:
+  - tests/stress_budgets.json: summer/1z/space rss_attrib_mb=1.0 is below 1.0 MiB (sits in import-floor noise, P807)
+  - tests/stress_budgets.json: summer/1z/space/valve rss_attrib_mb=1.0 is below 1.0 MiB (sits in import-floor noise, P807)
+  - tests/stress_budgets.json: summer_negative/1z/space rss_attrib_mb=1.0 is below 1.0 MiB (sits in import-floor noise, P807)
+  - tests/stress_budgets.json: winter_mild/2z/space rss_attrib_mb=1.0 is below 1.0 MiB (sits in import-floor noise, P807)
+Restore the recorded value, or re-record with `stress.py --record-budgets`.
+
+== b_wrong_field: KILLED
+
+=== Stress and economics ===
+FAIL an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 0.2 MiB=[], 0.99 MiB=[], 1.0 MiB=[], committed=[]
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT KILLED
+
+== b_budget_row_lowered: KILLED
+
+=== Stress and economics ===
+stress budget table REFUSED -- a recorded cost that cannot be compared:
+  - tests/stress_budgets.json: summer/1z/space/valve rss_attrib_mb=0.4 is below 1.0 MiB (sits in import-floor noise, P807)
+Restore the recorded value, or re-record with `stress.py --record-budgets`.
+
+== c_factor_1_10: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=True 4349=True slow=True fb_ok=True fb_over=False
+BLIND ['the same-host sweep CPU factor is 1.10x: it cannot see a 1.10x solver slowdown (P845)']
+statements 12
+RESULT KILLED
+
+== c_factor_1_00: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=False 4349=False slow=False fb_ok=True fb_over=False
+statements 12
+RESULT KILLED
+
+== c_always_fallback: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=False 4349=False slow=True fb_ok=True fb_over=False
+statements 12
+RESULT KILLED
+
+== c_same_host_always_ok: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=True 4349=True slow=True fb_ok=True fb_over=False
+statements 12
+RESULT KILLED
+
+== c_inverted_ratio: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=True 4349=True slow=True fb_ok=True fb_over=False
+statements 12
+RESULT KILLED
+
+== c_fallback_always_ok: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  4301=True 4349=True slow=False fb_ok=True fb_over=True
+statements 12
+RESULT KILLED
+
+== c_drop_finite_base: SURVIVED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT GREEN
+
+== c_drop_positive_got: SURVIVED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT GREEN
+
+== c_drop_blind_guard: SURVIVED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 11
+RESULT GREEN
+
+== c_call_site_disconnected: SURVIVED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes #4301 and #4349, fails a 10% slowdown, and falls back to  
+statements 12
+RESULT GREEN
+
