@@ -17,3 +17,4 @@
 1798006983 CKPT stress pair green at main and head; entities still running snapshot cad5d1811f5f
 1798007527 HB alive
 1798008131 HB alive
+1798008706 DONE handed off a2db9d6fc7; part 1 befefe616a (handoff-wip/r12-seam-structure-counters-r2-p1) must merge first or policy-docs stays red
