@@ -4,24 +4,27 @@
 Metric: share of merges with a check-run name whose latest run concluded `failure`, at the merge
 commit and at the pull-request head, before and after cfr_exclusions.json's names are dropped.
 Count key: the check-run `name` the API delivers and its `conclusion`; never a job id assumed.
-Run:      PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --cache <dir>
-          (<dir> filled by fetch_window.py). --list prints the step's universe, one cell a line.
+Run:      PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py
+          (reads window.json.xz beside it; --cache <dir> reads a fetch_window.py directory). --list prints the step's universe, one cell a line.
 Expected: exact at baseline 3b7bae2f98 (closed window); see REPORT.md. Machine: any.
 
 Instrumented: dev/audit/rounds/round4/D11/dora_keys.py latest_by_name, load_exclusions,
 cfr_keyings, cfr_by_name (called, never copied).
 Perturbations: --exclude NAME adds NAME to the loaded exclusion map: the rate of merges failing
 only through listed names falls by exactly that many; --bare strips the `<unit> / ` prefix from
-the delivered name before the call. Both are in memory.
+the delivered name before the call; --conclude delivers every cancelled `gate` run as `failure`, so
+gate_unconcluded_share falls and the merge-keyed rate rises; --drop-tip withholds the runs a schedule,
+a tag or a workflow_run attached to main's tip, so their count goes to zero. All are in memory.
 Failure by revert: a main commit body `This reverts commit <sha>` of the merge or of a commit the
 merge brought in, or a merged `Revert "..."` pull request titled after the merge's title.
 """
 import argparse, collections, datetime, re, statistics, subprocess
-from d13s3lib import R, Window, blocks, footer, load, loo, ROOT, BASE
+from d13s3lib import PACKED, R, Window, blocks, footer, load, loo, ROOT, BASE
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--cache", required=True); ap.add_argument("--exclude", action="append", default=[])
-ap.add_argument("--bare", action="store_true"); ap.add_argument("--list", action="store_true")
+ap.add_argument("--cache", default=PACKED); ap.add_argument("--exclude", action="append", default=[])
+ap.add_argument("--bare", action="store_true"); ap.add_argument("--conclude", action="store_true"); ap.add_argument("--drop-tip", action="store_true")
+ap.add_argument("--list", action="store_true")
 a = ap.parse_args()
 D = load("dev/audit/rounds/round4/D11/dora_keys.py", "dora_keys")
 W = Window(a.cache); N = len(W.prs)
@@ -29,6 +32,17 @@ git = lambda *x: subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text
 ts = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 nm = (lambda n: n.split(" / ", 1)[-1]) if a.bare else (lambda n: n)
 
+tip = {"sweep", "selftest-absorb", "record-autofix", "slow", "mutation-nightly", "check", "refresh",
+       "pages-build", "pages-deploy", "release", "Dependabot"}
+at_tip = lambda k: k in tip or k.startswith(("mutation-ledger", "nightly-ha ("))
+raw = W.runs
+def served(sha):
+    v = raw(sha)
+    if v is None: return None
+    if a.drop_tip: v = [r for r in v if not at_tip(r["name"])]
+    if a.conclude: v = [{**r, "conclusion": "failure"} if r["name"] == "gate" and r["conclusion"] == "cancelled" else r for r in v]
+    return v
+W.runs = served
 unread = []
 mf, hf, cells, concl = {}, {}, set(), {"merge": collections.Counter(), "head": collections.Counter()}
 for n, p in W.prs.items():
@@ -57,11 +71,9 @@ for s in concl: R(f"gate_conclusion_at_{s}", dict(concl[s]))
 c = concl["merge"]; done = c["failure"] + c["success"]
 R("gate_failure_rate_over_all_merges", round(c["failure"] / N, 3), "ratio")
 R("gate_failure_rate_over_concluded", round(c["failure"] / done, 3) if done else "n/a", "ratio")
+R("gate_unconcluded_share", round((N - done) / N, 3), "ratio")
 R("merges_whose_gate_never_concluded", N - done, "count")
 # failures by the workflow event class: a scheduled or workflow_run job lands on whatever main's tip is
-tip = {"sweep", "selftest-absorb", "record-autofix", "slow", "mutation-nightly", "check", "refresh",
-       "pages-build", "pages-deploy", "release", "Dependabot"}
-at_tip = lambda k: k in tip or k.startswith(("mutation-ledger", "nightly-ha ("))
 R("merges_failed_only_by_tip_attached_jobs", sum(1 for v in mf.values() if v and all(at_tip(k) for k in v)), "count")
 R("cfr_merge_keyed_without_tip_attached_jobs", round(sum(1 for v in mf.values() if any(not at_tip(k) for k in v)) / N, 3), "ratio")
 gm = {n: (D.latest_by_name(W.runs(p["merge_commit_sha"]) or []).get("gate") or {}).get("conclusion") for n, p in W.prs.items()}

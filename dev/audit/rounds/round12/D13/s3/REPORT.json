@@ -1,0 +1,372 @@
+{
+ "dimension": "D13",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D13/s3/REPORT.md",
+ "exposure": "dev/governance/dimensions/D13.md, dev/governance/roles/COMMON.md, dev/audit/README.md; GitHub API: pull requests, their commits and check runs for the 581 first-parent commits of the 28 days before the baseline; git history and tags up to the baseline; dev/governance/config/cfr_exclusions.json, whose notes quote earlier D13 measurements; twelve entries of dev/audit/config/bugclasses.json, which list earlier instances by id",
+ "coverage": [
+  {
+   "step": "D13.M4",
+   "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --list",
+   "universe": 166,
+   "examined": 166,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "dev/audit/rounds/round12/D13/s3/m4_dora.py, dev/audit/rounds/round12/D13/s3/m4_reach.py; 497 merges, 482 heads read. A cell is one check-run name at one surface, or one of the other keys."
+  },
+  {
+   "step": "D13.M5",
+   "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py --list",
+   "universe": 563,
+   "examined": 548,
+   "not_reached": [
+    "merge\t3887",
+    "merge\t3897",
+    "merge\t3906",
+    "merge\t4025",
+    "merge\t4040",
+    "merge\t4041",
+    "merge\t4091",
+    "merge\t4103",
+    "merge\t4188",
+    "merge\t4227",
+    "merge\t4253",
+    "merge\t4326",
+    "merge\t4350",
+    "merge\t4357",
+    "merge\t4785"
+   ],
+   "redispatched": [],
+   "evidence": "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py; 66 jobs and 497 merges, each at the final head the instrument reads"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D13.M5",
+   "what": "Seconds over every head of 327 merges: the account's shared API allowance ran out, so that figure rests on 170 merges. They skew to short pull requests, whose heads were likelier to be read in full."
+  },
+  {
+   "step": "D13.M4",
+   "what": "Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785"
+  },
+  {
+   "step": "D13.M5",
+   "what": "Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D13-s3-01",
+   "scope": "D13-s3",
+   "step": "D13.M4",
+   "title": "dora_keys.py reaches none of its default window's merges and prints a change-failure rate of 0.0",
+   "severity": "medium",
+   "claim": "With no window set, dora_keys.py matches 0 of its window's 128 merges and prints 0.0 for every change-failure rate, with no failure reported.",
+   "mechanism": "d11lib.merged_prs() stops after 12 pages of 100, newest created first; 2485 first-parent commits have landed after the window v6.6.0..e336cc2c53. cfr_keyings and cfr_by_name return 0.0 at n=0, so a window that was not read prints as one with no failures. If every merge of the window had failed the rate printed would still be 0.0.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_reach.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m4_reach.py",
+    "value": 0,
+    "unit": "merges reached",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/round4/D11/d11lib.py:merged_prs; dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings",
+   "perturbation": {
+    "change": "--after 500: only 500 first-parent commits behind the window",
+    "expected_direction": "up",
+    "observed_value": 128
+   },
+   "metric_definition": "merges of dora_keys' default window that merged_prs() returns, matched by mergeCommit oid",
+   "phenomenon_property": "A page cap that stops short of the window asked for, or a rate over zero merges, is reported as unread and never as a value.",
+   "seam_rule": "git grep -nE 'merged_prs\\(|for _ in range\\(|if n else 0' -- tools/audit/round4/D11 dev/audit/rounds/round4/D11",
+   "stop_rule_class": "bug",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "tools/audit/round4/D11/d11lib.py",
+    "dev/audit/rounds/round4/D11/dora_keys.py"
+   ],
+   "proposed_fix_scope": "Page until the listing passes the window start, and refuse or print n/a when the window matched no merge.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_reach.py",
+    "value": "581/581",
+    "note": "first-parent commits of the 28 days before the baseline that the same call returns"
+   }
+  },
+  {
+   "id": "D13-s3-02",
+   "scope": "D13-s3",
+   "step": "D13.M4",
+   "title": "302 of 497 merges have no gate verdict on main, and the rate counts them as passes",
+   "severity": "medium",
+   "claim": "At 302 of 497 merge commits the latest `gate` run is cancelled or absent, and cfr_keyings counts each as not failed on that name.",
+   "mechanism": "A later push cancels the run in progress, so the latest run concludes `cancelled`; dora_keys.main() keeps only `failure` and divides by every merge. `gate` fails at 0.103 of all merges and at 0.262 of the merges where it concluded. Conclusions at the merge commit: {\"failure\": 51, \"absent\": 13, \"success\": 144, \"cancelled\": 289}. The gate went red to green on main in 26 episodes, median 4.56 h, longest 38.78 h. The concluded merges are not a random sample, so the second rate is not an estimate for the rest.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "value": 0.608,
+    "unit": "share of merges",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "ratio",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:latest_by_name, cfr_keyings",
+   "perturbation": {
+    "change": "--conclude: every cancelled gate run is delivered as failure",
+    "expected_direction": "down",
+    "observed_value": 0.026
+   },
+   "metric_definition": "merges whose latest `gate` run at the merge commit concluded neither success nor failure, over all merges",
+   "phenomenon_property": "A check run that did not conclude is counted on its own row, never in the denominator as a pass.",
+   "seam_rule": "git grep -nE 'conclusion.*failure' -- tools/audit/round4/D11 dev/audit/rounds/round4/D11",
+   "stop_rule_class": "bug",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "dev/audit/rounds/round4/D11/dora_keys.py"
+   ],
+   "proposed_fix_scope": "Print the unconcluded count per check-run name beside each rate, and give the rate over concluded merges too.",
+   "leave_one_out": {
+    "cells": 7,
+    "min": 0.338,
+    "max": 0.901,
+    "drop_most_favourable": 0.559
+   }
+  },
+  {
+   "id": "D13-s3-03",
+   "scope": "D13-s3",
+   "step": "D13.M4",
+   "title": "The exclusion list's one entry clears no merge; an unlisted nightly reader is most of the head-keyed rate",
+   "severity": "medium",
+   "claim": "`record`, the only excluded name, clears 0 of 497 merges, while `tests / nightly-status` is the only red at 274 of the 382 pull-request heads that fail anything.",
+   "mechanism": "The list says `record` fails at every merge; it failed at none of the window's merges as the latest run, and its check run is now named `governance / record`, which the list's bare name does not match. tests/nightly_status.py reads the last nightly runs, not the pull request, so one red nightly marks every later head: 382 of 482 heads read fail something. The list's `_keying` note says nightly-status must not be added, on a round-6 rate of 7 in 67. Dropping it moves the head-keyed rate from 0.769 to 0.217.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "value": 0.769,
+    "unit": "share of merges",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "ratio",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:load_exclusions, cfr_keyings",
+   "perturbation": {
+    "change": "--exclude 'tests / nightly-status'",
+    "expected_direction": "down",
+    "observed_value": 0.217
+   },
+   "metric_definition": "merges with a check-run name failing at the pull-request head after the exclusion list is dropped, over all merges",
+   "phenomenon_property": "Each excluded name matches a delivered check-run name and clears a merge, and a check that reads a state outside the pull request is reported apart from the change's own failures.",
+   "seam_rule": "python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --list",
+   "stop_rule_class": "bug",
+   "class_guess": "N-vocabulary-drift",
+   "files": [
+    "dev/governance/config/cfr_exclusions.json",
+    "dev/audit/rounds/round4/D11/dora_keys.py",
+    "tests/nightly_status.py"
+   ],
+   "proposed_fix_scope": "Key the list on the delivered name, re-derive each entry's stated rate, and report checks of outside state on their own row; whether nightly-status joins the list is the owner's.",
+   "leave_one_out": {
+    "cells": 7,
+    "min": 0.507,
+    "max": 0.971,
+    "drop_most_favourable": 0.691
+   }
+  },
+  {
+   "id": "D13-s3-04",
+   "scope": "D13-s3",
+   "step": "D13.M4",
+   "title": "The merge-keyed rate charges merges for scheduled runs that landed on main's tip",
+   "severity": "low",
+   "claim": "24 of 497 merges count as failed only through runs of a schedule, a tag or a workflow_run, which attach to whatever commit is main's tip.",
+   "mechanism": "check_runs(sha) returns every run at the commit whatever started it, and latest_by_name does not separate them. Without those jobs the merge-keyed rate is 0.227, against 0.276.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "value": 24,
+    "unit": "merges",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:latest_by_name, cfr_keyings",
+   "perturbation": {
+    "change": "--drop-tip: runs of schedule, tag and workflow_run jobs are withheld",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "merges whose every failing check-run name at the merge commit belongs to a schedule, tag or workflow_run job",
+   "phenomenon_property": "A merge is charged only for runs its own push or pull request started.",
+   "seam_rule": "grep -lE '^  (schedule|workflow_run):' .github/workflows/*.yml",
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "files": [
+    "dev/audit/rounds/round4/D11/dora_keys.py"
+   ],
+   "proposed_fix_scope": "Take the merge's failures from runs whose event is push, and report the scheduled lanes per day.",
+   "leave_one_out": {
+    "cells": 7,
+    "min": 0.028,
+    "max": 0.07,
+    "drop_most_favourable": 0.045
+   }
+  },
+  {
+   "id": "D13-s3-05",
+   "scope": "D13-s3",
+   "step": "D13.M5",
+   "title": "governance_cost.py reads under a fifth of the CI seconds a merge spends",
+   "severity": "medium",
+   "claim": "governance_cost.py sees 10715 s of 58371 s a merge, a share of 0.184, over the 170 merges whose every listed head was read.",
+   "mechanism": "It sums one listing of the final head. That listing keeps the newest run per suite and name, so earlier attempts are missing: over 482 heads it holds 14606 s a merge against 37809 s with every attempt. Earlier heads and main's runs are never read. `sweep` is in GOV, but its 10540 runs all sit on main's commits and none at a pull-request head, so it adds nothing. Governance costs 9894 s a merge over all heads and 5349 s on main; the instrument reads 3179 s on the same merges.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "value": 0.184,
+    "unit": "share of CI seconds",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "ratio",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:main, dur, GOV; tools/audit/round4/D11/d11lib.py:check_runs",
+   "perturbation": {
+    "change": "--attempts all: check_runs serves every attempt (filter=all)",
+    "expected_direction": "up",
+    "observed_value": 0.492
+   },
+   "metric_definition": "seconds in the default listing of a merge's final head, over seconds at all its listed heads plus main's runs per merge",
+   "phenomenon_property": "A per-merge CI cost covers every run the merge caused: each attempt, each head, and the runs on main.",
+   "seam_rule": "git grep -n 'check-runs' -- tools/audit dev/audit/rounds/round4",
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "files": [
+    "tools/audit/round4/D11/governance_cost.py",
+    "tools/audit/round4/D11/d11lib.py"
+   ],
+   "proposed_fix_scope": "Ask for filter=all, walk the pull request's commits, and add main's runs as their own row.",
+   "leave_one_out": {
+    "cells": 7,
+    "min": 0.168,
+    "max": 0.214,
+    "drop_most_favourable": 0.187
+   }
+  },
+  {
+   "id": "D13-s3-06",
+   "scope": "D13-s3",
+   "step": "D13.M5",
+   "title": "The governance job set omits arch-score, so its seconds count as gate cost",
+   "severity": "low",
+   "claim": "GOV has no `arch-score`, a job that refuses an unexplained score rise; adding it moves governance's share from 0.23 to 0.249.",
+   "mechanism": "GOV is carried by hand from governance.yml, pr-contract.yml, budget-raise-gate.yml, gate-sweep.yml and `briefs`; arch-score.yml is in none of them. `nightly-status` and `ci-ratchet` in tests.yml are borderline: with all three the share is 0.25.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "value": 0.23,
+    "unit": "share of CI seconds",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
+    "cpu_or_wall": "ratio",
+    "contention_note": "API and git records; no host load enters the number",
+    "tolerance": "exact, the window is closed",
+    "load1": 0.6,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:GOV, main",
+   "perturbation": {
+    "change": "--add arch-score",
+    "expected_direction": "up",
+    "observed_value": 0.249
+   },
+   "metric_definition": "seconds of check runs whose job id is in GOV over all seconds, default listing of the final head",
+   "phenomenon_property": "Every job that checks the process and no product code is in the governance set.",
+   "seam_rule": "python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py --list",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tools/audit/round4/D11/governance_cost.py"
+   ],
+   "proposed_fix_scope": "Add arch-score to GOV and its file to the files the set is checked against."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Reverts add almost nothing to the failure rate",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+   "value": "1 merge reverted; merge-keyed rate 0.276 becomes 0.278"
+  },
+  {
+   "claim": "One more excluded name moves the rate by exactly the merges it alone fails",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --exclude gate",
+   "value": "gate alone fails 16 merges; rate 0.276 becomes 0.243"
+  },
+  {
+   "claim": "Stripping the unit prefix changes no rate at this window",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --bare",
+   "value": "merge-keyed 0.276, head-keyed 0.769"
+  },
+  {
+   "claim": "Releases and lead time compute from git and the pull records",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+   "value": "1.75 releases/day; merge to tag median 6.06 h, p90 20.62 h; open to merge median 10.46 h"
+  },
+  {
+   "claim": "The rebuilt default listing equals the API's",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+   "value": "0 mismatched of 8 heads"
+  },
+  {
+   "claim": "Every GOV member is a job some workflow defines",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+   "value": "GOV_not_derived=[]"
+  },
+  {
+   "claim": "Taking a job out of GOV lowers the share",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py --drop pr-contract",
+   "value": "0.23 becomes 0.22"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D13/s3/fetch_window.py",
+  "dev/audit/rounds/round12/D13/s3/d13s3lib.py",
+  "dev/audit/rounds/round12/D13/s3/m4_dora.py",
+  "dev/audit/rounds/round12/D13/s3/m4_reach.py",
+  "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+  "dev/audit/rounds/round12/D13/s3/window.json.xz"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": ".github/workflows/ci.yml",
+   "symbol": "gate",
+   "what": "At 74 of 482 merged heads the latest-started `gate` run begun before the merge had failed or been cancelled; whether the merge rule read another run is unmeasured."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": ".github/workflows/pr-contract.yml",
+   "symbol": "pr-contract",
+   "what": "The red `tests / nightly-status` stands at most merged heads; whether each one costs a written answer in the pull-request body is unmeasured."
+  }
+ ]
+}
