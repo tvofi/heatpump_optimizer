@@ -1,2 +1,3 @@
 1798031622 INIT r12-ciproxy-batch-t3a2-d2
 1798031635 HB alive
+1798031661 CKPT part d run.sh shard 4/4 started on BATCH tree snapshot 5038159410a5
