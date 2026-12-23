@@ -16,3 +16,4 @@
 1798042766 HB waiting on the full live calibration
 1798043029 CKPT full live arch_score 435/435 snapshot 91ed0af2c190
 1798043120 HB alive
+1798043399 DONE returned: handoff/r12-fix-4862 cc061185f7ab, handoff-body/r12-fix-4862 e449bfd9b9b9
