@@ -1135,6 +1135,8 @@ def handoff(a) -> int:
         ["git", "merge-base", "--is-ancestor", sha, head], cwd=repo(), capture_output=True).returncode == 0
     hot, hot_adv = hot_reading(handoff_hot(touched, open_prs, boarded or set(), a.topic, anc), boarded)
     unlanded, roster_adv = landed_reading(landed_cites(body), *reversed(roster_carry_reader([a.topic], ref)))
+    # The one place the handoff runs the diff's class enumerators (`GATED_ARMS` keeps them out of
+    # body_push.sh's predictor call): four at a time, each held to ratchet.py's TIMEOUT_S.
     cr = class_ratchet_at(repo(), touched)
     refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base, cr["refusals"])
     cr_adv = [f"class-ratchet: {d}" for d in cr["drops"]]
