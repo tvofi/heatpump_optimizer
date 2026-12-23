@@ -10,3 +10,4 @@
 1798000492 CKPT NOTE 1 taken: main merged; solver work identical in 37/37 sweep cases; moving checks to seam scripts snapshot 795436a527ae
 1798000637 CKPT seam move done, freeze holds; gate and full features.py starting at 0e0d2a8fdf snapshot df7338156ceb
 1798000666 HB alive
+1798001000 CKPT breaks repeated on final tests; gate and full features.py running snapshot 2f0e975eaae4
