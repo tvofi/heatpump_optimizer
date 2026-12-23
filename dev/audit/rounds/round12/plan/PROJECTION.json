@@ -1,13 +1,13 @@
 {
  "a": {
-  "closure": "2027-01-04T15:15:00Z",
+  "closure": "2027-01-05T13:46:00Z",
   "critical_path_hours": 291.34,
-  "lead_time_p50_hours": 58.88,
-  "lead_time_p90_hours": 214.28,
-  "wall_hours": 303.25
+  "lead_time_p50_hours": 56.63,
+  "lead_time_p90_hours": 250.72,
+  "wall_hours": 325.77
  },
  "b": {
-  "closure": "2027-01-04T15:15:00Z",
+  "closure": "2027-01-05T13:46:00Z",
   "critical_path_hours": 291.34,
   "dropped": [
    "R12-CI-STRESS-SCOPE",
@@ -17,7 +17,7 @@
    "R12-RATCHET-LOCAL-ROWS",
    "R12-TRIAGE-FRICTION"
   ],
-  "wall_hours": 303.25
+  "wall_hours": 325.77
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -56,6 +56,7 @@
    "R12-SEAM-actuation-feedback": 0.0,
    "R12-SEAM-actuation-lifecycle": 0.0,
    "R12-SEAM-actuation-release": 0.0,
+   "R12-SEAM-actuation-release-F": 0.0,
    "R12-SEAM-actuation-step": 0.0,
    "R12-SEAM-blueprints": 0.0,
    "R12-SEAM-card-visual-F": 0.0,
@@ -66,7 +67,9 @@
    "R12-SEAM-cycle-lifecycle": 0.0,
    "R12-SEAM-entity-metadata": 0.0,
    "R12-SEAM-entry-config": 0.0,
+   "R12-SEAM-entry-config-F": 0.0,
    "R12-SEAM-inputs-freshness": 0.0,
+   "R12-SEAM-inputs-freshness-F": 0.0,
    "R12-SEAM-inputs-guards": 0.0,
    "R12-SEAM-kernel-time": 0.0,
    "R12-SEAM-learners-admission": 0.0,
@@ -83,10 +86,12 @@
    "R12-SEAM-plant-shape": 0.0,
    "R12-SEAM-plant-shape-F": 0.0,
    "R12-SEAM-services-repairs": 0.0,
+   "R12-SEAM-services-repairs-F": 0.0,
    "R12-SEAM-solver-dhw-legs": 0.0,
    "R12-SEAM-solver-objective": 0.0,
    "R12-SEAM-store": 0.0,
    "R12-SEAM-structure-counters": 0.0,
+   "R12-SEAM-structure-counters-F": 0.0,
    "R12-SEAM-test-barriers": 0.0,
    "R12-SEAM-test-gates-F": 0.0,
    "R12-TEXT-comments-production": 0.0,
@@ -108,7 +113,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "9a4a86d8f4e246323753aaea9a7f956235fd9845",
+  "roster_blob": "18b28acccb9f88f45d4e1e491018a5fbec8bccb6",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-23T00:00:00Z"
  },
@@ -131,6 +136,7 @@
   "R12-SEAM-actuation-feedback",
   "R12-SEAM-actuation-lifecycle",
   "R12-SEAM-actuation-release",
+  "R12-SEAM-actuation-release-F",
   "R12-SEAM-actuation-step",
   "R12-SEAM-blueprints",
   "R12-SEAM-card-visual-F",
@@ -141,7 +147,9 @@
   "R12-SEAM-cycle-lifecycle",
   "R12-SEAM-entity-metadata",
   "R12-SEAM-entry-config",
+  "R12-SEAM-entry-config-F",
   "R12-SEAM-inputs-freshness",
+  "R12-SEAM-inputs-freshness-F",
   "R12-SEAM-inputs-guards",
   "R12-SEAM-kernel-time",
   "R12-SEAM-learners-admission",
@@ -158,6 +166,7 @@
   "R12-SEAM-plant-shape",
   "R12-SEAM-plant-shape-F",
   "R12-SEAM-services-repairs",
+  "R12-SEAM-services-repairs-F",
   "R12-SEAM-solver-dhw-legs",
   "R12-SEAM-solver-objective",
   "R12-SEAM-store",

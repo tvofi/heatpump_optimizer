@@ -905,7 +905,7 @@ withdrawn at the re-cut.
 - Context: the round's one critical finding (D1-s1-71) and D1-s1-05 are of a class `bugclasses.json` does not hold, and no enumerator lists its instances. ADR-R12-038 rested on one. The nearest class, N-unbudgeted-background, asks whether background work is admitted, not whether unload can end it.
 - Decision: one small group registers the class, lands `tools/audit/classes/n_untracked_task.py` (fail-closed, with a null and a planted control) and holds its count in `class_ratchet.json`. R12-SEAM-cycle-lifecycle waits on it, so that merge has to bring the count down.
 - Alternatives: adding it to #4839 (refused: that pull request is on the critical path and under review); landing it inside R12-SEAM-cycle-lifecycle (refused: the fix would write the measure it is judged by); no enumerator (refused: the class came back after round 11).
-- Consequences: the group waits on R12-INSTR-CLASS-BARRIERS, whose fail-closed contract and ratchet rows it extends. The wait costs the designer of R12-SEAM-cycle-lifecycle nothing, since the design starts at once. It is a rank-2 group that rank-1 groups wait on; this ADR backs those edges.
+- Consequences: the group waits on R12-INSTR-CLASS-BARRIERS, whose fail-closed contract and ratchet rows it extends. The wait costs the designer of R12-SEAM-cycle-lifecycle nothing, since the design starts at once. It does delay the round's one critical fix: that group starts at 12-25 03:51Z in the projection with this edge and at 12-24 00:34Z without it, with the round's closure the same in both. The wait is accepted because the fix is judged by this count, and its author must not write it. If this group slips, the orchestrator drops the edge. It is a rank-2 group that rank-1 groups wait on; this ADR backs those edges.
 - Scenarios: robustness (unload under a slow load), governance (a class with a barrier cannot grow silently).
 
 ## ADR-R12-046: late findings enter through one placement step, and text follows them (approved shape: R12-FINDERS-LATE, R12-P3-REPLAN)
@@ -915,3 +915,11 @@ withdrawn at the re-cut.
 - Alternatives: holding the fix phase for the late seats (refused: no fix depends on them); adding late findings to diffs under review (refused: a reviewed diff would grow); round 13 (refused: nothing is deferred).
 - Consequences: the text groups gain an edge that costs nothing today, since they already wait for the zone chain. Rank-1 text and closure groups wait on rank-2 finder and harness groups; this ADR backs those edges. The projected effect on the closure is in PLAN.md revision 13.
 - Scenarios: test-suite and governance (a finding of any seat is fixed in its own round), documentation (text is verified after the behaviour it describes).
+
+## ADR-R12-047: the stale-step enumerator follows calls, not names (approved shape: R12-INSTR-STALE-STEP-PRECISION)
+
+- Context: the N-stale-step-actuation enumerator joins functions by bare name. A learner that calls `note` on its own log therefore reads as an actuator write, and pull request #4843's `record_setpoint_override`, which writes no actuator, reads as a new seam of the class.
+- Decision: a call resolves to its class, bases and overrides, to the class its attribute is built from, or to its definition or import; one the tree does not decide keeps the bare-name join. It lands after R12-INSTR-CLASS-BARRIERS and before R12-SEAM-learners-admission.
+- Alternatives: recording the false seam in R12-SEAM-learners-admission (refused: the ratchet would hold a count known to be wrong); an exception by function name (refused: it hides the next real one); joining it to #4839 (refused: that pull request is under review and does not grow).
+- Consequences: the recorded count goes from 30 to 26 at main, by the handoff's own reading, and is read again after R12-INSTR-CLASS-BARRIERS merges. A rank-2 group goes ahead of rank-1 R12-SEAM-learners-admission; this ADR backs that edge and those of the groups behind it.
+- Scenarios: governance (a ratchet row names real sites), actuation correctness (a late write is not lost among false ones).

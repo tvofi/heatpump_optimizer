@@ -1,5 +1,5 @@
 {
- "_comment": "Round-12 roster, plan/r12 revision 13: revision 12 with every resume set from origin, six new groups (R12-INSTR-UNTRACKED-TASK, R12-FINDERS-LATE and four follow-ons), the class-close and text edges the plan review asked for, and round 11's closeout leftovers as carries. The orchestrator applies it to the live roster at P4 after plan review and owner approval.",
+ "_comment": "Round-12 roster, plan/r12 revision 14: revision 13 with resumes re-read from origin, five follow-on groups for the round-12 findings that built pull requests left out, R12-INSTR-STALE-STEP-PRECISION, and a finding-text line in every brief whose ids have no text on origin. The orchestrator applies it to the live roster at P4 after plan review and owner approval.",
  "session": "r12",
  "repo": "tvofi/heatpump_optimizer",
  "serial": false,
@@ -195,12 +195,7 @@
     "D1-k2-13",
     "D17-k2-1",
     "D1-k2-8",
-    "D1-k2-15",
-    "D1-s2-03",
-    "D1-s2-04",
-    "D1-s2-77",
-    "D1-s2-78",
-    "D1-s2-11"
+    "D1-k2-15"
    ],
    "merged": {
     "4446": "4492"
@@ -225,7 +220,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4764, #3774 (R12-N-staleness), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4754 (R12-N12-fabricated-fallback), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-03, D1-s2-04, D1-s2-77, D1-s2-78, D1-s2-11 from the round-12 register at this seam.",
+   "architect_note": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4764, #3774 (R12-N-staleness), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4754 (R12-N12-fabricated-fallback), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-03, D1-s2-04, D1-s2-77, D1-s2-78, D1-s2-11 from the round-12 register at this seam. Revision 14: D1-s2-03, D1-s2-04, D1-s2-11, D1-s2-77, D1-s2-78 are not built here; they are in R12-SEAM-inputs-freshness-F.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -251,25 +246,21 @@
     "docs/configuration.md",
     "custom_components/heatpump_optimizer/inputs.py",
     "custom_components/heatpump_optimizer/ledger.py",
-    "custom_components/heatpump_optimizer/scenario_savings.py"
+    "custom_components/heatpump_optimizer/scenario_savings.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
    ],
-   "brief": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4491 (READY), prework/r12/4492 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4764, #3774 (R12-N-staleness), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4754 (R12-N12-fabricated-fallback), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4491 (READY), prework/r12/4492 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4764, #3774 (R12-N-staleness), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4754 (R12-N12-fabricated-fallback), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: D1-s2-03, D1-s2-04, D1-s2-11, D1-s2-77, D1-s2-78 are not built here; they are in R12-SEAM-inputs-freshness-F.",
    "source": "audit",
-   "carry": [
-    "round12 register D1-s2-03",
-    "round12 register D1-s2-04",
-    "round12 register D1-s2-77",
-    "round12 register D1-s2-78",
-    "round12 register D1-s2-11"
-   ],
+   "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-inputs-freshness",
-    "commit": "691d0a8b3f",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-inputs-freshness",
+    "commit": "81019ef910",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-inputs-freshness at 691d0a8b3f, merges conflict into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4855 (draft) at 81019ef910",
+    "pr": 4855
    },
    "prework": {
     "4491": "READY",
@@ -370,12 +361,7 @@
     "D1-k2-5",
     "D10-k1-8",
     "D17-k1-E2",
-    "D7-k3-9",
-    "D17-s3-01",
-    "D12-s2-02",
-    "D10-s1-01",
-    "D10-s1-02",
-    "D10-s1-04"
+    "D7-k3-9"
    ],
    "merged": {},
    "classes": [
@@ -394,7 +380,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "EntryConfig is the one parser of a stored option: raw float()/or-default readers and the coordinator's ten inline readers go through it, a migrated list/dict choice is normalised, credentials and required sources live in entry.data, a settings reset keeps the room-source kind and combi flag, and on/off vocabularies are inputs.parse_bool's. 6 issues (0 merged in), 6 finding ids, size M; class tags N-duplicated-rule, N-entry-data-placement, N12-reset-scope, P1, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-01, D12-s2-02, D10-s1-01, D10-s1-02, D10-s1-04 from the round-12 register at this seam.",
+   "architect_note": "EntryConfig is the one parser of a stored option: raw float()/or-default readers and the coordinator's ten inline readers go through it, a migrated list/dict choice is normalised, credentials and required sources live in entry.data, a settings reset keeps the room-source kind and combi flag, and on/off vocabularies are inputs.parse_bool's. 6 issues (0 merged in), 6 finding ids, size M; class tags N-duplicated-rule, N-entry-data-placement, N12-reset-scope, P1, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-01, D12-s2-02, D10-s1-01, D10-s1-02, D10-s1-04 from the round-12 register at this seam. Revision 14: D10-s1-01, D10-s1-02, D10-s1-04, D12-s2-02, D17-s3-01 are not built here; they are in R12-SEAM-entry-config-F.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -429,23 +415,18 @@
     "custom_components/heatpump_optimizer/translations/sv.json",
     "custom_components/heatpump_optimizer/wood_fuel.py"
    ],
-   "brief": "EntryConfig is the one parser of a stored option: raw float()/or-default readers and the coordinator's ten inline readers go through it, a migrated list/dict choice is normalised, credentials and required sources live in entry.data, a settings reset keeps the room-source kind and combi flag, and on/off vocabularies are inputs.parse_bool's. 6 issues (0 merged in), 6 finding ids, size M; class tags N-duplicated-rule, N-entry-data-placement, N12-reset-scope, P1, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "EntryConfig is the one parser of a stored option: raw float()/or-default readers and the coordinator's ten inline readers go through it, a migrated list/dict choice is normalised, credentials and required sources live in entry.data, a settings reset keeps the room-source kind and combi flag, and on/off vocabularies are inputs.parse_bool's. 6 issues (0 merged in), 6 finding ids, size M; class tags N-duplicated-rule, N-entry-data-placement, N12-reset-scope, P1, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 14: D10-s1-01, D10-s1-02, D10-s1-04, D12-s2-02, D17-s3-01 are not built here; they are in R12-SEAM-entry-config-F.",
    "source": "audit",
-   "carry": [
-    "round12 register D17-s3-01",
-    "round12 register D12-s2-02",
-    "round12 register D10-s1-01",
-    "round12 register D10-s1-02",
-    "round12 register D10-s1-04"
-   ],
+   "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-entry-config-r2",
-    "commit": "d45e14d0c0",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-entry-config-r2",
+    "commit": "f8c046b00e",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-entry-config-r2 at d45e14d0c0, merges conflict into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4853 (draft) at f8c046b00e",
+    "pr": 4853
    },
    "gates_finders": false
   },
@@ -528,7 +509,7 @@
     "tests/features_inputs.py",
     "tests/finite_boundary.py"
    ],
-   "brief": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4480 (no STATUS line), prework/r12/4496 (READY); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: carries D5-s3-09 from the round-12 D5 register.",
+   "brief": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4480 (no STATUS line), prework/r12/4496 (READY); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: carries D5-s3-09 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04, D5-s3-09 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D7-s3-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D1-s2-71",
@@ -621,7 +602,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs.",
+   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs. Revision 14: the design is approved at 781b4e5dc1 (round 2, verdict a7fb22084c); the `revise` above is answered.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -660,17 +641,18 @@
     "custom_components/heatpump_optimizer/valve_store.py",
     "custom_components/heatpump_optimizer/dhw_charges.py"
    ],
-   "brief": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs.",
+   "brief": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs. Revision 14: the design is approved at 781b4e5dc1 (round 2, verdict a7fb22084c); the `revise` above is answered.",
    "source": "audit",
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "design",
-    "branch": "design/R12-SEAM-plant-laws",
-    "commit": "f5c324a327",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-plant-laws",
+    "commit": "f81b7b73a2",
     "last_step": null,
-    "next_step": "designer answers the seven revise points, then design review, then the fixer re-bases the prototype",
-    "note": "design review round 1: revise (design-verdict/R12-SEAM-plant-laws d04809952c); prototype handoff/r12-seam-plant-laws at 6203c7f322, merges conflict into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4859 (draft) at f81b7b73a2; design approved: design/R12-SEAM-plant-laws 781b4e5dc1, verdict design-verdict/R12-SEAM-plant-laws a7fb22084c",
+    "pr": 4859
    },
    "gates_finders": false
   },
@@ -748,12 +730,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-plant-shape",
-    "commit": "d02b4b2208",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-plant-shape",
+    "commit": "1334ef29ff",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-seam-plant-shape at d02b4b2208, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4852 (draft) at 1334ef29ff",
+    "pr": 4852
    },
    "gates_finders": false
   },
@@ -915,7 +898,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-INSTR-STALE-STEP-PRECISION"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/climate.py",
     "custom_components/heatpump_optimizer/comfort_learning.py",
@@ -942,7 +927,7 @@
     "branch": "fix/r12-seam-learners-admission",
     "commit": "8f4b36f271",
     "last_step": null,
-    "next_step": "review, then merge",
+    "next_step": "review; merges after R12-INSTR-STALE-STEP-PRECISION",
     "note": "open pull request #4843 (draft) at 8f4b36f271",
     "pr": 4843
    },
@@ -1320,10 +1305,10 @@
    "resume": {
     "stage": "in-review",
     "branch": "fix/r12-seam-money-scenario-hybrid-pr",
-    "commit": "d78ba59519",
+    "commit": "24f868b248",
     "last_step": null,
     "next_step": "review, then merge",
-    "note": "open pull request #4842 (draft) at d78ba59519",
+    "note": "open pull request #4842 (draft) at 24f868b248",
     "pr": 4842
    },
    "gates_finders": false
@@ -1407,7 +1392,7 @@
     "custom_components/heatpump_optimizer/thermal_model.py",
     "tests/optimality.py"
    ],
-   "brief": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4770 (R12-N12-objective-shape), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4766, #3785 (R12-P4), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4770 (R12-N12-objective-shape), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4766, #3785 (R12-P4), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Finding text (revision 14): the round-12 claim, evidence and harness of D0-s3-02, D7-s2-06, D0-s1-02, D0-s1-03, D2-s3-06 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D0-s3-02, D2-s3-06) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D0-s3-02",
@@ -1419,11 +1404,11 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "branch": "design/r12-seam-solver-objective",
+    "commit": "a89032dab0",
     "last_step": null,
-    "next_step": "fixer running",
-    "note": "approved design, build claimed"
+    "next_step": "fixer running (first build)",
+    "note": "design approved at a89032dab0 (design-verdict/R12-SEAM-solver-objective ea23688a2d); build claimed, nothing handed off"
    },
    "gates_finders": false
   },
@@ -1571,7 +1556,7 @@
     "custom_components/heatpump_optimizer/away.py",
     "docs/how-it-works.md"
    ],
-   "brief": "duty_legs owns a both step's legs: a step collapsed to hot water prices no space draw, the hot-water leg is not decided by float noise or a leg measured from now, the planner's shortcuts are pinned, and away charges the tank for the away draw profile. Prework: prework/r12/4401 (no STATUS line) is re-verified before use. 4 issues (0 merged in), 6 finding ids, size M; class tags I1, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4401 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta.",
+   "brief": "duty_legs owns a both step's legs: a step collapsed to hot water prices no space draw, the hot-water leg is not decided by float noise or a leg measured from now, the planner's shortcuts are pinned, and away charges the tank for the away draw profile. Prework: prework/r12/4401 (no STATUS line) is re-verified before use. 4 issues (0 merged in), 6 finding ids, size M; class tags I1, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4401 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Finding text (revision 14): the round-12 claim, evidence and harness of D9-s1-01, D12-s3-04, D2-s2-05, D9-s1-02 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D9-s1-01, D9-s1-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D9-s1-01",
@@ -1673,19 +1658,25 @@
     "custom_components/heatpump_optimizer/manual_plan.py",
     "custom_components/heatpump_optimizer/pump_arbiter.py",
     "custom_components/heatpump_optimizer/strings.json",
-    "custom_components/heatpump_optimizer/translations/en.json"
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
    ],
    "brief": "Away, holiday, comfort and manual modes each own one floor: the economy clamp never raises an away floor or lowers a night floor below its own, the away recovery ramp is sized to the comfort at the return time, comfort_band's pair checks are one, manual-plan pins act in comfort and boost, and the setback boundaries are pinned. Prework: prework/r12/4430 (no STATUS line) is re-verified before use. 6 issues (0 merged in), 8 finding ids, size M; class tags I1, N-duplicated-rule, N12-scope-mismatch, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4430 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta.",
    "source": "audit",
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-modes",
-    "commit": "3fee5a2791",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-modes",
+    "commit": "07d9785dec",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-modes at 3fee5a2791, merges conflict into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4857 (draft) at 07d9785dec",
+    "pr": 4857
    },
    "prework": {
     "4430": "no STATUS line"
@@ -1700,7 +1691,6 @@
    "severity": "high",
    "size": "L",
    "issues": [
-    3749,
     4398,
     4399,
     4400,
@@ -1710,8 +1700,7 @@
     4412,
     4499,
     4589,
-    4744,
-    4765
+    4744
    ],
    "fixes": [],
    "findings": [
@@ -1727,13 +1716,7 @@
     "D12-k2-2",
     "D12-k3-3",
     "D16-k3-5",
-    "D1-k3-5",
-    "D1-s3-73",
-    "D16-s3-05",
-    "D1-s2-08",
-    "D1-s3-78",
-    "D16-s3-03",
-    "D16-s3-04"
+    "D1-k3-5"
    ],
    "merged": {},
    "classes": [
@@ -1761,7 +1744,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s3-73, D16-s3-05, D1-s2-08, D1-s3-78, D16-s3-03, D16-s3-04 from the round-12 register at this seam.",
+   "architect_note": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s3-73, D16-s3-05, D1-s2-08, D1-s3-78, D16-s3-03, D16-s3-04 from the round-12 register at this seam. Revision 14: D1-s2-08, D1-s3-73, D1-s3-78, D16-s3-03, D16-s3-04, D16-s3-05 are not built here; they are in R12-SEAM-actuation-release-F. Revision 14: #4765 and #3749 (N-unreleased-hold) close at R12-SEAM-actuation-release-F, not here.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -1790,24 +1773,18 @@
     "custom_components/heatpump_optimizer/pump_mode.py",
     "custom_components/heatpump_optimizer/sensor.py"
    ],
-   "brief": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4400 (READY), prework/r12/4406 (READY), prework/r12/4407 (READY), prework/r12/4398 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4400 (READY), prework/r12/4406 (READY), prework/r12/4407 (READY), prework/r12/4398 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: D1-s2-08, D1-s3-73, D1-s3-78, D16-s3-03, D16-s3-04, D16-s3-05 are not built here; they are in R12-SEAM-actuation-release-F. Revision 14: #4765 and #3749 (N-unreleased-hold) close at R12-SEAM-actuation-release-F, not here.",
    "source": "audit",
-   "carry": [
-    "round12 register D1-s3-73",
-    "round12 register D16-s3-05",
-    "round12 register D1-s2-08",
-    "round12 register D1-s3-78",
-    "round12 register D16-s3-03",
-    "round12 register D16-s3-04"
-   ],
+   "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-actuation-release",
-    "commit": "5dc17b4524",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-actuation-release",
+    "commit": "28028f372e",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-actuation-release at 5dc17b4524, merges conflict into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4854 (draft) at 28028f372e",
+    "pr": 4854
    },
    "prework": {
     "4400": "READY",
@@ -1871,7 +1848,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-actuation-release"
+    "R12-SEAM-actuation-release",
+    "R12-INSTR-CLASS-BARRIERS"
    ],
    "files": [
     "custom_components/heatpump_optimizer/early_cutoff.py",
@@ -2077,7 +2055,7 @@
     "tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json",
     "tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json"
    ],
-   "brief": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4408 (no STATUS line), prework/r12/4436 (no STATUS line), prework/r12/4458 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4763, #3764 (R12-N-stale-step-actuation), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4408 (no STATUS line), prework/r12/4436 (no STATUS line), prework/r12/4458 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4763, #3764 (R12-N-stale-step-actuation), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Finding text (revision 14): the round-12 claim, evidence and harness of D12-s3-03, D16-s1-02, D1-s2-75, D1-s3-09, D1-s3-80, D16-s1-03, D16-s1-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D12-s3-03, D16-s1-02, D16-s1-03, D16-s1-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D12-s3-03",
@@ -2174,7 +2152,7 @@
     "custom_components/heatpump_optimizer/quiet_windows.py",
     "custom_components/heatpump_optimizer/whatif.py"
    ],
-   "brief": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Finding text (revision 14): the round-12 claim, evidence and harness of D1-s1-02, D1-s1-01, D7-s2-07 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D1-s1-02, D1-s1-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D1-s1-02",
@@ -2187,7 +2165,7 @@
     "branch": "handoff/r12-seam-cycle",
     "commit": "72719b2e17",
     "last_step": null,
-    "next_step": "open the pull request",
+    "next_step": "merge main when R12-INSTR-CLASS-BARRIERS has merged, then open",
     "note": "built: handoff/r12-seam-cycle at 72719b2e17, merges clean into main"
    },
    "gates_finders": false
@@ -2403,7 +2381,7 @@
     "custom_components/heatpump_optimizer/assistant.py",
     "custom_components/heatpump_optimizer/assistant_flow.py"
    ],
-   "brief": "Every source a flow accepts is tested before it is stored: an entity price source, a plant identity another entry holds, a Tibber token's failure kinds logged; the assistant's parsers refuse hostile shapes and its sanitiser is linear; per-entry state moves to entry.runtime_data. Prework: prework/r12/4463 READY is the start (26 files: re-measure its footprint at the baseline). 6 issues (0 merged in), 6 finding ids, size M; class tags N-swallowed-failure, P1, P2. Plan: ADR-R12-010 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4463 (READY); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta.",
+   "brief": "Every source a flow accepts is tested before it is stored: an entity price source, a plant identity another entry holds, a Tibber token's failure kinds logged; the assistant's parsers refuse hostile shapes and its sanitiser is linear; per-entry state moves to entry.runtime_data. Prework: prework/r12/4463 READY is the start (26 files: re-measure its footprint at the baseline). 6 issues (0 merged in), 6 finding ids, size M; class tags N-swallowed-failure, P1, P2. Plan: ADR-R12-010 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4463 (READY); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Finding text (revision 14): the round-12 claim, evidence and harness of D17-s2-02, D10-s1-03, D17-s1-04, D4-s2-02, D4-s2-04, D12-s3-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D17-s2-02, D10-s1-03, D17-s1-04, D4-s2-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D17-s2-02",
@@ -2517,10 +2495,10 @@
    "resume": {
     "stage": "in-review",
     "branch": "fix/r12-seam-entity-metadata",
-    "commit": "2fbfddc8b9",
+    "commit": "e4821385bd",
     "last_step": null,
     "next_step": "review, then merge",
-    "note": "open pull request #4851 at 2fbfddc8b9",
+    "note": "open pull request #4851 (draft) at e4821385bd",
     "pr": 4851
    },
    "gates_finders": false
@@ -2549,12 +2527,7 @@
     "D7-k1-40",
     "D10-k2-4",
     "D10-k2-3",
-    "D10-k3-1",
-    "D17-s3-02",
-    "D10-s2-02",
-    "D17-s3-03",
-    "D17-s3-05",
-    "D1-s3-79"
+    "D10-k3-1"
    ],
    "merged": {
     "4468": "4467"
@@ -2576,7 +2549,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator per setting, diagnostics carry no bare Infinity, the accuracy_drift repair states its action, and entry parameters are typed. 7 issues (1 merged in), 7 finding ids, size M; class tags I5, N-duplicated-rule, N-log-flood, P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-02, D10-s2-02, D17-s3-03, D17-s3-05, D1-s3-79 from the round-12 register at this seam.",
+   "architect_note": "Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator per setting, diagnostics carry no bare Infinity, the accuracy_drift repair states its action, and entry parameters are typed. 7 issues (1 merged in), 7 finding ids, size M; class tags I5, N-duplicated-rule, N-log-flood, P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D17-s3-02, D10-s2-02, D17-s3-03, D17-s3-05, D1-s3-79 from the round-12 register at this seam. Revision 14: D1-s3-79, D10-s2-02, D17-s3-02, D17-s3-03, D17-s3-05 are not built here; they are in R12-SEAM-services-repairs-F.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -2611,25 +2584,22 @@
     "custom_components/heatpump_optimizer/translations/en.json",
     "custom_components/heatpump_optimizer/translations/fi.json",
     "custom_components/heatpump_optimizer/translations/nb.json",
-    "custom_components/heatpump_optimizer/translations/sv.json"
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
    ],
-   "brief": "Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator per setting, diagnostics carry no bare Infinity, the accuracy_drift repair states its action, and entry parameters are typed. 7 issues (1 merged in), 7 finding ids, size M; class tags I5, N-duplicated-rule, N-log-flood, P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator per setting, diagnostics carry no bare Infinity, the accuracy_drift repair states its action, and entry parameters are typed. 7 issues (1 merged in), 7 finding ids, size M; class tags I5, N-duplicated-rule, N-log-flood, P1. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 14: D1-s3-79, D10-s2-02, D17-s3-02, D17-s3-03, D17-s3-05 are not built here; they are in R12-SEAM-services-repairs-F.",
    "source": "audit",
-   "carry": [
-    "round12 register D17-s3-02",
-    "round12 register D10-s2-02",
-    "round12 register D17-s3-03",
-    "round12 register D17-s3-05",
-    "round12 register D1-s3-79"
-   ],
+   "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-services-repairs",
-    "commit": "690bb5d00b",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-services-repairs",
+    "commit": "8e4118e363",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-services-repairs at 690bb5d00b, merges clean into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4860 (draft) at 8e4118e363",
+    "pr": 4860
    },
    "gates_finders": false
   },
@@ -2692,10 +2662,10 @@
    "resume": {
     "stage": "in-review",
     "branch": "fix/r12-seam-blueprints",
-    "commit": "b49ec7e46e",
+    "commit": "a91a9fd0e2",
     "last_step": null,
     "next_step": "review, then merge",
-    "note": "open pull request #4847 (draft) at b49ec7e46e",
+    "note": "open pull request #4847 (draft) at a91a9fd0e2",
     "pr": 4847
    },
    "prework": {
@@ -2916,7 +2886,7 @@
     "tests/finite_boundary.py",
     "dev/archive/handoff/r9-f2-solver-4/mutation_proof.py"
    ],
-   "brief": "Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Finding text (revision 14): the round-12 claim, evidence and harness of D3-s1-01, D3-s3-02, D3-s3-03, D3-s3-04, D3-s3-05, D9-s3-03 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D3-s1-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D3-s1-01",
@@ -3070,14 +3040,7 @@
     "D7-k1-27",
     "D7-k1-30",
     "D7-k1-31",
-    "D14-k2-D5",
-    "D7-s1-02",
-    "D7-s1-04",
-    "D10-s3-02",
-    "D7-s1-01",
-    "D7-s1-03",
-    "D7-s1-05",
-    "D7-s1-06"
+    "D14-k2-D5"
    ],
    "merged": {},
    "classes": [
@@ -3092,7 +3055,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "tests/structure.py's counters see every spelling their docstrings claim. The tools/audit/archscore paths the findings cite are read as evidence and never edited (ADR-R12-021). A counter that sees more raises a measured count: each re-record carries its reason in the commit, and any budget raise waits for the owner's confirmation before the push (CLAUDE.md rule 2). 8 issues (0 merged in), 18 finding ids, size L; class tags N-structure-blind. Plan: ADR-R12-014 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D7-s1-02, D7-s1-04, D10-s3-02, D7-s1-01, D7-s1-03, D7-s1-05, D7-s1-06 from the round-12 register at this seam.",
+   "architect_note": "tests/structure.py's counters see every spelling their docstrings claim. The tools/audit/archscore paths the findings cite are read as evidence and never edited (ADR-R12-021). A counter that sees more raises a measured count: each re-record carries its reason in the commit, and any budget raise waits for the owner's confirmation before the push (CLAUDE.md rule 2). 8 issues (0 merged in), 18 finding ids, size L; class tags N-structure-blind. Plan: ADR-R12-014 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D7-s1-02, D7-s1-04, D10-s3-02, D7-s1-01, D7-s1-03, D7-s1-05, D7-s1-06 from the round-12 register at this seam. Revision 14: D7-s1-01, D7-s1-02, D7-s1-03, D7-s1-04, D7-s1-05, D7-s1-06, D10-s3-02 are not built here; they are in R12-SEAM-structure-counters-F.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -3107,27 +3070,26 @@
    "files": [
     "tests/structure.py",
     "custom_components/heatpump_optimizer/const.py",
-    "custom_components/heatpump_optimizer/__init__.py"
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/climate.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/entity.py",
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/switch.py"
    ],
-   "brief": "tests/structure.py's counters see every spelling their docstrings claim. The tools/audit/archscore paths the findings cite are read as evidence and never edited (ADR-R12-021). A counter that sees more raises a measured count: each re-record carries its reason in the commit, and any budget raise waits for the owner's confirmation before the push (CLAUDE.md rule 2). 8 issues (0 merged in), 18 finding ids, size L; class tags N-structure-blind. Plan: ADR-R12-014 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "tests/structure.py's counters see every spelling their docstrings claim. The tools/audit/archscore paths the findings cite are read as evidence and never edited (ADR-R12-021). A counter that sees more raises a measured count: each re-record carries its reason in the commit, and any budget raise waits for the owner's confirmation before the push (CLAUDE.md rule 2). 8 issues (0 merged in), 18 finding ids, size L; class tags N-structure-blind. Plan: ADR-R12-014 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 14: D7-s1-01, D7-s1-02, D7-s1-03, D7-s1-04, D7-s1-05, D7-s1-06, D10-s3-02 are not built here; they are in R12-SEAM-structure-counters-F.",
    "source": "audit",
-   "carry": [
-    "round12 register D7-s1-02",
-    "round12 register D7-s1-04",
-    "round12 register D10-s3-02",
-    "round12 register D7-s1-01",
-    "round12 register D7-s1-03",
-    "round12 register D7-s1-05",
-    "round12 register D7-s1-06"
-   ],
+   "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-seam-structure-counters-r2",
-    "commit": "babd894a71",
+    "stage": "in-review",
+    "branch": "fix/r12-seam-structure-counters-r2",
+    "commit": "f69199b5b8",
     "last_step": null,
-    "next_step": "refresh on main, then open",
-    "note": "built: handoff/r12-seam-structure-counters-r2 at babd894a71, merges conflict into main, refresh claimed"
+    "next_step": "review, then merge",
+    "note": "open pull request #4858 (draft) at f69199b5b8",
+    "pr": 4858
    },
    "gates_finders": false
   },
@@ -3614,7 +3576,7 @@
     "tools/audit/seat/postmerge.py",
     "dev/audit/rca/r11-carries-open/overlay/postmerge.py"
    ],
-   "brief": "CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed head, ci_probe cancel has a live-head and namespace guard, shell_hazard judges whole files and the HOME-before-shim self-test, text_ledger's C-like scanner keeps newlines, and agreement.mjs finds a grammar wherever it is declared. 7 issues (0 merged in), 7 finding ids, size M; class tags I4, N-host-platform-unrun, N-instrument-locator, N-livehead-operator-cancel, N-postreview-merge-red, N-provisional-gate-red-read-final. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4758 (R12-N-host-platform-unrun), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed head, ci_probe cancel has a live-head and namespace guard, shell_hazard judges whole files and the HOME-before-shim self-test, text_ledger's C-like scanner keeps newlines, and agreement.mjs finds a grammar wherever it is declared. 7 issues (0 merged in), 7 finding ids, size M; class tags I4, N-host-platform-unrun, N-instrument-locator, N-livehead-operator-cancel, N-postreview-merge-red, N-provisional-gate-red-read-final. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4758 (R12-N-host-platform-unrun), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Finding text (revision 14): the round-12 claim, evidence and harness of D10-s1-05, D10-s3-01 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s1-05, D10-s3-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D10-s1-05",
@@ -3920,10 +3882,7 @@
     "D11-k2-8"
    ],
    "merged": {},
-   "classes": [
-    "I3",
-    "I5"
-   ],
+   "classes": [],
    "seam": "governance instruments",
    "hot_files": [],
    "fixture": false,
@@ -4058,7 +4017,9 @@
     "R12-NZONE-CONFIG-FLOW",
     "R12-NZONE-CARD-DOCS",
     "R12-P3-REPLAN",
-    "R12-MOVE-M4-OPTIONS-SCHEMA"
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-entry-config-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.js",
@@ -4078,7 +4039,7 @@
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "custom_components/heatpump_optimizer/thermal_model.py"
    ],
-   "brief": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
+   "brief": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-04 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s2-03, D4-s2-06, D10-s2-01, D5-s2-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s2-01, D5-s2-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Finding text on origin: D14-s1-04 at handoff/audit-r12-find-d14-s1 29e929663c.",
    "source": "audit",
    "carry": [
     "round12 register D4-s2-03",
@@ -4192,7 +4153,8 @@
     "R12-NZONE-CONFIG-FLOW",
     "R12-NZONE-CARD-DOCS",
     "R12-P3-REPLAN",
-    "R12-MOVE-M4-OPTIONS-SCHEMA"
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-entry-config-F"
    ],
    "files": [
     "README.md",
@@ -4215,7 +4177,7 @@
     "tools/policy/policy_lint.mjs",
     "custom_components/heatpump_optimizer/sensor.py"
    ],
-   "brief": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues (1 merged in), 22 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register.",
+   "brief": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues (1 merged in), 22 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D5-s1-03, D5-s1-04, D5-s1-07 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s1-03, D5-s1-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D5-s1-03",
@@ -4321,7 +4283,9 @@
     "R12-SEAM-blueprints",
     "R12-NZONE-CARD-DOCS",
     "R12-P3-REPLAN",
-    "R12-SEAM-plant-shape-F"
+    "R12-SEAM-plant-shape-F",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -4342,7 +4306,7 @@
     "tools/h_notify.py",
     "tools/h_admin.py"
    ],
-   "brief": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 from the round-12 D5 register.",
+   "brief": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s1-01, D5-s1-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D5-s1-01",
@@ -4493,7 +4457,11 @@
     "R12-SEAM-card-visual",
     "R12-NZONE-CONFIG-FLOW",
     "R12-NZONE-CARD-DOCS",
-    "R12-P3-REPLAN"
+    "R12-P3-REPLAN",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-services-repairs-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -4507,7 +4475,7 @@
     "custom_components/heatpump_optimizer/dhw_learning.py",
     "custom_components/heatpump_optimizer/device_prefill.py"
    ],
-   "brief": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues (1 merged in), 65 finding ids, size M; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
+   "brief": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues (1 merged in), 65 finding ids, size M; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D14-s1-05, D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "audit",
    "carry": [
     "round12 register D14-s1-05",
@@ -4789,7 +4757,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-P3-REPLAN"
+    "R12-P3-REPLAN",
+    "R12-SEAM-structure-counters-F"
    ],
    "files": [
     "tools/audit/seat/cloud-setup.sh",
@@ -5259,10 +5228,10 @@
    "resume": {
     "stage": "in-review",
     "branch": "fix/r12-ci-stress-scope",
-    "commit": "65fedb677d",
+    "commit": "4be447b997",
     "last_step": null,
     "next_step": "review, then merge",
-    "note": "open pull request #4850 (draft) at 65fedb677d",
+    "note": "open pull request #4850 (draft) at 4be447b997",
     "pr": 4850
    }
   },
@@ -5941,7 +5910,7 @@
     "dev/audit/config/bugclasses.json",
     "tools/audit/fold_ledger.py"
    ],
-   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape. Finding text on origin: D14-s2-04 at handoff/audit-r12-find-d14-s2 a6dd5f4c5d.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [
@@ -6314,12 +6283,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-harn-d6-m2",
-    "commit": "5d6a13a1c9",
+    "stage": "in-review",
+    "branch": "fix/r12-harn-d6-m2",
+    "commit": "e5c4b69838",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-harn-d6-m2 at 5d6a13a1c9, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4856 (draft) at e5c4b69838",
+    "pr": 4856
    }
   },
   {
@@ -6411,12 +6381,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-d6-unit-rows",
-    "commit": "90b7607d2c",
+    "stage": "in-review",
+    "branch": "fix/r12-d6-unit-rows",
+    "commit": "5de35bf7b1",
     "last_step": null,
-    "next_step": "open the pull request",
-    "note": "built: handoff/r12-d6-unit-rows at 90b7607d2c, merges clean into main"
+    "next_step": "review, then merge",
+    "note": "open pull request #4861 (draft) at 5de35bf7b1",
+    "pr": 4861
    }
   },
   {
@@ -6812,7 +6783,11 @@
     "R12-SEAM-learners-sysid-F",
     "R12-SEAM-money-scenario-hybrid-F",
     "R12-SEAM-money-tariff-F",
-    "R12-SEAM-plant-shape-F"
+    "R12-SEAM-plant-shape-F",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-services-repairs-F"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead.",
@@ -6929,7 +6904,8 @@
     "R12-SEAM-entry-config",
     "R12-SEAM-money-scenario-hybrid-F",
     "R12-SEAM-solver-objective",
-    "R12-SEAM-test-gates-F"
+    "R12-SEAM-test-gates-F",
+    "R12-SEAM-structure-counters-F"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
@@ -7082,7 +7058,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review before the fix phase. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 11: this plan revision is the P3 replan over the 161-survivor register. Revision 13: also waits on R12-FINDERS-LATE and places its judged findings by ADR-R12-046; each group it adds goes into the after list of every R12-TEXT-* group and of both R12-CLASS-CLOSE-* groups.",
+   "architect_note": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review; the fix phase is already running, and only the groups it adds wait for that review. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 11: this plan revision is the P3 replan over the 161-survivor register. Revision 13: also waits on R12-FINDERS-LATE and places its judged findings by ADR-R12-046; each group it adds goes into the after list of every R12-TEXT-* group and of both R12-CLASS-CLOSE-* groups.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -7104,7 +7080,7 @@
     "R12-FINDERS-LATE"
    ],
    "files": [],
-   "brief": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review before the fix phase. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 13: also waits on R12-FINDERS-LATE and places its judged findings by ADR-R12-046; each group it adds goes into the after list of every R12-TEXT-* group and of both R12-CLASS-CLOSE-* groups.",
+   "brief": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review; the fix phase is already running, and only the groups it adds wait for that review. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 13: also waits on R12-FINDERS-LATE and places its judged findings by ADR-R12-046; each group it adds goes into the after list of every R12-TEXT-* group and of both R12-CLASS-CLOSE-* groups.",
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [],
@@ -7310,7 +7286,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+   "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py. Revision 14: the umbrella design is approved at design/r12-nzone-physics-r2 b41ce49608; no designer is owed.",
    "effort": "high",
    "model": {
     "fixer": "opus",
@@ -7334,18 +7310,18 @@
     "custom_components/heatpump_optimizer/process_plant.py",
     "custom_components/heatpump_optimizer/presets.py"
    ],
-   "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+   "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py. Revision 14: the umbrella design is approved at design/r12-nzone-physics-r2 b41ce49608; no designer is owed.",
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "design",
+    "branch": "design/r12-nzone-physics-r2",
+    "commit": "b41ce49608",
     "last_step": null,
-    "next_step": "umbrella designer.md in Wave 1, then design review and fixer when after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "next_step": "fixer when its after groups have merged",
+    "note": "design approved at b41ce49608 (design-verdict/r12-nzone-physics-r2 a1f56321c9); no design work owed"
    }
   },
   {
@@ -7661,7 +7637,7 @@
     "round12 register D4-s3-03"
    ],
    "architect_note": "Owner order (2026-12-21): shipped Process Flow schematic is marked BETA first (r12-process-flow-beta-badge); this L design-first group (designer.md + design-review.md before fixer) overhauls it to match the accepted mockup across every supported topology. Consult the private out-of-tree mockup/reference notes during design only; copy no host path or install-specific value into the tree. Revision 11 (post-baseline): carries D4-s1-01, D4-s1-02, D4-s3-03 from the round-12 register at this seam.",
-   "brief": "Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). Overhaul the Setup / Process Flow schematic view in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (and supporting payload fields in process_worker.py only where needed; zero coordinator.py edits and zero structure_budgets.json raises) to resolve four defects: (1) Mockup fidelity: match the chosen design mockup visual language and layout, verified by Playwright dark/light desktop/mobile screenshots in tests/card_browser.mjs. (2) Pipework visual redesign: replace chunky dashed rectangular loops and chaotic crossings with clean modern P&ID SVG pipework (smooth rounded elbows, refined stroke hierarchy and flow animation, minimal crossings with clean hop-overs/bridges, zero label/icon collisions). (3) Valid closed-circuit hydraulic layout plus automated invariant test: every pipe starts and ends at a valid component port inside the SVG viewBox with zero dangling dead-end stubs, zero pipes running off-canvas, and zero disconnected branches; add a hard automated hydraulic-graph and viewBox-bounds assertion in tests/card_browser.mjs covering every supported topology (no_valve, single_tank_valve, two_tank_4way, valve_upper_direct_slab, slab_shunt, 1/2/K zones, DHW tank/combi/coil/circulation, wood boiler, hybrid). (4) Full operational information density generalized across all supported setups: render supply/return temps, pump states, mixing/diverter valve positions, tank stratification temps, heat pump status/power/COP, wood boiler/external heat, DHW coil/circulation, and zone temperatures. Update docs/dashboard-card.md and README.md when shipped (removing BETA badge only once all four criteria and invariant tests pass). RCA (dev/audit/rca/r11-process-flow-shipped-defect.md) mandatory invariants: (a) hydraulic-graph check in tests/plant_cells.py and tests/features_surface.py verifying every active non-hosted component (including pump_dhw) has connected in/out pipes, zero unintended degree-1 dangling stubs, and two-tank port wiring matches physical conservation; (b) real-Chromium .pv-svg geometry gate in tests/card_browser.mjs (must inspect .pv-svg rather than skipping <svg> as lines 419/804/1142 do) checking every <path>/<text> inside viewBox with margin, zero <text> overlapping vessel rims/pipes/other text, bounded crossings, and writing dark/light desktop/mobile PNG review artifacts; (c) demonstrate both new detectors FAIL on v11.0.0 (8178ae9f36) before passing on the overhaul (defect-root-cause.md). Owner requirement (2026-12-21): every supported setup combination enumerated by tests/plant_cells.py and enumerate.py d12-installs (layout x zones x emitters x buffer presence x DHW kind/exchanger/wood-coil/circulation x valve x wood/hybrid/PV/cooling/room-heat x two-tank coupling/inlet) must be (a) automatically verified in real Chromium (tests/card_browser.mjs) for closed-circuit hydraulics, viewBox bounds, zero text/rim/pipe overlaps, and minimal crossings, and (b) visually verified for correctness and neatness via rendered Chromium PNGs / contact-sheet galleries covering every distinct supported setup combination (light and dark, desktop and mobile), inspected in both design-review (previews) and fix-review (screenshots attached in evidence/) before approve/merge.",
+   "brief": "Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). Overhaul the Setup / Process Flow schematic view in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (and supporting payload fields in process_worker.py only where needed; zero coordinator.py edits and zero structure_budgets.json raises) to resolve four defects: (1) Mockup fidelity: match the chosen design mockup visual language and layout, verified by Playwright dark/light desktop/mobile screenshots in tests/card_browser.mjs. (2) Pipework visual redesign: replace chunky dashed rectangular loops and chaotic crossings with clean modern P&ID SVG pipework (smooth rounded elbows, refined stroke hierarchy and flow animation, minimal crossings with clean hop-overs/bridges, zero label/icon collisions). (3) Valid closed-circuit hydraulic layout plus automated invariant test: every pipe starts and ends at a valid component port inside the SVG viewBox with zero dangling dead-end stubs, zero pipes running off-canvas, and zero disconnected branches; add a hard automated hydraulic-graph and viewBox-bounds assertion in tests/card_browser.mjs covering every supported topology (no_valve, single_tank_valve, two_tank_4way, valve_upper_direct_slab, slab_shunt, 1/2/K zones, DHW tank/combi/coil/circulation, wood boiler, hybrid). (4) Full operational information density generalized across all supported setups: render supply/return temps, pump states, mixing/diverter valve positions, tank stratification temps, heat pump status/power/COP, wood boiler/external heat, DHW coil/circulation, and zone temperatures. Update docs/dashboard-card.md and README.md when shipped (removing BETA badge only once all four criteria and invariant tests pass). RCA (dev/audit/rca/r11-process-flow-shipped-defect.md) mandatory invariants: (a) hydraulic-graph check in tests/plant_cells.py and tests/features_surface.py verifying every active non-hosted component (including pump_dhw) has connected in/out pipes, zero unintended degree-1 dangling stubs, and two-tank port wiring matches physical conservation; (b) real-Chromium .pv-svg geometry gate in tests/card_browser.mjs (must inspect .pv-svg rather than skipping <svg> as lines 419/804/1142 do) checking every <path>/<text> inside viewBox with margin, zero <text> overlapping vessel rims/pipes/other text, bounded crossings, and writing dark/light desktop/mobile PNG review artifacts; (c) demonstrate both new detectors FAIL on v11.0.0 (8178ae9f36) before passing on the overhaul (defect-root-cause.md). Owner requirement (2026-12-21): every supported setup combination enumerated by tests/plant_cells.py and enumerate.py d12-installs (layout x zones x emitters x buffer presence x DHW kind/exchanger/wood-coil/circulation x valve x wood/hybrid/PV/cooling/room-heat x two-tank coupling/inlet) must be (a) automatically verified in real Chromium (tests/card_browser.mjs) for closed-circuit hydraulics, viewBox bounds, zero text/rim/pipe overlaps, and minimal crossings, and (b) visually verified for correctness and neatness via rendered Chromium PNGs / contact-sheet galleries covering every distinct supported setup combination (light and dark, desktop and mobile), inspected in both design-review (previews) and fix-review (screenshots attached in evidence/) before approve/merge. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s1-01, D4-s1-02, D4-s3-03 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D4-s1-01, D4-s1-02, D4-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "resume": {
     "stage": "in-progress",
     "branch": null,
@@ -7726,7 +7702,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: first in the A6 order.",
+   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: ahead of every unbuilt holder in the A6 order (PLAN.md revision 14). Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. This merge must lower that count, with D1-s1-71 and D1-s1-05 off its list; the body gives both readings.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -7749,7 +7725,7 @@
     "custom_components/heatpump_optimizer/solve_gate.py",
     "custom_components/heatpump_optimizer/room_record.py"
    ],
-   "brief": "R12-SEAM-cycle-lifecycle (plan/r12 revision 11). Seam: cycle. Findings: D1-s1-71, D1-s1-03, D14-s1-01, D1-s1-05, D1-s1-06, D1-s1-73, D1-s1-74, D1-s3-04, D1-s3-71, D1-s3-76, D14-s3-03, D9-s2-02, D1-s1-04, D14-s1-02, D14-s1-03, D9-s2-03 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/__init__.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/scenario_offer.py, custom_components/heatpump_optimizer/solve_gate.py, custom_components/heatpump_optimizer/room_record.py. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-cycle-lifecycle (plan/r12 revision 11). Seam: cycle. Findings: D1-s1-71, D1-s1-03, D14-s1-01, D1-s1-05, D1-s1-06, D1-s1-73, D1-s1-74, D1-s3-04, D1-s3-71, D1-s3-76, D14-s3-03, D9-s2-02, D1-s1-04, D14-s1-02, D14-s1-03, D9-s2-03 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/__init__.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/scenario_offer.py, custom_components/heatpump_optimizer/solve_gate.py, custom_components/heatpump_optimizer/room_record.py. Re-measure every figure at your merge base. Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. This merge must lower that count, with D1-s1-71 and D1-s1-05 off its list; the body gives both readings. Finding text (revision 14): the round-12 claim, evidence and harness of D1-s1-71, D1-s1-03, D1-s1-05, D1-s1-06, D1-s1-73, D1-s1-74, D1-s3-04, D1-s3-71, D1-s3-76, D9-s2-02, D1-s1-04, D9-s2-03 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D1-s1-03, D1-s3-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Finding text on origin: D14-s1-01 at handoff/audit-r12-find-d14-s1 29e929663c, D14-s3-03 at handoff/audit-r12-find-d14-s3 c7f13c7dc5, D14-s1-02 at handoff/audit-r12-find-d14-s1 29e929663c, D14-s1-03 at handoff/audit-r12-find-d14-s1 29e929663c.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7816,7 +7792,7 @@
     "custom_components/heatpump_optimizer/climate.py",
     "tests/features_surface.py"
    ],
-   "brief": "R12-SEAM-climate-state (plan/r12 revision 11). Seam: entity and service surface. Findings: D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/climate.py, tests/features_surface.py. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-climate-state (plan/r12 revision 11). Seam: entity and service surface. Findings: D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/climate.py, tests/features_surface.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D8-s1-02, D8-s1-03, D8-s2-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7889,7 +7865,7 @@
     "dev/audit/config/class_ratchet.json",
     "dev/audit/config/bugclasses.json"
    ],
-   "brief": "R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). Seam: governance instruments. Findings: D14-s2-01, D17-s1-06, D14-s2-03, D16-s1-05, D1-s1-77, D14-s2-02 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: tools/audit/enumerate.py, tools/audit/product_reads.py, dev/audit/config/class_ratchet.json, dev/audit/config/bugclasses.json. Re-measure every figure at your merge base.",
+   "brief": "R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). Seam: governance instruments. Findings: D14-s2-01, D17-s1-06, D14-s2-03, D16-s1-05, D1-s1-77, D14-s2-02 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: tools/audit/enumerate.py, tools/audit/product_reads.py, dev/audit/config/class_ratchet.json, dev/audit/config/bugclasses.json. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D17-s1-06, D16-s1-05, D1-s1-77 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D16-s1-05) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Finding text on origin: D14-s2-01 at handoff/audit-r12-find-d14-s2 a6dd5f4c5d, D14-s2-03 at handoff/audit-r12-find-d14-s2 a6dd5f4c5d, D14-s2-02 at handoff/audit-r12-find-d14-s2 a6dd5f4c5d.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7970,7 +7946,7 @@
     "custom_components/heatpump_optimizer/external_heat.py",
     "tests/finite_boundary.py"
    ],
-   "brief": "R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). Seam: input boundary. Findings: D1-s2-10, D1-s2-79, D1-s3-05, D1-s3-08, D1-s3-77, D1-s3-83, D1-s3-84, D7-s3-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py. Re-measure every figure at your merge base.",
+   "brief": "R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). Seam: input boundary. Findings: D1-s2-10, D1-s2-79, D1-s3-05, D1-s3-08, D1-s3-77, D1-s3-83, D1-s3-84, D7-s3-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D1-s2-10, D1-s2-79, D1-s3-05, D1-s3-08, D1-s3-77, D1-s3-83, D1-s3-84, D7-s3-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D1-s3-05, D7-s3-05) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8039,7 +8015,7 @@
     "custom_components/heatpump_optimizer/coordinator.py",
     "tests/features_cycle.py"
    ],
-   "brief": "R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). Seam: cycle. Findings: D16-s2-01, D3-s1-02, D9-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, tests/features_cycle.py. Re-measure every figure at your merge base.",
+   "brief": "R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). Seam: cycle. Findings: D16-s2-01, D3-s1-02, D9-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, tests/features_cycle.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D16-s2-01, D3-s1-02, D9-s2-01 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D16-s2-01, D3-s1-02, D9-s2-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8093,7 +8069,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape.",
+   "architect_note": "Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape. Revision 14, from the plan review's run of the patches: with all seven applied, two EG-B3 checks of tests/entities.py fail, because the producer census does not resolve P1's `reader_of=lambda: _live_reader(self)`; give P1 a spelling the census resolves, do not relax the check. P5 applies with `patch` but not with `git apply`, and one hunk of P1 no longer applies over the built R12-SEAM-cycle: re-cut both at your base.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -8122,7 +8098,7 @@
     "tests/seam_map.json",
     "tests/features_model.py"
    ],
-   "brief": "R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). Seam: shared kernel. Findings: D7-s3-02, D7-s3-03, D7-s1-07 (round-12 register, cited by id). Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape. Start from the copies in dev/audit/rounds/round12/plan/prototypes/ on plan/r12, which apply to main 7aaeca63f4. Prove `python3 tools/audit/archscore/score.py --diff <merge base> <head>` admissible per patch; a patch that reads inadmissible at your base is dropped with its reading and its dS, never bent. P4 and P5 add calls inside hot loops: run the stress lane alone before claiming them. Files: custom_components/heatpump_optimizer/services.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/optimizer.py, custom_components/heatpump_optimizer/tariff.py, custom_components/heatpump_optimizer/valve_store.py, custom_components/heatpump_optimizer/wood_fuel.py, tests/seam_map.json, tests/features_model.py.",
+   "brief": "R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). Seam: shared kernel. Findings: D7-s3-02, D7-s3-03, D7-s1-07 (round-12 register, cited by id). Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape. Start from the copies in dev/audit/rounds/round12/plan/prototypes/ on plan/r12, which apply to main 7aaeca63f4. Prove `python3 tools/audit/archscore/score.py --diff <merge base> <head>` admissible per patch; a patch that reads inadmissible at your base is dropped with its reading and its dS, never bent. P4 and P5 add calls inside hot loops: run the stress lane alone before claiming them. Files: custom_components/heatpump_optimizer/services.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/optimizer.py, custom_components/heatpump_optimizer/tariff.py, custom_components/heatpump_optimizer/valve_store.py, custom_components/heatpump_optimizer/wood_fuel.py, tests/seam_map.json, tests/features_model.py. Revision 14, from the plan review's run of the patches: with all seven applied, two EG-B3 checks of tests/entities.py fail, because the producer census does not resolve P1's `reader_of=lambda: _live_reader(self)`; give P1 a spelling the census resolves, do not relax the check. P5 applies with `patch` but not with `git apply`, and one hunk of P1 no longer applies over the built R12-SEAM-cycle: re-cut both at your base. Finding text (revision 14): the round-12 claim, evidence and harness of D7-s3-02, D7-s3-03, D7-s1-07 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D7-s3-02, D7-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8188,7 +8164,7 @@
     "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/strings.json"
    ],
-   "brief": "R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). Seam: config surface. Findings: D4-s2-01, D17-s1-05, D4-s2-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/strings.json. Re-measure every figure at your merge base.",
+   "brief": "R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). Seam: config surface. Findings: D4-s2-01, D17-s1-05, D4-s2-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/strings.json. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s2-01, D17-s1-05, D4-s2-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D4-s2-01, D17-s1-05) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8248,7 +8224,7 @@
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
    ],
-   "brief": "R12-SEAM-card-visual-F (plan/r12 revision 11). Seam: card. Findings: D4-s1-03, D4-s1-04, D4-s2-07, D4-s3-04 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-card-visual-F (plan/r12 revision 11). Seam: card. Findings: D4-s1-03, D4-s1-04, D4-s2-07, D4-s3-04 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s1-03, D4-s1-04, D4-s2-07, D4-s3-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D4-s1-03, D4-s1-04, D4-s3-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8309,7 +8285,7 @@
     "custom_components/heatpump_optimizer/sysid.py",
     "custom_components/heatpump_optimizer/fabric_learning.py"
    ],
-   "brief": "R12-SEAM-learners-sysid-F (plan/r12 revision 11). Seam: learners. Findings: D2-s3-05, D3-s1-03, D7-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/sysid.py, custom_components/heatpump_optimizer/fabric_learning.py. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-learners-sysid-F (plan/r12 revision 11). Seam: learners. Findings: D2-s3-05, D3-s1-03, D7-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/sysid.py, custom_components/heatpump_optimizer/fabric_learning.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D2-s3-05, D3-s1-03, D7-s2-01 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D2-s3-05, D7-s2-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8374,7 +8350,7 @@
     "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/grid_fee.py"
    ],
-   "brief": "R12-SEAM-money-tariff-F (plan/r12 revision 11). Seam: money. Findings: D17-s1-01, D1-s3-06, D1-s3-74 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/price_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/grid_fee.py. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-money-tariff-F (plan/r12 revision 11). Seam: money. Findings: D17-s1-01, D1-s3-06, D1-s3-74 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/price_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/grid_fee.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D17-s1-01, D1-s3-06, D1-s3-74 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D17-s1-01, D1-s3-06) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8447,7 +8423,7 @@
     "tests/cycle_lane.py",
     "tests/plants.py"
    ],
-   "brief": "R12-SEAM-test-gates-F (plan/r12 revision 11). Seam: test suite. Findings: D3-s2-01, D3-s1-04, D3-s3-01, D9-s3-02, D9-s3-04, D9-s3-05, D9-s3-06, D9-s3-07, D9-s3-08 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: tests/mutation_table.py, tests/stress.py, tests/cycle_lane.py, tests/plants.py. Re-measure every figure at your merge base.",
+   "brief": "R12-SEAM-test-gates-F (plan/r12 revision 11). Seam: test suite. Findings: D3-s2-01, D3-s1-04, D3-s3-01, D9-s3-02, D9-s3-04, D9-s3-05, D9-s3-06, D9-s3-07, D9-s3-08 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: tests/mutation_table.py, tests/stress.py, tests/cycle_lane.py, tests/plants.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D3-s2-01, D3-s1-04, D3-s3-01, D9-s3-02, D9-s3-04, D9-s3-05, D9-s3-06, D9-s3-07, D9-s3-08 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D3-s2-01, D9-s3-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8578,7 +8554,7 @@
     "custom_components/heatpump_optimizer/coordinator.py",
     "tests/features_model.py"
    ],
-   "brief": "R12-SEAM-learners-admission-F (plan/r12 revision 13). Follow-on to R12-SEAM-learners-admission, whose built diff opens unchanged. Findings: D2-s2-02, D7-s2-03, D14-s3-11, D17-s1-02, D2-s3-03, D2-s3-04, D7-s2-02, D7-s2-04, D7-s2-05 (round-12 register, cited by id). The confounded-learner and partial-window findings at the admission seam: every estimate is admitted by the one predicate the parent lands. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-005) is this group's.",
+   "brief": "R12-SEAM-learners-admission-F (plan/r12 revision 13). Follow-on to R12-SEAM-learners-admission, whose built diff opens unchanged. Findings: D2-s2-02, D7-s2-03, D14-s3-11, D17-s1-02, D2-s3-03, D2-s3-04, D7-s2-02, D7-s2-04, D7-s2-05 (round-12 register, cited by id). The confounded-learner and partial-window findings at the admission seam: every estimate is admitted by the one predicate the parent lands. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-005) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D2-s2-02, D7-s2-03, D14-s3-11, D17-s1-02, D2-s3-03, D2-s3-04, D7-s2-02, D7-s2-04, D7-s2-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D2-s2-02, D7-s2-03, D17-s1-02, D2-s3-03, D2-s3-04, D7-s2-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 13",
    "carry": [],
    "wave": 12,
@@ -8645,7 +8621,7 @@
     "custom_components/heatpump_optimizer/hybrid_source.py",
     "custom_components/heatpump_optimizer/heat_price.py"
    ],
-   "brief": "R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). Follow-on to R12-SEAM-money-scenario-hybrid, whose built diff opens unchanged. Findings: D17-s2-01, D1-s3-75, D12-s1-03, D7-s3-06 (round-12 register, cited by id). The unit-scale, unguarded-value and structure findings on the scenario and hybrid modules, read from the owners the parent routes to. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-006) is this group's.",
+   "brief": "R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). Follow-on to R12-SEAM-money-scenario-hybrid, whose built diff opens unchanged. Findings: D17-s2-01, D1-s3-75, D12-s1-03, D7-s3-06 (round-12 register, cited by id). The unit-scale, unguarded-value and structure findings on the scenario and hybrid modules, read from the owners the parent routes to. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-006) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D17-s2-01, D1-s3-75, D12-s1-03, D7-s3-06 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D17-s2-01, D7-s3-06) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 13",
    "carry": [],
    "wave": 12,
@@ -8714,7 +8690,7 @@
     "tests/plant_cells.py",
     "tests/features.py"
    ],
-   "brief": "R12-SEAM-plant-shape-F (plan/r12 revision 13). Follow-on to R12-SEAM-plant-shape, whose built diff opens unchanged. Findings: D2-s1-02, D2-s2-03, D2-s2-04, D2-s1-03, D17-s1-03, D2-s1-04 (round-12 register, cited by id). The topology-conditional plant findings and the law finding, each with a tests/plant_cells.py cell per setup that differs. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-004) is this group's.",
+   "brief": "R12-SEAM-plant-shape-F (plan/r12 revision 13). Follow-on to R12-SEAM-plant-shape, whose built diff opens unchanged. Findings: D2-s1-02, D2-s2-03, D2-s2-04, D2-s1-03, D17-s1-03, D2-s1-04 (round-12 register, cited by id). The topology-conditional plant findings and the law finding, each with a tests/plant_cells.py cell per setup that differs. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-004) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D2-s1-02, D2-s2-03, D2-s2-04, D2-s1-03, D17-s1-03, D2-s1-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D2-s1-02, D2-s2-03, D17-s1-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 13",
    "carry": [],
    "wave": 12,
@@ -8769,7 +8745,7 @@
    "files": [
     "custom_components/heatpump_optimizer/diagnostics.py"
    ],
-   "brief": "R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). Follow-on to R12-EVAL-REGRET-INSTALLS, whose built diff opens unchanged. Finding: D0-s3-04 (round-12 register, cited by id). Re-measure it at your merge base; the file named is the seam's, the finding's own harness names the site.",
+   "brief": "R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). Follow-on to R12-EVAL-REGRET-INSTALLS, whose built diff opens unchanged. Finding: D0-s3-04 (round-12 register, cited by id). Re-measure it at your merge base; the file named is the seam's, the finding's own harness names the site. Finding text (revision 14): the round-12 claim, evidence and harness of D0-s3-04 are not on origin, which holds only id, class, severity and verdict. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
    "source": "plan/r12 revision 13",
    "carry": [],
    "wave": 12,
@@ -8800,7 +8776,7 @@
    ],
    "seam": "governance instruments",
    "hot_files": [
-    "",
+    "tools/audit/classes",
     "bugclasses.json",
     "class_ratchet.json",
     "closures.json"
@@ -8881,13 +8857,406 @@
    "owner_price_minutes": 948,
    "owner_price_cite": "owner order tvofi 2026-12-23, relayed by the round-12 coordinator, that the 20 seats finish in round 12; the minutes are r11_est_h of the longest seat (15.8 h), an estimate, not an owner figure",
    "resume": {
+    "stage": "in-progress",
+    "branch": "handoff/audit-r12-find-*",
+    "commit": null,
+    "last_step": null,
+    "next_step": "finish the 13 seats not done (6 running, 7 to start), then verify and judge, then R12-P3-REPLAN",
+    "note": "done (7), each at handoff/audit-r12-find-<seat>: D11 s2 38d01b36ab, D6 s4 eb23ab5c37, s5 ea9d5a4884, s7 4f57f5763e, s9 3a0997aa7b, s10 0df41ea800, s11 1d903ae031; running (6): D11 s3, D6 s6, D6 s8, D5 s4, D5 s5, D5 s10; to start (7): D5 s6 to s9, D13 s1 to s3"
+   }
+  },
+  {
+   "group": "R12-SEAM-actuation-release-F",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [
+    3749,
+    4765
+   ],
+   "fixes": [],
+   "findings": [
+    "D1-s2-08",
+    "D1-s3-73",
+    "D1-s3-78",
+    "D16-s3-03",
+    "D16-s3-04",
+    "D16-s3-05"
+   ],
+   "merged": {},
+   "classes": [
+    "N-swallowed-failure",
+    "N-unreleased-hold",
+    "P1"
+   ],
+   "seam": "actuation",
+   "hot_files": [
+    "off_restore.py",
+    "heat_curve.py",
+    "pump_arbiter.py",
+    "coordinator.py",
+    "features_actuation.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Unreleased holds and swallowed failures at the release owner the parent lands. The file list is the seam's, an estimate until the finding texts are readable. Closes the class roll-ups #4765 and #3749 (N-unreleased-hold) once its three members are fixed (ADR-R12-029).",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-actuation-release"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/off_restore.py",
+    "custom_components/heatpump_optimizer/heat_curve.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "tests/features_actuation.py"
+   ],
+   "brief": "R12-SEAM-actuation-release-F (plan/r12 revision 14). Follow-on to R12-SEAM-actuation-release (#4854), whose body lists these round-12 findings as not built because their text could not be read: D1-s2-08, D1-s3-73, D1-s3-78, D16-s3-03, D16-s3-04, D16-s3-05. Unreleased holds and swallowed failures at the release owner the parent lands. The file list is the seam's, an estimate until the finding texts are readable. Dispatch when the parent has merged and the texts are readable. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-008) is this group's. Closes the class roll-ups #4765 and #3749 (N-unreleased-hold) once its three members are fixed (ADR-R12-029). Finding text (revision 14): the round-12 claim, evidence and harness of D1-s2-08, D1-s3-73, D1-s3-78, D16-s3-03, D16-s3-04, D16-s3-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D16-s3-03, D16-s3-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
     "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch at the merge of R12-HARN-D6-M2 and R12-D6-UNIT-ROWS",
-    "note": "revision 4: catch-up finder pass"
-   }
+    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "pr": null
+   },
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-SEAM-entry-config-F",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D10-s1-01",
+    "D10-s1-02",
+    "D10-s1-04",
+    "D12-s2-02",
+    "D17-s3-01"
+   ],
+   "merged": {},
+   "classes": [
+    "N-entry-data-placement",
+    "P2"
+   ],
+   "seam": "input boundary",
+   "hot_files": [
+    "entry_config.py",
+    "__init__.py",
+    "config_flow.py",
+    "const.py",
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Entry-data placement and option-parse findings at the one parse the parent lands. The file list is the seam's, an estimate until the finding texts are readable.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-entry-config"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-SEAM-entry-config-F (plan/r12 revision 14). Follow-on to R12-SEAM-entry-config (#4853), whose body lists these round-12 findings as not built because their text could not be read: D10-s1-01, D10-s1-02, D10-s1-04, D12-s2-02, D17-s3-01. Entry-data placement and option-parse findings at the one parse the parent lands. The file list is the seam's, an estimate until the finding texts are readable. Dispatch when the parent has merged and the texts are readable. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-002) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D10-s1-01, D10-s1-02, D10-s1-04, D12-s2-02, D17-s3-01 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s1-01, D10-s1-02, D10-s1-04, D17-s3-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-inputs-freshness-F",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D1-s2-03",
+    "D1-s2-04",
+    "D1-s2-11",
+    "D1-s2-77",
+    "D1-s2-78"
+   ],
+   "merged": {},
+   "classes": [
+    "N-no-expiry",
+    "P2"
+   ],
+   "seam": "input boundary",
+   "hot_files": [
+    "inputs.py",
+    "running_signal.py",
+    "coordinator.py",
+    "features_inputs.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Values with no expiry and boundary-parse findings at the reader the parent lands. One that falls outside the approved design note first gets a reviewed addendum. The file list is the seam's, an estimate until the finding texts are readable.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-inputs-freshness"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/running_signal.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "tests/features_inputs.py"
+   ],
+   "brief": "R12-SEAM-inputs-freshness-F (plan/r12 revision 14). Follow-on to R12-SEAM-inputs-freshness (#4855), whose body lists these round-12 findings as not built because their text could not be read: D1-s2-03, D1-s2-04, D1-s2-11, D1-s2-77, D1-s2-78. Values with no expiry and boundary-parse findings at the reader the parent lands. One that falls outside the approved design note first gets a reviewed addendum. The file list is the seam's, an estimate until the finding texts are readable. Dispatch when the parent has merged and the texts are readable. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-002) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D1-s2-03, D1-s2-04, D1-s2-11, D1-s2-77, D1-s2-78 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D1-s2-03, D1-s2-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "pr": null
+   },
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-SEAM-structure-counters-F",
+   "lane": "D3",
+   "kind": "defect",
+   "class": "tests",
+   "severity": "high",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D7-s1-01",
+    "D7-s1-02",
+    "D7-s1-03",
+    "D7-s1-04",
+    "D7-s1-05",
+    "D7-s1-06",
+    "D10-s3-02"
+   ],
+   "merged": {},
+   "classes": [
+    "N-structure-blind"
+   ],
+   "seam": "test suite",
+   "hot_files": [
+    "structure.py"
+   ],
+   "fixture": false,
+   "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
+   "rca": [],
+   "architect_note": "Findings on the structure counters that the parent does not claim. The file list is the seam's, an estimate until the finding texts are readable.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-structure-counters"
+   ],
+   "files": [
+    "tests/structure.py"
+   ],
+   "brief": "R12-SEAM-structure-counters-F (plan/r12 revision 14). Follow-on to R12-SEAM-structure-counters (#4858), whose body lists these round-12 findings as not built because their text could not be read: D7-s1-01, D7-s1-02, D7-s1-03, D7-s1-04, D7-s1-05, D7-s1-06, D10-s3-02. Findings on the structure counters that the parent does not claim. The file list is the seam's, an estimate until the finding texts are readable. Dispatch when the parent has merged and the texts are readable. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-014) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D7-s1-01, D7-s1-02, D7-s1-03, D7-s1-04, D7-s1-05, D7-s1-06, D10-s3-02 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D7-s1-01, D7-s1-02, D7-s1-03, D7-s1-04, D7-s1-05, D7-s1-06, D10-s3-02) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-services-repairs-F",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D1-s3-79",
+    "D10-s2-02",
+    "D17-s3-02",
+    "D17-s3-03",
+    "D17-s3-05"
+   ],
+   "merged": {},
+   "classes": [
+    "N-log-flood",
+    "N-shared-config",
+    "P2"
+   ],
+   "seam": "entity and service surface",
+   "hot_files": [
+    "services.py",
+    "issues.py",
+    "repairs.py",
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Service-parse, shared-config and repeated-log findings on the service and repair surface. The file list is the seam's, an estimate until the finding texts are readable.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-services-repairs"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/issues.py",
+    "custom_components/heatpump_optimizer/repairs.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-SEAM-services-repairs-F (plan/r12 revision 14). Follow-on to R12-SEAM-services-repairs (#4860), whose body lists these round-12 findings as not built because their text could not be read: D1-s3-79, D10-s2-02, D17-s3-02, D17-s3-03, D17-s3-05. Service-parse, shared-config and repeated-log findings on the service and repair surface. The file list is the seam's, an estimate until the finding texts are readable. Dispatch when the parent has merged and the texts are readable. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-011) is this group's. Finding text (revision 14): the round-12 claim, evidence and harness of D1-s3-79, D10-s2-02, D17-s3-02, D17-s3-03, D17-s3-05 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s2-02, D17-s3-02, D17-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-INSTR-STALE-STEP-PRECISION",
+   "lane": "GOV",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "N-stale-step-actuation"
+   ],
+   "seam": "governance instruments",
+   "hot_files": [
+    "n_stale_step_actuation.py",
+    "bugclasses.json",
+    "class_ratchet.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
+   "files": [
+    "tools/audit/classes/n_stale_step_actuation.py",
+    "dev/audit/config/bugclasses.json",
+    "dev/audit/config/class_ratchet.json"
+   ],
+   "brief": "R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join. Built at handoff/r12-instr-stale-step-precision 799bb3888e; the 26 and 30 are its body's readings. After R12-INSTR-CLASS-BARRIERS merges, refresh, re-read the count and the controls at the new base, then open. Refs #3764, which closes with R12-SEAM-actuation-step.",
+   "source": "plan/r12 revision 14",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "in-progress",
+    "branch": "handoff/r12-instr-stale-step-precision",
+    "commit": "799bb3888e",
+    "last_step": null,
+    "next_step": "refresh when R12-INSTR-CLASS-BARRIERS has merged, then open",
+    "pr": null,
+    "note": "built: handoff/r12-instr-stale-step-precision at 799bb3888e, merges clean into main"
+   },
+   "prework": {},
+   "gates_finders": false
   }
  ]
 }
