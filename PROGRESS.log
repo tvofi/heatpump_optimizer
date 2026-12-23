@@ -9,3 +9,4 @@
 1798053302 HB alive
 1798053906 HB alive
 1798054266 DONE part f PASS pushed
+1798054277 DONE part f: closures PASS (full case); push refused, existing identical PASS ref left in place
