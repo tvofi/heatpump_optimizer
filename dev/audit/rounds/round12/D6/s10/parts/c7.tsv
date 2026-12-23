@@ -1,0 +1,298 @@
+c4556ad6eb	claim	c7_mode_expiry	true	
+41c08bac4f	no-claim	-	-	
+d8d916b435	claim	c7_mode_notice_clears	true	
+68f2ed6116	claim	c7_mode_text_per_mode,c7_mode_expiry	true	
+ab65bfe285	claim	c7_mode_text_per_mode,c7_mode_expiry	true	
+e0d045ab45	claim	c7_mode_text_per_mode,c7_mode_expiry	true	
+57309aac57	claim	c7_mode_text_per_mode,c7_mode_expiry	true	
+71c271ed19	claim	c7_mode_text_per_mode,c7_mode_expiry	true	
+e638b3cc70	claim	c7_switch_lost_half_hour	true	
+fda81586e9	claim	c7_switch_lost_half_hour	true	
+60e5649a53	no-claim	-	-	
+ca80be0d1a	claim	c7_switch_only_off_owned,c7_disinfection_page	true	
+1b856221a1	claim	c7_switch_write_failed_raised	true	
+611635ea91	claim	c7_switch_write_failed_means_refused	false	EN: also raised when the call succeeds but the switch does not read back (disinfection.py _write), and on a failed OFF
+d58f6daf40	claim	c7_switch_write_retried_every_update	false	EN: ON is written at most twice per boost (ON_ATTEMPTS_PER_BOOST); not retried every update
+c626eef990	no-claim	-	-	
+b9e277edc5	claim	c7_switch_revert_twice	true	
+7d98ba517f	claim	c7_switch_revert_twice	true	one revert suffices if the retry is refused because the mode makes no hot water
+cb5a143c4c	claim	-	unverifiable	external pump behaviour
+8f27b0403e	claim	c7_switch_revert_twice	true	
+b65234e050	claim	c7_mode_block_raise_and_clear	true	
+f7cf551342	claim	c7_mode_block_days_ago	false	EN: overdue_days = int(-due//24)+1, so one hour overdue reads '1 day(s) ago' (legionella.py check_mode_block)
+3ea5f84482	claim	c7_mode_block_not_planned	true	
+9a89866496	claim	c7_mode_block_not_planned	true	
+c043a39829	no-claim	-	-	
+e9d2c32e75	claim	c7_mode_block_raise_and_clear	true	
+0f4f3ae646	claim	c7_overdue_days	true	
+e8c29bb2be	claim	c7_overdue_days	true	
+994295fc56	claim	c7_retry_about_a_day	true	
+0a08777dbd	claim	c7_silent_probe_never_confirms	true	remedy advice not checked
+6e67792f2c	claim	c7_overdue_days	true	
+a1556ff622	claim	c7_unreachable_values	true	
+04645cfa44	claim	c7_unreachable_values	true	
+2144d134a1	claim	-	unverifiable	external hardware behaviour and advice
+421e449655	claim	c7_retry_about_a_day	true	
+23c044d881	claim	c7_cycle_at_temp_clears	true	
+a98930ec9b	claim	c7_off_step_raise	true	
+0265fc37be	claim	c7_off_step_raise	false	TR: 'ottaa vain {step} askelia' says it accepts only {step} steps (e.g. 5 steps); meant '{step} °C:n askelin'. EN is correct
+0e9a621812	claim	c7_retry_without_probe	false	EN: with no tank sensor the retry is the whole interval (168 h), not about a day (legionella.py _retry_hours)
+35cc4b608e	claim	c7_off_step_raise	true	
+adfc45f455	claim	c7_off_step_raise	true	
+91500646da	claim	c7_off_step_clears_after_fix_by_options	false	EN: an options save reloads; the new OffStepNotice has signature None and never clears, unload deletes no issue; stays until HA restart
+9ee967a51d	claim	c7_unverified_resets_countdown	true	
+df4985b19c	claim	c7_unverified_resets_countdown	true	
+a4684cbef5	claim	c7_unverified_resets_countdown	true	Finnish 'sitä ei väitetä, että se toimi' is awkward
+277d215b5f	claim	c7_cycle_at_temp_clears	true	
+05a4c50645	claim	c7_above_setpoint	true	
+28036bbb3f	claim	c7_above_setpoint	true	
+afaf21ecae	claim	c7_above_setpoint	true	
+4ea3c7b984	no-claim	-	-	
+5626a41250	no-claim	-	-	
+dc283f58b4	claim	c7_currency_mismatch	true	
+a8e47b8e16	claim	c7_currency_mismatch	true	
+fb7b295d4f	claim	c7_currency_mismatch	true	
+525017e6ea	claim	c7_money_labels_currency	false	EN: money fields are labelled with the feed's currency (config_flow.py:525-532 _money uses figure_currency), not {configured}
+82d4eb51a9	claim	c7_currency_mismatch	true	
+21ae1e7e37	claim	-	unverifiable	sensor unit caching across reload not exercised
+70c1e120fb	claim	c7_price_unit_notice	true	
+5b136c9623	claim	c7_price_unit_notice	true	
+3c6a479b02	claim	c7_price_grammar,c7_price_unit_notice	true	
+4b60a0e7ca	claim	c7_price_unit_notice	true	
+48746d4326	claim	c7_price_unit_notice	true	
+0f7380e3f9	claim	c7_fee_magnitude_and_sign	true	
+146c333078	claim	c7_fee_magnitude_and_sign	true	
+bbd26174e1	claim	c7_fee_scale_text	false	EN: in HUF/JPY-like currencies fees are tens per kWh (bound scaled x50, grid_fee.py:79-84); 'a few tenths' and '25 instead of 0.25' are SEK-sized
+42d2c63274	claim	c7_fee_magnitude_and_sign	true	
+2583a07cfd	claim	c7_fee_magnitude_and_sign,c7_grid_fee_page	true	
+dbdc223bc7	claim	c7_fee_magnitude_and_sign	true	
+b487da4525	claim	c7_fee_magnitude_and_sign	true	
+c7c88f8faf	claim	c7_floor_return_refused	true	
+b81fb4e49a	claim	c7_floor_return_refused	true	
+fa2f84d683	claim	-	unverifiable	diagnosis of likely cause; external
+09624f73d9	claim	c7_floor_return_past_tense	stale	EN: a reading this warm is refused before it seeds the slab (slab_seed.py seed), so it cannot have made the plan believe the slab full
+eb31fb005b	claim	c7_floor_return_refused	true	
+59a8a5fa5c	claim	c7_floor_return_refused	true	
+c4b92f591e	claim	c7_lower_modelled	true	
+8d53e5be02	claim	c7_lower_modelled	true	
+b31449466e	claim	c7_lower_modelled	true	the 3-9 K band is a working assumption, not checked
+d84ffa7ecd	claim	-	unverifiable	model drift over time not run
+0857ffb0db	claim	c7_lower_field_page,c7_lower_modelled	false	EN: the field is on the 'Sensors and entities' page (Anturit ja entiteetit), not zone options; only the clearing half is true
+6cc81777f5	claim	c7_valve_target	true	
+c4ea6767b9	claim	c7_valve_target	true	
+a850234dd5	claim	c7_valve_room_temp	true	combi-tank consequence not run
+bbaaff973a	claim	c7_valve_target	true	
+5613e70f7b	claim	c7_valve_target	true	
+d55aa4ea2a	claim	c7_comfort_band	true	
+fd16566c65	claim	c7_comfort_band	true	
+8108905123	claim	-	unverifiable	history of an earlier release
+6fd6309356	claim	-	unverifiable	solver pricing of a contradictory band not run
+de720a2b44	claim	c7_comfort_band	true	
+ff264c6eb7	claim	c7_comfort_page,c7_comfort_band	true	
+95a0b7875c	claim	c7_dhw_below_raised	true	
+fd2b78b0d0	claim	c7_dhw_below_raised	true	
+95b2ef1755	claim	c7_dhw_below_raised	false	TR: 'Aseta pumpuksi {target} °C' means 'set as pump'; should be 'Aseta pumppuun {target} °C'
+708e5083ee	claim	c7_dhw_below_raised	true	
+40fecc347d	claim	c7_dhw_fix_at_least	false	EN: Fix writes the floor bounded by the entity max and tank hard max (setpoint_check.py _dhw); entity max 55 with 60 required writes 55
+83dc80faca	claim	c7_space_unreadable	true	
+da48dac2b3	claim	c7_space_unreadable	true	
+46d92ed6d0	claim	c7_space_unreadable	true	
+0e87a4a3af	no-claim	-	-	
+397c133332	claim	c7_space_unreadable	true	
+0efcfe6c41	claim	c7_fault_hold	true	solver keeps planning and ON writes pass; only actuation is held
+29a4f82ebe	claim	c7_fault_hold	true	
+39c1c983a1	claim	c7_fault_hold	true	
+06af1eb2d7	no-claim	-	-	
+b41acce847	claim	c7_on_again_within_minute	false	EN: a stopped pump is held off MIN_PAUSE = 10 min (supply_hold.py hold_supply, runs.py:39), and not restarted at all on a planned-off step
+162e87f281	claim	c7_cooling_notice	true	
+5a008ee646	claim	c7_cooling_notice	true	
+00fc6b8926	claim	c7_cooling_notice	true	
+a4c3cf3230	claim	-	unverifiable	external pump behaviour
+af3dd8ada6	claim	c7_cooling_notice	true	same instance only: after a reload cooling_asked is False and the notice is not cleared
+f46fc5c28c	claim	c7_cooling_notice	true	
+8d2dddc2f0	claim	c7_cooling_return_notice	true	
+9bd46ea329	claim	c7_cooling_return_notice	false	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+04e3db554e	claim	c7_cooling_return_every_5_min	false	EN: 5 min is only the minimum spacing; without a power switch the write is retried only on the cycle (default 30 min)
+d96cc4737c	no-claim	-	-	
+71cc0b6bd0	claim	c7_cooling_return_notice	false	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+8bd9863891	claim	c7_write_ignored	true	
+8d56335e11	claim	c7_write_ignored	true	
+0d586bde94	claim	c7_write_ignored	true	
+88df06fe2d	claim	c7_write_ignored	true	
+f599520f8f	no-claim	-	-	
+e520ad827e	claim	c7_store_version	true	
+6715f59cfb	claim	c7_store_version	true	
+ddb7e01692	claim	c7_store_version	true	
+2f30c0ce1b	claim	c7_store_version	true	
+8e2a903701	claim	c7_store_version	true	
+666898d51c	claim	c7_store_version	true	
+870dda8844	claim	c7_store_version	true	
+d233ce9e4c	claim	c7_quiet_enforcement	true	
+e3844ec949	claim	c7_quiet_enforcement	true	
+a4e17e7f70	claim	c7_quiet_not_capped	true	
+c568c176cb	claim	c7_quiet_enforcement	true	
+c116bac3d4	claim	c7_min_above_start	true	
+379ab77c11	claim	c7_min_above_start	true	
+ca107dcc4c	claim	-	unverifiable	planner charge placement not run
+29acf20c8c	claim	c7_min_above_start	true	
+4cf4b70199	claim	c7_external_offer	true	
+ed098f98a9	claim	c7_external_offer	true	
+4f1292d17f	claim	c7_external_offer	true	
+c269b68c52	claim	c7_external_offer	true	
+266edd5e8a	claim	c7_scenario_offer	true	
+6e1ba99489	claim	c7_scenario_offer	true	
+1ce9fa6d0f	claim	c7_scenario_offer	true	
+61582c50ab	claim	c7_scenario_selector	true	
+141f7a797d	claim	c7_scenario_currency	true	
+0000daa8b1	no-claim	-	-	
+920d8ec890	claim	c7_scenario_offer	true	
+70097c22e8	claim	c7_scenario_offer	true	
+d47cf4a304	claim	c7_scenario_offer	true	
+fb5da1fadf	claim	c7_entity_names	true	
+c614ba7c45	claim	c7_climate_presets	true	
+37b479122f	claim	c7_climate_presets	true	
+1d69b5f8cb	claim	c7_entity_names	true	
+0c25b60eb4	claim	c7_entity_names	true	
+801c77e2d7	claim	c7_entity_names	true	
+a563569364	claim	c7_entity_names	true	
+57842525b8	claim	c7_entity_names	true	
+6a71dd376b	claim	c7_entity_names	true	
+2e356e5192	claim	c7_entity_names	true	
+b2b3b4fa4e	claim	c7_entity_names	true	
+709fa4a266	claim	c7_entity_names	true	
+368680aa86	claim	c7_entity_names	true	
+d07334aa4e	claim	c7_entity_names	true	
+77a61bbc88	claim	c7_entity_names	true	
+c8d2d4e48b	claim	c7_entity_names,c7_next_24h	true	
+2d0c4f2f5f	claim	c7_entity_names,c7_next_24h	true	
+6a176000a9	claim	c7_entity_names	true	
+485b19f8e3	claim	c7_entity_names	true	
+98aaaaa1ce	claim	c7_entity_names	true	
+4e1a8373ca	claim	c7_entity_names	true	
+c8eefadecc	claim	c7_entity_names	true	
+5c79e3f0f8	claim	c7_entity_names	true	
+561345ea35	claim	c7_states	true	
+5e2b8f0a81	claim	c7_states	true	
+e238ddeeed	claim	c7_states	true	
+7aeae46468	claim	c7_states	true	
+2a81c56c7a	claim	c7_states	true	
+4012ccdac0	claim	c7_states	true	
+7101f98ffe	claim	c7_states	true	
+7beed5a068	claim	c7_states	true	
+d831b5f1b4	claim	c7_states	true	
+01537b66b1	claim	c7_states	true	
+c053493a7e	claim	c7_states	true	
+117cb4361e	claim	c7_entity_names	true	
+65ffc4abbf	claim	c7_entity_names	true	
+2df43515f8	claim	c7_entity_names	true	
+b24422529b	claim	c7_entity_names	true	
+328e2fca24	claim	c7_states	true	
+bfc74b7433	claim	c7_states	true	
+2e63b7fc9d	claim	c7_states	true	
+939793e934	claim	c7_states	true	
+8505c1a9f6	claim	c7_states	true	
+2e1b279df1	claim	c7_states	true	
+3cb36f1b3b	claim	c7_states	true	
+38b507325f	claim	c7_states	true	
+f65c1b05fc	claim	c7_entity_names	true	
+8c3699cdf1	claim	c7_entity_names	true	
+722639e92d	claim	c7_entity_names	true	
+05eb6d62f3	claim	c7_entity_names	true	
+c671e0bc71	claim	c7_entity_names	true	
+22315da422	claim	c7_entity_names	true	
+b02d57fdbf	claim	c7_entity_names	true	
+7baacc6433	claim	c7_entity_names	true	
+d957dc4742	claim	c7_entity_names	true	
+dbd69da075	claim	c7_entity_names	true	
+9b52db7cc2	claim	c7_entity_names	true	
+1cb3f829c8	claim	c7_entity_names	true	
+5d64ad0ce0	claim	c7_entity_names	true	
+135c05398f	claim	c7_states	true	
+d6ab23cd4b	claim	c7_states	true	
+0b957d1716	claim	c7_entity_names	true	
+7fbd493bab	claim	c7_entity_names	true	
+f54499afc8	claim	c7_entity_names	true	
+e1d87ed10a	claim	c7_entity_names	true	
+8515f44547	claim	c7_entity_names	true	
+a5e398bf40	claim	c7_entity_names	true	
+a3e2f39ea2	claim	c7_states	true	
+5ca3e5f61d	claim	c7_states	true	
+1ba22a25af	claim	c7_states	true	
+47efc99506	claim	c7_states	true	
+a5d69d37a1	claim	c7_states	true	
+b50b4192c9	claim	c7_states	true	
+1fa80eb6a2	claim	c7_states	true	
+4c94300010	claim	c7_states	true	
+9fd9924ae0	claim	c7_states	true	
+ae0784ea3a	claim	c7_states	true	doubtful translation: reads as the other channel having spare capacity
+1ce9fc57b2	claim	c7_states	true	
+021ee77061	claim	c7_states	true	
+f5b5b26944	claim	c7_states	true	
+0cee21301c	claim	c7_states	true	
+ea982d8403	claim	c7_states	true	
+1a61c4e3a9	claim	c7_states	true	
+9381257442	claim	c7_states	false	TR: 'floor' is the minimum-temperature bound (comfort_floor.py mark_room_floor); 'lattiaa' means the physical floor; should be 'Nostetaan alarajaa ...'
+c54308b89d	claim	c7_states	true	
+d8c8935b4a	claim	c7_states	true	
+f24a938836	claim	c7_states	true	
+a44ad35fad	claim	c7_states	true	
+929afe078f	claim	c7_entity_names	true	
+1fe719e3ff	claim	c7_entity_names	true	
+0d6503740a	claim	c7_entity_names	true	
+b0bae5d203	claim	c7_entity_names	true	
+4b69ae0afe	claim	c7_entity_names	true	
+fde8d9bbdd	claim	c7_entity_names	true	
+37b5affc47	claim	c7_entity_names	true	
+8ae7702f04	claim	c7_entity_names	true	
+779819b317	claim	c7_entity_names	true	
+ba61dd5ee4	claim	c7_entity_names	true	
+cef7287d97	claim	c7_entity_names	true	
+b44b306e3d	claim	c7_entity_names	true	
+74c1fb0480	claim	c7_entity_names	true	
+02d8c5fba4	claim	c7_entity_names,c7_next_24h	true	
+d498366e78	claim	c7_entity_names	true	
+8268dbb1ce	claim	c7_entity_names	true	
+3180a2dadc	claim	c7_entity_names	true	
+1ad53eaa46	claim	c7_entity_names	true	
+6a8f6cf7fe	claim	c7_entity_names	true	
+13763437f3	claim	c7_entity_names	true	
+9429d12f1b	claim	c7_entity_names	true	
+975646aff2	claim	c7_entity_names	true	
+f0eca783fc	claim	c7_states	true	
+a0fc08b97c	claim	c7_states	true	
+302470f706	claim	c7_states	true	
+6619be57b0	claim	c7_power_reasons	true	
+4abdd56a7d	claim	c7_power_reasons	true	
+ccc5ca17bc	claim	c7_power_reasons	true	
+312bbdcbc3	claim	c7_power_reasons	true	
+1d14674b17	claim	c7_power_reasons	true	
+54c064b0b2	claim	c7_power_reasons	true	
+3126938cac	claim	c7_power_reasons	true	
+e912d9a70b	claim	c7_max_agrees	false	EN: reason not_below_configured also covers a measured maximum far above the configured one (6 vs 4 kW), draw_range.py solve_band; Finnish 'samaa mieltä' is also unidiomatic
+b98cdc1722	claim	c7_power_reasons	true	
+8349ca1417	claim	c7_power_reasons	true	
+2737429868	claim	c7_power_reasons	true	
+d21bbf17f0	claim	c7_power_reasons	true	
+544915dbb5	claim	c7_power_reasons	true	
+f07b021116	claim	c7_power_reasons	true	
+1fbe419351	claim	c7_power_reasons	true	
+769954abc8	claim	c7_power_reasons	true	
+f4b20cb4aa	claim	c7_power_reasons	true	
+eada526fc7	claim	c7_entity_names	true	
+bfce660823	claim	c7_entity_names	true	
+dafc31b26c	claim	c7_states	true	
+0a71dd410b	claim	c7_states	true	
+26551d8f9a	claim	c7_states	true	
+f2338bdf53	claim	c7_states	true	
+dc6749c00e	claim	c7_states	true	
+e164353762	claim	c7_states	true	
+5e9240eafe	claim	c7_states	true	
+e31e63712d	claim	c7_states	true	
+e73ed096e9	claim	c7_states	true	
+18d596f886	claim	c7_states	true	
+c5fde94bbf	claim	c7_refusals	true	
+034b28bda8	claim	c7_refusals	true	
+db55744386	claim	c7_refusals	true	
+3292daaba9	claim	c7_refusals	true	
+7bf0a87266	claim	c7_refusals	true	
+6b08efe29b	claim	c7_refusals	true	

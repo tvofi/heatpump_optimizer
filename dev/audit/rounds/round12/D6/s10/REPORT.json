@@ -1,0 +1,3304 @@
+{
+ "dimension": "D6",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D6/s10/REPORT.md",
+ "exposure": "Code comments and docstrings of the baseline that cite earlier finding ids were seen while reading production; no register, plan, issue, pull request or earlier round was read. The dispatch handed over 740 item names of the round before.",
+ "coverage": [
+  {
+   "step": "D6.M1",
+   "enumerator": "PYTHONPATH=tests/hastub python3 tools/audit/text_ledger.py --dim D6 units custom_components/heatpump_optimizer/translations/fi.json",
+   "universe": 3253,
+   "examined": 3253,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C733",
+     "state": "not_reached"
+    },
+    {
+     "item": "C736",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv holds one row per unit: python3 tools/audit/text_ledger.py --dim D6 --plant check dev/audit/rounds/round12/D6/s10/LEDGER.tsv custom_components/heatpump_optimizer/translations/fi.json"
+  },
+  {
+   "step": "D6.M2",
+   "enumerator": "PYTHONPATH=tests/hastub python3 tools/audit/text_ledger.py --dim D6 units custom_components/heatpump_optimizer/translations/fi.json",
+   "universe": 3253,
+   "examined": 3122,
+   "not_reached": [
+    "custom_components/heatpump_optimizer/translations/fi.json#7a517d4f12",
+    "custom_components/heatpump_optimizer/translations/fi.json#3277aba9a6",
+    "custom_components/heatpump_optimizer/translations/fi.json#28f47baddf",
+    "custom_components/heatpump_optimizer/translations/fi.json#b758511128",
+    "custom_components/heatpump_optimizer/translations/fi.json#47cc6a3988",
+    "custom_components/heatpump_optimizer/translations/fi.json#e159947508",
+    "custom_components/heatpump_optimizer/translations/fi.json#9636866fe8",
+    "custom_components/heatpump_optimizer/translations/fi.json#bb468a864e",
+    "custom_components/heatpump_optimizer/translations/fi.json#47cc6a3988.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#e159947508.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#9636866fe8.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#fb1064e657",
+    "custom_components/heatpump_optimizer/translations/fi.json#4e4ebbe3ee",
+    "custom_components/heatpump_optimizer/translations/fi.json#a3c0039bc9",
+    "custom_components/heatpump_optimizer/translations/fi.json#9fc38f7104",
+    "custom_components/heatpump_optimizer/translations/fi.json#ab1605bd14",
+    "custom_components/heatpump_optimizer/translations/fi.json#e3781029ed",
+    "custom_components/heatpump_optimizer/translations/fi.json#2be8253e3c",
+    "custom_components/heatpump_optimizer/translations/fi.json#3277aba9a6.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#4cebb6e10a",
+    "custom_components/heatpump_optimizer/translations/fi.json#afd79a99c2",
+    "custom_components/heatpump_optimizer/translations/fi.json#9faa630411",
+    "custom_components/heatpump_optimizer/translations/fi.json#67000caba6",
+    "custom_components/heatpump_optimizer/translations/fi.json#eb8461f6cc",
+    "custom_components/heatpump_optimizer/translations/fi.json#9882c84d0e",
+    "custom_components/heatpump_optimizer/translations/fi.json#4662d98f94",
+    "custom_components/heatpump_optimizer/translations/fi.json#4cebb6e10a.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#afd79a99c2.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#9faa630411.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#67000caba6.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#eb8461f6cc.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#9882c84d0e.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#4662d98f94.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#0603b9559f",
+    "custom_components/heatpump_optimizer/translations/fi.json#476acfded9",
+    "custom_components/heatpump_optimizer/translations/fi.json#0909460595",
+    "custom_components/heatpump_optimizer/translations/fi.json#459ad338d2",
+    "custom_components/heatpump_optimizer/translations/fi.json#3277aba9a6.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#4cebb6e10a.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#68d8167c6d",
+    "custom_components/heatpump_optimizer/translations/fi.json#276ae8cf89",
+    "custom_components/heatpump_optimizer/translations/fi.json#88cf6cfd55",
+    "custom_components/heatpump_optimizer/translations/fi.json#9faa630411.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#28f47baddf.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#b758511128.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#bab4e9845b",
+    "custom_components/heatpump_optimizer/translations/fi.json#e3781029ed.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#ab1605bd14.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#2be8253e3c.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#fa21d9dd9c",
+    "custom_components/heatpump_optimizer/translations/fi.json#a3c0039bc9.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#037173b16a",
+    "custom_components/heatpump_optimizer/translations/fi.json#5bdc59d6fc",
+    "custom_components/heatpump_optimizer/translations/fi.json#76a5b65bc3",
+    "custom_components/heatpump_optimizer/translations/fi.json#97c5f666b2",
+    "custom_components/heatpump_optimizer/translations/fi.json#fb1064e657.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#4e4ebbe3ee.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#2520ba684d",
+    "custom_components/heatpump_optimizer/translations/fi.json#584cdb900a",
+    "custom_components/heatpump_optimizer/translations/fi.json#584cdb900a.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#788987c020",
+    "custom_components/heatpump_optimizer/translations/fi.json#5510818432",
+    "custom_components/heatpump_optimizer/translations/fi.json#9fc38f7104.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#47cc6a3988.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#e159947508.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#9636866fe8.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#dc66bc359c",
+    "custom_components/heatpump_optimizer/translations/fi.json#005f7c0fc9",
+    "custom_components/heatpump_optimizer/translations/fi.json#99b892a36f",
+    "custom_components/heatpump_optimizer/translations/fi.json#c7ada1b74e",
+    "custom_components/heatpump_optimizer/translations/fi.json#ba92c8d871",
+    "custom_components/heatpump_optimizer/translations/fi.json#d86ae39052",
+    "custom_components/heatpump_optimizer/translations/fi.json#bc634ae813",
+    "custom_components/heatpump_optimizer/translations/fi.json#a17a0b1aec",
+    "custom_components/heatpump_optimizer/translations/fi.json#afd79a99c2.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#6f33de4511",
+    "custom_components/heatpump_optimizer/translations/fi.json#27814613af",
+    "custom_components/heatpump_optimizer/translations/fi.json#67000caba6.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#eb8461f6cc.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#9882c84d0e.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#4662d98f94.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#99cf493b40",
+    "custom_components/heatpump_optimizer/translations/fi.json#414c2df90c",
+    "custom_components/heatpump_optimizer/translations/fi.json#cab2e97908",
+    "custom_components/heatpump_optimizer/translations/fi.json#d04010a20e",
+    "custom_components/heatpump_optimizer/translations/fi.json#7558b65259",
+    "custom_components/heatpump_optimizer/translations/fi.json#8ff7f334ef",
+    "custom_components/heatpump_optimizer/translations/fi.json#5bce4b2aea",
+    "custom_components/heatpump_optimizer/translations/fi.json#0603b9559f.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#04f6af7c26",
+    "custom_components/heatpump_optimizer/translations/fi.json#476acfded9.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#0909460595.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#75849e0322",
+    "custom_components/heatpump_optimizer/translations/fi.json#037173b16a.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#5bdc59d6fc.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#fb1064e657.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#4e4ebbe3ee.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#2520ba684d.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#9fc38f7104.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#a17a0b1aec.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#459ad338d2.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#edef25a1a2",
+    "custom_components/heatpump_optimizer/translations/fi.json#3785bd50c1",
+    "custom_components/heatpump_optimizer/translations/fi.json#610dd39457",
+    "custom_components/heatpump_optimizer/translations/fi.json#cb5a143c4c",
+    "custom_components/heatpump_optimizer/translations/fi.json#2144d134a1",
+    "custom_components/heatpump_optimizer/translations/fi.json#21ae1e7e37",
+    "custom_components/heatpump_optimizer/translations/fi.json#fa2f84d683",
+    "custom_components/heatpump_optimizer/translations/fi.json#d84ffa7ecd",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.2",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.3",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.3",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.4",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.4",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.5",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.5",
+    "custom_components/heatpump_optimizer/translations/fi.json#8108905123.6",
+    "custom_components/heatpump_optimizer/translations/fi.json#6fd6309356.6",
+    "custom_components/heatpump_optimizer/translations/fi.json#a4c3cf3230",
+    "custom_components/heatpump_optimizer/translations/fi.json#a4c3cf3230.1",
+    "custom_components/heatpump_optimizer/translations/fi.json#ca107dcc4c",
+    "custom_components/heatpump_optimizer/translations/fi.json#92329b25ec",
+    "custom_components/heatpump_optimizer/translations/fi.json#e73bf0c389",
+    "custom_components/heatpump_optimizer/translations/fi.json#dfc3a211c9",
+    "custom_components/heatpump_optimizer/translations/fi.json#360a921f9f",
+    "custom_components/heatpump_optimizer/translations/fi.json#23552ee15f"
+   ],
+   "redispatched": [
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    },
+    {
+     "item": "C384",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    },
+    {
+     "item": "C387",
+     "state": "not_reached"
+    },
+    {
+     "item": "C388",
+     "state": "not_reached"
+    },
+    {
+     "item": "C389",
+     "state": "not_reached"
+    },
+    {
+     "item": "C390",
+     "state": "not_reached"
+    },
+    {
+     "item": "C391",
+     "state": "not_reached"
+    },
+    {
+     "item": "C392",
+     "state": "not_reached"
+    },
+    {
+     "item": "C393",
+     "state": "not_reached"
+    },
+    {
+     "item": "C394",
+     "state": "not_reached"
+    },
+    {
+     "item": "C395",
+     "state": "not_reached"
+    },
+    {
+     "item": "C396",
+     "state": "not_reached"
+    },
+    {
+     "item": "C397",
+     "state": "not_reached"
+    },
+    {
+     "item": "C398",
+     "state": "not_reached"
+    },
+    {
+     "item": "C399",
+     "state": "not_reached"
+    },
+    {
+     "item": "C400",
+     "state": "not_reached"
+    },
+    {
+     "item": "C401",
+     "state": "not_reached"
+    },
+    {
+     "item": "C402",
+     "state": "not_reached"
+    },
+    {
+     "item": "C403",
+     "state": "not_reached"
+    },
+    {
+     "item": "C404",
+     "state": "not_reached"
+    },
+    {
+     "item": "C405",
+     "state": "not_reached"
+    },
+    {
+     "item": "C406",
+     "state": "not_reached"
+    },
+    {
+     "item": "C407",
+     "state": "not_reached"
+    },
+    {
+     "item": "C408",
+     "state": "not_reached"
+    },
+    {
+     "item": "C409",
+     "state": "not_reached"
+    },
+    {
+     "item": "C410",
+     "state": "not_reached"
+    },
+    {
+     "item": "C411",
+     "state": "not_reached"
+    },
+    {
+     "item": "C412",
+     "state": "not_reached"
+    },
+    {
+     "item": "C413",
+     "state": "not_reached"
+    },
+    {
+     "item": "C414",
+     "state": "not_reached"
+    },
+    {
+     "item": "C415",
+     "state": "not_reached"
+    },
+    {
+     "item": "C416",
+     "state": "not_reached"
+    },
+    {
+     "item": "C417",
+     "state": "not_reached"
+    },
+    {
+     "item": "C418",
+     "state": "not_reached"
+    },
+    {
+     "item": "C419",
+     "state": "not_reached"
+    },
+    {
+     "item": "C420",
+     "state": "not_reached"
+    },
+    {
+     "item": "C421",
+     "state": "not_reached"
+    },
+    {
+     "item": "C422",
+     "state": "not_reached"
+    },
+    {
+     "item": "C423",
+     "state": "not_reached"
+    },
+    {
+     "item": "C424",
+     "state": "not_reached"
+    },
+    {
+     "item": "C425",
+     "state": "not_reached"
+    },
+    {
+     "item": "C426",
+     "state": "not_reached"
+    },
+    {
+     "item": "C427",
+     "state": "not_reached"
+    },
+    {
+     "item": "C428",
+     "state": "not_reached"
+    },
+    {
+     "item": "C429",
+     "state": "not_reached"
+    },
+    {
+     "item": "C430",
+     "state": "not_reached"
+    },
+    {
+     "item": "C431",
+     "state": "not_reached"
+    },
+    {
+     "item": "C432",
+     "state": "not_reached"
+    },
+    {
+     "item": "C433",
+     "state": "not_reached"
+    },
+    {
+     "item": "C434",
+     "state": "not_reached"
+    },
+    {
+     "item": "C435",
+     "state": "not_reached"
+    },
+    {
+     "item": "C436",
+     "state": "not_reached"
+    },
+    {
+     "item": "C437",
+     "state": "not_reached"
+    },
+    {
+     "item": "C438",
+     "state": "not_reached"
+    },
+    {
+     "item": "C439",
+     "state": "not_reached"
+    },
+    {
+     "item": "C440",
+     "state": "not_reached"
+    },
+    {
+     "item": "C441",
+     "state": "not_reached"
+    },
+    {
+     "item": "C442",
+     "state": "not_reached"
+    },
+    {
+     "item": "C443",
+     "state": "not_reached"
+    },
+    {
+     "item": "C444",
+     "state": "not_reached"
+    },
+    {
+     "item": "C445",
+     "state": "not_reached"
+    },
+    {
+     "item": "C446",
+     "state": "not_reached"
+    },
+    {
+     "item": "C447",
+     "state": "not_reached"
+    },
+    {
+     "item": "C448",
+     "state": "not_reached"
+    },
+    {
+     "item": "C449",
+     "state": "not_reached"
+    },
+    {
+     "item": "C450",
+     "state": "not_reached"
+    },
+    {
+     "item": "C451",
+     "state": "not_reached"
+    },
+    {
+     "item": "C452",
+     "state": "not_reached"
+    },
+    {
+     "item": "C453",
+     "state": "not_reached"
+    },
+    {
+     "item": "C454",
+     "state": "not_reached"
+    },
+    {
+     "item": "C455",
+     "state": "not_reached"
+    },
+    {
+     "item": "C456",
+     "state": "not_reached"
+    },
+    {
+     "item": "C457",
+     "state": "not_reached"
+    },
+    {
+     "item": "C458",
+     "state": "not_reached"
+    },
+    {
+     "item": "C459",
+     "state": "not_reached"
+    },
+    {
+     "item": "C460",
+     "state": "not_reached"
+    },
+    {
+     "item": "C461",
+     "state": "not_reached"
+    },
+    {
+     "item": "C462",
+     "state": "not_reached"
+    },
+    {
+     "item": "C463",
+     "state": "not_reached"
+    },
+    {
+     "item": "C464",
+     "state": "not_reached"
+    },
+    {
+     "item": "C465",
+     "state": "not_reached"
+    },
+    {
+     "item": "C466",
+     "state": "not_reached"
+    },
+    {
+     "item": "C467",
+     "state": "not_reached"
+    },
+    {
+     "item": "C468",
+     "state": "not_reached"
+    },
+    {
+     "item": "C469",
+     "state": "not_reached"
+    },
+    {
+     "item": "C470",
+     "state": "not_reached"
+    },
+    {
+     "item": "C471",
+     "state": "not_reached"
+    },
+    {
+     "item": "C472",
+     "state": "not_reached"
+    },
+    {
+     "item": "C473",
+     "state": "not_reached"
+    },
+    {
+     "item": "C474",
+     "state": "not_reached"
+    },
+    {
+     "item": "C475",
+     "state": "not_reached"
+    },
+    {
+     "item": "C476",
+     "state": "not_reached"
+    },
+    {
+     "item": "C477",
+     "state": "not_reached"
+    },
+    {
+     "item": "C478",
+     "state": "not_reached"
+    },
+    {
+     "item": "C479",
+     "state": "not_reached"
+    },
+    {
+     "item": "C480",
+     "state": "not_reached"
+    },
+    {
+     "item": "C481",
+     "state": "not_reached"
+    },
+    {
+     "item": "C482",
+     "state": "not_reached"
+    },
+    {
+     "item": "C483",
+     "state": "not_reached"
+    },
+    {
+     "item": "C484",
+     "state": "not_reached"
+    },
+    {
+     "item": "C485",
+     "state": "not_reached"
+    },
+    {
+     "item": "C486",
+     "state": "not_reached"
+    },
+    {
+     "item": "C487",
+     "state": "not_reached"
+    },
+    {
+     "item": "C488",
+     "state": "not_reached"
+    },
+    {
+     "item": "C489",
+     "state": "not_reached"
+    },
+    {
+     "item": "C490",
+     "state": "not_reached"
+    },
+    {
+     "item": "C491",
+     "state": "not_reached"
+    },
+    {
+     "item": "C492",
+     "state": "not_reached"
+    },
+    {
+     "item": "C493",
+     "state": "not_reached"
+    },
+    {
+     "item": "C494",
+     "state": "not_reached"
+    },
+    {
+     "item": "C495",
+     "state": "not_reached"
+    },
+    {
+     "item": "C496",
+     "state": "not_reached"
+    },
+    {
+     "item": "C497",
+     "state": "not_reached"
+    },
+    {
+     "item": "C498",
+     "state": "not_reached"
+    },
+    {
+     "item": "C499",
+     "state": "not_reached"
+    },
+    {
+     "item": "C500",
+     "state": "not_reached"
+    },
+    {
+     "item": "C501",
+     "state": "not_reached"
+    },
+    {
+     "item": "C502",
+     "state": "not_reached"
+    },
+    {
+     "item": "C503",
+     "state": "not_reached"
+    },
+    {
+     "item": "C504",
+     "state": "not_reached"
+    },
+    {
+     "item": "C505",
+     "state": "not_reached"
+    },
+    {
+     "item": "C506",
+     "state": "not_reached"
+    },
+    {
+     "item": "C507",
+     "state": "not_reached"
+    },
+    {
+     "item": "C508",
+     "state": "not_reached"
+    },
+    {
+     "item": "C509",
+     "state": "not_reached"
+    },
+    {
+     "item": "C510",
+     "state": "not_reached"
+    },
+    {
+     "item": "C511",
+     "state": "not_reached"
+    },
+    {
+     "item": "C512",
+     "state": "not_reached"
+    },
+    {
+     "item": "C513",
+     "state": "not_reached"
+    },
+    {
+     "item": "C514",
+     "state": "not_reached"
+    },
+    {
+     "item": "C515",
+     "state": "not_reached"
+    },
+    {
+     "item": "C516",
+     "state": "not_reached"
+    },
+    {
+     "item": "C517",
+     "state": "not_reached"
+    },
+    {
+     "item": "C518",
+     "state": "not_reached"
+    },
+    {
+     "item": "C519",
+     "state": "not_reached"
+    },
+    {
+     "item": "C520",
+     "state": "not_reached"
+    },
+    {
+     "item": "C521",
+     "state": "not_reached"
+    },
+    {
+     "item": "C522",
+     "state": "not_reached"
+    },
+    {
+     "item": "C523",
+     "state": "not_reached"
+    },
+    {
+     "item": "C524",
+     "state": "not_reached"
+    },
+    {
+     "item": "C525",
+     "state": "not_reached"
+    },
+    {
+     "item": "C526",
+     "state": "not_reached"
+    },
+    {
+     "item": "C527",
+     "state": "not_reached"
+    },
+    {
+     "item": "C528",
+     "state": "not_reached"
+    },
+    {
+     "item": "C529",
+     "state": "not_reached"
+    },
+    {
+     "item": "C530",
+     "state": "not_reached"
+    },
+    {
+     "item": "C531",
+     "state": "not_reached"
+    },
+    {
+     "item": "C532",
+     "state": "not_reached"
+    },
+    {
+     "item": "C533",
+     "state": "not_reached"
+    },
+    {
+     "item": "C534",
+     "state": "not_reached"
+    },
+    {
+     "item": "C535",
+     "state": "not_reached"
+    },
+    {
+     "item": "C536",
+     "state": "not_reached"
+    },
+    {
+     "item": "C537",
+     "state": "not_reached"
+    },
+    {
+     "item": "C538",
+     "state": "not_reached"
+    },
+    {
+     "item": "C539",
+     "state": "not_reached"
+    },
+    {
+     "item": "C540",
+     "state": "not_reached"
+    },
+    {
+     "item": "C541",
+     "state": "not_reached"
+    },
+    {
+     "item": "C542",
+     "state": "not_reached"
+    },
+    {
+     "item": "C543",
+     "state": "not_reached"
+    },
+    {
+     "item": "C544",
+     "state": "not_reached"
+    },
+    {
+     "item": "C545",
+     "state": "not_reached"
+    },
+    {
+     "item": "C546",
+     "state": "not_reached"
+    },
+    {
+     "item": "C547",
+     "state": "not_reached"
+    },
+    {
+     "item": "C548",
+     "state": "not_reached"
+    },
+    {
+     "item": "C549",
+     "state": "not_reached"
+    },
+    {
+     "item": "C550",
+     "state": "not_reached"
+    },
+    {
+     "item": "C551",
+     "state": "not_reached"
+    },
+    {
+     "item": "C552",
+     "state": "not_reached"
+    },
+    {
+     "item": "C553",
+     "state": "not_reached"
+    },
+    {
+     "item": "C554",
+     "state": "not_reached"
+    },
+    {
+     "item": "C555",
+     "state": "not_reached"
+    },
+    {
+     "item": "C556",
+     "state": "not_reached"
+    },
+    {
+     "item": "C557",
+     "state": "not_reached"
+    },
+    {
+     "item": "C558",
+     "state": "not_reached"
+    },
+    {
+     "item": "C559",
+     "state": "not_reached"
+    },
+    {
+     "item": "C560",
+     "state": "not_reached"
+    },
+    {
+     "item": "C561",
+     "state": "not_reached"
+    },
+    {
+     "item": "C562",
+     "state": "not_reached"
+    },
+    {
+     "item": "C563",
+     "state": "not_reached"
+    },
+    {
+     "item": "C564",
+     "state": "not_reached"
+    },
+    {
+     "item": "C565",
+     "state": "not_reached"
+    },
+    {
+     "item": "C566",
+     "state": "not_reached"
+    },
+    {
+     "item": "C567",
+     "state": "not_reached"
+    },
+    {
+     "item": "C568",
+     "state": "not_reached"
+    },
+    {
+     "item": "C569",
+     "state": "not_reached"
+    },
+    {
+     "item": "C570",
+     "state": "not_reached"
+    },
+    {
+     "item": "C571",
+     "state": "not_reached"
+    },
+    {
+     "item": "C572",
+     "state": "not_reached"
+    },
+    {
+     "item": "C573",
+     "state": "not_reached"
+    },
+    {
+     "item": "C574",
+     "state": "not_reached"
+    },
+    {
+     "item": "C575",
+     "state": "not_reached"
+    },
+    {
+     "item": "C576",
+     "state": "not_reached"
+    },
+    {
+     "item": "C577",
+     "state": "not_reached"
+    },
+    {
+     "item": "C578",
+     "state": "not_reached"
+    },
+    {
+     "item": "C579",
+     "state": "not_reached"
+    },
+    {
+     "item": "C580",
+     "state": "not_reached"
+    },
+    {
+     "item": "C581",
+     "state": "not_reached"
+    },
+    {
+     "item": "C582",
+     "state": "not_reached"
+    },
+    {
+     "item": "C583",
+     "state": "not_reached"
+    },
+    {
+     "item": "C584",
+     "state": "not_reached"
+    },
+    {
+     "item": "C585",
+     "state": "not_reached"
+    },
+    {
+     "item": "C586",
+     "state": "not_reached"
+    },
+    {
+     "item": "C587",
+     "state": "not_reached"
+    },
+    {
+     "item": "C588",
+     "state": "not_reached"
+    },
+    {
+     "item": "C589",
+     "state": "not_reached"
+    },
+    {
+     "item": "C590",
+     "state": "not_reached"
+    },
+    {
+     "item": "C591",
+     "state": "not_reached"
+    },
+    {
+     "item": "C592",
+     "state": "not_reached"
+    },
+    {
+     "item": "C593",
+     "state": "not_reached"
+    },
+    {
+     "item": "C594",
+     "state": "not_reached"
+    },
+    {
+     "item": "C595",
+     "state": "not_reached"
+    },
+    {
+     "item": "C596",
+     "state": "not_reached"
+    },
+    {
+     "item": "C597",
+     "state": "not_reached"
+    },
+    {
+     "item": "C598",
+     "state": "not_reached"
+    },
+    {
+     "item": "C599",
+     "state": "not_reached"
+    },
+    {
+     "item": "C600",
+     "state": "not_reached"
+    },
+    {
+     "item": "C601",
+     "state": "not_reached"
+    },
+    {
+     "item": "C602",
+     "state": "not_reached"
+    },
+    {
+     "item": "C603",
+     "state": "not_reached"
+    },
+    {
+     "item": "C604",
+     "state": "not_reached"
+    },
+    {
+     "item": "C605",
+     "state": "not_reached"
+    },
+    {
+     "item": "C606",
+     "state": "not_reached"
+    },
+    {
+     "item": "C607",
+     "state": "not_reached"
+    },
+    {
+     "item": "C608",
+     "state": "not_reached"
+    },
+    {
+     "item": "C609",
+     "state": "not_reached"
+    },
+    {
+     "item": "C610",
+     "state": "not_reached"
+    },
+    {
+     "item": "C611",
+     "state": "not_reached"
+    },
+    {
+     "item": "C612",
+     "state": "not_reached"
+    },
+    {
+     "item": "C613",
+     "state": "not_reached"
+    },
+    {
+     "item": "C614",
+     "state": "not_reached"
+    },
+    {
+     "item": "C615",
+     "state": "not_reached"
+    },
+    {
+     "item": "C616",
+     "state": "not_reached"
+    },
+    {
+     "item": "C617",
+     "state": "not_reached"
+    },
+    {
+     "item": "C618",
+     "state": "not_reached"
+    },
+    {
+     "item": "C619",
+     "state": "not_reached"
+    },
+    {
+     "item": "C620",
+     "state": "not_reached"
+    },
+    {
+     "item": "C621",
+     "state": "not_reached"
+    },
+    {
+     "item": "C622",
+     "state": "not_reached"
+    },
+    {
+     "item": "C623",
+     "state": "not_reached"
+    },
+    {
+     "item": "C624",
+     "state": "not_reached"
+    },
+    {
+     "item": "C625",
+     "state": "not_reached"
+    },
+    {
+     "item": "C626",
+     "state": "not_reached"
+    },
+    {
+     "item": "C627",
+     "state": "not_reached"
+    },
+    {
+     "item": "C628",
+     "state": "not_reached"
+    },
+    {
+     "item": "C629",
+     "state": "not_reached"
+    },
+    {
+     "item": "C630",
+     "state": "not_reached"
+    },
+    {
+     "item": "C631",
+     "state": "not_reached"
+    },
+    {
+     "item": "C632",
+     "state": "not_reached"
+    },
+    {
+     "item": "C633",
+     "state": "not_reached"
+    },
+    {
+     "item": "C634",
+     "state": "not_reached"
+    },
+    {
+     "item": "C635",
+     "state": "not_reached"
+    },
+    {
+     "item": "C636",
+     "state": "not_reached"
+    },
+    {
+     "item": "C637",
+     "state": "not_reached"
+    },
+    {
+     "item": "C638",
+     "state": "not_reached"
+    },
+    {
+     "item": "C639",
+     "state": "not_reached"
+    },
+    {
+     "item": "C640",
+     "state": "not_reached"
+    },
+    {
+     "item": "C641",
+     "state": "not_reached"
+    },
+    {
+     "item": "C642",
+     "state": "not_reached"
+    },
+    {
+     "item": "C643",
+     "state": "not_reached"
+    },
+    {
+     "item": "C644",
+     "state": "not_reached"
+    },
+    {
+     "item": "C645",
+     "state": "not_reached"
+    },
+    {
+     "item": "C646",
+     "state": "not_reached"
+    },
+    {
+     "item": "C647",
+     "state": "not_reached"
+    },
+    {
+     "item": "C648",
+     "state": "not_reached"
+    },
+    {
+     "item": "C649",
+     "state": "not_reached"
+    },
+    {
+     "item": "C650",
+     "state": "not_reached"
+    },
+    {
+     "item": "C651",
+     "state": "not_reached"
+    },
+    {
+     "item": "C652",
+     "state": "not_reached"
+    },
+    {
+     "item": "C653",
+     "state": "not_reached"
+    },
+    {
+     "item": "C654",
+     "state": "not_reached"
+    },
+    {
+     "item": "C655",
+     "state": "not_reached"
+    },
+    {
+     "item": "C656",
+     "state": "not_reached"
+    },
+    {
+     "item": "C657",
+     "state": "not_reached"
+    },
+    {
+     "item": "C658",
+     "state": "not_reached"
+    },
+    {
+     "item": "C659",
+     "state": "not_reached"
+    },
+    {
+     "item": "C660",
+     "state": "not_reached"
+    },
+    {
+     "item": "C661",
+     "state": "not_reached"
+    },
+    {
+     "item": "C662",
+     "state": "not_reached"
+    },
+    {
+     "item": "C663",
+     "state": "not_reached"
+    },
+    {
+     "item": "C664",
+     "state": "not_reached"
+    },
+    {
+     "item": "C665",
+     "state": "not_reached"
+    },
+    {
+     "item": "C666",
+     "state": "not_reached"
+    },
+    {
+     "item": "C667",
+     "state": "not_reached"
+    },
+    {
+     "item": "C668",
+     "state": "not_reached"
+    },
+    {
+     "item": "C669",
+     "state": "not_reached"
+    },
+    {
+     "item": "C670",
+     "state": "not_reached"
+    },
+    {
+     "item": "C671",
+     "state": "not_reached"
+    },
+    {
+     "item": "C672",
+     "state": "not_reached"
+    },
+    {
+     "item": "C673",
+     "state": "not_reached"
+    },
+    {
+     "item": "C674",
+     "state": "not_reached"
+    },
+    {
+     "item": "C675",
+     "state": "not_reached"
+    },
+    {
+     "item": "C676",
+     "state": "not_reached"
+    },
+    {
+     "item": "C677",
+     "state": "not_reached"
+    },
+    {
+     "item": "C678",
+     "state": "not_reached"
+    },
+    {
+     "item": "C679",
+     "state": "not_reached"
+    },
+    {
+     "item": "C680",
+     "state": "not_reached"
+    },
+    {
+     "item": "C681",
+     "state": "not_reached"
+    },
+    {
+     "item": "C682",
+     "state": "not_reached"
+    },
+    {
+     "item": "C683",
+     "state": "not_reached"
+    },
+    {
+     "item": "C684",
+     "state": "not_reached"
+    },
+    {
+     "item": "C685",
+     "state": "not_reached"
+    },
+    {
+     "item": "C686",
+     "state": "not_reached"
+    },
+    {
+     "item": "C687",
+     "state": "not_reached"
+    },
+    {
+     "item": "C688",
+     "state": "not_reached"
+    },
+    {
+     "item": "C689",
+     "state": "not_reached"
+    },
+    {
+     "item": "C690",
+     "state": "not_reached"
+    },
+    {
+     "item": "C691",
+     "state": "not_reached"
+    },
+    {
+     "item": "C692",
+     "state": "not_reached"
+    },
+    {
+     "item": "C693",
+     "state": "not_reached"
+    },
+    {
+     "item": "C694",
+     "state": "not_reached"
+    },
+    {
+     "item": "C695",
+     "state": "not_reached"
+    },
+    {
+     "item": "C696",
+     "state": "not_reached"
+    },
+    {
+     "item": "C697",
+     "state": "not_reached"
+    },
+    {
+     "item": "C698",
+     "state": "not_reached"
+    },
+    {
+     "item": "C699",
+     "state": "not_reached"
+    },
+    {
+     "item": "C700",
+     "state": "not_reached"
+    },
+    {
+     "item": "C701",
+     "state": "not_reached"
+    },
+    {
+     "item": "C702",
+     "state": "not_reached"
+    },
+    {
+     "item": "C703",
+     "state": "not_reached"
+    },
+    {
+     "item": "C704",
+     "state": "not_reached"
+    },
+    {
+     "item": "C705",
+     "state": "not_reached"
+    },
+    {
+     "item": "C706",
+     "state": "not_reached"
+    },
+    {
+     "item": "C707",
+     "state": "not_reached"
+    },
+    {
+     "item": "C708",
+     "state": "not_reached"
+    },
+    {
+     "item": "C709",
+     "state": "not_reached"
+    },
+    {
+     "item": "C710",
+     "state": "not_reached"
+    },
+    {
+     "item": "C711",
+     "state": "not_reached"
+    },
+    {
+     "item": "C712",
+     "state": "not_reached"
+    },
+    {
+     "item": "C713",
+     "state": "not_reached"
+    },
+    {
+     "item": "C714",
+     "state": "not_reached"
+    },
+    {
+     "item": "C715",
+     "state": "not_reached"
+    },
+    {
+     "item": "C716",
+     "state": "not_reached"
+    },
+    {
+     "item": "C717",
+     "state": "not_reached"
+    },
+    {
+     "item": "C718",
+     "state": "not_reached"
+    },
+    {
+     "item": "C719",
+     "state": "not_reached"
+    },
+    {
+     "item": "C720",
+     "state": "not_reached"
+    },
+    {
+     "item": "C721",
+     "state": "not_reached"
+    },
+    {
+     "item": "C722",
+     "state": "not_reached"
+    },
+    {
+     "item": "C723",
+     "state": "not_reached"
+    },
+    {
+     "item": "C724",
+     "state": "not_reached"
+    },
+    {
+     "item": "C725",
+     "state": "not_reached"
+    },
+    {
+     "item": "C726",
+     "state": "not_reached"
+    },
+    {
+     "item": "C727",
+     "state": "not_reached"
+    },
+    {
+     "item": "C728",
+     "state": "not_reached"
+    },
+    {
+     "item": "C729",
+     "state": "not_reached"
+    },
+    {
+     "item": "C730",
+     "state": "not_reached"
+    },
+    {
+     "item": "C731",
+     "state": "not_reached"
+    },
+    {
+     "item": "C732",
+     "state": "not_reached"
+    },
+    {
+     "item": "C734",
+     "state": "not_reached"
+    },
+    {
+     "item": "C735",
+     "state": "not_reached"
+    },
+    {
+     "item": "C737",
+     "state": "not_reached"
+    },
+    {
+     "item": "C738",
+     "state": "not_reached"
+    },
+    {
+     "item": "C739",
+     "state": "not_reached"
+    },
+    {
+     "item": "C740",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "assemble.py runs 583 probes and writes their results into LEDGER.tsv; 131 claim units have no deciding probe. fi.json carries no link or anchor."
+  },
+  {
+   "step": "D6.M3",
+   "enumerator": "ls custom_components/heatpump_optimizer/translations/fi.json",
+   "universe": 1,
+   "examined": 1,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "python3 tools/audit/text_ledger.py --dim D6 --plant check dev/audit/rounds/round12/D6/s10/LEDGER.tsv custom_components/heatpump_optimizer/translations/fi.json gives unrowed=0 orphan=0 malformed=0 plant_refused=1"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D6.M2",
+   "what": "131 claim units of fi.json have no executed check that decides them; each is named in not_reached and its ledger row says why"
+  },
+  {
+   "step": "D6.M2",
+   "what": "many confirming probes match the deciding expression in the production source instead of calling it; 28 further units were probed but set aside as interpretive"
+  },
+  {
+   "step": "D6.M1",
+   "what": "the 740 redispatched items lie in files outside this seat's one file, which the round's scope ruling bars, so none was measured"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D6-s10-01",
+   "scope": "D6-s10",
+   "step": "D6.M2",
+   "title": "fi.json carries 67 texts that production contradicts or that lost facts the English states",
+   "severity": "medium",
+   "claim": "At the baseline 67 distinct texts of translations/fi.json (85 of 3253 units) state something the code contradicts or leave out a fact the English at the same key states; 21 are wrong in Finnish only and 46 are wrong in the English as well.",
+   "mechanism": "Two causes. The Finnish is written apart from the English and nothing compares the meaning: a label is translated afresh instead of quoted (the headroom sensor, the Auto option, two duty-step states), a figurative floor becomes the physical floor, and facts added to the English never reached the Finnish (seven texts). The other texts describe behaviour the code has since narrowed or extended: an exception, a bound, a minimum pause or a second writer the sentence does not mention. The existing checks compare keys, placeholders and style, never truth.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/recheck.py",
+    "harness_path": "dev/audit/rounds/round12/D6/s10/recheck.py",
+    "value": 67,
+    "unit": "texts",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 cores, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "single seat; a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.14,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.thermal_model:start_flow_min_lift_k",
+   "perturbation": {
+    "change": "--fix-code: thermal_model.start_flow_min_lift_k returns the configured lift alone, as the text says (67 to 66). --fix-text: corrected Finnish for nine mistranslations, in memory (67 to 58)",
+    "expected_direction": "down",
+    "observed_value": 66
+   },
+   "metric_definition": "distinct false or stale unit texts of LEDGER.tsv for which at least one named probe of production or of fi.json returns not-ok",
+   "phenomenon_property": "Every sentence and label fi.json shows a user is true of the code at that key, states what the English at that key states, and names a setting, button, entity or state by the label fi.json gives it.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/recheck.py -v",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/recheck.py -v prints each text id, the probe that contradicts it and the truth",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/pairs.py maps a text id to its key path, English and Finnish",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/assemble.py rebuilds LEDGER.tsv",
+    "python3 tools/audit/text_ledger.py --dim D6 --plant check dev/audit/rounds/round12/D6/s10/LEDGER.tsv custom_components/heatpump_optimizer/translations/fi.json"
+   ],
+   "proposed_fix_scope": "Correct the 21 Finnish-only texts in fi.json. Correct the 46 others in strings.json and every translation together, or change the code where the text states the intended behaviour. A fix that only rewords the listed texts leaves the next one unguarded: a check that a quoted or named label equals the label at its key would refuse the label class.",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every unit of fi.json has a ledger row, and a planted unit is refused",
+   "command": "python3 tools/audit/text_ledger.py --dim D6 --plant check dev/audit/rounds/round12/D6/s10/LEDGER.tsv custom_components/heatpump_optimizer/translations/fi.json",
+   "value": "units=3253 rows=3253 unrowed=0 orphan=0 malformed=0 plant_refused=1"
+  },
+  {
+   "claim": "Claims that a named, executed probe confirms",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/assemble.py",
+   "value": "true=2874 units, probes=583, probe_errors=0"
+  },
+  {
+   "claim": "Parenthesised units and on/off defaults of the option fields agree with config_flow._OPTION_FIELDS",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/fields.py",
+   "value": "field_text_contradictions=0 over 990 units"
+  },
+  {
+   "claim": "Every field whose Finnish text says it is optional is optional in the schema",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/assemble.py (m_optional_everywhere)",
+   "value": "45 fields, 0 required"
+  },
+  {
+   "claim": "Every key of en.json is in fi.json and the reverse",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/pairs.py",
+   "value": "2107 texts each, 0 keys apart"
+  },
+  {
+   "claim": "The plan-chart trace name quoted by the lower_floor_modelled notice is the card's Finnish label",
+   "command": "read of www/heatpump-optimizer-card.js series.lower_floor_modelled",
+   "value": "Alakerta (mallinnettu) in both"
+  },
+  {
+   "claim": "fi.json carries no external link to check",
+   "command": "grep for http in fi.json",
+   "value": "0 links"
+  },
+  {
+   "claim": "Set aside on review, with the reason in the ledger",
+   "command": "dev/audit/rounds/round12/D6/s10/LEDGER.tsv",
+   "value": "28 units; a probe ran but the wording does not turn on it, or it holds at the defaults"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D6/s10/pairs.py",
+  "dev/audit/rounds/round12/D6/s10/fields.py",
+  "dev/audit/rounds/round12/D6/s10/assemble.py",
+  "dev/audit/rounds/round12/D6/s10/recheck.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c1.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c2.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c3.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c4.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c5.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c6.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c7.py",
+  "dev/audit/rounds/round12/D6/s10/probes/c8.py",
+  "dev/audit/rounds/round12/D6/s10/probes/m.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D6-s2",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "D6-s3",
+   "file": "custom_components/heatpump_optimizer/translations/en.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "D6-s6",
+   "file": "custom_components/heatpump_optimizer/translations/de.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "D6-s8",
+   "file": "custom_components/heatpump_optimizer/translations/sv.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "D6-s9",
+   "file": "custom_components/heatpump_optimizer/translations/da.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "D6-s11",
+   "file": "custom_components/heatpump_optimizer/translations/nb.json",
+   "symbol": "the EN rows of this seat's LEDGER.tsv",
+   "what": "46 of the texts found false here say the same in the English, so the same keys in this file are likely false too; this seat did not measure them"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/legionella.py",
+   "symbol": "OffStepNotice.check",
+   "what": "after an options save reloads the entry the new object holds no signature, so the off-step notice already raised is not cleared; read from the code, not run in a real Home Assistant"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "symbol": "_clear_absent",
+   "what": "clearing the COP map box or the tariff months or hours boxes may keep the saved value; noticed while reading, not probed"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/thermal_model.py",
+   "symbol": "dhw_enabled_from_config",
+   "what": "with dhw_enabled stored False, saving a hot water time frame leaves hot water planning off although the form says it turns it on"
+  }
+ ]
+}

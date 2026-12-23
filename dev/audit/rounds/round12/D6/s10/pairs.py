@@ -18,7 +18,12 @@ def leaves(o, p=()):
         for i, v in enumerate(o): yield from leaves(v, p + (str(i),))
     elif isinstance(o, str): yield p, o
 
-def load(path): return json.loads(Path(path).read_text(encoding="utf-8"))
+PATCH = []   # (wrong, right) pairs a harness applies to fi.json in memory; empty at the baseline
+
+def load(path):
+    text = Path(path).read_text(encoding="utf-8")
+    for a, b in PATCH if path == FI else []: text = text.replace(a, b)
+    return json.loads(text)
 
 def rows(fi=None, en=None):
     """[(unit id, path, english, finnish)] in the ledger's own order."""

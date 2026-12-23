@@ -1,0 +1,241 @@
+05c7eb40c6	claim	c3_after_save	true	
+bcf28ed271	claim	c3_sect_entities	true	
+19c3b3d5f0	claim	c3_sect_entities	true	
+21f0c7d3b3	claim	c3_sect_entities	true	
+e9ed73ac0e	claim	c3_price_formula	true	
+d57484d7a1	claim	c3_price_formula	true	Edge: a multiplier of 0 is read as 1 (price_model.py:937 `or 1.0`)
+abefea0251	claim	c3_price_formula	true	
+d0652213e5	claim	c3_indoor_fields	true	
+210e2c11a9	claim	c3_indoor_fields	true	
+9231d7fb0f	claim	c3_indoor_fields	true	
+bb68210f49	claim	c3_indoor_fields,c3_frost_latch	true	
+ca922ab93b	claim	c3_indoor_fields	true	
+c8864b0dc6	claim	c3_indoor_fields	true	
+c5df04cdba	claim	c3_indoor_fields	true	
+88e88f1d42	claim	c3_indoor_fields	true	
+942cedf359	claim	c3_indoor_fields	true	
+1b818fb224	claim	c3_space_setpoint_domains	true	
+623b045e36	claim	c3_edited_value_becomes_restore	false	EN: a hand edit made between writes is adopted as the restore baseline (pump_arbiter.py:1552 _edited, 1723 _adopt), and one set while off is captured at the next arm; off writes back that, not the value read before the first write
+cced6e2dba	claim	c3_unreadable_issue	true	
+8d68fc076f	claim	c3_indoor_writes_room	true	
+510bb0f8c8	claim	c3_water_units	true	
+fa768ecadf	claim	c3_return_shift	false	TR: "weather curve" is rendered "säännöllinen käyrä" (regular curve), not sää-/säätökäyrä; the English is true
+68d8167c6d	claim	-	unverifiable	behaviour of an older release; not probed
+2bb0b2bfa4	claim	c3_indoor_writes_room	unverifiable	counterfactual: code refuses to write an indoor target to an entity whose minimum is above it (pump_arbiter.py _space_target), writes 21 only where the minimum allows
+fd8f40bfe4	claim	c3_unit_only_prefill	true	
+751e28fd69	claim	c3_indoor_writes_room,c3_water_units	true	
+4f7ee36b0d	claim	c3_inlet_rungs,c3_lift_raised_by_hysteresis	false	EN: lift is max(flow_min_lift_k, space-hysteresis reading) (thermal_model.py:1934-1947), so with a hysteresis entity reading above the lift the write is inlet + hysteresis
+c1f3b0c3fa	no-claim	-	-	
+276ae8cf89	claim	-	unverifiable	assumption about third-party controllers and advice
+186ad4ec4e	claim	c3_full_power_ceiling	true	
+f550419cd5	no-claim	-	-	
+7feeb752d6	no-claim	-	-	
+6f3f557987	claim	c3_water_limits	true	
+707d0a497c	claim	c3_boost_ceiling	true	
+af5d70b1e2	claim	c3_frost_defaults	true	
+892a5e12f1	claim	c3_frost_latch	true	
+8ed9976fcc	claim	c3_frost_floor_and_freeze	true	
+5c2dddd486	claim	c3_frost_latch	true	
+471891eb2f	claim	c3_frost_latch	true	
+049674c056	claim	c3_frost_latch	true	
+00e210a960	claim	c3_frost_defaults	true	
+6404566e5a	claim	c3_feedback_conditions	true	
+c2742509de	claim	c3_feedback_conditions	true	
+af69acae38	claim	c3_feedback_numbers	true	
+093fba28ca	claim	c3_off_is_not_inlet_plus_lift	false	EN: with the option off the write follows the planned level between inlet+lift and the ceiling (thermal_model.py:1842 flow_setpoint_for_level, pump_arbiter.py:850); inlet+lift only at the modulation floor
+88cf6cfd55	claim	-	unverifiable	requirements on third-party controllers
+61e34a451e	claim	c3_limit_selectors	unverifiable	field takes a temperature sensor; the example entity name and input 10104 are external
+8d1b7c921c	claim	c3_start_hold_below_low_limit	false	EN: the loop's first 5 minutes (and passes with no power/stopped) write the open-loop base without the low limit (pump_arbiter.py _feedback, returns base; bounds apply only later)
+844d124f82	claim	c3_low_limit_used_by_hold	false	EN: the frost hold also raises its space set-point to this sensor, with the option off (pump_arbiter.py:1232-1238 _hold_floor_c)
+aa752890ca	claim	c3_limit_selectors	unverifiable	field takes a temperature sensor; the example entity name and input 10103 are external
+5a58512df4	claim	c3_high_limit	true	
+4ee1e58eac	claim	c3_high_limit	true	
+27ae4b1e6c	claim	c3_high_limit	true	
+d0dcfd2959	claim	c3_high_limit	true	
+c766d55283	claim	c3_high_limit	true	
+73db3623b3	claim	c3_high_limit	true	
+cd5dc64351	claim	c3_comfort_fields	true	
+3cacd851dc	claim	c3_comfort_fields	true	
+7eb48827b3	claim	c3_comfort_fields	true	
+4bc39aa59c	claim	c3_comfort_fields	true	
+be4d811b19	claim	c3_comfort_fields	true	
+7cdf75c0fa	claim	c3_comfort_fields	true	
+32fd03776d	claim	c3_comfort_fields	true	
+03ff785599	claim	c3_weekend_defaults	true	
+e53efd2bb8	claim	c3_weekend_defaults	true	
+8b8e5d815d	claim	c3_weekend_defaults	true	
+13db641e17	claim	c3_weekend_defaults	true	
+39dbbd5611	claim	c3_weekend_defaults	true	
+63c64fc165	claim	c3_weekend_defaults	true	
+28306ea675	claim	c3_comfort_fields	true	
+1750cf8431	claim	c3_comfort_fields	true	
+2a42fbd825	claim	c3_comfort_fields	true	
+49c13ac686	claim	c3_comfort_fields	true	
+dcf82caae2	claim	c3_comfort_fields	true	
+22a307b8d3	claim	c3_holiday_profile	true	
+3a93b81318	claim	c3_away_wins	true	
+782609ccf7	claim	c3_holiday_profile	true	
+f6c9d6488e	claim	c3_holiday_profile	true	
+1494e999cf	claim	c3_holiday_profile	true	
+8835f69cb9	claim	c3_comfort_fields	true	
+3df7f80af8	claim	c3_comfort_fields	true	
+0d3eb93233	claim	c3_comfort_fields	true	
+120b3dd777	claim	c3_comfort_fields	true	
+8a4ff6defb	claim	c3_comfort_fields	true	
+63148e6a8a	claim	c3_comfort_fields	true	
+a18be0f029	claim	c3_mold_floor	true	
+611e12be70	claim	c3_mold_floor	true	
+397b4fb671	claim	c3_mold_floor	true	
+58f3c33ec6	claim	c3_mold_floor	true	
+79bf053da4	claim	c3_mold_breach	true	
+bab4e9845b	claim	-	unverifiable	rationale about a hot-water-only mode; not probed
+ed60059d8a	claim	c3_mold_surface_formula	true	
+5c4c799cdd	claim	c3_mold_floor,c3_mold_surface_formula	true	lower=more cautious and default 0.75 probed; the Swedish building-code attribution is external, not checked
+b4cc2821fa	claim	c3_hw_sections	true	
+ef9ef7f157	claim	c3_hw_fields	true	
+df0caa3d87	claim	c3_hw_fields	true	
+60511d9a5b	claim	c3_holiday_windows	true	
+01f784518a	claim	c3_holiday_windows	true	
+8cf922667d	claim	c3_holiday_windows	true	
+3431bdc6cc	claim	c3_by_day_precedence	true	
+262d6fb963	claim	c3_by_day_precedence	true	
+b72f7c738c	claim	c3_by_day_precedence	true	
+74d0c86a8c	claim	c3_hw_sections	true	
+456c6a09d4	claim	c3_weekday_fields	true	
+92d0e32c82	claim	c3_weekday_fields	true	
+465ba6633d	claim	c3_weekday_fields	true	
+ad000d5187	claim	c3_weekday_fields	true	
+6bd2bd8488	claim	c3_weekday_fields	true	
+153a2ff33b	claim	c3_weekday_fields	true	
+2924902377	claim	c3_weekday_fields	true	
+467abb1adc	claim	c3_weekday_fields	true	
+83b9461dc7	claim	c3_by_day_precedence	true	
+ab9573bd3d	claim	c3_weekday_fields	true	
+8306ffe498	claim	c3_weekday_fields	true	
+8a4c8648f1	claim	c3_weekday_fields	true	
+09523ad214	claim	c3_weekday_fields	true	
+66c57b379b	claim	c3_weekday_fields	true	
+0407d2e6e7	claim	c3_weekday_fields	true	
+4084bdccf5	claim	c3_hw_sections	true	
+2b5e445fbc	claim	c3_hw_temp_fields	true	
+27634e8abe	claim	c3_dhw_repair	true	
+376d404af7	claim	c3_dhw_repair	true	
+ff1225865e	claim	c3_hw_sections	true	
+9aee3de8b2	claim	c3_building_desc	true	the page also holds combi, hybrid, circulation and room-source groups not listed
+d610e379e3	claim	c3_building_desc	true	
+68bfbe2ef2	claim	c3_flow_target_two_zone	true	
+d7a1ce5732	claim	c3_valve_fields	true	
+7d16797f4c	claim	c3_valve_fields	true	
+d35a1d6f75	claim	c3_valve_fields	true	
+764a93d44b	claim	c3_valve_fields	true	
+02314af1a3	claim	c3_valve_fields	true	
+8f8c1e7e7b	claim	c3_flow_curve_cop	true	
+b1f3966a73	claim	c3_flow_curve_cop	true	
+ea99457031	claim	c3_flow_curve_cop	true	
+8dbdbbc6c1	claim	c3_watch_lift	true	
+d0ae0c0c24	claim	c3_bias_clamp	true	
+7c1636b017	claim	c3_flow_curve_cop	true	
+5c6499ec8e	claim	c3_valve_modes	true	
+79c6eb40a3	claim	c3_valve_modes	true	
+588f9bac9b	claim	c3_valve_modes	true	
+5772a2452c	claim	c3_valve_target	true	
+24a3bc3267	claim	c3_valve_target	true	0 = top of band probed; the charging-order/efficiency rationale not probed
+9ad5211da8	claim	c3_valve_target_entity	true	
+aacac0defa	claim	c3_valve_write	true	
+edd4cfbf01	claim	c3_valve_write	true	
+ac8e020d32	claim	c3_valve_write_kind	true	
+1b70494b3a	claim	c3_valve_write_kind	true	
+fa21d9dd9c	claim	-	unverifiable	counterfactual hazard advice about a mis-declared valve entity
+b5d434810d	claim	c3_buffer_fields	true	
+1686e94f94	claim	c3_buffer_max	true	
+c6eba382fd	claim	c3_room_fields	true	
+daea0513c6	claim	c3_room_fields	true	
+546fa4802d	claim	c3_room_fields	true	
+4788f6a8bc	claim	c3_tank_room	true	
+d102907ea0	claim	c3_tank_room	true	
+0ef4625ba5	claim	c3_room_fields	true	
+73cef56f76	claim	c3_tank_room	true	
+fd427c9c32	claim	c3_tank_room	true	
+c7a6542c32	claim	c3_combi_fields	true	
+e302fc13bb	claim	c3_combi_fields	true	
+ab7f02cb55	claim	c3_combi_fields	true	
+8e9ba8cbcd	claim	c3_combi_fields	true	
+0fa280cb69	claim	c3_combi_fields	true	
+791150c847	claim	c3_combi_fields	true	
+866a5dfcc1	claim	c3_combi_volume	true	
+441fd98d94	claim	c3_combi_needs	true	
+1245742436	claim	c3_combi_volume	true	
+239bbc0b61	claim	c3_buffer_ua_ref	true	S/45 K is right; but buffer cooling rate is only a set_thermal_parameters service field in °C/h (services.yaml:226), so a W/K figure cannot be entered as such
+2fda4c7a19	claim	c3_combi_one_node	true	
+49610e6951	no-claim	-	-	
+9870998484	claim	c3_combi_presets	true	
+0b12a4127e	claim	c3_combi_presets	true	
+a5d239a182	claim	c3_combi_presets	true	
+18f1477f4b	claim	c3_combi_presets	true	
+037173b16a	claim	-	unverifiable	physics of third-party stations and manufacturer advice
+b5e210affb	no-claim	-	-	
+60d1d04eeb	claim	c3_combi_volume	true	litres are added to the store; the 100-250 L inner-tank range is external
+875e1e58af	claim	c3_combi_presets	true	
+7955b6dbae	claim	c3_combi_legionella	true	
+f2e460f31d	no-claim	-	-	
+905c6b1dba	claim	c3_wood_fields	true	
+fb7360560c	claim	c3_wood_fields	true	
+39cd9c4604	claim	c3_wood_fields	true	
+2e044a5924	claim	c3_wood_fields	true	
+47727f5ca2	claim	c3_wood_fields	true	
+dd748409aa	claim	c3_wood_fields	true	
+1171c1914f	claim	c3_wood_fields	true	
+d17776a22f	claim	c3_wood_fields	true	
+6c009d935d	claim	c3_wood_fields	true	
+0a62bce441	claim	c3_wood_fields	true	
+5e0e8d3c5b	claim	c3_wood_fields	true	
+f7df9d9c84	claim	c3_wood_fields	true	
+6c75e51cf5	claim	c3_coil_needs_two_tank	unverifiable	physical plumbing description; only the two-tank condition is probed
+e8c1ec079d	claim	c3_coil_needs_two_tank	true	
+53a34cd8aa	claim	c3_decay	true	
+6840bbd305	claim	c3_decay	true	
+e67d247984	claim	c3_pump_idle_evidence	true	
+05f15980e9	claim	c3_dhw_held	true	
+41ffe79b9c	no-claim	-	-	
+a477d1c181	claim	c3_override_trust	true	
+5c13242e03	claim	c3_override_trust	true	
+7791e6a6a5	claim	c3_override_trust	true	
+81454671c9	no-claim	-	-	
+5bdc59d6fc	claim	-	unverifiable	consequence rationale, not probed
+43b1ce37b2	claim	c3_wood_fields	true	
+dc70b605fc	claim	c3_outlet_displacement	true	
+d6eb6095b8	claim	c3_outlet_displacement	true	
+470bb2f56e	claim	c3_wood_eff	true	
+182027ab41	claim	c3_lighting	true	
+c2f93e74a3	claim	c3_lighting	true	
+3f496677c5	claim	c3_wood_flag	true	
+f4a58e7517	claim	c3_wood_flag	true	
+4f6a133d4c	claim	c3_packing	true	
+7397ed0ce4	claim	c3_wood_price	true	
+917efad19c	claim	c3_wood_price	true	
+52545620eb	claim	c3_wood_volume	true	
+007a48a721	claim	c3_wood_fields	true	
+2886c2e0e0	claim	c3_wood_type_default	true	
+eb5ef32e94	claim	c3_hybrid_fields	true	
+8e52ce915d	claim	c3_hybrid_fields	true	
+5bb95e9dfc	claim	c3_hybrid_fields	true	
+3564b3552c	claim	c3_hybrid_fields	true	
+0660e7418f	claim	c3_hybrid_fields	true	
+669d2542a4	claim	c3_hybrid_fields	true	
+e8ec5d2724	claim	c3_hybrid_fields	true	
+26e6107142	claim	c3_hybrid_fields	true	
+128b756a3c	claim	c3_hybrid_fields	true	
+76a5b65bc3	claim	-	unverifiable	series placement is a plant description; not probed
+c002726e5f	claim	c3_hybrid_never_switches	unverifiable	no service call probed; "only where cheaper" not probed against the solver (capacity cap)
+b1fa8ee992	claim	c3_hybrid_refusals	true	
+98dbcadf67	claim	c3_hybrid_reopen	true	
+97c5f666b2	claim	-	unverifiable	how the solver compares fuel price with pump heat cost not probed
+785e003cb8	claim	c3_hybrid_cost	true	
+8510884122	claim	c3_hybrid_cost	true	
+789abacaeb	claim	c3_hybrid_availability	true	
+466ad9618e	claim	c3_hybrid_availability	true	
+b3d623092b	claim	c3_hybrid_capacity_hold	true	
+e6cad3988c	claim	c3_hybrid_capacity_hold	true	
+e5807685c4	claim	c3_hybrid_capacity_hold	true	
+bd66f2c1fc	claim	c3_hybrid_capacity_hold	true	
+295cb3599b	claim	c3_hybrid_dhw	true	

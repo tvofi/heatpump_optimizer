@@ -1,0 +1,205 @@
+0f5bae794c	claim	c5_tr_cop_ratio,c5_meter_sources	false	TR: EN true. FI 'mitattu lämpö mitatun tehon yli' says heat exceeding/over the power, not heat divided by power ('jaettuna mitatulla teholla')
+4f58a036cd	claim	c5_meter_sources	true	
+1370a8c201	claim	c5_meter_sources	true	
+8abdd72740	claim	c5_meter_sources	true	
+70fe2b8065	claim	c5_heat_sees_dhw	true	
+183caa5a76	claim	c5_heat_sees_dhw	true	
+990484d773	claim	c5_cop_sensor	true	
+d1618928c3	no-claim	-	-	requirement to the user; not enforced by code
+17f9a982f3	claim	c5_cop_sensor	true	
+89d70a450b	claim	c5_cop_sensor	true	
+687371db75	claim	c5_cop_source	true	
+0917516791	claim	c5_cop_source	true	
+a0e69476a9	claim	c5_tr_auto_label,c5_cop_source	false	TR: option is labelled 'Auto' (selector.meter_source) but FI calls it 'Automaattinen'; EN 'Auto' is true
+0b223b9272	claim	c5_cop_dhw	true	
+c11e84ef9b	claim	c5_cop_dhw	true	
+bbdab2c02d	claim	c5_cop_dhw	true	
+ddaef1f6e6	claim	c5_house_power	true	
+9eb006aa04	claim	c5_house_power	true	
+6f940eba0b	claim	c5_fields	true	
+ecc784d44c	claim	c5_fields	true	
+f176f8aea5	claim	c5_fields	true	
+86a8b90b75	claim	c5_fields	true	
+882c926311	claim	c5_fields	true	
+9492c91c4d	claim	c5_fields	true	
+7dfdfa6a13	claim	c5_fields	true	
+7be947c57f	claim	c5_fields	true	
+d9b409ef13	claim	c5_fields	true	
+92e716cf0c	claim	c5_freq_map,c5_freq_control,c5_fields	true	
+c22bdb018f	claim	c5_freq_map,c5_freq_control,c5_fields	true	
+eefa995b88	claim	c5_freq_reading,c5_freq_control	true	
+39f753ecdb	claim	c5_freq_reading,c5_freq_control	true	
+52ade24568	claim	c5_freq_reading,c5_freq_control	true	
+03f65ca6fa	claim	c5_freq_reading,c5_freq_control	true	
+5960aeb5ce	claim	c5_flow_meter,c5_heat_sees_dhw	true	
+d9865f1442	claim	c5_flow_meter,c5_heat_sees_dhw	true	
+4a1d972dca	claim	c5_flow_meter,c5_heat_sees_dhw	true	
+34055c16c2	claim	c5_house_flow	true	
+cfea60edf4	claim	c5_house_flow	true	
+779ca34130	claim	c5_house_flow	true	
+6db57c5f0f	claim	c5_house_flow	true	
+d12d924c6c	claim	c5_house_flow	true	
+2c8e1f5003	claim	c5_house_flow	true	
+1ccc6e8c6b	claim	c5_freq_control	true	
+17b9e8503c	claim	c5_freq_control	true	
+918fe7e3e5	claim	c5_freq_control	true	
+a7582115c0	claim	c5_freq_reading	true	
+77aee8b5d1	claim	c5_freq_map,c5_freq_reading	true	
+46a5e4c252	claim	c5_freq_map,c5_freq_reading	true	
+6f3af7c43b	claim	c5_freq_reading	true	
+e8429f9b69	claim	c5_rooms_summary,c5_fields	true	
+b199e57b11	claim	c5_rooms_summary	true	
+c21c82cbeb	claim	c5_room_lift	true	
+e596efc98a	no-claim	-	-	instruction
+5f0caf3a73	claim	c5_fields	true	
+011fec2368	claim	c5_rooms_max	true	
+56b000f333	claim	c5_rooms_summary	true	
+a094e7cdc0	claim	c5_room_lift	true	FI grammar slip 'ja ei koskaan' (should be 'eikä koskaan'); meaning holds
+4277836a3a	claim	c5_room_lift	true	
+bf3d6204a8	claim	c5_room_gates	true	
+0fa7e7bd21	claim	c5_room_sensor	true	
+c35b9919e6	no-claim	-	-	heading
+cd93066cf1	claim	c5_fields	true	
+bb7fa97625	claim	c5_fields	true	
+7866a1577c	claim	c5_fields	true	
+6b76f10ea2	claim	c5_fields	true	
+46ead68d64	claim	c5_fields	true	
+6e3ee21fa8	claim	c5_fields	true	
+243e75d749	claim	c5_fields	true	
+24894cd7b9	claim	c5_fields	true	
+7348edd4b6	claim	c5_fields	true	
+d263cb7121	claim	c5_fields	true	
+d57989657b	claim	c5_no_cooling	true	
+e0143560ba	claim	c5_no_cooling	true	
+9272637bf3	claim	c5_no_cooling,c5_no_cooling_guards	true	
+a4fb9f58f7	claim	c5_cooling_repair,c5_no_cooling	true	
+c26bbacfa8	claim	c5_duty_off_writes_mode	false	EN: with 'No cooling circuit' on and the mode reading cooling, supply_hold.return_heating (supply_hold.py:296-323) writes Heating to the mode entity at duty Off; set-points are not written
+fd8bbaa0d2	claim	c5_duty_off_writes_mode,c5_duty_observe	false	EN: 'writes none either' has the same exception (supply_hold.py:296-323, No cooling circuit); the 24 h ledger part is true
+a6ffcdc1a3	claim	c5_switch_still_planned	true	
+a79f04c139	claim	c5_control_hold_return,c5_control_setpoints_flow,c5_mode_rows,c5_mode_legs	false	EN: for a Return temperature set-point the no-reading floor and the not-in-charge hold are 30 °C (curve minus 5 K), not 35 °C: pump_arbiter.py:406-422 _as_target, :895-898 _floor_on_c, :852-860 _flow_target; rest of the row not contradicted
+1bd1f03401	claim	c5_gate_dhw_30	false	EN: hot-water gate is min(30, tank + start hysteresis), so under 30 °C with a cold tank (pump_arbiter.py:1845-1851); 30 only with a warmer or unread tank
+132aa16201	claim	c5_lease	true	
+1b451fa0d9	claim	c5_silent_switch	true	
+469f1b201e	claim	c5_rewrite	true	
+fc1c6b0403	claim	c5_rewrite	true	
+f9a4fac390	claim	c5_mode_legs	true	
+6f33de4511	claim	-	unverifiable	pump hardware behaviour
+cf7c0a9a4f	claim	c5_mode_legs	true	
+cb46275ff0	claim	c5_mode_legs	true	
+82a7a2db19	claim	c5_hyst_units,c5_space_hyst	true	
+81ae517d7b	claim	c5_space_hyst	true	
+27814613af	claim	-	unverifiable	third-party controller (Luxtronik) fact
+02432c40ff	claim	c5_space_hyst,c5_hyst_units	true	
+8dcc3f33ec	claim	c5_hyst_units,c5_dhw_hyst	true	
+0c4f2c1ed3	claim	c5_tr_verdict_labels,c5_dhw_hyst,c5_dhw_start_mask	false	TR: FI names the duty-step states 'ei-käynnistettäväksi' and 'joutoa-sen-sijaan-tilaksi'; their fi.json labels are 'Varaaja liian lämmin käynnistykseen' and 'Joutotila sen sijaan'
+c29ac6dc6a	claim	c5_dhw_min_warning	true	
+db711193b7	claim	c5_dhw_hyst,c5_hyst_units	true	
+8143fe1f75	claim	c5_fault_text	true	GCHV/Tuya entity names not checked
+6a307e7f12	claim	c5_fault_text,c5_fault_diag	true	
+feb814a129	claim	c5_fault_text	true	
+2429faec31	claim	c5_fault_hold	true	
+e760e22bdf	claim	c5_fault_hold	true	
+65c4bcd48c	claim	c5_fault_hold	true	
+dabfe25bbf	claim	c5_backup_cop_block	true	
+ad28274a7d	claim	c5_backup_cop_block	true	
+4445441722	claim	c5_backup_house_learners	false	EN: with a heat pump power meter, _interval_space_power returns None while the backup heater or booster is on (coordinator.py:5086-5092), so the house heat-loss interval is skipped (coordinator.py:5668-5678)
+02de0d0098	claim	c5_immersion_needs_power	true	
+979887b50c	claim	c5_duty_words	true	
+79d2721182	no-claim	-	-	instruction
+020e798e74	claim	c5_own_charge_kept,c5_mode_legs	true	
+776428dabf	claim	c5_backup_cop_block	true	
+e8d9dc7acc	claim	c5_immersion_feedback,c5_backup_cop_block	true	'immersion feedback option' is not the field label in either language
+5e6dc6d523	claim	c5_backup_cop_block	true	
+00060d3eb8	claim	c5_backup_cop_block	true	
+b6eb7637be	claim	c5_capacity_power_kept	true	
+a8829f5d75	claim	c5_supply_lift	true	
+68d16fdd70	claim	c5_supply_lift	true	
+35b61d6ca7	claim	c5_supply_lift	true	
+10810a02fe	claim	c5_supply_lift	true	
+99cf493b40	claim	-	unverifiable	usefulness advice
+1dae9e755d	claim	c5_control_setpoints_flow	true	field meaning
+414c2df90c	claim	-	unverifiable	plumbing description
+cab2e97908	claim	-	unverifiable	plumbing advice
+d04010a20e	claim	-	unverifiable	physical claim about the slab estimate not decided
+731eb9f9f1	claim	c5_fields	true	
+382d7b9805	claim	c5_fields	true	
+f9935f216d	claim	c5_fields	true	
+ab736802a4	claim	c5_fields	true	
+27fde3e455	claim	c5_shower	true	
+d35b7b049b	claim	c5_fields	true	
+b7e3931884	claim	c5_fields	true	
+4fdbdeac08	claim	c5_fields	true	
+2ec954b855	claim	c5_fields	true	
+72b44c8938	claim	c5_inlet	true	
+031eb61fac	claim	c5_inlet	true	
+88288a2394	claim	c5_inlet	true	
+2144dbe62c	claim	c5_inlet	true	
+ca1b8dfb81	claim	c5_inlet	true	
+b04985386f	claim	c5_inlet	true	
+bde8a30c69	claim	c5_fields	true	
+7ade8c706b	claim	c5_fields	true	
+99101f0d68	claim	c5_greywater	true	
+234d53e4c4	claim	c5_greywater	true	
+562886b08f	claim	c5_fields	true	
+dd849a1b73	claim	c5_fields	true	
+e7338ffb1a	claim	c5_fields	true	
+d8172ef2f3	claim	c5_fields	true	
+8bf0ead820	claim	c5_fields	true	
+e2ce6ce9cf	claim	c5_fields	true	
+b06573d2cc	claim	c5_fields	true	
+0b9d7d465d	claim	c5_disinfection_switch	true	
+027cd675eb	claim	c5_disinfection_switch	true	
+740403f3c7	claim	c5_disinfection_switch	true	
+997ea1763d	claim	c5_disinfection_hand	true	
+b62f720501	claim	c5_disinfection_switch	true	
+832a1aab17	claim	c5_tr_helper,c5_disinfection_switch	false	TR: 'helper' rendered 'apu' (means aid/help); Home Assistant helper is 'apuri' as used in the COP sensor text. EN true
+1d759ba365	claim	c5_disinfection_attr,c5_disinfection_switch	false	EN: no sensor shows the switch state; dhw_disinfection_switch is in the coordinator data (coordinator.py:7738) but DHWTemperatureSensor (sensor.py:1277-1303) and every other entity omit it. Control half true
+ac9c37542b	claim	c5_elastic_day_or_two,c5_elastic	false	EN: days early = interval - 'Earliest re-run' (2 at defaults 7/5); accepted settings 30/1 allow far more (dhw_planner.py:614-619, only while the deadline is beyond the horizon)
+763b3afe7e	claim	c5_elastic	true	
+15f9245f24	claim	c5_free_disinfection	true	
+82ac99773d	claim	c5_free_disinfection	true	
+a78d41e220	claim	c5_elastic	true	
+501386c25a	claim	c5_elastic	true	
+fa26b60334	claim	c5_quantile	true	
+7558b65259	claim	-	unverifiable	weeks of evidence not measured; code ramps over 8 draw events
+c0a09440d3	claim	c5_fields,c5_vvc	true	
+39efe70276	claim	c5_fields,c5_vvc	true	
+09235f8eaf	claim	c5_fields,c5_vvc	true	
+c49dd76530	claim	c5_fields,c5_vvc	true	
+7ef2a4a9dd	claim	c5_vvc	true	
+9efaa03c03	claim	c5_vvc	true	
+97c19c65a0	claim	c5_vvc	true	
+59dd0623ed	claim	c5_fields	true	
+0c7092bea2	claim	c5_fields	true	
+cbbc7d823d	claim	c5_fields	true	
+5d25e9444a	claim	c5_fields	true	
+9fc41b97cf	claim	c5_fields	true	
+363b5fca44	claim	c5_fields	true	
+237bb99b45	claim	c5_fuse_cap	true	
+7764e7b384	claim	c5_tr_headroom_label,c5_fuse_zero	false	TR: headroom sensor rendered 'varaustilaanturi' (state-of-charge sensor); its label is 'Kustannus: tehomarginaali'. EN true
+8ff7f334ef	claim	-	unverifiable	fact about Swedish houses
+04abf583b9	claim	c5_fuse_cap	true	
+12f2e7096a	claim	c5_fuse_breach_on_sensors	false	EN: the breach figure power_cap_breach_c (optimizer.py:5194-5207) is read only by the fuse advisor and simulate (coordinator.py:8759, 10957); no entity publishes it, capped steps only get the idle_fuse reason
+cbf5f53f3c	claim	c5_peak_guard	true	
+b57a010901	claim	c5_peak_guard	true	
+2c5985765f	claim	c5_peak_meter,c5_peak_guard	true	
+0c0bc236c5	claim	c5_peak_guard	true	
+b6b922f955	claim	c5_peak_guard	true	
+3e4eceecb3	claim	c5_silent_windows	true	
+d08c40fed6	claim	c5_silent_windows	true	
+f6533a9e6b	claim	c5_silent_windows	true	
+7249db2a15	claim	c5_fields	true	
+d8a132f9fb	claim	c5_fields	true	
+06e6f0d144	claim	c5_fields	true	
+2cdb95dba6	claim	c5_fields	true	
+24f5610fad	claim	c5_fields	true	
+887b61aa71	claim	c5_fields	true	
+640d156c3f	claim	c5_fields	true	
+3050ebfb68	claim	c5_dso_catalog	true	
+3ac214783e	claim	c5_dso_catalog	true	
+b4994dbecf	claim	c5_dso_catalog	true	
+9f6239d725	claim	c5_dso_catalog	true	
+f4bb0c9e52	claim	c5_grid_fee	true	
+5bce4b2aea	claim	-	unverifiable	what Tibber's or a sensor's price includes is outside the code
+12d21d6e36	claim	c5_grid_fee	true	
+cd839d421b	claim	c5_grid_fee	true	

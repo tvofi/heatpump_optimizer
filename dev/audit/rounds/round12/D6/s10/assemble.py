@@ -3,7 +3,7 @@
 Metric: rows per verdict over every D6 unit of fi.json; a `true` row counts only when each probe it names ran and
 returned ok, so the count is keyed on what production returns, not on the text.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/assemble.py
-then: python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round12/D6/s10/LEDGER.tsv --plant custom_components/heatpump_optimizer/translations/fi.json
+then: python3 tools/audit/text_ledger.py --dim D6 --plant check dev/audit/rounds/round12/D6/s10/LEDGER.tsv custom_components/heatpump_optimizer/translations/fi.json
 """
 import os
 for _k in ("OMP", "OPENBLAS", "MKL", "NUMEXPR"): os.environ.setdefault(f"{_k}_NUM_THREADS", "1")

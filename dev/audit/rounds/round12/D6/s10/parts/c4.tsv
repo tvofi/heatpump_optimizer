@@ -1,0 +1,281 @@
+1e2ce940a2	claim	c4_labels	true	
+1c73c0aea0	claim	c4_labels	true	
+972b28fe75	claim	c4_circulation	true	
+de256f21f5	claim	c4_circulation	true	
+bbeee7d466	claim	c4_labels	true	
+c5cdc04768	claim	c4_labels	true	
+debbf0eeb0	claim	c4_labels	true	
+24aa9647b4	claim	c4_labels	true	
+c79471fa02	claim	c4_labels	true	
+8227bffda8	claim	c4_labels	true	
+94cba1117e	claim	c4_labels	true	
+ae05304522	claim	c4_labels	true	
+1f7d228285	claim	c4_labels	true	
+a7354190ca	claim	c4_labels	true	
+fc0cfa5cbb	claim	c4_labels	true	
+56711d224c	claim	c4_labels	true	
+8bf4d5ae07	claim	c4_labels	true	
+7a04a2424e	claim	c4_labels	true	
+fda4ddde6b	claim	c4_labels	true	
+5704a3b6eb	claim	c4_labels	true	
+4865fc2e46	claim	c4_labels	true	
+b051f8a2aa	claim	c4_labels	true	
+7d4f8e614a	claim	c4_labels	true	
+adf35515e1	claim	c4_labels	true	
+b4356c9ac8	claim	c4_labels	true	
+1c17c9a05d	claim	c4_labels	true	
+334cd09f1e	claim	c4_labels	true	
+b1062cb926	claim	c4_fi_rs_kind_list	false	TR: FI drops the list of source kinds (masonry stove, wood stove, fireplace, air-to-air pump, electric heater)
+ab0e5c4ebd	claim	c4_rs_needs_input	true	
+da1870c335	claim	c4_rs_zone	true	
+d1213f3a88	claim	c4_rs_probes	true	
+44f02acfbf	claim	c4_rs_probes	true	
+e96a417b66	claim	c4_rs_probes	true	
+39f7c46ac6	claim	c4_rs_physics	true	
+30e15b77ed	claim	c4_rs_prefill	true	
+d8a74ee3e5	claim	c4_fi_rs_prefilled	false	TR: FI omits "Pre-filled from the chosen kind"; production does pre-fill
+27e012edf8	claim	c4_fi_rs_prefilled	false	TR: FI omits "Pre-filled from the chosen kind"; production does pre-fill
+5ca9d1d95d	claim	c4_fi_rs_prefilled,c4_rs_physics	false	TR: FI omits "Pre-filled from the chosen kind" and "cooling"
+d7dfb509d8	claim	c4_fi_rs_factor	false	TR: FI omits the reference values (1.0 resistance, ~3.0 air-to-air)
+c7955459be	claim	c4_rs_rated_bound	false	EN: rated_kw never bounds stored peaks (step cap is max(release, rated) and release already bounds each step, room_source.py:649,636) and a stored kind with only a flag ignores it (firing_kwh/burn_hours used); it is the fallback for instant kinds only (room_source.py:417)
+3e9b77bf61	claim	c4_rs_second_slot	true	
+a4a585efa5	claim	c4_rs_zone	true	
+477d932f5e	claim	c4_rs_probes	true	
+a89d5a38a4	claim	c4_rs_probes	true	
+95ecdc79ed	claim	c4_rs_probes	true	
+d3ca6062d8	claim	c4_rs_physics	true	
+d30371400e	claim	c4_rs_physics	true	
+2ff53f2abc	claim	c4_rs_physics	true	
+be05566035	claim	c4_rs_physics	true	
+01990c57a5	claim	c4_rs_instant	true	
+f6d8e60209	claim	c4_rs_instant	true	
+846119e455	no-claim	-	-	framing sentence
+a1bbb5aef4	claim	c4_comfort_weight,c4_weights	true	
+71b9e84f0b	claim	c4_comfort_weight,c4_weights	true	
+54139e1ca1	claim	c4_labels	true	
+3ab93338d6	claim	c4_labels	true	
+a21b5f04cc	claim	c4_labels	true	
+0978d70b9f	claim	c4_labels	true	
+4692bb73c4	claim	c4_labels	true	
+93ee1d0254	claim	c4_cycling	true	
+b812ef8517	claim	c4_cycling	true	
+43baa113ec	claim	c4_wear_price	true	
+118187811e	claim	c4_wear_price	true	
+2fcc1b3a83	claim	c4_wear_price	true	
+1433157348	claim	c4_wear_price	true	
+ff2aa349e4	claim	c4_wear_floor	true	
+2520ba684d	claim	-	unverifiable	"insight feature" is not defined for the user; confidence margins and price caution on the same page also change plans
+6e27e7629e	claim	c4_labels	true	
+e4dd959f19	claim	c4_labels	true	
+686c299c79	claim	c4_labels	true	
+475f2939cb	claim	c4_labels	true	
+f31249620c	claim	c4_margin_cap	true	
+dfa8a360a8	claim	c4_margin_exact,c4_margin_cap	false	EN: floor rises by sigma*(1-trust), not by exactly the expected error sigma (coordinator.py:8875-8900); cap 0.8 and shrinking are right
+53c42b393d	claim	c4_prior_fill	true	holds with the price estimate switched on (default)
+476ab7a119	claim	c4_risk	true	
+bf4f39999b	claim	c4_risk	true	
+6f143d1737	claim	c4_tiles_every_solve,c4_tiles_shape	false	EN: not every scheduled optimization prices a tile: the power-cap turn solves nothing unless 6 h passed since the last one (price_tiles.py take, STEADY_REFRESH_HOURS)
+ef383a03d9	claim	c4_tiles_cost	true	
+7bb6cb9b4e	claim	c4_curve_direction	true	
+89b921dc10	claim	c4_curve_sinks	true	
+31d9ee95d9	claim	c4_curve_sinks	true	
+d63fe6a8eb	claim	c4_labels	true	
+4c4348e4ef	claim	c4_labels	true	
+b2c17d08bd	claim	c4_labels	true	
+848877fc30	claim	c4_labels	true	
+e5b72dda38	claim	c4_labels	true	
+a8a966e209	claim	c4_labels	true	
+d031e4d20f	claim	c4_labels	true	
+ea261cf52d	claim	c4_labels	true	
+c162cece04	claim	c4_labels	true	
+6121aaaf6c	claim	c4_labels	true	
+2799019b92	claim	c4_labels	true	
+fe34baef58	claim	c4_labels	true	
+b22f57212e	claim	c4_labels	true	
+f76b8c7263	claim	c4_labels	true	
+3aba87cd4e	claim	c4_curve_topics	true	
+0b482bfd9a	claim	c4_curve_topics	true	
+43f15e263a	claim	c4_curve_topics	true	
+b5e0721a48	claim	c4_curve_sinks	true	
+6323083e08	no-claim	-	-	advice; default QoS is 1
+0bd2f3101c	claim	c4_curve_topics	true	
+7162710184	claim	c4_curve_direction	true	
+72fc8fd6e1	claim	c4_curve_direction	true	
+9d98e3d18e	claim	c4_curve_direction	true	
+fa369da21a	claim	c4_curve_direction	true	
+c52b285997	claim	c4_curve_sinks	true	
+073e59feed	claim	c4_curve_offset	true	
+2670f5a480	claim	c4_curve_persistent	true	a later hand edit moves the restored baseline (heat_curve.py write_persistent)
+c13553f25c	claim	c4_curve_offset	true	
+76b7e395ce	no-claim	-	-	advice
+5bfcc527be	claim	c4_curve_persistent,c4_curve_budget	true	
+e67ab0ac66	claim	c4_curve_offset	true	
+584cdb900a	claim	-	unverifiable	estimate resting on third-party SG-Ready/Luxtronik figures
+a5d90fd3c2	claim	c4_curve_persistent	true	a later hand edit moves the baseline the band is measured from
+d2d970143b	claim	c4_curve_budget	true	
+0a95d5d25e	claim	c4_curve_quota	unverifiable	Daikin quota is an external figure; 12*365<7000 is checked by c4_curve_quota
+253b2b1984	claim	c4_curve_budget	true	
+2fe734b95b	claim	c4_curve_quota	true	relative to the 7000 figure the text itself states
+5804d9c3c5	claim	c4_curve_budget	true	
+788987c020	claim	-	unverifiable	forum estimate, external
+a06faba36c	claim	c4_preset	true	
+5510818432	claim	-	unverifiable	no probe of which derived values the learners later refine
+2390153838	claim	c4_preset	true	
+ad731114dc	claim	c4_labels	true	
+bbab59d4d7	claim	c4_labels	true	
+06af56d704	claim	c4_labels	true	
+adece91a00	claim	c4_preset	true	
+dd19681ac5	claim	c4_labels	true	
+d41b3e9dcc	claim	c4_thermal_only_setup	true	
+193c59010b	claim	c4_thermal_only_setup	true	
+46ad25de0a	claim	c4_two_zone	true	
+ae72d8a5f3	claim	c4_labels	true	
+7929a42a72	claim	c4_labels	true	
+8335977af8	claim	c4_labels	true	
+b5c8b2f705	claim	c4_labels	true	
+8edf79f1d7	claim	c4_labels	true	
+d24fb4411a	claim	c4_labels	true	
+a239e24f6c	claim	c4_single_zone_mass	true	
+0fe8b93b6b	claim	c4_max_outlet	true	
+bec71e18cf	claim	c4_max_outlet	true	
+36b35f7dc5	claim	c4_modulation_auto	true	
+a033904aeb	claim	c4_onoff_joint,c4_modulation_auto	true	
+fd1773c168	claim	c4_modulating_runs	false	EN: only while a start has no price; with compressor cycling cost > 0 a modulating install also plans runs and raises sub-floor levels to the floor or off (optimizer.py _engaged, _projection). Default cost 0 matches the text
+af93189aba	claim	c4_modulation_auto	true	
+b5cbda49cf	claim	c4_partload	true	
+dc66bc359c	claim	-	unverifiable	physics rationale
+63fc475398	claim	c4_partload	unverifiable	"typical units lose 0.05-0.15" is external; the 0 part is checked
+2a46265a40	claim	c4_partload	true	
+35778bf751	claim	c4_partload	true	
+31e9a89fed	claim	c4_cop_map	true	
+ebbc8bb737	claim	c4_cop_map	true	
+2fcffbbacb	claim	c4_cop_map	true	
+0a07f808c6	claim	c4_cop_map	true	
+c0215a55ff	claim	c4_cop_map	true	an empty map text parses to nominal; see report: clearing the form box may not clear a saved map
+975876ce92	claim	c4_cop_map	true	
+85ffe1360b	claim	c4_cop_map	true	
+20a5ebd6b0	claim	c4_cop_map	true	
+fbd7298ded	claim	c4_cop_learning	true	
+9330b559df	claim	c4_cop_learning	true	
+47c4dbfa1f	no-claim	-	-	heading
+005f7c0fc9	claim	-	unverifiable	statement about Swedish grid companies, external
+9b9bccd591	claim	c4_labels	true	
+2ab0ea42ba	claim	c4_labels	true	
+ce7c380076	claim	c4_labels	true	
+f8e6b63f6a	claim	c4_labels	true	
+521f01b183	claim	c4_labels	true	
+ecce12c9b6	claim	c4_labels	true	
+7a2c697430	claim	c4_labels	true	
+10922b5dc1	claim	c4_labels	true	
+758d1c7645	claim	c4_labels	true	
+ec0f1a1879	claim	c4_tariff_objective	true	
+2938a765a9	no-claim	-	-	instruction
+99b892a36f	claim	-	unverifiable	external tariff fact
+effef1dd4e	no-claim	-	-	instruction
+c7ada1b74e	claim	-	unverifiable	external tariff fact
+67d3b417a1	claim	c4_tariff_window	unverifiable	external tariff fact
+d9088e243f	claim	c4_tariff	true	
+f5a6b55abc	claim	c4_tariff	true	
+59ae5ab6c3	claim	c4_tariff	true	
+1bcaf013c7	claim	c4_tariff	true	
+4876e85397	claim	c4_tariff	true	
+6b6b2e1e72	claim	c4_tariff	true	
+ba92c8d871	claim	-	unverifiable	external tariff fact
+12e42766e4	claim	c4_tariff	true	
+09371eb9c1	claim	c4_tariff	true	
+d95a039dc1	claim	c4_tariff	true	checked: 0.5 halves, 0 frees off-peak; "common" is external
+3c9eed03b6	claim	c4_distinct_days	unverifiable	"Most Swedish tariffs" is external; the one-peak-per-day behaviour is checked
+c3367f3b90	claim	c4_distinct_days	true	
+7c6b377a80	claim	c4_pv_margin	unverifiable	economic premise (import above export price)
+1ac7e4137c	claim	c4_pv_margin	true	
+e2d2b98177	claim	c4_labels	true	
+350e6fa514	claim	c4_labels	true	
+3d1064ec87	claim	c4_labels	true	
+e034b91044	claim	c4_labels	true	
+9b4b15dfdb	claim	c4_labels	true	
+0fde999855	claim	c4_labels	true	
+35ee8fd9cb	claim	c4_labels	true	
+e384cd186b	claim	c4_pv_margin	true	
+c24b05b1fa	claim	c4_pv_margin	unverifiable	"typical" is external; 0.8 is the default
+19106f9a12	claim	c4_pv_margin	true	
+52ce3ecfdc	claim	c4_pv_margin	true	
+dabf0cfb5a	claim	c4_pv_export_entity	true	
+b782514091	claim	c4_pv_margin	true	
+da777af503	claim	c4_pv_margin	true	
+395d77b849	claim	c4_pv_margin	true	
+1e018d2511	claim	c4_pv_meter	true	
+ac27389b9d	claim	c4_pv_forecast	true	
+66fc4c3cbd	claim	c4_pv_forecast	true	
+ab22fe4ea5	claim	c4_pv_house_solar	true	
+c03a903b7c	no-claim	-	-	opinion
+38e38ca30e	claim	c4_away_recovery_price	false	EN: recovery is a price-blind switch at (full-power recovery estimate + 1 h) before return (away.py:560); until then the whole horizon keeps the setback, so no cheapest-hour pre-buying across the absence
+364bb9fed0	claim	c4_labels	true	
+038b133e8d	claim	c4_labels	true	
+abded8dd39	claim	c4_labels	true	
+5a9210892b	claim	c4_labels	true	
+36c5c046d0	claim	c4_away_presence	true	
+0f8b901c1b	claim	c4_away_presence	true	
+e842792b74	claim	c4_away_presence	true	
+678733b0c5	claim	c4_away_holiday	true	
+8926ae363f	claim	c4_away_bands	true	
+c03a24d676	claim	c4_away_bands	true	
+0c2c0ecaa6	no-claim	-	-	advice
+731063e74b	claim	c4_quick_setup	true	
+e4066e9dfc	claim	c4_quick_setup	true	
+d9d2290e50	claim	c4_quick_setup	true	
+6b5534a250	no-claim	-	-	heading
+2f0e9d1794	no-claim	-	-	opinion
+5ca020885c	claim	c4_learning_defaults	true	
+d52e3d482b	claim	c4_labels	true	
+03cebfbb64	claim	c4_labels	true	
+63b4f620d9	claim	c4_labels	true	
+a0f4e7db20	claim	c4_labels	true	
+33b9f4d7d4	claim	c4_labels	true	
+3536c5afdb	claim	c4_labels	true	
+d86ae39052	claim	-	unverifiable	statement about sensor hardware
+bc634ae813	claim	-	unverifiable	no probe of the learner absorbing a flatline
+727677cb48	claim	c4_staleness	true	
+536dbeef49	claim	c4_staleness	true	
+4929419ccb	no-claim	-	-	rationale
+d17a85d61e	claim	c4_comfort_learning	true	
+b816ad1d6c	claim	c4_comfort_learning	true	
+86b1c90173	claim	c4_sysid	true	
+2cc7494f26	claim	c4_drift_abort	unverifiable	"too small to notice" is a perception claim; excursion bound is 0.8 C
+4cc8150dfb	claim	c4_sweep_dhw	false	EN: the sweep does not pause hot water throughout: a pass with the tank below the pump start temperature serves hot water (pump_arbiter.py _experiment_duty/_sweep_tank_cold)
+1603fd4039	claim	c4_drift_abort,c4_sysid	true	
+a17a0b1aec	claim	-	unverifiable	market publication time, external
+ae7c8555ca	claim	c4_prior_fill	true	
+2946df28aa	claim	c4_price_extend,c4_prior_fill	true	
+d3053df22a	claim	c4_debug	true	
+7c65e5b20e	claim	c4_debug	true	words unavailable/unknown and arbiter-record text are also kept
+647d893fa2	claim	c4_debug	true	
+4e9e0e8192	claim	c4_debug	true	
+940cc93257	claim	c4_debug	true	
+e10b09b17f	claim	c4_metering_page	true	
+3bacf7a590	claim	c4_labels	true	
+349fab76fa	claim	c4_labels	true	
+96d4645519	claim	c4_labels	true	
+cacb02d97d	claim	c4_labels	true	
+3724899b43	claim	c4_labels	true	
+185898a505	claim	c4_labels	true	
+718831d8ae	claim	c4_labels	true	
+6906a6dc2b	claim	c4_labels	true	
+54b471ab4e	claim	c4_labels	true	
+f924d09794	claim	c4_labels	true	
+e0bf5b08c3	claim	c4_labels	true	
+e7bf794a69	claim	c4_labels	true	
+c88cdc24a1	claim	c4_energy_alone	true	
+1d22eec73e	claim	c4_energy_alone	true	
+0c45a43fb3	claim	c4_energy_alone	true	
+835b4d3121	claim	c4_heat_counter_priority	true	
+6e970596e9	claim	c4_heat_counter_priority	true	
+ce99fb6f1f	claim	c4_heat_counter_cop,c4_heat_readers	true	
+f3db71233c	claim	c4_combi_split	false	EN: without a mode entity the plan split is used; with no tank temperature sensor an unplanned tank charge in a space-planned hour is read as space heating (heat_energy.py unplanned_charge, space_heat_kw)
+d1fd72f5e7	claim	c4_power_commanded	true	
+50eed52422	claim	c4_power_commanded	true	
+1352cd49f1	claim	c4_power_alone	false	EN: a power meter alone does not make efficiency measured (cop_measured needs a heat side or COP sensor, thermal_model.py:1385); it trains the COP scale as an inference
+7e1f592e2a	claim	c4_power_units	true	
+cd30ccdb59	claim	c4_power_units,c4_thermal_over_flow	true	
+b849f2834f	claim	c4_thermal_over_flow,c4_heat_readers	true	
+e4e70c8a19	claim	c4_thermal_over_flow	true	
+1f47d97a1b	claim	c4_power_source	true	

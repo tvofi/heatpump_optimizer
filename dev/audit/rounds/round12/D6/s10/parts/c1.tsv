@@ -1,0 +1,306 @@
+c6a22cffdf	claim	c1_title_setup	true	
+a566cfd247	claim	c1_user_fields	true	
+d769b6ff82	claim	c1_token_only_tibber	true	
+0a51285378	claim	c1_optional_sensors_next	true	
+7a517d4f12	claim	-	unverifiable	legal/project disclaimer; no code decides it
+dde4718280	claim	c1_user_fields	true	
+e6b90c1035	claim	c1_user_fields	true	
+900ab27620	claim	c1_user_fields	true	
+1150ea710d	claim	c1_user_fields	true	
+e6c1669159	claim	c1_user_fields	true	
+2fd4fbe8de	claim	c1_user_fields	true	
+64d5bd4486	claim	c1_entry_title	true	
+8e910ef187	claim	c1_device_name	true	
+98d4c77017	claim	c1_price_sources	true	
+d7ba8dbdd8	claim	c1_price_sources	true	
+9df24a32b6	claim	c1_price_sources	true	
+3277aba9a6	claim	-	unverifiable	external website, no network
+6cde165c5b	no-claim	-	-	
+ea8b9e37f4	claim	c1_token_only_tibber	true	
+5da403c656	claim	c1_token_only_tibber	true	
+94a95e63b0	claim	c1_price_sources	true	
+8bb20ba0ed	claim	c1_weather_terms	true	
+7c2de6000b	claim	c1_horizon24,c1_user_fields	true	
+7977555155	claim	c1_scenario_fields,c1_scenario_math	true	
+f56a65c55d	claim	c1_scenario_fields	true	
+154bc9fda1	claim	c1_scenario_math	true	
+4085a2e420	claim	c1_scenario_fields	true	
+1cc8c90c75	claim	c1_scenario_fields	true	
+4ba23ac4e4	claim	c1_scenario_fields	true	
+62908a18dc	claim	c1_scenario_fields	true	
+97ec8eed2b	claim	c1_scenario_fields	true	
+edfe9f3cad	claim	c1_scenario_fields	true	
+b6647da255	claim	c1_scenario_fields	true	
+228081649a	claim	c1_scenario_fields	true	
+a02b81a5b6	claim	c1_scenario_math	true	
+6961d0255e	claim	c1_scenario_sources	true	
+f7bed97e27	claim	c1_scenario_math	true	
+c73df6b7de	claim	c1_scenario_math	true	
+5213f1cba6	claim	c1_scenario_math	true	
+951fe21124	claim	c1_scenario_math	true	
+5ea18da665	claim	c1_scenario_sources	true	
+6d3a9f503d	claim	c1_scenario_math	true	
+f1bec6cfeb	claim	c1_temp_fields	true	
+7d1754fe0c	no-claim	-	-	
+dfba1b9d39	claim	c1_wider_gap	true	
+71589710d5	claim	c1_temp_fields	true	
+8f6d2e5cd5	claim	c1_temp_fields	true	
+1a241963ec	claim	c1_temp_fields	true	
+a4b151603f	claim	c1_temp_fields	true	
+8dfd79151f	claim	c1_temp_fields	true	
+367bb2ce67	claim	c1_temp_fields	true	
+0607c546db	claim	c1_temp_fields	true	
+abcad4a125	claim	c1_climate_target	true	
+ecf94a5ecd	claim	c1_aims_comfort	true	
+eda0caff09	claim	c1_target_in_band	true	
+2331b5a0f9	claim	c1_night_floor	true	
+20fa8b79da	claim	c1_floor_never_below_15	false	EN: floor can go below 15: min 16 + Economy gives day 15.0, night 14.5 (away.py:435 clamps the day floor only; optimizer.py:3083 then subtracts 0.5); field allows min 14..25
+28f47baddf	claim	-	unverifiable	soft-penalty rationale and the "orders of magnitude" price margin not measured
+e3a0b68378	claim	c1_wider_gap	true	
+ae38e8f672	claim	c1_wider_gap,c1_aims_comfort	true	
+aa3fc07a14	claim	c1_max_priced_like_min	false	EN: ceiling is not priced like the floor: 1 K under costs 60, 1 K over 25 (weight 5); floor has 10x quadratic + 2.0 linear, ceiling 5x quadratic only (optimizer.py:3878-3883)
+e64f2d5d94	claim	c1_aims_comfort	true	
+45179cba26	claim	c1_free_heat_overshoots	true	
+7531a92321	claim	c1_aims_comfort	true	
+187e948fe9	claim	c1_aims_comfort	true	
+b758511128	claim	-	unverifiable	money/sleep effect not decided by code
+6db729fdbe	claim	c1_day_hours	true	
+9fd157cd4c	claim	c1_day_hours	true	
+5d126cf2e1	claim	c1_building_menu	true	
+f90df7f9e5	claim	c1_building_menu	true	
+8bc97f2359	no-claim	-	-	
+2d76c9226e	no-claim	-	-	
+5cddcdfa3b	claim	c1_building_menu	true	
+9566c1c8e0	claim	c1_building_menu	true	
+4da64c7235	claim	c1_questionnaire	true	
+90e65d1c14	claim	c1_questionnaire	true	
+e2c58a8bfa	claim	c1_answers_derive	true	
+fab9faefb1	claim	c1_questionnaire	true	
+b720473d0c	claim	c1_questionnaire	true	
+852e725962	claim	c1_questionnaire	true	
+12a23be40c	claim	c1_questionnaire	true	
+54b4d0ccaa	claim	c1_questionnaire	true	
+83d5630301	claim	c1_questionnaire	true	
+066e92f160	claim	c1_heavy_mass	true	
+2c7073336f	claim	c1_era_loss	true	
+65edde0710	claim	c1_foundation	true	
+967ca50f79	claim	c1_area_scales	true	
+dc9ad64b31	claim	c1_emitters	true	
+4ed5726b29	claim	c1_emitters	true	
+59674f3329	claim	c1_emitters	true	
+16f2d54a6d	claim	c1_emitters	true	
+3eb5eaac14	claim	c1_nameplate	true	
+48b295aa55	claim	c1_nameplate	true	
+dd56d96209	claim	c1_extras_in_options	true	
+03e941d6d6	claim	c1_nameplate	true	
+57da72618a	claim	c1_nameplate	true	
+6e1be5308f	claim	c1_nameplate	true	
+47cc6a3988	claim	-	unverifiable	definition of COP, nothing to falsify in code
+e159947508	claim	-	unverifiable	data-sheet typical ranges, external
+6defa4543c	claim	c1_max_power_cap	true	
+e9ae1942ae	claim	c1_max_power_cap	true	
+9636866fe8	claim	-	unverifiable	physical cycling limit of the pump, not decided by code
+ff93754566	claim	c1_thermal_fields	true	
+54837605d7	no-claim	-	-	
+bb468a864e	claim	-	unverifiable	"typical Scandinavian house" not decidable
+33e4ee6e85	no-claim	-	-	
+eecb628a85	claim	c1_thermal_fields	true	
+3fc6a7c9ba	claim	c1_thermal_fields	true	
+65226f66e9	claim	c1_thermal_fields	true	
+1bd7008adb	claim	c1_thermal_fields	true	
+729dd9ce6b	claim	c1_thermal_fields	true	
+b66f8e9d07	claim	c1_thermal_fields	true	
+43568b50ed	claim	c1_thermal_fields	true	
+116bcde5a4	claim	c1_mass_figures	true	
+4c44934c0e	claim	c1_slow_mass_placement	true	
+95c2a217c8	claim	c1_slow_mass_placement	true	
+78747cc67e	claim	c1_loss_kw	true	TR: doubtful phrasing "ulkolämpötilaeroa kohti asteen verran"
+a1113f65fe	claim	c1_loss_kw	true	
+5ee9f4c534	claim	c1_thermal_fields	false	TR: "Asteeseen varastoitunut lämpö" says heat stored into a degree; the value is heat stored per degree (kWh/°C): "astetta kohti varastoituva lämpö"
+0845ef783c	claim	c1_slow_mass_placement	true	
+3ab1ce7023	claim	c1_slab_transfer	true	
+9a0ed2fc51	claim	c1_slab_transfer	true	
+37d7793821	claim	c1_slab_transfer	true	
+1a8e3b46ef	claim	c1_interval	true	
+68ffc1f96a	claim	c1_interval	true	
+57f58a4f11	claim	c1_price_weight	true	
+fb1064e657	claim	-	unverifiable	"most effective knob" is an opinion
+db50f2158f	claim	c1_comfort_range	true	
+4e4ebbe3ee	claim	-	unverifiable	qualitative behaviour at weights 5/10/20 needs full solves
+8d31a921bc	claim	c1_zone_fields	true	TR: doubtful grammar "Kaksivyöhykkeinen ja aurinkoasetukset"
+e1cf5d3dc0	claim	c1_zone_fields	true	
+efcb4710c6	claim	c1_two_zone_toggle	true	
+c74410e28a	claim	c1_zone_fields	true	
+11d699a814	claim	c1_zone_fields	true	
+5270624ed2	claim	c1_zone_fields	true	
+453ad2a8ba	claim	c1_zone_fields	true	
+0d20d631d0	claim	c1_zone_fields	true	
+1fac28e956	claim	c1_zone_fields	true	
+be52dd7b76	claim	c1_zone_fields	true	
+0953410e2b	claim	c1_zone_fields	true	
+8c68583b89	claim	c1_zone_fields	true	
+559186d922	claim	c1_zone_fields	true	
+afbe944652	claim	c1_zone_fields	true	
+7bd7e392a0	claim	c1_zone_fields	true	
+06c4ddad7b	claim	c1_zone_model	true	
+331f6fa977	claim	c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+d6649d6d35	claim	c1_zone_model	true	
+7eb641bbe2	claim	c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+68bbb8746a	claim	c1_zone_model	true	TR: doubtful phrasing
+9a15eb4148	claim	c1_zone_model	true	TR: doubtful phrasing
+b76b9aac7a	claim	c1_zone_model	true	
+f13ce42165	claim	c1_zone_model	true	
+776fd9633b	claim	c1_radiator_fraction	true	
+0c6a94daa8	claim	c1_radiator_fraction	true	
+12499569b3	claim	c1_area_ratio	true	
+1e8700b887	claim	c1_area_ratio	true	
+bd4ebf99f3	claim	c1_zone_fields	true	
+a3c0039bc9	claim	-	unverifiable	plant topology definition
+6a7646f861	claim	c1_buffer_store	true	
+b20b385abb	claim	c1_solar	true	
+f200762461	claim	c1_solar	true	
+133dc6d6a5	claim	c1_solar	true	
+ecf6e0a120	claim	c1_solar	true	
+9fc38f7104	claim	-	unverifiable	external typical glazing value (shipped default is 0.7)
+1366e12629	claim	c1_solar	true	
+256d0d104d	claim	c1_two_zone_toggle	true	
+021ed12da1	claim	c1_two_zone_toggle	true	
+d11f9f8fac	claim	c1_dhw_fields	true	
+32ec8b36a2	no-claim	-	-	
+585076a5a3	claim	c1_dhw_windows_floor	true	
+c77866347e	claim	c1_dhw_windows_floor	true	
+4efa65e131	claim	c1_dhw_fields	true	
+d004d038e6	claim	c1_dhw_fields	true	
+2198147890	claim	c1_dhw_fields	true	
+e6a1af7155	claim	c1_dhw_fields	true	
+62577842ac	claim	c1_dhw_fields	true	
+e262807bd5	claim	c1_dhw_fields	true	
+f55efaccea	claim	c1_dhw_fields	true	
+09e60cbe49	claim	c1_dhw_fields	true	
+31dbafca3e	claim	c1_dhw_fields	true	
+91f34fd437	claim	c1_dhw_fields	true	
+86c19df7e7	claim	c1_dhw_fields	true	
+4b0f170dda	claim	c1_dhw_fields	true	
+cfa6872c0e	claim	c1_dhw_windows_floor	true	
+5dba9c1ebd	claim	c1_dhw_windows_floor	true	
+10c01695ac	claim	c1_dhw_windows_floor	true	
+bbc8821bdc	claim	c1_dhw_day_spec	true	
+c7e0f2be11	claim	c1_dhw_day_spec	true	
+ebea7cded3	claim	c1_dhw_windows_floor	true	
+ab1605bd14	claim	-	unverifiable	external comfort figure
+59d62a9bde	claim	c1_dhw_windows_floor	true	
+e3781029ed	claim	-	unverifiable	below the 20 °C room default a lower value saves nothing; general saving not measured
+bb4200ba8f	claim	c1_dhw_defaults	true	
+9a1923cd19	claim	c1_dhw_windows_floor	true	
+e6c1ccca89	claim	c1_dhw_windows_floor	true	
+1670386dae	claim	c1_legionella_above_limit	true	
+7ca88d095c	claim	c1_tank_scale	true	
+67580e973d	claim	c1_tank_scale	true	
+aaa739a9a0	claim	c1_tank_scale	true	
+2af9e34798	claim	c1_cooling_ref	true	
+56fa66ac5a	claim	c1_cooling_ref	true	
+b919d503dc	claim	c1_cooling_ref	true	
+acbd99918c	claim	c1_legionella_schedule	true	
+2be8253e3c	claim	-	unverifiable	local guidance, external
+efa1d4a69d	claim	c1_legionella_schedule	true	
+bac12c4757	no-claim	-	-	
+064a81d633	claim	c1_legionella_schedule	true	
+b72908ecff	claim	c1_legionella_schedule	true	
+3c43480acd	claim	c1_dhw_enabled	true	
+fea8287d79	claim	c1_dhw_enabled	true	
+70967ec2b0	claim	c1_weather_fields	true	
+1b46362e75	claim	c1_wind_rain	true	
+a796ed85ee	claim	c1_wind_rain	true	
+845811eb41	claim	c1_weather_fields	true	
+100cc8cb66	claim	c1_weather_fields	true	
+0a1e1c6514	claim	c1_wind_rain	true	
+7b7ea1da99	claim	c1_wind_rain	true	
+002df150fd	claim	c1_wind_rain	true	
+d61fe7566b	claim	c1_wind_rain	true	
+056ad2c061	claim	c1_reauth	true	
+ae234ccc93	claim	c1_reauth	true	
+d0eb25dc50	claim	c1_reauth	true	
+3fc1578e20	claim	c1_sensor_fields	true	
+0a338d4da9	claim	c1_optional_sensors_next	true	
+9f03914a85	claim	c1_optional_sensors_next	true	
+495a8f591e	claim	c1_sensor_fields	true	
+1e2033f821	claim	c1_sensor_fields	true	
+98901db2aa	claim	c1_sensor_fields	true	
+00495eacb9	claim	c1_sensor_fields	true	
+ad8e5f9ab9	claim	c1_sensor_fields	true	
+db23842aca	claim	c1_sensor_fields	true	
+bcc96d8311	claim	c1_sensor_fields	true	
+359fc22752	claim	c1_sensor_fields	true	
+7e1a203993	claim	c1_sensor_fields	true	
+d855749dc2	claim	c1_sensor_fields	true	
+fff253af99	claim	c1_sensor_fields	true	
+c5ba164fa2	claim	c1_sensor_fields	true	
+bb3e877481	claim	c1_sensor_fields	true	
+61f39b8b33	claim	c1_sensor_fields	true	
+5a438c0b4d	claim	c1_optional_sensors_next	true	
+aa32d8a7e4	claim	c1_indoor_read	true	
+e8ddbcc98d	claim	c1_indoor_read	true	
+4cebb6e10a	claim	-	unverifiable	accuracy comparison of sensor and forecast
+0755ae0986	claim	c1_switch_off	true	
+38f423ad63	claim	c1_solar_sensor	true	
+7305aa286d	claim	c1_solar_sensor	true	
+60533d86b3	claim	c1_solar_sensor	true	
+5e13ca8ed9	claim	c1_solar_source	true	
+afd79a99c2	claim	-	unverifiable	what third-party weather integrations publish
+904ac70254	claim	c1_solar_source	true	
+dd9a7061e6	claim	c1_solar_source	true	
+fe7bdb7d9d	claim	c1_solar_source	true	
+e1848a0820	claim	c1_solar_source	true	
+5a438c0b4d.4	claim	c1_optional_sensors_next	true	
+706a0e89e0	claim	c1_floor_return	true	
+9faa630411	claim	-	unverifiable	first sentence probed elsewhere; the full-slab/no-heating consequence needs a full solve
+0c66c25bc0	claim	c1_floor_return	true	
+36bfe7687f	no-claim	-	-	
+ea29e6d1d6	claim	c1_optional_sensors_next	true	
+43d957b5fd	claim	c1_lower_floor	true	
+9d8bdd825e	claim	c1_lower_floor	true	
+2900f58c9e	claim	c1_optional_sensors_next	true	
+c3d786c481	claim	c1_dhw_probe_credit	true	
+75005fdd50	claim	c1_dhw_probe_credit	true	
+3f240623cc	claim	c1_buffer_probe	true	
+65d37db53d	claim	c1_buffer_probe	true	
+54c16d7e2e	claim	c1_mode_modes	true	
+569e434431	claim	c1_mode_written_without_control	false	EN: the mode entity is also written with duty control off: with "no cooling circuit" on and the pump reading cooling, supply_hold.return_heating writes the heating option (supply_hold.py:293-323, called from coordinator.py:6655); it has no duty-mode check
+d36cbd817f	claim	c1_mode_modes	true	
+902fd17d1b	claim	c1_mode_modes	true	
+d0ae3bc1a6	claim	c1_signal_polarity	true	
+67000caba6	claim	-	unverifiable	physical statement about defrost energy
+eb8461f6cc	claim	-	unverifiable	third-party polling intervals
+1ecb0fc0a9	no-claim	-	-	
+9b1e5bf536	claim	c1_signal_polarity	true	
+9882c84d0e	claim	-	unverifiable	third-party cloud integration behaviour
+4662d98f94	claim	-	unverifiable	third-party local integration behaviour
+cf79e6ef0c	claim	c1_signal_polarity	true	
+98dfa3f3e1	claim	c1_signal_polarity	true	
+e5cd207dd8	claim	c1_fault_log	true	
+8493d449bb	claim	c1_fault_hold	true	
+a086d93656	claim	c1_sections	true	
+b8420283cc	claim	c1_sections	true	
+d27b7a51f8	claim	c1_sections	true	
+392d6c2bd0	claim	c1_finish_menu	true	
+963bbc30b6	claim	c1_create_on_finish	true	
+e0073ce375	claim	c1_later_in_options,c1_finish_menu	true	
+b2e609bf1e	claim	c1_finish_menu	true	
+d8ca9f0f86	claim	c1_finish_menu	true	
+2b6a422c29	claim	c1_finish_menu	true	
+1e91a03511	claim	c1_finish_menu	true	
+1057ac6b0b	claim	c1_finish_menu	true	
+349208ac88	claim	c1_quick_fields	true	
+132614afc6	no-claim	-	-	
+e136b54c94	claim	c1_quick_next	true	
+826fc526af	claim	c1_later_in_options	true	
+6de08b76f8	claim	c1_quick_fields	true	
+2aed02a762	claim	c1_quick_fields	true	
+1d837f17e9	claim	c1_quick_fields	true	
+248f5473f8	claim	c1_quick_fields	true	
+91d6c33fc1	claim	c1_quick_fields	true	
+9c81dc027d	claim	c1_quick_fields	true	
+576c614a4b	claim	c1_quick_fields	true	TR: doubtful spelling "alaanturi" (ala-anturi)
+58ca5213c0	claim	c1_quick_derive	true	
+43954aa64f	claim	c1_quick_derive	true	
+4ee415644d	claim	c1_quick_derive	true	

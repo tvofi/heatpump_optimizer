@@ -1,0 +1,104 @@
+5a438c0b4d	claim	m_optional_everywhere	true	-
+5a438c0b4d.1	claim	m_optional_everywhere	true	-
+5a438c0b4d.2	claim	m_optional_everywhere	true	-
+5a438c0b4d.3	claim	m_optional_everywhere	true	-
+5a438c0b4d.4	claim	m_optional_everywhere	true	-
+5a438c0b4d.5	claim	m_optional_everywhere	true	-
+5a438c0b4d.6	claim	m_optional_everywhere	true	-
+5a438c0b4d.7	claim	m_optional_everywhere	true	-
+5a438c0b4d.8	claim	m_optional_everywhere	true	-
+5a438c0b4d.9	claim	m_optional_everywhere	true	-
+5a438c0b4d.10	claim	m_optional_everywhere	true	-
+5a438c0b4d.11	claim	m_optional_everywhere	true	-
+5a438c0b4d.12	claim	m_optional_everywhere	true	-
+5a438c0b4d.13	claim	m_optional_everywhere	true	-
+5a438c0b4d.14	claim	m_optional_everywhere	true	-
+5a438c0b4d.15	claim	m_optional_everywhere	true	-
+5a438c0b4d.16	claim	m_optional_everywhere	true	-
+5a438c0b4d.17	claim	m_optional_everywhere	true	-
+5a438c0b4d.18	claim	m_optional_everywhere	true	-
+5a438c0b4d.19	claim	m_optional_everywhere	true	-
+5a438c0b4d.20	claim	m_optional_everywhere	true	-
+5a438c0b4d.21	claim	m_optional_everywhere	true	-
+5a438c0b4d.22	claim	m_optional_everywhere	true	-
+5a438c0b4d.23	claim	m_optional_everywhere	true	-
+5a438c0b4d.24	claim	m_optional_everywhere	true	-
+5a438c0b4d.25	claim	m_optional_everywhere	true	-
+5a438c0b4d.26	claim	m_optional_everywhere	true	-
+5a438c0b4d.27	claim	m_optional_everywhere	true	-
+5a438c0b4d.28	claim	m_optional_everywhere	true	-
+5a438c0b4d.29	claim	m_optional_everywhere	true	-
+5a438c0b4d.30	claim	m_optional_everywhere	true	-
+5a438c0b4d.31	claim	m_optional_everywhere	true	-
+5a438c0b4d.32	claim	m_optional_everywhere	true	-
+5a438c0b4d.33	claim	m_optional_everywhere	true	-
+5a438c0b4d.34	claim	m_optional_everywhere	true	-
+5a438c0b4d.35	claim	m_optional_everywhere	true	-
+5a438c0b4d.36	claim	m_optional_everywhere	true	-
+5a438c0b4d.37	claim	m_optional_everywhere	true	-
+5a438c0b4d.38	claim	m_optional_everywhere	true	-
+5a438c0b4d.39	claim	m_optional_everywhere	true	-
+5a438c0b4d.40	claim	m_optional_everywhere	true	-
+5a438c0b4d.41	claim	m_optional_everywhere	true	-
+5a438c0b4d.42	claim	m_optional_everywhere	true	-
+5a438c0b4d.43	claim	m_optional_everywhere	true	-
+5a438c0b4d.44	claim	m_optional_everywhere	true	-
+8f8c1e7e7b	claim	m_flag_defaults	true	-
+8f8c1e7e7b.1	claim	m_flag_defaults	true	-
+8f8c1e7e7b.2	claim	m_flag_defaults	true	-
+8f8c1e7e7b.3	claim	m_flag_defaults	true	-
+6404566e5a	claim	m_flag_defaults	true	-
+6404566e5a.1	claim	m_flag_defaults	true	-
+06c4ddad7b	claim	m_two_zone_only	true	-
+06c4ddad7b.1	claim	m_two_zone_only	true	-
+06c4ddad7b.2	claim	m_two_zone_only	true	-
+06c4ddad7b.3	claim	m_two_zone_only	true	-
+06c4ddad7b.4	claim	m_two_zone_only	true	-
+06c4ddad7b.5	claim	m_two_zone_only	true	-
+06c4ddad7b.6	claim	m_two_zone_only	true	-
+06c4ddad7b.7	claim	m_two_zone_only	true	-
+06c4ddad7b.8	claim	m_two_zone_only	true	-
+06c4ddad7b.9	claim	m_two_zone_only	true	-
+06c4ddad7b.10	claim	m_two_zone_only	true	-
+06c4ddad7b.11	claim	m_two_zone_only	true	-
+06c4ddad7b.12	claim	m_two_zone_only	true	-
+06c4ddad7b.13	claim	m_two_zone_only	true	-
+06c4ddad7b.14	claim	m_two_zone_only	true	-
+5351f6891b.1	claim	m_register_scale	true	-
+83e251d25b.1	claim	m_register_scale	true	-
+8650cafb96.1	claim	m_register_scale	true	-
+b1062cb926	claim	c4_fi_rs_kind_list	stale	TR: omits what the English states: the examples of what counts (masonry stove, wood stove, fireplace, air-to-air heat pump, direct electric heater)
+d8a74ee3e5	claim	c4_fi_rs_prefilled	stale	TR: omits what the English states: pre-filled from the chosen kind
+27e012edf8	claim	c4_fi_rs_prefilled	stale	TR: omits what the English states: pre-filled from the chosen kind
+5ca9d1d95d	claim	c4_fi_rs_prefilled,c4_rs_physics	stale	TR: omits what the English states: that it is a cooling constant, and pre-filled from the chosen kind
+d7dfb509d8	claim	c4_fi_rs_factor	stale	TR: omits what the English states: the 1.0 and ~3.0 figures
+d5568e01df	claim	c8_fi_omits	stale	TR: omits what the English states: the two_tank_4way layout it applies to, and omit to leave it as it is
+f572336731	claim	c8_fi_omits	stale	TR: omits what the English states: omit to leave it as it is
+ac9c37542b	claim	c5_elastic_day_or_two,c5_elastic	unverifiable	set aside on review: holds at the shipped 2-day window, not over the whole allowed range
+17c567cf4d	claim	c6_gains_tether,c6_gains_dark	unverifiable	set aside on review: the clip and the convergence gate do bound it; whether that is a tether is wording
+17c567cf4d.1	claim	c6_gains_tether,c6_gains_dark	unverifiable	set aside on review: the clip and the convergence gate do bound it; whether that is a tether is wording
+e7ba42d5e0	claim	c6_aperture_range	unverifiable	set aside on review: 0.3 against a third is rounding
+e7ba42d5e0.1	claim	c6_aperture_range	unverifiable	set aside on review: 0.3 against a third is rounding
+273f638570	claim	c6_offer_heatpump_only	unverifiable	set aside on review: a non-heat-pump device can qualify; not reproduced on a real device
+cb9f84bd39	claim	c6_stove_label_fi	unverifiable	set aside on review: a stove subtype added in Finnish; no code fact decides it
+dfa8a360a8	claim	c4_margin_exact,c4_margin_cap	unverifiable	set aside on review: the figure is the error scaled by distrust, which the same sentence also says
+dfa8a360a8.1	claim	c4_margin_exact,c4_margin_cap	unverifiable	set aside on review: the figure is the error scaled by distrust, which the same sentence also says
+fd1773c168	claim	c4_modulating_runs	unverifiable	set aside on review: holds at the default cycling cost of 0
+38e38ca30e	claim	c4_away_recovery_price	unverifiable	set aside on review: recovery starts by lead time; the solve still prices the hours inside it
+f3db71233c	claim	c4_combi_split	unverifiable	set aside on review: fails only with neither a mode entity nor a tank thermometer
+1352cd49f1	claim	c4_power_alone	unverifiable	set aside on review: necessary, not sufficient; the text does not say which
+5ee9f4c534	claim	m_tr_per_degree_slab,c1_thermal_fields	false	TR: "Asteeseen varastoitunut lämpö" says heat stored into a degree; the value is heat stored per degree (kWh/°C): "astetta kohti varastoituva lämpö"
+331f6fa977	claim	m_tr_per_degree_upper,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+7eb641bbe2	claim	m_tr_per_degree_lower,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+fa768ecadf	claim	m_tr_weather_curve,c3_return_shift	false	TR: "weather curve" is rendered "säännöllinen käyrä" (regular curve), not sää-/säätökäyrä; the English is true
+5ee9f4c534.1	claim	m_tr_per_degree_slab,c1_thermal_fields	false	TR: "Asteeseen varastoitunut lämpö" says heat stored into a degree; the value is heat stored per degree (kWh/°C): "astetta kohti varastoituva lämpö"
+7eb641bbe2.1	claim	m_tr_per_degree_lower,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+331f6fa977.1	claim	m_tr_per_degree_upper,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+5ee9f4c534.2	claim	m_tr_per_degree_slab,c1_thermal_fields	false	TR: "Asteeseen varastoitunut lämpö" says heat stored into a degree; the value is heat stored per degree (kWh/°C): "astetta kohti varastoituva lämpö"
+331f6fa977.2	claim	m_tr_per_degree_upper,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+7eb641bbe2.2	claim	m_tr_per_degree_lower,c1_zone_fields	false	TR: "Asteeseen varastoitunut lämpö" (heat stored into a degree) for "heat stored per degree"; unit is kWh/°C
+0265fc37be	claim	m_tr_step_count,c7_off_step_raise	false	TR: 'ottaa vain {step} askelia' says it accepts only {step} steps (e.g. 5 steps); meant '{step} °C:n askelin'. EN is correct
+95b2ef1755	claim	m_tr_set_as_pump,c7_dhw_below_raised	false	TR: 'Aseta pumpuksi {target} °C' means 'set as pump'; should be 'Aseta pumppuun {target} °C'
+9bd46ea329	claim	m_tr_no_circuit_on,c7_cooling_return_notice	false	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+71cc0b6bd0	claim	m_tr_no_circuit_on_dhw,c7_cooling_return_notice	false	TR: 'Ei jäähdytyspiiriä on päällä' is ungrammatical; the setting label must be quoted: Asetus "Ei jäähdytyspiiriä" on päällä
+9381257442	claim	m_tr_floor_is_a_limit,c7_states	false	TR: 'floor' is the minimum-temperature bound (comfort_floor.py mark_room_floor); 'lattiaa' means the physical floor; should be 'Nostetaan alarajaa ...'
