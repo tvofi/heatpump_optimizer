@@ -1,0 +1,1486 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D5/s8/REPORT.md",
+ "exposure": "Comments of the seat's files cite earlier finding ids. dev/audit/config/bugclasses.json, read for class ids, names earlier findings per class, among them N-instrument-locator, whose mechanism (wrong line numbers from an audit instrument) concerns the same scanner as D5-s8-10. The seat's prompt carries the round before's unreached items. No earlier register, report, issue or pull request was opened.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --root . tests/assistant.py tests/card.mjs tests/card_browser.mjs tests/card_drift.mjs tests/class_ratchet.py tests/closure.py tests/config_flow_steps.py tests/derive_closures.sh tests/doc_claims.py tests/mutation_table.py tests/run.sh",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "No file of the seat is a document, so the enumerator prints nothing."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --root . tests/assistant.py tests/card.mjs tests/card_browser.mjs tests/card_drift.mjs tests/class_ratchet.py tests/closure.py tests/config_flow_steps.py tests/derive_closures.sh tests/doc_claims.py tests/mutation_table.py tests/run.sh",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "No heading or link rows in the seat's files."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --root . tests/assistant.py tests/card.mjs tests/card_browser.mjs tests/card_drift.mjs tests/class_ratchet.py tests/closure.py tests/config_flow_steps.py tests/derive_closures.sh tests/doc_claims.py tests/mutation_table.py tests/run.sh",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The step reads documents' units; the seat has no document."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --root . tests/assistant.py tests/card.mjs tests/card_browser.mjs tests/card_drift.mjs tests/class_ratchet.py tests/closure.py tests/config_flow_steps.py tests/derive_closures.sh tests/doc_claims.py tests/mutation_table.py tests/run.sh",
+   "universe": 2567,
+   "examined": 583,
+   "not_reached": [
+    "tests/assistant.py: 41 units read beside the code, no executed check; 0 candidate contradictions not executed; 1 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/card.mjs: 642 units read beside the code, no executed check; 14 candidate contradictions not executed; 37 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/card_browser.mjs: 116 units read beside the code, no executed check; 2 candidate contradictions not executed; 4 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/card_drift.mjs: 22 units read beside the code, no executed check; 2 candidate contradictions not executed; 0 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/class_ratchet.py: 3 units read beside the code, no executed check; 0 candidate contradictions not executed; 0 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/closure.py: 167 units read beside the code, no executed check; 11 candidate contradictions not executed; 5 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/config_flow_steps.py: 386 units read beside the code, no executed check; 12 candidate contradictions not executed; 25 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/derive_closures.sh: 13 units read beside the code, no executed check; 0 candidate contradictions not executed; 0 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/doc_claims.py: 190 units read beside the code, no executed check; 2 candidate contradictions not executed; 8 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/mutation_table.py: 197 units read beside the code, no executed check; 15 candidate contradictions not executed; 0 history or walled source (rows `unverifiable` of ledger_m4.tsv)",
+    "tests/run.sh: 66 units read beside the code, no executed check; 1 candidate contradictions not executed; 2 history or walled source (rows `unverifiable` of ledger_m4.tsv)"
+   ],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ledger_m4.tsv rows all 2567 units (check: unrowed 0, malformed 0, plant refused): 57 false, 30 stale, 374 true by a command, 122 no claim; 1984 unverifiable. C2 (battery.py) and C5 (long_sentences.py) ran on every unit. The 112 comment blocks (334 lines) of card.mjs that the enumerator omits were read too; one is contradicted."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "C1 has no executed check for 1984 units: 1843 were read beside the code and agree, 59 are candidate contradictions nobody executed, 82 state history or a walled source. C3 and C4 were judged by reading only (8 and 97 units marked in the ledger's truth column) and give no finding."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Redispatched items C4 to C200, C203, C204, C206, C207, C209 and C211 name files outside the 11 files round 12 gives this seat, or remainders spread over them; none was measured outside those files."
+  },
+  {
+   "step": "D5.M1",
+   "what": "C1 and C202 concern docs/ reader paths; the seat holds no document this round."
+  },
+  {
+   "step": "D5.M3",
+   "what": "C2, C3, C201, C205, C208 and C210 concern docs/ or docstrings of files outside the seat's 11 files."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s8-01",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/card.mjs: 27 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/card.mjs, 27 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 1367 (edc54ca5c9): WhatIf.onSaveSchedule / onSlotEdit; line 6402 (d6260bcb37): lanes.openMenu; line 8381 (c75eab5352): SetupPage.attach; line 9246 (a18968801d): extraFields and lineLabel; line 9193 (869af357cb): Legend.onChipClick; line 9638 (6fb9a52c5f): WhatIf.onInput, onSlotEdit and run; line 9723 (89d4673917): lanes.closeMenu; line 962 (fccce7ef60): the slider's onInput schedules run(), which calls simulate_plan; line 1527 (cb9691acc9): every value axis is drawn on the left, one per panel; solar has none; line 1547 (fd95c2587f): no right-hand axis is drawn, solar shown or hidden; line 4004 (aec89497c5): wrapExtra breaks on the measured width captionW; line 5434 (285726942c): the canvas has a keydown route; line 6370 (f6892b2382): the card config's and Home Assistant's own currency come before SEK; line 7315 (05ad9b5ee8): the test differentiates the control points exactly; line 7603 (1ebda0e33e): the box border is drawn at x and x+w, so the margin is 16; line 7629 (df6adc81a1): b.h also adds the chip row, cfgH + 2; line 7687 (43f271c992): painted at x and x+w; line 7814 (0f0dbeb5df): the outdoor box is the same bordered card with a divider; no kind-outdoor markup exists; line 10639 (3b2c10d328): card_browser.mjs also measures graphics, in both themes; line 11102 (c0916e06f0): awaySignature reads the switch; line 11878 (9d3103f7ba): the past is drawn with smoothLine; line 12701 (ef5298e1be): env_drift.py judges each claim file by its own rule, so an integration-only diff is not judged for card claims; line 12718 (ab00bf9c7f): moves_card_claimable is False for it; line 13244 (135b2e7ec3): the others are 0 (unfilled) or stepBars at 0.35; line 3201 (not listed by the enumerator): the view pans left into up to 48 h of recorded history; line 14211 (8908ee12fb): ACTS holds 13; line 14851 (37ba645c54): four callers. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 27,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/env_drift.py:moves_card_claimable",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/card.mjs is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 26
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 27 statements in tests/card.mjs; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/card.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-02",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/closure.py: 18 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/closure.py, 18 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 85 (be68f82078): the seconds are files under tests/closures_recorded/; line 175 (958b6777b3): tools/coverage/coverage_tree.sh; line 3516 (ba7a34c16e): tools/coverage/coverage_tree.sh; line 656 (2837e7c325): entities.py never runs it; governance.yml and prepr.sh do; line 1007 (0730598203): seven parts, under the dev/audit/ prefix; line 1118 (948efb6c74): seven parts; the predicate tests for six; line 1196 (81df412799): it reads the whole file; line 1988 (a22a0276cc): the shrink is printed to stderr, file by file; line 2058 (a7a671c5c7): gate_lock.py and ci_predict.py read them too; line 3079 (186266d36c): rule 1 says a wrong closure reddens main at the next full push; line 3402 (9dca20901e): tools/ci/prelude.py makes a push that touches no production file light; line 3559 (f36016eff1): the base is the push's range base; HEAD^1 is the fallback; line 4248 (2e8d07f992): it restores the range base's entry; line 231 (a7cbd60039): entities.py only checks the nightly's step; line 432 (821c1c9168): gate scripts read them by recorded closure; line 379 (8dc6c2dfde): two gate scripts read tools/plan/ files; line 526 (ac2b6ebfed): nightly.yml runs gate scripts; line 164 (4ee5c75e24): no workflow defines that job. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 18,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/closure.py:_keep_committed_files",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/closure.py is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 17
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 18 statements in tests/closure.py; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/closure.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-03",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/config_flow_steps.py: 13 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/config_flow_steps.py, 13 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 1 (6d29215b10): 29 option pages, no advanced menu; line 150 (5c7e1767a8): FIRST_SCREEN has three keys; the switch is in USER_SENSORS; line 252 (0674087d99): 29 option pages; line 273 (0c230faaac): line 3838; line 617 (cabf589b1d): the tuple holds 25; line 3700 (b606b20456): the declared floor is 2025.6.0; line 5084 (83240a5d33): every row goes through _field_marker; line 5103 (c6050bc4a2): one shared _field_marker; line 5418 (25bc1c1bae): ten menus: the root and nine submenus; line 5437 (44375e9161): five pages are in the transient allowance; line 5956 (0ddd685903): only async_show_form is wrapped; line 9655 (61a31fd888): True and nan are in the list and float() accepts both; line 10072 (05ea4e8d29): fewer pairs than distinct predicates. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 13,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/config_flow.py:_OPTION_PAGES",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/config_flow_steps.py is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 12
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 13 statements in tests/config_flow_steps.py; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/config_flow_steps.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-04",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/doc_claims.py: 8 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/doc_claims.py, 8 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 2 (51a4e44449): nine shapes are listed; line 77 (f52bde33e9): docs/ holds none of them, so the filter excludes nothing; line 1312 (852529daca): inputs.py imports nothing from homeassistant; line 1830 (5e6a6be835): three censuses are held; line 2603 (b57cd07926): pages.yml copies the tracked docs in a loop; line 4817 (b6f82c3d59): harness.py anchors sys.path to its own tree, not to the cwd; line 5035 (1dd87b251d): seven string files ship; line 5729 (5737ce2401): the pairs also use an hours: prefix the text omits. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 8,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/doc_claims.py:MECHANISM_DEFAULTS",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/doc_claims.py is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 7
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 8 statements in tests/doc_claims.py; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/doc_claims.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-05",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/mutation_table.py: 8 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/mutation_table.py, 8 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 526 (0d0ca668aa): it runs with --all origin/main; line 540 (5200a991e0): one file per mark under tests/mutation_ledger/survivor_triage/; line 2580 (183ac61ced): failing_count returns 0, so the run is no kill; line 2931 (6a4295d2f7): 4599 of 9466; line 4088 (ca5a00264e): 4599 of 9466; line 4480 (388d64d38e): the inventory holds 10751 sites; line 3953 (3413a0e19b): recordings are files under tests/closures_recorded/; line 3852 (a20dc33924): --scope full drops every EXCLUSIVE driver. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 8,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/mutation_table.py:failing_count",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/mutation_table.py is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 7
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 8 statements in tests/mutation_table.py; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/mutation_table.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-06",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/run.sh: 6 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/run.sh, 6 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 573 (28ceffbcd6): tools/coverage/coverage_tree.sh; line 294 (0c2e553887): the function is cases_sampled; line 378 (56279de354): recordings are files under tests/closures_recorded/; line 567 (a5456b50a6): no workflow defines that job; line 831 (b12f5af081): both left docs/; line 685 (b200c3e251): guard_pins.py also pins two optimizer.py mutants. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 6,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/run.sh is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 5
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 6 statements in tests/run.sh; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/run.sh"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-07",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/derive_closures.sh: 3 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/derive_closures.sh, 3 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 2 (2a042cbefa): three: arch_score.py runs with --smoke; line 86 (b9a33e6d5a): no workflow runs --cases; line 216 (d74a86239a): the scoped job makes one --scripts-from lane run. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/derive_closures.sh is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 3 statements in tests/derive_closures.sh; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/derive_closures.sh"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-08",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/card_browser.mjs: 3 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/card_browser.mjs, 3 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 85 (9f57191980): REQUIRED holds five; line 2946 (20bea71e1a): REQUIRED holds five; line 2126 (d75b29322f): card.dialog.page. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/card_browser.mjs is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 3 statements in tests/card_browser.mjs; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/card_browser.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-09",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "tests/assistant.py: 2 comment units state what the live tree contradicts",
+   "severity": "low",
+   "claim": "In tests/assistant.py, 2 comment or docstring units state a count, name, path or behaviour that the code they describe contradicts.",
+   "mechanism": "The code moved (renamed, relocated, grew a case) and the comment beside it was not changed. Units: line 484 (1239fa666b): no cooling key is in the refused set; line 493 (5803492870): extra_never holds no cooling, holiday or money key. Lines are the enumerator's; in card.mjs they run up to 113 low.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 0.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/assistant.py:NEVER_SUGGESTIBLE_KEYS",
+   "perturbation": {
+    "change": "claims.py --perturb: one contradicted statement of tests/assistant.py is corrected in the text read",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "units of the file whose quoted statement differs from the fact measured from the named code",
+   "phenomenon_property": "a comment states a fact about code that has since changed (criterion C1 or C2)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+    "value": 0,
+    "note": "six statements of the same shapes that hold; none reads as contradicted"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the 2 statements in tests/assistant.py; each correction is in mechanism and in ledger_m4.tsv.",
+   "files": [
+    "tests/assistant.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s8-10",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "text_ledger.py never lists 334 of card.mjs's comments",
+   "severity": "medium",
+   "claim": "units_of omits 334 of the 3122 comments Node's parser finds in tests/card.mjs, so its completeness check and the comment ratchet pass without reading them.",
+   "mechanism": "scan_c_like has no regex-literal state. A quote inside a regex literal opens a string that runs on to the next quote, and every comment inside it is taken as string text. The module docstring says such a unit is still rowed under D6's string kind; the D5 list omits it, `check` reports unrowed=0, and tests/comment_ratchet.py:long_units reads the same list.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/skipped_comments.py",
+    "value": 334,
+    "unit": "comments",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 1.07,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "skipped_comments.py --perturb: every regex literal is blanked in the text read (what a regex state in scan_c_like would skip)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comments the parser reports in tests/card.mjs that no unit of units_of contains",
+   "phenomenon_property": "an enumerator a gate trusts for completeness drops members of its universe without a sign",
+   "seam_rule": "grep -rln 'units_of\\|scan_c_like' tools tests",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py",
+    "value": 0,
+    "note": "tests/card_browser.mjs: 510 comments, none skipped"
+   },
+   "reproduction_steps": [
+    "cd to the export root",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py --perturb"
+   ],
+   "proposed_fix_scope": "Give scan_c_like a regex-literal state, or take JavaScript comments from a parser; add card.mjs's comment count to the self-test.",
+   "files": [
+    "tools/audit/text_ledger.py",
+    "tests/card.mjs"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s8-11",
+   "scope": "D5-s8",
+   "step": "D5.M4",
+   "title": "227 comment units in six of the seat's files hold a sentence over 40 words",
+   "severity": "low",
+   "claim": "tests/comment_ratchet.py:long_units returns 227 units over the seat's 11 files: closure.py 79, config_flow_steps.py 34, derive_closures.sh 8, doc_claims.py 31, mutation_table.py 61, run.sh 14.",
+   "mechanism": "The ratchet refuses growth only, so the units that were long when it landed stay.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/long_sentences.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s8/long_sentences.py",
+    "value": 227,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "exact",
+    "load1": 1.07,
+    "thread_factor": 1.044
+   },
+   "instrumented_symbol": "tests/comment_ratchet.py:long_units",
+   "perturbation": {
+    "change": "long_sentences.py --perturb: one long sentence of tests/run.sh is ended after its twelfth word",
+    "expected_direction": "down",
+    "observed_value": 226
+   },
+   "metric_definition": "units of the seat's files holding a sentence of more than 40 words, by the repository's own rule",
+   "phenomenon_property": "a comment sentence is longer than criterion C5 allows",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/long_sentences.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/long_sentences.py",
+    "value": 0,
+    "note": "card.mjs, card_browser.mjs, card_drift.mjs, class_ratchet.py and assistant.py read 0"
+   },
+   "proposed_fix_scope": "Split the sentences, largest file first (closure.py 79, mutation_table.py 61); the ratchet then holds the lower count.",
+   "files": [
+    "tests/closure.py",
+    "tests/config_flow_steps.py",
+    "tests/derive_closures.sh",
+    "tests/doc_claims.py",
+    "tests/mutation_table.py",
+    "tests/run.sh"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "class_ratchet.py and card_drift.mjs hold no executed contradiction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "value": "0 and 0 units"
+  },
+  {
+   "claim": "Identifiers no code holds that are not defects: invented names and Home Assistant's own (hreflang, _async_configure, prefix_token, fork_exec, pool_recorded, SCRIPTS_TSV)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/battery.py",
+   "value": "11 units nominated by symbol, 5 contradicted (card.mjs renames)"
+  },
+  {
+   "claim": "Paths no tracked file holds that are not defects: artifact names, file names at an earlier commit and an upstream repository's file",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/battery.py",
+   "value": "39 units nominated by path"
+  },
+  {
+   "claim": "A lead that the three fixtures closure.py keeps INERT are absent was the stripped export: the baseline commit tracks prs_graphql.json",
+   "command": "git ls-tree -r --name-only 3b7bae2f984dbdc4b29666e326816db30af4c2ce -- dev/audit/rounds/round5/D13/seat-a/fixtures",
+   "value": "present"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s8/battery.py",
+  "dev/audit/rounds/round12/D5/s8/claims.py",
+  "dev/audit/rounds/round12/D5/s8/long_sentences.py",
+  "dev/audit/rounds/round12/D5/s8/skipped_comments.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D3-s3",
+   "file": "tests/card_rig.mjs",
+   "symbol": "movesClaimable",
+   "what": "It answers true for an integration-only diff where tests/env_drift.py:moves_card_claimable answers false, so the two gates judge one card claim file by different rules."
+  },
+  {
+   "owner_seat": "D3-s3",
+   "file": "tests/card.mjs",
+   "symbol": "check('the outdoor node still has no walls and no header rule')",
+   "what": "It slices the page from indexOf('kind-outdoor'), which the card no longer renders, so its two negative tests read text unrelated to the outdoor box."
+  },
+  {
+   "owner_seat": "D5-s9",
+   "file": "tests/entities.py",
+   "symbol": "module comments at lines 1967, 2032 and 2060",
+   "what": "They name tools/audit/w5-partition/coverage_tree.sh, now tools/coverage/coverage_tree.sh, and say blueprint files are not read while the script globs them."
+  },
+  {
+   "owner_seat": "D11-s1",
+   "file": "tools/audit/text_ledger.py",
+   "symbol": "main",
+   "what": "`units --seat --repo R --ref X` takes the file list at X but reads the text from --root, so from a newer checkout it lists other units than the baseline's (2579 against 2567 here)."
+  }
+ ]
+}

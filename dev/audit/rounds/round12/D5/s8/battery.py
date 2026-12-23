@@ -2,7 +2,7 @@
 """D5-s8 M4 battery: every comment/docstring unit of the seat's 11 files, checked against the tree.
 
 metric: per file, units naming a repository path or a code identifier that no tracked file or code token
-        holds (C2), and units with a sentence over 40 words (C5); keyed on the unit id
+        holds (C2, nominations for claims.py to execute); keyed on the unit id
         tools/audit/text_ledger.py:units_of delivers.
 command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/battery.py [--tsv OUT] [--dump DIR]
 expected: the RESULT lines quoted in REPORT.md, exact (counts).
@@ -73,10 +73,6 @@ def checks(uid, text, tracked, base, words):
     for i in ids:
         if i not in words:
             bad.append(("symbol", i))
-    for s in TL.sentences(body):
-        n = len(s.split())
-        if n > 40:
-            bad.append(("long", str(n)))
     return bad
 
 def main():
@@ -94,10 +90,10 @@ def main():
             if dump:
                 dump.write(f"@@ {line} {uid.split('#')[1]} {kind}\n{t}\n")
         print(f"RESULT {f.split('/')[-1]}_units={len(units)} count")
-        for k in ("path", "symbol", "walled", "long"):
+        for k in ("path", "symbol", "walled"):
             print(f"RESULT {f.split('/')[-1]}_{k}={c[k]} units")
         tot.update(c); tot["units"] += len(units)
-    for k in ("units", "path", "symbol", "walled", "long"):
+    for k in ("units", "path", "symbol", "walled"):
         print(f"RESULT total_{k}={tot[k]} units")
     if a.tsv:
         Path(a.tsv).write_text("unit\tline\tkind\tflags\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
