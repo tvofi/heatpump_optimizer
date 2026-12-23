@@ -1072,6 +1072,43 @@ R.check(
     _InCap(writes=frozenset({"switch", "setpoint", "frequency"}), measured_power=False, frequency=False).can_duty_cycle()
     and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle(),
 )
+# R12-SEAM-plant-shape (#4588): switch-only with no frequency cannot duty-cycle either;
+# adding a setpoint must not remove duty-cycling (monotone in write surfaces).
+from heatpump_optimizer.thermal_model import duty_cycle_realizable as _in_dcr, levels_clamped as _in_lc  # noqa: E402
+_in_sw_cfg = {_in_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+R.check(
+    "switch-only without frequency cannot duty-cycle; setpoint-only and no-write can (#4588)",
+    not _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=False).can_duty_cycle()
+    and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset(), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=True).can_duty_cycle()
+    and not _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=True, on_off=True).can_duty_cycle()
+    and _in_lc(_in_sw_cfg)
+    and not _in_dcr(_in_sw_cfg)
+    and _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "modulating"})
+    and not _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "on_off"}),
+)
+# The clamp above is the plan's. It must not carry the unmetered freeze, which stops
+# every learner, onto the plainest install there is: one power switch, no meter.
+from heatpump_optimizer.thermal_model import learner_unmetered as _in_unmet  # noqa: E402
+_in_sp_cfg = {_in_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow"}
+_in_onoff = {_in_const.CONF_COMPRESSOR_MODULATION: "on_off"}
+_in_meter = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
+_in_unmet_rows = {
+    "switch": (_in_sw_cfg, False), "switch+meter": ({**_in_sw_cfg, **_in_meter}, False),
+    "setpoint": (_in_sp_cfg, False), "nothing": ({}, False),
+    "switch+setpoint": ({**_in_sw_cfg, **_in_sp_cfg}, True),
+    "switch+setpoint+meter": ({**_in_sw_cfg, **_in_sp_cfg, **_in_meter}, False),
+    "switch, on/off": ({**_in_sw_cfg, **_in_onoff}, True),
+    "setpoint, on/off": ({**_in_sp_cfg, **_in_onoff}, True),
+}
+R.check(
+    "a clamped switch-only install without a power meter keeps its learners; switch plus "
+    "set-point and a declared on/off compressor still freeze (#4588)",
+    all((_in_unmet(cfg) is not None) is frozen for cfg, frozen in _in_unmet_rows.values()),
+    str({name: _in_unmet(cfg) for name, (cfg, _) in _in_unmet_rows.items()}),
+)
 _in_dhw_space = _in_c("0.0", _in.metered_run(True, _IN_DHW, False))
 _in_dhw_seen = _in_c("0.0", _in.metered_run(True, _IN_DHW, True), sees=True)
 R.check(
@@ -3670,6 +3707,47 @@ R.check("decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast
         _lc_tau_clamped == {(10.0, 19.95): 11.9, (10.0, 5.0): 9.5125, (48.0, 19.95): 48.0, (48.0, 5.0): 45.6125,
                             (0.25, 19.95): 2.6375, (0.25, 5.0): 0.25},
         f"{_lc_tau_clamped}")
+
+# R12-RS-PIN-1 (#4700, D7-k3-1): behavioural pins on room_source guards in learned_spec,
+# _fold_tau, fold_coefficient, dump, and _restore_learned.
+_r12_spec_c = _lc_rs.specs(_LC_BASE)[0]
+_r12_spec_fixed = replace(_r12_spec_c, coeff_learned=False)
+_r12_st_c = _lc_rs.SlotState(coeff_kw_per_k=0.5, last_at=_LC_T0, excess_k=20.0, tau_h=10.0)
+_r12_nxt_c = replace(_r12_st_c, excess_k=10.0, last_at=_LC_T0 + timedelta(minutes=15))
+_r12_st_rel = _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=10.0, mean_excess_k=10.0,
+                               coeff_kw_per_k=0.08, coeff_samples=47, coeff_moments=(47.0, 10.0, 5.0, 125.0, 55.0))
+_r12_sl_47 = {"a": _r12_st_rel}
+_r12_f47 = _lc_rs.fold_coefficient(_r12_sl_47, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_spread = {"a": replace(_r12_st_rel, coeff_moments=(47.0, 10.0, 5.0, 108.0, 55.0))}
+_r12_fspread = _lc_rs.fold_coefficient(_r12_sl_spread, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_zone = {"a": _r12_st_rel}
+_r12_p_low_w = _lc_TP(two_zone_enabled=True, upper_floor_area_ratio=0.1)
+_r12_fzone = _lc_rs.fold_coefficient(_r12_sl_zone, _LC_BASE, _r12_p_low_w, 0.2, 3.0, 0.25)
+_r12_sl_nonl = {"a": _r12_st_rel}
+_r12_fnonl = _lc_rs.fold_coefficient(_r12_sl_nonl, {**_LC_BASE, "room_source_a_surface_coeff": 0.08}, _lc_p1, 0.2, 3.0, 0.25)
+_r12_rst_badc = _lc_rs._restore_learned({"surface_coeff": 99.0, "coeff_samples": 5, "decay_hours": 8.0, "tau_samples": 2})
+_r12_rst_badt = _lc_rs._restore_learned({"surface_coeff": 0.1, "coeff_samples": 5, "decay_hours": 999.0, "tau_samples": 2})
+_r12_cfg_inst = {"room_source_a_kind": "radiator", "room_source_a_power_entity": "sensor.rad"}
+R.check(
+    "R12-RS-PIN-1 (#4700): room_source learned_spec, _fold_tau, fold_coefficient, dump, and _restore_learned guard pins",
+    _lc_rs.learned_spec(_r12_spec_c, None) == _r12_spec_c
+    and _lc_rs.learned_spec(_r12_spec_fixed, _r12_st_c).surface_coeff == _r12_spec_fixed.surface_coeff
+    and _lc_rs._fold_tau(_r12_spec_c, _r12_st_c, _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, replace(_r12_st_c, firing_since=_LC_T0), _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, _r12_st_c, replace(_r12_nxt_c, excess_k=2.0), 0.25).tau_h == 10.0
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.0) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 0.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, float("nan"), 3.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": replace(_r12_st_rel, release_kw=0.0, mean_kw=0.0)}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.25) is None
+    and _r12_f47 == "a" and _r12_sl_47["a"].coeff_kw_per_k != 0.08
+    and _r12_fspread == "a" and _r12_sl_spread["a"].coeff_kw_per_k == 0.08
+    and _r12_fzone is None and _r12_fnonl is None
+    and _lc_rs.dump({"a": _r12_st_c}, _r12_cfg_inst, _LC_T0) == {}
+    and _lc_rs.dump({}, _LC_BASE, _LC_T0) == {}
+    and _r12_rst_badc == {"tau_h": 8.0, "tau_samples": 2}
+    and _r12_rst_badt == {"coeff_kw_per_k": 0.1, "coeff_samples": 5},
+    f"f47={_r12_sl_47['a'].coeff_kw_per_k} fsp={_r12_sl_spread['a'].coeff_kw_per_k} badc={_r12_rst_badc} badt={_r12_rst_badt}",
+)
 
 
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood

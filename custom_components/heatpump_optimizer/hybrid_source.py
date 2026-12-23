@@ -74,6 +74,7 @@ STATE_ACTIVE = "active"
 STATE_STANDBY = "standby"
 STATE_NO_COST = "no_cost"
 STATE_REFUSED = "refused"
+STATE_AVAILABILITY_UNKNOWN = "availability_unknown"
 #: SensorDeviceClass.ENUM options for HybridSourceSensor; order is fixed.
 STATES: tuple[str, ...] = (
     STATE_ACTIVE,
@@ -83,7 +84,7 @@ STATES: tuple[str, ...] = (
     REASON_MANUAL,
     REASON_COOLING,
     REASON_OFF,
-    REASON_UNKNOWN,
+    STATE_AVAILABILITY_UNKNOWN,
     REASON_STALE,
     STATE_REFUSED,
 )
@@ -413,15 +414,6 @@ def _step_label(cost: float | None, pump_cost: float | None) -> str | None:
     return "source" if cost < pump_cost else ("pump" if pump_cost < cost else "equal")
 
 
-def _pump_heat_costs(prices: list[Any], cops: list[float], cooling: bool) -> list[float | None]:
-    if cooling:
-        return [None] * len(prices)
-    return [
-        round(float(p) / cops[i], 3) if (i < len(cops) and cops[i] > 0.0 and p is not None) else None
-        for i, p in enumerate(prices)
-    ]
-
-
 def _planned_pump_kwh(p_sched: list[Any], cops: list[float], dt_hours: float) -> float:
     return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
 
@@ -443,7 +435,11 @@ def _plan_metrics(
     sched = list(result.source_kw_schedule or ())
     p_sched = list(result.power_schedule or ())
     cops = heat_price.space_heat_cops(result, thermal_params, partload_at)
-    pump_heat_cost = _pump_heat_costs(prices, cops, cooling)
+    raw_costs = heat_price.raw_heat_prices(prices, cops, len(prices), cooling)
+    pump_heat_cost = [
+        None if raw is None else round(raw, heat_price.HEAT_PRICE_DECIMALS)
+        for raw in raw_costs
+    ]
     cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
     planned_source_kwh = sum(float(x) for x in sched) * dt_hours
     pump_kwh = _planned_pump_kwh(p_sched, cops, dt_hours)
@@ -452,7 +448,7 @@ def _plan_metrics(
         "cheaper_steps": cheap,
         "cheaper_hour_count": sum(cheap),
         "cheaper": bool(any(cheap)),
-        "step_cheaper": [_step_label(cost, hc) for hc in pump_heat_cost],
+        "step_cheaper": [_step_label(cost, hc) for hc in raw_costs],
         "planned_source_kwh": round(planned_source_kwh, 3),
         "planned_pump_heat_kwh": round(pump_kwh, 3),
         "fuel_cost": _fuel_cost(result, cost, avail_reason),
@@ -544,7 +540,9 @@ def coordinator_payload(
 
 def sensor_value(data: Mapping[str, Any]) -> str | None:
     block = data.get("hybrid_source")
-    return str(block["status"]) if isinstance(block, Mapping) and block.get("status") else None
+    if not isinstance(block, Mapping) or not (status := block.get("status")):
+        return None
+    return STATE_AVAILABILITY_UNKNOWN if status == REASON_UNKNOWN else str(status)
 
 
 def sensor_attrs(data: Mapping[str, Any]) -> dict[str, Any]:

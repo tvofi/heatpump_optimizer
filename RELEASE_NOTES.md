@@ -1,3 +1,29 @@
+## v11.0.5
+
+**Fixes for notifications, services, repairs and unusable input values (12 merges since v11.0.4).**
+
+**One step if you use the blueprints.** Home Assistant does not update a blueprint you have already imported. To get the fixes below, open Settings, Automations & scenes, Blueprints, and choose Re-import blueprint for each one you use: notifications, notify when a manual plan takes over, charge an EV from grid headroom, economy mode through the evening price peak, and notify when wood beats the heat pump today. Your automations and their settings are kept.
+
+Nothing else needs doing. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4847 Notifications and blueprints: the manual-plan notification is sent once per manual plan and no longer repeats each time a slot is released (#4459). The monthly receipt now says when wood could not be counted because it has no price; that sentence could never appear before (#4460). The stale-input notification handles a sensor whose time stamp is ahead of the clock (#4461). The blueprints' sensor pickers list only this integration's sensors (#4428).
+- #4860 Services and repairs: a failed service call or a failed update is reported once in the log instead of twice (#4467, #4468). The setup tab's tank buttons keep the stored plumbing layout, and `apply_topology` accepts a call without `layout` (#4453). Number settings share one range check, so the limits read the same everywhere (#4694). Debug snapshots no longer contain values that are not valid JSON (#4466). The repair shown when a learned accuracy correction was undone now says what to check (#4470).
+- #4811 Input values: a reading that overflows when its unit is converted is treated as missing instead of being passed on as infinity (#4501). The wood what-if refuses prices and amounts that give no finite answer (#4503). Tests now cover a set-point step of 0 and a missing mode sensor (#4720, #4723).
+
+### CI, governance, and tooling
+
+- #4825 `R12-INSTR-PREPR-SIMPLIFY`: opening or updating a pull request runs the scoped checks by default.
+- #4827 Absorbed `main` measured self-test reads.
+- #4829 `R12-INSTR-OWED-LINES`: a bookkeeping step after each merge and one contract for owed lines.
+- #4832 `R12-OWNER-GENERALITY-MATRIX`: a deterministic all-pairs runner for setup combinations.
+- #4833 Replay: declared the #3147 cost shift and widened the level-shift checks.
+- #4835 A seeded suite of physical invariants for the thermal model, run in its own process.
+- #4836 `R12-EVAL-CONVERGENCE-FIELDS`: a round cannot close while a group's convergence fields are missing.
+- #4837 Delivery rows for #4826 and #4828.
+- #4838 A mechanical verdict class for a red class ratchet.
+
 ## v11.0.4
 
 **Process Flow overhaul PR 2 and the 0018 definition trim (2 merges since v11.0.3).**

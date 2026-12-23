@@ -7532,6 +7532,46 @@ async def options_modbus_prefill():
         f"{rendered_keys(reopened)}",
     )
 
+    # R12-SEAM-plant-shape (#4433): saving a hot-water window on pre-fill or
+    # Hot water turns an entry stored with dhw_enabled=False on, while an
+    # untouched Hot water save (with or without stored windows) leaves it off.
+    for _pw_lbl, _pw_data, _pw_win, _pw_want in (
+        ("prefill non-default", {const.CONF_DHW_ENABLED: False}, "05:30-07:00", True),
+        ("prefill default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, const.DEFAULT_DHW_WINDOWS, True),
+        ("prefill blank", {const.CONF_DHW_ENABLED: False}, "", False),
+    ):
+        _pw_entry = FakeEntry(data={**_G7_ENTRY, **_pw_data})
+        _pw_hass = FakeHass(states=_g7_states())
+        _pw_hass.config_entries.entries.append(_pw_entry)
+        _pw_flow = options_over(_pw_entry, _pw_hass)
+        await _pw_flow.async_step_modbus_prefill(None)
+        await submit(_pw_flow, step, {prefix_key: "hp"})
+        await submit(_pw_flow, step, {const.CONF_DHW_WINDOWS: _pw_win, const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+        _pw_on = config_flow.dhw_enabled_from_config({**_pw_entry.data, **_pw_entry.options})
+        check(
+            f"opt_{step}", "happy", f"{_pw_lbl} -> dhw_enabled={_pw_want} (#4433)",
+            _pw_on is _pw_want,
+            f"options={_pw_entry.options} dhw_enabled={_pw_on}",
+        )
+    for _hw_lbl, _hw_data, _hw_win, _hw_want in (
+        ("hot_water changed", {const.CONF_DHW_ENABLED: False}, "05:30-07:00", True),
+        ("hot_water changed over default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, "05:30-07:00", True),
+        ("hot_water untouched no windows", {const.CONF_DHW_ENABLED: False}, const.DEFAULT_DHW_WINDOWS, False),
+        ("hot_water untouched with default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, const.DEFAULT_DHW_WINDOWS, False),
+    ):
+        _hw_entry = FakeEntry(data={**_G7_ENTRY, **_hw_data})
+        _hw_hass = FakeHass(states=_g7_states())
+        _hw_hass.config_entries.entries.append(_hw_entry)
+        _hw_flow = options_over(_hw_entry, _hw_hass)
+        await _hw_flow.async_step_hot_water(None)
+        await submit(_hw_flow, "hot_water", {const.CONF_DHW_WINDOWS: _hw_win, const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+        _hw_on = config_flow.dhw_enabled_from_config({**_hw_entry.data, **_hw_entry.options})
+        check(
+            "opt_hot_water", "happy", f"{_hw_lbl} -> dhw_enabled={_hw_want} (#4433)",
+            _hw_on is _hw_want,
+            f"options={_hw_entry.options} dhw_enabled={_hw_on}",
+        )
+
     # A prefix other than the default is written with what it found, and a
     # close-save closes.
     flow, entry, hass = _g7_flow(_g7_states(prefix="wp"))
