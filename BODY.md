@@ -51,7 +51,7 @@ Extracted `METEORJSON_PIN=...` through `fi` from `tools/audit/prepare_baseline.s
 
 ## Pre-PR
 
-`PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body-file>` passed all earlier checks listed in `## Figures`; `ci_predict.py` / `policy_lint_envmatrix.mjs` was deferred due to local load (~66m for shape 1 `pr` alone). Scoped `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body-file>` passed cleanly (`PRE-PR: 1030d9c7ec88a632c0e89f628b4277aa2bf6fe81 00000000000000000 rc=0 elapsed=1032s`, `merged structure` ok and static `ci predict` ok against `d7de0b05fb22`, `pr-body` 0 errors); the full 3-part `HEAD^{tree}` receipt (`31dec512834af8a133c39620b60ed8261b8a1be1`) will be generated on cloud or CI.
+The code steps were scoped out of the pre-PR run: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body-file>` returned rc=0 on `1030d9c7ec88a632c0e89f628b4277aa2bf6fe81` (`merged structure` ok, static `ci predict` ok against `d7de0b05fb22`, `pr-body` 0 errors). The env-matrix is left to CI: `policy_lint_envmatrix.mjs` was not completed locally or on a cloud host, no receipt was produced, and CI's `governance / env-matrix` job on Linux is the authority.
 
 ## Red checks
 
