@@ -80,6 +80,7 @@ for _p in (ROOT / "custom_components", ROOT / "tests", ROOT / "tests" / "hastub"
 
 import voluptuous as vol  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
+from homeassistant.helpers import entity_registry as er  # noqa: E402
 from heatpump_optimizer import config_flow as cf  # noqa: E402
 from heatpump_optimizer import const as c  # noqa: E402
 from heatpump_optimizer.freq_control import FREQ_MODE_CONTROL  # noqa: E402
@@ -289,7 +290,7 @@ def walk_menu_tree() -> dict[str, Any]:
                     queue.append(k)
         else:
             leaf_pages.add(step)
-    labels = set(cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS)
+    labels = {page.step for page in cf._OPTION_PAGES}
     init_flow, _ = _make_flow("config")
     finish = asyncio.run(init_flow.async_step_finish_setup(None))
     f_opts = finish.get("menu_options")
@@ -486,10 +487,27 @@ def probe_clear_required_price_entity(perturb: bool = False) -> dict[str, Any]:
     )
 
 
+# One entity the shipped Tuya table resolves (tests/fixtures/tuya_heat_pump_000004k4z6.json). Its
+# reading is a setpoint too close to the default hot-water minimum, so keeping it is refused.
+PREFILL_DEVICE_ID = "dev_prefill"
+PREFILL_ENTITY = "number.rotenso_windmi_dhw_setpoint"
+PREFILL_SETPOINT_C = 46.0
+
+
+def _prefill_flow() -> Any:
+    """A config flow whose registry holds one resolvable device; production does the rest."""
+    flow, _ = _make_flow("config", states={PREFILL_ENTITY: PREFILL_SETPOINT_C})
+    er.async_get(flow.hass).add(
+        PREFILL_ENTITY, unique_id="rotenso_windmi_DHWSET", device_id=PREFILL_DEVICE_ID,
+        platform="tuya_heat_pump", original_name="DHW Setpoint", unit_of_measurement="\u00b0C",
+    )
+    return flow
+
+
 def probe_prefill_placeholders(perturb: bool = False) -> dict[str, Any]:
     strings = _load_strings()
     needed = _step_placeholders(strings["config"]["step"]["device_prefill"])
-    flow, _ = _make_flow("config")
+    flow = _prefill_flow()
     orig_page = cf._prefill_page
     try:
         if perturb:
@@ -500,8 +518,10 @@ def probe_prefill_placeholders(perturb: bool = False) -> dict[str, Any]:
             cf._prefill_page = _stripped
         initial = asyncio.run(flow.async_step_device_prefill(None))
         init_got = set((initial.get("description_placeholders") or {}).keys())
-        flow._device_prefill = ((c.CONF_DHW_WINDOWS,), {"name_matched": "none", "matched_sources": "none"})
-        refusal = asyncio.run(flow.async_step_device_prefill({c.CONF_DHW_WINDOWS: "nonsense"}))
+        # The first submit makes production store the notes the refusal below renders.
+        preview = asyncio.run(flow.async_step_device_prefill({cf._PREFILL_DEVICE: PREFILL_DEVICE_ID}))
+        suggested = _result_summary(preview, None)["suggested_values"]
+        refusal = asyncio.run(flow.async_step_device_prefill({c.CONF_DHW_SETPOINT: PREFILL_SETPOINT_C}))
         ref_got = set((refusal.get("description_placeholders") or {}).keys())
         init_missing = sorted(needed - init_got)
         ref_missing = sorted(needed - ref_got)
@@ -512,6 +532,8 @@ def probe_prefill_placeholders(perturb: bool = False) -> dict[str, Any]:
             {
                 "required": sorted(needed),
                 "initial_missing": init_missing,
+                "preview_errors": dict(preview.get("errors") or {}),
+                "preview_suggested": suggested,
                 "refusal_type": refusal.get("type"),
                 "refusal_errors": dict(refusal.get("errors") or {}),
                 "refusal_missing": ref_missing,
@@ -642,6 +664,29 @@ def run_self_test() -> int:
     sec_keys = _doc_field_keys({"data": {"top": "a"}, "sections": {"grp": {"data": {"nested": "b"}}}})
     check("_doc_field_keys includes top-level and section data keys",
           sec_keys == {"top", "nested"}, repr(sorted(sec_keys)))
+
+    # What the probes read, not only that it moves.
+    prefill = probe_prefill_placeholders()
+    check("prefill_placeholders: the refusal follows a real preview and misses no placeholder",
+          prefill["value"] == 0
+          and prefill["detail"]["preview_suggested"] == {c.CONF_DHW_SETPOINT: PREFILL_SETPOINT_C}
+          and prefill["detail"]["refusal_errors"] == {"base": "dhw_min_too_close"}, repr(prefill))
+
+    token = submit_step("options", "entities", INVALID_SUBMITS["entities"][1], stored=INVALID_SUBMITS["entities"][0])
+    check("the stubbed token check refuses the submitted token",
+          token["errors"].get(c.CONF_TIBBER_TOKEN) == "invalid_tibber_token", repr(token["errors"]))
+
+    grouped = next(f for f in inspect_step("options", "comfort")["fields"] if f["section"])
+    flat = {grouped["key"]: grouped["suggested_value"] if grouped["has_suggested_value"] else grouped["default"]}
+    packed_keys = submit_step("options", "comfort", flat)["submitted_keys"]
+    raw_keys = submit_step("options", "comfort", flat, raw_submit=True)["submitted_keys"]
+    check("submit_step packs a sectioned field under its section, and --raw-submit does not",
+          packed_keys == [grouped["section"]] and raw_keys == [grouped["key"]], f"{packed_keys} {raw_keys}")
+
+    # The menu perturbation drops the ``find_setting`` page, which must then read as unreachable.
+    whole, orphaned = (probe_menu_pages(perturb=p)["detail"]["unreachable_labels"] for p in (False, True))
+    check("unreachable_labels is empty on the shipped menu and names a page dropped from it",
+          whole == [] and orphaned == ["find_setting"], f"{whole} {orphaned}")
 
     print(f"r12_d6_flow_claims self-test: {checks} checks, {len(fails)} failed")
     return 1 if fails else 0
