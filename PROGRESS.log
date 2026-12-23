@@ -8,3 +8,4 @@
 1798006735 CKPT s5 s10 voted; s4 s7 running snapshot 99f64deee5ac
 1798006862 CKPT s4 voted; s7 running snapshot 6e0db11c75e2
 1798007005 HB alive
+1798007494 DONE 99 votes on handoff/audit-r12-verify-d6-late: 70 verify, 27 weaken, 2 refute
