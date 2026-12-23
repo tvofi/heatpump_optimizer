@@ -31,3 +31,4 @@
 1798042682 CKPT body ready; last entities run snapshot 748f97625242
 1798043061 HB alive
 1798043106 CKPT waiting on entities snapshot 089ce8f34d2d
+1798043414 CKPT second read's four findings fixed; last confirmation run (entities, features) started snapshot 81ade2b2c3af
