@@ -5,3 +5,4 @@
 1798034514 CKPT 4854: class_ratchet and HOLD_MODULES attributed; probes running
 1798034800 HB alive
 1798034936 HB returned probe/pre-4854-a1f7a189 blocked harness; #4859 skipped; waiting for NONCE
+1798035499 HB waiting for NONCE
