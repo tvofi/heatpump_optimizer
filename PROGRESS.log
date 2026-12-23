@@ -6,3 +6,4 @@
 1797995694 HB alive
 1797995751 CKPT parts a, b, d, e, g judged; c and f running snapshot 16e5bd1695b7
 1797996298 HB alive
+1797996694 DONE returned handoff/audit-r12-find-d5-s5 f0ddad709e; 15 findings; private=1
