@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:replay_window CLAMP_DROP 7aac6424",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    end = now if started_at is None else min(now, utc_shift(started_at, COLLECT_SPAN), key=utc_instant)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`end = now if started_at is None else (now)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}
