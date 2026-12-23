@@ -1,0 +1,4 @@
+GRID2 keys without a slot: 
+GRID2 cells=31104 {"(no tile)":8328,"cooling":1608,"idle":6272,"no reading":10680,"no heat right now":1624,"(figure)":2592}
+GRID2 no contradiction
+rc=0

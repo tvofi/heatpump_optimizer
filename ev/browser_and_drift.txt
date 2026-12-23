@@ -1,0 +1,6 @@
+ALL BROWSER CHECKS PASSED
+rc=0
+RENDERS committed=504 here=504 keys=504,504 differ=20 cells={('M27', 'S14'): 20} fields=['sha256']
+RENDERS here: textOverlaps=0 textPipeOverlaps=0 nonOrthogonal=0 straddles=0 collinearOverlaps=0 scrollOverflow=129908
+card_drift: 49 state(s) moved and claimed, 1 identical
+rc=0

@@ -1,0 +1,7 @@
+GRID2 keys without a slot: 
+GRID2 cells=31104 {"(no tile)":3792,"no heat right now":3760,"cooling":1608,"idle":8672,"no reading":10680,"(figure)":2592}
+GRID2 no heat without a heat figure at or below zero: 2136
+   e.g. mix {"heat_pump_cop_entity":"0"} dhw=false -> heat[— not configured] cop[— no heat right now]
+GRID2 idle beside heat or a pump not idle: 2400
+   e.g. mix {"heat_pump_thermal_power_entity":"0.04","heat_pump_cop_entity":"0","heat_pump_duty_entity":"off"} dhw=false -> heat[0.0 kW measured] cop[— idle]
+rc=0

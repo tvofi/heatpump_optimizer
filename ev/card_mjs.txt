@@ -1,0 +1,12 @@
+  ok    process view cooling: over the 15 words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does
+  ok    process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread
+  ok    process view cooling: a mode nobody reads, or a word the mode table does not hold, is never called cooling
+  ok    process view cooling: with no cooling circuit drawn the status still says so
+  ok    process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop
+  ok    process view cooling: hot-water charging in a cooling mode is drawn as heating, with the Cooling box at rest
+  ok    process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size
+  ok    process view cooling: no COP is calculated from cooling
+  ok    process view COP: none is calculated from heat at or below zero
+  ok    process view COP: over 720 states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown
+ALL CARD CHECKS PASSED
+rc=0

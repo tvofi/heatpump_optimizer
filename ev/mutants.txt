@@ -1,0 +1,23 @@
+control: ok=74 red=0 rc=0
+
+dhw-guard-dropped: ok=73 red=1 rc=0
+    FAIL  process view cooling: hot-water charging in a cooling mode is drawn as heating, with the Cooling box at rest
+
+previous-card-839de51d: ok=73 red=1 rc=0
+    FAIL  process view COP: over 720 states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown
+
+signed-meter-run: ok=73 red=1 rc=0
+    FAIL  process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size
+
+signed-meter-flow: ok=73 red=1 rc=0
+    FAIL  process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size
+
+cop-heat-guard-dropped: ok=73 red=1 rc=0
+    FAIL  process view COP: over 720 states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown
+
+cop-unknown-heat-guard-dropped: ok=73 red=1 rc=0
+    FAIL  process view COP: over 720 states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown
+
+cop-null-why-drawn: ok=74 red=0 rc=0
+
+rc=0

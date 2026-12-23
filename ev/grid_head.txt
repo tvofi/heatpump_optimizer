@@ -1,0 +1,3 @@
+GRID cells=1440
+GRID no contradiction
+rc=0

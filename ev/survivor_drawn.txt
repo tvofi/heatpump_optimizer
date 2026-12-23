@@ -1,0 +1,7 @@
+SURV {"heat_pump_cop_entity":"0","heat_pump_thermal_power_entity":"7.4","heat_pump_switch_entity":"on"} heat[7.4 kW measured] cop no tile
+SURV {"heat_pump_cop_entity":"0"} heat[— not configured] cop no tile
+SURV {"heat_pump_cop_entity":"0","heat_pump_thermal_power_entity":"7.4","heat_pump_switch_entity":"off"} heat[7.4 kW measured] cop no tile
+--- mutant cop-null-why-drawn
+SURV {"heat_pump_cop_entity":"0","heat_pump_thermal_power_entity":"7.4","heat_pump_switch_entity":"on"} heat[7.4 kW measured] cop <div class="tile"><span class="tile-k">COP now</span><span class="tile-v"><span class="tile-n">—</span></span></div>
+SURV {"heat_pump_cop_entity":"0"} heat[— not configured] cop <div class="tile"><span class="tile-k">COP now</span><span class="tile-v"><span class="tile-n">—</span></span></div>
+SURV {"heat_pump_cop_entity":"0","heat_pump_thermal_power_entity":"7.4","heat_pump_switch_entity":"off"} heat[7.4 kW measured] cop <div class="tile"><span class="tile-k">COP now</span><span class="tile-v"><span class="tile-n">—</span></span></div>
