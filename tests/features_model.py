@@ -6280,4 +6280,306 @@ R.check(
     f"q_hold={_r12_qh}",
 )
 
+# Physics metamorphic and dimensional-invariant oracles (B3.3), isolated in a
+# subprocess like dst_checks.py so unittest.mock perturbations stay local.
+import subprocess as _pm_subprocess  # noqa: E402
+
+_pm_proc = _pm_subprocess.run(
+    [sys.executable, "tests/physics_metamorphic.py"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+print(_pm_proc.stdout, end="")
+R.check(
+    "physics metamorphic oracles subprocess passed (B3.3)",
+    _pm_proc.returncode == 0,
+    (_pm_proc.stdout + _pm_proc.stderr)[-400:],
+)
+
+
+
+R.section("R12-SEAM-plant-shape: the zone losses, the one-zone curve, the metered basis and the lift's bill")
+from datetime import datetime as _ps_dt  # noqa: E402
+from heatpump_optimizer import const as _ps_const, thermal_model as _ps_tm  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _PsOpt, OptimizationConfig as _PsOptCfg  # noqa: E402
+from profiles import solve_inputs as _ps_inputs  # noqa: E402
+
+# R12-SEAM-plant-shape (#4445): upper_floor_heat_loss and lower_floor_heat_loss
+# turn Automatic two-zone on, while explicit off stays single-zone.
+R.check(
+    "upper/lower floor heat loss keys turn auto two-zone on; off stays single-zone (#4445)",
+    _ps_tm.two_zone_from_config({_ps_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
+    and _ps_tm.two_zone_from_config({_ps_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
+    and not _ps_tm.two_zone_from_config({_ps_const.CONF_TWO_ZONE_MODE: _ps_const.TWO_ZONE_MODE_OFF, _ps_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
+    and not _ps_tm.two_zone_from_config({_ps_const.CONF_TWO_ZONE_MODE: _ps_const.TWO_ZONE_MODE_OFF, _ps_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
+    and not _ps_tm.two_zone_from_config({}),
+)
+# R12-SEAM-plant-shape (#4431): one-zone direct weather curve reads house_heat_loss_coefficient;
+# two-zone direct stays on the floors' heat losses.
+_fc_one_lo = _ps_tm.ThermalModel(_ps_tm.ThermalParameters.from_config({_ps_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
+_fc_one_hi = _ps_tm.ThermalModel(_ps_tm.ThermalParameters.from_config({_ps_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
+_fc_two_lo = _ps_tm.ThermalModel(_ps_tm.ThermalParameters.from_config({_ps_const.CONF_TWO_ZONE_MODE: _ps_const.TWO_ZONE_MODE_ON, _ps_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
+_fc_two_hi = _ps_tm.ThermalModel(_ps_tm.ThermalParameters.from_config({_ps_const.CONF_TWO_ZONE_MODE: _ps_const.TWO_ZONE_MODE_ON, _ps_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
+R.check(
+    "one-zone direct flow_target_for_indoor reads house_heat_loss_coefficient; two-zone uses zone sum (#4431)",
+    _fc_one_hi - _fc_one_lo > 10.0 and _fc_two_lo == _fc_two_hi,
+    f"one=({_fc_one_lo:.2f}, {_fc_one_hi:.2f}) two=({_fc_two_lo:.2f}, {_fc_two_hi:.2f})",
+)
+# R12-SEAM-plant-shape (#4671): an estimated thermal-power source does not earn measured_heat;
+# a metered heat source (including with estimated electrical power, a heat counter, or flow heat) does.
+from heatpump_optimizer.fabric_learning import HeatLossLearned as _hb_hll, reanchor_learned as _hb_reanchor  # noqa: E402
+_hb_base = {_ps_const.CONF_POWER_ENTITY: "sensor.hp_power", _ps_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_heat"}
+_hb_est = {**_hb_base, _ps_const.CONF_THERMAL_POWER_SOURCE: "estimate"}
+_hb_auto = {**_hb_base, _ps_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_estimated_heat"}
+_hb_pow_est = {**_hb_base, _ps_const.CONF_POWER_SOURCE: "estimate"}
+_hb_cnt = {**_hb_est, _ps_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hp_heat_kwh"}
+_hb_flow = {_ps_const.CONF_POWER_ENTITY: "sensor.hp_power", _ps_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
+            _ps_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", _ps_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
+_hb_est_basis = _ps_tm.heat_loss_basis(_hb_est, True)
+_hb_after = _hb_reanchor(_hb_hll(1.2, 500, 1.0, 0), (0.2, 0.0), "metered",
+                         {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None,
+                          "house_heat_loss_basis": _hb_est_basis, "heat_loss_zone_entities": {}})
+R.check(
+    "estimated thermal source does not earn measured_heat or void metered evidence (#4671)",
+    _ps_tm.heat_loss_basis(_hb_base, True) == "measured_heat"
+    and _hb_est_basis == "metered"
+    and not _ps_tm.heat_loss_basis_voids("metered", _hb_est_basis)
+    and _hb_after is None
+    and _ps_tm.heat_loss_basis(_hb_auto, True) == "metered"
+    and _ps_tm.heat_loss_basis(_hb_pow_est, True) == "measured_heat"
+    and _ps_tm.heat_loss_basis(_hb_cnt, True) == "measured_heat"
+    and _ps_tm.heat_loss_basis(_hb_flow, True) == "measured_heat"
+    and not _ps_tm.probe_install(_hb_est).metered_heat_basis
+    and _ps_tm.probe_install(_hb_base).metered_heat_basis,
+    f"est={_hb_est_basis!r} auto={_ps_tm.heat_loss_basis(_hb_auto, True)!r}",
+)
+
+# -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
+# _PS_HOT names two 0.2 kW/K zones, and since #4445 naming a zone's loss turns
+# two-zone on: the model heats the 0.4 kW/K house its curve is drawn for, not a
+# 0.15 kW/K one. At -10 degC that is 12 kW against the pump's 6, so the pump runs
+# flat out whatever it is priced at, and the lift is paid in room temperature.
+# The bill is read on a house the same pump can carry, under a +10 K bias (at
+# bias 0 its curve is below the reference).
+_PS_HOT = {"heat_pump_max_power": 3.0, "upper_floor_heat_loss": 0.2, "lower_floor_heat_loss": 0.2}
+_PS_CARRIED = {**_PS_HOT, "upper_floor_heat_loss": 0.08, "lower_floor_heat_loss": 0.07}
+
+
+def _ps_model(on, bias, **cfg):
+    p = _ps_tm.ThermalParameters.from_config({**cfg, _ps_const.CONF_FLOW_CURVE_COP_ENABLED: on})
+    p.flow_curve_bias = bias
+    return _ps_tm.ThermalModel(p)
+
+
+def _ps_plan(on, bias, **cfg):
+    m = _ps_model(on, bias, **cfg)
+    m.params.dhw_enabled = False
+    opt = _PsOpt(m, _PsOptCfg(horizon_hours=24, time_step_minutes=15,
+                              target_temp=21.0, min_temp=20.0, max_temp=23.0))
+    n = 96
+    zeros = np.zeros(n)
+    outdoor = np.full(n, -10.0)
+    st = _ps_tm.ThermalState(room_temperature=21.0, slab_temperature=22.0,
+                      outdoor_temperature=-10.0, upper_floor_temperature=21.0,
+                      lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
+    r = opt.optimize(inputs=_ps_inputs(
+        initial_state=st,
+        prices=np.full(n, 1.0),
+        outdoor_temps=outdoor,
+        wind_speeds=zeros,
+        precipitation=zeros,
+        solar_radiation=zeros,
+        start_time=_ps_dt(2026, 1, 15),
+    ))
+    return float(r.predicted_cost), float(np.mean(r.room_temp_trajectory))
+
+
+_ps_h_off0, _ps_h_on0, _ps_h_on5 = (
+    _ps_plan(on, bias, **_PS_HOT) for on, bias in ((False, 0.0), (True, 0.0), (True, 5.0)))
+R.check(
+    "at -10 degC an overloaded pump's plan is colder with the option on, and colder still at a +5 K bias",
+    _ps_h_on5[1] < _ps_h_on0[1] - 0.05 < _ps_h_off0[1] - 0.1
+    and _ps_h_on5[0] == _ps_h_on0[0] == _ps_h_off0[0],
+    f"(cost, mean room): off {_ps_h_off0}, on bias 0 {_ps_h_on0}, on +5 K {_ps_h_on5}",
+)
+_ps_c_off0, _ps_c_off10, _ps_c_on0, _ps_c_on10 = (
+    _ps_plan(on, bias, **_PS_CARRIED)
+    for on, bias in ((False, 0.0), (False, 10.0), (True, 0.0), (True, 10.0)))
+R.check(
+    "at -10 degC the plan costs more with the option on and a +10 K bias than at bias 0",
+    _ps_c_on10[0] > _ps_c_on0[0] + 0.5 and abs(_ps_c_on10[1] - _ps_c_on0[1]) < 0.1,
+    f"(cost, mean room): on bias 0 {_ps_c_on0}, on +10 K {_ps_c_on10}",
+)
+R.check(
+    "the null: with the option off the bias moves no plan at all, nor does the option below the reference",
+    _ps_c_off10 == _ps_c_off0 == _ps_c_on0,
+    f"off bias 0 {_ps_c_off0!r}, off bias +10 {_ps_c_off10!r}, on bias 0 {_ps_c_on0!r}",
+)
+
+
+R.section("R12-SEAM-plant-shape: absent or empty holiday hot-water windows keep the everyday schedule (#4716)")
+from heatpump_optimizer import const as _hd_const  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _HdParams  # noqa: E402
+# R12-SEAM-plant-shape (#4716, D3-k1-5): absent or empty holiday spec yields None so
+# windows_in_force inherits the everyday schedule instead of clearing it on holidays.
+from datetime import datetime as _hd_dt  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _hd_sched  # noqa: E402
+_hd_day = _hd_dt(2026, 12, 25, 7, 0)
+_hd_plain = _hd_dt(2026, 12, 24, 7, 0)
+for _hd_label, _hd_cfg in (
+    ("absent", {}),
+    ("empty", {_hd_const.CONF_HOLIDAY_DHW_WINDOWS: ""}),
+):
+    _hd_p = _HdParams.from_config({_hd_const.CONF_DHW_ENABLED: True, **_hd_cfg})
+    R.check(
+        f"holiday DHW windows with key {_hd_label} default to None and keep everyday windows (#4716)",
+        _hd_p.dhw_holiday_windows is None
+        and _hd_sched.windows_in_force(_hd_p, None, _hd_day, {_hd_day.date()})
+        == _hd_sched.windows_in_force(_hd_p, None, _hd_plain, set()),
+        f"field={_hd_p.dhw_holiday_windows!r}",
+    )
+
+
+R.section("R12-SEAM-modes: away floors, and the recovery sized to the return (#4430, #4438, #4727)")
+import asyncio as _md_aio  # noqa: E402
+from datetime import date as _md_date  # noqa: E402
+from types import SimpleNamespace as _MdNs  # noqa: E402
+from unittest import mock as _md_mock  # noqa: E402
+
+from harness import FakeEntry as _MdEntry  # noqa: E402
+from heatpump_optimizer import const as _md_const  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+from heatpump_optimizer import away as _md_away  # noqa: E402
+from heatpump_optimizer import coordinator as _md_coord  # noqa: E402
+
+_MD_DHW = _MdNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+
+class _StepRiseModel:
+    """Minimal model raising room temperature by 0.25 C per 0.25 h step."""
+
+    params = ThermalParameters()
+
+    @staticmethod
+    def simulate_step(state, power, outdoor_temp, dt_hours=0.25):
+        return ThermalState(
+            room_temperature=state.room_temperature + dt_hours,
+            slab_temperature=state.slab_temperature,
+        )
+
+
+_step_ramp = _md_away.estimate_recovery_hours(
+    _StepRiseModel(), ThermalState(room_temperature=20.0, slab_temperature=21.0), 21.0, 0.0, step_hours=0.25
+)
+R.check(
+    "estimate_recovery_hours stops on the step reaching target (#4727)",
+    _step_ramp == 1.0,
+    f"got {_step_ramp!r}, expected 1.0 (4 steps * 0.25 h)",
+)
+
+
+# #4430: a widening lowers the floor of every step it reaches, day and night,
+# never raising one already under the absolute floor and never letting the
+# night offset take a widened floor under it.
+def _md_wide_bounds(min_temp, widen_by, **state_kw):
+    cfg = OptimizationConfig(horizon_hours=1, min_temp=min_temp)
+    bands, _ = _md_away.solve_bands(cfg, _MD_DHW, _md_away.AwayState(**state_kw), widen_by)
+    plain_b, _ = _md_away.solve_bands(cfg, _MD_DHW, _md_away.AwayState(**state_kw))
+    widened, plain = replace(cfg, **bands), replace(cfg, **plain_b)
+    return {h: (plain.get_temp_bounds(h)[0], widened.get_temp_bounds(h)[0]) for h in (12.0, 3.0)}
+
+
+_md_wide_rows = {
+    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away}
+                                            if away else {"active": False}))
+    for m in (14.0, 15.0, 15.2, 15.5, 16.0, 16.5, 17.0, 19.0)
+    for by in ((_md_const.ECONOMY_MIN_TEMP_WIDENING,), (_md_const.OPEN_WINDOW_RELAX_C,), (_md_const.ECONOMY_MIN_TEMP_WIDENING, _md_const.OPEN_WINDOW_RELAX_C))
+    for away in (None, 10.0, 15.2, 18.0)
+}
+_md_wide_bad = {
+    k: v for k, v in _md_wide_rows.items()
+    if any(w > p or w < min(p, _md_const.ECONOMY_ABSOLUTE_FLOOR) or w != min(p, max(_md_const.ECONOMY_ABSOLUTE_FLOOR, p - sum(k[1])))
+           for p, w in v.values())
+}
+R.check(
+    "a floor widening never raises a step's floor and never takes it under the "
+    f"absolute floor after the night offset (#4430), over {len(_md_wide_rows)} cases",
+    len(_md_wide_rows) == 96 and not _md_wide_bad,
+    f"{len(_md_wide_bad)} wrong: {dict(list(_md_wide_bad.items())[:4])!r}",
+)
+_md_hol_wide_cfg = OptimizationConfig(
+    horizon_hours=1, min_temp=16.0, holiday_comfort_day=18.0, holiday_comfort_night=14.0,
+    holiday_dates=frozenset({_md_date(2026, 12, 25)}),
+)
+_md_hol_wide_b, _ = _md_away.solve_bands(_md_hol_wide_cfg, _MD_DHW, _md_away.AwayState(), (_md_const.ECONOMY_MIN_TEMP_WIDENING,))
+_md_hol_wide = replace(_md_hol_wide_cfg, **_md_hol_wide_b)
+R.check(
+    "named #4430 cases: away 10 C stays 10/9.5, configured 16 C holds 15/15, 15.2 C holds 15/14.7, "
+    "holiday setback 14 C still delivers",
+    _md_wide_rows[(19.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), 10.0)] == {12.0: (10.0, 10.0), 3.0: (9.5, 9.5)}
+    and _md_wide_rows[(16.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)] == {12.0: (16.0, 15.0), 3.0: (15.5, 15.0)}
+    and _md_wide_rows[(15.2, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)] == {12.0: (15.2, 15.0), 3.0: (14.7, 14.7)}
+    and _md_hol_wide.get_temp_bounds(3.0, when=datetime(2026, 12, 25, 3, 0, tzinfo=UTC))[0] == 14.0,
+    f"away10={_md_wide_rows[(19.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), 10.0)]!r} m16={_md_wide_rows[(16.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r} "
+    f"m15.2={_md_wide_rows[(15.2, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r}",
+)
+
+
+# #4438: _resolve_away sizes recovery to the comfort in force at the return
+# instant (weekend, holiday, weekday, day/night), never the comfort at now.
+def _md_recovery_target(ret_dt, *, holiday_on=False, override=False):
+    _now = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)  # Thursday night
+    states = {
+        "calendar.away": FakeState("off" if override else "on", attributes={"end_time": ret_dt.isoformat()}),
+    }
+    if holiday_on:
+        states["calendar.hol"] = FakeState(
+            "on", attributes={"start_time": ret_dt.date().isoformat() + "T00:00:00+00:00",
+                              "end_time": (ret_dt + timedelta(days=1)).date().isoformat() + "T00:00:00+00:00"},
+        )
+    coord = _md_coord.HeatPumpOptimizerCoordinator(
+        FakeHass(states),
+        _MdEntry(
+            data={"tibber_token": "x", "weather_entity": "weather.home"},
+            options={
+                _md_const.CONF_AWAY_PRESENCE_ENTITY: "calendar.away",
+                "holiday_calendar_entity": "calendar.hol",
+                "comfort_temp_day": 21.0,
+                "comfort_temp_night": 19.5,
+                "comfort_temp_day_weekend": 23.0,
+                "comfort_temp_night_weekend": 22.0,
+                "holiday_comfort_temp_day": 24.0,
+                "holiday_comfort_temp_night": 18.0,
+            },
+        ),
+    )
+    if override:  # the manual away switch, with a stated return
+        coord._away_state = replace(
+            coord._away_state, override_active=True, override_return_iso=ret_dt.isoformat())
+    seen = []
+
+    def _est(_hass, _model, _state):
+        async def _run(target_temp):
+            seen.append(target_temp)
+            return 40.0
+        return _run
+
+    with _md_mock.patch.object(_md_coord.dt_util, "now", return_value=_now), \
+         _md_mock.patch.object(_md_coord, "_recovery_off_loop", _est):
+        _md_aio.run(coord._resolve_away())
+    return seen, coord._away_state.target_temperature
+
+
+_md_rt_we = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC))  # Saturday noon
+_md_rt_hol = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), holiday_on=True)
+_md_rt_wd = _md_recovery_target(datetime(2026, 1, 16, 12, 0, tzinfo=UTC))  # Friday noon
+_md_rt_ovr = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), override=True)
+R.check(
+    "away recovery estimates target comfort at return time for weekend, holiday, weekday and the manual away switch (#4438)",
+    _md_rt_we == ([23.0], 23.0) and _md_rt_hol == ([24.0], 24.0) and _md_rt_wd == ([21.0], 21.0)
+    and _md_rt_ovr == ([23.0], 23.0),
+    f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

@@ -5,7 +5,7 @@ import asyncio
 from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 import math
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.components import recorder
 from homeassistant.components.recorder import statistics as rec_stats
@@ -26,6 +26,9 @@ from .price_model import price_feed
 from .store import QuarantiningStore, load_mapping
 from .thermal_model import ThermalModel
 from .wood_fuel import wood_furnace_on
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 EXTERNAL_INTEGRATION_DOMAIN: Final = "nuclear_whatif"
 SCENARIO_OFFER_STORE_VERSION: Final = 1
@@ -278,7 +281,7 @@ async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
     )
 
 
-def schedule_offer_discovery(hass: HomeAssistant, entry: Any) -> None:
+def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Check for optional external scenario source once HA is running."""
     if getattr(hass, "is_running", True):
         hass.async_create_task(
@@ -628,7 +631,7 @@ async def async_backfill_entry(
 def schedule_backfill(
     *,
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ledger: MonthlyLedger,
     ctx: scenario_savings.BackfillContext,
     utc_now: datetime,

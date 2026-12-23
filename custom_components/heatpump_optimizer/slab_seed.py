@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from .const import CONF_SPACE_PUMP_ENTITY, finite_float
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .freq_control import defrost_interval
 
 #: The warmest a floor-loop return may read above the room air it heats, K.
@@ -132,9 +132,8 @@ def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> flo
     """
     if ahead or not isinstance(saved, dict) or (slab_c := finite_float(saved.get("slab_c"))) is None:
         return None
-    try:
-        at = datetime.fromisoformat(saved["at"])
-    except (KeyError, TypeError, ValueError):
+    raw_at = saved.get("at")
+    if not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None:
         return None
     tau_h = params.slab_thermal_mass / params.slab_heat_transfer_floored
     age_h = utc_elapsed_seconds(now, at) / 3600.0

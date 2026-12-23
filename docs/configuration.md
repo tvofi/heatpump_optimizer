@@ -49,7 +49,7 @@ reported as a connection problem rather than as a bad token.
 
 | Setting | Default | What it means |
 |---|---|---|
-| Name for this integration | Heat Pump Optimizer | The title of this entry under Devices & services. Entity names use the fixed device name, Heat Pump Optimizer. |
+| Name for this integration | Heat Pump Optimizer | The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs). |
 | Electricity price source | Tibber | Where hourly electricity prices come from: Tibber (needs the token below) or a price sensor entity you already have. |
 | Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
 | Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the current electricity price, read instead of Tibber. |
@@ -1821,7 +1821,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
-| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `dhw_exchanger`, `entry_id` | optional |
+| `apply_topology` | `layout`, `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `dhw_exchanger`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
 | `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
@@ -1960,7 +1960,10 @@ sensor on the card's Setup tab calls; it writes exactly what the options pages
 write.
 
 **`apply_topology`** stores the hydronic layout the setup editor snapped to:
-`layout` is one of the four selectable catalog keys above, and `positions` is an
+`layout` is one of the four selectable catalog keys above; leave it out to keep
+the stored choice, as the setup tab's tank buttons do, so switching a tank off
+and on again brings back the same layout. A layout you name is checked against
+the system as this same call's `dhw` and `wood` leave it. `positions` is an
 optional `{place: [x, y]}` map of cosmetic box coordinates. `dhw` and `wood`
 are optional booleans that set the hot-water and wood-furnace toggles alongside
 the layout. `tank_coupling` and `pump_inlet` are the two-tank plumbing answers
@@ -1975,7 +1978,11 @@ channel, and omitting one leaves it automatic. `expires_at` defaults to 20 hours
 from now and must be in the future. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would
-breach a hard floor, and the legionella clock is never skipped.
+breach a hard floor, and the legionella clock is never skipped. In `comfort`
+and `boost` modes the pins still hold the pump off unless a safety floor
+releases the step; `off` leaves the optimizer disabled and reports no active
+override. In those two modes a pin is read at each optimization cycle,
+so a slot that starts or ends between two cycles takes effect at the next one.
 
 **`clear_manual_plan`** drops the pins immediately.
 **`restore_learned_snapshot`** rolls every learner back to the last healthy
