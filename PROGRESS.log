@@ -16,3 +16,4 @@
 1798022785 CKPT prepr scoped rc=0 at 057b0fd6a536 (code steps skipped); remaining scoped scripts running snapshot 38ea9fa07dac
 1798022874 HB alive
 1798023478 HB alive
+1798023884 CKPT all scoped scripts green at 057b0fd6a536 except entities (rerun, my time limit cut it), features_plan, harness_headers and stress, still running snapshot 51b084eb63ac
