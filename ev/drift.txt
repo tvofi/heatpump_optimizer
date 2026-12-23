@@ -1,0 +1,5 @@
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+rc=0

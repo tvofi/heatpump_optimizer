@@ -1,0 +1,13 @@
+diff --git a/tools/replay/debug_replay.py b/tools/replay/debug_replay.py
+index dd61d7e121..2dd973cd5f 100644
+--- a/tools/replay/debug_replay.py
++++ b/tools/replay/debug_replay.py
+@@ -340,8 +340,6 @@ def main(argv: list[str] | None = None) -> int:
+     print(f"RESULT cycles={verdict.get('cycles')} unit=count")
+     for name in ("finite", "unit", "no_default", "agreement", "cycle"):
+         print(f"RESULT {name}={counts.get(name, 0)} unit=count")
+-    for line in cold_restart_lines(verdict):
+-        print(line)
+     offenders = (verdict.get("results") or {}).get("agreement") or []
+     for line in offenders[:8]:
+         print(f"RESULT agreement_line={line}")

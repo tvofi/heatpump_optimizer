@@ -1,0 +1,119 @@
+== cold.P.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== cold.base.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== cold.head.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== reload.head.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== early.P.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== early.head.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:00:00+00:00"}
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:00:00+00:00"}
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== outside.P.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== outside.head.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:00:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== offgrid.head.out
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-01-15T01:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0
+== topo-install-away.head
+
+=== Stress and economics ===
+RESULT cycles=2 unit=count
+RESULT finite=0 unit=count
+RESULT unit=0 unit=count
+RESULT no_default=0 unit=count
+RESULT agreement=0 unit=count
+RESULT cycle=0 unit=count
+RESULT cold_restart={"action_mode": null, "first_solve_pending": true, "inputs_read": true, "optimization_status": "not_run", "solve_time_ms": 0, "t": "2026-10-30T15:30:00+00:00"}
+RESULT smoke_verdict=pass unit=verdict
+rc=0

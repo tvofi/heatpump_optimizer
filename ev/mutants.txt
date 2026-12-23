@@ -1,0 +1,109 @@
+--- <path>/replay.py	2026-12-23 13:42:51.276062612 +0000
++++ <path>/replay.py	2026-12-23 13:43:19.280125042 +0000
+@@ -3437,7 +3437,7 @@
+             # inputs and publishes the not-run payload; the cycle's own update
+             # below is the background solve setup schedules after it.
+             cold_restarts.pop(0)
+-            coord, entities = set_up(skip_first_solve=True, reload_handover=None)
++            coord, entities = set_up(skip_first_solve=True, reload_handover=coord.data)
+             first = asyncio.run(coord._async_update_data())
+             coord.data = first
+             cold_seen.append({
+== M1 result
+FAIL control:cold_restart:after_solved_cycle_publishes_not_run cold_restarts=[{'t': '2026-01-14T23:30:00+00:00', 'optimization_status': 'optimal', 'solve_time_ms': 171.71610100001544, 'action_mode': 'off', 'first_solve_pending': False, 'inputs_read': True}] counts={'finite': 0, 'unit': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 
+checks=13 failed=1
+--- <path>/replay.py	2026-12-23 13:42:51.276062612 +0000
++++ <path>/replay.py	2026-12-23 13:43:19.281023476 +0000
+@@ -3437,7 +3437,7 @@
+             # inputs and publishes the not-run payload; the cycle's own update
+             # below is the background solve setup schedules after it.
+             cold_restarts.pop(0)
+-            coord, entities = set_up(skip_first_solve=True, reload_handover=None)
++            coord, entities = set_up(skip_first_solve=False, reload_handover=None)
+             first = asyncio.run(coord._async_update_data())
+             coord.data = first
+             cold_seen.append({
+== M2 result
+FAIL control:cold_restart:after_solved_cycle_publishes_not_run cold_restarts=[{'t': '2026-01-14T23:30:00+00:00', 'optimization_status': 'optimal', 'solve_time_ms': 195.58777000000305, 'action_mode': 'off', 'first_solve_pending': False, 'inputs_read': True}] counts={'finite': 0, 'unit': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 
+FAIL control:cold_restart:at_cycle_zero_publishes_not_run cold_restarts=[{'t': '2026-01-14T23:00:00+00:00', 'optimization_status': 'optimal', 'solve_time_ms': 162.72546499999407, 'action_mode': 'off', 'first_solve_pending': False, 'inputs_read': True}] counts={'finite': 0, 'unit': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 
+checks=13 failed=2
+--- <path>/replay.py	2026-12-23 13:42:51.276062612 +0000
++++ <path>/replay.py	2026-12-23 13:43:19.281763470 +0000
+@@ -3440,7 +3440,7 @@
+             coord, entities = set_up(skip_first_solve=True, reload_handover=None)
+             first = asyncio.run(coord._async_update_data())
+             coord.data = first
+-            cold_seen.append({
++            (lambda *_: None)({
+                 "t": t.isoformat(),
+                 "optimization_status": first.get("optimization_status"),
+                 "solve_time_ms": first.get("solve_time_ms"),
+== M3 result
+FAIL control:cold_restart:after_solved_cycle_publishes_not_run cold_restarts=[] counts={'finite': 0, 'unit': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}
+FAIL control:cold_restart:at_cycle_zero_publishes_not_run cold_restarts=[] counts={'finite': 0, 'unit': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}
+checks=13 failed=2
+--- <path>/replay.py	2026-12-23 13:42:51.276062612 +0000
++++ <path>/replay.py	2026-12-23 13:43:19.282580476 +0000
+@@ -3437,6 +3437,7 @@
+             # inputs and publishes the not-run payload; the cycle's own update
+             # below is the background solve setup schedules after it.
+             cold_restarts.pop(0)
++            hass.states = type(hass.states)()
+             coord, entities = set_up(skip_first_solve=True, reload_handover=None)
+             first = asyncio.run(coord._async_update_data())
+             coord.data = first
+== M4 result
+FAIL control:cold_restart:after_solved_cycle_publishes_not_run rc=1: ne, **failure.price_placeholders())
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<path>/coordinator.py", line 11113, in _raise_update_failed
+    raise UpdateFailed(
+    ...
+FAIL control:cold_restart:at_cycle_zero_publishes_not_run rc=1: ne, **failure.price_placeholders())
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<path>/coordinator.py", line 11113, in _raise_update_failed
+    raise UpdateFailed(
+    ...
+checks=13 failed=2
+--- <path>/debug_replay.py	2026-12-23 13:42:51.354281536 +0000
++++ <path>/debug_replay.py	2026-12-23 13:43:19.282841685 +0000
+@@ -205,7 +205,7 @@
+ def cold_restart_lines(verdict: dict) -> list[str]:
+     """One RESULT line per cold restart ``run_fixture`` replayed."""
+     return [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"
+-            for row in verdict["cold_restarts"]]
++            for row in []]
+ 
+ 
+ def gate_checks() -> list[tuple[str, bool, str]]:
+== M5 result
+FAIL debug replay: a cold restart in the replay half survives the window's trim, and each one replayed prints one line; a run without any prints none {'cold_restarts': ['2026-01-15T00:00:00+01:00']}
+checks=13 failed=1
+--- <path>/debug_replay.py	2026-12-23 13:42:51.354281536 +0000
++++ <path>/debug_replay.py	2026-12-23 13:43:19.282924184 +0000
+@@ -205,7 +205,7 @@
+ def cold_restart_lines(verdict: dict) -> list[str]:
+     """One RESULT line per cold restart ``run_fixture`` replayed."""
+     return [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"
+-            for row in verdict["cold_restarts"]]
++            for row in verdict["cold_restarts"][:1]]
+ 
+ 
+ def gate_checks() -> list[tuple[str, bool, str]]:
+== M6 result
+FAIL debug replay: a cold restart in the replay half survives the window's trim, and each one replayed prints one line; a run without any prints none {'cold_restarts': ['2026-01-15T00:00:00+01:00']}
+checks=13 failed=1
+--- <path>/debug_replay.py	2026-12-23 13:42:51.354281536 +0000
++++ <path>/debug_replay.py	2026-12-23 13:43:19.282979394 +0000
+@@ -340,8 +340,6 @@
+     print(f"RESULT cycles={verdict.get('cycles')} unit=count")
+     for name in ("finite", "unit", "no_default", "agreement", "cycle"):
+         print(f"RESULT {name}={counts.get(name, 0)} unit=count")
+-    for line in cold_restart_lines(verdict):
+-        print(line)
+     offenders = (verdict.get("results") or {}).get("agreement") or []
+     for line in offenders[:8]:
+         print(f"RESULT agreement_line={line}")
+== M7 result
+checks=13 failed=0
+== control
+checks=13 failed=0

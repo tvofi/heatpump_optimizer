@@ -1,0 +1,16 @@
+  ok   replay control:cold_restart:after_solved_cycle_publishes_not_run
+  ok   replay control:cold_restart:at_cycle_zero_publishes_not_run
+  ok   replay control:cold_restart:null_reload_records_none
+  ok   debug replay: a cold restart in the replay half survives the window's trim, and each one replayed prints one line; a run without any prints none
+== entities
+ALL 3244 ENTITY CHECKS PASSED
+rc=0
+== class_ratchet
+RESULT classes=14 controls_run=11 void=2 failed=0
+rc=0
+== debug_collect
+ALL 200 DEBUG COLLECT CHECKS PASSED
+rc=0
+== doc_claims
+ALL 476 checks PASSED
+rc=0
