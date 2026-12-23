@@ -781,22 +781,19 @@ def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, An
         # fetch of nothing, not an API error (pinned in tests/features.py).
         return []
     price_info = subscription.get("priceInfo") or {}
-    prices: list[dict[str, Any]] = []
-    for period in ("today", "tomorrow"):
-        for row in price_info.get(period) or []:
-            if not isinstance(row, dict):
-                continue
-            # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
-            # own validators (#1090's drop-whole shape). A total that is not
-            # a finite float, or a start that is not a timestamp, drops the
-            # row: a startless row was placed by list position, 95 of 96
-            # quarters in the wrong slot. One rule for both ingress paths.
-            total, start = _raw_value(row), _raw_start(row)
-            if total is None or start is None:
-                continue
-            prices.append(
-                {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
-            )
+    # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
+    # own validators (#1090's drop-whole shape). A total that is not
+    # a finite float, or a start that is not a timestamp, drops the
+    # row: a startless row was placed by list position, 95 of 96
+    # quarters in the wrong slot. One rule for both ingress paths.
+    prices = [
+        {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
+        for period in ("today", "tomorrow")
+        for row in price_info.get(period) or []
+        if isinstance(row, dict)
+        and (total := _raw_value(row)) is not None
+        and (start := _raw_start(row)) is not None
+    ]
     # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
     # fetch, never an empty success -- an HTTP 200 with empty days used to
     # replace a good series.

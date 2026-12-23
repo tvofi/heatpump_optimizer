@@ -4290,16 +4290,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def device_info(self) -> DeviceInfo:
         """Device registry entry shared by every platform of this entry.
 
-        All three platforms previously declared their own model and version,
-        which disagreed with each other and with the manifest; whichever
-        entity registered last silently won.
-
-        This integration is a service (a cloud API plus the user's own
-        entities), not a physical device, so the registry entry says so:
-        ``entry_type=DeviceEntryType.SERVICE`` is what the Gold "devices"
-        rule asks for and what makes HA present the entry as a service
-        (#305). ``helpers.device_registry`` has carried it since 2024.6.0, so
-        it is present at the floor; ``DeviceInfo`` has no ``config_entry``.
+        One owner: with several, whichever entity registers last wins. A
+        service (a cloud API plus the user's own entities), not a physical
+        device, so ``entry_type`` says so (#305).
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},

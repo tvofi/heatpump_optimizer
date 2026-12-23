@@ -2081,21 +2081,16 @@ def _page_schema(
     group order; fields inside a section keep table order.
     """
     buckets: dict[str | None, dict[Any, Any]] = {}
-    order: list[str | None] = []
     for row in _page_rows(step, current):
-        group = row.group
-        if group not in buckets:
-            buckets[group] = {}
-            order.append(group)
+        bucket = buckets.setdefault(row.group, {})
         if row.default is _DYNAMIC:
-            buckets[group].update(row.widget(current))
+            bucket.update(row.widget(current))
             continue
         widget = row.widget.of(hass, current) if isinstance(row.widget, (_ByHass, _EntityByHass)) else row.widget
-        buckets[group][_field_marker(row, current, hass)] = widget
+        bucket[_field_marker(row, current, hass)] = widget
     fields: dict[Any, Any] = {}
     emitted_group = False
-    for group in order:
-        bucket = buckets[group]
+    for group, bucket in buckets.items():
         if group is None:
             fields.update(bucket)
             continue
