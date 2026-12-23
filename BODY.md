@@ -25,7 +25,7 @@ Alternatives not taken are in the design's section 4. No carries are routed to t
 
 fc7825753d5725abf27fe6a584345d6288f9c1b9
 
-Base (`origin/main`): `7aaeca63f471`, merged into the earlier build `e844b1fd9dd5`. The one conflict, the tail of `tests/entities.py`, keeps both sides' blocks (this group's sweeps and `#4674`'s dead-symbol checks). Measured 2026-12-23T01:12Z.
+Base (`origin/main`): `7aaeca63f471`, merged into the earlier build `e844b1fd9dd5`. The one conflict, the tail of `tests/entities.py`, keeps both sides' blocks (this group's sweeps and `#4674`'s dead-symbol checks). Measured 2026-12-23T01:16Z.
 
 ## Mutation proof
 
@@ -80,7 +80,7 @@ Outside the slice: `custom_components/heatpump_optimizer/store.py:52 LINE_REVERT
 - `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py`: regenerating `claims.json` and `claims.md` leaves the tree clean.
 - `python3 tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`. Six `coord_*` claims, direction stated per line.
 - `python3 tools/pr/ci_predict.py --base origin/main`: the six sites under `## Unpinned sites`; no closures, fast, governance or instrument red predicted.
-- `python3 tests/closure.py select --diff 7aaeca63f471`: `MODE: SCOPED -- 41 script(s) run, 3 scoped out`. Every script it names was run at the head with `GOLDEN_MODE=drift` against the merge base, in parallel rather than under one `tests/run.sh`: 40 exit 0 and `tests/stress.py` is left to CI. Among them `tests/entities.py` `ALL 3264 ENTITY CHECKS PASSED`, `tests/block_duty.py` `ALL 283`, `tests/doc_claims.py` `ALL 476`, `tests/features_plan.py` `ALL 364`, `tests/features_surface.py` `ALL 845`, `tests/features_model.py` `ALL 332`, `tests/typing_ruler.py` `ALL 12`; `tests/features.py`, `tests/golden.py` and `tests/env_drift.py --all` exit 0.
+- `python3 tests/closure.py select --diff 7aaeca63f471`: `MODE: SCOPED -- 41 script(s) run, 3 scoped out`. Every script it names was run at the head with `GOLDEN_MODE=drift` against the merge base, in parallel rather than under one `tests/run.sh`: all 41 exit 0 (`tests/stress.py` `ALL 133 STRESS CHECKS PASSED`). Among them `tests/entities.py` `ALL 3264 ENTITY CHECKS PASSED`, `tests/block_duty.py` `ALL 283`, `tests/doc_claims.py` `ALL 476`, `tests/features_plan.py` `ALL 364`, `tests/features_surface.py` `ALL 845`, `tests/features_model.py` `ALL 332`, `tests/typing_ruler.py` `ALL 12`; `tests/features.py`, `tests/golden.py` and `tests/env_drift.py --all` exit 0.
 - `bash tools/pr/prepr.sh BODY.md` with `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` (scoped; its log reads `skip code-keyed steps`, so it writes no receipt ref): `PRE-PR: fc7825753d5725abf27fe6a584345d6288f9c1b9 000000000000000000 rc=0`.
 
 Behaviour per supported setup:
