@@ -321,14 +321,19 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
 - **The package calls.** Followed for every expression class of Python's grammar that evaluates to a package
   callable, by every way `ast.Call` passes an argument, into every parameter kind. Residue: a callable the engine
   has no value for, which is a name looked up at runtime (`globals()["f"]`) and a class held as a value
-  (`type(obj).method`, `obj.__class__`, a class in a variable or an argument).
-- **Code outside the package calls** what it is handed. Followed when the callable and the hub are arguments of one
-  call, for every function of the standard library's source that takes a callable and what to call it with.
-  `common.Engine._handed` knows no parameter by name: it hands on what follows the callable and every keyword, as
-  they are and as their items; `common._ZIPPED` and `_DRAWN` name the callers that hand on items alone. Residue: a
-  callable inside an argument (`run([(f, hub)])`), or one the caller got in another call (a dispatcher signal, a
-  registry), and a callable that code outside the package built or replaced (`cmp_to_key`, `methodcaller`,
-  `HassJob`, `f.__get__(obj)`, a decorator's result).
+  (`type(obj).method`, `obj.__class__`, a class in a variable or an argument), and a method of an object whose class
+  the engine cannot tell (`self.hass.bumper.apply(hub)`).
+- **Code outside the package calls** what it is given. `common.Engine._handed` does not ask how: outside code can
+  hand a callable only what this call gave it, what a callable it was given returned, or what it got elsewhere. So
+  each parameter of each package callable the call is given holds every
+  hub the call is given, whatever the caller's name, the parameter's name, the order or the depth. "Given" is every operand of the receiver and the arguments; an
+  attribute and a package call are their value, and `common._COPIES` returns a new object. `functools.partial` alone
+  is bound in order, as Python states it. This over-counts, by design: `map(f, [hub], [other])` reads a write through
+  either parameter. Residue: the third source, all of it, which is a callable or a hub outside code got in another
+  call (a dispatcher signal, a registry, `HassJob`, an iterator built on an earlier line) and a callable it built
+  itself (`methodcaller`, `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package
+  object it is given (`json.dump(hub, writer)` calls `writer.write`), because following each method of each such
+  object read 28 writes on the tree that are to copies.
 - **Python calls** a special method, a descriptor or a property for a piece of syntax. All residue but
   `__init__` for a construction and `__call__` for a call.
 
@@ -373,6 +378,7 @@ and took over nine times as long.
 | call: `__call__` of a bound method | 1 |
 | call: `__func__` of a bound method | 1 |
 | call: function looked up by a name built at runtime | 0 |
+| call: method of an object of no known class | 0 |
 | call: method of a class held as a value | 0 |
 | caller: arguments after the callable | 1 |
 | caller: callable object | 1 |
@@ -392,7 +398,14 @@ and took over nine times as long.
 | caller: `func=` and `iterable=`, splatted | 1 |
 | caller: callable in a `*` splat | 1 |
 | caller: callable in a `**` splat | 1 |
-| caller: callable inside an argument | 0 |
+| caller: callable inside an argument | 1 |
+| caller: hub before the callable | 1 |
+| caller: method of an object beside the hub | 0 |
+| caller: hub in a container before the callable | 1 |
+| caller: hub under a keyword of the caller's own | 1 |
+| caller: hub in what another caller makes | 1 |
+| caller: hub a callable beside it returns | 1 |
+| caller: hub in what another caller made earlier | 0 |
 | caller: callable given in an earlier call | 0 |
 | caller: item, `map` | 1 |
 | caller: item, `imap` | 1 |
@@ -409,7 +422,7 @@ and took over nine times as long.
 | caller: fold's item, `accumulate` | 1 |
 | caller: fold's initial value, `accumulate` | 1 |
 | caller: `partial` | 1 |
-| adapter: comparison, `cmp_to_key` | 0 |
+| adapter: comparison, `cmp_to_key` | 1 |
 | adapter: `methodcaller` | 0 |
 | adapter: library wrapper object | 0 |
 | adapter: package decorator | 0 |

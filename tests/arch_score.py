@@ -40,6 +40,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import io
+import itertools
 import json
 import os
 import subprocess
@@ -1133,6 +1134,14 @@ def _maybe_num(cfg: "float | None"):
     cfg.x = 1
 
 
+def _fresh(cfg):
+    return cfg.x + 1
+
+
+def _first(_a, cfg):
+    cfg.x = 1
+
+
 def _only(cfg, /):
     cfg.x = 1
 
@@ -1259,6 +1268,7 @@ _REACHES = {
     "call: `__call__` of a bound method": (1, "_Bumper().apply.__call__({H})"),
     "call: `__func__` of a bound method": (1, "_Bumper().apply.__func__(None, {H})"),
     "call: function looked up by a name built at runtime": (0, 'globals()["_bump"]({H})'),
+    "call: method of an object of no known class": (0, "self.hass.bumper.apply({H})"),
     "call: method of a class held as a value": (0, "type(_Bumper()).apply(_Bumper(), {H})"),
     "caller: arguments after the callable": (1, "self.hass.loop.call_later(1, _bump, {H})"),
     "caller: callable object": (1, "await self.hass.async_add_executor_job(_Runs(), {H})"),
@@ -1278,7 +1288,14 @@ _REACHES = {
     "caller: `func=` and `iterable=`, splatted": (1, "pool.starmap(func=_two, iterable=[(1, {H})])"),
     "caller: callable in a `*` splat": (1, "threading.Thread(*(None, _bump, None, ({H},))).start()"),
     "caller: callable in a `**` splat": (1, 'threading.Thread(**{"target": _bump, "args": ({H},)}).start()'),
-    "caller: callable inside an argument": (0, "run_all([(_bump, {H})])"),
+    "caller: callable inside an argument": (1, "run_all([(_bump, {H})])"),
+    "caller: hub before the callable": (1, "json.dumps({H}, default=_bump)"),
+    "caller: method of an object beside the hub": (0, "json.dump({H}, _Bumper())"),
+    "caller: hub in a container before the callable": (1, 'json.dumps({"a": [{H}]}, default=_bump)'),
+    "caller: hub under a keyword of the caller's own": (1, 'urllib.parse.urlencode({"a": 1}, safe={H}, quote_via=_two)'),
+    "caller: hub in what another caller makes": (1, "list(map(_bump, itertools.repeat({H}, 1)))"),
+    "caller: hub a callable beside it returns": (1, "list(map(_bump, map(lambda _: {H}, [1])))"),
+    "caller: hub in what another caller made earlier": (0, "xs = itertools.repeat({H}, 1)\nlist(map(_bump, xs))"),
     "caller: callable given in an earlier call": (0, 'connect("s", _bump)\nsend("s", {H})'),
     "caller: item, `map`": (1, "list(map(_two, [1], [{H}]))"),
     "caller: item, `imap`": (1, "pool.imap(_bump, [{H}])"),
@@ -1296,7 +1313,7 @@ _REACHES = {
     "caller: fold's initial value, `accumulate`":
         (1, "list(itertools.accumulate([1], lambda cfg, n: _bump(cfg), initial={H}))"),
     "caller: `partial`": (1, "list(map(functools.partial(_two, 1), [{H}]))"),
-    "adapter: comparison, `cmp_to_key`": (0, "sorted([1, {H}], key=functools.cmp_to_key(_two))"),
+    "adapter: comparison, `cmp_to_key`": (1, "sorted([1, {H}], key=functools.cmp_to_key(_two))"),
     "adapter: `methodcaller`": (0, 'operator.methodcaller("apply", {H})(_Bumper())'),
     "adapter: library wrapper object": (0, "job = HassJob(_bump)\nself.hass.async_run_hass_job(job, {H})"),
     "adapter: package decorator": (0, "_decorated({H})"),
@@ -1311,26 +1328,8 @@ _REACHES = {
     "protocol: property setter": (0, "_Runs().held = {H}"),
 }
 
-#: The callers the standard library has for a callable, by module -> each public function with a parameter that
-#: takes one: under the table row that plants it, or under why no hub reaches a parameter through it.
-_LIBRARY_CALLERS = {
-    "drawn from the arguments": {
-        "filter", "map", "max", "min", "sorted", "reduce", "partial", "accumulate", "dropwhile", "filterfalse",
-        "groupby", "starmap", "takewhile", "merge", "nlargest", "nsmallest", "bisect", "bisect_left", "bisect_right",
-        "insort", "insort_left", "insort_right", "Thread", "Timer", "to_thread"},
-    "hands back a callable (the adapter rows)": {
-        "cache", "cached_property", "classmethod", "cmp_to_key", "partialmethod", "singledispatch",
-        "singledispatchmethod", "staticmethod"},
-    "calls it with nothing of ours": {
-        "setprofile", "settrace", "setprofile_all_threads", "settrace_all_threads"},
-    "never calls it": {"iscoroutinefunction"},
-}
-
-
 def hub_reaches() -> None:
     """#4678: a hub in a parameter, once per way it gets there; the table a review tests against."""
-    import importlib
-    import inspect
     import re
 
     def sites(prog: str, value: str) -> int:
@@ -1345,18 +1344,6 @@ def hub_reaches() -> None:
                               (ROOT / "tools/audit/archscore/ABOUT.md").read_text(), re.M))
     R.check("ABOUT.md prints the reach table", printed == {way: str(want) for way, (want, _p) in _REACHES.items()},
             f"{sorted(set(printed) ^ set(_REACHES))}")
-    takes = {"function", "func", "key", "predicate", "target", "mycmp", "user_function"}
-    found = set()
-    for mod in ("builtins", "functools", "itertools", "heapq", "bisect", "threading", "asyncio"):
-        m = importlib.import_module(mod)
-        for name in getattr(m, "__all__", None) or [n for n in dir(m) if not n.startswith("_")]:
-            try:
-                found |= {name} if takes & set(inspect.signature(getattr(m, name)).parameters) else set()
-            except (TypeError, ValueError):  # no signature to read on this Python
-                continue
-    unlisted = found - set().union(*_LIBRARY_CALLERS.values())
-    R.check("hub_solve_writes reach table: every library caller of a callable is listed", len(found) > 10 and not unlisted,
-            f"{sorted(unlisted)}")
     drawn = [n for n in ("dropwhile", "filterfalse", "takewhile") if sites(f"list(itertools.{n}(_bump, [{HUB}]))", HUB) != 1]
     drawn += [n for n in ("min", "max", "sorted", "heapq.merge") if sites(f"list({n}([{HUB}], key=_bump))", HUB) != 1]
     drawn += [n for n in ("nlargest", "nsmallest") if sites(f"heapq.{n}(1, [{HUB}], _bump)", HUB) != 1]
@@ -1366,16 +1353,24 @@ def hub_reaches() -> None:
               if sites(f"{n}(_two, (1, {HUB}))", HUB) != 1]
     R.check("hub_solve_writes reach table: each library caller that draws an item hands it on", not drawn, f"{drawn}")
     cases = [
-        ("a key function's default is not the item", "o = object()\nsorted([{H}], key=lambda c, cfg=o: setattr(cfg, 'x', 1))", 0),
-        ("a predicate's default is not the item", "o = object()\nlist(filter(lambda c, cfg=o: setattr(cfg, 'x', 1), [{H}]))", 0),
-        ("map hands each parameter its own iterable", "list(map(_two, [{H}], [object()]))", 0),
-        ("an argument before the callable is not handed to it", "self.hass.loop.run_in_executor({H}, _bump, object())", 0),
-        ("an argument before a callable passed by keyword is not handed to it", "self.hass.run({H}, callback=_bump)", 0),
+        ("a caller may hand a key function's defaulted parameter the item", "o = object()\nsorted([{H}], key=lambda c, cfg=o: setattr(cfg, 'x', 1))", 1),
+        ("a caller may hand a predicate's defaulted parameter the item", "o = object()\nlist(filter(lambda c, cfg=o: setattr(cfg, 'x', 1), [{H}]))", 1),
+        ("a caller may hand any parameter any hub it was given", "list(map(_two, [{H}], [object()]))", 1),
+        ("a caller may hand on an argument before the callable", "self.hass.loop.run_in_executor({H}, _bump, object())", 1),
+        ("a caller may hand on an argument before a callable keyword", "self.hass.run({H}, callback=_bump)", 1),
+        ("a part of a hub handed over is written as the hub's", "self.hass.run(_bump, {H}.x)", 1),
+        ("a copy handed over is not the hub", "import dataclasses\nself.hass.run(_bump, dataclasses.replace({H}, x=1))", 0),
+        ("a shallow copy hands over what it holds", "import copy\nself.hass.run(_bump, copy.copy([{H}]))", 1),
+        ("a package call hands over its value, not its arguments", "self.hass.run(_bump, _fresh({H}))", 0),
+        ("a partial binds in order", "functools.partial(_first, {H}, object())()", 0),
+        ("a callable's result reaches another through a third",
+         "self.hass.run(_bump, lambda c: c.cfg, lambda: _Holder({H}))", 1),
+        ("a callable's own result is given back to it", "self.hass.run(lambda c: _bump(c) if c else {H})", 1),
         ("a callable object calls what it was built with", "_Wrap(_bump)({H})", 1),
         ("a caller reached through a call is read by its method", "self.hass.pool().map_async(_bump, [{H}])", 1),
         ("a fold's initial value may be a package object", "functools.reduce(lambda h, n: h.apply(), [1], _Holder({H}))", 1),
-        ("a hub before the callable in a splat's siblings is not handed to it", "self.hass.run({H}, *(1, _bump))", 0),
-        ("a container before the callable is not spread to it", "self.hass.run([{H}], _bump, 1)", 0),
+        ("a caller may hand on a hub before the callable's splat", "self.hass.run({H}, *(1, _bump))", 1),
+        ("a caller may hand on an item of a container before the callable", "self.hass.run([{H}], _bump, 1)", 1),
         ("a callable in a splat is folded over", "functools.reduce(*(_two, [{H}], None))", 1),
         ("a fold in a splat hands back its result",
          "functools.reduce(*(lambda a, n: _bump(a) if a else self._opt_config, [1, 2], None))", 1),
@@ -1405,21 +1400,26 @@ _PASSED = {"args": "({H})", "args, Starred": "(*({H},))", "keywords": "(cfg={H})
 _KINDS = {"POSITIONAL_ONLY": "cfg, /", "POSITIONAL_OR_KEYWORD": "cfg", "KEYWORD_ONLY": "*, cfg", "VAR_POSITIONAL": "*cfg",
           "VAR_KEYWORD": "**cfg"}
 
-#: The names the standard library gives a parameter that takes a callable, and one that takes what to call it with.
-_TAKES = {"func", "function", "fn", "callable", "callback", "target", "predicate", "action", "initializer"}
-_CONVEYS = {**dict.fromkeys(("args", "argument", "initargs"), "({H},)"), **dict.fromkeys(("kwargs", "kwds"), '{"cfg": {H}}'),
-            **dict.fromkeys(("iterable", "*iterables"), "[{H}]")}
+#: Where the callable stands in a call of outside code, and where the hub does: the two are planted in either order.
+_CALLABLE_AT = {"plain": "{F}", "in a list": "[{F}]", "in a dict": '{"f": {F}}', "in a pair of a list": "[(1, {F})]",
+                "in a call": "y.wrap({F})", "in a splat": "*(1, {F})", "in a lambda": "lambda c: {F}(c)",
+                "in a partial": "functools.partial({F})", "chosen": "({F} if 1 else None)", "keyword": "k1={F}"}
+_HUB_AT = {"plain": "{H}", "in a list": "[{H}]", "in a dict": '{"h": {H}}', "in a pair of a list": "[(1, {H})]", "in a call":
+           "y.wrap({H})", "in a splat": "*(1, {H})", "returned": "lambda: {H}", "in a set": "{1, {H}}",
+           "in a comprehension": "[h for h in ({H},)]", "in an object": "_Holder({H}).cfg", "chosen": "({H} if 1 else None)",
+           "keyword": "k2={H}", "keyword splat": '**{"k3": {H}}', "receiver": ""}
 
 
-def stdlib_callers() -> dict[tuple[str, str], tuple[list[str], str | None, str | None]]:
-    """``(module, function)`` -> its signature, for every public function, method and constructor of the
-    standard library's own source that takes a callable and what to call it with."""
+def outside_signatures() -> tuple[set[str], set[tuple[str, str]]]:
+    """``(names, keyword pairs)`` of every public function, method and class outside the package: of the standard
+    library's source and of its built-in modules. A pair is two neighbours in one signature. No name is chosen."""
+    import importlib
     import sysconfig
 
-    root, found = Path(sysconfig.get_path("stdlib")), {}
+    root = Path(sysconfig.get_path("stdlib"))
+    names, pairs = set(), set()
     for path in sorted(root.rglob("*.py")):
-        parts = path.relative_to(root).parts
-        if {"test", "tests", "idlelib", "site-packages", "dist-packages"} & set(parts):
+        if {"test", "tests", "idlelib", "site-packages", "dist-packages"} & set(path.relative_to(root).parts):
             continue
         try:
             tree = ast.parse(path.read_bytes())
@@ -1427,15 +1427,15 @@ def stdlib_callers() -> dict[tuple[str, str], tuple[list[str], str | None, str |
             continue
         for scope in [tree, *(c for c in tree.body if isinstance(c, ast.ClassDef))]:
             for fn in scope.body:
-                if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name.startswith("_") and fn.name != "__init__":
+                if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     continue
-                a = fn.args
-                names = [p.arg for p in (*a.posonlyargs, *a.args)][scope is not tree:]
-                names += [p.arg for p in a.kwonlyargs]
-                if _TAKES & set(names) and (a.vararg or a.kwarg or set(_CONVEYS) & set(names)):
-                    called = scope.name if fn.name == "__init__" else fn.name
-                    found["/".join(parts), called] = (names, a.vararg and a.vararg.arg, a.kwarg and a.kwarg.arg)
-    return found
+                names.add(fn.name)
+                if not isinstance(fn, ast.ClassDef):
+                    keys = [p.arg for p in (*fn.args.args, *fn.args.kwonlyargs)]
+                    pairs |= set(zip(keys, keys[1:]))
+    for mod in sys.builtin_module_names:
+        names |= {n for n, v in vars(importlib.import_module(mod)).items() if callable(v)}
+    return {n for n in names if not n.startswith("_")}, pairs
 
 
 def hub_ways_in() -> None:
@@ -1484,23 +1484,28 @@ def hub_ways_in() -> None:
                 bound[kind, default, passed] = f"def _i({here}):\n    {body}\n_i{how}"
     judge("parameter kind by argument form Python accepts", bound, least=16)
 
-    callers = {}
-    for (mod, called), (names, var, kw) in stdlib_callers().items():
-        takes = next(n for n in names if n in _TAKES)
-        ways = [(n, _CONVEYS[n]) for n in names if n in _CONVEYS]
-        ways += [("*" + var, _CONVEYS.get("*" + var, "{H}"))] if var else []
-        for name, value in ways:
-            if called.startswith("starmap"):
-                value = "[({H},)]"
-            before = names[:names.index(name)] if name in names else names[:names.index(takes) + 1]
-            if takes in before:
-                given = ["_bump" if n == takes else "None" for n in before] + [value]
-                callers[mod, called, name, "positional"] = f"x.{called}({', '.join(given)})"
-            if name in names:
-                callers[mod, called, name, "keyword"] = f"x.{called}({takes}=_bump, {name}={value})"
-        if kw:
-            callers[mod, called, "**" + kw, "keyword"] = f"x.{called}({takes}=_bump, cfg={{H}})"
-    judge("standard library caller by parameter it takes the arguments in", callers, least=80)
+    placed = {}
+    for (c, fs), (h, hs) in itertools.product(_CALLABLE_AT.items(), _HUB_AT.items()):
+        fs = fs.replace("{F}", "_bump")
+        if not hs:
+            placed[c, h, "receiver"] = f"y.wrap({{H}}).run({fs})"
+            continue
+        for order in ((fs, hs), (hs, fs)):
+            late = sorted(order, key=lambda a: (a.startswith("**"), a.startswith(("k1=", "k2="))))
+            placed[c, h, order[0] == fs] = f"x.run({', '.join(late)})"
+    judge("place of the callable by place of the hub in a call of outside code", placed, least=250)
+
+    names, pairs = outside_signatures()
+    names -= {"partial"}  # it binds in order: ``hub_reaches`` plants it
+    n = max(len(names), len(pairs))  # one call spells a name and a pair, the hub before the callable
+    calls = [f"x.{name}({a}={{H}}, {b}={{F}})" for name, (a, b), _i in
+             zip(itertools.cycle(sorted(names)), itertools.cycle(sorted(pairs)), range(n))]
+    writers = "".join(f"\n\ndef _w{i}(cfg):\n    cfg.x = 1\n" for i in range(len(calls)))
+    planted_ = "\n".join(c.replace("{F}", f"_w{i}") for i, c in enumerate(calls))
+    got = sites(planted_, HUB, writers), sites(planted_, "object()", writers)
+    R.check("hub_solve_writes ways in: every outside name and every pair of its parameters hands a hub on, and no "
+            "plain object", len(names) > 2000 and len(pairs) > 2000 and got == (len(calls), 0),
+            f"{len(names)} names, {len(pairs)} pairs, {len(calls)} calls, read {got}")
 
     asked = {n for t in [*vars(builtins).values(), *(getattr(abc, n) for n in abc.__all__), *vars(types).values()]
              if isinstance(t, type) for n in dir(t) if n.startswith("__") and callable(getattr(t, n, None))}
