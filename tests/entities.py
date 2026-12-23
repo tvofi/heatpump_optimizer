@@ -24068,9 +24068,10 @@ R.check(
 #     for every modelled event (on `merge_group` with `pr=- base=-`, which no
 #     expression can cut from the queue ref), so a past run's kind, PR, base
 #     and `sha=` read back as the prelude derived them;
-#   - one run per concurrency group (rev2, N1), a push to main's included (no
-#     CI-main), but a non-bot `synchronize`'s first attempt (CI-pr-<number>,
-#     #3885 L1, cancelling the PR's older one);
+#   - one run per concurrency group (rev2, N1), except attempt 1 of a push to
+#     main (CI-main, cancel-in-progress false; owner 2026-12-22, revisiting the
+#     2026-11-25 retirement of CI-5) and attempt 1 of a non-bot `synchronize`
+#     (CI-pr-<number>, #3885 L1, cancelling the PR's older one);
 #   - the callers are gate.py's UNITS plus kernel-points, each `uses:` its
 #     own stem (the naming rule), all inside the `# >>> units` block the
 #     coordinator cuts a probe from, each run exactly when the prelude's
@@ -24239,20 +24240,21 @@ def _ci_umbrella_defects(doc: dict, text: str) -> "list[str]":
                 out.append(f"`on:` lists {ev}/{a}, which no model here renders")
     if doc.get("permissions") != {}:
         out.append(f"workflow permissions {doc.get('permissions')!r}")
-    # #3885 L1: a `synchronize` run's first attempt, sent by anyone but github-actions[bot], joins
-    # its pull request's CI-pr-<number> group and cancels the older run there at creation. Every
-    # other run and every re-run keeps its run-id group (N1: a re-run never cancels a pending
-    # run), a push to main's included: no group serialises main push runs (owner 2026-11-25,
-    # retiring CI-5's `CI-main` group); main-cancel.yml cancels the superseded ones. A bot-sent
-    # run never cancels the run doing the other autofix jobs (cancel_superseded.BOT). Rendered per
-    # event, attempt and sender, not matched as text.
+    # #3885 L1 + owner 2026-12-22 (revisiting the 2026-11-25 retirement of CI-5):
+    # - A `synchronize` run's first attempt sent by anyone but github-actions[bot] joins
+    #   CI-pr-<number> and cancels the older run there at creation.
+    # - A push to main's first attempt joins CI-main with cancel-in-progress false so
+    #   pending pushes coalesce onto the newest tip and started runs are never cancelled.
+    # Every other run and every re-run keeps its run-id group (N1). Rendered per event,
+    # attempt and sender, not matched as text.
     cc = doc.get("concurrency") or {}
     for (ev, a), payload in _CI_EVENTS.items():
         for attempt in ("1", "2"):
             for sender in ("hpo-author[bot]", "tvofi", _SELF_ACTOR):
                 ctx = {**_ci_ctx(ev, payload, actor=sender)[0], "github.run_attempt": attempt}
                 pr_group = (ev, a, attempt) == ("pull_request", "synchronize", "1") and sender != _SELF_ACTOR
-                want = "CI-pr-7" if pr_group else "CI-99"
+                main_group = ev == "push" and attempt == "1"
+                want = "CI-main" if main_group else "CI-pr-7" if pr_group else "CI-99"
                 got = _ghx(cc.get("group", ""), ctx)
                 if got != want:
                     out.append(f"concurrency group under {ev}/{a} attempt {attempt} sender {sender} "
@@ -24384,10 +24386,13 @@ _CI_PLANTS = {
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: false", _CI_TEXT, count=1),
     "no PR group": _CI_TEXT.replace(
         "format('CI-pr-{0}', github.event.pull_request.number)", "format('CI-{0}', github.run_id)", 1),
-    "push runs serialised in one main group (CI-5)": _CI_TEXT.replace(
-        "group: ${{ github.event_name == 'pull_request'",
-        "group: ${{ github.event_name == 'push' && github.run_attempt == '1' && 'CI-main'"
-        " || github.event_name == 'pull_request'", 1),
+    "push re-runs in the main group": _CI_TEXT.replace(
+        " && github.run_attempt == '1' && 'CI-main'", " && 'CI-main'", 1),
+    "every push in its own group": _CI_TEXT.replace(
+        " && 'CI-main' ||", " && format('CI-{0}', github.run_id) ||", 1),
+    "the main group cancelling in progress": _CI_TEXT.replace(
+        "cancel-in-progress: ${{ github.event_name == 'pull_request'",
+        "cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request'", 1),
     "a run-id group cancelling in progress": re.sub(
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: true", _CI_TEXT, count=1),
     "gate skippable on merge_group": _CI_TEXT.replace(
@@ -24435,8 +24440,9 @@ _CI_PLANT_MISSED = sorted(k for k, t in _CI_PLANTS.items()
                           if t == _CI_TEXT or not _ci_umbrella_defects(_yaml.safe_load(t) or {}, t))
 R.check(
     "the CI umbrella: DESIGN-P2's triggers with labeled and merge_group, a "
-    "run-name equal to prelude.title, one run per group but a non-bot synchronize's first attempt "
-    "(CI-pr-<number>, cancelling in progress, #3885 L1), a push to main's included (no CI-main), "
+    "run-name equal to prelude.title, one run per group except push attempt 1 "
+    "(CI-main, cancel-in-progress false; owner 2026-12-22, revisiting 2026-11-25 CI-5 retirement) "
+    "and a non-bot synchronize's first attempt (CI-pr-<number>, cancelling in progress, #3885 L1), "
     "every unit called "
     "by its stem exactly when the prelude's workset names it, and a `gate` "
     "no event can skip, judging on the prelude's outputs (U0c)",
@@ -25774,6 +25780,22 @@ R.check(
     "a scoped batch/dispatch must pay the lane MAX like a scoped pull "
     "request (R1 #2131), never the serial SUM a --single loop pays and "
     "never a second, dispatch-only derivation path",
+)
+# Owner 2026-12-22: closures recording must stay Linux-only (never partial
+# Darwin traces) and fail closed if `scoped` ever carries an empty script list.
+def _rerec_guards_ok(step: str) -> bool:
+    return ('[ "$(uname -s)" != "Linux" ]' in step
+            and 'if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then' in step
+            and 'exit 1' in step)
+
+
+R.check(
+    "closures recording refuses non-Linux hosts and empty scoped script lists",
+    len(_rerec_step) == 1
+    and _rerec_guards_ok(_rerec_step[0])
+    and not _rerec_guards_ok(_rerec_step[0].replace('[ "$(uname -s)" != "Linux" ]', 'false', 1))
+    and not _rerec_guards_ok(_rerec_step[0].replace('SCOPE_SCRIPTS//[[:space:]]/', 'UNUSED', 1)),
+    "Re-record the closures must refuse non-Linux recordings and vacuous empty scoped lists",
 )
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
@@ -33787,6 +33809,28 @@ R.check(
         "app_comment.sh"),
     "the predicate must read the step's run line, not the file name anywhere",
 )
+# Owner 2026-12-22: instrument-self-tests runs on schedule, on non-light main
+# pushes, and on PRs / light pushes only when machinery is not 'false' and
+# selftests is not 'none' (prelude emits 'none' unless tools/ or tests/ changed).
+_IST_IF = ((_yaml.safe_load(_DS_GOV) or {}).get("jobs") or {}).get("instrument-self-tests", {}).get("if", "")
+_IST_CASES = (
+    ({"github.event_name": "schedule", "inputs.light": "", "inputs.machinery": "", "inputs.selftests": ""}, True),
+    ({"github.event_name": "push", "inputs.light": "false", "inputs.machinery": "true", "inputs.selftests": "all"}, True),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "false", "inputs.machinery": "false", "inputs.selftests": "step-a"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+)
+_IST_BAD = [(c, _ghx(_IST_IF, c), w) for c, w in _IST_CASES if _ghx(_IST_IF, c) is not w]
+_IST_OLD_BAD = [(c, _ghx("inputs.machinery != 'false'", c), w) for c, w in _IST_CASES
+                if _ghx("inputs.machinery != 'false'", c) is not w]
+R.check(
+    "governance.yml's instrument-self-tests skips on selftests=='none' PRs/light pushes "
+    "and runs on schedule and non-light main pushes (null control: old machinery-only guard fails)",
+    not _IST_BAD and bool(_IST_OLD_BAD),
+    f"mismatches={_IST_BAD} old_mismatches={_IST_OLD_BAD} if={_IST_IF!r}",
+)
 # --- bare array expansion under set -u (R10-FLY-BUS-BASH32, triage P303) -------
 #
 # macOS /bin/bash 3.2 rejects an EMPTY array's `"${a[@]}"` under `set -u`; CI's
@@ -34891,7 +34935,7 @@ _PT_EXEMPT = {
     # field, so what the token can see is the argv's, not the runner's.
     "tools/audit/seat/gh_read_run.py":
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
-        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in its self-test",
 }
 _PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
 
@@ -36245,10 +36289,11 @@ def _cc_pr_event(doc, run_id, sha, *, who="hpo-author[bot]", ev="pull_request"):
 _CC_TWIN_ROUTE = {
                   # The umbrella (U0c): every run in a run-id group (rev2, N1).
                   "ci.yml": "per-run"}
-# No (file, event) pair shares a group across runs: CI-5's push-to-main
-# `CI-main` group is retired (owner 2026-11-25), so every main push run starts
-# at once and main-cancel.yml cancels the superseded ones.
-_CC_COALESCED: "set[tuple[str, str]]" = set()
+# The (file, event) pairs whose first attempts share one group that cancels
+# nothing in progress, so GitHub replaces a pending run with the newest: CI-5's
+# push-to-main coalescing, restored by owner 2026-12-22 (revisiting the
+# 2026-11-25 retirement). A re-run keeps its run-id group (the umbrella check above).
+_CC_COALESCED = {("ci.yml", "push")}
 
 
 def _cc_lists_edited(doc: dict) -> bool:
@@ -36395,8 +36440,8 @@ R.check(
     "a same-SHA twin must survive",
 )
 # #3885: a superseded MAIN push run is cancelled from main-cancel.yml, never from
-# ci.yml: a job of the newer run would need that run to start, and no main push
-# run waits on another (no `CI-main` group since 2026-11-25). The job reads the push's prelude `scope` and hands it
+# ci.yml, whose workflow-level `CI-main` group (restored 2026-12-22) holds a newer
+# pending push until the active one ends. The job reads the push's prelude `scope` and hands it
 # to `cancel_superseded.py main --scope`, which cancels only for `full`, within
 # the three-run bound and while GitHub grants runners (its self-test).
 def _mc_shape(doc: dict) -> bool:
@@ -37291,25 +37336,37 @@ def _mm_defects(text: str) -> "list[str]":
     reads = [r for r in re.findall(r"while read -r ([^;]+); do", runs) if r.split()[0] == "branch"]
     if len(reads) != 2 or any(len(r.split()) != 4 for r in reads):
         out.append(f"pushed.txt readers {reads} do not read four fields")
-    # CI-1: approve first, dispatch after (even past a failed approve), skipping a pushed head whose
-    # CI run was approved; the approve step records only a CI run's approval.
+    # CI-1 + owner 2026-12-22: approve first, then check existing green/active CI runs, then
+    # dispatch (each even past a failed earlier step). Heads already approved, or with a
+    # green/active CI run at the same SHA, are skipped. The approve step records only a CI
+    # run's approval.
     steps = [st for j in jobs.values() for st in j.get("steps") or []]
     names = [str(st.get("name", "")) for st in steps]
     ap = next((i for i, n in enumerate(names) if n.startswith("Approve the runs")), None)
+    ex = next((i for i, n in enumerate(names) if n.startswith("Skip dispatch where")), None)
     dp = next((i for i, n in enumerate(names) if n.startswith("Dispatch the checks")), None)
     if ap is None or dp is None or dp < ap:
         out.append(f"the dispatch step ({dp}) does not follow the approve step ({ap})")
+    elif ex is None or not (ap < ex < dp):
+        out.append(f"the existing-ci step ({ex}) is missing or not between approve ({ap}) and dispatch ({dp})")
+    elif str(steps[ex].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
+        out.append(f"the existing-ci step's if: {steps[ex].get('if')!r}, not !cancelled()")
+    elif "tools/pr/merge_main_bot.py existing-ci" not in str(steps[ex].get("run", "")):
+        out.append("the existing-ci step does not call merge_main_bot.py existing-ci")
     elif str(steps[dp].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
         out.append(f"the dispatch step's if: {steps[dp].get('if')!r}, not !cancelled()")
+    elif 'ci-present.txt' not in str(steps[dp].get("run", "")):
+        out.append("the dispatch step does not skip heads recorded in ci-present.txt")
     elif not re.search(r'approved=\$\(\(approved \+ 1\)\)\n\s*\[ "\$name" != CI \] \|\| '
                        r'echo "\$branch \$sha" >> "\$RUNNER_TEMP/approved\.txt"\n', str(steps[ap].get("run", ""))):
         out.append("the approve step does not record `branch sha` in approved.txt on a CI run's approval")
     return out
 
 
-def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -> "list[str]":
+def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false",
+                   present: "str | None" = None) -> "list[str]":
     """The `--ref` of every `gh workflow run` merge-main's dispatch step makes, its own `run:`
-    executed under bash -e with gh stubbed, over two pushed heads and `approved` (None: no file)."""
+    executed under bash -e with gh stubbed, over two pushed heads, `approved`, and `present`."""
     doc = _yaml.safe_load(text) or {}
     step = next(st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []
                 if str(st.get("name", "")).startswith("Dispatch the checks"))
@@ -37319,6 +37376,8 @@ def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -
         Path(d, "pushed.txt").write_text("fix/a aaa 1 main\nfix/b bbb 2 main\n")
         if approved is not None:
             Path(d, "approved.txt").write_text(approved)
+        if present is not None:
+            Path(d, "ci-present.txt").write_text(present)
         _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=30,
                         env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", GITHUB_STEP_SUMMARY=f"{d}/s",
                                            USED_PAT=used_pat, DRY_RUN="false"))
@@ -37335,24 +37394,32 @@ R.check(
     f"defects: {_MM_DEFECTS}",
 )
 R.check(
-    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve, every one "
-    "when approved.txt is absent, none after a PAT push",
+    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve and that "
+    "have no green/active CI run at the same SHA, every one when approved.txt is absent, none after a PAT push",
     (_mm_dispatched(_MM_TEXT, "fix/a aaa\n"), _mm_dispatched(_MM_TEXT, None), _mm_dispatched(_MM_TEXT, ""),
-     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"))
-    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], []),
-    "an approved head dispatched again is CI-1's duplicate full run; an unapproved one left out runs nothing",
+     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b bbb\n"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b zzz\n"))
+    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], [], ["fix/a"], ["fix/a", "fix/b"]),
+    "an approved or already-green/active head dispatched again is a duplicate CI run; an unapproved one left out runs nothing",
 )
 R.check(
-    "and a dispatch step that ignores approved.txt dispatches the approved head (null control)",
+    "and a dispatch step that ignores approved.txt or ci-present.txt dispatches that head (null control)",
     _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/approved.txt"', "false", 1),
-                   "fix/a aaa\n") == ["fix/a", "fix/b"],
+                   "fix/a aaa\n") == ["fix/a", "fix/b"]
+    and _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt"', "false", 1),
+                       "", present="fix/b bbb\n") == ["fix/a", "fix/b"],
     "the harness cannot tell the skip from its absence",
 )
 _MM_NULL = {
     "dispatch before approve": _MM_TEXT.replace("      - name: Dispatch the checks", "      - name: Late dispatch", 1)
     .replace("      - name: Approve the runs the pushes", "      - name: Dispatch the checks first\n        run: 'true'\n"
              "      - name: Approve the runs the pushes", 1),
-    "dispatch skipped after a failed approve": _MM_TEXT.replace("        if: ${{ !cancelled() }}\n", "", 1),
+    "dispatch skipped after a failed approve": _MM_TEXT.replace(
+        "      - name: Dispatch the checks a token push leaves holding\n        if: ${{ !cancelled() }}\n",
+        "      - name: Dispatch the checks a token push leaves holding\n", 1),
+    "missing existing-ci step": _MM_TEXT.replace("      - name: Skip dispatch where", "      - name: Disabled check", 1),
+    "existing-ci ignores ci-present.txt": _MM_TEXT.replace("ci-present.txt", "ignored-present.txt"),
     "approval recorded for any workflow": _MM_TEXT.replace('[ "$name" != CI ] || echo', 'echo', 1),
     "ref guard": _MM_TEXT.replace("    if: github.ref == 'refs/heads/main'\n", ""),
     "four dispatches": _MM_TEXT.replace(

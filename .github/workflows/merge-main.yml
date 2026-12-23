@@ -175,10 +175,32 @@ jobs:
           done < "$RUNNER_TEMP/pushed.txt"
           echo "$approved held run(s) approved by the Actions-only App" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # Owner 2026-12-22: never dispatch a duplicate ci.yml run when the same
+      # SHA already has a green or active (non-held) CI run. Fail-open on API
+      # errors so a transient failure never leaves a newly pushed head unrun.
+      - name: Skip dispatch where a green or active CI run already exists
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          USED_PAT: ${{ secrets.CLOSURES_PUSH_TOKEN != '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/ci-present.txt"
+          test -s "$RUNNER_TEMP/pushed.txt" || { echo "nothing pushed"; exit 0; }
+          if [ "$DRY_RUN" != "true" ] && [ "$USED_PAT" = "true" ]; then
+            exit 0
+          fi
+          python3 -I tools/pr/merge_main_bot.py existing-ci --repo "$REPO" \
+            --pushed-file "$RUNNER_TEMP/pushed.txt" \
+            --out "$RUNNER_TEMP/ci-present.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # The umbrella for each pushed branch whose `CI` run the step above did
-      # not approve (CI-1): one dispatch naming the PR and its base (U0c's
-      # inputs); its gate judges every unit at that head. !cancelled(): a
-      # failed approve step still dispatches, so no pushed head is left unrun.
+      # not approve (CI-1) and that has no green/active CI run at the same SHA:
+      # one dispatch naming the PR and its base (U0c's inputs); its gate judges
+      # every unit at that head. !cancelled(): a failed approve or check step
+      # still dispatches, so no pushed head is left unrun.
       - name: Dispatch the checks a token push leaves holding
         if: ${{ !cancelled() }}
         env:
@@ -195,6 +217,8 @@ jobs:
           while read -r branch sha pr base; do
             if grep -qxF "$branch $sha" "$RUNNER_TEMP/approved.txt" 2>/dev/null; then
               echo "$branch: its held CI run at $sha was approved; not dispatching" | tee -a "$GITHUB_STEP_SUMMARY"
+            elif grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt" 2>/dev/null; then
+              echo "$branch: a green or active CI run already exists at $sha; not dispatching" | tee -a "$GITHUB_STEP_SUMMARY"
             elif [ "$DRY_RUN" = "true" ]; then
               echo "gh workflow run ci.yml --ref $branch -f pr=$pr -f base=$base" | tee -a "$GITHUB_STEP_SUMMARY"
             else
