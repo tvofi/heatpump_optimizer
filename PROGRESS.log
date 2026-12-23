@@ -19,3 +19,4 @@
 1798042149 HB alive
 1798042755 HB alive
 1798043761 INBOX acked through 2
+1798043768 DONE verdict merge 6d9c9e71 on probe/pre-triage-friction-6d9c9e71; PR 4884 head ab2570b5 checked, CARRY; no nonce signed, per STOP
