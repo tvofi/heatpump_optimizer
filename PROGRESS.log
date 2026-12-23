@@ -1,2 +1,3 @@
 1798066907 INIT r12-ciproxy-4897-168acf8e-c
 1798066922 HB alive
+1798067175 CKPT merged origin/main and selected the scoped gate (34 scripts); splitting into lanes snapshot e9b1de7eac64
