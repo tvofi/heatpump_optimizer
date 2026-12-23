@@ -1,0 +1,17 @@
+SURVIVED control 
+KILLED store_refused_not_booked ['DHW store_step conserves energy across cap refusals and floor injections  [max_err=2.552e+']
+SURVIVED store_draw_overbooked 
+SURVIVED solar_x10 
+KILLED inter_zone_sign ["higher outdoor loss (cold, wind+rain, UA) lowers equilibrium temperature  [bad=[(True, 'no"]
+KILLED inter_zone_onesided ['first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts  [bad=']
+KILLED internal_double_upper ['first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts  [bad=']
+KILLED slab_flux_lost_1z ['flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes  [sav=0.11118 sav%=0.66', 'flat-price 1z unvalved (shoulder): savings ≈ 0 and accounting closes  [sav=0.03569 sav%=0.', 'first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts  [bad=']
+KILLED fuel_no_dt ['energy/power duration consistency across units, HeatEnergyMeter, and fuel_cost  [bad=[] me']
+KILLED elapsed_wall ['utc_elapsed_seconds reads true 7200 s across autumn fold and spring gap  [fold_s=3600.0 ga', "ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST  [bad=[('autumn', "]
+KILLED steps_wall ['72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms  [bad=[', "window_factors matches PeakTracker across autumn fold and spring gap  [bad=[('autumn', [np", "optimizer solves crossing autumn fold and spring gap are finite and gap-free  [bad=[('autu"]
+SURVIVED refill_cop_plain 
+SURVIVED settle_sign 
+SURVIVED start_gap_dropped 
+KILLED baseline_10pct ['flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes  [sav=1.83086 sav%=9.07', 'flat-price 1z unvalved (shoulder): savings ≈ 0 and accounting closes  [sav=0.57898 sav%=9.']
+KILLED drop_deferred_from_savings ['flat-price 1z valved: savings accounting identity closes  [acct_diff=4.68e+00]', 'flat-price 2z unvalved: savings accounting identity closes  [acct_diff=-4.74e+00]']
+KILLED provenance_share ['account_provenance conserves wood energy between pump-origin and fire-origin  [origin=1.0 ']

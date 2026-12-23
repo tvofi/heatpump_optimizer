@@ -1,0 +1,5 @@
+KILLED settle_sign by features.py after 119s: FAIL ending colder than the reference is charged for  [a 2 K colder end state settles at -1.633 SEK]
+KILLED store_draw_overbooked by features.py after 30s: FAIL combi_energy_balance: C * dT equals charge + space flux - draw - loss over a day, to 1e-9 kWh  [gap 7.395e+00 kWh; coldest 10.47 C (the debit's scaled band)]
+KILLED solar_x10 by features.py after 173s: FAIL a flat fee moves no energy INTO either half of the day — the null control  [day 41.25 -> 37.37 kWh, night 13.68 -> 14.73 kWh under a uniform fee]
+KILLED refill_cop_plain by features.py after 241s: FAIL a DHW deficit settles at compute_cop_dhw of its settlement temperature  [settled 0.1894 vs expected 0.2483 SEK]
+KILLED start_gap_dropped by features.py after 468s: FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
