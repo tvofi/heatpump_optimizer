@@ -1,0 +1,2 @@
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since d7de0b05fb22
+rc=0 secs=1

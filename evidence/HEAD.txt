@@ -1,0 +1,3 @@
+reviewed head 2e6ed66cae3ba1454b24a7c5c595410ab3b34b73
+in the probe outputs, `head` is that commit and `prev` is 4ec7b9e1455bfbbe80455de00f20d3bb37c37b67; `fixd` is head plus fix-sketch.diff
+mutant command: python3 -I tools/audit/product_reads.py --self-test

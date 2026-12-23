@@ -1,0 +1,36 @@
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._async_first_refresh_light	calls=1
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._async_update_data	calls=1
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target	calls=2
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._fetch_solar_forecast	calls=1
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._price_series	calls=2
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._solar_location	calls=1
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._weather_series	calls=1
+hold heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator.async_run_optimization	calls=1
+hold heatpump_optimizer.coordinator::_await_off_loop	calls=2
+hold heatpump_optimizer.coordinator::_await_optimize	calls=2
+hold heatpump_optimizer.coordinator::_fail_update_held	calls=1
+hold heatpump_optimizer.coordinator::_note_solve_failure	calls=1
+hold heatpump_optimizer.heat_curve::_send	calls=2
+hold heatpump_optimizer.heat_curve::_write_persistent_target	calls=1
+hold heatpump_optimizer.heat_curve::write_displace	calls=5
+hold heatpump_optimizer.heat_curve::write_persistent	calls=2
+hold heatpump_optimizer.inputs::InputReader._age_gate	calls=1
+hold heatpump_optimizer.log_latch::async_call_held	calls=2
+hold heatpump_optimizer.off_restore::_captured	calls=1
+hold heatpump_optimizer.off_restore::_land	calls=1
+hold heatpump_optimizer.off_restore::_restore_key	calls=2
+hold heatpump_optimizer.pump_arbiter::_space_limit_c	calls=1
+hold heatpump_optimizer.pump_arbiter::_space_target	calls=2
+hold heatpump_optimizer.pv_forecast::read_forecast	calls=1
+hold heatpump_optimizer.store::save_held	calls=2
+write heatpump_optimizer.assistant_flow::async_answer_from_ai_task domain=?	calls=1
+write heatpump_optimizer.circulation::_send domain=homeassistant	calls=1
+write heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency domain=number	calls=1
+write heatpump_optimizer.coordinator::_disinfection_switch domain=?	calls=1
+write heatpump_optimizer.heat_curve::publish_ecl110_topics domain=mqtt	calls=2
+write heatpump_optimizer.inputs::write_setpoint domain=?	calls=1
+write heatpump_optimizer.pump_arbiter::_send_supply domain=?	calls=1
+write heatpump_optimizer.pump_arbiter::_write domain=?	calls=1
+write heatpump_optimizer.pump_mode::write_mode domain=?	calls=1
+SCAN sites=34 call_sites=49 holds=9 self_owned=1
+rc=0 secs=5
