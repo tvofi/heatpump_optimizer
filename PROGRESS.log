@@ -15,3 +15,4 @@
 1798069665 HB gate: stress
 1798069960 HB gate: stress
 1798070076 HB alive
+1798070166 DONE head b847a99ac23173b482815009779a281103141950 body bdede880; main 5edddfc2 merged, 2 hunks by hand (features_inputs, features_model: union), scoped gate 38 scripts rc=0; merges clean with main 0bd38e01; advisory: class_ratchet P1 38 below recorded 39
