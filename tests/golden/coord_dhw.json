@@ -1657,16 +1657,6 @@
         "wood_coil": false
        },
        {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
-       },
-       {
         "emitter": null,
         "id": "upper_zone",
         "kind": "zone",
@@ -2818,16 +2808,6 @@
         "typical": true,
         "variant": "separate",
         "wood_coil": false
-       },
-       {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
        },
        {
         "emitter": null,

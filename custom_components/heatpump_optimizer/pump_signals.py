@@ -330,11 +330,6 @@ class PumpSignals:
         return self.mode.space_heat
 
     @property
-    def dhw(self) -> bool:
-        """Whether hot water may be planned."""
-        return self.mode.dhw
-
-    @property
     def space_blocked(self) -> bool:
         """Whether the plan must not promise space heat.
 
