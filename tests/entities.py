@@ -48603,8 +48603,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "the latch itself, or latched by a guard the static rule cannot read "
     "(an outage counter, a transition notice, a once-per-attempt spacing, "
     "an lru_cache parsing an option once per distinct text)": {
-        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 2,
-        ("coordinator.py", "_weather_fetch_failed"): 1, ("coordinator.py", "_tibber_start_reauth"): 1,
+        ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 1,
+        ("coordinator.py", "_weather_fetch_failed"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
@@ -48672,10 +48672,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
-        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
-        # worker could not run, its cause logged instead of spliced into the
-        # translated refusal; one line per press or service call.
-        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
