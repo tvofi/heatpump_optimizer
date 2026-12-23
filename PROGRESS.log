@@ -14,3 +14,4 @@
 1798007407 HB alive
 1798007881 HB body publishing
 1798008112 HB alive
+1798008602 DONE returned: handoff/r12-seam-actuation-release 1099650a21, body e910ec27d3; both blocks answered, D6-s6-02 closed with #4399; open point: an entity absent before publish starts still reads as landed (approved design)
