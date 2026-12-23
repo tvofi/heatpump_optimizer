@@ -14,3 +14,4 @@
 1798051135 CKPT body corrected; features, entities still running snapshot 6a1ec3052a01
 1798051481 HB alive
 1798051508 CKPT entities green; prepr rerun snapshot df68983b7801
+1798051573 CKPT prepr clean; features rerun in the gate's environment snapshot c60c172dc0d2
