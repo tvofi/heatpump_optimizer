@@ -1,0 +1,102 @@
+RESULT external_station_cad5_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad5_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad5_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad5_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad5_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad5_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad5_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad5_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad5_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad5_dip5_slot15_late25 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad10_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad10_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad10_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad10_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad10_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT external_station_cad10_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad10_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad10_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad10_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT external_station_cad10_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cad30_dip3_slot60_late0 booked=0.004 kWh dip_kwh=1.044
+RESULT external_station_cad30_dip3_slot15_late10 booked=0.004 kWh dip_kwh=1.044
+RESULT external_station_cad30_dip3_slot15_late14 booked=0.004 kWh dip_kwh=1.044
+RESULT external_station_cad30_dip3_slot15_late20 booked=0.004 kWh dip_kwh=1.044
+RESULT external_station_cad30_dip3_slot15_late25 booked=0.004 kWh dip_kwh=1.044
+RESULT external_station_cad30_dip5_slot60_late0 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cad30_dip5_slot15_late10 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cad30_dip5_slot15_late14 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cad30_dip5_slot15_late20 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cad30_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT external_station_cells=30 count
+RESULT external_station_cells_booking_over_5pct_of_dip=0 count
+RESULT external_station_worst_booked_share_of_dip=0.005 1
+RESULT internal_coil_cad5_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad5_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad5_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad5_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad5_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad5_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad5_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad5_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad5_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad5_dip5_slot15_late25 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad10_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad10_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad10_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad10_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad10_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT internal_coil_cad10_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad10_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad10_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad10_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT internal_coil_cad10_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cad30_dip3_slot60_late0 booked=0.004 kWh dip_kwh=1.044
+RESULT internal_coil_cad30_dip3_slot15_late10 booked=0.004 kWh dip_kwh=1.044
+RESULT internal_coil_cad30_dip3_slot15_late14 booked=0.004 kWh dip_kwh=1.044
+RESULT internal_coil_cad30_dip3_slot15_late20 booked=0.004 kWh dip_kwh=1.044
+RESULT internal_coil_cad30_dip3_slot15_late25 booked=0.004 kWh dip_kwh=1.044
+RESULT internal_coil_cad30_dip5_slot60_late0 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cad30_dip5_slot15_late10 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cad30_dip5_slot15_late14 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cad30_dip5_slot15_late20 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cad30_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT internal_coil_cells=30 count
+RESULT internal_coil_cells_booking_over_5pct_of_dip=0 count
+RESULT internal_coil_worst_booked_share_of_dip=0.005 1
+RESULT tank_in_tank_cad5_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad5_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad5_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad5_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad5_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad5_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad5_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad5_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad5_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad5_dip5_slot15_late25 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad10_dip3_slot60_late0 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad10_dip3_slot15_late10 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad10_dip3_slot15_late14 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad10_dip3_slot15_late20 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad10_dip3_slot15_late25 booked=0.005 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad10_dip5_slot60_late0 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad10_dip5_slot15_late10 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad10_dip5_slot15_late14 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad10_dip5_slot15_late20 booked=0.005 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad10_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad30_dip3_slot60_late0 booked=0.004 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad30_dip3_slot15_late10 booked=0.004 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad30_dip3_slot15_late14 booked=0.004 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad30_dip3_slot15_late20 booked=0.004 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad30_dip3_slot15_late25 booked=0.004 kWh dip_kwh=1.044
+RESULT tank_in_tank_cad30_dip5_slot60_late0 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad30_dip5_slot15_late10 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad30_dip5_slot15_late14 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad30_dip5_slot15_late20 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cad30_dip5_slot15_late25 booked=0.004 kWh dip_kwh=1.740
+RESULT tank_in_tank_cells=30 count
+RESULT tank_in_tank_cells_booking_over_5pct_of_dip=0 count
+RESULT tank_in_tank_worst_booked_share_of_dip=0.005 1
+RESULT thread_factor=1.000
+RESULT load1=1.85
+RESULT swapins=0

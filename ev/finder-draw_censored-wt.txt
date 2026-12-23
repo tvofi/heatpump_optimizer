@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<checkout>/dev/audit/rounds/round12/D2/k3/m5est/draw_censored.py", line 101, in <module>
+    main()
+    ~~~~^^
+  File "<checkout>/dev/audit/rounds/round12/D2/k3/m5est/draw_censored.py", line 90, in main
+    top, n, floor, band_max = arm(cfg_min, cen, unc, pre)
+                              ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/dev/audit/rounds/round12/D2/k3/m5est/draw_censored.py", line 70, in arm
+    experiment_s=t, ceiling_frozen=ceiling_frozen(draw, d))
+                                   ~~~~~~~~~~~~~~^^^^^^^^^
+  File "<checkout>/dev/audit/rounds/round12/D2/k3/m5est/draw_censored.py", line 59, in ceiling_frozen
+    learning_freeze.Evidence(at_running_floor=draw_range.at_running_floor(draw, drawn))) is not None
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TypeError: at_running_floor() missing 1 required positional argument: 'cfg_min_kw'

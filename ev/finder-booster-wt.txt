@@ -1,0 +1,7 @@
+# update_interval=0:30:00; cycles=4; switch_ons=3, each 12 min, between cycles
+RESULT switch_ons=3
+RESULT rescues_booked=0
+RESULT spanning_rescues=1
+RESULT thread_factor=1.001
+RESULT load1=2.89
+RESULT swapins=0

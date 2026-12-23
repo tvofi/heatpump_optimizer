@@ -1,0 +1,132 @@
+# no_valve|external_station: resolved=['no_valve buf=35L dhwC=0.232', 'no_valve buf=35L dhwC=0.580']
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.761K storeC=0.232 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=2.5 rise=0.761K storeC=0.232 combi=False leak=+0.0250K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.305K storeC=0.580 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=10 draw=1.0 heat=None rise=0.609K storeC=0.580 combi=False leak=+0.0578K frac=1.000
+RESULT leak_A_no_valve_external_station=0.000e+00 K
+RESULT leak_B_no_valve_external_station=0.000e+00 K
+RESULT leak_C_no_valve_external_station=0.000e+00 K
+RESULT leak_null_no_valve_external_station=0.000e+00 K
+RESULT sensitivity_no_valve_external_station=1.5592 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_no_valve_external_station=0.0866 K points=10/64 max_frac=1.000; space_dropped_on_detect=-1.2994 K points=38
+# no_valve|internal_coil: resolved=['no_valve buf=35L dhwC=0.232', 'no_valve buf=35L dhwC=0.580']
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.761K storeC=0.232 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=2.5 rise=0.761K storeC=0.232 combi=False leak=+0.0250K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.305K storeC=0.580 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=10 draw=1.0 heat=None rise=0.609K storeC=0.580 combi=False leak=+0.0578K frac=1.000
+RESULT leak_A_no_valve_internal_coil=0.000e+00 K
+RESULT leak_B_no_valve_internal_coil=0.000e+00 K
+RESULT leak_C_no_valve_internal_coil=0.000e+00 K
+RESULT leak_null_no_valve_internal_coil=0.000e+00 K
+RESULT sensitivity_no_valve_internal_coil=1.5592 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_no_valve_internal_coil=0.0866 K points=10/64 max_frac=1.000; space_dropped_on_detect=-1.2994 K points=38
+# no_valve|tank_in_tank: resolved=['no_valve buf=35L dhwC=0.232', 'no_valve buf=35L dhwC=0.580']
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.761K storeC=0.232 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=2.5 rise=0.761K storeC=0.232 combi=False leak=+0.0250K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.305K storeC=0.580 combi=False leak=+0.0289K frac=1.000
+#   D-leak L=30 m=10 draw=1.0 heat=None rise=0.609K storeC=0.580 combi=False leak=+0.0578K frac=1.000
+RESULT leak_A_no_valve_tank_in_tank=0.000e+00 K
+RESULT leak_B_no_valve_tank_in_tank=0.000e+00 K
+RESULT leak_C_no_valve_tank_in_tank=0.000e+00 K
+RESULT leak_null_no_valve_tank_in_tank=0.000e+00 K
+RESULT sensitivity_no_valve_tank_in_tank=1.5592 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_no_valve_tank_in_tank=0.0866 K points=10/64 max_frac=1.000; space_dropped_on_detect=-1.2994 K points=38
+# single_tank_valve|external_station: resolved=['single_tank_valve+combi buf=1500L dhwC=1.740', 'single_tank_valve+combi buf=150L dhwC=0.174', 'single_tank_valve+combi buf=750L dhwC=0.870']
+RESULT leak_A_single_tank_valve_external_station=0.000e+00 K
+RESULT leak_B_single_tank_valve_external_station=0.000e+00 K
+RESULT leak_C_single_tank_valve_external_station=0.000e+00 K
+RESULT leak_null_single_tank_valve_external_station=0.000e+00 K
+RESULT sensitivity_single_tank_valve_external_station=0.2592 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_single_tank_valve_external_station=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=-0.2592 K points=12
+# single_tank_valve|internal_coil: resolved=['single_tank_valve+combi buf=1500L dhwC=1.775', 'single_tank_valve+combi buf=150L dhwC=0.209', 'single_tank_valve+combi buf=750L dhwC=0.905']
+RESULT leak_A_single_tank_valve_internal_coil=0.000e+00 K
+RESULT leak_B_single_tank_valve_internal_coil=0.000e+00 K
+RESULT leak_C_single_tank_valve_internal_coil=0.000e+00 K
+RESULT leak_null_single_tank_valve_internal_coil=0.000e+00 K
+RESULT sensitivity_single_tank_valve_internal_coil=0.1969 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_single_tank_valve_internal_coil=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=-0.1969 K points=12
+# single_tank_valve|tank_in_tank: resolved=['single_tank_valve+combi buf=1500L dhwC=1.914', 'single_tank_valve+combi buf=150L dhwC=0.348', 'single_tank_valve+combi buf=750L dhwC=1.044']
+RESULT leak_A_single_tank_valve_tank_in_tank=0.000e+00 K
+RESULT leak_B_single_tank_valve_tank_in_tank=0.000e+00 K
+RESULT leak_C_single_tank_valve_tank_in_tank=0.000e+00 K
+RESULT leak_null_single_tank_valve_tank_in_tank=0.000e+00 K
+RESULT sensitivity_single_tank_valve_tank_in_tank=0.0000 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_single_tank_valve_tank_in_tank=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=0.0000 K points=0
+# slab_shunt|external_station: resolved=['single_tank_valve+combi buf=1500L dhwC=1.740', 'single_tank_valve+combi buf=150L dhwC=0.174', 'single_tank_valve+combi buf=750L dhwC=0.870']
+RESULT leak_A_slab_shunt_external_station=0.000e+00 K
+RESULT leak_B_slab_shunt_external_station=0.000e+00 K
+RESULT leak_C_slab_shunt_external_station=0.000e+00 K
+RESULT leak_null_slab_shunt_external_station=0.000e+00 K
+RESULT sensitivity_slab_shunt_external_station=0.2592 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_slab_shunt_external_station=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=-0.2592 K points=12
+# slab_shunt|internal_coil: resolved=['single_tank_valve+combi buf=1500L dhwC=1.775', 'single_tank_valve+combi buf=150L dhwC=0.209', 'single_tank_valve+combi buf=750L dhwC=0.905']
+RESULT leak_A_slab_shunt_internal_coil=0.000e+00 K
+RESULT leak_B_slab_shunt_internal_coil=0.000e+00 K
+RESULT leak_C_slab_shunt_internal_coil=0.000e+00 K
+RESULT leak_null_slab_shunt_internal_coil=0.000e+00 K
+RESULT sensitivity_slab_shunt_internal_coil=0.1969 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_slab_shunt_internal_coil=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=-0.1969 K points=12
+# slab_shunt|tank_in_tank: resolved=['single_tank_valve+combi buf=1500L dhwC=1.914', 'single_tank_valve+combi buf=150L dhwC=0.348', 'single_tank_valve+combi buf=750L dhwC=1.044']
+RESULT leak_A_slab_shunt_tank_in_tank=0.000e+00 K
+RESULT leak_B_slab_shunt_tank_in_tank=0.000e+00 K
+RESULT leak_C_slab_shunt_tank_in_tank=0.000e+00 K
+RESULT leak_null_slab_shunt_tank_in_tank=0.000e+00 K
+RESULT sensitivity_slab_shunt_tank_in_tank=0.0000 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_slab_shunt_tank_in_tank=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=0.0000 K points=0
+# two_tank_4way|external_station: resolved=['two_tank_4way+combi buf=1500L dhwC=1.740', 'two_tank_4way+combi buf=150L dhwC=0.174', 'two_tank_4way+combi buf=750L dhwC=0.870']
+RESULT leak_A_two_tank_4way_external_station=0.000e+00 K
+RESULT leak_B_two_tank_4way_external_station=0.000e+00 K
+RESULT leak_C_two_tank_4way_external_station=0.000e+00 K
+RESULT leak_null_two_tank_4way_external_station=0.000e+00 K
+RESULT sensitivity_two_tank_4way_external_station=0.0000 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_two_tank_4way_external_station=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=0.0000 K points=0
+# two_tank_4way|internal_coil: resolved=['two_tank_4way+combi buf=1500L dhwC=1.775', 'two_tank_4way+combi buf=150L dhwC=0.209', 'two_tank_4way+combi buf=750L dhwC=0.905']
+RESULT leak_A_two_tank_4way_internal_coil=0.000e+00 K
+RESULT leak_B_two_tank_4way_internal_coil=0.000e+00 K
+RESULT leak_C_two_tank_4way_internal_coil=0.000e+00 K
+RESULT leak_null_two_tank_4way_internal_coil=0.000e+00 K
+RESULT sensitivity_two_tank_4way_internal_coil=0.0000 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_two_tank_4way_internal_coil=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=0.0000 K points=0
+# two_tank_4way|tank_in_tank: resolved=['two_tank_4way+combi buf=1500L dhwC=1.914', 'two_tank_4way+combi buf=150L dhwC=0.348', 'two_tank_4way+combi buf=750L dhwC=1.044']
+RESULT leak_A_two_tank_4way_tank_in_tank=0.000e+00 K
+RESULT leak_B_two_tank_4way_tank_in_tank=0.000e+00 K
+RESULT leak_C_two_tank_4way_tank_in_tank=0.000e+00 K
+RESULT leak_null_two_tank_4way_tank_in_tank=0.000e+00 K
+RESULT sensitivity_two_tank_4way_tank_in_tank=0.0000 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_two_tank_4way_tank_in_tank=0.0000 K points=0/96 max_frac=0.000; space_dropped_on_detect=0.0000 K points=0
+# valve_upper_direct_slab|external_station: resolved=['valve_upper_direct_slab+combi buf=1500L dhwC=1.740', 'valve_upper_direct_slab+combi buf=150L dhwC=0.174', 'valve_upper_direct_slab+combi buf=750L dhwC=0.870']
+#   D-leak L=90 m=15 draw=1.0 heat=None rise=0.609K storeC=0.870 combi=True leak=+0.0406K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=2.5 rise=0.609K storeC=0.870 combi=True leak=+0.0410K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=None rise=0.305K storeC=1.740 combi=True leak=+0.0175K frac=1.000
+#   D-leak L=90 m=30 draw=1.0 heat=None rise=0.609K storeC=1.740 combi=True leak=+0.0350K frac=1.000
+RESULT leak_A_valve_upper_direct_slab_external_station=0.000e+00 K
+RESULT leak_B_valve_upper_direct_slab_external_station=0.000e+00 K
+RESULT leak_C_valve_upper_direct_slab_external_station=0.000e+00 K
+RESULT leak_null_valve_upper_direct_slab_external_station=0.000e+00 K
+RESULT sensitivity_valve_upper_direct_slab_external_station=1.5194 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_valve_upper_direct_slab_external_station=0.0566 K points=8/96 max_frac=1.000; space_dropped_on_detect=-1.2088 K points=40
+# valve_upper_direct_slab|internal_coil: resolved=['valve_upper_direct_slab+combi buf=1500L dhwC=1.775', 'valve_upper_direct_slab+combi buf=150L dhwC=0.209', 'valve_upper_direct_slab+combi buf=750L dhwC=0.905']
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.846K storeC=0.209 combi=True leak=+0.0190K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=2.5 rise=0.846K storeC=0.209 combi=True leak=+0.0185K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=None rise=0.586K storeC=0.905 combi=True leak=+0.0336K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=2.5 rise=0.586K storeC=0.905 combi=True leak=+0.0363K frac=1.000
+RESULT leak_A_valve_upper_direct_slab_internal_coil=0.000e+00 K
+RESULT leak_B_valve_upper_direct_slab_internal_coil=0.000e+00 K
+RESULT leak_C_valve_upper_direct_slab_internal_coil=0.000e+00 K
+RESULT leak_null_valve_upper_direct_slab_internal_coil=0.000e+00 K
+RESULT sensitivity_valve_upper_direct_slab_internal_coil=1.4777 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_valve_upper_direct_slab_internal_coil=0.0363 K points=4/96 max_frac=1.000; space_dropped_on_detect=-1.1820 K points=32
+# valve_upper_direct_slab|tank_in_tank: resolved=['valve_upper_direct_slab+combi buf=1500L dhwC=1.914', 'valve_upper_direct_slab+combi buf=150L dhwC=0.348', 'valve_upper_direct_slab+combi buf=750L dhwC=1.044']
+#   D-leak L=30 m=5 draw=1.0 heat=None rise=0.508K storeC=0.348 combi=True leak=+0.0097K frac=1.000
+#   D-leak L=30 m=5 draw=1.0 heat=2.5 rise=0.508K storeC=0.348 combi=True leak=+0.0105K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=None rise=0.508K storeC=1.044 combi=True leak=+0.0292K frac=1.000
+#   D-leak L=90 m=15 draw=1.0 heat=2.5 rise=0.508K storeC=1.044 combi=True leak=+0.0314K frac=1.000
+RESULT leak_A_valve_upper_direct_slab_tank_in_tank=0.000e+00 K
+RESULT leak_B_valve_upper_direct_slab_tank_in_tank=0.000e+00 K
+RESULT leak_C_valve_upper_direct_slab_tank_in_tank=0.000e+00 K
+RESULT leak_null_valve_upper_direct_slab_tank_in_tank=0.000e+00 K
+RESULT sensitivity_valve_upper_direct_slab_tank_in_tank=1.3293 K (max |slab_all_heat - slab_space_only|)
+RESULT leak_D_pos_valve_upper_direct_slab_tank_in_tank=0.0314 K points=4/96 max_frac=1.000; space_dropped_on_detect=-1.0904 K points=32
+RESULT thread_factor=1.000
+RESULT load1=2.60
+RESULT swapins=0

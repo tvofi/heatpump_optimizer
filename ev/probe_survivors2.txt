@@ -1,0 +1,4 @@
+RESULT pump_signals.py:688 GUARD_OFF base [False, False, True] mutant [False, False, False]
+RESULT pump_signals.py:690 RETURN_DEL differs on [] (started implies booster on)
+RESULT draw_range.py:979 >=N to >N base True mutant False
+RESULT heat_energy.py:381 base False mutant True

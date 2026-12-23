@@ -1,0 +1,12 @@
+thread_factor=1 (pinned)
+Traceback (most recent call last):
+  File "<checkout>/h/probe.py", line 195, in <module>
+    main(sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^
+  File "<checkout>/h/probe.py", line 188, in main
+    orig, new, m = mutant_module(mod, line, kind, null, nth)
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/h/probe.py", line 34, in mutant_module
+    m = muts[nth]
+        ~~~~^^^^^
+IndexError: list index out of range

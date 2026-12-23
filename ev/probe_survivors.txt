@@ -1,0 +1,8 @@
+DHW_COOLING_MAX_SAMPLE_HOURS 6.0
+RESULT dhw_learning.py:124 CMP_BOUND base (False, True) mutant (False, False) DIFFERS
+RESULT dhw_learning.py:125 CMP_BOUND base (False, True) mutant (False, False) DIFFERS
+RESULT dhw_learning.py:168 CMP_BOUND dt_h<=MAX base True mutant False DIFFERS
+RESULT dhw_learning.py:168 CMP_BOUND 0.02< base False mutant True DIFFERS
+RESULT dhw_learning.py:168 CMP_BOUND drop>=0.15 base True mutant False DIFFERS
+RESULT dhw_learning.py:168 CMP_BOUND >0.05 base False mutant True DIFFERS
+RESULT pump_signals.py:644 GUARD_OFF differs on []

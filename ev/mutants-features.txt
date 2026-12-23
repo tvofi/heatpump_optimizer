@@ -1,0 +1,10 @@
+head ad1ea5dc9aa9ef8a6fb6d5d612b25447dd576d97; tests/features.py in git worktrees, wave 1 (an earlier drive in copies without .git was void: an equivalent mutant read as killed; discarded)
+null (unmutated): rc=0 ALL 6488 FEATURE CHECKS PASSED
+SURVIVED custom_components/heatpump_optimizer/draw_range.py:979 CMP_BOUND  > CEILING_OVERDRAWS: rc=0 ALL 6488 PASSED
+killed custom_components/heatpump_optimizer/heat_energy.py:381 CMP_BOUND  >=: rc=1, 1 of 6488 failed ('an unplanned charge is a rise past the band, not at it')
+killed custom_components/heatpump_optimizer/heat_energy.py:629 BOOLOP  or: rc=1, 3 of 6488 failed ('a cycle heated the house alone only by its attribution', two more)
+wave 2, same setup:
+SURVIVED custom_components/heatpump_optimizer/pump_signals.py:688 GUARD_OFF: rc=0 ALL 6488 PASSED
+SURVIVED custom_components/heatpump_optimizer/pump_signals.py:690 RETURN_DEL: rc=0 ALL 6488 PASSED
+killed custom_components/heatpump_optimizer/heat_energy.py:629 CMP_BOUND a.dhw <: rc=1, 3 of 6488 failed
+killed custom_components/heatpump_optimizer/heat_energy.py:629 CMP_BOUND <= a.space: rc=1, 1 of 6488 failed

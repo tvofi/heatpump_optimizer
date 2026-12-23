@@ -1,0 +1,19 @@
+  no_charge: cop refusal at the charge span's close = [None]
+no_charge: house_fold_at_charge_span=True span_space_kw=[3.0, 3.0, 3.0] plans=7/7
+RESULT no_charge_absorbed_kw=0.000 kW
+RESULT no_charge_house_scale_step_at_charge_span=+0.0000 ratio
+  seen_mode_noprobe: cop refusal at the charge span's close = ['duty_floor']
+seen_mode_noprobe: house_fold_at_charge_span=True span_space_kw=[3.0, 2.717, 3.0] plans=7/7
+RESULT seen_mode_noprobe_absorbed_kw=-0.283 kW
+RESULT seen_mode_noprobe_house_scale_step_at_charge_span=+0.0000 ratio
+  unseen_mode_noprobe: cop refusal at the charge span's close = [None]
+unseen_mode_noprobe: house_fold_at_charge_span=True span_space_kw=[3.0, 7.0, 3.0] plans=7/7
+RESULT unseen_mode_noprobe_absorbed_kw=4.000 kW
+RESULT unseen_mode_noprobe_house_scale_step_at_charge_span=+0.0000 ratio
+  unseen_mode_probe: cop refusal at the charge span's close = ['span_open']
+unseen_mode_probe: house_fold_at_charge_span=False span_space_kw=[3.0, 7.0, 3.0] plans=7/7
+RESULT unseen_mode_probe_absorbed_kw=0.000 kW
+RESULT unseen_mode_probe_house_scale_step_at_charge_span=+0.0000 ratio
+RESULT thread_factor=1.000
+RESULT load1=3.05
+RESULT swapins=0
