@@ -4214,6 +4214,25 @@ function assertAcceptance(derived) {
       console.log(`\nFIXTURE VACUOUS: the Dependabot contract's control(s) stayed silent: ${silent.join(', ')}`)
       return 1
     }
+    // Clause 4 reads the owed set the full contract reads (owedReds): a red
+    // outside it refuses nothing, a required one or an alert still does, and
+    // an unreadable set owes the red again once the diff touches its input.
+    const REPORTER = 'tests / nightly-status'
+    const ALERT = 'code-scanning alert 7 (py/x)'
+    const redCase = (red, required, paths = bump.paths) => checkPrBody(rel, { ...bump, author: 'dependabot[bot]', red, required, paths })
+      .map((e) => /are red at this Dependabot head \((.*)\); no one/.exec(e.message)?.[1] ?? e.message).join('|')
+    const need = new Set(['tests / fast (3.14)'])
+    const redRows = {
+      'a non-required red': [redCase([REPORTER, 'docs / links'], () => need), ''],
+      'a mix': [redCase([REPORTER, 'tests / fast (3.14)', ALERT], () => need), `tests / fast (3.14), ${ALERT}`],
+      'an unreadable set': [redCase([REPORTER, 'docs / links'], () => null), 'docs / links'],
+      'an unreadable set, the reporter\'s input touched': [redCase([REPORTER], () => null, ['.github/workflows/nightly.yml']), REPORTER],
+    }
+    const wrong = Object.entries(redRows).filter(([, [got, want]]) => got !== want)
+    if (wrong.length) {
+      console.log(`\nFIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: ${wrong.map(([k, [got, want]]) => `${k} refused "${got}", not "${want}"`).join('; ')}`)
+      return 1
+    }
   }
 
   // The figure-block arm: a body stores no block. Each stored shape draws
@@ -7258,6 +7277,13 @@ function redOwed(name, required) {
   return false
 }
 
+// The reds of `names` that owe an answer, for either contract. `required` is the
+// set or the thunk that reads it, called only when there is a red to judge.
+function owedReds(names, required, touched) {
+  const req = names.length && typeof required === 'function' ? required() : required
+  return names.filter((name) => (req instanceof Set ? redOwed(name, req) : !MAIN_STATE_REPORTERS.has(name) || touched.length > 0))
+}
+
 // The live set, through its owner; { names } or { why }. `--required-file`
 // (one name per line) replaces the read for a caller that already holds it.
 // `root` is the tree whose merge_train.py answers: the checkout (in CI, the
@@ -7749,7 +7775,8 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   // (tools/policy/dependabot_contract.mjs); every other author, the full one.
   if (author != null && DEPENDABOT_AUTHORS.has(author)) {
     notes.push('DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)')
-    return dependencyBumpProblems({ paths, commits, red, manifests: dependabotManifests(dependabotYmlAt(base)) })
+    const owed = owedReds(red, required, reporterInputsTouched(paths, existing))
+    return dependencyBumpProblems({ paths, commits, red: owed, manifests: dependabotManifests(dependabotYmlAt(base)) })
       .map((message) => ({ severity: 'error', check: 'pr-body', where: bodyPath, message }))
   }
   const out = []
@@ -7870,10 +7897,7 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   const redSec = (secs.get('Red checks') ?? '').trim()
   const touched = reporterInputsTouched(paths, existing)
   const silent = red.filter((name) => !redSec.includes(name))
-  const req = silent.length && typeof required === 'function' ? required() : required
-  for (const name of silent) {
-    if (req instanceof Set && !redOwed(name, req)) continue
-    if (!(req instanceof Set) && MAIN_STATE_REPORTERS.has(name) && !touched.length) continue
+  for (const name of owedReds(silent, required, touched)) {
     const why = MAIN_STATE_REPORTERS.has(name)
       ? ` It grades \`main\`, but this diff touches what it reads (${touched.join(', ')}), so the red may be this pull request's own.`
       : ''
