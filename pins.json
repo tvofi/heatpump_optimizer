@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors BOOLOP 980486f4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY and not view.get(CONF_PRICE_ENTITY):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY or not view.get(CONF_PRICE_ENTITY):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=18."
+  },
+  "custom_components/heatpump_optimizer/entry_config.py:_OneOf.__call__ BOOLOP 8e80de60": {
+    "killed_by": "tests/features.py",
+    "old": "        return value if isinstance(value, str) and value in self.allowed else default",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return value if isinstance(value, str) or value in self.allowed else default`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:silent_cap_kw GUARD_OFF d1fe6149": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if fraction is None or fraction >= 1.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready CMP_BOUND dbe3e11c": {
+    "killed_by": "tests/features.py",
+    "old": "        and cfg.wood_price_sek_m3 > 0.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and cfg.wood_price_sek_m3 >= 0.0`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+  }
+}
