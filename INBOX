@@ -1,1 +1,2 @@
 1 1798004689 NOTE Main is now d61fb33c08 (#4835) and #4859 conflicts with it in tests/features_model.py only. Merge origin/main into your branch, keep both sides (main's block first), and prove both check counts add up; then measure at that merged tree.
+2 1798038308 NOTE #4859 is CONFLICTING with main since #4808 merged (96384820e3c22d90f23537ab177ff84b990ac895). Merge the new origin/main, resolve (merge drivers for ledger and claim files), and include the resolution in your handoff. If you already handed off, push a new commit on the same return ref.
