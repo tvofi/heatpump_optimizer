@@ -24,37 +24,45 @@ def _name(f):
 
 
 def _const_map(trees):
-    by_mod, bare = {}, {}
-    ambig = set()
+    m = {}
+    bare = {}
+    conflicts = set()
     for p, t in trees.items():
-        mod = p.stem
+        stem = p.stem
         for n in t.body:
-            if not (isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)):
+            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
+                targets = [tg for tg in n.targets if isinstance(tg, ast.Name)]
+            elif (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+                  and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)):
+                targets = [n.target]
+            else:
                 continue
-            targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+            val = n.value.value
             for tg in targets:
-                if isinstance(tg, ast.Name):
-                    by_mod[(mod, tg.id)] = n.value.value
-                    if tg.id in bare and bare[tg.id] != n.value.value:
-                        ambig.add(tg.id)
-                    else:
-                        bare[tg.id] = n.value.value
-    for k in ambig:
-        bare.pop(k, None)
-    return by_mod, bare
+                m[f"{stem}.{tg.id}"] = val
+                if tg.id in bare and bare[tg.id] != val:
+                    conflicts.add(tg.id)
+                else:
+                    bare[tg.id] = val
+    for k, v in bare.items():
+        if k not in conflicts:
+            m[k] = v
+    return m
 
 
 def _iid(node, consts, mod=None):
-    by_mod, bare = consts
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value
     if isinstance(node, ast.Name):
-        if mod is not None and (mod, node.id) in by_mod:
-            return by_mod[(mod, node.id)]
-        return bare.get(node.id, "$" + node.id)
-    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-        if (node.value.id, node.attr) in by_mod:
-            return by_mod[(node.value.id, node.attr)]
+        return consts.get(f"{mod}.{node.id}", consts.get(node.id, "$" + node.id))  # its own module's first
+    if isinstance(node, ast.Attribute):
+        if isinstance(node.value, ast.Name):
+            qual = f"{node.value.id}.{node.attr}"
+            if qual in consts:
+                return consts[qual]
+        if node.attr in consts:
+            return consts[node.attr]
+        return "?" + ast.unparse(node)
     if isinstance(node, ast.JoinedStr):
         return "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in node.values)
     return "?" + ast.unparse(node)
