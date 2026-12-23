@@ -11,3 +11,4 @@
 1798056937 HB alive
 1798057541 HB alive
 1798058010 CKPT waiting on the last entity run; predecessor handed off snapshot eb385de6c2f2
+1798058246 DONE returned: handoff/r12-fix-4885 c9c44ad65f and handoff/r12-fix-4885-pre f0694383d8, bodies pushed; stale handoff-wip/r12-fix-4885-body could not be deleted
