@@ -2,3 +2,4 @@
 1797985793 HB alive
 1797985933 CKPT merged main, conflict resolved snapshot c7e86ff2704d
 1797985996 CKPT structure paid, suites running snapshot 1babcd5b01e9
+1797986046 CKPT QUESTION: carries D17-s3-01 D12-s2-02 D10-s1-01 D10-s1-02 D10-s1-04 have id-only rows in REGISTER-r12.json; no round-12 finding text found on a named origin ref. Send the ref to have them built here; else they are named unbuilt in the body. Six issues continue. snapshot 2c7637a5f4d5
