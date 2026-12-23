@@ -3,7 +3,7 @@
 
 Metric: ledger rows by verdict; `unverifiable` is a unit no committed harness executed a C1 check of.
 Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/ledger.py <claims.py --out TSV>
-        then python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round12/D5/s7/ledger.tsv --plant tests/features.py
+        then python3 tools/audit/text_ledger.py check --dim D5 --plant dev/audit/rounds/round12/D5/s7/ledger.tsv tests/features.py
 Writes ledger.tsv and not_reached.json beside itself. Baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce.
 """
 import collections, json, re, subprocess, sys
@@ -31,7 +31,7 @@ for u, ln, kind, t in units:
     if u in row: r = ("claim", *row[u])
     elif not bare: r = ("no-claim", "", "", "-", "")
     else:
-        r = ("claim", D + "battery.py", "paths, symbols, cited constants and length checked; statement not executed", "unverifiable", "no executed check of the statement")
+        r = ("claim", D + "battery.py", "paths, symbols and cited constants resolved; statement not executed", "unverifiable", "no executed check of the statement")
         left.append(ln)
     n[r[3] if r[0] == "claim" else "no-claim"] += 1
     lines.append("\t".join([u, str(ln), *(" ".join(str(x).split()) for x in r)]))

@@ -1,0 +1,1159 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D5/s7/REPORT.md",
+ "exposure": "Read by instruction: the roles, D5, D6 step 3 and criteria briefs, dev/audit/README.md, docs/ not at all. Unintended: a whole-tree symbol search at the baseline printed about ten lines from the round 11 D5/s7 report, its triage table and a few other earlier-round files. They showed that a round 11 finding on this file existed, with fragments of its text, including the _feedback_sent name, which battery.py had already flagged from the tree. No earlier report was opened. Comments in the file cite earlier finding ids.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline tests/features.py | awk -F'\\t' '$3==\"document\"'",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "tests/features.py is not a reader document: outline prints 0 document rows. The items on other files, and those spanning a whole earlier scope, are outside this round's one-file cell set (owner ruling 2026-12-19) and were not measured."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline tests/features.py | awk -F'\\t' '$3==\"heading\" || $3==\"link\"'",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "outline prints 0 heading and 0 link rows for tests/features.py."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py outline tests/features.py | awk -F'\\t' '$3==\"document\"{print $1}' | sort -u | xargs -r python3 tools/audit/text_ledger.py units --dim D6",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Step 3 ranges over the units of the documents outline prints; there are none in this cell. The items on other files, and those spanning a whole earlier scope, are outside this round's one-file cell set (owner ruling 2026-12-19) and were not measured."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 tests/features.py",
+   "universe": 4460,
+   "examined": 462,
+   "not_reached": [
+    "tests/features.py:1-776 (29 units)",
+    "tests/features.py:777-1088 (17 units)",
+    "tests/features.py:1089-1544 (15 units)",
+    "tests/features.py:1545-2108 (15 units)",
+    "tests/features.py:2109-2526 (17 units)",
+    "tests/features.py:2527-2837 (14 units)",
+    "tests/features.py:2838-3043 (6 units)",
+    "tests/features.py:3044-3516 (15 units)",
+    "tests/features.py:3517-3793 (18 units)",
+    "tests/features.py:3794-4575 (38 units)",
+    "tests/features.py:4576-4879 (6 units)",
+    "tests/features.py:4880-5373 (4 units)",
+    "tests/features.py:5374-6063 (33 units)",
+    "tests/features.py:6064-6902 (33 units)",
+    "tests/features.py:6903-7577 (27 units)",
+    "tests/features.py:7578-8066 (22 units)",
+    "tests/features.py:8067-8544 (12 units)",
+    "tests/features.py:8545-8758 (4 units)",
+    "tests/features.py:8759-9818 (50 units)",
+    "tests/features.py:9819-10319 (31 units)",
+    "tests/features.py:10320-11020 (26 units)",
+    "tests/features.py:11021-11588 (18 units)",
+    "tests/features.py:11589-12524 (32 units)",
+    "tests/features.py:12525-13294 (25 units)",
+    "tests/features.py:13295-14054 (18 units)",
+    "tests/features.py:14055-14271 (8 units)",
+    "tests/features.py:14330-14655 (10 units)",
+    "tests/features.py:14656-15118 (27 units)",
+    "tests/features.py:15119-16434 (49 units)",
+    "tests/features.py:16435-17748 (39 units)",
+    "tests/features.py:17749-18452 (23 units)",
+    "tests/features.py:18453-19504 (45 units)",
+    "tests/features.py:19505-21321 (66 units)",
+    "tests/features.py:21322-21779 (15 units)",
+    "tests/features.py:21780-24550 (111 units)",
+    "tests/features.py:24551-25189 (38 units)",
+    "tests/features.py:25190-27848 (127 units)",
+    "tests/features.py:27849-28155 (19 units)",
+    "tests/features.py:28156-28855 (28 units)",
+    "tests/features.py:28856-29312 (15 units)",
+    "tests/features.py:29313-29611 (6 units)",
+    "tests/features.py:29612-29801 (9 units)",
+    "tests/features.py:29802-30007 (9 units)",
+    "tests/features.py:30008-30188 (7 units)",
+    "tests/features.py:30189-30487 (7 units)",
+    "tests/features.py:30488-30621 (3 units)",
+    "tests/features.py:30622-30768 (4 units)",
+    "tests/features.py:30769-30996 (10 units)",
+    "tests/features.py:30997-32146 (59 units)",
+    "tests/features.py:32147-33501 (53 units)",
+    "tests/features.py:33502-34001 (28 units)",
+    "tests/features.py:34002-34443 (15 units)",
+    "tests/features.py:34472-34847 (17 units)",
+    "tests/features.py:34848-35028 (7 units)",
+    "tests/features.py:35029-35967 (30 units)",
+    "tests/features.py:35968-36559 (27 units)",
+    "tests/features.py:36560-37370 (37 units)",
+    "tests/features.py:37371-37806 (16 units)",
+    "tests/features.py:37807-37998 (7 units)",
+    "tests/features.py:37999-38174 (9 units)",
+    "tests/features.py:38175-38306 (4 units)",
+    "tests/features.py:38333-38483 (4 units)",
+    "tests/features.py:38484-38686 (2 units)",
+    "tests/features.py:38687-38945 (3 units)",
+    "tests/features.py:38946-39181 (4 units)",
+    "tests/features.py:39182-39510 (15 units)",
+    "tests/features.py:39511-39809 (9 units)",
+    "tests/features.py:39810-40000 (5 units)",
+    "tests/features.py:40001-40147 (3 units)",
+    "tests/features.py:40148-41104 (42 units)",
+    "tests/features.py:41105-41613 (24 units)",
+    "tests/features.py:41614-41879 (8 units)",
+    "tests/features.py:41880-42131 (7 units)",
+    "tests/features.py:42132-42302 (8 units)",
+    "tests/features.py:42303-42597 (11 units)",
+    "tests/features.py:42598-43417 (39 units)",
+    "tests/features.py:43418-44044 (14 units)",
+    "tests/features.py:44188-44395 (8 units)",
+    "tests/features.py:44396-46061 (56 units)",
+    "tests/features.py:46062-46324 (11 units)",
+    "tests/features.py:46325-46559 (11 units)",
+    "tests/features.py:46628-46949 (11 units)",
+    "tests/features.py:46950-47212 (14 units)",
+    "tests/features.py:47213-47547 (18 units)",
+    "tests/features.py:47548-48204 (13 units)",
+    "tests/features.py:48205-50884 (78 units)",
+    "tests/features.py:51025-51201 (8 units)",
+    "tests/features.py:51202-51625 (18 units)",
+    "tests/features.py:51626-54156 (101 units)",
+    "tests/features.py:54157-55633 (59 units)",
+    "tests/features.py:55634-56974 (40 units)",
+    "tests/features.py:56975-58630 (62 units)",
+    "tests/features.py:58631-59174 (16 units)",
+    "tests/features.py:59175-60034 (22 units)",
+    "tests/features.py:60035-60771 (21 units)",
+    "tests/features.py:60772-61241 (14 units)",
+    "tests/features.py:61242-61556 (7 units)",
+    "tests/features.py:61557-62099 (24 units)",
+    "tests/features.py:62100-62708 (32 units)",
+    "tests/features.py:62709-63959 (55 units)",
+    "tests/features.py:63960-64532 (9 units)",
+    "tests/features.py:64533-65644 (37 units)",
+    "tests/features.py:65645-69524 (122 units)",
+    "tests/features.py:69525-69844 (10 units)",
+    "tests/features.py:69845-70377 (22 units)",
+    "tests/features.py:70378-71255 (33 units)",
+    "tests/features.py:71256-78524 (240 units)",
+    "tests/features.py:78525-79276 (32 units)",
+    "tests/features.py:79277-81454 (124 units)",
+    "tests/features.py:81455-84283 (90 units)",
+    "tests/features.py:84284-86040 (80 units)",
+    "tests/features.py:86041-90088 (145 units)",
+    "tests/features.py:90089-90798 (29 units)",
+    "tests/features.py:90799-92133 (71 units)",
+    "tests/features.py:92134-95013 (112 units)",
+    "tests/features.py:95014-99728 (186 units)",
+    "tests/features.py:99729-101048 (52 units)",
+    "tests/features.py:101049-102327 (57 units)",
+    "tests/features.py:102328-104203 (58 units)",
+    "tests/features.py:104204-105279 (42 units)",
+    "tests/features.py:105280-105997 (35 units)",
+    "tests/features.py:105998-106225 (6 units)"
+   ],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "examined"
+    },
+    {
+     "item": "C116",
+     "state": "examined"
+    },
+    {
+     "item": "C117",
+     "state": "examined"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "examined"
+    },
+    {
+     "item": "C120",
+     "state": "examined"
+    },
+    {
+     "item": "C121",
+     "state": "examined"
+    },
+    {
+     "item": "C122",
+     "state": "examined"
+    },
+    {
+     "item": "C123",
+     "state": "examined"
+    },
+    {
+     "item": "C124",
+     "state": "examined"
+    },
+    {
+     "item": "C125",
+     "state": "examined"
+    },
+    {
+     "item": "C126",
+     "state": "examined"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "examined"
+    },
+    {
+     "item": "C129",
+     "state": "examined"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "examined"
+    },
+    {
+     "item": "C132",
+     "state": "examined"
+    },
+    {
+     "item": "C133",
+     "state": "examined"
+    },
+    {
+     "item": "C134",
+     "state": "examined"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "examined"
+    },
+    {
+     "item": "C137",
+     "state": "examined"
+    },
+    {
+     "item": "C138",
+     "state": "examined"
+    },
+    {
+     "item": "C139",
+     "state": "examined"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "examined"
+    },
+    {
+     "item": "C144",
+     "state": "examined"
+    },
+    {
+     "item": "C145",
+     "state": "examined"
+    },
+    {
+     "item": "C146",
+     "state": "examined"
+    },
+    {
+     "item": "C147",
+     "state": "examined"
+    },
+    {
+     "item": "C148",
+     "state": "examined"
+    },
+    {
+     "item": "C149",
+     "state": "examined"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "examined"
+    },
+    {
+     "item": "C152",
+     "state": "examined"
+    },
+    {
+     "item": "C153",
+     "state": "examined"
+    },
+    {
+     "item": "C154",
+     "state": "examined"
+    },
+    {
+     "item": "C155",
+     "state": "examined"
+    },
+    {
+     "item": "C156",
+     "state": "examined"
+    },
+    {
+     "item": "C157",
+     "state": "examined"
+    },
+    {
+     "item": "C158",
+     "state": "examined"
+    },
+    {
+     "item": "C159",
+     "state": "examined"
+    },
+    {
+     "item": "C160",
+     "state": "examined"
+    },
+    {
+     "item": "C161",
+     "state": "examined"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "examined"
+    },
+    {
+     "item": "C166",
+     "state": "examined"
+    },
+    {
+     "item": "C167",
+     "state": "examined"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "examined"
+    },
+    {
+     "item": "C170",
+     "state": "examined"
+    },
+    {
+     "item": "C171",
+     "state": "examined"
+    },
+    {
+     "item": "C172",
+     "state": "examined"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "examined"
+    },
+    {
+     "item": "C175",
+     "state": "examined"
+    },
+    {
+     "item": "C176",
+     "state": "examined"
+    },
+    {
+     "item": "C177",
+     "state": "examined"
+    },
+    {
+     "item": "C178",
+     "state": "examined"
+    },
+    {
+     "item": "C179",
+     "state": "examined"
+    },
+    {
+     "item": "C180",
+     "state": "examined"
+    },
+    {
+     "item": "C181",
+     "state": "examined"
+    },
+    {
+     "item": "C182",
+     "state": "examined"
+    },
+    {
+     "item": "C183",
+     "state": "examined"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "examined"
+    },
+    {
+     "item": "C187",
+     "state": "examined"
+    },
+    {
+     "item": "C188",
+     "state": "examined"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "examined"
+    },
+    {
+     "item": "C191",
+     "state": "examined"
+    },
+    {
+     "item": "C192",
+     "state": "examined"
+    },
+    {
+     "item": "C193",
+     "state": "examined"
+    },
+    {
+     "item": "C194",
+     "state": "examined"
+    },
+    {
+     "item": "C195",
+     "state": "examined"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "dev/audit/rounds/round12/D5/s7/ledger.tsv rows all 4460 units; text_ledger.py check --dim D5 --plant: true=103 false=14 stale=0 unverifiable=3998 unrowed=0 orphan=0 malformed=0 plant_refused=1. examined = a committed harness executed a check of the unit's statement, or the unit is only a rule or lint marker (345). Every unit, reached or not, had C2 (paths, symbols) and C5 (length) executed by battery.py and c5.py. Redispatched units C115, C155, C193 are no longer in the file."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "C1 truth was not executed for 3998 units, listed by line range in not_reached. Their paths, symbols, cited constants and sentence length were checked."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 (restatement) and C4 (history over half) have no executed check. Every unit was read once for both and the candidates are listed in REPORT.md, unmeasured."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Issue numbers cited in comments were not resolved, because this seat does not read GitHub."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s7-01",
+   "scope": "D5-s7",
+   "step": "D5.M4",
+   "title": "tests/features.py: 11 comment units state 16 facts the code contradicts",
+   "severity": "low",
+   "claim": "11 comment units of tests/features.py state 16 facts (constant values, defaults, line citations, symbol names and homes, a path, a signal rank) that differ from what production delivers.",
+   "mechanism": "Values: FREQ_MAX_KW_PER_HZ stated 1.5, code 1.0 (line 70090); default hot-water tank stated 300 L, code 200 L (20405); 1e-6 called two orders under 1.16e-05, it is 11.6 times (64657). Citations: climate.py:281 for async_set_temperature, now at 315 (42587, 43081); thermal_model.py:2716 (17327); five planner methods filed under optimizer.py, now in dhw_planner.py (64657); tools/audit/w5-partition/partition.py, now tools/coverage/partition.py (58616). Names: EULER_STABILITY_MAX_RATIO, now EULER_MONOTONE_MAX_RATIO with bound 1.0 (7490); _feedback_sent, which no module defines (92789). Behaviour: three planner methods said to read max(ua, 1e-6), none does (65425); a power or frequency signal said to outrank the flow meter, production returns the metered 5.22 kW beside both (83954). Three more units need the suite's own fixtures, so claims.py --only measures them and the count above leaves them out: line 56027 states 2.34 % per kW of prior, production gives 27.6 % per kW (3caa3bc222); line 17724 states that at cop_scale 0.6 the plan sits 0.017 K under the floor, it sits 0.091 K above (3964920480); line 11048 puts the slab's settlement ceiling around 28 C, this block's fixture gives 23.1 C (b2b50ac272).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/stale.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s7/stale.py",
+    "value": 16,
+    "unit": "stale facts",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, CPython 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "A count; load does not move it.",
+    "tolerance": "exact",
+    "load1": 0.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.freq_control:FrequencyMap.observe; heatpump_optimizer.flow_meter:read_heat_output_kw; heatpump_optimizer.thermal_model:ThermalParameters",
+   "perturbation": {
+    "change": "stale.py --perturb freq: freq_control.FREQ_MAX_KW_PER_HZ 1.0 -> 1.5 in memory, the value the unit at line 70090 states",
+    "expected_direction": "down",
+    "observed_value": 15
+   },
+   "metric_definition": "Facts parsed from listed comment units whose stated value differs from the value the production symbol delivers when driven",
+   "phenomenon_property": "A comment unit that states a present-tense fact about production (a value, a default, a name, a home, a line, a rank) states the one production delivers (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 tests/features.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/stale.py",
+    "value": 0,
+    "note": "stale_null: three units of the same shapes whose stated value production does deliver."
+   },
+   "reproduction_steps": [
+    "Run stale.py: each STALE line names the unit, what it states and what production delivers.",
+    "Run it with --perturb freq, then --perturb tank: the count falls by one each time."
+   ],
+   "proposed_fix_scope": "Comment-only edits in tests/features.py. Name the symbol without its value or line number where the code beneath already pins it.",
+   "files": [
+    "tests/features.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s7-02",
+   "scope": "D5-s7",
+   "step": "D5.M4",
+   "title": "tests/features.py: 169 comment units hold a sentence over 40 words",
+   "severity": "low",
+   "claim": "169 of the 4460 comment and docstring units of tests/features.py hold a sentence longer than the 40 words D5 criterion C5 allows; the longest is 85 words.",
+   "mechanism": "Clauses are chained with dashes, commas and parentheses. The count is conservative: colons, semicolons, blank comment lines, list markers and trailing comments all end a sentence.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/c5.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s7/c5.py",
+    "value": 169,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, CPython 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "A count; load does not move it.",
+    "tolerance": "exact",
+    "load1": 0.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/features.py",
+   "perturbation": {
+    "change": "c5.py --split: break each sentence at its commas and dashes in memory, the edit a fix makes",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Ledger units of tests/features.py whose longest sentence, by the rule in the c5.py header, exceeds 40 words",
+   "phenomenon_property": "No sentence of a comment or docstring unit is over 40 words (D5 criterion C5).",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/c5.py --tsv OUT",
+   "reproduction_steps": [
+    "Run c5.py --tsv OUT: OUT lists each unit, its line and its longest sentence. c5_units.tsv is that list at the baseline."
+   ],
+   "proposed_fix_scope": "Comment-only: split the listed sentences. No test logic changes.",
+   "files": [
+    "tests/features.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "The other statements read off the live suite namespace are true, the new and re-dispatched units among them.",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/claims.py",
+   "value": "claims=67 true=61 false=6 error=0; every false row is in D5-s7-01. No suite check beside a claim is red"
+  },
+  {
+   "claim": "The suite itself holds on the export apart from one harness gap: the export has no .git, so structure.py records recorded_at as unknown and the #363 check cannot pass.",
+   "command": "PYTHONPATH=tests/hastub python3 tests/features.py",
+   "value": "6487 of 6488 checks ok"
+  },
+  {
+   "claim": "Constants, defaults and limits stated by 45 other comment units equal production.",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/constants.py",
+   "value": "constants=45 constants_false=0; 4 false under --set const.WATER_SPECIFIC_HEAT=0.0012"
+  },
+  {
+   "claim": "Paths and symbols cited in comments resolve, apart from the units in D5-s7-01, names of external or past artefacts, and test-local vocabulary.",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/battery.py",
+   "value": "183 paths and 2631 symbols checked; 10 and 15 units flagged, all read"
+  },
+  {
+   "claim": "Of the six cited constants battery.py flags, five are its own parsing gaps (a timedelta, an alias, a clock time, a reciprocal).",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/battery.py --tsv OUT",
+   "value": "units_C1n=6; one is real, in D5-s7-01"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s7/battery.py",
+  "dev/audit/rounds/round12/D5/s7/stale.py",
+  "dev/audit/rounds/round12/D5/s7/c5.py",
+  "dev/audit/rounds/round12/D5/s7/constants.py",
+  "dev/audit/rounds/round12/D5/s7/claims.py",
+  "dev/audit/rounds/round12/D5/s7/ledger.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D5-s4",
+   "file": "custom_components/heatpump_optimizer/thermal_model.py",
+   "symbol": "ThermalParameters.nameplate_power_floor_kw",
+   "what": "The docstring calls the floor a third of nameplate; the code is 0.3 of it (4.2 kW on 14 kW, where a third is 4.67). Comments in tests/features.py repeat the word beside the right number."
+  }
+ ]
+}

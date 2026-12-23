@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Mechanical battery over every D5 comment unit of tests/features.py.
 
-Metric: units (text_ledger.units_of, dim D5) for which an executed check contradicts C2, C3, C4 or C5.
+Metric: units (text_ledger.units_of, dim D5) for which an executed check contradicts C1 (a cited constant) or C2,
+        plus C3 and C4 candidates to read. Sentence length (C5) is c5.py's.
 Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/battery.py [--root DIR] [--tsv OUT]
-Checks: C2p a cited path is in tree_paths.txt (the baseline's tracked files);
+Checks: C2p a cited path is in tree_paths.txt (the baseline's tracked files
+            whose basename some unit cites);
         C2s a cited call `name()` or backticked/underscored identifier occurs as a code token
             (tokenised, comments removed) somewhere in the tree;
         C1n `NAME (<number>)`, `NAME = <number>` or `NAME of <number>` equals the module constant;
-        C5  no sentence is over 40 words;  C4 more than half the sentences carry a history marker
+        C4 more than half the sentences carry a history marker
         and none a reason marker (candidate);  C3 every word is in the statement below (candidate).
 Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce. Counts only, exact on any machine.
 """
@@ -54,7 +56,7 @@ WHY = re.compile(r"\b(because|so that|so |since|must|never|cannot|would|otherwis
 def main():
     toks, consts = corpus()
     units = text_ledger.units_of(F, (ROOT / F).read_text(), "D5")
-    rows, n = [], dict.fromkeys(("C1n", "C2p", "C2s", "C5", "C3cand", "C4cand"), 0)
+    rows, n = [], dict.fromkeys(("C1n", "C2p", "C2s", "C3cand", "C4cand"), 0)
     checked = dict.fromkeys(("path", "symbol", "number"), 0)
     for uid, line, kind, text in units:
         t = " ".join(re.sub(r"(?m)^\s*#+ ?", "", text).split())
@@ -75,8 +77,6 @@ def main():
                 checked["number"] += 1
                 if not any(isinstance(x, (int, float)) and abs(x - float(v)) < 1e-9 for x in consts[c]): bad.append(f"C1n:{c}={v} code={consts[c]}")
         sents = [s for s in re.split(r"(?<=[.!?;])\s+(?=[A-Z`\"'(])", t) if s]
-        w = max((len(s.split()) for s in sents), default=0)
-        if w > 40: bad.append(f"C5:{w}")
         h = [s for s in sents if HIST.search(s)]
         if sents and len(h) * 2 > len(sents) and not any(WHY.search(s) for s in h): bad.append("C4cand")
         end = line - 1 + text.count("\n") + 1

@@ -3,7 +3,7 @@
 
 Metric: rows of claims.tsv (unit, probe line, expression, expected) whose expression, evaluated in the
         suite's own namespace right after the statement at the probe line, does not give the expected truth.
-Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/claims.py [--set NAME=VALUE] [--out TSV] [--shards N] [--only HASH]
+Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/claims.py [--set NAME=VALUE] [--out TSV] [--shards N] [--only HASH,...]
         About ten minutes: the suite is one namespace, so shards overlap and N > 1 saves little.
         Runs the spans the units sit in plus the spans those need
         (case_select.static_needs, a name-binding closure). --set edits a constant of heatpump_optimizer (module.NAME=value)
@@ -27,7 +27,7 @@ def rows():
     for l in (HERE / "claims.tsv").read_text().splitlines():
         if l and not l.startswith("##"):
             unit, at, expr = l.split("\t")
-            if "--only" not in A or unit.endswith(A[A.index("--only") + 1]):
+            if "--only" not in A or unit.endswith(tuple(A[A.index("--only") + 1].split(","))):
                 out.append((unit, int(at), expr))
     return out
 
@@ -52,6 +52,22 @@ def plan(n):
     shards[0][1].extend(by.get("header", []))
     return shards, line
 
+def _probe_started(hass):
+    """Has a coroutine handed to hass.async_create_task run before the loop is next yielded to?"""
+    import asyncio
+    async def main():
+        ran = []
+        async def job(): ran.append(1)
+        task = hass.async_create_task(job()); now = bool(ran)
+        await task
+        return now
+    return asyncio.run(main())
+
+def _probe_raises(fn):
+    try: fn()
+    except Exception as e: return type(e).__name__
+    return ""
+
 def shard(i, n, dest):
     shards, line = plan(n)
     ids, mine = shards[i]
@@ -63,7 +79,7 @@ def shard(i, n, dest):
         setattr(importlib.import_module("heatpump_optimizer." + mod), attr, eval(val))
     path = os.path.abspath(F)
     m = types.ModuleType("__main__"); m.__file__ = path; m.__builtins__ = builtins
-    sys.modules["__main__"] = m; ns = m.__dict__; sys.argv[:] = [path]
+    sys.modules["__main__"] = m; ns = m.__dict__; ns.update(_probe_started=_probe_started, _probe_raises=_probe_raises); sys.argv[:] = [path]
     flags = case_select._flags(header); checks = []; out = []
     probes = sorted(mine, key=lambda r: r[1])
     def go(stmts):

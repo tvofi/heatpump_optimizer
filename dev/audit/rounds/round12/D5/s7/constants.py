@@ -20,7 +20,7 @@ class Ns(dict):
         try: self[k] = importlib.import_module("heatpump_optimizer." + k)
         except ImportError: raise KeyError(k)
         return self[k]
-ns = Ns(math=math, abs=abs, max=max, min=min, round=round, int=int, len=len)
+ns = Ns(math=math, abs=abs, max=max, min=min, round=round, int=int, len=len, read=lambda p: Path(p).read_text())
 ns["P"] = lambda **k: ns["thermal_model"].ThermalParameters(**k)
 for i, a in enumerate(A):
     if a == "--set":

@@ -43,3 +43,7 @@ tests/features.py#2631fbe819		dhw_learning.DHW_PROFILE_MIN_INTENSITY==0.2 and dh
 tests/features.py#e480e3392c	3 s	const.SIMULATE_MIN_INTERVAL_SECONDS==3.0
 tests/features.py#d7b52eb491	30 min	const.INPUT_MAX_AGE_MINUTES[const.CONF_FLOW_METER_ENTITY]==30
 tests/features.py#8fa346a05a	0.333	sysid.FAST_MODE_SETTLE_TAUS==3.0 and round(sysid.SysIdConfig().settle_hours/sysid.FAST_MODE_SETTLE_TAUS,3)==0.333
+tests/features.py#bc50694196	5 K prior	flow_lift.CHARGE_OFFSET_SPACE_PRIOR_K==5.0
+tests/features.py#6930485c78	55 °C charge limit	P().dhw_max_temp==55 and const.DEFAULT_DHW_LEGIONELLA_TEMP==60 and 58>P().dhw_max_temp
+tests/features.py#46a8a5ce69	Pre-heating before colder weather	'Pre-heating before colder weather' in read('custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js')
+tests/features.py#79382ee21d	2026.9.1 (commit 4551357)	'"tag": "2026.9.1"' in read('tools/devices/gen_device_fixtures.py') and '"commit": "4551357' in read('tools/devices/gen_device_fixtures.py')
