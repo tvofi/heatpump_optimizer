@@ -1,2 +1,3 @@
 1798027914 INIT r12-ciproxy-batch-t3c-b
 1798028041 HB alive
+1798028119 CKPT setup done: tree verified, merge driver installed, import ok, cloud-setup checked; starting part b shard 2/4 snapshot ec0689a2a71a
