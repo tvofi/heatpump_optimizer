@@ -55,7 +55,7 @@ from .const import (
     OPEN_METEO_SATELLITE_URL,
     OPEN_METEO_TIMEOUT_SECONDS,
 )
-from .drift import utc_instant
+from .drift import stored_instant, utc_instant
 from .replay_doc import MAX_COORDINATE_DECIMALS
 
 _LOGGER = logging.getLogger(__name__)
@@ -208,10 +208,8 @@ def _parse_block(
         # ceiling into the solar seam. Dropped like a null.
         if not math.isfinite(value) or value < 0.0 or value > max_value:
             continue
-        try:
-            # timezone=UTC is requested, so the naive ISO stamps are UTC.
-            parsed = datetime.fromisoformat(str(raw_t))
-        except ValueError:
+        parsed = stored_instant(raw_t)
+        if parsed is None:
             continue
         times.append(utc_instant(parsed))
         values.append(value)
