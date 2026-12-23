@@ -10024,7 +10024,7 @@ class _AdvHass(FakeHass):
 
 def _adv_cycle(data, config):
     return asyncio.run(coordinator_module._with_sensor_advisor(
-        FakeCoordinator(data, _config=dict(config), hass=_AdvHass()), dict(data)
+        FakeCoordinator(data, _config=dict(config), hass=_AdvHass(), entry=ENTRY), dict(data)
     ))
 
 
@@ -10073,7 +10073,7 @@ R.check(
 _adv_sv_hass = _AdvHass()
 _adv_sv_hass.config.language = "sv"
 _adv_sv_rows = asyncio.run(coordinator_module._with_sensor_advisor(
-    FakeCoordinator({}, _config=dict(_adv_two_zone), hass=_adv_sv_hass),
+    FakeCoordinator({}, _config=dict(_adv_two_zone), hass=_adv_sv_hass, entry=ENTRY),
     {"heat_pump_power_series": [3.0, 3.0]},
 ))["sensor_advisor"]["candidates"]
 _adv_en_rows = _adv_attr_rows

@@ -4167,13 +4167,16 @@ R.check(
 )
 
 # P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
-# it and the tank reports no floor breach.
+# it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+                            - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
-    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
     _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
-    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1_short > 0.5
+    and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") == round(_cc_p1_short, 3),
     f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
     f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
 )
@@ -8249,6 +8252,80 @@ R.check(
     _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
     f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
 )
+
+R.section("D6-s6-01: which limit a floor breach is put down to")
+
+from heatpump_optimizer import issues as _fb_issues, plan_breach as _fb  # noqa: E402
+
+
+def _fb_run(gaps, kw=(0.0,) * 4, *, tank=None, caps=None, reasons=None, off=None, floor=None, info=None):
+    res = SimpleNamespace(power_schedule=list(kw), dhw_power_schedule=None, predictive_info=dict(info or {}))
+    arr = lambda v: None if v is None else np.array(v)  # noqa: E731
+    _fb.publish_causes(res, arr(gaps), arr(tank), _fb.Limits(arr(caps), reasons, arr(off), 3.0, floor))
+    return res.predictive_info
+
+
+_FB_GAPS = [-1.0, 0.2, 0.9, 0.4]
+_FB_ROWS = {
+    "a cap the plan runs at, by its own reason": (
+        dict(kw=[0, 1, 1, 0], caps=[1.0] * 4, reasons=np.array(["idle_silent_mode"] * 4, dtype=object)), ["idle_silent_mode"]),
+    "a cap with no reasons is the fuse": (dict(kw=[0, 1, 1, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap the plan stays under is not the cause": (dict(kw=[0, 0.5, 0.5, 0], caps=[1.0] * 4), None),
+    "a cap at nameplate holds nothing back": (dict(kw=[0, 3, 3, 0], caps=[3.0] * 4), None),
+    "a cap under what an on/off pump runs at": (dict(caps=[1.0] * 4, floor=1.5), ["idle_fuse"]),
+    "a cap an on/off pump can run under": (dict(caps=[2.0] * 4, floor=1.5), None),
+    "a cap that bound only before the breach": (dict(kw=[1, 0, 0, 0], caps=[1.0, 3, 3, 3]), None),
+    "a cap that bound only after the worst step": (dict(kw=[0, 0, 0, 1], caps=[3.0, 3, 3, 1]), None),
+    "a cap that bound only at the breach's first step": (dict(kw=[0, 1, 0, 0], caps=[3.0, 1, 3, 3]), ["idle_fuse"]),
+    "a cap that bound only at the worst step": (dict(kw=[0, 0, 1, 0], caps=[3.0, 3, 1, 3]), ["idle_fuse"]),
+    "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
+    "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
+    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
+    "a mode block outranks the cap under it": (
+        dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
+}
+for _fb_name, (_fb_kw, _fb_want) in _FB_ROWS.items():
+    _fb_got = _fb_run(_FB_GAPS, **_fb_kw)
+    R.check(f"the cause of a breach: {_fb_name}", _fb_got.get("power_cap_breach_causes") == _fb_want, f"{_fb_got}")
+_fb_none = _fb_run([-1.0, 0.0, -0.2, 0.0], [1] * 4, caps=[1.0] * 4, tank=[-1.0] * 4)
+R.check("null control: a held floor adds nothing under a binding cap", _fb_none == {}, f"{_fb_none}")
+_fb_cold = _fb_run([0.8, 0.9, 0.1, 0.0], [1, 0, 0, 0], caps=[1.0, 3, 3, 3])
+R.check("a room under its floor from the first step is judged from the first step",
+        _fb_cold.get("power_cap_breach_causes") == ["idle_fuse"], f"{_fb_cold}")
+_fb_tank = _fb_run(None, [1] * 4, caps=[1.0] * 4, tank=[-1.0, 0.3, 2.1234, 0.0])
+R.check("a cap that holds the tank under its requirement publishes the hot-water figure and its cause",
+        _fb_tank == {"dhw_floor_breach_c": 2.123, "dhw_floor_breach_causes": ["idle_fuse"]}, f"{_fb_tank}")
+_fb_kept = _fb_run(None, tank=[0.4] * 4, info={"mode_blocked_dhw": True, "dhw_floor_breach_c": 0.4})
+R.check("a figure the solve already published is not written twice", _fb_kept["dhw_floor_breach_c"] == 0.4
+        and _fb_kept["dhw_floor_breach_causes"] == ["pump_mode"], f"{_fb_kept}")
+
+R.check(
+    "a figure that is absent, or no number, is no breach; the hot-water one is not the room's",
+    _fb.read(None, "space") is None and _fb.read({}, "space") is None
+    and _fb.read({"power_cap_breach_c": "2"}, "space") is None and _fb.read({"power_cap_breach_c": 2.0}, "dhw") is None
+    and _fb.read({"power_cap_breach_c": 2.004}, "space") == {"floor_breach_c": 2.0, "floor_breach_causes": []},
+)
+_fb_text = [_fb.notice({"floor_breach_c": c, "floor_breach_causes": w}, "space") for c, w in (
+    (0.5, ["idle_fuse"]), (0.51, ["idle_fuse"]), (0.51, []), (0.51, ["idle_fuse", "quiet_off"]))]
+R.check(
+    "a notice needs more than 0.5 K, names one known limit, and names none for none or several",
+    _fb_text == [None, "plan_below_comfort_floor_idle_fuse", "plan_below_comfort_floor", "plan_below_comfort_floor"]
+    and _fb.notice(None, "dhw") is None, f"{_fb_text}",
+)
+# Every cause the live solve can hand over has a text in the catalogue, or the notice would show a raw key.
+from heatpump_optimizer import payload as _fb_payload  # noqa: E402
+
+_fb_dir = pathlib.Path(_fb.__file__).parent
+_fb_causes = (_fb_payload.REASON_IDLE_FUSE, _fb_payload.REASON_IDLE_SILENT_MODE, _fb_payload.REASON_IDLE_CAPACITY,
+              _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
+_fb_want_keys = {k + s for k in _fb.ISSUES.values() for s in ("", *(f"_{c}" for c in _fb_causes))}
+_fb_bad = {
+    p.name: sorted(_fb_want_keys ^ {k for k in issues if k.startswith("plan_below_")})
+    + [k for k in _fb_want_keys & set(issues) if not all(f in issues[k]["description"] for f in ("{name}", "{shortfall}"))]
+    for p in (_fb_dir / "strings.json", *sorted((_fb_dir / "translations").glob("*.json")))
+    for issues in (json.loads(p.read_text(encoding="utf-8"))["issues"],)}
+R.check("each cause has its notice, with both figures, in strings.json and all six languages",
+        len(_fb_bad) == 7 and not any(_fb_bad.values()), f"{_fb_bad}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

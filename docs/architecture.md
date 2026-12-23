@@ -270,6 +270,8 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
+│                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
 │                         #   actions, the silent cap, the off mask, and
 │                         #   the save-time overlap rules
