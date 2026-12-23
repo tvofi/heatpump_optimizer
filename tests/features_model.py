@@ -6852,6 +6852,11 @@ _cl_got = _cl_m.simulate_trajectory_with_dhw(_cs_st, np.array([1.4]), np.array([
 _cl_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[0], level_kw=4.4).buffer_tank_temperature
 R.check("a combi store's hot-water charge beside space heat is derated at the level of both",
         _cl_got == _cl_want and _cl_flux[0] < _cl_flux[1], repr((_cl_got, _cl_want, _cl_flux)))
+_cl_own = _cl_m.simulate_trajectory_with_dhw(
+    _cs_st, np.array([1.4]), np.array([3.0]), replace(_cl_w, dhw_alone=True), dhw_draw_rates=np.ones(1))[5][1]
+_cl_own_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[1], level_kw=4.4).buffer_tank_temperature
+R.check("a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both",
+        _cl_own == _cl_own_want > _cl_got, repr((_cl_own, _cl_own_want, _cl_got)))
 # The buffer-cap repair replays and cuts at that level too: with hot water
 # beside it a step's space heat is smaller, so the tank refuses less.
 _bc_p = replace(_hm_tm.ThermalParameters.from_config({

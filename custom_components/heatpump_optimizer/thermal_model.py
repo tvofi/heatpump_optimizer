@@ -3201,6 +3201,8 @@ class WeatherSeries:
     #: The hot-water plan's draw beside the space schedule, kW: with it the
     #: compressor's level, which sets the part-load factor (#4656).
     dhw_power_kw: np.ndarray | None = None
+    #: The joint walk derates its hot-water leg at that leg's own draw, as it was planned.
+    dhw_alone: bool = False
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -4685,7 +4687,6 @@ class ThermalModel:
         valve_targets: np.ndarray | None = None,
         coil_wood_read: np.ndarray | None = None,
         end_state: list[ThermalState] | None = None,
-        dhw_alone: bool = False,
     ) -> Tracks:
         """Simulate full trajectory with coordinated space + DHW heating.
 
@@ -4699,7 +4700,6 @@ class ThermalModel:
             end_state: Optional list; the trajectory's final state (every
                 store, the coil's wood debit included) is appended to it,
                 so a settle-up reads the end the published arrays end on.
-            dhw_alone: Derate the hot-water leg at its own draw, as it was planned.
 
         Returns:
             Tuple of (room_temps, slab_temps, upper_temps, lower_temps, dhw_temps,
@@ -4708,7 +4708,7 @@ class ThermalModel:
         """
         # astuple: the arrays by reference, in the record's field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, _, room_kw, _) = astuple(weather)
+         humidity, external_heat_kw, _, _, room_kw, _, dhw_alone) = astuple(weather)
         n_steps = len(space_power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
