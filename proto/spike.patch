@@ -129,7 +129,7 @@ index 0000000000..cfbd56346c
 +    grad[free] = (f - f0) / dx[free]
 +    return grad
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index b53a0f0fa8..e4ab0978d3 100644
+index b53a0f0fa8..864ccee202 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
 @@ -66,6 +66,7 @@ from .batchmath import row_sums
@@ -300,23 +300,23 @@ index b53a0f0fa8..e4ab0978d3 100644
 +        self.batch = law if free is None or not _bounds_supported_by_batch(bounds) else free
 +        self.memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
 +
-+    def run(self, x0: np.ndarray, polish: bool = True) -> Any:
++    def run(self, x0: np.ndarray) -> Any:
 +        bounds, args, maxiter = self.scope
 +        while True:
 +            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-+            if polish:
-+                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
++            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
 +            if self.batch is self.law:
 +                return res
 +            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
 +            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
-+            if seen is not None and seen[0] == self.objective(res.x, *args):
++            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
++            if free == self.objective(res.x, *args):
 +                return res
 +            self.batch, self.memo = self.law, {}
 +
 +
 +def _with_continuation(
-+    opt: HeatPumpOptimizer, first: int, scored: tuple[Any, Any, Any], bounds: list[tuple[float, float]],
++    opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
 +    cands: list[np.ndarray], maxiter: int,
 +) -> list[np.ndarray]:
 +    """Continuation for a two-zone solve's first start (R9-F2.1).
@@ -334,7 +334,7 @@ index b53a0f0fa8..e4ab0978d3 100644
 +        return cands
 +    opt._floor_l1_scale = 0.5
 +    try:
-+        moved = np.asarray(_Descents(*scored, bounds, (), maxiter).run(cands[first], polish=False).x, dtype=float)
++        moved = np.asarray(_lbfgsb_run(*pair, cands[first], bounds, (), maxiter).x, dtype=float)
 +    finally:
 +        opt._floor_l1_scale = 1.0
 +    return cands[:first] + [moved] + cands[first:]
@@ -432,7 +432,7 @@ index b53a0f0fa8..e4ab0978d3 100644
 -
 +        free_batch = partial(descent_batch, held=False)
 +        move_starts = partial(
-+            _with_continuation, self, len(h.extra_starts or ()), (descent, descent_batch, free_batch), bounds)
++            _with_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
          starts = [*(h.extra_starts or ()), *starts]
          try:
              result = _multi_start_minimize(
