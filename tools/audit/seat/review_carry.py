@@ -51,7 +51,8 @@ DEGENERATE CASES, each explicit rather than a guess:
 
 Usage:
     review_carry.py <reviewed-head> <new-head> [--main <ref>] [--verdict-only]
-                    [--repo <dir>]
+                    [--mode <verdict|ciproxy|ciproxy-fail>]
+                    [--receipt-main <40-hex>] [--repo <dir>]
     review_carry.py --self-test
 
 Exit: 0 CARRY, 1 FRESH-REVIEW, 2 cannot decide.
@@ -59,13 +60,19 @@ Exit: 0 CARRY, 1 FRESH-REVIEW, 2 cannot decide.
 The verdict is also the last line, `review_carry: CARRY|FRESH-REVIEW`, so a
 seat can paste the whole output into a brief or a verdict.
 """
+import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 
 CARRY = "CARRY"
 FRESH = "FRESH-REVIEW"
+MODES = ("verdict", "ciproxy", "ciproxy-fail")
+CLAIM_FILES = ("tests/golden/claimed_drift.txt", "tests/golden/card_claimed_drift.txt")
+DELIVERY_ROW_RE = re.compile(r"^record: the delivery row for #[1-9][0-9]*$")
+HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 class Undecidable(Exception):
@@ -145,9 +152,93 @@ def branch_only(repo, reviewed, new, main):
     return count, commits
 
 
-def classify(repo, reviewed, new, main):
+def _closure_plan_at(repo, rev, files):
+    """Run `tests/closure.py select --files ... --json` against <rev>'s closure table
+    and test file roster in a tiny temporary root (no full checkout)."""
+    if not files:
+        return None
+    with tempfile.TemporaryDirectory(prefix="review_carry_closure.") as td:
+        tdir = os.path.join(td, "tests")
+        os.makedirs(tdir, exist_ok=True)
+        for rel in ("tests/closure.py", "tests/closures.json"):
+            code, out, _ = git(repo, "show", "%s:%s" % (rev, rel))
+            if code != 0:
+                return None
+            with open(os.path.join(td, rel), "w", encoding="utf-8") as fh:
+                fh.write(out)
+        code, names, _ = git(repo, "ls-tree", "--name-only", rev, "tests/")
+        if code != 0:
+            return None
+        for entry in names.splitlines():
+            base = os.path.basename(entry.strip())
+            if base.endswith((".py", ".mjs")) and base not in ("closure.py",):
+                open(os.path.join(tdir, base), "a", encoding="utf-8").close()
+        proc = subprocess.run(
+            [sys.executable, "-I", os.path.join(tdir, "closure.py"), "select", "--json", "--files", *files],
+            cwd=td, capture_output=True, text=True,
+        )
+        if proc.returncode != 0:
+            return None
+        try:
+            plan = json.loads(proc.stdout)
+        except ValueError:
+            return None
+        return plan if isinstance(plan, dict) and isinstance(plan.get("run"), list) else None
+
+
+def _three_dot_files(repo, main, head):
+    code, mb, _ = git(repo, "merge-base", main, head)
+    if code != 0 or len(mb.strip()) != 40:
+        return None
+    code, out, _ = git(repo, "diff", "--no-renames", "--name-only", mb.strip(), head)
+    if code != 0:
+        return None
+    return sorted({ln.strip() for ln in out.splitlines() if ln.strip()})
+
+
+def _read_version(repo, rev):
+    code, out, _ = git(repo, "show", "%s:VERSION" % rev)
+    val = out.strip()
+    return val if code == 0 and val else None
+
+
+def _ciproxy_extra(repo, reviewed, new, main, commits, receipt_main):
+    """-> None if ciproxy PASS survives extra preconditions, else FRESH reason."""
+    files_new = _three_dot_files(repo, main, new)
+    files_anc = _three_dot_files(repo, main, reviewed)
+    if files_new is None or files_anc is None:
+        return "ciproxy: could not read three-dot files for extra checks"
+    if any(subj == "ci: re-record closures" for _, subj in commits):
+        files_eval = (
+            [f for f in files_new if f != "tests/closures.json"]
+            if "tests/closures.json" not in files_anc
+            else files_new
+        )
+        p_anc = _closure_plan_at(repo, reviewed, files_eval)
+        p_head = _closure_plan_at(repo, new, files_eval)
+        if p_anc is None or p_head is None:
+            return "ciproxy: could not evaluate closure selection across ci: re-record closures"
+        if p_head.get("mode") == "full" and p_anc.get("mode") != "full":
+            return "ciproxy: MODE: FULL appeared anew after ci: re-record closures"
+        added = sorted(set(p_head["run"]) - set(p_anc["run"]))
+        if added:
+            return "ciproxy: closure scope expanded after ci: re-record closures (%s)" % ", ".join(added[:5])
+    if set(CLAIM_FILES) & (set(files_new) | set(files_anc)):
+        v_src = receipt_main or reviewed
+        v_rec = _read_version(repo, v_src)
+        v_head = _read_version(repo, new)
+        if not v_rec or not v_head or v_rec != v_head:
+            return "ciproxy: PR carries claims and VERSION moved or unreadable (%r vs %r)" % (v_rec, v_head)
+    return None
+
+
+def classify(repo, reviewed, new, main, mode="verdict", receipt_main=None):
     """-> (verdict, reason, count, commits). Raises Undecidable when it cannot
     judge. `main` is a resolved commit id."""
+    if mode not in MODES:
+        raise Undecidable("unknown mode %r (expected one of %s)" % (mode, ", ".join(MODES)))
+    if receipt_main is not None and not HEX40_RE.match(receipt_main):
+        raise Undecidable("--receipt-main must be a 40-hex commit id, got %r" % (receipt_main,))
     if reviewed == new:
         return CARRY, "head did not move", 0, []
     descendant = is_ancestor(repo, reviewed, new)
@@ -170,6 +261,22 @@ def classify(repo, reviewed, new, main):
     why = app_approve_carry(repo, reviewed, new, main)
     if why:
         return FRESH, why, count, commits
+    if mode == "ciproxy-fail":
+        # Carry dr-14: empty range with anc != head returns FRESH-REVIEW.
+        if count == 0:
+            return FRESH, "ciproxy-fail: empty branch-only range for distinct heads", 0, commits
+        for sha, subject in commits:
+            if len(parents_of(repo, sha)) >= 2:
+                return FRESH, "ciproxy-fail: merge commit %s invalidates ancestor FAIL" % sha[:9], count, commits
+            if subject.startswith(("ci:", "claims:")):
+                return FRESH, "ciproxy-fail: %s invalidates ancestor FAIL" % subject, count, commits
+            if not DELIVERY_ROW_RE.match(subject):
+                return FRESH, "ciproxy-fail: non-delivery-row commit %s invalidates ancestor FAIL" % subject, count, commits
+        return CARRY, "ciproxy-fail: delivery-row-only range passed app_approve.sh --carry", count, commits
+    if mode == "ciproxy":
+        extra_why = _ciproxy_extra(repo, reviewed, new, main, commits, receipt_main)
+        if extra_why:
+            return FRESH, extra_why, count, commits
     if count == 0:
         return CARRY, "no branch-only commit", 0, []
     return (CARRY,
@@ -192,6 +299,8 @@ def run(argv):
     args = list(argv)
     main_name = "origin/main"
     verdict_only = False
+    mode = "verdict"
+    receipt_main = None
     repo = None
     positional = []
     while args:
@@ -205,6 +314,14 @@ def run(argv):
             if not args:
                 raise Undecidable("--main needs a ref")
             main_name = args.pop(0)
+        elif a == "--mode":
+            if not args:
+                raise Undecidable("--mode needs a value")
+            mode = args.pop(0)
+        elif a == "--receipt-main":
+            if not args:
+                raise Undecidable("--receipt-main needs a 40-hex commit id")
+            receipt_main = args.pop(0).lower()
         elif a == "--repo":
             if not args:
                 raise Undecidable("--repo needs a directory")
@@ -215,14 +332,15 @@ def run(argv):
             positional.append(a)
     if len(positional) != 2:
         raise Undecidable("usage: review_carry.py <reviewed-head> <new-head> "
-                          "[--main <ref>] [--verdict-only] [--repo <dir>]")
+                          "[--main <ref>] [--verdict-only] [--mode <verdict|ciproxy|ciproxy-fail>] "
+                          "[--receipt-main <40-hex>] [--repo <dir>]")
     repo = repo or os.getcwd()
     if not os.path.isdir(repo):
         raise Undecidable("not a directory: %s" % repo)
     reviewed = resolve_commit(repo, positional[0])
     new = resolve_commit(repo, positional[1])
     main = resolve_commit(repo, main_name)
-    verdict, reason, count, commits = classify(repo, reviewed, new, main)
+    verdict, reason, count, commits = classify(repo, reviewed, new, main, mode=mode, receipt_main=receipt_main)
     if verdict_only:
         print(verdict)
     else:
@@ -316,7 +434,7 @@ def self_test():
        "feat/y")
     feat_merge = _t(seat, "rev-parse", "HEAD").strip()
 
-    def answer(rev, new, main="origin/main", ours=True):
+    def answer(rev, new, main="origin/main", ours=True, mode="verdict", receipt_main=None):
         # app_approve.sh --carry asks origin whether the head is a branch tip
         # of ours (decision 0017): a pull request of ours has its head on one,
         # a fork's (ours=False) only on its pull ref.
@@ -324,7 +442,7 @@ def self_test():
         _t(seat, "push", "-q", "-f", "origin",
            (head if ours else "") + ":refs/heads/carried-head")
         return classify(seat, resolve_commit(seat, rev), head,
-                        resolve_commit(seat, main))
+                        resolve_commit(seat, main), mode=mode, receipt_main=receipt_main)
 
     v, why, n, cs = answer(reviewed, merged)
     check("a merge-only move answers CARRY", v, CARRY)
@@ -544,6 +662,138 @@ def self_test():
         check("an unknown sha cannot decide", "no error", "Undecidable")
     except Undecidable:
         check("an unknown sha cannot decide", "Undecidable", "Undecidable")
+
+    # R12-DESIGN-REVIEW-READINESS: --mode ciproxy and --mode ciproxy-fail (incl. dr-14)
+    def bot_commit(parent, path, text, subject, email="41898282+github-actions[bot]@users.noreply.github.com"):
+        _t(seat, "checkout", "-q", "--detach", parent)
+        full = os.path.join(seat, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        _t(seat, "add", path)
+        who = {"GIT_%s_%s" % (r, k): x for r in ("AUTHOR", "COMMITTER")
+               for k, x in (("NAME", "bot"), ("EMAIL", email))}
+        subprocess.run(["git", "-C", seat, "commit", "-q", "--allow-empty", "-m", subject],
+                       check=True, env={**_GIT_ENV, **who})
+        return _t(seat, "rev-parse", "HEAD").strip()
+
+    # ciproxy-fail: delivery row carries; fix:, ci:, claims:, merge, and empty range (anc != head) return FRESH
+    _t(seat, "checkout", "-q", "-b", "fix/cp-fail", reviewed)
+    row_ok = bot_commit(reviewed, "dev/programme/delivery/99.md", "| 99 |\n",
+                        "record: the delivery row for #99", "70032254+tvofi@users.noreply.github.com")
+    claims_drop_base = bot_commit(reviewed, "tests/golden/claimed_drift.txt", "a\nb\n", "fix: claims")
+    claims_drop = bot_commit(claims_drop_base, "tests/golden/claimed_drift.txt", "a\n",
+                             "claims: drop the claims main already carries after the main merge",
+                             "70032254+tvofi@users.noreply.github.com")
+    ci_drop = bot_commit(claims_drop_base, "tests/golden/claimed_drift.txt", "a\n",
+                         "ci: drop inherited claims")
+    check("ciproxy-fail: same head carries", answer(reviewed, reviewed, mode="ciproxy-fail")[0], CARRY)
+    check("ciproxy-fail: delivery row passing app_approve carries", answer(reviewed, row_ok, mode="ciproxy-fail")[0], CARRY)
+    check("ciproxy-fail: fix: commit returns FRESH-REVIEW", answer(reviewed, coded, mode="ciproxy-fail")[0], FRESH)
+    check("ciproxy-fail: claims: drop returns FRESH-REVIEW", answer(claims_drop_base, claims_drop, mode="ciproxy-fail")[0], FRESH)
+    check("ciproxy-fail: ci: drop inherited claims returns FRESH-REVIEW", answer(claims_drop_base, ci_drop, mode="ciproxy-fail")[0], FRESH)
+    check("ciproxy-fail: main merge returns FRESH-REVIEW", answer(reviewed, merged, mode="ciproxy-fail")[0], FRESH)
+    # dr-14: anc != head with empty <anc>..<head> --not <main> range (anc is behind main1 on main's own line)
+    check("dr-14 ciproxy-fail: empty branch-only range with anc != head returns FRESH-REVIEW",
+          answer(base, main1, main=main1, mode="ciproxy-fail")[0], FRESH)
+
+    # ciproxy: closure scope expansion & P844 VERSION mismatch with claims
+    _t(seat, "checkout", "-q", "-b", "main-cp", main1)
+    with open(os.path.join(seat, "VERSION"), "w", encoding="utf-8") as fh:
+        fh.write("1.0.0\n")
+    with open(os.path.join(seat, ".gitattributes"), "w", encoding="utf-8") as fh:
+        fh.write("tests/closures.json merge=ledgermerge\ntests/closures_recorded/** merge=ledgermerge\n"
+                 "tests/golden/claimed_drift.txt merge=claimnotes\n")
+    os.makedirs(os.path.join(seat, "tests", "golden"), exist_ok=True)
+    with open(os.path.join(seat, "tests", "closures.json"), "w", encoding="utf-8") as fh:
+        fh.write('{"closures": {"tests/a.py": ["code.txt"]}}\n')
+    with open(os.path.join(seat, "tests", "closure.py"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "import json, sys\nfrom pathlib import Path\n"
+            "c = json.loads(Path('tests/closures.json').read_text())['closures']\n"
+            "fs = sys.argv[sys.argv.index('--files')+1:]\n"
+            "mode = 'full' if any(f in ('force_full', 'tests/closures.json') for f in fs) or 'FULL' in c else 'scoped'\n"
+            "run = sorted(c) if mode == 'full' else sorted(k for k, v in c.items() if set(v) & set(fs))\n"
+            "print(json.dumps({'mode': mode, 'run': run}))\n"
+        )
+    with open(os.path.join(seat, "tests", "golden", "claimed_drift.txt"), "w", encoding="utf-8") as fh:
+        fh.write("base\n")
+    _t(seat, "add", "VERSION", ".gitattributes", "tests")
+    main_cp = _commit(seat, "main: version and closures")
+    _t(seat, "checkout", "-q", "-b", "fix/cp-pass", main_cp)
+    with open(os.path.join(seat, "code.txt"), "w", encoding="utf-8") as fh:
+        fh.write("x\n")
+    with open(os.path.join(seat, "tests", "golden", "claimed_drift.txt"), "w", encoding="utf-8") as fh:
+        fh.write("base\nbranch\n")
+    _t(seat, "add", "code.txt", "tests/golden/claimed_drift.txt")
+    cp_anc = _commit(seat, "fix: code + claim")
+    cp_same_scope = bot_commit(cp_anc, "tests/closures.json", '{"closures": {"tests/a.py": ["code.txt", "other.txt"]}}\n',
+                               "ci: re-record closures")
+    cp_expand = bot_commit(cp_anc, "tests/closures.json", '{"closures": {"tests/a.py": ["code.txt"], "tests/b.py": ["code.txt"]}}\n',
+                           "ci: re-record closures")
+    cp_new_full = bot_commit(cp_anc, "tests/closures.json", '{"closures": {"tests/a.py": ["code.txt"], "FULL": ["x"]}}\n',
+                             "ci: re-record closures")
+    _t(seat, "checkout", "-q", "-b", "main-cp-v2", main_cp)
+    with open(os.path.join(seat, "VERSION"), "w", encoding="utf-8") as fh:
+        fh.write("1.0.1\n")
+    _t(seat, "add", "VERSION")
+    main_v2 = _commit(seat, "main: bump version")
+    _t(seat, "checkout", "-q", "-b", "fix/cp-v2", cp_anc)
+    _t(seat, "merge", "-q", "--no-ff", "-m", "Merge main-cp-v2", main_v2)
+    cp_v2 = _t(seat, "rev-parse", "HEAD").strip()
+    check("ciproxy: ci: re-record closures with unchanged scope carries",
+          answer(cp_anc, cp_same_scope, main=main_cp, mode="ciproxy")[0], CARRY)
+    check("ciproxy: ci: re-record closures expanding scope returns FRESH-REVIEW",
+          answer(cp_anc, cp_expand, main=main_cp, mode="ciproxy")[0], FRESH)
+    check("ciproxy: ci: re-record closures introducing MODE: FULL returns FRESH-REVIEW",
+          answer(cp_anc, cp_new_full, main=main_cp, mode="ciproxy")[0], FRESH)
+    check("ciproxy: P844 VERSION change with claims returns FRESH-REVIEW",
+          answer(cp_anc, cp_v2, main=main_v2, mode="ciproxy", receipt_main=main_cp)[0], FRESH)
+    check("ciproxy: P844 matching receipt_main VERSION carries",
+          answer(cp_anc, cp_v2, main=main_v2, mode="ciproxy", receipt_main=main_v2)[0], CARRY)
+    # R2 regression: real tests/closure.py + tests/closures.json (no stub)
+    real_tests = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests")
+    real_cl_py = os.path.join(real_tests, "closure.py")
+    real_cl_json = os.path.join(real_tests, "closures.json")
+    if os.path.isfile(real_cl_py) and os.path.isfile(real_cl_json):
+        _t(seat, "checkout", "-q", "-b", "main-real-cl", main1)
+        real_data = json.load(open(real_cl_json, encoding="utf-8"))
+        os.makedirs(os.path.join(seat, "tests"), exist_ok=True)
+        for s_rel in real_data["closures"]:
+            s_path = os.path.join(seat, s_rel)
+            os.makedirs(os.path.dirname(s_path), exist_ok=True)
+            open(s_path, "a", encoding="utf-8").close()
+        with open(os.path.join(seat, "tests", "closure.py"), "w", encoding="utf-8") as fh:
+            fh.write(open(real_cl_py, encoding="utf-8").read())
+        with open(os.path.join(seat, "tests", "closures.json"), "w", encoding="utf-8") as fh:
+            json.dump(real_data, fh, indent=1, sort_keys=True)
+        with open(os.path.join(seat, ".gitattributes"), "w", encoding="utf-8") as fh:
+            fh.write("tests/closures.json merge=ledgermerge\ntests/closures_recorded/** merge=ledgermerge\n")
+        target_f = "tools/audit/seat/head_ready.py"
+        os.makedirs(os.path.join(seat, os.path.dirname(target_f)), exist_ok=True)
+        with open(os.path.join(seat, target_f), "w", encoding="utf-8") as fh:
+            fh.write("# base\n")
+        _t(seat, "add", ".gitattributes", "tests", target_f)
+        main_rcl = _commit(seat, "main: real closures")
+        _t(seat, "checkout", "-q", "-b", "fix/rcl", main_rcl)
+        with open(os.path.join(seat, target_f), "w", encoding="utf-8") as fh:
+            fh.write("# changed\n")
+        _t(seat, "add", target_f)
+        rcl_anc = _commit(seat, "fix: head_ready change")
+        same_data = json.loads(json.dumps(real_data))
+        same_data["closures"]["tests/doc_claims.py"].append("unrelated_non_pr_file.txt")
+        rcl_same = bot_commit(rcl_anc, "tests/closures.json", json.dumps(same_data, indent=1, sort_keys=True),
+                              "ci: re-record closures")
+        exp_data = json.loads(json.dumps(real_data))
+        for k in ("tests/doc_claims.py", "tests/golden.py"):
+            if target_f not in exp_data["closures"][k]:
+                exp_data["closures"][k].append(target_f)
+        rcl_exp = bot_commit(rcl_anc, "tests/closures.json", json.dumps(exp_data, indent=1, sort_keys=True),
+                             "ci: re-record closures")
+        check("ciproxy real tests/closure.py: unchanged scope carries across ci: re-record closures",
+              answer(rcl_anc, rcl_same, main=main_rcl, mode="ciproxy")[0], CARRY)
+        check("ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures",
+              answer(rcl_anc, rcl_exp, main=main_rcl, mode="ciproxy")[0], FRESH)
 
     print("review_carry self-test: %d checks, %d failed" % (checks, failures))
     return 0 if failures == 0 else 1

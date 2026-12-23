@@ -48,10 +48,14 @@ The schedule
     shares that cost where k separate merges pay it k times. The window is the
     wall-time price of that sharing and the summary reports it.
 
-    A patch stamp is cut once `stamp_every` production groups have merged
-    since the last one. A stamp never blocks a dispatch; it pays its own gate
-    run, because `stamp.py` pushes to main. The programme closes with one
-    `round-close` stamp: round N's major, vN.0.0 (decision 0016), assigned by
+    A minor stamp is cut on every production `feature` group (`kind ==
+    "feature"`), absorbing any pending production fixes, and a patch stamp is
+    cut once `stamp_every` production fixes have merged since the last stamp;
+    non-stamp kinds (docs, instruments, finders, records, triage) do not
+    advance the counter. Interim versions are assigned by `stamp.next_version`.
+    A stamp never blocks a dispatch; it pays its own gate run, because
+    `stamp.py` pushes to main. The programme closes with one `round-close`
+    stamp: round N's major, vN.0.0 (decision 0016), assigned by
     `stamp.next_version` -- the rule `stamp.py --round-close N` runs -- from
     the round the roster's path names, so the plan and the stamp cannot
     disagree on it; a roster naming no round refuses, never defaults.
@@ -147,8 +151,29 @@ DEFAULT_CAPS = {
     "slots": 20,             # open pull requests: the owner's cap since 2026-11-07
     "seats": 20,             # fixers working: one per open pull request
     "coordinator_cap": 2,    # open pull requests touching coordinator.py
-    "stamp_every": 3,        # production groups per patch stamp (tvofi 2026-10-26)
+    "stamp_every": 3,        # production fixes per patch stamp (1 feature -> minor; tvofi 2026-12-21)
 }
+#: Kinds that never trigger or advance a release stamp even when their lane
+#: falls in PRODUCTION (for example, comment/doc sweeps or catchup finders).
+NON_STAMP_KINDS = ("doc", "docs", "instrument", "policy", "rca", "tooling",
+                   "finder", "record", "triage")
+
+
+def stamp_role(group: dict, lane_name: str | None = None) -> str | None:
+    """What a merged group does to the release stamp cadence: `'feature'`
+    (triggers a minor stamp), `'fix'` (counts toward the patch cadence), or
+    None (non-production, docs, instrument, finder, record or triage work)."""
+    ln = lane_name if lane_name is not None else roster_lane(group)
+    if ln not in PRODUCTION:
+        return None
+    kind = group.get("kind")
+    if kind == "feature":
+        return "feature"
+    if kind in NON_STAMP_KINDS:
+        return None
+    return "fix"
+
+
 #: Where DEFAULT_CAPS' slots and seats come from, recorded in every plan that
 #: uses them: a plan drawn at a cap nobody chose must say whose cap it is.
 CAPS_PROVENANCE = ("tvofi 2026-11-07 (#201 comment 6707334933, superseding 6544047621): "
@@ -1197,10 +1222,10 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     # Only a DONE group is credit: one still open merges inside this plan and
     # is counted there, so crediting it too would count it twice (carry 9).
     credit = [n for n in dict.fromkeys(since_tag or [])
-              if n in G and lane[n] in PRODUCTION and n in done]
+              if n in G and stamp_role(G[n], lane[n]) == "fix" and n in done]
     carry: list = list(credit)
     stamp_by_group: dict = {}
-    patch = 0
+    cur_version = version
     overflow_base = slots + 100
     exempt: set = set()         # critical-path groups started past the slots cap
     exempt_coord: set = set()   # ... or past the coordinator cap
@@ -1364,23 +1389,31 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             # by merge instant, then name -- a batch's members share the
             # instant, so their order inside it is the name order
             for n in sorted(batch):
-                if lane[n] in PRODUCTION:
+                role = stamp_role(G[n], lane[n])
+                if role == "feature":
+                    carry.append(n)
+                    cur_version = _next_stamp_version(cur_version, "minor")
+                    cut, carry = carry, []
+                    # Stamps are serial: each waits for main's Tests to
+                    # pass and pushes, so the next is cut a stamp_lead
+                    # after it, never at the same instant (#4172).
+                    at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
+                    stamps.append({"version": cur_version, "at": at,
+                                   "carries": cut, "kind": "minor",
+                                   "batch": bid})
+                    for c in cut:
+                        stamp_by_group[c] = cur_version
+                elif role == "fix":
                     carry.append(n)
                     while len(carry) >= every:
-                        patch += 1
-                        v = bump(version, patch)
+                        cur_version = _next_stamp_version(cur_version, "patch")
                         cut, carry = carry[:every], carry[every:]
-                        # Stamps are serial: each waits for main's Tests to
-                        # pass and pushes, so the next is cut a stamp_lead
-                        # after it, never at the same instant -- a batch that
-                        # lands 2*every production groups cuts two stamps an
-                        # hour apart, not two on one minute (#4172).
                         at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
-                        stamps.append({"version": v, "at": at,
+                        stamps.append({"version": cur_version, "at": at,
                                        "carries": cut, "kind": "patch",
                                        "batch": bid})
                         for c in cut:
-                            stamp_by_group[c] = v
+                            stamp_by_group[c] = cur_version
             for n in batch:
                 for c in children[n]:
                     # THE invariant that keeps a started group out of `ready`:
@@ -1481,7 +1514,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                 "wave": None, "start": iso(start, post_start[n]),
                 "finish": iso(start, post_end[n]), "slot": None,
                 "duration_minutes": post_dur[n], "size": G[n].get("size"),
-                "lane": lane[n], "tier": None, "level": None, "live": False,
+                "lane": lane[n], "kind": G[n].get("kind"), "tier": None, "level": None, "live": False,
                 "inherited": False, "started": False,
                 "start_reason": "post-closure: after the round-close stamp",
                 "coordinator": touches_coordinator(G[n]), "batch": None,
@@ -1497,6 +1530,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             groups_out[n] = {
                 "wave": None, "start": None, "finish": None, "slot": None,
                 "duration_minutes": 0, "size": G[n].get("size"), "lane": lane[n],
+                "kind": G[n].get("kind"),
                 "tier": None, "level": None, "live": False, "inherited": False,
                 "coordinator": touches_coordinator(G[n]), "batch": None,
                 "stamp": None, "after": [], "done": True,
@@ -1507,6 +1541,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             groups_out[n] = {
                 "wave": None, "start": None, "finish": None, "slot": None,
                 "duration_minutes": 0, "size": G[n].get("size"), "lane": lane[n],
+                "kind": G[n].get("kind"),
                 # A done group is not dispatched, so it carries no tier.
                 "tier": None,
                 "level": None, "live": False, "inherited": False,
@@ -1525,6 +1560,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             "duration_minutes": dur_min[n],
             "size": G[n].get("size"),
             "lane": lane[n],
+            "kind": G[n].get("kind"),
             "tier": tier[n],
             "level": lvl[n],
             "live": n in live,
@@ -1720,10 +1756,12 @@ def next_round_preview(later: dict, durations: dict, caps: dict,
     return out
 
 
-def bump(version: str, n: int) -> str:
-    """The `n`th interim patch stamp after `version`."""
-    maj, mi, pa = (int(x) for x in version.lstrip("v").split(".")[:3])
-    return f"v{maj}.{mi}.{pa + n}"
+def _next_stamp_version(current: str, part: str) -> str:
+    """Advance `current` by `part` ('patch' or 'minor') via `stamp.next_version`."""
+    nxt, why = stamp.next_version(current.lstrip("v"), part, None, None)
+    if not nxt:
+        raise PlanError(f"stamp version ({part} from {current}): {why}")
+    return f"v{nxt}"
 
 
 def closure_version(version: str, round_n) -> tuple[str | None, str | None]:
@@ -2261,15 +2299,17 @@ def check_plan(plan: dict) -> list:
             bad.append(f"wave {w['wave']} opens at {w['opens']} with {cur} in "
                        f"flight (cap {slots})")
 
-    # 5. stamp cadence: every `every` production merges cuts one patch stamp;
-    #    the last fewer-than-`every` ride the one round-close stamp that closes
-    #    the programme, last, at the version `closure_version` assigns
-    produced = [n for n, g in sorted(
-        ((n, g) for n, g in in_round.items() if g.get("lane") in PRODUCTION),
-        key=lambda x: (mins(x[1]["finish"]), x[0]))]
+    # 5. stamp cadence: every production feature cuts a minor stamp (absorbing
+    #    pending fixes); every `every` production fixes cut one patch stamp;
+    #    non-stamp kinds advance nothing; the remainder ride the one round-close
+    #    stamp, last, at the version `closure_version` assigns.
     credit = list((plan.get("generated") or {}).get("stamp_credit") or [])
-    produced = credit + produced
-    patch_stamps = [s for s in plan.get("stamps", []) if s["kind"] == "patch"]
+    produced = [(n, "fix") for n in credit]
+    for n, g in sorted(in_round.items(), key=lambda x: (mins(x[1]["finish"]), x[0])):
+        role = stamp_role(g, g.get("lane"))
+        if role is not None:
+            produced.append((n, role))
+    interim_stamps = [s for s in plan.get("stamps", []) if s["kind"] in ("patch", "minor")]
     closes = [s for s in plan.get("stamps", []) if s["kind"] == ROUND_CLOSE]
     # Stamps are serial (each waits for main's Tests, then pushes): no two on
     # one instant and none before the one it follows (#4172's stacked markers).
@@ -2288,7 +2328,7 @@ def check_plan(plan: dict) -> list:
         bad.append(f"round close: the closure stamp is {closes[0]['version']}, "
                    f"round {gen.get('round')} closes as {want}")
     stray = [s["kind"] for s in plan.get("stamps", [])
-             if s["kind"] not in ("patch", ROUND_CLOSE)]
+             if s["kind"] not in ("patch", "minor", ROUND_CLOSE)]
     if stray:
         bad.append(f"stamp cadence: unknown stamp kind(s) {stray}")
     for n in plan.get("summary", {}).get("post_closure") or []:
@@ -2296,21 +2336,51 @@ def check_plan(plan: dict) -> list:
             bad.append(f"post-closure: {n} is in a stamp's carries")
         if closes and mins(groups[n]["start"]) < mins(closes[0]["at"]):
             bad.append(f"post-closure: {n} starts before the round-close stamp")
-    if len(patch_stamps) != len(produced) // every:
-        bad.append(f"stamp cadence: {len(patch_stamps)} patch stamps for "
-                   f"{len(produced)} production merges at a cadence of {every}")
+    expected: list[tuple[str, list]] = []
+    pending_c: list = []
+    for n, role in produced:
+        pending_c.append(n)
+        if role == "feature":
+            expected.append(("minor", pending_c))
+            pending_c = []
+        else:
+            while len(pending_c) >= every:
+                expected.append(("patch", pending_c[:every]))
+                pending_c = pending_c[every:]
+    if len(interim_stamps) != len(expected):
+        bad.append(f"stamp cadence: {len(interim_stamps)} interim stamp(s), expected "
+                   f"{len(expected)} for {len(produced)} stamp-counted merge(s) "
+                   f"at a fix cadence of {every}")
     covered: list = []
-    for s in patch_stamps:
+    prev_ver = str(gen.get("version") or "")
+    for idx, s in enumerate(interim_stamps):
         covered.extend(s["carries"])
-        if len(s["carries"]) != every:
+        if s["kind"] == "patch" and len(s["carries"]) != every:
             bad.append(f"stamp cadence: {s['version']} carries "
                        f"{len(s['carries'])} production groups, not {every}")
+        elif s["kind"] == "minor" and not s["carries"]:
+            bad.append(f"stamp cadence: {s['version']} is an empty minor stamp")
+        if idx < len(expected) and (s["kind"], s["carries"]) != expected[idx]:
+            bad.append(f"stamp cadence: {s['version']} ({s['kind']} {s['carries']}) "
+                       f"disagrees with expected {expected[idx]}")
+        if prev_ver:
+            try:
+                want_v = _next_stamp_version(prev_ver, s["kind"])
+            except PlanError:
+                want_v = None
+            if want_v and s["version"] != want_v:
+                bad.append(f"stamp cadence: {s['kind']} stamp version is "
+                           f"{s['version']}, expected {want_v}")
+            if want_v:
+                prev_ver = want_v
     if closes:
         covered.extend(closes[0]["carries"])
+        if any((in_round.get(n) or {}).get("kind") == "feature" for n in closes[0]["carries"]):
+            bad.append("stamp cadence: the round-close stamp carries an unstamped feature")
         if len(closes[0]["carries"]) > every:
             bad.append(f"stamp cadence: the round-close stamp carries "
                        f"{len(closes[0]['carries'])} production groups")
-    if covered != produced:
+    if covered != [n for n, _ in produced]:
         bad.append("stamp cadence: stamped production groups do not equal the "
                    "merged production groups, in merge order")
 
@@ -2959,13 +3029,77 @@ def selftest() -> int:
     expect("--check refuses a round-close stamp that is not the last stamp",
            any("expected one, and last" in b for b in bad), str(bad))
     stray = json.loads(json.dumps(p6))
-    stray["stamps"].insert(0, dict(stray["stamps"][0], kind="minor", carries=[],
+    stray["stamps"].insert(0, dict(stray["stamps"][0], kind="alpha", carries=[],
                                    version="v1.1.0"))
     stray["summary"]["stamps"] = len(stray["stamps"])
     bad = check_plan(stray)
-    expect("--check refuses a minor stamp beside a correct round close",
-           any("unknown stamp kind(s) ['minor']" in b for b in bad)
+    expect("--check refuses an unknown stamp kind beside a correct round close",
+           any("unknown stamp kind(s) ['alpha']" in b for b in bad)
            and not any("round close" in b for b in bad), str(bad))
+
+    # 3-fix or 1-feature cadence (tvofi 2026-12-21): a production feature cuts
+    # a minor stamp immediately (absorbing pending fixes and resetting the fix
+    # counter); production fixes cut a patch stamp every `every` merges; docs,
+    # finder, record, triage and instrument groups never advance the counter.
+    mixed = {"groups": [
+        {"group": "F-P1", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": [], "resume": {"stage": "not-started"}},
+        {"group": "F-P2", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P1"], "resume": {"stage": "not-started"}},
+        {"group": "F-DOC", "size": "S", "lane": "Core model", "kind": "docs",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-INST", "size": "S", "lane": "Core model", "kind": "instrument",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-FIND", "size": "S", "lane": "Core model", "kind": "finder",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-REC", "size": "S", "lane": "Core model", "kind": "record",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-FEAT1", "size": "S", "lane": "Core model", "kind": "feature",
+         "after": ["F-DOC", "F-INST", "F-FIND", "F-REC"], "resume": {"stage": "not-started"}},
+        {"group": "F-P3", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-FEAT1"], "resume": {"stage": "not-started"}},
+        {"group": "F-P4", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P3"], "resume": {"stage": "not-started"}},
+        {"group": "F-P5", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P4"], "resume": {"stage": "not-started"}},
+        {"group": "F-FEAT2", "size": "S", "lane": "Core model", "kind": "feature",
+         "after": ["F-P5"], "resume": {"stage": "not-started"}},
+        {"group": "F-P6", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-FEAT2"], "resume": {"stage": "not-started"}},
+    ]}
+    caps3 = dict(caps, stamp_every=3)
+    pm = build_plan(mixed, durations, caps3, start, "v11.0.0", round_n=12)
+    got_stamps = [(s["version"], s["kind"], s["carries"]) for s in pm["stamps"]]
+    want_stamps = [
+        ("v11.1.0", "minor", ["F-P1", "F-P2", "F-FEAT1"]),
+        ("v11.1.1", "patch", ["F-P3", "F-P4", "F-P5"]),
+        ("v11.2.0", "minor", ["F-FEAT2"]),
+        ("v12.0.0", "round-close", ["F-P6"]),
+    ]
+    expect("cadence 3-fix/1-feature: feature cuts minor absorbing pending fixes; 3 fixes cut patch after minor; non-stamp kinds excluded",
+           got_stamps == want_stamps and check_plan(pm) == [],
+           f"got={got_stamps} check={check_plan(pm)}")
+    # Null control: only non-stamp kinds (docs/instrument/finder/record) produce zero patch/minor stamps.
+    only_nonprod = {"groups": [
+        {"group": f"N-{k}", "size": "S", "lane": "Core model", "kind": k,
+         "after": [], "resume": {"stage": "not-started"}}
+        for k in ("docs", "doc", "instrument", "policy", "finder", "record", "triage")]}
+    pnp = build_plan(only_nonprod, durations, caps3, start, "v11.0.0", round_n=12)
+    expect("cadence null control: non-production docs/instrument/finder/record/triage groups cut zero interim stamps",
+           [(s["version"], s["kind"], s["carries"]) for s in pnp["stamps"]]
+           == [("v12.0.0", "round-close", [])] and check_plan(pnp) == [],
+           str(pnp["stamps"]))
+    # Spurious minor stamp refused by check_plan.
+    spur = json.loads(json.dumps(pm))
+    spur["stamps"].insert(0, dict(spur["stamps"][0], version="v11.0.1", kind="minor", carries=[]))
+    spur["summary"]["stamps"] = len(spur["stamps"])
+    expect("--check refuses a spurious empty minor stamp",
+           any("stamp cadence" in b for b in check_plan(spur)), str(check_plan(spur)))
+    # Wrong version on a minor stamp refused by check_plan.
+    badv = json.loads(json.dumps(pm))
+    badv["stamps"][0]["version"] = "v11.0.1"
+    expect("--check refuses a minor stamp carrying a patch version number",
+           any("version" in b and "v11.1.0" in b for b in check_plan(badv)), str(check_plan(badv)))
     # `round_n` has no default: a caller that omits it is a TypeError, never a
     # round silently assumed (the stance next_version takes on no roster).
     try:
@@ -3742,10 +3876,10 @@ def selftest() -> int:
              'not body.startswith("#")', "True"),
             ("stamp-credit-lane",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
-             "lane[n] in PRODUCTION and n in done]", "n in done]"),
+             'stamp_role(G[n], lane[n]) == "fix" and n in done]', "n in done]"),
             ("stamp-credit-done",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
-             "lane[n] in PRODUCTION and n in done]", "lane[n] in PRODUCTION]"),
+             'stamp_role(G[n], lane[n]) == "fix" and n in done]', 'stamp_role(G[n], lane[n]) == "fix"]'),
             ("since-tag-merge-topic",
              _m("def production_groups_since(commits: ", "list, G: dict) -> list:"),
              "n = by_topic[max(hit, key=len)] if hit else None", "n = None"),
@@ -3899,10 +4033,16 @@ def selftest() -> int:
              _m("def check_plan(plan: dict", ") -> list:"),
              _m("closure = max([mins(x[\"at\"]) for x in close_stamps] + ", "post_fin"),
              "closure = max([mins(x[\"at\"]) for x in close_stamps] + []"),
+            ("feature-stamp",
+             _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
+             _m('if role == "', 'feature":'), "if False:"),
+            ("non-stamp-kind",
+             _m("def stamp_role(group: dict, ", "lane_name: str | None = None) -> str | None:"),
+             _m("if kind in ", "NON_STAMP_KINDS:"), "if False:"),
             ("round-close-version",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("stamps.append({\"version\": closing, ", "\"at\": close_at,"),
-             _m("stamps.append({\"version\": bump(version, ", "patch), \"at\": close_at,")),
+             _m("stamps.append({\"version\": _next_stamp_version(cur_version, ", "\"patch\"), \"at\": close_at,")),
             ("round-close-check",
              _m("def check_plan(plan: dict", ") -> list:"),
              _m("elif closes[0][\"version\"] != ", "want:"), "elif False:"),
@@ -3911,8 +4051,8 @@ def selftest() -> int:
              _m(" or plan[\"stamps\"][-1] is not ", "closes[0]:"), ":"),
             ("round-close-stray-kind",
              _m("def check_plan(plan: dict", ") -> list:"),
-             _m("if s[\"kind\"] not in (\"patch\", ", "ROUND_CLOSE)]"),
-             _m("if s[\"kind\"] not in (\"patch\", ", "\"minor\", ROUND_CLOSE)]")),
+             _m("if s[\"kind\"] not in (\"patch\", \"minor\", ", "ROUND_CLOSE)]"),
+             _m("if s[\"kind\"] not in (\"patch\", \"minor\", ", "\"alpha\", ROUND_CLOSE)]")),
             ("round-n-required",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("roster_path: str = \"\", *, ", "round_n: int, since_tag"),
