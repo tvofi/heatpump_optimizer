@@ -2897,7 +2897,11 @@ R.check(
     and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 10, tzinfo=STHLM), timedelta(minutes=15)) == 1
     and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15)) is None
     and _kt_ps.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
-    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None,
+    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2699.0, 3600.0) == 2
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2700.0, 3600.0) is None
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 14, tzinfo=STHLM, fold=1), timedelta(minutes=15)) == 0
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1), timedelta(minutes=15)) is None,
     f"au_in={_kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15))} "
     f"sp_out={_kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15))}",
 )
