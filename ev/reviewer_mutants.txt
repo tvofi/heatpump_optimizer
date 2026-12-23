@@ -1,0 +1,10 @@
+RESULT null: rc 0, 0 failed; 
+RESULT triaged_no_kind: rc 1, 2 failed; FAIL clean killed/equivalent-only log yields 0 briefs
+RESULT drop_passed: rc 1, 3 failed; FAIL mutation_table.py's captured empty-scope stdout routes to 0 briefs
+RESULT mutated_as_old: rc 1, 3 failed; FAIL a --diff edit the table does not make is not excused by the table's triage
+RESULT listed_stale_off: rc 1, 1 failed; FAIL stale: a table operator
+RESULT repo_root_sites: rc 1, 7 failed; FAIL dedups twin txt+json, drops ledger killed_by/equivalent and stale entries
+RESULT unmeasured_uncounted: rc 1, 2 failed; FAIL the helpers' pin and budget report is read, its three unmeasured sites counted
+RESULT pin_repro_ignored: rc 1, 1 failed; FAIL a pinned site the run reports PIN NOT REPRODUCED stays active
+RESULT prose_accepts_all: rc 1, 5 failed; FAIL malformed text line fails closed (rc=2, no silent zero)
+RESULT diff_code_match_off: rc 1, 1 failed; FAIL a --diff edit the table does not make is not excused by the table's triage

@@ -1,0 +1,7 @@
+# Mutant Survivor Briefs (1 module(s), 3/157 survivor(s) shown)
+
+## `tools/audit/seat/mutant_router.py` (3/157 shown)
+- [P100 guard] `tools/audit/seat/mutant_router.py:121` `GUARD_OFF` | `if source and source not in rec.sources:` | mutated to `if False:`
+- [P100 guard] `tools/audit/seat/mutant_router.py:146` `GUARD_OFF` | `if m := _TRIAGED_DETAIL_RE.match(raw):` | mutated to `if False:`
+- [P100 guard] `tools/audit/seat/mutant_router.py:177` `GUARD_OFF` | `if m := _SURVIVED_DIFF_RE.match(raw):` | mutated to `if False:`
+- ... 154 lower-ranked survivor(s) omitted

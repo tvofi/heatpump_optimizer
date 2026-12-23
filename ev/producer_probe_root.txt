@@ -1,0 +1,39 @@
+sites [(2, 'GUARD_OFF'), (4, 'RETURN_DEL'), (2, 'BOOLOP'), (2, 'CMP_BOUND')]
+## P1 control: two live kinds, one line, none triaged
+  rc 0
+   {'active_survivors': 2, 'deduped': 0, 'emitted_survivors': 2, 'equivalent': 0, 'filtered_out': 0, 'malformed': 0, 'modules': 1, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   [(2, 'GUARD_OFF', '    if x < 3 and y:'), (2, 'CMP_BOUND', '    if x < 3 and y:')]
+## P1 only CMP_BOUND triaged; GUARD_OFF still a gap
+  rc 0
+   {'active_survivors': 1, 'deduped': 0, 'emitted_survivors': 1, 'equivalent': 1, 'filtered_out': 0, 'malformed': 0, 'modules': 1, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   [(2, 'GUARD_OFF', '    if x < 3 and y:')]
+## P2 table rows only (control)
+  rc 0
+   {'active_survivors': 1, 'deduped': 0, 'emitted_survivors': 1, 'equivalent': 0, 'filtered_out': 0, 'malformed': 0, 'modules': 1, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   [(2, 'GUARD_OFF', '    if x < 3 and y:')]
+## P2 the table's own stdout, header+verdict lines as main() prints
+  rc 0
+   {'active_survivors': 1, 'deduped': 0, 'emitted_survivors': 1, 'equivalent': 0, 'filtered_out': 0, 'malformed': 0, 'modules': 1, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   [(2, 'GUARD_OFF', '    if x < 3 and y:')]
+## P2 SKIP row (mark 'SKIP ')
+  rc 0
+   {'active_survivors': 0, 'deduped': 0, 'emitted_survivors': 0, 'equivalent': 0, 'filtered_out': 0, 'malformed': 0, 'modules': 0, 'stale': 0, 'top_per_module': 5, 'unmeasured': 1}
+   []
+## P3 stale line: GUARD_OFF at line 4, which has no such site
+  rc 0
+   {'active_survivors': 0, 'deduped': 0, 'emitted_survivors': 0, 'equivalent': 0, 'filtered_out': 0, 'malformed': 0, 'modules': 0, 'stale': 1, 'top_per_module': 5, 'unmeasured': 0}
+   []
+## P4 control: ledger-equivalent as survivors.txt
+  rc 0
+   {'active_survivors': 0, 'deduped': 0, 'emitted_survivors': 0, 'equivalent': 1, 'filtered_out': 0, 'malformed': 0, 'modules': 0, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   []
+## P4 same site as mutant_run --diff prints it
+  rc 0
+   {'active_survivors': 0, 'deduped': 0, 'emitted_survivors': 0, 'equivalent': 1, 'filtered_out': 0, 'malformed': 0, 'modules': 0, 'stale': 0, 'top_per_module': 5, 'unmeasured': 0}
+   []
+## P5 FORKCAP / HAND-OWED / spec-name lines
+  rc 2
+   None
+   MALFORMED i.txt:2: SURVIVED ret_hi
+mutant_router: refused 1 malformed line(s) (pass --warn-malformed to emit briefs for valid rows anyway)
+
