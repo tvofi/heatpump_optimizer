@@ -1,0 +1,1 @@
+ack 1 1797985974 NOTE the pid the launch printed is only the launcher and may exit at once. The shard is alive while pgrep -f 'mutation_table.py --pin-killed' prints a pid; pin-run.txt is silent for long stretches. Report FAIL only when that prints nothing twice, 60 s apart, with no PIN-DONE in pin.log. Do not end your turn before then.
