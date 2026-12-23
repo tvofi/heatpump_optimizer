@@ -154,12 +154,12 @@ def _link(coord, switch: str | None, value=None):
 #: Per domain the supply switch slot accepts: state -> (on, off or unread; whether the early cut-off may cut it).
 #: A climate's words are Home Assistant's ``HVACMode`` members and one no release has.
 _FLAG_STATES = {"on": (True, True), "off": (False, False)}
-_UNREAD = {s: (None, False) for s in ("unknown", "unavailable", "", "none")}
+_NO_READING_STATES = {s: (None, False) for s in ("unknown", "unavailable", "", "none")}
 _SUPPLY_STATES = {
-    "switch": {**_FLAG_STATES, **_UNREAD},
-    "input_boolean": {**_FLAG_STATES, **_UNREAD},
+    "switch": {**_FLAG_STATES, **_NO_READING_STATES},
+    "input_boolean": {**_FLAG_STATES, **_NO_READING_STATES},
     "climate": {**{m: (True, m == "heat") for m in ("heat", "cool", "auto", "heat_cool", "dry", "fan_only", "eco")},
-                "off": (False, False), **_UNREAD},
+                "off": (False, False), **_NO_READING_STATES},
 }
 
 
