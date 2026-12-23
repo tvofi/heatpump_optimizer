@@ -6,3 +6,4 @@
 1798003426 CKPT census mutants run snapshot 1c8fdef3cfbc
 1798003501 CKPT p1 befefe616a and p2 a2db9d6fc7 committed; final checks running snapshot 5d584d0fe7a0
 1798003858 HB alive
+1798004264 CKPT field coverage rc=0 at both heads; entities running snapshot ee91081dd73f
