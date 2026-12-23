@@ -726,4 +726,62 @@ R.check(
     repr(_no_out),
 )
 
+# Boundary checks for R12-SEAM-kernel-time predicates in wood_fuel.py.
+from zoneinfo import ZoneInfo as _ZoneInfo  # noqa: E402
+from heatpump_optimizer.wood_fuel import (  # noqa: E402
+    INVALID_WOOD_SLOTS as _INVALID_WOOD_SLOTS,
+    _scan_wood_night,
+    _wood_slots_error,
+    wood_slots_to_kw as _wood_slots_to_kw,
+)
+
+_wf_tz = _ZoneInfo("Europe/Stockholm")
+_wf_t0 = _dt(2026, 10, 25, 2, 0, tzinfo=_wf_tz, fold=0)  # 00:00Z
+_wf_t48 = (_wf_t0.astimezone(_tz.utc) + _td(hours=48)).astimezone(_wf_tz)
+# when == now is included (step 0 beats nothing); when == horizon_end (step 1) is excluded.
+_wf_best_now, _ = _scan_wood_night(_wf_t0, [10.0, 100.0], [_wf_t0, _wf_t48], [2.0, 2.0], 1.0, 2)
+_wf_best_end, _ = _scan_wood_night(_wf_t0, [0.0, 100.0], [_wf_t0, _wf_t48], [2.0, 2.0], 1.0, 2)
+R.check(
+    "_scan_wood_night includes when == now and excludes when == horizon_end",
+    _wf_best_now == 0 and _wf_best_end is None,
+    f"best_now={_wf_best_now} best_end={_wf_best_end}",
+)
+_wf_stamps = [_wf_t0, (_wf_t0.astimezone(_tz.utc) + _td(minutes=15)).astimezone(_wf_tz)]
+_wf_zero = _wood_slots_to_kw(
+    [{"liters": 0.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}],
+    _wf_stamps, 0.25, "unknown", "packed", 75.0,
+)
+_wf_neg = _wood_slots_to_kw(
+    [{"liters": -10.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}],
+    _wf_stamps, 0.25, "birch", "packed", 75.0,
+)
+R.check(
+    "wood_slots_to_kw skips zero and negative liters before computing rate",
+    _wf_zero == [0.0, 0.0] and _wf_neg == [0.0, 0.0],
+    f"zero={_wf_zero} neg={_wf_neg}",
+)
+_wf_eq_a = "2026-10-25T02:00:00+02:00"
+_wf_eq_b = "2026-10-25T01:00:00+01:00"
+R.check(
+    "_wood_slots_error refuses zero liters and equal UTC instants across offset spellings",
+    _wood_slots_error([{"liters": 0.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}], _wf_stamps)
+    == _INVALID_WOOD_SLOTS
+    and _wood_slots_error([{"liters": 10.0, "start": _wf_eq_a, "end": _wf_eq_b}], _wf_stamps)
+    == _INVALID_WOOD_SLOTS
+    and _wood_slots_error([{"liters": 10.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}], _wf_stamps)
+    is None,
+    "boundary refusal mismatch",
+)
+_wf_grid3 = [(_wf_t0.astimezone(_tz.utc) + _td(minutes=15 * i)).astimezone(_wf_tz) for i in range(3)]
+_wf_end3 = (_wf_t0.astimezone(_tz.utc) + _td(minutes=30)).astimezone(_wf_tz)
+_wf_mid = _wood_slots_to_kw(
+    [{"liters": 10.0, "start": _wf_grid3[1].isoformat(), "end": _wf_end3.isoformat()}],
+    _wf_grid3, 0.25, "birch", "packed", 75.0,
+)
+R.check(
+    "wood_slots_to_kw uses half-open step overlap [ts, ts + step) vs [start, end)",
+    _wf_mid[0] == 0.0 and _wf_mid[1] > 0.0 and _wf_mid[2] == 0.0,
+    f"mid={_wf_mid}",
+)
+
 sys.exit(R.close("wood-advisor checks"))

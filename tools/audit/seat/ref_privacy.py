@@ -287,24 +287,106 @@ def leaks(text: str, ident: Identity) -> list[str]:
 
 CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id", "local-tool-path")
 
-#: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS). The owner's ruling (tvofi,
-#: 2026-10-22): "please have your seats not post claude code footers,
-#: especially not with direct links to sessions", then "make this ban
+#: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805).
+#: The owner's ruling (tvofi, 2026-10-22): "please have your seats not post claude code
+#: footers, especially not with direct links to sessions", then "make this ban
 #: persistent". .claude/settings.json's `attribution` turns the harness's own
 #: lines off; these are the refusal for a seat that writes them anyway. Judged
 #: on what a push or a post publishes -- a commit message, a comment body --
 #: never on tracked content, since the tree names these lines to forbid them.
 #: A trailer is a trailer only at the start of a line, as git reads one, so
-#: prose quoting one mid-line passes. policy_lint.mjs's body contract keeps the
-#: second reader (pr-contract runs only the base's programs, and this file is
-#: not one); agreement.mjs's `attribution` pair holds the two to one answer, so
-#: both read on the same terms: ASCII case folding, explicit word edges, and
-#: \r, \r\n, U+2028 and U+2029 read as \n, where JavaScript's `^` opens a line.
+#: prose quoting one mid-line passes. Human co-author trailers (including
+#: numbered GitHub noreply addresses and ambiguous first names followed by a
+#: surname or ordinary address) and repo bots stay accepted. policy_lint.mjs's
+#: body contract keeps the second reader (pr-contract runs only the base's
+#: programs, and this file is not one); agreement.mjs's `attribution` pair holds
+#: the two to one answer, so both read on the same terms: ASCII case folding,
+#: explicit word edges, and \r, \r\n, U+2028 and U+2029 read as \n, where
+#: JavaScript's `^` and `$` open and close a line.
+_TOOL_NAME = (
+    r"(?:Claude|Cursor|Codex|ChatGPT|Copilot|GitHub[ \t]+Copilot|OpenAI[ \t]+Codex"
+    r"|Gemini|Antigravity|Google[ \t]+Antigravity|Google[ \t]+Jules|google-labs-jules"
+    r"|copilot-swe-agent|devin-ai-integration|chatgpt-codex-connector|gemini-code-assist|gemini-cli"
+    r"|cursor-agent|cursoragent|Devin[ \t]+AI|Aider|Roo[ \t]*Code|Roomote|OpenCode|Windsurf|Codeium"
+    r"|Qwen[ \t-]?Coder|Kilo[ \t]*Code|Factory[ \t]+Droid|Sweep[ \t]+AI|sweep-ai|ZCode"
+    r"|Sourcegraph[ \t]+Cody|GPT-[0-9]+)"
+)
+_AMBIG_TOOL = r"(?:Devin|Jules|Cline|Cody|Amp|Kiro|Droid|Cascade|Augment)"
+_TOOL_BOT_NAME = (
+    r"(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity"
+    r"|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\[bot\]"
+)
+#: The lookbehind names the local part's own characters, so a run is entered once,
+#: at its start; _TOOL_EMAIL's narrower one leaves `%`, `[` and `]` runs quadratic.
+_TOOL_EMAIL_AGENT_DOMAIN = (
+    r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
+    r"(?:aider\.chat|cline\.bot|roocode\.com|opencode\.ai|ampcode\.com|devin\.ai|sweep\.dev)"
+)
+_TOOL_EMAIL_VENDOR = (
+    r"(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent"
+    r"|cursor|copilot|devin|jules|gemini|antigravity|windsurf|codeium|augment|droid|cody|qwen-coder|zcode)"
+    r"(?:[-_]?(?:bot|agent|ai|cli|code|swe-agent))?(?:\[bot\])?"
+    r"@(?:[A-Za-z0-9-]+\.)*(?:anthropic\.com|openai\.com|chatgpt\.com|cursor\.(?:com|sh)|anysphere\.co"
+    r"|cognition(?:-labs)?\.ai|cognition-labs\.com|codeium\.com|windsurf\.(?:com|ai)|augmentcode\.com"
+    r"|factory\.ai|sourcegraph\.com|alibabacloud\.com|z\.ai)"
+)
+_TOOL_EMAIL_EXPLICIT = (
+    r"(?:cursoragent|cursor-agent|copilot-swe-agent|devin-ai-integration|google-labs-jules"
+    r"|chatgpt-codex-connector|gemini-code-assist|gemini-cli|claude-code|factory-droid|sweep-ai)"
+    r"(?:\[bot\])?@[A-Za-z0-9.-]+"
+    r"|(?:gemini|jules|antigravity)@google\.com"
+    r"|copilot(?:\[bot\])?@github\.com"
+)
+_TOOL_EMAIL_GH_NOREPLY = (
+    r"(?:[0-9]+\+)?(?:"
+    r"(?:claude|claude-code|copilot|copilot-swe-agent|cursor|cursor-agent|cursoragent"
+    r"|codex|chatgpt-codex-connector|devin-ai-integration|google-labs-jules"
+    r"|gemini-code-assist|gemini-cli|antigravity|aider|opencode|windsurf"
+    r"|codeium|augmentcode|factory-droid|sweep-ai|qwen-coder|zcode)(?:\[bot\])?"
+    r"|(?:devin|jules|cline|cody|amp|kiro)\[bot\]"
+    r")@users\.noreply\.github\.com"
+)
+_TOOL_EMAIL = (
+    r"(?<![A-Za-z0-9._+-])(?:"
+    + _TOOL_EMAIL_AGENT_DOMAIN
+    + "|" + _TOOL_EMAIL_VENDOR
+    + "|" + _TOOL_EMAIL_EXPLICIT
+    + "|" + _TOOL_EMAIL_GH_NOREPLY
+    + r")(?![A-Za-z0-9.-])"
+)
 ATTRIBUTION = (
-    ("session-link", r"claude\.ai/code/session_"),
-    ("session-trailer", r"^[ \t]*Claude-Session[ \t]*:"),
-    ("co-author-trailer", r"^[ \t]*Co-Authored-By[ \t]*:[ \t]*Claude(?![A-Za-z0-9_])"),
-    ("generated-footer", r"^[^A-Za-z0-9\n]*Generated (?:with|by) \[?Claude Code(?![A-Za-z0-9_])"),
+    ("session-link",
+     r"(?<![A-Za-z0-9-])(?:"
+     r"claude\.ai/code/session_"
+     r"|cursor\.com/agents/[A-Za-z0-9_]"
+     r"|chatgpt\.com/(?:codex/tasks|share)/[A-Za-z0-9_]"
+     r"|chatgpt\.com/s/t_[A-Za-z0-9_]"
+     r"|codex\.openai\.com/tasks/[A-Za-z0-9_]"
+     r"|devin\.ai/sessions/[A-Za-z0-9_]"
+     r"|jules\.google\.com/(?:session|task)s?/[A-Za-z0-9_]"
+     r"|opencode\.ai/s/[A-Za-z0-9_]"
+     r"|ampcode\.com/threads/[A-Za-z0-9_]"
+     r"|factory\.ai/sessions/[A-Za-z0-9_]"
+     r"|github\.com/copilot/tasks/[A-Za-z0-9_]"
+     r"|copilot-workspace\.githubnext\.com/[A-Za-z0-9_]"
+     r"|github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/tasks/[A-Za-z0-9_]"
+     r")"),
+    ("session-trailer",
+     r"^[ \t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity"
+     r"|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \t]*:"),
+    ("co-author-trailer",
+     r"^[ \t]*Co-Authored-By[ \t]*:(?:"
+     + r"[ \t]*(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
+     + r"|[ \t]*" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
+     + r"|[^\r\n\u2028\u2029]*" + _TOOL_EMAIL
+     + r")"),
+    ("generated-footer",
+     r"^[^A-Za-z0-9\r\n\u2028\u2029]*Generated (?:with|by) \[?(?:"
+     r"Claude(?:[ \t]+Code)?|Cursor|Codex|OpenAI[ \t]+Codex|ChatGPT|Copilot|GitHub[ \t]+Copilot"
+     r"|Gemini(?:[ \t]+(?:CLI|Code[ \t]+Assist))?|Antigravity|Google[ \t]+Antigravity"
+     r"|Devin|Google[ \t]+Jules|Aider|Cline|Roo[ \t]*Code|OpenCode|Windsurf"
+     r"|Augment(?:[ \t]+Code)?|Amp(?:[ \t]+Code)?|Factory[ \t]+Droid|Sweep[ \t]+AI|ZCode"
+     r")(?![A-Za-z0-9_])"),
 )
 _ATTRIBUTION = tuple((c, re.compile(p, re.I | re.M | re.A)) for c, p in ATTRIBUTION)
 
@@ -313,6 +395,81 @@ def attribution(text: str) -> list[str]:
     """The attribution classes `text` carries, in a fixed order."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u2028", "\n").replace("\u2029", "\n")
     return [c for c, r in _ATTRIBUTION if r.search(text)]
+
+
+def _repeated_classes(src: str):
+    """Every repeated character class of `src`, as (the shortest text reaching it, the class),
+    and every class and literal character it reads. ValueError on syntax this does not read,
+    so a new construct reddens the probe rather than leaving it unprobed."""
+    contexts, classes, literals, pos = [], [], set(), 0
+
+    def branch(lead: str) -> str:
+        nonlocal pos
+        text = lead
+        while pos < len(src) and src[pos] not in "|)":
+            if src[pos] == "(":
+                opened = re.compile(r"\((?:\?(?::|=|!|<!|<=))?").match(src, pos).group()
+                pos += len(opened)
+                atom = group(text)[len(text):]
+                if opened not in ("(", "(?:"):
+                    atom = ""
+                cls = None
+            else:
+                token = re.compile(r"\[\^?(?:\\.|[^\]\\])+\]|\\[^A-Za-z0-9]|[^\\\[.{}*+?]").match(src, pos)
+                if token is None:
+                    raise ValueError(f"unread syntax at {src[pos:pos + 12]!r}")
+                token = token.group()
+                pos += len(token)
+                cls = token if token[0] == "[" else None
+                if cls:
+                    classes.append(cls)
+                    atom = next(c for c in _PROBE_CHARS if re.match(cls, c))
+                else:
+                    atom = "" if token in "^$" else token[-1]
+                    literals.update(atom)
+            quant = src[pos:pos + 1]
+            if quant and quant in "*+?":
+                pos += 1
+                if cls and quant != "?":
+                    contexts.append((text, cls))
+                if quant != "+":
+                    atom = ""
+            text += atom
+        return text
+
+    def group(lead: str) -> str:
+        nonlocal pos
+        found = [branch(lead)]
+        while src[pos:pos + 1] == "|":
+            pos += 1
+            found.append(branch(lead))
+        pos += 1
+        return min(found, key=len)
+
+    group("")
+    if pos != len(src) + 1:
+        raise ValueError(f"unbalanced group at {pos}")
+    return contexts, classes, literals
+
+
+_PROBE_CHARS = "a" + "".join(map(chr, range(33, 127))).replace("a", "") + " \t\u00e9"
+
+
+def backtracking_cases(src: str) -> list[tuple[str, str]]:
+    """(lead, unit) pairs whose `lead + unit * n` drives every repeated class of `src`: each
+    character the class accepts, that character's kind against every other kind, and the lead
+    itself. A kind is the characters the expression's classes and punctuation cannot tell apart."""
+    contexts, classes, literals = _repeated_classes(src)
+    kinds: dict = {}
+    for c in _PROBE_CHARS:
+        kinds.setdefault((c in literals and not c.isalnum() and c,
+                          *(bool(re.match(k, c, re.I | re.A)) for k in classes)), c)
+    cases: dict = {}
+    for lead, cls in contexts:
+        accepts = [c for c in _PROBE_CHARS if re.match(cls, c, re.I | re.A)]
+        units = accepts + [x + y for x in kinds.values() if x in accepts for y in kinds.values() if x != y]
+        cases.update(dict.fromkeys((lead, u) for u in units + [lead] * bool(lead)))
+    return list(cases)
 
 
 def email_leaks(email: str, ident: Identity) -> list[str]:
@@ -803,6 +960,47 @@ def scrub(text: str, ident: Identity) -> str:
 # ---------------------------------------------------------------------------
 # Self-test: synthetic identity only; the host's own name is never planted.
 
+_PROBE_LEN, _PROBE_CPU_S = 40000, 0.5
+
+
+def _raises(exc, fn, *args) -> bool:
+    try:
+        fn(*args)
+    except exc:
+        return True
+    return False
+
+
+def _slow_cases(patterns) -> tuple[list, dict]:
+    """The first case of each (name, compiled pattern) that costs _PROBE_CPU_S of CPU, and the cases run per name."""
+    import signal
+    import time
+
+    def expire(_sig, _frame):
+        raise TimeoutError
+
+    slow, probed = [], {}
+    prev = signal.signal(signal.SIGVTALRM, expire)
+    try:
+        for name, rx in patterns:
+            cases = backtracking_cases(rx.pattern)
+            probed[name] = len(cases)
+            for lead, unit in cases:
+                text = lead + (unit * _PROBE_LEN)[:_PROBE_LEN] + "!"
+                start = time.process_time()
+                signal.setitimer(signal.ITIMER_VIRTUAL, _PROBE_CPU_S)
+                try:
+                    rx.search(text)
+                except TimeoutError:
+                    slow.append((name, lead, unit, round(time.process_time() - start, 2)))
+                    break
+                finally:
+                    signal.setitimer(signal.ITIMER_VIRTUAL, 0)
+    finally:
+        signal.signal(signal.SIGVTALRM, prev)
+    return slow, probed
+
+
 def self_test() -> int:
     import inspect
     import tempfile
@@ -946,6 +1144,142 @@ def self_test() -> int:
        and body_refusal(plain, fid) is None, str(attribution(plain)))
     ok("a ref name is not judged for attribution (the classes are a message's)",
        "session" not in (refusal("fix/claude-session-trailer", (), fid) or ""))
+    # R12-INSTR-REF-PRIVACY-ATTRIB (P805): any tool's co-author trailer, session
+    # link, session trailer, or generated footer; planted strings are built.
+    coauth = "Co-Authored-" + "By:"
+    gen_by = "Generated " + "by "
+    gen_with = "Generated " + "with "
+    tool_links = (
+        "https://cursor.com/" + "agents/abc123",
+        "https://www.cursor.com/" + "agents/bc-7f3a91d2",
+        "https://chatgpt.com/" + "codex/tasks/task_e_123",
+        "https://chatgpt.com/" + "share/67abc123",
+        "https://chatgpt.com/" + "s/t_67abc123",
+        "https://codex.openai.com/" + "tasks/t1",
+        "https://app.devin.ai/" + "sessions/abc123",
+        "https://jules.google.com/" + "session/12345",
+        "https://jules.google.com/" + "task/12345",
+        "https://opencode.ai/" + "s/ab12cd34",
+        "https://ampcode.com/" + "threads/T-1234",
+        "https://app.factory.ai/" + "sessions/abc123",
+        "https://github.com/" + "copilot/tasks/abc123",
+        "https://github.com/" + "o/r/tasks/abc123",
+        "https://copilot-workspace.githubnext.com/" + "abc123",
+    )
+    bad_links = [u for u in tool_links if attribution("see " + u) != ["session-link"]]
+    ok("widened session-link matches agent session URLs (P805)", not bad_links, str(bad_links))
+    safe_links = (
+        "https://cursor.com/agents",
+        "https://cursor.com/agents/",
+        "https://notcursor.com/agents/abc123",
+        "https://myclaude.ai/code/" + "session_x",
+        "https://chatgpt.com/codex",
+        "https://opencode.ai/docs",
+        "https://github.com/tvofi/heatpump_optimizer/pull/123",
+        "https://github.com/tvofi/heatpump_optimizer/actions/runs/123",
+    )
+    fp_links = [u for u in safe_links if attribution("see " + u) != []]
+    ok("docs, PR, and lookalike-domain URLs pass session-link (null control)", not fp_links, str(fp_links))
+    tool_trailers = (
+        coauth.lower() + " Cursor <cursoragent@cursor.com>",
+        coauth + " Cursor",
+        coauth + " Cursor Agent <me@example.com>",
+        coauth + " Copilot <198982749+Copilot@users.noreply.github.com>",
+        coauth + " copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",
+        coauth + " GitHub Copilot <copilot@github.com>",
+        coauth + " Codex <noreply@openai.com>",
+        coauth + " OpenAI Codex",
+        coauth + " ChatGPT <codex-bot@openai.com>",
+        coauth + " Gemini CLI <gemini@google.com>",
+        coauth + " Gemini Code Assist <176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+        coauth + " Antigravity",
+        coauth + " Google Antigravity <noreply@google.com>",
+        coauth + " Devin AI <devin@cognition.ai>",
+        coauth + " Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+        coauth + " Devin",
+        coauth + " Devin[bot]",
+        coauth + " Google Jules <161369871+google-labs-jules[bot]@users.noreply.github.com>",
+        coauth + " Aider (sonnet) <bot@aider.chat>",
+        coauth + " Cline <cline@cline.bot>",
+        coauth + " Cline Bot <x@example.com>",
+        coauth + " Roo Code <roomote@roocode.com>",
+        coauth + " OpenCode <noreply@opencode.ai>",
+        coauth + " Windsurf <noreply@codeium.com>",
+        coauth + " Augment Code <noreply@augmentcode.com>",
+        coauth + " Qwen-Coder <qwen-coder@alibabacloud.com>",
+        coauth + " Kilo Code",
+        coauth + " Factory Droid <droid@factory.ai>",
+        coauth + " Sweep AI <sweep@sweep.dev>",
+        coauth + " ZCode",
+        coauth + " GPT-5 <noreply@openai.com>",
+        coauth + " Sourcegraph Cody <cody@sourcegraph.com>",
+        coauth + " Amp <amp@ampcode.com>",
+        coauth + " Assistant <cursoragent@cursor.com>",
+        coauth + " Helper <noreply@anthropic.com>",
+        coauth + " Helper <209825114+claude[bot]@users.noreply.github.com>",
+        coauth + " Helper <noreply@opencode.ai>",
+        coauth + " Helper <bot@openai.com>",
+        coauth + " Helper <devin@devin.ai>",
+        coauth + " Helper <12345+devin[bot]@users.noreply.github.com>",
+        coauth + "Cursor<cursoragent@cursor.com>",
+    )
+    bad_trailers = [t for t in tool_trailers if attribution("fix: x\n\n" + t) != ["co-author-trailer"]]
+    ok("widened co-author-trailer matches tool accounts by name and email (P805)", not bad_trailers, str(bad_trailers))
+    human_trailers = (
+        coauth.lower() + " tvofi <70032254+tvofi@users.noreply.github.com>",
+        coauth.lower() + " hpo-fixer <70032254+tvofi@users.noreply.github.com>",
+        coauth.lower() + " Bankaifan <476059+Bankaifan@users.noreply.github.com>",
+        coauth.lower() + " hpo-author[bot] <331381602+hpo-author[bot]@users.noreply.github.com>",
+        coauth.lower() + " github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+        coauth.lower() + " dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+        coauth + " Devin Smith <12345+devinsmith@users.noreply.github.com>",
+        coauth + " Jules Verne <12345+jverne@users.noreply.github.com>",
+        coauth + " Cody Miller <12345+cmiller@users.noreply.github.com>",
+        coauth + " Cline Jones <12345+cjones@users.noreply.github.com>",
+        coauth + " Devin <12345+devinsmith@users.noreply.github.com>",
+        coauth + " Jules <12345+jules@users.noreply.github.com>",
+        coauth + " Cline <12345+cline@users.noreply.github.com>",
+        coauth + " Jane Doe <jane@anthropic.com>",
+        coauth + " Bob <bob@cursor.com>",
+        coauth + " Cursorfan <12345+cursorfan@users.noreply.github.com>",
+        coauth + " Helper <198982749+Copilot@users.noreply.github.com.evil.test>",
+        coauth + " Merge Bot <noreply@github.com>",
+    )
+    fp_trailers = [t for t in human_trailers if attribution("fix: x\n\n" + t) != []]
+    ok("human numbered noreply, repo bots, and lookalike trailers pass (P805 null control)", not fp_trailers, str(fp_trailers))
+    ok("widened session-trailer matches tool session trailers and ignores generic Session:",
+       attribution("fix: x\n\nCursor-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\rCodex-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\n\nAntigravity-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\n\nSession: x\nTest-" + "Session: y") == [])
+    ok("widened generated-footer matches AI tool footers and ignores repo scripts (null control)",
+       attribution("body\n\n\U0001f916 " + gen_with + "[Cursor](https://cursor.com)") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "GitHub Copilot") == ["generated-footer"]
+       and attribution("body\n\n" + gen_with + "Codex") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "Gemini CLI") == ["generated-footer"]
+       and attribution("body\n\n" + gen_with + "Antigravity") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "python3 tools/audit/seat/state_docs.py --roster-ref") == [])
+    ok("a trailer split across CR never borrows a tool email from the next line",
+       attribution(coauth + " Alice <alice@example.com>\rcursoragent@cursor.com") == [])
+    ok("the probe's walk reaches every repeated class and refuses syntax it does not read (policy_lint.mjs pins the same)",
+       _repeated_classes(r"^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$")
+       == ([("xb", "[x-z]"), ("x", "[%_]"), ("x@", "[e%]")], ["[x-z]", "[0-9]", "[%_]", "[e%]"], set("xbcq@"))
+       and backtracking_cases(r"^x:[ %]*@") == [("x:", u) for u in ("%", " ", "%a", "%:", "%@", "x:")]
+       and backtracking_cases(r"[!]*") == [("", "!"), ("", "!a")] and not _raises(ValueError, _repeated_classes, "a")
+       and all(_raises(ValueError, _repeated_classes, bad) for bad in ("a{2}", "a+?", "a++", r"\w+", "a.b", "(a", "a)")))
+    slow, probed = _slow_cases(_ATTRIBUTION)
+    ok("every attribution class is probed for backtracking, one lead per repeated class",
+       set(probed) == {c for c, _p in ATTRIBUTION} and min(probed.values()) > 0, str(probed))
+    ok(f"attribution stays linear on {_PROBE_LEN} characters of every repeated class (no ReDoS)", not slow, str(slow))
+    # The two shapes this expression has had: a class shared across an alternation, and a
+    # local part wider than the lookbehind guarding it. The probe must name both.
+    ok("the backtracking probe names a planted quadratic pattern (null control)",
+       [s[0] for s in _slow_cases((("shared", re.compile(r"^x:[ \t]*(?:[ \t]*y|[^\r\n]*z)", re.M)),
+                                   ("wider", re.compile(r"^x:[^\r\n]*(?<![a-z])[a-z%]+@", re.M))))[0]] == ["shared", "wider"])
+    ok("the guard refuses a Cursor co-author trailer and session link in a message and body (P805)",
+       refusal("fix/x", (("the message", "fix: x\n\n" + coauth.lower() + " Cursor <cursoragent@cursor.com>"),), fid)
+       == "co-author-trailer in the message"
+       and body_refusal("see " + tool_links[0], fid) == "session-link in the body")
     host = Identity.of_host()
     ok("the host identity reads a home and a hostname, and judges no public account",
        (bool(host.homes) or _public_home(os.environ.get("HOME", ""))) and bool(host.hosts) and not set(host.names) & PUBLIC_ACCOUNTS)

@@ -4069,10 +4069,9 @@ def _p2_registry(sources):
                  # F1.2's two reads (its carry-in to this registry):
                  "config_flow.py::HeatPumpOptimizerConfigFlow.async_step_dhw":
                      answer + ": the page suggests the stored answer back",
-                 "config_flow.py::_omit_unstored_defaults":
-                     answer + " and canonical predicate: it asks only whether "
-                     "the explicit answer is stored and takes its verdict from "
-                     "dhw_enabled_from_config",
+                 "thermal_model.py::dhw_windows_save_updates":
+                     "guarded: normalises the flag through dhw_enabled_from_config "
+                     "when an options save supplies non-empty dhw_windows (#4433)",
              }),
         # D1-s3-04: a killed worker's reap. The transport arm waited without a
         # bound, holding the lock every peer's solve waits on, where its
@@ -4521,6 +4520,51 @@ def _p2_registry(sources):
                  (ast.Delete,), r"evidence\[:-",
                  lambda n: True),
              owners=["drift.py::EvidenceNotes.note"], dispositions={}),
+        # R12-SEAM-kernel-time (#4712, #4497): persisted/external ISO instant
+        # decoding belongs to drift.stored_instant (which strips whitespace,
+        # applies naive_zone, and rejects UTC-overflowing instants).
+        dict(fact="stored_instant_decode", finding="D7-k3-18",
+             match=_p2_match_node(
+                 (ast.Call,), r"^datetime\.fromisoformat\(",
+                 lambda n: getattr(n.func, "attr", None) == "fromisoformat"
+                 and getattr(n.func.value, "id", None) == "datetime"),
+             owners=["drift.py::stored_instant"], dispositions={
+                 "price_model.py::_noon":
+                     "synthesises '{day}T12:00:00' from an ISO day string; cannot overflow UTC",
+                 "price_model.py::_entries_by_day":
+                     "catches (TypeError, ValueError, OverflowError) and reads only when.date().isoformat()",
+                 "price_model.py::_raw_start":
+                     "validates ISO syntax and returns the original text unchanged",
+                 "replay_doc.py::_pv_time":
+                     "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
+                 "store.py::_bound_instants":
+                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
+             }),
+        # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
+        # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
+        # subtract as wall clock across DST transitions.
+        dict(fact="elapsed_seconds_owner", finding="D7-k3-16",
+             match=_p2_match_node(
+                 (ast.Call,), r"\.total_seconds\(\)$",
+                 lambda n: getattr(n.func, "attr", None) == "total_seconds"
+                 and isinstance(n.func.value, ast.BinOp)
+                 and isinstance(n.func.value.op, ast.Sub)),
+             owners=["drift.py::utc_elapsed_seconds"], dispositions={
+                 "coordinator.py::_utc_age_seconds":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "coordinator.py::HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "defrost.py::DefrostWindow._elapsed":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "dhw_schedule.py::_offset_change":
+                     "binary search over UTC transition timestamps",
+                 "ledger.py::_real_hours":
+                     "converts both operands to timezone.utc when aware before subtracting",
+                 "open_meteo.py::IrradianceSeries.mean_over":
+                     "operates on UTC irradiance series timestamps",
+                 "open_meteo.py::_parse_block":
+                     "operates on UTC irradiance series timestamps from drift.utc_instant",
+             }),
     ]
 
 
@@ -9970,28 +10014,40 @@ R.check(
     _adv_ranked["basis"] == "config",
     f"basis={_adv_ranked.get('basis')!r}",
 )
-# The null control the issue demands: on a single-zone house no model term
-# reads the lower-floor sensor's learner lane -- _simulate_step_single never
-# touches lower_floor_loss_ratio -- so its measured spread is EXACTLY zero
-# and it ranks last among the priced rows. The table claims only "this
-# sensor's learner fits this scalar"; the INSTALL, through the model's own
-# simulation, decides the scalar is worth nothing here.
+# R12-SEAM-plant-shape (#4445, #4585): the advisor lists a feature's probe only
+# when the configured plant has that feature. Lower-floor and DHW probes are
+# omitted on one-zone and no-DHW installs (empty-string dhw_temp_entity does not
+# self-enable DHW); buffer_tank_temp_entity stays present because describe_setup
+# models buffer_tank on every plant (topology.py:1063, features_surface.py:4343).
 _adv_one_zone = {
     const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
-    "lower_floor_heat_loss": 0.08,
-    "upper_floor_heat_loss": 0.12,
     "max_electrical_power": 6.0,
-    "dhw_enabled": True,
-    "dhw_tank_volume": 200,
 }
-_adv_one = topology.rank_sensor_advisor(_adv_one_zone) or {}
-_adv_one_priced = [r for r in _adv_one.get("candidates", []) if r.get("priced")]
+_adv_one_keys = [r["key"] for r in (topology.rank_sensor_advisor(_adv_one_zone) or {}).get("candidates", [])]
+_adv_one_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, "dhw_enabled": True, "dhw_tank_volume": 200}) or {}).get("candidates", [])]
+_adv_one_empty_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_DHW_TEMP_ENTITY: ""}) or {}).get("candidates", [])]
+_adv_two_no_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_TWO_ZONE_MODE: "on"}) or {}).get("candidates", [])]
 R.check(
-    "a sensor no model term reads ranks exactly 0.0 and last (null control)",
-    _adv_one_priced
-    and _adv_one_priced[-1]["key"] == const.CONF_LOWER_FLOOR_TEMP_ENTITY
-    and float(_adv_one_priced[-1]["spread_c"]) == 0.0,
-    f"one-zone priced={_adv_one_priced!r}",
+    "advisor lists lower-floor and DHW probes only when their plant feature is on (#4585)",
+    const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_BUFFER_TANK_TEMP_ENTITY in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY in _adv_one_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_empty_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY in _adv_two_no_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_two_no_dhw_keys,
+    f"one={_adv_one_keys} dhw={_adv_one_dhw_keys} empty_dhw={_adv_one_empty_dhw_keys} two_no_dhw={_adv_two_no_dhw_keys}",
+)
+R.check(
+    "a plant with every admitted optional slot configured publishes no advisor payload (#4585)",
+    topology.rank_sensor_advisor({
+        **_adv_one_zone,
+        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
+        const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
+    }) is None,
+    "one-zone no-DHW plant should not require lower_floor or dhw slots to return None",
 )
 # Null control: nothing left to suggest -- the attribute is absent, not an
 # empty list, so a fully wired install publishes exactly what it did before
