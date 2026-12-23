@@ -5,3 +5,4 @@
 1798037548 HB alive
 1798038152 HB alive
 1798038328 CKPT entities.py: 1 failure at head, comparing base snapshot 24fabcbaecf1
+1798038595 CKPT pre-verdict merge pushed: probe/pre-4880-27a07805; waiting for the nonce snapshot e3217b11dd0d
