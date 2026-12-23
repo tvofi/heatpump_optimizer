@@ -171,8 +171,6 @@ def _mandate_read(repo: str, cid: int, run_fn: Callable) -> "tuple[dict | None, 
             return None, []
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read mandate {cid}: {err.strip()}")
     comment = json.loads(raw)
-    if not _GATE.on_record_issue(comment):
-        return comment, []
     return comment, [c for n in _GATE.RECORD_ISSUES
                      for c in _pages(repo, f"issues/{n}/comments?since={comment.get('created_at')}",
                                      f"the mandate thread on #{n}", run_fn)]
@@ -779,6 +777,9 @@ def run_self_test() -> int:
         cmds_last = [" ".join(a) for a, _ in st_last["calls"]]
         at_read = [i for i, c in enumerate(cmds_last) if "/issues/comments/9000001" in c]
         at_put = [i for i, c in enumerate(cmds_last) if "-X PUT" in c]
+        chk("both record issues' threads are read since the mandate was written",
+            [c.split("/issues/")[1] for c in cmds_last if re.search(r"/issues/(201|3394)/", c)]
+            == [f"{n}/comments?since={st_last['mandates'][9000001]['created_at']}&per_page=100&page=1" for n in (201, 3394)], str(cmds_last))
         chk("the mandate is read last, with only its thread between it and the ruleset write",
             len(at_read) == 1 and all("/issues/" in c for c in cmds_last[at_read[0]:at_put[0]]),
             str(cmds_last))
