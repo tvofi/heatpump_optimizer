@@ -401,6 +401,13 @@
       "undecided"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--shapes"
+     ],
+     "key": "shapes",
+     "expect": 50
     }
    ],
    "gate_self_test": true,
