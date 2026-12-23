@@ -1,30 +1,32 @@
-Fix review: blocked 1cd150a9b167dc00f9f3209c9f2031834d5a283d required-red: gate is red at this head because a body-edit CI run at 12:59Z was cancelled after the gate had gone green; the diff itself is clean
+Fix review: merge 1cd150a9b167dc00f9f3209c9f2031834d5a283d
 
-bus-nonce: 49bfac92c7b2978c32ea316a8a25feb5
+bus-nonce: a8aae047c10b6230bdb8e45ea80bb02b
 
-Second round, delta scope. The head is unchanged since the first round's verdict, so the diff delta is empty and this round re-read the gate state only.
+Signing round for #4863, on the unsigned verdict at `probe/pre-4863-1cd150a9-local` (commit 3a34135a7589). That verdict names this same head, so the delta from its SHA to this head is empty: there was no further diff to review.
 
-## Block
+pending-ci: gate. `merge_train.py classify` read `WAIT ... pending: gate red: none`, rc 3 (ev/classify.txt), run with the tool as it stands on main ed93672c0413. The newest CI run at this head, 51338178340, started by a body edit, was cancelled with its gate job. The gates of runs 51237153016, 51237155118, 51246926883 and 51280328168 are green. The gate has to be re-run, or superseded by a new head, before the merge. I started no run.
 
-`python3 tools/audit/seat/merge_train.py classify 1cd150a9b167dc00f9f3209c9f2031834d5a283d --pr 4863` exits 1 on three reads between 13:58Z and 14:01Z: `RED ... pending: none red: gate` (ev/classify.txt holds the last).
+## Earlier account
 
-Cause: the dispatch's green was real but is no longer the whole state. The gates of runs 51280328168, 51237153016, 51246926883 and 51237155118 all concluded success, the last at 12:12:48Z (ev/gate_runs.txt). The PR body was then edited, which started run 51338178340 at 12:59:25Z. That run was cancelled at 13:00:31Z while its `prelude` was still running, so its `gate` job 158603120115 concluded `cancelled` (ev/run_51338178340_jobs.txt). `merge_train.py` takes the worst gate over all check suites at the head, so this one stands over the four green ones. Every CI run at this head is completed (ev/runs.txt), so waiting cannot clear it.
+Two signed rounds at this head (`probe/rev-4863-2bd15f75`, `probe/rev-4863-49bfac92`) found the diff clean and blocked only on the gate's state. The unsigned verdict returned merge with the gate pending. It confirmed the two-file diff, a clean merge with main, and `enumerate.py --briefs` on the merged tree; its `policy_lint.mjs` run on that tree was cut with no result.
 
-Release: re-run run 51338178340 at this head and let it finish, with no further body edit while it runs. No code change is asked for. This seat started no re-run: its brief limits it to the return ref.
+## Checked here
+
+- The PR head was read from the API at the start and after the checks: unmoved.
+- The three-dot diff is `dev/governance/dimensions/D12.md` and the delivery row, and differs from the unsigned verdict's copy only in the length of the abbreviated blob ids. I read it: the six method steps, the borders with D4, D8 and D10, the null control and the perturbation remain.
+- RESULT `git merge-tree --write-tree` against main ed93672c0413: exit 0.
+- RESULT mutant, `d12-cells --pairs` to `d12-bogus --pairs` in the brief: `--briefs` refuses, rc 2 (ev/briefs_mutant.txt).
+- RESULT null control, `--briefs`: the merge base prints `ok D12 d12-cells`, the merged tree `ok D12 d12-cells --pairs`, rc 0 each.
+- RESULT `policy_lint.mjs` on the merged tree: 0 errors across 58 files, rc 0. This closes the gap the unsigned verdict left.
+- RESULT universe: 236 levels, 27477 pairs, 6 surfaces, `NO-READ AXES: 0`.
+- RESULT ledger reads on the merged tree: a pair row and a comments-only ledger are refused, rc 2, with the messages the body quotes (ev/ledger_reads.txt).
+- Not run here: `tests/entities.py`, the gate, `prepr.sh`, the readers' self-tests. The token figures and the other ledger refusals are carried from the first signed round at this head.
 
 ## Findings
 
-- `enumerate.py --briefs` does not read the brief's new `product_reads.py generality --ledger` citation: misspelling the term or the flag leaves `--briefs` and `policy_lint.mjs` at rc 0 (first round's evidence). Carry: dismissed: the seat runs the cited command before reporting and argparse refuses an unknown term or flag at once, so a lint would only repeat that refusal
-- The brief's bar for the ledger, `RESULT` with exit 0, is met by a ledger that examines nothing (first round's evidence). Carry: dismissed: the bar is the wording the finder prompts already carry under the owner's ruling, and the evaluation grades the printed examined count, not the exit code
-- The body's Red checks section names gate jobs 158323279034 and 158374387356 but omits 158402614069 and 158544280876, which failed for the same reason (another run at the head still being judged), and the cancelled 158603120115. Carry: dismissed: paperwork only, and correcting it is another body edit, which starts another CI run at this head
+- Note: the brief's row format says `<source>` without its accepted values. `product_reads.py` takes only simulation, bundle, install-report or property-test, and refuses any other with a message about the row's shape (ev/ledger_reads.txt, the `src` row). Carry: dismissed: the refusal is immediate and the accepted values are the SOURCES constant of enumerate.py
+- Note: the brief's bar for the ledger, `RESULT` with exit 0, is met by a ledger that examines nothing. Reproduced: a row citing a script that does not exist prints `examined=0`, rc 0. Carry: dismissed: the evaluation grades the printed examined count, not the exit code
+- Note: `enumerate.py --briefs` and `policy_lint.mjs` do not notice a misspelt `product_reads.py generality --ledger` citation (first signed round's evidence, not repeated). Carry: dismissed: the command itself refuses an unknown term or flag when the seat runs it
+- Note: the body's Red checks section omits some deferred or cancelled gate jobs. Carry: dismissed: paperwork only, and an edit starts another CI run
 
-## Evidence
-
-- Prior block: the reds it named are superseded in their own suites by green re-runs; the red now standing comes from a run created after that verdict.
-- Gate job 158544280876 read here: `FAIL run(s) [51280328168] at this head are still being judged; their gate decides` (ev/gate_158544280876.txt).
-- Merge: `git merge-tree --write-tree` against main `0c3dbf01df4c96445c0673eb0ad8d3046bab4b8d` exits 0 (ev/merge_tree.txt).
-- The three-dot diff is still two files, `dev/governance/dimensions/D12.md` and `dev/programme/delivery/4863.md`. No production, test or harness line changes.
-- Not re-run this round, carried from verdict commit f0314f66fc2b180b7c761799b42d0bf83877afef at the same head: mutation proof, null control and the body's figures.
-- Packet: `review_packet.py render` exits 1 on head-ready and required-red (ev/packet.txt). Its nested classify hit a GraphQL refusal from this seat's proxy; the direct classify was readable.
-- Comms: the inbox of topic rev-4863 held one command, `STOP END NOW: your result is on origin`, written at 11:09Z for the first round's seat, which reuses this topic. No result for this nonce was on origin, so this seat finished its brief.
-- The diff is code-owned policy, so the owner's approving review is still owed after the gate is green.
+The diff is code-owned policy, so tvofi's approving review is still owed.
