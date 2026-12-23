@@ -1,3 +1,4 @@
 1798026264 INIT r12-rev-4780
 1798026322 HB alive
 1798026366 CKPT CI green; lock hashes verified; running merged-tree browser lane snapshot cf29c517ed5f
+1798026705 CKPT both browser lanes done, identical; writing verdict snapshot b3324c1ec11f
