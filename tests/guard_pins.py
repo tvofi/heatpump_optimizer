@@ -49,6 +49,8 @@ from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
 from dataclasses import replace
 from heatpump_optimizer import coordinator as coordinator_mod
+from heatpump_optimizer import drift as drift_mod
+from heatpump_optimizer import plan_step as plan_step_mod
 from heatpump_optimizer.snapshots import SnapshotRing
 
 
@@ -8168,6 +8170,8 @@ def main() -> int:
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
     for name, ok in _cop_observed_refusal_pins().items():
         R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+    for name, ok in _instant_lookup_pins().items():
+        R.check(f"R12-SEAM-kernel-time {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -8214,6 +8218,31 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
         "healthy heat (observed COP 3.0) is accepted and reaches health watch": (
             r_ok == [None] and s_ok == 1.0 and h_ok == 1
         ),
+    }
+
+
+def _instant_lookup_pins() -> dict[str, bool]:
+    """The covering lookup's ends and the stored instant's representable range (#4808)."""
+    t0, step = datetime(2026, 1, 15, tzinfo=UTC), timedelta(minutes=15)
+    three = [t0, t0 + step, t0 + 2 * step]
+    cover, stored = plan_step_mod.covering_index, drift_mod.stored_instant
+    return {
+        "an entry holds until the next begins": cover(three, t0 + step - timedelta(seconds=1), step) == 0,
+        "an inner gap wider than its predecessor's span is still covered": (
+            cover([t0, t0 + step, t0 + 8 * step], t0 + 4 * step, step) == 1),
+        "the last entry's end is excluded, one predecessor's span on": (
+            cover(three, t0 + 3 * step - timedelta(seconds=1), timedelta(hours=1)) == 2
+            and cover(three, t0 + 3 * step, timedelta(hours=1)) is None),
+        "a lone entry holds for the lone span": (
+            cover([t0], t0 + step, timedelta(hours=1)) == 0 and cover([t0], t0 + timedelta(hours=1), timedelta(hours=1)) is None),
+        "epoch seconds read the same": cover([0.0, 900.0, 1800.0], 2699.0, 3600.0) == 2
+            and cover([0.0, 900.0, 1800.0], 2700.0, 3600.0) is None,
+        "both ends of the UTC range are stored instants": (
+            stored("0001-01-01T00:00:00+00:00") == datetime.min.replace(tzinfo=UTC)
+            and stored("9999-12-31T23:59:59.999999+00:00") == datetime.max.replace(tzinfo=UTC)),
+        "past either end is none": stored("0001-01-01T00:00:00+05:00") is None
+            and stored("9999-12-31T23:00:00-05:00") is None,
+        "a naive stamp kept naive is no range question": stored("2026-01-15T00:00:00", None) == datetime(2026, 1, 15),
     }
 
 
