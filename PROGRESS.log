@@ -17,3 +17,4 @@
 1798012965 HB alive
 1798013570 HB alive
 1798014816 HB alive
+1798015103 DONE returned: handoff/r12-eval-coverage 0879a1a4a7, body 303ad378a3; prepr scoped rc=0, entities.py 3256 passed; touches audit-find.js BOXES and carry logic, outside the group's file list (reason in the body)
