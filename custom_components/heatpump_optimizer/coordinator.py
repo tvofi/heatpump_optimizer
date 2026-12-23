@@ -11049,56 +11049,56 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 HeatPumpOptimizerConfigEntry = ConfigEntry[HeatPumpOptimizerCoordinator]
 
 
-    def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
-        """Refuse the credential so Home Assistant starts reauthentication (D10-s1-03).
-    
-        ConfigEntryAuthFailed, not UpdateFailed: at setup Home Assistant stops
-        retrying the entry and marks it for reauthentication; on a steady cycle
-        the base class latches the failure and starts the flow itself.
-        """
-        raise ConfigEntryAuthFailed(
-            message,
-            translation_domain=DOMAIN,
-            translation_key=key,
-            translation_placeholders=placeholders,
-        )
-    
-    
-    def _fail_update_held(err: Exception) -> NoReturn:
-        """Fail the update on an unexpected ``err``, leaving ERROR to Home Assistant (D1-s3-06, #4468).
-    
-        Home Assistant's DataUpdateCoordinator logs the first UpdateFailed at ERROR
-        and recovery at INFO; writing ERROR here too emitted every failure and
-        recovery twice. The traceback is kept at DEBUG for diagnosis.
-        """
-        _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
-        _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
-    
-    
-    def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
-        """A failed price fetch as its class's translated error (#3798): a refused token, else UpdateFailed."""
-        if auth:
-            _raise_auth_failed("tibber_auth_failed", failure, **failure.price_placeholders())
-        _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
-    
-    
-    def _raise_update_failed(
-        key: str, message: str, cause: BaseException | None, **placeholders: str
-    ) -> NoReturn:
-        """Fail the update with an error the frontend can render translated (#1546).
-    
-        ``message`` stays the English text the log and ``last_exception`` show;
-        ``key`` names the strings.json ``exceptions`` entry. Every coordinator
-        UpdateFailed is raised here, outside the class, so none can omit the
-        translation; tests/doc_claims.py counts each call as a raise site.
-        ``cause`` is what the call site's ``raise ... from`` named. The Tibber
-        latch passes None, which hides the implicit context its bare ``raise``
-        kept; the base class logs an UpdateFailed without a traceback, so no
-        log line changes.
-        """
-        raise UpdateFailed(
-            message,
-            translation_domain=DOMAIN,
-            translation_key=key,
-            translation_placeholders=placeholders,
-        ) from cause
+def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
+    """Refuse the credential so Home Assistant starts reauthentication (D10-s1-03).
+
+    ConfigEntryAuthFailed, not UpdateFailed: at setup Home Assistant stops
+    retrying the entry and marks it for reauthentication; on a steady cycle
+    the base class latches the failure and starts the flow itself.
+    """
+    raise ConfigEntryAuthFailed(
+        message,
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders=placeholders,
+    )
+
+
+def _fail_update_held(err: Exception) -> NoReturn:
+    """Fail the update on an unexpected ``err``, leaving ERROR to Home Assistant (D1-s3-06, #4468).
+
+    Home Assistant's DataUpdateCoordinator logs the first UpdateFailed at ERROR
+    and recovery at INFO; writing ERROR here too emitted every failure and
+    recovery twice. The traceback is kept at DEBUG for diagnosis.
+    """
+    _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
+    _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
+
+
+def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
+    """A failed price fetch as its class's translated error (#3798): a refused token, else UpdateFailed."""
+    if auth:
+        _raise_auth_failed("tibber_auth_failed", failure, **failure.price_placeholders())
+    _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
+
+
+def _raise_update_failed(
+    key: str, message: str, cause: BaseException | None, **placeholders: str
+) -> NoReturn:
+    """Fail the update with an error the frontend can render translated (#1546).
+
+    ``message`` stays the English text the log and ``last_exception`` show;
+    ``key`` names the strings.json ``exceptions`` entry. Every coordinator
+    UpdateFailed is raised here, outside the class, so none can omit the
+    translation; tests/doc_claims.py counts each call as a raise site.
+    ``cause`` is what the call site's ``raise ... from`` named. The Tibber
+    latch passes None, which hides the implicit context its bare ``raise``
+    kept; the base class logs an UpdateFailed without a traceback, so no
+    log line changes.
+    """
+    raise UpdateFailed(
+        message,
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders=placeholders,
+    ) from cause
