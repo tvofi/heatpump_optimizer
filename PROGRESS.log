@@ -2,3 +2,4 @@
 1798034886 HB alive
 1798035139 CKPT fix committed a898ac30, card.mjs green before and after snapshot eecd277e3716
 1798035250 HB alive
+1798036177 HB entities.py still running; card, doc_claims, card_drift, structure green
