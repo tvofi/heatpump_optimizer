@@ -1,0 +1,13 @@
+diff --git a/tests/card.mjs b/tests/card.mjs
+index ff66e1e063d2..9a84d896faea 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -17471,7 +17471,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
+     // 11, 12, 13: what colour an unread pipe has, what the gauge shows, where the scale stops.
+     const unreadPipes = pvCells.filter((c) => c.setup_topology.plant.parts.some((p) => p.kind === "dhw_tank")).flatMap((c) => [...pvView(c.setup_topology, {}, {})
+       .matchAll(/data-seg="(\w+)"[\s\S]*?class="(pv-pipe[^"]*)"/g)].map(([, id, cls]) => ({ cls, cold: pvNet(c.setup_topology.plant).segments.find((s) => s.id === id).from === "cold" })));
+-    const cssRule = (sel) => (new RegExp(`\\n\\s*${sel.replace(/\./g, "\\.")} \\{([^}]*)\\}`).exec(cardSrc) || [])[1] || "";
++    const cssRule = (sel) => (new RegExp(`\\n\\s*${sel.replace(/[\\.]/g, "\\$&")} \\{([^}]*)\\}`).exec(cardSrc) || [])[1] || "";
+     check("process view pipes: only the cold mains is blue without a sensor",
+       unreadPipes.some((p) => p.cold) && unreadPipes.every((p) => /pv-mains/.test(p.cls) === p.cold)
+       && /--hpo-accent/.test(cssRule(".pv-mains")) && !/stroke:/.test(cssRule(".pv-side-potable") + cssRule(".pv-side-recirc")));
