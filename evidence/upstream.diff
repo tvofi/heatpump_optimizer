@@ -1,0 +1,206 @@
+diff --git a/action.yml b/action.yml
+index c6c0f60..de62011 100644
+--- a/action.yml
++++ b/action.yml
+@@ -13,8 +13,8 @@ inputs:
+     required: false
+     deprecationMessage: "Use 'client-id' instead."
+   private-key:
+-    description: "GitHub App private key"
+-    required: true
++    description: "GitHub App private key. If omitted, authenticate using GitHub Actions OIDC (requires client-id and id-token: write, and a private app owned by the workflow repository's organization)."
++    required: false
+   owner:
+     description: "The owner of the GitHub App installation (defaults to current repository owner)"
+     required: false
+diff --git a/lib/create-oidc-auth.js b/lib/create-oidc-auth.js
+new file mode 100644
+index 0000000..0053e72
+--- /dev/null
++++ b/lib/create-oidc-auth.js
+@@ -0,0 +1,81 @@
++// @ts-check
++
++/**
++ * Creates an auth strategy compatible with `@octokit/auth-app` that authenticates
++ * as a GitHub App using a GitHub Actions OIDC token instead of a private key.
++ *
++ * @param {string} clientId
++ * @param {Pick<import("@actions/core"), "getIDToken">} core
++ * @param {import("@octokit/request").request} request
++ */
++export async function createOidcAuth(clientId, core, request) {
++  const audience = `${process.env.GITHUB_SERVER_URL || "https://github.com"}/login/oauth`;
++  const token = await core.getIDToken(audience);
++
++  const attachOidcClaims = (error) => {
++    if (error?.status !== 401) {
++      return error;
++    }
++
++    const segments = token.split(".");
++    if (segments.length !== 3 || !segments[1]) {
++      return error;
++    }
++
++    try {
++      const payload = segments[1];
++      const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
++      if (claims === null || typeof claims !== "object" || Array.isArray(claims)) {
++        return error;
++      }
++
++      Object.defineProperty(error, "oidcClaims", { value: claims });
++    } catch {
++      // Preserve the original 401 if the token cannot be decoded as JSON.
++    }
++
++    return error;
++  };
++
++  /**
++   * @param {{ installationId: number, repositoryNames?: string[], permissions?: Record<string, string> }} options
++   */
++  const auth = async ({ installationId, repositoryNames, permissions }) => {
++    try {
++      const { data } = await request(
++        "POST /app/installations/{installation_id}/access_tokens{?client_id}",
++        {
++          installation_id: installationId,
++          client_id: clientId,
++          repositories: repositoryNames,
++          permissions,
++          headers: { authorization: `Bearer ${token}` },
++        },
++      );
++
++      return { token: data.token, expiresAt: data.expires_at };
++    } catch (error) {
++      throw attachOidcClaims(error);
++    }
++  };
++
++  /**
++   * @param {import("@octokit/request").request} hookRequest
++   * @param {string} route
++   * @param {Record<string, unknown>} [parameters]
++   */
++  auth.hook = async (hookRequest, route, parameters) => {
++    try {
++      const endpoint = hookRequest.endpoint(route, parameters);
++      const url = new URL(endpoint.url);
++      url.searchParams.set("client_id", clientId);
++      endpoint.url = url.toString();
++      endpoint.headers.authorization = `Bearer ${token}`;
++      return await hookRequest(endpoint);
++    } catch (error) {
++      throw attachOidcClaims(error);
++    }
++  };
++
++  return auth;
++}
+diff --git a/lib/main.js b/lib/main.js
+index 7108c3e..a6502a3 100644
+--- a/lib/main.js
++++ b/lib/main.js
+@@ -1,5 +1,6 @@
+ import pRetry from "p-retry";
+ import isNetworkError from "is-network-error";
++import { createOidcAuth } from "./create-oidc-auth.js";
+ // @ts-check
+ 
+ /**
+@@ -31,13 +32,20 @@ export async function main(
+     throw new Error("Cannot use 'enterprise' input with 'owner' or 'repositories' inputs");
+   }
+ 
++  // The enterprise installation lookup endpoint doesn't accept OIDC tokens
++  if (enterprise && !privateKey) {
++    throw new Error("The 'enterprise' input requires 'private-key'; OIDC authentication is not supported for enterprise installations.");
++  }
++
+   const target = resolveInstallationTarget(enterprise, owner, repositories, core);
+ 
+-  const auth = createAppAuth({
+-    appId: clientId,
+-    privateKey,
+-    request,
+-  });
++  if (!privateKey) {
++    core.info("No 'private-key' provided; authenticating with GitHub Actions OIDC.");
++  }
++
++  const auth = privateKey
++    ? createAppAuth({ appId: clientId, privateKey, request })
++    : await createOidcAuth(clientId, core, request);
+ 
+   const { authentication, installationId, appSlug } = await pRetry(
+     () => getTokenFromTarget(request, auth, target, permissions),
+@@ -187,6 +195,9 @@ function createTokenRetryOptions(core, targetDescription) {
+   return {
+     shouldRetry: ({ error }) => error.status >= 500 || isNetworkError(error),
+     onFailedAttempt: (context) => {
++      // OIDC failures with claims are reported together in the final error handler.
++      if (context.error.oidcClaims) return;
++
+       core.info(
+         `Failed to create token for ${targetDescription} (attempt ${context.attemptNumber}): ${context.error.message}`
+       );
+diff --git a/main.js b/main.js
+index 1973041..54797e0 100644
+--- a/main.js
++++ b/main.js
+@@ -24,7 +24,12 @@ async function run() {
+   }
+   const privateKey = core.getInput("private-key");
+   if (!privateKey) {
+-    throw new Error("The 'private-key' input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.");
++    if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL || !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
++      throw new Error("The 'private-key' input must be set to a non-empty string, or the workflow must have 'id-token: write' permissions to authenticate with OIDC. If using a secret or variable, ensure it is available in this workflow context.");
++    }
++    if (!core.getInput("client-id")) {
++      throw new Error("The 'client-id' input is required for OIDC authentication. The deprecated 'app-id' input is only supported with 'private-key'.");
++    }
+   }
+   const enterprise = core.getInput("enterprise");
+   const owner = core.getInput("owner");
+@@ -54,7 +59,22 @@ async function run() {
+ 
+ // Export promise for testing
+ export default run().catch((error) => {
+-  /* c8 ignore next 3 */
+-  console.error(error);
+-  core.setFailed(error.message);
++  let message = error.message;
++  if (error.oidcClaims) {
++    const claimsGroup = "OIDC token claims";
++    core.startGroup(claimsGroup);
++    core.info(JSON.stringify(error.oidcClaims, null, 2));
++    core.endGroup();
++
++    // Keep both groups on stdout so the runner can't interleave their contents.
++    core.startGroup("Error details");
++    console.log(error);
++    core.endGroup();
++
++    message = `HTTP ${error.status}: ${error.message}\nCheck whether the ${claimsGroup} in the step log match any of your GitHub App's trust policies.`;
++  } else {
++    console.error(error);
++  }
++
++  core.setFailed(message);
+ });
+diff --git a/action.yml b/action.yml
+index 82713b4..0226ec8 100644
+--- a/action.yml
++++ b/action.yml
+@@ -81,7 +81,7 @@ runs:
+ 
+     - name: Upload artifact
+       id: upload-artifact
+-      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
++      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+       with:
+         name: ${{ inputs.name }}
+         path: ${{ runner.temp }}/artifact.tar
