@@ -7229,6 +7229,7 @@
    "tests/seam_map.json",
    "tests/structure.py",
    "tests/structure_budgets.json",
+   "tests/throwaway_git.py",
    "tools/merge/ledger_merge.py"
   ],
   "tests/typing_ruler.py": [
