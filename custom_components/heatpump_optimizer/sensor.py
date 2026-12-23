@@ -947,7 +947,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 "price": action.get("price"),
                 "power_normalized": action.get("power_normalized"),
                 "heat_pump_on": action.get("heat_pump_on"),
-                "ecl110_displace": published_displace(self.coordinator),
+                "ecl110_displace": published_displace(self.coordinator.data, self.coordinator.effective_config),
             }
             attrs.update(zone_setpoint_attributes(action))
             if "solar_gain_kw" in action:

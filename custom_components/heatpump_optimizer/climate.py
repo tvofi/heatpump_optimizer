@@ -228,7 +228,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             )
             attrs["slab_temperature"] = self._measured("slab_temperature")
             attrs["heat_pump_on"] = action.get("heat_pump_on")
-            attrs["ecl110_displace"] = published_displace(self.coordinator)
+            attrs["ecl110_displace"] = published_displace(self.coordinator.data, self.coordinator.effective_config)
             attrs["ecl110_effective_displace"] = self.coordinator.data.get(
                 "ecl110_effective_displace"
             )

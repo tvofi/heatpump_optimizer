@@ -518,16 +518,15 @@ ECL110_TOPIC_SLOTS = (
 )
 
 
-def published_displace(coordinator: Any) -> float | None:
+def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
     """The heat-curve displacement every entity shows: the payload's own.
 
     The payload falls back to the displacement in force where the action names
     none. With no heat-curve output configured nothing is in force, and the
     fallback is only its initial zero, so nothing is shown.
     """
-    data = coordinator.data or {}
     if "displace_value" in (data.get("current_action") or {}) or any(
-        input_configured(coordinator, slot) for slot in ECL110_TOPIC_SLOTS
+        config.get(slot) for slot in ECL110_TOPIC_SLOTS
     ):
         value: float | None = data.get("ecl110_displace")
         return value
