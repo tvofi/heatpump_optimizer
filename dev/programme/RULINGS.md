@@ -24,10 +24,11 @@ divergence"). Re-read on change after every compaction
 
 ## Authority and the mandate
 
-- **Current mandate:** comment 7761231887 on #3394, scope all, until
+- **Current mandate:** comment 7995383668 on #3394, scope all, until
   2027-01-15T06:14Z: "MANDATE: agents may approve as tvofi, scope all, from
-  2026-12-16T06:14Z until 2027-01-15T06:14Z". 2026-12-16 (as the comment quotes
-  him): "prolong the mandate for 30 days and post it in the canonical form".
+  2026-12-23T13:25Z until 2027-01-15T06:14Z". 2026-12-23: "I can not post a
+  comment manually. You have admin rights as tvofi. Post it now verbatim"; the
+  orchestrator posted the agreed text on that order.
   Cite it in every approval posted as tvofi; ask him for an extension at the
   time, never assume one (2026-11-14: "I will extend the mandate when needed").
 - 2026-11-08: "it can still be done by you under the mandate. The mandate means
@@ -491,8 +492,8 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   watch" (2026-11-09): superseded by `orchestrator.md` section 5's dispatch at
   the fixer's push, with `bus.sh dispatch` refusing a red head (2026-11-15).
 - Mandate 6715477401: superseded by 6893738184 (2026-11-15).
-- Mandate 6893738184: expired 2026-12-15T12:00Z; the current mandate is
-  7761231887.
+- Mandate 6893738184: expired 2026-12-15T12:00Z; succeeded by 7761231887.
+- Mandate 7761231887: superseded by 7995383668 (2026-12-23).
 - R3's reading of this file in full (2026-11-13) and the card answer "Count it,
   raise the cap (Recommended)" (2026-11-15): superseded by "excluded by the
   corpus but still needs to be re-read on changes" (2026-11-15).
