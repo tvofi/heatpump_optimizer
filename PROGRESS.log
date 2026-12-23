@@ -1,3 +1,4 @@
 1798014375 INIT r12-ciproxy-4851-c541b389-r2
 1798014382 HB alive
 1798014714 HB alive
+1798014717 CKPT harness_headers.py re-run started on merged tree 95dc6961 under lease r2-4851 snapshot 5cd9aa81e270
