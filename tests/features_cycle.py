@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import asyncio as _asyncio
 import sys
+from datetime import timedelta
 from types import SimpleNamespace
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
+from homeassistant.util import dt as _fh_dt
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed as _OU_AuthFailed,
     ConfigEntryNotReady as _OU_NotReady,
@@ -25,7 +27,18 @@ from homeassistant.exceptions import (
 
 from harness import FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
-from plants import _LC_DATA
+from plants import (  # the shared fixture plants, not local copies
+    _LC_DATA,
+    _R11AR_FOUR,
+    _R11AR_IDS,
+    _R11AR_T0,
+    _r11ar_config,
+    _r11ar_coord,
+    _r11ar_drive,
+    _r11ar_hass,
+    _r11ar_n,
+    _r11ar_settle,
+)
 
 from heatpump_optimizer.const import DOMAIN as _DOMAIN
 
@@ -100,5 +113,154 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"raised {_ou_raised!r}, ran {_ou_order}, left {len(_ou_entry._on_unload)}, "
         f"state {_ou_entry.state}",
     )
+
+R.section("#4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)")
+# The update-failure hold (``_fail_update_held``) and the price latch both
+# raise inside ``_async_read_inputs``, before ``_apply_action``. The stale half
+# of ``off_restore.async_cycle`` must still run: otherwise a plan gone stale
+# under the outage keeps its last writes until a cycle succeeds. The plant is
+# tests/plants.py's R11-SEAM-actuation-release one; its drive leaves the supply off.
+from homeassistant.helpers.update_coordinator import UpdateFailed as _fh_update_failed  # noqa: E402
+from heatpump_optimizer import coordinator as _fh_coordinator  # noqa: E402
+
+_fh_restore = _fh_coordinator.off_restore
+
+
+async def _fh_scn(raiser, *, fresh=False, released=False):
+    """(supply before, stale, raised class, calls, the four entities after) for one failing cycle."""
+    hass = _r11ar_hass()
+    entry = FakeEntry(data=_r11ar_config(), entry_id=f"fh4398_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    await _r11ar_drive(c)
+    supply_before = hass.states.get("switch.hp").state
+    now = _R11AR_T0 + timedelta(minutes=61)
+    _fh_dt.freeze(now)
+    try:
+        c._last_optimization = now - (timedelta(minutes=5) if fresh else timedelta(hours=10))
+        c._entry_released = released
+        stale = c._plan_is_stale()
+
+        async def _reads_fail():
+            raise raiser
+
+        c._async_read_inputs = _reads_fail
+        raised = None
+        try:
+            await c._async_update_data()
+        except Exception as err:  # noqa: BLE001 -- the class is the measurement
+            raised = type(err).__name__
+        calls = _r11ar_settle(hass)
+    finally:
+        _fh_dt.freeze(None)
+    return supply_before, stale, raised, calls, {e: hass.states.get(e).state for e in _R11AR_FOUR}
+
+
+def _fh_run(*args, **kw):
+    try:
+        return _asyncio.run(_fh_scn(*args, **kw))
+    except Exception as err:  # noqa: BLE001 -- a raise fails each check by name
+        return err
+
+
+def _fh_handed_back(r):
+    return (not isinstance(r, BaseException) and r[0] == "off" and r[1] is True and r[2] == "UpdateFailed"
+            and r[4]["switch.hp"] == "on" and r[4]["number.freq"] == "70" and r[4]["number.valve"] == "22"
+            and all(_r11ar_n(r[3], e) == 1 for e in ("switch.hp", "number.freq", "number.valve")))
+
+
+def _fh_untouched(r, stale):
+    return (not isinstance(r, BaseException) and r[1] is stale and r[2] == "UpdateFailed"
+            and r[4]["switch.hp"] == "off" and all(_r11ar_n(r[3], e) == 0 for e in _R11AR_FOUR))
+
+
+_fh_upd = _fh_run(RuntimeError("injected read failure"))
+_fh_price = _fh_run(_fh_update_failed("Price entity is empty"))
+_fh_fresh = _fh_run(RuntimeError("injected read failure"), fresh=True)
+_fh_rel = _fh_run(RuntimeError("injected read failure"), released=True)
+R.check(
+    "#4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the "
+    "supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each",
+    _fh_handed_back(_fh_upd), f"{_fh_upd!r}",
+)
+R.check(
+    "#4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands "
+    "back the same three writes",
+    _fh_handed_back(_fh_price), f"{_fh_price!r}",
+)
+R.check(
+    "#4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the "
+    "four entities and the supply stays off",
+    _fh_untouched(_fh_fresh, False), f"{_fh_fresh!r}",
+)
+R.check(
+    "#4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or "
+    "unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them",
+    _fh_untouched(_fh_rel, True), f"{_fh_rel!r}",
+)
+
+
+async def _fh_count_scn(overlay_raises):
+    """How many times one cycle whose reads succeed runs the hand-back, and what it raised."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398n_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    c._last_optimization = now - timedelta(hours=10)
+    seen, real = [], _fh_restore.async_cycle
+
+    async def _count(*args, **kw):
+        seen.append(1)
+        return await real(*args, **kw)
+
+    async def _reads_ok():
+        return None
+
+    def _raise():
+        raise RuntimeError("injected overlay failure")
+
+    c._async_read_inputs = _reads_ok
+    if overlay_raises:
+        c._overlay_boost = _raise
+    _fh_dt.freeze(now)
+    _fh_restore.async_cycle = _count
+    raised = None
+    try:
+        await c._async_update_data()
+    except Exception as err:  # noqa: BLE001 -- the class is the measurement
+        raised = type(err).__name__
+    finally:
+        _fh_restore.async_cycle = real
+        _fh_dt.freeze(None)
+    return len(seen), raised
+
+
+_fh_once = [_asyncio.run(_fh_count_scn(raises)) for raises in (False, True)]
+R.check(
+    "#4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally "
+    "where the plan overlay raised before it",
+    _fh_once == [(1, None), (1, "UpdateFailed")], f"{_fh_once!r}",
+)
+
+
+async def _fh_answer_scn(fresh):
+    """What the hand-back answers after a driven cycle."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398a_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    _fh_dt.freeze(now)
+    try:
+        c._last_optimization = now - (timedelta(minutes=5) if fresh else timedelta(hours=10))
+        return await _fh_coordinator._async_hand_back(c)
+    finally:
+        _fh_dt.freeze(None)
+
+
+_fh_answers = [_asyncio.run(_fh_answer_scn(fresh)) for fresh in (False, True)]
+R.check(
+    "#4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null "
+    "control: False on a fresh one",
+    _fh_answers == [True, False], f"{_fh_answers!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
