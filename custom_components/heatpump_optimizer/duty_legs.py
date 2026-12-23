@@ -263,6 +263,13 @@ def leg_ends(
     return first, last, two
 
 
+def leg_level(space_kw: float | None, dhw_kw: float | None, floor: float | None) -> float | None:
+    """The level a step's heating leg runs at, kW: the whole draw on a both step, whose
+    legs each take the pump for their share of it, else the space draw (#4405's class)."""
+    both = space_kw is not None and dhw_kw is not None and all(_runs(np.array([space_kw, dhw_kw]), floor))
+    return space_kw + dhw_kw if both and space_kw is not None and dhw_kw is not None else space_kw
+
+
 def plan_legs(
     space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
     step_minutes: float = PLAN_STEP_MINUTES,
