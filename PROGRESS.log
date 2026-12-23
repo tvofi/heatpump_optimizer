@@ -1,2 +1,3 @@
 1798004512 INIT r12-fix-4859-red1
 1798004522 HB alive
+1798004672 CKPT bisected: evals from the ceiling law e94ee8ce2c, calls from e94ee8ce2c+ffb0ddcf01 snapshot a37a5ed3ca0c
