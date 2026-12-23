@@ -21,3 +21,4 @@
 1798053907 HB alive
 1798053990 CKPT proofs 39/39, harness_headers ok; stress and handoff left snapshot 8273dee83599
 1798054511 HB alive
+1798054666 CKPT stress running alone; then body and handoff snapshot bda4130b568d
