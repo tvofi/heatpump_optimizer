@@ -63,7 +63,7 @@ def _held_by(step: int, planned_kw: float, limits: Limits) -> str | None:
         return CAUSE_QUIET_OFF
     if limits.caps_kw is None or step >= len(limits.caps_kw):
         return None
-    cap = max(0.0, float(limits.caps_kw[step]))
+    cap = float(limits.caps_kw[step])
     if cap >= limits.max_kw - _AT_CEILING_KW:
         return None
     if cap >= (limits.floor_kw or 0.0) and planned_kw < cap - _AT_CEILING_KW:
