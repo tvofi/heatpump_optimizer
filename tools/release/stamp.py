@@ -58,7 +58,8 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      (`<last stamped tag>..HEAD`, first-parent) and the instrument is
      `tests/delivery_status.py --require-rows`, which answers it from git alone
      so a stamp needs no token. This is the countermeasure to #1301 (D11-02):
-     the deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp was the
+     the deploy-key tag push is one of `main-protect-checks`'s two bypasses (with
+     `hpo-ledger`, App 5094721; decision 0011), so a stamp was the
      one event that could close a window over rowless merges and make them
      unreachable -- the next window starts after the merge, and no later run
      ever sees it again. Three consecutive stamps did exactly that (v6.6.7 over
@@ -113,8 +114,9 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      the generator.
 
 --push-key PATH pushes the commit and the tag over a deploy key to the SSH URL
-instead of to origin (#954): `main-protect-checks`'s only bypass is that key (decision
-0009 steps 5 and 6), so a direct push to main lands over it and nothing else. The
+instead of to origin (#954): `main-protect-checks` (23698884) admits that key
+(decision 0009 steps 5 and 6) and the `hpo-ledger` App 5094721 (decision 0011),
+so a stamp push lands over the key and nothing else. The
 key and its pinned host file are checked before rule 1, and a key push that is
 refused is never retried as origin.
 
@@ -1465,8 +1467,9 @@ def self_test() -> int:
     check("tag push: the recovery names the Release workflow",
           "Dispatch the Release" in tail and "creates the tag" in tail)
     # The deploy-key push (#954, decision 0009 step 5). Once main-protect's
-    # admin bypass is narrowed to pull requests, a direct push to main lands
-    # only over the deploy key, so these pin the three things that failure
+    # admin bypass is narrowed to pull requests, a stamp's direct push to main
+    # lands only over the deploy key (beside hpo-ledger's row push; 0011), so
+    # these pin the three things that failure
     # would be silent about: the key reaches ssh through the subprocess
     # environment and nowhere else, the push targets the SSH URL rather than
     # origin, and a refused key push is never retried as origin.
@@ -2446,8 +2449,9 @@ def claims_selfcheck(runner=None) -> tuple[bool, str]:
 # Rule "rows": the disposition gate (#1301/D11-02). The same predicate the
 # `record` job applies to `main`, re-run here -- before the stamp commit is
 # made -- because this tool is the one writer whose push can MOVE the window
-# `record` reads. `<last v* tag>..origin/main` is `record`'s window, the
-# deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp taken over a
+# `record` reads. `<last v* tag>..origin/main` is `record`'s window, and the
+# deploy-key tag push bypasses `main-protect-checks` (with `hpo-ledger`, App
+# 5094721; decision 0011), so a stamp taken over a
 # rowless merge is the one event that can make that merge unreachable: the
 # next window starts after the merge, and no later run ever sees it. That is
 # not hypothetical -- v6.6.7 closed over 4/4 rowless merges, v6.6.6 over 9/16,
@@ -3142,7 +3146,8 @@ def stamp_run(args) -> int:
     # Rule 5: the window this tag closes holds no merged pull request without
     # a disposition. Rules 1-4 ask whether the NOTES are ready; this asks
     # about the WINDOW. `<last v* tag>..origin/main` is the window `record`
-    # reads, and the tag push below is `main-protect-checks`'s only bypass, so this run
+    # reads, and the tag push below bypasses `main-protect-checks` (with
+    # `hpo-ledger`, App 5094721; decision 0011), so this run
     # is the one writer that can carry a rowless merge out of every future
     # window at once (#1301/D11-02: three consecutive stamps did, while the
     # instrument, asked only what was OVERDUE, read zero). `record`'s own
