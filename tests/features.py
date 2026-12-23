@@ -44227,7 +44227,7 @@ _views_s3 = _coord284._build_plan_views(_res_s3)
 _solved_s3: dict = {}
 _s3_solved(_solved_s3, _res_s3, {"dhw_heating_active": True}, _views_s3)
 _unsolved_s3: dict = {}
-_s3_unsolved_fn(_unsolved_s3)
+_s3_unsolved_fn(_unsolved_s3, {})
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "

@@ -3297,12 +3297,13 @@ def _apply_result_payload(
         data["why_now"] = current_action["why_now"]
 
 
-def _apply_unsolved_payload(data: Payload) -> None:
+def _apply_unsolved_payload(data: Payload, current_action: CurrentAction) -> None:
     """The not-run half: every solved key present and inert.
 
     The payload keys are frozen, so a solve that never ran publishes the
     same key set rather than a shorter one — an entity reading ``data``
-    never has to test for a missing key.
+    never has to test for a missing key. Hot water's flag is the running
+    action's, as in the solved half: a boost runs without a plan.
     """
     data.update(
         {
@@ -3314,7 +3315,7 @@ def _apply_unsolved_payload(data: Payload) -> None:
             "optimization_status": "not_run",
             "solve_time_ms": 0,
             "dhw_heating_cost": 0.0,
-            "dhw_heating_active": False,
+            "dhw_heating_active": current_action.get("dhw_heating_active", False),
             "dhw_schedule": [],
             "predictive_info": {},
             "schedule": [],
@@ -4298,7 +4299,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
-            name="Heat Pump Optimizer",
+            translation_key="heat_pump_optimizer",
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -8065,7 +8066,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result:
             _apply_result_payload(data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=cooling))
         else:
-            _apply_unsolved_payload(data)
+            _apply_unsolved_payload(data, self._current_action)
 
         return data
 

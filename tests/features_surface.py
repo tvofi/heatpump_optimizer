@@ -7229,4 +7229,171 @@ R.check(
 )
 
 
+# ---------------------------------------------------------------------------
+# R12-SEAM-climate-state (ADR-R12-011): the climate entity shows what the pump
+# delivers now. Every row adopts a step, lays the real overlay on it and
+# publishes through ``_build_data_dict``; the entities read that payload.
+# ---------------------------------------------------------------------------
+R.section("The climate entity shows the running state (R12-SEAM-climate-state)")
+import itertools as _cs_itertools  # noqa: E402
+
+from homeassistant.util import dt as _cs_dt  # noqa: E402
+from heatpump_optimizer import boost as _cs_boost, climate as _cs_climate, sensor as _cs_sensor  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _CsResult  # noqa: E402
+
+_CS_BASE = {"tibber_token": "x", "weather_entity": "weather.home",
+            "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+_CS_DHW = {"dhw_tank_volume": 180.0}
+_CS_NO_DHW = {"dhw_enabled": False}
+_CS_ACTUATORS = {
+    "supply switch": {"heat_pump_switch_entity": "switch.hp"},
+    "heat curve": {"ecl110_command_topic": "ecl/cmd"},
+    "frequency": {"compressor_frequency_entity": "number.freq"},
+}
+_CS_ZONES = {"one zone": {}, "two zones": {"two_zone_enabled": True}}
+# (space kW, hot-water kW, power fraction, the plan's mode)
+_CS_STEPS = {"space": (3.0, 0.0, 0.5, "normal"), "hot water": (0.0, 1.6, 0.0, "hot_water"),
+             "both": (3.0, 1.6, 0.5, "normal")}
+
+
+def _cs_step(space, dhw, fraction, mode, **extra):
+    return {"mode": mode, "power": space, "power_normalized": fraction, "heat_pump_on": True,
+            "dhw_power": dhw, "dhw_heating_active": dhw > 0.1, "displace_value": 1.0,
+            "space_reason": "cheap_price", "dhw_reason": "dhw_window", **extra}
+
+
+def _cs_coord(config):
+    return Coord(FakeHass({"switch.hp": FakeState("on")}), FakeEntry(data={**_CS_BASE, **config}))
+
+
+def _cs_plan(action, n=8):
+    """A plan holding ``action``'s draws on every step, so the step tick and the action agree."""
+    start = _cs_dt.now()
+    return _CsResult(
+        power_schedule=[action["power"]] * n, dhw_power_schedule=[action["dhw_power"]] * n,
+        room_temp_trajectory=[21.0] * (n + 1), slab_temp_trajectory=[22.0] * (n + 1),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[1.0] * n,
+        predicted_cost=1.0, baseline_cost=1.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=[21.0] * n, status="optimal")
+
+
+def _cs_show(coord, action, *, block=(), boost=(), solved=False):
+    """Adopt ``action``, overlay and publish for real; what the entities then show."""
+    held = _cs_boost.held_for(coord)
+    now = _cs_dt.now()
+    for channel in block:
+        held.set(channel, True, now, block=True)
+    for channel in boost:
+        held.set(channel, True, now)
+    _cs_boost.adopt_plan(coord, dict(action))
+    coord._overlay_boost()
+    coord._optimization_result = _cs_plan(action) if solved else None
+    coord.data = coord._build_data_dict()
+    climate = _cs_climate.HeatPumpOptimizerClimate(coord, coord.entry)
+    attrs = climate.extra_state_attributes
+    return {"action": climate.hvac_action, "mode": attrs["optimizer_mode"], "attrs": attrs, "data": coord.data,
+            "sensor": _cs_sensor.HeatPumpActionSensor(coord, coord.entry), "on": coord._cycle_on()}
+
+
+_CS_BLOCKS = {"none": (), "space": ("space",), "hot water": ("dhw",), "both": ("space", "dhw")}
+
+
+def _cs_expected(step, block):
+    """(heats, mode): the shown state is what still draws, else the plan's own."""
+    space, dhw, _fraction, mode = _CS_STEPS[step]
+    space_left, dhw_left = space and "space" not in block, dhw and "dhw" not in block
+    if not block:
+        return True, mode
+    return bool(space_left or dhw_left), mode if space_left else "hot_water" if dhw_left else "idle"
+
+
+_cs_bad, _cs_views, _cs_switch, _cs_sensor_bad, _cs_rows, _cs_stale = [], [], [], [], 0, 0
+for (_cs_a, _cs_ac), (_cs_z, _cs_zc), _cs_s, (_cs_b, _cs_bc) in _cs_itertools.product(
+        _CS_ACTUATORS.items(), _CS_ZONES.items(), _CS_STEPS, _CS_BLOCKS.items()):
+    _cs_rows += 1
+    _cs_got = _cs_show(_cs_coord({**_CS_DHW, **_cs_ac, **_cs_zc}), _cs_step(*_CS_STEPS[_cs_s]), block=_cs_bc, solved=True)
+    _cs_row = f"{_cs_a}/{_cs_z}/{_cs_s}/block {_cs_b}"
+    _cs_heats, _cs_mode = _cs_expected(_cs_s, _cs_bc)
+    if (_cs_got["action"] == "heating", _cs_got["mode"]) != (_cs_heats, _cs_mode):
+        _cs_bad.append(f"{_cs_row}: {_cs_got['action']} {_cs_got['mode']}")
+    _cs_stale += _cs_got["action"] == "heating" and _cs_got["attrs"]["recommended_power_kw"] == 0.0
+    if _cs_got["sensor"].native_value != _cs_got["mode"]:
+        _cs_sensor_bad.append(_cs_row)
+    if (_cs_got["data"]["space_plan"]["active_now"] or _cs_got["data"]["dhw_plan"]["active_now"]) != (_cs_got["action"] == "heating"):
+        _cs_views.append(_cs_row)
+    # The command: off exactly under a full block, whatever is shown.
+    if _cs_got["on"] is not (_cs_b != "both") or _cs_got["attrs"]["heat_pump_on"] is not (_cs_b != "both"):
+        _cs_switch.append(_cs_row)
+R.check(
+    "a block shows what still draws: idle at zero, hot_water with space blocked; no block keeps the plan's (D8-s1-02)",
+    _cs_rows == 72 and not _cs_bad, f"{len(_cs_bad)} of {_cs_rows}: {_cs_bad[:4]}")
+R.check("no row shows heating at 0.0 kW (D8-s1-02)", _cs_stale == 0, f"{_cs_stale} of {_cs_rows}")
+R.check("Heat Pump Action states the mode the climate shows (D8-s1-02)", not _cs_sensor_bad, f"{_cs_sensor_bad[:4]}")
+R.check("the plan views' active_now agrees with hvac_action on every row", not _cs_views, f"{_cs_views[:4]}")
+R.check("null control: the supply command and heat_pump_on go off under a full block only", not _cs_switch, f"{_cs_switch[:4]}")
+
+_cs_thin = _cs_step(0.07, 1.6, 0.02, "hot_water")
+_cs_thin_got = _cs_show(_cs_coord(_CS_DHW), _cs_thin, block=("dhw",))
+R.check(
+    "a thin space draw left by a hot-water block is not shown as hot water; null control: unblocked it is",
+    (_cs_thin_got["action"], _cs_thin_got["mode"]) == ("heating", "eco")
+    and _cs_show(_cs_coord(_CS_DHW), _cs_thin)["mode"] == "hot_water",
+    f"{_cs_thin_got['action']} {_cs_thin_got['mode']}")
+_cs_swap = _cs_show(_cs_coord(_CS_DHW), _cs_step(*_CS_STEPS["space"]), block=("space",), boost=("dhw",))
+R.check(
+    "space blocked under a hot-water boost shows hot_water",
+    (_cs_swap["action"], _cs_swap["mode"]) == ("heating", "hot_water"), f"{_cs_swap['action']} {_cs_swap['mode']}")
+_cs_partial = _cs_show(_cs_coord(_CS_DHW), {})
+R.check(
+    "an action naming no mode shows unknown on both entities, and is idle",
+    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", "unknown"),
+    f"{_cs_partial['action']} {_cs_partial['mode']} {_cs_partial['sensor'].native_value}")
+
+# D8-s1-03: the unsolved half takes hot water's flag from the running action.
+_cs_idle = _cs_step(0.0, 0.0, 0.0, "idle", heat_pump_on=False)
+_cs_flag_bad = []
+for _cs_solved, _cs_tank, (_cs_b, _cs_bc) in _cs_itertools.product(
+        (False, True), (_CS_DHW, _CS_NO_DHW), _CS_BLOCKS.items()):
+    _cs_got = _cs_show(_cs_coord(_cs_tank), _cs_idle, boost=_cs_bc, solved=_cs_solved)
+    _cs_want = "dhw" in _cs_bc and _cs_tank is _CS_DHW
+    if _cs_got["attrs"]["dhw_heating_active"] is not _cs_want:
+        _cs_flag_bad.append(f"solved={_cs_solved} tank={_cs_tank is _CS_DHW} boost {_cs_b}")
+R.check(
+    "a hot-water boost reads active with and without a plan, on installs with hot water only (D8-s1-03)",
+    not _cs_flag_bad, f"{_cs_flag_bad}")
+
+# D8-s1-05: both entities show the payload's displacement, its fallback included.
+_cs_disp_bad = []
+for _cs_wired, _cs_value in _cs_itertools.product((True, False), (None, 0.0, 2.5, -4.0)):
+    _cs_c = _cs_coord({"ecl110_command_topic": "ecl/cmd"} if _cs_wired else {})
+    _cs_c._ecl110_current_displace = 3.5 if _cs_wired else 0.0
+    _cs_act = {k: v for k, v in _cs_idle.items() if k != "displace_value"}
+    if _cs_value is not None:
+        _cs_act["displace_value"] = _cs_value
+    _cs_got = _cs_show(_cs_c, _cs_act)
+    _cs_want = _cs_value if _cs_value is not None else 3.5 if _cs_wired else None
+    _cs_seen = (_cs_got["attrs"]["ecl110_displace"], _cs_got["sensor"].extra_state_attributes["ecl110_displace"])
+    if _cs_seen != (_cs_want, _cs_want):
+        _cs_disp_bad.append(f"wired={_cs_wired} action={_cs_value}: {_cs_seen}")
+R.check(
+    "the displacement in force shows where the action names none, and nothing without an output (D8-s1-05)",
+    not _cs_disp_bad, f"{_cs_disp_bad}")
+
+# D8-s1-06: a set-point only where there is hot water; the key stays.
+_cs_set_bad = []
+for _cs_tank, _cs_zc, _cs_valve, _cs_probe in _cs_itertools.product(
+        ({**_CS_DHW, "dhw_setpoint": 52.0}, _CS_NO_DHW), _CS_ZONES.values(),
+        ({}, {"mixing_valve_entity": "number.valve"}), ({}, {"dhw_temp_entity": "sensor.tank"})):
+    _cs_c = _cs_coord({**_cs_tank, **_cs_zc, **_cs_valve, **_cs_probe})
+    _cs_got = _cs_show(_cs_c, _cs_idle)
+    _cs_want = 52.0 if "dhw_setpoint" in _cs_tank else None
+    _cs_seen = (_cs_got["attrs"].get("dhw_setpoint", "absent"),
+                _cs_sensor.DHWTemperatureSensor(_cs_c, _cs_c.entry).extra_state_attributes.get("dhw_setpoint", "absent"))
+    if _cs_seen != (_cs_want, _cs_want):
+        _cs_set_bad.append(f"{_cs_tank} {_cs_seen}")
+R.check(
+    "the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)",
+    not _cs_set_bad, f"{len(_cs_set_bad)} of 16: {_cs_set_bad[:3]}")
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
