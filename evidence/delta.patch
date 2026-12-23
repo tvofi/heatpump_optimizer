@@ -1,0 +1,12 @@
+diff --git a/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json b/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json
+new file mode 100644
+index 00000000000..ec96e2067e0
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value RETURN_DEL d7923b87",
++  "killed_by": "tests/typing_ruler.py",
++  "old": "        return None",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
++}
