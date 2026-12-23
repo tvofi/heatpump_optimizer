@@ -19,3 +19,4 @@
 1798053037 HB alive
 1798053643 HB alive
 1798054247 HB alive
+1798054516 DONE VERDICT FAIL: run.sh rc=1 (stress.py 7 of 133 failed alone); result pushed ciproxy/4854-bd5117ce at 2ad8612b
