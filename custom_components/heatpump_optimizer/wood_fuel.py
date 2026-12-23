@@ -278,14 +278,14 @@ def _scan_wood_night(
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
+    pump_costs = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
     for i in range(n):
         when = timestamps[i]
         if when < now or when >= horizon_end:
             continue
-        cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
-        if cop <= 0.0:
+        pump = pump_costs[i]
+        if pump is None:
             continue
-        pump = finite_float(prices[i], 0.0) / cop
         margin = pump - float(wood_sek)
         hour = when.hour + when.minute / 60.0
         if (hour >= 18.0 or hour < 6.0) and margin > best_margin:
