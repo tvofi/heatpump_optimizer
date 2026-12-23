@@ -1,0 +1,38 @@
+RESULT post-new.json universe 59 examined 0 reddened_non_main_count 0 of which parent1 has zero check-runs 0 | merges with zero check-runs counted examined 28 not_reached 0
+0e12b4f8a007f9ead26584ad6f261aade0255d64 parent1 f118161532c4 parent_checks 38 {'budget-raise-gate': 'success'}
+03f7be4d362947f301e02c419e9ceb3b82fc7db4 parent1 47d48472d4e3 parent_checks 38 {'instrument-self-tests': 'success', 'pr-contract': 'success'}
+0592789211ea271112306158ec6eb0ac1d618de3 parent1 b78e58109ce2 parent_checks 30 {'closures': 'success'}
+3362e0f056db1c99a07d836cbdb80e7fe9574d58 parent1 e7bb6f1947b1 parent_checks 38 {'closures': 'success'}
+RESULT oct-new.json universe 59 examined 14 reddened_non_main_count 4 of which parent1 has zero check-runs 0 | merges with zero check-runs counted examined 15 not_reached 0
+f14e77c95e6a3e030ac2ee709cf3d87ff3899188 parent1 20ce84ef9595 parent_checks 0 {'closures': 'NO-RUN-AT-PARENT', 'fast (3.14)': 'NO-RUN-AT-PARENT', 'instrument-self-tests': 'NO-RUN-AT-PARENT', 'pr-contract': 'NO-RUN-AT-PARENT'}
+0e12b4f8a007f9ead26584ad6f261aade0255d64 parent1 f118161532c4 parent_checks 38 {'budget-raise-gate': 'success'}
+8e0dcb72c8f8379926e075f83823a0e0549e3b2d parent1 38c8170147a6 parent_checks 0 {'budget-raise-gate': 'NO-RUN-AT-PARENT'}
+0cff5a993340a22bf8ba3197713a72545ab94dce parent1 93e173373d77 parent_checks 0 {'budget-raise-gate': 'NO-RUN-AT-PARENT'}
+03f7be4d362947f301e02c419e9ceb3b82fc7db4 parent1 47d48472d4e3 parent_checks 38 {'instrument-self-tests': 'success', 'pr-contract': 'success'}
+ff77ad44bfd57fc0e849d11964b06db97701ef4d parent1 5fb1322b4cf7 parent_checks 0 {'budget-raise-gate': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT'}
+9b47134658b0e2b51a371c7f3eb55f58d62ed8c5 parent1 87bccd618e68 parent_checks 0 {'closures': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT'}
+539d300b8d4d1037fc3ed98503e6f49224e125a0 parent1 2a1b8f70817e parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+7a5ca1e400da56da7cac5e64a7a675f9bbbd1115 parent1 16016d5dcb5f parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+93184bb07cd6606e017ebf1bb93795db19ff0f52 parent1 3433e9d2670c parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+afe9cfd87649cfc1de24608267fab4fdcf33ce6a parent1 d50467ee04b6 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+47d48472d4e348c5076831984691e3a122944e5e parent1 f4db93853095 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+9a8255b393b4f07fb99e378bcbfb4c058a8914a4 parent1 0208cec67c0e parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+b34eaf56ded7cc1eff6d62bc0663cb13386b28f7 parent1 01eefa6e170c parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+1e92e0e8f3fa097a57ac5aa4a93604042ee65814 parent1 9901b4a9be9f parent_checks 0 {'budget-raise-gate': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT'}
+9c66410942bceb57ccb753b87d74721854d57ce7 parent1 5d4f3b049ee5 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+da2530a5fece7914419cc10711a1b71b2b2e2c9c parent1 a5054a3e60f0 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT', 'pr-contract': 'NO-RUN-AT-PARENT'}
+af9936d846ff9303c2d019df09f2c74a154c7e36 parent1 4650f2f6242d parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+a249933ac8b558c32034020a232598d0f1191c0f parent1 ac2fd4134516 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT', 'mutation': 'NO-RUN-AT-PARENT', 'mutation-autofix': 'NO-RUN-AT-PARENT'}
+b5cab6fc6425daa7cd43cdd4fac24ef43aad4987 parent1 c3c204d36632 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+c13216ce25f5de2658253abae18c865ea5b79c90 parent1 f92aa4b074a2 parent_checks 0 {'budget-raise-gate': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT', 'mutation': 'NO-RUN-AT-PARENT', 'mutation-autofix': 'NO-RUN-AT-PARENT'}
+e4fa486c0ce36463091b26b09f4fd318ebd1d228 parent1 54410fb409fb parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+0592789211ea271112306158ec6eb0ac1d618de3 parent1 b78e58109ce2 parent_checks 30 {'closures': 'success', 'delivery-status': 'NO-RUN-AT-PARENT'}
+3362e0f056db1c99a07d836cbdb80e7fe9574d58 parent1 e7bb6f1947b1 parent_checks 38 {'closures': 'success'}
+afbaaf73b3baf81809980926b737308761fd9a2d parent1 bef0efccaee6 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+51eb777886e8fd7cd39a879b915831e9df0ec86e parent1 0c8784ac36e9 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+883eed10d562d7ca1e2adff1eed9aa42a692ac26 parent1 37ac4d841b24 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT', 'mutation': 'NO-RUN-AT-PARENT'}
+c050eb99d129353725ffea49d585de98f61ded6f parent1 6fc5d9f6832b parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT'}
+a102be643fbdc76dc9886536b46310202e0a9a56 parent1 e4605b6caffe parent_checks 0 {'closures': 'NO-RUN-AT-PARENT', 'closures-autofix': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT'}
+dc4e3f13a345d794a0621744b22fef8479140ae9 parent1 ccd40d51f538 parent_checks 0 {'closures': 'NO-RUN-AT-PARENT', 'closures-autofix': 'NO-RUN-AT-PARENT', 'delivery-status': 'NO-RUN-AT-PARENT', 'mutation': 'NO-RUN-AT-PARENT', 'mutation-autofix': 'NO-RUN-AT-PARENT'}
+28ce083bc7a96ccfec193a83f53697d33fa82c44 parent1 1ccae23c3a93 parent_checks 0 {'delivery-status': 'NO-RUN-AT-PARENT', 'pr-contract': 'NO-RUN-AT-PARENT'}
+RESULT oct-old.json universe 59 examined 59 reddened_non_main_count 31 of which parent1 has zero check-runs 27 | merges with zero check-runs counted examined 15 not_reached 0
