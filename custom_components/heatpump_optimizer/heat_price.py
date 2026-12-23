@@ -9,11 +9,10 @@ behind which the nameplate law, a performance map and a learned scale all sit.
 The chart divides nothing, and nothing computes a second COP for it.
 
 Space heat is priced at ``space_heat_cops``: the COP times the part-load
-factor at the step's planned space draw, the draw the solve's simulation
-derates space heat at, and the one COP the hybrid source sensor prices pump
-heat at. Hot water drawn on the step moves neither, and a step with no space
-draw keeps factor 1. Hot water keeps the bare ``dhw_cop``: its planner derates
-at its own level (``dhw_charges``).
+factor at the compressor's level, space and hot water together where both run
+(#4656), and the one COP the hybrid source sensor prices pump heat at. A step
+with no space draw keeps factor 1. Hot water is priced alike, at
+``dhw_heat_cops``.
 """
 
 from __future__ import annotations
