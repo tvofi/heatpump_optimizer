@@ -249,9 +249,11 @@ ROLE_READ = {
 
 #: Where cloud seats publish exit-only usage rows and yield count lines (R12-EVAL-CLOUD-TRANSCRIPTS).
 CLOUD_TELEMETRY_REF = token_ledger.CLOUD_TELEMETRY_REF
+#: Named in every sentence that limits a seat's pushes: an absolute limit after TELEMETRY_LINE forbids it.
+TELEMETRY_ALLOWED = f"refs/heads/{CLOUD_TELEMETRY_REF}"
 TELEMETRY_LINE = (
     f"At exit, after your return push, publish your own session's usage and yield counts only (no transcript "
-    f"content) to refs/heads/{CLOUD_TELEMETRY_REF} (permitted beside your return push): "
+    f"content) to {TELEMETRY_ALLOWED} (permitted beside your return push): "
     f"`python3 -I tools/audit/seat/token_ledger.py publish-cloud --session-id \"$CLAUDE_CODE_SESSION_ID\" "
     f"--repo .`; if it fails, note the failure without blocking your return."
 )
@@ -374,7 +376,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"`{head}` (e.g. `ev/HEAD.txt` holding the head you reviewed, beside your command output): "
             f"bus.sh refuses a verdict whose `ev/` names no head. Do NOT run "
             f"bus.sh: its dispatch record lives on the orchestrator's machine, which publishes the verdict "
-            f"there (cloud_relay.sh). Return the verdict on a probe ref, and push nothing else; this builds one "
+            f"there (cloud_relay.sh). Return the verdict on a probe ref, and push nothing else but {TELEMETRY_ALLOWED}; this builds one "
             f"parentless commit with a private index and touches no branch of your checkout: "
             f"`R=$(git rev-parse --show-toplevel); G=$(git rev-parse --absolute-git-dir); mkdir -p $W/pr && "
             f"cp -r $W/verdict.md $W/ev $W/pr/ && cd $W/pr && T=$(GIT_DIR=$G GIT_INDEX_FILE=$W/idx GIT_WORK_TREE=$W/pr "
@@ -415,8 +417,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster "
             f"you may not write: push a BLOCKED.md holding that output to refs/heads/{WIP_NS}/{topic} and stop; "
             "the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body "
-            "stops the same way. Push nothing "
-            "else, open no pull request and write no delivery row. A return push carries only your own "
+            f"stops the same way. Push nothing else but {TELEMETRY_ALLOWED}, "
+            "open no pull request and write no delivery row. A return push carries only your own "
             "result: no system-file dumps, no environment output.")
     elif role == "designer":
         body = (
@@ -424,7 +426,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"Output: write the note as design.md in a directory of your own and run `bash "
             f"tools/audit/seat/bus.sh push-design {topic} <design.md>`, which pushes "
             f"refs/heads/design/{topic}; that push is the return signal, and the design/{topic} tip "
-            "is the SHA you hand off. You may push only to that ref. Open no pull request, push no "
+            f"is the SHA you hand off. You may push only to that ref and {TELEMETRY_ALLOWED}. Open no pull request, push no "
             "handoff ref and write no delivery row. Your stop channel: a stop (a refusal, a hook, a setup "
             f"REFUSE, an environment failure, a question) pushes, by the same push-design command, a design.md "
             "whose first line is `Design blocked: <the refusing line>`, then the refusing command and its last "
@@ -441,7 +443,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"`Design review: revise {design} <class>` (the class is lower-case letters and dashes), "
             f"and run `bash tools/audit/seat/bus.sh push-design-verdict {topic} <verdict.md>`, which "
             f"pushes refs/heads/design-verdict/{topic} and refuses a design that has moved; that push "
-            "is the return signal. You may push only to that ref. Write no design, open no pull "
+            f"is the return signal. You may push only to that ref and {TELEMETRY_ALLOWED}. Write no design, open no pull "
             "request and push no code. Your stop channel: a stop (a refusal, a hook, a setup REFUSE, an "
             f"environment failure, a question) pushes, by the same push-design-verdict command, a verdict.md "
             f"whose first line is `Design review: revise {design} seat-refused`, then the refusing line, the "
@@ -456,7 +458,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             "return signal. A return push carries only your own result tokens. Your stop channel: a stop (a "
             "refusal, a hook, a setup REFUSE, an environment failure, a question) writes that body holding the "
             "refusing command and its last lines, and pushes it the same way.")
-    refs = f"your return refs and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else "your return refs"
+    steps = f" and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else ""
+    refs = f"your return refs{steps} and {TELEMETRY_ALLOWED}"
     text = _role_block(role) + "\n".join([first, body, f"Never write to any branch except {refs}."]) + "\n"
     if brief:
         text += "\nBrief (snapshotted when this payload was rendered):\n" + brief.rstrip("\n") + "\n"

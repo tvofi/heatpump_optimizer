@@ -127,6 +127,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ref_privacy  # noqa: E402  an archive tag never names this host (#2310)
+from token_ledger import CLOUD_TELEMETRY_REF  # noqa: E402  the cloud seats' published counts
 from toolchain import REF_PREFIX as TOOLCHAIN_PREFIX  # noqa: E402  the stable tools ref's family
 
 SELF = "tools/audit/seat/prune_refs.py"
@@ -420,7 +421,7 @@ def classify(name: str, sha: str, prs: dict, main_reachable: set,
              ages: "dict | None" = None, named: frozenset = frozenset()) -> str:
     """The rule that settles one ref. Order is the precedence, not a detail.
 
-    `main` and the `toolchain/*` tools ref first, then an open pull request (the keep that dominates), then a
+    `main`, `cloud-telemetry` and the `toolchain/*` tools ref first, then an open pull request (the keep that dominates), then a
     tip already merged into main, then a handoff ref whose pull request
     merged, then the residue.
 
@@ -439,8 +440,8 @@ def classify(name: str, sha: str, prs: dict, main_reachable: set,
     request has it as its head, whatever its tip: the open-PR keep above is the
     only thing that holds one.
     """
-    if name == MAIN_REF or name.startswith(TOOLCHAIN_PREFIX):
-        return KEEP                     # the tools ref is a commit of main by rule: merged, and never deletable
+    if name in (MAIN_REF, CLOUD_TELEMETRY_REF) or name.startswith(TOOLCHAIN_PREFIX):
+        return KEEP                     # telemetry has no other copy; the tools ref is a commit of main by rule: merged, and never deletable
     slot = prs.get(name) or {}
     if slot.get("open"):
         return KEEP

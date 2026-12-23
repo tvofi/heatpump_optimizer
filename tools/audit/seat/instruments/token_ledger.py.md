@@ -36,7 +36,10 @@
     window, `round_metrics`' `tokens` line prints unread, never a partial.
   - **Cloud seat exit publish** (no transcript content beyond usage counts and
     `session_yield.py`'s count-only `yield.json`, pushed through
-    `cloud_dispatch.publish_tree_updates` under `ref_privacy.refusal`):
+    `cloud_dispatch.publish_tree_updates` under `ref_privacy.refusal`). The
+    session is named by a hashed key (`h-` and 16 hex digits) in the path, the
+    rows and the commit message; a publish that would carry the raw id anywhere,
+    or a mail-shaped label, is refused:
 
         python3 -I tools/audit/seat/token_ledger.py publish-cloud [--projects <dir> ...] \
           [--agy-brain <dir> ...] [--session-id "$CLAUDE_CODE_SESSION_ID"] [--repo <checkout>] \
