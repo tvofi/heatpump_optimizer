@@ -1,0 +1,13 @@
+PROOF custom_components/heatpump_optimizer/boost.py:802 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/room_record.py:73 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/defrost.py:566 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:668 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:1166 CALL_DEL: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:436 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+ALL 210 FEATURE CHECKS (ACTUATION SEAM) PASSED
+ALL 150 FINITE BOUNDARY CHECKS PASSED
+ALL 29 PHYSICS METAMORPHIC ORACLES PASSED
+ALL 338 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 858 FEATURE CHECKS (surface) PASSED
+STRUCTURE RATCHET PASSED
+Architecture score: dS +0.0000 NULL

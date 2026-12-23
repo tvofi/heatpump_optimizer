@@ -1,0 +1,294 @@
+== base mk
+RESULT control.setup_failed=0 count  # None
+RESULT control.load_raised=0 count  # []
+RESULT tile_day.setup_failed=2 count  # ConfigEntryNotReady: Error updating data; technical detail: 'day' <- UpdateFailed: Error updating data; technical detail: 'day'
+RESULT tile_day.load_raised=0 count  # []
+RESULT tile_sum.setup_failed=2 count  # ConfigEntryNotReady: Error updating data; technical detail: 'sum' <- UpdateFailed: Error updating data; technical detail: 'sum'
+RESULT tile_sum.load_raised=0 count  # []
+RESULT tile_count.setup_failed=2 count  # ConfigEntryNotReady: Error updating data; technical detail: 'count' <- UpdateFailed: Error updating data; technical detail: 'count'
+RESULT tile_count.load_raised=0 count  # []
+RESULT report_sek.setup_failed=0 count  # None
+RESULT report_sek.load_raised=2 count  # [('b1:setup', 'Task-314', 'KeyError', "'sek'")]
+RESULT report_line_list.setup_failed=0 count  # None
+RESULT report_line_list.load_raised=2 count  # [('b1:setup', 'Task-362', 'TypeError', 'list indices must be integers or slices, not str')]
+RESULT control.ledger_fields_lost=0 count  # []
+RESULT tile_day.ledger_fields_lost=-1 count  # ['fuse_advisor', 'fuse_advisor_at', 'ledger', 'month_reports', 'operation_drivers', 'operation_score', 'price_tiles', 'score_day', 'starts']
+RESULT tile_sum.ledger_fields_lost=-1 count  # ['fuse_advisor', 'fuse_advisor_at', 'ledger', 'month_reports', 'operation_drivers', 'operation_score', 'price_tiles', 'score_day', 'starts']
+RESULT tile_count.ledger_fields_lost=-1 count  # ['fuse_advisor', 'fuse_advisor_at', 'ledger', 'month_reports', 'operation_drivers', 'operation_score', 'price_tiles', 'score_day', 'starts']
+RESULT report_sek.ledger_fields_lost=2 count  # ['operation_score', 'score_day']
+RESULT report_line_list.ledger_fields_lost=2 count  # ['operation_score', 'score_day']
+== base tile
+RESULT control_failed_setups=0 setups
+RESULT failed_setups=18 setups
+RESULT cases=18 setups
+== base rearm
+RESULT control.active_first_boot=1 bool
+RESULT control.rearmed=0 count  # per restart at +(3, 6, 12, 24) h: [False, False, False, False]
+RESULT control.disk_until_after=2026-01-15T14:00:00+01:00
+RESULT ahead.active_first_boot=1 bool
+RESULT ahead.rearmed=4 count  # per restart at +(3, 6, 12, 24) h: [True, True, True, True]
+RESULT ahead.disk_until_after=2026-01-17T14:00:00+01:00
+== base clock
+RESULT accuracy.ahead_after_arm=1 count  # extra=['epoch:accuracy/draw/ceiling/0/1']
+RESULT away.ahead_after_arm=0 count  # extra=[]
+RESULT boost.ahead_after_arm=1 count  # extra=['iso:dhw/until']
+RESULT debug.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_draws.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_legionella.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_profile.ahead_after_arm=1 count  # extra=['iso:updated_at']
+RESULT duty_switch.ahead_after_arm=1 count  # extra=['iso:directions/dhw_space/decayed_at']
+RESULT energy.ahead_after_arm=0 count  # extra=[]
+RESULT fault_log.ahead_after_arm=1 count  # extra=['epoch:since_s']
+RESULT hybrid_source.ahead_after_arm=0 count  # extra=[]
+RESULT ledger.ahead_after_arm=1 count  # extra=['epoch:ledger/months/2026-01/meta/scenario_live_start/sum']
+RESULT manual_plan.ahead_after_arm=0 count  # extra=[]
+RESULT notifier.ahead_after_arm=0 count  # extra=[]
+RESULT off_restore.ahead_after_arm=0 count  # extra=[]
+RESULT price_model.ahead_after_arm=0 count  # extra=[]
+RESULT pump_duty.ahead_after_arm=0 count  # extra=[]
+RESULT room_history.ahead_after_arm=3 count  # extra=['times:29477400', 'times:29477430', 'times:29477460']
+RESULT room_source.ahead_after_arm=0 count  # extra=[]
+RESULT scenario_offer.ahead_after_arm=0 count  # extra=[]
+RESULT slab_state.ahead_after_arm=0 count  # extra=[]
+RESULT snapshots.ahead_after_arm=1 count  # extra=['epoch:snapshots/0/learners/accuracy/draw/ceiling/0/1']
+RESULT thermal_learning.ahead_after_arm=8 count  # extra=['iso:cop_health_cusum_measured/last_fed', 'iso:curve_learner/last_step_at', 'iso:immersion_events/0', 'iso:last_heavy_snow', 'iso:measured_cop/at', 'iso:snow_accum_last']
+RESULT stores_with_ahead_stamp_surviving=9 count
+RESULT room_history_rows_closed_control=8 count
+RESULT room_history_rows_closed_arm=0 count
+RESULT cycles_failed_control=0 count
+RESULT cycles_failed_arm=0 count
+RESULT fenced_control=0 count  # []
+RESULT fenced_arm=0 count  # []
+== base ver
+RESULT versions_escape=0 runs
+RESULT versions_failed=0 runs
+RESULT versions_repeat=0 runs
+RESULT versions_unwarned=4 runs
+RESULT versions_overwritten=0 runs
+== base v1
+RESULT ledger_v1_direct_raise=0 mutants
+RESULT ledger_v1_loader_raise=6 mutants
+RESULT ledger_v1_escape=0 mutants
+RESULT ledger_v1_failed=0 mutants
+RESULT ledger_v1_repeat=0 mutants
+RESULT defrost_v1_direct_raise=0 mutants
+RESULT defrost_v1_escape=0 mutants
+RESULT defrost_v1_failed=0 mutants
+RESULT defrost_v1_repeat=0 mutants
+RESULT defrost_v1_claimed_kept=61 mutants
+RESULT defrost_v1_silent_drop=68 mutants
+== base ex2
+RESULT hours_lost_fault=24 hours
+RESULT samples_kept_fault=0 samples
+RESULT draw_events_kept_fault=0 events
+RESULT hours_lost_null=0 hours
+RESULT samples_kept_null=40 samples
+RESULT draw_events_kept_null=3 events
+== base ex3
+RESULT records_overwritten=1 documents
+RESULT persisted_age_days=0.0 days
+RESULT persisted_owned_switches=0 switches
+RESULT control_records_overwritten=0 documents
+RESULT control_persisted_age_days=6.0 days
+RESULT perturbed=0
+== base ex4
+RESULT rows_after_injected=12 rows
+RESULT rows_after_null=113 rows
+== base fuzz
+RESULT healthy_control_flags=0 count  # {}
+RESULT healthy_control_solves=5 count
+RESULT healthy_control_cycle_ok=1 bool
+RESULT accuracy.mutants=200 count
+RESULT accuracy.reached=200 count
+RESULT accuracy.escape=0 count
+RESULT accuracy.repeat=0 count
+RESULT accuracy.restart_fail=0 count
+RESULT accuracy.silent=10 count
+RESULT accuracy.fenced=0 count
+RESULT accuracy.harness=0 count
+RESULT boost.mutants=200 count
+RESULT boost.reached=200 count
+RESULT boost.escape=0 count
+RESULT boost.repeat=0 count
+RESULT boost.restart_fail=0 count
+RESULT boost.silent=0 count
+RESULT boost.fenced=0 count
+RESULT boost.harness=0 count
+RESULT manual_plan.mutants=200 count
+RESULT manual_plan.reached=200 count
+RESULT manual_plan.escape=0 count
+RESULT manual_plan.repeat=0 count
+RESULT manual_plan.restart_fail=0 count
+RESULT manual_plan.silent=14 count
+RESULT manual_plan.fenced=0 count
+RESULT manual_plan.harness=0 count
+RESULT off_restore.mutants=200 count
+RESULT off_restore.reached=200 count
+RESULT off_restore.escape=0 count
+RESULT off_restore.repeat=0 count
+RESULT off_restore.restart_fail=0 count
+RESULT off_restore.silent=20 count
+RESULT off_restore.fenced=0 count
+RESULT off_restore.harness=0 count
+RESULT scenario_offer.mutants=200 count
+RESULT scenario_offer.reached=0 count
+RESULT scenario_offer.escape=0 count
+RESULT scenario_offer.repeat=0 count
+RESULT scenario_offer.restart_fail=0 count
+RESULT scenario_offer.silent=174 count
+RESULT scenario_offer.fenced=0 count
+RESULT scenario_offer.harness=0 count
+RESULT total.escape=0 count
+RESULT total.repeat=0 count
+RESULT total.restart_fail=0 count
+RESULT total.silent=218 count
+RESULT total.fenced=0 count
+RESULT total.harness=0 count
+RESULT stores=5 count
+== head mk
+RESULT control.setup_failed=0 count  # None
+RESULT control.load_raised=0 count  # []
+RESULT tile_day.setup_failed=0 count  # None
+RESULT tile_day.load_raised=0 count  # []
+RESULT tile_sum.setup_failed=0 count  # None
+RESULT tile_sum.load_raised=0 count  # []
+RESULT tile_count.setup_failed=0 count  # None
+RESULT tile_count.load_raised=0 count  # []
+RESULT report_sek.setup_failed=0 count  # None
+RESULT report_sek.load_raised=0 count  # []
+RESULT report_line_list.setup_failed=0 count  # None
+RESULT report_line_list.load_raised=0 count  # []
+RESULT control.ledger_fields_lost=0 count  # []
+RESULT tile_day.ledger_fields_lost=0 count  # []
+RESULT tile_sum.ledger_fields_lost=0 count  # []
+RESULT tile_count.ledger_fields_lost=0 count  # []
+RESULT report_sek.ledger_fields_lost=0 count  # []
+RESULT report_line_list.ledger_fields_lost=0 count  # []
+== head tile
+RESULT control_failed_setups=0 setups
+RESULT failed_setups=0 setups
+RESULT cases=18 setups
+== head rearm
+RESULT control.active_first_boot=1 bool
+RESULT control.rearmed=0 count  # per restart at +(3, 6, 12, 24) h: [False, False, False, False]
+RESULT control.disk_until_after=2026-01-15T14:00:00+01:00
+RESULT ahead.active_first_boot=1 bool
+RESULT ahead.rearmed=0 count  # per restart at +(3, 6, 12, 24) h: [False, False, False, False]
+RESULT ahead.disk_until_after=2026-01-15T14:00:00+01:00
+== head clock
+RESULT accuracy.ahead_after_arm=0 count  # extra=[]
+RESULT away.ahead_after_arm=0 count  # extra=[]
+RESULT boost.ahead_after_arm=0 count  # extra=[]
+RESULT debug.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_draws.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_legionella.ahead_after_arm=0 count  # extra=[]
+RESULT dhw_profile.ahead_after_arm=0 count  # extra=[]
+RESULT duty_switch.ahead_after_arm=0 count  # extra=[]
+RESULT energy.ahead_after_arm=0 count  # extra=[]
+RESULT fault_log.ahead_after_arm=0 count  # extra=[]
+RESULT hybrid_source.ahead_after_arm=0 count  # extra=[]
+RESULT ledger.ahead_after_arm=0 count  # extra=[]
+RESULT manual_plan.ahead_after_arm=0 count  # extra=[]
+RESULT notifier.ahead_after_arm=0 count  # extra=[]
+RESULT off_restore.ahead_after_arm=0 count  # extra=[]
+RESULT price_model.ahead_after_arm=0 count  # extra=[]
+RESULT pump_duty.ahead_after_arm=0 count  # extra=[]
+RESULT room_history.ahead_after_arm=3 count  # extra=['times:29477400', 'times:29477430', 'times:29477460']
+RESULT room_source.ahead_after_arm=0 count  # extra=[]
+RESULT scenario_offer.ahead_after_arm=0 count  # extra=[]
+RESULT slab_state.ahead_after_arm=0 count  # extra=[]
+RESULT snapshots.ahead_after_arm=0 count  # extra=[]
+RESULT thermal_learning.ahead_after_arm=0 count  # extra=[]
+RESULT stores_with_ahead_stamp_surviving=1 count
+RESULT room_history_rows_closed_control=8 count
+RESULT room_history_rows_closed_arm=8 count
+RESULT cycles_failed_control=0 count
+RESULT cycles_failed_arm=0 count
+RESULT fenced_control=0 count  # []
+RESULT fenced_arm=0 count  # []
+== head ver
+RESULT versions_escape=0 runs
+RESULT versions_failed=0 runs
+RESULT versions_repeat=0 runs
+RESULT versions_unwarned=0 runs
+RESULT versions_overwritten=0 runs
+== head v1
+RESULT ledger_v1_direct_raise=0 mutants
+RESULT ledger_v1_loader_raise=0 mutants
+RESULT ledger_v1_escape=0 mutants
+RESULT ledger_v1_failed=0 mutants
+RESULT ledger_v1_repeat=0 mutants
+RESULT defrost_v1_direct_raise=0 mutants
+RESULT defrost_v1_escape=0 mutants
+RESULT defrost_v1_failed=0 mutants
+RESULT defrost_v1_repeat=0 mutants
+RESULT defrost_v1_claimed_kept=0 mutants
+RESULT defrost_v1_silent_drop=0 mutants
+== head ex2
+RESULT hours_lost_fault=0 hours
+RESULT samples_kept_fault=40 samples
+RESULT draw_events_kept_fault=3 events
+RESULT hours_lost_null=0 hours
+RESULT samples_kept_null=40 samples
+RESULT draw_events_kept_null=3 events
+== head ex3
+RESULT records_overwritten=0 documents
+RESULT persisted_age_days=6.0 days
+RESULT persisted_owned_switches=1 switches
+RESULT control_records_overwritten=0 documents
+RESULT control_persisted_age_days=6.0 days
+RESULT perturbed=0
+== head ex4
+RESULT rows_after_injected=113 rows
+RESULT rows_after_null=113 rows
+== head fuzz
+RESULT healthy_control_flags=0 count  # {}
+RESULT healthy_control_solves=5 count
+RESULT healthy_control_cycle_ok=1 bool
+RESULT accuracy.mutants=200 count
+RESULT accuracy.reached=200 count
+RESULT accuracy.escape=0 count
+RESULT accuracy.repeat=0 count
+RESULT accuracy.restart_fail=0 count
+RESULT accuracy.silent=0 count
+RESULT accuracy.fenced=0 count
+RESULT accuracy.harness=0 count
+RESULT boost.mutants=200 count
+RESULT boost.reached=200 count
+RESULT boost.escape=0 count
+RESULT boost.repeat=0 count
+RESULT boost.restart_fail=0 count
+RESULT boost.silent=0 count
+RESULT boost.fenced=0 count
+RESULT boost.harness=0 count
+RESULT manual_plan.mutants=200 count
+RESULT manual_plan.reached=200 count
+RESULT manual_plan.escape=0 count
+RESULT manual_plan.repeat=0 count
+RESULT manual_plan.restart_fail=0 count
+RESULT manual_plan.silent=0 count
+RESULT manual_plan.fenced=0 count
+RESULT manual_plan.harness=0 count
+RESULT off_restore.mutants=200 count
+RESULT off_restore.reached=200 count
+RESULT off_restore.escape=0 count
+RESULT off_restore.repeat=0 count
+RESULT off_restore.restart_fail=0 count
+RESULT off_restore.silent=0 count
+RESULT off_restore.fenced=0 count
+RESULT off_restore.harness=0 count
+RESULT scenario_offer.mutants=200 count
+RESULT scenario_offer.reached=0 count
+RESULT scenario_offer.escape=0 count
+RESULT scenario_offer.repeat=0 count
+RESULT scenario_offer.restart_fail=0 count
+RESULT scenario_offer.silent=174 count
+RESULT scenario_offer.fenced=0 count
+RESULT scenario_offer.harness=0 count
+RESULT total.escape=0 count
+RESULT total.repeat=0 count
+RESULT total.restart_fail=0 count
+RESULT total.silent=174 count
+RESULT total.fenced=0 count
+RESULT total.harness=0 count
+RESULT stores=5 count

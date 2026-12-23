@@ -1,0 +1,17 @@
+wt-base read : RESULT read ok failed 0 stores 15 version_moved 0 root_keys_lost [] store_warnings 0 []
+wt-head read : RESULT read ok failed 0 stores 15 version_moved 0 root_keys_lost [] store_warnings 1 ['heatpump_optimizer_test_entry_fault_log: stored instant 1798051261 is ahead of the clock; bounded to 1768474800']
+wt-head faults ahead: RESULT ahead ('ok', 0) docs_still_ahead 1
+wt-head faults ahead: RESULT ahead, every write fails (killed before the rename) ('ok', 0) disk_unchanged 1
+wt-head faults ahead: RESULT next boot after it ('ok', 0) docs_still_ahead 1
+wt-base faults ahead: RESULT ahead ('ok', 0) docs_still_ahead 4
+wt-base faults ahead: RESULT ahead, every write fails (killed before the rename) ('ok', 0) disk_unchanged 1
+wt-base faults ahead: RESULT next boot after it ('ok', 0) docs_still_ahead 4
+wt-head faults a: RESULT healthy ('ok', 0) warn 1
+wt-head faults a: RESULT missing ('ok', 0) warn 0
+wt-head faults a: RESULT load_orders 12 seeds: distinct ledgers 1 all ok 1
+wt-head faults truncated: RESULT truncated each store alone: bad_setups=0 of 15 warnings=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+wt-head faults null_root: RESULT null_root each store alone: bad_setups=0 of 15 warnings=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+RESULT healthy.warned 0
+RESULT list_root.warned 8 of 8 {}
+RESULT healthy.warned 0
+RESULT list_root.warned 7 of 7 {'heatpump_optimizer_test_entry_ledger': 2}

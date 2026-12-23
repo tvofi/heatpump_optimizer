@@ -1,0 +1,26 @@
+peek_race.py live head
+RESULT shared.overlap kept=0 blocked=0
+RESULT shared.owner_first kept=1 blocked=1
+RESULT shared.healthy kept=0 blocked=0
+RESULT separate.overlap kept=0 blocked=0
+RESULT separate.owner_first kept=1 blocked=1
+RESULT separate.healthy kept=0 blocked=0
+peek_race.py --fixed
+RESULT shared.overlap kept=1 blocked=1
+RESULT shared.owner_first kept=1 blocked=1
+RESULT shared.healthy kept=0 blocked=0
+RESULT separate.overlap kept=1 blocked=1
+RESULT separate.owner_first kept=1 blocked=1
+RESULT separate.healthy kept=0 blocked=0
+peek_race_coord.py live
+RESULT late.months_kept=0 blocked=0 reads=1 joined_after_s=1.72
+RESULT early.months_kept=1 blocked=1 reads=2 joined_after_s=None
+RESULT ok.months_kept=1 blocked=0 reads=2 joined_after_s=None
+peek_race_coord.py fixed
+RESULT late.months_kept=1 blocked=1 reads=2 joined_after_s=None
+RESULT early.months_kept=1 blocked=1 reads=2 joined_after_s=None
+RESULT ok.months_kept=1 blocked=0 reads=2 joined_after_s=None
+peek_race_coord.py base
+RESULT late.months_kept=0 blocked=0 reads=1 joined_after_s=3.87
+RESULT early.months_kept=0 blocked=0 reads=2 joined_after_s=None
+RESULT ok.months_kept=1 blocked=0 reads=2 joined_after_s=None
