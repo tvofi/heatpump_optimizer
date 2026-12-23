@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/root/wt/dev/audit/harnesses/r12_d6_flow_claims.py", line 754, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/root/wt/dev/audit/harnesses/r12_d6_flow_claims.py", line 737, in main
+    res = PROBES[name](perturb=args.perturb)
+  File "/root/wt/dev/audit/harnesses/r12_d6_flow_claims.py", line 369, in probe_menu_pages
+    tree = walk_menu_tree()
+  File "/root/wt/dev/audit/harnesses/r12_d6_flow_claims.py", line 292, in walk_menu_tree
+    labels = set(cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'HeatPumpOptimizerOptionsFlow' has no attribute '_MENU_LABELS'
