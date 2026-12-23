@@ -5,3 +5,4 @@
 1798030760 HB alive
 1798030765 INBOX acked through 1
 1798030861 INBOX acked through 6
+1798030928 CKPT sweep check moved to SWEEP_SOLVE_CPU_FACTOR, controls added, committed snapshot 740186b321fe
