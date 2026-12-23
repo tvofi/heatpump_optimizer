@@ -1,0 +1,15 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 95 items, 0 divergent
+  pair finder-report-form: 2 readers, 282 items, 0 divergent
+  pair entity-names: 2 readers, 186 items, 0 divergent
+  discovery: 904 governance code files, 3194 distinct grammars, 37 shared by two or more files
+  REFUSED       merge-subject-pr: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       dead-member-liveness: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       governance-workflow-jobs: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       budget-raise: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       attribution: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       raise-justification: Unexpected token 'a', "agreement_"... is not valid JSON
+  REFUSED       stored-figure-block: Unexpected token 'a', "agreement_"... is not valid JSON
+RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=0.3
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+rc=1

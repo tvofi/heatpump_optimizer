@@ -1,0 +1,6 @@
+block 34872 35192
+ok   every pinned grader given a token runs its own copy under the Actions token on the pull request 
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+ok   and any edit to the arm's job, or to what reaches it, disarms it (null control) 
+RESULT failed=0
+rc=0

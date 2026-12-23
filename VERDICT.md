@@ -1,33 +1,30 @@
-Fix review: blocked c5a8801ae565233a86f25244cf84690123a0d684 ci-red: required context gate is red because tests / closures was cancelled at its own 100-minute limit
+Fix review: merge 7befffc4e142e6b591edacee09330d0a9929ff1e
 
-bus-nonce: 3c2939e9a2a8c95517463e8941ff1539
+bus-nonce: 403d12be47ee6b4ffd921ce08b6b6ce4
+pending-ci: gate
 
-First review round, full scope.
-
-## Block
-
-- The required context `gate` is red at this head: `FAIL tests / closures: cancelled (this run)` (check-run 158221560173, CI run 51202238782 attempt 1). `merge_train.py classify --pr 4840` exits 1. Release: a re-run of that run's failed jobs in which `tests / closures` finishes, with `classify` then GREEN. No defect was found in the diff and no code change is asked for; this reviewer did not trigger the re-run.
+Second review round, on the delta c5a8801a..7befffc4: the closures limit 100 to 150, its floor check in tests/entities.py, and the wording of two workflow comments. The code change is sound and the first round's block is repaired at its cause. CI has not run at this head.
 
 ## Findings
 
-- `tests / closures` (`timeout-minutes: 100`, tests.yml:2163) has almost no margin on a full re-record. Here check-run 158149333572 was stopped by "The job has exceeded the maximum execution time of 1h40m0s", with 29 of 30 finished recordings at exit 0 and tests/stress.py at exit 1 (see Evidence); successful runs on main in the sampled window reach 95 to 98 minutes (ev/closures-history.txt). It is the same fault class this PR repairs in two other jobs, and it will recur. The scout search of the round-12 roster found no open group that owns it. Carry: #3394
-- `field_coverage.mjs` took 370.6 s on job 158028547696, past the follow-up trigger the R10 root-cause record set (five minutes alone). The body dismisses making it incremental as "tracked separately" but names no tracker, and the same search found none. Carry: #3394
+- `tools/policy/field_coverage.mjs` still runs past the 5-minute follow-up trigger (370.6 s on job 158028547696). The body now names an owner group, but says the orchestrator has yet to add the item to that group's brief, so the task is owed after the merge. Carry: #3394
 
 ## Notes
 
-- Note: root-cause-unanswered: the body's `## Red checks` says `none`; `gate` and `tests / closures` are concluded reds at this head and are not named.
-- Note: stale-line: the body cites governance.yml:74; at this head the key is on line 75, since the comment grew by one line.
-- Note: wording: "on base" describes job 158028547696, which ran on PR #4834's run at ddc487de with the check source restored from its base, not on a main commit.
+- Note: figure: the body's local `tests/entities.py` run ended with one failure it could not explain (#2835's BASH_ENV check). The run was not repeated here; the CI run at the merged head settles it.
 
 ## Evidence
 
-- RESULT why closures ran out of time: recording tests/stress.py took 48m 35s here, against 16 to 42 minutes in the 27 other runs read (ev/stress-history.txt), which fits a slow runner. Its exit 1 does not by itself fail the lane: job 157391877254 on main recorded the same exit 1 and concluded success at 98 minutes. The diff does not touch stress.py or any production file. The reason for the exit 1 is unread: the job log does not carry the script's output, and the artifact host is refused by this seat's network policy.
-- RESULT mutation proof, re-run with a reviewer-built driver (ev/mut.py) that executes the tree's own `_PT_` block: head 3 of 3 checks pass; tests.yml back to 10 fails 2 (`10 != 20`); `_PT_JOB_CANON` back to 10 fails 2 (`20 != 10`); merge base 7aaeca63f4 passes 3 of 3. Output in ev/mutants.txt.
-- RESULT the policy-docs value is read by none of those three checks: setting it to 10 or deleting it leaves them passing. The body claims an exact-match pin for graders-head-copy only, so nothing it states is contradicted.
-- RESULT timings re-derived from the Actions API: both attempts of run 51167226096 ran 10m 15s, with checkout 82 s, policy_lint 42 s and field_coverage cancelled at 484 s and 486 s; job 158028547696 in eastus took 9m 47s, field coverage 370.6 s.
-- RESULT null control: at c6dc0116 both jobs read `timeout-minutes: 10`.
-- RESULT population: the jobs that run the full field_coverage.mjs program are policy-docs and graders-head-copy, and the diff raises both. The third call, governance.yml:635, belongs to another job with its own limit.
-- RESULT the raised limit was not exercised past 10 minutes at this head: policy-docs passed in 6m 7s (field coverage 216.9 s), and graders-head-copy skipped its grader steps because this diff touches no pinned grader.
-- RESULT merge: `git merge-tree --write-tree origin/main c5a8801ae565233a86f25244cf84690123a0d684` exits 0 against main c2f41ca8.
-- RESULT the diff touches no production file, golden, claim file, closures.json, VERSION or notes heading, so env_drift, the D12 matrix and the visual check have no subject, and a green mutation lane is no evidence here.
-- RESULT not verified: the body's "hung past 34m" local run of entities.py. CI's four fast shards passed at this head.
+- RESULT CI state: `merge_train.py classify --pr 4840` exits 1, `RED pending: none red: gate`. Every check run at this head was skipped or cancelled between 09:01:35Z and 09:01:59Z, and both CI runs (51292891847, 51292891933) concluded cancelled at attempt 1. The two `gate` runs are cancelled, not failed. This matches the cancellation by the owner's queue order given in the dispatch note, so it is not taken as a block.
+- RESULT no stand-in result exists: origin has no `ciproxy/4840-7befffc4*` ref, only 2200b5f6 and c5a8801a, which are other heads. Nothing from CI vouches for this head yet; the batch result has to.
+- RESULT first-round block: `tests / closures` was cut at its own 100-minute limit. The head parses to 150, and the finding about its margin is settled by the same change. The raised limit is unexercised, since no closures job has run at this head.
+- RESULT mutation proof of the new check, reviewer-built driver (ev/mut2.py) executing the tree's own two statements: 150, 149 and 112 pass; 100, 111, the limit absent, the limit at step level only, a quoted "150" and an expression all fail. Both names it reads are bound earlier in the file.
+- RESULT mutation proof of the graders-head-copy pin, first round's driver re-run: head 3 of 3 pass; tests.yml back to 10 fails 2; `_PT_JOB_CANON` back to 10 fails 2.
+- RESULT agreement.mjs reads unregistered=1 at 2200b5f6 and unregistered=0 at this head, as the body says. Seven other rows refused in both runs because this seat fed the tool a malformed Python-side file, so they are unread here.
+- RESULT cited jobs re-derived from the Actions API: 157209464706 succeeded in 98.95 minutes; the six named closures jobs were each cancelled at 100.3 minutes; 158028547696 took 9m 47s.
+- RESULT population only sampled: 97 concluded closures jobs from 240 CI runs of 2026-12-20 to 22, of which 50 successes of 20 minutes or more, median 50.0, slowest 98.95, 7 at 90 or more. That is consistent with the body's 122, 52.6 and 11 over a longer window, which were not re-derived in full.
+- RESULT not verified: the projection of 105.0 to 111.3 minutes, on which the floor of 112 rests. The limit of 150 does not depend on its exact value.
+- RESULT local checks at the head: tests/structure.py, tests/closure.py no-copies and tools/ci/gate.py --self-test (180 checks) exit 0.
+- RESULT `git merge-tree --write-tree origin/main 7befffc4e142e6b591edacee09330d0a9929ff1e` exits 0 against main 6502411c.
+- RESULT the diff touches no production file, golden, claim file, VERSION, notes heading or budget, so the drift, D12 and visual steps have no subject.
+- RESULT comms: the inbox held one STOP saying the result is already on origin. That was true only of the first round (nonce 3c2939e9); this nonce's return ref did not exist, so the short remaining checks were finished and this verdict pushed. No heartbeat loop was started.

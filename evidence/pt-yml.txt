@@ -1,0 +1,7 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+block 34872 35192
+FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request | seams=['.claude/workflows/budget_raise_gate.py', '.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_envmatrix.mjs', 'tests/nightly_status.py', 'tools/audit/seat/gh_read_run.py', 'tools/ci/codescan_wait.p
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+FAIL and any edit to the arm's job, or to what reaches it, disarms it (null control) | mismatch at head: graders-head-copy.timeout-minutes (10 != 20); still armed under: []
+RESULT failed=2
+rc=1
