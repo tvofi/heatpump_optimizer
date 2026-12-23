@@ -1,0 +1,2 @@
+SELF-TEST FAILED
+  every module with a log_held site in d16-writes is in HOLD_MODULES: got ['disinfection', 'pump_mode'], want []

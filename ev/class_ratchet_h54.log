@@ -1,0 +1,3 @@
+FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=58 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one
+FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+RESULT classes=18 controls_run=15 void=2 failed=2

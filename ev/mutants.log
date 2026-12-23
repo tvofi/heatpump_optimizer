@@ -1,0 +1,9 @@
+offset_flag features_model rc=1 fails=2 ['FAIL kind offset: publish answers False for an entity gone while the arm saves, and for a write the arm refuses, and the next step boundary sends it; ']
+stored_flag features_model rc=1 fails=1 ['FAIL kind stored: publish answers False for an entity gone while the arm saves, and for a write the arm refuses, and the next step boundary sends it; ']
+stale_reg features_actuation rc=1 fails=2 ["FAIL stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)  [stale=([], ['0']) fresh=([], []) set="]
+valve_owes features_cycle rc=0 fails=0 []
+handback features_cycle rc=1 fails=3 ['FAIL #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency a']
+land_deliver features_actuation rc=1 fails=1 ['FAIL a restore to an unavailable entity is not landed: both keys stay armed and the next cycle sends the baseline and the neutral (D16-k3-2); null: av']
+release_owed features_actuation rc=1 fails=1 ["FAIL a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as before (True); null: available, the release"]
+latch_import_null features_actuation rc=0 fails=0 []
+valve_owes: features_actuation rc=1, 1 check fails; features_cycle, features_model, guard_pins 0

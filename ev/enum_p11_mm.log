@@ -1,0 +1,28 @@
+SEAM circulation.py::command write@64 record@71 ok
+SEAM coordinator.py::HeatPumpOptimizerCoordinator._async_update_data write@5982 record@5985 FLAG
+SEAM coordinator.py::HeatPumpOptimizerCoordinator._actuate_plan write@6054 record@6057 FLAG
+SEAM coordinator.py::HeatPumpOptimizerCoordinator.async_set_mode write@6424 record@6425 FLAG
+SEAM coordinator.py::HeatPumpOptimizerCoordinator._update_current_state write@6662 record@6665 FLAG
+SEAM coordinator.py::HeatPumpOptimizerCoordinator.async_publish_ecl110_command write@7506 record@7510 FLAG
+SEAM coordinator.py::HeatPumpOptimizerCoordinator._command_frequency write@10567 record@10577 ok
+SEAM disinfection.py::DisinfectionSwitch.turn_on write@172 record@177 FLAG
+SEAM disinfection.py::DisinfectionSwitch.release write@204 record@219 FLAG
+SEAM disinfection.py::DisinfectionSwitch.release_blind write@229 record@231 FLAG
+SEAM disinfection.py::DisinfectionSwitch._write write@249 record@253 FLAG
+SEAM freq_control.py::FrequencyWatchdog.command write@321 record@324 FLAG
+SEAM heat_curve.py::write_displace write@439 record@440 ok
+SEAM heat_curve.py::_send write@459 record@461 ok
+SEAM heat_curve.py::_write_persistent_target write@630 record@632 FLAG
+SEAM legionella.py::LegionellaGuard.async_track_cycle write@379 record@386 FLAG
+SEAM legionella.py::LegionellaGuard._drive_switch write@524 record@549 FLAG
+SEAM mixing_valve.py::ValveTarget.command write@244 record@246 FLAG
+SEAM off_restore.py::async_arm write@283 record@285 FLAG
+SEAM off_restore.py::_arm_restorer write@303 record@308 FLAG
+SEAM off_restore.py::async_restore write@393 record@396 FLAG
+SEAM off_restore.py::async_unload write@441 record@445 FLAG
+SEAM pump_arbiter.py::_write write@1638 record@1654 ok
+SEAM pump_arbiter.py::_listen write@2321 record@2327 FLAG
+SEAM services.py::handle_run_optimization write@690 record@692 FLAG
+RESULT seams=25
+RESULT flagged=20
+rc=0

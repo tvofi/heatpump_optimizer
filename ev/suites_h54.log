@@ -1,0 +1,6 @@
+features_model ok=441 FAIL=0
+features_actuation ok=224 FAIL=0
+features_cycle ok=9 FAIL=0
+guard_pins ok=636 FAIL=0
+wood_advisor ok=38 FAIL=0
+structure ok=26 FAIL=0
