@@ -5,3 +5,4 @@
 1798042700 HB waiting for the nonce
 1798042827 INBOX acked through 1
 1798042842 CKPT STOP obeyed; verdict at probe/pre-4851-fbebb2f2 snapshot dc4f7c31f313
+1798042846 DONE verdict merge fbebb2f2 pushed to probe/pre-4851-fbebb2f2, unsigned per STOP
