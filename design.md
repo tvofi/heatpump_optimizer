@@ -39,7 +39,8 @@ D9-s2-03 reproduces only where the unload callbacks run without `async_shutdown`
 The coordinator's constructor makes it (public attribute tasks, replacing `_background_tasks`), and a weak table finds it by entry.
 
 - **spawn(coro, save, background)** starts and tracks a task. After release it closes the coroutine unrun and returns None. background names a task start-up does not wait for.
-- **refuse()** takes no more work and cancels all but saves. It is synchronous and registered with `async_on_unload`, so a failed setup runs it too.
+- **run(coro)** awaits a coroutine in the task Home Assistant already started for a tick, tracked while it runs; after release it does nothing.
+- **refuse()** takes no more work and cancels all but saves. A save is still taken until the wait below is over, so a failed setup's last one is not lost. It is synchronous and registered with `async_on_unload`, so a failed setup runs it too.
 - **end(refresh)** refuses, then awaits everything for 5 s, today's figure, and answers whether all of it ended. Home Assistant starts the refresh, so it is handed in.
 - **settled(entry)** is awaited by the next setup before it reads a store.
 
@@ -47,7 +48,7 @@ Listeners take the registry when wired, so an old one cannot reach the next coor
 
 **Users.** The cut-off's switch write, `_schedule_persist`, the fault log's three saves, the arbiter's change listener, both offer searches and the backfill. Every coordinator `_spawn` of a store write is marked as a save.
 
-**Sibling sites.** A grep for spawns finds 8 on `hass` outside the coordinator; all move. A sweep for async functions handed to Home Assistant's trackers finds two more of the critical class, both named `_tick` in `pump_arbiter.py`; they become callbacks that spawn. Entry-level background spawns stay with Home Assistant, which cancels them only after `async_unload_entry` returns; until then the closing flag in section 2 keeps them from arming a new off.
+**Sibling sites.** A grep for spawns finds 8 on `hass` outside the coordinator; all move. A sweep for async functions handed to Home Assistant's trackers finds two more of the critical class, both named `_tick` in `pump_arbiter.py`; they await through run. Entry-level background spawns stay with Home Assistant, which cancels them only after `async_unload_entry` returns; until then the closing flag in section 2 keeps them from arming a new off.
 
 **File list.** Add the new module, `boost.py`, `fault_log.py`, `pump_arbiter.py`, `off_restore.py`, `log_latch.py` and `docs/architecture.md`, whose module map is checked. Drop `solve_gate.py`: it is used unchanged.
 
@@ -90,7 +91,7 @@ One restore replaces today's two. It still runs before the arbiter saves its rec
 | 2, after 1 | D1-s1-73, D9-s2-02, D9-s2-03, the two restore races |
 | 3, after 1 | D1-s3-04, D1-s3-71, D1-s3-76, the diagnose budget |
 
-Part 1 was built alone and breaches no structure budget; `module_excess_loc` falls by 23 lines. Parts 2 and 3 add 21 back, so part 3 first moves `_reply_ready`, `_frame_reader`, `_read_reply` (79 lines) and the new send into a pipe module. That move is not prototyped. `tools/audit/archscore/` reads IMPROVES for the whole prototype with nothing worse; nearly all of it is `shared_inplace_writes`, which the plan credits to R12-SEAM-cycle, so this group claims none.
+Part 1 was built alone and breaches no structure budget; `module_excess_loc` falls by 21 lines (23 measured, less two added to the ticks since). Parts 2 and 3 use all of that, so part 3 first moves `_reply_ready`, `_frame_reader`, `_read_reply` (79 lines) and the new send into a pipe module. That move is not prototyped. `tools/audit/archscore/` reads IMPROVES for the whole prototype with nothing worse; nearly all of it is `shared_inplace_writes`, which the plan credits to R12-SEAM-cycle, so this group claims none.
 
 **Merge after #4854 and #4872**, the only two of the eight read whose `coordinator.py` conflicts with the prototype but not with main.
 
@@ -108,7 +109,8 @@ Part 1 was built alone and breaches no structure budget; `module_excess_loc` fal
 |---|---|
 | power switch absent / present | no cut-off or supply restore / section 2 |
 | duty off / observe / control | no arbiter listener / ticks through the registry / also hands its row back in the grace, as now |
-| space set-point, heat curve, mixing valve, hot water | same restore, once, after the work has ended |
+| space set-point, heat curve | same restore, once, after the work has ended |
+| hot water, mixing valve | the disinfection switch is released after the restore, as now; the valve's writes are not changed |
 | room list, fault entity, scenario savings | absent: no record or task; present: tracked and flushed |
 | buffer, second zone, extra heat, other sensors | not read by this change |
 | two entries | only the leaving entry's tasks and latches go |
@@ -118,9 +120,12 @@ Part 1 was built alone and breaches no structure budget; `module_excess_loc` fal
 ## 6. Evidence for the fixer
 
 - **Failing tests first**, in `tests/features_surface.py`: hold the cut-off's record save, run the real `async_unload_entry`, and assert the last switch call is on; again with the off call held; again with a call that ignores cancellation, asserting the record. Then one test per table row. The shared fake `hass` closes coroutines unrun, so these need one that runs them.
-- **Mutation targets**: the closed test in spawn, the save test in refuse, the closing test in `async_arm`, the branch for unfinished work in the restore, and the restore's place after the await.
-- **Existing scripts on the prototype.** Green: golden, cycle, actuation, manual plan, worker deadlines, debug collection, edge, finite boundary, contract. `tests/entities.py` asks for the module map and importer list in `docs/architecture.md`. `tests/guard_pins.py` and `tests/features.py` name `_background_tasks` and need re-pointing, and one double of `_spawn` must accept the save mark; `tests/features.py` was not run to its end. `tests/features_surface.py` fails one check, a failed setup's last fault-log save: the save must be tracked before the callbacks refuse work. The fixer settles that in part 1.
-- **Enumerators.** The 8 spawns, D1-s1-05's two among them, leave the R12-INSTR-UNTRACKED-TASK list in part 1. If that list lacks the two ticks at main, report the gap. On the prototype `n_order_coupling.py` goes from 5 to 2, `n_unbudgeted_background.py` from 1 to 0 and `n_restore_race.py` from 17 to 15; it still lists six coordinator loads that the cancel covers.
+- **Mutation targets**: the closed test in spawn, the save test in refuse, the closing test in `async_arm`, the rule that still takes a save, the branch for unfinished work in the restore, and the restore's place after the await.
+- **Existing scripts on the prototype.** Green: actuation on its final form; golden, cycle, manual plan, worker deadlines, debug collection, edge, finite boundary and contract on the form before the tick and late-save changes. Not green, for the fixer in part 1:
+  - `tests/features.py` was not run to its end. In 2468 checks one failed: a pending save must finish at shutdown. The test starts it through `_spawn` unmarked, and unmarked work is now cancelled, so the test must mark it. Its uses of `_background_tasks` and one double of `_spawn` also need the new form.
+  - `tests/features_surface.py` stops in the scenario-offer checks: one on the listener after start-up fails, and an entry double cannot be weakly referenced. The rest of that script did not run.
+  - `tests/guard_pins.py`: the pin on the wedged-task warning. `tests/entities.py`: the module map and importer list in `docs/architecture.md`.
+- **Enumerators.** The 8 spawns, D1-s1-05's two among them, leave the R12-INSTR-UNTRACKED-TASK list in part 1. If that list cannot see the two ticks, report the gap. On the prototype `n_order_coupling.py` goes from 5 to 2, `n_unbudgeted_background.py` from 1 to 0 and `n_restore_race.py` from 17 to 15; it still lists six coordinator loads that the cancel covers.
 - No golden moved on the prototype and nothing is claimed.
 
 ## Alternatives that lost
