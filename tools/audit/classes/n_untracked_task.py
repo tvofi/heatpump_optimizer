@@ -474,6 +474,7 @@ def scan(pkg: Path) -> tuple[list[str], list[str]]:
 
 CLEAN = '''
 import asyncio
+from asyncio import Task as Handle
 from functools import partial
 
 from . import store
@@ -600,7 +601,7 @@ class Switch:
         self._service: object = service
         self._call = call
 
-    async def write(self, task: asyncio.Task):
+    async def write(self, task: asyncio.Task, other: Handle):
         if isinstance(task, asyncio.Task):
             await self._service("switch", "turn_on", {}, blocking=True)
             await self._call("switch", "turn_on", blocking=True)
