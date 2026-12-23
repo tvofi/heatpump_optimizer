@@ -1,0 +1,5 @@
+own added/removed lines at the reviewed head: 73, sha1 ab68b3c318f15d1aa1b36e20a904596257fcde1a
+own added/removed lines at this head:         73, sha1 ab68b3c318f15d1aa1b36e20a904596257fcde1a
+combined diff of the merge 6f7372af772f24c24414a6664c9dc9fc488e426a: 0 lines
+files of the last commit: A	dev/programme/delivery/4884.md
+merge-tree with main ed93672c0413: clean
