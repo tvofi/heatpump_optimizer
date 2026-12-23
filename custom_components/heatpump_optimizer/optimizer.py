@@ -369,10 +369,10 @@ def _at_exo(exo: np.ndarray | None, *objectives: Callable[..., Any]) -> tuple[Ca
     return objectives if exo is None else tuple(partial(f, buffer_exo_kw=exo) for f in objectives)
 
 
-def _combined_draw(space: np.ndarray, dhw: np.ndarray | None) -> np.ndarray:
-    """What the grid sees: the compressor is one machine, so energy, PV surplus,
-    cycling and the house peak are all properties of the two circuits' sum."""
-    return space if dhw is None else space + dhw
+def _plus_term(total: Any, term: Any) -> Any:
+    """``total`` plus ``term`` where there is one: a level cost and its start or duty-switch
+    term, or the space draw and the hot water's, whose sum the grid sees (one compressor)."""
+    return total if term is None else total + term
 
 
 def _shipped_and_received(
@@ -400,8 +400,8 @@ def _shipped_and_received(
     received = space if descent else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
     if avail is not None and dhw is not None:
         received = duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
-    combined = _combined_draw(space, dhw)
-    return space, dhw, received, combined, combined if received is space else _combined_draw(received, dhw)
+    combined = _plus_term(space, dhw)
+    return space, dhw, received, combined, combined if received is space else _plus_term(received, dhw)
 
 
 
@@ -413,7 +413,7 @@ def _switch_cost_fn(
     One entry per row of a ``[B, n]`` batch, a float for one plan: the
     one-row case of the same reduction, so the two agree bit for bit.
     ``None`` when no direction is priced or there is no hot-water plan, and
-    :func:`_with_switch_cost` then adds no operand at all. The true
+    :func:`_plus_term` then adds no operand at all. The true
     objective weighs a pair at ``p_max`` times the running share, in starts:
     a boundary's start share is ``1 - r`` and its switch weight at most
     ``p * r``, so one stop is never priced twice. The relaxed descent weighs
@@ -436,17 +436,12 @@ def _switch_cost_fn(
     return switch_cost
 
 
-def _with_switch_cost(level_cost: Any, switch_cost: Any) -> Any:
-    """A level cost plus the start term or the duty-switch term, when there is one."""
-    return level_cost if switch_cost is None else level_cost + switch_cost
-
-
 def _start_cost_fn(opt: HeatPumpOptimizer, running: bool) -> Callable[[np.ndarray, str | None], Any]:
     """The start term: ``start_price`` per start of the combined draw (``runs``).
 
     One entry per row of a ``[B, n]`` batch, a float for one plan. ``None``
     at zero cost and on a descent (:func:`_descent_pair`), and
-    :func:`_with_switch_cost` then adds no operand.
+    :func:`_plus_term` then adds no operand.
     """
     cost, p_min = opt.config.start_price, opt.model.params.min_electrical_power
 
@@ -4274,7 +4269,7 @@ class HeatPumpOptimizer:
         """
 
         room_temps, slab_temps, upper_temps, lower_temps = trajectories
-        total_power = _combined_draw(space_power, dhw_power)
+        total_power = _plus_term(space_power, dhw_power)
         # The published grid figures are folded at ``h.start_time``
         # (``_grid_report``); only the baseline load array is wanted here.
         baseline_load = self.config.baseline_load_array(h.n_steps)
@@ -5686,8 +5681,8 @@ class HeatPumpOptimizer:
                 # Currency terms scale with price_weight as the energy cost
                 # does, or a non-default weight silently re-prices starts and
                 # peaks relative to the electricity they trade against.
-                + float(_with_switch_cost(
-                    _with_switch_cost(capacity(combined, descent), start_cost(combined, descent)),
+                + float(_plus_term(
+                    _plus_term(capacity(combined, descent), start_cost(combined, descent)),
                     switch_cost(space_power, dhw_plan_power, descent)))
                 * self.config.price_weight
                 + terminal_cost(
@@ -5729,8 +5724,8 @@ class HeatPumpOptimizer:
             return self._cost_terms_batch(
                 traj,
                 drawn,
-                level_cost=_with_switch_cost(
-                    _with_switch_cost(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
+                level_cost=_plus_term(
+                    _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,
