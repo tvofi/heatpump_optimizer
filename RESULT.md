@@ -4,4 +4,5 @@ main=47d1ccda4ec6353cfe235dab2b845db5c85165de
 Part a = quarter 1 of 4 of GATE_SCOPE=full ./tests/run.sh, serial order, 11 of 45 steps (stress.py and harness_headers.py are in part g). Split by step count, not measured duration.
 Commands and rc:
 rc=0 tests/env_drift.py --claims-only origin/main
-VERDICT: RUNNING quarter1 tests/env_drift.py --claims-only origin/main
+rc=0 tests/closure.py selftest
+VERDICT: RUNNING quarter1 tests/closure.py selftest
