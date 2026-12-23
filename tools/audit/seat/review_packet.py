@@ -2202,6 +2202,15 @@ def _self_test() -> int:
               rc4 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: open=0 below recorded 1" in e4
               and any(ln.startswith("DROP N-dropped-refresh: open=0 below recorded 1") for ln in cr4["summary"]))
 
+        rg("checkout", "-q", "-B", "nodep", "main")
+        (t / "tools/audit/classes/n_dropped_refresh.py").write_text(
+            "raise ModuleNotFoundError(\"No module named 'voluptuous'\")\n")
+        rg("commit", "-qam", "an interpreter without voluptuous")
+        rc5, e5 = run_handoff_in(t, "## Head\n\n" + rg("rev-parse", "HEAD") + "\n")
+        check("handoff under a python3 without voluptuous prints ADVISORY class-ratchet and exits 0",
+              rc5 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: not measured, this python3 has no voluptuous" in e5
+              and "REFUSE" not in e5)
+
         # Head != checked-out HEAD: while on clean_head, inspecting pos_head still reads pos_head.
         rg("checkout", "-q", clean_head)
         cr_arch = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"}, head=pos_head)
