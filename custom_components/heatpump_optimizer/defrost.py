@@ -518,12 +518,12 @@ class DefrostDerate:
             stored but unreadable as a whole is counted lost (#4486)."""
             nonlocal reset
             raw = data.get(key)
-            shape = [isinstance(row, list) and len(row) for row in raw] if isinstance(raw, list) else None
-            if shape != [n_h] * n_t:
+            rows = raw if isinstance(raw, list) else []
+            if [isinstance(row, list) and len(row) for row in rows] != [n_h] * n_t:
                 reset += n_t * n_h if key in data else 0
                 return None
             grid: list[list[_T | None]] = []
-            for row in raw:
+            for row in rows:
                 cells: list[_T | None] = []
                 for v in row:
                     try:
