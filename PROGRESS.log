@@ -6,3 +6,4 @@
 1798056916 CKPT changed blocks green on merged tree; JS arm added to n_finally_return; triaging 5 other entities reds snapshot 05d557a54ca6
 1798057226 CKPT 7 finder harnesses run at both ends; waiting on the features.py freeze map to move the R9-P3 census snapshot 23c39a8b7d67
 1798057273 HB alive
+1798057331 CKPT R9-P3 census moved to features_cycle.py, freeze holds; full entities+features running on ac6404c2f9 snapshot 24b3bca5172a
