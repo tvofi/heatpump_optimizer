@@ -1,2 +1,3 @@
 1798030882 INIT r12-pins-4851-stack-1of1
 1798030988 HB alive
+1798030991 CKPT pin run launched detached for #4851 shard 1of1; unshallow fetch in progress snapshot 41685fd0f18e
