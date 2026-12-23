@@ -1,0 +1,41 @@
+KILLED body: published body judged over main (rc 1)
+    FAIL a clean body is sent over a body that held an address (got '3to <address>', want '0## Head
+KILLED body: kept body judged over main (rc 1)
+    FAIL ... and a refused one is kept over a kept body that held one (got '809d6b8f71aede1f608a2ba2682a86431f2084a9^', want '809d6b8f71aede1f608a2ba2682a86431f2084a9')
+KILLED body: the new commit vouches for itself (rc 1)
+    FAIL a body that adds an address is refused all the same (got '00c4e305afdfc02c8fa6ff33d90a102e2201acec80', want '1809d6b8f71aede1f608a2ba2682a86431f2084a91')
+KILLED state: judged over main (rc 1)
+    state_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in <tmp>; pass --roster-path or --roster-ref
+KILLED state: the new commit vouches for itself (rc 1)
+    state_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in <tmp>; pass --roster-path or --roster-ref
+KILLED roster: judged over main (rc 1)
+    KeyError: 'carry'
+KILLED roster: the new commit vouches for itself (rc 1)
+    FAIL an edit that adds an address is refused over a branch that holds one (got: (0, 'TOTAL: 0 error(s) across 1 file(s)\n'))
+KILLED scan: old finding kept on a judged commit (rc 1)
+    FAIL a branch rebuilt on a commit judged clean under another name is cleared, and the leak it left is named where it went: ({'refs/heads/handoff-wip/moved', 'refs/heads/a
+KILLED scan: findings looked up while refs trade (rc 1)
+    FAIL a branch rebuilt on a commit judged clean under another name is cleared, and the leak it left is named where it went: ({'refs/heads/a-one', 'refs/heads/handoff-wip/m
+KILLED guard: main's older tip does not vouch (rc 1)
+    FAIL hook: work on main as this clone last fetched it, main's own history not charged: 'refused', expected 'sent'
+KILLED guard: main vouches with no main there (rc 1)
+    FAIL hook: null: the same when the remote has no main: 'sent', expected 'refused'
+KILLED guard: old checkout, main's copy not used (rc 1)
+    FAIL hook: a leak from a checkout without the guard, main holding it: 'sent', expected 'refused'
+    FAIL hook: null: clean work from that checkout: "behind its remote\nhint: counterpart. If you want to integrate the remote changes, use 'git pull'\nhint: before pushing a
+KILLED guard: old checkout, main's verdict swallowed (rc 1)
+    FAIL hook: a leak from a checkout without the guard, main holding it: 'sent', expected 'refused'
+    FAIL hook: null: clean work from that checkout: "behind its remote\nhint: counterpart. If you want to integrate the remote changes, use 'git pull'\nhint: before pushing a
+KILLED session-start: self-test may install here (rc 2)
+    FAIL this clone's own pre-push hook is as it was
+KILLED bus: judged over main (rc 1)
+    FAIL a clean round is sent over an earlier round that holds an address
+    FAIL and proposes the same verdict once its finding names a live group (the null control)
+    FAIL and proposes it with the path written ~/... (the null control)
+    FAIL null control: another blocked class over the same evidence proposes
+    FAIL and proposes the mutation-vacuous verdict once it lists both survivors
+    FAIL the verdict push runs with a 500 MB http.postBuffer (#2563's HTTP 400)
+KILLED bus: the new commit vouches for itself (rc 1)
+    FAIL push-verdict refuses an evidence file holding a host's log, and review/7 does not move
+    FAIL push-verdict refuses an evidence file holding a host's address, and review/7 does not move
+    FAIL a round that adds an address is refused over an earlier round that holds one

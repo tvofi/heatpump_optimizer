@@ -1,0 +1,7 @@
+## base
+null, branch live and holding the address: fetch returned; stale ref held True; write rc Refuse the content would publish this host or a credential; nothing pushed: CONTENT email old.log 1; leak on origin after: True
+branch deleted on the remote, still tracked: fetch returned; stale ref held True; write rc Refuse the content would publish this host or a credential; nothing pushed: CONTENT email old.log 1; leak on origin after: False
+the same, the pre-push hook installed: fetch returned; stale ref held True; write rc Refuse the content would publish this host or a credential; nothing pushed: CONTENT email old.log 1; leak on origin after: False
+the same, hook installed, a host path in place of the address: fetch returned; stale ref held True; write rc Refuse the content would publish this host or a credential; nothing pushed: CONTENT host-path old.log 1; leak on origin after: False
+repair sketch: the tracking ref dropped when the remote has no such branch: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+state_docs.fetched_tip of a deleted, still tracked ref: None

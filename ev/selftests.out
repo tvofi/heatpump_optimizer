@@ -1,0 +1,7 @@
+body.out: body_push self-test: 79 checks, 0 failed rc=0 
+bus.out: bus self-test: 275 checks, 0 failed rc=0 
+check.out: ref_privacy --check at HEAD: 36 file(s) with a push site, 13 guarded, 1285 line(s) added since d92805c868dc judged, 0 refused rc=0 
+guard.out: SELF-TEST PASS rc=0 
+roster.out: roster_edit self-test: 329 checks, 0 failed rc=0 
+scan.out: SELF-TEST PASS rc=0 
+state.out: state_docs self-test: all checks passed rc=0 

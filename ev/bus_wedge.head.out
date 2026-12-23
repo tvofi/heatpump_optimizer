@@ -1,0 +1,5 @@
+round 2 clean, round 1 clean (null): SENT
+round 2 clean, round 1 holds a scratch root: SENT
+round 2 clean, round 1 holds an address: SENT
+with --over the ref's tip: round 2 clean, round 1 holds a scratch root: SENT
+with --over the ref's tip: round 3 adds an address: refused (CONTENT email)

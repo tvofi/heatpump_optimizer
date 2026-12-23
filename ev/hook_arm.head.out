@@ -1,0 +1,5 @@
+A pre-push before the self-test: absent
+A self-test rc=0; pre-push after it: absent; clone config changed: yes
+A null: an ordinary session start leaves it: installed
+B checkout without the guard: SENT, and says: pre-push: neither this checkout nor origin/main has the content guard; nothing was judged
+B null, checkout with it: refused (CONTENT host-path)
