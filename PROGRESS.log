@@ -35,3 +35,4 @@
 1798032789 CKPT NOTE: main 3938f8d7d1 is itself red in class_ratchet.py (N-swallowed-failure 56 above 54), no seam from this branch snapshot a3020ee53176
 1798033392 HB alive
 1798033996 HB alive
+1798034145 DONE tip 070ed147f9 on handoff/r12-seam-money-tariff, body df5103e44c. Step 2 cause: not confirmed for CI (job logs unreadable here); likeliest is a red stress.py CPU-budget baseline, which the pin lane settles only for a site that survives every other driver and which then ends the shard with no summary - it is red on this box at main itself (71.14x over 68.54x); the cloud repeats of 7-12 died with their containers; the 1z valved oracle is ruled out (not in that tree). Sites: 44 pinned, 0 open. Needs you: main 3938f8d7d1 is itself red in class_ratchet.py (N-swallowed-failure 56 above 54), so this PR inherits it
