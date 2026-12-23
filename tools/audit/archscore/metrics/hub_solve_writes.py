@@ -130,17 +130,79 @@ def _consumed(pkg: C.Pkg, mod: str, call: ast.Call, parent: dict[int, ast.AST], 
     return how == "out" or (how == "returned" and _consumed(pkg, mod, up, parent, _depth + 1))
 
 
+def _local_callback_tables(fn_node: ast.AST) -> tuple[dict[str, ast.AST], dict[str, list[ast.AST]]]:
+    """Nested function defs and simple name assignments inside ``fn_node``."""
+    defs: dict[str, ast.AST] = {}
+    assigns: dict[str, list[ast.AST]] = {}
+    for n in C.walk(fn_node):
+        if n is fn_node:
+            continue
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defs.setdefault(n.name, n)
+        elif isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            assigns.setdefault(n.targets[0].id, []).append(n.value)
+        elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.value is not None:
+            assigns.setdefault(n.target.id, []).append(n.value)
+    return defs, assigns
+
+
+def _callback_methods(expr: ast.AST, self_name: str, methods: dict[str, str],
+                      defs: dict[str, ast.AST], assigns: dict[str, list[ast.AST]],
+                      seen: frozenset[str] = frozenset()) -> set[str]:
+    """Coordinator method quals named or called by callback expression ``expr``."""
+    if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name) \
+            and expr.value.id == self_name and expr.attr in methods:
+        return {methods[expr.attr]}
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id == "getattr" \
+            and len(expr.args) >= 2 and isinstance(expr.args[0], ast.Name) \
+            and expr.args[0].id == self_name and isinstance(expr.args[1], ast.Constant) \
+            and isinstance(expr.args[1].value, str) and expr.args[1].value in methods:
+        return {methods[expr.args[1].value]}
+    if isinstance(expr, ast.Lambda):
+        return _scan_callback_body(expr.body, self_name, methods, defs, assigns, seen)
+    if isinstance(expr, ast.Name) and expr.id not in seen:
+        nxt = seen | {expr.id}
+        out: set[str] = set()
+        if expr.id in defs:
+            for stmt in defs[expr.id].body:
+                out |= _scan_callback_body(stmt, self_name, methods, defs, assigns, nxt)
+        for rhs in assigns.get(expr.id, ()):
+            out |= _callback_methods(rhs, self_name, methods, defs, assigns, nxt)
+        return out
+    return set()
+
+
+def _scan_callback_body(node: ast.AST, self_name: str, methods: dict[str, str],
+                        defs: dict[str, ast.AST], assigns: dict[str, list[ast.AST]],
+                        seen: frozenset[str]) -> set[str]:
+    out: set[str] = set()
+    for n in C.walk(node):
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) \
+                and n.value.id == self_name and n.attr in methods:
+            out.add(methods[n.attr])
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr" \
+                and len(n.args) >= 2 and isinstance(n.args[0], ast.Name) \
+                and n.args[0].id == self_name and isinstance(n.args[1], ast.Constant) \
+                and isinstance(n.args[1].value, str) and n.args[1].value in methods:
+            out.add(methods[n.args[1].value])
+        elif isinstance(n, ast.Name) and n.id not in seen and (n.id in defs or n.id in assigns):
+            out |= _callback_methods(n, self_name, methods, defs, assigns, seen)
+    return out
+
+
 def event_roots(pkg: C.Pkg) -> list[str]:
-    """Coordinator methods referenced, not called, as an argument of a call that does not resolve to a
-    package function: what the package hands to Home Assistant to call back."""
+    """Coordinator methods handed (directly, via ``getattr``, local alias, lambda, or nested def)
+    as an argument of a call that does not resolve to a package function: what the package hands
+    to Home Assistant to call back."""
     if not EVENT_ROOTS or pkg.coord_key not in pkg.classes:
         return []
     methods = pkg.classes[pkg.coord_key].methods
     out: set[str] = set()
     for fn in pkg.funcs.values():
-        if fn.cls != pkg.coord_key:
+        if fn.cls != pkg.coord_key or fn.kind != "method" or not fn.params:
             continue
         parent = {id(c): n for n in C.walk(fn.node) for c in ast.iter_child_nodes(n)}
+        defs, assigns = _local_callback_tables(fn.node)
         for n in C.walk(fn.node):
             if not isinstance(n, ast.Call):
                 continue
@@ -149,18 +211,18 @@ def event_roots(pkg: C.Pkg) -> list[str]:
             if callee and callee[0] in ("func", "class") and (target is None or not PASS_ON):
                 continue
             for pos, a in [*enumerate(n.args), *((k.arg, k.value) for k in n.keywords)]:
-                if not (isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == fn.params[0]
-                        and a.attr in methods and fn.kind == "method"):
+                hits = _callback_methods(a, fn.params[0], methods, defs, assigns)
+                if not hits:
                     continue
                 if target is None:
-                    out.add(methods[a.attr])
+                    out |= hits
                     continue
                 # a package function: a root only if it passes the reference on uncalled (C16b): hands it
                 # out itself, or returns it into a call that does
                 name = _param_at(target, pos)
                 how = _passes_on(pkg, target.qual, name) if name else None
                 if how == "out" or (how == "returned" and _consumed(pkg, fn.mod, n, parent)):
-                    out.add(methods[a.attr])
+                    out |= hits
     return sorted(out)
 
 
