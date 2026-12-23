@@ -40,9 +40,11 @@ def _load(name: str, path: Path):
 _pw_mod = _load("proof_watch", ROOT / "tools" / "audit" / "seat" / "proof_watch.py")
 VERDICT_HEAD_RE = _pw_mod.VERDICT_MERGE
 # The code-owned reader (anchored CODEOWNERS lines, last match wins, refusing a glob) and the
-# owner's pinned identity (login, id, type) each have one owner; both are imported.
+# reading of an owner-account approval and its mandate (decision 0013) each have one owner, as does
+# the policy set (policy_lint.mjs's arrays, through outside.py); all are imported.
 _CODEOWNED = _load("dependabot_merge", ROOT / "tools" / "pr" / "dependabot_merge.py").owned
-_IS_OWNER = _load("budget_raise_gate", ROOT / "tools" / "policy" / "budget_raise_gate.py")._is_owner
+_GATE = _load("budget_raise_gate", ROOT / "tools" / "policy" / "budget_raise_gate.py")
+_POLICY = _load("outside", ROOT / "tools" / "pr" / "outside.py").policy_patterns()
 MUTABLE_RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 PAGE = 100
 FILES_API_CAP = 3000  # GitHub's pulls/<n>/files lists at most this many; a list that long is not known complete
@@ -150,7 +152,7 @@ def _pages(repo: str, path: str, what: str, run_fn: Callable) -> list[dict]:
     out: list[dict] = []
     page = 1
     while True:
-        rc, raw, err = run_fn(["gh", "api", f"repos/{repo}/{path}?per_page={PAGE}&page={page}"])
+        rc, raw, err = run_fn(["gh", "api", f"repos/{repo}/{path}{'&' if '?' in path else '?'}per_page={PAGE}&page={page}"])
         if rc != 0:
             raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read {what}: {err.strip()}")
         got = json.loads(raw)
@@ -160,29 +162,62 @@ def _pages(repo: str, path: str, what: str, run_fn: Callable) -> list[dict]:
         page += 1
 
 
+def _mandate_read(repo: str, cid: int, run_fn: Callable) -> "tuple[dict | None, list[dict]]":
+    """budget_raise_gate._mandate's reads through `run_fn`: the cited comment (None on GitHub's 404)
+    and the record issues' comments since it was written, where a revocation would be."""
+    rc, raw, err = run_fn(["gh", "api", f"repos/{repo}/issues/comments/{cid}"])
+    if rc != 0:
+        if "HTTP 404" in err:
+            return None, []
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read mandate {cid}: {err.strip()}")
+    comment = json.loads(raw)
+    if not _GATE.on_record_issue(comment):
+        return comment, []
+    return comment, [c for n in _GATE.RECORD_ISSUES
+                     for c in _pages(repo, f"issues/{n}/comments?since={comment.get('created_at')}",
+                                     f"the mandate thread on #{n}", run_fn)]
+
+
+def owner_approval(repo: str, reviews: list[dict], head: str, paths: list[str], run_fn: Callable) -> "tuple[bool, str]":
+    """(approved, why) by budget_raise_gate.approval, the one reading of the owner's account: an
+    approval an agent declares counts only under one mandate, here in force NOW (the merge, not the
+    review) and scoped `all` where a policy path changes, `code-owned` or `all` elsewhere."""
+    policy = any(rx.search(p) for rx in _POLICY for p in paths)
+    covers, what = ((_GATE.MANDATE_COVERS_POLICY, "policy merging") if policy
+                    else (_GATE.MANDATE_COVERS_CODE_OWNED, "an owner approval outside policy"))
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    def at_merge(_review, cid, comment, thread):
+        return _GATE.mandate_state(cid, comment, thread, now, now.strftime("%Y-%m-%dT%H:%M:%SZ"), "merge", covers, what)
+
+    return _GATE.approval(reviews, head, lambda cid: _mandate_read(repo, cid, run_fn), at_merge)
+
+
 def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callable = default_run) -> dict:
     """The ruleset's review rules, read from GitHub, because disabling the ruleset lifts them too
-    (D11-k2-7). Refuses unless the latest decisive review of the pinned owner or the approver App is
-    APPROVED at `head`, no reviewer's is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
-    origin/main -- an approval at `head` is by the owner's pinned identity. GitHub refuses an
-    author's approval of their own PR, so the author needs no exclusion here.
+    (D11-k2-7). Refuses unless `owner_approval` or the approver App's latest decisive review approves
+    `head`, no reviewer's latest is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
+    origin/main -- `owner_approval` does. The owner's own reviews and those an agent declares under
+    the same account are two reviewers: an agent's approval never supersedes the owner's change request,
+    and the owner's own review supersedes the agent's. GitHub refuses an author's approval of their own PR,
+    so the author needs no exclusion here.
     GitHub counts an approval only from an account with write access, and anyone may review a public
     repository: the two pinned identities are the only ones counted. An outsider's change request
     still refuses, which is stricter than GitHub. Not enforced: the ruleset's
     `require_extra_approval_for_unattributed_changes`."""
     allow = approver_allowlist(repo_dir)
     latest: dict = {}
-    for r in _pages(repo, f"pulls/{pr}/reviews", f"reviews of #{pr}", run_fn):
+    reviews = _pages(repo, f"pulls/{pr}/reviews", f"reviews of #{pr}", run_fn)
+    for r in reviews:
         if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             u = r.get("user") or {}
-            latest[(u.get("login"), u.get("id"))] = r
+            agent = _GATE._is_owner(u) and bool(_GATE.AGENT_DECLARED.search(r.get("body") or ""))
+            if not agent:
+                latest.pop((u.get("login"), u.get("id"), True), None)
+            latest[(u.get("login"), u.get("id"), agent)] = r
     changes = sorted(str(k[0]) for k, r in latest.items() if r.get("state") == "CHANGES_REQUESTED")
     if changes:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has a latest review CHANGES_REQUESTED by {', '.join(changes)}")
-    at_head = [r for r in latest.values() if r.get("state") == "APPROVED" and (r.get("commit_id") or "").lower() == head
-               and (_IS_OWNER(r.get("user")) or _pw_mod.is_approver_app(r.get("user"), allow))]
-    if not at_head:
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review by the owner or the approver App at {head[:8]}")
     files = _pages(repo, f"pulls/{pr}/files", f"files of #{pr}", run_fn)
     if len(files) >= FILES_API_CAP:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read files of #{pr}: {len(files)} is GitHub's cap, not a complete list")
@@ -194,13 +229,18 @@ def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callabl
         owned = _CODEOWNED(co, paths)
     except ValueError as exc:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE CODEOWNERS unreadable by the code-owned reader: {exc}")
-    owner_ok = any(_IS_OWNER(r.get("user")) for r in at_head)
+    counted = [r["user"]["login"] for r in latest.values() if r.get("state") == "APPROVED"
+               and (r.get("commit_id") or "").lower() == head and _pw_mod.is_approver_app(r.get("user"), allow)]
+    owner_ok, why = owner_approval(repo, reviews, head, paths, run_fn)
+    if not (counted or owner_ok):
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review by the owner or the approver App at {head[:8]}: {why}")
     if owned and not owner_ok:
         raise SystemExit(
             f"agy_cloud_admin_merge: REFUSE PR #{pr} changes code-owned path(s) {', '.join(owned)} "
-            f"with no approval by the owner at {head[:8]}"
+            f"with no approval by the owner at {head[:8]}: {why}"
         )
-    return {"approvals_at_head": sorted(str((r.get("user") or {}).get("login")) for r in at_head), "code_owned": owned}
+    return {"approvals_at_head": sorted(counted + [_GATE.OWNER_LOGIN] * owner_ok),
+            "owner_approval": why if owner_ok else None, "code_owned": owned}
 
 
 def ruleset_put_payload(rs: dict, enforcement: str) -> dict:
@@ -268,11 +308,10 @@ def run_admin_merge(
     if prd.get("mergeStateStatus") == "DIRTY":
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
-    # 2. Verify verdict, App comment, CI readiness, and ruleset review rules BEFORE touching any ruleset
+    # 2. Verify verdict, App comment and CI readiness BEFORE touching any ruleset
     fetch_main(repo_dir, run_fn=run_fn)
     reviewed_head = verify_verdict(repo_dir, repo, pr, head, run_fn=run_fn)
     verdict = classify_ciproxy_merge(repo_dir, repo, pr, head, run_fn=run_fn)
-    reviews = check_reviews(repo, pr, head, repo_dir, run_fn=run_fn)
 
     # 3. Preflight on PR title
     title = prd.get("title") or ""
@@ -292,6 +331,9 @@ def run_admin_merge(
     rs = json.loads(rs_raw)
     orig_enforcement = rs.get("enforcement") or "active"
 
+    # 5. The ruleset's review rules, last: a mandate is judged at the merge, not minutes before it
+    reviews = check_reviews(repo, pr, head, repo_dir, run_fn=run_fn)
+
     summary = {
         "pr": pr,
         "head": head,
@@ -301,6 +343,7 @@ def run_admin_merge(
         "receipt_head": verdict.get("receipt_head"),
         "carried_from": verdict.get("carried_from"),
         "approvals_at_head": reviews["approvals_at_head"],
+        "owner_approval": reviews["owner_approval"],
         "code_owned": reviews["code_owned"],
         "ruleset_id": ruleset_id,
         "orig_enforcement": orig_enforcement,
@@ -309,7 +352,7 @@ def run_admin_merge(
         print(json.dumps({"dry_run": True, **summary}, indent=2))
         return summary
 
-    # 5. Atomic toggle -> ready -> merge -> unconditional restore
+    # 6. Atomic toggle -> ready -> merge -> unconditional restore
     disabled_payload = json.dumps(ruleset_put_payload(rs, "disabled"))
     restore_payload = json.dumps(ruleset_put_payload(rs, orig_enforcement))
 
@@ -352,7 +395,7 @@ def run_admin_merge(
     if merge_err is not None:
         raise SystemExit(f"agy_cloud_admin_merge: ABORTED (ruleset restored to {orig_enforcement}): {merge_err}")
 
-    # 6. Ledger + postmerge
+    # 7. Ledger + postmerge
     ledger = state_dir / "seat-ledger.md"
     if ledger.parent.exists():
         with ledger.open("a", encoding="utf-8") as fp:
@@ -730,7 +773,9 @@ def run_self_test() -> int:
             _, err = drive(w)
             chk(f"null control: {label} merges", err is None and w["merges"] == 1, str(err))
         st_last = mandated(policy, seat_ok)
-        drive(st_last)
+        s_last, _ = drive(st_last)
+        chk("the summary names the mandate the owner approval stands on",
+            s_last is not None and "under mandate 9000001 (scope all" in str(s_last["owner_approval"]), str(s_last))
         cmds_last = [" ".join(a) for a, _ in st_last["calls"]]
         at_read = [i for i, c in enumerate(cmds_last) if "/issues/comments/9000001" in c]
         at_put = [i for i, c in enumerate(cmds_last) if "-X PUT" in c]
