@@ -2,3 +2,4 @@
 1797996976 HB alive
 1797997140 CKPT harnesses re-run at both heads; single-law spike measured snapshot 8906207c9b81
 1797997292 CKPT loop law decided and measured; booking and dhw drop next snapshot 449ecb1d6175
+1797997489 CKPT dhw drop measured with isolated workers snapshot 8e0f1f0fb789
