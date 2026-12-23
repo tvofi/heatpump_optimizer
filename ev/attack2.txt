@@ -1,0 +1,46 @@
+ok   raises dropped=True control: plain
+ok   raises dropped=True control: read passed on
+division by zero
+ok   returns dropped=False attribute store through sys.modules
+division by zero
+ok   returns dropped=False attribute augmented store
+division by zero
+ok   returns dropped=False attribute as a for target
+division by zero
+ok   returns dropped=False attribute as a with target
+division by zero
+ok   returns dropped=False attribute in a tuple target
+division by zero
+ok   returns dropped=False globals update by dict() keyword
+division by zero
+ok   returns dropped=False globals |= dict literal
+division by zero
+ok   returns dropped=False exec of a multi-line text
+division by zero
+ok   returns dropped=False exec of bytes
+division by zero
+ok   returns dropped=False exec of an f-string
+division by zero
+ok   returns dropped=False exec of a formatted text
+division by zero
+ok   returns dropped=False setattr
+division by zero
+ok   returns dropped=False import binding, dotted alias
+division by zero
+ok   returns dropped=False mangled store, class named with underscores
+division by zero
+ok   returns dropped=False mangled import in a class
+division by zero
+ok   returns dropped=False mangled attribute store in a class
+division by zero
+ok   returns dropped=False non-ascii name, exec of text
+division by zero
+resid returns dropped=True residue: joined text
+division by zero
+resid returns dropped=True residue: escaped name in executed text
+division by zero
+resid returns dropped=True residue: utf-8 bytes of a non-ascii name
+division by zero
+resid returns dropped=True residue: name read off the function
+resid returns dropped=True not a rebinding: code object swapped
+RESULT misses=0 residue=5 cases=24

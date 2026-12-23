@@ -1,0 +1,4 @@
+handlers of the new fixture the old rule drops: ['use_by_keyword', 'use_by_text', 'use_by_bytes', 'use_by_attribute', 'use__Mangles__stored']
+same, new rule: []
+null module, _fail resolved: True ; with a docstring naming it: False
+RESULT old_rule_drops=5
