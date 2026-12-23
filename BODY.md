@@ -111,7 +111,8 @@ The added lines are new code, so no `LINE_REVERT` applies. All 273 mutants `pyth
 
 ## Red checks
 
-`none` in CI yet. Locally `tests/class_ratchet.py` fails on `N-swallowed-failure`, 56 against its recorded 54. It fails the same way, with the same seams, on unmodified `6502411cdb` and on `11aa1bc382`, so this change does not cause it; no detector is owed here. Whether CI reads 54 or 56 there was not established.
+- `code-scanning alert 85 (py/jinja2/autoescape-false)`: not raised by this change. It is on `main` at `6502411cdb`, `tests/entities.py:14955` (opened 2026-12-23T08:34Z), and this pull request does not touch that file. The flagged environment renders blueprint templates inside a test; its output is compared as text and is not served as a page. No cheaper detector exists here: the alert is CodeQL's own, and its disposition belongs with the change that added the line.
+Locally `tests/class_ratchet.py` fails on `N-swallowed-failure`, 56 against its recorded 54. It fails the same way, with the same seams, on unmodified `6502411cdb` and on `11aa1bc382`, so this change does not cause it; no detector is owed here. Whether CI reads 54 or 56 there was not established.
 
 ## Forward-carry
 
