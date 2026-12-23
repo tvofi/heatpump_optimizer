@@ -6,3 +6,4 @@
 1798063187 HB alive
 1798063374 CKPT harnesses reproduced in both trees; dedup done; two high card behaviours under own check snapshot 11c09c486aa5
 1798063422 HB waiting on own card and plan-cost check
+1798063709 DONE DONE handoff/audit-r12-judge-d5d6-late-b e141f933247a8029a1f2f3cf61c09ba83c0d1736: 85 judged, 49 verified, 24 weakened, 4 baseline-only, 8 duplicate, 0 void; 31 behaviours listed apart; security/privacy 0
