@@ -203,6 +203,34 @@ def git_cases(m, tests: Path, r: dict) -> None:
             lambda: side() and m.round_baselines(repo, 2) == ([rows[0]["sha"]], []))
         r["plan history: a register first added on a branch is no register"] = chk(
             lambda: side() and m.plan_history(repo, 3, {})["register"] is None)
+        # round_baselines POSIX ERE check (on round5 so round2 assertions stay unchanged)
+        r5 = repo / rounds.format(5) / "LEADS.json"
+        r5.parent.mkdir(parents=True, exist_ok=True)
+        r5.write_text('{"baseline_sha": "111111111111"}\n'
+                      '{"baseline_sha":\t"222222222222"}\n'
+                      '{"baseline_sha":"333333333333"}\n'
+                      '{"baseline_sha":s"444444444444"}\n')
+        subprocess.run(["git", "add", "-A"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "round5 posix baselines"],
+                       cwd=repo, env=dict(env, GIT_COMMITTER_DATE=f"{T0 + 31 * H} +0000",
+                                          GIT_AUTHOR_DATE=f"{T0 + 31 * H} +0000"), check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], cwd=repo, env=env, check=True)
+        seen_cmds, real_run = [], m.subprocess.run
+
+        def spy_run(cmd, *a, **kw):
+            seen_cmds.append(list(cmd))
+            return real_run(cmd, *a, **kw)
+
+        m.subprocess.run = spy_run
+        try:
+            _, bad5 = m.round_baselines(repo, 5)
+        finally:
+            m.subprocess.run = real_run
+        grep_cmd = next((c for c in seen_cmds if c[:2] == ["git", "grep"]), [])
+        grep_pat = grep_cmd[grep_cmd.index("-E") + 1] if "-E" in grep_cmd else ""
+        r["round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s"] = chk(
+            lambda: r"\s" not in grep_pat and "[[:space:]]" in grep_pat
+            and bad5 == ["111111111111", "222222222222", "333333333333"])
 
 
 def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
@@ -348,6 +376,7 @@ def cases(m, tests: Path) -> dict[str, bool]:
         m.fetch_runs(out, "o/r", T0, fake)
         r["producer: a listing cached at the run's latest attempt is not fetched again"] = len(calls) == 1
     slip_cases(m, r)
+    resume_cases(m, tests, r)
     git_cases(m, tests, r)
     return r
 
@@ -390,13 +419,234 @@ def slip_cases(m, r: dict) -> None:
             == ["closure_slip unread"] * 4)
 
 
+def resume_cases(m, tests: Path, r: dict) -> None:
+    ci_dir = str(tests.parent / "tools/ci")
+    if ci_dir not in sys.path:
+        sys.path.insert(0, ci_dir)
+    import ghapi
+
+    def run_row(rid: int, offset_s: float, event="pull_request", branch="feat", concl="success"):
+        t = m.datetime.fromtimestamp(T0 + offset_s, m.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {"id": rid, "created_at": t, "conclusion": concl, "run_attempt": 1, "event": event, "head_branch": branch}
+
+    job_ok = [{"name": "gate", "conclusion": "success", "run_attempt": 1, "started_at": None, "completed_at": None}]
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        # 1. >400 uncached runs fetched in one pass, concluded main push runs first, then other main push runs, then PR runs
+        rows = [run_row(i, i) for i in range(1, 403)] + [
+            run_row(500, 500, event="push", branch="main", concl="cancelled"),
+            run_row(501, 501, event="push", branch="main", concl="success"),
+            run_row(502, 502, event="push", branch="main", concl="failure"),
+        ]
+        order: list[int] = []
+
+        def fake_many(path, params):
+            if path.endswith("/runs"):
+                return rows
+            order.append(int(path.split("/")[-2]))
+            return job_ok
+
+        d1 = td_p / "many"
+        order_box: list[list[int]] = []
+
+        def run_many():
+            order.clear()
+            order_box.append(m.fetch_runs(d1, "o/r", T0, fake_many))
+            return order_box[-1] == [] and len(order) == 405 and all(
+                (d1 / "jobs" / f"jobs_{x['id']}.json").exists() for x in rows)
+
+        r["producer: fetches past 400 uncached job listings in one pass"] = chk(run_many)
+        r["producer: concluded main push runs fetch before cancelled main and PR runs"] = chk(
+            lambda: order[:3] == [501, 502, 500])
+
+        # 2. Transient ApiError on first run skips to the rest and succeeds on retry
+        trio = [run_row(1, 1), run_row(2, 2), run_row(3, 3)]
+        t_calls: list[int] = []
+
+        def fake_transient(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            t_calls.append(rid)
+            if rid == 1 and t_calls.count(1) == 1:
+                raise ghapi.ApiError(path, 502, "Server Error")
+            return job_ok
+
+        d2 = td_p / "transient"
+
+        def run_transient():
+            t_calls.clear()
+            notes2 = m.fetch_runs(d2, "o/r", T0, fake_transient)
+            return notes2 == [] and t_calls == [1, 2, 3, 1] and all(
+                (d2 / "jobs" / f"jobs_{i}.json").exists() for i in (1, 2, 3))
+
+        r["producer: transient job-listing ApiError skips to the rest and succeeds on retry"] = chk(run_transient)
+
+        # 3. Persistent ApiError and transport error cache the rest, leave failed runs uncached, and report them
+        p_calls: list[int] = []
+
+        def fake_persist(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            p_calls.append(rid)
+            if rid == 1:
+                raise ghapi.ApiError(path, 502, "Server Error")
+            if rid == 2:
+                raise TimeoutError("timed out")
+            return job_ok
+
+        d3 = td_p / "persist"
+
+        def run_persist():
+            p_calls.clear()
+            notes3 = m.fetch_runs(d3, "o/r", T0, fake_persist)
+            return (p_calls == [1, 2, 3, 1, 2]
+                    and (d3 / "jobs" / "jobs_3.json").exists()
+                    and not (d3 / "jobs" / "jobs_1.json").exists()
+                    and not (d3 / "jobs" / "jobs_2.json").exists()
+                    and len(notes3) == 1 and "2 job listing(s) failed" in notes3[0] and "1, 2" in notes3[0])
+
+        r["producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them"] = chk(run_persist)
+
+        # 4. RateLimited stops fetching immediately after saving earlier runs
+        rl_calls: list[int] = []
+
+        def fake_rl(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            rl_calls.append(rid)
+            if rid == 2:
+                raise ghapi.RateLimited(path, 1800000999, "limit")
+            return job_ok
+
+        d4 = td_p / "rl"
+
+        def run_rl():
+            rl_calls.clear()
+            notes4 = m.fetch_runs(d4, "o/r", T0, fake_rl)
+            return (rl_calls == [1, 2]
+                    and (d4 / "jobs" / "jobs_1.json").exists()
+                    and not (d4 / "jobs" / "jobs_2.json").exists()
+                    and not (d4 / "jobs" / "jobs_3.json").exists()
+                    and len(notes4) == 1 and "1800000999" in notes4[0] and "2 job listing(s) left" in notes4[0])
+
+        r["producer: RateLimited stops fetching after saving earlier runs and reports remaining"] = chk(run_rl)
+
+        # 5. RUN_LIST_CAP splitting & guards (using cap=3; burst at 10,11,12,12 exercises inner high-half split at mid+1)
+        burst = [run_row(10 + i, s) for i, s in enumerate((0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 12))]
+        old_cap = m.RUN_LIST_CAP if hasattr(m, "RUN_LIST_CAP") else None
+
+        def fake_capped(path, params):
+            if path.endswith("/runs"):
+                c = params["created"]
+                if c.startswith(">="):
+                    lo = m.epoch(c[2:])
+                    hit = [x for x in burst if m.epoch(x["created_at"]) >= lo]
+                else:
+                    a_s, b_s = c.split("..")
+                    hit = [x for x in burst if m.epoch(a_s) <= m.epoch(x["created_at"]) <= m.epoch(b_s)]
+                return sorted(hit, key=lambda x: (x["created_at"], x["id"]), reverse=True)[:3]
+            return job_ok
+
+        try:
+            m.RUN_LIST_CAP = 3
+            d5 = td_p / "cap"
+
+            def run_cap():
+                notes5 = m.fetch_runs(d5, "o/r", T0, fake_capped)
+                ids5 = [x["id"] for x in (m.read_json(d5 / "ci_runs.json") or [])]
+                return old_cap == 1000 and notes5 == [] and ids5 == list(range(20, 9, -1)) and all(
+                    (d5 / "jobs" / f"jobs_{i}.json").exists() for i in ids5)
+
+            r["producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs"] = chk(run_cap)
+
+            def fake_ignore(path, params):
+                return [run_row(20, 0), run_row(21, 5), run_row(22, 10)] if path.endswith("/runs") else job_ok
+
+            def run_ignore():
+                notes6 = m.fetch_runs(td_p / "ign", "o/r", T0, fake_ignore)
+                return len(notes6) == 1 and "ignored created filter" in notes6[0]
+
+            r["producer: listing ignoring created filter stops splitting and reports capped"] = chk(run_ignore)
+
+            same_s = [run_row(30, 0), run_row(31, 0), run_row(32, 0)]
+
+            def run_same():
+                notes7 = m.fetch_runs(td_p / "same", "o/r", T0,
+                                      lambda path, params: same_s if path.endswith("/runs") else job_ok)
+                return len(notes7) == 1 and "in 2027-01-15T08:00:00Z" in notes7[0]
+
+            r["producer: listing hitting RUN_LIST_CAP inside one second stops splitting and reports capped"] = chk(run_same)
+
+            inner_tie = [run_row(40, 0), run_row(41, 0), run_row(42, 0), run_row(43, 1)]
+
+            def fake_inner_tie(path, params):
+                if not path.endswith("/runs"):
+                    return job_ok
+                c = params["created"]
+                if c.startswith(">="):
+                    hit = inner_tie
+                else:
+                    a_s, b_s = c.split("..")
+                    hit = [x for x in inner_tie if m.epoch(a_s) <= m.epoch(x["created_at"]) <= m.epoch(b_s)]
+                return sorted(hit, key=lambda x: (x["created_at"], x["id"]), reverse=True)[:3]
+
+            def run_inner_tie():
+                notes8 = m.fetch_runs(td_p / "tie", "o/r", T0, fake_inner_tie)
+                return len(notes8) == 1 and "in 2027-01-15T08:00:00Z" in notes8[0]
+
+            r["producer: inner split hitting RUN_LIST_CAP in one second stops and reports capped"] = chk(run_inner_tie)
+        finally:
+            if old_cap is None:
+                if hasattr(m, "RUN_LIST_CAP"):
+                    delattr(m, "RUN_LIST_CAP")
+            else:
+                m.RUN_LIST_CAP = old_cap
+
+        # 5b. Failure note truncates sample at 10 run IDs
+        def fail_n(n: int) -> list[str]:
+            many_bad = [run_row(100 + i, i) for i in range(n)]
+
+            def fake_fail(path, params):
+                if path.endswith("/runs"):
+                    return many_bad
+                raise ghapi.ApiError(path, 502, "Server Error")
+
+            return m.fetch_runs(td_p / f"fail{n}", "o/r", T0, fake_fail)
+
+        r["producer: failure note shows up to 10 ids and summarizes the rest"] = chk(
+            lambda: (lambda n10, n11: len(n10) == 1 and "(+" not in n10[0] and "109" in n10[0]
+                     and len(n11) == 1 and "(+1 more)" in n11[0]
+                     and "110" not in n11[0].split("; last:")[0])(fail_n(10), fail_n(11)))
+
+        # 6. main(["produce", ...]) exits 1 with stderr note when notes are non-empty, 0 when empty
+        old_prod = m.produce
+        try:
+            err_buf = io.StringIO()
+            m.produce = lambda *a: ["round_metrics: 1 job listing(s) failed (9); ledger stays partial"]
+            with contextlib.redirect_stderr(err_buf):
+                rc_bad = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
+            m.produce = lambda *a: []
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc_ok = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
+            r["producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly"] = chk(
+                lambda: rc_bad == 1 and "1 job listing(s) failed" in err_buf.getvalue()
+                and rc_ok == 0 and out_buf.getvalue() == "")
+        finally:
+            m.produce = old_prod
+
+
 #: (needle in round_metrics.py, replacement, the case that must fail). One per predicate.
 MUTANTS = {
     "rank index": ("math.ceil(p * len(s)) - 1", "math.floor(p * len(s))", "rank: nearest rank"),
     "lead latest per group": ('key=lambda r: r["ct"])', 'key=lambda r: -r["ct"])', "lead_time: the latest merge"),
     "lead unknowable kept": ("hrs = [h for h in hrs if h >= 0]", "hrs = hrs", "lead_time: the latest merge"),
     "lead class filter": ('if r["class"] == cls and a <= r["ct"] < b', 'if a <= r["ct"] < b', "lead_time: each class"),
-    "green concluded": ('if r["c"] in ("success", "failure")', 'if r["c"] != "x"', "product_green: concluded runs"),
+    "green concluded": ('for r in runs if r["c"] in CONCLUDED', 'for r in runs if r["c"] != "x"', "product_green: concluded runs"),
     "green gate": ('ok = sum(gate.get(r["id"]) == "success" for r in w)', 'ok = sum(r["c"] == "success" for r in w)',
                    "product_green: a run failing outside"),
     "green partial ledger": ("    if any(a <= epoch(r[\"t\"]) for r in blind):", "    if False:",
@@ -421,6 +671,28 @@ MUTANTS = {
     "producer first pull request": ('for q in r.get("pull_requests") or []), None)', 'for q in reversed(r.get("pull_requests") or [])), None)',
                                     "producer: ci_runs.json keeps"),
     "producer cache": ('.get("attempt") != r["attempt"]]', ".get(\"attempt\") is not None or True]", "producer: a listing cached"),
+    "producer main priority": ('todo.sort(key=lambda r: (0 if r["id"] in concluded_main else 1 if r["id"] in main_ids else 2))',
+                               "pass", "producer: concluded main push runs fetch before"),
+    "producer retry pass": ("for attempt in range(JOB_RETRY_PASSES + 1):", "for attempt in range(1):",
+                            "producer: transient job-listing ApiError skips"),
+    "producer per-run skip": ("except (ghapi.ApiError, *ghapi.TRANSPORT) as exc:",
+                              "except TimeoutError as exc:",
+                              "producer: transient job-listing ApiError skips"),
+    "producer per-run transport": ("except (ghapi.ApiError, *ghapi.TRANSPORT) as exc:",
+                                   "except ghapi.ApiError as exc:",
+                                   "producer: persistent job-listing failure caches"),
+    "producer rate limit stops": ("return notes\n            except (ghapi.ApiError",
+                                  "continue\n            except (ghapi.ApiError",
+                                  "producer: RateLimited stops fetching"),
+    "producer run cap split": ("if len(first) < RUN_LIST_CAP:", "if True:",
+                               "producer: listing hitting RUN_LIST_CAP splits"),
+    "producer ignore-filter guard": ("if any(not (a <= epoch(r[\"created_at\"]) <= b) for r in chunk):",
+                                     "if False:",
+                                     "producer: listing ignoring created filter"),
+    "producer same-second guard": ("if lo >= hi:", "if False:",
+                                   "producer: listing hitting RUN_LIST_CAP inside one second"),
+    "producer cli exit 1": ("            return 1\n", "            return 0\n",
+                            "producer cli: non-empty notes exit 1"),
     "window open": ('(b if b is not None else now)', "now", "window: a closed round"),
     "week span": ("min(t + WEEK_S, b)", "t + WEEK_S", "weeks:"),
     "slip later only": ("max(0.0, q[1] - p[1])", "(q[1] - p[1])", "closure_slip: later moves only"),
@@ -440,7 +712,11 @@ MUTANTS = {
     "groups json write": ('    write(d / "groups.json", json.dumps({g["group"]',
                           '    (lambda *a: None)(d / "groups.json", json.dumps({g["group"]', "producer: groups.json"),
     "plans json write": ('    write(d / "plans.json", json.dumps(plans, sort_keys=True))\n', "", "producer: plans.json"),
-    "baselines ref": ('BASELINE.pattern, "origin/main"', 'BASELINE.pattern, "HEAD"', "unexamined: the baselines are origin/main's"),
+    "baselines posix": ('BASELINE_ERE, "origin/main"', 'BASELINE.pattern, "origin/main"',
+                        "round_baselines: git grep -E receives a POSIX pattern"),
+    "baselines ref": ('"origin/main", "--", f"dev/audit/rounds/round{n}/"',
+                      '"HEAD", "--", f"dev/audit/rounds/round{n}/"',
+                      "unexamined: the baselines are origin/main's"),
     "register ref": ('"--format=%ct", "origin/main", "--"', '"--format=%ct", "--all", "--"',
                      "plan history: a register first added on a branch"),
     "slip ceiling": ("slip <= cap", "slip >= cap", "closure_slip: later moves only"),
@@ -488,4 +764,5 @@ def run(path: Path, mutants: bool, tests: Path) -> int:
 if __name__ == "__main__":  # a mutant copy runs its cases only: argv is the tests dir and tools/audit
     sys.path.insert(0, sys.argv[2])
     sys.path.append(str(Path(sys.argv[2]) / "seat"))  # topic_grammar, merge_rows' subject grammar; after the copy's own dir
+    sys.path.append(str(Path(sys.argv[2]).parent / "ci"))  # ghapi, for fetch_runs in the temp copy
     sys.exit(run(Path(__file__).with_name("round_metrics.py"), False, Path(sys.argv[1])))
