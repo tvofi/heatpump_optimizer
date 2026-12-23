@@ -1,0 +1,19 @@
+$ python3 -I tools/audit/enumerate.py d12-cells --pairs
+level CONF_AWAY_PRESENCE_ENTITY=absent	not run
+level CONF_AWAY_PRESENCE_ENTITY=present	not run
+level CONF_BUFFER_ROOM_TEMP_ENTITY=absent	not run
+level CONF_BUFFER_ROOM_TEMP_ENTITY=present	not run
+...
+pair wood_packing=packed & wood_type=pine	not run
+surface blueprint blueprints/automation/charge_ev_from_grid_headroom.yaml	not run
+surface blueprint blueprints/automation/economy_mode_on_price_peak.yaml	not run
+surface blueprint blueprints/automation/notifications.yaml	not run
+surface blueprint blueprints/automation/notify_on_manual_plan.yaml	not run
+surface blueprint blueprints/automation/notify_wood_cheaper_window.yaml	not run
+surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	not run
+rc=0
+      1 $
+    236 level
+  27477 pair
+      1 rc=0
+      6 surface

@@ -1,0 +1,12 @@
+file                                           lines cap  ~tokens  cap always
+dev/governance/dimensions/D12.md                  72   74      971   997   key tools/audit/briefs/D12.md
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72241 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6268 tokens, cap 5852 +band 500 = 6352
+role record    ~7237 tokens, cap 7405 +band 500 = 7905
+role policy    ~9988 tokens, cap 9958 +band 500 = 10458
+fatal: Not a valid object name audit-round2-evidence
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
