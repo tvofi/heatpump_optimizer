@@ -7134,9 +7134,9 @@ for _tz_on in (False, True):
             and all(np.isfinite(_lf[0][k]).all() for k in ("room", "slab", "upper", "lower", "buffer", "refused")),
             repr((float(_lf[0]["refused"].max()), float(_lf[1]["refused"].min()))))
 
-# What decides whether a run stands: the lifted batch's value AT the point the
-# run ended on -- the memo's, one row where the memo has dropped it -- never the
-# result's ``fun``, which is another point's after a failed line search.
+# A run stands on the lifted batch's value AT the point it ended on: the
+# memo's, or one row where the memo has dropped it. The result's ``fun`` is
+# another point's after a failed line search, so it decides nothing.
 _ds_out = {}
 for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), ("memo dropped it", False, 5.0, 5.0), ("heat refused", True, 4.0, 5.0),
                                     ("heat refused, memo dropped it", False, 4.0, 5.0)):
