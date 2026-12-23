@@ -1,0 +1,5 @@
+RESULT resume_dropped: 2 of 362 FEATURE CHECKS (MODEL SEAM) FAILED;   FAIL an armed experiment restarts as the kind it was armed as, whichever store loads last (#4456)  [{('ceiling_probe', 'thermal'|  FAIL a restored probe or sweep with no flow control left, or an unknown kind, stays idle; a fit re-arms (#4456)  [[(True, None),|
+RESULT reseed_dropped: 1 of 362 FEATURE CHECKS (MODEL SEAM) FAILED;   FAIL a restored fit is seeded from the learned heat loss, whichever store loads last (#4456)  [priors=[(0.15, 10.0), (0.195, 10.|
+RESULT wait_dropped: 1 of 362 FEATURE CHECKS (MODEL SEAM) FAILED;   FAIL a restored fit is seeded from the learned heat loss, whichever store loads last (#4456)  [priors=[(0.15, 10.0), (0.195, 10.|
+RESULT kind_guard: 1 of 362 FEATURE CHECKS (MODEL SEAM) FAILED;   FAIL a restored probe or sweep with no flow control left, or an unknown kind, stays idle; a fit re-arms (#4456)  [[(False, 'cann|
+RESULT probe_gate: 1 of 362 FEATURE CHECKS (MODEL SEAM) FAILED;   FAIL a restored probe or sweep with no flow control left, or an unknown kind, stays idle; a fit re-arms (#4456)  [[(True, None),|

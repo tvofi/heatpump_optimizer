@@ -1,0 +1,5 @@
+features_model: ALL 29 PHYSICS METAMORPHIC ORACLES PASSED ALL 362 FEATURE CHECKS (MODEL SEAM) PASSED exit 0
+features_actuation: ALL 212 FEATURE CHECKS (ACTUATION SEAM) PASSED exit 0
+finite_boundary: ALL 140 FINITE BOUNDARY CHECKS PASSED exit 0
+class_ratchet: FAIL N-stale-step-actuation: seams=31 above its recorded 30 (#3764): a new seam of the class; close it, or name why it is not one exit 1
+structure: STRUCTURE RATCHET PASSED exit 0
