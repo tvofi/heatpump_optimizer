@@ -202,7 +202,7 @@ Run:
                                           improvement that is not yet recorded
                                           (#350 / #808). Those are not the
                                           same report. A row main has
-                                          not recorded since it landed is
+                                          not re-recorded since it came in is
                                           judged by main's own measured trees,
                                           not its number (unsettled_caps,
                                           P808).
@@ -3520,10 +3520,10 @@ def unsettled_caps(budgets: dict) -> RowCaps:
     """The cap in force for every row whose recorded number main never held.
 
     A recorded number is a cap only where main sat at it when it was recorded.
-    A row recorded on a branch main does not carry it on is not: main moves the
-    measure under it, before the pull request lands and up to the moment it
-    does (P808, R11-RCA-MODEX). Such a row is judged by measured trees, never
-    by its number or by ``recorded_at``, which other rows' re-records move:
+    A row that came in on a branch breaks that: main moves the measure under
+    it until the pull request lands (P808, R11-RCA-MODEX). Such a row is judged
+    by measured trees, never by its number or by the tree at ``recorded_at``,
+    which other rows' re-records move:
 
       - PR-local (main has not landed it at the merge base): main's own measure
         there. The pull request may not raise it at all; growth the row must
