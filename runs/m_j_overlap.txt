@@ -1,0 +1,4 @@
+RESULT dhw=10:00-11:00 accepted=[True, True] overlap_rule=off window 10:00-12:00 overlaps the hot-water window 10:00-11:00 on Monday
+RESULT dhw=09:00-13:00 accepted=[True, True] overlap_rule=off window 10:00-12:00 overlaps the hot-water window 09:00-13:00 on Monday
+RESULT dhw=13:00-14:00 accepted=[True, True] overlap_rule=None
+rc=0

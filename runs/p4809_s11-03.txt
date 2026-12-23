@@ -1,0 +1,9 @@
+RESULT refused=0 count
+RESULT pairs=32 count
+RESULT second_opens_with_digit=16 count
+RESULT null_lines_refused_alone=0 count
+first refused: None
+RESULT thread_factor=0.999
+RESULT load1=0.25
+RESULT swapins=0
+rc=0

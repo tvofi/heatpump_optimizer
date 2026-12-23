@@ -1,0 +1,9 @@
+done comfort_band 32s
+done grid_fee_sign 44s
+done grid_fee_magnitude 46s
+done lower_floor_modelled 52s
+RESULT lower_floor_modelled[lower_floor_modelled] persistent=True live_cleared=yes reload=n/a optfix_cleared=yes state
+RESULT grid_fee_magnitude[grid_fee_magnitude] persistent=True live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT grid_fee_sign[grid_fee_sign] persistent=True live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT comfort_band[comfort_band_contradiction] persistent=True live_cleared=yes reload=n/a optfix_cleared=yes state
+RESULT notices_left=0 count

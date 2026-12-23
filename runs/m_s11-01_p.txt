@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "./m/dev/audit/rounds/round12/D6/s11/f_false_rows.py", line 75, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "./m/dev/audit/rounds/round12/D6/s11/f_false_rows.py", line 62, in main
+    assert s.count(edit[1]) == 1, f"edit site count {s.count(edit[1])}"
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: edit site count 0
+rc=1

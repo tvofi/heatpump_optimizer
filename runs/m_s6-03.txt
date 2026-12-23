@@ -1,0 +1,18 @@
+done price_raw 69s
+done price_http_status 70s
+done price_entity_no_series 92s
+done price_entity_empty 95s
+done overdue_hot_at_first_read 137s
+done mode_blocked 137s
+done off_step 139s
+done overdue_cold_after_reload 141s
+RESULT price_entity_empty[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT price_entity_no_series[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT price_raw[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT price_http_status[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT off_step[dhw_legionella_off_step] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT overdue_hot_at_first_read[dhw_legionella_overdue] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT overdue_cold_after_reload[dhw_legionella_overdue] persistent=False live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT mode_blocked[dhw_legionella_mode_blocked] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT notices_left=14 count
+rc=0

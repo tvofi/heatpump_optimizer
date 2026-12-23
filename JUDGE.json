@@ -1,0 +1,274 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D5",
+  "D6"
+ ],
+ "job": "judge-d5d6-late-a",
+ "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "main": "a1bc021e1dd467b44cd1fdb4150aa2453d9b6c40",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "verify": {
+   "D5": "a510ecf21a4c941ec2997dc2afcfb7b52622ea5f",
+   "D6": "adcd13e8ca7a85a730946e2daa8b6a8b998bd084"
+  },
+  "find": {
+   "D5-s4": "cbc87edc0ea914b166d3b138800727e767cbffd0",
+   "D6-s6": "dcba24530538f5faef67e741193199dbe0d9e8bf",
+   "D6-s8": "5199fbd7e800acfd2aa62351b9e41b1fcfd7e520",
+   "D6-s11": "1d903ae03197a70cb84fb8bff22a15b406c84a16"
+  },
+  "gaps": "743b33fa1c05355412c31b0fedde20507d366e67"
+ },
+ "pull_heads_tested": {
+  "4809": "b779d7ff06125550829c748155dcf24762bde539",
+  "4852": "ba97b02c870c43faed4157113d0d4d571c276afa",
+  "4855": "38001a33485fe6f0278296c329ad275073fd14ec"
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 5,
+  "weakened": 1,
+  "duplicate": 5,
+  "refuted": 0,
+  "void": 0,
+  "unreproduced": 0
+ },
+ "method": {
+  "trees": "each finder harness and its perturbation ran in a tree at the baseline and in a tree at main, with only the harness laid over it",
+  "box": "4 CPUs, load1 0.08 to 14; every number is a count or a computed value, none is a time",
+  "thread_factor": "0.99 to 1.01 except the comment battery (1.29 and 1.47), (1.38 and 1.62 when retaken at load1 0.2) and harness/j_dups.py (2.83). They stay above 1.05 on an idle box. Both count and time nothing, and the counts did not change, so the factor is accepted",
+  "duplicates": "searched in the bodies of the 386 open issues, not only #4376-#4397 and #4519-#4545. #4439, #4431 and #4445 were matched by running their edit on this finding's harness, and their fixes at the open pull heads.",
+  "text_describes": "the field the inbox note asks for: the behaviour or file each text describes"
+ },
+ "not_done": [
+  "The ten further notice groups of D6-s6-03 were run at main only, and without the perturbation.",
+  "No live pump or real Home Assistant was used.",
+  "D6-s11-06: the precedence of the off step and the options page were read, not run.",
+  "REGISTER rows without an issue carry no text on plan/r12, so the match against them rests on id, class and group notes."
+ ],
+ "findings": {
+  "D6-s6-03": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 14 of 15 cells keep their notice after a reload or an option change with the cause gone (groups price1 and dhw1); over all twelve groups at main 35 cells, in 9 notice kinds; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-uncleared-issue",
+   "reproduced": true,
+   "my_number": "14 of 15 cells keep their notice after a reload or an option change with the cause gone (groups price1 and dhw1); over all twelve groups at main 35 cells, in 9 notice kinds",
+   "perturbation": "--clear, the healthy path clears without asking the instance's memory: 14 -> 0",
+   "null_control": "the same recovery without a reload clears every one; the persistent notices and the rest clear in every arm",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "Each clear asks whether this coordinator instance raised the notice. Saving an option reloads the entry, so the new instance never raised it. The notices are not persistent, so they last until Home Assistant restarts. Not #4464 (a persistent notice with no clear at all) and not a member of #3796, though it is that class. D6-s11-01 is merged into this row. The clears sit in coordinator.py, legionella.py, supply_hold.py and pump_arbiter.py, and all go through issues.py.",
+   "duplicate_of": null,
+   "text_describes": "issues.py clear path as called from coordinator._tibber_fetch_recovered, coordinator._check_pump_mode_expired, legionella.OffStepNotice, supply_hold.py and pump_arbiter.py: the texts promise that the notice clears by itself",
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  "D6-s11-01": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s6-03; judge: 5 of 5 driven notices stay after a reload; votes: D6 verifier: verify (medium), duplicate of D6-s6-03",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-uncleared-issue",
+   "reproduced": true,
+   "my_number": "5 of 5 driven notices stay after a reload",
+   "perturbation": "the price-feed clear made unconditional: 5 -> 4 at the baseline. At main the edited line has moved, so the harness's own edit no longer applies; the same edit on the new line (harness/f_false_rows_main.py): 5 -> 4",
+   "null_control": "cop_degradation, cleared from restored state, holds: 0",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium), duplicate of D6-s6-03",
+   "reason": "Same seam, same mechanism and the same edit. It adds the cooling-mode notice as driven evidence; D6-s6-03 already names it.",
+   "duplicate_of": [
+    "D6-s6-03"
+   ],
+   "text_describes": null,
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  "D6-s6-07": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: dialog says 60, writes 55 and clears: 5 degC short at an entity maximum of 55; 7 at 53; 1 at 59; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "reproduced": true,
+   "my_number": "dialog says 60, writes 55 and clears: 5 degC short at an entity maximum of 55; 7 at 53; 1 at 59",
+   "perturbation": "entity maximum 60 or 70 instead of 55: 5 -> 0",
+   "null_control": "maximum 70: writes 60",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "The placeholder is the unbounded floor and the written value is the bounded one, so the dialog and the write decide one fact twice. The notice then compares the pump with the bounded value and clears while the pump is under the disinfection temperature. My sweep adds a case: with the pump at 50 and a maximum of 50 or 45, no notice is raised at all, so nothing in this check says the pump cannot reach 60. D12-s3-02 under #3744 was the opposite fault, a write above the entity maximum; that write is now bounded.",
+   "duplicate_of": null,
+   "text_describes": "setpoint_check._dhw (target against value, and the condition that clears the notice) and repairs.DhwSetpointRepairFlow",
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  "D6-s8-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4439; judge: 10 of 30 rule pairs refused; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-partial-payload-parse",
+   "reproduced": true,
+   "my_number": "10 of 30 rule pairs refused",
+   "perturbation": "split on the newline before the decimal comma is read: 10 -> 0",
+   "null_control": "newline plus a space: 0 of 30",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "Same function, same metric and the same edit as #4439. At the head of #4809 (b779d7ff) this harness reads 0 of 30.",
+   "duplicate_of": [
+    4439
+   ],
+   "text_describes": "grid_fee.parse_rules",
+   "carry": "Carry: #4439"
+  },
+  "D6-s11-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4439; judge: 16 of 32 rule pairs refused; votes: D6 verifier: verify (medium), duplicate of D6-s8-03",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-partial-payload-parse",
+   "reproduced": true,
+   "my_number": "16 of 32 rule pairs refused",
+   "perturbation": "--fix, split on newlines first: 16 -> 0",
+   "null_control": "no line is refused alone: 0",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium), duplicate of D6-s8-03",
+   "reason": "As D6-s8-03. At the head of #4809 it reads 0 of 32.",
+   "duplicate_of": [
+    4439
+   ],
+   "text_describes": "grid_fee.parse_rules",
+   "carry": "Carry: #4439"
+  },
+  "D6-s11-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4431; judge: floor losses move the one-zone curve 22.59 K, the house loss 0.00 K; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-dead-input",
+   "reproduced": true,
+   "my_number": "floor losses move the one-zone curve 22.59 K, the house loss 0.00 K",
+   "perturbation": "the one-zone branch reads heat_loss_coefficient: 22.59 -> 0.00 K and 0.00 -> 7.97 K",
+   "null_control": "behind a valve the house loss moves the curve 19.60 K",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "Same branch of ThermalModel.flow_target_for_indoor and the same edit as #4431. At the head of #4852 (ba97b02c) it reads 0.00 K and 7.97 K.",
+   "duplicate_of": [
+    4431
+   ],
+   "text_describes": "thermal_model.ThermalModel.flow_target_for_indoor",
+   "carry": "Carry: #4431"
+  },
+  "D6-s11-06": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 actions store hot-water windows that production's own overlap rule refuses; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "reproduced": true,
+   "my_number": "2 of 2 actions store hot-water windows that production's own overlap rule refuses",
+   "perturbation": "--fix, _refuse_quiet_conflicts asks on every call: 2 -> 1 (set_thermal_parameters has a second gate of its own)",
+   "null_control": "the same overlap sent as an off window: 0 stored; a window that does not overlap: 2 of 2 stored",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "Both gates run only when the call carries a quiet-window field. On the stored result quiet_windows.overlap_problem names the clash. By reading, an off step wins over the hot-water window in the plan, so the tank is not heated in the hours the user just set. Also by reading, the options Hot water page checks the window text alone and never the stored off window: the fix should cover that third writer.",
+   "duplicate_of": null,
+   "text_describes": "services._refuse_quiet_conflicts, the quiet gate in services.handle_set_thermal_params, and config_flow.async_step_dhw",
+   "carry": "Carry: R12-SEAM-services-repairs-F"
+  },
+  "D5-s4-07": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 4 of 4 comment units; behaviour: 336 of 420 silent instants a week are outside the window the pump is told to hold, for '10:00-11:00, 20:00-24:00'; votes: D5 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "reproduced": true,
+   "my_number": "4 of 4 comment units; behaviour: 336 of 420 silent instants a week are outside the window the pump is told to hold, for '10:00-11:00, 20:00-24:00'",
+   "perturbation": "comments, the repair issue driven from silent_dropped: 4 -> 3. Behaviour, an end at 24:00 taken as 00:00 of the next day: 336 -> 0",
+   "null_control": "0 for the evening window ending at 23:00, for 20:00-24:00 alone and for 22:00-06:00",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D5 verifier: verify (medium)",
+   "reason": "Severity follows the behaviour, not the wording. _gchv_at folds 24:00 to 00:00 of the same day, so a running window that ends at midnight reads as over and next_gchv_window returns the next morning's. step_actions reads the same text as the end of the day. It needs a GCHV pump, two or more windows and one that ends at midnight. The code is wrong and the comments at lines 251 and 336 state what it should do, so they need no edit once it is fixed. The module docstring unit (line 1) is already D5-k1-26 of #4387. Only the unit at line 103 is a new wording fix. #4855 edits this file; at its head (38001a33) the number is still 336.",
+   "duplicate_of": null,
+   "text_describes": "quiet_windows._gchv_at and next_gchv_window (lines 251 and 336); silent_dropped and setpoint_check._quiet (line 103); silent_unenforceable (line 1)",
+   "text_carry": {
+    "line 1": "#4387",
+    "line 103": "R12-TEXT-comments-production",
+    "lines 251 and 336": "none owed once the code is fixed"
+   },
+   "carry": "Carry: R12-SEAM-inputs-freshness-F"
+  },
+  "D6-s6-05": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: solar: 18.0 kWh told, 0.9 coverable (finder); through optimize() 2.80 told against 0.14 at 0.05 kW surplus and 3.03 against 1.20 at 0.15 kW. Weather: 6.0 kWh told as before colder weather at a constant temperature; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-event-misattribution",
+   "reproduced": true,
+   "my_number": "solar: 18.0 kWh told, 0.9 coverable (finder); through optimize() 2.80 told against 0.14 at 0.05 kW surplus and 3.03 against 1.20 at 0.15 kW. Weather: 6.0 kWh told as before colder weather at a constant temperature",
+   "perturbation": "--exact, no surplus and no wind: 17.10 -> 0 and 6.00 -> 0; my sweep of the surplus: excess 2.66, 1.83, 0.77, 0.01, 0.00 kWh at 0.05, 0.15, 0.5, 2 and 6 kW",
+   "null_control": "no surplus and calm weather: neither sentence appears",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: verify (medium)",
+   "reason": "Two halves. Solar: any surplus above 1e-6 kW gives the whole draw of the step to the sun; the error is largest when the surplus is small and gone when it covers the draw. Weather: the residue of #4362, closed on 21 December. That fix stopped the label under steady wind, but the label still goes to the windy step itself, with nothing colder ahead. The weather half alone is low.",
+   "duplicate_of": null,
+   "text_describes": "optimizer.classify_space_steps (solar_surplus, preheat_weather) and narrative.build",
+   "carry": "Carry: R12-SEAM-money-settlement"
+  },
+  "D6-s6-06": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4439 and #4445 and #4433 and #4531 and #4532; judge: 6 documented steps refused: fee rules 1, hot-water windows with hot water stored off 1, zone values 3, two-tank model 1; votes: D6 verifier: weaken (medium), 5 of 6",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-dead-input",
+   "reproduced": true,
+   "my_number": "6 documented steps refused: fee rules 1, hot-water windows with hot water stored off 1, zone values 3, two-tank model 1",
+   "perturbation": "--edit, the fee separator: 6 -> 5; the edit of #4445, TWO_ZONE_FIELDS with both floor losses: 6 -> 4",
+   "null_control": "the same steps with the unstated condition met: 0",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: weaken (medium), 5 of 6",
+   "reason": "Four separate causes, each already an open issue. Fee rules are #4439. Two of the three zone values are #4445. The stored hot-water answer is #4433. The two-tank text is #4531 with its translations in #4532; the verifier reads the German sentence as a necessary condition, which is true. The #4433 and #4531 matches rest on reading. New for #4445: upper_floor_area_ratio does not turn two zones on either, and at the head of #4852 it still does not.",
+   "duplicate_of": [
+    4439,
+    4445,
+    4433,
+    4531,
+    4532
+   ],
+   "text_describes": "grid_fee.parse_rules; thermal_model.TWO_ZONE_FIELDS, two_zone_from_config and dhw_enabled_from_config",
+   "carry": "Carry: #4445"
+  },
+  "D6-s11-07": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(medium); judge: fraction 0.9 of 4 kW should cap at 3.6 kW; a live reading of 0.02 or 1.0 kW gives 2.4, 2.6 gives 2.6, and 4.0 gives 4.0; votes: D6 verifier: weaken (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-event-misattribution",
+   "reproduced": true,
+   "my_number": "fraction 0.9 of 4 kW should cap at 3.6 kW; a live reading of 0.02 or 1.0 kW gives 2.4, 2.6 gives 2.6, and 4.0 gives 4.0",
+   "perturbation": "the live reading not read: every cap returns to 3.6. The finder's own edit, the 0.6 floor to 0.3: 2 -> 1, and the idle cap 2.4 -> 1.2",
+   "null_control": "no meter, or a reading of 0: 3.6",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D6 verifier: weaken (medium)",
+   "reason": "One half stands: any live power reading is taken as the measured silent ceiling, whether or not the pump is in silent mode. An idle pump lowers the cap to the 0.6 floor, and a pump at full power removes it. The other half falls: the options form does not accept a fraction under 0.6, so the refusal text agrees with the code for every value a user can enter. The finder's edit moves its count through the fallen half, so I ran a second edit for the half that stands. Not #4490, which is about a stale reading: here the reading is fresh, and at the head of #4855 the caps are unchanged.",
+   "duplicate_of": null,
+   "text_describes": "quiet_windows.measured_ceiling_kw and silent_cap_kw",
+   "sentences_that_fall": [
+    "translations/nb.json:config.error.silent_mode_under_floor",
+    "translations/nb.json:options.error.silent_mode_under_floor"
+   ],
+   "carry": "Carry: R12-SEAM-inputs-freshness-F"
+  }
+ }
+}

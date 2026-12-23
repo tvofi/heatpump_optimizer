@@ -1,0 +1,20 @@
+./m/dev/audit/rounds/round12/D6/s6/exec_reload_notice.py:592: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+  if asyncio.iscoroutinefunction(real):
+done price_http_status 71s
+done price_raw 75s
+done price_entity_no_series 94s
+done price_entity_empty 96s
+done mode_blocked 134s
+done off_step 134s
+done overdue_hot_at_first_read 135s
+done overdue_cold_after_reload 136s
+RESULT price_entity_empty[price_feed_stale] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT price_entity_no_series[price_feed_stale] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT price_raw[price_feed_stale] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT price_http_status[price_feed_stale] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT off_step[dhw_legionella_off_step] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT overdue_hot_at_first_read[dhw_legionella_overdue] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT overdue_cold_after_reload[dhw_legionella_overdue] persistent=False live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT mode_blocked[dhw_legionella_mode_blocked] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT notices_left=0 count
+rc=0

@@ -1,0 +1,22 @@
+stale	custom_components/heatpump_optimizer/quiet_windows.py#72af0917d1	1	'A silent row needs a control the optimizer can hold, which today is the capacity-limited slot being a switch' is no longer the only case: _silent_plan_spec (quiet_windows.py:346-366) also caps for a GCHV binary_sensor install whose four night-mode numbers resolve (gchv_schedule_ready).
+stale	custom_components/heatpump_optimizer/quiet_windows.py#8a30d85c75	103	silent_dropped is read nowhere outside compose's own result; the card's 'not enforced' marker (configured_specs) and the repair issue (setpoint_check._quiet) are both driven by silent_unenforceable(), quiet_windows.py:576-598, setpoint_check.py:156.
+false	custom_components/heatpump_optimizer/quiet_windows.py#b39f42b776	251	A started, unended window ending at 24:00 is skipped: _gchv_at(day, 24.0) folds to 00:00 of the same day, so finish is in the past (quiet_windows.py:275-283, 325-333, 340). Wed 21:00 with 'We 20:00-24:00, Th 10:00-11:00' returns Thursday's window.
+false	custom_components/heatpump_optimizer/quiet_windows.py#798a47c85d	336	For hour=24 (the end of a window ending at midnight) it returns 00:00 at the start of `day`, 24 h before 'hour hours past midnight', because wall_clock takes the hour modulo 24 h (quiet_windows.py:325-338).
+RESULT false_units_quiet_windows.py=4 units   (units=34 unrowed=0 no_claim=0 executed=34 true=30 false=2 stale=2 unverifiable=0 c3=0 c4=0 c5=1 check_failed=0 null_true=0)
+RESULT units=34 units
+RESULT unrowed=0 units
+RESULT no_claim=0 units
+RESULT executed=34 units
+RESULT true=30 units
+RESULT false=2 units
+RESULT stale=2 units
+RESULT unverifiable=0 units
+RESULT c3=0 units
+RESULT c4=0 units
+RESULT c5=1 units
+RESULT check_failed=0 units
+RESULT null_true=0 units
+RESULT thread_factor=1.470
+RESULT load1=13.18
+RESULT swapins=0
+rc=0

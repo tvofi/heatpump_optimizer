@@ -1,0 +1,9 @@
+RESULT refused=16 count
+RESULT pairs=32 count
+RESULT second_opens_with_digit=16 count
+RESULT null_lines_refused_alone=0 count
+first refused: ('Nov-Mar Mon-Fri 06:00-22:00 = 0.25', '06:00-22:00 = 0.10', 'invalid_grid_fee_rules')
+RESULT thread_factor=1.001
+RESULT load1=13.67
+RESULT swapins=0
+rc=0

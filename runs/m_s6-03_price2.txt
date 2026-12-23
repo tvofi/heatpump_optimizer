@@ -1,0 +1,7 @@
+done price_no_homes 39s
+done price_no_prices 39s
+done price_network 40s
+RESULT price_no_prices[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT price_no_homes[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT price_network[price_feed_stale] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT notices_left=6 count

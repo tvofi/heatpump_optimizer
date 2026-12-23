@@ -1,0 +1,15 @@
+refused: '06:00-22:00 = 0.25' then '22:00-06:00 = 0.1'
+refused: '22:00-06:00 = 0.1' then '06:00-22:00 = 0.25'
+refused: 'Nov-Mar Mån-Fre 06:00-22:00 = 0.25' then '06:00-22:00 = 0.25'
+refused: 'Nov-Mar Mån-Fre 06:00-22:00 = 0.25' then '22:00-06:00 = 0.1'
+refused: 'Nov-Mar = 0.3' then '06:00-22:00 = 0.25'
+refused: 'Nov-Mar = 0.3' then '22:00-06:00 = 0.1'
+refused: 'Mån-Fre 07:00-20:00 = 0,4' then '06:00-22:00 = 0.25'
+refused: 'Mån-Fre 07:00-20:00 = 0,4' then '22:00-06:00 = 0.1'
+refused: '= 0.1' then '06:00-22:00 = 0.25'
+refused: '= 0.1' then '22:00-06:00 = 0.1'
+RESULT refused_pairs=10 of 30 pairs
+RESULT refused_pairs_null=0 of 30 pairs
+RESULT thread_factor=1.0
+RESULT load1=13.99
+rc=0

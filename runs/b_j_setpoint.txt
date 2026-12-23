@@ -1,0 +1,11 @@
+RESULT max=45 pump at 50, no notice raised
+RESULT max=50 pump at 50, no notice raised
+RESULT max=53 written=[53] gap=7 notice_after=False
+RESULT max=55 written=[55] gap=5 notice_after=False
+RESULT max=59 written=[59] gap=1 notice_after=False
+RESULT max=60 written=[60] gap=0 notice_after=False
+RESULT max=70 written=[60] gap=0 notice_after=False
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.64 load
+RESULT swapins=0 count
+rc=0

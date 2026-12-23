@@ -1,0 +1,12 @@
+en ['pre-heating 6.0 kWh before colder weather (6.85 SEK)', 'idle for 2.0 h, above the floor and coasting', 'idle for 19.0 h, more expensive than the hours used']
+de ['Vorheizen von 6.0 kWh vor kälterem Wetter (6.85 SEK)', '2.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme', '19.0 h im Leerlauf, teurer als die genutzten Stunden']
+RESULT weather_false=6.00 kWh (outdoor temperature constant, wind falls afterwards)
+en ['18.0 kWh covered by solar surplus (27.76 SEK)', 'idle for 10.0 h, above the floor and coasting', 'idle for 8.0 h, more expensive than the hours used']
+de ['18.0 kWh durch Solarüberschuss gedeckt (27.76 SEK)', '10.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme', '8.0 h im Leerlauf, teurer als die genutzten Stunden']
+RESULT solar_told=18.00 kWh
+RESULT solar_covered=0.90 kWh
+RESULT solar_overstated=17.10 kWh
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.99 load
+RESULT swapins=0 count
+rc=0

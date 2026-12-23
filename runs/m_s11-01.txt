@@ -1,0 +1,13 @@
+  g blocked_clears_when_turned_off same instance clears=True; after turning the cycle off (reload) notice stays: ['dhw_legionella_mode_blocked']
+  g cooling_clears_after_reload same instance clears=True; after a reload with mode Heating: ['pump_mode_cooling']
+  g mode_notice_clears_after_reload same instance clears=True; after a reload the live entity leaves ['pump_mode_unreadable']
+  g off_step_clears_after_reload setting now on the step, after reload: ['dhw_legionella_off_step']
+  g price_notice_clears_after_reload same instance clears=True; after reload a successful fetch leaves ['price_feed_stale']
+RESULT false_notices=5 count
+RESULT probes=5 count
+RESULT errored=0 count
+RESULT null_cop_clears_on_recovery=0 count
+RESULT thread_factor=1.000
+RESULT load1=13.67
+RESULT swapins=0
+rc=0

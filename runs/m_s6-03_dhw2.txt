@@ -1,0 +1,7 @@
+done unverified 35s
+done unreachable 36s
+done write_failed 47s
+RESULT unreachable[dhw_legionella_unreachable] persistent=True live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT unverified[dhw_legionella_unverified] persistent=True live_cleared=yes reload=n/a optfix_cleared=yes state
+RESULT write_failed[dhw_disinfection_write_failed] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT notices_left=2 count

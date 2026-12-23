@@ -1,0 +1,9 @@
+done pump_mode_cooling_kept 17s
+done pump_mode_cooling 17s
+done pump_fault_hold 29s
+done pump_write_ignored 31s
+RESULT pump_fault_hold[pump_fault_hold] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT pump_mode_cooling[pump_mode_cooling] persistent=False live_cleared=yes reload_cleared=no optfix=n/a state
+RESULT pump_mode_cooling_kept[pump_mode_cooling_kept] persistent=False live_cleared=yes reload_cleared=no optfix=n/a state
+RESULT pump_write_ignored[pump_write_ignored] persistent=False live_cleared=yes reload_cleared=no optfix=n/a state
+RESULT notices_left=3 count

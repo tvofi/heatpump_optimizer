@@ -1,0 +1,3 @@
+done space_setpoint_unreadable 44s
+RESULT space_setpoint_unreadable[space_setpoint_unreadable] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT notices_left=0 count

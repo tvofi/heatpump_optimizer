@@ -1,0 +1,7 @@
+done pump_mode_dhw 33s
+done pump_mode_cool 34s
+done pump_mode_heat 43s
+RESULT pump_mode_cool[pump_mode_unreadable] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT pump_mode_heat[pump_mode_unreadable] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT pump_mode_dhw[pump_mode_unreadable] persistent=False live_cleared=yes reload_cleared=no optfix_cleared=no state
+RESULT notices_left=6 count

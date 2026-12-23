@@ -1,0 +1,12 @@
+en ['6.0 kWh in the cheapest hours for 6.85 SEK', 'idle for 2.0 h, above the floor and coasting', 'idle for 19.0 h, more expensive than the hours used']
+de ['6.0 kWh in den günstigsten Stunden für 6.85 SEK', '2.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme', '19.0 h im Leerlauf, teurer als die genutzten Stunden']
+RESULT weather_false=0.00 kWh (outdoor temperature constant, wind falls afterwards)
+en ['keeping the house at target took 18.0 kWh (27.76 SEK)', 'idle for 10.0 h, above the floor and coasting', 'idle for 8.0 h, more expensive than the hours used']
+de ['das Halten des Hauses auf Zieltemperatur kostete 18.0 kWh (27.76 SEK)', '10.0 h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme', '8.0 h im Leerlauf, teurer als die genutzten Stunden']
+RESULT solar_told=0.00 kWh
+RESULT solar_covered=0.00 kWh
+RESULT solar_overstated=0.00 kWh
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.99 load
+RESULT swapins=0 count
+rc=0

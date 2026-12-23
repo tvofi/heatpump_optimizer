@@ -1,0 +1,7 @@
+RESULT accepted_overlaps=1 count
+RESULT null_quiet_field_sent=0 count
+RESULT control_no_overlap_accepted=2 count
+RESULT thread_factor=1.000
+RESULT load1=13.45
+RESULT swapins=0
+rc=0

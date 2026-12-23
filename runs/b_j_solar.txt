@@ -1,0 +1,7 @@
+RESULT surplus=0.0 told=0.00 coverable=0.00 over=0.00
+RESULT surplus=0.05 told=2.80 coverable=0.14 over=2.66
+RESULT surplus=0.15 told=3.03 coverable=1.20 over=1.83
+RESULT surplus=0.5 told=4.77 coverable=4.00 over=0.77
+RESULT surplus=2.0 told=16.01 coverable=16.00 over=0.01
+RESULT surplus=6.0 told=31.22 coverable=31.22 over=-0.00
+rc=0

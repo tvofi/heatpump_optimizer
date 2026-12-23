@@ -1,0 +1,5 @@
+RESULT refused_pairs=0 of 30 pairs
+RESULT refused_pairs_null=0 of 30 pairs
+RESULT thread_factor=1.0
+RESULT load1=0.08
+rc=0

@@ -1,0 +1,14 @@
+RESULT A spec='10:00-11:00, 20:00-24:00' silent=420 not_held=336
+RESULT A spec='Mon 20:00-24:00, Tue-Sun 20:00-23:00' silent=0 not_held=0
+RESULT A spec='10:00-11:00, 20:00-23:00' silent=336 not_held=0
+RESULT A spec='20:00-24:00' silent=336 not_held=0
+RESULT A spec='22:00-06:00' silent=672 not_held=0
+RESULT B reading=None cap=3.6
+RESULT B reading=0.0 cap=3.6
+RESULT B reading=0.02 cap=2.4
+RESULT B reading=1.0 cap=2.4
+RESULT B reading=2.6 cap=2.6
+RESULT B reading=3.0 cap=3.0
+RESULT B reading=3.6 cap=3.6
+RESULT B reading=4.0 cap=4.0
+RESULT load1=0.38

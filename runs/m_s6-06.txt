@@ -1,0 +1,11 @@
+zone keys that do not turn two zones on: ['upper_floor_heat_loss', 'lower_floor_heat_loss', 'upper_floor_area_ratio'] | fee error: invalid_grid_fee_rules
+RESULT two_tank_one_zone=1 refused
+RESULT dhw_windows_with_dhw_off=1 refused
+RESULT zone_values=3 refused
+RESULT fee_rules=1 refused
+RESULT refused_total=6 refused
+RESULT null_refused=0 refused
+RESULT thread_factor=1.000 ratio
+RESULT load1=13.99 load
+RESULT swapins=0 count
+rc=0

@@ -1,0 +1,10 @@
+  f silent_cap fraction 0.9, nameplate 4 kW: no meter cap 3.6 kW; with a heat-pump power sensor reading 0.02 kW (idle, no silent mode) cap 2.4 kW -- the live power reading replaces the fraction (quiet_windows.measured_ceiling_kw)
+  h silent_floor fraction 0.3 x max 5 = 1.5 kW < min 2.0 but refused=False; ceiling_kw=3.0 (floor fraction 0.6); min 3.5: fraction 0.3 refused=True, raised to 0.55 refused=True
+RESULT false_silent=2 count
+RESULT probes=2 count
+RESULT errored=0 count
+RESULT null_silent_share_and_one=0 count
+RESULT thread_factor=1.000
+RESULT load1=13.45
+RESULT swapins=0
+rc=0

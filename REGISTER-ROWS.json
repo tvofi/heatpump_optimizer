@@ -1,0 +1,91 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text. As for the earlier r12 judge refs, duplicates are not rows; they are listed here so the plan can account for every id.",
+ "verdicts": [
+  {
+   "id": "D6-s6-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-uncleared-issue"
+  },
+  {
+   "id": "D6-s6-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s11-06",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D5-s4-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D6-s6-05",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-event-misattribution"
+  },
+  {
+   "id": "D6-s11-07",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-event-misattribution"
+  }
+ ],
+ "duplicates": {
+  "D6-s11-01": [
+   "D6-s6-03"
+  ],
+  "D6-s8-03": [
+   4439
+  ],
+  "D6-s11-03": [
+   4439
+  ],
+  "D6-s11-02": [
+   4431
+  ],
+  "D6-s6-06": [
+   4439,
+   4445,
+   4433,
+   4531,
+   4532
+  ]
+ },
+ "refuted": [],
+ "carry": {
+  "D6-s6-03": "R12-SEAM-services-repairs-F",
+  "D6-s6-07": "R12-SEAM-services-repairs-F",
+  "D6-s11-06": "R12-SEAM-services-repairs-F",
+  "D5-s4-07": "R12-SEAM-inputs-freshness-F",
+  "D6-s6-05": "R12-SEAM-money-settlement",
+  "D6-s11-07": "R12-SEAM-inputs-freshness-F"
+ },
+ "text_describes": {
+  "D6-s6-03": "issues.py clear path as called from coordinator._tibber_fetch_recovered, coordinator._check_pump_mode_expired, legionella.OffStepNotice, supply_hold.py and pump_arbiter.py: the texts promise that the notice clears by itself",
+  "D6-s6-07": "setpoint_check._dhw (target against value, and the condition that clears the notice) and repairs.DhwSetpointRepairFlow",
+  "D6-s11-06": "services._refuse_quiet_conflicts, the quiet gate in services.handle_set_thermal_params, and config_flow.async_step_dhw",
+  "D5-s4-07": "quiet_windows._gchv_at and next_gchv_window (lines 251 and 336); silent_dropped and setpoint_check._quiet (line 103); silent_unenforceable (line 1)",
+  "D6-s6-05": "optimizer.classify_space_steps (solar_surplus, preheat_weather) and narrative.build",
+  "D6-s11-07": "quiet_windows.measured_ceiling_kw and silent_cap_kw"
+ }
+}

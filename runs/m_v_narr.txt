@@ -1,0 +1,38 @@
+RESULT calm_preheat_kwh=0.00 steps=0 first=[] last=[] wind_during=[] max_wind_after_last=None
+RESULT burst_then_calm_preheat_kwh=20.53 steps=14 first=[8] last=[27] wind_during=[12.0] max_wind_after_last=12.0
+    pre-heating 20.5 kWh before colder weather (20.55 SEK)
+RESULT nosun_solar_told=0.00 covered_at_most=0.00 steps=0
+RESULT sun0.15_solar_told=3.03 covered_at_most=1.20 steps=32
+    3.0 kWh covered by solar surplus (4.07 SEK)
+T preheat_weather da forvarmning med {kwh} kWh før koldere vejr ({cost} {currency})
+T preheat_weather de Vorheizen von {kwh} kWh vor kälterem Wetter ({cost} {currency})
+T preheat_weather en pre-heating {kwh} kWh before colder weather ({cost} {currency})
+T preheat_weather fi esilämmitys {kwh} kWh ennen kylmenevää säätä ({cost} {currency})
+T preheat_weather nb forvarming med {kwh} kWh før kaldere vær ({cost} {currency})
+T preheat_weather sv förvärmning med {kwh} kWh inför kallare väder ({cost} {currency})
+T solar_surplus da {kwh} kWh dækket af solcelleoverskud ({cost} {currency})
+T solar_surplus de {kwh} kWh durch Solarüberschuss gedeckt ({cost} {currency})
+T solar_surplus en {kwh} kWh covered by solar surplus ({cost} {currency})
+T solar_surplus fi {kwh} kWh katettu aurinkoylijäämällä ({cost} {currency})
+T solar_surplus nb {kwh} kWh dekket av solcelleoverskudd ({cost} {currency})
+T solar_surplus sv {kwh} kWh täckta av solöverskott ({cost} {currency})
+T room_floor da at løfte gulvet for et rum under sin måltemperatur kostede {kwh} kWh ({cost} {currency})
+T room_floor de das Anheben der Untergrenze für einen Raum unter seiner Zieltemperatur kostete {kwh} kWh ({cost} {currency})
+T room_floor en lifting the floor for a room below its target took {kwh} kWh ({cost} {currency})
+T room_floor fi lattian nosto huoneelle, jonka lämpötila oli tavoitetta alempi, kulutti {kwh} kWh ({cost} {currency})
+T room_floor nb å løfte gulvet for et rom under måltemperaturen tok {kwh} kWh ({cost} {currency})
+T room_floor sv att lyfta golvet för ett rum under sin måltemperatur tog {kwh} kWh ({cost} {currency})
+T idle_coasting da hviletilstand i {hours} h, over gulvet og kører på oplagret varme
+T idle_coasting de {hours} h im Leerlauf, über der Untergrenze, das Haus zehrt von gespeicherter Wärme
+T idle_coasting en idle for {hours} h, above the floor and coasting
+T idle_coasting fi lepotilassa {hours} h, alarajan yläpuolella ja lämpö riittää
+T idle_coasting nb hviler i {hours} h, over gulvet og går på lagret varme
+T idle_coasting sv viloläge i {hours} h, över golvet och i medgång
+T idle_fuse da hviletilstand i {hours} h, begrænset af sikringen
+T idle_fuse de {hours} h im Leerlauf, durch die Sicherung begrenzt
+T idle_fuse en idle for {hours} h, capped by the fuse
+T idle_fuse fi lepotilassa {hours} h, sulake rajoittaa
+T idle_fuse nb hviler i {hours} h, begrenset av sikringen
+T idle_fuse sv viloläge i {hours} h, begränsat av säkringen
+codes ['cheap_price', 'comfort_floor', 'dhw_preheat', 'dhw_ready', 'dhw_window', 'idle', 'idle_capacity', 'idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_silent_mode', 'idle_solar', 'legionella', 'manual_plan', 'preheat_weather', 'pump_mode', 'room_floor', 'scheduled', 'solar_surplus', 'terminal_value', 'untagged']
+rc=0

@@ -1,0 +1,7 @@
+RESULT contradicted_quiet_windows.py=4 units
+RESULT contradicted_quiet_windows.py_perturbed=3 units   (ok: drive the repair issue from silent_dropped)
+RESULT unexpected=0 files
+RESULT thread_factor=1.000
+RESULT load1=13.18
+RESULT swapins=0
+rc=0

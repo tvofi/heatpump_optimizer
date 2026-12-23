@@ -1,0 +1,7 @@
+RESULT zone_loss_shift=0.00 K
+RESULT house_loss_shift=7.97 K
+RESULT null_valved_house_loss_shift=19.60 K
+RESULT thread_factor=1.001
+RESULT load1=0.25
+RESULT swapins=0
+rc=0

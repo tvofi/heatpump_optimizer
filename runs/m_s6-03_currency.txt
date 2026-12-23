@@ -1,0 +1,5 @@
+done price_unit 40s
+done price_currency 41s
+RESULT price_currency[price_currency] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT price_unit[price_unit_price] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT notices_left=0 count

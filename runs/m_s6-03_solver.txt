@@ -1,0 +1,11 @@
+done cop_degradation 32s
+done solve_failures 36s
+done solve_worker_fallback 36s
+done floor_return_silent 50s
+done floor_return_implausible 64s
+RESULT cop_degradation[cop_degradation] persistent=True live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT solve_failures[solve_failures] persistent=True live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT solve_worker_fallback[solve_worker_fallback] persistent=True live_cleared=yes reload_cleared=yes optfix=n/a state
+RESULT floor_return_silent[floor_return_silent] persistent=False live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT floor_return_implausible[floor_return_implausible] persistent=True live_cleared=yes reload_cleared=yes optfix_cleared=yes state
+RESULT notices_left=0 count
