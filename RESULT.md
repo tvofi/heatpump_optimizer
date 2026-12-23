@@ -1,3 +1,5 @@
+VERDICT: PASS
+
 # ciproxy-4883-9bfc0282: CI stand-in for #4883
 
 head=9bfc028271c739cdf97a50d877bfb152881ce754
