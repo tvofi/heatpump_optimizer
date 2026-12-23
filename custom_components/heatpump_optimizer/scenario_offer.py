@@ -18,7 +18,7 @@ from . import const as c, hybrid_source, scenario_savings
 from .currency import declared_currency, figure_currency
 from .entry_config import EntryConfig
 from .grid_fee import GridFeeSchedule
-from .inputs import normalize_price_per_kwh
+from .inputs import normalize_energy_kwh, normalize_power_kw, normalize_price_per_kwh, normalize_temperature_c
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
 from .payload import GridView
@@ -182,7 +182,7 @@ def validate_entity_selection(
             return {c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
     if attrs is not None:
         ent_cur = declared_currency(attrs.get("unit_of_measurement"), attrs)
-        if ent_cur is not None and ent_cur != feed_currency and abs(currency_factor - 1.0) < 1e-12:
+        if scenario_savings.currency_mismatch(ent_cur, feed_currency, currency_factor):
             return {c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
     return {}
 
@@ -239,8 +239,8 @@ def validate_scenario_input(
     if not bool(merged.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):
         return {}
     errors: dict[str, str] = {}
-    source = str(merged.get(c.CONF_SCENARIO_SOURCE) or c.DEFAULT_SCENARIO_SOURCE)
-    template = str(merged.get(c.CONF_SCENARIO_TEMPLATE) or c.DEFAULT_SCENARIO_TEMPLATE)
+    parsed = EntryConfig.from_mapping(merged)
+    source, template = parsed.scenario_source, parsed.scenario_template
     if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SCENARIO_TEMPLATE_FLAT:
         _finite_field(errors, merged, c.CONF_SCENARIO_FLAT_PRICE, min_val=0.0)
         return errors
@@ -333,18 +333,18 @@ def _external_stat_id(hass: HomeAssistant, entity_id: str) -> str | None:
     return f"{EXTERNAL_INTEGRATION_DOMAIN}:{suffix}" if suffix else None
 
 
-def _scale_stat_value(val: float, src_unit: str | None, dst: str) -> float:
-    if dst == "kWh":
-        if src_unit == "Wh":
-            return val * 0.001
-        if src_unit == "MWh":
-            return val * 1000.0
-        return val
-    if dst == "kW":
-        return val * 0.001 if src_unit == "W" else val
-    if dst == "°C":
-        return (val - 32.0) * 5.0 / 9.0 if src_unit in ("°F", "F") else val
-    return val
+_UNIT_NORMALIZERS: Final[dict[str, Callable[[float, Any], float | None]]] = {
+    "kWh": normalize_energy_kwh,
+    "kW": normalize_power_kw,
+    "°C": normalize_temperature_c,
+}
+
+
+def _scale_stat_value(val: float, src_unit: str | None, dst: str) -> float | None:
+    normalizer = _UNIT_NORMALIZERS.get(dst)
+    if normalizer is None:
+        return val if src_unit == dst else None
+    return normalizer(val, src_unit)
 
 
 def entry_live_scenario_state(
@@ -484,6 +484,8 @@ def _extract_series(
         if val is None or not math.isfinite(float(val)):
             continue
         v = _scale_stat_value(float(val), src_u, dst_unit) if dst_unit else float(val)
+        if v is None or not math.isfinite(v):
+            continue
         out[int(float(row["start"]) // 3600) * 3600] = v
     return out
 

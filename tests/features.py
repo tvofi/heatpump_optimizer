@@ -4858,7 +4858,7 @@ _cold_ramp = away_mode.estimate_recovery_hours(
 )
 R.check(
     "a cold house's recovery estimate respects the slab bottleneck",
-    _cold_ramp >= 6.0,
+    6.0 <= _cold_ramp < away_mode.MAX_RECOVERY_HOURS,
     f"got {_cold_ramp:.2f} h; the lumped estimate this replaced said 4.4 h "
     "and left the house ~3 °C cold at the stated return",
 )
@@ -15128,15 +15128,15 @@ _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these.
 _FR_LISTED = {
-    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source",
-    "two_zone_mode", "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled",
-    "wood_furnace_enabled", "dhw_wood_coil_enabled", "mixing_valve_mode",
-    "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
-    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic",
-    "ecl110_state_topic", "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind",
-    "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
-    # #3616: an entity list, kept as wiring; its name ends in _entities, not _entity.
-    "room_temperature_entities", "pv_forecast_entities",
+    # The two _entities lists end in no _entity (#3616); room-source kinds and the combi tank are plant (#4443).
+    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source", "two_zone_mode",
+    "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled", "wood_furnace_enabled", "dhw_wood_coil_enabled",
+    "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
+    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic",
+    "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes",
+    "main_fuse_phases", "room_temperature_entities", "pv_forecast_entities", "room_source_a_kind",
+    "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
+    "dhw_combi_tank_type", "buffer_tank_volume",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -68753,8 +68753,8 @@ _pa_nometer._current_state.dhw_temperature = 45.0
 _pa_run(_pa_nometer, 1)
 _pa_run(_pa_nometer, 16)
 R.check(
-    "without a power meter or a tank rise the ledger says unknown, not delivered",
-    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unknown"],
+    "without a power meter or a tank rise the ledger says unmeasured, not delivered",
+    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unmeasured"],
     f"{_pa.diagnostics_view(_pa_nometer)['ledger']}",
 )
 
@@ -68769,7 +68769,7 @@ R.check(
 
 # A step observed while the coordinator is not driving a plan (manual mode,
 # a stale plan, system ID) has no planned duty at all --
-# distinct from "unknown", which is an observed step the plan DID cover.
+# distinct from "unmeasured", which is an observed step the plan DID cover.
 _pa_baseline = _PaCoord(_PA_TUYA, duties="s", duty="observe")
 _pa_baseline._current_state.dhw_temperature = 45.0
 _pa_baseline.stale = True
@@ -68777,7 +68777,7 @@ _pa_run(_pa_baseline, 1)
 _pa_baseline.stale = False
 _pa_run(_pa_baseline, 16)
 R.check(
-    "a step observed with no plan behind it logs as baseline, not unknown",
+    "a step observed with no plan behind it logs as baseline, not unmeasured",
     _pa.diagnostics_view(_pa_baseline)["ledger"]["steps"][0]["verdict"] == "baseline",
     f"{_pa.diagnostics_view(_pa_baseline)['ledger']}",
 )
@@ -77811,7 +77811,7 @@ R.check(
     _PP_FLOW_DEFAULT == _pa.FLOW_HEAT_C,
 )
 _pp_fb = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -77831,7 +77831,7 @@ R.check(
     f"{_pp_fb}",
 )
 _pp_low = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -78083,7 +78083,7 @@ def _sp_write(kw, slots, stale=(), extra=None):
             last_reported=minutes_ago(24 * 60) if key in stale else None,
         )
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config,
             hass=FakeHass(states),
             # The state's own fields are the 40 degC default and no return:
@@ -78296,7 +78296,7 @@ R.check(
 
 def _rt_baseline(unit, curve, heat=48.0):
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config={_PP_FLOW_KEY: heat, "space_setpoint_entity": "number.flow", _WL_UNIT_KEY: unit},
             hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
             state=_PaNS(outdoor_temperature=-5.0, return_temperature=35.0,
@@ -82652,7 +82652,7 @@ def _bst_write(kw, tank, entity_min=20, duty="space", ceiling=None):
     else:
         config.pop(_BST_TANK)
     return _bst_pa._flow_target(
-        _BstNS(
+        _BstNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_BstNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -83193,7 +83193,7 @@ def _wrr_write(unit, duty, inlet, extra=None, curve=None):
         config[_SP_PUMP_RETURN] = "sensor.wrr_return"
         states["sensor.wrr_return"] = FakeState(str(inlet), unit="°C")
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_PaNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -104812,7 +104812,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
             states[config[key]] = FakeState(str(value), unit="°C")
     if unit is not None:
         config["space_setpoint_unit"] = unit
-    return _sk_ns(
+    return _sk_ns(mode="auto",
         config=config, hass=FakeHass(states),
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
