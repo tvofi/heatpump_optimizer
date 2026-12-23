@@ -1,0 +1,1 @@
+RESULT equiv N=2530500 hits=652604 differ=0
