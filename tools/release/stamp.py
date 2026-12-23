@@ -1191,10 +1191,12 @@ def self_test() -> int:
     check("release tree: notes without the tag's own section refuse",
           _tree_check("v7.1.2", "7.1.2", "7.1.2", "## v7.1.20") == 1)
 
-    def _publish_step(found_on: int, with_bundle: bool = True) -> tuple[int, int, bool]:
+    def _publish_step(found_on: int, with_bundle: bool = True,
+                      failing: int = 0) -> tuple[int, int, bool]:
         """(exit, asset reads, published) of the publish step against a stub
         gh whose release carries the asset (and its Sigstore bundle when
-        with_bundle is true) from read `found_on` on (0: never)."""
+        with_bundle is true) from read `found_on` on (0: never). Its first
+        `failing` reads exit 1, as a server error does."""
         with tempfile.TemporaryDirectory() as d:
             b = pathlib.Path(d)
             bundle_echo = ' echo "$ASSET.sigstore.json";' if with_bundle else ""
@@ -1202,6 +1204,7 @@ def self_test() -> int:
                 "#!/bin/bash\n"
                 f'if [ "$2" = view ]; then n=$(( $(cat {d}/reads 2>/dev/null || echo 0) + 1 ));'
                 f' echo $n > {d}/reads;'
+                f' [ $n -le {failing} ] && exit 1;'
                 f' [ {found_on} -gt 0 ] && [ $n -ge {found_on} ] && {{ echo "$ASSET";{bundle_echo} }}; exit 0; fi\n'
                 f'if [ "$2" = edit ]; then touch {d}/published; fi\n')
             (b / "sleep").write_text("#!/bin/bash\nexit 0\n")
@@ -1217,6 +1220,8 @@ def self_test() -> int:
           _publish_step(3) == (0, 3, True))
     check("release publish: an asset and bundle on the first read are published at once",
           _publish_step(1) == (0, 1, True))
+    check("release publish: a failed first read is read again, then published",
+          _publish_step(1, failing=1) == (0, 2, True))
     _no_bundle = _publish_step(1, with_bundle=False)
     check(f"release publish: an asset without its bundle fails after {RELEASE_READBACK_ATTEMPTS} "
           "reads, unpublished",
