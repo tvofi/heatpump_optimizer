@@ -1,3 +1,4 @@
 1798051470 INIT r12-ciproxy-batch-w1b-f2
 1798051484 HB alive
 1798051489 INBOX acked through 1
+1798051513 CKPT part f: closures record started (full case) snapshot 5a60e02ef1b7
