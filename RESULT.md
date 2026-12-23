@@ -1,14 +1,34 @@
-CKPT table 1
 main=ed93672c04138000de371b57df5c5c09f228bab3
 w1b=da7d20be5edd0dacec41f8c16ef4565ab7d79b22
-VERDICT: same work (provisional: the main-twice control is still running)
+VERDICT: same work
 
-All 54 sweep scenarios have identical specs, counts, objective and plan digest on both trees.
+No scenario rises: all 54 sweep scenarios have the same solves, scipy evaluations, scalar objective evaluations, batch calls, batch rows,
+simulate steps, objective value and plan digest on both trees. A CPU difference between the two sweeps is therefore not more solver work.
 
-The 133 against 124 checks is not a longer sweep: `tests/stress.py` is byte-identical in both trees. Nine checks (`tests/stress.py:5500`-`5572`)
-sit under `if _calls_here is not None` and run only when a baseline tree could be captured. When GOLDEN_REF resolves to the tree under test,
-as origin/main does on main, `baseline_worktree` refuses the comparison and those nine are skipped. This is read from the code; I have not seen the two run logs.
+## 1. Are the sweeps the same?
+Yes. `tests/stress.py` is byte-identical in both trees and the 54 scenario specs are equal. The 133 against 124 checks fits a gated block, not a
+longer sweep: exactly nine checks (`tests/stress.py:5500`-`5572`) sit under `if _calls_here is not None`, so they run only when a baseline tree was captured.
+When GOLDEN_REF resolves to the tree under test, as origin/main does on main, `baseline_worktree` refuses and those nine are skipped.
+In that case the run also skips the baseline sweep and the production-call captures, so its total wall time is shorter.
+Read from the code: I did not see the two run logs. To confirm, look for `solver-work baseline: NONE` in main's log.
 
+## 2. Controls
+- Main counted twice: identical in all 54 scenarios, for the work counts and for the production-call counts.
+- Planted change on main (L-BFGS-B ftol 1e-6 to 1e-7): scipy evaluations +38.43 %, batch rows +35.88 %, simulate steps +35.83 %. The counter sees extra work.
+
+## 3. Beyond the scoring functions: production calls
+Counted with `stress.production_calls` over all 54 scenarios: 116036326 on main, 116040299 on w1b, +0.0034 %. The largest single scenario is +0.080 %
+(summer/2z/space, 107327 to 107413). By file: const.py +3003, entry_config.py +1404, thermal_model.py -434.
+
+## 4. Each production head alone merged on main
+Nothing rises, so no pull request adds solver work. Counted anyway; each is identical to main in all 54 scenarios. All five merged without conflict.
+#4852 0e78eaec, #4851 fbebb2f2, #4857 b570a55d, #4842 0cef5d1f, #4853 27de281a.
+
+## Limits
+Cold solves only, as the sweep runs them; the warm re-solve was not counted. Counts cannot see a call that became slower at the same count.
+CPU time was not measured.
+
+## 5. Table, main against w1b (a single number means equal)
 mainA 54 scenarios, w1b 54; specs identical: True; rows identical: True
 | scenario | solves | nfev | obj_evals | batch_calls | batch_rows | sim_steps | plan |
 |---|---|---|---|---|---|---|---|
