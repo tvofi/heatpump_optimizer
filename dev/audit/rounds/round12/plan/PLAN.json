@@ -8406,9 +8406,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-kernel-time"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "revision 14: D1-s2-79 in R12-MOVE-M1-INPUT-BOUNDARY is of this class, so the roll-up closes after every member group (ADR-R12-029)"
   },
   {
    "issue": 4766,
@@ -8458,9 +8458,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-actuation-step"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "revision 14: D16-s2-01 in R12-MOVE-M2-SOLVE-PIPELINE is of this class, so the roll-up closes after every member group (ADR-R12-029)"
   },
   {
    "issue": 4762,
@@ -8484,9 +8484,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-cycle"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "revision 14: D10-s2-02 in R12-SEAM-services-repairs-F and D1-s1-73 in R12-SEAM-cycle-lifecycle is of this class, so the roll-up closes after every member group (ADR-R12-029)"
   },
   {
    "issue": 4760,
@@ -8790,9 +8790,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-entity-metadata"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "revision 14: D10-s1-07 in R12-SEAM-climate-state is of this class, so the roll-up closes after every member group (ADR-R12-029)"
   },
   {
    "issue": 4739,
@@ -9127,8 +9127,7 @@
     4569,
     4703,
     4711,
-    4712,
-    4767
+    4712
    ],
    "merged": {
     "4569": "4711"
@@ -9138,7 +9137,7 @@
    "seam": "shared kernel",
    "hot_files": [],
    "after": [],
-   "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4767 (R12-P7), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4767 (R12-P7), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: #4767 (P7) closes in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D1-s2-79 in R12-MOVE-M1-INPUT-BOUNDARY); write `Refs`, not `Closes`.",
    "adr": "ADR-R12-001",
    "design_owed": false,
    "prework": {}
@@ -9927,14 +9926,12 @@
     "D16-s1-04"
    ],
    "issues": [
-    3764,
     4408,
     4410,
     4411,
     4436,
     4458,
-    4719,
-    4763
+    4719
    ],
    "merged": {},
    "severity": "medium",
@@ -9952,7 +9949,7 @@
     "R12-SEAM-actuation-release",
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4763, #3764 (R12-N-stale-step-actuation), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D12-s3-03, D16-s1-02, D1-s2-75, D1-s3-09, D1-s3-80, D16-s1-03, D16-s1-04 from the round-12 register at this seam.",
+   "architect_note": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4763, #3764 (R12-N-stale-step-actuation), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D12-s3-03, D16-s1-02, D1-s2-75, D1-s3-09, D1-s3-80, D16-s1-03, D16-s1-04 from the round-12 register at this seam. Revision 14: #4763 and #3764 (N-stale-step-actuation) close in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D16-s2-01 in R12-MOVE-M2-SOLVE-PIPELINE); write `Refs`, not `Closes`.",
    "adr": "ADR-R12-008",
    "design_owed": false,
    "prework": {
@@ -9982,8 +9979,7 @@
     4565,
     4687,
     4688,
-    4696,
-    4761
+    4696
    ],
    "merged": {},
    "severity": "medium",
@@ -9997,7 +9993,7 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s1-02, D1-s1-01, D7-s2-07 from the round-12 register at this seam.",
+   "architect_note": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s1-02, D1-s1-01, D7-s2-07 from the round-12 register at this seam. Revision 14: #4761 (N-shared-config) closes in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D10-s2-02 in R12-SEAM-services-repairs-F and D1-s1-73 in R12-SEAM-cycle-lifecycle); write `Refs`, not `Closes`.",
    "adr": "ADR-R12-007",
    "design_owed": false,
    "prework": {}
@@ -10134,7 +10130,6 @@
     4472,
     4473,
     4474,
-    4740,
     4768
    ],
    "merged": {},
@@ -10151,7 +10146,7 @@
     "docs/setup.md"
    ],
    "after": [],
-   "architect_note": "Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they apply, a two-state icon for stateful binary sensors, distinct display names, and a second entry's names and entity_ids distinct from the first's. 8 issues (0 merged in), 8 finding ids, size L; class tags N-entity-metadata, N12-duplicate-display-name. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4768 (R12-N12-duplicate-display-name), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4740 (R12-N-entity-metadata), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "architect_note": "Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they apply, a two-state icon for stateful binary sensors, distinct display names, and a second entry's names and entity_ids distinct from the first's. 8 issues (0 merged in), 8 finding ids, size L; class tags N-entity-metadata, N12-duplicate-display-name. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4768 (R12-N12-duplicate-display-name), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4740 (R12-N-entity-metadata), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: #4740 (N-entity-metadata) closes in R12-CLASS-CLOSE-PRODUCT, not here, because a later group holds a member (D10-s1-07 in R12-SEAM-climate-state); write `Refs`, not `Closes`.",
    "adr": "ADR-R12-011",
    "design_owed": false,
    "prework": {}
@@ -10600,8 +10595,10 @@
     "tools/policy/policy_lint.mjs",
     ".github/workflows/governance.yml"
    ],
-   "after": [],
-   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
+   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: waits on R12-INSTR-CLASS-BARRIERS, which holds D14-s2-01 of N-silent-zero, so that #4762 closes after it. The design does not wait.",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -11932,9 +11929,11 @@
     3748,
     3757,
     3762,
+    3764,
     3784,
     4732,
     4736,
+    4740,
     4742,
     4743,
     4745,
@@ -11943,6 +11942,9 @@
     4750,
     4751,
     4755,
+    4761,
+    4763,
+    4767,
     4772
    ],
    "merged": {},
@@ -12001,9 +12003,11 @@
     "R12-SEAM-actuation-release-F",
     "R12-SEAM-entry-config-F",
     "R12-SEAM-inputs-freshness-F",
-    "R12-SEAM-services-repairs-F"
+    "R12-SEAM-services-repairs-F",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-entity-metadata"
    ],
-   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead.",
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -12431,7 +12435,7 @@
     "R12-INSTR-CLASS-BARRIERS",
     "R12-INSTR-UNTRACKED-TASK"
    ],
-   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: ahead of every unbuilt holder in the A6 order (PLAN.md revision 14). Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. This merge must lower that count, with D1-s1-71 and D1-s1-05 off its list; the body gives both readings.",
+   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: ahead of every unbuilt holder in the A6 order (PLAN.md revision 14). Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. Dispatch the fixer when R12-INSTR-CLASS-BARRIERS (#4839) has merged and the design is approved; only the merge waits for R12-INSTR-UNTRACKED-TASK, as for #4843, although the roster can only write that as an `after` edge. Before the merge, take main with the enumerator in it: the count must fall, D1-s1-71 and D1-s1-05 must be on its list before the fix and off it after, and the body gives both readings. If either was not on the list, that is a gap in the enumerator to report, not a pass.",
    "adr": "ADR-R12-038",
    "design_owed": true,
    "prework": {}
@@ -12864,7 +12868,7 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "Registers N-untracked-task (D1-s1-71 critical, D1-s1-05) and lands its enumerator and ratchet row, before R12-SEAM-cycle-lifecycle fixes the members. Waits on R12-INSTR-CLASS-BARRIERS for the fail-closed enumerator contract and the ratchet it extends.",
+   "architect_note": "Registers N-untracked-task (D1-s1-71 critical, D1-s1-05) and lands its enumerator and ratchet row, before R12-SEAM-cycle-lifecycle fixes the members. Waits on R12-INSTR-CLASS-BARRIERS for the fail-closed enumerator contract and the ratchet it extends. At the round-12 baseline 3b7bae2f98 it must list every task spawn in the package that unload neither cancels nor awaits; the body prints the list and names each spawn it leaves out, with the owner that drains it. D1-s1-71 and D1-s1-05 are not readable on origin: do not guess their sites. Whether both are on the list is confirmed by SEAM-cycle-lifecycle once their texts are readable, and is not a stop condition here.",
    "adr": "ADR-R12-045",
    "design_owed": false,
    "prework": {}
@@ -13047,7 +13051,7 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join.",
+   "architect_note": "The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files and the same enumerator, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join.",
    "adr": "ADR-R12-047",
    "design_owed": false,
    "prework": {}
@@ -13465,7 +13469,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "18b28acccb9f88f45d4e1e491018a5fbec8bccb6",
+   "roster_blob": "58dabdef8779cb50f1c1b6bc3b970f93394e8003",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -14812,12 +14816,16 @@
      "N-confounded-learner",
      "N-dead-input",
      "N-duplicated-rule",
+     "N-entity-metadata",
      "N-log-flood",
      "N-no-expiry",
      "N-restore-race",
+     "N-shared-config",
+     "N-stale-step-actuation",
      "N-swallowed-failure",
      "P1",
      "P2",
+     "P7",
      "P8"
     ],
     "rank": 1

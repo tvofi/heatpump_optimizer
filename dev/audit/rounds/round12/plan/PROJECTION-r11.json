@@ -1065,6 +1065,7 @@
    "after": [
     "R12-GOV-policy-dedup",
     "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
     "R12-MOVE-M3-DUPLICATION",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-NZONE-CARD-DOCS",
@@ -1086,6 +1087,7 @@
     "R12-SEAM-config-validation",
     "R12-SEAM-cycle",
     "R12-SEAM-cycle-lifecycle",
+    "R12-SEAM-entity-metadata",
     "R12-SEAM-entry-config",
     "R12-SEAM-entry-config-F",
     "R12-SEAM-inputs-freshness",
@@ -1672,7 +1674,9 @@
    "wave": 1
   },
   "R12-GOV-metrics": {
-   "after": [],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
    "batch": 39,
    "coordinator": false,
    "done": false,
@@ -1681,7 +1685,7 @@
    "finish": "2026-12-26T03:45:00Z",
    "inherited": false,
    "lane": "Instruments",
-   "level": 1,
+   "level": 2,
    "live": false,
    "size": "L",
    "slot": 0,

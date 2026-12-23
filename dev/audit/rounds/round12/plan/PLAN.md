@@ -2204,3 +2204,23 @@ SEAM-kernel-time > SEAM-money-tariff > SEAM-learners-dhw > SEAM-entry-config > S
 
 `plan_audit.py objective-check --write` over a local commit of this directory on main c2f41ca8ac: **OBJECTIVE PASS**, 108 open groups ranked, output in `OBJECTIVE-CHECK.txt`. Every register id is still in one group or
 disposed with a reason. No suite, `prepr` or mutation run was made for this revision.
+
+### Follow-up: three carries for SEAM-money-settlement
+
+From the fix review of #4835 (comment 7977755848). That pull request adds test oracles only, and two of them record production readings as strict xfails with no owner. The group now carries both readings and the
+xfails' replacement, each in the review's own figures. No edge, size, severity or date changes. The part that edits the oracles waits for #4835 to merge, which is outside the roster.
+
+### Follow-up to the review at 225764e36d
+
+This answers `Plan review: revise 225764e36d` (`probe/plan-r12-225764e3` at 929af89ff1): one blocking item and its notes. Where it differs from the text above, this part is right.
+
+- **INSTR-UNTRACKED-TASK (blocking):** its stop condition no longer rests on two unreadable findings. The enumerator lists every spawn that unload neither cancels nor awaits. Whether D1-s1-71 and
+  D1-s1-05 are on the list is confirmed by SEAM-cycle-lifecycle once their texts are readable.
+- **SEAM-cycle-lifecycle:** its fixer is dispatched when #4839 has merged and its design is approved. Only its merge waits for the enumerator, as #4843's does. The roster can only write that as an `after` edge, so the
+  projected start, 12-25 03:51Z, is later than the dispatch rule. Its design cannot start before its finding texts are readable (ADR-R12-045).
+- **INSTR-STALE-STEP-PRECISION** is refreshed over #4839's head at e782516aba. #4839 also changes the enumerator itself, and its set `STEP_CALLS` must stay in the new join.
+- **Roll-ups that would have closed before a round-12 member does** now close in CLASS-CLOSE-PRODUCT: #4761 (late members D10-s2-02 and D1-s1-73), #4767 (D1-s2-79), #4740 (D10-s1-07), and #4763 with round 11's #3764 (D16-s2-01).
+  That group now waits on SEAM-entity-metadata and MOVE-M2 directly. The groups that held them write `Refs`.
+- **#4762** stays in GOV-metrics, which now waits on INSTR-CLASS-BARRIERS, the holder of D14-s2-01. Its design does not wait.
+- **FINDERS-LATE:** done (12) D11 s2, D5 s4, s5 and s10, D6 s4 to s11. Running (1) D11 s3. To start (7) D5 s6 to s9 and D13 s1 to s3.
+- **Time:** closure 2027-01-04T05:19Z, critical path 291.34 h, 72 batches, 24 stamps, the same chain. **The date is a best case until the finding texts are readable**, and is quoted with that condition.
