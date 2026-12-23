@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import array
 import ast
+import atexit
 import concurrent.futures
 import contextlib
 import copy
@@ -2519,6 +2520,11 @@ root, out_path = sys.argv[1], sys.argv[2]
 # An optional JSON list of labels: the kernel doubt band's re-solve
 # (KERNEL_DOUBT_FLOOR) solves only the scenarios it names.
 only = set(json.loads(sys.argv[3])) if len(sys.argv) > 3 else None
+if out_path == "--serve":
+    # PairedBaseline's child: one JSON label per stdin line, one JSON row per
+    # stdout line. The tree's own prints go to stderr, off the protocol.
+    replies = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
@@ -2604,12 +2610,8 @@ if not _tree_meters_kernel and hasattr(stress.SolverWork, "_dhw_step_wrapped"):
 
 _tree_meters_dhw = hasattr(stress.SolverWork, "_dhw_step_wrapped")
 
-rows = {}
-for combo in stress.sweep_combinations():
-    combo = dict(combo)
-    label = combo.pop("label")
-    if only is not None and label not in only:
-        continue
+def solve_row(combo):
+    global count, dhw_count, kernel_ms, dhw_kernel_ms
     count = 0
     dhw_count = 0
     kernel_ms = 0.0
@@ -2641,7 +2643,7 @@ for combo in stress.sweep_combinations():
     if not _tree_meters_dhw:
         tree_sim += dhw_count
         tree_kms += dhw_kernel_ms
-    rows[label] = {
+    return {
         "evals": int(run["solver_evals"]),
         "simulate": tree_sim,
         "objective": float(run["result"].objective_value),
@@ -2654,6 +2656,22 @@ for combo in stress.sweep_combinations():
         # MEDIAN against this tree's: see solve_cpu_drift().
         "solve_cpu_ms": round(float(run.get("solve_cpu_ms") or 0.0), 3),
     }
+
+combos = []
+for combo in stress.sweep_combinations():
+    combo = dict(combo)
+    combos.append((combo.pop("label"), combo))
+
+if out_path == "--serve":
+    by_label = dict(combos)
+    print(json.dumps(sorted(by_label)), file=replies, flush=True)
+    for line in sys.stdin:
+        print(json.dumps(solve_row(by_label[json.loads(line)])),
+              file=replies, flush=True)
+    sys.exit(0)
+
+rows = {label: solve_row(combo) for label, combo in combos
+        if only is None or label in only}
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
@@ -3070,6 +3088,78 @@ def capture_baseline_work(
         if rows is None:
             return None, f"the baseline capture failed -- {note}"
         return rows, f"{note} from {where}"
+
+
+class PairedBaseline:
+    """The baseline's work rows, each solved beside this tree's own solve.
+
+    A child holds ``ref``'s tree and solves one scenario when ``solve`` asks,
+    so the two CPU readings of a scenario are seconds apart. Captured a whole
+    sweep apart, one tree's summed solve CPU moved by up to
+    ``SWEEP_BASE_FACTOR`` and past it with no change in the code. ``note``
+    says what was captured or why nothing was; a child that dies part-way
+    leaves ``rows`` empty, because half a baseline is not one.
+    """
+
+    def __init__(self, repo: str, ref: str) -> None:
+        self.rows: dict[str, dict] = {}
+        self.note = ""
+        self._labels: list[str] = []
+        self._proc: subprocess.Popen | None = None
+        self._stack = contextlib.ExitStack()
+        worktree, tmp, self._where = self._stack.enter_context(
+            baseline_worktree(repo, ref))
+        if worktree is None:
+            self.note = self._where
+            return
+        self._stderr = self._stack.enter_context(
+            open(os.path.join(tmp, "stderr.txt"), "w+", encoding="utf-8"))
+        self._proc = subprocess.Popen(
+            [sys.executable, "-c", WORK_PROBE_DRIVER, worktree, "--serve"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=self._stderr, text=True,
+            env={**os.environ,
+                 "PYTHONPATH": os.path.join(worktree, "tests", "hastub")},
+        )
+        self._labels = self._reply() or []
+
+    def _reply(self):
+        """The child's next line, or None after recording why there is none."""
+        line = self._proc.stdout.readline()
+        if line:
+            return json.loads(line)
+        self._stderr.seek(0)
+        tail = self._stderr.read().strip()[-400:] or "no output"
+        self.note = f"the baseline capture exited {self._proc.wait()}: {tail}"
+        self.rows, self._labels = {}, []
+        return None
+
+    def solve(self, label: str) -> None:
+        """Solve ``label`` in the baseline now, if it has that scenario."""
+        if label not in self._labels:
+            return
+        try:
+            print(json.dumps(label), file=self._proc.stdin, flush=True)
+        except BrokenPipeError:
+            pass    # the reply below reads end-of-file and records why
+        row = self._reply()
+        if row is not None:
+            self.rows[label] = row
+
+    def finish(self) -> None:
+        """Solve what only the baseline has, then remove child and worktree."""
+        for label in [x for x in self._labels if x not in self.rows]:
+            self.solve(label)
+        if self.rows:
+            self.note = f"{len(self.rows)} scenarios from {self._where}"
+        self.close()
+
+    def close(self) -> None:
+        if self._proc is not None:
+            self._proc.kill()
+            self._proc.communicate()
+            self._proc = None
+        self._stack.close()
 
 
 class WorkDrift:
@@ -5112,48 +5202,30 @@ if __name__ == "__main__":
         record_memory_table(combinations)
         sys.exit(0)
 
-    # THE BASELINE HALF OF THE SOLVER-WORK COMPARISON (#387), captured
-    # before this tree solves anything so that a broken ref or an
-    # unbuildable worktree is reported in seconds rather than after the
-    # sweep. It costs the sweep's solve time again, and that is the price
-    # of the shape: tests/env_drift.py pays exactly this for exactly this
-    # reason -- solver floats do not travel between BLAS builds, so a
-    # comparison against numbers recorded on another machine is a
-    # comparison against the machine. The fingerprint table this replaces
-    # made main red on two of the four full-scope pushes that followed it.
+    # THE BASELINE HALF OF THE SOLVER-WORK COMPARISON (#387). Opened before
+    # this tree solves anything, so that a broken ref or an unbuildable
+    # worktree is reported in seconds rather than after the sweep; each
+    # scenario is then solved beside this tree's own solve of it
+    # (PairedBaseline). It costs the sweep's solve time again, and that is the
+    # price of the shape: tests/env_drift.py pays exactly this for exactly
+    # this reason -- solver floats do not travel between BLAS builds, so a
+    # comparison against numbers recorded on another machine is a comparison
+    # against the machine.
     baseline_work: dict = {}
+    paired = None
     if record_mode:
         baseline_note = "skipped: --record-budgets has nothing to compare"
         print(f"  solver-work baseline: {baseline_note}")
     else:
-        # Announced BEFORE it starts. The capture is a whole sweep of
-        # solves, so it is minutes of silence otherwise, and a gate that
-        # goes quiet for that long is indistinguishable from a hung one.
+        paired = PairedBaseline(repository_root(), WORK_DRIFT_REF)
+        atexit.register(paired.close)
         print(
-            f"  solver-work baseline: solving {len(combinations)} scenarios "
-            f"from {WORK_DRIFT_REF} in a pristine worktree, to compare "
-            f"computed against computed (#387); this is the sweep's cost "
-            f"again"
+            f"  solver-work baseline: "
+            + (paired.note and f"NONE -- {paired.note}"
+               or f"each of {len(combinations)} scenarios is solved in a "
+                  f"pristine worktree of {WORK_DRIFT_REF} beside this tree's "
+                  f"own solve (#387); this is the sweep's cost again")
         )
-        _baseline_started = time.perf_counter()
-        baseline_work, baseline_note = capture_baseline_work(
-            repository_root(), WORK_DRIFT_REF
-        )
-        _baseline_s = time.perf_counter() - _baseline_started
-        if baseline_work is None:
-            baseline_work = {}
-            print(f"  solver-work baseline: NONE -- {baseline_note}")
-        else:
-            print(
-                f"  solver-work baseline: {baseline_note}, captured in "
-                f"{_baseline_s:.0f} s on this machine"
-            )
-            if len(baseline_work) != len(combinations):
-                print(
-                    f"    NOTE: the baseline solved {len(baseline_work)} "
-                    f"scenarios and this tree runs {len(combinations)}; the "
-                    f"difference is named scenario by scenario below"
-                )
 
     failures = 0
     comfort_failures: list[str] = []
@@ -5227,8 +5299,12 @@ if __name__ == "__main__":
     # fifty-one runs to save nothing, since no sweep combination repeats.
     REUSED_BY_ECONOMICS = ("winter/2z/dhw", "winter/tariff", "winter/1z/dhw")
 
-    for combo in combinations:
+    for turn, combo in enumerate(combinations):
         label = combo.pop("label")
+        # The trees take turns at going first, so a cost of going second
+        # lands on both.
+        if paired is not None and turn % 2 == 0:
+            paired.solve(label)
         # Time the reference immediately before the solve it will judge, so the
         # ruler and the thing being measured see the same machine.
         sample_ms = calibration.sample()
@@ -5237,6 +5313,8 @@ if __name__ == "__main__":
         run = build_case(**combo)
         if label in REUSED_BY_ECONOMICS:
             _case_cache[case_key(combo)] = run
+        if paired is not None and turn % 2 == 1:
+            paired.solve(label)
         solve_ms = float(run["solve_cpu_ms"])          # CPU: the load-free clock
         wall_ms = float(run["result"].solve_time_ms)   # wall: for the ceiling only
         ratio = solve_ms / unit_ms
@@ -5317,6 +5395,11 @@ if __name__ == "__main__":
             print(f"  FAIL {label}")
             for p in problems:
                 print(f"         {p}")
+
+    if paired is not None:
+        paired.finish()
+        baseline_work, baseline_note = paired.rows, paired.note
+        print(f"  solver-work baseline: {baseline_note}")
 
     R.check(
         f"all {len(combinations)} combinations satisfy the invariants",
