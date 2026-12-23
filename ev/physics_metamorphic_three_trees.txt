@@ -1,0 +1,15 @@
+== f6b680b6
+=== PHYSICS METAMORPHIC ORACLES ===
+  FAIL flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings [XPASS: defect fixed, promote assertion]  [sav=0.0000 def=0.0000 buf=26.60->26.60]
+  XFAIL (known defect) flat-price 2z unvalved: equilibrium savings delta exceeds tolerance  [sav=-2.3918 sav%=-14.47% def=4.7357]
+1 of 29 PHYSICS METAMORPHIC ORACLES FAILED
+== da7d20be
+=== PHYSICS METAMORPHIC ORACLES ===
+  FAIL flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings [XPASS: defect fixed, promote assertion]  [sav=0.0000 def=0.0000 buf=26.60->26.60]
+  XFAIL (known defect) flat-price 2z unvalved: equilibrium savings delta exceeds tolerance  [sav=-2.3918 sav%=-14.47% def=4.7357]
+1 of 29 PHYSICS METAMORPHIC ORACLES FAILED
+== ed93672c0413
+=== PHYSICS METAMORPHIC ORACLES ===
+  FAIL flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings [XPASS: defect fixed, promote assertion]  [sav=0.0000 def=0.0000 buf=26.60->26.60]
+  XFAIL (known defect) flat-price 2z unvalved: equilibrium savings delta exceeds tolerance  [sav=-2.3918 sav%=-14.47% def=4.7357]
+1 of 29 PHYSICS METAMORPHIC ORACLES FAILED

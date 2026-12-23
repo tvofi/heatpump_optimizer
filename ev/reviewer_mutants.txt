@@ -1,0 +1,5 @@
+RESULT override_not_recorded: rc 1; FAIL a thermostat override is on disk before the options write that reloads the entry (#4457)  [learning on: saved overrides at the write / live = ([0
+RESULT override_not_saved: rc 1; FAIL a thermostat override is on disk before the options write that reloads the entry (#4457)  [learning on: saved overrides at the write / live = ([N
+RESULT room_source_not_voided: rc 1; FAIL learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)  [lea
+RESULT room_source_not_flushed: rc 1; FAIL learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)  [lea
+RESULT freeze_gate_off: rc 1; FAIL a setpoint override is ignored under ventilation, external heat, defrost or away, and recorded when clean (#4698)  [{'clean': (1, 0.6), 'ventilat
