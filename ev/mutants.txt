@@ -1,0 +1,2 @@
+MUTANT off [if not CAUSE_WORD.search(text)] rc=1 FAIL RCA-SHAPE refuses an in_tree_home doc that names no cause|
+MUTANT off [if not CM_WORD.search(text)] rc=1 FAIL RCA-SHAPE refuses an in_tree_home doc that names no countermeasure or refusal|

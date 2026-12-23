@@ -1,0 +1,7 @@
+$ fold_ledger.py check
+fold_ledger: 87 classes, 1230 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 199 rca entries
+fold_ledger: 0 violation(s)
+rc=0
+self-test rc=0 FAIL=0
+contract_scan []
+exempt key ['dev/audit/rounds/round11/sweep/N-unbounded-retention/D14/retention/probe_price_days.py']
