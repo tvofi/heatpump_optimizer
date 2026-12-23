@@ -2,3 +2,4 @@
 1798061471 CKPT published RUNNING on result ref snapshot 43e1420093d2
 1798062036 CKPT gate still running; static checks rc=0 snapshot d58f69fd9f88
 1798062042 INBOX acked through 1
+1798062051 CKPT STOP received: finishing gate in hand, then publish result snapshot 1f1d7d5e6347
