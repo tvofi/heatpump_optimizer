@@ -62,6 +62,7 @@ class Module:
         self.defs: dict[str, ast.AST] = {}
         self.imports: dict[str, tuple[str, str | None]] = {}
         self.binds: dict[ast.AST, dict[str, list[tuple[ast.AST, ast.AST, Any]]]] = {}
+        self.loops: set[int] = set()
         self.nested: dict[tuple[ast.AST, str], ast.AST] = {}
         self.block_of: dict[ast.AST, int] = {}   # statement -> id of the list holding it
         for node in ast.walk(self.tree):
@@ -74,6 +75,8 @@ class Module:
             if isinstance(node, ast.ImportFrom):   # a package import is relative; any other source is "!"
                 for a in node.names:
                     self.imports[a.asname or a.name] = ((node.module or "") if node.level else "!", a.name)
+            elif isinstance(node, (ast.For, ast.AsyncFor, ast.While, *Comp)):
+                self.loops.add(id(node))
             elif isinstance(node, FuncDef):
                 self.nested[self.scope(node), node.name] = node
             self._bind(node)
@@ -208,7 +211,9 @@ class Package:
             head = dotted(node.value).rsplit(".", 1)[-1]
             args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
             sub = [self.anno(a, mod, depth + 1) for a in args]
-            if head in ("Optional", "Final", "ClassVar", "Annotated", "Awaitable"):
+            if head == "Optional":
+                return sub[0] | scalar("None")
+            if head in ("Final", "ClassVar", "Annotated", "Awaitable"):
                 return sub[0]
             if head == "Coroutine":
                 return sub[-1]
@@ -463,6 +468,8 @@ class Package:
         binds = mod.binds.get(scope, {}).get(name, [])
         if use is not None and mod.scope(use) is scope:
             above, blocks = mod.above(use), mod.blocks(use)
+            loops = {i for i in above if i in mod.loops}   # a later binding reaches an earlier use only round a shared loop
+            binds = [b for b in binds if b[0].lineno <= use.lineno or loops & mod.above(b[0])]
             inside = {id(b[0]) for b in binds if id(b[0]) in above and not isinstance(b[0], (ast.For, ast.AsyncFor))}
             certain = [b for b in binds if id(b[0]) not in inside and isinstance(b[0], (ast.Assign, ast.AnnAssign)) and b[0].value is not None
                        and (at := blocks.get(mod.block_of.get(b[0]))) is not None and b[0].lineno < at.lineno]
@@ -610,3 +617,265 @@ class Package:
         if not hasattr(self, "_fns"):
             self._fns = {id(n): n for n in self.home if isinstance(n, FuncDef)}
         return self._fns[key]
+
+
+# -- the engine's own check: each `x = <expression>  #= <type>` line of a small package ---------
+
+CHECK = {
+    "clock": '''\
+from __future__ import annotations
+from datetime import datetime, timedelta, timezone
+
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+LOCAL: datetime = datetime(1970, 1, 1)
+Window = tuple[float, float]
+
+def local(raw: str) -> datetime | None:
+    return datetime.fromisoformat(raw)
+
+def instant(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+def bounds(value: datetime) -> tuple[datetime, datetime]:
+    return instant(value), instant(value) + timedelta(days=1)
+
+def many(value: datetime) -> list[datetime]:
+    return [instant(value)]
+
+def either(value: datetime, raw: str) -> datetime:
+    if raw:
+        return instant(value)
+    return value
+
+def half_read(value: datetime) -> datetime:
+    if value:
+        return instant(value)
+    return unread()
+
+def bare(value: datetime):
+    return value - timedelta(1)
+''',
+    "rows": '''\
+from __future__ import annotations
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Optional
+from .clock import Window
+
+@dataclass
+class Base:
+    when: datetime
+    note: Optional[str] = None
+
+@dataclass
+class Row(Base):
+    span: Window = (0.0, 1.0)
+    raw: Any = None
+    kids: "list[Row]" = ()
+
+    @property
+    def begun(self) -> datetime:
+        return self.when
+
+    def ends(self) -> datetime | None:
+        return self.when
+
+class Meter:
+    def __init__(self, at: datetime):
+        self.taken = at
+        self.level = 1.5
+        self.mark: datetime | None = None
+''',
+    "__init__": '''\
+from __future__ import annotations
+import bisect
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
+from homeassistant.util import dt as dt_util
+from . import clock
+from .clock import EPOCH, LOCAL, bare, bounds, either, half_read, instant, local, many
+from .rows import Meter, Row
+
+class Sub(Meter):
+    def taken_at(self):
+        x = super().taken  #= dt
+        return x
+
+def f(a: datetime, n: float, day: date, row: Row, rows: list[Row], by: dict[str, datetime], gap: timedelta,
+      pair: tuple[float, datetime], maybe: datetime | None, m: Meter, u, *, late: datetime, fn: Callable[[str], datetime]):
+    x = a  #= dt
+    x = late  #= dt
+    x = maybe  #= None|dt
+    x = u  #= unknown
+    x = fn("")  #= dt
+    x = day  #= date
+    x = n  #= float
+    x = instant(a)  #= utc
+    x = clock.instant(a)  #= utc
+    x = clock.LOCAL  #= dt
+    x = clock.EPOCH  #= utc
+    x = EPOCH  #= utc
+    x = LOCAL  #= dt
+    x = local("")  #= None|dt
+    x = either(a, "")  #= dt
+    x = half_read(a)  #= dt
+    x = bare(a)  #= dt
+    x = bounds(a)  #= (utc, utc)
+    x = bounds(a)[0]  #= utc
+    x = many(a)  #= [utc]
+    x = many(a)[-1]  #= utc
+    x = a.astimezone(timezone.utc)  #= utc
+    x = a.astimezone(day)  #= dt
+    x = a.replace(minute=0)  #= dt
+    x = instant(a).replace(minute=0)  #= utc
+    x = instant(a).replace(tzinfo=None)  #= dt
+    x = a.replace(tzinfo=timezone.utc)  #= utc
+    x = datetime.now()  #= dt
+    x = datetime.now(timezone.utc)  #= utc
+    x = datetime.now(tz=timezone.utc)  #= utc
+    x = datetime.fromtimestamp(0, timezone.utc)  #= utc
+    x = datetime.combine(day, u, tzinfo=timezone.utc)  #= utc
+    x = datetime.combine(day, u, timezone.utc)  #= utc
+    x = datetime.combine(day, u, tzinfo=u)  #= dt
+    x = datetime(2026, 1, 1, 0, 0, 0, 0, timezone.utc)  #= utc
+    x = date.fromisoformat("")  #= unknown
+    x = dt_util.utcnow()  #= utc
+    x = dt_util.as_utc(a)  #= utc
+    x = dt_util.now()  #= dt
+    x = dt_util.as_local(a)  #= dt
+    x = u.now()  #= unknown
+    x = a + gap  #= dt
+    x = instant(a) + gap  #= utc
+    x = gap + a  #= dt
+    x = a - a  #= timedelta
+    x = a - gap  #= dt
+    x = n + n  #= float
+    x = n * gap  #= float|timedelta
+    x = a.timestamp()  #= float
+    x = (a - a).total_seconds()  #= float
+    x = a.date()  #= date
+    x = f"{a}"  #= str
+    x = a < a  #= bool
+    x = not a  #= bool
+    x = -n  #= float
+    x = a if n else None  #= None|dt
+    x = instant(a) if n else u  #= ?|utc
+    x = maybe or instant(a)  #= None|dt|utc
+    x = u and a.timestamp()  #= ?|float
+    x = a and a.timestamp()  #= None|float
+    x = (y := a)  #= dt
+    x = y  #= dt
+    x = [a, u]  #= [?|dt]
+    x = {"k": a}  #= {str: dt}
+    x = {"k": a}["k"]  #= dt
+    x = [r.when for r in rows]  #= [dt]
+    x = [r.when for r in rows][1:]  #= [dt]
+    x = [w for r in rows if (w := r.when)]  #= [dt]
+    x = {r.note: r.when for r in rows}  #= {None|str: dt}
+    x = row.when  #= dt
+    x = row.span  #= (float, float)
+    x = row.span[1]  #= float
+    x = row.span[u]  #= float
+    x = row.raw  #= unknown
+    x = row.kids[0].when  #= dt
+    x = row.begun  #= dt
+    x = row.ends()  #= None|dt
+    x = row.nothing  #= unknown
+    x = u.begun  #= dt
+    x = u.last_updated  #= utc
+    x = getattr(u, "last_reported", None)  #= None|utc
+    x = getattr(row, "when")  #= dt
+    x = replace(row, note="").when  #= dt
+    x = m.taken  #= dt
+    x = m.level  #= float
+    x = m.mark  #= None|dt
+    x = Meter(a).taken  #= dt
+    x = pair[1]  #= dt
+    x = pair[-2]  #= float
+    x = by["k"]  #= dt
+    x = by.get("k")  #= dt
+    x = by.get("k", n)  #= dt|float
+    x = list(by.values())  #= [dt]
+    x = list(by.keys())  #= [str]
+    x = list(by.items())  #= [(str, dt)]
+    x = by.copy()  #= {str: dt}
+    x = min(a, instant(a))  #= dt|utc
+    x = max(r.when for r in rows)  #= dt
+    x = max((r.when for r in rows), default=None)  #= None|dt
+    x = max(rows, key=lambda r: r.when).when  #= dt
+    x = sorted(rows)[0].when  #= dt
+    x = next(iter(rows)).when  #= dt
+    x = next((r.when for r in rows), None)  #= None|dt
+    x = sum([n])  #= float
+    x = abs(n)  #= float
+    x = list(range(3))  #= [int]
+    x = list(enumerate(by.values()))  #= [(int, dt)]
+    x = list(zip(by, by.values()))  #= [(str, dt)]
+    first, (second, third) = a, pair
+    x = second  #= float
+    x = third  #= dt
+    for i, r in enumerate(rows):
+        x = r.when  #= dt
+        x = i  #= int
+    with u as held:
+        x = held  #= unknown
+    told: datetime = u
+    x = told  #= dt
+    told: datetime = instant(a)
+    x = told  #= utc
+    moved = instant(a)
+    moved += gap
+    x = moved  #= utc
+    branch = n
+    if n:
+        branch = a
+        x = branch  #= dt
+    x = branch  #= dt|float
+    a = instant(a)
+    x = a  #= utc
+    def inner(b=None):
+        x = late  #= dt
+        return x
+    x = inner()  #= dt
+    loop = None
+    while n:
+        x = loop  #= None|dt
+        loop = late
+    try:
+        kept = instant(late)
+    finally:
+        x = kept  #= utc
+''',
+}
+
+
+def render(types: Types) -> str:
+    """The compact spelling the `#=` marks use."""
+    def one(t: tuple) -> str:
+        if t[0] == "scalar":
+            return t[1]
+        if t[0] == "tup":
+            return "(" + ", ".join(render(x) for x in t[1]) + ")"
+        if t[0] == "seq":
+            return f"[{render(t[1])}]"
+        if t[0] == "map":
+            return f"{{{render(t[1])}: {render(t[2])}}}"
+        return t[0]
+    return "|".join(sorted(one(t) for t in types)) or "unknown"
+
+
+def self_check() -> list[str]:
+    """Each marked line of CHECK whose type reads otherwise."""
+    pkg, bad, seen = Package({name: (f"{name}.py", src) for name, src in CHECK.items()}), [], 0
+    marked = [n for n in pkg.home if isinstance(n, ast.Assign)]
+    pkg.settle([n.value for n in marked])
+    for node in marked:
+        line = CHECK[pkg.home[node].name].split("\n")[node.lineno - 1]
+        if "#= " in line:
+            seen += 1
+            want, got = line.split("#= ")[1], render(pkg.infer(node.value))
+            if got != want:
+                bad.append(f"{line.strip()} -- reads {got}")
+    return bad if seen == sum(src.count("#= ") for src in CHECK.values()) else [*bad, f"{seen} marks read"]

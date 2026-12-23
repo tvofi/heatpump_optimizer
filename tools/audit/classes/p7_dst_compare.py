@@ -28,7 +28,8 @@ counts in ``untyped=``.
 Usage:
   python3 tools/audit/classes/p7_dst_compare.py [PKG]
   --null      clean fixture: UTC-normalized orderings, and float, date and
-              timedelta ones under datetime-like names: seams=0
+              timedelta ones under datetime-like names: seams=0, after
+              pkg_types.py's own table of expressions reads as marked
   --perturb [SHAPE]
               plants one unguarded same-zone ordering in the clean fixture: seams=1
   --controls  runs the class ratchet controls via ratchet.py
@@ -41,7 +42,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pkg_types import DT, MIXED, UTC, Package, Types, scalar  # noqa: E402
+from pkg_types import DT, MIXED, UTC, Package, Types, scalar, self_check  # noqa: E402
 
 PKG_DEFAULT = "custom_components/heatpump_optimizer"
 ORDER_OPS = (ast.Lt, ast.LtE, ast.Gt, ast.GtE)
@@ -176,6 +177,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--null", action="store_true")
     ap.add_argument("--perturb", nargs="?", const="lt", choices=sorted(PERTURBS))
     args = ap.parse_args(argv)
+    if args.null and (wrong := self_check()):
+        print("\n".join(["pkg_types.py misreads:", *wrong]))
+        return 1
     if args.null or args.perturb:
         src = CLEAN
         if args.perturb:
