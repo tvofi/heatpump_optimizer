@@ -1,2 +1,3 @@
 1798008629 INIT r12-fix-4830-round1
 1798008632 HB alive
+1798009034 CKPT selector, gate and pins written; read probe follows children snapshot 43ceb1751864
