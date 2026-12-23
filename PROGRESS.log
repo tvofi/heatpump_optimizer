@@ -42,3 +42,4 @@
 1798046596 CKPT prepr clean rc=0; entities, features, goldens confirming, then push snapshot 94542662879b
 1798046805 HB alive
 1798047409 HB alive
+1798047545 CKPT only entities outstanding snapshot f6467fc80f8d
