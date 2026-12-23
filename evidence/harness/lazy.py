@@ -2,7 +2,7 @@
 nearest preceding top-level binding (and in-place mutators between). usage: lazy.py <tree>; rc 1 if a selected check fails, 3 if unmeasurable"""
 import ast, sys, os, re, builtins
 tree=os.path.abspath(sys.argv[1]); path=tree+"/tests/entities.py"; os.chdir(tree); sys.path[:0]=[tree+"/tests/hastub",tree+"/tests",tree]
-LB=["the CI umbrella: DESIGN-P2's","closures recording refuses non-Linux","governance.yml's instrument-self-tests skips on selftests==","CI-1: merge-main dispatches only","and a dispatch step that ignores approved.txt"]
+LB=["and losing either guard's exit","CI-1: the existing-ci step's own file","and an existing-ci step that writes another file","the CI umbrella: DESIGN-P2's","closures recording refuses non-Linux","governance.yml's instrument-self-tests skips on selftests==","CI-1: merge-main dispatches only","and a dispatch step that ignores approved.txt"]
 src=open(path).read(); body=ast.parse(src).body
 def binds(n):
     if isinstance(n,(ast.FunctionDef,ast.ClassDef)): return {n.name}

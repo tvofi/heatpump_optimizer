@@ -1,8 +1,0 @@
-True False ['custom_components/heatpump_optimizer/const.py', 'tools/ci/gate.py']
-True False ['docs/x.md', 'tests/entities.py']
-True True ['tools/ci/gate.py']
-False False ['README.md']
-False False ['.github/workflows/governance.yml']
-False False ['CLAUDE.md']
-False False ['dev/governance/roles/fixer.md']
-False False ['dev/audit/harnesses/mutant_guard.py']
