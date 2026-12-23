@@ -746,4 +746,43 @@ R.check(
     repr(_no_out),
 )
 
+# R12-WOOD-NIGHT-1 (#4708): the night scan prices pump heat through the owner,
+# heat_price.raw_heat_prices, so a step without a usable price or COP is no
+# evidence either way. Read as free heat it advised skipping the stove.
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from heatpump_optimizer.wood_fuel import _scan_wood_night, night_advice  # noqa: E402
+
+_NOW = datetime(2026, 12, 1, 18, tzinfo=timezone.utc)
+_STAMPS = [_NOW + timedelta(hours=i) for i in range(24)]
+
+
+def _night(late, cop=3.0, wood=0.5):
+    """(scan, advice on a full tank) with hours 0-5 at 3.0 and tomorrow at ``late``."""
+    prices, cops = [3.0] * 6 + [late] * 18, [3.0] * 6 + [cop] * 18
+    return (
+        _scan_wood_night(_NOW, prices, _STAMPS, cops, wood, 24),
+        night_advice(now=_NOW, prices=prices, timestamps=_STAMPS, cops=cops, wood_sek=wood, tank_soc=0.9)["action"],
+    )
+
+
+_unusable = {repr(v): _night(v) for v in (None, float("nan"), float("inf"), float("-inf"), "n/a", True)}
+R.check(
+    "R12-WOOD-NIGHT-1 (#4708) a missing or non-finite price tomorrow is not free pump heat",
+    set(_unusable.values()) == {((0, False), "none")},
+    repr(_unusable),
+)
+_no_cop = {repr(c): _night(0.9, cop=c) for c in (None, float("nan"), float("inf"), 0.0, -1.0)}
+R.check(
+    "R12-WOOD-NIGHT-1 (#4708) nor is a missing, non-finite or non-positive COP",
+    set(_no_cop.values()) == {((0, False), "none")},
+    repr(_no_cop),
+)
+_known = [_night(v) for v in (0.9, 0.0, -0.3, 3.0, "0.9")]
+R.check(
+    "R12-WOOD-NIGHT-1 null control: a known cheap, free or negative price still advises skipping, a dear one does not",
+    _known == [((0, True), "skip")] * 3 + [((0, False), "none"), ((0, True), "skip")],
+    repr(_known),
+)
+
 sys.exit(R.close("wood-advisor checks"))

@@ -6794,6 +6794,50 @@ def _r12_scen_seam_and_pins():
         f"bf=({_bf_akwh},{_bf_bkwh}) bsm=({_bsm_kept_old},{_bsm_skipped_nan},{_bsm_replaced}) mr=({_mr_full},{_mr_half})",
     )
 
+    # _month_coverage's denominator: a closed month's settled hours, the open
+    # month's eligible hours where it has any. Scenario hours sit below the
+    # eligible hours, so no arm reaches the clamp at 1.0 and hides the choice.
+    def _cov(open_m, *, settled, eligible, basis=1, scen=2.0):
+        _l = _led.MonthlyLedger()
+        _l.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=1.0, sek=1.0)
+        for _k, _v in ((_ss.SETTLED_HOURS_META, settled), (_ss.SCENARIO_ELIGIBLE_HOURS_META, eligible), (_ss.SCENARIO_HOURS_META, scen)):
+            _l.observe_meta_mean(_m_oct, _k, _v)
+        _ss._set_meta(_l, _m_oct, _ss.SCENARIO_BASIS_META, 1.0)
+        return _ss._month_coverage(_l, _l.months["2026-10"], "2026-10", basis, open_m)
+
+    _cov_got = {
+        "closed": _cov("2026-12", settled=10.0, eligible=5.0),
+        "open": _cov("2026-10", settled=10.0, eligible=5.0),
+        "open, nothing eligible": _cov("2026-10", settled=10.0, eligible=0.0),
+        "nothing settled": _cov("2026-12", settled=0.0, eligible=0.0),
+        "other basis": _cov("2026-12", settled=10.0, eligible=5.0, basis=2),
+    }
+    R.check(
+        "R12-SCEN-PIN-2 (#4700): month coverage divides by settled hours when closed and eligible hours when open",
+        _cov_got == {
+            "closed": (0.2, False), "open": (0.4, False), "open, nothing eligible": (0.2, False),
+            "nothing settled": (0.0, False), "other basis": (0.0, True),
+        },
+        repr(_cov_got),
+    )
+
+    # The offer's caller guard: the same install, with and without nuclear_whatif.
+    def _offers(installed):
+        _ha_storage._DISK.clear()
+        _h = FakeHass()
+        _h.config_entries.entries.append(FakeEntry(entry_id="hpo_offer", options={}))
+        if installed:
+            _h.config.components.add(_so.EXTERNAL_INTEGRATION_DOMAIN)
+        _aio.run(_so.async_maybe_offer_external_integration(_h))
+        return [i[:2] for i in getattr(_h, "issues", None) or []]
+
+    _offer_got = (_offers(False), _offers(True))
+    R.check(
+        "R12-SCEN-PIN-3 (#4700): the nuclear_whatif offer is raised only on an install that has it",
+        _offer_got == ([], [(_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER)]),
+        repr(_offer_got),
+    )
+
     # -- #4700 (D7-k3-1): behavioural pins for scenario_offer ---------------
     _ha_storage._DISK.clear()
     _h_so = FakeHass()
