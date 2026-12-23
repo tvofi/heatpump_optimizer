@@ -4,3 +4,4 @@
 1798024388 CKPT part d: shard 4/4 polling snapshot 1a87ccc14aa1
 1798024767 HB alive
 1798025371 HB alive
+1798025676 DONE part d FAIL: shard 4/4 rc=1 on class_ratchet (batch 54 record vs 56 seams; BASE green)
