@@ -1,0 +1,18 @@
+== main's module
+this head, as pushed
+  REFUSED commit(s) 0135e3f, 75010d0, 248b722, 35ae1a9, 89d888c, 4ec7b9e, 006685a, e08f7c1, 1b7f2ff, ceb93d1, cec29e4, 2e6ed66, 644c3cb, cc3280d, 1488394, 8037e8b, 55a4c0b, 86ff6a5, b2b7a0e, be04001, 50d311e, 9186648, 8093cba, 0279b5f, 8d6a849, 88b8267, ceeb7b0, 7ab681e, fc4dea9, 7ace3c5 on this Dependabot branch are not Dependabot's own (author dependabot[bot], committer web-flow, verified signature); a seat taking the PR ove
+  REFUSED this Dependabot pull request changes 24 path(s) no .github/dependabot.yml entry configures, including `dev/audit/config/class_ratchet.json`; the dependency-bump contract covers configured manifests only
+after #4831 and #4870 merge (lock files and this pull request's own row left)
+  REFUSED commit(s) 7ace3c5 on this Dependabot branch are not Dependabot's own (author dependabot[bot], committer web-flow, verified signature); a seat taking the PR over re-opens it as the hpo-author App
+  REFUSED this Dependabot pull request changes 1 path(s) no .github/dependabot.yml entry configures, including `dev/programme/delivery/4782.md`; the dependency-bump contract covers configured manifests only
+control: the Dependabot commit alone
+  passes
+== #4886's module
+this head, as pushed
+  REFUSED commit(s) 0135e3f, 75010d0, 248b722, 35ae1a9, 89d888c, 4ec7b9e, 006685a, e08f7c1, 1b7f2ff, ceb93d1, cec29e4, 2e6ed66, 644c3cb, cc3280d, 1488394, 8037e8b, 55a4c0b, 86ff6a5, b2b7a0e, be04001, 50d311e, 9186648, 8093cba, 0279b5f, 8d6a849, 88b8267, ceeb7b0, 7ab681e, fc4dea9, 7ace3c5 on this Dependabot branch are not Dependabot's own (author dependabot[bot], committer web-flow, verified signature); a seat taking the PR ove
+  REFUSED this Dependabot pull request changes 24 path(s) no .github/dependabot.yml entry configures, including `dev/audit/config/class_ratchet.json`; the dependency-bump contract covers configured manifests only
+after #4831 and #4870 merge (lock files and this pull request's own row left)
+  REFUSED commit(s) 7ace3c5 on this Dependabot branch are not Dependabot's own (author dependabot[bot], committer web-flow, verified signature); a seat taking the PR over re-opens it as the hpo-author App
+  REFUSED this Dependabot pull request changes 1 path(s) no .github/dependabot.yml entry configures, including `dev/programme/delivery/4782.md`; the dependency-bump contract covers configured manifests only
+control: the Dependabot commit alone
+  passes

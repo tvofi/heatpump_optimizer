@@ -1,0 +1,41 @@
+== same files as #4870 at 189e8cf0 (rows that differ between the two heads, of the files #4782 changes)
+differs dev/audit/config/class_ratchet.json
+same    dev/audit/rounds/round12/product-reads/operation-symbols.json
+differs dev/programme/delivery/4782.md
+same    dev/programme/delivery/4831.md
+same    dev/programme/delivery/4870.md
+same    dev/programme/delivery/4874.md
+same    tests/closures.json
+differs tests/entities.py
+same    tests/layout.json
+differs tests/requirements-ci.txt
+differs tests/requirements-typing.txt
+same    tools/audit/classes/i2_scope_divergence.py
+same    tools/audit/classes/n_finally_return.py
+same    tools/audit/classes/n_instrument_locator.py
+same    tools/audit/classes/n_objective_as_money.py
+same    tools/audit/classes/n_orphan_doc.py
+same    tools/audit/classes/n_swallowed_failure.py
+same    tools/audit/classes/n_uncleared_issue.py
+same    tools/audit/classes/n_vocabulary_drift.py
+same    tools/audit/operation_runner.py
+same    tools/audit/prepare_baseline.sh
+same    tools/audit/product_reads.py
+same    tools/audit/seat/INSTRUMENTS.md
+same    tools/audit/seat/instruments/operation_runner.py.md
+same    tools/audit/seat/instruments/product_reads.py.md
+same    tools/audit/text_ledger.py
+== vocabulary drift, clean
+RESULT seams=0
+rc 0
+7839:    if (e.id && !frictionResolves(e.id)) {
+== vocabulary drift, checkPrBody's friction check removed
+RESULT seams=0
+rc 0
+== objective as money, clean
+RESULT seams=0
+rc 0
+money_prices body: or_running``.
+    compressor_running: bool = False
+    #: :func:`_first_solve_branches` on a cycle's first solve, else False.
+    branch_descents: bool = False
