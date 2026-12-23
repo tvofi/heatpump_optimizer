@@ -3230,8 +3230,13 @@ def _boundary_notes_arm(by_name) -> None:
                     unsaved += [f"{name}:{'/'.join(map(str, p))}" for p, when in _instants(disk)
                                 if _utc(when, _dt.timezone.utc) > t0 + lead + ahead.get(p, _dt.timedelta(0))]
             poisoned = {**json.loads(json.dumps(healthy)), "planted": "NaN"}
-            for what, bad, wanted in (("leaf", poisoned, 1), ("root", [1], 1), ("healthy", healthy, 0)):
-                _run(name, key, bad)
+            many = {**healthy, **{f"planted{i}": "NaN" for i in range(7)}}
+            for what, bad, wanted in (("leaf", poisoned, 1), ("leaves", many, 1), ("root", [1], 1), ("healthy", healthy, 0)):
+                got, _disk = _run(name, key, bad)
+                if what == "root" and got is not None:
+                    unlogged.append(f"{name}: a list root was handed on as {got!r}")
+                if what == "leaves" and not (" 7 stored" in seen[0] and seen[0].count("/planted") == 5):
+                    unlogged.append(f"{name}: {seen[:1]}")
                 lines = [m for m in seen if key in m and "ahead of the clock" not in m]
                 if len(lines) != wanted:
                     unlogged.append(f"{name}<-{what}: {lines}")
@@ -3323,6 +3328,7 @@ def _unread_arm(by_name) -> None:
     overwritten: list[str] = []
     unwarned: list[str] = []
     unsaved: list[str] = []
+    again: list[str] = []
     try:
         for name, loader in LOADERS.items():
             key, healthy = by_name[name]
@@ -3360,6 +3366,25 @@ def _unread_arm(by_name) -> None:
             asyncio.run(st.async_save({"after": "reread"}))
             if _storage._DISK.get(key) != json.dumps({"after": "reread"}):
                 unsaved.append(name)
+            # A second outage is told again, and each failure reaches the loader
+            # as itself; a version no migration reads is a read, so it saves on.
+            for error in (HomeAssistantError, NotImplementedError):
+                seen.clear()
+
+                async def _raise(self, error=error):
+                    raise error("probe")
+
+                _BaseStore.async_load = _raise
+                try:
+                    asyncio.run(st.async_load())
+                    raised = None
+                except Exception as exc:  # noqa: BLE001 -- the type is what is checked
+                    raised = type(exc)
+                _BaseStore.async_load = _faulty
+                kept = error is HomeAssistantError
+                warned = sum(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
+                if (raised, warned, key in _store._UNREAD) != (error, int(kept), kept):
+                    again.append(f"{name}<-{error.__name__}: raised={raised} warned={warned}")
     finally:
         _BaseStore.async_load = real_base_load
         QuarantiningStore.async_load = real_load
@@ -3381,6 +3406,11 @@ def _unread_arm(by_name) -> None:
         "a store whose read raised logs a WARNING naming its key (#4496)",
         not unwarned,
         f"unwarned={unwarned}",
+    )
+    R.check(
+        "after a read landed, the next failure raises to its loader and is told once more; "
+        "a version no migration reads raises too, and blocks no save (#4496)",
+        not again, f"again={again[:4]} of {len(again)}",
     )
     R.check(
         "a store re-read once the fault clears saves again (the control, #4496)",
