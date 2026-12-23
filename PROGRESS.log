@@ -37,3 +37,4 @@
 1798002455 HB alive
 1798003059 HB alive
 1798003613 CKPT final verification running; handoff follows snapshot 4a764441b6fd
+1798004538 DONE handed off 1bf589b067 with body 29b583ce06; #4451 and #4658 carried to a design revision, #4590 part 1 only; question on host-dependent goldens in the body
