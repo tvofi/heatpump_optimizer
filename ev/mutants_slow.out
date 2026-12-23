@@ -1,0 +1,8 @@
+bus.sh, --commits dropped from append_commit:
+  FAIL push-verdict refuses an evidence file holding a host's log, and review/7 does not move
+  FAIL push-verdict refuses an evidence file holding a host's address, and review/7 does not move
+bus self-test: 273 checks, 2 failed
+bus.sh, --over the ref's tip added (the repair proposed):
+bus self-test: 273 checks, 0 failed
+stamp.py, content_held not asked:
+  FAIL content: a stamp commit holding a host's path is undone, named, and pushes nothing

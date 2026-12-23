@@ -1,0 +1,4 @@
+bus append_commit, no hook in the clone: SENT
+bus append_commit, hook installed: refused (CONTENT host-path)
+bus append_commit, hook installed, checkout without the guard: SENT
+control: the guard with --commits on such a tree: rc=3

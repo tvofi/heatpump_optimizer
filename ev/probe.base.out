@@ -1,0 +1,29 @@
+S0 leak named             (1, ['ORIGIN-LEAK refs/heads/w c330fbd2 host-path c 1'])
+S1 amended on top of leak (0, []) leak still reachable: True
+S1 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/w df8d2847 host-path c 1'])
+S2 moved back to the leak (0, [])
+S2 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/v 7d4a631d host-path c 1'])
+C utf-16 file                        {('home-directory', 'u16'): 1, ('account-name', 'u16'): 1, ('host-path', 'u16'): 1}
+C binary with NUL                    Unread git grep
+C CRLF                               {('home-directory', 'cr'): 1, ('account-name', 'cr'): 1, ('host-path', 'cr'): 1}
+C url-encoded                        {('home-directory', 'url'): 1, ('account-name', 'url'): 1, ('host-path', 'url'): 1}
+C public home beside a host path     {('host-path', 'two'): 1}
+C NUL, nothing to find               {}
+C null clean                         {}
+C symlink target                     {('home-directory', 'ln'): 1, ('account-name', 'ln'): 1, ('host-path', 'ln'): 1}
+M main-held CRLF line, file edited   {('home-directory', 'crlf'): 1, ('account-name', 'crlf'): 1, ('host-path', 'crlf'): 1}
+H clean, by remote name                        sent
+H clean, by URL                                sent
+H leak, by remote name                         refused
+H leak, by URL                                 refused
+H leak, from a subdirectory                    refused
+H leak, from a worktree without the guard      sent
+T leak on the remote before the stale arm: False
+H T stale tracking ref of a rebuilt branch     sent
+H T same, a local branch holds it too          sent
+H T null: the remote branch is at the leak now sent
+H T null: under a live tip this clone holds    sent
+R0 bad leaks, ok is clean             (1, ['ORIGIN-LEAK refs/heads/bad b7715c10 host-path e 1'])
+R1 bad rebuilt onto ok's clean commit (1, ['ORIGIN-LEAK refs/heads/bad b7715c10 host-path e 1'])
+R1 fresh-state control                (0, [])
+rc=0

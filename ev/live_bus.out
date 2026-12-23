@@ -1,0 +1,11 @@
+review/4830 4 ['scratch-root', 'uid']
+review/4831 8 ['scratch-root', 'uid']
+review/4834 7 ['email']
+review/4851 6 ['scratch-root', 'uid']
+review/4857 4 ['scratch-root', 'uid']
+verdict/4830 4 ['scratch-root', 'uid']
+verdict/4831 8 ['scratch-root', 'uid']
+verdict/4834 7 ['email']
+verdict/4851 6 ['scratch-root', 'uid']
+verdict/4857 4 ['scratch-root', 'uid']
+refs read 113, refused for what they already hold 10; by class {'scratch-root': 22, 'uid': 22, 'email': 14}

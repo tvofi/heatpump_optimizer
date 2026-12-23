@@ -1,0 +1,32 @@
+PASSES  cg-null:  refuses
+SELF-TEST PASS
+content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+KILLED  tracked: a tracking ref vouches while its branch lives (the old rule): ["FAIL hook: the old commits of a branch rebuilt on the remote, still tracked here: 'sent', expected 'refused'"]
+KILLED  tracked: every local ref vouches: ["FAIL hook: a line the push adds: 'sent', expected 'refused'", "FAIL hook: a line a later commit takes out: 'sent', expected 'refused'"]
+KILLED  tracked: no live tip vouches: ["FAIL hook: an edit beside an old line of the same file: 'refused', expected 'sent'", "FAIL hook: the same branch without it: 'refused', expected 'sent'"]
+PASSES  tracked: main's older tip does not vouch:  refuses
+SELF-TEST PASS
+content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+KILLED  pre-push: the pushed ref's remote sha not used: ["FAIL hook: work on a remote commit no ref here holds, under that branch: 'refused', expected 'sent'"]
+KILLED  file names not judged: ["FAIL hook: a file whose name alone is the finding: 'sent', expected 'refused'", 'FAIL a refused path is withheld, not echoed: (False, []), expected (True, [])']
+KILLED  a refused path echoed: ["FAIL a refused path is withheld, not echoed: (True, ['CONTENT account-name (a made-up name) 1', 'CONTENT host-path (a made-up name) 1']), ex"]
+KILLED  the hook exits 0: ["FAIL hook: a line the push adds: 'sent', expected 'refused'", "FAIL hook: a line a later commit takes out: 'sent', expected 'refused'"]
+PASSES  os-null:  read again
+SELF-TEST PASS
+origin_scan: REFUSE: accept names a ref that stands as a finding, and why
+KILLED  scan: the old tip always vouches (the old rule): ["FAIL a branch whose clean top commit is amended still publishes the leak and is still named: (1, []), expected (1, ['refs/heads/handoff-wip/moved'])", "FAIL a branch moved back to the leaking commit still publishes the leak and is still named: (0, []), expected (1, ['refs/heads/handoff-wip/moved'])"]
+KILLED  scan: on_top always true: ["FAIL a rebuilt branch clears it: (1, ['ORIGIN-LEAK refs/heads/handoff-wip/leak 038bf2c1 host-path c 1']), expected (0, [])", "FAIL a branch whose clean top commit is amended still publishes the leak and is still named: (2, ['refs/heads/handoff-wip/leak', 'refs/heads/handoff-w"]
+KILLED  scan: an old finding not carried: ["FAIL work on top of the leak does not clear it: (0, []), expected (1, ['ORIGIN-LEAK refs/heads/handoff-wip/leak 3ad82e9f host-path c 1'])", 'FAIL ... until the ref moves: 0, expected 1']
+KILLED  scan: the cursor is not used: ["FAIL ... and the next goes on behind it, though the first has moved again: ['refs/heads/late', '1'], expected ['refs/heads/late', 'refs/heads/z', '1']"]
+KILLED  scan: --refs not honoured: ["FAIL a bounded pass judges its number and says the rest: ['refs/heads/late', 'refs/heads/z', 'refs/heads/z'], expected ['refs/heads/late', '1']", "FAIL ... and the next goes on behind it, though the first has moved again: ['refs/heads/late', 'refs/heads/z'], expected ['refs/heads/late', 'refs/hea"]
+KILLED  scan: refs left are not said: ["FAIL a pass out of budget judges nothing and says how many are left: (0, []), expected (1, ['ORIGIN-LEFT 2 ref(s) that moved are not judged yet'])", "FAIL a bounded pass judges its number and says the rest: ['refs/heads/late'], expected ['refs/heads/late', '1']"]
+PASSES  rp-null: laude tracked paths and placeholders pass (null control)
+ref_privacy self-test: 168 checks, 0 failed
+KILLED  registry: a guarded file that reads nothing passes: ['FAIL a guarded file that reads no content and states no reason is refused', 'FAIL ... one stated reason clears its own file alone']
+KILLED  registry: any one --commits is enough: ['FAIL one guard call of two without --commits is refused']
+PASSES  cd-null: e round's roster edits
+cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
+KILLED  cloud_dispatch: _publish unread: ['FAIL _publish refuses a credential in the content, unquoted, and pushes nothing']
+KILLED  cloud_dispatch: publish_tree_updates unread: ['FAIL publish_tree_updates refuses a credential in the content, unquoted, and pushes nothing']
+PASSES  ci-null: ci_probe self-test: 56 checks, 0 failed
+KILLED  ci_probe: content unread: ['FAIL  push refuses a commit whose file names a host, before any API write', 'FAIL  the remote holds main and the two probe refs only']
