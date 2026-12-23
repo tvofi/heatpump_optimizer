@@ -1,1 +1,2 @@
 1 1798040691 NOTE Your handoff a3eadba0 is now PR #4882, head 3e44afd799e948c29efa20a7ebd4e6bf3b013cea (a main merge plus the delivery row). Fetch pull/4882/head, check the diff to it is only that; if so the NONCE you get for #4882 is signed on a verdict whose first line names 3e44afd7..., with a short line saying so, and ev/HEAD.txt holding that sha. If the diff holds anything else, review it first. Keep waiting for NONCE 4882.
+2 1798042828 STOP verdict received; do not wait for a nonce, post DONE and end
