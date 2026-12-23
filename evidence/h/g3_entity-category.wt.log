@@ -1,0 +1,32 @@
+D10 entity-category (gold), every entity at the maximal feature configuration.
+
+Metric: learner_maintenance_buttons_uncategorised = button entities, of those the real
+button.async_setup_entry adds, whose translation key is a learner reset or the debug
+finalize (^learning_(reset|finalize)_) and whose public entity_category is None.
+Key: the entity's public entity_category read through the stub's Entity property.
+Also prints per-platform counts of uncategorised entities (informational).
+Command: cd <repo> && PYTHONPATH=tests/hastub python3 /tmp/claude-0/out/harnesses/g3_entity-category.py [--perturb]
+Expected at baseline: entities=91, learner_maintenance_buttons_uncategorised=3 (+-0).
+--perturb: ResetComfortWeightButton/ResetHeatLossButton._attr_entity_category=CONFIG,
+  DebugFinalizeButton._attr_entity_category=DIAGNOSTIC -> 0.
+Null control: sensor_config_category=0 (HA forbids CONFIG on sensors; must stay 0 in both arms).
+Instrumented: heatpump_optimizer.button:async_setup_entry and the three button classes.
+Machine: shared audit box (counts only).
+baseline=20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674
+RESULT entities=91
+  sensor category=None: 44 
+  sensor category=diagnostic: 23 ['optimization_status', 'next_optimization', 'last_optimization', 'optimization_schedule', 'optimization_schedule_steps', 'predictive_optimization_insight', 'ecl110_displace', 'ecl110_effective_displace', 'prediction_accuracy', 'learning_model_status', 'indoor_temperature_predicted', 'learning_comfort_weight', 'cost_contract_comparison', 'dhw_setpoint_advisor', 'dhw_heavy_day_demand', 'valve_target_recommendation', 'compressor_starts', 'compressor_frequency_advisor', 'sensor_gap_advisor', 'wood_burn_advisor', 'model_restart_advisor', 'duty_step', 'hybrid_source']
+  binary_sensor category=diagnostic: 3 ['input_problem', 'open_window_detected', 'mold_floor_breach']
+  binary_sensor category=None: 3 ['external_heat_source', 'away_mode', 'wood_cheaper']
+  button category=None: 4 ['optimize_now', 'learning_run_system_identification', 'learning_measure_power_response', 'diagnose_last_interval']
+  button category=config: 2 ['learning_reset_comfort_weight', 'learning_reset_heat_loss']
+  button category=diagnostic: 1 ['learning_finalize_debug']
+  climate category=None: 1 ['heat_pump_optimizer']
+  switch category=None: 9 ['optimizer_active', 'away', 'dhw_boost', 'boost_space', 'block_dhw', 'block_space', 'external_heat_ignore_block', 'hybrid_source', 'hybrid_manual']
+  datetime category=None: 1 ['away_return']
+  learner-maintenance buttons without a category: []
+RESULT learner_maintenance_buttons_uncategorised=0
+RESULT sensor_config_category=0
+RESULT uncategorised_total=62
+RESULT thread_factor=1.000
+RESULT load1=0.95

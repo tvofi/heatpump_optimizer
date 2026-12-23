@@ -1,0 +1,454 @@
+
+=== Entities and platforms ===
+
+-- Platform registration
+  ok   every member of the test stub's Platform exists in Home Assistant's own
+  ok   the sensor platform declares PARALLEL_UPDATES = 0
+  ok   the binary_sensor platform declares PARALLEL_UPDATES = 0
+  ok   the button platform declares PARALLEL_UPDATES = 0
+  ok   the climate platform declares PARALLEL_UPDATES = 1
+  ok   the switch platform declares PARALLEL_UPDATES = 1
+  ok   the datetime platform declares PARALLEL_UPDATES = 1
+  ok   the README's binary sensors count is right
+  ok   the README's binary sensors table lists every one of them
+  ok   the README's buttons count is right
+  ok   the README's buttons table lists every one of them
+  ok   architecture.md's __init__.py service count matches services.yaml
+  ok   architecture.md's services.py service count matches services.yaml
+  ok   architecture.md's services.yaml service count matches services.yaml
+  ok   architecture.md's switch.py names every entity it constructs
+  ok   architecture.md's binary_sensor.py names every entity it constructs
+  ok   nothing reading the hot water tank means that sensor is unavailable
+  ok   nothing reading the buffer tank means that sensor is unavailable
+  ok   nothing reading the slab means that sensor is unavailable
+  ok   nothing reading the lower floor means that sensor is unavailable
+  ok   nothing reading the floor return means that sensor is unavailable
+  ok   DHWTemperatureSensor reports its sensor once one is configured
+  ok   BufferTankTempSensor reports its sensor once one is configured
+  ok   FloorReturnTempSensor reports its sensor once one is configured
+  ok   LowerFloorTempSensor reports its sensor once one is configured
+  ok   the climate entity's dhw_temperature attribute is None where nothing reads it
+  ok   the climate entity's slab_temperature attribute is None where nothing reads it
+  ok   the climate entity's lower_floor_temperature attribute is None where nothing reads it
+  ok   the climate entity's upper_floor_temperature attribute is None where nothing reads it
+  ok   the climate entity's floor_return_temperature attribute is None where nothing reads it
+  ok   ThermalBatterySensor is unavailable when no store is sensed at all
+  ok   ThermalBatteryEnergySensor is unavailable when no store is sensed at all
+  FAIL a configured thermometer's live reading still reaches climate.dhw_temperature  [None (gating a real reading is the regression this check exists to catch)]
+  FAIL a configured thermometer's live reading still reaches climate.lower_floor_temperature  [None (gating a real reading is the regression this check exists to catch)]
+  FAIL a configured thermometer's live reading still reaches climate.upper_floor_temperature  [None (gating a real reading is the regression this check exists to catch)]
+  FAIL a configured thermometer's live reading still reaches climate.floor_return_temperature  [None (gating a real reading is the regression this check exists to catch)]
+  FAIL ThermalBatterySensor is available again once a store is sensed  [the gate must not take the battery away from a probed install]
+  FAIL ThermalBatteryEnergySensor is available again once a store is sensed  [the gate must not take the battery away from a probed install]
+  ok   DHWEnergySensor is unavailable with hot water switched off
+  ok   DHWCostSensor is unavailable with hot water switched off
+  ok   DHWTemperatureSensor is unavailable with hot water switched off
+  ok   DHWScheduleSensor is unavailable with hot water switched off
+  ok   DHWHeatingCostSensor is unavailable with hot water switched off
+  ok   DHWHeatingPlanSensor is unavailable with hot water switched off
+  ok   DHWEnergySensor is available again once hot water is configured
+  ok   DHWCostSensor is available again once hot water is configured
+  ok   DHWScheduleSensor is available again once hot water is configured
+  ok   DHWHeatingCostSensor is available again once hot water is configured
+  ok   DHWHeatingPlanSensor is available again once hot water is configured
+  ok   DHWTemperatureSensor is available again once hot water is configured
+  ok   DHWScheduleSensor is disabled by default with no hot water (#1398)
+  ok   DHWScheduleSensor is enabled by default once hot water is configured (#1398)
+  ok   DHWHeatingCostSensor is disabled by default with no hot water (#1398)
+  ok   DHWHeatingCostSensor is enabled by default once hot water is configured (#1398)
+  ok   DHWHeatingPlanSensor is disabled by default with no hot water (#1398)
+  ok   DHWHeatingPlanSensor is enabled by default once hot water is configured (#1398)
+  ok   DHWEnergySensor is disabled by default with no hot water (#1398)
+  ok   DHWEnergySensor is enabled by default once hot water is configured (#1398)
+  ok   DHWCostSensor is disabled by default with no hot water (#1398)
+  ok   DHWCostSensor is enabled by default once hot water is configured (#1398)
+  ok   the boost overlay drops hot-water power where the plant has no hot water (#1527)
+  ok   the boost overlay keeps hot-water power where the plant has hot water (#1527)
+  ok   PredictiveInsightSensor keeps its series-shaped dhw_usage_profile out of the recorder (#1462)
+  ok   ThermalBatterySensor keeps its series-shaped components out of the recorder (#1462)
+  ok   DHWSetpointAdvisorSensor keeps its series-shaped candidates out of the recorder (#1462)
+  ok   SensorGapAdvisorSensor keeps its series-shaped gaps out of the recorder (#1462)
+  ok   ObservedCOPSensor is unavailable while its evidence is missing
+  ok   ObservedCOPSensor names what it is waiting for
+  ok   ObservedCOPSensor is available, and waiting for nothing, once it lands
+  ok   FrequencyAdvisorSensor is unavailable while its evidence is missing
+  ok   FrequencyAdvisorSensor names what it is waiting for
+  ok   FrequencyAdvisorSensor is available, and waiting for nothing, once it lands
+  ok   ContractComparisonSensor is unavailable while its evidence is missing
+  ok   ContractComparisonSensor names what it is waiting for
+  ok   ContractComparisonSensor is available, and waiting for nothing, once it lands
+  ok   a stale tank sensor is the named source of the problem
+  ok   a unavailable tank sensor is the named source of the problem
+  ok   a missing_entity tank sensor is the named source of the problem
+  ok   a not_numeric tank sensor is the named source of the problem
+  ok   heat_pump_mode_entity is offered on the entities_pump page
+  ok   heat_pump_mode_entity is optional
+  ok   heat_pump_mode_entity can be cleared again once set
+  ok   heat_pump_defrost_entity is offered on the entities_pump page
+  ok   heat_pump_defrost_entity is optional
+  ok   heat_pump_defrost_entity can be cleared again once set
+  ok   heat_pump_online_entity is offered on the entities_pump page
+  ok   heat_pump_online_entity is optional
+  ok   heat_pump_online_entity can be cleared again once set
+  ok   heat_pump_fault_entity is offered on the entities_pump page
+  ok   heat_pump_fault_entity is optional
+  ok   heat_pump_fault_entity can be cleared again once set
+  ok   heat_pump_backup_heater_entity is offered on the entities_pump page
+  ok   heat_pump_backup_heater_entity is optional
+  ok   heat_pump_backup_heater_entity can be cleared again once set
+  ok   heat_pump_dhw_booster_entity is offered on the entities_pump page
+  ok   heat_pump_dhw_booster_entity is optional
+  ok   heat_pump_dhw_booster_entity can be cleared again once set
+  ok   heat_pump_capacity_limited_entity is offered on the entities_pump page
+  ok   heat_pump_capacity_limited_entity is optional
+  ok   heat_pump_capacity_limited_entity can be cleared again once set
+  ok   heat_pump_supply_temp_entity is offered on the entities_pump page
+  ok   heat_pump_supply_temp_entity is optional
+  ok   heat_pump_supply_temp_entity can be cleared again once set
+  ok   heat_pump_return_temp_entity is offered on the entities_pump page
+  ok   heat_pump_return_temp_entity is optional
+  ok   heat_pump_return_temp_entity can be cleared again once set
+  ok   heat_pump_mode_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_mode_entity offers exactly its slot's domains
+  ok   heat_pump_defrost_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_defrost_entity offers exactly its slot's domains
+  ok   heat_pump_online_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_online_entity offers exactly its slot's domains
+  ok   heat_pump_fault_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_fault_entity offers exactly its slot's domains
+  ok   heat_pump_supply_temp_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_supply_temp_entity offers exactly its slot's domains
+  ok   heat_pump_return_temp_entity is a topology slot, so the card and the service agree
+  ok   the picker for heat_pump_return_temp_entity offers exactly its slot's domains
+  ok   heat_pump_backup_heater_entity is a card slot drawn only when assigned
+  ok   the picker for heat_pump_backup_heater_entity offers the shared flag domains
+  ok   heat_pump_dhw_booster_entity is a card slot drawn only when assigned
+  ok   the picker for heat_pump_dhw_booster_entity offers the shared flag domains
+  ok   heat_pump_capacity_limited_entity is a card slot drawn only when assigned
+  ok   the picker for heat_pump_capacity_limited_entity offers the shared flag domains
+  ok   the picker for heat_pump_supply_temp_entity is a temperature sensor picker
+  ok   the picker for heat_pump_return_temp_entity is a temperature sensor picker
+  ok   a configured signal comes back as the field's pre-fill
+  ok   an install that configures none of them stores none of them set
+  ok   indoor_temp_entity asks for a temperature probe
+  ok   outdoor_temp_entity asks for a temperature probe
+  ok   dhw_temp_entity asks for a temperature probe
+  ok   buffer_tank_temp_entity asks for a temperature probe
+  ok   lower_floor_temp_entity asks for a temperature probe
+  ok   heat_pump_power_entity asks for a power probe
+  ok   heat_pump_energy_entity asks for a energy probe
+  ok   house_power_entity asks for a power probe
+  ok   solar_radiation_entity asks for a irradiance probe
+  ok   pv_production_entity asks for a power probe
+  ok   an untouched save of the modbus_prefill page cannot flip two-zone
+  ok   an untouched save of the comfort page cannot flip two-zone
+  ok   an untouched save of the away page cannot flip two-zone
+  ok   an untouched save of the rooms page cannot flip two-zone
+  ok   an untouched save of the hot_water page cannot flip two-zone
+  ok   an untouched save of the hot_water_tank page cannot flip two-zone
+  ok   an untouched save of the hot_water_pumps page cannot flip two-zone
+  ok   an untouched save of the tuning page cannot flip two-zone
+  ok   an untouched save of the grid page cannot flip two-zone
+  ok   an untouched save of the grid_fees page cannot flip two-zone
+  ok   an untouched save of the grid_connection page cannot flip two-zone
+  ok   an untouched save of the solar_pv page cannot flip two-zone
+  ok   an untouched save of the scenario_savings page cannot flip two-zone
+  ok   an untouched save of the building page cannot flip two-zone
+  ok   an untouched save of the building_preset page cannot flip two-zone
+  ok   an untouched save of the heat_curve page cannot flip two-zone
+  ok   an untouched save of the thermal_model page cannot flip two-zone
+  ok   an untouched save of the thermal_model_zones page cannot flip two-zone
+  ok   an untouched save of the entities page cannot flip two-zone
+  ok   an untouched save of the entities_metering page cannot flip two-zone
+  ok   an untouched save of the entities_pump page cannot flip two-zone
+  ok   an untouched save of the learning page cannot flip two-zone
+  ok   an untouched save of the learning_features page cannot flip two-zone
+  ok   strings.json gives the warning somewhere to appear
+  ok   strings.json does not carry the text as a step key
+  ok   da.json gives the warning somewhere to appear
+  ok   da.json does not carry the text as a step key
+  ok   de.json gives the warning somewhere to appear
+  ok   de.json does not carry the text as a step key
+  ok   en.json gives the warning somewhere to appear
+  ok   en.json does not carry the text as a step key
+  ok   fi.json gives the warning somewhere to appear
+  ok   fi.json does not carry the text as a step key
+  ok   nb.json gives the warning somewhere to appear
+  ok   nb.json does not carry the text as a step key
+  ok   sv.json gives the warning somewhere to appear
+  ok   sv.json does not carry the text as a step key
+  ok   strings.json config scales the house-mass advice by area
+  ok   strings.json options scales the house-mass advice by area
+  ok   da.json config scales the house-mass advice by area
+  ok   da.json options scales the house-mass advice by area
+  ok   de.json config scales the house-mass advice by area
+  ok   de.json options scales the house-mass advice by area
+  ok   en.json config scales the house-mass advice by area
+  ok   en.json options scales the house-mass advice by area
+  ok   fi.json config scales the house-mass advice by area
+  ok   fi.json options scales the house-mass advice by area
+  ok   nb.json config scales the house-mass advice by area
+  ok   nb.json options scales the house-mass advice by area
+  ok   sv.json config scales the house-mass advice by area
+  ok   sv.json options scales the house-mass advice by area
+  ok   strings.json points the derivation at the page it actually overwrites
+  ok   da.json points the derivation at the page it actually overwrites
+  ok   de.json points the derivation at the page it actually overwrites
+  ok   en.json points the derivation at the page it actually overwrites
+  ok   fi.json points the derivation at the page it actually overwrites
+  ok   nb.json points the derivation at the page it actually overwrites
+  ok   sv.json points the derivation at the page it actually overwrites
+  ok   data-driven attribute publishers are not exact-set pinned (#405)
+  ok   config_flow._translated_text stays deleted (#178)
+  ok   const.ATTR_DHW_COOLING_RATE stays deleted (#178)
+  ok   const.ATTR_BUFFER_COOLING_RATE stays deleted (#178)
+  ok   presets._floor_heated_area stays deleted (#178)
+  ok   topology._CONDITIONAL_PLACES stays deleted (#178)
+  ok   the da entity names are actually translated
+  ok   the de entity names are actually translated
+  ok   the fi entity names are actually translated
+  ok   the nb entity names are actually translated
+  ok   the sv entity names are actually translated
+  ok   sensor.cost_baseline clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_contract_comparison clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_current_electricity_price clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_monthly_peak_power clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_power_headroom clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_predicted clusters under the 'Cost ' prefix (#945)
+  ok   sensor.cost_total_heating clusters under the 'Lifetime ' prefix (#945)
+  ok   sensor.learning_comfort_weight clusters under the 'Learning ' prefix (#945)
+  ok   sensor.learning_estimated_cop clusters under the 'Learning ' prefix (#945)
+  ok   sensor.learning_observed_cop clusters under the 'Learning ' prefix (#945)
+  ok   sensor.plan_dhw_heating clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_monthly_savings clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_narrative clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_optimization_score clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_predicted_savings clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_savings_percentage clusters under the 'Plan ' prefix (#945)
+  ok   sensor.plan_space_heating clusters under the 'Plan ' prefix (#945)
+  ok   button.learning_finalize_debug clusters under the 'Learning ' prefix (#945)
+  ok   button.learning_reset_comfort_weight clusters under the 'Learning ' prefix (#945)
+  ok   button.learning_reset_heat_loss clusters under the 'Learning ' prefix (#945)
+  ok   button.learning_run_system_identification clusters under the 'Learning ' prefix (#945)
+  ok   switch.dhw_boost clusters under the 'DHW ' prefix (#945)
+  ok   the da button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the de button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the fi button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the nb button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the sv button names 'Learning ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Cost ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Learning ' leads keep a lead token too (#1334)
+  ok   the da sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the de sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the fi sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the nb sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the sv sensor names 'Plan ' leads keep a lead token too (#1334)
+  ok   the da dhw_* family's names keep a lead token (#1334)
+  ok   the de dhw_* family's names keep a lead token (#1334)
+  ok   the fi dhw_* family's names keep a lead token (#1334)
+  ok   the nb dhw_* family's names keep a lead token (#1334)
+  ok   the sv dhw_* family's names keep a lead token (#1334)
+  ok   the da learning_* family's names keep a lead token (#1334)
+  ok   the de learning_* family's names keep a lead token (#1334)
+  ok   the fi learning_* family's names keep a lead token (#1334)
+  ok   the nb learning_* family's names keep a lead token (#1334)
+  ok   the sv learning_* family's names keep a lead token (#1334)
+  ok   the da ecl110_* family's names keep a lead token (#1334)
+  ok   the de ecl110_* family's names keep a lead token (#1334)
+  ok   the fi ecl110_* family's names keep a lead token (#1334)
+  ok   the nb ecl110_* family's names keep a lead token (#1334)
+  ok   the sv ecl110_* family's names keep a lead token (#1334)
+  ok   the da solar_* family's names keep a lead token (#1334)
+  ok   the de solar_* family's names keep a lead token (#1334)
+  ok   the fi solar_* family's names keep a lead token (#1334)
+  ok   the nb solar_* family's names keep a lead token (#1334)
+  ok   the sv solar_* family's names keep a lead token (#1334)
+  ok   icons.json parses as JSON
+  ok   and the lane's docstring is the selection-cost note, naming this block as the source of its numbers and carrying none of them (#1218, FG-1)
+SKIP line 26274 AttributeError: module 'typing_ruler' has no attribute 'lock_pins'
+  ok   sensor.HeatPumpOptimizerSensorBase still exists and builds on the shared base
+  ok   binary_sensor._OptimizerBinarySensorBase still exists and builds on the shared base
+  ok   button._OptimizerButtonBase still exists and builds on the shared base
+  ok   climate.HeatPumpOptimizerClimate still exists and builds on the shared base
+  ok   switch.OptimizerEnableSwitch still exists and builds on the shared base
+  ok   datetime.AwayReturnDateTime still exists and builds on the shared base
+  ok   optimization_mode declares the enum device class
+  ok   optimization_mode declares exactly its measured states as options
+  ok   optimization_mode carries no unit of measurement
+  ok   optimization_mode carries no state class
+  ok   heat_pump_action declares the enum device class
+  ok   heat_pump_action declares exactly its measured states as options
+  ok   heat_pump_action carries no unit of measurement
+  ok   heat_pump_action carries no state class
+  ok   plan_narrative declares the enum device class
+  ok   plan_narrative declares exactly its measured states as options
+  ok   plan_narrative carries no unit of measurement
+  ok   plan_narrative carries no state class
+  ok   predictive_optimization_insight declares the enum device class
+  ok   predictive_optimization_insight declares exactly its measured states as options
+  ok   predictive_optimization_insight carries no unit of measurement
+  ok   predictive_optimization_insight carries no state class
+  FAIL every declared state survives Home Assistant's own enum validation  [predictive_optimization_insight=no_forecast: Sensor PredictiveInsightSensor provides state value 'no forecast', which is not in the list of options provided]
+  ok   and an undeclared state raises, so the check above can fail
+  ok   a None native_value is unknown, not an enum violation
+  ok   the mode options are OPERATION_MODES with no reserved 'unknown' fallback
+  ok   the action options cover every mode its producers actually write
+  ok   and declares nothing beyond what its producers emit
+  ok   every optimizer REASON_ constant has a narrative template
+  ok   the hot-water witness: the dearest step is dhw_preheat, a later in-window step is dhw_window
+  ok   the hot-water claim detector reads every replaced sentence as a claim
+  ok   no dhw_preheat sentence claims a price and no dhw_window sentence claims the present, in any language
+  ok   no card dhw_preheat label claims a price and no dhw_window label claims the present, in any language
+  ok   the claim detector reads every replaced card label as a claim
+  ok   a first-step charge under way is kept on a tank above its start temperature, and dropped when none is under way
+  ok   no hysteresis help says a first-step charge only may be running
+  ok   the may-be-running detector reads the three replaced sentences
+  ok   every rain-multiplier description states the full and the zero rain rate effective_heat_loss_coefficient applies, in proportion between
+  ok   the rain-rate check refuses a text that names other rates
+  ok   the no-prices message's step count is the run's own minimum: one step short answers no_prices, that many does not
+  ok   every enum option is a legal Home Assistant translation key
+  ok   every enum option has an English and a translated state name in every language
+  ok   OptimizationStatusSensor stays bare: it embeds SciPy and exception text
+
+-- R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks
+  ok   HybridSourceSensor and DutyStepSensor pass enum, slug, all-language translation, and ValueError checks (dr-4)
+  ok   hybrid_source.REASON_UNKNOWN stays 'unknown' while sensor_value maps it to 'availability_unknown'
+  ok   no entity.*.*.state key is 'unknown' or 'unavailable' in any catalogue or icons.json; freeze_reason.unknown kept (#4740, dr-7)
+  ok   every sensor (max-config) with °C/°F/K unit declares TEMPERATURE or TEMPERATURE_DELTA (#4740, #4471)
+  ok   every stateful binary_sensor declares a state icon map in icons.json (#4740, #4474)
+  ok   learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)
+  ok   no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)
+
+7 of 321 SLICE CHECKS FAILED
+target exceptions 0
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 52 °C charge limit, so the tank is taken above that limit every 7 days
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+Could not persist boost state: 'FakeCoordinator' object has no attribute 'entry'
+Traceback (most recent call last):
+  File "/root/m3/custom_components/heatpump_optimizer/store.py", line 973, in save_held
+    await save()
+          ~~~~^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 766, in <lambda>
+    coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+                                  ~~~~~~^^^^^^^
+  File "/root/m3/custom_components/heatpump_optimizer/boost.py", line 718, in _store
+    f"{DOMAIN}_{coord.entry.entry_id}_boost",
+                ^^^^^^^^^^^
+AttributeError: 'FakeCoordinator' object has no attribute 'entry'

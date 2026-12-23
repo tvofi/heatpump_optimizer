@@ -1,0 +1,30 @@
+D10 entity-device-class (gold), every entity at the maximal feature configuration.
+
+Metric: (a) temp_unit_without_temp_class = sensors whose delivered native unit is a
+temperature unit (degC, degF, K) and whose device_class (public read) is neither
+temperature nor temperature_delta; (b) closed_set_undeclared_states = states the
+PredictiveInsightSensor's native_value delivers, driven over every branch of its own
+code, that are not in a declared ENUM options list (key: the delivered state string vs
+the entity's public device_class/options); (c) unit_mapped_no_class = sensors with a unit
+that maps to an HA device class (currency->monetary, kWh->energy/energy_storage, kW/W->power,
+Hz->frequency, L->volume*, W/m2->irradiance, temp) but device_class None (informational).
+Command: cd <repo> && PYTHONPATH=tests/hastub python3 /tmp/claude-0/out/harnesses/g3_entity-device-class.py [--perturb]
+Expected at baseline: entities=91, temp_unit_without_temp_class=1, closed_set_undeclared_states=5,
+  closed_set_untranslated_state_entries=35, unit_mapped_no_class=9 (+-0, counts).
+--perturb: RoomSpreadSensor._attr_device_class=sensor._TEMPERATURE_DELTA and PredictiveInsightSensor
+  ENUM with its five options -> (a) 0, (b) 0.
+Instrumented: heatpump_optimizer.sensor:async_setup_entry, RoomSpreadSensor, PredictiveInsightSensor.native_value
+Machine: shared audit box (counts only, contention-immune).
+baseline=20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674
+RESULT entities=91
+  temp-unit sensors without a temperature class: ['room_temperature_spread']
+  unit-mapped sensors without a class: ['plan_predicted_savings[SEK->monetary?]', 'plan_monthly_savings[SEK->monetary?]', 'cost_predicted[SEK->monetary?]', 'cost_baseline[SEK->monetary?]', 'dhw_heating_cost[SEK->monetary?]', 'solar_surplus_forecast[kWh->energy?]', 'dhw_heavy_day_demand[kWh->energy?]', 'sensor_gap_advisor[SEK->monetary?]', 'room_temperature_spread[K->temperature_delta?]']
+RESULT temp_unit_without_temp_class=1
+RESULT unit_mapped_no_class=9
+  predictive_optimization_insight delivered states: ['no forecast', 'normal', 'pre_heating', 'solar_anticipation', 'unknown'] device_class: None
+RESULT closed_set_delivered_states=5
+RESULT closed_set_undeclared_states=5
+RESULT closed_set_untranslated_state_entries=35
+  non-enum sensors publishing a string state (open-text or counts, not enumerable): ['optimization_status', 'optimization_schedule', 'dhw_heating_schedule', 'predictive_optimization_insight', 'plan_space_heating', 'plan_dhw_heating']
+RESULT thread_factor=1.000
+RESULT load1=0.69

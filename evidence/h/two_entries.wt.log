@@ -1,0 +1,6 @@
+SAMPLE A ('sensor.heat_pump_optimizer_optimization_mode', 'Heat Pump House Optimization Mode', 'Heat Pump House') | B ('sensor.heat_pump_optimizer_optimization_mode', 'Heat Pump Garage Optimization Mode', 'Heat Pump Garage')
+RESULT entities_per_entry=84,84 count
+RESULT friendly_name_collisions=0 count
+RESULT device_name_ignores_conf_name=0 count
+RESULT requested_entity_id_collisions=84 count
+RESULT load1=0.95

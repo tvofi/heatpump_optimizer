@@ -1,0 +1,13 @@
+action-fallback [entities] SURVIVED rc=0 16s :: 
+mode-fallback [entities] SURVIVED rc=0 17s :: 
+null-inert-ent [entities] SURVIVED rc=0 17s :: 
+insight-none [entities] KILLED rc=1 15s :: FAIL a None native_value is unknown, not an enum violation
+spread-class [entities] KILLED rc=1 17s :: FAIL every sensor (max-config) with °C/°F/K unit declares TEMPERATURE or TEMPERATURE_DELTA (#4740, #4471)  [gaps=['RoomSpreadSensor'] null=['_BadSprea
+insight-old-token [entities] KILLED rc=1 18s :: FAIL every declared state survives Home Assistant's own enum validation  [predictive_optimization_insight=no_forecast: Sensor PredictiveInsightSensor 
+hybrid-map [entities] KILLED rc=1 14s :: FAIL TARGET line 50911 ValueError: Sensor HybridSourceSensor provides state value 'unknown', which is not in the list of options provided | FAIL TARGET line 50914 NameError: name '_r12_hs_mapped' is not defined | FAIL hybrid_source.REASON_UNKNOWN stays 'unknown' while sensor_value maps it to 'availability_unknown'  [mapped='unknown']
+finalize-default-true [entities] KILLED rc=1 15s :: FAIL learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)  [gaps=[] null=['learning_
+finalize-default-false [entities] KILLED rc=1 15s :: FAIL learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)  [gaps=[] null=['learning_
+icon-frozen: BAD-ANCHOR count=2
+device-name [entities] KILLED rc=1 12s :: FAIL no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)  [dups=[] null=["planted:se
+device-name-no-default [entities] KILLED rc=1 12s :: FAIL no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)  [dups=[] null=["planted:se
+dup-name-sv [entities] KILLED rc=1 12s :: FAIL no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)  [dups=["sv.json:sensor.hyb

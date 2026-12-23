@@ -1,0 +1,11 @@
+version-files diff above (empty = untouched)
+claims hygiene: c2f41ca8ac4ee9382702b0d19c31ab8dfb575871 ok
+claims rc=0
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+structure rc=0
+RESULT checked=161 missing=0 unrecorded=0 undecidable=0
+Architecture score: dS +0.0000 NULL
+  shape_copies 29 -> 27  (gate only)
