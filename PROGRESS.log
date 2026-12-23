@@ -3,3 +3,4 @@
 1798062973 CKPT reproducing: base copy vs head copy vs part-1 copy snapshot 07907ebdecce
 1798062979 INBOX acked through 2
 1798063259 HB alive
+1798063409 DONE DONE 84c8c3bf4aebdaa667cdf263f461eb7d21d5e0a2 unchanged, nothing pushed to handoff (CMD 1, 2). On merge with main 6f51901711, --only census: base copy refused=2 (reproduced), head copy refused=0, part 1 befefe616a alone on main refused=0; other policy-docs checks and structure.py exit 0. Not finished: part 1's copy on the merged head, stopped.
