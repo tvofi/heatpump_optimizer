@@ -1000,7 +1000,7 @@ def self_test(mutants: bool = True) -> int:
         cc = cloud_counts([cproj], repo, session_id="c1")
         cc_json = json.dumps(cc, sort_keys=True)
         check("cloud_counts extracts only c1 (+ subagent) counts and omits transcript text, refusal lines, and workflow names",
-              cc["schema"] == 1 and cc["seat_class"] == "cloud" and cc["session_key"] == "c1"
+              cc["schema"] == 1 and cc["seat_class"] == "cloud" and cc["session_key"] == token_ledger.session_key("c1")
               and cc["sessions"] == 1 and cc["subagents"] == 1 and cc["t"] == T(17)
               and cc["loads"][".claude/rules/gate-scoping.md"] == 1
               and cc["loads"][".claude/rules/claim-files.md"] == 1
@@ -1034,6 +1034,8 @@ def self_test(mutants: bool = True) -> int:
             {**cc, "refusal_instruments": {"not/an/instrument.sh": {"1": {"nothing": 1}}}},
             {**cc, "scope": {**cc["scope"], "usage": -1}},
             {**cc, "session_key": "../bad"},
+            {**cc, "session_key": "c1"},
+            {**cc, "session_key": "0b9ca47c-0618-54d3-819a-be9e09b9f8a9"},
         ]
         check("validate_cloud_yield accepts valid doc and refuses full invalid domain corpus",
               validate_cloud_yield(cc, files=files) == cc
@@ -1146,6 +1148,10 @@ MUTANTS = {
     "cloud_yield_sum_check_dropped": (
         '    if any(summed[k] != refs[k] for k in OUTCOMES):',
         '    if False:',
+        "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
+    "cloud_yield_raw_session_key": (
+        '    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):',
+        '    if not isinstance(sk, str):',
         "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
     "cloud_yield_bool_allowed": (
         '    return isinstance(val, int) and not isinstance(val, bool) and val >= 0',

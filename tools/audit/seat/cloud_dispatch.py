@@ -2223,6 +2223,8 @@ def self_test() -> int:
           "model, the dispatch name",
           all(token_ledger.parse_header(seat_text(t).splitlines()[0]) == {"group": "-", "role": r, "dimension": "-", "model": "m-1",
                                                                  "seat": f"{r}-t-1"} for r, t in prompts.items()))
+    def whole_prompt(role: str, **kw) -> str:
+        return render(role, head, **base, nonce="abc123", **kw)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
     check("every role's constant block instructs publishing usage and yield counts only at exit to cloud-telemetry (R12-EVAL-CLOUD-TRANSCRIPTS)",
           CLOUD_TELEMETRY_REF == token_ledger.CLOUD_TELEMETRY_REF == "cloud-telemetry"
           and all(sum(line == TELEMETRY_LINE for line in _role_block(r).splitlines()) == 1
@@ -2231,6 +2233,20 @@ def self_test() -> int:
                   and f"refs/heads/{CLOUD_TELEMETRY_REF}" in TELEMETRY_LINE
                   and "no transcript content" in TELEMETRY_LINE
                   for r in ROLES))
+    # The whole rendered prompt, not the role block: a later "push nothing else" forbids the line above it.
+    limit = re.compile(r"(?i)push(?:es)? nothing|\bonly to that ref\b|\bpush only\b|write to any branch")
+    def limits(t: str) -> list[str]:
+        return [c for c in re.split(r"[.;]\s+", t) if limit.search(c)]
+    variants = {**prompts,
+                "reviewer at the handoff": whole_prompt("reviewer", topic="t-1"),
+                "reviewer of a delta": whole_prompt("reviewer", pr="7", topic="t-1", reviewed_head="b" * 40),
+                "designer after a revise": whole_prompt("designer", topic="t-1", verdict=("c" * 40, "Design review: revise")),
+                }
+    wanted = {"probe": 1}
+    check("in every role's full rendered prompt, each sentence that limits pushes names the telemetry ref "
+          "(R12-EVAL-CLOUD-TRANSCRIPTS)",
+          all(len(limits(t)) == wanted.get(r, 2) and all(f"refs/heads/{CLOUD_TELEMETRY_REF}" in c for c in limits(t))
+              for r, t in variants.items()))
     # R11-PROMPT-CACHE: two seats of one role share the event's bytes up to and including the
     # marker line and differ only after it, whatever the seat inputs; a role-constant edit
     # moves that prefix for every seat of its role and for no other role (the null control).
@@ -2340,7 +2356,7 @@ def self_test() -> int:
     check("the fixer step-pushes fast-forward to handoff-wip/<topic>, never to handoff/, and the tail allows it",
           f"push each verified step, fast-forward only, to {wip} before any wait" in fx
           and "never step-push to\nhandoff/t-1" not in fx and "never step-push to handoff/t-1" in fx
-          and f"except your return refs and {wip} and {wip}-body." in fx)
+          and f"except your return refs and {wip} and {wip}-body and refs/heads/{CLOUD_TELEMETRY_REF}." in fx)
     check("the fixer deletes the step ref only after body_push.sh succeeds",
           0 <= fx.find("body_push.sh t-1") < fx.find(f"`git push origin :{wip}`"))
     check("the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict or a DIRTY head (fixer.md step 6)",

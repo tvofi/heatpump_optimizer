@@ -839,6 +839,11 @@ def _self_test_keeps(results: list) -> None:
     _check("null: the same design/ ref of a done group is still deleted",
            classify("design/R10-DONE", orphan, {}, reachable, frozenset(), og)
            == RESIDUE_NONE, results)
+    _check("cloud-telemetry is kept with no pull request, merged or not: the seats' published counts live there alone",
+           [classify("cloud-telemetry", s, {}, reachable, ages={s: 7 * 86400.0}) for s in (merged, "f" * 40)]
+           == [KEEP, KEEP], results)
+    _check("null control: a name that only resembles cloud-telemetry is not kept by that rule",
+           KEEP not in [classify(n, merged, {}, reachable) for n in ("cloud-telemetry-2", "x/cloud-telemetry")], results)
     _check("toolchain/stable, always a commit of main, is kept: the merged-ref rule would delete the tools ref",
            classify("toolchain/stable", merged, {}, reachable, ages={merged: 7 * 3600.0}) == KEEP, results)
     _check("null: a merged ref that only resembles the prefix is still deleted",
