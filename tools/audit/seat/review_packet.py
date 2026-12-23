@@ -2031,20 +2031,45 @@ def _self_test() -> int:
 
     # R12-OWNER-CLASS-RATCHET-PACKET: diff-scoped class_ratchet in handoff/gather/build
     # and advisory shadow-pilot top-8 open-production-class digest (<= 1,200 UTF-8 bytes).
-    real_bc = json.loads((ROOT / BUGCLASSES_CONFIG).read_text())
+    # A FIXED class list: the live register's order moves whenever a class is barriered or counted.
+    def sample_class(total: int, mx: int, mech: str = "a sample mechanism", **over) -> dict:
+        return {"kind": "production", "status": "open", "total": total, "max_per_round": mx, "mechanism": mech, **over}
+
+    sample_bc = {
+        "_comment": "not a class",
+        "N-low": sample_class(1, 1),
+        "N-tie-b": sample_class(5, 2),
+        "N-tie-a": sample_class(5, 2),
+        "N-tie-max": sample_class(5, 4),
+        "N-seam": sample_class(2, 1, "a hold pump_arbiter.py never releases"),
+        "N-barriered": sample_class(99, 9, "in pump_arbiter.py", status="barriered"),
+        "N-process": sample_class(98, 9, "in pump_arbiter.py", kind="process"),
+        "P-second": sample_class(8, 3),
+        "P-first": sample_class(9, 3),
+        "P-c": sample_class(4, 2),
+        "P-d": sample_class(3, 2),
+        "P-e": sample_class(2, 2),
+    }
+    by_count = ["P-first", "P-second", "N-tie-max", "N-tie-a", "N-tie-b", "P-c", "P-d", "P-e"]
+
+    def digest_ids(digest: str) -> list[str]:
+        return [ln.split()[1] for ln in digest.splitlines() if ln.startswith("- ")]
+
     check("open_class_digest null: non-custom_components diff emits nothing",
-          open_class_digest({"tools/pr/ci_predict.py", "docs/x.md"}, real_bc) == "")
-    d_hit = open_class_digest({"custom_components/heatpump_optimizer/pump_arbiter.py"}, real_bc)
-    d_miss = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, real_bc)
+          open_class_digest({"tools/pr/ci_predict.py", "docs/x.md"}, sample_bc) == "")
+    d_hit = open_class_digest({"custom_components/heatpump_optimizer/pump_arbiter.py"}, sample_bc)
+    d_miss = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, sample_bc)
     check("open_class_digest: custom_components diff emits advisory shadow-pilot <=1200B, top 8, seam hit first",
           "advisory shadow-pilot" in d_hit and len(d_hit.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
-          and len([ln for ln in d_hit.splitlines() if ln.startswith("- ")]) == 8
-          and d_hit.splitlines()[2].startswith("- N-unreleased-hold*")
-          and d_hit == open_class_digest(["custom_components/heatpump_optimizer/pump_arbiter.py"], real_bc))
+          and digest_ids(d_hit) == ["N-seam*", *by_count[:7]]
+          and d_hit == open_class_digest(["custom_components/heatpump_optimizer/pump_arbiter.py"], sample_bc))
     check("open_class_digest: unmatched custom_components module falls back to top-8 by total/max/id",
           "advisory shadow-pilot" in d_miss and len(d_miss.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
-          and len([ln for ln in d_miss.splitlines() if ln.startswith("- ")]) == 8
-          and d_miss.splitlines()[2].startswith("- P8 "))
+          and digest_ids(d_miss) == by_count)
+    swapped_bc = {**sample_bc, "P-first": sample_bc["P-second"], "P-second": sample_bc["P-first"]}
+    d_swapped = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, swapped_bc)
+    check("open_class_digest control: the same classes in a wrong order are refused",
+          digest_ids(d_swapped) != by_count and sorted(digest_ids(d_swapped)) == sorted(by_count))
     huge_bc = {
         f"N-big-{i}": {"kind": "production", "status": "open", "total": 20 - i, "max_per_round": 5,
                        "mechanism": "\u00e9" * 400 + " " + "x" * 200}
@@ -2144,7 +2169,7 @@ def _self_test() -> int:
             shutil.copy2(ROOT / rel, dst)
         (t / "dev/audit/config").mkdir(parents=True)
         (t / "dev/audit/config/class_ratchet.json").write_text(json.dumps(cr_fixture))
-        (t / BUGCLASSES_CONFIG).write_text(json.dumps(real_bc))
+        (t / BUGCLASSES_CONFIG).write_text(json.dumps(sample_bc))
         (t / "docs").mkdir()
         (t / "docs/note.md").write_text("base\n")
         coord = t / pkg_rel / "coordinator.py"
@@ -2179,8 +2204,8 @@ def _self_test() -> int:
 
         rg("checkout", "-q", "-B", "pos", "main")
         coord.write_text(planted_coord)
-        pos_bc = {**real_bc, "N-fixture-only": {"kind": "production", "status": "open", "total": 99,
-                                                 "max_per_round": 99, "mechanism": "only on pos head"}}
+        pos_bc = {**sample_bc, "N-fixture-only": {"kind": "production", "status": "open", "total": 99,
+                                                   "max_per_round": 99, "mechanism": "only on pos head"}}
         (t / BUGCLASSES_CONFIG).write_text(json.dumps(pos_bc))
         rg("commit", "-qam", "plant-seam")
         pos_head = rg("rev-parse", "HEAD")
