@@ -1,0 +1,11 @@
+RESULT cell=shoulder tagged_kwh=9.663 covered_kwh=9.663 overstated_kwh=0.000
+RESULT cell=shoulder_two_zone tagged_kwh=9.740 covered_kwh=9.734 overstated_kwh=0.006
+RESULT cell=summer_dhw_only tagged_kwh=0.000 covered_kwh=0.000 overstated_kwh=0.000
+RESULT cell=cool_rainy_summer tagged_kwh=1.921 covered_kwh=1.741 overstated_kwh=0.180
+RESULT cell=winter_single_no_dhw tagged_kwh=0.000 covered_kwh=0.000 overstated_kwh=0.000
+RESULT cell=flat_prices tagged_kwh=0.000 covered_kwh=0.000 overstated_kwh=0.000
+RESULT cells=6 cells_with_tags=3
+RESULT total tagged_kwh=21.324 covered_kwh=21.138 tagged_over_covered=1.009 uncovered_share=0.009
+RESULT leave_one_out uncovered_share_min=0.000 (without cool_rainy_summer) uncovered_share_max=0.016 (without shoulder)
+RESULT quarter_surplus tagged_kwh=6.722 covered_kwh=5.327 uncovered_share=0.208
+RESULT null_control_no_pv tagged_kwh=0.000

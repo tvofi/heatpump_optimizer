@@ -1,0 +1,1673 @@
+{
+ "dimension": "D6",
+ "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+ "exposure": "docs/ and README (D6's own text). Round 11's D6 coverage rows (enumerator, not_reached) were read, and its checkers were run for leads; some of their output replays round 11 rows and was not used. No round-12 finder output was read.",
+ "coverage": [
+  {
+   "step": "D6.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 $(cat dev/audit/rounds/round12/D6/catchup-m2/cells.txt)",
+   "universe": 41154,
+   "examined": 6199,
+   "not_reached": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (3617 units)",
+    "custom_components/heatpump_optimizer/translations/da.json (3204 units)",
+    "custom_components/heatpump_optimizer/translations/sv.json (3203 units)",
+    "custom_components/heatpump_optimizer/translations/fi.json (3203 units)",
+    "custom_components/heatpump_optimizer/translations/de.json (3201 units)",
+    "custom_components/heatpump_optimizer/translations/nb.json (3185 units)",
+    "dev/programme/plan-2026-09-open-issues.md (2623 units)",
+    "custom_components/heatpump_optimizer/strings.json (2077 units)",
+    "custom_components/heatpump_optimizer/translations/en.json (2077 units)",
+    "tools/audit/seat/instruments/*.md (724 units)",
+    "custom_components/heatpump_optimizer/topology.py (720 units)",
+    "docs/configuration.md (691 units)",
+    "RELEASE_NOTES.md (690 units)",
+    "dev/programme/HANDOVER.md (540 units)",
+    "README.md (393 units)",
+    "docs/how-it-works.md (359 units)",
+    "docs/dashboard-card.md (302 units)",
+    "tools/audit/archscore/ABOUT.md (230 units)",
+    "dev/programme/RULINGS.md (219 units)",
+    "custom_components/heatpump_optimizer/coordinator.py (184 units)",
+    "docs/index.html (183 units)",
+    "custom_components/heatpump_optimizer/services.yaml (140 units)",
+    "tools/audit/seat/INSTRUMENTS.md (138 units)",
+    "docs/setup.md (133 units)",
+    "dev/governance/roles/orchestrator.md (118 units)",
+    "tests/README.md (115 units)",
+    "tools/audit/seat/sweep_template.md (114 units)",
+    "CLAUDE.md (92 units)",
+    "dev/README.md (87 units)",
+    "dev/governance/roles/fixer.md (86 units)",
+    "dev/governance/roles/fix-review.md (74 units)",
+    "dev/audit/README.md (72 units)",
+    "custom_components/heatpump_optimizer/sysid.py (70 units)",
+    "dev/governance/rules/defect-root-cause.md (68 units)",
+    "docs/architecture.md (64 units)",
+    "docs/heat-curve.md (63 units)",
+    "custom_components/heatpump_optimizer/store.py (61 units)",
+    ".claude/skills/steward/SKILL.md (60 units)",
+    "custom_components/heatpump_optimizer/config_flow.py (55 units)",
+    "DISCLAIMER.md (53 units)",
+    "dev/governance/roles/COMMON.md (50 units)",
+    "custom_components/heatpump_optimizer/services.py (47 units)",
+    "dev/governance/dimensions/D16.md (45 units)",
+    "blueprints/automation/notify_wood_cheaper_window.yaml (43 units)",
+    "dev/governance/rules/ratchet-budgets.md (43 units)",
+    "dev/governance/roles/root-cause.md (41 units)",
+    "docs/CONTRIBUTING.md (41 units)",
+    "dev/governance/dimensions/D11.md (38 units)",
+    "blueprints/automation/notifications.yaml (37 units)",
+    "dev/governance/rules/finding-propagation.md (36 units)",
+    "dev/governance/dimensions/D13.md (36 units)",
+    "dev/governance/rules/ci-autofix.md (35 units)",
+    "dev/governance/rules/brief-citations.md (34 units)",
+    "dev/governance/roles/architect-planner.md (33 units)",
+    "docs/automations.md (32 units)",
+    "custom_components/heatpump_optimizer/entry_config.py (31 units)",
+    "dev/governance/dimensions/D0.md (31 units)",
+    "dev/governance/dimensions/criteria/D4-criteria.md (31 units)",
+    "dev/governance/dimensions/DX0.md (29 units)",
+    "dev/governance/dimensions/criteria/D9-criteria.md (27 units)",
+    "dev/governance/dimensions/D12.md (25 units)",
+    "dev/governance/roles/designer.md (24 units)",
+    "custom_components/heatpump_optimizer/heat_curve.py (23 units)",
+    "dev/governance/dimensions/D5.md (23 units)",
+    "dev/governance/dimensions/D9.md (23 units)",
+    "dev/governance/roles/design-review.md (23 units)",
+    "blueprints/automation/economy_mode_on_price_peak.yaml (22 units)",
+    ".github/PULL_REQUEST_TEMPLATE.md (22 units)",
+    "dev/governance/rules/writing-for-agents.md (22 units)",
+    "dev/governance/rules/claim-files.md (21 units)",
+    "dev/governance/dimensions/criteria/D5-criteria.md (21 units)",
+    "dev/governance/roles/judge.md (21 units)",
+    ".claude/workflows/web-fragments.md (20 units)",
+    "dev/governance/roles/standing.md (20 units)",
+    "dev/governance/rules/delivery-status-tracking.md (19 units)",
+    "dev/governance/dimensions/D15.md (19 units)",
+    "custom_components/heatpump_optimizer/optimizer.py (18 units)",
+    "dev/governance/dimensions/D4.md (18 units)",
+    "dev/governance/roles/verifier.md (18 units)",
+    "custom_components/heatpump_optimizer/manifest.json (17 units)",
+    "dev/governance/rules/gate-scoping.md (17 units)",
+    "dev/governance/dimensions/D1.md (17 units)",
+    "dev/governance/dimensions/D7.md (17 units)",
+    "dev/governance/dimensions/D8.md (17 units)",
+    "ROADMAP.md (16 units)",
+    "docs/img/card/pages.json (16 units)",
+    "dev/governance/dimensions/D2.md (16 units)",
+    "dev/governance/dimensions/D3.md (16 units)",
+    "dev/governance/roles/standing-dispatch.md (16 units)",
+    "custom_components/heatpump_optimizer/replay_doc.py (15 units)",
+    "blueprints/automation/charge_ev_from_grid_headroom.yaml (14 units)",
+    "dev/governance/dimensions/D17.md (14 units)",
+    "dev/governance/roles/standing-merge.md (14 units)",
+    "custom_components/heatpump_optimizer/inputs.py (13 units)",
+    "dev/governance/dimensions/criteria/D10-criteria.md (13 units)",
+    "dev/governance/roles/proposal-triage.md (13 units)",
+    "docs/img/readme/mermaid_figures.json (12 units)",
+    "custom_components/heatpump_optimizer/debugger.py (12 units)",
+    "custom_components/heatpump_optimizer/manual_plan.py (12 units)",
+    "custom_components/heatpump_optimizer/off_restore.py (12 units)",
+    "dev/governance/dimensions/D14.md (11 units)",
+    "dev/governance/dimensions/D6.md (11 units)",
+    "dev/governance/roles/evaluator.md (11 units)",
+    "blueprints/automation/notify_on_manual_plan.yaml (10 units)",
+    "dev/governance/dimensions/D10.md (10 units)",
+    "SECURITY.md (9 units)",
+    "custom_components/heatpump_optimizer/external_heat.py (9 units)",
+    "custom_components/heatpump_optimizer/assistant_flow.py (7 units)",
+    "custom_components/heatpump_optimizer/button.py (7 units)",
+    "custom_components/heatpump_optimizer/dhw_schedule.py (7 units)",
+    "custom_components/heatpump_optimizer/open_meteo.py (7 units)",
+    "custom_components/heatpump_optimizer/pump_arbiter.py (7 units)",
+    "custom_components/heatpump_optimizer/__init__.py (6 units)",
+    "custom_components/heatpump_optimizer/disinfection.py (6 units)",
+    "custom_components/heatpump_optimizer/issues.py (5 units)",
+    "docs/ecl110.md (4 units)",
+    "custom_components/heatpump_optimizer/narrative.py (4 units)",
+    "custom_components/heatpump_optimizer/pump_signals.py (4 units)",
+    "AGENTS.md (3 units)",
+    "custom_components/heatpump_optimizer/drift.py (3 units)",
+    "custom_components/heatpump_optimizer/fabric_learning.py (3 units)",
+    "custom_components/heatpump_optimizer/fault_log.py (3 units)",
+    "custom_components/heatpump_optimizer/mixing_valve.py (3 units)",
+    "custom_components/heatpump_optimizer/quiet_windows.py (3 units)",
+    "custom_components/heatpump_optimizer/setup_slots.py (3 units)",
+    "custom_components/heatpump_optimizer/supply_hold.py (3 units)",
+    "custom_components/heatpump_optimizer/tariff.py (3 units)",
+    "custom_components/heatpump_optimizer/wood_fuel.py (3 units)",
+    "custom_components/heatpump_optimizer/accuracy.py (2 units)",
+    "custom_components/heatpump_optimizer/away.py (2 units)",
+    "custom_components/heatpump_optimizer/climate.py (2 units)",
+    "custom_components/heatpump_optimizer/curve_learning.py (2 units)",
+    "custom_components/heatpump_optimizer/dhw_planner.py (2 units)",
+    "custom_components/heatpump_optimizer/diagnostics.py (2 units)",
+    "custom_components/heatpump_optimizer/duty_switch.py (2 units)",
+    "custom_components/heatpump_optimizer/fault_hold.py (2 units)",
+    "custom_components/heatpump_optimizer/notifier.py (2 units)",
+    "dev/governance/roles/standing-roster.md (2 units)",
+    "custom_components/heatpump_optimizer/room_record.py (2 units)",
+    "custom_components/heatpump_optimizer/snapshots.py (2 units)",
+    "docs/img/card/setup-dark.png (1 units)",
+    "docs/img/card/setup-light.png (1 units)",
+    "docs/img/setup/03-menu.png (1 units)",
+    "docs/img/setup/render_first_screen.mjs (1 units)",
+    "tools/pr/README.md (1 units)",
+    "custom_components/heatpump_optimizer/circulation.py (1 units)",
+    "custom_components/heatpump_optimizer/const.py (1 units)",
+    "custom_components/heatpump_optimizer/dhw_approach.py (1 units)",
+    "custom_components/heatpump_optimizer/dhw_charges.py (1 units)",
+    "custom_components/heatpump_optimizer/draw_range.py (1 units)",
+    "custom_components/heatpump_optimizer/entity.py (1 units)",
+    "custom_components/heatpump_optimizer/flow_lift.py (1 units)",
+    "custom_components/heatpump_optimizer/flow_meter.py (1 units)",
+    "custom_components/heatpump_optimizer/heat_price.py (1 units)",
+    "custom_components/heatpump_optimizer/log_latch.py (1 units)",
+    "custom_components/heatpump_optimizer/payload.py (1 units)",
+    "custom_components/heatpump_optimizer/plan_slots.py (1 units)",
+    "custom_components/heatpump_optimizer/plan_step.py (1 units)",
+    "custom_components/heatpump_optimizer/price_tiles.py (1 units)",
+    "custom_components/heatpump_optimizer/process_plant.py (1 units)",
+    "dev/governance/roles/standing-tick.md (1 units)",
+    "custom_components/heatpump_optimizer/repairs.py (1 units)",
+    "custom_components/heatpump_optimizer/room_history.py (1 units)",
+    "custom_components/heatpump_optimizer/scenario_offer.py (1 units)",
+    "custom_components/heatpump_optimizer/slab_seed.py (1 units)",
+    "custom_components/heatpump_optimizer/thermal_model.py (1 units)",
+    "custom_components/heatpump_optimizer/valve_store.py (1 units)"
+   ],
+   "redispatched": [],
+   "evidence": "rows.tsv: 6199 in-scope units bound to an executed check by run.py; 239 rowed false before adjudication. Depth varies: many label, menu, path and cross-reference checks prove that the named thing exists or matches, not every fact of the sentence. cells.txt is the round-12 cut recomputed at this SHA with finder-cut/cut.py. Not counted as examined: number and identifier parity of translated leaves with English (lang_facts.py), which does not establish their truth."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D6.M2",
+   "what": "34955 of 41154 units have no executed check, listed per file in not_reached: mostly translated prose, the card's and topology.py's non-English text, the 2026-09 plan, HANDOVER history and release history."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D6-s1-81",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Documented one-per-line time-of-use fee rules are refused",
+   "severity": "medium",
+   "claim": "The docs, the field hint and the error text all say one rule per line, but a rule that starts with a time on the line after a rate is merged with it and refused.",
+   "mechanism": "parse_rules turns newlines and ';' into commas and then reads a comma between two digits as a decimal comma, so '= 0.25\\n22:00' is never split. The options page answers invalid_grid_fee_rules; GridFeeSchedule.from_config would price such a stored text at zero. Workaround: ', ' between rules, or start the next line with a month or weekday.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only fee_rules_refused",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 4.0,
+    "unit": "rule_texts",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "grid_fee:parse_rules",
+   "perturbation": {
+    "change": "--perturb: parse_rules splits on newline and ';' before the decimal-comma rule",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "fee_rules_refused: rule_texts",
+   "phenomenon_property": "Every separator the text offers splits two valid rules, whatever character each begins or ends with",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/configuration.md)",
+   "proposed_fix_scope": "Split on newline and ';' first, then on commas not between digits",
+   "files": [
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/grid_fee.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only fee_rules_refused",
+    "value": "the same rules joined by ', ' or '; ': 0 refused",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-82",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Heat-curve lag model advances half as fast as documented at the default interval",
+   "severity": "medium",
+   "claim": "heat-curve.md says the effective displace moves interval / time constant each interval; at the default 30 min interval it moves half of that, at 60 min a quarter.",
+   "mechanism": "update_ecl110_displace_state gets the 0.25 h plan step once per optimization cycle, with no elapsed time; an extra refresh advances it again. Readers are the Effective Displace sensor and attributes, not the solver.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only lag_fraction_error",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 0.5,
+    "unit": "delivered/documented_at_30min",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:_update_current_state",
+   "perturbation": {
+    "change": "--perturb: pass the optimization interval in hours",
+    "expected_direction": "up",
+    "observed_value": 1.0
+   },
+   "metric_definition": "lag_fraction_error: delivered/documented_at_30min",
+   "phenomenon_property": "A state advanced once per cycle uses the elapsed time of that cycle",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/heat-curve.md)",
+   "proposed_fix_scope": "Advance by elapsed time; also correct heat-curve.md:162-164, which says the model prices the tracked state (the plan starts its own filter at 0)",
+   "files": [
+    "docs/heat-curve.md",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-step-grid",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only lag_fraction_error",
+    "value": "15 min interval: ratio 1.0",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-83",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "\"Every learner\" is rolled back, but five learned values keep the drifted value",
+   "severity": "medium",
+   "claim": "README, index.html, how-it-works, configuration.md and the service text say every learner is snapshotted and restored; five learned quantities survive a successful restore.",
+   "mechanism": "No payload for the duty_switch store (duty directions, hot-water approach) or room_source store (surface coefficient, decay hours); cop_baseline_measured is in the snapshot but not applied.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only learners_not_restored",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 5.0,
+    "unit": "learned_quantities",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:_learner_snapshot_payloads",
+   "perturbation": {
+    "change": "--perturb: add the missing payloads and apply cop_baseline_measured",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "learners_not_restored: learned_quantities",
+   "phenomenon_property": "Every persisted learned value is in the snapshot and applied on restore, or the text names the exception",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming README.md)",
+   "proposed_fix_scope": "Snapshot and restore the two stores, or state the exceptions wherever 'every learner' is claimed",
+   "files": [
+    "README.md",
+    "docs/index.html",
+    "docs/how-it-works.md",
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only learners_not_restored",
+    "value": "loss scale, solar aperture, curve bias and hot-water profile are restored",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-84",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Docs promise values are written back when Home Assistant stops; nothing is written",
+   "severity": "medium",
+   "claim": "configuration.md:1024 and heat-curve.md:216, 224 and 290 say a Home Assistant stop writes the found values back; no actuator is written.",
+   "mechanism": "Restoring lives in async_unload_entry. Home Assistant's own stop only calls ConfigEntry.async_shutdown, which does not unload; the integration's two stop listeners write nothing. The comment at __init__.py:422 makes the same assumption, and README.md:1310 says the opposite of these pages.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only ha_stop_writes_missing",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 9.0,
+    "unit": "moved_actuators_not_written_back_on_stop",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "__init__:async_unload_entry",
+   "perturbation": {
+    "change": "--perturb: run the unload restore on stop (in the harness's stop)",
+    "expected_direction": "down",
+    "observed_value": 1.0
+   },
+   "metric_definition": "ha_stop_writes_missing: moved_actuators_not_written_back_on_stop",
+   "phenomenon_property": "What the docs say happens at a Home Assistant stop is what a stop does",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/configuration.md)",
+   "proposed_fix_scope": "Owner decides: restore from a stop listener, or correct the three passages and the comment",
+   "files": [
+    "docs/configuration.md",
+    "docs/heat-curve.md",
+    "custom_components/heatpump_optimizer/__init__.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unreleased-hold",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only ha_stop_writes_missing",
+    "value": "entry unload and disable: written back",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-85",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "README says removal leaves the last command in force; removal hands the actuators back",
+   "severity": "low",
+   "claim": "README.md:409 says the pump keeps its last command and nothing but a heat-curve entity is restored on removal; ten actuators are changed back.",
+   "mechanism": "async_unload_entry runs every registered restorer: supply switch, pump mode, set-points, pumps, frequency, valve, disinfection switch, curve entity and MQTT displace.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only removal_handed_back",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 10.0,
+    "unit": "actuators_changed_back",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "off_restore:async_unload",
+   "perturbation": {
+    "change": "--perturb: off_restore.async_unload does nothing",
+    "expected_direction": "down",
+    "observed_value": 1.0
+   },
+   "metric_definition": "removal_handed_back: actuators_changed_back",
+   "phenomenon_property": "The removal section lists exactly what removal writes",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming README.md)",
+   "proposed_fix_scope": "Rewrite the README bullet from configuration.md's restore section",
+   "files": [
+    "README.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s1-86",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "how-it-works calls the main fuse a hard ceiling, but the plan exceeds it by default",
+   "severity": "medium",
+   "claim": "how-it-works.md:873 says entering amperes and phases becomes a hard per-step ceiling; with 16 A single phase (3.68 kW) the plan reaches 5.0 kW.",
+   "mechanism": "The cap also needs fuse_guard_enabled, off by default. That section never names the switch, and the amperes field's own text says 0 keeps the guard dormant.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only fuse_ceiling_without_guard",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 5.0,
+    "unit": "max_planned_total_kW",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "coordinator:_fuse_kw",
+   "perturbation": {
+    "change": "--perturb: fuse_guard_enabled on by default",
+    "expected_direction": "down",
+    "observed_value": 3.68
+   },
+   "metric_definition": "fuse_ceiling_without_guard: max_planned_total_kW",
+   "phenomenon_property": "A protection the docs state is active under exactly the settings they name",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/how-it-works.md)",
+   "proposed_fix_scope": "Name the switch and its default in how-it-works and on the amperes field",
+   "files": [
+    "docs/how-it-works.md",
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/strings.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only fuse_ceiling_without_guard",
+    "value": "guard on: 3.68 kW",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-87",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "how-it-works.md: seven mechanism sentences the code contradicts",
+   "severity": "low",
+   "claim": "Seven sentences of how-it-works.md state a rule the driven module does not follow (lines 49, 108, 744, 793, 934, 1166-1215, 1452).",
+   "mechanism": "Release is no quicker than activation (2 and 2); the 80 % draw floor drops to 60 % in the harness's draw window; later plan steps are written between solves; two-zone solves start from 7 profiles, not 5; an irradiance sensor does not reach the horizon when a forecast exists; price factors are renormalised after the clip (9.47 on a deliberately extreme day, 4.03 on an evening spike); four of nine sample kinds keep learning while a window is open.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only fire_confirmations cop_floor single_step_actuated start_profiles irradiance_sensor_horizon price_factor_guard open_window_freeze",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": "fire_confirmations=1.0; cop_floor=60; single_step_actuated=2; start_profiles=2; irradiance_sensor_horizon=100; price_factor_guard=9.47; open_window_freeze=4",
+    "unit": "release_over_activate_samples",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "external_heat; draw_range:DrawRange; pump_arbiter:supply_tick; optimizer:_dhw_space_starts; price_model; learning_freeze",
+   "perturbation": {
+    "change": "--perturb: one in-memory production change per row (harness header)",
+    "expected_direction": "down",
+    "observed_value": "fire_confirmations=0.5; cop_floor=80; single_step_actuated=1; start_profiles=0; irradiance_sensor_horizon=500; price_factor_guard=3.0; open_window_freeze=0"
+   },
+   "metric_definition": "fire_confirmations: release_over_activate_samples; cop_floor: percent_of_configured_minimum; single_step_actuated: steps_written_per_solve; start_profiles: configurations_not_five; irradiance_sensor_h",
+   "phenomenon_property": "Each mechanism sentence equals the driven module's behaviour",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/how-it-works.md)",
+   "proposed_fix_scope": "Correct each sentence; for the price clip decide whether the bound should hold after normalisation",
+   "files": [
+    "docs/how-it-works.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only fire_confirmations cop_floor single_step_actuated start_profiles irradiance_sensor_horizon price_factor_guard open_window_freeze",
+    "value": "15 min interval 1 step; no draw window 80 %; no forecast 500 W/m2",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-88",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Learner and probes assume a 30 min cycle although 10-120 min is allowed",
+   "severity": "medium",
+   "claim": "At a 120 min interval the house heat-loss learner takes no sample, the power sweep skips levels at 60 and 120 min, and the ceiling probe overruns its sized length.",
+   "mechanism": "House samples longer than 1.5 h are rejected; the sweep and probe count in fixed 30 min cycles but advance once per real cycle. how-it-works.md:1166, 1318 and 1344 state none of this, and neither does the interval setting.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only long_interval_learner sweep_levels ceiling_probe_length",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "long_interval_learner=1; sweep_levels=3; ceiling_probe_length=5",
+    "unit": "intervals_taking_no_house_samples",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "coordinator:_close_fabric_interval; sysid",
+   "perturbation": {
+    "change": "--perturb: sample limit raised to the interval; sweep and probe use the real cycle",
+    "expected_direction": "to_zero",
+    "observed_value": "long_interval_learner=0; sweep_levels=0; ceiling_probe_length=0"
+   },
+   "metric_definition": "long_interval_learner: intervals_taking_no_house_samples; sweep_levels: intervals_not_5_levels_of_30_min; ceiling_probe_length: cells_commanded_unlike_sized",
+   "phenomenon_property": "Everything advanced once per cycle works, or says it does not, over the whole allowed interval range",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/how-it-works.md)",
+   "proposed_fix_scope": "Use the configured interval, or bound or explain the setting",
+   "files": [
+    "docs/how-it-works.md",
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/sysid.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-step-grid",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only long_interval_learner sweep_levels ceiling_probe_length",
+    "value": "30 min: samples taken, five levels of 30 min",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-89",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "configuration.md: 54 rows state a step the field does not enforce, and more",
+   "severity": "low",
+   "claim": "54 settings rows state 'N steps' for box fields that accept any value; line 789 says the bare 35 C hold goes above the ceiling, but 30 is written under a 30 C ceiling.",
+   "mechanism": "Box selectors are built with step 'any' on purpose (#1679). The hold is capped whenever the weather curve has a value, which is every finite outdoor temperature. Also false, by run.py only: line 404 (five meters, not three), 1788 (restore_learned_snapshot writes settings back after a factory reset), 319 (the full rain multiplier needs 2 mm/h).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only box_step_rows hold_ceiling",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": "box_step_rows=54; hold_ceiling=30",
+    "unit": "doc_rows",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "config_flow:_number; pump_arbiter",
+   "perturbation": {
+    "change": "--perturb: _number keeps the step for boxes; hold not capped",
+    "expected_direction": "to_zero",
+    "observed_value": "box_step_rows=0; hold_ceiling=35"
+   },
+   "metric_definition": "box_step_rows: doc_rows; hold_ceiling: degC_written_under_30_ceiling",
+   "phenomenon_property": "A documented range or limit equals the rendered selector or the written value",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/configuration.md)",
+   "proposed_fix_scope": "Drop the step from box rows; correct the other lines",
+   "files": [
+    "docs/configuration.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only box_step_rows hold_ceiling",
+    "value": "21 slider rows match; ceiling 40 writes 35",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-90",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "heat-curve.md says off commands your minimum; off publishes 0",
+   "severity": "low",
+   "claim": "heat-curve.md:51 says off commands your minimum displace; the wire gets 0. Line 228 says MQTT is not written on off, against line 221 and the code.",
+   "mechanism": "The Off publish returns early and the restore writes 0; -20 appears only in the sensor.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only off_mode_displace",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 1.0,
+    "unit": "off_commands_not_minimum",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:_publish_ecl110_displace",
+   "perturbation": {
+    "change": "--perturb: Off publishes the minimum",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "off_mode_displace: off_commands_not_minimum",
+   "phenomenon_property": "The text states the value that reaches the controller",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/heat-curve.md)",
+   "proposed_fix_scope": "Correct lines 51 and 228",
+   "files": [
+    "docs/heat-curve.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only off_mode_displace",
+    "value": "boost publishes the maximum, comfort +4",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-91",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "README states two start-up sensor states the integration does not publish",
+   "severity": "low",
+   "claim": "README.md:646 says Heat Pump Action is idle before a plan and :660 says Schedule Steps is unknown until the first solve; they are 'unknown' and 0.",
+   "mechanism": "The setup refresh publishes a payload with no action and an empty schedule before the first solve.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only startup_states",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 2.0,
+    "unit": "states_unlike_readme",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "sensor:native_value",
+   "perturbation": {
+    "change": "--perturb: sensors return the documented states for that payload",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "startup_states: states_unlike_readme",
+   "phenomenon_property": "A documented start-up state equals the state published then",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming README.md)",
+   "proposed_fix_scope": "Swap the two descriptions",
+   "files": [
+    "README.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s1-92",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "setup.md says three finish answers; the menu has four",
+   "severity": "low",
+   "claim": "setup.md:125 says 'each of the three answers'; the live finish menu offers four, five with an AI Task entity.",
+   "mechanism": "The AI assistant entries were added; the same page later says so.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only finish_menu_answers",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 4.0,
+    "unit": "menu_options",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "config_flow:async_step_finish_setup",
+   "perturbation": {
+    "change": "--perturb: drop one menu entry",
+    "expected_direction": "down",
+    "observed_value": 3.0
+   },
+   "metric_definition": "finish_menu_answers: menu_options",
+   "phenomenon_property": "A stated count equals the live menu",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/setup.md)",
+   "proposed_fix_scope": "Say four, five with AI Task",
+   "files": [
+    "docs/setup.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s1-93",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Fallback text says the optimizer actuates nothing; boost and comfort still switch the pump",
+   "severity": "medium",
+   "claim": "dashboard-card.md:73 and the card's Fallback tooltip say nothing is actuated without a plan; in boost and comfort the supply switch is still turned on.",
+   "mechanism": "A fixed mode adopts its own plan when no solve has succeeded.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only supply_on_without_plan",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 2.0,
+    "unit": "actuator_writes",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:_async_update_data",
+   "perturbation": {
+    "change": "--perturb: disable the fixed-mode adoption",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "supply_on_without_plan: actuator_writes",
+   "phenomenon_property": "The Fallback status is shown only when nothing is written, or its text says which modes still write",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/dashboard-card.md)",
+   "proposed_fix_scope": "Scope the sentence to automatic mode",
+   "files": [
+    "docs/dashboard-card.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only supply_on_without_plan",
+    "value": "auto: 0 writes",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-94",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "Escape on a slot menu also closes the enlarged view",
+   "severity": "medium",
+   "claim": "dashboard-card.md:541-548 says Escape dismisses the menu and returns focus to the slot; after all three ways of opening it, Escape closes the whole view.",
+   "mechanism": "The handler stops propagation but does not prevent the default, so the native dialog cancels. Chromium only, outside Home Assistant.",
+   "evidence": {
+    "command": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "value": 3.0,
+    "unit": "count",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "www/heatpump-optimizer-card.js:onEscape",
+   "perturbation": {
+    "change": "--perturb: the handler also calls preventDefault (served text, in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "escape_closes_view: count",
+   "phenomenon_property": "Escape closes the innermost open layer only",
+   "seam_rule": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+   "proposed_fix_scope": "preventDefault in onEscape and return focus to the slot",
+   "files": [
+    "docs/dashboard-card.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "null_control": {
+    "command": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "value": "Escape with no menu open closes the view, as expected",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-95",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "The phone legend wraps to six rows in the enlarged view, not one scrolling row",
+   "severity": "low",
+   "claim": "dashboard-card.md:134 says the legend is a single sideways-scrolling row on a phone; at 375 px the dialog shows six rows.",
+   "mechanism": "The nowrap rule is scoped to ha-card, and the dialog is its sibling.",
+   "evidence": {
+    "command": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "value": 6.0,
+    "unit": "rows",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "www/heatpump-optimizer-card.js:styles",
+   "perturbation": {
+    "change": "--perturb: the rule applies to the dialog too (served text, in memory)",
+    "expected_direction": "down",
+    "observed_value": 1.0
+   },
+   "metric_definition": "legend_rows_375px: rows",
+   "phenomenon_property": "A style the docs describe applies where the element is mounted",
+   "seam_rule": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+   "proposed_fix_scope": "Scope the rule to the legend itself",
+   "files": [
+    "docs/dashboard-card.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "null_control": {
+    "command": "NODE_PATH=$(npm root -g) node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+    "value": "1100 px: 2 rows, no rule applies",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s1-96",
+   "scope": "D6-s1",
+   "step": "D6.M2",
+   "title": "dashboard-card.md: three descriptions wider or narrower than the card",
+   "severity": "low",
+   "claim": "The Configure button is said to name the page owning a box's inputs, but 26 of 46 slots live elsewhere; the click-to-assign hint is shown to non-admins, for whom it does nothing; one idle reason is missing.",
+   "mechanism": "One page per box, while its sensor slots spread over up to three pages. The silent-mode idle reason is published but not listed. Also, by run.py only: line 889 omits two problem words.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only configure_button_slots nonadmin_assign_hint idle_reasons_missing",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "configure_button_slots=26; nonadmin_assign_hint=1; idle_reasons_missing=1",
+    "unit": "box_slots_on_another_page",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "www/heatpump-optimizer-card.js:SETUP_CONFIGURE_PAGE; config_flow:_OPTION_FIELDS; quiet_windows:tighten_caps",
+   "perturbation": {
+    "change": "--perturb: slots moved to the named page; picker opens; reason not published",
+    "expected_direction": "to_zero",
+    "observed_value": "configure_button_slots=0; nonadmin_assign_hint=0; idle_reasons_missing=0"
+   },
+   "metric_definition": "configure_button_slots: box_slots_on_another_page; nonadmin_assign_hint: hints_that_do_nothing; idle_reasons_missing: reasons",
+   "phenomenon_property": "The text holds for every slot, user and reason the card can show",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/dashboard-card.md)",
+   "proposed_fix_scope": "Link each slot to its own page; hide the hint for non-admins; list the reason",
+   "files": [
+    "docs/dashboard-card.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only configure_button_slots nonadmin_assign_hint idle_reasons_missing",
+    "value": "an admin's picker opens; the five listed reasons are found",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s2-81",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Price-currency repair names the wrong label currency",
+   "severity": "medium",
+   "claim": "The notice says money fields are labelled in the configured currency; while it is raised, all of them are labelled in the feed's currency.",
+   "mechanism": "figure_currency puts the feed first, so the labels are already right when the notice says they are not. A user following it may convert figures that need no conversion.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only currency_label",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 10.0,
+    "unit": "money_labels_not_configured",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "currency:figure_currency",
+   "perturbation": {
+    "change": "--perturb: figure_currency returns the configured currency",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "currency_label: money_labels_not_configured",
+   "phenomenon_property": "A repair text states the label the options page renders in the state that raises it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Rewrite the sentence in all languages and the comment in _audit_price_units",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only currency_label",
+    "value": "feed currency equals configured: no notice",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s2-82",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Lower-floor repair sends the user to a page without the field",
+   "severity": "low",
+   "claim": "The notice says the lower floor sensor is under the zone options; both zone pages lack it, and Sensors and entities has it.",
+   "mechanism": "The field's row belongs to the entities step.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only lower_floor_page_missing",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 1.0,
+    "unit": "zone_page_named_by_text_lacks_field",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "config_flow:_OPTION_FIELDS",
+   "perturbation": {
+    "change": "--perturb: move the row to a zone page",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "lower_floor_page_missing: zone_page_named_by_text_lacks_field",
+   "phenomenon_property": "A text naming where a field is matches the page that renders it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Name Sensors and entities",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s2-83",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Factory reset text omits seven settings that are kept",
+   "severity": "low",
+   "claim": "The options text says every setting returns to default except a listed set; seven unlisted fields survive.",
+   "mechanism": "The three ECL110 topics, QoS and retain, solar_forecast_source and modbus_prefill_prefix are treated as wiring. configuration.md lists them correctly.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only factory_reset_survivors",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 7.0,
+    "unit": "fields",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "entry_config:factory_settings",
+   "perturbation": {
+    "change": "--perturb: remove them from the wiring list",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "factory_reset_survivors: fields",
+   "phenomenon_property": "The text's exception list equals what factory_settings keeps",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Name the MQTT settings, the solar source and the pre-fill prefix",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s2-84",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Resetting learned values keeps the learned room heat source values",
+   "severity": "medium",
+   "claim": "The text says everything learned about the house is forgotten; the learned heat-release coefficient and decay time survive the reset.",
+   "mechanism": "The room_source store is not in the list of stores a learned-values reset clears. The reload was emulated by building a new coordinator.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only room_source_survives_reset",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 2.0,
+    "unit": "learned_values_left",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "coordinator:_FACTORY_VOID",
+   "perturbation": {
+    "change": "--perturb: add room_source to _FACTORY_VOID",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "room_source_survives_reset: learned_values_left",
+   "phenomenon_property": "Every learned store is cleared by the reset or named as kept",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Clear the store with the others",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only room_source_survives_reset",
+    "value": "the loss scale is cleared",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s2-85",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Two comfort repairs claim a permanent violation that does not occur",
+   "severity": "low",
+   "claim": "For night above day and for an empty day window the notice says the plan permanently violates its band; the solved plan has no step outside it.",
+   "mechanism": "The band comes from the minimum and maximum, which these two mistakes do not touch.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only comfort_band_never",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 2.0,
+    "unit": "variants_of_2",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "optimizer:get_temp_bounds",
+   "perturbation": {
+    "change": "--perturb: the band follows the mistaken comfort pair",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "comfort_band_never: variants_of_2",
+   "phenomenon_property": "Each variant's text states that variant's consequence",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Give the two variants their own consequence sentence",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only comfort_band_never",
+    "value": "minimum above target: 57 steps outside",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s2-86",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "Two pump-control hints state a set-point the arbiter does not write",
+   "severity": "low",
+   "claim": "With power feedback off the hint says inlet plus lift is written, true at 1 of 3 power levels; the hot-water gate is said to be 30 C but is 22 C with a 20 C tank.",
+   "mechanism": "The target rises towards the maximum with planned power; the gate is the lower of 30 and tank plus hysteresis. Also, by run.py only: buffer_cooling_rate is clamped by tank volume without saying so.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only feedback_off_lift dhw_gate_low",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "feedback_off_lift=2; dhw_gate_low=22",
+    "unit": "levels_not_inlet_plus_lift",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "pump_arbiter:_flow_target; pump_arbiter:_dhw_gate_c",
+   "perturbation": {
+    "change": "--perturb: target fixed at inlet plus lift; gate fixed at 30",
+    "expected_direction": "to_zero",
+    "observed_value": "feedback_off_lift=0; dhw_gate_low=30"
+   },
+   "metric_definition": "feedback_off_lift: levels_not_inlet_plus_lift; dhw_gate_low: degC_written_with_20_degC_tank",
+   "phenomenon_property": "A stated set-point equals the value written at every level",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "State both rules",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only feedback_off_lift dhw_gate_low",
+    "value": "floor level = inlet plus lift; 45 C tank writes 30",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s2-87",
+   "scope": "D6-s2",
+   "step": "D6.M2",
+   "title": "What-if wood price is labelled SEK but added in the feed's currency",
+   "severity": "medium",
+   "claim": "The simulate_plan field asks for SEK; on a EUR feed 100 entered adds 100 to a EUR total.",
+   "mechanism": "The price is multiplied and added with no conversion, and the options page labels the same setting in the feed's currency.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only wood_price_currency",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 100.0,
+    "unit": "added_to_eur_total_per_100_entered",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "wood_fuel:simulate_wood_slots",
+   "perturbation": {
+    "change": "--perturb: convert the entered price at an assumed rate",
+    "expected_direction": "down",
+    "observed_value": 9.0
+   },
+   "metric_definition": "wood_price_currency: added_to_eur_total_per_100_entered",
+   "phenomenon_property": "A money field's stated currency is the one it is computed in",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/strings.json)",
+   "proposed_fix_scope": "Say 'in your price currency' and drop the fixed unit",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/services.yaml"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-missing-unit-scale"
+  },
+  {
+   "id": "D6-s4-81",
+   "scope": "D6-s4",
+   "step": "D6.M2",
+   "title": "Setpoint advice says it covers the heaviest draw when it does not",
+   "severity": "medium",
+   "claim": "The advisor row says the setpoint still covers your heaviest draw; in 9 of 12 tank and use cells the backend recommends one marked as not covering it.",
+   "mechanism": "With no covering candidate the sweep returns its last one with covers_heaviest_window false, and the card ignores the flag. The grid includes deliberately undersized tanks, so 9 of 12 is not a field rate.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dhw_setpoint_covers",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 9.0,
+    "unit": "uncovering_recommendations",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "coordinator:_dhw_setpoint_sweep",
+   "perturbation": {
+    "change": "--perturb: recommend only covering candidates",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "dhw_setpoint_covers: uncovering_recommendations",
+   "phenomenon_property": "Advice text follows the flag published with it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js)",
+   "proposed_fix_scope": "Show a different sentence when the flag is false",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "docs/dashboard-card.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-dead-input",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dhw_setpoint_covers",
+    "value": "3 cells covered",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s4-82",
+   "scope": "D6-s4",
+   "step": "D6.M2",
+   "title": "Two card explanations contradict what the backend computes",
+   "severity": "low",
+   "claim": "The card says there is no pump grade without a metered heat reading, but a COP sensor with a power meter is graded; the heat-price note says before part-load losses, but the price includes them (10 % at a 0.3 loss).",
+   "mechanism": "The COP sensor path was added to the grade; dashboard-card.md:154 describes the price correctly.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only grade_without_heat_reading card_partload_note",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "grade_without_heat_reading=100; card_partload_note=1.1",
+    "unit": "machine_grade",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "thermal_model:cop_measured; heat_price:space_heat_cops",
+   "perturbation": {
+    "change": "--perturb: a COP sensor is not graded; price without the part-load factor",
+    "expected_direction": "to_zero",
+    "observed_value": "grade_without_heat_reading=0; card_partload_note=1.0"
+   },
+   "metric_definition": "grade_without_heat_reading: machine_grade; card_partload_note: published/stated_price",
+   "phenomenon_property": "A card explanation matches the published figure it explains",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js)",
+   "proposed_fix_scope": "Correct both strings in every language",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only grade_without_heat_reading card_partload_note",
+    "value": "power meter alone: no grade; loss 0: ratio 1.002",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s5-81",
+   "scope": "D6-s5",
+   "step": "D6.M2",
+   "title": "tests/README.md: eight stale statements about the gate",
+   "severity": "low",
+   "claim": "Eight statements (card scripts, closure table rows, fixture count, which events are scoped, the browser job never scoped) differ from the tools.",
+   "mechanism": "The page hedges that script counts move; the named sets and events are stale all the same.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_tests_readme",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 8.0,
+    "unit": "stale_claims",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "tests/closure.py:select; tools/ci/prelude.py; tests/golden.py:SCENARIOS",
+   "perturbation": {
+    "change": "--perturb: the tools patched to agree",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "dev_doc_claims_tests_readme: stale_claims",
+   "phenomenon_property": "A stated selection or count equals what the named tool prints",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming tests/README.md)",
+   "proposed_fix_scope": "Replace counts by the command that prints them",
+   "files": [
+    "tests/README.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_tests_readme",
+    "value": "RELEASE_NOTES row matches",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s5-82",
+   "scope": "D6-s5",
+   "step": "D6.M2",
+   "title": "Two seat texts omit that harness_headers.py needs the gate lease",
+   "severity": "low",
+   "claim": "web-fragments.md:52 and orchestrator.md:251 say only stress.py needs the lease; gate_lock.py also requires it for harness_headers.py. orchestrator.md:73 cites a moved decision path.",
+   "mechanism": "A second measuring script joined the list.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_web_fragments dev_doc_claims_orchestrator",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "dev_doc_claims_web_fragments=1; dev_doc_claims_orchestrator=2",
+    "unit": "stale_claims",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "gate_lock.py:MACHINE_MEASURING",
+   "perturbation": {
+    "change": "--perturb: gate_lock patched to agree",
+    "expected_direction": "to_zero",
+    "observed_value": "dev_doc_claims_web_fragments=0; dev_doc_claims_orchestrator=0"
+   },
+   "metric_definition": "dev_doc_claims_web_fragments: stale_claims; dev_doc_claims_orchestrator: stale_claims",
+   "phenomenon_property": "The lease rule in prose equals the list the lock enforces",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming .claude/workflows/web-fragments.md)",
+   "proposed_fix_scope": "Point both texts at gate_lock.py's list",
+   "files": [
+    ".claude/workflows/web-fragments.md",
+    "dev/governance/roles/orchestrator.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-duplicated-rule"
+  },
+  {
+   "id": "D6-s5-83",
+   "scope": "D6-s5",
+   "step": "D6.M2",
+   "title": "dev/README.md and dev/audit/README.md name a missing job and missing self-tests",
+   "severity": "low",
+   "claim": "dev/README.md:189 describes a ci.yml refresh job that does not exist; dev/audit/README.md:16 says every seat instrument has --self-test, and 14 files do not mention one.",
+   "mechanism": "Also, by run.py only: dev/audit/README.md lists 5 coordinator topologies (6 exist) and a 51-combination sweep (54).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_dev_readme dev_doc_claims_audit_readme",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "dev_doc_claims_dev_readme=1; dev_doc_claims_audit_readme=14",
+    "unit": "stale_claims",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": ".github/workflows/ci.yml; tools/audit/seat",
+   "perturbation": {
+    "change": "--perturb: listings patched to agree",
+    "expected_direction": "to_zero",
+    "observed_value": "dev_doc_claims_dev_readme=0; dev_doc_claims_audit_readme=0"
+   },
+   "metric_definition": "dev_doc_claims_dev_readme: stale_claims; dev_doc_claims_audit_readme: seat_files_without_self_test",
+   "phenomenon_property": "A development page's inventory equals the tree",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming dev/README.md)",
+   "proposed_fix_scope": "Correct the entries",
+   "files": [
+    "dev/README.md",
+    "dev/audit/README.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s6-81",
+   "scope": "D6-s6",
+   "step": "D6.M2",
+   "title": "\"Pre-heating before colder weather\" is shown during wind, never before cold",
+   "severity": "medium",
+   "claim": "The reason is attached to steps while wind or rain lasts at a flat temperature; a real temperature drop ahead gets no such tag.",
+   "mechanism": "The rule compares the step's own wind and rain loss factor with the horizon mean; outdoor temperature is not an input. The same words ship in six languages.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only preheat_tag",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+    "value": 24.0,
+    "unit": "steps_tagged_flat_temp_wind",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 0.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "optimizer:classify_space_steps",
+   "perturbation": {
+    "change": "--perturb: the tag needs a later colder step",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "preheat_tag: steps_tagged_flat_temp_wind",
+   "phenomenon_property": "A published reason describes the condition that set it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/narrative.py)",
+   "proposed_fix_scope": "Tag heating ahead of a rise in heat demand, or rename the reason",
+   "files": [
+    "custom_components/heatpump_optimizer/narrative.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-event-misattribution",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only preheat_tag",
+    "value": "calm and flat: 0; real drop: 0",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s6-82",
+   "scope": "D6-s6",
+   "step": "D6.M2",
+   "title": "\"Covered by solar surplus\" counts energy the surplus did not cover",
+   "severity": "low",
+   "claim": "A heating step with any surplus above 1e-6 kW is reported as fully covered: 2000 times the covered energy at a 0.001 kW surplus.",
+   "mechanism": "On golden scenarios the overstatement is 0.9 % of tagged energy, and 21 % at a quarter of that surplus (solar_tag_share.py); the 2000 is the extreme that shows the threshold.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only solar_tag",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 2000.0,
+    "unit": "tagged_over_covered_kwh",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "optimizer:classify_space_steps",
+   "perturbation": {
+    "change": "--perturb: count only the energy the surplus covers",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "solar_tag: tagged_over_covered_kwh",
+   "phenomenon_property": "Energy reported as covered is at most the surplus",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/narrative.py)",
+   "proposed_fix_scope": "Report the covered share",
+   "files": [
+    "custom_components/heatpump_optimizer/narrative.py",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-event-misattribution",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only solar_tag",
+    "value": "no PV: 0 tagged",
+    "note": "printed or asserted by the same harness"
+   }
+  },
+  {
+   "id": "D6-s6-83",
+   "scope": "D6-s6",
+   "step": "D6.M2",
+   "title": "Translations drop constraints and name labels that are not shown",
+   "severity": "low",
+   "claim": "18 translated leaves drop a constraint the English states (leave out to keep the value; refused on two-zone installs), and 17 name a page, field or sensor by a label that language does not render.",
+   "mechanism": "Constraints: all five languages for two apply_topology fields, sv and de for the two-zone refusals. Names: de, sv and fi.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only translation_constraints translated_names",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": "translation_constraints=18; translated_names=17",
+    "unit": "translated_leaves_dropping_a_constraint",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "services:_refuse_house_fields_on_two_zones; translations/*.json",
+   "perturbation": {
+    "change": "--perturb: leaves given the constraint and the rendered label in memory",
+    "expected_direction": "to_zero",
+    "observed_value": "translation_constraints=0; translated_names=0"
+   },
+   "metric_definition": "translation_constraints: translated_leaves_dropping_a_constraint; translated_names: translated_leaves_naming_an_unrendered_label",
+   "phenomenon_property": "A translation carries every constraint of its English leaf and quotes labels as rendered",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming custom_components/heatpump_optimizer/translations/de.json)",
+   "proposed_fix_scope": "Add the sentences and use the rendered labels",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-vocabulary-drift"
+  },
+  {
+   "id": "D6-s7-81",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "CONTRIBUTING.md says CodeQL always runs after a merge; light pushes skip it",
+   "severity": "low",
+   "claim": "CONTRIBUTING.md:60 says the push to main always runs the CodeQL analysis; for a docs or tests push all three legs are skipped.",
+   "mechanism": "Light pushes are graded like a pull request.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_contributing",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 1.0,
+    "unit": "stale_claims",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "tools/ci/prelude.py:outputs",
+   "perturbation": {
+    "change": "--perturb: prelude patched to agree",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "dev_doc_claims_contributing: stale_claims",
+   "phenomenon_property": "A stated CI guarantee matches the job plan for every push class",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming docs/CONTRIBUTING.md)",
+   "proposed_fix_scope": "Say which pushes run it",
+   "files": [
+    "docs/CONTRIBUTING.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D6-s7-82",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "fixer.md cites a decision file at a path that moved",
+   "severity": "low",
+   "claim": "fixer.md:100 cites docs/decisions/0011-app-authored-identity.md, which is under dev/governance/decisions/.",
+   "mechanism": "Also, by run.py only: D7.md:20 names a removed attribute, D8.md:58 a misspelt class, D9.md:61 two solver sleeps where there are three, D10-criteria.md:5 a platinum manifest that says gold.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dev_doc_claims_fixer",
+    "harness_path": "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+    "value": 1.0,
+    "unit": "stale_claims",
+    "baseline_sha": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container; counts and written values only, no timing",
+    "tolerance": "exact",
+    "load1": 1.13,
+    "thread_factor": 1.002
+   },
+   "instrumented_symbol": "tracked tree",
+   "perturbation": {
+    "change": "--perturb: the cited path exists",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "dev_doc_claims_fixer: stale_claims",
+   "phenomenon_property": "Every cited path and symbol resolves",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py (FALSE lines naming dev/governance/roles/fixer.md)",
+   "proposed_fix_scope": "Correct the citations",
+   "files": [
+    "dev/governance/roles/fixer.md",
+    "dev/governance/dimensions/D7.md",
+    "dev/governance/dimensions/D8.md",
+    "dev/governance/dimensions/D9.md",
+    "dev/governance/dimensions/criteria/D10-criteria.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-move-stale-path"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "README: the learner converges towards a 35 % larger heat loss without overshoot, cuts the comfort breach, and leaves a correct model alone",
+   "command": "SLOW=1 PYTHONPATH=tests/hastub python3 tests/rolling.py",
+   "value": "rc 0; the six learner checks ok"
+  },
+  {
+   "claim": "configuration.md:490: switching the hot-water schedule off costs more. Off is cheaper as shipped in 16 of 16 moving-price cells, but only because the assumed draws differ; at equal draws it is cheaper in 2 of 16",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/dhw_schedule_cost.py",
+   "value": "eq_cheaper_adj_moving_prices=2 of 16; flat 0 of 3"
+  },
+  {
+   "claim": "README: anti-legionella is on by default at 60 C every 7 days",
+   "command": "ThermalParameters() defaults",
+   "value": "True, 60.0, 7.0"
+  },
+  {
+   "claim": "strings.json and translations/en.json are byte-identical",
+   "command": "cmp strings.json translations/en.json",
+   "value": "rc 0"
+  },
+  {
+   "claim": "Free-text window, tariff, COP map and manual-slot parsers accept every documented form (wood slots were not driven over formats)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py --only B3",
+   "value": "only the fee-rule checks are false"
+  },
+  {
+   "claim": "Second passes over option texts, topology strings and the remaining service, issue and entity sentences",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py --only F3 (and G4)",
+   "value": "units_false=0 in both"
+  },
+  {
+   "claim": "Candidates dismissed on reading (rows.tsv keeps them as false): README:752 six more disabled entities; configuration.md:270 and 346; how the derate limit rounds to 0.17; the ErP hint; apply_manual_plan's 20 h clamp; register 711; 'leaving the house warm'; notify blueprints; architecture.md:91 and 448; dashboard-card.md:318, 777 and 831; the room-spread name; INSTRUMENTS.md's heading; services.yaml's source comment; set_boost's block text",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/run.py",
+   "value": "reading-dependent, disclosed elsewhere, or not shown to a user"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D6/catchup-m2/run.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/lib.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/findings.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/findings2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs",
+  "dev/audit/rounds/round12/D6/catchup-m2/lang_facts.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/solar_tag_share.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/dhw_schedule_cost.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/leads.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/assemble.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/A.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/A2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/A3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/B.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/B2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/B3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/C.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/C2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/C3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/D.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/D2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/D3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/E.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/E2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/E3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/F.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/F2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/F3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/G.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/G2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/G3.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/G4.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/H.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/H2.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/T.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/T_card.py",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/_card2_probe.mjs",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/_card3_probe.mjs",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/_card4_probe.mjs",
+  "dev/audit/rounds/round12/D6/catchup-m2/checks/_card_probe.mjs"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "symbol": "async_step_thermal / async_step_zones",
+   "what": "After Quick setup, 'Continue setup' with direct values renders factory defaults; submitting them unchanged overwrote 9 derived values (leads.py)."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+   "symbol": "_apply_dhw_min_run",
+   "what": "A local search from the plan's own schedule found cheaper hot-water plans: median 1.7 %, max 9.8 % on moving prices, 0.1 % flat (dhw_schedule_cost.py). Tank-only simulation, synthetic profiles."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/services.py",
+   "symbol": "assign_entity",
+   "what": "Accepted a sensor the building page refuses as shared with room source A (room_source_entity_shared). Seen once in a draft check, not in a harness."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/sysid.py",
+   "symbol": "ceiling probe",
+   "what": "At a 120 min interval the probe ran 04:00-06:00, past the documented 23:00-05:00 window. One run, not in a harness."
+  }
+ ]
+}
