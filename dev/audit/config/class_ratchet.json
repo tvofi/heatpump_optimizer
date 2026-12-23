@@ -6,6 +6,10 @@
    "issue": 3761,
    "enumerator": "tools/audit/classes/i2_scope_divergence.py",
    "args": [],
+   "reads": [
+    "dev/audit/config/bundles.json",
+    "tools/*"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -66,6 +70,9 @@
    "issue": 3770,
    "enumerator": "tools/audit/classes/n_instrument_locator.py",
    "args": [],
+   "reads": [
+    "tools/audit/text_ledger.py"
+   ],
    "key": "mislocated",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -134,6 +141,9 @@
    "issue": 3771,
    "enumerator": "tools/audit/classes/n_objective_as_money.py",
    "args": [],
+   "reads": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -141,14 +151,96 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "result-prices"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "space-baseline"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "space-predicted"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "combined-settle"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "dhw-economics"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "closure-series"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "closure-name"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "money-property"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "deferred"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "start-gap"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
-   "count": 0
+   "count": 0,
+   "refuse": [
+    {
+     "args": [
+      "--broken",
+      "money_prices"
+     ],
+     "says": "no booking site found for"
+    },
+    {
+     "args": [
+      "--broken",
+      "_solve_objectives"
+     ],
+     "says": "no booking site found for"
+    }
+   ]
   },
   "N-order-coupling": {
    "issue": 3772,
@@ -226,6 +318,10 @@
    "issue": 3792,
    "enumerator": "tools/audit/classes/n_orphan_doc.py",
    "args": [],
+   "reads": [
+    "README.md",
+    "docs/*"
+   ],
    "key": "orphan_doc",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -629,12 +725,20 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--perturb-modules"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 10
   },
@@ -642,6 +746,12 @@
    "issue": 3766,
    "enumerator": "tools/audit/classes/n_vocabulary_drift.py",
    "args": [],
+   "reads": [
+    "tools/audit/seat/roster_lib.py",
+    ".claude/workflows/web-fix-wave.js",
+    "tools/audit/seat/bus.sh",
+    "tools/policy/policy_lint.mjs"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -649,14 +759,68 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "stage"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "verdict"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "friction"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
-   "count": 0
+   "count": 0,
+   "refuse": [
+    {
+     "args": [
+      "--broken",
+      "STAGE_KIND"
+     ],
+     "says": "STAGE_KIND not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "KNOWN_STAGES"
+     ],
+     "says": "KNOWN_STAGES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "MECHANICAL_CLASSES"
+     ],
+     "says": "MECHANICAL_CLASSES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "VERDICT_CLASSES"
+     ],
+     "says": "VERDICT_CLASSES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "checkPrBody"
+     ],
+     "says": "checkPrBody not found"
+    }
+   ]
   },
   "P1": {
    "issue": 3757,

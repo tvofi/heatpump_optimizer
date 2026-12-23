@@ -165,16 +165,18 @@ fi
 if [ "${1:-}" = "--strip-self-test" ]; then
   PYTHON="${PYTHON:-python3}"
   d=$(mktemp -d)
-  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/dev/audit/rounds/round10/D15/s1" "$d/dev/audit/rounds/round10/D13" "$d/dev/audit/config" "$d/tools/audit/seat" "$d/tests"
+  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/dev/audit/rounds/round10/D15/s1" "$d/dev/audit/rounds/round10/D13" "$d/dev/audit/rounds/round10/D1/s3" "$d/dev/audit/config" "$d/tools/audit/seat" "$d/tests"
   printf leak > "$d/dev/audit/rounds/round3/LEAK.md"
   printf doconly > "$d/dev/audit/rounds/round3/DOCONLY.md"
   printf old > "$d/tools/audit/round3/OLD.md"
   printf keep > "$d/dev/audit/rounds/round4/D6/claims.json"
   printf intake > "$d/dev/audit/rounds/round10/D15/s1/intake.py"
+  printf probe > "$d/dev/audit/rounds/round10/D1/s3/probe.py"
+  printf verdict > "$d/dev/audit/rounds/round10/D1/s3/FINDER.md"
   printf study > "$d/dev/audit/rounds/round10/D13/yield-probe.md"
   printf '%s\n' '{"closures":{"tests/x.py":["dev/audit/rounds/round4/D6/claims.json"]}}' > "$d/tests/closures.json"
   printf '%s\n' '{"bundles":[{"evidence":"dev/audit/rounds/round10/D15/s1/intake.py"}]}' > "$d/dev/audit/config/bundles.json"
-  printf '%s\n' '"""Doc mentions dev/audit/rounds/round3/DOCONLY.md."""' 'P = "dev/audit/rounds/round10/D13/yield-probe.md"' > "$d/tools/audit/seat/reader.py"
+  printf '%s\n' '"""Doc mentions dev/audit/rounds/round3/DOCONLY.md."""' 'P = "dev/audit/rounds/round10/D13/yield-probe.md"' 'D = "dev/audit/rounds/round10/D1/s3"' > "$d/tools/audit/seat/reader.py"
   # The pre-edit wall globbed only tools/audit/round*. The new-path file must survive that.
   "$PYTHON" - "$d" 9 <<'ENDPY'
 import sys
@@ -195,6 +197,9 @@ ENDPY
   [ -e "$d/dev/audit/rounds/round4/D6/claims.json" ] || { echo "FAIL strip removed a closure read"; exit 1; }
   [ -e "$d/dev/audit/rounds/round10/D15/s1/intake.py" ] || { echo "FAIL strip removed a bundles.json evidence file"; exit 1; }
   [ -e "$d/dev/audit/rounds/round10/D13/yield-probe.md" ] || { echo "FAIL strip removed a tools/ referenced file"; exit 1; }
+  # A tools/ string naming a directory keeps its instruments and not the finder's report beside them.
+  [ -e "$d/dev/audit/rounds/round10/D1/s3/probe.py" ] || { echo "FAIL strip removed an instrument under a tools/ referenced directory"; exit 1; }
+  [ ! -e "$d/dev/audit/rounds/round10/D1/s3/FINDER.md" ] || { echo "FAIL strip kept a report under a tools/ referenced directory"; exit 1; }
   rm -rf "$d"
   echo "RESULT strip_earlier_rounds=ok"
   exit 0

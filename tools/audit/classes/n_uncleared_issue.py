@@ -9,7 +9,7 @@ sites. A seam is an issue id that is
   - raised with no clear site at all, or
   - cleared only behind an early return that tests module-level state
     (``restart_gated``: empty in a fresh process, as _clear_worker_fallback).
-Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --controls
+Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --perturb-modules | --controls
 """
 from __future__ import annotations
 import ast, json, sys
@@ -209,8 +209,14 @@ PLANT = ("\n\ndef _planted_issue(hass):\n"
          "    ir.async_create_issue(hass, DOMAIN, \"planted_uncleared\", is_fixable=False)\n")
 
 
-def scratch_pkg(perturb):
-    """The clean fixture (--null), or a copy of the package with PLANT appended to coordinator.py."""
+# One constant name in two modules, two issue ids: the one a.py clears is not the one b.py leaves raised.
+MODULES = {"a.py": CLEAN.replace("def check", 'ISSUE = "a_bad"\n\n\ndef check').replace('"thing_bad"', "ISSUE"),
+           "b.py": ("from homeassistant.helpers import issue_registry as ir\nDOMAIN = \"x\"\nISSUE = \"b_bad\"\n"
+                    "def warn(hass):\n    ir.async_create_issue(hass, DOMAIN, ISSUE, is_fixable=False)\n")}
+
+
+def scratch_pkg(perturb, modules=False):
+    """The clean fixture (--null), MODULES (--perturb-modules), or a copy of the package with PLANT appended to coordinator.py."""
     import shutil
     import tempfile
     d = Path(tempfile.mkdtemp(prefix="uncleared-")) / "pkg"
@@ -220,7 +226,8 @@ def scratch_pkg(perturb):
             fh.write(PLANT)
     else:
         d.mkdir()
-        (d / "a.py").write_text(CLEAN)
+        for name, text in (MODULES if modules else {"a.py": CLEAN}).items():
+            (d / name).write_text(text)
     return d
 
 
@@ -230,8 +237,8 @@ if __name__ == "__main__":
         import ratchet
         sys.exit(ratchet.main(["--controls", "N-uncleared-issue"]))
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    if "--null" in sys.argv or "--perturb" in sys.argv:
-        pkg = scratch_pkg("--perturb" in sys.argv)
+    if {"--null", "--perturb", "--perturb-modules"} & set(sys.argv):
+        pkg = scratch_pkg("--perturb" in sys.argv, "--perturb-modules" in sys.argv)
     else:
         pkg = Path(a[0] if a else "custom_components/heatpump_optimizer")
     issues, seams = enumerate_pkg(pkg)
