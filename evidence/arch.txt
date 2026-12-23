@@ -1,3 +1,0 @@
-$ python3 -I tools/audit/archscore/score.py --diff c2f41ca8ac4ee9382702b0d19c31ab8dfb575871
-Architecture score: dS +0.0000 NULL
-rc=0

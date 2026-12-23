@@ -1,3 +1,0 @@
-$ python3 tests/env_drift.py --claims-only origin/main
-claims hygiene: origin/main ok
-rc=0

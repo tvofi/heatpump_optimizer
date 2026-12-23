@@ -1,2 +1,0 @@
-$ python3 -I tools/audit/seat/mutant_run.py --list --diff c2f41ca8ac4ee9382702b0d19c31ab8dfb575871...1cd150a9b167dc00f9f3209c9f2031834d5a283d
-rc=0

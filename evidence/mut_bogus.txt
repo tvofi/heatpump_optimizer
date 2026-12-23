@@ -1,3 +1,0 @@
-$ python3 -I tools/audit/enumerate.py --briefs
-REFUSE: D12 cites `enumerate.py d12-bogus --pairs`: no such universe
-rc=2

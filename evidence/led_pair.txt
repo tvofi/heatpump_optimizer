@@ -1,3 +1,0 @@
-$ python3 -I tools/audit/product_reads.py generality --repo . --ledger ~/scr/pair.tsv
-REFUSE: ~/scr/pair.tsv:1: 'pair CONF_AWAY_PRESENCE_ENTITY=absent & CONF_BUFFER_ROOM_TEMP_ENTITY=absent' is no item of this universe as printed
-rc=2

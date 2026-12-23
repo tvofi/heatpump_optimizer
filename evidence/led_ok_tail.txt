@@ -1,3 +1,0 @@
-surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	not run
-RESULT read=generality universe=27719 examined=0 levels=0 pairs=0 reached-only=0
-rc=0
