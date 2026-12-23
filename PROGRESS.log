@@ -5,3 +5,4 @@
 1798019016 CKPT closures: entities lane still recording (scoped re-derive) snapshot 1d49bfef718d
 1798019242 CKPT closures: entities lane still recording snapshot 8e8309d4cb87
 1798019437 CKPT closures: entities.py recording alive but log frozen since 09:29; strace output growing ~24MB/min (2GB+), disk 55G free; not killed, waiting snapshot 305ed634bcd4
+1798020338 CKPT closures: entities.py recording still running, log frozen since 09:29, strace growth slowed to ~3MB/min at 10:05; not killed snapshot d00aeed5a2bd
