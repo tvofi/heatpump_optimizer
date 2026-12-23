@@ -84,16 +84,19 @@ def space_blocked():
 def pinned():
     pins = np.full(96, np.nan)
     pins[40:44] = 1.0
+    kept = solve(space_pins=pins.copy())  # the same slots kept: does keeping them break a limit?
     for arm, spec in (("false", "10:00-11:00"), ("control", "")):
         q = quiet_windows.compose(None, {quiet_windows.CONF_QUIET_OFF_WINDOWS: spec} if spec else {},
                                   None, T0, 96, 0.25, 6.0)
-        r = solve(space_pins=pins.copy(), off_steps=q.off_steps)
-        kw = r.power_schedule[40:44]
-        room = min(r.room_temp_trajectory)
+        r = solve(space_pins=pins.copy(), off_steps=q.off_steps) if spec else kept
+        kw = max(r.power_schedule[40:44])
+        lo, hi = min(kept.room_temp_trajectory), max(kept.room_temp_trajectory)
+        # dropped for no limit: the plan that keeps the slots is no colder than the one shown, and not over the maximum
+        keeping_is_safe = lo >= min(r.room_temp_trajectory) - 1e-6 and hi <= 23.0 + 1e-6
         shown = card(fn="pinned")["shown"]
-        line("slots.pinned_result", arm, shown and max(kw) < 1e-6 and room > 17.0,
-             f"shown={shown} off_window={spec or 'none'} pinned_on_kw_max={max(kw):.2f} "
-             f"released={len(r.manual_released_space)} room_min={room:.1f} floor=17")
+        line("slots.pinned_result", arm, shown and kw < 1e-6 and keeping_is_safe,
+             f"shown={shown} off_window={spec or 'none'} pinned_on_kw_max={kw:.2f} "
+             f"released={len(r.manual_released_space)} room_min_kept={lo:.3f} room_min_shown={min(r.room_temp_trajectory):.3f} room_max_kept={hi:.1f} limits=17..23")
 
 
 # -- leg order -----------------------------------------------------------------

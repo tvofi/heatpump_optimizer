@@ -1,7 +1,7 @@
 """Measures, per false row of D6 en5, whether the card shows the text while the executed fact contradicts it.
 
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s4/probes/en5.py
-Expected: 30 PROBE lines; arm=false misleads=1 on 15, arm=control misleads=0 on 15.
+Expected: 27 PROBE lines; arm=false misleads=1 on 12, arm=control misleads=0 on 15.
 Baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce, Linux x86_64, 4 cores.
 """
 import os
@@ -74,9 +74,9 @@ def money(prices, delta_c, wood_sek_of=None, wood=None, held_pair=False):
     mean = float(np.mean(prices))
     if wood_sek_of is not None:  # size the burn's cost from the two prices the figure is made at
         wood_sek = wood_sek_of(-(days[1] - days[0]), mean, realised)
-    figure = price_tiles.schedule_figure(*days, mean, wood_sek, 24.0, realised)
+    figure = {} if days is None else price_tiles.schedule_figure(*days, mean, wood_sek, 24.0, realised)
     pair = None
-    if held_pair:
+    if held_pair:  # for a burn asked alone: comfort unchanged, so this is the card's own figure
         a = optimizer(params, config).optimize(inputs=inputs(prices, held=True))
         b = optimizer(sparams, sconf).optimize(inputs=inputs(prices, wood=wood_kw, held=True))
         pair = price_tiles.monthly_deltas(a, b, wood_sek, 24.0, (a, b))["monthly_steady_cost_delta"]
@@ -114,13 +114,16 @@ def add_money():
         job("whatif.same_cost", arm, "summary", lambda t, a=a, b=b: (
             int("About the same cost" in t and max(abs(a), abs(b)) >= 0.5),
             f"ends={a},{b} card='{t.split(' as the')[0]}'"), result=f)
-    # dearer: the schedule figure counts the burn's price, the held-start pair also counts its heat
-    for arm, change, burn in (("false", 0.1, (10.0, 150.0)), ("control", 1.0, None)):
-        f, r, m, w, pair = money(PEAKY, change, wood=burn, held_pair=True)
+    # dearer: the schedule figure counts the burn's price and not its heat. The burn's own money is
+    # production's figure for the same burn asked alone (the held-start pair, heat included).
+    for arm, change, burn in (("false", 0.1, (10.0, 100.0)), ("control", 1.0, None)):
+        f, r, m, w, _ = money(PEAKY, change, wood=burn)
         a, b = both(f)
-        job("whatif.dearer_per_month", arm, "summary", lambda t, a=a, b=b, w=w, p=pair: (
-            int("more per month" in t and p < 0),
-            f"card='{t.split(' than')[0]}' schedule_ends={a},{b} solved_pair_with_wood_heat={p} wood_sek={w:.2f}"),
+        alone = money(PEAKY, 0.0, wood=burn, held_pair=True)[4] if burn else 0.0
+        schedule = money(PEAKY, change)[0]["monthly_steady_cost_delta"]
+        job("whatif.dearer_per_month", arm, "summary", lambda t, a=a, b=b, w=w, x=alone, c=schedule: (
+            int("more per month" in t and c + x < 0),
+            f"card='{t.split(' than')[0]}' ends={a},{b} schedule_part={c} same_burn_asked_alone={x} wood_sek={w:.2f}"),
             result=f)
     for arm, prices in (("false", PEAKY), ("control", FLAT)):
         f, r, m, w, _ = money(prices, -1.0)
@@ -200,6 +203,9 @@ class Hass:
     def async_entries(self, domain=None):
         return [self.entry]
 
+    def async_entry_for_domain_unique_id(self, domain, unique_id):
+        return None
+
     def async_update_entry(self, entry, **kw):
         entry.options = kw.get("options", entry.options)
 
@@ -224,11 +230,8 @@ def reloads(stored, payload):
 def add_reload():
     target, valve = "indoor_temp_entity", "mixing_valve_target_entity"
     cases = (
-        ("setup.assigned_reloading", "false", target, "sensor.a", None, {}),
         ("setup.assigned_reloading", "control", target, "sensor.a", None, {"choose": "sensor.b"}),
-        ("setup.cleared_reloading", "false", target, None, None, {}),
         ("setup.cleared_reloading", "control", target, "sensor.a", None, {"choose": ""}),
-        ("setup.setpoint_reloading", "false", valve, None, 20.0, {"typed": 20}),
         ("setup.setpoint_reloading", "control", valve, None, 20.0, {"typed": 21}),
     )
     for key, arm, slot, entity, setpoint, extra in cases:

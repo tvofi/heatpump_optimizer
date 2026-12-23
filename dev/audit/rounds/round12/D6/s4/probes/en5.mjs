@@ -40,7 +40,7 @@ const kinds = {
   delta: (j) => {
     const P = run("ManualPlan").prototype;
     return text(P.deltaHtml.call({ costDelta: P.costDelta, laneSpecs: P.laneSpecs, draft: () => ({}),
-      host: { plan: { forecastOf: (ch) => (ch === "space" ? j.forecast : []), currency: () => "SEK" } } }));
+      host: { plan: { forecastOf: (ch) => (ch === "space" ? j.forecast : []), hotWaterAbsent: () => true, currency: () => "SEK" } } }));
   },
   svg: (j) => text(run("setupSvgHtml")(j.topo, { slotLive: () => null, unsetOpen: new Set(),
     solarFallback: () => null, setupWidth: () => 0, edit: null }).html),
@@ -83,14 +83,6 @@ const kinds = {
     for (const f of save._listeners.click) await f(ev(save));
     if (!calls.length) for (const f of save._listeners.click) await f(ev(save));
     return { note: c.setup.note, payload: calls[0] };
-  },
-  verdict: (j) => {
-    const c = page(j.topo, true);
-    const ed = c.layoutEditor;
-    ed.toggle();
-    ed.edit.edges = j.edges;
-    ed.evaluate();
-    return { verdict: ed.edit.verdict, title: text(c._setupPageHtml()).includes("System water") };
   },
 };
 for (const j of jobs) out[j.id] = await kinds[j.kind](j);

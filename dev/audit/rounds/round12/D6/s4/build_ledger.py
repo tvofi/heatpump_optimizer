@@ -90,6 +90,8 @@ for unit, line, _kind, text in TL.enumerate_units(str(ROOT), [CARD], "D6"):
             if (lang, key) in probe:
                 what = probe[lang, key]
                 row = ["claim", f"{NODE}translations.mjs | grep '{lang}:{key} '", what[:160], "false", what.split(": ")[0]]
+            elif key == "editor.price_help":  # only the English and its command say "spot"; this text says "electricity price"
+                row = ["claim", row[1], row[2], "true", ""]
             elif (lang, key) not in read:
                 raise SystemExit(f"translation not read: {lang} {key}")
     seen[lang, row[3]] = seen.get((lang, row[3]), 0) + 1

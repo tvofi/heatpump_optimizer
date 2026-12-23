@@ -118,7 +118,6 @@ function clampArm(arm, edited) {
   const { card, html } = panel(states(attrs(55)));
   html();
   if (edited) card.whatIf.onInput({ stopPropagation() {}, preventDefault() {}, target: { value: "50", classList: { contains: (c) => c === "wi-dhw-min" } } });
-  if (edited && card.whatIf.draft().dhwMin !== 50) card.whatIf.draft().dhwMin = 50;
   card.hass = { states: states(attrs(50)) };
   const out = html();
   const shown = shownIn(out, "whatif.clamped_warning", { a: call("fmtTemp", 50), b: call("fmtTemp", 45) });
