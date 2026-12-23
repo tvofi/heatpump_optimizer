@@ -5,3 +5,4 @@
 1798004659 HB alive
 1798005262 HB alive
 1798005267 INBOX acked through 1
+1798005269 CKPT orchestrator NOTE received (main moved, possible merge conflict); pin.log shows merge already done and run alive, so leaving it per NOTE snapshot 82bb1a167fac
