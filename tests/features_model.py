@@ -6329,6 +6329,26 @@ R.check(
 )
 
 
+# The day's budget keeps one write back for the restore, so a budget of one leaves none to displace with.
+def _w3_budget(per_day):
+    """(answer, values sent) of one due stored write under ``per_day`` writes."""
+    import dataclasses
+
+    coord = _w3_stored(f"w3_budget_{per_day}")
+    config = dataclasses.replace(coord._ctx._config, heat_curve_persistent_writes_per_day=per_day)
+    ret = asyncio.run(_w3_hc.write_persistent(coord.hass, coord.entry, config, 2))
+    return ret, list(_w3_sent(coord))
+
+
+_w3_budgets = {per_day: _w3_budget(per_day) for per_day in (1, 2)}
+R.check(
+    "a stored write the day's budget refuses is answered False and not sent: the last write is the restore's; "
+    "null control: one more write a day sends it (I2)",
+    _w3_budgets == {1: (False, []), 2: (True, [24])},
+    f"{_w3_budgets!r}",
+)
+
+
 # The same dropout read off publish's answer, which the coordinator records: a due write that never
 # went out is owed at the next step boundary, for either kind (#4744, #4406).
 def _w3_owed(make, entity, arm):
