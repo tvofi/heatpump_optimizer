@@ -1210,21 +1210,13 @@ def _quick_setup_schema(
     )
 
 
-_FIRST_SCREEN_WIDGETS: Final[dict[str, Any]] = {
-    CONF_PRICE_SOURCE: _select(list(PRICE_SOURCES), "price_source"),
-    CONF_TIBBER_TOKEN: selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-    CONF_WEATHER_ENTITY: _entity_of('weather'),
-}
-
-
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
         vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
-        vol.Optional(CONF_PRICE_SOURCE, default=DEFAULT_PRICE_SOURCE): _FIRST_SCREEN_WIDGETS[CONF_PRICE_SOURCE],
-        vol.Optional(CONF_TIBBER_TOKEN, default=""): _FIRST_SCREEN_WIDGETS[CONF_TIBBER_TOKEN],
+        **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE, CONF_TIBBER_TOKEN: ""}),
         vol.Optional(CONF_PRICE_ENTITY): _prefill_row(CONF_PRICE_ENTITY).widget,
-        vol.Required(CONF_WEATHER_ENTITY): _FIRST_SCREEN_WIDGETS[CONF_WEATHER_ENTITY],
+        vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
 
 
@@ -1583,6 +1575,14 @@ def _room_source_fields() -> tuple[_F, ...]:
 
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
+
+
+#: The fields only setup, reconfigure and reauth ask: stored in ``entry.data``, on no options page.
+_SETUP_FIELDS: Final[tuple[_F, ...]] = (
+    _F("user", CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE, _select(list(PRICE_SOURCES), "price_source")),
+    _F("user", CONF_TIBBER_TOKEN, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))),
+    _F("user", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True),
+)
 
 
 #: Every field the options flow presents, in the order each page renders them.
@@ -2108,7 +2108,7 @@ def _page_schema(
 
 def _prefill_row(key: str) -> _F:
     """The first registry row presenting ``key``; its widget renders the suggestion."""
-    return next(row for row in _OPTION_FIELDS if row.key == key)
+    return next(row for row in (*_OPTION_FIELDS, *_SETUP_FIELDS) if row.key == key)
 
 
 def _wizard_fields(
@@ -3360,7 +3360,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema(
-                {vol.Required(CONF_TIBBER_TOKEN): _FIRST_SCREEN_WIDGETS[CONF_TIBBER_TOKEN]}
+                {vol.Required(CONF_TIBBER_TOKEN): _prefill_row(CONF_TIBBER_TOKEN).widget}
             ),
             errors=errors,
         )

@@ -9022,6 +9022,8 @@ async def setup_widgets_are_the_registry_rows():
         if name.startswith("async_step_")
     )
     in_registry, twice, unrendered = 0, [], []
+    registry = (*config_flow._OPTION_FIELDS, *getattr(config_flow, "_SETUP_FIELDS", ()))
+    pickers, loose = set(), set()
     for step in steps:
         flow = config_flow.HeatPumpOptimizerConfigFlow()
         flow.hass = FakeHass()
@@ -9039,7 +9041,9 @@ async def setup_widgets_are_the_registry_rows():
             continue
         for marker, widget in _schema_leaves(schema):
             key = str(marker)
-            rows = [row for row in config_flow._OPTION_FIELDS if row.key == key]
+            rows = [row for row in registry if row.key == key]
+            if isinstance(widget, config_flow.selector.EntitySelector):
+                (pickers if rows else loose).add(key)
             if not rows:
                 continue
             in_registry += 1
@@ -9075,6 +9079,23 @@ async def setup_widgets_are_the_registry_rows():
         "no setup field spells a second widget for a setting the options registry declares",
         not twice,
         f"{len(twice)} spelled twice: {twice[:12]}",
+    )
+    check(
+        "user",
+        "happy",
+        "every entity picker the setup flow renders is a registry row's, the weather one a weather picker",
+        not loose and const.CONF_WEATHER_ENTITY in pickers
+        and [row.widget.config["filter"] for row in registry if row.key == const.CONF_WEATHER_ENTITY]
+        == [[{"domain": ["weather"]}]],
+        f"loose={sorted(loose)} pickers={len(pickers)}",
+    )
+    doubled = {r.key for r in getattr(config_flow, "_SETUP_FIELDS", ())} & {r.key for r in config_flow._OPTION_FIELDS}
+    check(
+        "user",
+        "happy",
+        "no key is both a setup-only field and an options field",
+        not doubled,
+        f"{sorted(doubled)}",
     )
 
 
