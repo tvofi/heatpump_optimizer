@@ -1,0 +1,12 @@
+## 190613f137
+winter optimised 23.28 thermostat 88.957
+winter_extreme optimised 41.4 thermostat 170.339
+shoulder optimised 3.717 thermostat 3.958
+## bd5117ce66
+winter optimised 23.28 thermostat 88.957
+winter_extreme optimised 41.4 thermostat 170.339
+shoulder optimised 4.762 thermostat 3.958
+## d5d04e266d
+winter optimised 23.28 thermostat 88.957
+winter_extreme optimised 41.4 thermostat 170.339
+shoulder optimised 3.717 thermostat 3.958

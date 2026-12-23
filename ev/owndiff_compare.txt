@@ -1,0 +1,123 @@
+SAME custom_components/heatpump_optimizer/arbiter_record.py
+SAME custom_components/heatpump_optimizer/climate.py
+SAME custom_components/heatpump_optimizer/coordinator.py
+SAME custom_components/heatpump_optimizer/disinfection.py
+SAME custom_components/heatpump_optimizer/heat_curve.py
+SAME custom_components/heatpump_optimizer/off_restore.py
+SAME custom_components/heatpump_optimizer/pump_arbiter.py
+SAME custom_components/heatpump_optimizer/pump_mode.py
+SAME custom_components/heatpump_optimizer/sensor.py
+SAME dev/programme/delivery/4854.md
+SAME docs/heat-curve.md
+SAME tests/closures.json
+DIFF tests/closures_recorded/tests/boost_duration.py.json
+1,2d0
+< - "seconds": 0.8
+< + "seconds": 0.9
+DIFF tests/closures_recorded/tests/features_cycle.py.json
+0a1,2
+> - "seconds": 1.0
+> + "seconds": 2.3
+DIFF tests/closures_recorded/tests/features_model.py.json
+2c2
+< + "seconds": 22.3
+---
+> + "seconds": 114.9
+DIFF tests/closures_recorded/tests/structure.py.json
+1,2d0
+< - "seconds": 57.0
+< + "seconds": 27.6
+DIFF tests/dst_checks.py
+1,2d0
+< -    plan=None,
+< +    plan=None, mode="auto", action=None,
+SAME tests/entities.py
+SAME tests/features.py
+SAME tests/features_actuation.py
+SAME tests/features_cycle.py
+SAME tests/features_model.py
+SAME tests/features_plan.py
+SAME tests/mutation_ledger/killed_by/arbiter_record.py/ArbiterState.run_tail.BOOLOP.5a9831bd.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._apply_action.BOOLOP.9e9a864a.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_step_tail.RETURN_DEL.505a49b7.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_update_data.GUARD_OFF.4054717d.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_frequency.RETURN_DEL.da85b927.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.RETURN_DEL.7d8da489~2.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.RETURN_DEL.96c9f042.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.BOOLOP.7133c06e.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.1133eb8e.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.7133c06e.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/_async_hand_back.BOOLOP.1c3a1911.json
+SAME tests/mutation_ledger/killed_by/coordinator.py/_async_hand_back.RETURN_DEL.e7bdc5f0.json
+SAME tests/mutation_ledger/killed_by/disinfection.py/DisinfectionSwitch.release.GUARD_OFF.5a702350.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.CMP_BOUND.0a7c95c1.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.CMP_BOUND.4e077f18.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.CMP_BOUND.70abc7fd.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.CMP_BOUND.fd4ba76f.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.GUARD_OFF.fd4ba76f.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.1879cf3d.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.198d2b4f.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.4e077f18.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.6ce301ee.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.70abc7fd.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_decide.RETURN_DEL.ee528f9e.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_mqtt_restorer.RETURN_DEL.ad20c972.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_mqtt_restorer.RETURN_DEL.e45895c3.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_send.GUARD_OFF.5c08e9de.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.BOOLOP.342602c6.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.BOOLOP.ad2462c6.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.BOOLOP.d6316ae1.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.CMP_BOUND.342602c6.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.GUARD_OFF.050b0528.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.GUARD_OFF.342602c6.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.RETURN_DEL.1abd9395.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.RETURN_DEL.4b4b35b0.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.RETURN_DEL.62504193.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/_write_persistent_target.RETURN_DEL.96c9f042.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/publish.BOOLOP.a6559c52.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/publish.RETURN_DEL.80a0007e.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/publish.RETURN_DEL.fbb138f3.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/write_displace.CMP_BOUND.e04f2d67.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/write_displace.GUARD_OFF.0aac5376.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/write_displace.GUARD_OFF.462edfe9.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/write_displace.GUARD_OFF.e4e81eb8.json
+SAME tests/mutation_ledger/killed_by/heat_curve.py/write_displace.RETURN_DEL.96c9f042~4.json
+SAME tests/mutation_ledger/killed_by/off_restore.py/_land.BOOLOP.6b174b83.json
+SAME tests/mutation_ledger/killed_by/off_restore.py/_land.GUARD_OFF.6b174b83.json
+SAME tests/mutation_ledger/killed_by/off_restore.py/_restore_baseline.RETURN_DEL.2ec6e32f.json
+SAME tests/mutation_ledger/killed_by/off_restore.py/_restore_baseline.RETURN_DEL.d1542e93.json
+SAME tests/mutation_ledger/killed_by/pump_arbiter.py/_step_writes.BOOLOP.a58d6275.json
+SAME tests/mutation_ledger/killed_by/pump_arbiter.py/_write.BOOLOP.13ff03c9.json
+SAME tests/mutation_ledger/killed_by/pump_arbiter.py/_write.BOOLOP.f759f820.json
+SAME tests/mutation_ledger/killed_by/pump_arbiter.py/_write.GUARD_OFF.13ff03c9.json
+SAME tests/mutation_ledger/killed_by/pump_arbiter.py/_write.GUARD_OFF.1c39d006.json
+DIFF tests/mutation_ledger/killed_by/scenario_savings.py/_thermostat_weight.CLAMP_DROP.35192fd4.json
+1,6d0
+< -{
+< -  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight CLAMP_DROP 35192fd4",
+< -  "killed_by": "tests/features_surface.py",
+< -  "old": "    return min(p.max_electrical_power, max(0.0, demand_th / cop_h))",
+< -  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (p.max_electrical_power)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+< -}
+SAME tests/plants.py
+SAME tests/seam_map.json
+DIFF tests/structure_budgets.json
+1,8c1,8
+< - "class_excess_loc": 16241,
+< + "class_excess_loc": 16229,
+< - "in_function_copies": 5,
+< + "in_function_copies": 4,
+< - "max_class_loc": 7415,
+< + "max_class_loc": 7398,
+< - "module_excess_loc": 21461,
+< + "module_excess_loc": 21442,
+---
+> - "class_excess_loc": 16326,
+> + "class_excess_loc": 16314,
+> - "in_function_copies": 10,
+> + "in_function_copies": 9,
+> - "max_class_loc": 7410,
+> + "max_class_loc": 7393,
+> - "module_excess_loc": 21469,
+> + "module_excess_loc": 21450,
+SAME tools/audit/product_reads.py

@@ -1,0 +1,9 @@
+main=d92805c868dc0cd558f0b95c643a9781fc9f41a7 head=190613f13790103c17a1e381d8a72182d31d7c07 rebuilt=ae205e49721efe502dc137b727f16b492d27b752; trees from git merge-tree --write-tree
+#4871 landed after-4854, #4854 head 190613f137: conflict-exit=0, of 109 production lines it adds 105 are absent afterwards
+#4871 landed before-4854, #4854 head 190613f137: conflict-exit=0, of 109 production lines it adds 105 are absent afterwards
+#4871 landed after-4854, #4854 head ae205e4972: conflict-exit=1, of 109 production lines it adds 0 are absent afterwards
+#4871 landed before-4854, #4854 head ae205e4972: conflict-exit=1, of 109 production lines it adds 0 are absent afterwards
+#4859 landed after-4854, #4854 head 190613f137: conflict-exit=0, of 488 production lines it adds 456 are absent afterwards
+#4859 landed before-4854, #4854 head 190613f137: conflict-exit=1, of 488 production lines it adds 456 are absent afterwards
+#4859 landed after-4854, #4854 head ae205e4972: conflict-exit=1, of 488 production lines it adds 0 are absent afterwards
+#4859 landed before-4854, #4854 head ae205e4972: conflict-exit=1, of 488 production lines it adds 0 are absent afterwards
