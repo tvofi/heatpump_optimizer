@@ -26101,6 +26101,14 @@ R.check(
     "request (R1 #2131), never the serial SUM a --single loop pays and "
     "never a second, dispatch-only derivation path",
 )
+# A floor, not the value: under the longest full re-record projected on
+# 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
+_CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
+R.check(
+    "the closures job's limit clears its longest projected re-record",
+    isinstance(_CLOSURES_CAP, int) and _CLOSURES_CAP >= 112,
+    f"timeout-minutes={_CLOSURES_CAP!r}, want 112 or more",
+)
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
 # lane layout. A `rec tests/...` line in derive_closures.sh is the layout
@@ -35313,7 +35321,7 @@ _PT_JOB_CANON = _yaml.safe_load(r'''
 needs: [coverage]
 if: ${{ !cancelled() && github.event_name == 'pull_request' }}
 runs-on: ubuntu-latest
-timeout-minutes: 10
+timeout-minutes: 20
 env:
   HPO_JOB_GRADES: nothing
 steps:
