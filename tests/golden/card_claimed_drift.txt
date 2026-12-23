@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.2
+# claims-for: 11.0.4
 #
-# v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
+# v11.0.4: Process flow card CSS and contrast fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -865,3 +865,10 @@
 # reading order with pipe paint/hit under boxes and pipe focus stops after each row.
 # Savings/assistant styles switch to --hpo-* tokens and font-family: inherit.
 # card_drift reports editor_schema identical.
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 2 D4 fixes (D4-s1-01/D4-s3-01,
+# D4-s1-02/D4-s3-02, D4-s3-03): shadow-root <style> pairs .pv-* with
+# --hpo-plot, sets .pv-svg width: auto, pairs BoostStrip with --hpo-text /
+# --hpo-text-2 / --hpo-plot, and fixes themeFallbacks nested parens on
+# dark .model-bar. All 49 states injecting <style> move on stylesheet text
+# only; editor_schema is byte-identical.
