@@ -714,18 +714,33 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
   // what happened at round 7's #1429: `product-tradeoff-regression` was keyed by
   // the histogram and routed to `other` by the wave, 1 of the window's 2 blocked
   // verdicts and 100% of its engineering blocks. Both readers are DRIVEN below.
-  const { statsHistogram } = await import(pathToFileURL(path.join(here, 'policy_lint.mjs')).href)
+  const { statsHistogram, blockClassAliases } = await import(pathToFileURL(path.join(here, 'policy_lint.mjs')).href)
   const words = [...src.matchAll(/const VERDICT_CLASSES = \[([^\]]*)\]/g)]
     .flatMap((m) => [...m[1].matchAll(/'([a-z][a-z0-9-]*)'/g)].map((x) => x[1]))
   t('the class vocabulary is extracted from the wave script', words.length >= 10, `found ${words.length}`)
+  const aliases = blockClassAliases()
+  t('blockClassAliases extracts VERDICT_ALIASES from the wave script',
+    aliases != null && typeof aliases === 'object' && Object.keys(aliases).length > 0,
+    J(aliases))
+  t('blockClassAliases returns null when VERDICT_ALIASES is absent (negative control)',
+    blockClassAliases('// no aliases here') === null, 'did not return null')
+  const badAliasValues = Object.entries(aliases ?? {}).filter(([, v]) => !words.includes(v))
+  t('every VERDICT_ALIASES value is in VERDICT_CLASSES',
+    aliases != null && badAliasValues.length === 0, J(badAliasValues))
+  const badAliasKeys = Object.keys(aliases ?? {}).filter((k) => words.includes(k))
+  t('VERDICT_ALIASES keys are disjoint from VERDICT_CLASSES',
+    aliases != null && badAliasKeys.length === 0, J(badAliasKeys))
   // The round-7 window's `blocked` first lines, verbatim (yield_rounds.py prints
   // them from /issues/<n>/comments over the round's window; the audit's own
   // harness drives both readers over them at tools/audit/round7/D13/
-  // class_vocabulary.mjs). #1418 is the taught control.
+  // class_vocabulary.mjs). #1418 is the taught control; alias rows pin folding
+  // parity and raw-spelling preservation in `why` (P838).
   const WINDOW = [
-    ['1418', 'root-cause-unanswered'],
-    ['1429', 'product-tradeoff-regression'],
-  ].map(([pr, word]) => [pr, word, `Fix review: blocked ${'a'.repeat(40)} ${word}: the reviewer's own words`])
+    ['1418', 'root-cause-unanswered', 'root-cause-unanswered'],
+    ['1429', 'product-tradeoff-regression', 'product-tradeoff-regression'],
+    ['alias-red', 'tests-red', 'ci-red'],
+    ['alias-conflict', 'merge-conflict', 'conflict'],
+  ].map(([pr, rawWord, expected]) => [pr, rawWord, expected, `Fix review: blocked ${'a'.repeat(40)} ${rawWord}: the reviewer's own words`])
   // The histogram's cell key, through its OWN argument shape: the CLI passes the
   // verdict words plus the classes, one fixture comment per verdict line.
   const histKey = (line) => [...statsHistogram(
@@ -734,26 +749,59 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
     [...new Set(['merge', 'blocked', ...words])],
   ).verdicts.keys()].join('+') || null
   const rows = []
-  for (const [pr, expected, line] of WINDOW) {
+  for (const [pr, rawWord, expected, line] of WINDOW) {
     const { out } = await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK, agentImpl: REVIEW(line) })
     const route = out.results[0]?.class ?? null
+    const why = out.results[0]?.why ?? null
     const key = histKey(line)
-    rows.push({ pr, expected, key, route, disagree: key !== route, taught: words.includes(expected) })
+    const taught = words.includes(rawWord)
+    rows.push({
+      pr,
+      rawWord,
+      expected,
+      key,
+      route,
+      why,
+      disagree: key !== route || route !== expected,
+      taught,
+      aliased: !taught && Object.prototype.hasOwnProperty.call(aliases ?? {}, rawWord),
+    })
   }
-  for (const r of rows) console.log(`  class  #${r.pr} expected=${r.expected} taught=${r.taught ? 1 : 0} histogram_key=${r.key} wave_route=${r.route} disagree=${r.disagree ? 1 : 0}`)
+  for (const r of rows) console.log(`  class  #${r.pr} raw=${r.rawWord} expected=${r.expected} taught=${r.taught ? 1 : 0} aliased=${r.aliased ? 1 : 0} histogram_key=${r.key} wave_route=${r.route} disagree=${r.disagree ? 1 : 0}`)
   const bad = rows.filter((r) => r.disagree)
   t("every class the window's blocked verdicts name is keyed by the histogram AND routed by the wave",
     rows.length === WINDOW.length && bad.length === 0,
-    `disagreeing: ${bad.map((r) => `#${r.pr} key=${r.key} route=${r.route}`).join(', ') || '(none)'}`)
+    `disagreeing: ${bad.map((r) => `#${r.pr} key=${r.key} route=${r.route} expected=${r.expected}`).join(', ') || '(none)'}`)
+  const aliasWhyBad = rows.filter((r) => r.aliased && !(r.why ?? '').startsWith(`${r.rawWord}:`))
+  t('folded alias rows preserve the raw spelling in why',
+    rows.some((r) => r.aliased) && aliasWhyBad.length === 0, J(aliasWhyBad))
+  const aliasDrift = []
+  for (const [rawWord, canon] of Object.entries(aliases ?? {})) {
+    const line = `Fix review: blocked ${'a'.repeat(40)} ${rawWord}: alias check`
+    const { out } = await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK, agentImpl: REVIEW(line) })
+    const route = out.results[0]?.class ?? null
+    const why = out.results[0]?.why ?? null
+    const key = histKey(line)
+    if (key !== canon || route !== canon || !(why ?? '').startsWith(`${rawWord}:`)) {
+      aliasDrift.push({ rawWord, canon, key, route, why })
+    }
+  }
+  t(`all ${Object.keys(aliases ?? {}).length} VERDICT_ALIASES entries fold identically in statsHistogram and parseVerdict`,
+    aliases != null && aliasDrift.length === 0, J(aliasDrift))
   // THE ARM THAT SAYS THE COMPARISON CAN FAIL. Every row above is now a taught
-  // word, so agreement is what the check prints whether or not it is comparing
-  // anything. An invented word is NOT taught, so the histogram keys it raw while
-  // the wave routes `other` (#1240's deliberate drift signal) -- if this arm
-  // agreed too, the comparison would be reading one reader twice.
+  // word or declared alias, so agreement is what the check prints whether or not
+  // it is comparing anything. An invented word is NOT taught and NOT aliased,
+  // so the histogram keys it raw while the wave routes `other` (#1240's
+  // deliberate drift signal) -- if this arm agreed too, the comparison would be
+  // reading one reader twice.
   const invented = `Fix review: blocked ${'b'.repeat(40)} not-a-real-class: invented`
+  const inventedOut = (await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK, agentImpl: REVIEW(invented) })).out
   t('the comparison fires: an untaught class word is keyed raw and routed to `other` (positive control)',
-    !words.includes('not-a-real-class') && histKey(invented) === 'not-a-real-class',
-    `histogram_key=${histKey(invented)} with ${words.length} taught word(s)`)
+    !words.includes('not-a-real-class')
+      && !Object.prototype.hasOwnProperty.call(aliases ?? {}, 'not-a-real-class')
+      && histKey(invented) === 'not-a-real-class'
+      && inventedOut.results[0]?.class === 'other',
+    `histogram_key=${histKey(invented)} route=${inventedOut.results[0]?.class} with ${words.length} taught word(s)`)
   // ...and the taught control row, which is the whole reason a disagreement here
   // is a finding about the untutored word rather than about the readers.
   t('a taught class agrees in the same run (null control)',

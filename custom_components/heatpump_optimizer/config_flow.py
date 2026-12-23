@@ -3391,17 +3391,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     own validation, its error text and where it returns after a save.
     """
 
-    # Views of ``_MENU_NODES`` under the names the suite reads: every leaf
-    # page's fallback label, and the first menu.
-    _MENU_LABELS = {page.step: page.label for page in _OPTION_PAGES}
-    _TOP_MENU = tuple(settings_index.menu_children(_MENU_NODES, _INIT))
-
-    # Every entity slot offered with the two-armed default, and so exactly the
-    # slots some page's save may clear. Derived rather than listed: the
-    # hand-kept roster this replaces named ``away_return_entity``, which no
-    # option page has ever offered.
-    _OPTIONAL_ENTITY_KEYS = _FLOW_OPTIONAL_ENTITY_KEYS
-
     def __init__(self, config_entry: HeatPumpOptimizerConfigEntry) -> None:
         """Initialize options flow."""
         # Assigning to ``self.config_entry`` goes through a property setter that
