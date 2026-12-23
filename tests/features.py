@@ -36094,7 +36094,16 @@ for _g3_tz, _g3_bias, _g3_w in ((False, 5.0, "winter_cold"), (True, 5.0, "winter
 
 
 # -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
-def _g3_plan_cost(on, bias, **cfg):
+# _G3_HOT names two 0.2 kW/K zones, and since #4445 naming a zone's loss turns
+# two-zone on: the model heats the 0.4 kW/K house its curve is drawn for, not a
+# 0.15 kW/K one. At -10 degC that is 12 kW against the pump's 6, so the pump runs
+# flat out whatever it is priced at, and the lift is paid in room temperature.
+# The bill is read on a house the same pump can carry, under a +10 K bias (at
+# bias 0 its curve is below the reference).
+_G3_CARRIED = {**_G3_HOT, "upper_floor_heat_loss": 0.08, "lower_floor_heat_loss": 0.07}
+
+
+def _g3_plan(on, bias, **cfg):
     m = _g3_model(on, bias, **cfg)
     m.params.dhw_enabled = False
     opt = _G3Opt(m, _G3OptCfg(horizon_hours=24, time_step_minutes=15,
@@ -36114,22 +36123,29 @@ def _g3_plan_cost(on, bias, **cfg):
         solar_radiation=zeros,
         start_time=datetime(2026, 1, 15),
     ))
-    return float(r.predicted_cost)
+    return float(r.predicted_cost), float(np.mean(r.room_temp_trajectory))
 
 
-_g3_c_off0 = _g3_plan_cost(False, 0.0, **_G3_HOT)
-_g3_c_off5 = _g3_plan_cost(False, 5.0, **_G3_HOT)
-_g3_c_on0 = _g3_plan_cost(True, 0.0, **_G3_HOT)
-_g3_c_on5 = _g3_plan_cost(True, 5.0, **_G3_HOT)
+_g3_h_off0, _g3_h_on0, _g3_h_on5 = (
+    _g3_plan(on, bias, **_G3_HOT) for on, bias in ((False, 0.0), (True, 0.0), (True, 5.0)))
 R.check(
-    "at -10 degC the plan costs more with the option on and a +5 K bias than at bias 0",
-    _g3_c_on5 > _g3_c_on0 > _g3_c_off0,
-    f"off {_g3_c_off0:.4f}, on bias 0 {_g3_c_on0:.4f}, on +5 K {_g3_c_on5:.4f}",
+    "at -10 degC an overloaded pump's plan is colder with the option on, and colder still at a +5 K bias",
+    _g3_h_on5[1] < _g3_h_on0[1] - 0.05 < _g3_h_off0[1] - 0.1
+    and _g3_h_on5[0] == _g3_h_on0[0] == _g3_h_off0[0],
+    f"(cost, mean room): off {_g3_h_off0}, on bias 0 {_g3_h_on0}, on +5 K {_g3_h_on5}",
+)
+_g3_c_off0, _g3_c_off10, _g3_c_on0, _g3_c_on10 = (
+    _g3_plan(on, bias, **_G3_CARRIED)
+    for on, bias in ((False, 0.0), (False, 10.0), (True, 0.0), (True, 10.0)))
+R.check(
+    "at -10 degC the plan costs more with the option on and a +10 K bias than at bias 0",
+    _g3_c_on10[0] > _g3_c_on0[0] + 0.5 and abs(_g3_c_on10[1] - _g3_c_on0[1]) < 0.1,
+    f"(cost, mean room): on bias 0 {_g3_c_on0}, on +10 K {_g3_c_on10}",
 )
 R.check(
-    "the null: with the option off the bias moves no cost at all",
-    _g3_c_off5 == _g3_c_off0,
-    f"off bias 0 {_g3_c_off0!r}, off bias +5 {_g3_c_off5!r}",
+    "the null: with the option off the bias moves no plan at all, nor does the option below the reference",
+    _g3_c_off10 == _g3_c_off0 == _g3_c_on0,
+    f"off bias 0 {_g3_c_off0!r}, off bias +10 {_g3_c_off10!r}, on bias 0 {_g3_c_on0!r}",
 )
 
 # -- the efficiency reference inherits the PRICED lift, never the measured one -
@@ -77536,7 +77552,9 @@ R.check(
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
 # has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
+# This plant writes a power switch alone, so its hot water is planned in whole
+# charges (#4588) and at 19:30 none falls in those two hours; at 05:30 one does.
+_X62_AT = datetime(2026, 11, 22, 5, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -77558,6 +77576,11 @@ def _x62_dhw_plan(*, fire, on):
 _x62_nofire = _x62_dhw_plan(fire=False, on=False)
 _x62_fire_off = _x62_dhw_plan(fire=True, on=False)
 _x62_fire_on = _x62_dhw_plan(fire=True, on=True)
+R.check(
+    "precondition: the no-fire plan buys hot water in the two hours a fire suppresses (#3862)",
+    sum(_x62_nofire[1][:8]) > 0.0 and sum(_x62_fire_off[1][:8]) == 0.0,
+    f"no fire {_x62_nofire[1][:8]}, fire {_x62_fire_off[1][:8]}",
+)
 R.check(
     "null: with the switch off a fire suppresses discretionary hot water (#3862)",
     _x62_fire_off[0] is True and _x62_fire_off[1] != _x62_nofire[1]

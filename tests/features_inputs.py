@@ -1089,6 +1089,26 @@ R.check(
     and _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "modulating"})
     and not _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "on_off"}),
 )
+# The clamp above is the plan's. It must not carry the unmetered freeze, which stops
+# every learner, onto the plainest install there is: one power switch, no meter.
+from heatpump_optimizer.thermal_model import learner_unmetered as _in_unmet  # noqa: E402
+_in_sp_cfg = {_in_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow"}
+_in_onoff = {_in_const.CONF_COMPRESSOR_MODULATION: "on_off"}
+_in_meter = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
+_in_unmet_rows = {
+    "switch": (_in_sw_cfg, False), "switch+meter": ({**_in_sw_cfg, **_in_meter}, False),
+    "setpoint": (_in_sp_cfg, False), "nothing": ({}, False),
+    "switch+setpoint": ({**_in_sw_cfg, **_in_sp_cfg}, True),
+    "switch+setpoint+meter": ({**_in_sw_cfg, **_in_sp_cfg, **_in_meter}, False),
+    "switch, on/off": ({**_in_sw_cfg, **_in_onoff}, True),
+    "setpoint, on/off": ({**_in_sp_cfg, **_in_onoff}, True),
+}
+R.check(
+    "a clamped switch-only install without a power meter keeps its learners; switch plus "
+    "set-point and a declared on/off compressor still freeze (#4588)",
+    all((_in_unmet(cfg) is not None) is frozen for cfg, frozen in _in_unmet_rows.values()),
+    str({name: _in_unmet(cfg) for name, (cfg, _) in _in_unmet_rows.items()}),
+)
 _in_dhw_space = _in_c("0.0", _in.metered_run(True, _IN_DHW, False))
 _in_dhw_seen = _in_c("0.0", _in.metered_run(True, _IN_DHW, True), sees=True)
 R.check(
