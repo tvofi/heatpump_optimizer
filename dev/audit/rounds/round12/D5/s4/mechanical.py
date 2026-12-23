@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """D5-s4 mechanical criteria over every comment unit of the 20 cells.
 
-Metric: c5_units = units with a sentence over 40 words (criterion C5); c2_units = units naming, in backticks or as a
+Metric: c5_units = units with a sentence over 40 words (criterion C5); c3_units = units restating the statement
+  they sit on (criterion C3; the function's docstring gives the match); c2_units = units naming, in backticks or as a
   path, an identifier or file that exists nowhere outside comments (criterion C2). Count key: the unit's own text.
-Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py [--list c2|c5] [--perturb]
+Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py [--list c2|c3|c5] [--perturb]
 Expected: see the RESULT table in REPORT.md, exact (counts). Baseline: 3b7bae2f984d. Machine: Linux x86_64, 4 vCPU.
---perturb: in memory, splits one long sentence of the optimizer module docstring's file and renames one dead symbol to a
-  live one; both totals must fall.
+--perturb: in memory, splits sentences at their semicolons, corrects one dead name and deletes scenario_offer.py's
+  restating comments; all three totals must fall.
 """
 import collections, glob, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,7 +77,9 @@ def main():
         if d: c2[u] = (l, d)
         s = long_sentences(t)
         if s: c5[u] = (l, [len(WORD.findall(x)) for x in s], s[0][:110])
-    for name, got in (("c2", c2), ("c5", c5)):
+    c3, judged = restated(units if "--perturb" not in sys.argv else [x for x in units if "scenario_offer" not in x[0]])
+    print(f"RESULT c3_judged={judged} units")
+    for name, got in (("c2", c2), ("c5", c5), ("c3", c3)):
         if "--list" in sys.argv and sys.argv[sys.argv.index("--list") + 1] == name:
             for u, v in got.items(): print(u.split("/")[-1], *v, sep="\t")
         by = collections.Counter(u.split("#")[0].split("/")[-1] for u in got)
@@ -86,9 +89,30 @@ def main():
     print(f"RESULT thread_factor={a / b:.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")
 
 def perturb(t):
-    """The repair of one unit of each criterion, applied to the unit text in memory."""
-    return t.replace("``DisinfectView.view``", "``Disinfection.view``").replace(
-        "``_ecl110_legacy_payload``", "``Ecl110Payload``") if "legacy command body" in t or "DisinfectView" in t else t
+    """The repairs, applied to the unit text in memory: one dead name corrected (C2), clauses split at semicolons (C5)."""
+    t = t.replace("``DisinfectView.view``", "``DisinfectionSwitch.view``")
+    return re.sub(r"; (\w)", lambda m: ". " + m.group(1).upper(), t)
+
+STOP = set("the a an of for to in on is are be by and or as at it its this that from with one when no not so if into which each per "
+           "their there than then has have every any only what whose out up own".split())
+
+def restated(units):
+    """C3: units a reader judged a restatement (checks/*.jsonl, c3) whose content words an executed match finds, by
+    four-letter stem, in the comment-free code within ten lines: at least 70 % of them."""
+    from battery import load
+    judged, got, src = {u for u, r in load().items() if r.get("c3")}, {}, {}
+    for u, line, k, t in units:
+        if u not in judged: continue
+        p = u.split("#")[0]
+        if p not in src: src[p] = open(p, encoding="utf-8").read().split("\n")
+        ls, head = src[p], t.strip().split("\n")[0].strip()
+        at = min((i for i in range(max(0, line - 12), min(len(ls), line + 12)) if head and head in ls[i]), key=lambda i: abs(i + 1 - line), default=line - 1)
+        near = "\n".join(l for l in ls[max(0, at - 3):at + t.count("\n") + 11] if l.strip() and l.strip() not in t and not re.match(r"\s*(//|#|\*|/\*)", l))
+        code = re.sub(r"([a-z])([A-Z])", r"\1 \2", near).lower()
+        stems = {w[:4] for w in re.findall(r"[a-z]{3,}", code)}
+        words = [w for w in re.findall(r"[a-z]{3,}", re.sub(r"([a-z])([A-Z])", r"\1 \2", t).lower()) if w not in STOP]
+        if words and sum(w[:4] in stems for w in words) >= 0.7 * len(words): got[u] = (line, " ".join(t.split())[:80])
+    return got, len(judged)
 
 if __name__ == "__main__":
     main()

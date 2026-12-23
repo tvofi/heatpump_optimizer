@@ -1,0 +1,1856 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D5/s4/REPORT.md",
+ "exposure": "Comments cite earlier finding ids and issue numbers; none was followed. The seat's own prompt listed items the round before left unreached. No register, plan, issue or earlier report was read.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 dev/audit/rounds/round12/D5/s4/cells.py M1",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "None of the 20 cells is a document, so the outline of the cells prints no document row. C1 and C202 name docs/, outside the round-12 scope of this seat."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 dev/audit/rounds/round12/D5/s4/cells.py M2",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "The outline of the 20 cells prints no heading and no link; a search of the cells for http(s) targets and docs/*.md anchors found one string, the SVG namespace."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 dev/audit/rounds/round12/D5/s4/cells.py M3",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "No cell is a document, so no D6 unit of a document exists here. Docstring mechanism paragraphs are units of D5.M4 and were executed there. The carried items name docs/ or files outside the 20."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 dev/audit/rounds/round12/D5/s4/cells.py M4",
+   "universe": 2688,
+   "examined": 2688,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "battery.py --ledger, then text_ledger.py check --plant: 2688 rows, 0 unrowed, 0 orphan, 0 malformed, plant_refused=1; 2397 true, 143 false, 79 stale, 69 no-claim; no check holds on an emptied tree. Carried items name files outside the 20 in whole or in part; the part inside them (optimizer.py, thermal_model.py, sysid.py, the card) is done."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M1",
+   "what": "C1, C202: reader paths through docs/ are outside this seat's round-12 files."
+  },
+  {
+   "step": "D5.M3",
+   "what": "C2, C3, C201, C205, C206, C208, C210 where they name docs/ or files outside the 20: not measured. The docstrings of the 20 files were traced under D5.M4."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Carried C4 to C211: every item names a file outside the 20, or a set that includes such files; those files were not measured. For C197 to C200 the part inside the 20 files is done, the rest is not."
+  },
+  {
+   "step": "D5.M4",
+   "what": "A blind second reading of 120 units rowed true found 3 more false ones (optimizer.py 3535, thermal_model.py 1504, the card 20559), now rowed false. The other rows marked true were read once, so a similar share (about 2.5 %) may still be wrong."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 (restatement), C4 (history) and C5 undefined terms were judged by one reader on every unit: 200, 3 and 18 flagged (c3, c4, c5 in checks/*.jsonl). A word match supports 102 of the 200, but a sample of 14 held units stating a unit or a format the code does not, so none is returned as a finding."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Issue and pull-request numbers in comments were not resolved: the seat does not read GitHub. Field measurements and history a comment recounts were not re-measured; such a unit was rowed on what it says of the code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s4-01",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "mixing_valve.py: 1 of 17 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "1 of the 17 comment units of mixing_valve.py state a fact the code contradicts (0 false, 1 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: The draw equals pump output only on the unvalved path (thermal_model.py rad_fraction*thermal_power). With any throttling valve mode the model draws by temperature through",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file mixing_valve.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "thermal_model:_valve_two_zone_delivery",
+   "perturbation": {
+    "change": "thermal_model.py: hard-wire the valved tank draw to the pump's output (perturb.py mixing_valve.py, in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file mixing_valve.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file mixing_valve.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py mixing_valve.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/mixing_valve.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-02",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "narrative.py: 1 of 8 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "1 of the 8 comment units of narrative.py state a fact the code contradicts (0 false, 1 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 262: 'These two carry no energy' (idle, pump_mode): the filter exempts all of ZERO_ENERGY_REASONS = payload.IDLE_REASONS, ten codes (the eight idle codes, pump_mode and block)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file narrative.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "narrative:build",
+   "perturbation": {
+    "change": "narrative.py: exempt only the two named reasons (perturb.py narrative.py, in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file narrative.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file narrative.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py narrative.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/narrative.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-03",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "off_restore.py: 3 of 52 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "3 of the 52 comment units of off_restore.py state a fact the code contradicts (3 false, 0 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: Neither the coordinator nor __init__ calls async_restore: the coordinator calls async_mode_change and async_cycle (coordinator.py:6417,7615), __init__ calls async_setup, ; line 368: 'A consumer no longer configured is disarmed unwritten' is wrong for a baseline entry: with no restorer it is still written through the registered writer (_WRITERS, off_r; line 189: None is not only a neutral consumer's entry: a write_unread baseline consumer (circulation.py:88, number_restore.py:35) with an unreadable baseline also arms None (off_re",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file off_restore.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "off_restore:_arm_restorer",
+   "perturbation": {
+    "change": "circulation.py: no consumer writes an unread entity (perturb.py off_restore.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file off_restore.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file off_restore.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py off_restore.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/off_restore.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-04",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "optimizer.py: 35 of 465 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "35 of the 465 comment units of optimizer.py state a fact the code contradicts (28 false, 7 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: The list of what the space objective minimizes omits the priced second source's fuel cost, added times price_weight inside the objective on hybrid installs (lines 5659-56; line 347: 'With neither [approach nor priced stop], the received draw is the shipped array itself' is wrong on a clamped install with a minimum mode leg: availability is non-None w; line 893: It says the result does not carry the wood tank's trajectory per boundary; OptimizationResult.wood_temp_trajectory does (field at optimizer.py:2764-2767, filled at 4245).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file optimizer.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 35,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "optimizer:_thermostat_held_state",
+   "perturbation": {
+    "change": "optimizer.py: keep the measured wood tank temperature (perturb.py optimizer.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 34
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file optimizer.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file optimizer.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py optimizer.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-05",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "payload.py: 7 of 64 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "7 of the 64 comment units of payload.py state a fact the code contradicts (3 false, 4 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: Not total=False throughout: WhyNowDriver, WhyNow, LearnerProgress, NarrativeItem, Room, RoomLift and others are total TypedDicts with required keys (payload.py:175-188, 1; line 429: The stub is no longer a rate-limited one: the advisor solves with limited=False, and the stub carries whatever error the failed what-if returned, or 'rate_limited' only a; line 592: No _ecl110_legacy_payload exists; the builder is heat_curve.ecl110_legacy_payload (heat_curve.py:195).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file payload.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 7,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heat_curve:ecl110_legacy_payload",
+   "perturbation": {
+    "change": "heat_curve.py: restore the builder's old name (perturb.py payload.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 6
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file payload.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file payload.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py payload.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/payload.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-06",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "pump_signals.py: 4 of 44 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "4 of the 44 comment units of pump_signals.py state a fact the code contradicts (4 false, 0 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: An unavailable or past-horizon mode reading is not 'no evidence': with a last good mode within MODE_LAST_GOOD_MAX_AGE_MINUTES (180) read() keeps that capability with mode; line 403: 'The integration never writes a hot-water mode there' is wrong: when own_charge is true (dhw_enabled False, pump charging) the arbiter turns a space-only step into 'both'; line 329: space_heat only returns the mode capability; under an arbiter-owned DHW mode it is False while space heating may still be planned (space_blocked False, pump_signals.py:32",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file pump_signals.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "pump_arbiter:_disinfecting",
+   "perturbation": {
+    "change": "pump_arbiter.py: never write a hot-water mode for a charge the pump runs itself (perturb.py pump_signals.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 3
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file pump_signals.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file pump_signals.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py pump_signals.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_signals.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-07",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "quiet_windows.py: 4 of 34 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "4 of the 34 comment units of quiet_windows.py state a fact the code contradicts (2 false, 2 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: 'A silent row needs a control the optimizer can hold, which today is the capacity-limited slot being a switch' is no longer the only case: _silent_plan_spec (quiet_window; line 103: silent_dropped is read nowhere outside compose's own result; the card's 'not enforced' marker (configured_specs) and the repair issue (setpoint_check._quiet) are both dri; line 251: A started, unended window ending at 24:00 is skipped: _gchv_at(day, 24.0) folds to 00:00 of the same day, so finish is in the past (quiet_windows.py:275-283, 325-333, 340",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file quiet_windows.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "setpoint_check:silent_unenforceable call",
+   "perturbation": {
+    "change": "setpoint_check.py: drive the repair issue from silent_dropped (perturb.py quiet_windows.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 3
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file quiet_windows.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file quiet_windows.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py quiet_windows.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change. Two units (lines 251 and 336) state the intended behaviour and the code is what departs from it: settle the lead on next_gchv_window first.",
+   "files": [
+    "custom_components/heatpump_optimizer/quiet_windows.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-08",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "room_history.py: 1 of 38 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "1 of the 38 comment units of room_history.py state a fact the code contradicts (1 false, 0 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 264: _step_pairs keeps rows holding `column` and outdoor only; it never looks at a calling share (room_history.py:264-270). The first row's calling-share filter is applied by ",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_history.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "room_history:_step_pairs",
+   "perturbation": {
+    "change": "room_history.py: make _step_pairs filter on the calling share (perturb.py room_history.py, in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_history.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_history.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py room_history.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/room_history.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-09",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "room_record.py: 2 of 10 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "2 of the 10 comment units of room_record.py state a fact the code contradicts (2 false, 0 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 115: async_flush is called only from async_unload_entry (__init__.py:429) and registers no stop listener; a Home Assistant stop runs no unload (tests/hastub/homeassistant/conf; line 30: The counter advances by one per closed period, not per appended row (note returns 1 while the gap null rows are appended too, room_history.py:177-193). At the supported 6",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_record.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "room_record:async_flush",
+   "perturbation": {
+    "change": "room_record.py: flush on the Home Assistant stop event (perturb.py room_record.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_record.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file room_record.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py room_record.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/room_record.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-10",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "scenario_offer.py: 1 of 25 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "1 of the 25 comment units of scenario_offer.py state a fact the code contradicts (1 false, 0 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 257: The issue is raised only when no entry has scenario savings enabled: any opted-in entry returns early (scenario_offer.py:265-268), the opposite of 'installed and opt-in'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file scenario_offer.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "scenario_offer:async_maybe_offer_external_integration",
+   "perturbation": {
+    "change": "scenario_offer.py: offer only to an opted-in entry (perturb.py scenario_offer.py, in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file scenario_offer.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file scenario_offer.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py scenario_offer.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/scenario_offer.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-11",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "services.py: 9 of 98 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "9 of the 98 comment units of services.py state a fact the code contradicts (7 false, 2 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 399: The branching it describes is right, but there is no hot-water canonicalisation 'above': it is below, in handle_apply_schedule (services.py:1257-1265).; line 133: The what-if takes wood_furnace_efficiency and wood_price_sek_m3 as bare vol.Coerce(float) (services.py:179-180) with no range, although only the options flow writes them ; line 143: Every field is optional, but the card does not send only the dragged one: overrides() sends target_temp, comfort_temp_day, both day hours and the quiet fields on every ru",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file services.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 9,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump-optimizer-card.js:overrides",
+   "perturbation": {
+    "change": "www/heatpump-optimizer-card.js: send only the dragged field (perturb.py services.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 8
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file services.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file services.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py services.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/services.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-12",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "setup_slots.py: 3 of 17 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "3 of the 17 comment units of setup_slots.py state a fact the code contradicts (2 false, 1 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 61: There is no 'elsewhere' group: the card only takes slots for the places its box() calls name (www/heatpump-optimizer-card.js:7614-7650) and render_text_summary only lists; line 70: The electric-heat and night-mode slots now do have rows here (setup_slots.py:201-206), so the stated reason for FLAG_DOMAINS being public is gone.; line 143: Not every optional role with a key is published: e.g. space_setpoint_entity has a picker (config_flow.py:1599) but no SLOTS row.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file setup_slots.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump-optimizer-card.js:topo.slots.filter",
+   "perturbation": {
+    "change": "www/heatpump-optimizer-card.js: give unknown places an elsewhere group (perturb.py setup_slots.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file setup_slots.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file setup_slots.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py setup_slots.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/setup_slots.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-13",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "store.py: 6 of 116 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "6 of the 116 comment units of store.py state a fact the code contradicts (4 false, 2 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: The tree has over 20 QuarantiningStore/LedgerStore constructions (coordinator.py:3770-4131, boost.py:715-874, dhw_learning.py:410/428 and others), not the '~11 independen; line 945: It is not the one prelude: room_record._load (room_record.py:62-68, 'an unreadable record starts empty') and the slab estimate restore (slab_keep.py:53-58) hand-roll thei; line 1007: lead=None is not reserved for user-set instants: the room-source store passes lead=None (boost.py:872-877) while its instants (firing_since, at) are stamped by the integr",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file store.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 6,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "room_record:_load",
+   "perturbation": {
+    "change": "room_record.py: route the room record's restore through load_mapping (perturb.py store.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 5
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file store.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file store.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py store.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/store.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-14",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "sysid.py: 26 of 181 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "26 of the 181 comment units of sysid.py state a fact the code contradicts (11 false, 15 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 325: Heat does not only enter the slab: on a two-zone model (which the sizer passes in) the radiator share heats the upper floor, the sensor, directly within one step; behind ; line 450: SystemIdentification.step has no measured_heat_kw parameter (l.2097-2110); the measured heat goes to book_measured (l.2182), fed by step_detached's kwargs (l.1765).; line 611: The arm-time gate (slab_mode_identifiability, l.625-650) no longer computes tau_fast; the #991 predicate now runs only in identify_slab's cadence-gap fallback (l.2668).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file sysid.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 26,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "sysid:SystemIdentification._slab_outcome",
+   "perturbation": {
+    "change": "sysid.py: drop the drift bias from the noise half-width (perturb.py sysid.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 25
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file sysid.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file sysid.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py sysid.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/sysid.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-15",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "thermal_model.py: 25 of 381 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "25 of the 381 comment units of thermal_model.py state a fact the code contradicts (19 false, 6 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: Says U_eff = U_base * rain_multiplier when raining. effective_heat_loss_coefficient scales the multiplier by min(precipitation/2,1) above 0.1 mm/h: at 0.5 mm/h and multip; line 1515: Says any other value of either key is undeclared. An unrecognised compressor_modulation value is treated like auto and reads the legacy key: 'junk' with clamp_planned_lev; line 1547: Says the arbiter drives a flow set-point only with control duty and the flow unit. The code accepts either water unit, flow or return: a return-unit config is also flow_s",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file thermal_model.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 25,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dhw_planner:DhwPlanner lead-time cap",
+   "perturbation": {
+    "change": "dhw_planner.py: drop the lead-time cap (perturb.py thermal_model.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 24
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file thermal_model.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file thermal_model.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py thermal_model.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-16",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "topology.py: 9 of 67 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "9 of the 67 comment units of topology.py state a fact the code contradicts (8 false, 1 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 1: 'A slot that is empty is shown empty' does not hold: describe_setup filters by slot_driven (topology.py:1087), which drops every empty ASSIGNED_ONLY row (setup_slots.py:2; line 912: 'The one table each published row naming a slot reads' is wrong: rank_sensor_gaps builds its own labels straight from _SLOTS (topology.py:1403-1406) and publishes them as; line 1615: Two errors: rank_sensor_gaps prices the absence of an UNconfigured sensor (a configured slot ranks 0, topology.py:1409-1435), not a CONFIGURED one; and the DHW candidate,",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file topology.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 9,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "topology:rank_sensor_gaps",
+   "perturbation": {
+    "change": "topology.py: label the sensor gaps from _slot_labels (perturb.py topology.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 8
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file topology.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file topology.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py topology.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/topology.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-17",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "valve_store.py: 3 of 50 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "3 of the 50 comment units of valve_store.py state a fact the code contradicts (2 false, 1 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 42: The outlet can exceed the configured maximum: with offset_k below 0.5 the function returns store_c before the ceiling is applied (valve_store.py:46-47), so a 70 degC stor; line 578: _valve_two_zone_delivery no longer writes the expressions out: it calls two_zone_uas(p) (thermal_model.py:2329). Only the batch path still writes them inline (thermal_mod; line 35: A learner with no evidence does not read 0 on an install with a supply probe: offset_k returns the prior below FLOW_BIAS_MIN_SAMPLES (flow_lift.py ChargeOffset.offset_k) ",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file valve_store.py --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "thermal_model:_valve_two_zone_delivery",
+   "perturbation": {
+    "change": "thermal_model.py: write the expressions out again (perturb.py valve_store.py, in memory)",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file valve_store.py --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file valve_store.py --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py valve_store.py"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-18",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "heatpump-optimizer-card.js: 82 of 989 comment units contradict the code (C1)",
+   "severity": "low",
+   "claim": "82 of the 989 comment units of heatpump-optimizer-card.js state a fact the code contradicts (46 false, 36 stale), each shown by an executed check of the comment-free code.",
+   "mechanism": "The code moved and its comment did not, or the comment generalised past what the code does. line 35: STRINGS holds six languages (en, sv, de, fi, nb, da; header.default_title at L98,1199,2246,3107,3959,4811), and not every user-visible string lives there: quietOverlapPro; line 590: the integration can write that mode: pump_arbiter selects it per plan step when opted in and supply_hold returns a cooling mode to heating (pump_mode.py:13-17, :372-383 w; line 5688: not only the Simulate button: moving a comfort or hot-water slider auto-runs simulate after 400 ms (L17571), the advisor 'try a degree' button runs it (L15447), and Apply",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file www/heatpump-optimizer-card.js --list",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/battery.py",
+    "value": 82,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump-optimizer-card.js:LayoutEditor.onKeyDown",
+   "perturbation": {
+    "change": "www/heatpump-optimizer-card.js: drop the Escape gesture that disarms a pending pipe (perturb.py www/heatpump-optimizer-card.js, in memory)",
+    "expected_direction": "down",
+    "observed_value": 81
+   },
+   "metric_definition": "Comment units of the file (text_ledger.py units --dim D5) whose stated fact an executed check of the comment-free code contradicts.",
+   "phenomenon_property": "A comment or docstring states a fact (a count, caller, range, order, unit, fallback or condition) that the code it sits on contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file www/heatpump-optimizer-card.js --list",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file www/heatpump-optimizer-card.js --list",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/perturb.py www/heatpump-optimizer-card.js"
+   ],
+   "proposed_fix_scope": "Correct or delete the stated fact in each listed unit; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-19",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "8 comment units name a symbol or document that does not exist in the tree (C2)",
+   "severity": "low",
+   "claim": "Eight comment units in payload.py, store.py and the card name an identifier or a document the tree does not hold: _ecl110_legacy_payload, DisinfectView.view, DhwLegionella.async_load, and DESIGN.md / ux/DESIGN-UX.md five times.",
+   "mechanism": "The classes and the builder were renamed or moved; the design document lives only on an archived ref, which three of the five citing units say and two do not.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py --list c2",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/mechanical.py",
+    "value": 8,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "disinfection:DisinfectionSwitch.view",
+   "perturbation": {
+    "change": "mechanical.py --perturb: payload.py names DisinfectionSwitch.view, in memory",
+    "expected_direction": "down",
+    "observed_value": 7
+   },
+   "metric_definition": "Units naming, in backticks or as a path, an identifier or file absent from production, tests, tools and docs.",
+   "phenomenon_property": "A comment names an identifier or a path that resolves nowhere in the tree.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py --list c2",
+   "proposed_fix_scope": "Name the live symbol; cite the archived ref in the two units that omit it, or drop the citation.",
+   "files": [
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  },
+  {
+   "id": "D5-s4-20",
+   "scope": "D5-s4",
+   "step": "D5.M4",
+   "title": "347 of 2688 comment units carry a sentence over 40 words (C5)",
+   "severity": "low",
+   "claim": "347 comment units in 15 of the 20 files hold at least one sentence longer than 40 words, led by the card (134), optimizer.py (67), thermal_model.py (60) and sysid.py (33).",
+   "mechanism": "Clauses are chained with semicolons, dashes and parentheses instead of being split.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py --list c5",
+    "harness_path": "dev/audit/rounds/round12/D5/s4/mechanical.py",
+    "value": 347,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; unaffected by load",
+    "tolerance": "exact",
+    "load1": 1.39,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "mixing_valve:module and function docstrings",
+   "perturbation": {
+    "change": "mechanical.py --perturb: split sentences at their semicolons, in memory",
+    "expected_direction": "down",
+    "observed_value": 311
+   },
+   "metric_definition": "Comment units with a sentence of more than 40 words; a blank line, a bullet or a full stop ends a sentence.",
+   "phenomenon_property": "A comment sentence exceeds 40 words.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py --list c5",
+   "proposed_fix_scope": "Split the listed sentences when a file is next edited; no code change.",
+   "files": [
+    "custom_components/heatpump_optimizer/mixing_valve.py",
+    "custom_components/heatpump_optimizer/narrative.py",
+    "custom_components/heatpump_optimizer/off_restore.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/room_history.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/setup_slots.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "log_latch.py: none of its 7 comment units is contradicted by the code",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file log_latch.py",
+   "value": "0 false of 7"
+  },
+  {
+   "claim": "process_plant.py: none of its 25 comment units is contradicted by the code",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --file process_plant.py",
+   "value": "0 false of 25"
+  },
+  {
+   "claim": "2397 comment units of the 20 files state facts that an executed check of the code bears out",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py",
+   "value": "2397 true of 2619 claims, null_true=0"
+  },
+  {
+   "claim": "No sentence over 40 words in log_latch.py, process_plant.py, quiet_windows.py, room_record.py or scenario_offer.py",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py",
+   "value": "0 units in each"
+  },
+  {
+   "claim": "Every backticked symbol and path in 17 of the 20 files resolves",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py --list c2",
+   "value": "0 dead names outside payload.py, store.py and the card"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s4/battery.py",
+  "dev/audit/rounds/round12/D5/s4/perturb.py",
+  "dev/audit/rounds/round12/D5/s4/mechanical.py",
+  "dev/audit/rounds/round12/D5/s4/probe.py",
+  "dev/audit/rounds/round12/D5/s4/cells.py",
+  "dev/audit/rounds/round12/D5/s4/vet.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D16-s1",
+   "file": "custom_components/heatpump_optimizer/quiet_windows.py",
+   "symbol": "next_gchv_window",
+   "what": "A silent window ending at 24:00 is given its end at 00:00 of the same day (_gchv_at folds the hour), so while it runs it counts as past and the next window is returned instead; the docstring says a started window is the next one. Run on a Wednesday at 21:00: \"We 20:00-24:00, Th 10:00-11:00\" returns (10.0, 11.0), and with 23:30 as the end it returns (20.0, 23.5)."
+  },
+  {
+   "owner_seat": "D4-s1",
+   "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "symbol": "processFlows",
+   "what": "With no diverter, a configured flow meter is ignored and the drawn flow is the assumed one, against the comment that the meter goes on its leg first; seen by calling the function once."
+  },
+  {
+   "owner_seat": "D4-s3",
+   "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "symbol": "bandEnvelope",
+   "what": "A gap present in both band edges at once does not break the filled region, which then spans the gap; from reading."
+  },
+  {
+   "owner_seat": "D4-s1",
+   "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "symbol": "setup-fold-hit",
+   "what": "The folded-line rect also carries the setup-hit class, so a click may open the picker with no slot key; from reading."
+  },
+  {
+   "owner_seat": "D1-s1",
+   "file": "custom_components/heatpump_optimizer/room_record.py",
+   "symbol": "async_flush",
+   "what": "Rows since the last save are written on unload only; a Home Assistant stop does not unload an entry, so up to 12 closed periods can be lost at each restart, against the docstring."
+  },
+  {
+   "owner_seat": "D1-s1",
+   "file": "custom_components/heatpump_optimizer/sysid.py",
+   "symbol": "_sweep_level",
+   "what": "At a 60-minute update interval the sweep appears to start at level index 1 and skip level 0; from reading."
+  },
+  {
+   "owner_seat": "D1-s1",
+   "file": "custom_components/heatpump_optimizer/coordinator.py",
+   "symbol": "solar_location latch",
+   "what": "The logged condition is latched and no caller clears it, against log_latch.py's rule; from reading."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/optimizer.py",
+   "symbol": "DhwPlanner co-optimize pass (_co_optimize)",
+   "what": "A candidate solve that failed is not refused on its status, so it can be adopted if its guess ranks better; from reading."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/valve_store.py",
+   "symbol": "charging outlet helper",
+   "what": "With a charging offset under 0.5 K the outlet is returned before the pump-maximum clip, so a store hotter than the ceiling yields an outlet above it."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/thermal_model.py",
+   "symbol": "cop_estimated",
+   "what": "A configured electric energy counter does not outrank an estimated power entity, though the comment says a counter outranks the entity on its side; from reading."
+  },
+  {
+   "owner_seat": "D5-s6",
+   "file": "tools/audit/text_ledger.py",
+   "symbol": "scan_c_like",
+   "what": "Reported line numbers for the card drift by 1 to 8 lines from line 7251 on, because a newline after a backslash inside a string is not counted."
+  },
+  {
+   "owner_seat": "D5-s6",
+   "file": "tools/audit/text_ledger.py",
+   "symbol": "scan_c_like",
+   "what": "CSS comments inside template literals are not enumerated as comment units: the card holds 119 block openers of that kind that no row covers."
+  }
+ ]
+}
