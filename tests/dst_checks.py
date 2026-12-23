@@ -2897,9 +2897,40 @@ R.check(
     and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 10, tzinfo=STHLM), timedelta(minutes=15)) == 1
     and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15)) is None
     and _kt_ps.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
-    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None,
+    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2699.0, 3600.0) == 2
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2700.0, 3600.0) is None
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 14, tzinfo=STHLM, fold=1), timedelta(minutes=15)) == 0
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1), timedelta(minutes=15)) is None,
     f"au_in={_kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15))} "
     f"sp_out={_kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15))}",
+)
+
+# 6c2. One lookup converts the entries its search touches, not the whole series: the coordinator
+# asks once per plan step, and a conversion per row per step tripped cycle_lane's loop_calls (#4808).
+_kt_ci_day = _kt_drift.utc_step_starts(datetime(2026, 1, 15, tzinfo=STHLM), 1024, timedelta(minutes=15))
+with _kt_mock.patch.object(_kt_ps, "utc_instant", side_effect=_kt_drift.utc_instant) as _kt_ci_conv:
+    _kt_ci_mid = _kt_ps.covering_index(_kt_ci_day, _kt_ci_day[700], timedelta(hours=1))
+R.check(
+    "plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth",
+    _kt_ci_mid == 700 and 1 < _kt_ci_conv.call_count <= 12,
+    f"index={_kt_ci_mid} conversions={_kt_ci_conv.call_count}",
+)
+
+# 6c3. coordinator._current_humidity picks the nearest row by instant inside the autumn fold.
+_kt_hum = SimpleNamespace(_weather_forecast=[
+    {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=0), "humidity": 40.0},
+    {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), "humidity": 80.0},
+])
+dt_util.freeze(datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1))
+try:
+    _kt_hum_now = HeatPumpOptimizerCoordinator._current_humidity(_kt_hum)
+finally:
+    dt_util.freeze(None)
+R.check(
+    "coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold",
+    _kt_hum_now == 80.0,
+    f"humidity={_kt_hum_now}",
 )
 
 # 6d. debugger.replay_window, fit_download, and trace gap math across DST.
@@ -3004,6 +3035,7 @@ _kt_cmp_ok = (
     and _kt_try(_kt_drift.stored_instant, _kt_edge_hi) is None
     and _kt_try(_kt_drift.stored_instant, "0001-01-01T00:00:00", STHLM) is None
     and _kt_drift.stored_instant("0001-01-01T00:00:00+00:00") is not None
+    and _kt_drift.stored_instant("9999-12-31T23:59:59.999999+00:00") is not None
     and _kt_drift.stored_instant("0001-01-01T00:00:00", None) is not None
     and _kt_try(_kt_drift.comparable_ts, _kt_edge_lo, _kt_mp_now) is None
     and _kt_try(_kt_drift.comparable_ts, "0001-01-01T00:00:00", _kt_mp_now, naive_zone=STHLM) is None
