@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta, tzinfo
+import math
 from typing import Any
 
 from . import heat_price
@@ -366,6 +367,24 @@ def _as_dt(raw: object, stamps: Sequence[datetime]) -> datetime | None:
     return ts
 
 
+def _slot_liters_and_hours(
+    slot: Any, timestamps: Sequence[datetime]
+) -> tuple[float, datetime, datetime, float] | None:
+    """Validated ``(liters, start, end, hours)`` for one wood slot, or ``None``."""
+    if not isinstance(slot, dict):
+        return None
+    liters = finite_float(slot.get("liters"))
+    start = _as_dt(slot.get("start"), timestamps)
+    end = _as_dt(slot.get("end"), timestamps)
+    if liters is None or liters <= 0.0 or start is None or end is None:
+        return None
+    try:
+        hours = utc_elapsed_seconds(end, start) / 3600.0
+    except OverflowError:
+        return None
+    return (liters, start, end, hours) if hours > 0.0 else None
+
+
 def wood_slots_to_kw(
     slots: list[dict[str, Any]],
     timestamps: Sequence[datetime],
@@ -374,22 +393,15 @@ def wood_slots_to_kw(
     packing: str,
     efficiency: float,
 ) -> list[float]:
-    """kW-thermal per step. liters<=0 or hours<=0 skipped (caller may refuse)."""
+    """kW-thermal per step. Invalid slots or hours<=0 skipped (caller may refuse)."""
     n = len(timestamps)
     out = [0.0] * n
     step = timedelta(hours=float(dt_hours))
     for slot in slots:
-        try:
-            liters = float(slot.get("liters") or 0.0)
-        except (TypeError, ValueError, AttributeError):
+        parsed = _slot_liters_and_hours(slot, timestamps)
+        if parsed is None:
             continue
-        start = _as_dt(slot.get("start") if isinstance(slot, dict) else None, timestamps)
-        end = _as_dt(slot.get("end") if isinstance(slot, dict) else None, timestamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
-            continue
-        hours = utc_elapsed_seconds(end, start) / 3600.0
-        if hours <= 0.0:
-            continue
+        liters, start, end, hours = parsed
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
             if ts < end and ts + step > start:
@@ -408,17 +420,8 @@ def _wood_slots_error(slots: object, stamps: Sequence[datetime]) -> str | None:
     """:data:`INVALID_WOOD_SLOTS` or None. Empty list is allowed (no fires)."""
     if not isinstance(slots, list):
         return INVALID_WOOD_SLOTS
-    for slot in slots:
-        if not isinstance(slot, dict):
-            return INVALID_WOOD_SLOTS
-        try:
-            liters = float(slot.get("liters") or 0.0)
-        except (TypeError, ValueError, OverflowError):
-            return INVALID_WOOD_SLOTS
-        start = _as_dt(slot.get("start"), stamps)
-        end = _as_dt(slot.get("end"), stamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
-            return INVALID_WOOD_SLOTS
+    if any(_slot_liters_and_hours(slot, stamps) is None for slot in slots):
+        return INVALID_WOOD_SLOTS
     return None
 
 
@@ -428,23 +431,22 @@ def _wood_override_fuel(
     """Type, packing, price, efficiency — or None when not computable."""
     wtype = overrides.get(CONF_WOOD_TYPE, config.get(CONF_WOOD_TYPE))
     packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))
-    try:
-        price = float(
-            overrides[CONF_WOOD_PRICE_SEK_M3]
-            if CONF_WOOD_PRICE_SEK_M3 in overrides
-            else (config.get(CONF_WOOD_PRICE_SEK_M3) or 0.0)
-        )
-        eff = float(
-            overrides[CONF_WOOD_FURNACE_EFFICIENCY]
-            if CONF_WOOD_FURNACE_EFFICIENCY in overrides
-            else (config.get(CONF_WOOD_FURNACE_EFFICIENCY) or 0.0)
-        )
-    except (TypeError, ValueError):
-        return None
+    price = finite_float(
+        overrides[CONF_WOOD_PRICE_SEK_M3]
+        if CONF_WOOD_PRICE_SEK_M3 in overrides
+        else config.get(CONF_WOOD_PRICE_SEK_M3)
+    )
+    eff = finite_float(
+        overrides[CONF_WOOD_FURNACE_EFFICIENCY]
+        if CONF_WOOD_FURNACE_EFFICIENCY in overrides
+        else config.get(CONF_WOOD_FURNACE_EFFICIENCY)
+    )
     if (
         wtype not in WOOD_KWH_M3
         or packing not in WOOD_KWH_M3["birch"]
+        or price is None
         or price <= 0.0
+        or eff is None
         or not (10.0 <= eff <= 95.0)
     ):
         return None
@@ -477,6 +479,8 @@ def simulate_wood_slots(
     wtype, packing, price, eff = fuel
     kw = wood_slots_to_kw(typed_slots, stamps, dt_hours, wtype, packing, eff)
     wood_sek = price * sum(finite_float(slot.get("liters"), 0.0) for slot in typed_slots) / 1000.0
+    if not math.isfinite(wood_sek) or not all(math.isfinite(v) for v in kw):
+        return INVALID_WOOD_SLOTS, None, 0.0
     return None, kw, wood_sek
 
 
