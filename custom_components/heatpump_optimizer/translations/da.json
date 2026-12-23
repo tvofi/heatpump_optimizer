@@ -2473,7 +2473,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Den indlærte model blev gendannet fra et snapshot",
-      "description": "Optimeringens forudsigelser drev uden for båndet i flere dage, mens alle input så sunde ud, så den indlærte model blev automatisk rullet tilbage til det seneste kendt gode ugentlige snapshot. Der kræves intet af dig; denne meddelelse er her, så ændringen er synlig. Hvis driften var reel — nye radiatorer, ændret isolering — vil de lærende blot lære igen fra det gendannede punkt. Hvis forudsigelserne fortsat er forkerte, tilbyder Rådgiver for modelgenstart en ny tilpasning af husets skala for varmetab efter tre stabile dage med data med en usikkerhed på cirka ±7-10 %; intet anvendes, før du accepterer det."
+      "description": "Optimeringens forudsigelser drev uden for båndet i flere dage, mens alle input så sunde ud, så den indlærte model blev automatisk rullet tilbage til det seneste kendt gode ugentlige snapshot. Kontrollér, at sensorerne læser fornuftigt, og bekræft, at intet ved huset eller varmesystemet er ændret. Hvis driften var reel — nye radiatorer, ændret isolering — vil de lærende blot lære igen fra det gendannede punkt. Hvis forudsigelserne fortsat er forkerte, bør du gennemgå Rådgiver for modelgenstart, som tilbyder en ny tilpasning af husets skala for varmetab efter tre stabile dage med data med en usikkerhed på cirka ±7-10 %; intet anvendes, før du accepterer det."
     },
     "freq_watchdog": {
       "title": "Frekvensstyring er sat ud af drift",
@@ -2876,9 +2876,11 @@
           "dhw_window": "Opvarmer varmt vand inden for et tidsrum for varmt vand",
           "idle": "Hvile",
           "idle_coasting": "Over bunden, kører på lager",
+          "idle_capacity": "Begrænset af lært effektgrænse",
           "idle_dearer": "Dyrere end de timer, der bruges",
           "idle_fuse": "Begrænset af sikringen",
           "idle_other_channel": "Den anden kanal har kapaciteten",
+          "idle_silent_mode": "Begrænset af lydsvag tilstand",
           "idle_solar": "Venter på sol",
           "legionella": "Anti-legionella-cyklus",
           "manual_plan": "Din egen tidsplan",
@@ -3421,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Hydraulisk udformning",
-          "description": "Layoutets katalognøgle - for eksempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Layoutets katalognøgle - for eksempel two_tank_4way eller valve_upper_direct_slab. Udelad for at beholde det gemte layout."
         },
         "positions": {
           "name": "Placering af felter",
