@@ -56,7 +56,7 @@ dev/audit/rca/R10-RCA-CLOSURE-ARGV.md).
 
     python3 tools/pr/ci_predict.py [--base origin/main] [--apply-inert] [--body FILE] [--record-self-tests]
     python3 -I tools/pr/ci_predict.py --self-test
-    python3 tools/pr/ci_predict.py --class-reads    (after an edit to `CLASS_READS` or an enumerator)
+    python3 tools/pr/ci_predict.py --class-reads    (after an edit to a class's `reads` or its enumerator)
 
 Prints one `PREDICT <job> ...` line per predicted red and a last line
 `CI PREDICT: ...`. rc 1 when any red but `mutation`'s is predicted, 0 when
@@ -1457,31 +1457,13 @@ _CLASS_PKG = "custom_components/heatpump_optimizer"
 _RATCHET_HELPER = "tools/audit/classes/ratchet.py"
 _CLASS_MANIFEST = f"{_CLASS_PKG}/manifest.json"  # an existence test finds the tree by it, so no open shows it
 
-# Declarative read scopes matching each enumerator in dev/audit/config/class_ratchet.json:
+# The scope vocabulary of a class's `reads` in CLASS_RATCHET_CONFIG, what its enumerator reads:
 #   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
 #   "pkg_py_r"  recursive custom_components/heatpump_optimizer/**/*.py
 #   "any_py"    any tracked *.py (git ls-files -z "*.py")
 #   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py";
 #               a "*" path segment matches any one segment, so a round directory
 #               is named "dev/audit/rounds/*/..." and no round is hardcoded
-CLASS_READS: dict[str, tuple[str, ...]] = {
-    "N-dropped-refresh": ("pkg_py_r",),
-    "N-finally-return": ("any_py",),
-    "N-leaf-imports-solver": ("pkg_py", f"{_CLASS_PKG}/translations/*", "tests/hastub/*"),
-    "N-mode-coupled-write": ("pkg_py_r",),
-    "N-silent-zero": ("pkg_py_r", "tools/replay/**/*.py"),
-    "N-solve-recompute": ("pkg_py_r", _CLASS_MANIFEST),
-    "N-stale-step-actuation": ("pkg_py_r", _CLASS_MANIFEST),
-    "N-staleness": ("pkg_py", "tests/hastub/*"),
-    "N-step-grid": ("pkg_py", f"{_CLASS_PKG}/services.yaml",
-                    "dev/audit/rounds/*/D14/s1/step_grid.py", "tests/hastub/*"),
-    "N-swallowed-failure": ("pkg_py", "tools/audit/enumerate.py",
-                            "dev/audit/rounds/*/D1/s3/out/*"),
-    "N-uncleared-issue": ("pkg_py_r",),
-    "P1": ("pkg_py_r",),
-    "P11": ("pkg_py",),
-    "P2": ("pkg_py", _CLASS_MANIFEST),
-}
 
 
 def _scope_matches(path: str, spec: str) -> bool:
@@ -1517,9 +1499,9 @@ def class_ratchet_select(classes: dict, changed: set[str]) -> list[str]:
         if ratchet_touched or entry.get("enumerator") in changed:
             selected.append(cid)
             continue
-        specs = CLASS_READS.get(cid)
-        if specs is None:
-            # Fail closed for a class added to class_ratchet.json without a CLASS_READS entry.
+        specs = entry.get("reads")
+        if not isinstance(specs, list) or not specs:
+            # Fail closed; tests/class_ratchet.py refuses the entry by name (`ratchet.undeclared_reads`).
             selected.append(cid)
             continue
         extra = (f"{_CLASS_PKG}/www/heatpump-optimizer-card.js",) if (
@@ -1927,7 +1909,7 @@ def main(argv: list[str] | None = None) -> int:
                          "(STEP REPLAY, within STEP_REPLAY_BUDGET), so prepr's 6d passes it")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--class-reads", action="store_true",
-                    help="measure what each class-ratchet enumerator opens against CLASS_READS")
+                    help="measure what each class-ratchet enumerator opens against its class's `reads`")
     ap.add_argument("--rekey-body", metavar="BODY", help="re-key BODY's moved `## Unpinned sites` lines in place")
     ap.add_argument("--from", dest="frm", metavar="SHA", help="with --rekey-body: the code sha the keys were taken at")
     args = ap.parse_args(argv)
@@ -2204,7 +2186,7 @@ def unselected_reads(classes: dict, reads: dict) -> list[str]:
 
 
 def class_reads_main(root: Path) -> int:
-    """`--class-reads`: `CLASS_READS` against what every enumerator opens in this tree."""
+    """`--class-reads`: each class's `reads` against what its enumerator opens in this tree."""
     classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
     reads = class_reads(root, classes)
     for cid, (opened, dep) in sorted(reads.items()):
@@ -2231,24 +2213,30 @@ def class_ratchet_self_test(root: Path) -> int:
         bad += not ok
 
     real_classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
-    missing = sorted(set(real_classes) - set(CLASS_READS))
-    ck("every class in class_ratchet.json has a CLASS_READS entry", not missing, str(missing))
+    missing = _load_ratchet_module(root).undeclared_reads(real_classes)
+    ck("every class in class_ratchet.json declares its `reads`", not missing, str(missing))
+    # The exact selections below are written for these classes, so a class added later breaks none of them.
+    known = {c: real_classes[c] for c in (
+        "N-dropped-refresh", "N-finally-return", "N-leaf-imports-solver", "N-mode-coupled-write",
+        "N-order-coupling", "N-record-before-send", "N-restore-race", "N-silent-zero", "N-solve-recompute",
+        "N-stale-step-actuation", "N-staleness", "N-step-grid", "N-swallowed-failure",
+        "N-unbudgeted-background", "N-uncleared-issue", "P1", "P11", "P2") if c in real_classes}
     ck("class-ratchet runs under --record-self-tests and by name, never on a default call",
        (arm_runs("class-ratchet", None, True), arm_runs("class-ratchet", "class-ratchet", False),
         arm_runs("class-ratchet", None, False)) == (True, True, False))
     ck("select: the config selects every ratcheted class",
        class_ratchet_select(real_classes, {CLASS_RATCHET_CONFIG}) == sorted(real_classes))
     ck("select: a tests/hastub module selects the three classes that import the package, and N-finally-return",
-       class_ratchet_select(real_classes, {"tests/hastub/homeassistant/util/dt.py"})
+       class_ratchet_select(known, {"tests/hastub/homeassistant/util/dt.py"})
        == ["N-finally-return", "N-leaf-imports-solver", "N-staleness", "N-step-grid"])
     ck("select: a translation selects only N-leaf-imports-solver",
-       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/translations/en.json"}) == ["N-leaf-imports-solver"])
+       class_ratchet_select(known, {f"{_CLASS_PKG}/translations/en.json"}) == ["N-leaf-imports-solver"])
     ck("select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure",
-       class_ratchet_select(real_classes, {"tools/audit/enumerate.py"}) == ["N-finally-return", "N-swallowed-failure"]
-       and class_ratchet_select(real_classes, {"dev/audit/rounds/x/D1/s3/out/a.txt"}) == ["N-swallowed-failure"])
+       class_ratchet_select(known, {"tools/audit/enumerate.py"}) == ["N-finally-return", "N-swallowed-failure"]
+       and class_ratchet_select(known, {"dev/audit/rounds/x/D1/s3/out/a.txt"}) == ["N-swallowed-failure"])
     ck("select: manifest.json selects the three classes that find the tree by it",
-       class_ratchet_select(real_classes, {_CLASS_MANIFEST}) == ["N-solve-recompute", "N-stale-step-actuation", "P2"])
-    nested = class_ratchet_select(real_classes, {f"{_CLASS_PKG}/sub/x.py"})
+       class_ratchet_select(known, {_CLASS_MANIFEST}) == ["N-solve-recompute", "N-stale-step-actuation", "P2"])
+    nested = class_ratchet_select(known, {f"{_CLASS_PKG}/sub/x.py"})
     ck("select: a nested package .py selects the recursive classes and no top-level-only one",
        "P1" in nested and not {"P2", "P11", "N-staleness"} & set(nested), str(nested))
     # The slow classes (`gate_self_test` false) are read by `--class-reads`, which runs all.
@@ -2266,33 +2254,34 @@ def class_ratchet_self_test(root: Path) -> int:
     ck("domain: the hook follows a child process given a PYTHONPATH of its own",
        bool(reads["N-step-grid"][1]) or any(p.startswith("tests/hastub/") for p in reads["N-step-grid"][0]))
     ck("select: empty and non-py docs diffs select no class",
-       class_ratchet_select(real_classes, set()) == []
-       and class_ratchet_select(real_classes, {"docs/guide.md"}) == [])
+       class_ratchet_select(known, set()) == []
+       and class_ratchet_select(known, {"docs/guide.md"}) == [])
     ck("select: www JS is skipped under --no-card and selected without it",
-       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == []
+       class_ratchet_select(known, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == []
        and "N-step-grid" in class_ratchet_select(
            {"N-step-grid": {**real_classes["N-step-grid"], "args": []}},
            {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}))
     ck("select: tools/other.py selects only N-finally-return",
-       class_ratchet_select(real_classes, {"tools/other.py"}) == ["N-finally-return"])
+       class_ratchet_select(known, {"tools/other.py"}) == ["N-finally-return"])
     ck("select: tools/replay/export.py selects N-finally-return and N-silent-zero",
-       class_ratchet_select(real_classes, {"tools/replay/export.py"}) == ["N-finally-return", "N-silent-zero"])
+       class_ratchet_select(known, {"tools/replay/export.py"}) == ["N-finally-return", "N-silent-zero"])
     ck("select: services.yaml selects only N-step-grid",
-       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/services.yaml"}) == ["N-step-grid"])
-    ck("select: top-level package .py selects every ratcheted class",
-       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/coordinator.py"}) == sorted(real_classes))
+       class_ratchet_select(known, {f"{_CLASS_PKG}/services.yaml"}) == ["N-step-grid"])
+    ck("select: top-level package .py selects every known class",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/coordinator.py"}) == sorted(known))
     ck("select: touching an enumerator selects that class and N-finally-return",
-       class_ratchet_select(real_classes, {"tools/audit/classes/p11_write_record.py"})
+       class_ratchet_select(known, {"tools/audit/classes/p11_write_record.py"})
        == ["N-finally-return", "P11"])
-    ck("select: touching ratchet.py selects every ratcheted class",
-       class_ratchet_select(real_classes, {_RATCHET_HELPER}) == sorted(real_classes))
+    ck("select: touching ratchet.py selects every known class",
+       class_ratchet_select(known, {_RATCHET_HELPER}) == sorted(known))
     round_reads = sorted(str(q.relative_to(root)) for q in root.glob("dev/audit/rounds/*/D14/s1/step_grid.py"))
     ck("select: a round-directory read selects its class with no round hardcoded",
-       bool(round_reads) and all(class_ratchet_select(real_classes, {r}) == ["N-finally-return", "N-step-grid"]
+       bool(round_reads) and all(class_ratchet_select(known, {r}) == ["N-finally-return", "N-step-grid"]
                                  for r in round_reads)
-       and class_ratchet_select(real_classes, {"dev/audit/rounds/x/D14/s2/step_grid.py"}) == ["N-finally-return"])
-    ck("select: an unknown class id fails closed on any non-empty diff",
-       class_ratchet_select({"N-future-unknown": {"enumerator": "x.py"}}, {"docs/x.md"}) == ["N-future-unknown"])
+       and class_ratchet_select(known, {"dev/audit/rounds/x/D14/s2/step_grid.py"}) == ["N-finally-return"])
+    ck("select: a class with no `reads`, or one that is no list, fails closed on any non-empty diff",
+       all(class_ratchet_select({"N-future": {"enumerator": "x.py", **e}}, {"docs/x.md"}) == ["N-future"]
+           for e in ({}, {"reads": []}, {"reads": "pkg_py"})))
 
     clean_coord = (
         "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
