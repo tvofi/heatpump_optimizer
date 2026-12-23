@@ -121,9 +121,7 @@ def token_holds(tok, ps, write, *, symbol_mode=False):
         vals = [token_holds(sub, ps, write, symbol_mode=False) for sub in LIFECYCLE_TOKENS[tok]]
         if any(v is True for v in vals):
             return True
-        if all(v is None for v in vals):
-            return None
-        return False
+        return None if None in vals else False  # one sibling unread is no evidence the state does not hold
     # every token is a row of census.STATES: it holds only under the duty mode that row names
     if tok in DUTY_OF and ps["duty"] != DUTY_OF[tok]:
         return False
@@ -137,7 +135,7 @@ def token_holds(tok, ps, write, *, symbol_mode=False):
     if tok == "restart":
         return ps["ordinal"] > 0
     if tok == "unavailable":
-        return None if write is None else bool(write.get("unavailable"))
+        return None if write is None else write.get("unavailable")
     return None
 
 
@@ -425,14 +423,8 @@ def read_operation(repo, ledger, jobs):
     if symbol_mode:
         sym_sites = operation_runner.discover_sites(repo)
         sym_names = {s.symbol for s in sym_sites}
-        items = sorted(
-            operation_runner.format_symbol_cell(s.kind, s.module, s.qualname, st, s.domain)
-            for s in sym_sites
-            for st in (*operation_runner.LIFECYCLE_STATES, *(t for t, _ in census.STATES if t not in operation_runner.LIFECYCLE_STATES))
-        )
-        # Canonical universe size for RESULT uses the 6 lifecycle states per symbol.
         universe_items = operation_runner.symbol_cells(repo)
-        rows = read_ledger(ledger, set(items), False)
+        rows = read_ledger(ledger, set(universe_items), False)
         for r in rows:
             parsed = operation_runner.parse_symbol_cell(r["item"])
             if parsed is None:
@@ -479,7 +471,7 @@ def read_operation(repo, ledger, jobs):
             v = "not witnessed: nondeterministic"
         elif not at_site:
             v = "not witnessed: site never reached before the check"
-        elif unrec:
+        elif unrec and not match:
             v = f"not witnessed: state not recorded ({', '.join(sorted(set(unrec)))})"
         elif not match:
             got = sorted({_state_text(ps, e) for e, ps in states})
@@ -493,8 +485,6 @@ def read_operation(repo, ledger, jobs):
         verdicts[r["item"]].append(f"{r['script']}::{r['check']}\t{v}")
     for it in universe_items:
         out += [f"{it}\t{v}" for v in verdicts.get(it, ["not run"])]
-    for it in sorted(set(verdicts) - set(universe_items)):
-        out += [f"{it}\t{v}" for v in verdicts[it]]
     counted = {it for it, vs in verdicts.items() if any("\tmoved" in v or v.endswith("\treached") for v in vs)}
     n_moved = sum(v.split("\t")[1] == "moved" for vs in verdicts.values() for v in vs)
     n_reached = sum(v.endswith("\treached") for vs in verdicts.values() for v in vs)
