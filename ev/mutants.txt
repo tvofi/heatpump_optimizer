@@ -1,0 +1,4 @@
+empty list accepted: rc 1 FAIL reads: ['absent', 'blank', 'number', 'text'] named of ['absent', 'blank', 'empty', 'number', 'text']
+text accepted: rc 1 FAIL reads: ['absent', 'blank', 'empty', 'number'] named of ['absent', 'blank', 'empty', 'number', 'text']
+blank or number accepted: rc 1 FAIL reads: ['absent', 'empty', 'text'] named of ['absent', 'blank', 'empty', 'number', 'text']
+control not called: rc 0 

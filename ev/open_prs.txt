@@ -1,0 +1,12 @@
+4878 merged: config does not parse (conflict) JSONDecodeError
+4876 merged: classes 19 without reads: ['N-untracked-task']
+4873 merged: classes 18 without reads: []
+4870 merged: classes 23 without reads: ['I2', 'N-instrument-locator', 'N-objective-as-money', 'N-orphan-doc', 'N-vocabulary-drift']
+4855 merged: config does not parse (conflict) JSONDecodeError
+4852 merged: classes 18 without reads: []
+4851 merged: classes 18 without reads: []
+4782 merged: classes 23 without reads: ['I2', 'N-instrument-locator', 'N-objective-as-money', 'N-orphan-doc', 'N-vocabulary-drift']
+4878 on fc812189c61a rc 1 1 conflicts: dev/audit/config/class_ratchet.json 
+4878 on origin/main rc 0 0 conflicts: 
+4855 on fc812189c61a rc 1 2 conflicts: dev/audit/config/class_ratchet.json tools/audit/classes/n_staleness.py 
+4855 on origin/main rc 1 2 conflicts: dev/audit/config/class_ratchet.json tools/audit/classes/n_staleness.py 

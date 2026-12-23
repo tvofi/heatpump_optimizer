@@ -1,0 +1,2 @@
+classes 18 old table 14 moved unchanged 14 new: ['N-order-coupling', 'N-record-before-send', 'N-restore-race', 'N-unbudgeted-background']
+undeclared_reads names exactly the one removed class for each of 18 classes; intact: []

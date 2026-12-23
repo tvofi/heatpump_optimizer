@@ -1,0 +1,32 @@
+-- N-order-coupling without reads
+CONTROL N-order-coupling perturb --perturb eager-task-register: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb eager-task-namesake: seams=1 rc=0 (want 1)
+RESULT classes=1 controls_run=1 void=2 failed=1
+rc 1
+-- N-order-coupling intact
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc 0
+-- N-record-before-send without reads
+CONTROL N-record-before-send perturb --perturb mutate-before-send-guard: seams=1 rc=0 (want 1)
+CONTROL N-record-before-send perturb --perturb mutate-before-send-gated: seams=1 rc=0 (want 1)
+RESULT classes=1 controls_run=1 void=2 failed=1
+rc 1
+-- N-record-before-send intact
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc 0
+-- N-restore-race without reads
+CONTROL N-restore-race perturb --perturb tidy-lock-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb note-lock-elsewhere: seams=1 rc=0 (want 1)
+RESULT classes=1 controls_run=1 void=2 failed=1
+rc 1
+-- N-restore-race intact
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc 0
+-- N-unbudgeted-background without reads
+CONTROL N-unbudgeted-background perturb --perturb await-optimize: seams=1 rc=0 (want 1)
+CONTROL N-unbudgeted-background perturb --perturb guard-elsewhere: seams=1 rc=0 (want 1)
+RESULT classes=1 controls_run=1 void=2 failed=1
+rc 1
+-- N-unbudgeted-background intact
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc 0

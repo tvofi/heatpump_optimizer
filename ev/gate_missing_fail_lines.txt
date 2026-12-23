@@ -1,0 +1,4 @@
+FAIL N-order-coupling: its entry in class_ratchet.json declares no `reads`: list the scopes its enumerator reads (the vocabulary is at `_scope_matches` in tools/pr/ci_predict.py)
+FAIL N-record-before-send: its entry in class_ratchet.json declares no `reads`: list the scopes its enumerator reads (the vocabulary is at `_scope_matches` in tools/pr/ci_predict.py)
+FAIL N-restore-race: its entry in class_ratchet.json declares no `reads`: list the scopes its enumerator reads (the vocabulary is at `_scope_matches` in tools/pr/ci_predict.py)
+FAIL N-unbudgeted-background: its entry in class_ratchet.json declares no `reads`: list the scopes its enumerator reads (the vocabulary is at `_scope_matches` in tools/pr/ci_predict.py)
