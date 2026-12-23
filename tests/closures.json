@@ -6517,6 +6517,7 @@
    "tests/throwaway_git.py"
   ],
   "tests/manual_plan.py": [
+   "blueprints/automation/notify_on_manual_plan.yaml",
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
    "custom_components/heatpump_optimizer/approach.py",
@@ -6641,6 +6642,7 @@
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
+   "docs/automations.md",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
