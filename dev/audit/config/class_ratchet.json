@@ -489,7 +489,13 @@
      "args": [
       "--returning"
      ],
-     "expect": 14
+     "expect": 24
+    },
+    {
+     "args": [
+      "--star"
+     ],
+     "expect": 4
     }
    ],
    "gate_self_test": true,

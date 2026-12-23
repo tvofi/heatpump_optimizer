@@ -14,15 +14,17 @@ handler hands the error object on (`err` in a returned/assigned value), and the 
 reading where an arm reached it: lifecycle injection (out/inj_*.jsonl: WARNING+ records added over
 the fault-free control across the armed phases) or the local arm (m5_table.tsv).
 
-Command: PYTHONPATH=tests/hastub python3 <this> [--null] [--perturb] [--json OUT]
+Command: PYTHONPATH=tests/hastub python3 <this> [--null] [--returning] [--star] [--perturb] [--json OUT]
   --null     a fixture module: a handler logging at WARNING, one re-raising, one returning the
              error, one narrow parse fallback, four that end in a call that always raises
              -> seams that are not 'carried'/'parse' = 0
   --returning  a fixture module of handlers that end in a call that can return: every one counts
+  --star     the null's module with a star import after it: the four that end in a call count
   --perturb  a scratch copy of the package with one planted broad handler recording at debug
              appended to coordinator.py: every count 1 more
 """
 import ast
+import collections
 import glob
 import json
 import os
@@ -89,18 +91,24 @@ async def h(store):
         await store.async_save({})
     except Exception as err:
         return _fail(store)
+def reads(owner):
+    return owner._fail(_fail=1)
 '''
 # Handlers that end in a call that can return, one helper per way to get there: a raise under a
-# condition, one branch of two, a return before the raise, a raise caught inside, a suppressing `with`,
+# condition, either branch of two, a return before the raise, a raise caught inside, a suppressing `with`,
 # a loop left early, a generator, a wrapped function, a coroutine never awaited, a recursion with no
 # raise of its own, a name bound again later, a name bound locally, a function this module does not
-# define. And one handler that can go on with its loop before it reaches the call.
+# define, a generator by a nested default; a name bound by a `global` in a method or a nested function,
+# by a match capture in the module or in the caller, by a string, by a class around the handler, or
+# mangled in one. And one handler that can go on with its loop before it reaches the call.
 RETURNING_SRC = '''
 import contextlib
 import logging
 from elsewhere import imported_fail
 _LOGGER = logging.getLogger(__name__)
 def _raises(err):
+    raise RuntimeError(str(err)) from err
+def _always(err):
     raise RuntimeError(str(err)) from err
 def maybe(err):
     if isinstance(err, OSError):
@@ -110,6 +118,11 @@ def half(err):
         raise err
     else:
         _LOGGER.debug("half")
+def other_half(err):
+    if isinstance(err, OSError):
+        _LOGGER.debug("other half")
+    else:
+        raise err
 def early(err):
     if err is None:
         return
@@ -140,6 +153,70 @@ def again(err):
 def rebound(err):
     raise err
 rebound = print
+def by_default(err):
+    if err:
+        def inner(x=(yield)):
+            return x
+    raise err
+def by_method(err):
+    raise err
+def by_nested(err):
+    raise err
+def by_match(err):
+    raise err
+def by_capture(err):
+    raise err
+def by_string(err):
+    raise err
+def in_class(err):
+    raise err
+def in_nested_class(err):
+    raise err
+def __mangled(err):
+    raise err
+def _Mangles__mangled(err):
+    return err
+class Rebinds:
+    def method(self):
+        global by_method
+        by_method = print
+def rebinds():
+    def nested():
+        global by_nested
+        by_nested = print
+    nested()
+match print:
+    case by_match:
+        pass
+globals()["by_string"] = print
+def captures(store, handler):
+    match handler:
+        case by_capture:
+            try:
+                store.save()
+            except Exception as err:
+                by_capture(err)
+class Binds:
+    def in_class(err):
+        return err
+    try:
+        print()
+    except Exception as err:
+        in_class(err)
+class Outer:
+    class Inner:
+        def in_nested_class(err):
+            return err
+        try:
+            print()
+        except Exception as err:
+            in_nested_class(err)
+class Mangles:
+    def use(self, store):
+        try:
+            store.save()
+        except Exception as err:
+            __mangled(err)
 async def goes_on(stores):
     for store in stores:
         try:
@@ -147,16 +224,19 @@ async def goes_on(stores):
         except Exception as err:
             if store is None:
                 continue
-            _raises(err)
+            _always(err)
 ''' + "".join(f'''
 async def use_{name}(store{", _raises=print" if name == "_raises" else ""}):
     try:
         await store.async_save({{}})
     except Exception as err:
         {name}(err)
-''' for name in ("maybe", "half", "early", "caught", "suppressed", "looped", "generated", "wrapped", "unawaited",
-                 "again", "rebound", "_raises", "imported_fail"))
-FIXTURES = {"--null": NULL_SRC, "--returning": RETURNING_SRC}
+''' for name in ("maybe", "half", "other_half", "early", "caught", "suppressed", "looped", "generated", "wrapped", "unawaited",
+                 "again", "rebound", "_raises", "imported_fail", "by_default", "by_method", "by_nested",
+                 "by_match", "by_string"))
+# A star import can bind any name of the module, so no call in it is resolved: the null's four count.
+STAR_SRC = NULL_SRC + "from elsewhere import *\n"
+FIXTURES = {"--null": NULL_SRC, "--returning": RETURNING_SRC, "--star": STAR_SRC}
 
 
 def fixture():
@@ -236,67 +316,57 @@ def called_names(nodes):
     return out
 
 
-def raising_call(expr, defs, local, seen):
+def raising_call(expr, defs, seen):
     """Whether `expr` is a call of a function of this module that can only raise, read from its body.
-    A name bound more than once, or by the caller itself, is not resolved, and neither is a method, an
-    import or a decorated function: an unresolved call can return, so its handler still counts."""
+    Resolved only through `module_functions`; a method, an import, a decorated function and one holding
+    any `yield` are not, and an unresolved call can return, so its handler still counts."""
     awaited = isinstance(expr, ast.Await)
     call = expr.value if awaited else expr
     if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)):
         return False
     name = call.func.id
     fn = defs.get(name)
-    if fn is None or name in local or name in seen or fn.decorator_list or awaited != isinstance(fn, ast.AsyncFunctionDef):
+    if fn is None or name in seen or fn.decorator_list or awaited != isinstance(fn, ast.AsyncFunctionDef):
         return False
-    if any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in walk_no_defs(fn.body)):
+    if any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(fn)):
         return False
-    return cannot_end(fn.body, defs, bound_names(fn), seen | {name})
+    return cannot_end(fn.body, defs, seen | {name})
 
 
-def cannot_end(body, defs, local, seen=frozenset()):
+def cannot_end(body, defs, seen=frozenset()):
     """Whether every way through `body` raises. Any statement this does not model can end."""
     for s in body:
         if isinstance(s, ast.Raise):
             return True
-        if isinstance(s, (ast.Expr, ast.Return)) and s.value is not None and raising_call(s.value, defs, local, seen):
+        if isinstance(s, (ast.Expr, ast.Return)) and s.value is not None and raising_call(s.value, defs, seen):
             return True
-        if isinstance(s, ast.If) and s.orelse and cannot_end(s.body, defs, local, seen) and cannot_end(s.orelse, defs, local, seen):
+        if isinstance(s, ast.If) and cannot_end(s.body, defs, seen) and cannot_end(s.orelse, defs, seen):
             return True
         if any(isinstance(n, (ast.Return, ast.Break, ast.Continue)) for n in walk_no_defs([s])):
             return False
     return False
 
 
-def bound_names(fn):
-    """Every name `fn` binds for itself: parameters, assignments, imports, nested definitions."""
-    a = fn.args
-    out = {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs + [y for y in (a.vararg, a.kwarg) if y]}
-    for n in ast.walk(fn):
-        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
-            out.add(n.id)
-        elif isinstance(n, ast.alias):
-            out.add((n.asname or n.name).split(".")[0])
-        elif n is not fn and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            out.add(n.name)
-        elif isinstance(n, ast.ExceptHandler) and n.name:
-            out.add(n.name)
+def mentions(tree):
+    """How often the module names each identifier in any way but a plain read, an attribute or a call's
+    keyword. Every text field of every other node is counted, whatever the node is, so a binding form
+    unknown here counts too, and so does a string that spells the name."""
+    out = collections.Counter()
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Attribute, ast.keyword)) or isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+            continue
+        out.update(v.split(".")[0] for _field, v in ast.iter_fields(n) if isinstance(v, str))
     return out
 
 
 def module_functions(tree):
-    """name -> def, for the module's own functions whose name nothing else in the module binds."""
-    defs, bound = {}, []
-    for n in walk_no_defs(tree.body):
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            bound.append(n.name)
-        elif isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
-            bound.append(n.id)
-        elif isinstance(n, ast.alias):
-            bound.append((n.asname or n.name).split(".")[0])
-    for n in tree.body:
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and bound.count(n.name) == 1:
-            defs[n.name] = n
-    return defs
+    """name -> def, for the module's own functions whose def is the only mention of the name in any
+    scope. None in a module with a star import, and none whose name a class body would mangle.
+    A rebinding from another module, or under a name computed at run time, is not visible here."""
+    named = mentions(tree)
+    return {n.name: n for n in tree.body
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and named[n.name] == 1
+            and "*" not in named and not n.name.startswith("__")}
 
 
 def _rank_keys(ids_funcs):
@@ -366,9 +436,7 @@ def main():
                            for hh in t.handlers if hh.lineno == ln or (hh.body and hh.body[0].lineno == ln))
         if any(isinstance(n, ast.Raise) for n in walk_no_defs(h.body)):
             continue
-        around = [fn for fn in ast.walk(trees[f]) if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
-                  and fn.lineno <= h.lineno <= fn.end_lineno]
-        if cannot_end(h.body, module[f], set().union(*map(bound_names, around))):
+        if cannot_end(h.body, module[f]):
             continue
         lv = log_level(h.body)
         for name in called_names(h.body):  # one level of package helpers
