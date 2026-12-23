@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:ForecastArrays.has_min_prices RETURN_DEL 11b31979": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return int(np.sum(self.price_known)) >= 4",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization GUARD_OFF 9bfb15d1": {
+    "killed_by": "tests/features.py",
+    "old": "            if not horizon.has_min_prices():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:state_snapshot GUARD_OFF cf2aa1b2": {
+    "killed_by": "tests/features_plan.py",
+    "old": "    if prefix:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/whatif.py:job_key RETURN_DEL d7923b87": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}
