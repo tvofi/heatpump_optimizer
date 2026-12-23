@@ -3,3 +3,4 @@
 1798059810 CKPT tests and fix written snapshot 1ae6e60279a1
 1798060309 HB alive
 1798060421 CKPT fix complete, 89 checks pass; mutants running snapshot b97154e92e28
+1798060720 CKPT 3 surviving mutants given checks; full mutant rerun snapshot 04b2bb333e01
