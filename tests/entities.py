@@ -24266,12 +24266,21 @@ R.check(
 # so either grant could write a newer green `gate` at a PR head (#2622's
 # review, carry 8; DESIGN-P2 5 names no need for either). Every workflow
 # declares a top-level `permissions:`, so no job falls back to the
-# repository's default token, which the tree cannot read.
+# repository's default token, which the tree cannot read, and top-level
+# permissions stay empty or read-only so write grants live on individual jobs
+# (Scorecard Token-Permissions, #4608).
 def _forgery_defects(docs: "dict[str, dict]") -> "list[str]":
     out, reporters = [], {}
     for name, doc in docs.items():
         if "permissions" not in doc:
             out.append(f"{name}: no top-level permissions (the default token)")
+        else:
+            top = doc.get("permissions")
+            if not (
+                top in ({}, "read-all")
+                or (isinstance(top, dict) and all(v in ("read", "none") for v in top.values()))
+            ):
+                out.append(f"{name}: top-level permissions must be read-only or {{}} ({top!r})")
         grants = [("top", doc.get("permissions"))]
         for jid, job in (doc.get("jobs") or {}).items():
             job = job or {}
@@ -24311,6 +24320,19 @@ _FORGERY_PLANT_MISSED = sorted(
     if not _forgery_defects({"tests.yml": (
         {k2: v for k2, v in _fg_tests.items() if k2 != "permissions"} if over is None
         else {**_fg_tests, **over})}))
+_FORGERY_TOP_PLANTS = {
+    "top contents write": {"contents": "write"},
+    "top pages write": {"pages": "write"},
+    "top id-token write": {"contents": "read", "id-token": "write"},
+    "top security-events write": {"contents": "read", "security-events": "write"},
+    "top null": None,
+    "top bad case": {"contents": "WRITE"},
+    "top list": ["read"],
+}
+_FORGERY_TOP_MISSED = sorted(
+    k for k, perms in _FORGERY_TOP_PLANTS.items()
+    if not any("top-level permissions must be read-only" in d
+               for d in _forgery_defects({"tests.yml": {**_fg_tests, "permissions": perms}})))
 # ... and over ci.yml itself: a second job that renders `gate`, the `gate` job
 # gone, and a grant on the one job that does report it.
 _fg_ci = _FORGERY_DOCS.get("ci.yml") or {}
@@ -24327,11 +24349,13 @@ _FORGERY_PLANT_MISSED += sorted(
 R.check(
     "forgery: exactly one job, ci.yml's `gate`, can report `gate`; no "
     "workflow grants checks: write or statuses: write; and every workflow "
-    "declares its top-level permissions",
+    "declares read-only or empty top-level permissions",
     bool(_FORGERY_DOCS) and "gate" in _fg_ci_jobs
-    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED,
-    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED}; "
-    "a second producer of `gate` could write a newer green at a PR head",
+    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED and not _FORGERY_TOP_MISSED,
+    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED} "
+    f"top-level plants missed={_FORGERY_TOP_MISSED}; "
+    "a second producer of `gate` could write a newer green at a PR head, "
+    "and a top-level write grant widens every job by default",
 )
 
 # --- the CI umbrella (R10-CI-LAYOUT P2b, unit U0c; DESIGN-P2 2.1-2.3, 4.3) ---
@@ -26490,6 +26514,17 @@ R.check(
     "codeql.yml has no scope job and no cancel-superseded job (the prelude and ci.yml own them)",
     set(_CODEQL_JOBS) == {"analyze"},
     f"jobs={sorted(_CODEQL_JOBS)}",
+)
+# Token-Permissions (#4608): codeql.yml keeps top-level permissions empty and
+# declares security-events: write on job `analyze` alone.
+_CODEQL_DOC = _yaml.safe_load(_CODEQL_YML) or {}
+_CODEQL_TOP_PERMS = _CODEQL_DOC.get("permissions")
+_CODEQL_ANALYZE_PERMS = (_CODEQL_JOBS.get("analyze") or {}).get("permissions")
+R.check(
+    "codeql.yml grants nothing at top level and scopes security-events: write to job analyze",
+    _CODEQL_TOP_PERMS == {}
+    and _CODEQL_ANALYZE_PERMS == {"contents": "read", "security-events": "write"},
+    f"top={_CODEQL_TOP_PERMS!r}; analyze={_CODEQL_ANALYZE_PERMS!r}",
 )
 # r10-proof-codeql: a train proof (a dispatch on a batch/ ref) may skip a leg,
 # so its prelude decides with main's programs -- restored from the proof's merge
@@ -39819,31 +39854,48 @@ R.check(
     "replaces, because `gh release create` uses it. Anything beyond these "
     "three is scope this job does not use and should not hold",
 )
-# The subject honesty is the other half of the approval: the attested subject
-# is the tag's tree itself -- a digest recomputable by anyone from the tag --
-# and never a built file. #960 declined option C (build an artefact) because
-# HACS installed from the ref; R10-MARKETPLACE reversed that for the
-# Marketplace's 100 MiB download limit and added `heatpump_optimizer.zip`
-# (pinned below), but the attestation still names the tree, not the asset. The pins are the wiring that makes that claim checkable: the
-# digest step serialises the tag with `git archive`, and the attestation
-# carries that digest under `subject-digest`, pinned by its own SHA.
-_REL_ATTEST_PIN = re.search(
-    r"attest-build-provenance@([0-9a-f]{40})", _REL_JOB)
+# Both the tag's tree and the integration ZIP are attested (#960, #4610 /
+# D11-k2-3, D11-k2-8), and the ZIP's Sigstore bundle ships beside the ZIP as
+# `<asset>.sigstore.json`. Both attestations run before the release is created
+# or published, so a release that cannot be attested is never published.
+_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
+_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
+_REL_STEPS_LIST = _REL_JOBD.get("steps") or []
+_REL_ATTEST_STEPS = [
+    _s or {} for _s in _REL_STEPS_LIST
+    if str((_s or {}).get("uses") or "").startswith("actions/attest-build-provenance@")
+]
+_REL_BY_NAME = {str((_s or {}).get("name")): (_s or {}) for _s in _REL_STEPS_LIST}
+_REL_ATTEST_TREE = _REL_BY_NAME.get("Attest the tag's tree") or {}
+_REL_ATTEST_ZIP = _REL_BY_NAME.get("Attest the integration ZIP") or {}
+_REL_DIGEST_RUN = str((_REL_BY_NAME.get("Digest the tag's tree") or {}).get("run") or "")
+_REL_STAGE_BUNDLE = _REL_BY_NAME.get("Stage the provenance bundle") or {}
+_REL_STAGE_RUN = str(_REL_STAGE_BUNDLE.get("run") or "")
 R.check(
-    "the attested subject is the tag's tree, not an artefact that does not "
-    "exist",
-    _REL_ATTEST_PIN is not None
-    and "subject-digest:" in _REL_JOB
-    and "git archive --format=tar" in _REL_JOB
-    and "subject-path:" not in _REL_JOB,
-    f"attest action pinned={_REL_ATTEST_PIN is not None}, "
-    f"digest carries subject-digest={'subject-digest:' in _REL_JOB}, "
-    f"digest step archives the tag={'git archive --format=tar' in _REL_JOB}, "
-    f"subject-path present={'subject-path:' in _REL_JOB} (must be False); the "
-    "digest step serialises the tag's tree and the attestation carries that "
-    "sha256 -- `subject-path` would bind the statement to a built file, which "
-    "is not what #960 approved: the attestation covers the tree, of which "
-    "the release asset is one subtree",
+    "release.yml attests both the tag's tree and the integration ZIP with SHA-pinned "
+    "actions and stages the ZIP's Sigstore bundle before publishing",
+    _REL_DOC.get("permissions") == {}
+    and len(_REL_ATTEST_STEPS) == 2
+    and all(re.fullmatch(r"actions/attest-build-provenance@[0-9a-f]{40}",
+                         str(_s.get("uses") or "")) for _s in _REL_ATTEST_STEPS)
+    and "git archive --format=tar \"${GITHUB_SHA}\"" in _REL_DIGEST_RUN
+    and "env.TREE_SHA256" in str((_REL_ATTEST_TREE.get("with") or {}).get("subject-digest") or "")
+    and "subject-path" not in (_REL_ATTEST_TREE.get("with") or {})
+    and _REL_ATTEST_ZIP.get("id") == "attest_zip"
+    and (_REL_ATTEST_ZIP.get("with") or {}).get("subject-path")
+    == "${{ runner.temp }}/${{ env.ASSET }}"
+    and (_REL_STAGE_BUNDLE.get("env") or {}).get("BUNDLE_PATH")
+    == "${{ steps.attest_zip.outputs.bundle-path }}"
+    and "${{" not in _REL_STAGE_RUN
+    and "test -s \"${BUNDLE_PATH}\"" in _REL_STAGE_RUN
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_STAGE_RUN,
+    f"top_perms={_REL_DOC.get('permissions')!r}, "
+    f"attest_steps={len(_REL_ATTEST_STEPS)}, "
+    f"uses={[s.get('uses') for s in _REL_ATTEST_STEPS]}, "
+    f"tree_with={_REL_ATTEST_TREE.get('with')!r}, "
+    f"zip_id={_REL_ATTEST_ZIP.get('id')!r}, "
+    f"zip_with={_REL_ATTEST_ZIP.get('with')!r}, "
+    f"stage_env={_REL_STAGE_BUNDLE.get('env')!r}",
 )
 
 # --- the release asset the Marketplace installs (R10-MARKETPLACE) ------------
@@ -39861,9 +39913,9 @@ R.check(
 #     custom_components/ prefix. LICENSE and NOTICE from the repository root
 #     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
 #     `hacs.json` naming another file, and a ZIP without either licence file;
-#   * the release is created as a draft carrying the asset, and published by
-#     a later step that reads the asset back, so a release without its asset
-#     fails the run and is never published.
+#   * the release is created as a draft carrying both the asset and its
+#     Sigstore bundle, and published by a later step that reads both back, so
+#     a release without either fails the run and is never published.
 # Design choice, said out loud (fixer.md step 11): the asset name is stated
 # once in the workflow and once in hacs.json, and this check pins them equal,
 # rather than the workflow reading hacs.json, so that a wrong `filename` is
@@ -39871,13 +39923,11 @@ R.check(
 _HACS_KEYS = {"name", "content_in_root", "zip_release", "filename",
               "hide_default_branch", "country", "homeassistant", "hacs",
               "persistent_directory"}
-_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
-_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
 _REL_ASSET = (_REL_JOBD.get("env") or {}).get("ASSET")
 _REL_STEPS = {str((_s or {}).get("name")): _i for _i, _s in
-              enumerate(_REL_JOBD.get("steps") or [])}
+              enumerate(_REL_STEPS_LIST)}
 _REL_RUN = {str((_s or {}).get("name")): str((_s or {}).get("run") or "")
-            for _s in _REL_JOBD.get("steps") or []}
+            for _s in _REL_STEPS_LIST}
 _HACS_DOC = json.loads(Path("hacs.json").read_text())
 
 
@@ -39980,21 +40030,29 @@ R.check(
 )
 _REL_ORDER = [_REL_STEPS.get(_n) for _n in (
     "Build the integration ZIP", "Check the integration ZIP",
-    "Create the GitHub release", "Publish the release once its asset is on it",
-    "Digest the tag's tree")]
+    "Digest the tag's tree", "Attest the tag's tree",
+    "Attest the integration ZIP", "Stage the provenance bundle",
+    "Create the GitHub release", "Publish the release once its asset is on it")]
 _REL_CREATE = _REL_RUN.get("Create the GitHub release", "")
 _REL_PUBLISH = _REL_RUN.get("Publish the release once its asset is on it", "")
 R.check(
-    "the release is a draft carrying the asset until a later step reads the "
-    "asset back and publishes it",
+    "the release attests tree and ZIP before creating a draft carrying both "
+    "the ZIP and its Sigstore bundle, and publishes only once both read back",
     None not in _REL_ORDER and _REL_ORDER == sorted(_REL_ORDER)
-    and "--draft" in _REL_CREATE and "${ASSET}" in _REL_CREATE
+    and "--draft" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}\"" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_CREATE
     and "--draft=false" not in _REL_CREATE
-    and "--json assets" in _REL_PUBLISH and "--draft=false" in _REL_PUBLISH
+    and "--json assets" in _REL_PUBLISH
+    and "\"${ASSET}\"" in _REL_PUBLISH
+    and "\"${ASSET}.sigstore.json\"" in _REL_PUBLISH
+    and "--draft=false" in _REL_PUBLISH
     and _REL_PUBLISH.index("--json assets") < _REL_PUBLISH.index("--draft=false"),
     f"step order {_REL_ORDER}; create has --draft={'--draft' in _REL_CREATE} "
-    f"asset={'${ASSET}' in _REL_CREATE}; publish reads assets="
-    f"{'--json assets' in _REL_PUBLISH} then publishes",
+    f"asset={'${ASSET}' in _REL_CREATE} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_CREATE}; "
+    f"publish reads assets={'--json assets' in _REL_PUBLISH} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_PUBLISH} then publishes",
 )
 
 # --- the two instruments beside the gate: coverage and mutation (#195) -------
@@ -47897,8 +47955,9 @@ R.check(
 #   * the trigger is release.yml's own tag trigger plus a dispatch, so the
 #     served page is the release HACS installs (DESIGN-SITE S6), and nothing a
 #     pull request does runs it;
-#   * the grant is exactly the three permissions a Pages deploy needs, so it
-#     cannot grow past the approval in silence (the #960 precedent);
+#   * top-level permissions is empty ({}) and the three permissions a Pages
+#     deploy needs sit on pages-deploy alone, so it cannot grow past the
+#     approval in silence (the #960 precedent, #4608);
 #   * every `uses:` is pinned by commit (#960);
 #   * no job produces a required context: the deploy is not a merge gate;
 #   * the upload and the deploy are gated on the Pages probe, so with Pages
@@ -48035,9 +48094,8 @@ def _pg_defects(text: str) -> "list[str]":
             or on.get("push") != {"tags": rel_tags} or not rel_tags:
         out.append(f"triggers {on!r} are not release.yml's push tags "
                    f"{rel_tags!r} plus workflow_dispatch")
-    if doc.get("permissions") != {"contents": "read", "pages": "write",
-                                  "id-token": "write"}:
-        out.append(f"workflow permissions {doc.get('permissions')!r}")
+    if doc.get("permissions") != {}:
+        out.append(f"workflow permissions {doc.get('permissions')!r}, not {{}}")
     if not (doc.get("concurrency") or {}).get("group"):
         out.append("no concurrency group")
     if (doc.get("concurrency") or {}).get("cancel-in-progress") is not False:
@@ -48095,6 +48153,12 @@ def _pg_defects(text: str) -> "list[str]":
     else:
         # The environment is the one control that limits a deploy to the refs
         # tvofi admits (today `main`, and `v*` once the tag rule is added).
+        want_deploy_perms = {"contents": "read", "pages": "write",
+                             "id-token": "write"}
+        if jobs[deploy[0]].get("permissions") != want_deploy_perms:
+            out.append(f"the deploy job's permissions are "
+                       f"{jobs[deploy[0]].get('permissions')!r}, not "
+                       f"{want_deploy_perms!r}")
         dsteps = jobs[deploy[0]].get("steps") or []
         if len(dsteps) != 1:
             out.append(f"the deploy job runs {len(dsteps)} steps, not only "
@@ -48128,6 +48192,15 @@ R.check(
     "enabled, and stages the published set and never a markdown file",
     not _PG_GOT,
     "; ".join(_PG_GOT[:5]),
+)
+_PG_NULL_TOP = _pg_defects(
+    _PG_WF.read_text().replace("permissions: {}", "permissions:\n  pages: write", 1)
+) if _PG_WF.is_file() else []
+R.check(
+    "and a Pages workflow granting pages: write at top level is refused (null control)",
+    "permissions: {}" in (_PG_WF.read_text() if _PG_WF.is_file() else "")
+    and any("workflow permissions" in d for d in _PG_NULL_TOP),
+    f"top-level write: {_PG_NULL_TOP}",
 )
 # Null controls: the same reader over a staging that copies all of docs/, and
 # over a guard that refuses nothing. Each must be refused, or the check above
