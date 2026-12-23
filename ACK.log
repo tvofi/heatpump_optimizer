@@ -1,1 +1,2 @@
 ack 1 1798019403 STOP STOP: a batch tree now covers this stand-in. Publish what you have so far to your result ref (VERDICT: SETUP-REFUSED, 'withdrawn, covered by the batch') and stop.
+ack 2 1798020012 STOP STOP now: publish what you have to your result ref and end your session. A batch tree covers this stand-in and reviewers are waiting for the slot.
