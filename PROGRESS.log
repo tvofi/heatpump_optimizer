@@ -1,2 +1,3 @@
 1798055456 INIT r12-fin-test-barriers
 1798055461 HB alive
+1798055584 CKPT merged origin/main d92805c8; dropped two duplicate barriers (#4550 and #4557 arms, class ratchet owns them) snapshot 5c695eb339dc
