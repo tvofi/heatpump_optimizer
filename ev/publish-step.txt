@@ -1,0 +1,3 @@
+head ok: rc=0 reads=1 published=yes
+head flaky: rc=0 reads=2 published=yes
+head nobundle: rc=1 reads=5 published=no
