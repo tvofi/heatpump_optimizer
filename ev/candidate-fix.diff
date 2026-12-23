@@ -1,0 +1,26 @@
+diff --git a/tools/audit/seat/ref_privacy.py b/tools/audit/seat/ref_privacy.py
+index f15c4f4fe3..3058333271 100644
+--- a/tools/audit/seat/ref_privacy.py
++++ b/tools/audit/seat/ref_privacy.py
+@@ -317,7 +317,7 @@ _TOOL_BOT_NAME = (
+     r"|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\[bot\]"
+ )
+ _TOOL_EMAIL_AGENT_DOMAIN = (
+-    r"[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
++    r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
+     r"(?:aider\.chat|cline\.bot|roocode\.com|opencode\.ai|ampcode\.com|devin\.ai|sweep\.dev)"
+ )
+ _TOOL_EMAIL_VENDOR = (
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index 6a5eecc986..ef875a75c5 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -7425,7 +7425,7 @@ const ATTRIB_TOOL_BOT_NAME =
+   '(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity' +
+   '|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\\[bot\\]'
+ const ATTRIB_EMAIL_AGENT_DOMAIN =
+-  '[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
++  '(?<![A-Za-z0-9._%+\\[\\]-])[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
+   '(?:aider\\.chat|cline\\.bot|roocode\\.com|opencode\\.ai|ampcode\\.com|devin\\.ai|sweep\\.dev)'
+ const ATTRIB_EMAIL_VENDOR =
+   '(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent' +
