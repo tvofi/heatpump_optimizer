@@ -2,3 +2,4 @@
 1797985758 HB alive
 1797985779 CKPT merged origin/main 7aaeca63, tests/entities.py resolved snapshot 3d38e15d6dba
 1797985950 CKPT finder harnesses re-run at both ends snapshot 7758fb3c0bad
+1797986353 CKPT mutation proofs re-executed; gate running snapshot 647b6f287047
