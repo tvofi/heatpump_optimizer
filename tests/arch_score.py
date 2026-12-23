@@ -1095,6 +1095,9 @@ def hub_r12_precision() -> None:
     for label, prog, want in cases:
         got = _sites(cycle=prog, event="self._current_state.x = 1")
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
+    got = _sites(init="g = self._on_ev\nasync_track_state_change_event(self.hass, [], lambda g: g())",
+                 event="self._current_state.x = 1")
+    R.check("event_roots null: a lambda's own parameter is not the outer name it shadows", got == 0, f"got {got}")
     scalar = "\n\ndef _num(cfg: float):\n    cfg.x = 1\n"
     got = _sites(cycle="_num(self._opt_config)", extra=scalar), _sites(cycle="_num(self._opt_config)",
                                                                       extra=scalar.replace(": float", ""))
@@ -1168,6 +1171,9 @@ def payload_corpus() -> None:
     got = {w: reading(f"{head.rsplit('d = ', 1)[0]}return {{}}\n    def off(self):\n        {w}\n") for w in pub}
     R.check("untyped_payload_keys corpus: every off-cycle store to coordinator.data is a producer",
             all(v[0] == 1 for v in got.values()), f"{got}")
+    got = reading(f"{head}return _over(d)\n\n\ndef _over(base):\n    return {{**base}}\n")
+    R.check("untyped_payload_keys: a parameter's own keys are its callers', so a spread of one is a dynamic site",
+            got == (0, 1), f"{got}")
     cyc = reading(f"{head}a = {{}}\n        b = a\n        a = b\n        b['p'] = 1\n        x(b)\n        return a\n")
     R.check("untyped_payload_keys: two names for one dict read each other's keys, in a cycle", cyc[0] == 1, f"{cyc}")
 

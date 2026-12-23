@@ -216,7 +216,7 @@ def unpack(target: ast.AST, value: ast.AST | None, ops: tuple[str, ...] = ()):
                 yield from unpack(t, v)
             return
         for t in target.elts:
-            yield from unpack(t, value, ops if isinstance(t, ast.Starred) else (*ops, "item"))
+            yield from unpack(t, value, (*ops, "item"))
         return
     yield target, value, ops
 
@@ -643,12 +643,6 @@ COORD = ("coord",)
 COORD_NAMES = frozenset({"coord", "coordinator"})
 EMPTY: frozenset = frozenset()
 _CALLABLE = ("fn", "def", "part")
-#: External calls whose result is a container of the same items, never an item: every other one may hand
-#: back either.
-_REPACKS = BUILTIN_TYPES | {
-    "tuple", "sorted", "reversed", "enumerate", "zip", "zip_longest", "iter", "aiter", "filter", "chain", "islice",
-    "cycle", "ChainMap", "MappingProxyType", "copy", "items", "values", "keys", "fromkeys", "union", "difference",
-    "intersection", "asarray", "array"}
 #: The most positional arguments a ``partial`` of a ``partial`` is followed through.
 MAX_BOUND = 8
 #: External functions that call a callable once per item of the containers handed with it.
@@ -707,7 +701,7 @@ class Engine:
     def __init__(self, pkg: Pkg, *, seed_params: bool = True, indirect: bool = False):
         self.pkg = pkg
         self.seed_params = seed_params
-        self.indirect = indirect and FOLLOW_RETURNS
+        self.indirect = False  # the derived tables below read what the constructors name, in either reach
         self.coord_attr_types = pkg.attr_types(pkg.coord_key) if pkg.coord_key in pkg.classes else {}
         #: The class of a hub the coordinator inherits as a descriptor, read where it is annotated. It says
         #: only what a role on the hub cannot be; the hub's own methods (its lazy caches) stay unfollowed.
@@ -737,6 +731,7 @@ class Engine:
             for k, v in self._derive_rebinds().items():
                 self.alias.setdefault(k, v)
         self.slots = self._derive_coord_slots()
+        self.indirect = indirect and FOLLOW_RETURNS
         # what the derivations above read without the tables they were building
         self._env_memo.clear()
         self._returns_memo.clear()
@@ -1006,6 +1001,8 @@ class Engine:
             return frozenset(out)
         name = dotted(f, self._imports(mod)) or ""
         last = f.attr if isinstance(f, ast.Attribute) else name.split(".")[-1]
+        if not self.indirect:
+            return frozenset(out)
         if last in ("deepcopy", "type"):
             return frozenset(out)
         given = [self.ev(a.value if isinstance(a, ast.Starred) else a, env, mod, cls, bare) for a in e.args]
@@ -1029,7 +1026,7 @@ class Engine:
         elif last in ("next", "anext"):
             out |= {r for rs in given[1:2] for r in rs}
         for rs in (*given, *(rs for _k, rs in kwargs)):
-            out |= held(rs) if last in _REPACKS else items(rs)
+            out |= items(rs)
         return frozenset(out)
 
     def _module_value(self, mod: str, name: str) -> frozenset:

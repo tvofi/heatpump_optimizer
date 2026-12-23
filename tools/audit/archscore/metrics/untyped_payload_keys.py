@@ -240,8 +240,6 @@ class Flow:
         self.td = typed_dicts(pkg)
         self.memo: dict[tuple, tuple[dict, set]] = {}
         self.envs: dict[str, dict] = {}
-        #: The keys being built that a cycle cut short, and the modules and binding lists read so far.
-        self.cut: set = set()
         self.modules: dict[str, C.Fn] = {}
         self._binds: dict[str, list] = {}
         self._callsite_args: dict[tuple[str, str], list[tuple[C.Fn, ast.AST]]] | None = None
@@ -463,20 +461,13 @@ class Flow:
         return f"{self.pkg.mods[fn.mod].rel.rsplit('/', 1)[-1]}:{getattr(n, 'lineno', 0)}"
 
     def _memoised(self, key: tuple, stack: frozenset, build) -> tuple[dict, set]:
-        """``build(stack with key)``, memoised unless a cycle back to a key still being built cut it short: a
-        cut answer is right only inside that key's own."""
-        if key in self.memo:
-            return self.memo[key]
-        if key in stack or len(stack) > 12:
-            self.cut.add(key if key in stack else None)
-            return {}, set()
-        if not stack:
-            self.cut = set()
-        got = build(stack | {key})
-        self.cut.discard(key)
-        if not self.cut:
-            self.memo[key] = got
-        return got
+        """``build(stack with key)`` once. A cycle back to a key still being built adds nothing: every key read
+        on the way lands in the same census, so the outer build already holds what the cut one lacks."""
+        if key not in self.memo:
+            if key in stack or len(stack) > 12:
+                return {}, set()
+            self.memo[key] = build(stack | {key})
+        return self.memo[key]
 
     def returned_keys(self, qual: str, stack: frozenset = frozenset(), yields: bool = False) -> tuple[dict, set]:
         fn = self.pkg.funcs[qual]
