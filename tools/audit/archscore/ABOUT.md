@@ -302,8 +302,11 @@ What stays open, by category:
 
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
-  package from a callable it was handed (`await executor(self._get_cfg)`). A package lambda at module or class level. A
+  package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
+  (`operator.attrgetter`, `defaultdict`). A hub passed down more than four locals written in reverse order in a loop.
+  A package lambda at module or class level. A
   property that returns a hub. The hub's own methods, whose lazy caches write the hub, as before.
+  The rows of the table below that read 0.
 - **event roots.** A callback a package object stores and subscribes from a later method, and one subscribed outside
   the coordinator's own methods.
 - **untyped_payload_keys.** A form it does not follow is a `dynamic_key_sites` entry, which no gate reads. A key
@@ -312,6 +315,74 @@ What stays open, by category:
 - **unread_private_globals, unused_boundary_imports.** Any use counts as a read: a condition, an `assert`, an
   argument of a call. So does an equal name read elsewhere in the package. C7 does not count an import, a `def`, a
   class, a `__dunder` name, or an attribute set on a class or function from outside its body.
+
+Every way a hub reaches a parameter, by who binds the parameter: the call that names the callable, a caller outside
+the package (`common._ZIPPED`, `_SPLATTED` and `_DRAWN` say how each draws the arguments; any other hands on what
+follows the callable), an adapter that builds another callable, or Python's own protocols. `reads` is what one hub
+write behind it adds to `hub_solve_writes`: 1 is followed, 0 is residue. The program planted for each row is
+`tests/arch_score.py`'s `_REACHES`, whose `hub_reaches` refuses a table here that differs. An annotation decides
+nothing: a parameter or field annotated a number still holds the hub it is handed, because the coordinator's hub
+attributes are typed `Any` and no type checker refuses the call.
+
+| way | reads |
+|---|---|
+| call: positional | 1 |
+| call: keyword | 1 |
+| call: positional-only parameter | 1 |
+| call: keyword-only parameter | 1 |
+| call: `*` splat | 1 |
+| call: `**` splat | 1 |
+| call: surplus into `*args` | 1 |
+| call: surplus into `**kwargs` | 1 |
+| call: parameter default | 1 |
+| call: keyword-only default | 1 |
+| call: parameter annotated a number | 1 |
+| call: parameter annotated an optional number | 1 |
+| call: field annotated a number | 1 |
+| call: dataclass field annotated a number | 1 |
+| call: coroutine | 1 |
+| call: method | 1 |
+| call: unbound method | 1 |
+| call: class method | 1 |
+| call: static method | 1 |
+| call: constructor | 1 |
+| call: callable object | 1 |
+| call: callable object held | 1 |
+| call: `getattr` by name | 1 |
+| caller: arguments after the callable | 1 |
+| caller: callable object | 1 |
+| caller: keyword beside the callable | 1 |
+| caller: `args=` | 1 |
+| caller: `kwargs=` | 1 |
+| caller: `args=` beside a positional callable | 1 |
+| caller: `kwargs=` beside a positional callable | 1 |
+| caller: tuple of arguments | 1 |
+| caller: tuple of arguments past a gap | 1 |
+| caller: tuple of arguments, `apply_async` | 1 |
+| caller: item, `map` | 1 |
+| caller: item, `imap` | 1 |
+| caller: item, predicate | 1 |
+| caller: item, `itertools` predicate | 1 |
+| caller: item, key function | 1 |
+| caller: item, key function of a method | 1 |
+| caller: item, key function over arguments | 1 |
+| caller: item, positional key function | 1 |
+| caller: item splatted, `starmap` | 1 |
+| caller: fold's item, `reduce` | 1 |
+| caller: fold's initial value, `reduce` | 1 |
+| caller: fold's result, `reduce` | 1 |
+| caller: fold's item, `accumulate` | 1 |
+| caller: fold's initial value, `accumulate` | 1 |
+| caller: `partial` | 1 |
+| adapter: comparison, `cmp_to_key` | 0 |
+| adapter: `methodcaller` | 0 |
+| adapter: package decorator | 0 |
+| adapter: class held as a callable | 0 |
+| protocol: `__new__` | 0 |
+| protocol: `__post_init__` | 0 |
+| protocol: item store on a package object | 0 |
+| protocol: operator on a package object | 0 |
+| protocol: property setter | 0 |
 
 ### What R10-ARCHSCORE-COVERAGE part 4 moved (the card, and literal specs)
 

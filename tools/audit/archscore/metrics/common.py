@@ -71,9 +71,6 @@ MUTATING_FUNCTIONS = {
     "bisect.insort": "append", "bisect.insort_left": "append", "bisect.insort_right": "append",
     "random.shuffle": "sort",
 }
-#: Annotations of values with no package state behind them: numbers, strings, dates, arrays.
-SCALARS = frozenset({"float", "int", "bool", "str", "None", "datetime", "date", "time", "timedelta",
-                     "np.ndarray", "numpy.ndarray", "np.floating"})
 _INPLACE_DUNDERS = {"__ior__": "update", "__iadd__": "extend"}
 
 # Names Home Assistant reaches by convention (tests/structure.py's lists).
@@ -130,11 +127,6 @@ class Fn:
 
 
 _WALK: dict[int, tuple[ast.AST, list]] = {}
-
-
-def is_scalar(ann: ast.AST | None) -> bool:
-    """``ann`` admits only ``SCALARS``, so nothing bound under it is a hub, an object or a callable."""
-    return ann is not None and set(ast.unparse(ann).strip("'\"").split(" | ")) <= SCALARS
 
 
 def walk(node: ast.AST) -> list:
@@ -414,7 +406,6 @@ class Pkg:
                         if imp and imp[0] == "mod" and r and r[0] == "func":
                             self.injected[(imp[1], t.attr)] = r[1]
         self._attrs: dict[tuple[str, str], set[str] | None] = {}
-        self._scalars: dict[tuple[str, str], set[str]] = {}
         self._attr_types: dict[tuple[str, str], dict[str, tuple[str, str]]] = {}
         self._subs: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
         for c in self.classes.values():
@@ -580,14 +571,6 @@ class Pkg:
         self._attr_types[key] = out
         return out
 
-    def scalar_attrs(self, key: tuple[str, str]) -> set[str]:
-        """The fields ``key``'s class body annotates as scalars: no write goes through one."""
-        if key not in self._scalars:
-            self._scalars[key] = {
-                n.target.id for k in self.mro(key) for n in self.classes[k].node.body
-                if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and is_scalar(n.annotation)}
-        return self._scalars[key]
-
     def attrs_of(self, key: tuple[str, str]) -> set[str] | None:
         """Every attribute ``key``'s instances can have, or None where a base outside the package may add one."""
         if key not in self._attrs:
@@ -645,8 +628,22 @@ EMPTY: frozenset = frozenset()
 _CALLABLE = ("fn", "def", "part")
 #: The most positional arguments a ``partial`` of a ``partial`` is followed through.
 MAX_BOUND = 8
-#: External functions that call a callable once per item of the containers handed with it.
-_PER_ITEM = frozenset({"map", "filter", "starmap", "reduce", "accumulate"})
+#: How a function outside the package draws the arguments of a callable it is handed, by its last name; any
+#: other passes on what follows the callable. The i-th argument is an item of the i-th iterable ...
+_ZIPPED = frozenset({"map", "map_async", "imap", "imap_unordered"})
+#: ... the arguments are the items of a sequence it is handed ...
+_SPLATTED = frozenset({"starmap", "starmap_async", "apply", "apply_async", "Thread", "Timer", "Process", "start_new_thread"})
+#: ... or each of the first N is an item of any argument, or that argument itself. A ``key=`` is one of N = 1.
+_DRAWN = {"filter": 1, "filterfalse": 1, "takewhile": 1, "dropwhile": 1, "groupby": 1, "nsmallest": 1, "nlargest": 1,
+          "reduce": 2, "accumulate": 2}
+
+
+class KnownRoles(ast.expr):
+    """An expression whose roles are known: an argument a caller outside the package draws from its own."""
+
+    def __init__(self, roles: frozenset):
+        super().__init__()
+        self.roles = roles
 
 
 def _contained(r: tuple) -> bool:
@@ -720,7 +717,6 @@ class Engine:
             if n is not fn.node and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))}
         self._ext: dict[str, dict[str, str]] = {}
         self._names: dict[int, frozenset] = {}
-        self._scalar_params: dict[int, set[str]] = {}
         self._scope_memo: dict[int, tuple[list, list]] = {}
         self._env_memo: dict[tuple, dict] = {}
         self._module_values: dict[tuple[str, str], frozenset] = {}
@@ -816,7 +812,7 @@ class Engine:
         binds = {(attr, role)
                  for p, roles in self._arg_roles(params, None, None, call.args, call.keywords, env, mod, cls, bare)
                  for role in roles if _contained(role)
-                 for attr in stores.get(p, ()) if attr not in self.pkg.scalar_attrs(cls_key)}
+                 for attr in stores.get(p, ())}
         return frozenset({("inst", cls_key, tuple(sorted(binds, key=repr))) if binds else ("self", cls_key)})
 
     def _arg_roles(self, params: list[str], vararg: str | None, kwarg: str | None, args: list, kws: list, env: dict,
@@ -851,13 +847,8 @@ class Engine:
     def _bound(self, node: ast.AST, off: int, args: list, kws: list, env: dict, mod: str, cls,
                bare: bool = False) -> dict[str, frozenset]:
         out: dict[str, frozenset] = {}
-        if id(node) not in self._scalar_params:
-            a = node.args
-            self._scalar_params[id(node)] = {p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs)
-                                             if is_scalar(p.annotation)}
         for p, r in self._arg_roles(*self._signature(node, off), args, kws, env, mod, cls, bare):
-            if p not in self._scalar_params[id(node)]:
-                out[p] = out.get(p, EMPTY) | r
+            out[p] = out.get(p, EMPTY) | r
         return out
 
     def _reader_roles(self, e: ast.AST, env: dict) -> frozenset:
@@ -967,6 +958,8 @@ class Engine:
         out = []
         for r in self.ev(e, env, mod, cls, bare):
             r, off = r[1:] if r[0] == "part" else (r, 0)
+            if self.indirect and r[0] in ("self", "inst") and (q := self.pkg.member(r[1], "__call__")):
+                r = ("fn", q, r)
             if r[0] in _CALLABLE:
                 out.append((r, off))
         return out
@@ -1103,7 +1096,7 @@ class Engine:
         if role[0] == "obj":
             path, cls = role[1], role[2]
             typed = self._typed(role)
-            if len(path) >= MAX_PATH or (typed and attr in pkg.scalar_attrs(typed)):
+            if len(path) >= MAX_PATH:
                 return None
             if typed and (known := pkg.attrs_of(typed)) is not None and attr not in known:
                 return None  # a type error, not a read: the role reached a name that never holds the object
@@ -1134,6 +1127,8 @@ class Engine:
         return ([s] if s else []) + method
 
     def ev(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> frozenset:
+        if isinstance(e, KnownRoles):
+            return e.roles
         if isinstance(e, ast.Name):
             r = env.get(e.id, EMPTY)
             if not r and self.seed_params and e.id in COORD_NAMES:
@@ -1169,7 +1164,10 @@ class Engine:
                 base = self.ev(e.args[0], env, mod, cls, bare)
                 if name == CTX_ATTR:
                     return base
-                return frozenset(s for r in base for s in self.step_all(r, name))
+                out = {s for r in base for s in self.step_all(r, name)}
+                if self.indirect and len(e.args) > 2:
+                    out |= self.ev(e.args[2], env, mod, cls, bare)
+                return frozenset(out)
             if isinstance(f, ast.Name) and f.id == "cast" and len(e.args) == 2:
                 return self.ev(e.args[1], env, mod, cls, bare)
             r = self.pkg.resolve_expr_static(mod, f)
@@ -1452,23 +1450,42 @@ class Engine:
             self._prop_all = res
         return res
 
+    def _drawn(self, x: ast.AST, env: dict, mod: str, cls) -> frozenset:
+        """``x`` and an item of it. A hub itself is no container, so it has no item."""
+        roles = self.ev(x, env, mod, cls)
+        if any(r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS for r in roles):
+            return roles | items(roles)
+        return roles | self.ev(ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()), env, mod, cls)
+
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, int, list, list]]:
         """``(callable role, bound positionals, args, keywords)`` for each package callable handed to a call
         outside the package, with the arguments it will be called with: what follows it
-        (``async_add_executor_job(f, *a)``, ``partial(f, *a)``), the items of what follows it for a
-        ``map``, or the ``args=`` / ``kwargs=`` beside it (``Thread(target=f, args=(x,))``)."""
-        out = []
-        for i, a in enumerate(call.args):
-            for role, off in self._callable_roles(a, env, mod, cls):
-                rest = call.args[i + 1:]
-                if (dotted(call.func, self._imports(mod)) or "").split(".")[-1] in _PER_ITEM:
-                    rest = [ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()) for x in rest]
-                out.append((role, off, rest, call.keywords))
+        (``async_add_executor_job(f, *a)``, ``partial(f, *a)``), the ``args=`` / ``kwargs=`` beside it
+        (``Thread(target=f, args=(x,))``), or what the caller draws from its own arguments (``_ZIPPED``,
+        ``_SPLATTED``, ``_DRAWN``)."""
+        name = (dotted(call.func, self._imports(mod)) or getattr(call.func, "attr", "")).split(".")[-1]
         named = {k.arg: k.value for k in call.keywords if k.arg}
-        for v in named.values():
+        kws = [ast.keyword(arg=None, value=named["kwargs"])] if "kwargs" in named else []
+        receiver = [call.func.value] if isinstance(call.func, ast.Attribute) else []
+        out = []
+        for at, v in [*enumerate(call.args), *named.items()]:
             for role, off in self._callable_roles(v, env, mod, cls):
-                args = [ast.Starred(value=named["args"], ctx=ast.Load())] if "args" in named else []
-                out.append((role, off, args, [ast.keyword(arg=None, value=named["kwargs"])] if "kwargs" in named else []))
+                rest = call.args[at + 1:] if isinstance(at, int) else []
+                if n := 1 if at == "key" else _DRAWN.get(name):
+                    others = [x for x in (*receiver, *call.args, *named.values()) if x is not v]
+                    drawn = frozenset().union(*(self._drawn(x, env, mod, cls) for x in others))
+                    if n == 2:  # a fold: the first is also what the last call returned
+                        drawn |= self.ev(ast.Call(func=v, args=[KnownRoles(drawn)] * n, keywords=[]), env, mod, cls)
+                    out.append((role, off, [KnownRoles(drawn)] * n, []))
+                    continue
+                if "args" in named:
+                    rest = [ast.Starred(value=named["args"], ctx=ast.Load())]
+                elif name in _SPLATTED:
+                    rest = [ast.Starred(value=ast.List(elts=[ast.Starred(value=x, ctx=ast.Load()) for x in rest],
+                                                       ctx=ast.Load()), ctx=ast.Load())]
+                elif name in _ZIPPED:
+                    rest = [ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()) for x in rest]
+                out.append((role, off, rest, kws or (call.keywords if isinstance(at, int) else [])))
         return out
 
     def _propagate(self, roots):
