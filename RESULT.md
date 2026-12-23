@@ -1,0 +1,5 @@
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=f
+VERDICT: RUNNING closures-derive-full
