@@ -4,3 +4,4 @@
 1798049841 CKPT mode gate written, D6-s6-01 checks green snapshot 40016b73f48b
 1798050022 CKPT fix committed, gate running snapshot cf62512fd4de
 1798050141 HB alive
+1798050630 CKPT harnesses re-run at both ends snapshot 5e81523f7c9c
