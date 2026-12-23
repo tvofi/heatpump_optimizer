@@ -77286,9 +77286,8 @@ R.check(
     _dbg_b["schema"] == "hpo-debug/3"
     and set(_dbg_b) == {"schema", "manifest", "replay", "cycle_rows", "payload_snapshots",
                         "stores", "diagnostics", "trace", "issued_forecasts", "lifecycle"}
-    and _dbg_b["issued_forecasts"] == []
     and _dbg_b["manifest"]["cycles"] == 3 and len(_dbg_b["cycle_rows"]) == 3
-    and _dbg_b["replay"] is None,
+    and _dbg_b["replay"] is None and _dbg_b["issued_forecasts"] == [],
     str({k: _dbg_b.get(k) for k in ("schema", "manifest")}),
 )
 R.check(
