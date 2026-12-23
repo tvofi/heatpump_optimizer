@@ -1,0 +1,35 @@
+ABSENT ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+ABSENT flat {'scenario_flat_price': 'scenario_invalid_number'}
+ABSENT price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+ABSENT scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+ABSENT bogus {'scenario_flat_price': 'scenario_invalid_number'}
+None ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+None flat {'scenario_flat_price': 'scenario_invalid_number'}
+None price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+None scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+None bogus {'scenario_flat_price': 'scenario_invalid_number'}
+ ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+ flat {'scenario_flat_price': 'scenario_invalid_number'}
+ price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+ scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+ bogus {'scenario_flat_price': 'scenario_invalid_number'}
+external_integration ABSENT {'scenario_currency_factor': 'scenario_invalid_number'}
+external_integration flat {'scenario_currency_factor': 'scenario_invalid_number'}
+external_integration price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+external_integration scaled {'scenario_currency_factor': 'scenario_invalid_number'}
+external_integration bogus {'scenario_currency_factor': 'scenario_invalid_number'}
+template ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+template flat {'scenario_flat_price': 'scenario_invalid_number'}
+template price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+template scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+template bogus {'scenario_flat_price': 'scenario_invalid_number'}
+bogus ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+bogus flat {'scenario_flat_price': 'scenario_invalid_number'}
+bogus price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+bogus scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+bogus bogus {'scenario_flat_price': 'scenario_invalid_number'}
+['x'] ABSENT {'scenario_flat_price': 'scenario_invalid_number'}
+['x'] flat {'scenario_flat_price': 'scenario_invalid_number'}
+['x'] price_entity {'scenario_currency_factor': 'scenario_invalid_number'}
+['x'] scaled {'scenario_scale': 'scenario_invalid_number', 'scenario_offset': 'scenario_invalid_number'}
+['x'] bogus {'scenario_flat_price': 'scenario_invalid_number'}

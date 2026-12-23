@@ -1,0 +1,2 @@
+DIFFERS flow_min_lift_k stored=0 reader=5.0 EntryConfig=0.0
+RESULT raw_get_differs=1

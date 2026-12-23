@@ -1,0 +1,16 @@
+assistant.py:253:pv_enabled:bool
+flow_meter.py:220:buffer_tank_temp_entity:bool
+process_plant.py:190:vvc_pump_entity:bool
+quick_setup.py:143:buffer_tank_volume:finite_float
+repairs.py:107:scenario_entity:or-default
+scenario_offer.py:779:scenario_savings_enabled:bool
+scenario_offer.py:239:scenario_savings_enabled:bool
+thermal_model.py:1487:compressor_freq_entity:bool
+thermal_model.py:1663:indoor_temp_entity:or-default
+thermal_model.py:1129:heat_pump_supply_temp_entity:bool
+thermal_model.py:1500:heat_pump_power_entity:bool
+thermal_model.py:1505:heat_pump_energy_entity:bool
+thermal_model.py:1501:compressor_freq_sensor:bool+or
+topology.py:1375:buffer_tank_temp_entity:bool
+topology.py:1429:dhw_temp_entity:or-default
+wood_fuel.py:175:external_heat_detection_enabled:or-default

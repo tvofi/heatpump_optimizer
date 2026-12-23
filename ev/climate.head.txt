@@ -1,0 +1,12 @@
+accepted domains ('switch', 'input_boolean', 'climate') MIN_RUN 0:10:00 MIN_PAUSE 0:10:00
+switch.hp   on         hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+switch.hp   off        hold_supply(OFF)=False switch_reads_on=False pump_off=True
+climate.hp  heat       hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  cool       hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  auto       hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  heat_cool  hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  dry        hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  fan_only   hold_supply(OFF)=HELD switch_reads_on=True pump_off=False
+climate.hp  off        hold_supply(OFF)=False switch_reads_on=False pump_off=True
+RESULT min_run_lost=0 states
+exit 0

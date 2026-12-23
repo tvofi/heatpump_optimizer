@@ -1,0 +1,90 @@
+
+  values (reported, never failed): 56 fixture(s), 35938 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  ok    away_setback is byte-identical to origin/main here
+  ok    building_preset is byte-identical to origin/main here
+  ok    capacity_curve is byte-identical to origin/main here
+  ok    capacity_tariff is byte-identical to origin/main here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  CLAIMED config_flow: 9 leaves moved (#4505: price_source, tibber_token and weather_entity leave the options page)
+         config_flow._seed.weather_entity: present on one side only
+         config_flow._seeded.entities.credentials.fields.price_source: present on one side only
+         config_flow._seeded.entities.credentials.fields.tibber_token: present on one side only
+  ok    cool_rainy_summer is byte-identical to origin/main here
+  CLAIMED coord_all_features: 4 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_all_features.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_all_features.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_dhw: 4 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_dhw.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_dhw.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_grid_fee: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_grid_fee.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_grid_fee.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_minimal: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_minimal.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_minimal.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_pv_forecast_sensor: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_pv_forecast_sensor.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_pv_forecast_sensor.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_two_zone: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_two_zone.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_two_zone.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  ok    cop_scale_learned is byte-identical to origin/main here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to origin/main here
+  ok    dhw_large_tank is byte-identical to origin/main here
+  ok    dhw_learned_windows is byte-identical to origin/main here
+  ok    dhw_schedule_off is byte-identical to origin/main here
+  CLAIMED direct_flow_carnot: 819 leaves moved (#4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 5 -> 1, deferred_energy_cost 32.650816 -> 73.118862 (818 leaves))
+         direct_flow_carnot.baseline_cost: 117.753564 vs 119.921163
+         direct_flow_carnot.buffer_temp_trajectory: length 0 vs 97
+         direct_flow_carnot.compressor_starts: 5 vs 1
+  may-drift everything_on: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  ok    external_heat_active is byte-identical to origin/main here
+  ok    extreme_prices is byte-identical to origin/main here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to origin/main here
+  ok    horizon_6h is byte-identical to origin/main here
+  ok    legionella_due is byte-identical to origin/main here
+  ok    legionella_due_low_setpoint is byte-identical to origin/main here
+  ok    legionella_off is byte-identical to origin/main here
+  ok    mild_windy_rain is byte-identical to origin/main here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to origin/main here
+  ok    peak_masked is byte-identical to origin/main here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to origin/main here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  may-drift shoulder_two_zone: did not move here (#1208 polish-every-candidate, third name)
+  ok    start_above_band is byte-identical to origin/main here
+  ok    start_below_band is byte-identical to origin/main here
+  ok    summer_dhw_only is byte-identical to origin/main here
+  may-drift tariff_plus_two_zone: did not move here (#1207 keep-gate (2e-2 -> 2e-5),)
+  may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
+  ok    valve_storage_flat_prices is byte-identical to origin/main here
+  ok    valve_storage_low_target is byte-identical to origin/main here
+  ok    valve_storage_small_tank is byte-identical to origin/main here
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to origin/main here
+  ok    winter_single_dhw is byte-identical to origin/main here
+  ok    winter_single_no_dhw is byte-identical to origin/main here
+  may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against origin/main
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+exit 0
