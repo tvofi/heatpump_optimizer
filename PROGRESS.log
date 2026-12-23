@@ -7,3 +7,4 @@
 1798044700 HB alive
 1798044705 INBOX acked through 1
 1798044816 CKPT STOP received: writing INCOMPLETE result
+1798044926 DONE INCOMPLETE: features.py 1 of 6487 failed; STOP obeyed
