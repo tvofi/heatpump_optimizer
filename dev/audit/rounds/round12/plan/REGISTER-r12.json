@@ -7088,6 +7088,21 @@
    "severity": "medium",
    "dimension": "D5",
    "class": "N-duplicated-rule"
+  },
+  {
+   "id": "D6-s6-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D6"
+  },
+  {
+   "id": "D6-s6-02",
+   "issue": 4399,
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "high",
+   "dimension": "D6"
   }
  ]
 }

@@ -1,13 +1,13 @@
 {
  "a": {
-  "closure": "2027-01-05T13:46:00Z",
+  "closure": "2027-01-06T15:41:00Z",
   "critical_path_hours": 291.34,
   "lead_time_p50_hours": 56.63,
   "lead_time_p90_hours": 250.72,
-  "wall_hours": 325.77
+  "wall_hours": 351.68
  },
  "b": {
-  "closure": "2027-01-05T13:46:00Z",
+  "closure": "2027-01-06T15:41:00Z",
   "critical_path_hours": 291.34,
   "dropped": [
    "R12-CI-STRESS-SCOPE",
@@ -17,7 +17,7 @@
    "R12-RATCHET-LOCAL-ROWS",
    "R12-TRIAGE-FRICTION"
   ],
-  "wall_hours": 325.77
+  "wall_hours": 351.68
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -82,6 +82,7 @@
    "R12-SEAM-money-settlement": 0.0,
    "R12-SEAM-money-tariff": 0.0,
    "R12-SEAM-money-tariff-F": 0.0,
+   "R12-SEAM-plan-breach-surface": 0.0,
    "R12-SEAM-plant-laws": 0.0,
    "R12-SEAM-plant-shape": 0.0,
    "R12-SEAM-plant-shape-F": 0.0,
@@ -113,7 +114,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "58dabdef8779cb50f1c1b6bc3b970f93394e8003",
+  "roster_blob": "1f5a6dbd412ed0f042cf48b68591600f578c6453",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-23T00:00:00Z"
  },
@@ -162,6 +163,7 @@
   "R12-SEAM-money-settlement",
   "R12-SEAM-money-tariff",
   "R12-SEAM-money-tariff-F",
+  "R12-SEAM-plan-breach-surface",
   "R12-SEAM-plant-laws",
   "R12-SEAM-plant-shape",
   "R12-SEAM-plant-shape-F",

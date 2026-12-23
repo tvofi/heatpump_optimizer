@@ -2224,3 +2224,15 @@ This answers `Plan review: revise 225764e36d` (`probe/plan-r12-225764e3` at 929a
 - **#4762** stays in GOV-metrics, which now waits on INSTR-CLASS-BARRIERS, the holder of D14-s2-01. Its design does not wait.
 - **FINDERS-LATE:** done (12) D11 s2, D5 s4, s5 and s10, D6 s4 to s11. Running (1) D11 s3. To start (7) D5 s6 to s9 and D13 s1 to s3.
 - **Time:** closure 2027-01-04T05:19Z, critical path 291.34 h, 72 batches, 24 stamps, the same chain. **The date is a best case until the finding texts are readable**, and is quoted with that condition.
+
+### Deviation, 2026-12-23: two late findings of D6 s6
+
+Reason: both are late findings verified high (`handoff/audit-r12-verify-d6-late` fe0be59819), still true on main d61fb33c08. The owner's order is that late findings are fixed in round 12, and product goes first, so they are
+placed now and not by R12-P3-REPLAN.
+
+- **D6-s6-01:** the fuse guard can let the plan fall below the comfort floor, and nothing published says so. New group R12-SEAM-plan-breach-surface (S, high, ADR-R12-011). No unstarted group owns that surface.
+  It has no `after` edge and merges after #4851 and #4860, which share its files. R12-TEXT-product-strings and both class-closure groups wait on it.
+- **D6-s6-02:** a stale plan leaves the heat curve displaced. It is the defect of #4399, whose fix is already in #4854, so it joins R12-SEAM-actuation-release in its present review round.
+- Both ids are added to the register, which had no row for them.
+
+The roster holds 120 groups, 109 open. The cap-3 projection closes at 2027-01-04T05:19Z with a critical path of 291.34 h, under the condition stated above.
