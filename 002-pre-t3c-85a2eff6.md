@@ -57,3 +57,5 @@ Resolved head be04001e97984e912d519e97ac780aefd1b265ef: the handoff head 55a4c0b
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
 Comms topic `pre-t3c`
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).

@@ -27,9 +27,11 @@ so output through a pipe is lost otherwise.
 Verdict: commit verdict.md (first line exactly `Design review: approve 3dfeec06887dcb84b84404d625139db5932e22d0` or
 `Design review: revise 3dfeec06887dcb84b84404d625139db5932e22d0`, then every finding with its evidence) as an orphan commit and push it to
 refs/heads/design-verdict/R12-SEAM-cycle-lifecycle-r3. Include ev/HEAD.txt holding that full head SHA. Time box 45 minutes.
+Also required: run the finders' own harnesses (handoff/audit-r12-find-d14-s1 and -s3, and any harness the group's finding texts name) and the own_reload arm of unload_probe on the revision-3 patch yourself, since the designer did not; give each reading. Save the verdict as lowercase `verdict.md`. State in it, as the order to the fixer: if this verdict is a third revise, the designer re-cuts.
 
 
-A review's ev/ holds at least one file naming the full head SHA its verdict names (the bus refuses it otherwise).
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
