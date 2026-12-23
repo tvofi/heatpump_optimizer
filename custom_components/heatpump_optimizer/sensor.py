@@ -453,9 +453,7 @@ class OptimizationModeSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            return _as_str(self.coordinator.data.get("mode", "unknown"), "unknown")
-        return "unknown"
+        return (_as_str(self.coordinator.data.get("mode")) or None) if self.coordinator.data else None
 
 
 class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
@@ -782,11 +780,10 @@ class RoomSeparabilitySensor(HeatPumpOptimizerSensorBase):
 class RoomSpreadSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The warmest readable room less the coldest, K (#3616).
 
-    A temperature difference: no temperature device class, which Home
-    Assistant would convert as a temperature. Unknown under the quorum.
-    ``lift`` is the floor lift the last solve was given (``rooms.HeldLift``).
+    Unknown under the quorum; ``lift`` is the last solve's floor lift (``rooms.HeldLift``).
     """
 
+    _attr_device_class = _TEMPERATURE_DELTA
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "K"
     _attr_suggested_display_precision = 1
@@ -922,18 +919,13 @@ class LastOptimizationSensor(HeatPumpOptimizerSensorBase):
 
 
 class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
-    # See OptimizationModeSensor; the four producers are named on
-    # HEAT_PUMP_ACTION_STATES (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(HEAT_PUMP_ACTION_STATES)
     _key, _attr_translation_key = "heat_pump_action", "heat_pump_action"
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            action = _mapping(self.coordinator.data.get("current_action", {}))
-            return _as_str(action_mode(action), "unknown")
-        return "unknown"
+        return (_as_str(action_mode(_mapping(self.coordinator.data.get("current_action", {})))) or None) if self.coordinator.data else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1367,6 +1359,9 @@ class DHWHeatingCostSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimiz
 # ---------------------------------------------------------------------------
 
 
+PREDICTIVE_INSIGHT_STATES = ("no_forecast", "solar_anticipation", "pre_heating", "normal")
+
+
 class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     """Sensor showing predictive optimization insights.
 
@@ -1377,6 +1372,8 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     """
 
     # The forecast analysis's internal factors, not a plan quantity (#179).
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(PREDICTIVE_INSIGHT_STATES)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # The per-hour usage profile is series-shaped, read by the card from the
     # live coordinator; the recorder gains nothing from writing it each cycle.
@@ -1388,7 +1385,7 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
         if self.coordinator.data:
             info = self.coordinator.data.get("predictive_info", {})
             if not info:
-                return "no forecast"
+                return "no_forecast"
 
             urgency = info.get("pre_heat_urgency", 0)
             solar_red = info.get("solar_reduction_factor", 1.0)
@@ -1399,7 +1396,7 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
                 return "pre_heating"
             else:
                 return "normal"
-        return "unknown"
+        return None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

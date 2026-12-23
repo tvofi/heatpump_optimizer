@@ -74,8 +74,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     """Climate entity for the Heat Pump Optimizer."""
 
     # The device's main feature: a device-named entity (name None) takes the
-    # device's own name, which follows the language (``device_info``). A name
-    # of its own would show twice: Home Assistant prefixes the device's.
+    # device's own name: the entry's title, or by default a name that follows
+    # the language (``device_info``). A name of its own would show twice.
     # The translation key gives the frontend a place to translate the preset
     # states (#1651 P6): auto and economy are this integration's own words;
     # comfort and boost are Home Assistant's and need no entry.

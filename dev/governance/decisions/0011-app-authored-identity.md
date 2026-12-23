@@ -152,7 +152,8 @@ edit would get:
 **The owner's setup, not any seat's.** Done by the owner on 2026-10-02:
 `hpo-ledger` is App 5094721, installed, an `always` bypass actor on both
 rulesets (22628467, where it already stood on 2026-09-30, `docs/HANDOVER.md`;
-and 23698884, recorded in `.claude/workflows/fixtures/required-contexts.json`),
+and 23698884, recorded in `tools/policy/fixtures/required-contexts.json` and
+`tools/ci/fixtures/ruleset/ruleset_23698884.json`),
 with `HPO_LEDGER_APPID` and `HPO_LEDGER_PEM` set as repository secrets. Owed
 by the owner (#1848): create the `ledger` environment with deployment branches
 restricted to `main`, store the two secrets there, delete the repository-level
@@ -174,3 +175,26 @@ this decision's authorship rule and from `pr-contract`'s author check: the
 owner authors it. GitHub Actions do not run in such a fork, so the local `tools/pr/prepr.sh` run is its gate, and a local
 reviewer seat working under the owner's account reviews it under
 `dev/governance/roles/fix-review.md`. Every other pull request is unchanged.
+
+## Exemption: direct pushes to `main` (2026-12-20)
+
+Owner ruling on round-12 card C2, option (a), 2026-12-20 (#4609, ADR-R12-023).
+Exactly two commit classes reach `main` directly without a pull request,
+matching the two `always` bypass actors on `main-protect-checks` (ruleset
+`23698884`, recorded in `tools/ci/fixtures/ruleset/ruleset_23698884.json` and
+`tools/policy/fixtures/required-contexts.json`):
+
+- **Stamp pushes**: `tools/release/stamp.py --push --push-key` over the
+  `DeployKey` bypass (`actor_id: null`, decision `0009` steps 5 and 6), subject
+  matching `STAMP_SUBJECT_RE` (`^v\d+\.\d+\.\d+: stamp\b`).
+- **Record pushes**: `.github/workflows/nightly.yml` `mutation-ledger-push` as
+  `hpo-ledger[bot]` (`Integration`, `actor_id: 5094721`, R9-F10.5 amendment
+  above), subject `ci: record nightly kills` (`mutation_table.DRAIN_SUBJECT`).
+  Delivery-row beats (`record-autofix`) open `record/autofix` pull requests as
+  `hpo-author` and are not part of this exemption.
+
+OpenSSF Scorecard `Code-Review` stays as measured (`0/10`,
+`Found 0/11 approved changesets` in the `20d2f3a9e5` baseline window, where all
+11 unapproved no-PR commits fall in these two classes: 4 stamp pushes and 7
+`hpo-ledger[bot]` record pushes). Any direct push outside these two classes —
+by another identity or under another subject — is not exempt and still counts.
