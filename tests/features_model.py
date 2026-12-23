@@ -6225,6 +6225,24 @@ R.check(
     f"q_hold={_r12_qh}",
 )
 
+# Physics metamorphic and dimensional-invariant oracles (B3.3), isolated in a
+# subprocess like dst_checks.py so unittest.mock perturbations stay local.
+import subprocess as _pm_subprocess  # noqa: E402
+
+_pm_proc = _pm_subprocess.run(
+    [sys.executable, "tests/physics_metamorphic.py"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+print(_pm_proc.stdout, end="")
+R.check(
+    "physics metamorphic oracles subprocess passed (B3.3)",
+    _pm_proc.returncode == 0,
+    (_pm_proc.stdout + _pm_proc.stderr)[-400:],
+)
+
+
 
 R.section("R12-SEAM-plant-shape: the zone losses, the one-zone curve, the metered basis and the lift's bill")
 from datetime import datetime as _ps_dt  # noqa: E402
