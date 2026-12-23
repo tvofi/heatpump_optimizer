@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurer valgfri scenariebesparelse"
         },
         "data_description": {
-          "name": "Titlen på denne post under Enheder og tjenester. Entitetsnavne bruger det faste enhedsnavn Heat Pump Optimizer.",
+          "name": "Titlen på denne post under Enheder og tjenester. Entitetsnavne bruger det faste enhedsnavn Varmepumpeoptimering.",
           "price_source": "Tibber bruger dit API-token. Entitet læser en prissensor i Home Assistant, f.eks. Nord Pool.",
           "tibber_token": "Bruges til at læse dine timepriser på el. Opret et på developer.tibber.com. Lad det stå, som det er, medmindre det er ændret. Ikke nødvendigt, når priskilden er en entitet.",
           "price_entity": "Nødvendig, når priskilden er en entitet. Typiske attributter er raw_today og raw_tomorrow.",

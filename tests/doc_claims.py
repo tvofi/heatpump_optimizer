@@ -5194,14 +5194,22 @@ def check_docs_strings_residue() -> None:
         R.check(f"{where} says only the current step is replaced, capped at the installed capacity",
                 "current step" in text and "capped at the installed capacity" in text)
 
-    # Carry 8: every entity is named from the device, whose name is a literal.
-    device = re.search(r'DeviceInfo\(\s*identifiers=.*?name="([^"]+)"', inspect.getsource(coordinator), re.S)
-    R.check("the coordinator's DeviceInfo names the device by a literal (anchor)", device is not None)
-    name = device.group(1) if device else "<none>"
+    # Carry 8: every entity is named from the device, whose name is its
+    # translation: the English docs give the English one, and each language's
+    # setup text the name that language shows.
+    device = re.search(r'DeviceInfo\(\s*identifiers=.*?translation_key="([^"]+)"', inspect.getsource(coordinator), re.S)
+    R.check("the coordinator's DeviceInfo names the device by a translation key (anchor)", device is not None)
+    key = device.group(1) if device else "<none>"
+    name = en["device"].get(key, {}).get("name", "<none>")
     for where, text in (("setup.md", flat.get("setup.md", "")), ("configuration.md", cfg),
                         ("the name option text", en["config"]["step"]["user"]["data_description"]["name"])):
         R.check(f"{where} says entities use the fixed device name {name!r}",
                 f"fixed device name, {name}" in text)
+    for path in sorted(pathlib.Path(coordinator.__file__).parent.glob("translations/*.json")):
+        shipped = json.loads(path.read_text(encoding="utf-8"))
+        shown = shipped["device"].get(key, {}).get("name", "<none>")
+        R.check(f"the {path.stem} name option text gives the device name that language shows",
+                f" {shown}." in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
     R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",
