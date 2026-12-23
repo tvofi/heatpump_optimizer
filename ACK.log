@@ -1,0 +1,2 @@
+ack 1 1798062979 STOP The red policy-docs is graded with the base's field_coverage.mjs and cannot be cured on this branch; the head's own census is ok. Push nothing to handoff refs; write DONE and end.
+ack 2 1798062979 STOP Stop now and end: head 84c8c3bf stays; the red is one no branch commit can cure. Push nothing.
