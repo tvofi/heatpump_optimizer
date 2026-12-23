@@ -271,7 +271,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{plan_,power_,prefill_,presets,price_tiles,process_plant,pump_,pv,quick_,quiet_,repairs,replay_,room,runn,runs,scenario_,set,silent_,slab_,slot_,solve_gate,supply_,valve_,wear,whatif,wood_}*.py"
+      "custom_components/heatpump_optimizer/{plan_,power_,prefill_,presets,price_tiles,process_plant,pump_,pv,quick_,quiet_,repairs,replay_,room,runn,scenario_,set,silent_,slab_,slot_,solve_gate,supply_,valve_,wear,whatif}*.py"
      ],
      "steps": [
       "M1",
