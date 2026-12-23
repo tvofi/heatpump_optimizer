@@ -6200,6 +6200,60 @@ R.check(
 )
 
 
+# N12 (#4744): Home Assistant drops a call to an entity that went unavailable and
+# raises nothing. Both arms await the restore's save between their reading and
+# their call, and the persistent kind a second save after its write-ahead record.
+def _w3_dropout(make, entity, during):
+    """(sent, write recorded, day's count, sent once back) for an entity lost in ``during``."""
+    coord = make(f"w3_dropout_{make.__name__}_{during}")
+    back = coord.hass.states.get(entity)
+    real = getattr(_w3_hc.off_restore, during or "async_arm")
+
+    async def lose(*args, **kw):
+        done = await real(*args, **kw)
+        if during:
+            coord.hass.states.set(entity, FakeState("unavailable", unit=back.attributes.get("unit_of_measurement")))
+        return done
+
+    setattr(_w3_hc.off_restore, during or "async_arm", lose)
+    try:
+        ret = asyncio.run((_w3_hc.write_persistent if make is _w3_stored else _w3_hc.write_displace)(
+            coord.hass, coord.entry, coord._ctx._config, 2))
+    finally:
+        setattr(_w3_hc.off_restore, during or "async_arm", real)
+    held = _w3_hc.state_for(coord.entry)
+    recorded = _w3_state(coord).get("written") if make is _w3_stored else held.written
+    count = int(_w3_state(coord).get("count") or 0) if make is _w3_stored else len(held.writes)
+    first = list(_w3_sent(coord))
+    coord.hass.states.set(entity, back)
+    if make is _w3_stored and recorded is not None:
+        _w3_state(coord)["written_at"] = (_w3_real_dt.utcnow() - _W3_DWELL - timedelta(seconds=1)).isoformat()
+    _w3_pub(coord, 2.0)
+    return ret, first, recorded, count, _w3_sent(coord)
+
+
+_w3_gone = {
+    "offset": _w3_dropout(_w3_offset, _W3_OFFSET, "async_arm"),
+    "stored": _w3_dropout(_w3_stored, _W3_STORED, "async_arm"),
+    "stored, second save": _w3_dropout(_w3_stored, _W3_STORED, "async_save_state"),
+    "offset null": _w3_dropout(_w3_offset, _W3_OFFSET, None),
+    "stored null": _w3_dropout(_w3_stored, _W3_STORED, None),
+}
+R.check(
+    "an entity gone unavailable while the arm saves its restore is sent nothing and records no write, and "
+    "the next publish that finds it back sends; null control: the entity stays, one write recorded (#4744)",
+    _w3_gone["offset"] == (False, [], None, 0, [2]) and _w3_gone["stored"] == (False, [], None, 0, [24])
+    and _w3_gone["offset null"][:4] == (True, [2], 2.0, 1) and _w3_gone["stored null"][:4] == (True, [24], 24.0, 1),
+    f"{_w3_gone!r}",
+)
+R.check(
+    "a stored entity gone between the write-ahead record and the call is sent nothing and counts no miss: "
+    "the next publish past the dwell sends (#4744)",
+    _w3_gone["stored, second save"][:2] == (False, []) and _w3_gone["stored, second save"][4] == [24],
+    f"{_w3_gone['stored, second save']!r}",
+)
+
+
 
 R.section("R12-SEAM-learners-sysid")
 import logging as _r12_log  # noqa: E402

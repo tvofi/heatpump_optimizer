@@ -378,20 +378,20 @@ def offset_target(
     return target, None, target != banded
 
 
-def _decide(held: HeatCurveState, target: float, reading: float | None, half_step: float, now: float) -> str | None:
-    """The write decision for ``target``: None to write, else why not."""
+def _decide(held: HeatCurveState, target: float, reading: float | None, half_step: float, now: float) -> bool:
+    """Whether ``target`` is due a write now."""
     if reading is not None and abs(reading - target) <= half_step:
         held.misses = 0
-        return "holds"  # W1
+        return False  # W1: it holds
     if held.written is None or abs(held.written - target) > half_step:
         held.misses = 0
-        return None  # a new target
+        return True  # a new target
     if now - held.written_at < HELD_GRACE_S:
-        return "in grace"  # W2: a differing reading proves nothing yet
+        return False  # W2: a differing reading proves nothing yet
     if held.misses >= 2:  # W3 latched: sent again once the retry is due
-        return None if now - held.written_at >= NOT_HELD_RETRY_S else "gave up"
+        return now - held.written_at >= NOT_HELD_RETRY_S
     held.misses += 1
-    return "gave up" if held.misses >= 2 else None  # W3 on the second miss
+    return held.misses < 2  # W3 on the second miss
 
 
 def write_cap_per_day(config: Any) -> int:
@@ -423,11 +423,11 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
     held = state_for(entry)
     now = time.monotonic()
     step = setpoint_step(hass, entity_id)
-    decision = _decide(held, target, reading.value, step / 2.0, now)
+    due = _decide(held, target, reading.value, step / 2.0, now)
     log_held(entry, "heat_curve_not_held", held.misses >= 2,
              "Heat-curve entity %s does not hold %s after a rewrite: resent every %d h until it holds",
              entity_id, target, NOT_HELD_RETRY_S // 3600)
-    if decision is not None:
+    if not due:
         return False
     while held.writes and now - held.writes[0] > _DAY_S:
         held.writes.popleft()
@@ -444,9 +444,15 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
 
 
 async def _send(hass: Any, entry: Any, entity_id: str, target: float) -> bool:
-    """The one service call of either kind's arm; a failure latched, never raised."""
+    """The one service call of either kind's arm; a failure latched, never raised.
+
+    Read again here: Home Assistant drops a call to an entity that stopped
+    reading while the caller's restore was being saved, and raises nothing.
+    """
     held = state_for(entry)
     try:
+        if (reading := number_reading(hass, entity_id)) is None or reading.value is None:
+            raise RuntimeError("the entity stopped reading before the call")
         await write_setpoint(hass, entity_id, target)
     except Exception as err:  # noqa: BLE001 - the entity never breaks a cycle
         held.send_failed = True
@@ -620,6 +626,8 @@ async def _write_persistent_target(
         return False
     if not await off_restore.async_arm(hass, entry, config, CONSUMER):
         return False
+    if (still := number_reading(hass, entity_id)) is None or still.value is None:
+        return False  # gone while the arm saved: nothing recorded, no dwell or day's write spent
     misses = int(state.get("misses") or 0)
     _record_write(state, target, now, reading)
     state["misses"] = int(retry)
