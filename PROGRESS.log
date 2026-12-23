@@ -2,3 +2,4 @@
 1798062534 HB alive
 1798062742 CKPT origin_scan and tracked() arms written, mutants run snapshot 2cbc70cef136
 1798062748 INBOX acked through 3
+1798063061 CKPT five pushers judged over their own tip; hook fallback; session-start self-test snapshot 903fefe7ac9c
