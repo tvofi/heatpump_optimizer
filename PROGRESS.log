@@ -4,3 +4,4 @@
 1798005466 CKPT setup done, window fetch running snapshot 6d2289ca9502
 1798005874 HB alive
 1798005879 INBOX acked through 2
+1798006071 CKPT REST calls so far: about 7500, bulk fetch of check runs, stopped 06:07Z; none before 06:45:51Z; harnesses written, measuring from cache snapshot 9d13bd99ca7a
