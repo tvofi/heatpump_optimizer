@@ -1,2 +1,3 @@
 ack 1 1798044079 STOP The head you test was blocked in review and will be replaced. Push your result ref now with what you have: VERDICT: INCOMPLETE, the list of reds seen so far with their log tails, and what did not run. Then post DONE and end the session.
 ack 2 1798045292 STOP end now: head b779d7ff has a blocked verdict
+ack 3 1798045903 STOP second STOP: write INCOMPLETE now, kill the running step, post DONE, end
