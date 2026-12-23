@@ -1313,6 +1313,9 @@ def hub_reaches() -> None:
     drawn += [n for n in ("min", "max", "sorted", "heapq.merge") if sites(f"list({n}([{HUB}], key=_bump))", HUB) != 1]
     drawn += [n for n in ("nlargest", "nsmallest") if sites(f"heapq.{n}(1, [{HUB}], _bump)", HUB) != 1]
     drawn += [n for n in ("bisect", "insort", "bisect_left") if sites(f"bisect.{n}([{HUB}], 1, key=_bump)", HUB) != 1]
+    drawn += [n for n in ("map_async", "imap_unordered") if sites(f"pool.{n}(_two, [1], [{HUB}])", HUB) != 1]
+    drawn += [n for n in ("pool.apply", "Process", "_thread.start_new_thread", "pool.starmap_async")
+              if sites(f"{n}(_two, (1, {HUB}))", HUB) != 1]
     R.check("hub_solve_writes reach table: each library caller that draws an item hands it on", not drawn, f"{drawn}")
     cases = [
         ("a key function's default is not the item", "o = object()\nsorted([{H}], key=lambda c, cfg=o: setattr(cfg, 'x', 1))", 0),
