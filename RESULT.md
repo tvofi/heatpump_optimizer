@@ -1,0 +1,7 @@
+# RESULT ciproxy-4849-53fb9802
+head=53fb9802fced404dbf612545f7614d020213d5b3
+target=53fb9802fced404dbf612545f7614d020213d5b3
+main=ebace039ed00738ec1940886c6be4d438ae2c6af
+tree=5fb5661362af654be92bc3f856bfe1c3e46e03ff
+merge=6ab362ce66c0ad90f3838b88055067ae411ed132 (origin/main merged into head, no conflict)
+VERDICT: RUNNING gate
