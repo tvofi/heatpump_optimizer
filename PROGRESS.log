@@ -20,3 +20,4 @@
 1798046969 HB alive
 1798047702 HB alive
 1798048306 HB alive
+1798048848 DONE returned: handoff/r12-fix-4809 2ac6510a, body a943535a; stress CPU head 66.77/66.30x, main 65.90/66.68x
