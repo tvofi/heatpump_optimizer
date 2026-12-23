@@ -106249,11 +106249,12 @@ R.section("R12-SEAM-solver-objective: grid draw, ceiling, setback, valve gate")
 _r12_sp = np.array([1.0, 2.0])
 _r12_dhw = np.array([0.5, 0.0])
 _r12_av = np.array([0.5, 1.0])
-_r12_opt_gd = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)), _r12so_om.OptimizationConfig())
+_r12_opt_gd = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)), _r12so_om.OptimizationConfig(clamp_planned_levels=True))
 _r12_sr = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, _r12_dhw, _r12_av)
 _r12_sr0 = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, None, None)
 _r12_sr_ok = (
     len(_r12_sr) == 5
+    and not np.array_equal(_r12_sr[2], _r12_sp)
     and np.array_equal(_r12_sr[3], _r12_sp + _r12_dhw)
     and np.array_equal(_r12_sr[4], _r12_sr[2] + _r12_dhw)
     and _r12_sr0[3] is _r12_sp and _r12_sr0[4] is _r12_sp
@@ -106355,6 +106356,23 @@ def _r12_banded(floor):
 R.check("the pull is normalised by the band below target, and by 1 K at the least",
         _r12_banded(19.0) == _r12_banded(18.5) > _r12_banded(17.5) > _r12_banded(16.5),
         str([_r12_banded(f) for f in (19.0, 18.5, 17.5, 16.5)]))
+
+_r12_o2 = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(two_zone_enabled=True)), _r12_cfg_sb)
+
+
+def _r12_zone(upper, lower):
+    """Two zones held at ``upper`` and ``lower`` against a 19-23 C band and a 21 C target: penalty, pull."""
+    return _r12_o2._comfort_terms(np.full(5, 21.0), np.full(5, upper), np.full(5, lower),
+                                  np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 2.0))
+
+
+R.check("R12 #4450: either zone over the ceiling pays what that zone under the floor pays",
+        _r12_zone(21.0, 23.5)[0] == _r12_zone(21.0, 18.5)[0] == _r12_zone(23.5, 21.0)[0] > 0.0,
+        f"{_r12_zone(21.0, 23.5)} {_r12_zone(21.0, 18.5)} {_r12_zone(23.5, 21.0)}")
+R.check("a zone's pull is quadratic in its deviation",
+        all(abs(_r12_zone(*b)[1] - 4.0 * _r12_zone(*a)[1]) < 1e-12 < _r12_zone(*a)[1]
+            for a, b in (((20.5, 21.0), (20.0, 21.0)), ((21.0, 20.5), (21.0, 20.0)))),
+        f"{_r12_zone(20.5, 21.0)} {_r12_zone(20.0, 21.0)}")
 
 # #4586: valve_write_configured gates smart_write hold candidate without rewriting mixing_valve_mode
 _r12_vw_ok = False
