@@ -7,18 +7,37 @@ Closes #4767
 
 Routes persisted/external instant decoding, naive-to-aware timestamp comparison, and zoned-clock elapsed/shift/bisect arithmetic through `custom_components/heatpump_optimizer/drift.py` (ADR-R12-001), bounds `OverflowError` on representable-but-huge inputs, registers `stored_instant_decode` and `elapsed_seconds_owner` in `tests/entities.py` P2 owners block, lowers `P1` in `dev/audit/config/class_ratchet.json` (`51 -> 39`), and records improved structure budgets (`tests/structure_budgets.json`).
 
+Round 4 (`9ebdf05108`) repairs the `cycle_lane.py` red: `loop_calls` was over its limit in all five scenarios because instants were converted once per row inside per-step lookups. No limit, record or check changed.
+- `plan_step.covering_index`: bisects with `key=utc_instant`, so a lookup converts only the entries it touches. It converted the whole series on each call, and `_known_prices_for` calls it once per plan step (5540 of the added calls per cycle).
+- `drift.stored_instant`: the range check compares against the UTC bounds instead of converting and catching `OverflowError` (636 calls).
+
+`coordinator.py` is byte-identical to the prior head. Alternatives not taken: subtracting a UTC clock inline in `_current_humidity` saves 576 calls but is an elapsed reading outside `utc_elapsed_seconds`, which `tests/entities.py`'s `elapsed_seconds_owner` refuses; epoch seconds in `_known_prices_for` alone leaves every other datetime caller converting whole series; parsing in `comparable_ts` again would drop the remaining 636 calls but reopen the second parser #4712 closes.
+
 Round 3 (`eacd060f7d`) merges `origin/main` (`c6dc0116ea`) to absorb the main test-gate/freeze/census fixes (`#4817`, `#4820`, `#4821`, `#4833`) and fixes the two `#4808`-caused regressions in `tests/features.py`:
 - `custom_components/heatpump_optimizer/coordinator.py:467` (`_stored_isoformat`): pass `naive_zone=None` to `drift.stored_instant(raw, naive_zone=None)` so naive stored ISO timestamps (`last_heavy_snow`, `snow_accum_last`) stay naive as before (`datetime.fromisoformat`), fixing the three thermal-learning payload checks in `tests/features.py` (`53081`, `53115`, `53120`).
 - `custom_components/heatpump_optimizer/drift.py:153-157` (`stored_instant`): avoid calling `when.replace(tzinfo=None)` when `when.tzinfo is not None or naive_zone is None`, preserving object identity for already-naive datetimes with `naive_zone=None` and fixing `manual_plan._coerce_awareness(naive_ref, naive_ref) is naive_ref` (`tests/features.py:60963`).
 - `tests/dst_checks.py`: extend the non-DST null control check to assert `_stored_isoformat` preserves naive ISO strings (while keeping aware ISO aware) and `stored_instant(naive_dt, naive_zone=None) is naive_dt` (while `naive_zone=UTC` attaches UTC).
 
-Round 2 (`63d094e35e`) repaired all five `class-open` DST wall-clock arithmetic findings (`#4711`, `#4767`) plus remaining bare wall-clock comparisons/shifts in `wood_fuel.py`, `plan_step.py`, and `debugger.py`, and removed 21 stale mutation ledger pins. Round 1 (`399b9f3600`) routed instant decoding, comparison, and DST arithmetic across the 24 seam modules through `drift.py`.
+Round 2 (`63d094e35e`) repaired all five `class-open` DST wall-clock arithmetic findings (`#4711`, `#4767`) plus remaining bare wall-clock comparisons/shifts in `wood_fuel.py`, `plan_step.py`, and `debugger.py`. 21 stale mutation ledger pins went with it. Round 1 (`399b9f3600`) routed instant decoding, comparison, and DST arithmetic across the 24 seam modules through `drift.py`.
 
 ## Head
+
+`9ebdf051082e30b99d598a249aa0d0d711052fc3` descends from the prior PR head `00390b6dae559d86c272ce0455fce7ca3bcee0be`; base `c6dc0116eab50cd39e96cf3ff0bc601df9ee8d00`.
+
+`00390b6dae559d86c272ce0455fce7ca3bcee0be` merges the authored code head `eacd060f7ddbb27fe0f207354427d4b124908cd0` and then adds one commit containing only this PR's own row, `dev/programme/delivery/4808.md`.
+
+`d32e447c2c7c500d17d973175c5dd0f7237dbc85` merges the authored code head `eacd060f7ddbb27fe0f207354427d4b124908cd0` and then adds one commit containing only this PR's own row, `dev/programme/delivery/4808.md`.
+
+`705c9d785c32f2433d4cc06d0667a369a4442804` merges the authored code head `eacd060f7ddbb27fe0f207354427d4b124908cd0` and then adds one commit containing only this PR's own row, `dev/programme/delivery/4808.md`.
 
 `eacd060f7ddbb27fe0f207354427d4b124908cd0` (base `c6dc0116eab50cd39e96cf3ff0bc601df9ee8d00`, prior PR head `fc3039a74489a949119128438417e1194bdc3616`, Round 2 `63d094e35e89b26de498b77bd787c35f2e4a1e0b`, Round 1 `399b9f36002ab060fbc98b5850939b7602af87e9`).
 
 ## Mutation proof
+
+Round 4, `HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py` as the check:
+- `mutant_run.py --probe --diff 00390b6dae559d86c272ce0455fce7ca3bcee0be...HEAD --spec` with two hand mutants: `eager-series-conversion` (`covering_index` converts the whole series again, this round's fix reverted) and `range-check-max-exclusive` (`<= _UTC_MAX` to `<`):
+  - `PROOF eager-series-conversion: killed by tests/dst_checks.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF range-check-max-exclusive: killed by tests/dst_checks.py, which the diff changed; green on the head and on an inert edit`
 
 Round 3 targeted mutation proofs (all three mutants killed by the new assertions):
 - `coordinator._stored_isoformat` reverted to `stored_instant(raw)` (default UTC): killed (`AssertionError: naive not preserved: datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)`).
@@ -33,6 +52,8 @@ Round 2 `mutant_run.py --probe --diff 399b9f3600...63d094e35e --cmd 'env HASTUB_
 
 ## Null control
 
+- Round 4: `tests/cycle_lane.py` with only this round's production change absent (the prior PR head) fails the same five `loop_calls` checks and no other; at the merge base and at this head all 25 pass. Readings under `## Figures`.
+- Round 4 behaviour parity, prior head against this head on a generated corpus: `stored_instant` and `comparable_ts` 65664 comparisons (nine zones, both folds, both ends of datetime's range, string and datetime input; 2920 rejected by both), 0 mismatches; `covering_index` 120000 lookups (autumn and spring nights, naive, mixed and zoned, epoch seconds), 0 mismatches.
 - Round 3:
   - `_stored_isoformat("2026-01-02T03:04:05", None)` returns naive `datetime(2026, 1, 2, 3, 4, 5)` (`tzinfo is None`), while aware `_stored_isoformat("2026-01-02T03:04:05+00:00", None)` keeps `tzinfo is timezone.utc`, `None` returns `kept`, `"not-a-date"` and `"0001-01-01T00:00:00+05:00"` return `None`.
   - `drift.stored_instant(nref, naive_zone=None) is nref`, while `drift.stored_instant(nref, timezone.utc).tzinfo is timezone.utc` and default `drift.stored_instant(nref).tzinfo is timezone.utc`.
@@ -45,6 +66,23 @@ Round 2 `mutant_run.py --probe --diff 399b9f3600...63d094e35e --cmd 'env HASTUB_
 - Round 1/2: plain non-DST `dhw_approach` interval and in-range `stored_instant` agree.
 
 ## Figures
+
+Round 4, `PYTHONPATH=tests/hastub python3 tests/cycle_lane.py`, `loop_calls` per cycle (solves and yields equal at all three, payload within one byte):
+
+| scenario | merge base `c6dc0116ea` | prior head `00390b6dae` | this head | limit |
+|---|---|---|---|---|
+| winter/1z/space | 8625 | 16020 | 10565 | 12932 |
+| winter/1z/dhw | 8720 | 16115 | 10660 | 13074 |
+| winter/2z/dhw | 9076 | 16616 | 11071 | 13606 |
+| heavy_old/shoulder | 8713 | 16107 | 10652 | 13064 |
+| winter/cycle | 9076 | 16616 | 11071 | 13606 |
+
+What remains above the merge base in `winter/1z/space` (per-function counts of the lane's own profile hook): 721 bisection conversions in `covering_index`, 636 `comparable_ts` to `stored_instant` calls (the one shared parser of #4712), 576 in `_current_humidity` through `utc_elapsed_seconds` (the owner #4711 registers), 7 others.
+- `python3 tools/audit/archscore/score.py --diff 00390b6d`: `Architecture score: dS +0.0000 NULL`
+- `python3 tests/mutation_table.py --pin-killed --base 00390b6d --scripts tests/debug_collect.py,tests/guard_pins.py`: `PIN KILLED: 9 pinned, 0 left unpinned` (run at `19ec285915`; no pinned line changed since)
+- Every script `tests/closure.py select` names for this diff, plus `tests/dst_checks.py` (`HASTUB_TZ=Europe/Stockholm`): exit 0 at this head, `GOLDEN_MODE=drift` against `c6dc0116ea`; `tests/dst_checks.py` `ALL 161 DST / QUARTER-GRID CHECKS PASSED`. Run script by script, not as one `tests/run.sh`.
+
+Earlier rounds:
 
 Finder harnesses re-executed at baseline `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` and head `399b9f36002ab060fbc98b5850939b7602af87e9` (sources exported from `refs/heads/r12pre/find/D1-k3`, `refs/heads/r12pre/find/D7-k3`, `refs/heads/r12pre/find/D14-k2` into `$EXPORT`):
 - #4497 (`$EXPORT/d1/dev/audit/rounds/round12pre/D1/k3/pa0/away_return_overflow.py`, sha1 `bbbf7619771a2ef4da664884f3ff087cbb5d8b81`): `service_admits` `1 -> 0`, `overflow_cycles` `5 of 5 -> 0 of 5`, `restored_overflow_cycles` `5 of 5 -> 0 of 5`, `boost_restore_overflow` `1 of 1 -> 0 of 1`
@@ -80,6 +118,12 @@ Verification & ratchets:
 
 ## Unpinned sites
 
+Round 4 sites (`mutation_table.py --pin-killed --base 00390b6dae559d86c272ce0455fce7ca3bcee0be`): all nine added sites are pinned at this head, killed by `tests/guard_pins.py` or `tests/debug_collect.py`; `PIN KILLED: 9 pinned, 0 left unpinned`.
+
+Sites this round removes, for merging shard results measured at `00390b6dae` (drop these; every other site keeps its anchor): `plan_step.py:covering_index` `RETURN_DEL 380ff848`, `CMP_BOUND 380ff848`, `CMP_BOUND 88d7ebaf`, `GUARD_OFF 88d7ebaf`, `CMP_BOUND b52c468c`, `GUARD_OFF 6908e8e2`. Their six rows are gone from the list below, whose line numbers are those of earlier heads.
+
+`drift.py` rows below carry this head's line numbers.
+
 All 63 added sites sit under `custom_components/heatpump_optimizer/` and are left for `mutation-autofix` to pin afresh after the 64 stale pins were deleted:
 - `custom_components/heatpump_optimizer/accuracy.py:243 GUARD_OFF: if start is None:` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/accuracy.py:245 RETURN_DEL: return {"day": day, **promise, "measured": measured_since(se` — `mutation-autofix`
@@ -107,9 +151,9 @@ All 63 added sites sit under `custom_components/heatpump_optimizer/` and are lef
 - `custom_components/heatpump_optimizer/disinfection.py:212 GUARD_OFF: if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_M` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/draw_range.py:200 CMP_BOUND: steady = [p for p in passes if utc_elapsed_seconds(p.at, fir` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/draw_range.py:258 CMP_BOUND: utc_elapsed_seconds(rec.at, first.at) >= SEGMENT_MAX_MIN * 6` — `mutation-autofix`
-- `custom_components/heatpump_optimizer/drift.py:68 GUARD_OFF: if ts is None:` — `mutation-autofix`
-- `custom_components/heatpump_optimizer/drift.py:76 RETURN_DEL: return res` — `mutation-autofix`
-- `custom_components/heatpump_optimizer/drift.py:158 RETURN_DEL: return result` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/drift.py:74 GUARD_OFF: if ts is None:` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/drift.py:82 RETURN_DEL: return res` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/drift.py:166 RETURN_DEL: return result` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/duty_switch.py:709 CMP_BOUND: duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < le` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/fault_hold.py:95 BOOLOP: return _move(latch, hass, latch.since is not None and utc_el` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/fault_hold.py:95 CMP_BOUND: return _move(latch, hass, latch.since is not None and utc_el` — `mutation-autofix`
@@ -146,8 +190,43 @@ All 63 added sites sit under `custom_components/heatpump_optimizer/` and are lef
 - `custom_components/heatpump_optimizer/wood_fuel.py:348 RETURN_DEL: return comparable_ts(raw, ref, naive_zone=ref.tzinfo)` — `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:467 RETURN_DEL: return stored_instant(raw, naive_zone=None)` — `mutation-autofix` (Round 3 edit)
 - `custom_components/heatpump_optimizer/drift.py:155 BOOLOP: if when.tzinfo is not None or naive_zone is None` — `mutation-autofix` (Round 3 edit)
+- `custom_components/heatpump_optimizer/coordinator.py:894 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:9018 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:9020 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:9020 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:335 BOOLOP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:335 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:335 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:365 RETURN_DEL` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:584 CLAMP_DROP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:586 CLAMP_DROP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:586 RETURN_DEL` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:735 CLAMP_DROP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:818 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:818 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:856 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:856 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:860 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:860 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:864 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/debugger.py:864 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:254 BOOLOP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:254 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:286 CMP_BOUND*2` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:286 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:370 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:370 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:373 CMP_BOUND` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:373 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:381 BOOLOP` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:381 CMP_BOUND*2` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:381 GUARD_OFF` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:406 CMP_BOUND*2` — `mutation-autofix`
+- `custom_components/heatpump_optimizer/wood_fuel.py:406 GUARD_OFF` — `mutation-autofix`
 
 ## Red checks
+
+- `tests / fast (3.14, 4/4)` at `00390b6dae`: `tests/cycle_lane.py` 5 of 25, all `loop_calls`. Cause: rounds 1 and 2 moved the UTC conversion inside lookups that run per plan step and per forecast row, and no round ran the lane. The cheaper detector is `tests/cycle_lane.py` itself, which `GATE_SCOPE=auto` selects for this diff, run before the handoff. Countermeasure in the tree: `tests/dst_checks.py` now bounds the conversions one `covering_index` lookup may make. Fixed at this head.
 
 Answers to every failing check on `fc3039a744` (run `50981663627`):
 - `tests / fast (3.14, 1/4)`:
@@ -176,3 +255,4 @@ Answers to every failing check on `fc3039a744` (run `50981663627`):
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`
+
