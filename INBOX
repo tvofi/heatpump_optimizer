@@ -1,1 +1,2 @@
 1 1798014644 NOTE Also reproduce this head's two mutation pins (process_plant.py _add_sources GUARD_OFF and wood_tank_volume_l RETURN_DEL; see its 'ci: pin killed mutants' or pin commit): for each, apply the mutant, run the script the ledger row names, record that it goes red, in RESULT.md.
+2 1798024157 STOP END NOW: your result is on origin. Cancel every monitor and background command, send no more heartbeats, and end your session.
