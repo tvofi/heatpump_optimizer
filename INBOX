@@ -1,0 +1,1 @@
+1 1797984971 NOTE owner ruling 2026-12-23: run prepr.sh and every open, update and handoff push script scoped: export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 first, never PREPR_FULL; gate with GATE_SCOPE=auto
