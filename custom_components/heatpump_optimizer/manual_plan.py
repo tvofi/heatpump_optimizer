@@ -422,8 +422,7 @@ def apply_fixed_pin(row: dict[str, Any], pins: FixedPins, displace_min: float) -
             out["mode"] = "hot_water"
         else:
             out["dhw_reason"] = REASON_MANUAL
-        return out
-    if pins.space == PIN_ON:
+    elif pins.space == PIN_ON:
         out["space_reason"] = REASON_MANUAL
     if pins.dhw == PIN_OFF:
         out["dhw_reason"] = REASON_MANUAL

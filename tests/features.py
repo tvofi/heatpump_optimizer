@@ -59426,13 +59426,13 @@ R.check(
 
 # #4438: _resolve_away sizes recovery to the comfort in force at the return
 # instant (weekend, holiday, weekday, day/night), never the comfort at now.
-def _g8_recovery_target(ret_dt, *, holiday_on=False):
+def _g8_recovery_target(ret_dt, *, holiday_on=False, override=False):
     import sys as _sys
     from unittest import mock as _mock
     _cmod = _sys.modules["heatpump_optimizer.coordinator"]
     _now = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)  # Thursday night
     states = {
-        "calendar.away": FakeState("on", attributes={"end_time": ret_dt.isoformat()}),
+        "calendar.away": FakeState("off" if override else "on", attributes={"end_time": ret_dt.isoformat()}),
     }
     if holiday_on:
         states["calendar.hol"] = FakeState(
@@ -59455,6 +59455,9 @@ def _g8_recovery_target(ret_dt, *, holiday_on=False):
             },
         ),
     )
+    if override:  # the manual away switch, with a stated return
+        coord._away_state = _dc_replace(
+            coord._away_state, override_active=True, override_return_iso=ret_dt.isoformat())
     seen = []
 
     def _est(_hass, _model, _state):
@@ -59472,10 +59475,12 @@ def _g8_recovery_target(ret_dt, *, holiday_on=False):
 _g8_rt_we = _g8_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC))  # Saturday noon
 _g8_rt_hol = _g8_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), holiday_on=True)
 _g8_rt_wd = _g8_recovery_target(datetime(2026, 1, 16, 12, 0, tzinfo=UTC))  # Friday noon
+_g8_rt_ovr = _g8_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), override=True)
 R.check(
-    "away recovery estimates target comfort at return time for weekend, holiday and weekday (#4438)",
-    _g8_rt_we == ([23.0], 23.0) and _g8_rt_hol == ([24.0], 24.0) and _g8_rt_wd == ([21.0], 21.0),
-    f"we={_g8_rt_we!r} hol={_g8_rt_hol!r} wd={_g8_rt_wd!r}",
+    "away recovery estimates target comfort at return time for weekend, holiday, weekday and the manual away switch (#4438)",
+    _g8_rt_we == ([23.0], 23.0) and _g8_rt_hol == ([24.0], 24.0) and _g8_rt_wd == ([21.0], 21.0)
+    and _g8_rt_ovr == ([23.0], 23.0),
+    f"ovr={_g8_rt_ovr!r} we={_g8_rt_we!r} hol={_g8_rt_hol!r} wd={_g8_rt_wd!r}",
 )
 
 # The weekend and holiday comfort pairs replace the day/night pair per step
