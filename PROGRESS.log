@@ -5,3 +5,4 @@
 1798019512 CKPT fixes in, card process checks green except the golden; browser matrix next snapshot d8481bc2cba5
 1798019819 HB alive
 1798019852 CKPT six blocking and seven non-blocking findings repaired; browser matrix, card process checks, structure green; drift and gate running snapshot b7701866baf8
+1798020359 CKPT repair committed; scoped gate, pins and evidence renders running snapshot 9586d56097b9
