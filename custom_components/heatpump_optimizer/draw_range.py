@@ -41,6 +41,7 @@ import numpy as np
 
 from . import runs
 from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
+from .drift import utc_elapsed_seconds
 from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
 
 #: A metered draw at or below this is standby, circulation and controller
@@ -196,7 +197,7 @@ def _segment_row(passes: list[PassRecord]) -> tuple[Any, ...] | None:
     ``SEGMENT_SETTLE_MIN`` after the run opened.
     """
     first = passes[0]
-    steady = [p for p in passes if (p.at - first.at).total_seconds() >= SEGMENT_SETTLE_MIN * 60.0]
+    steady = [p for p in passes if utc_elapsed_seconds(p.at, first.at) >= SEGMENT_SETTLE_MIN * 60.0]
     if len(steady) < SEGMENT_STEADY_MIN:
         return None
     inlets = [p.inlet_c for p in steady if p.inlet_c is not None]
@@ -254,7 +255,7 @@ class MapRows:
         stopped = rec.defrost or rec.drawn_kw is None or rec.drawn_kw <= RUNNING_FLOOR_KW
         first = self.open[0] if self.open else None
         if stopped or first is None or first.run_key() != rec.run_key() or (
-                (rec.at - first.at).total_seconds() >= SEGMENT_MAX_MIN * 60.0):
+                utc_elapsed_seconds(rec.at, first.at) >= SEGMENT_MAX_MIN * 60.0):
             self._close()
         if stopped:
             return
