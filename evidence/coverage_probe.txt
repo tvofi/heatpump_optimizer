@@ -1,0 +1,3 @@
+head:  settled 10 h, eligible 5 h, scenario 5 h, closed month -> (0.5, False)
+mutant and->or: same ledger -> (1.0, False)
+the PR's own case (settled 10, eligible 5, scenario 20): head (1.0, False) mutant (1.0, False)

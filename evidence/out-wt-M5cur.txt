@@ -1,0 +1,12 @@
+scenario_offer:validate_entity_selection      mismatch_on=6/25
+scenario_savings:_entity_price_check          mismatch_on=6/25
+scenario_savings:_hourly_entity_status        mismatch_on=6/25
+RESULT probes=25 probes
+RESULT rule_copies=3 seams
+RESULT inline_copies=0 seams
+RESULT shared_helper_callers=3 seams
+RESULT disagreements=0 probes
+RESULT thread_factor=1.00 (no timing)
+RESULT load1=0.74
+RESULT swapins=0 (not measured)
+exit 0

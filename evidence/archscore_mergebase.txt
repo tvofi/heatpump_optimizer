@@ -1,0 +1,11 @@
+-- head 24f868b2 vs merge base 7aaeca63f4714c93fc586e68efb0b3bde8ec762a
+Architecture score: dS +0.0000 NULL
+rc 0
+-- origin/main at
+a1e6856484a1f321dfe4ee552ffcc39f7f9c72d3
+20b1d0b168 Merge origin/main (c6dc0116ea) and move #4503 checks out of frozen features.py
+f8b15f2ae0 ci: merge main
+221809091e Fix R12-SEAM-inputs-guards (#4501, #4503, #4691, #4720, #4723)
+-- merge of head into origin/main, vs origin/main
+Architecture score: dS +0.0000 NULL
+rc 0
