@@ -241,7 +241,41 @@ async def ledger():
     os._exit(0)
 
 
+async def null():
+    """Null control: nothing in flight. The calls, stored documents, deferral and live registrations, for a diff."""
+    import json
+    import homeassistant.helpers.storage as st
+    for duty in ("off", "observe", "control"):
+        for final in (True, False):
+            for extra in ({}, {"space_circulation_pump_entity": "switch.circ"}):
+                st._DISK.clear()
+                rl.REGS.clear()
+                hass, entry, inst = await loaded(duty=duty, **extra)
+                n = len(hass.services.calls)
+                entry.disabled_by = "user" if final else None
+                await rl.unload_instance(hass, entry, inst)
+                held = off_restore._RECORDS.get(entry)
+                calls = [(d, s_, sorted((k, str(v)) for k, v in (x or {}).items())) for d, s_, x in hass.services.calls[n:]]
+                docs = {k: sorted(v) if isinstance(v, dict) else str(type(v)) for k, v in sorted(st._DISK.items())}
+                live = sorted({(r.kind, r.site.split(":")[0].split("/")[-1]) for r in rl.REGS if r.live})
+                print("NULL", duty, final, bool(extra), json.dumps([calls, docs, sorted(held.deferred) if held else [], sorted(held.armed) if held else [], live]))
+
+
+async def own_reload():
+    """The one loop the unbounded wait has: the switch's own turn_off waits for this entry's unload."""
+    hass, entry, inst = await loaded()
+
+    async def off(_call):
+        await rl.unload_instance(hass, entry, inst)
+    hass.services.async_register("switch", "turn_off", off)
+    hass.fire_state("sensor.indoor", rl.FakeState("24.5", last_updated=dt_util.utcnow(), unit="°C"))
+    print(f"RESULT own_reload_waits_on_itself={int(not await rl.wait_until(lambda: inst.unload_ok, 8))}")
+    held = off_restore._RECORDS.get(entry)
+    print("DETAIL armed", sorted(held.armed))
+
+
 ARMS = {
+    "null": null, "own_reload": own_reload,
     "save_held": lambda: cut("loop", 0.05, settle=0),
     "sync_switch": lambda: cut("executor", 0.5),
     "past_bound": lambda: cut("executor", 6.0),
