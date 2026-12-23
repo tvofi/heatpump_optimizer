@@ -25777,11 +25777,11 @@ R.check(
 )
 # A floor, not the value: under the longest full re-record projected on
 # 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
-_CLOSURES_CAP = _re.search(r"^    timeout-minutes: (\d+)$", _CLOSURES_HEAD, _re.M)
+_CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
 R.check(
     "the closures job's limit clears its longest projected re-record",
-    _CLOSURES_CAP is not None and int(_CLOSURES_CAP.group(1)) >= 112,
-    f"timeout-minutes={_CLOSURES_CAP and _CLOSURES_CAP.group(1)!r}, want 112 or more",
+    isinstance(_CLOSURES_CAP, int) and _CLOSURES_CAP >= 112,
+    f"timeout-minutes={_CLOSURES_CAP!r}, want 112 or more",
 )
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
