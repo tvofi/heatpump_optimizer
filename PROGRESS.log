@@ -19,3 +19,4 @@
 1798041448 CKPT tests, ratchet and harnesses running at both ends; readers dispatched snapshot 67aba330dbb1
 1798041720 HB alive
 1798042325 HB alive
+1798042424 CKPT 4854: class ratchet red is the PR's own, confirming on merged main; 4859: unfloored taper reproduced snapshot 83ec41b7892e
