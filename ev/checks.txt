@@ -1,0 +1,38 @@
+9d6a1e5c622b443bae9488e5c7e483a8c3714ecf
+== closure
+ALL 137 closure shrink pins PASSED
+rc=0
+== comment
+comment_ratchet: OK
+rc=0
+== structure
+STRUCTURE RATCHET PASSED
+rc=0
+== arch
+Architecture score: dS +0.0000 NULL
+rc=0
+== tmp
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 7aaeca63f471
+rc=0
+== priv
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 203 line(s) added since 7aaeca63f471 judged, 0 refused
+rc=0
+== rules
+RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0
+== frag
+FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stampPrompt] match every copy across 4 script(s)
+rc=0
+== cog
+RESULT uncovered_files=0 count
+rc=0
+== brief
+REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+rc=0
+== carry
+review_carry: CARRY
+rc=0
+== entities (unfinished, stopped)
+ok=2695 FAIL lines=58, all planted-bad fixture cases the suite asserts are caught
+  ok   run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff touches tests/stress.py or tests/stress_budgets.json (fail-closed on unreadable diff), and runs it under GATE_SCOPE=full, on a push and locally (#3885, P807)
+== env_drift --all (unfinished, stopped)

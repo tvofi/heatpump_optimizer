@@ -1,0 +1,118 @@
+9d6a1e5c622b443bae9488e5c7e483a8c3714ecf
+== control: GREEN
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo 
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT GREEN
+
+== factor_1.05: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': False, '#4850 1.0508x': False, '#4867 70.4x against 69.6x': True} slow=False fb_ok=True fb_over=False
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT KILLED
+
+== factor_1.45: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=True fb_ok=True fb_over=False
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT KILLED
+
+== factor_1.00: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': False, '#4349 69.93x against 69.69x': False, '#4850 1.0659x': False, '#4850 1.0508x': False, '#4867 70.4x against 69.6x': False} slow=False fb_ok=True fb_over=False
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT KILLED
+
+== never_fails: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=True fb_ok=True fb_over=False
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: 24.5 s vs baseline 14.5 s = 1.6845x over 51 scenario(s), over the 1.414x same-host factor; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== always_fallback: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': False, '#4349 69.93x against 69.69x': False, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': False} slow=True fb_ok=True fb_over=False
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: sweep ratio 60.00x, over the 68.54x fallback budget; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== fallback_open: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=False fb_ok=True fb_over=True
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT KILLED
+
+== fallback_closed: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=False fb_ok=False fb_over=False
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT KILLED
+
+== inverted_ratio: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=True fb_ok=True fb_over=False
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: 24.5 s vs baseline 14.5 s = 0.5936x over 51 scenario(s), over the 1.414x same-host factor; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== sum_to_median: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo 
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: 24.5 s vs baseline 14.5 s = 1.0000x over 51 scenario(s), over the 1.414x same-host factor; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== verdict_never_over: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+FAIL the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo clean={'#4301 71.98x, B/A 1.003': True, '#4349 69.93x against 69.69x': True, '#4850 1.0659x': True, '#4850 1.0508x': True, '#4867 70.4x against 69.6x': True} slow=True fb_ok=True fb_over=False
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: 24.5 s vs baseline 14.5 s = 1.6845x over 51 scenario(s), over the 1.414x same-host factor; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== shared_factor_2x: KILLED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo 
+FAIL the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o sweep: 24.5 s vs baseline 14.5 s = 1.6845x over 51 scenario(s), over the 2.000x same-host factor; medians [1.0, 1.0]
+statements 18
+RESULT KILLED
+
+== call_site_true: SURVIVED
+
+=== Stress and economics ===
+ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807 
+ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slo 
+ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned o 
+statements 18
+RESULT GREEN
+
