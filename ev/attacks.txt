@@ -1,0 +1,17 @@
+
+=== Stress and economics ===
+head 4be447b997eb4ed15da2a274957a7c49b31ef61d
+creep: ratio 200x reference, B/A 1.0 -> True | base rule 200<=68.54 -> False
+one shared of 54, others absent -> same-host sweep CPU: 1.0 s vs baseline 1.0 s = 1.0000x over 1 scenario(s); factor is 1.05x (reference ratio 60
+base nan -> fallback
+base inf -> fallback
+base zero -> fallback
+base neg -> fallback
+base bool -> fallback
+base str -> fallback
+boundary 1.05 ok True 1.051 False
+stale arm attrib=0.1 peak=76.0<76.3: old(0.4) [('attributable RSS', 0.1, 0.4)] new(1.0) [('attributable RSS', 0.1, 1.0)]
+stale arm attrib=0.2 peak=76.0<76.3: old(0.4) [] new(1.0) [('attributable RSS', 0.2, 1.0)]
+stale arm attrib=0.28 peak=76.0<76.3: old(0.4) [] new(1.0) [('attributable RSS', 0.28, 1.0)]
+stale arm attrib=0.3 peak=76.0<76.3: old(0.4) [] new(1.0) []
+smallest other attrib rows [(1.0, 'summer/1z/space'), (1.0, 'summer/1z/space/valve'), (1.0, 'summer_negative/1z/space'), (1.0, 'winter_mild/2z/space'), (1.4, 'summer/2z/space'), (2.1, 'winter/1z/space/pin-off'), (2.2, 'shoulder/2z/space'), (2.2, 'winter/1z/space'), (2.2, 'winter_extreme/2z/space')]
