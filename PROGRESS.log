@@ -1,3 +1,4 @@
 1798066832 INIT r12-fix-4862-r4
 1798066854 HB alive
 1798066891 CKPT claimed; read engine, verdict, body; design: decide at the write, not the route snapshot 27e2299cf1dd
+1798067119 CKPT design: open-function/pool rule replaces _handed; prototyping snapshot 27a50aa45137
