@@ -3521,7 +3521,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "91948937b7998dc44d7c19a8d1418bb8ac3bcaee",
+    "commit": "905ed93361c1a299dc153e1d5ccf18f99447e008",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -3617,7 +3617,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "56697079f439d1c19e871b203620d3fb099d3eff",
+    "commit": "2f184224c4e1f39c8da17cb3e13f1b8dd1be2b80",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -3672,7 +3672,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "7cdda14559cc4393caa6c7d75df80389ef9744bc",
+    "commit": "ec43ace2da037b5023fcce82a8ddd1fffd70389c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
