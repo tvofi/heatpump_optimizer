@@ -205,7 +205,7 @@ def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool
 
 def build_entry_catalog(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ctx: FlowContext,
     translations: Mapping[str, str],
 ) -> assistant.CatalogSnapshot:

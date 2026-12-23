@@ -147,7 +147,10 @@ from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
-from typing import Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
@@ -1830,7 +1833,7 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
                                faulted=faulted, frost=held.frost_holding)
 
 
-async def _save_closed_row(held: ArbiterState, hass: Any, entry: Any, row: dict[str, Any] | None) -> None:
+async def _save_closed_row(held: ArbiterState, hass: Any, entry: HeatPumpOptimizerConfigEntry, row: dict[str, Any] | None) -> None:
     """A pass that closed a ledger ``row`` saves the record and tells the duty step sensor:
     one save per step, Observe included, as it is awaited ahead of the duty mode's return."""
     if row is not None:

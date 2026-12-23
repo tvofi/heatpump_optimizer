@@ -2467,7 +2467,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Den inlärda modellen återställdes från en ögonblicksbild",
-      "description": "Optimerarens prognoser drev utanför bandet i flera dagar trots att alla indata såg friska ut, så den inlärda modellen rullades automatiskt tillbaka till den senaste kända bra veckokopian. Inget krävs av dig; meddelandet finns för att ändringen ska synas. Var driften verklig — nya radiatorer, ändrad isolering — lär sig modellen helt enkelt om från den återställda punkten. Förblir prognoserna fel erbjuder Råd om omstart av modellen en omanpassad skala för husets värmeförlust efter tre lugna dagar med underlag, med en osäkerhet på ungefär ±7-10 %; ingenting tillämpas förrän du godtar den."
+      "description": "Optimerarens prognoser drev utanför bandet i flera dagar trots att alla indata såg friska ut, så den inlärda modellen rullades automatiskt tillbaka till den senaste kända bra veckokopian. Kontrollera att givarna läser rimligt och bekräfta att inget i huset eller värmesystemet har ändrats. Var driften verklig — nya radiatorer, ändrad isolering — lär sig modellen helt enkelt om från den återställda punkten. Förblir prognoserna fel bör du granska Råd om omstart av modellen, som erbjuder en omanpassad skala för husets värmeförlust efter tre lugna dagar med underlag, med en osäkerhet på ungefär ±7-10 %; ingenting tillämpas förrän du godtar den."
     },
     "freq_watchdog": {
       "title": "Frekvensstyrningen har ställts ner",
@@ -3417,7 +3417,7 @@
       "fields": {
         "layout": {
           "name": "Systemlayout",
-          "description": "Layoutens katalognyckel — till exempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Layoutens katalognyckel — till exempel two_tank_4way eller valve_upper_direct_slab. Utelämna för att behålla den sparade layouten."
         },
         "positions": {
           "name": "Rutornas placering",

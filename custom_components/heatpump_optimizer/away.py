@@ -20,7 +20,7 @@ a margin before the stated return, and the estimate itself is rounded up.
 """
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
@@ -39,6 +39,7 @@ from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
 
 if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
     from .optimizer import OptimizationConfig
 
 from .const import (
@@ -214,7 +215,7 @@ def _away_of(entity_id: str, state: Any) -> bool:
 
 
 def watch_away_inputs(
-    hass: Any, entry: Any, config: EntryConfig, refresh: Callable[[], Awaitable[None]]
+    hass: Any, entry: Any, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
 ) -> None:
     """Replan as soon as the presence entity or the holiday calendar changes what it means.
 
@@ -238,8 +239,8 @@ def watch_away_inputs(
 
 
 def _watch(
-    hass: Any, entry: Any, entity_id: str, read: Callable[[str, Any], object],
-    refresh: Callable[[], Awaitable[None]],
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, read: Callable[[str, Any], object],
+    refresh: Callable[[], Coroutine[Any, Any, None]],
 ) -> Callable[[], None]:
     @callback
     def _changed(event: Any) -> None:
