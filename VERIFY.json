@@ -96,5 +96,984 @@
   ],
   "owner_module": "heat_curve.py (register_consumer without stale=True)",
   "duplicate_of": null
+ },
+ {
+  "id": "D6-s8-01",
+  "seat": "s8",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": "46 distinct sentences / 69 units (re-run: 46 of 46 false again)",
+  "my_number": "41 of 46 sentences false (63 units)",
+  "metric_definition": "Grouped sv.json sentences for which my executed check contradicts the sentence in a reachable configuration.",
+  "method": "sv_check.py: one check per sentence against production code, base and main",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s8/run_checks.py 1 2 3 4 5 6 7 9; perturb.py",
+   "result": "false=46 error=1; load1 6.94 (counts immune); ledger.py fails here: no tags (shallow)",
+   "perturbation_result": "false_part1 10 -> 9 (fa157cfb46 turns true), as stated"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "not a cost claim"
+   },
+   {
+    "attack": "pedantry/loose translation",
+    "outcome": "5 sentences do not hold"
+   },
+   {
+    "attack": "reachability",
+    "outcome": "many hold only in narrow non-default configurations (assistant review off-step, unload refused, HA without AI Task structure, non-default interval or legionella interval); 34 is borderline at the default 30 min (plan age exactly 90 at raise)"
+   },
+   {
+    "attack": "sv-only?",
+    "outcome": "most carry the en.json source text; CJK, Tvad and sensor names are sv-only"
+   }
+  ],
+  "sentences_total": 46,
+  "sentences_hold": 41,
+  "sentences_not_hold": [
+   {
+    "where": "config/step/dhw/data_description/dhw_enabled",
+    "quote": "Lämna av om värmepumpen inte真的värmer en beredare — övriga fält gäller bara när denna är på.",
+    "why": "text defect (CJK characters) but the statement itself is true"
+   },
+   {
+    "where": "config/error/day_window_empty,options/error/day_window_empty",
+    "quote": "Dagen skulle sluta innan den börjar, så ingen dagperiod blir kvar alls.",
+    "why": "zero-length day; 'ends before it starts' is a fair reading of the refused start=end"
+   },
+   {
+    "where": "options/step/rooms/data_description/room_lift_enabled",
+    "quote": "Det ger vika för Ekonomiläge, öppet fönster, borta, helgdag, en manuellt planerad värmeperiod och tvåzonsmodellen.",
+    "why": "loose word: 'helgdag' for the holiday calendar's holiday; behaviour as stated with a calendar"
+   },
+   {
+    "where": "issues/pump_write_ignored/description",
+    "quote": "Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det.",
+    "why": "switch name differs by one definite article; reader finds it"
+   },
+   {
+    "where": "issues/pump_write_ignored/description",
+    "quote": "Stäng av Optimerare aktiv först om du vill ändra pumpen för hand.",
+    "why": "same"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "main: 41 HOLDS, same set",
+  "kind": "both",
+  "behaviour_rows": [
+   "6d0ecb4c45/3c3c726efe review reuses the stored-value error (assistant_flow)",
+   "f9a4815794 prefill message (config_flow)",
+   "aae493600f refused-only reply reported as unreadable (assistant_flow)",
+   "cc241acb04 (assistant_flow)",
+   "e67aaaebb9 auth failure reported as solve failure (solve_gate)",
+   "836bc487ce notice survives reload (coordinator/issues)",
+   "b0eefd9bcc notice survives reload (legionella)",
+   "40106ae90f start hold writes under the low limit (pump_arbiter)",
+   "3736e16d4a/afa69514d3 ceiling is the live draw (quiet_windows)",
+   "b8d0df3410 duty learner not restored (coordinator)",
+   "b069742773 one-rule-per-line refused (grid_fee)"
+  ],
+  "owner_module": "translations/sv.json (and strings.json/en.json); behaviour rows as listed",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s8-02",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "3 of 41 sections with a wrong merge count",
+  "my_number": "7 of 7 statements false: 3 merge counts (v11.0.0 30/31, v10.4.11 8/9, v10.2.6 12/11), #4207 listed under v10.2.6 but merged after it, 3 change notes",
+  "metric_definition": "Sections whose stated count differs from the PR numbers on the first-parent range between stamp commits.",
+  "method": "full history: first-parent range of the tags; git merge-base --is-ancestor for #4207; harnesses/s8/rn_notes.py runs boost.restore at v10.1.16 (8 h boost keeps 7.0 h, not 2) and duty_legs.entry_rule at v10.4.2 (minimum 10, approach 5: 10, not 15); the production diff of #4170 moves no loader (it adds record-pair declarations and a clock bound)",
+  "rerun": {
+   "command": "REPO=<full clone> python3 dev/audit/rounds/round12/D6/s8/rn_checks.py --counts",
+   "result": "wrong_count=3 of 41, foreign_pr=1, omitted_pr=0; load1 3.57 (counts)",
+   "perturbation_result": "v11.0.0 stated as 31: 3 -> 2, as stated"
+  },
+  "attacks": [
+   {
+    "attack": "dated statement",
+    "outcome": "measured at each section's own tag, so later change does not explain it"
+   },
+   {
+    "attack": "count convention",
+    "outcome": "v11.0.0 and v10.4.11 leave out the stamp's own delivery-record pull request; the other 38 sections equal the range, so there is no convention that saves them"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_hold": 7,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "v11.0.0 line unchanged at main; other six not checked",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "tools/release/stamp.py, RELEASE_NOTES.md",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s8-03",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "10 of 30 pairs; null 0",
+  "my_number": "21 of 56 pairs refused by the options save",
+  "metric_definition": "Ordered pairs of rules, each accepted alone by the grid_fees page, refused when newline-joined.",
+  "method": "fee_check.py drives HeatPumpOptimizerOptionsFlow.async_step_grid_fees",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round12/D6/s8/fee_rules.py [--perturb]",
+   "result": "10 of 30, null 0, load1 6.94, thread_factor 1.0",
+   "perturbation_result": "0 of 30, as stated"
+  },
+  "attacks": [
+   {
+    "attack": "null control",
+    "outcome": "'; ' and ';'+newline: 0 refused"
+   },
+   {
+    "attack": "reachability",
+    "outcome": "real options step; every refusal is a second line starting with a digit"
+   },
+   {
+    "attack": "severity",
+    "outcome": "visible error, workaround (';'), no silent mispricing seen: medium"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "10 of 30 and 21 of 56 at main",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "grid_fee_rules"
+  ],
+  "owner_module": "custom_components/heatpump_optimizer/grid_fee.py:parse_rules",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s9-01",
+  "seat": "s9",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": "57 facts (77 units); 21 probed",
+  "my_number": "53 of 57 facts false",
+  "metric_definition": "Grouped facts whose sentence my executed check contradicts in a reachable configuration.",
+  "method": "check.py: one check per fact, sentences asserted present; base and main",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s9/probes.py [--perturb]",
+   "result": "da_false_rows=21; load1 0.98, thread_factor 1.0",
+   "perturbation_result": "19, as stated direction"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "not a cost claim"
+   },
+   {
+    "attack": "pedantry/loose translation",
+    "outcome": "4 do not hold"
+   },
+   {
+    "attack": "reachability",
+    "outcome": "many only in narrow configurations; 23-25 rest on the HA frontend omitting a cleared text field (not executable here); submitted as '' the clear does work"
+   },
+   {
+    "attack": "unit counts",
+    "outcome": "several groups include a unit that is true on the options page (8, 9, 11, 12, 14, 57)"
+   }
+  ],
+  "sentences_total": 57,
+  "sentences_hold": 53,
+  "sentences_not_hold": [
+   {
+    "where": "2: config/step/user/data_description/tibber_token options/step/entities/sections/credentials/data_description/tibber_token",
+    "quote": "Bruges til at læse dine timepriser på el.",
+    "why": "loose: everyday Danish for hour-varying prices"
+   },
+   {
+    "where": "39: options/step/assistant/description",
+    "quote": "Ved kopiering og indsættelse forlader kun det redigerede konfigurationsgrundlag Home Assistant til den assistent, du indsætter det i.",
+    "why": "'redigerede' is loose for redacted, not false"
+   },
+   {
+    "where": "53: entity/sensor/plan_narrative/state/room_floor",
+    "quote": "Hæver gulvet, fordi et rum er under sit mål",
+    "why": "literal rendering of the English figure 'floor'"
+   },
+   {
+    "where": "55: services/apply_topology/fields/tank_coupling/description",
+    "quote": "Hvordan de to tanke er forbundet: adskilte, eller forbundet med et top- og et bundrør.",
+    "why": "omits a restriction, states nothing false"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "main gives the same verdict for every row",
+  "kind": "both",
+  "behaviour_rows": [
+   "14 prefill message for an already-assigned device (config_flow)",
+   "23-25 a cleared field keeps the old value (config_flow)",
+   "36 DSO product overwrites later edits (config_flow/grid_fee)",
+   "38 factory reset drops fault text entities (entry_config)",
+   "40 notice names the wrong entity (coordinator)",
+   "56 expiry silently clamped (manual_plan)"
+  ],
+  "owner_module": "translations/da.json (en.json source for most)",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s9-02",
+  "seat": "s9",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "9 facts (10 units); 6 probed",
+  "my_number": "8 of 9 facts false",
+  "metric_definition": "Grouped facts whose sentence my executed check contradicts in a reachable configuration.",
+  "method": "check.py: one check per fact, sentences asserted present; base and main",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s9/probes.py [--perturb]",
+   "result": "html_false_rows=6; load1 0.98, thread_factor 1.0",
+   "perturbation_result": "5, as stated direction"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "not a cost claim"
+   },
+   {
+    "attack": "pedantry/loose translation",
+    "outcome": "1 do not hold"
+   },
+   {
+    "attack": "reachability",
+    "outcome": "many only in narrow configurations; 23-25 rest on the HA frontend omitting a cleared text field (not executable here); submitted as '' the clear does work"
+   },
+   {
+    "attack": "unit counts",
+    "outcome": "several groups include a unit that is true on the options page (8, 9, 11, 12, 14, 57)"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_hold": 8,
+  "sentences_not_hold": [
+   {
+    "where": "62: line 904",
+    "quote": "Each kind is optional, the three kinds are independent of each other, and with none of them configured “the plan is published on sensors for your own automations to act on”",
+    "why": "omits a fourth control path; the sentence itself stays true"
+   }
+  ],
+  "sentences_not_checked": [
+   "66: the second clause 'every learner with its bounds' (how-it-works)"
+  ],
+  "still_at_main": "yes",
+  "still_at_main_detail": "main gives the same verdict for every row",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "docs/index.html + README.md/docs",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-01",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "5 notices",
+  "my_number": "5/5 notice kinds stay after a fresh instance sees the condition ended",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py notices",
+   "result": "5",
+   "perturbation_result": "4 (moves)",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "entry reload keeps non-persistent issues; a HA restart clears them (workaround)"
+   }
+  ],
+  "sentences_total": 20,
+  "sentences_hold": 20,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "20 of 20 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "blocked_clears_when_turned_off",
+   "cooling_clears_after_reload",
+   "mode_notice_clears_after_reload",
+   "off_step_clears_after_reload",
+   "price_notice_clears_after_reload"
+  ],
+  "owner_module": "coordinator.py, legionella.py, supply_hold.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-02",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "22.59 K / 0.00 K",
+  "my_number": "one zone: floor losses 0.25 move the curve 24.99->34.29 C; house loss 0.4 leaves 24.99",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_curve_zone_losses.py [--fix]",
+   "result": "22.59 K / 0.00 K",
+   "perturbation_result": "0.00 / 7.97 K",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "curve feeds the duty-control fallback write and opt-in flow-curve COP; not traced further"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 6,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "zone_only_fields"
+  ],
+  "owner_module": "thermal_model.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-03",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "16 of 32 refused",
+  "my_number": "digit-led second line refused 3/3, others 0/6",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_fee_rules_newline.py [--fix]",
+   "result": "16",
+   "perturbation_result": "0",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "field is a multiline TextSelector, so two lines are enterable"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "fee_one_per_line"
+  ],
+  "owner_module": "grid_fee.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-04",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "19 placeholders",
+  "my_number": "nb install refusal carries English label and requirement",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_topology_splice.py [--fix]",
+   "result": "19",
+   "perturbation_result": "0 English",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "refusal_names_the_layout_in_norwegian"
+  ],
+  "owner_module": "services.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-05",
+  "seat": "s11",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "2 writes",
+  "my_number": "1 write of the heating mode in each of off and observe; 0 with no_cooling_circuit off",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_off_writes_mode.py",
+   "result": "2",
+   "perturbation_result": "0 with cooling circuit",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences present and reproduced at d61fb33c",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations (supply_hold.py behaviour is opted in and stated by the no_cooling_circuit field)",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-06",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "2 actions",
+  "my_number": "both actions store dhw_windows 07:00-09:00 over off 06:00-08:00; quiet-field control refused",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_off_overlap.py [--fix]",
+   "result": "2",
+   "perturbation_result": "1",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 3,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "3 of 3 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "off_overlap"
+  ],
+  "owner_module": "services.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-07",
+  "seat": "s11",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": "2 claims",
+  "my_number": "live idle reading 0.02 kW turns a 0.9 fraction cap 3.6 kW into 2.4 kW; the refusal-text half does not hold",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py silent [--perturb]",
+   "result": "2",
+   "perturbation_result": "1",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "needs a configured heat-pump power sensor and a silent window"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_hold": 6,
+  "sentences_not_hold": [
+   {
+    "where": "translations/nb.json:config.error.silent_mode_under_floor",
+    "quote": "På en av/på-kompressor kan ikke taket for stille modus-timeplanen (effekten som beholdes i stille modus ganger maksimal effekt) ligge under minste effekt: pumpen kan ikke gå under minste effekt, så den planlegges av gjennom hele vinduet. Øk effekten som beholdes i stille modus, senk minste effekt, eller fjern timeplanen.",
+    "why": "the form that raises this refusal bounds the fraction to >= 0.6, so 'fraction x max power' equals ceiling_kw for every enterable value"
+   },
+   {
+    "where": "translations/nb.json:options.error.silent_mode_under_floor",
+    "quote": "På en av/på-kompressor kan ikke taket for stille modus-timeplanen (effekten som beholdes i stille modus ganger maksimal effekt) ligge under minste effekt: pumpen kan ikke gå under minste effekt, så den planlegges av gjennom hele vinduet. Øk effekten som beholdes i stille modus, senk minste effekt, eller fjern timeplanen.",
+    "why": "the form that raises this refusal bounds the fraction to >= 0.6, so 'fraction x max power' equals ceiling_kw for every enterable value"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences present and reproduced at d61fb33c",
+  "kind": "both",
+  "behaviour_rows": [
+   "silent_cap"
+  ],
+  "owner_module": "quiet_windows.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-08",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "6 fields",
+  "my_number": "6/6 roles reach the wizard only from device entities at scale 1; no register route",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py wizard [--perturb]",
+   "result": "6",
+   "perturbation_result": "5",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "wizard shows a field only when an entity was suggested; all six roles are name- or table-reachable"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 6,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences present and reproduced at d61fb33c",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations nb.json / strings.json",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-09",
+  "seat": "s11",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "5 refusals",
+  "my_number": "5/5 refusal texts name a cause other than the injected one (4 need two entries or an undo point)",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py services [--perturb]",
+   "result": "5",
+   "perturbation_result": "4",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "multi-entry cases need two heat pumps"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences present and reproduced at d61fb33c",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "restore_undo_refused",
+   "runopt_no_prices",
+   "runopt_solve_failed_auth",
+   "simulate_no_plan_multi",
+   "simulate_no_prices_multi"
+  ],
+  "owner_module": "services.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-10",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "5 reasons",
+  "my_number": "5/5: 30 min stated for 60 min levels; held 5 of 5 with 3 commands; ran 2.0 h for 3.0 h; warm reason at a 40 C ceiling; drift reason with exact sensors",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py sysid [--perturb]",
+   "result": "5",
+   "perturbation_result": "4",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences present and reproduced at d61fb33c",
+  "kind": "both",
+  "behaviour_rows": [
+   "drift_collapsed_without_drift",
+   "probe_ran_long_interval",
+   "sweep_held_count",
+   "sweep_unit_minutes",
+   "water_too_warm"
+  ],
+  "owner_module": "sysid.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-11",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "4 texts",
+  "my_number": "warning logged, planner then plans (6-10),(17-22) learned windows",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_dhw_fallback.py",
+   "result": "4",
+   "perturbation_result": "0 with schedule off",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences present and reproduced at d61fb33c",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "thermal_model.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-12",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "6 statements",
+  "my_number": "6/6 differ from the loader (developer-facing strings and one debug line)",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py store [--perturb]",
+   "result": "6",
+   "perturbation_result": "5",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 6,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences present and reproduced at d61fb33c",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "store.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-13",
+  "seat": "s11",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "6 languages",
+  "my_number": "combi overview lists 'Buffer tank: 500 L' and a 'Hot water tank' heading in 6 languages",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_combi_heading.py",
+   "result": "6",
+   "perturbation_result": "0 with separate tank",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: production entry points, no stub-only behaviour identified"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 6,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences present and reproduced at d61fb33c",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "topology.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s11-14",
+  "seat": "s11",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": "54 probes FAILS",
+  "my_number": "43 of 54 statements do not hold in the code; 11 are acceptable",
+  "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
+  "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/f_false_rows.py text [--perturb]",
+   "result": "54",
+   "perturbation_result": "53",
+   "load1": "0.6-6.8",
+   "thread_factor": "1.000-1.001"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts/values from driven code; immune"
+   },
+   {
+    "attack": "perturbation",
+    "outcome": "moves as stated"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "stub-driven; no row depends on FakeHass executor or coroutine behaviour that was identified"
+   },
+   {
+    "attack": "perturbation validity",
+    "outcome": "the group's only perturbation (SOLAR_APERTURE_MIN) moves the aperture row, which this verifier judges pedantic; it shows the harness is live, not that the other 53 are sound"
+   }
+  ],
+  "sentences_total": 70,
+  "sentences_hold": 58,
+  "sentences_not_hold": [
+   {
+    "where": "translations/nb.json:config.step.device_prefill.description",
+    "quote": "En varmepumpeenhet i denne installasjonen kan svare på flere av disse innstillingene fra sine egne entiteter.",
+    "why": "'a heat pump device in this installation can answer' is modal and the next line says leave it empty to skip"
+   },
+   {
+    "where": "translations/nb.json:options.step.hot_water.sections.schedule.data_description.holiday_dhw_windows",
+    "quote": "Samme grammatikk som de vanlige tidsrommene.",
+    "why": "same syntax is accepted and the text says the list replaces weekday/weekend, so day selectors are not promised"
+   },
+   {
+    "where": "translations/nb.json:options.step.thermal_model.description",
+    "quote": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet.",
+    "why": "the page does hold the raw model numbers; that 6 of its 13 fields are asked at no setup step changes nothing for the reader"
+   },
+   {
+    "where": "translations/nb.json:options.step.away.data_description.away_presence_entity",
+    "quote": "Bryteren på Plan-siden gjelder til den slås av.",
+    "why": "true as written: at the return time the switch is turned off (expire_override), and it applies until then"
+   },
+   {
+    "where": "translations/nb.json:options.step.learning_features.sections.model.data_description.solar_aperture_learning_enabled",
+    "quote": "Dette sammenligner prediksjoner for solrike timer med det som faktisk skjedde og skalerer solvarmen deretter, mellom en tredjedel og det dobbelte av den konfigurerte verdien.",
+    "why": "0.3 against 'a third' is a rounded bound (measured clip 0.3..2.0); pedantic"
+   },
+   {
+    "where": "translations/nb.json:options.step.factory_reset.description",
+    "quote": "Sett optimalisereren tilbake til tilstanden til en ny installasjon.",
+    "why": "the same description enumerates what each choice forgets and keeps; savings and billed peaks are not listed as forgotten"
+   },
+   {
+    "where": "translations/nb.json:options.step.assistant.data_description.solar_aperture_learning_enabled",
+    "quote": "Dette sammenligner prediksjoner for solrike timer med det som faktisk skjedde og skalerer solvarmen deretter, mellom en tredjedel og det dobbelte av den konfigurerte verdien.",
+    "why": "0.3 against 'a third' is a rounded bound (measured clip 0.3..2.0); pedantic"
+   },
+   {
+    "where": "translations/nb.json:options.abort.factory_reset_not_loaded",
+    "quote": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille.",
+    "why": "read with its next sentence ('fix what stopped it and try again') it means nothing can be reset now; pedantic"
+   },
+   {
+    "where": "translations/nb.json:issues.solve_failures.description",
+    "quote": "De siste {count} optimaliseringskjøringene feilet, så integrasjonen viser fortsatt — og handlet inntil nylig på — en plan beregnet {last_success}.",
+    "why": "at the default 30 min interval the plan is let go as the notice appears; at 15 min 'until recently' is early by 45 min and the next sentence states the hand-over rule"
+   },
+   {
+    "where": "translations/nb.json:issues.dhw_legionella_mode_blocked.description",
+    "quote": "Antilegionella-syklusen skulle vært kjørt for {overdue_days} dag(er) siden, men varmepumpen melder en driftsmodus som ikke lager varmtvann i det hele tatt, så planen har ingen plass å legge syklusen og planlegger den ikke.",
+    "why": "whole days rounded up (1 h late -> 1 day, 25 h -> 2) is a common convention"
+   },
+   {
+    "where": "translations/nb.json:services.run_optimization.description",
+    "quote": "Dette henter strømprisene og værprognosen, beregner deretter den optimale varmepumpeplanen for de neste 24 timene på nytt, aktiverer den og publiserer den, samme kjøring som knappen Optimaliser nå, med prediktiv MPC med forutseing av sol/vind/regn og koordinering av varmtvann.",
+    "why": "activation in off/comfort/boost mode is not something a reader of the action expects; the mode is the user's own condition"
+   },
+   {
+    "where": "translations/nb.json:services.apply_schedule.fields.dhw_setpoint.description",
+    "quote": "Tanktemperaturen planen varmer mot.",
+    "why": "'heats toward' is a fair reading of a ceiling: 200 L/150 l per day reaches 55 and 65; only 500 L/50 l per day stops at 52.8"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "58 of 58 holding sentences present and reproduced at d61fb33c",
+  "kind": "both",
+  "behaviour_rows": [
+   "dso_edit_survives: config_flow._apply_dso_catalog rewrites an edited fee rule on the next save (medium)",
+   "recovery_bought_cheapest: away.py gives the solve the full floor from step 0; 15 kWh bought at 10x price, 15 kWh in the next cheap 3 h (medium)",
+   "cap_breach_on_sensors: coordinator/sensor publish no power_cap_breach_c; 137 entity reads, 0 carry it (medium)",
+   "economy_never_below_15: away.solve_bands raises a 14 C minimum to 15 in Economy (low)",
+   "restore_all_learners: coordinator snapshot omits the duty-switch learner (low)",
+   "reset_menu_not_applied_nothing_changed: a refused reset leaves an undo point that the restore action then targets (low)",
+   "storing_window_turns_on_dhw: options pre-fill save leaves dhw_enabled False (low)",
+   "cooling_rewrite_every_5_min: without a power switch the mode is rewritten once per cycle only (low)",
+   "block_all_with_length: all+extend with no live block does nothing (low)"
+  ],
+  "owner_module": "translations; behaviour rows below",
+  "duplicate_of": null
  }
 ]

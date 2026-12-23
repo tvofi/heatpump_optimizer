@@ -1,0 +1,35 @@
+0	D6-s5-01	.claude/skills/steward/SKILL.md:17	present	HOLDS	untouched claim file: passes=True; edited file keeping list: passes=False
+1	D6-s5-01	.claude/skills/steward/SKILL.md:21	present	HOLDS	autofix_report rc changed+survivor / changed: 1 0 (repair pushed yet red)
+2	D6-s5-01	.claude/skills/steward/SKILL.md:27	present	HOLDS	autofix_report rc changed+survivor / changed: 1 0 (repair pushed yet red)
+3	D6-s5-01	.claude/skills/steward/SKILL.md:39	present	HOLDS	PR not touching claim file vs main that moved it: merge-tree rc=0
+4	D6-s5-01	.claude/skills/steward/SKILL.md:57	present	HOLDS	branch-moved check in stamp.py=0; refusal in pr-contract=2; bump_base('99.0.0') -> 99.0.0 (accepted, no refusal)
+5	D6-s5-01	.claude/skills/steward/SKILL.md:70	present	HOLDS	lease wrapper commands in dev/audit/README.md: 0
+6	D6-s5-01	.claude/skills/steward/SKILL.md:102	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+7	D6-s5-01	.claude/skills/steward/SKILL.md:102	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+8	D6-s5-01	.claude/skills/steward/SKILL.md:105	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+9	D6-s5-01	.claude/skills/steward/SKILL.md:108	present	HOLDS	body read from API at run time=True; job waits on [prelude, tests, codeql, governance, hass...]
+10	D6-s5-02	.claude/workflows/web-fragments.md:10	present	HOLDS	jobs running tests/run.sh: ['fast', 'arch-instrument'] (not closures/browser); governance --self-test lines=193
+11	D6-s5-02	.claude/workflows/web-fragments.md:152	present	NOT	hard-coded /home/user/wt=5, but section says the Mac session substitutes by hand with no script change=True: 'parameter' = substitution
+12	D6-s5-03	CLAUDE.md:59	present	NOT	author refusals [other, dependabot, admitted outsider] =
+13	D6-s5-03	CLAUDE.md:68	present	HOLDS	RULINGS says below policy=True; CLAUDE.md itself says not policy=True
+14	D6-s5-03	CLAUDE.md:134	present	NOT	D16 drafted by seat=True, but owner ruling counts mandate-written wording as his own words=True
+15	D6-s5-03	CLAUDE.md:160	present	HOLDS	owner_criteria keys ['D4', 'D5', 'D7', 'D9', 'D10']; CLAUDE.md lists ['D4', 'D5', 'D9', 'D10'] (D7's file is decision 0015)
+16	D6-s5-03	CLAUDE.md:165	present	HOLDS	gate-check files in .claude/workflows / tools/policy: ['0', '3']
+17	D6-s5-03	CLAUDE.md:176	present	HOLDS	'as recorded' (words not kept) 29; orchestrator reading/context 1
+18	D6-s5-04	dev/README.md:13	present	HOLDS	marker accepted for R10/R11/R12 group: [True, False, False] wave-r10-groups.json
+19	D6-s5-04	dev/README.md:37	present	HOLDS	tree entries missing: ['programme/designs']
+20	D6-s5-04	dev/README.md:77	present	HOLDS	18 contracts, row omits 9: ['architect-planner', 'evaluator', 'plan-review', 'proposal-triage', 'standing', 'standing-dispatch', 'standing-merge', 'standing-roster', 'standing-tick']
+21	D6-s5-04	dev/README.md:186	present	HOLDS	ci.yml jobs include refresh=False, cancel-superseded=True, sweep-self=True
+22	D6-s5-04	dev/README.md:268	present	HOLDS	round_branch(newest roster) = handoff/audit-r11-roster; README draws r10
+23	D6-s5-04	dev/README.md:460	present	HOLDS	figure edges from jobs: ['plan', 'docs', 'rq', 'opr', 'post'] (plan+docs = plan-beat, rq = roster-drain, opr = opener, post = postmerge-drain)
+24	D6-s5-04	dev/README.md:499	present	HOLDS	round_branch(newest roster) = handoff/audit-r11-roster; README draws r10
+25	D6-s5-04	dev/README.md:519	present	HOLDS	figure has orchestrator landing row=True; rule 'No seat writes a per-PR row'=True; nightly record-autofix lines=6
+26	D6-s5-05	dev/audit/README.md:13	present	HOLDS	14 seat instruments without a self-test: ['a1_dispatch_arms.sh', 'ancestry_calls.sh', 'autofix_statuses.sh', 'ci_predict_replay.sh']
+27	D6-s5-05	dev/audit/README.md:29	present	HOLDS	RECORD_ISSUE=3394
+28	D6-s5-05	dev/audit/README.md:33	present	HOLDS	standing-roster.md head says retired=True
+29	D6-s5-05	dev/audit/README.md:38	present	HOLDS	RECORD_ISSUE=3394
+30	D6-s5-05	dev/audit/README.md:156	present	HOLDS	round_branch(wave-r11) = handoff/audit-r11-roster
+31	D6-s5-05	dev/audit/README.md:185	present	HOLDS	harness.py builds every sys.path insert from abspath(__file__)
+32	D6-s5-05	dev/audit/README.md:216	present	HOLDS	exclusive lease covers ('tests/stress.py', 'tests/harness_headers.py')
+33	D6-s5-05	dev/audit/README.md:234	present	HOLDS	coordinator_scenarios()=6
+34	D6-s5-05	dev/audit/README.md:239	present	HOLDS	sweep_combinations()=54

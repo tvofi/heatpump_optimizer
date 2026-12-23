@@ -1,0 +1,5 @@
+RESULT newline: refused=21 of 56; of them second line starts with a digit=21
+example ('00:00-06:00 = 0.05', '17:00-20:00 = 0.80') {'grid_fee_rules': 'invalid_grid_fee_rules'}
+RESULT semicolon+newline: refused=0 of 56; of them second line starts with a digit=0
+RESULT semicolon_one_line: refused=0 of 56; of them second line starts with a digit=0
+RESULT accepted_alone=8 of 8; pairs_with_digit_start=21

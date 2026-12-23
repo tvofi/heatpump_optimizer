@@ -1,0 +1,4 @@
+fire_planning_needs_valve FALSE mixing_valve none: planned kWh without/with a 2 h 6 kW free-heat forecast=31.25/28.75; first 2 h 0.00/0.00
+target_is_held FALSE mean planned room at target_temperature 19/23 (comfort temps 21/19.5) = 19.34/19.57; with comfort temps 23 = 19.66
+setpoint_is_heating_target FALSE (litres, l/day, setpoint)->max planned tank temp={(200, 150, 55): 55.0, (200, 150, 65): 65.0, (500, 50, 65): 52.8}
+recovery_bought_cheapest FALSE room 16, floor 19 from step 0, price 10x for 3 h then 1x (return at 6 h): kWh bought in the 10x hours=15.00, in the next 3 cheap hours=15.00

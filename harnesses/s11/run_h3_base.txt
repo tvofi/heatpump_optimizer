@@ -1,0 +1,7 @@
+state_preheat_weather FALSE step 20 (only its own wind/rain factor 1.3, flat afterwards) -> 'preheat_weather'
+state_solar_surplus FALSE 2 kW step, 0.001 kW surplus -> 'solar_surplus'
+state_not_below_configured FALSE learned 8 kW vs configured 5 kW -> max_kw=5.0 reason=not_below_configured
+worker_each_time FALSE 5 consecutive cycles with a dead worker: ['solved in process', 'solved in process', 'solved in process', 'UpdateFailed:process_worker_unusable', 'UpdateFailed:process_worker_unusable']
+prefill_empty_device_in_options FALSE options page, empty device: prefix route run with 'hp', step_id='modbus_prefill' errors={}
+storing_window_turns_on_dhw FALSE prefill save of a window over dhw_enabled=False: result=menu dhw_enabled after=False
+cap_breach_on_sensors FALSE 137 entity reads, 0 carry the breach; a capped step 4 K under the floor reads reason 'comfort_floor'

@@ -1,6 +1,6 @@
 # D6 round 12, seats s4 to s11: verification
 
-Baseline 3b7bae2f, re-checked at main d61fb33c. 2 of 99 findings voted: {'verify': 2}.
+Baseline 3b7bae2f, re-checked at main d61fb33c. 21 of 99 findings voted: {'verify': 14, 'weaken': 7}.
 
 Checkpoint: work in progress.
 
@@ -89,23 +89,23 @@ Sentences: how many of the grouped sentences are indeed false.
 | D6-s7-23 | pending | | | | | | standing.md: 1 claim the tree contradicts |
 | D6-s7-24 | pending | | | | | | plan-2026-09-open-issues.md: 12 claims the tree contradicts |
 | D6-s7-25 | pending | | | | | | CONTRIBUTING.md: 2 claims the tree contradicts |
-| D6-s8-01 | pending | | | | | | sv.json: 46 distinct sentences say something the code does not do |
-| D6-s8-02 | pending | | | | | | RELEASE_NOTES.md: wrong merge counts, one PR in the wrong release, false change notes |
-| D6-s8-03 | pending | | | | | | Fee rules typed one per line, as the help says, are refused when a line starts with an hour |
-| D6-s9-01 | pending | | | | | | da.json: 57 stated facts contradict the code, 21 of them shown by driving production |
-| D6-s9-02 | pending | | | | | | docs/index.html: 9 stated facts contradict the code, 6 of them shown by driving production |
+| D6-s8-01 | weaken | medium | 41 of 46 | yes | both |  | sv.json: 46 distinct sentences say something the code does not do |
+| D6-s8-02 | verify | low | 7 of 7 | yes | text |  | RELEASE_NOTES.md: wrong merge counts, one PR in the wrong release, false change notes |
+| D6-s8-03 | verify | medium | 1 of 1 | yes | behaviour |  | Fee rules typed one per line, as the help says, are refused when a line starts with an hour |
+| D6-s9-01 | weaken | medium | 53 of 57 | yes | both |  | da.json: 57 stated facts contradict the code, 21 of them shown by driving production |
+| D6-s9-02 | weaken | low | 8 of 9 | yes | text |  | docs/index.html: 9 stated facts contradict the code, 6 of them shown by driving production |
 | D6-s10-01 | pending | | | | | | fi.json carries 67 texts that production contradicts or that lost facts the English states |
-| D6-s11-01 | pending | | | | | | Five repair notices that say they clear by themselves stay up after the entry reloads |
-| D6-s11-02 | pending | | | | | | A one-zone plant's weather curve is computed from the 'only for two-zone systems' floor losses |
-| D6-s11-03 | pending | | | | | | Two transfer-fee rules on two lines are refused when the second starts with its hours |
-| D6-s11-04 | pending | | | | | | The layout refusals put English label and requirement text into the Norwegian message |
-| D6-s11-05 | pending | | | | | | Pump duty control Off and Observe 'never write' the operating mode, but it is rewritten |
-| D6-s11-06 | pending | | | | | | Hot-water windows can be saved over a stored off window that the text says cannot overlap |
-| D6-s11-07 | pending | | | | | | The silent-mode texts state a ceiling the plan does not use |
-| D6-s11-08 | pending | | | | | | Six setup-wizard field texts describe a Modbus register route the wizard does not have |
-| D6-s11-09 | pending | | | | | | Five service refusals name a cause that did not occur |
-| D6-s11-10 | pending | | | | | | System-identification texts misstate hold cause, level length, levels held and probe hours |
-| D6-s11-11 | pending | | | | | | An unreadable hot-water window warns of 'always-available hot water' while limited windows are planned |
-| D6-s11-12 | pending | | | | | | Six stored-field reasons in store.py describe a repair the loader does not make |
-| D6-s11-13 | pending | | | | | | The setup overview heads a combi install's hot water 'Hot water tank' |
-| D6-s11-14 | pending | | | | | | Fifty-four further statements in nb.json do not hold when the code is driven |
+| D6-s11-01 | verify | medium | 20 of 20 | yes | behaviour |  | Five repair notices that say they clear by themselves stay up after the entry reloads |
+| D6-s11-02 | verify | medium | 6 of 6 | yes | behaviour |  | A one-zone plant's weather curve is computed from the 'only for two-zone systems' floor losses |
+| D6-s11-03 | verify | medium | 1 of 1 | yes | behaviour |  | Two transfer-fee rules on two lines are refused when the second starts with its hours |
+| D6-s11-04 | verify | low | 2 of 2 | yes | behaviour |  | The layout refusals put English label and requirement text into the Norwegian message |
+| D6-s11-05 | weaken | low | 5 of 5 | yes | text |  | Pump duty control Off and Observe 'never write' the operating mode, but it is rewritten |
+| D6-s11-06 | verify | medium | 3 of 3 | yes | behaviour |  | Hot-water windows can be saved over a stored off window that the text says cannot overlap |
+| D6-s11-07 | weaken | medium | 6 of 8 | yes | both |  | The silent-mode texts state a ceiling the plan does not use |
+| D6-s11-08 | verify | low | 6 of 6 | yes | text |  | Six setup-wizard field texts describe a Modbus register route the wizard does not have |
+| D6-s11-09 | weaken | low | 5 of 5 | yes | behaviour |  | Five service refusals name a cause that did not occur |
+| D6-s11-10 | verify | low | 5 of 5 | yes | both |  | System-identification texts misstate hold cause, level length, levels held and probe hours |
+| D6-s11-11 | verify | low | 1 of 1 | yes | text |  | An unreadable hot-water window warns of 'always-available hot water' while limited windows are planned |
+| D6-s11-12 | verify | low | 6 of 6 | yes | text |  | Six stored-field reasons in store.py describe a repair the loader does not make |
+| D6-s11-13 | verify | low | 6 of 6 | yes | text |  | The setup overview heads a combi install's hot water 'Hot water tank' |
+| D6-s11-14 | weaken | medium | 58 of 70 | yes | both |  | Fifty-four further statements in nb.json do not hold when the code is driven |

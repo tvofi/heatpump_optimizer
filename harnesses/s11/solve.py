@@ -43,3 +43,12 @@ if "setpoint" in which:
         t = r.predictive_info.get("dhw_temp_trajectory") or getattr(r, "dhw_temp_trajectory", [])
         out[(vol, draw, sp)] = round(float(np.max(t[4:])), 1) if len(t) else None
     print("setpoint_is_heating_target", "FALSE" if out[(500, 50, 65)] < 63 else "TRUE", f"(litres, l/day, setpoint)->max planned tank temp={out}")
+if "recovery" in which:
+    # what the solve sees once recovery is active: the full floor from step 0, 6 h before the return
+    p = ThermalParameters.from_config({"heat_pump_max_power": 5.0, "dhw_enabled": False, "mixing_valve_mode": "none"})
+    oc = OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)
+    pr = np.ones(96); pr[:12] = 10.0
+    st = ThermalState(room_temperature=16.0, slab_temperature=17.0, outdoor_temperature=-3.0, upper_floor_temperature=16.0, lower_floor_temperature=16.0)
+    r = HeatPumpOptimizer(ThermalModel(p), oc).optimize(inputs=solve_inputs(initial_state=st, prices=pr, outdoor_temps=np.full(96, -3.0), start_time=datetime(2026, 1, 15)))
+    a, b = np.sum(r.power_schedule[:12]) * .25, np.sum(r.power_schedule[12:24]) * .25
+    print("recovery_bought_cheapest", "FALSE" if a > 0.5 * b else "TRUE", f"room 16, floor 19 from step 0, price 10x for 3 h then 1x (return at 6 h): kWh bought in the 10x hours={a:.2f}, in the next 3 cheap hours={b:.2f}")

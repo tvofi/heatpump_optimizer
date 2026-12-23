@@ -1,0 +1,30 @@
+n_price FALSE raised=['price_feed_stale'] ; same instance cleared=[]; fresh instance after success leaves ['price_feed_stale']
+n_mode FALSE raised=['pump_mode_unreadable']; after reload, mode readable: ['pump_mode_unreadable']
+n_cooling FALSE raised=['pump_mode_cooling']; fresh arbiter state, mode not cooling: ['pump_mode_cooling']
+n_blocked FALSE raised=['dhw_legionella_mode_blocked']; fresh guard with the cycle turned off: ['dhw_legionella_mode_blocked']
+n_off_step FALSE fresh instance, condition ended: ['dhw_legionella_off_step']
+zone_curve FALSE one zone True: curve default=24.99, floor losses 0.25=34.29, house loss 0.4=24.99
+fee_newline FALSE second line opens with a digit: refused 3/3; otherwise refused 0/6
+layout_english FALSE nb install, refusal placeholders=('single_tank_valve', {'layout': 'One tank behind a valve', 'requirement': 'a throttling mixing valve'})
+off_overlap FALSE {'handle_set_thermal_params': 'accepted', 'handle_set_thermal_params:stored': '07:00-09:00', 'handle_apply_schedule': 'accepted', 'handle_apply_schedule:stored': '07:00-09:00'}; control (quiet field sent)=refused
+silent_floor_text TRUE the form that shows the refusal bounds the fraction to >= 0.6 (selector min), so 'fraction x max' equals ceiling_kw for every enterable value: 3.0 = 3.0
+silent_measured FALSE fraction 0.9 of 4 kW: no meter cap 3.6; meter idle 0.02 kW cap 2.4; meter 3.9 kW (not in silent mode) cap 3.9
+wizard_source FALSE wizard uses register-prefix route=False; table scales={1.0}; reachable={'r404': True, 'r405': True, 'r406': True, 'unit_capacity': True, 'compressor_freq_sensor': True, 'heat_pump_capacity_limited_entity': True}; suggestions at scale 1={'dhw_setpoint': 55.0, 'dhw_legionella_temperature': 60.0, 'dhw_min_temperature': 45.0, 'heat_pump_max_power': 3.4, 'compressor_freq_sensor': 'sensor.zzz_frequency', 'heat_pump_capacity_limited_entity': 'binary_sensor.zzz_night'}
+r_runopt_no_prices FALSE The optimization did not run for e0, e1: fewer than four electricity price steps were available
+r_runopt_auth FALSE refused token raises ConfigEntryAuthFailed key=tibber_auth_failed -> reason 'solve_failed', no solve ran
+r_sim_no_plan FALSE The what-if simulation could not run for e0, e1: no plan exists yet, so there is nothing to compare against; wait for the first optimization to complete
+r_sim_no_prices FALSE The what-if simulation could not run for e0, e1: fewer than four electricity price steps were available
+r_restore_undo FALSE No learner snapshot qualifies for restore for e0: a snapshot needs healthy inputs and in-band accuracy at its capture time
+sy_minutes FALSE interval option 10..120; at 60 min cycles armed text='armed the power-response sweep: up to 6.2 kWh (5 levels of 30 minutes at the 2.5 kW band top); the metered energy follows in the draw diagnostics'; 3 commands lasting 60 min each
+sy_held FALSE commands sent=[1.0, 2.0, 2.5]; published='power-response sweep held 5 of 5 levels; per-level yield in the draw diagnostics'
+sy_probe FALSE 2 commands x 90 min = 3.0 h; published='ceiling probe ran 2.0 h at 2.50 kW'
+sy_warm FALSE ceiling 40 C configured, no water reading: band=5.0 K -> 'the water is too warm for a sweep'
+sy_drift FALSE exact sensors, one settle power sample off by kW: {0.0: 'ok', -2.0: 'sensor drift collapsed into heat-loss', 2.0: 'sensor drift collapsed into heat-loss'}
+dhw_fallback FALSE warning logged=True; planner then plans [(6.0, 10.0), (17.0, 22.0)] (learned=True)
+st_row FALSE quarter_factors: one cell 50.0 changes 4/96 cells of the row (sentence: the whole row); unreadable shape cell: both rows flat=True
+st_pair FALSE unreadable day count: days=[0, 0], warnings=[]
+st_receipt FALSE unreadable total_sek: receipt kept=True, total_sek=2.0
+st_bucket FALSE grids restarted by one unreadable cell: {'factors': ['factors', 'counts'], 'duty': ['duty', 'duty_counts', 'duty_events']}
+st_window FALSE accumulators restarted per bad cell: {'window_sum': ['window_sum', 'window_samples'], 'window_samples': ['window_sum', 'window_samples'], 'window_wsum': ['window_wsum', 'window_weight'], 'window_weight': ['window_wsum', 'window_weight'], 'window_factor': ['window_factor']}
+st_message FALSE one undeclared field: ["heatpump_optimizer_e_energy: 2 stored field(s) off their declared domain: ['bogus', 'bogus']"]
+combi_heading FALSE dhw_source=combi; heading lines={'en': ['Hot water tank', '  - Hot water temperature: not configured', '  - Hot water circulation pump: not configured'], 'sv': ['Varmvattentank', '  - Varmvattentemperatur: inte konfigurerad', '  - Varmvattencirkulationspump: inte konfigurerad'], 'nb': ['Varmtvannsbereder', '  - Varmtvannstemperatur: ikke konfigurert', '  - Sirkulasjonspumpe for varmtvann: ikke konfigurert'], 'da': ['Varmtvandsbeholder', '  - Cirkulationspumpe til varmt vand: ikke konfigureret'], 'de': ['Warmwasserspeicher', '  - Warmwassertemperatur: nicht konfiguriert', '  - Warmwasser-Zirkulationspumpe: nicht konfiguriert'], 'fi': ['Käyttövesivaraaja']}
