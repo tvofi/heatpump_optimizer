@@ -2,3 +2,4 @@
 1798029416 HB alive
 1798029421 INBOX acked through 1
 1798029664 CKPT stopped on orchestrator STOP at stress.py; no result pushed snapshot 77e343764e17
+1798029668 DONE stopped by orchestrator STOP; no PART a result pushed
