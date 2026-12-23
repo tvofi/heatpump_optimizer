@@ -7,3 +7,4 @@
 1798064057 CKPT gate still running at 22:12 snapshot f312266af0f1
 1798064621 CKPT gate still running at 22:22 snapshot 31c46aa81bf0
 1798065186 CKPT gate still running at 22:31 snapshot 08047f6a2808
+1798065680 DONE scoped CI for 886198c5: VERDICT FAIL (entities.py), RESULT.md pushed to ciproxy/pre-4845-886198c5
