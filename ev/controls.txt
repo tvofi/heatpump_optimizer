@@ -1,0 +1,5 @@
+CONTROL N-swallowed-failure null --null: seams_not_carried_not_narrow_parse=0 rc=0 (want 0)
+CONTROL N-swallowed-failure perturb --perturb: seams_not_carried_not_narrow_parse=55 rc=0 (want 55)
+CONTROL N-swallowed-failure perturb --returning: seams_not_carried_not_narrow_parse=14 rc=0 (want 14)
+RESULT controls_classes=1 failed=0
+rc=0

@@ -1,0 +1,27 @@
+attack.py, enclosing classes included as the patched main() does
+ok   ends_without_raise=False dropped=True  control: plain raising helper
+ok   ends_without_raise=True  dropped=False control: global in a top-level function
+ok   ends_without_raise=True  dropped=False control: parameter
+ok   ends_without_raise=True  dropped=False global in a method
+ok   ends_without_raise=True  dropped=False global in a nested function
+ok   ends_without_raise=True  dropped=False star import after the def
+ok   ends_without_raise=True  dropped=False module-level match capture
+ok   ends_without_raise=True  dropped=False match capture in the caller
+ok   ends_without_raise=True  dropped=False match star capture in the caller
+ok   ends_without_raise=True  dropped=False handler in a class body whose class binds the name
+ok   ends_without_raise=True  dropped=False handler in a class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False handler in a nested class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False generator by a yield in a nested def's default
+ok   ends_without_raise=True  dropped=False helper: finally returns
+ok   ends_without_raise=True  dropped=False helper: raise caught, then falls off
+ok   ends_without_raise=True  dropped=False helper: helper's own name shadowed
+ok   ends_without_raise=True  dropped=False helper: match with a return
+RESULT misses=0 cases=17
+[]
+RESULT seams_not_carried_not_narrow_parse=54
+[--null]
+RESULT seams_not_carried_not_narrow_parse=0
+[--returning]
+RESULT seams_not_carried_not_narrow_parse=14
+[--perturb]
+RESULT seams_not_carried_not_narrow_parse=55

@@ -1,0 +1,16 @@
+killed   null=4 returning=14 rule removed
+killed   null=0 returning=13 local ignored
+killed   null=0 returning=13 seen returns True
+killed   null=0 returning=13 decorator ignored
+killed   null=0 returning=13 await ignored
+killed   null=0 returning=13 generator ignored
+killed   null=0 returning=13 count ignored
+killed   null=0 returning=13 break/continue ignored
+killed   null=0 returning=13 return ignored
+killed   null=0 returning=12 leave check removed
+killed   null=0 returning=13 else ignored
+survived null=0 returning=14 missing else ok
+killed   null=0 returning=1 fall-off raises
+killed   null=1 returning=14 if not read
+killed   null=1 returning=14 return call not read
+RESULT survivors=1 of 15
