@@ -3445,4 +3445,48 @@ R.check(
     str(_rsp_got),
 )
 
+R.section("#4481: a boost or block a clock ahead stamped is not re-armed at every restart")
+import json as _ba_json  # noqa: E402
+from homeassistant.helpers import storage as _ba_storage  # noqa: E402
+
+_BA_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+_BA_KEY = "heatpump_optimizer_ba_boost"
+
+
+def _ba_restarts(record, stamp_ahead_h):
+    """Per restart at 0, 3, 6 and 12 h: whether ``record`` is live, and how often the store was written.
+
+    ``stamp_ahead_h`` past the honest two hours is the writer's clock error:
+    48 h is beyond the store's lead (the load bounds it), 3 h inside it.
+    """
+    channel = record.removeprefix("block_")
+    until = _BA_T0 + timedelta(hours=2 + stamp_ahead_h)
+    _ba_storage._DISK[_BA_KEY] = _ba_json.dumps({record: {"until": until.isoformat()}})
+    before = _ba_storage.SAVE_COUNTS.get(_BA_KEY, 0)
+    live = []
+    for hours in (0, 3, 6, 12):
+        now = _BA_T0 + timedelta(hours=hours)
+        _ca_dt.freeze(now)
+        coord = type("C", (), {})()
+        coord.hass, coord.entry = FakeHass({}), SimpleNamespace(entry_id="ba")
+        _asyncio.run(_ca_boost.restore(coord))
+        held = _ca_boost.held_for(coord)
+        live.append(held.block_active(channel, now) if record != channel else held.active(channel, now))
+    _ba_storage._DISK.pop(_BA_KEY, None)
+    return live, _ba_storage.SAVE_COUNTS.get(_BA_KEY, 0) - before
+
+
+try:
+    _ba_got = {(r, h): _ba_restarts(r, h) for r in ("dhw", "space", "block_dhw", "block_space") for h in (0, 3, 48)}
+finally:
+    _ca_dt.freeze(None)
+R.check(
+    "#4481: a boost or block stamped 3 h or 48 h ahead runs its own two hours once, on either channel",
+    all(live == [True, False, False, False] for live, _ in _ba_got.values()), repr(_ba_got),
+)
+R.check(
+    "#4481 (control): an honest stamp is restored without a write; an ahead one is written back",
+    all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

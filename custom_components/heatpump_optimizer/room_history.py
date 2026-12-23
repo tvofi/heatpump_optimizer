@@ -15,6 +15,7 @@ here is read by the plan: the report goes to diagnostics and one sensor only.
 from __future__ import annotations
 
 import math
+from bisect import bisect_right
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -256,6 +257,21 @@ def loaded(raw: Any) -> History:
     house = _columns(raw.get("house"), HOUSE_FIELDS, len(times))
     return History(times, {e: c for e, c in parsed.items() if c is not None},
                    house or {f: [None] * len(times) for f in HOUSE_FIELDS})
+
+
+def drop_ahead(history: History, now_min: int) -> int:
+    """End a loaded ring at the last row the clock has reached: the rows dropped.
+
+    A row after ``now_min`` was stamped by a clock that ran ahead. Kept, it
+    would have ``note`` refuse every sample until the clock passed it (#4482).
+    """
+    reached = bisect_right(history.times, now_min)
+    ahead = len(history.times) - reached
+    del history.times[reached:]
+    for columns in (*history.rooms.values(), history.house):
+        for column in columns.values():
+            del column[reached:]
+    return ahead
 
 
 # --- the report
