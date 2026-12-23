@@ -588,29 +588,34 @@ COST_DETECTION = 2.0
 #: 0.1838 (floor 0.0919), owner 0.2275 -> 0.2503 (floor 0.1252). CI's clean
 #: draws of 2026-12-13..16, before the fast path, read synthetic 0.1100-0.1724
 #: and owner 0.1512-0.2423 on the job's loop ruler: inside both.
+#: Synthetic ``cpu_ratio`` re-derived after declaring #3147 (3dd3697228) in
+#: ``COST_CUTS``: all 118 projected draws span 1.4737-2.4884 (1.6885x), so
+#: ``derive_cost_classes`` returns one flat budget 2.7082 (floor 1.3541).
 COST_BUDGETS: dict[str, dict[str, float]] = {
-    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1838},
+    "synthetic-dhw-only.json": {"cpu_ratio": 2.7082, "peak_kib": 2686.0,
+                                "loop_cpu_ratio": 0.1838},
     "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2503},
+                          "loop_cpu_ratio": 0.2503},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
 #: (``job_rulers``) -- never one run's ruler, which drifts 3.66 ms inside one
-#: job (127046649273: 47.28-50.94), nor a runner's name. One synthetic
-#: ``cpu_ratio`` cannot serve every class: CI's draws read 1.44-3.60 at the
-#: same code, more than the 2x one budget holds, and the figure is not a
-#: function of the ruler. ``derive_cost_classes`` states the rule that cuts
-#: the classes from every CI draw on record (``COST_DRAWS``), and the
-#: ``cycle_cost:class_rule`` control refuses a table the rule does not
-#: return: a hand-set band or budget is red. The bands are contiguous, half
-#: open, ``[lo, hi)``; a job ruler outside all of them is graded on
-#: ``fallback_budget`` and ``runner_notice`` prints it loudly. The fallback is
-#: the nearest outer class (``fallback_class``), and a borrowed budget that
-#: cannot see a 2x cycle is refused by name. The rule's bands are cut over
-#: every job's ruler; its budgets are centred on the jobs that ``superseded_jobs``
-#: leaves. The bound classes are cut from the jobs before the latest declared cut
-#: alone; a bound class's pre jobs are all superseded, or none, and all only when
-#: the geometric midpoint of its post jobs' clean draws lies inside its own
+#: job (127046649273: 47.28-50.94), nor a runner's name. Before #3147
+#: (3dd3697228) was declared, CI's draws appeared to span 1.44-3.60 at one
+#: code; 1.44-1.96 predated #3147 and 2.26-3.60 followed it. Projected through
+#: #3147, #3349 and #4183, all 118 synthetic draws span 1.4737-2.4884
+#: (1.6885x), so one flat budget holds them. ``derive_cost_classes`` states
+#: the rule that cuts the classes from ``COST_DRAWS``, and
+#: ``cycle_cost:class_rule`` refuses a table the rule does not return.
+#: The bands are contiguous, half open, ``[lo, hi)``; a job ruler outside all
+#: of them on a keyed fixture is graded on ``fallback_budget`` and
+#: ``runner_notice`` prints it loudly. The fallback is the nearest outer class
+#: (``fallback_class``), and a borrowed budget that cannot see a 2x cycle is
+#: refused by name. The rule's bands are cut over every job's ruler; its
+#: budgets are centred on the jobs ``superseded_jobs`` leaves. The bound
+#: classes are cut from the jobs before the latest declared cut alone; a bound
+#: class's pre jobs are all superseded, or none, and all only when the
+#: geometric midpoint of its post jobs' clean draws lies inside its own
 #: projected pre span. A class with no post draw keeps its rows.
 COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
     "ref23": (19.36, 25.63),
@@ -624,17 +629,12 @@ COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
 
 #: Per fixture and runner class, the budgets that differ by class, from the
 #: same rule: sqrt(2) x the geometric midpoint of the class's clean draws.
-#: Re-derived by ``derive_cost_classes`` over ``cost_draws()`` for 3a96a0182a's
-#: synthetic cut (``COST_CUTS``): the bands are unchanged and every synthetic
-#: ``cpu_ratio`` budget is its base value x 1.0912, none typed by hand.
+#: Empty per class for ``synthetic-dhw-only.json`` once #3147 (3dd3697228) is
+#: declared in ``COST_CUTS``; the fixture key stays present so base-pinned
+#: ``field_coverage.mjs`` reads it cleanly while ``cpu_ratio`` sits flat in
+#: ``COST_BUDGETS``.
 COST_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
-    "synthetic-dhw-only.json": {"ref23": {'cpu_ratio': 2.5966},
-                                "ref28": {'cpu_ratio': 2.2059},
-                                "ref31": {'cpu_ratio': 2.2742},
-                                "ref38": {'cpu_ratio': 2.3918},
-                                "ref40": {'cpu_ratio': 2.7402},
-                                "ref47": {'cpu_ratio': 2.3121},
-                                "ref53": {'cpu_ratio': 1.4361}},
+    "synthetic-dhw-only.json": {c: {} for c in COST_RUNNER_CLASSES},
 }
 #: Every CI draw on record: one row per job, fixture and run (``clean`` or a
 #: doubled arm) with its rulers and figures, harvested from the ``tests /
@@ -745,6 +745,22 @@ COST_CUTS: tuple[dict, ...] = (
                   "calls, simulate_step 32303 -> 46127, _dhw_build 53 -> 58; the same "
                   "replay at 18a60ea5f6 against 689f33e265 (#3736) reads 1.0062 on the "
                   "box, so no synthetic cut is declared for it"},
+    {"commit": "3dd3697228", "fixture": "synthetic-dhw-only.json", "metric": "cpu_ratio",
+      "from": "2026-11-02T03:43:18Z", "factor": 1.4756,
+      # #3147's merge (R10-DEPS-PIP-BUMP): numpy 2.4.6 -> 2.5.4, scipy
+      # 1.17.1 -> 1.18.1, threadpoolctl 3.6.0 -> 3.7.0, multidict, pyyaml.
+      # All 19 pre-merge synthetic draws sit in 1.4437-1.9586; all 97 draws
+      # between #3147 and #3349 (17bb738485) sit in 2.2558-3.5974. Same-band
+      # geometric-midpoint ratios: ref23 1.5046 (1 vs 17), ref28 1.4199
+      # (1 vs 1), ref31 1.5334 (6 vs 27). Factor is sqrt(1.4199 * 1.5334).
+      # #3147 also sped up reference_solve (ref_ms 52.2-54.6 -> 45.7-48.1 ms
+      # at fixed loop_ref_ms 153-160 ms; install-away cycle_ms flat at
+      # 10.9-11.4 -> 11.0-11.8 s), so ref53 drew zero jobs after it.
+      "evidence": "pip bump raised threadpoolctl 3.6.0 -> 3.7.0 (rescanning "
+                  "loaded libraries per minimize until #3349) and bumped numpy "
+                  "and scipy. Replaying 25c46e76e2..8cdb5dd5b9 under one venv "
+                  "kept cycle_ms at 135.9-137.7 ms, ruling out #3050, #3145 and "
+                  "#3078; 17bb738485 cut it to 125.5 ms"},
 )
 #: The loop thread's creep as declared cuts (R11-HOTFIX-REPLAY-CYCLE-COST),
 #: from 6715d97332, where the flat synthetic ``loop_cpu_ratio`` was recorded,
@@ -1142,39 +1158,57 @@ def superseded_jobs(draws: dict, name: str, created: dict[str, str],
     return out
 
 
+def _shift_explained(cuts: tuple[dict, ...], name: str, key: str,
+                     last: str, at: str, upward: bool) -> bool:
+    """True when ``cuts`` declares a matching-direction cut with evidence in ``(last, at]``."""
+    return any(
+        c["fixture"] == name and c["metric"] == key
+        and last < c["from"] <= at and c.get("evidence")
+        and isinstance(c.get("factor"), (int, float))
+        and math.isfinite(float(c["factor"]))
+        and (c["factor"] > 1.0 if upward else 0.0 < c["factor"] < 1.0)
+        for c in cuts
+    )
+
+
 def level_shift_offenders(draws: dict, created: dict[str, str], name: str,
                           cuts: tuple[dict, ...] | None = None,
                           ) -> tuple[list[str], list[str]]:
-    """A re-record whose unit is the drawn class misses a cut no class has
-    drawn since (R10-RCA-REPLAY-CLASS-RERECORD, state c). Over ``draws`` as
-    recorded (``cost_draws(cuts=())``), each class of ``name`` and each metric
-    keyed by class: order its clean draws by ``created``; a level shift at T is
-    every draw at or after T under the floor (budget / 2, the
-    ``derive_cost_classes`` centring) that the draws before T derive. Every
-    other class must then hold a draw created at or after T, or the shift is
-    explained by a declared cut of ``cuts`` (``from`` after the shifted class's
-    last draw before T and at or before T, with a factor and its evidence), whose
-    projection every class carries. Returns (classes examined, offenders)."""
+    """Flag any runner class showing an unexplained upward or downward shift.
+
+    Over ``draws`` as recorded (``cost_draws(cuts=())``), order each class's
+    clean draws by ``created``. A downward shift at T has every draw at or
+    after T under the floor (cap / 2) derived from the draws before T. An
+    upward shift has every draw at or after T over that cap. Every other class
+    must hold a draw at or after T, or ``cuts`` must explain the shift with a
+    matching-direction cut and evidence in ``(last, T]``. Examines keyed
+    metrics and flat CPU metrics in ``COST_BUDGETS``.
+    """
     cuts = COST_CUTS if cuts is None else cuts
     classes = cost_class_jobs(draws, name)
-    keyed = sorted({k for b in COST_CLASS_BUDGETS.get(name, {}).values() for k in b})
+    metrics = sorted({
+        *(k for b in COST_CLASS_BUDGETS.get(name, {}).values() for k in b),
+        *(k for k in COST_BUDGETS.get(name, {}) if k in ("cpu_ratio", "loop_cpu_ratio")),
+    })
     out: list[str] = []
-    for key in keyed:
+    for key in metrics:
         series = {c: sorted((created[j], a["clean"][key]) for j, _, a in g)
                   for c, g in classes}
         for shifted, seq in series.items():
             for i in range(1, len(seq)):
                 before = [v for _, v in seq[:i]]
-                floor = math.sqrt(COST_DETECTION * min(before) * max(before)) / 2
-                if not all(v < floor for _, v in seq[i:]):
+                cap = math.sqrt(COST_DETECTION * min(before) * max(before))
+                floor = cap / 2
+                down = all(v < floor for _, v in seq[i:])
+                up = all(v > cap for _, v in seq[i:])
+                if not (down or up):
                     continue
                 at, last = seq[i][0], seq[i - 1][0]
-                if any(c["fixture"] == name and c["metric"] == key
-                       and last < c["from"] <= at and c.get("factor")
-                       and c.get("evidence") for c in cuts):
+                if _shift_explained(cuts, name, key, last, at, upward=up):
                     break
+                bound = f"over its cap {cap:.4g}" if up else f"under its floor {floor:.4g}"
                 out += [f"class {c} rests wholly on draws before the shift class "
-                        f"{shifted} shows at {at} ({key} under its floor {floor:.4g})"
+                        f"{shifted} shows at {at} ({key} {bound})"
                         for c, other in series.items()
                         if c != shifted and not any(t >= at for t, _ in other)]
                 break
@@ -1259,7 +1293,8 @@ def draw_offenders(draws: dict, created: dict[str, str] | None = None,
 
 def runner_notice(name: str, ref_ms: float) -> str | None:
     """The loud line for a ruler in no band, graded on the fallback."""
-    if name not in COST_CLASS_BUDGETS or not math.isfinite(ref_ms) \
+    keyed = COST_CLASS_BUDGETS.get(name)
+    if not keyed or not any(keyed.values()) or not math.isfinite(ref_ms) \
             or runner_class(name, ref_ms) is not None:
         return None
     return (f"WARNING runner class unknown: {name} ref_ms {ref_ms:.4g} lies in no band "
@@ -1504,8 +1539,8 @@ def controls() -> list[tuple[str, bool, str]]:
     res.append(("control:cycle_cost:cpu_normaliser", cpu_solve_moved,
                 f"cpu_ratio {clean['cpu_ratio']}: solve x3 moved={cpu_solve_moved}"))
     # Runner classes (R10-REPLAY-COST-BUDGET round 3). The tables are the
-    # rule's over every CI draw on record: a hand-set budget (ref23 back at
-    # round 2's 3.630) or band is named.
+    # rule's over every CI draw on record. A hand-set budget, shifted band,
+    # or metric keyed both ways is named.
     syn = "synthetic-dhw-only.json"
     draws = cost_draws()
     bands, keyed, flat = derive_cost_classes(draws, syn)
@@ -1526,99 +1561,47 @@ def controls() -> list[tuple[str, bool, str]]:
 
     first = next(iter(COST_CLASS_BUDGETS[syn]))
     hand = {syn: {**COST_CLASS_BUDGETS[syn], first: {"cpu_ratio": 3.630}}}
-    both = {syn: {**COST_BUDGETS[syn], "cpu_ratio": 1.0}}
+    both_b = {syn: {**COST_BUDGETS[syn], "cpu_ratio": 1.0}}
     nulls = [table_offenders(COST_RUNNER_CLASSES, hand, COST_BUDGETS),
              table_offenders({**COST_RUNNER_CLASSES,
                               first: (22.64, COST_RUNNER_CLASSES[first][1])},
                              COST_CLASS_BUDGETS, COST_BUDGETS),
-             table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, both)]
-    pair("cycle_cost:class_rule", [o for n in nulls for o in n] if all(nulls) else [],
+             table_offenders(COST_RUNNER_CLASSES, hand, both_b)]
+    pair("cycle_cost:class_rule",
+         [o for n in nulls for o in n]
+         if all(nulls) and any("both flat and by class" in o for o in nulls[2]) else [],
          table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, COST_BUDGETS))
-    # Every CI draw on record, graded as the lane grades it, passes clean in
-    # the class its job's rulers name, and each doubled arm is over that
-    # class's budget. Null: a draw moved across a border is mis-graded and
-    # named -- job 127046649273 (ref47) moved over the ref47/ref53 border,
-    # and the lowest ref53 job, 125051003592, moved down into ref40. Not
-    # into ref47: since R10-HOTFIX-STRESS-MEM-PEAK's draw widened ref47
-    # downward, every ref53 draw grades clean there, so that move names
-    # nothing and could not show a border matters.
-    def moved(job: str, to: float) -> dict:
-        r = draw_rulers(draws)[job][0]
-        return {(j, f): {k: {**c, "ref_ms": c["ref_ms"] * to / r} for k, c in a.items()}
-                for (j, f), a in draws.items() if j == job}
-
-    border = COST_RUNNER_CLASSES["ref53"][0]
-    nulls = (draw_offenders(moved("127046649273", border + 1.0)),
-             draw_offenders(moved("125051003592", COST_RUNNER_CLASSES["ref47"][0] - 1.0)))
+    # Every CI draw on record passes clean and fails each doubled arm on the
+    # live flat tables. Border-crossing and fallback notices run under the
+    # keyed table obtained when #3147 (3dd3697228) is omitted.
     off = draw_offenders(draws)
     per_class: dict[str, int] = {}
     for (j, f), a in draws.items():
         if f == syn and "clean" in a:
             c = runner_class(syn, draw_rulers(draws)[j][0])
             per_class[str(c)] = per_class.get(str(c), 0) + 1
-    res.append(("control:cycle_cost:draws",
-                not off and all(any(j in o for o in n) for j, n in
-                                zip(("127046649273", "125051003592"), nulls)),
-                f"{len({j for j, _ in draws})} jobs, {sum(len(a) for a in draws.values())} "
-                f"runs; {syn} jobs by class {per_class}; offenders {off[:4]}; "
-                f"nulls named {[n[:1] for n in nulls]}"))
-    # A level shift one class shows is either drawn by every other class or
-    # explained by a declared cut every class's projection carries
-    # (R10-RCA-REPLAY-CLASS-RERECORD). Null: the table as recorded, with one
-    # draw planted after every other in the lowest class at half its smallest
-    # reading and no cut declared, names every other class.
-    created = cost_draw_created()
-    examined, shifts = level_shift_offenders(cost_draws(cuts=()), created, syn)
-    low = cost_class_jobs(cost_draws(cuts=()), syn)[0][1][0]
-    plant = {**cost_draws(cuts=()), ("plant", syn): {"clean": {
-        **low[2]["clean"], "cpu_ratio": min(a["clean"]["cpu_ratio"] for _, _, a in
-                                            cost_class_jobs(cost_draws(cuts=()), syn)[0][1]) / 2}}}
-    when = max(created.values()) + "+"
-    planted = [o for o in level_shift_offenders(plant, {**created, "plant": when},
-                                                syn, cuts=())[1] if f"shows at {when}" in o]
-    res.append(("control:cycle_cost:level_shift",
-                not shifts and len(planted) == len(examined) - 1,
-                f"classes examined {examined}; offenders {shifts}; planted shift names "
-                f"{len(planted)} of {len(examined) - 1} other classes: {planted[:1]}"))
-    # Each band is half open: its low edge is in it and its high edge is not.
-    res.append(("control:cycle_cost:band_edges",
-                all(runner_class(syn, lo) == c and runner_class(syn, hi) != c
-                    for c, (lo, hi) in COST_RUNNER_CLASSES.items()),
-                str(COST_RUNNER_CLASSES)))
-    # A job ruler outside every band is graded on the fallback, never refused
-    # for want of a budget, and the lane prints the notice for it. Only a
-    # non-finite ruler has no budget.
+    cuts_no_3147 = tuple(c for c in COST_CUTS if c["commit"] != "3dd3697228")
+    cuts_no_3349 = tuple(c for c in COST_CUTS if c["commit"] != "17bb738485")
+    kdraws = cost_draws(cuts=cuts_no_3147)
+    kbands, kkeyed, kflat = derive_cost_classes(kdraws, syn, cuts=cuts_no_3147)
+
+    def moved(src: dict, job: str, to: float) -> dict:
+        r = draw_rulers(src)[job][0]
+        return {(j, f): {k: {**c, "ref_ms": c["ref_ms"] * to / r} for k, c in a.items()}
+                for (j, f), a in src.items() if j == job}
+
+    border = COST_RUNNER_CLASSES["ref53"][0]
     lo_all = min(lo for lo, _ in COST_RUNNER_CLASSES.values())
     hi_all = max(hi for _, hi in COST_RUNNER_CLASSES.values())
-    by_lo = sorted(COST_CLASS_BUDGETS[syn], key=lambda c: COST_RUNNER_CLASSES[c][0])
-    first_b, last_b = (COST_CLASS_BUDGETS[syn][by_lo[0]]["cpu_ratio"],
-                       COST_CLASS_BUDGETS[syn][by_lo[-1]]["cpu_ratio"])
-    some = next(a for (_, f), a in draws.items() if f == syn)["clean"]
-    lines = job_cost(syn, some, {}, (lo_all / 2, some["loop_ref_ms"]))["lines"]
-    banded = job_cost(syn, some, {}, (some["ref_ms"], some["loop_ref_ms"]))
-    fb = {x: fallback_budget(syn, x) for x in (lo_all / 2, hi_all, hi_all * 2)}
-    res.append(("control:cycle_cost:runner_class_fallback",
-                all(class_budget(syn, x) == (fb[x], []) and runner_notice(syn, x)
-                    for x in fb)
-                and fb[lo_all / 2]["cpu_ratio"] == first_b
-                and fb[hi_all]["cpu_ratio"] == fb[hi_all * 2]["cpu_ratio"] == last_b
-                and first_b != last_b
-                and fb[hi_all]["loop_cpu_ratio"] == COST_BUDGETS[syn]["loop_cpu_ratio"]
-                and class_budget(syn, float("nan"))[0] is None
-                and any(ln.startswith("WARNING runner class unknown") for ln in lines)
-                and not any(ln.startswith("WARNING") for ln in banded["lines"]),
-                f"fallback {fb}; lines {lines}"))
-    # The lane itself (``grade_ran``, what main() runs) on the block's draw,
-    # job 127046649273 (run 41966183843): clean passes in its job's class and
-    # every doubled arm is refused. Moved over the ref53 border it is red, and
-    # moved under every band it prints the fallback notice (a dropped print is
-    # named) and still refuses each doubled arm.
-    def lane(job: str, to: float | None) -> tuple[int, str]:
+    by_lo = sorted(kkeyed, key=lambda c: kbands[c][0])
+    first_b, last_b = kkeyed[by_lo[0]]["cpu_ratio"], kkeyed[by_lo[-1]]["cpu_ratio"]
+
+    def lane(src: dict, job: str, to: float | None) -> tuple[int, str]:
         import contextlib
         import io
         from harness import Results
-        runs = draws[(job, syn)]
-        r = draw_rulers(draws)[job][0]
+        runs = src[(job, syn)]
+        r = draw_rulers(src)[job][0]
         cost = {k: {**c, "ref_ms": c["ref_ms"] * (to / r if to else 1.0),
                     "injected_ratio": 1.0} for k, c in runs.items()}
         ran = [(Path(syn), {"cost": cost["clean"], "cycles": 1, "entities": 1,
@@ -1630,21 +1613,105 @@ def controls() -> list[tuple[str, bool, str]]:
             grade_ran(rep, ran)
         return rep.failures, buf.getvalue()
 
-    held, over, under = (lane("127046649273", None), lane("127046649273", border + 1.0),
-                         lane("127046649273", lo_all / 2))
-    # A borrowed budget that cannot see a 2x cycle is refused by name: a ref53
-    # job (kept span 0.9987-1.0325) moved under every band borrows the first
-    # class's budget, which twice its reading is under.
-    ref53_job = next(j for (j, f), _ in sorted(draws.items()) if f == syn
-                     and runner_class(syn, draw_rulers(draws)[j][0]) == "ref53")
-    loose = lane(ref53_job, lo_all / 2)
-    # The null: job 127046649273 graded through ``job_cost`` on its committed
-    # row (ruler ~50.07, class ref47). As drawn, and scaled by the cProfile
-    # drift ``COST_DRIFT_NULL``, it passes; doubled it is over.
+    flat_notice = runner_notice(syn, lo_all / 2)
     nj = draws[("127046649273", syn)]["clean"]
     nr = draw_rulers(draws)["127046649273"]
     null = [job_cost(syn, {**nj, "cpu_ratio": nj["cpu_ratio"] * x}, {}, nr)["clean"]
             for x in (1.0, COST_DRIFT_NULL, 2.0)]
+    saved_t = (dict(COST_RUNNER_CLASSES), COST_CLASS_BUDGETS.get(syn), COST_BUDGETS.get(syn))
+    COST_RUNNER_CLASSES.clear()
+    COST_RUNNER_CLASSES.update(kbands)
+    COST_CLASS_BUDGETS[syn] = kkeyed
+    COST_BUDGETS[syn] = {k: v for k, v in saved_t[2].items() if k != "cpu_ratio"} | kflat
+    try:
+        nulls_d = (draw_offenders(moved(kdraws, "127046649273", border + 1.0), cuts=cuts_no_3147),
+                   draw_offenders(moved(kdraws, "125051003592", COST_RUNNER_CLASSES["ref47"][0] - 1.0),
+                                  cuts=cuts_no_3147))
+        some = next(a for (_, f), a in kdraws.items() if f == syn)["clean"]
+        lines = job_cost(syn, some, {}, (lo_all / 2, some["loop_ref_ms"]))["lines"]
+        banded = job_cost(syn, some, {}, (some["ref_ms"], some["loop_ref_ms"]))
+        fb = {x: fallback_budget(syn, x) for x in (lo_all / 2, hi_all, hi_all * 2)}
+        fb_ok = (all(class_budget(syn, x) == (fb[x], []) and runner_notice(syn, x)
+                     for x in fb)
+                 and fb[lo_all / 2]["cpu_ratio"] == first_b
+                 and fb[hi_all]["cpu_ratio"] == fb[hi_all * 2]["cpu_ratio"] == last_b
+                 and first_b != last_b
+                 and fb[hi_all]["loop_cpu_ratio"] == COST_BUDGETS[syn]["loop_cpu_ratio"]
+                 and class_budget(syn, float("nan"))[0] is None
+                 and any(ln.startswith("WARNING runner class unknown") for ln in lines)
+                 and not any(ln.startswith("WARNING") for ln in banded["lines"])
+                 and flat_notice is None)
+        held, over, under = (lane(kdraws, "127046649273", None),
+                             lane(kdraws, "127046649273", border + 1.0),
+                             lane(kdraws, "127046649273", lo_all / 2))
+        ref53_job = next(j for (j, f), _ in sorted(kdraws.items()) if f == syn
+                         and runner_class(syn, draw_rulers(kdraws)[j][0]) == "ref53")
+        loose = lane(kdraws, ref53_job, lo_all / 2)
+    finally:
+        COST_RUNNER_CLASSES.clear()
+        COST_RUNNER_CLASSES.update(saved_t[0])
+        COST_CLASS_BUDGETS[syn], COST_BUDGETS[syn] = saved_t[1], saved_t[2]
+    res.append(("control:cycle_cost:draws",
+                not off and all(any(j in o for o in n) for j, n in
+                                zip(("127046649273", "125051003592"), nulls_d)),
+                f"{len({j for j, _ in draws})} jobs, {sum(len(a) for a in draws.values())} "
+                f"runs; {syn} jobs by class {per_class}; offenders {off[:4]}; "
+                f"nulls named {[n[:1] for n in nulls_d]}"))
+    # A level shift one class shows -- downward or upward -- is drawn by every
+    # other class or explained by a matching-direction cut with evidence
+    # (R10-RCA-REPLAY-CLASS-RERECORD). Nulls cover both directions, omitted
+    # #3147/#3349 cuts, wrong-direction factors, NaN, Inf, and non-numeric factors.
+    created = cost_draw_created()
+    raw_draws = cost_draws(cuts=())
+    examined, shifts = level_shift_offenders(raw_draws, created, syn)
+    _, owner_shifts = level_shift_offenders(raw_draws, created, "install-away.json")
+    low_jobs = cost_class_jobs(raw_draws, syn)[0][1]
+    low = low_jobs[0]
+    when = max(created.values()) + "+"
+    plant_down = {**raw_draws, ("plant", syn): {"clean": {
+        **low[2]["clean"], "cpu_ratio": min(a["clean"]["cpu_ratio"] for _, _, a in low_jobs) / 2}}}
+    plant_up = {**raw_draws, ("plant", syn): {"clean": {
+        **low[2]["clean"], "cpu_ratio": max(a["clean"]["cpu_ratio"] for _, _, a in low_jobs) * 3}}}
+    planted = [o for o in level_shift_offenders(plant_down, {**created, "plant": when},
+                                                syn, cuts=())[1] if f"shows at {when}" in o]
+    planted_up = [o for o in level_shift_offenders(plant_up, {**created, "plant": when},
+                                                   syn, cuts=())[1] if f"shows at {when}" in o]
+    miss_3147 = level_shift_offenders(raw_draws, created, syn, cuts=cuts_no_3147)[1]
+    miss_3349 = level_shift_offenders(raw_draws, created, syn, cuts=cuts_no_3349)[1]
+    wrong_3147 = tuple({**c, "factor": 0.5} if c["commit"] == "3dd3697228" else c for c in COST_CUTS)
+    wrong_3349 = tuple({**c, "factor": 1.5} if c["commit"] == "17bb738485" else c for c in COST_CUTS)
+    flip_3147 = level_shift_offenders(raw_draws, created, syn, cuts=wrong_3147)[1]
+    flip_3349 = level_shift_offenders(raw_draws, created, syn, cuts=wrong_3349)[1]
+    bad_factors = (
+        not _shift_explained(({**COST_CUTS[0], "factor": float("nan")},), syn, "cpu_ratio",
+                             "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=False)
+        and not _shift_explained(({**COST_CUTS[0], "factor": float("inf")},), syn, "cpu_ratio",
+                                 "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=True)
+        and not _shift_explained(({**COST_CUTS[0], "factor": "1.5"},), syn, "cpu_ratio",
+                                 "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=True)
+    )
+    res.append(("control:cycle_cost:level_shift",
+                not shifts and not owner_shifts
+                and len(planted) == len(examined) - 1
+                and len(planted_up) == len(examined) - 1
+                and any("ref31" in o and "over its cap" in o for o in miss_3147)
+                and any("ref28" in o and "over its cap" in o for o in miss_3147)
+                and any("ref40" in o and "under its floor" in o for o in miss_3349)
+                and any("ref47" in o and "under its floor" in o for o in miss_3349)
+                and any("ref31" in o for o in flip_3147)
+                and any("ref40" in o for o in flip_3349)
+                and bad_factors,
+                f"classes examined {examined}; offenders {shifts}; owner {owner_shifts}; "
+                f"down {len(planted)}/{len(examined) - 1}; up {len(planted_up)}/{len(examined) - 1}; "
+                f"miss_3147={len(miss_3147)} miss_3349={len(miss_3349)} "
+                f"flip_3147={len(flip_3147)} flip_3349={len(flip_3349)} bad_factors={bad_factors}"))
+    # Each band is half open: its low edge is in it and its high edge is not.
+    res.append(("control:cycle_cost:band_edges",
+                all(runner_class(syn, lo) == c and runner_class(syn, hi) != c
+                    for c, (lo, hi) in COST_RUNNER_CLASSES.items()),
+                str(COST_RUNNER_CLASSES)))
+    res.append(("control:cycle_cost:runner_class_fallback", fb_ok,
+                f"fallback {fb}; lines {lines}; flat_notice={flat_notice!r}"))
     res.append(("control:cycle_cost:lane_prints_notice",
                 held[0] == 0 and "WARNING" not in held[1] and over[0] > 0
                 and under[0] == 0 and "WARNING runner class unknown" in under[1]
