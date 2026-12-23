@@ -2136,6 +2136,12 @@ function confirmGapMerge(sha, pr, get = ghGet, slug = repoSlug()) {
   return Boolean(res.ok && res.data && res.data.merge_commit_sha === sha)
 }
 
+// Stamp commits (tools/release/stamp.py STAMP_SUBJECT_RE) are direct commits,
+// never PR merges, even when the release-note summary ends with `(#N)` (e.g.
+// 62a4f29c3d, v10.4.10). Skip them when `/commits/<sha>/pulls` returns `[]`
+// instead of passing them to subject-gap confirmation and aborting the window.
+const STAMP_SUBJECT_RE = /^v\d+\.\d+\.\d+: stamp\b/
+
 // `get` and `slug` are parameters, as `confirmGapMerge`'s are, so the acceptance
 // drives the enumeration (and its refusal) offline.
 function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
@@ -2146,6 +2152,7 @@ function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
     const res = get(`/repos/${slug}/commits/${sha}/pulls`)
     if (!res.ok) return { ok: false, why: res.why }
     const rows = Array.isArray(res.data) ? res.data : []
+    if (!rows.length && STAMP_SUBJECT_RE.test(String(subject))) continue
     const resolved = resolvePrFromCommit(subject, rows)
     if (!resolved) continue
     if (resolved.source === 'subject-gap' && !confirmGapMerge(sha, resolved.pr, get, slug)) {
@@ -5371,6 +5378,17 @@ function assertAcceptance(derived) {
   if (!gapEnumOk.ok || gapEnumOk.map.get(gapSha) !== '900' || gapEnumOk.gapShas.join() !== gapSha) gapFail.push('an enumeration gap whose pull request merge_commit_sha equals the sha was not recovered and listed in gapShas')
   const gapEnumBad = fetchPullsBySha(gapEnumCommits, gapEnumGet([], 'b'.repeat(40)), 'o/r')
   if (gapEnumBad.ok !== false || !/could not be read/.test(String(gapEnumBad.why))) gapFail.push('an enumeration gap whose pull request merged at a different commit was trusted, or its refusal does not name both causes')
+  // A stamp commit whose subject happens to end in `(#N)` (62a4f29c3d, v10.4.10)
+  // is not a pull request merge; when /commits/<sha>/pulls answers [], skip it
+  // instead of refusing the whole window (R11-FRICTION-RED-AT-REVIEW section 0).
+  pins += 3
+  const stampCommit = [{ sha: gapSha, subject: 'v10.4.10: stamp buffer-room ambient fallback (#4154), DHW guess seed (#4293), cold-rank cleanup (#4289), CI flake hardening (#4291)' }]
+  const gapEnumStamp = fetchPullsBySha(stampCommit, gapEnumGet([], 'b'.repeat(40)), 'o/r')
+  if (!gapEnumStamp.ok || gapEnumStamp.map.size !== 0 || gapEnumStamp.gapShas.length !== 0) gapFail.push('a stamp commit ending in (#N) whose API answer is [] refused the window or recovered a PR number')
+  const gapEnumStampApi = fetchPullsBySha(stampCommit, gapEnumGet([{ number: 4291 }], 'b'.repeat(40)), 'o/r')
+  if (!gapEnumStampApi.ok || gapEnumStampApi.map.get(gapSha) !== '4291' || gapEnumStampApi.gapShas.length !== 0) gapFail.push('a stamp-shaped subject with a real API row did not trust the API row')
+  const gapEnumSquashBad = fetchPullsBySha([{ sha: gapSha, subject: 'fix: a squash (#900)' }], gapEnumGet([], 'b'.repeat(40)), 'o/r')
+  if (gapEnumSquashBad.ok !== false || !/could not be read/.test(String(gapEnumSquashBad.why))) gapFail.push('a non-stamp squash-shaped subject whose pull request merged at a different commit was trusted')
   if (gapFail.length) {
     console.log(`\nFIXTURE VACUOUS: resolvePrFromCommit ${JSON.stringify(gapFail)}. Measured D13-s1-01: 52 of 253 window merges answered [] and were dropped rather than recovered.`)
     return 1
