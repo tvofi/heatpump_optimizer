@@ -1,0 +1,33 @@
+main c9e0387c0739, then #4852 ba97b02c, #4851 fbebb2f2, #4842 0cef5d1f, #4853 27de281a, merged in that order without a conflict
+tree                                   sites  unpinned  added over main
+main                                   10783  632       -
+main + #4842 alone                     10795  588       24
+main + #4853 alone                     10782  582       24 (the same 24)
+main + #4852 + #4851                   10793  632       0
+main + #4852 + #4851 + #4842           10795  564       0
+main + #4852 + #4851 + #4842 + #4853   10782  558       0
+the 24:
+InstallCapability.can_duty_cycle RETURN_DEL c23f44de | return self.frequency or "frequency" in self.writes or "switch" not in self.writ
+InstallCapability.fully_metered RETURN_DEL 81a90f7c | return self.measured_power and self.frequency and self.can_duty_cycle()
+InstallCapability.metered_heat_basis BOOLOP 4b9cd70f | return self.measured_heat and not self.heat_estimated
+InstallCapability.metered_heat_basis RETURN_DEL 4b9cd70f | return self.measured_heat and not self.heat_estimated
+PredictiveInsightSensor.native_value RETURN_DEL d7923b87 | return None
+_advisor_candidates RETURN_DEL 4748b8ef | return [key for key in raw if admitted.get(key, True)]
+_async_earn_heat_basis BOOLOP 8ca40dde | if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._confi
+_async_earn_heat_basis GUARD_OFF 8ca40dde | if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._confi
+_hot_water_finish RETURN_DEL 0ff10d02 | return cleaned
+_install_estimates BOOLOP 07dc9b6f | return no_counter and (heat_est_raw or power_est), heat_est
+_install_estimates GUARD_OFF 810fd844 | if cop_entity:
+_install_estimates RETURN_DEL 07dc9b6f | return no_counter and (heat_est_raw or power_est), heat_est
+dhw_windows_save_updates BOOLOP f841afee | if not spec or (not explicit and spec == current.get(const.CONF_DHW_WINDOWS)):
+dhw_windows_save_updates GUARD_OFF 1c4127c6 | if dhw_enabled_from_config(merged):
+dhw_windows_save_updates GUARD_OFF f841afee | if not spec or (not explicit and spec == current.get(const.CONF_DHW_WINDOWS)):
+dhw_windows_save_updates RETURN_DEL 50e90142 | return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v 
+duty_cycle_realizable RETURN_DEL 63e6dbbd | return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_c
+heat_loss_basis BOOLOP 46f2a373 | return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else 1 if ca
+heat_loss_basis RETURN_DEL 46f2a373 | return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else 1 if ca
+learner_unmetered BOOLOP 071b55b0 | switch_alone = cap.writes == {"switch"} and not cap.on_off
+learner_unmetered GUARD_OFF 3f49d9b7 | if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle(
+learner_unmetered RETURN_DEL 6522d76a | return UNMETERED_POWER_FREEZE
+levels_clamped RETURN_DEL cef46f6e | return not duty_cycle_realizable(config)
+probe_install BOOLOP 92cdecb3 | freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_
