@@ -39,9 +39,9 @@ Harness M8-C calls `step` with no `house`, so its reading at head is `_max_pump_
 
 ## Census dispositions (r2)
 
-`M8-C_physics_money_agreement.py --list`: `sysid.py` sizing and bookings, routed above. `accuracy.py` `heat_ask_kw`: a kW times the learned scale, no COP. `coordinator.py` capacity learner: observed COP times measured draw, a measurement. `dhw_planner.py` baseline: already the inverse. `flow_lift.py`: an energy-weighted mean COP. `flow_meter.py`: the learner's observation from the commanded draw, a ratio over the measured one, unchanged. `optimizer.py` wood reserve: nominal COP by design, no draw. `sysid.py` `cop_scale`: a fitted factor on heat already booked. `topology.py`: a difference of reciprocal COPs with no draw.
+`M8-C_physics_money_agreement.py --list` (1d6300f827): `sysid.py` sizing and bookings, routed above. `accuracy.py` `heat_ask_kw`: a kW times the learned scale, no COP. `coordinator.py` capacity learner: observed COP times measured draw, a measurement. `dhw_planner.py` baseline: already the inverse. `flow_lift.py`: an energy-weighted mean COP. `flow_meter.py`: the learner's observation from the commanded draw, a ratio over the measured one, unchanged. `optimizer.py` wood reserve: nominal COP by design, no draw. `sysid.py` `cop_scale`: a fitted factor on heat already booked. `topology.py`: a difference of reciprocal COPs with no draw.
 
-`grep -nE "power_for_heat|added_power|dhw_power_kw|refill_power" custom_components/heatpump_optimizer/*.py` enumerates the inverses; a check in `tests/features_model.py` reads the tree and refuses a production call of one without its floor.
+`grep -nE "power_for_heat|dhw_added_power_kw|dhw_power_kw|refill_power_kwh" custom_components/heatpump_optimizer/*.py` enumerates the inverses; a check in `tests/features_model.py` reads the tree and refuses a production call of one without its floor.
 
 ## Sweep for 4769 (r7)
 
@@ -68,3 +68,46 @@ Null control: goldens byte-identical, confirmed by running them, including the f
 ## Files (decision b) and order
 
 Beyond the roster: `valve_store.py` (the bounds, 4648 to 4650, 4693); `heat_price.py` (`derated_cops`, `_heat_cops`); `optimizer.py` (`_capped_value`, `_with_buffer_exo` and its callers, the inverses' callers, two clamped losses); `dhw_planner.py` (`dhw_heat_kw` and inverse calls, `_dhw_planner_draws`); `dhw_charges.py` (`_rise`, `_to_ceiling`); `entity.py`, `button.py` (4549); `strings.json` and six translations (one key). `sysid.py` and `optimizer.py` hunks are re-derived on main (dr1-4). R12-SEAM-solver-objective shares `_deferred_energy_cost`: the later re-reads the earlier (dr1-5). R12-NZONE-PHYSICS follows and takes `direct_excess_kw` per zone.
+
+## Delta: a start above the ceiling
+
+Read at a585cd63b7, main d5d04e266d; the prototypes are at d094abe580. The laws above are unchanged; two citations in them were made resolvable, the pattern matching the same lines. The finding is the owner section of the fixer's body on `handoff-body/r12-fix-4859`; `proto/run_all.sh` reproduces its counts exactly.
+
+**Shape.** The start is not trimmed. Its descent and polish run on the batch with the ceiling lifted, where too much heat still costs comfort; the law decides what stands. Scores and the shipped plan keep the law. Where the law's value at the run's end is the lifted one to the bit, the plan holds no refused heat and stands. Else that start runs again under the law with an empty memo, and so does every later start of the `_multi_start_minimize` call. The two-zone continuation does the same on its own. The lifted value is the run memo's at that point, not the result's `fun`: after a failed line search that is another point's, and reading it sent 7 sweep scenarios that refuse nothing back to the law.
+
+**Interfaces.** `direct_limits`, `simulate_trajectory_batch` and the batch objective take a flag, held by default; lifted is a ceiling at infinity. No option, no payload key. `valve_store.py` still owns the bound, `optimizer.py` when a descent lifts it. `proto/spike.patch` is the whole change.
+
+**Alternatives.** Steps are multiples of main's on the six scenarios. "Binds" is six winter plants at a 28, 32 or 36 C heating flow, against a585cd63b7: total steps, worst objective change.
+
+| variant | six scenarios | plan gap to main, kW | controls, steps | binds |
+|---|---|---|---|---|
+| leave it | 1.86 to 2.06 | 0.0011 | 0 | 1.00, 0 |
+| trim onto the ceiling | 1.01 to 2.02 | 0.0004 | +480 | 1.03, +0.49 |
+| trim to 1 K under | 0.95 to 1.01 | 0.0003 | +480 | 1.06, +0.41 |
+| trim to 5 K under | 0.96 to 1.08 | 0.0003 | +480 | 0.97, +0.31 |
+| drop the start | 0.26 to 0.89 | 0.0020 | +480 | 0.41, +0.30 |
+| half slope, law never priced | 1.00 to 1.18 | 0.0005 | 0 | 0.85, +15.6 |
+| lifted, law never priced | 1.00 | 0 | 0 | 0.61, +617.6 |
+| lifted, law from the run's end | 1.00 | 0 | 0 | 1.08, +1.42 |
+| **lifted, else the law from the start** | **1.00** | **0** | **0** | **1.06, 0** |
+
+A start on the ceiling is still on the flat stretch. Every trim, and the drop, ships a worse plan on some plant that binds.
+
+**Recommended: the last row.** Steps, evaluations, objective and plan are main's to the bit on the six and the controls:
+
+| scenario | a585cd63b7 | recommended | objective |
+|---|---|---|---|
+| `light_new/shoulder` | 2482470, 558 | 1337190, 314 | 1131.655903 |
+| `summer/1z/dhw` | 434104, 110 | 210616, 62 | 6437.293437 |
+| `summer/2z/dhw` | 154936, 58 | 80440, 42 | 10599.640819 |
+| `summer/2z/dhw/pin-off` | 153400, 58 | 79672, 42 | 10599.640819 |
+| `summer_negative/1z/dhw` | 434634, 110 | 211146, 62 | 6436.521615 |
+| `summer_negative/2z/dhw` | 164778, 60 | 80970, 42 | 10598.868997 |
+| control `winter/1z/dhw` | 269714, 74 | 269714, 74 | 69.479645 |
+| control `winter/1z/space` | 224448, 66 | 224448, 66 | 60.104278 |
+
+**Cost** (`proto/sweep.sh`, 54 stress scenarios). 53 ship main's plan at main's evaluations, with main's steps or fewer, but for one 96-step walk more on four. In `light_new/winter` the ceiling binds: a585cd63b7's plan ships at 5653394 steps, 1.55 times main's and 1.17 times a585cd63b7's, for the first descent thrown away; the work factor is 1.80. The single plants that bind pay up to 1.18. `winter_mild/2z/space` and `winter_mild/1z/space` return to main's plans, whose objectives are 0.2004 and 0.0050 above the ones a585cd63b7's path met.
+
+**Evidence for the fixer.** (1) Failing test in `tests/features_model.py`: an unvalved summer solve with a start over the ceiling takes the evaluations it takes with the law lifted throughout. (2) A winter plant at 28 C flow, one and two zones, ships the plan of the same solve given no lifted batch. (3) Null: a valved plant moves no evaluation. (4) Mutants: never return to the law reds 2; read `fun` reds a count on `shoulder/tariff`; keep the memo across the switch reds 2 on two zones, as a prototype did. (5) `tests/stress.py`: result pending in this draft.
+
+**Budgets, no raise.** Alone the change breaches four rows. The spike pays by moving the finite-difference kernel, which reads no solver state, to its own module, and the continuation out of its method: `class_excess_loc` and `module_excess_loc` fall, no row rises, `Architecture score: dS +0.0000 NULL`. The new module needs a closure entry; `tests/guard_pins.py` an import; one stub in `tests/features_model.py` the flag. Hot files: `optimizer.py`, `thermal_model.py`, `valve_store.py`. No carry.
