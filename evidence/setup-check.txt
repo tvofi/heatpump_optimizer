@@ -1,0 +1,2 @@
+cloud-setup check: OK python3 is /opt/hpo/venv-ci/bin/python3; OPENBLAS_CORETYPE is pinned to Haswell, one of the kernel classes CI's runners load: read a check of a solve under each with cloud-setup.sh --kernels <command>
+rc=0
