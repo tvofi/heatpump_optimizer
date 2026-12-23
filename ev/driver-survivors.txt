@@ -1,0 +1,2 @@
+SURVIVED custom_components/heatpump_optimizer/coordinator.py:7020 LINE_REVERT  ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+SURVIVED custom_components/heatpump_optimizer/issued_forecasts.py:378 CONST_SWAP  eps: float = 1e-10,

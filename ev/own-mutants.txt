@@ -1,0 +1,11 @@
+KILLED raw solar after damping
+KILLED priced>4
+KILLED fabricated flag inverted
+KILLED restart keeps rows
+KILLED final guard
+SURVIVED drops newest rows
+KILLED raw precip after liquid fraction
+KILLED priced>2
+KILLED prior mask off
+KILLED not persisted
+KILLED unload keeps listener

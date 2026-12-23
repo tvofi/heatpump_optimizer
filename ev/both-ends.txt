@@ -1,0 +1,35 @@
+[base]
+install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7	C_real=3.0984 (energy store since 2026-01-14)	metered=3.4083	C_model=3.2300 (promises 2026-01-15)	model_gap=0.1316	band=undecided (thresholds.band_model_gap is null)	C_same=NO-READ: no code identifies the measured house from a window
+MEAN model_gap=0.1316 2se=nan over 1 install-days; regret NO-READ per install-day
+RESULT read=regret-installs universe=1 examined=1 value=NO-READ
+  FAIL: schema -- schema='hpo-debug/3'
+RESULT planted_leak_caused_violations=2 unit=count
+RESULT accuracy_samples_loaded=47 unit=count
+RESULT store_window_samples=47 unit=count
+RESULT rows_distinct_samples=47 unit=count
+RESULT shared_samples=47 unit=count
+RESULT store_window_bias=-0.184 unit=celsius
+RESULT rows_window_bias=-0.184 unit=celsius
+RESULT live_deque_bias=-0.184 unit=celsius
+RESULT accuracy_bias_delta=0.0 unit=celsius
+RESULT stages_ok=10/11 unit=count
+RESULT unfinished=7 unit=count
+RESULT smoke_verdict=fail unit=verdict
+[head]
+install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7	C_real=3.0984 (energy store since 2026-01-14)	metered=3.4083	C_model=3.2300 (promises 2026-01-15)	model_gap=0.1316	band=undecided (thresholds.band_model_gap is null)	issued_forecasts=decisions=48,published=3958,weather=4608,stale=0,fabricated=0,price_spread=1.0756	C_same=NO-READ: no code identifies the measured house from a window
+MEAN model_gap=0.1316 2se=nan over 1 install-days; regret NO-READ per install-day
+RESULT read=regret-installs universe=1 examined=1 value=NO-READ
+RESULT store_window_bias=-0.184 unit=celsius
+RESULT rows_window_bias=-0.184 unit=celsius
+RESULT live_deque_bias=-0.184 unit=celsius
+RESULT accuracy_bias_delta=0.0 unit=celsius
+RESULT trace_minutes=1440 unit=count
+RESULT trace_missing_minutes=0 unit=count
+RESULT trace_columns=7 unit=count
+RESULT trace_redacted_cells=0 unit=count
+RESULT issued_forecasts_rows=48 unit=count
+RESULT issued_forecasts_published_steps=3958 unit=count
+RESULT issued_forecasts_redacted_cells=0 unit=count
+RESULT stages_ok=20/20 unit=count
+RESULT unfinished=2 unit=count
+RESULT smoke_verdict=pass unit=verdict
