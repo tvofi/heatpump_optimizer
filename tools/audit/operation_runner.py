@@ -684,10 +684,8 @@ class Flow:
                 self._done[fn] = (walk.skip, walk.returns.pop() if len(walk.returns) == 1 else None)
         return self._done[fn]
 
-    def result(self, fn: Fn | None) -> bool | None:
+    def result(self, fn: Fn) -> bool | None:
         """The truth of what a call to ``fn`` returns, or None."""
-        if fn is None:
-            return None
         return self.stale if fn[1] == STALE_PREDICATE else self._run(fn)[1]
 
 
@@ -1607,6 +1605,7 @@ _FLOWS = (
     "x = g(s)\nfrom q import x\nif not x: ran()",
     "x = g(s)\ndef x(): pass\nif not x: ran()",
     "x = g(s)\ndef inner():\n  nonlocal x\n  x = 0\ninner()\nif not x: ran()",
+    "def inner():\n  nonlocal x\n  x = 0\nx = g(s)\ninner()\nif not x: ran()",
     "try:\n  if g(s): return\n  cut()\nexcept E: return\ncut()",
     "try:\n  if g(s): return\n  cut()\nexcept E: pass\nran()",
     "try:\n  if g(s): raise E\n  cut()\nexcept E: ran()\nran()",
@@ -1858,6 +1857,8 @@ def self_test() -> tuple[int, list[str]]:
             gaps(_FLIP, ("coordinator.py", _GUARD + _WRITE, _WRITE + _GUARD + "        namesake.write_demo()\n"),
                  ("coordinator.py", "import off_restore, actuator", "import off_restore, actuator, namesake"), files={"namesake.py": namesake}), set())
         writes_demo = "    async def go(self):\n        await self._apply_action()\n" + _WRITE
+        two_up = "    async def between(self):\n        await self._apply_action()\n    async def go(self):\n        await self.between()\n" + _WRITE
+        arm("null: a writer the caller's caller also reaches still runs", gaps(_FLIP, ("coordinator.py", _WRITE, _WRITE + two_up)), set())
         arm("null: a writer the guard's own caller also reaches still runs", gaps(_FLIP, ("coordinator.py", _WRITE, _WRITE + writes_demo)), set())
         arm("planted: a guarded function only itself calls", gaps(_FLIP, ("coordinator.py", _CYCLE_CALL, _CYCLE_CALL + "        await self._apply_action()\n")), stale)
         arm("null: a writer an unguarded call also reaches still runs", gaps(_FLIP, ("coordinator.py", _GUARD, _WRITE + _GUARD)), set())
