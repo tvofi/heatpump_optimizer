@@ -274,7 +274,59 @@ async def own_reload():
     print("DETAIL armed", sorted(held.armed))
 
 
+async def steady():
+    """D1-s3-76: a timeout and a failure in the reference days; the null arm answers."""
+    hass, entry, inst = await loaded()
+    coord = entry.runtime_data
+    real, escaped = cm._await_off_loop, 0
+    for err in (cm.ProcessWorkerTimeout("late"), RuntimeError("broken")):
+        async def bad(h, fn, *a):
+            if fn.__name__ == "reference_days":
+                raise err
+            return await real(h, fn, *a)
+        cm._await_off_loop = bad
+        try:
+            out = await coord.async_simulate({"max_power_kw": 3.0}, limited=False, steady=True)
+            print("DETAIL", {k: out[k] for k in ("error",) if k in out})
+        except Exception as exc:  # noqa: BLE001
+            escaped += 1
+            print("DETAIL escaped", type(exc).__name__)
+    cm._await_off_loop = real
+    out = await coord.async_simulate({"max_power_kw": 3.0}, limited=False, steady=True)
+    print(f"RESULT s3_76_escaped={escaped} of 2")
+    print(f"RESULT s3_76_null_failed={int('simulated_cost' not in out)}  # {out.get('error')}")
+
+
+async def failed():
+    """A setup that fails after the cut-off's off call is out, then its retry: the write lands, arming works again."""
+    from homeassistant.exceptions import ConfigEntryNotReady
+    hass = rl.RealLoopHass()
+    rl.seed_states(hass)
+    entry = rl.RealEntry(data=dict(rl.DATA), options={})
+    real = hass.config_entries.async_forward_entry_setups
+
+    async def boom(_entry, _platforms):
+        services(hass, "executor", 0.4)
+        hass.async_create_task(pump_arbiter.switch_supply(hass, entry, entry.runtime_data.effective_config, "switch.hp", False, "probe"))
+        await asyncio.sleep(0.05)
+        raise ConfigEntryNotReady("probe")
+    hass.config_entries.async_forward_entry_setups = boom
+    try:
+        await rl.setup_instance(hass, entry, 1)
+    except ConfigEntryNotReady:
+        pass
+    old = [r for r in rl.TASKS if r["task"] is not None and not r["bg"]]
+    hass.config_entries.async_forward_entry_setups = real
+    t = time.monotonic()
+    await rl.setup_instance(hass, entry, 2)
+    held = off_restore._RECORDS[entry]
+    print("DETAIL", LANDED, f"retry_s={time.monotonic() - t:.2f} armed={sorted(held.armed)} tasks_at_failure={len(old)}")
+    print(f"RESULT failed_retry_cannot_arm={int(not await off_restore.async_arm(hass, entry, entry.runtime_data.effective_config, pump_arbiter.SUPPLY))}")
+    print(f"RESULT failed_supply_not_armed={int(pump_arbiter.SUPPLY not in held.armed)}")
+
+
 ARMS = {
+    "steady": steady, "failed": failed,
     "null": null, "own_reload": own_reload,
     "save_held": lambda: cut("loop", 0.05, settle=0),
     "sync_switch": lambda: cut("executor", 0.5),

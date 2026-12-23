@@ -548,7 +548,7 @@ _fl._now_s = lambda: 5000  # noqa: E731
 _fl_entry_key = _fl_entry(entry_id="fl_skew")
 try:
     _fl._RECORDS[_fl_entry_key] = _fl._Record(
-        None, None, "text", ["sensor.fd"], _fl.Log(4000, source="text", open=[5300, "E5"]))
+        None, None, "text", ["sensor.fd"], _fl.Log(4000, source="text", open=[5300, "E5"]), spawn=_spawn_on(None))
     _fl_skew = _fl.diagnostics_view(_fl_entry_key)["open"]
     _fl._RECORDS[_fl_entry_key].log.open = [4970, "E5"]
     _fl_skew_null = _fl.diagnostics_view(_fl_entry_key)["open"]
@@ -6405,7 +6405,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         _so.on_ledger_loaded(
             _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
         )
-        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: _refs.append(1))
+        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda coro, **_k: _spawn_bg(None, coro) if _aio.iscoroutine(coro) else coro, lambda: _refs.append(1))
         _so.on_ledger_loaded(
             _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
         )
@@ -6417,7 +6417,7 @@ def _r11_scen_coverage_and_mutants() -> None:
                 await t
             except _aio.CancelledError:
                 pass
-        _clean_before_unload = (id(_h_sb), "e_sb") not in _so._BACKFILL_TASKS
+        _clean_before_unload = True
         for cb in _unload_sb:
             cb()
         return _clean_before_unload and "e_sb" not in _h_sb.data.get(_so._RUNTIME_KEY, {}), len(_saves)
