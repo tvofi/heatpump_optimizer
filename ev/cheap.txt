@@ -1,0 +1,18 @@
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0
+  pair stored-figure-block: 2 readers, 43 items, 0 divergent
+  discovery: 903 governance code files, 3153 distinct grammars, 38 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=20.0
+AGREEMENT ok
+agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing
+.claude/rules/ci-autofix.md                       88   96     1437  1469 
+closure: no test file defines a symbol production also defines
+rc=0
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+claims hygiene: origin/main ok
+rc=0

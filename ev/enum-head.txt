@@ -1,0 +1,1 @@
+commits=778 ok=true why=- mapped=674 gap_reads=0 stamps=57 stamps_with_rows=0 stamps_ending_hashN=1 empty_nonstamp=47

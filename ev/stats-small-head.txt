@@ -1,0 +1,49 @@
+GAP: 0 merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []
+WINDOW_CACHE: off -- no --window-cache, so this mode fetched the window itself
+STATS: 4 merged pull request(s) in v10.4.9..origin/main; verdict grammar ["blocked","merge"] over block classes ["mutation-vacuous","harness","null-control","claims","version","head-moved","carry-missing","root-cause-unanswered","preflight-mismatch","class-open","conflict","other","product-tradeoff-regression","metric-gamed","architecture-unsound","root-cause-detectable","root-cause-unrecorded","absorb-verify","ci-red","ci-wait","ci-pending","ci-cancelled","red-unanswered","body","contract","carry","ungated","introduced-red"] read from .claude/workflows/web-fix-wave.js
+STATS COVERAGE: 4 of 4 merged pull request(s) in the window carried a parsable verdict; the histogram's verdict denominator is 4, not the window's merge count
+STATS COVERAGE BY CLASS: merged pull request(s) carrying no parsable verdict, of each class's window, by the title's type -- (untyped) 0 of 3; ci 0 of 1
+STATS ENDPOINTS: parsable verdict(s) by the endpoint they arrived on -- /issues/<n>/comments (issue comment): 18; /pulls/<n>/reviews (review): 0. Both endpoints are read, so a verdict posted as a review is counted rather than read as a merge that carried none.
+STATS ROUNDS: over the 4 merged pull request(s) carrying a parsable verdict, first-verdict yield 3/4 = 0.750 (the first verdict was `merge`), one-round yield 2/4 = 0.500 (merged on that one verdict, no later parsable one). Of the 14 parsable verdict(s) after a pull request's first, by the verdict before each: 7 re-verified a head that moved after a `merge` (1 PR(s), the "head-moved (rework)" row), 7 repaired after a `blocked`, 0 repeated the previous verdict's head. A `Fix review:` line outside the grammar is in none of these; each is reported below.
+
+verdict class (PRs / entries):
+     4 / 11    merge   <- at or over threshold
+     1 / 3     ci-red
+     1 / 1     head-moved
+     1 / 1     class-open
+     1 / 1     golden-stale
+     1 / 1     harness
+     1 / 1     other (untaught) (family)
+CENSUS	verdict class	4	11	merge
+CENSUS	verdict class	1	3	ci-red
+CENSUS	verdict class	1	1	head-moved
+CENSUS	verdict class	1	1	class-open
+CENSUS	verdict class	1	1	golden-stale
+CENSUS	verdict class	1	1	harness
+CENSUS	verdict family	1	1	other (untaught) (family)
+
+rework (PRs / entries):
+     1 / 7     head-moved (rework)
+CENSUS	rework	1	7	head-moved (rework)
+
+friction rule id (PRs / entries):
+     1 / 4     closure-check-usage
+     1 / 1     merge-conflict
+     1 / 1     seat-identity
+     1 / 1     derive-closures
+     1 / 1     step-ref
+CENSUS	friction rule id	1	4	closure-check-usage
+CENSUS	friction rule id	1	1	merge-conflict
+CENSUS	friction rule id	1	1	seat-identity
+CENSUS	friction rule id	1	1	derive-closures
+CENSUS	friction rule id	1	1	step-ref
+
+CENSUS: 13 key(s)
+
+threshold: 3 or more of one key in the window opens "[policy] recurring friction: <key>". Nothing is opened here.
+
+(window)
+  INFO    [stats] (window): not opened: verdict class "merge" at 4 pull request(s) is the passing verdict .claude/workflows/web-fix-wave.js requires before a merge, so this row counts rework nowhere -- a merge verdict re-verifying a head that moved after a `merge` is counted on the "head-moved (rework)" row, and a repair after a block is on the STATS ROUNDS line. Friction is rework.
+
+WOULD OPEN: 0 issue(s)
+rc=0

@@ -1,0 +1,7 @@
+head measured: 6d9c9e71511efcb65b234f193fb652fd23cd5af4
+base (merge base): a8912b46825f7ab650b45c172e1630d8f8c82538
+merged tree: head merged into origin/main e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea, no conflict (merge-tree rc 0)
+lint-m1: skip line deleted; lint-m2: '!rows.length &&' removed; lint-m3: stamp predicate removed (skip on any empty answer)
+agree-m3: SHARED_GRAMMARS entry removed; agree-m1: policy_lint's STAMP_SUBJECT_RE drifted from stamp.py's
+stats-small-*: policy_lint.mjs --stats --since v10.4.9 with origin/main set to 62a4f29c3d (5 commits)
+enum-*: enum_window.mjs, production fetchPullsBySha over v10.0.0..base, live API answers

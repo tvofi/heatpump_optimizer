@@ -1,0 +1,12 @@
+  skip     merge-enumeration     the commit-to-PR map could not be fetched (merge commit 62a4f29 names #4291 in its subject, but that pull request's merge commit differs from it, or /pulls/4291 could not be read (HTTP error or rate limit)); the window's merged pull requests are UNCHECKED this run, not confirmed empty -- the subject fallback's zero over merge-commit subjects means "no data", not "no merges"
+GAP: 0 merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []
+WINDOW_CACHE: off -- no --window-cache, so this mode fetched the window itself
+STATS: 1 merged pull request(s) in v10.4.9..origin/main; verdict grammar ["blocked","merge"] over block classes ["mutation-vacuous","harness","null-control","claims","version","head-moved","carry-missing","root-cause-unanswered","preflight-mismatch","class-open","conflict","other","product-tradeoff-regression","metric-gamed","architecture-unsound","root-cause-detectable","root-cause-unrecorded","absorb-verify","ci-red","ci-wait","ci-pending","ci-cancelled","red-unanswered","body","contract","carry","ungated","introduced-red"] read from .claude/workflows/web-fix-wave.js
+
+threshold: 3 or more of one key in the window opens "[policy] recurring friction: <key>". Nothing is opened here.
+
+(github api)
+  INFO    [stats] (github api): could not fetch pull-request bodies and comments: merge commit 62a4f29 names #4291 in its subject, but that pull request's merge commit differs from it, or /pulls/4291 could not be read (HTTP error or rate limit). Printing no histogram rather than a histogram of zeroes -- a zero meaning "no data" and a zero meaning "no friction" are opposite claims, and only one of them is a reason to relax.
+
+WOULD OPEN: 0 issue(s)
+rc=0

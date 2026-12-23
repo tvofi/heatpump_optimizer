@@ -1,0 +1,8 @@
+fatal: Not a valid object name audit-round2-evidence
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE VACUOUS: resolvePrFromCommit ["an enumeration gap whose pull request merge_commit_sha equals the sha was not recovered and listed in gapShas","an enumeration gap whose pull request merged at a different commit was trusted, or its refusal does not name both causes","a non-stamp squash-shaped subject whose pull request merged at a different commit was trusted"]. Measured D13-s1-01: 52 of 253 window merges answered [] and were dropped rather than recovered.
+rc=1
