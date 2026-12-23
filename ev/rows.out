@@ -1,0 +1,18 @@
+{'enumerator': "git log --all --grep='^Merge remote-tracking branch 'origin/main' into ' --since=2026-12-23T00:00:00Z --until=2026-12-23T12:00:00Z", 'examined': 59, 'not_reached': [], 'reddened_merge_count': 3, 'reddened_non_main_count': 3, 'universe': 59}
+[('bf91b888b', ['gate']), ('486518d0f', ['gate', 'tests / mutation']), ('dd75ca236', ['gate', 'tests / mutation'])]
+Counter({'cancelled': 337, 'skipped': 284, 'success': 83, 'failure': 5, 'neutral': 3})
+empty merge 28 empty parent 46 reddened with empty parent 3
+{'enumerator': 'pulls?state=all&sort=updated&direction=desc filtered merged_at in [2026-12-23T00:00:00Z, 2026-12-23T12:00:00Z]', 'examined': 8, 'not_reached': [], 'unchanged_rebuy_total': 0, 'universe': 8}
+Counter({'ok': 12}) Counter({'ok': 8})
+4811 0 [('comment', 'blocked', '22180909', '756d4060', False), ('comment', 'merge', '0bcedc39', '95e075fe', True)]
+4834 0 [('comment', 'blocked', 'ddc487de', 'fec9a10c', False), ('comment', 'blocked', '42d95295', '2ae3f0d1', False), ('comment', 'merge', '03121cd4', 'af906a4c', True)]
+4835 0 [('comment', 'merge', 'ed892048', '505d449e', True)]
+4838 0 [('comment', 'merge', 'c500c49c', '16b1ad8e', True)]
+4839 0 [('comment', 'blocked', 'f446f342', 'f83796dc', False), ('comment', 'merge', '6ca319ba', '33c52b99', True)]
+4844 0 [('comment', 'merge', '73717829', '58c93cf6', True)]
+4847 0 [('comment', 'merge', 'a91a9fd0', '94b818aa', True)]
+4860 0 [('comment', 'merge', '3b9ca3e4', '5563aa86', True)]
+{'blocked_counts': {'absorb-verify': 1, 'architecture-unsound': 1, 'ci-red': 1, 'class-open': 4, 'correctness': 1, 'harness': 3, 'merge-conflict': 1, 'metric-gamed': 1, 'mutation-vacuous': 2, 'required-red': 1, 'stress-unmeasured': 1}, 'blocked_total': 17, 'enumerator': 'pulls/reviews + issues/comments matching VERDICT_RE in [2026-12-23T00:00:00Z, 2026-12-23T12:00:00Z]', 'examined': 50, 'not_reached': [], 'universe': 50}
+[]
+{'enumerator': 'actions/workflows/{ci.yml,tests.yml}/runs?event=push&branch=main sliced 2026-12-23T00:00:00Z..2026-12-23T12:00:00Z', 'examined': 4, 'name_mismatch_count': 10, 'not_reached': [], 'universe': 4} Counter({('ci.yml', 'CI code pr=- base=- '): 10})
+{'enumerator': 'actions/runs?event=workflow_dispatch sliced 2026-12-23T00:00:00Z..2026-12-23T12:00:00Z + jobs?filter=latest', 'examined': 28, 'lost_ledger_min': 0.0, 'not_reached': [], 'total_runner_min': 1401.533333333333, 'universe': 28} Counter({'Pages': 22, 'CI code pr=4835 base=main': 1, 'CI code pr=4855 base=main': 1, 'CI code pr=4845 base=main': 1, 'CI code pr=4809 base=main': 1, 'CI code pr=4853 base=main': 1, 'CI code pr=4854 base=main': 1})

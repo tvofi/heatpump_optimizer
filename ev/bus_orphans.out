@@ -1,0 +1,94 @@
+orphans: merged pull requests unread; a merged handoff reads ORPHAN here
+ORPHAN audit-r12-find-d14-s1 29e929663ca24b9abaeecec325ac0c056183042b 25.5h uncovered=1 repair=opener
+ORPHAN audit-r12-find-d14-s2 a6dd5f4c5d44fcb11d7e292ea4955fa153d08fa9 25.3h uncovered=1 repair=opener
+ORPHAN audit-r12-find-d14-s3 c7f13c7dc551e940c7476b3fbf8276d9aa06ca12 25.5h uncovered=1 repair=opener
+ORPHAN audit-r12-find-d15-s1 e75d6261aa225ba9416eb3c43209bb52dd22586c 25.7h uncovered=1 repair=opener
+ORPHAN audit-r12-find-d15-s2 7bcccb266458dd135e50c9b1021e9429a33c766a 25.5h uncovered=1 repair=opener
+ORPHAN audit-r12-find-d15-s3 f9faa8cc60dca2914618f5c5048bde9b00f935ca 25.5h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d0-1 94af688ab1dbca35f9d35264ab82920b2fbf2720 25.7h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d1-1 52bd7e556be2772475521d4985b2d3b334171519 26.5h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d10-1 d400de5ed27c468aedca00d8d1bc8d81ccc24ef4 25.9h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d11-1 2af3584e59ea7fb2c77d8a6c861a1f0258c092ea 26.6h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d11-2 a533e12c034f309e795bc4667048d931a06a1a0c 26.6h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d12-1 56bfa1c87c43f6887ac61062da8236adf04e62ce 25.9h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d13-1 1a709a7249a1c7343facc03cb94fb39095828e88 26.0h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d14-1 2bcaaeee1b4d663dc8c89471dc71f52cefdbff9a 26.0h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d14-2 533e34ec9f5e460cbd23e8717ce518c6ec151433 25.7h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d16-1 9a011e2ba96753a39760ac3ffcd9fc673250bf3c 25.9h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d17-1 3f2967844131df420381a6ba062b616792b9d41a 24.9h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d17-2 204f153b45ca5d60a098afe92aaeda6ecc42d7c5 25.7h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d2-1 9e8b7ac99dc3b3937862f32a0390b3378fa8b2c8 26.5h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d3-1 7bf651ab8fb6291520ece81f54d72eee652c1ea5 26.1h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d4-1 7fcc3d09a15581549d60093c42497d1c11def355 26.3h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d5-1 359cdb4d11fa2a2cc8a2f26a96ccb3a521fcbc9b 27.0h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d6-1 74473dbcae2affd4eaeea49e45d59ed23057c1dc 26.8h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d7-1 9dec3f31b054ef4a214643f7ddd8638a8617443c 25.5h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d7-2 ff712a3a299aa3a69af22d4529e3b2024bdebcd7 25.4h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d8-1 85705e4976cc9100f6a0d02351e2a8eaca97397f 26.2h uncovered=1 repair=opener
+ORPHAN audit-r12-reverify-r12v-d9-1 0ca2773f471001e4a2599b32b00a97963f08b52a 25.3h uncovered=1 repair=opener
+SUPERSEDED fix/r12-policy-ui-screenshot-review 4681df893e983a2cc17e80230ddbb544a946c029 41.3h
+ORPHAN fix/r12-seam-inputs-guards 08460c22c90a4e8de3442740fcdc67362256dba3 41.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-archscore-counters a274f9cc73ff8bb933d5329ecbab709fa4007638 19.9h uncovered=1 repair=opener
+ORPHAN prepr-r12-eval-convergence-fields ac1c2c1bcdc15ab3a30d82a9f231ef9bd2115f8a 20.2h uncovered=1 repair=opener
+ORPHAN prepr-r12-gov-identity-exemption f572ceaaa4bcb2cc5358c1577caff97e9f3e5a91 20.9h uncovered=1 repair=opener
+ORPHAN prepr-r12-gov-supply-chain 7cdda14559cc4393caa6c7d75df80389ef9744bc 24.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-harn-d14-gh ba836203041ef54285e10bfbc69613c595e6897b 20.9h uncovered=1 repair=opener
+ORPHAN prepr-r12-instr-owed-lines 55a29d7f6c825cd7e6d6e84cf35d661c1d473c61 20.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-instr-owed-lines-r2 f9fa396aaa9360158d0a7b30e00e058098d82337 18.7h uncovered=1 repair=opener
+ORPHAN prepr-r12-instr-prepr-simplify-r2 d83487bea7a93ccd7fb5c22ca50e80c05cf08495 17.8h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-ci-fastpath-v2 90c41ad2f6ab569f5967aa6ec30ce2b5ef88b709 16.3h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-class-ratchet-gaps 7dfecdeda2ef6d4f84487a6049658ba24eca4f2b 20.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-class-ratchet-gaps-r2-v2 5de33ebab48e0b2059b3c3359124cfb974174918 17.6h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-class-ratchet-packet 9115c6d21caad2dba07ff3e03bb8524e5714382c 20.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-generality-matrix c74c1d705ce84be773e88b90a68db9556fd6c007 19.3h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-generality-matrix-v2 521e22300b9fa38b93ce0b2a226f0b2679bd70c4 17.4h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-mutant-router 57dfc9a009c122f5a5ca0233b317dcba426010fb 19.4h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-operation-symbols fe42bd4dd9dd70f15c9646e772581c0bd8e72cb4 17.7h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-physics-oracles eaf6ef4d87bcba914c2c77d2c1f876a7ac5e956a 17.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-owner-replay-flake 7e775f3cc04a17b81555b62de390cbd113f68e13 17.4h uncovered=1 repair=opener
+ORPHAN prepr-r12-ratchet-local-rows 519fbade2330aaf441bc3a876b7789e19c6d3341 20.3h uncovered=1 repair=opener
+ORPHAN prepr-r12-seam-actuation-release-v2 0e7ca70705340480792de85ec8fe75b2070ba5a8 25.8h uncovered=1 repair=opener
+ORPHAN prepr-r12-seam-blueprints ffbc0211b8e2e20af6c5ec7cae7c5d1fa7b2e3ba 22.1h uncovered=1 repair=opener
+ORPHAN prepr-r12-seam-kernel-time-r3-v2 57a1adebd5c8cba0f08f7b9476d44940204b2053 25.3h uncovered=1 repair=opener
+ORPHAN prepr-r12-seam-learners-admission 33cc378f29f05715c51ef3220d425a153bf6840f 25.9h uncovered=1 repair=opener
+ORPHAN prepr-r12-seam-learners-dhw 2208af1a4e99410a4b790bdab89e8fa748a24191 24.5h uncovered=1 repair=opener
+SUPERSEDED r11-hotfix-nightly-2survivors-r2 11d2ed29ee60a41afce94be7591fc02919d78924 41.2h
+ORPHAN r12-d6-harness a7bb28327ed81a9bc1f9fbb3829ea247e4e5992b 2.2h uncovered=1 repair=opener
+ORPHAN r12-decouple-envmatrix-delivery 48dbeea2e4c8a5e557377a4bebe58c83151430ee 39.6h uncovered=1 repair=opener
+ORPHAN r12-eval-cloud-transcripts 346cf7c945f18b616640b1615ed4c3e7e0bdb0b1 22.4h uncovered=1 repair=opener
+ORPHAN r12-eval-coverage 0879a1a4a7dc2cf2dd22fbaaf3d60dd15d3a6161 6.0h uncovered=5 repair=opener
+ORPHAN r12-eval-regret-installs 3204301150c63cb657f46c59f7e6d7ceec66e281 5.3h uncovered=17 repair=opener
+ORPHAN r12-eval-rule-yield b444edbd487a833cc1b829d101f7088e91e2f3f0 6.6h uncovered=1 repair=opener
+SUPERSEDED r12-finder-cut-r2 b1eb64aed1c9e04e5d4f64077f828da668992393 42.9h
+ORPHAN r12-fix-4850 6324fd22305d862a5cb4fabc73a46f979c0283e7 0.8h uncovered=1 repair=opener
+ORPHAN r12-fix-4858 c8e7ca94b2ad92f91e57bb6202f3283b2ce9a43b 2.5h uncovered=1 repair=opener
+ORPHAN r12-fix-4873 259587f715bacfc4427e8002457aea3818d05a27 1.0h uncovered=1 repair=opener
+ORPHAN r12-gov-ci-hazards c2534f72f0f66c4debba682949499114ab298f82 5.5h uncovered=8 repair=opener
+ORPHAN r12-gov-identity-exemption 2523c9d4910e7b40fbf7237fba1e9966f389f03f 23.8h uncovered=1 repair=opener
+ORPHAN r12-gov-merge-integrity 4c25f7eebffe11527fd608d6d26e88c55822d411 23.6h uncovered=11 repair=opener
+ORPHAN r12-gov-policy-dedup 56697079f439d1c19e871b203620d3fb099d3eff 6.7h uncovered=3 repair=opener
+ORPHAN r12-gov-record-contracts 91948937b7998dc44d7c19a8d1418bb8ac3bcaee 43.0h uncovered=1 repair=opener
+ORPHAN r12-gov-supply-chain 7cdda14559cc4393caa6c7d75df80389ef9744bc 24.1h uncovered=1 repair=opener
+ORPHAN r12-harn-d14-gh 8930832a1d5eca088c6b8ddc6dc7abf2ba619aa7 21.9h uncovered=1 repair=opener
+ORPHAN r12-harn-d15-inputs 69d561b4f4270b7181dc5a446749ea82dfa682ca 5.5h uncovered=3 repair=opener
+ORPHAN r12-harn-d2-m5 a3eadba0e68d839495e7eaaa19d39dfd0843f6ac 22.2h uncovered=2 repair=opener
+ORPHAN r12-objective-thresholds 1b5f7b041518a02209b651ae805b4b95d662b7b5 22.3h uncovered=1 repair=opener
+SUPERSEDED r12-plan-html-fixes a8dfb47a8f4b8d31e8c6867c93b0e8d5f1da70a0 44.8h
+ORPHAN r12-policy-4814 fe4230e0bae0be4bb01076c68bcf2e4c5bdc7a65 1.4h uncovered=1 repair=opener
+ORPHAN r12-policy-ui-screenshot-review-r2 e28b419a26c03b56be5760ebfb3b7d077ec8671c 44.4h uncovered=2 repair=opener
+SUPERSEDED r12-rca-process-flow-shipped-defect-r2 bb5da5ee4cf913b8f3c039fc1d11ff7a5bd1c4f6 44.1h
+ORPHAN r12-record-rulings ae0bd9aee241363cd4b660d28694224d97750568 0.4h uncovered=1 repair=opener
+SUPERSEDED r12-scopes-resplit-r2 39fcb5c356b038674db6a533084c12f5589d4b52 42.9h
+ORPHAN r12-seam-card-visual 8e8b6c7a3add3a46ba4126616749050661aa0e40 44.3h uncovered=1 repair=opener
+ORPHAN r12-seam-climate-state 981568f9d2cc1cc68acaac42460632639dca3f0d 0.2h uncovered=12 repair=opener
+ORPHAN r12-seam-cycle 54a2b1c93ec0c07d728f17ce95d09977e65ad891 2.3h uncovered=6 repair=update
+ORPHAN r12-seam-inputs-guards-r3 1bfc2ee6f68f90277d1575d6653d8f57e534d573 23.2h uncovered=3 repair=opener
+ORPHAN r12-seam-kernel-time-r3 20cea834fafcce6cf4778277e9774a741d521d65 38.8h uncovered=1 repair=opener
+ORPHAN r12-seam-kernel-time-r4 3a047e1078cb39796cfa8a4d1c5147e36efe7a8b 22.7h uncovered=4 repair=opener
+ORPHAN r12-seam-kernel-time-r5 866a4838ceadb943c7b4bbeb3963651f6ad56131 21.2h uncovered=10 repair=opener
+ORPHAN r12-seam-money-tariff 070ed147f9193046e69a888821e1e9dcb9903e9d 0.1h uncovered=9 repair=update
+ORPHAN r12-seam-plan-breach-surface b2742c4e1bfab8733109be32ffc2100cb51d2d20 0.4h uncovered=16 repair=opener
+ORPHAN r12-triage-friction 6d9c9e71511efcb65b234f193fb652fd23cd5af4 21.4h uncovered=1 repair=opener
+SUPERSEDED selftest-absorb-r2 3828ae963541c866b3d569bc3bba47fbf9e77727 41.2h
+orphans: 84 stranded, 7 superseded; skipped no-body=43 named=30 ancestor=64 young=0 merged-pr=0; origin main e24da1b
+rc=1

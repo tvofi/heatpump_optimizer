@@ -1,0 +1,8 @@
+RESULT rows=1 examined=1 errors=0 out=~/live/f.json
+CANCELLED      3  by=@github-actions[bot]         head=superseded
+CLASS live-head external cancels: 0, minutes lost 0.0 (attempt start to cancel)
+NULLCONTROL-HEAD live=0 class=0
+NULLCONTROL-BOT class=0
+FOLLOW restarted      0  minutes     0.0
+FOLLOW duplicate      0  minutes     0.0
+FOLLOW dropped        0  minutes     0.0
