@@ -1594,6 +1594,39 @@ def bare_entry_annotations(trees: dict[str, ast.Module] | None = None) -> list[s
     return hits
 
 
+_ENTRY_PARAM_NAMES = frozenset({"entry", "config_entry"})
+_CONFIG_ENTRY_ATTRS = frozenset({
+    "entry_id", "options", "data", "async_on_unload", "runtime_data",
+    "async_create_background_task", "minor_version",
+})
+
+
+def untyped_entry_params(trees: dict[str, ast.Module] | None = None) -> list[str]:
+    """Parameters named ``entry``/``config_entry`` typed ``Any``/``object`` or unannotated
+    whose function body reads a ConfigEntry-only attribute (#4476)."""
+    hits: list[str] = []
+    for name, tree in (_PKG_TREES if trees is None else trees).items():
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            a = node.args
+            for arg in a.posonlyargs + a.args + a.kwonlyargs:
+                if arg.arg not in _ENTRY_PARAM_NAMES:
+                    continue
+                ann = ast.unparse(arg.annotation) if arg.annotation is not None else ""
+                if ann not in ("", "Any", "typing.Any", "object"):
+                    continue
+                used = {
+                    n.attr for n in ast.walk(node)
+                    if isinstance(n, ast.Attribute)
+                    and isinstance(n.value, ast.Name)
+                    and n.value.id == arg.arg
+                }
+                if used & _CONFIG_ENTRY_ATTRS:
+                    hits.append(f"{name}:{node.lineno} {node.name}({arg.arg}: {ann or '<empty>'})")
+    return hits
+
+
 def untyped_coordinators(trees: dict[str, ast.Module] | None = None) -> tuple[list[str], list[str]]:
     """Each DataUpdateCoordinator subclass, and those whose body leaves ``config_entry`` untyped.
 
@@ -1832,7 +1865,27 @@ def check_census_self_test() -> None:
         f"got {hits}",
     )
     clean = bare_entry_annotations(_fixture(_TYPING_CLEAN))
-    R.check("the typing census passes the alias and look-alike names (null control)", clean == [], repr(clean))
+    R.check(
+        "the typing census passes the alias and look-alike names (null control)",
+        clean == [],
+        repr(clean),
+    )
+    _ue_bad = _fixture(
+        "def f(entry: Any):\n    return entry.entry_id\n"
+        "def g(config_entry):\n    return config_entry.options\n"
+        "def h(entry: object):\n    return entry.data\n"
+        "def ok(entry: HeatPumpOptimizerConfigEntry):\n    return entry.entry_id\n"
+        "def other(entry: Any):\n    return entry.title\n"
+    )
+    R.check(
+        "the untyped-entry-param census flags Any, empty, and object entry params reading ConfigEntry attrs and passes typed or unrelated ones (null control)",
+        untyped_entry_params(_ue_bad) == [
+            "m.py:1 f(entry: Any)",
+            "m.py:3 g(config_entry: <empty>)",
+            "m.py:5 h(entry: object)",
+        ],
+        repr(untyped_entry_params(_ue_bad)),
+    )
     seen, untyped = untyped_coordinators(_fixture(_COORD_TYPING))
     R.check(
         "the coordinator census finds each coordinator subclass and refuses a bare or missing "
@@ -1874,6 +1927,12 @@ def check_quality_scale() -> None:
         "qs_entry_param_bare in quality_scale.yaml equals the annotation census",
         claimed is not None and int(claimed.group(1)) == len(bare),
         f"claimed {claimed.group(1) if claimed else None}, census {len(bare)}: {bare}",
+    )
+    any_entry = untyped_entry_params()
+    R.check(
+        "#4476: no entry/config_entry parameter reading ConfigEntry attrs is typed Any, object, or unannotated",
+        not any_entry,
+        f"untyped {len(any_entry)}: {any_entry}",
     )
     seen, untyped = untyped_coordinators()
     R.check(
