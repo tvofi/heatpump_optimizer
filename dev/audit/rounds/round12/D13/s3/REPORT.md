@@ -1,6 +1,6 @@
 # D13-s3: DORA keys and CI cost per merge (M4, M5)
 
-Baseline `3b7bae2f984dbdc4b29666e326816db30af4c2ce`. Window: the 28 days before it, 581 first-parent commits, 497 merged pull requests; the head check runs of 482 were read.
+Baseline `3b7bae2f984dbdc4b29666e326816db30af4c2ce`. Window: the 28 days before it, 581 first-parent commits, 497 merged pull requests; the head check runs of 497 were read.
 
 ## Method
 
@@ -34,13 +34,13 @@ A later push cancels the run in progress, so the latest run concludes `cancelled
 
 ### D13-s3-03 (D13.M4, medium, bug): The exclusion list's one entry clears no merge; an unlisted nightly reader is most of the head-keyed rate
 
-`record`, the only excluded name, clears 0 of 497 merges, while `tests / nightly-status` is the only red at 274 of the 382 pull-request heads that fail anything.
+`record`, the only excluded name, clears 0 of 497 merges, while `tests / nightly-status` is the only red at 285 of the 396 pull-request heads that fail anything.
 
-The list says `record` fails at every merge; it failed at none of the window's merges as the latest run, and its check run is now named `governance / record`, which the list's bare name does not match. tests/nightly_status.py reads the last nightly runs, not the pull request, so one red nightly marks every later head: 382 of 482 heads read fail something. The list's `_keying` note says nightly-status must not be added, on a round-6 rate of 7 in 67. Dropping it moves the head-keyed rate from 0.769 to 0.217.
+The list says `record` fails at every merge; it failed at none of the window's merges as the latest run, and its check run is now named `governance / record`, which the list's bare name does not match. tests/nightly_status.py reads the last nightly runs, not the pull request, so one red nightly marks every later head: 396 of 497 heads read fail something. The list's `_keying` note says nightly-status must not be added, on a round-6 rate of 7 in 67. Dropping it moves the head-keyed rate from 0.797 to 0.223.
 
-- Measured: 0.769 share of merges, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py`
-- Perturbation: --exclude 'tests / nightly-status'; becomes 0.217
-- Across 7 equal cells of the window (share of heads where nightly-status is red): 0.507 to 0.971; without the most favourable cell 0.691
+- Measured: 0.797 share of merges, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py`
+- Perturbation: --exclude 'tests / nightly-status'; becomes 0.223
+- Across 7 equal cells of the window (share of heads where nightly-status is red): 0.507 to 0.972; without the most favourable cell 0.695
 - Property: Each excluded name matches a delivered check-run name and clears a merge, and a check that reads a state outside the pull request is reported apart from the change's own failures.
 - Fix scope: Key the list on the delivered name, re-derive each entry's stated rate, and report checks of outside state on their own row; whether nightly-status joins the list is the owner's.
 
@@ -58,13 +58,13 @@ check_runs(sha) returns every run at the commit whatever started it, and latest_
 
 ### D13-s3-05 (D13.M5, medium, bug): governance_cost.py reads under a fifth of the CI seconds a merge spends
 
-governance_cost.py sees 10715 s of 58371 s a merge, a share of 0.184, over the 170 merges whose every listed head was read.
+governance_cost.py sees 10767 s of 58494 s a merge, a share of 0.184, over the 179 merges whose every listed head was read.
 
-It sums one listing of the final head. That listing keeps the newest run per suite and name, so earlier attempts are missing: over 482 heads it holds 14606 s a merge against 37809 s with every attempt. Earlier heads and main's runs are never read. `sweep` is in GOV, but its 10540 runs all sit on main's commits and none at a pull-request head, so it adds nothing. Governance costs 9894 s a merge over all heads and 5349 s on main; the instrument reads 3179 s on the same merges.
+It sums one listing of the final head. That listing keeps the newest run per suite and name, so earlier attempts are missing: over 497 heads it holds 14565 s a merge against 37699 s with every attempt. Earlier heads and main's runs are never read. `sweep` is in GOV, but its 10540 runs all sit on main's commits and none at a pull-request head, so it adds nothing. Governance costs 9896 s a merge over all heads and 5349 s on main; the instrument reads 3168 s on the same merges.
 
 - Measured: 0.184 share of CI seconds, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py`
-- Perturbation: --attempts all: check_runs serves every attempt (filter=all); becomes 0.492
-- Across 7 equal cells of the window: 0.168 to 0.214; without the most favourable cell 0.187
+- Perturbation: --attempts all: check_runs serves every attempt (filter=all); becomes 0.494
+- Across 7 equal cells of the window: 0.169 to 0.223; without the most favourable cell 0.187
 - Property: A per-merge CI cost covers every run the merge caused: each attempt, each head, and the runs on main.
 - Fix scope: Ask for filter=all, walk the pull request's commits, and add main's runs as their own row.
 
@@ -83,7 +83,7 @@ GOV is carried by hand from governance.yml, pr-contract.yml, budget-raise-gate.y
 
 - Reverts add almost nothing to the failure rate: 1 merge reverted; merge-keyed rate 0.276 becomes 0.278. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py`
 - One more excluded name moves the rate by exactly the merges it alone fails: gate alone fails 16 merges; rate 0.276 becomes 0.243. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --exclude gate`
-- Stripping the unit prefix changes no rate at this window: merge-keyed 0.276, head-keyed 0.769. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --bare`
+- Stripping the unit prefix changes no rate at this window: merge-keyed 0.276, head-keyed 0.797. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --bare`
 - Releases and lead time compute from git and the pull records: 1.75 releases/day; merge to tag median 6.06 h, p90 20.62 h; open to merge median 10.46 h. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py`
 - The rebuilt default listing equals the API's: 0 mismatched of 8 heads. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py`
 - Every GOV member is a job some workflow defines: GOV_not_derived=[]. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py`
@@ -94,17 +94,15 @@ GOV is carried by hand from governance.yml, pr-contract.yml, budget-raise-gate.y
 | step | universe | examined | not reached |
 |---|---|---|---|
 | D13.M4 | 166 | 166 | 0 |
-| D13.M5 | 563 | 548 | 15 |
+| D13.M5 | 563 | 563 | 0 |
 
 ## Unfinished
 
-- D13.M5: Seconds over every head of 327 merges: the account's shared API allowance ran out, so that figure rests on 170 merges. They skew to short pull requests, whose heads were likelier to be read in full.
-- D13.M4: Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785
-- D13.M5: Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785
+- D13.M5: Seconds over every head of 318 merges: the account's shared API allowance ran out, so that figure rests on 179 merges. They skew to short pull requests, whose heads were likelier to be read in full.
 
 ## Leads
 
-- `.github/workflows/ci.yml`, `gate`: At 74 of 482 merged heads the latest-started `gate` run begun before the merge had failed or been cancelled; whether the merge rule read another run is unmeasured.
+- `.github/workflows/ci.yml`, `gate`: At 76 of 497 merged heads the latest-started `gate` run begun before the merge had failed or been cancelled; whether the merge rule read another run is unmeasured.
 - `.github/workflows/pr-contract.yml`, `pr-contract`: The red `tests / nightly-status` stands at most merged heads; whether each one costs a written answer in the pull-request body is unmeasured.
 
 ## Harness limits
@@ -122,57 +120,57 @@ dev/governance/dimensions/D13.md, dev/governance/roles/COMMON.md, dev/audit/READ
 Final head's listing (heads read), all heads (merges read in full), main. G: in GOV; D: only in the re-derived set.
 
 ```
-    fast                          2449.0    6067.6    3609.3
-    closures                      2595.5    6840.2    1916.1
-  G instrument-self-tests         1819.9    5254.7    3165.8
-    coverage                      1955.4    4602.6    2070.4
-    arch-instrument                707.2    1992.2    1479.8
+    fast                          2439.5    6087.2    3609.3
+    closures                      2608.9    6931.5    1916.1
+  G instrument-self-tests         1816.6    5250.6    3165.8
+    coverage                      1943.7    4580.4    2070.4
+    arch-instrument                707.4    2034.4    1479.8
     mutation-ledger                  0.0       0.0    3400.0
-    Analyze                        204.0     762.2    1797.0
-  G env-matrix                     615.9    1925.0     486.0
-  D arch-score                     279.5    1104.1       0.0
+    Analyze                        202.1     744.6    1797.0
+  G env-matrix                     614.2    1922.4     486.0
+  D arch-score                     280.9    1110.6       0.0
     mutation-nightly                 0.0       0.0    1043.7
-  G policy-docs                    301.4     736.6     289.5
+  G policy-docs                    300.2     747.2     289.5
   G sweep                            0.0       0.0    1023.8
-    prelude                        256.2     879.7      95.6
-    gate                           267.5     832.4      32.7
-  G budget-raise-gate              242.3     768.8       0.0
-    mutation                       980.8     636.2     100.9
-    browser                        175.4     279.9     324.5
-  G briefs                         140.3     446.7     151.0
-  G pr-contract                    144.4     472.2       3.9
-  G wave-script                     89.8     289.5     108.5
-    cancel-superseded              123.3     378.5       0.0
+    prelude                        256.0     884.2      95.6
+    gate                           267.7     840.8      32.7
+  G budget-raise-gate              243.2     772.3       0.0
+    mutation                       972.4     618.3     100.9
+    browser                        173.6     277.6     324.5
+  G briefs                         140.0     446.6     151.0
+  G pr-contract                    144.0     466.9       3.9
+  G wave-script                     89.5     289.7     108.5
+    cancel-superseded              123.8     380.5       0.0
     slow                             0.0       0.0     347.7
-    graders-head-copy              119.7     329.2       0.0
-    closure-scope                   72.4     239.1       0.1
+    graders-head-copy              121.1     345.0       0.0
+    closure-scope                   72.3     238.4       0.1
     merge-main                       0.0       0.0     225.1
     mutation-ledger-plan             0.0       0.0     194.9
-    typing                          48.2      95.0      96.9
-    replay                         374.9     178.1       0.0
-    validate-hacs                   31.9      93.7      48.7
+    typing                          47.6      93.3      96.9
+    replay                         373.2     169.2       0.0
+    validate-hacs                   31.8      94.0      48.7
     selftest-absorb                  0.0       0.0     137.6
   G record                           0.0       0.0     120.5
     record-autofix                   0.0       0.0     113.0
-    coverage-ratchet                14.1      44.9      45.7
+    coverage-ratchet                14.1      44.7      45.7
     main-cancel                      0.0       0.0      83.2
   D ci-ratchet                       0.0       0.0      79.5
     pages-build                      0.0       0.0      77.7
-    mutation-pins                  489.6      70.0       0.0
-    hassfest                        16.9      33.6      31.1
-  D nightly-status                  18.3      62.2       0.0
-    refresh                         20.7      57.4       0.0
-    nightly-ha                      27.0      26.9      26.5
-    CodeQL                           3.6      44.8       0.0
+    mutation-pins                  474.8      66.5       0.0
+    refresh                         21.3      66.2       0.0
+    hassfest                        16.8      34.0      31.1
+  D nightly-status                  18.3      62.8       0.0
+    nightly-ha                      26.2      25.6      26.5
+    CodeQL                           3.6      42.8       0.0
     pages-deploy                     0.0       0.0      33.4
-    lane-proofs                      6.0      20.0       0.0
-    sweep-self                      12.3      12.6       0.0
+    lane-proofs                      6.0      20.3       0.0
+    sweep-self                      12.1      12.0       0.0
     release                          0.0       0.0       7.7
     Dependabot                       0.0       0.0       6.3
-    claims-autofix                   1.2       6.0       0.0
+    claims-autofix                   1.2       5.7       0.0
     mutation-ledger-push             0.0       0.0       5.7
     nightly-gate                     0.0       0.0       3.4
-    mutation-autofix                 0.5       1.3       0.0
+    mutation-autofix                 0.4       1.3       0.0
     closures-autofix                 0.6       1.1       0.0
     check                            0.0       0.0       0.7
     update-pip-graph                 0.0       0.0       0.6
@@ -195,10 +193,10 @@ Merges failing on the name at the merge commit and at the head: count, share of 
   codeql / Analyze (actions)                     merge    1 0.002   head    3 0.006
   codeql / Analyze (javascript-typescript)       merge    1 0.002   head    3 0.006
   codeql / Analyze (python)                      merge    8 0.016   head    2 0.004
-  gate                                           merge   51 0.103   head   53 0.107
+  gate                                           merge   51 0.103   head   55 0.111
   governance / env-matrix                        merge    0 0.000   head    5 0.010
   governance / instrument-self-tests             merge   18 0.036   head    9 0.018
-  governance / policy-docs                       merge    1 0.002   head    3 0.006
+  governance / policy-docs                       merge    1 0.002   head    4 0.008
   governance / wave-script                       merge    0 0.000   head    4 0.008
   instrument-self-tests                          merge    1 0.002   head    0 0.000
   mutation-ledger (1)                            merge    4 0.008   head    0 0.000
@@ -213,7 +211,7 @@ Merges failing on the name at the merge commit and at the head: count, share of 
   nightly-ha (stable)                            merge    9 0.018   head    0 0.000
   pages-build                                    merge    6 0.012   head    0 0.000
   pages-deploy                                   merge    1 0.002   head    0 0.000
-  pr-contract / pr-contract                      merge    2 0.004   head   14 0.028
+  pr-contract / pr-contract                      merge    2 0.004   head   15 0.030
   prelude                                        merge    2 0.004   head    1 0.002
   record-autofix                                 merge    1 0.002   head    0 0.000
   refresh                                        merge    0 0.000   head    1 0.002
@@ -221,8 +219,8 @@ Merges failing on the name at the merge commit and at the head: count, share of 
   slow                                           merge   16 0.032   head    0 0.000
   sweep                                          merge    1 0.002   head    0 0.000
   tests / ci-ratchet                             merge   30 0.060   head    0 0.000
-  tests / closures                               merge    7 0.014   head   13 0.026
-  tests / closures-autofix                       merge    0 0.000   head    7 0.014
+  tests / closures                               merge    7 0.014   head   14 0.028
+  tests / closures-autofix                       merge    0 0.000   head    8 0.016
   tests / coverage-ratchet                       merge    0 0.000   head    6 0.012
   tests / fast (3.14)                            merge    2 0.004   head    0 0.000
   tests / fast (3.14, 1/4)                       merge    9 0.018   head    8 0.016
@@ -236,8 +234,8 @@ Merges failing on the name at the merge commit and at the head: count, share of 
   tests / nightly-ha (2025.2.0)                  merge    0 0.000   head    9 0.018
   tests / nightly-ha (floor)                     merge    0 0.000   head    8 0.016
   tests / nightly-ha (stable)                    merge    0 0.000   head   16 0.032
-  tests / nightly-status                         merge    0 0.000   head  352 0.708
-  tests / replay                                 merge    0 0.000   head   24 0.048
+  tests / nightly-status                         merge    0 0.000   head  365 0.734
+  tests / replay                                 merge    0 0.000   head   25 0.050
   validate / validate-hacs                       merge    0 0.000   head    3 0.006
 ```
 

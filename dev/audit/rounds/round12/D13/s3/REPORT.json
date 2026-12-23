@@ -11,30 +11,14 @@
    "examined": 166,
    "not_reached": [],
    "redispatched": [],
-   "evidence": "dev/audit/rounds/round12/D13/s3/m4_dora.py, dev/audit/rounds/round12/D13/s3/m4_reach.py; 497 merges, 482 heads read. A cell is one check-run name at one surface, or one of the other keys."
+   "evidence": "dev/audit/rounds/round12/D13/s3/m4_dora.py, dev/audit/rounds/round12/D13/s3/m4_reach.py; 497 merges, 497 heads read. A cell is one check-run name at one surface, or one of the other keys."
   },
   {
    "step": "D13.M5",
    "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py --list",
    "universe": 563,
-   "examined": 548,
-   "not_reached": [
-    "merge\t3887",
-    "merge\t3897",
-    "merge\t3906",
-    "merge\t4025",
-    "merge\t4040",
-    "merge\t4041",
-    "merge\t4091",
-    "merge\t4103",
-    "merge\t4188",
-    "merge\t4227",
-    "merge\t4253",
-    "merge\t4326",
-    "merge\t4350",
-    "merge\t4357",
-    "merge\t4785"
-   ],
+   "examined": 563,
+   "not_reached": [],
    "redispatched": [],
    "evidence": "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py; 66 jobs and 497 merges, each at the final head the instrument reads"
   }
@@ -42,15 +26,7 @@
  "unfinished": [
   {
    "step": "D13.M5",
-   "what": "Seconds over every head of 327 merges: the account's shared API allowance ran out, so that figure rests on 170 merges. They skew to short pull requests, whose heads were likelier to be read in full."
-  },
-  {
-   "step": "D13.M4",
-   "what": "Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785"
-  },
-  {
-   "step": "D13.M5",
-   "what": "Head check runs of 15 merges, same reason: #3887, #3897, #3906, #4025, #4040, #4041, #4091, #4103, #4188, #4227, #4253, #4326, #4350, #4357, #4785"
+   "what": "Seconds over every head of 318 merges: the account's shared API allowance ran out, so that figure rests on 179 merges. They skew to short pull requests, whose heads were likelier to be read in full."
   }
  ],
  "findings": [
@@ -72,7 +48,7 @@
     "cpu_or_wall": "count",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/round4/D11/d11lib.py:merged_prs; dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings",
@@ -115,7 +91,7 @@
     "cpu_or_wall": "ratio",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:latest_by_name, cfr_keyings",
@@ -146,26 +122,26 @@
    "step": "D13.M4",
    "title": "The exclusion list's one entry clears no merge; an unlisted nightly reader is most of the head-keyed rate",
    "severity": "medium",
-   "claim": "`record`, the only excluded name, clears 0 of 497 merges, while `tests / nightly-status` is the only red at 274 of the 382 pull-request heads that fail anything.",
-   "mechanism": "The list says `record` fails at every merge; it failed at none of the window's merges as the latest run, and its check run is now named `governance / record`, which the list's bare name does not match. tests/nightly_status.py reads the last nightly runs, not the pull request, so one red nightly marks every later head: 382 of 482 heads read fail something. The list's `_keying` note says nightly-status must not be added, on a round-6 rate of 7 in 67. Dropping it moves the head-keyed rate from 0.769 to 0.217.",
+   "claim": "`record`, the only excluded name, clears 0 of 497 merges, while `tests / nightly-status` is the only red at 285 of the 396 pull-request heads that fail anything.",
+   "mechanism": "The list says `record` fails at every merge; it failed at none of the window's merges as the latest run, and its check run is now named `governance / record`, which the list's bare name does not match. tests/nightly_status.py reads the last nightly runs, not the pull request, so one red nightly marks every later head: 396 of 497 heads read fail something. The list's `_keying` note says nightly-status must not be added, on a round-6 rate of 7 in 67. Dropping it moves the head-keyed rate from 0.797 to 0.223.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
     "harness_path": "dev/audit/rounds/round12/D13/s3/m4_dora.py",
-    "value": 0.769,
+    "value": 0.797,
     "unit": "share of merges",
     "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
     "machine": "Linux x86_64, 4 CPUs, Python 3.14.7",
     "cpu_or_wall": "ratio",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:load_exclusions, cfr_keyings",
    "perturbation": {
     "change": "--exclude 'tests / nightly-status'",
     "expected_direction": "down",
-    "observed_value": 0.217
+    "observed_value": 0.223
    },
    "metric_definition": "merges with a check-run name failing at the pull-request head after the exclusion list is dropped, over all merges",
    "phenomenon_property": "Each excluded name matches a delivered check-run name and clears a merge, and a check that reads a state outside the pull request is reported apart from the change's own failures.",
@@ -181,8 +157,8 @@
    "leave_one_out": {
     "cells": 7,
     "min": 0.507,
-    "max": 0.971,
-    "drop_most_favourable": 0.691
+    "max": 0.972,
+    "drop_most_favourable": 0.695
    }
   },
   {
@@ -203,7 +179,7 @@
     "cpu_or_wall": "count",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:latest_by_name, cfr_keyings",
@@ -234,8 +210,8 @@
    "step": "D13.M5",
    "title": "governance_cost.py reads under a fifth of the CI seconds a merge spends",
    "severity": "medium",
-   "claim": "governance_cost.py sees 10715 s of 58371 s a merge, a share of 0.184, over the 170 merges whose every listed head was read.",
-   "mechanism": "It sums one listing of the final head. That listing keeps the newest run per suite and name, so earlier attempts are missing: over 482 heads it holds 14606 s a merge against 37809 s with every attempt. Earlier heads and main's runs are never read. `sweep` is in GOV, but its 10540 runs all sit on main's commits and none at a pull-request head, so it adds nothing. Governance costs 9894 s a merge over all heads and 5349 s on main; the instrument reads 3179 s on the same merges.",
+   "claim": "governance_cost.py sees 10767 s of 58494 s a merge, a share of 0.184, over the 179 merges whose every listed head was read.",
+   "mechanism": "It sums one listing of the final head. That listing keeps the newest run per suite and name, so earlier attempts are missing: over 497 heads it holds 14565 s a merge against 37699 s with every attempt. Earlier heads and main's runs are never read. `sweep` is in GOV, but its 10540 runs all sit on main's commits and none at a pull-request head, so it adds nothing. Governance costs 9896 s a merge over all heads and 5349 s on main; the instrument reads 3168 s on the same merges.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
     "harness_path": "dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
@@ -246,14 +222,14 @@
     "cpu_or_wall": "ratio",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:main, dur, GOV; tools/audit/round4/D11/d11lib.py:check_runs",
    "perturbation": {
     "change": "--attempts all: check_runs serves every attempt (filter=all)",
     "expected_direction": "up",
-    "observed_value": 0.492
+    "observed_value": 0.494
    },
    "metric_definition": "seconds in the default listing of a merge's final head, over seconds at all its listed heads plus main's runs per merge",
    "phenomenon_property": "A per-merge CI cost covers every run the merge caused: each attempt, each head, and the runs on main.",
@@ -267,8 +243,8 @@
    "proposed_fix_scope": "Ask for filter=all, walk the pull request's commits, and add main's runs as their own row.",
    "leave_one_out": {
     "cells": 7,
-    "min": 0.168,
-    "max": 0.214,
+    "min": 0.169,
+    "max": 0.223,
     "drop_most_favourable": 0.187
    }
   },
@@ -290,7 +266,7 @@
     "cpu_or_wall": "ratio",
     "contention_note": "API and git records; no host load enters the number",
     "tolerance": "exact, the window is closed",
-    "load1": 0.6,
+    "load1": 0.89,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:GOV, main",
@@ -324,7 +300,7 @@
   {
    "claim": "Stripping the unit prefix changes no rate at this window",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py --bare",
-   "value": "merge-keyed 0.276, head-keyed 0.769"
+   "value": "merge-keyed 0.276, head-keyed 0.797"
   },
   {
    "claim": "Releases and lead time compute from git and the pull records",
@@ -360,7 +336,7 @@
    "owner_seat": "unknown",
    "file": ".github/workflows/ci.yml",
    "symbol": "gate",
-   "what": "At 74 of 482 merged heads the latest-started `gate` run begun before the merge had failed or been cancelled; whether the merge rule read another run is unmeasured."
+   "what": "At 76 of 497 merged heads the latest-started `gate` run begun before the merge had failed or been cancelled; whether the merge rule read another run is unmeasured."
   },
   {
    "owner_seat": "unknown",
