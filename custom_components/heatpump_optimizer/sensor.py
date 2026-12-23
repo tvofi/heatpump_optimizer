@@ -53,6 +53,7 @@ from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
+from . import heat_curve
 from .entry_config import EntryConfig
 from .payload import Payload
 from .ledger import savings_wait_reason
@@ -65,8 +66,7 @@ if TYPE_CHECKING:
 else:
     _SensorMixinBase = object
 
-#: The heat-curve outputs: any one stored means the displace is commanded --
-#: the ECL110 MQTT topics, or the heat-curve entity (R10-GENERIC-HEAT-CURVE).
+#: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE).
 ECL110_TOPIC_SLOTS = (
     CONF_ECL110_DISPLACE_SET_TOPIC,
     CONF_ECL110_COMMAND_TOPIC,
@@ -951,7 +951,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 "price": action.get("price"),
                 "power_normalized": action.get("power_normalized"),
                 "heat_pump_on": action.get("heat_pump_on"),
-                "ecl110_displace": action.get("displace_value"),
+                "ecl110_displace": action.get("displace_value") if heat_curve.commanded(self.coordinator.effective_config) else None,
             }
             attrs.update(zone_setpoint_attributes(action))
             if "solar_gain_kw" in action:
@@ -1448,10 +1448,8 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # ECL110 hardware is a per-install opt-in (its MQTT topics live on the
-    # heat-curve options page): with no topic stored nothing is commanded or
-    # read, so the readout is off and unavailable; with one, on (#1302).
-    _input_slots = ECL110_TOPIC_SLOTS
+    # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
+    _input_slots = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
