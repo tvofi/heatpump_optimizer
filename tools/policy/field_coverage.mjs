@@ -510,7 +510,6 @@ const CENSUSES = [
     instrument: STRUCTURE_PY,
     plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\n\nclass _CensusConstants:\n    _planted_dead_constant = 1\n\n\n(lambda: _CensusConstants)\n' },
     read: (out) => /^RESULT dead_class_constants=(\d+)\b/m.exec(out)?.[1],
-    pending: 'the row lands with R12-SEAM-structure-counters (#4858)',
   },
   {
     // The outer function is live, so only the nested one is dead (R12 D7-k1-12).
@@ -519,7 +518,6 @@ const CENSUSES = [
     instrument: STRUCTURE_PY,
     plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\n\ndef _census_outer():\n    def _planted_dead_nested():\n        return 1\n    return 2\n\n\n(lambda: _census_outer)\n' },
     read: (out) => /^RESULT dead_nested_functions=(\d+)\b/m.exec(out)?.[1],
-    pending: 'the row lands with R12-SEAM-structure-counters (#4858)',
   },
   {
     // One unused top-level card function: no other token names it.
