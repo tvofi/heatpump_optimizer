@@ -1,0 +1,36 @@
+PROBE sv:series.heat_source arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Värmepris, extern källa | product name: Extra värmekälla
+PROBE sv:series.heat_source_note arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Externa värmekällans kostnad per producerad kWh värme. | product name: Extra värmekälla
+PROBE sv:editor.heat_source_help arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Bränslekostnad för den externa värmekällan per levererad kWh värme. | product name: Extra värmekälla
+PROBE de:series.heat_source arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Wärmepreis, externe Quelle | product name: Zweite Wärmequelle
+PROBE de:series.heat_source_note arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Kosten pro gelieferter kWh Wärme der externen Quelle. | product name: Zweite Wärmequelle
+PROBE de:editor.heat_source_help arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Brennstoffkosten der externen Wärmequelle pro gelieferter kWh Wärme. | product name: Zweite Wärmequelle
+PROBE fi:series.heat_source arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Lämmön hinta, ulkoinen lähde | product name: Toinen lämmönlähde
+PROBE fi:series.heat_source_note arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Ulkoisen lämmönlähteen kustannus tuotettua kWh lämpöä kohti. | product name: Toinen lämmönlähde
+PROBE fi:editor.heat_source_help arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Ulkoisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh koht | product name: Toinen lämmönlähde
+PROBE nb:series.heat_source arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Varmepris, ekstern kilde | product name: Ekstra varmekilde
+PROBE nb:series.heat_source_note arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Ekstern varmekildes kostnad per levert kWh varme. | product name: Ekstra varmekilde
+PROBE nb:editor.heat_source_help arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Brenselkostnad for den eksterne varmekilden per levert kWh varme. | product name: Ekstra varmekilde
+PROBE da:series.heat_source arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Varmepris, ekstern kilde | product name: Ekstra varmekilde
+PROBE da:series.heat_source_note arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Ekstern varmekildes omkostning pr. leveret kWh varme. | product name: Ekstra varmekilde
+PROBE da:editor.heat_source_help arm=false misleads=1 second heat source called the external one (the detected wood or stove heat's name): Brændselsomkostning for den eksterne varmekilde pr. leveret kWh varme. | product name: Ekstra varmekilde
+PROBE fi:health.cop_reason_heat_metered arm=false misleads=1 heat meter called a thermometer: Mitattu lämpömittarilla. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_estimated_inputs arm=false misleads=1 heat meter called a thermometer: COP:ia ei voi mitata tässä asennuksessa: teho- tai lämpölukema on pump | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_no_heat_reading arm=false misleads=1 heat meter called a thermometer: Lämpömittari ei antanut käyttökelpoista lukemaa jaksolla. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_sensor_estimate arm=false misleads=1 heat meter called a thermometer: COP:ia ei voi mitata tässä asennuksessa: COP-anturi on merkitty pumpun | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_unaligned_meters arm=false misleads=1 heat meter called a thermometer: Lämpö- ja tehomittareita ei luettu samoilla hetkillä. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_counter_reset arm=false misleads=1 heat meter called a thermometer: Lämpömittarin laskuri nollattiin. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_counter_rollover arm=false misleads=1 heat meter called a thermometer: Lämpömittarin laskuri pyörähti ympäri. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:health.cop_reason_counter_resolution arm=false misleads=1 heat meter called a thermometer: Lämpömittarin laskuri on liian karkea jaksolle. | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE fi:score.part_machine arm=false misleads=1 heat meter called a thermometer: Lämpöpumppu: mitattu COP — tuotettu lämpö kilowattituntia sähköä kohti | product name: Lämpöpumpun lämpöenergiamittari (valinnainen)
+PROBE sv:boost.cooling_continues arm=false misleads=1 power switch called a flow-water switch: Kylan fortsätter: ingen tilloppsbrytare är konfigurerad
+PROBE de:boost.cooling_continues arm=false misleads=1 power switch called a flow-water switch: Kühlung läuft weiter: kein Vorlaufschalter konfiguriert
+PROBE fi:boost.cooling_continues arm=false misleads=1 power switch called a flow-water switch: Jäähdytys jatkuu: menokytkintä ei ole määritetty
+PROBE sv:reasons.room_floor arm=false misleads=1 lower temperature limit called the physical floor: Lyfter golvet för ett rum under sin måltemperatur
+PROBE fi:reasons.room_floor arm=false misleads=1 lower temperature limit called the physical floor: Nostetaan lattiaa huoneelle, joka on tavoitteensa alapuolella
+PROBE nb:reasons.room_floor arm=false misleads=1 lower temperature limit called the physical floor: Løfter gulvet for et rom under sin måltemperatur
+PROBE fi:errors.diag_wrong_entity arm=false misleads=1 option name called a value: {label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole
+PROBE fi:errors.diag_wrong_entity_fallback arm=false misleads=1 option name called a value: {label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole
+PROBE da:advisor.restore_detail arm=false misleads=1 model drift called operation: Den seneste kendte gode indlærte tilstand, gemt før driften begyndte.
+PROBE de:plan.shared_band_title arm=false misleads=1 their combined power called yours: Raumheizung und Warmwasser teilen sich diese Viertelstunden: Die Pumpe
+RESULT mistranslated=34 count
+RESULT control_misnamed=0 count
