@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/assistant_flow.py:_pop_staged_proposal CMP_BOUND 2d03bc1d": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(ref_now, slot.staged_at) >= assistant.STAGING_TTL_SECONDS:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:DebugCollector.record GUARD_OFF e08accf5": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_approach.py:source_stamp RETURN_DEL b5943ddd": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return utc_shift(when, -timedelta(minutes=age_minutes))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/heat_curve.py:_age_s RETURN_DEL d5da6018": {
+    "killed_by": "tests/structure.py",
+    "old": "    return math.inf if stamp is None else utc_elapsed_seconds(now, stamp)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/notifier.py:floor_return_silence GUARD_OFF 45818dd0": {
+    "killed_by": "tests/features.py",
+    "old": "    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=9."
+  },
+  "custom_components/heatpump_optimizer/slab_seed.py:kept GUARD_OFF 45a51e98": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
