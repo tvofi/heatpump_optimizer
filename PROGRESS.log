@@ -4,3 +4,4 @@
 1798019724 HB alive
 1798019729 INBOX acked through 1
 1798019734 CKPT STOP received: publishing partial result snapshot 6a23a31c1d12
+1798019760 DONE STOPPED by orchestrator: partial result ciproxy/4870-cc3280d1 pushed (VERDICT STOPPED-INCOMPLETE; 17 of 134 self-tests and run.sh not finished)
