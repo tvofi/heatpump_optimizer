@@ -7,3 +7,4 @@
 1798050553 DONE work-count-w1b: same work, 54/54 identical; result on ciproxy/work-count-w1b
 1798050596 HB RESUMED after done: NOTE 1 taken, per-function calls then alternating CPU
 1798050818 HB calls per function done: +86 per solve, all config parsing; CPU pairs running
+1798051110 DONE work-count-w1b: same work 54/54; +86 calls per solve (config parsing); CPU no slowdown beyond control, resolution ~15%; ciproxy/work-count-w1b 9604f8e5
