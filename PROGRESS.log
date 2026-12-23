@@ -2,3 +2,4 @@
 1798048023 HB alive
 1798048054 HB delta read; checking owning seam at a585cd63b7
 1798048097 INBOX acked through 1
+1798048217 CKPT reviewing 394865fc per CMD 1; owning seam checked, sibling sites running snapshot a7b541b3484d
