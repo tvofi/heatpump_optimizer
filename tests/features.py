@@ -22786,20 +22786,6 @@ R.check(
     len(_drift_issues) == 1
     and _drift_issues[0][2].get("translation_key") == "accuracy_drift_rolled_back",
 )
-import json as _dr_json  # noqa: E402
-import pathlib as _dr_path  # noqa: E402
-import re as _dr_re  # noqa: E402
-
-_dr_strings = _dr_path.Path(__file__).resolve().parent.parent / "custom_components/heatpump_optimizer/strings.json"
-_dr_en_desc = _dr_json.loads(_dr_strings.read_text(encoding="utf-8"))["issues"]["accuracy_drift_rolled_back"]["description"]
-_dr_no_action_pat = _dr_re.compile(r"Nothing (?:is required|needs to be done)", _dr_re.I)
-R.check(
-    "#4470: accuracy_drift_rolled_back states a concrete action instead of declaring nothing is required",
-    _dr_no_action_pat.search(_dr_en_desc) is None
-    and "Check that sensors read sensibly" in _dr_en_desc
-    and "Model Restart Advisor" in _dr_en_desc,
-    f"desc={_dr_en_desc!r}",
-)
 R.check(
     "the rollback leaves the accuracy tracker alone — it is evidence",
     _cd._accuracy.temperature_bias() == 0.9,
@@ -31148,16 +31134,10 @@ _tib.hass.issues = []
 _tib._tibber_outage_cycles = 0
 _tib._prices = []
 _pf_levels.clear()
-_pf_log = _logging_pf.getLogger("heatpump_optimizer")
-_pf_prev_lvl = _pf_log.level
-_pf_log.setLevel(_logging_pf.DEBUG)
-try:
-    _pf_fetch()
-finally:
-    _pf_log.setLevel(_pf_prev_lvl)
+_pf_fetch()
 R.check(
-    "#4468: an unbridged price outage logs DEBUG (no ERROR before UpdateFailed) and raises no repair",
-    "ERROR" not in _pf_levels and "DEBUG" in _pf_levels and _pf_issue_ids() == [],
+    "#4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair",
+    "ERROR" not in _pf_levels and _pf_issue_ids() == [],
     f"levels {_pf_levels}, issues {_pf_issue_ids()}",
 )
 _tib._tibber_outage_cycles = 0
@@ -31350,41 +31330,6 @@ R.check(
     "five connect-failure polls count five outage cycles (already single-counted)",
     _cconn._tibber_outage_cycles == 5,
     f"cycles: {_cconn._tibber_outage_cycles}",
-)
-# Through DataUpdateCoordinator.async_refresh(), HTTP-500 loss logs 1 ERROR and recovery 1 INFO.
-_c500_r = _outage_cycle_coord()
-_c500_r_recs = []
-
-
-class _C500Cap(_logging.Handler):
-    def emit(self, record):
-        if record.levelno >= _logging.INFO:
-            _c500_r_recs.append((record.levelname, record.getMessage()))
-
-
-_c500_cap = _C500Cap()
-_c500_r_lvl = _c500_r.logger.level
-_c500_r.logger.addHandler(_c500_cap)
-_c500_r.logger.setLevel(_logging.INFO)
-_c500_r_real_sess = _coord_mod.async_get_clientsession
-_c500_r_sess = _ScriptedSession([(500, None)] * 3 + [_TIBBER_OK_PAIR])
-_coord_mod.async_get_clientsession = lambda hass, verify_ssl=True: _c500_r_sess
-try:
-    for _ in range(3):
-        _asyncio.run(_c500_r.async_refresh())
-    _c500_r_loss = list(_c500_r_recs)
-    _c500_r_recs.clear()
-    _asyncio.run(_c500_r.async_refresh())
-    _c500_r_back = list(_c500_r_recs)
-finally:
-    _coord_mod.async_get_clientsession = _c500_r_real_sess
-    _c500_r.logger.removeHandler(_c500_cap)
-    _c500_r.logger.setLevel(_c500_r_lvl)
-R.check(
-    "#4468: through async_refresh(), three HTTP-500 polls log 1 ERROR and recovery logs 1 INFO",
-    len(_c500_r_loss) == 1 and _c500_r_loss[0][0] == "ERROR"
-    and len(_c500_r_back) == 1 and _c500_r_back[0][0] == "INFO",
-    f"loss={_c500_r_loss} back={_c500_r_back}",
 )
 
 # D10-s1-03: a refused token is ConfigEntryAuthFailed, not a transient

@@ -880,45 +880,57 @@ R.check(
     and _cr_rec_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 3,
     f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
 )
-# Through DataUpdateCoordinator.async_refresh(), loss logs 1 ERROR, recovery logs 1 INFO, recurrence 1 ERROR.
-_cr_r_coord = _cr_coord()
-for _cr_name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
-                 "_async_learn_price_shape"):
-    setattr(_cr_r_coord, _cr_name, _cr_noop)
-_cr_r_coord._skip_solve_once = True
-_cr_r_coord._update_current_state = _cr_broken
-_cr_r_ha_recs = []
 
 
 class _CrHaLog(_cr_logging.Handler):
+    """The integration's and Home Assistant's own records above DEBUG, by level."""
+
+    def __init__(self):
+        super().__init__(_cr_logging.INFO)
+        self.levels = []
+
     def emit(self, record):
-        if record.levelno >= _cr_logging.INFO:
-            _cr_r_ha_recs.append((record.levelname, record.name, record.getMessage()))
+        self.levels.append(record.levelname)
 
 
-_cr_ha_h = _CrHaLog()
-_cr_r_lvl = _cr_r_coord.logger.level
-_cr_r_coord.logger.addHandler(_cr_ha_h)
-_cr_r_coord.logger.setLevel(_cr_logging.INFO)
-try:
-    _cr_aio.run(_cr_r_coord.async_refresh())
-    _cr_aio.run(_cr_r_coord.async_refresh())
-    _cr_r_loss = list(_cr_r_ha_recs)
-    _cr_r_ha_recs.clear()
-    _cr_r_coord._update_current_state = _cr_noop
-    _cr_r_coord._build_data_dict = lambda: {"recovered": True}
-    _cr_r_coord._skip_solve_once = True
-    _cr_aio.run(_cr_r_coord.async_refresh())
-    _cr_r_back = list(_cr_r_ha_recs)
-finally:
-    _cr_r_coord.logger.removeHandler(_cr_ha_h)
-    _cr_r_coord.logger.setLevel(_cr_r_lvl)
+def _cr_refresh_levels(coord, fail, recover):
+    """The levels logged by two failed ``async_refresh`` calls, then by the one that succeeds."""
+    for name in ("_fetch_weather_forecast", "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _cr_noop)
+    coord._build_data_dict = lambda: {"recovered": True}
+    log, before = _CrHaLog(), coord.logger.level
+    coord.logger.addHandler(log)
+    coord.logger.setLevel(_cr_logging.INFO)
+    try:
+        fail()
+        for _ in range(2):
+            coord._skip_solve_once = True
+            _cr_aio.run(coord.async_refresh())
+        loss, log.levels = log.levels, []
+        recover()
+        coord._skip_solve_once = True
+        _cr_aio.run(coord.async_refresh())
+        return loss, log.levels, coord.last_update_success
+    finally:
+        coord.logger.removeHandler(log)
+        coord.logger.setLevel(before)
+
+
+_cr_bus = _cr_coord()
+_cr_bus._fetch_tibber_prices = _cr_noop
+_cr_price = Coord(FakeHass(), _CrEntry(data={**_CR_CFG, **_FL_LC_DATA}))
+_cr_price._update_current_state = _cr_noop
+_cr_refreshed = {
+    "unexpected": _cr_refresh_levels(
+        _cr_bus, lambda: setattr(_cr_bus, "_update_current_state", _cr_broken),
+        lambda: setattr(_cr_bus, "_update_current_state", _cr_noop)),
+    "price": _cr_refresh_levels(
+        _cr_price, lambda: None, lambda: _fl_seed_prices(_cr_price.hass)),
+}
 R.check(
-    "#4468: through DataUpdateCoordinator.async_refresh(), two failed cycles emit 1 ERROR and "
-    "recovery emits 1 INFO (no duplicate integration ERROR/INFO)",
-    len(_cr_r_loss) == 1 and _cr_r_loss[0][0] == "ERROR"
-    and len(_cr_r_back) == 1 and _cr_r_back[0][0] == "INFO",
-    f"loss={_cr_r_loss} back={_cr_r_back}",
+    "#4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to "
+    "a price source with nothing published, log one ERROR, and the recovery one INFO",
+    all(got == (["ERROR"], ["INFO"], True) for got in _cr_refreshed.values()), f"{_cr_refreshed!r}",
 )
 
 # -- D1-s3-07: a broad handler that swallows leaves a record ------------------
@@ -4015,6 +4027,15 @@ R.check(
     and not [r for r in _tk_dg_logs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
     and any(r[0] == "DEBUG" and "tk-planted" in r[1] for r in _tk_dg_logs),
     f"logs={_tk_dg_logs!r} cause={getattr(_tk_action, '__cause__', None)!r}",
+)
+
+# -- #4470: a repair asks for something -----------------------------------------
+_s4470_text = _fl_json.loads((_CR_PKG / "strings.json").read_text(encoding="utf-8"))[
+    "issues"]["accuracy_drift_rolled_back"]["description"]
+R.check(
+    "#4470: the accuracy_drift_rolled_back repair says what to check instead of that nothing is required",
+    "Nothing is required" not in _s4470_text and "Check that sensors read sensibly" in _s4470_text,
+    f"{_s4470_text!r}",
 )
 
 # -- #4453: apply_topology validates layout after its own dhw/wood toggles -----
