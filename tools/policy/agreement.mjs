@@ -624,6 +624,8 @@ const SHARED_GRAMMARS = {
   "(?<![.\\w])_utc_step_starts\\(": "not-a-concept:one call-site rewrite repeated across standalone archscore red-team plants",
   "\"((?:[^\"\\\\]|\\\\.)*)\"": "identical:the quoted string of a strace line, lane_reads_delivery.py and selftest_scope.py",
   "(?:[-*][ \\t]+)?Carry (\\d+): (built here|dismissed)\\b(?: \\(([^)\\n]*)\\))?": "identical:postmerge.py's carry disposition line, and the generated overlay copy the r11-carries-open RCA replays",
+  // R12-TRIAGE-FRICTION: policy_lint.mjs fetchPullsBySha skips stamp commits ending in (#N).
+  "v\\d+\\.\\d+\\.\\d+: stamp\\b": "identical:the release stamp subject prefix, stamp.py STAMP_SUBJECT_RE and policy_lint.mjs STAMP_SUBJECT_RE",
 }
 
 const isGovernanceCode = (f) => /\.(py|mjs|js|cjs)$/.test(f)
