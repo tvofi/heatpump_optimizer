@@ -1,0 +1,12 @@
+merge 1: 757d231e78c3 = 2ad32b993aa3 + main b91f022aa323; one conflict (features_model.py)
+merge 2: 168acf8e0e21 = 757d231e78c3 + 27de281a295b (#4853); conflicts in store.py, features_inputs.py, features_surface.py, finite_boundary.py
+in the test files the hand edit is only the removal of the conflict markers
+own patch, main ed93672c..2ad32b99 against main 5edddfc2..(this head merged with it, no conflict, tree fd845dc0e3ba):
+  product: 426 changed lines both times; they differ in the one log/# schema line, removed and added
+  tests/*.py: 805 and 804 changed lines; the difference is one blank line
+  other files outside the ledger: the delivery row and tests/structure_budgets.json (class_excess_loc 16326 -> 16325)
+unpinned mutation sites: main 5edddfc2 559, trial merge 559, none added
+on the trial merge:
+  finite_boundary rc 0 500s 153 ok 0 fail
+  structure rc 0 127s STRUCTURE RATCHET PASSED
+  no-copies rc 0
