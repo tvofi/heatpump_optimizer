@@ -12,3 +12,4 @@
 1798021166 HB alive
 1798021770 HB alive
 1798022374 HB alive
+1798022807 CKPT gate done, stress.py failed under load; re-running it alone, heartbeat paused snapshot 91efe3a1de9f
