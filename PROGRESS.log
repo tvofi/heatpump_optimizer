@@ -42,3 +42,4 @@
 1798042385 HB alive
 1798042989 HB alive
 1798042994 INBOX acked through 3
+1798042999 DONE merge: 4857 b570a55d, 4842 0cef5d1f, 4871 7f5b19fa on probe/pre-*; 4853 skipped as told; unsigned, stopped by CMD 3
