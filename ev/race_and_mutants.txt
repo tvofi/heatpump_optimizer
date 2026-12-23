@@ -1,0 +1,41 @@
+coordinator race: the first reviewer's peek_race_coord.py (probe/pre-seam-store-caae4689), months_kept=1 is wanted in every arm.
+The repair's ok arm was cut by a 200 s limit in the first run and run alone after it.
+mutants: applied one at a time to store.py, driven by _version_arm, _unread_arm, _boundary_notes_arm and _kept_document_arm of tests/finite_boundary.py (28 checks, all ok unmutated)
+
+== coordinator race at caae4689 (blocked head)
+RESULT late.months_kept=0 blocked=0 reads=1 joined_after_s=15.98
+RESULT early.months_kept=1 blocked=1 reads=2 joined_after_s=None
+RESULT ok.months_kept=1 blocked=0 reads=2 joined_after_s=None
+== coordinator race at 465a35b9 (repair)
+RESULT late.months_kept=1 blocked=1 reads=2 joined_after_s=None
+RESULT early.months_kept=1 blocked=1 reads=2 joined_after_s=None
+== mutant M1 peek does not wait for the read in flight
+ok=27 FAIL=1 9s
+    FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other read of it is under way (#4496)  [{"overlap (True, 'owner first', 'land
+== mutant M2 a landed peek lifts the block
+ok=26 FAIL=1 15s
+    FAIL _kept_document_arm AttributeError 'types.SimpleNamespace' object has no attribute 'async_update_entry'
+== mutant M3 a cancelled owner's read sets no block
+ok=27 FAIL=1 19s
+    FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other read of it is under way (#4496)  [{"overlap (True, 'owner first', 'canc
+== mutant M4 a peek drops the newer-release mark
+ok=27 FAIL=1 16s
+    FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other read of it is under way (#4496)  [{"overlap (True, 'owner first', 'newe
+== mutant M5 the owner's landed read lifts no block
+ok=26 FAIL=2 17s
+    FAIL a store re-read once the fault clears saves again (the control, #4496)  [unsaved=['thermal_learning', 'price_model', 'ledger', 'accuracy', 'energy', 'manual_plan', 'snapshots', 'dhw_profile',
+    FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other read of it is under way (#4496)  [{'a payload a blocked save refused is
+== mutant M6 the owner's failed read sets no block
+ok=24 FAIL=3 13s
+    FAIL a store whose read raised (HomeAssistantError over an OSError) keeps the document on disk through its loader and the next save, by its own instance or a fresh one of the key (#4496)  [overwri
+    FAIL after a read landed, the next failure raises to its loader and is told once more; a version no migration reads raises too, and blocks no save (#4496)  [again=["thermal_learning<-HomeAssistant
+    FAIL _kept_document_arm AttributeError 'types.SimpleNamespace' object has no attribute 'async_update_entry'
+== mutant M7 a newer release's document is not marked
+ok=26 FAIL=2 14s
+    FAIL a downgraded store keeps the newer release's document through its load and the next save, so reinstalling that release finds it intact; a bumped store, and one re-read once the newer document
+    FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other read of it is under way (#4496)  [{"overlap (True, 'owner first', 'newe
+== mutant M8 a peek is not marked as a read in flight
+ok=28 FAIL=0 17s
+== ok arm alone at 465a35b9
+RESULT ok.months_kept=1 blocked=0 reads=2 joined_after_s=None
+rc 0
