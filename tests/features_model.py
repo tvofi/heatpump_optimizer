@@ -1098,7 +1098,7 @@ for _hy_tz in (False, True):
         _hy_ct = _hy_cm.simulate_trajectory_with_dhw(
             _hy_cs, np.full(8, 1.5), np.full(8, 1.0), _hy_cw, step_hours=_hy_hrs)
         _hy_cx = _hy_combi_net(_hy_cm, _hy_ct[5], np.full(8, 1.0),
-                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0))
+                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0), dt_hours=0.25)
         _hy_ce = _hy_replace(_hy_cw, buffer_exo_kw=_hy_cx)
         _hy_csc = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_ce)
         _hy_cb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_ce)
@@ -5374,7 +5374,7 @@ _tt_cop = _tt_cap.marginal_cop(-3.0, "dhw", 52.0)
 _tt_capc = _tt_tm.dhw_cap_per_cop_kw(_tt_cap.params, 52.0)
 _tt_pw = _tt_tm.dhw_power_kw(_tt_cap.params, 52.0, 2.0 * _tt_capc)
 R.check("(c) inverse leg: asking past the taper buys the power that delivers exactly the taper",
-        abs(float(_tt_tm.dhw_heat_kw(_tt_cap.params, _tt_cop, 52.0, _tt_tm.heat_per_cop_kw(_tt_cap.params, _tt_pw)))
+        abs(float(_tt_tm.dhw_heat_kw(_tt_cap.params, _tt_cop, 52.0, _tt_pw))
             - _tt_cop * _tt_capc) < 1e-12 and _tt_pw < 2.0
         and _tt_pw == _tt_tm.power_for_heat_per_cop_kw(_tt_cap.params, _tt_capc)
         and _tt_tm.dhw_added_power_kw(_tt_cap.params, 52.0, 0.1, 2.0 * _tt_capc)
@@ -6318,7 +6318,7 @@ _cb_out45 = _cb_m.simulate_trajectory_with_dhw(
     np.zeros(16), np.zeros(16), _cb_w, dt_hours=0.25, dhw_draw_rates=np.full(16, 60.0),
 )
 _cb_floor = min(_cb_p.dhw_inlet_reference, _cb_p.buffer_room_temp)
-_cb_exo_uncapped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0)
+_cb_exo_uncapped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0, dt_hours=1e-3)
 _cb_exo_capped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0, dt_hours=0.25)
 R.check(
     "combi store draw stays at or above min(inlet, ambient) under heavy draws including T0=45 sub-steps",
@@ -6369,7 +6369,7 @@ _pf_want_f = _hm_tm.partload_factor(_pf_p, 4.4)
 _pf_st0 = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0, dhw_temperature=45.0)
 _pf_w1 = _hm_tm.WeatherSeries(outdoor_temps=np.array([0.0]))
 _pf_both = _pf_m.simulate_trajectory_with_dhw(_pf_st0, np.array([1.4]), np.array([3.0]), _pf_w1, dt_hours=0.25, dhw_draw_rates=np.array([0.0]))
-_pf_dhw_want = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0, partload_power_kw=4.4), 0.0, 0.25, 0.0)
+_pf_dhw_want = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0, level_kw=4.4), 0.0, 0.25, 0.0)
 _pf_dhw_solo = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0), 0.0, 0.25, 0.0)
 _pf_carnot_eq = _pl_cop.carnot_cop(30.0, 30.0)
 R.check(
@@ -6424,12 +6424,12 @@ R.check(
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])
 R.check(
-    "battery._soc, KeyedEntityMixin, and optimizer._capped_value each own one shared rule",
+    "battery._soc, KeyedEntity, and optimizer._capped_value each own one shared rule",
     _sc_c.soc == _pl_bat._soc(_sc_c.stored_kwh, _sc_c.usable_capacity_kwh) == 0.5
     and _sc_vb.soc == 0.5
     and _pl_bat._soc(1.0, 0.0) == 0.0
-    and issubclass(_pl_bs._OptimizerBinarySensorBase, _pl_ent.KeyedEntityMixin)
-    and issubclass(_pl_btn._OptimizerButtonBase, _pl_ent.KeyedEntityMixin)
+    and issubclass(_pl_bs._OptimizerBinarySensorBase, _pl_ent.KeyedEntity)
+    and issubclass(_pl_btn._OptimizerButtonBase, _pl_ent.KeyedEntity)
     and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0
     and _pl_opt._capped_value(50.0, {}, "buffer") == 50.0,
 )

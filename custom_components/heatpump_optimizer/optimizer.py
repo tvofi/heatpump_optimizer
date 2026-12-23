@@ -113,7 +113,7 @@ from .thermal_model import (
     project_planned_levels,
     project_space_against,
     weather_or_calm,
-    power_for_heat_per_cop_kw,
+    power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
 from .valve_store import (
@@ -1169,7 +1169,7 @@ def _pump_unreachable(
     ``max_electrical_power``, where the step clips."""
     cop = _reference_cop(model, held, outdoor, humidity)
     p = model.params
-    return bool(power_for_heat_per_cop_kw(p, made_kw / cop) > p.max_electrical_power)
+    return bool(power_for_heat_kw(p, cop, made_kw) > p.max_electrical_power)
 
 
 def _held_unreachable(
@@ -1987,7 +1987,7 @@ def _combi_dhw_exo(
         outdoor_temps=h.outdoor_temps, draw_rates=draw_rates, dt_hours=h.dt,
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
-    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity)
+    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
@@ -6090,7 +6090,7 @@ class HeatPumpOptimizer:
                 kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
-                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
+                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
@@ -6529,7 +6529,7 @@ class HeatPumpOptimizer:
             # No clamp to the pump's minimum (below it a pump cycles; a step's energy
             # is its average power): a clamp burnt min_electrical_power * 24 h per day
             # on a house needing no heat. No clip at 0: demand floors at 0 above.
-            power = min(power_for_heat_per_cop_kw(p, required_thermal / cop), p.max_electrical_power)
+            power = min(power_for_heat_kw(p, cop, required_thermal), p.max_electrical_power)
             baseline_power[i] = power
 
             state = self.model.simulate_step(
