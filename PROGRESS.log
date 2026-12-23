@@ -2,3 +2,4 @@
 1798049587 HB alive
 1798049587 CKPT part d: merge driver installed, import ok, shard 4/6 started
 1798049603 CKPT part d: run.sh shard 4/6 rc=0, SCOPED 9 run, shard 4 ran none; writing RESULT
+1798049639 DONE part d PASS: run.sh shard 4/6 rc=0, ref ciproxy/batch-r12-w1a-65a506b6-d at 63e9156c
