@@ -23,3 +23,4 @@
 1798061501 HB alive
 1798061876 HB prepr clean, stress green; final entities run finishing
 1798062105 HB alive
+1798062443 DONE handoff/r12-seam-test-barriers ca3d7afbc651caed20b9ce8ee6d01361cb14429a, body 0db9a519d2; 8 of 9 issues closed; #4557 left open: main's ratchet skips sync handlers of a named operational error (4 sites), counting them raises 54, needs a ruling. main moved to a25b8599e5: merges clean, closures.json union-resolved
