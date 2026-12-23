@@ -3,8 +3,9 @@
 
 `dev/audit/config/class_ratchet.json` holds one entry per class (bugclasses.json id).
 Each entry names its enumerator (a module beside this one), the arguments of its
-tree run, the `key=N` it prints for the class's count, the regex of a seam line,
-and its two controls:
+tree run, the scopes of the files that run reads (`reads`, from which
+`tools/pr/ci_predict.py` picks the classes a diff can move), the `key=N` it prints
+for the class's count, the regex of a seam line, and its two controls:
 
   null      arguments under which the enumerator reads a known-clean input; the
             entry's `key` (or the null's own `key`) must read 0.
@@ -44,6 +45,12 @@ def load() -> dict:
 def void() -> dict:
     """The void classes: id -> the measurement that voided each (no count is held)."""
     return json.loads(CONFIG.read_text()).get("void", {})
+
+
+def undeclared_reads(classes: dict) -> list[str]:
+    """The classes whose `reads` is not a non-empty list of scopes: no diff could be scoped to them."""
+    return sorted(c for c, e in classes.items() if not (
+        isinstance(e.get("reads"), list) and e["reads"] and all(isinstance(s, str) and s for s in e["reads"])))
 
 
 def run(entry: dict, args: list[str]) -> tuple[str, int]:
