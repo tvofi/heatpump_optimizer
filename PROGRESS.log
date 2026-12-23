@@ -7,3 +7,4 @@
 1798025510 HB alive
 1798025814 HB alive
 1798025819 INBOX acked through 1
+1798025834 DONE blocked class-open; signed at probe/rev-4874-df57205b; measured 86ff6a50, head b2b7a0e8 adds only the delivery row (review_carry: CARRY)
