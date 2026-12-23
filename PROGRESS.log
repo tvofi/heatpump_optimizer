@@ -6,3 +6,4 @@
 1798053951 HB alive
 1798054147 CKPT part g shard 5/6 rc=1 (doc_claims.py); re-running alone on merged tree and BASE snapshot aab590e05648
 1798054555 HB alive
+1798055017 DONE part g FAIL: doc_claims comment ratchet red only on batch (harness_headers, PR #4888); result pushed
