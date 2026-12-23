@@ -2,3 +2,4 @@
 1798058913 HB alive
 1798059089 CKPT read delta, base runs started
 1798059132 CKPT delta probes run at base, prev, head
+1798059360 CKPT delta mutants run; finder harnesses going
