@@ -1,0 +1,112 @@
+## wb n_step_grid_drift 
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=3 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=2 sites
+RESULT perturb_write_rc=1 exit
+RESULT perturb_write_assert=1 flag
+RESULT perturb_freq_rc=1 exit
+RESULT perturb_freq_assert=1 flag
+RESULT missing_step_grid_rc=0 exit
+RESULT missing_step_grid_seams_selectors=0 sites
+RESULT dup_method_dropped=1 sites
+## wb n_step_grid_drift --null
+RESULT seams_writes=0 sites
+RESULT write_sites=1 sites
+RESULT false_unsnapped_writes=0 sites
+## wb n_step_grid_drift --perturb
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=2 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=1 sites
+## wb n_uncleared_issue_annassign 
+RESULT seams=11 seams
+RESULT phantom_no_clear_seams=1 seams
+## wb n_uncleared_issue_annassign --null
+RESULT seams=0 seams
+RESULT phantom_no_clear_seams=0 seams
+## wb n_uncleared_issue_annassign --perturb
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+## wb p11_write_record_audit 
+RESULT post_write_log_escape=1 flag
+RESULT seams=24 seams
+RESULT flagged=23 seams
+RESULT flagged_with_delivers_to=3 seams
+## wb p11_write_record_audit --null
+RESULT seams=1 seams
+RESULT flagged=0 seams
+RESULT flagged_with_delivers_to=0 seams
+## wb p11_write_record_audit --perturb
+RESULT post_write_log_escape=1 flag
+RESULT seams=24 seams
+RESULT flagged=20 seams
+RESULT flagged_with_delivers_to=0 seams
+## wb ratchet_selftest_wiring 
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=3 classes
+## wb ratchet_selftest_wiring --null
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+## wb ratchet_selftest_wiring --perturb
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+## wt n_step_grid_drift 
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=1 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=0 sites
+RESULT perturb_write_rc=0 exit
+RESULT perturb_write_assert=0 flag
+RESULT perturb_freq_rc=0 exit
+RESULT perturb_freq_assert=0 flag
+RESULT missing_step_grid_rc=1 exit
+RESULT missing_step_grid_seams_selectors=-1 sites
+RESULT dup_method_dropped=1 sites
+## wt n_step_grid_drift --null
+RESULT seams_writes=0 sites
+RESULT write_sites=1 sites
+RESULT false_unsnapped_writes=0 sites
+## wt n_step_grid_drift --perturb
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=1 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=0 sites
+## wt n_uncleared_issue_annassign 
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+## wt n_uncleared_issue_annassign --null
+RESULT seams=0 seams
+RESULT phantom_no_clear_seams=0 seams
+## wt n_uncleared_issue_annassign --perturb
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+## wt p11_write_record_audit 
+RESULT post_write_log_escape=1 flag
+RESULT seams=5 seams
+RESULT flagged=2 seams
+RESULT flagged_with_delivers_to=0 seams
+## wt p11_write_record_audit --null
+RESULT seams=1 seams
+RESULT flagged=0 seams
+RESULT flagged_with_delivers_to=0 seams
+## wt p11_write_record_audit --perturb
+RESULT post_write_log_escape=1 flag
+RESULT seams=5 seams
+RESULT flagged=2 seams
+RESULT flagged_with_delivers_to=0 seams
+## wt ratchet_selftest_wiring 
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=3 classes
+## wt ratchet_selftest_wiring --null
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+## wt ratchet_selftest_wiring --perturb
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
