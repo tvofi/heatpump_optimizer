@@ -48,7 +48,7 @@ from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
-from .entity import ECL110_TOPIC_SLOTS, dhw_setpoint, published_displace
+from .entity import ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
@@ -1268,7 +1268,7 @@ class DHWTemperatureSensor(
             data = self.coordinator.data
             info = data.get("predictive_info", {})
             return {
-                "dhw_setpoint": dhw_setpoint(data),
+                "dhw_setpoint": data.get("dhw_setpoint"),
                 "dhw_min_temperature": data.get("dhw_min_temperature"),
                 "dhw_heating_active": data.get("dhw_heating_active", False),
                 "dhw_enabled": data.get("dhw_enabled", False),

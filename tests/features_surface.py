@@ -7384,17 +7384,22 @@ R.check(
     "the displacement in force shows where the action names none, and nothing without an output (D8-s1-05)",
     not _cs_disp_bad, f"{_cs_disp_bad}")
 
-# D8-s1-06: a set-point only where there is hot water; the key stays.
+# D8-s1-06: a set-point only where there is hot water; the key stays. The
+# tank sensor carries the key too, and is unavailable without hot water, so
+# Home Assistant publishes none of its attributes there.
 _cs_set_bad = []
 for _cs_tank, _cs_zc, _cs_valve, _cs_probe in _cs_itertools.product(
         ({**_CS_DHW, "dhw_setpoint": 52.0}, _CS_NO_DHW), _CS_ZONES.values(),
         ({}, {"mixing_valve_entity": "number.valve"}), ({}, {"dhw_temp_entity": "sensor.tank"})):
     _cs_c = _cs_coord({**_cs_tank, **_cs_zc, **_cs_valve, **_cs_probe})
-    _cs_got = _cs_show(_cs_c, _cs_idle)
+    _cs_got = _cs_show(_cs_c, _cs_idle, solved=True)
     _cs_want = 52.0 if "dhw_setpoint" in _cs_tank else None
-    _cs_seen = (_cs_got["attrs"].get("dhw_setpoint", "absent"),
-                _cs_sensor.DHWTemperatureSensor(_cs_c, _cs_c.entry).extra_state_attributes.get("dhw_setpoint", "absent"))
-    if _cs_seen != (_cs_want, _cs_want):
+    _cs_c.last_update_success = True
+    _cs_tank_sensor = _cs_sensor.DHWTemperatureSensor(_cs_c, _cs_c.entry)
+    _cs_plan_attrs = _cs_sensor.SpaceHeatingPlanSensor(_cs_c, _cs_c.entry).extra_state_attributes
+    _cs_seen = (_cs_got["attrs"].get("dhw_setpoint", "absent"), _cs_plan_attrs.get("dhw_setpoint"),
+                _cs_tank_sensor.extra_state_attributes["dhw_setpoint"] if _cs_want or _cs_tank_sensor.available else None)
+    if _cs_seen != (_cs_want,) * 3:
         _cs_set_bad.append(f"{_cs_tank} {_cs_seen}")
 R.check(
     "the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)",
