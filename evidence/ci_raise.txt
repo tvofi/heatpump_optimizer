@@ -1,0 +1,7 @@
+job 158240572462 (extract)
+RAISE tests/stress_budgets.json: summer/1z/space.rss_attrib_mb: 0.5 -> 1.0 (a cap went up)
+RAISE tests/stress_budgets.json: summer/1z/space/valve.rss_attrib_mb: 0.4 -> 1.0 (a cap went up)
+RAISE tests/stress_budgets.json: summer_negative/1z/space.rss_attrib_mb: 0.5 -> 1.0 (a cap went up)
+RAISE tests/stress_budgets.json: winter_mild/2z/space.rss_attrib_mb: 0.8 -> 1.0 (a cap went up)
+RESULT budget_raises=4 count
+REFUSED: no decisive review by tvofi (id 70032254) on this pull request
