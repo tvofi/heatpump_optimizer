@@ -5,3 +5,4 @@
 1798019614 INBOX acked through 1
 1798019631 CKPT STOP received: stopping, publishing partial result snapshot e7accce7bb44
 1798019671 CKPT result ref pushed: ciproxy/4866-ac2eec04 (partial, withdrawn) snapshot 25786ce44b1d
+1798019674 DONE ciproxy 4866-ac2eec04 stopped on orchestrator STOP; partial RESULT.md pushed
