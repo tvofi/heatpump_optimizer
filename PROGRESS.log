@@ -5,3 +5,4 @@
 1798022264 DONE returned: blocked, required-red gate
 1798034332 INBOX acked through 1
 1798034417 CKPT gate state read: later cancelled run 51338178340 snapshot 9fd2ac32f72b
+1798034460 DONE returned: blocked, required-red gate (cancelled run 51338178340)
