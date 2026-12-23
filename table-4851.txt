@@ -1,0 +1,2 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/sensor.py:1411 RETURN_DEL: return None
+MUTATION TABLE REFUSED -- 655 unpinned site(s) against 654 at the ratchet base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, 1 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871` records every one a driver kills.
