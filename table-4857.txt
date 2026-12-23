@@ -1,0 +1,68 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:437 GUARD_OFF: if widen_by:
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:439 CLAMP_DROP*2: config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:556 RETURN_DEL: return opt.get_comfort_temp(local.hour + local.minute / 60.0, when=local
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:558 RETURN_DEL: return _at
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:154 CMP_BOUND: if night > day:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:154 GUARD_OFF: if night > day:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:166 CMP_BOUND: if start >= end:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:166 GUARD_OFF: if start >= end:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 BOOLOP: if (floored and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 CMP_BOUND*2: if (floored and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 GUARD_OFF: if (floored and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:197 CMP_BOUND*2: night_low = floored and night < minimum and minimum <= COMFORT_TEMP_NIGH
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:198 CMP_BOUND: if night_low or night > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:198 GUARD_OFF: if night_low or night > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:208 RETURN_DEL: return found
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:267 GUARD_OFF: if any(key in candidate or key in current for key in (day_key, night_key
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4196 BOOLOP: if self._mode != MODE_OFF and (override := self._manual_override) is not
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4196 GUARD_OFF: if self._mode != MODE_OFF and (override := self._manual_override) is not
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4201 CMP_BOUND: state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_m
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8327 RETURN_DEL: return None if override is None else override.state_at(plan_step_start(d
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8592 BOOLOP: if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8592 CMP_BOUND: if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8592 GUARD_OFF: if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:274 BOOLOP: cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:274 CMP_BOUND: cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:275 BOOLOP: cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:287 GUARD_OFF: if mode == MODE_OFF or self.is_expired(solve_now):
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:419 GUARD_OFF: if pins.space == PIN_OFF:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:425 GUARD_OFF: if hot_water:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:429 GUARD_OFF: elif pins.space == PIN_ON:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:431 GUARD_OFF: if pins.dhw == PIN_OFF:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:433 RETURN_DEL: return out
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:439 RETURN_DEL: return mode in (MODE_COMFORT, MODE_BOOST) and a.get("space_reason") == R
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:449 GUARD_OFF: if space_held(mode, a):
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:451 GUARD_OFF: if a.get("dhw_reason") == REASON_MANUAL:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:453 RETURN_DEL: return "both" if mode == MODE_BOOST else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3083 CMP_BOUND*2: day = start <= hour < end
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3085 BOOLOP: if not day and self.unwidened_min_temp is not None:  # widened night flo
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3085 GUARD_OFF: if not day and self.unwidened_min_temp is not None:  # widened night flo
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3086 CLAMP_DROP*2: floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp -
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:839 BOOLOP: if duty == "space" and inp.mode == MODE_COMFORT:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:839 GUARD_OFF: if duty == "space" and inp.mode == MODE_COMFORT:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:914 BOOLOP: if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:914 GUARD_OFF: if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1383 GUARD_OFF: if inp.mode in (MODE_BOOST, MODE_COMFORT):
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1489 BOOLOP: return None if not manual_plan.space_held(inp.mode, inp.action) and _bel
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1489 RETURN_DEL: return None if not manual_plan.space_held(inp.mode, inp.action) and _bel
+MUTATION TABLE REFUSED -- 706 unpinned site(s) against 654 at the ratchet base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, 52 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:155 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:164 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:437 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/away.py:40 GUARD_OFF: if TYPE_CHECKING:
+    custom_components/heatpump_optimizer/away.py:62 CONST: RECOVERY_MARGIN_HOURS = 1.0
+    custom_components/heatpump_optimizer/away.py:65 CONST: MAX_RECOVERY_HOURS = 24.0
