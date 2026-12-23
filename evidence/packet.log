@@ -1,2 +1,5 @@
-review_packet: UNAVAILABLE: gh api repos/tvofi/heatpump_optimizer/commits/e7631e9abd6111489b7ffb28b6cbf780dff93cce/check-runs?per_page=100&page=1: gh: API rate limit exceeded for user ID 70032254. If you reach out to GitHub Support for help, please include the request ID 2171:3A458C:197931:49BAC2:6B2B698F and timestamp 2026-12-23 06:26:24 UTC. F
-rc 3
+review_packet: REFUSE head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4830's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
+review_packet: REFUSE red-unanswered: concluded red check `gate` is not named in ## Red checks
+review_packet: REFUSE required-red: required context `gate` concluded failure at efb26448b4d2bd5c1014af05bff99dddcd98371f (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4830's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
+review-packet: ~/review-packet.md
+rc=1

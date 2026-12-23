@@ -1,0 +1,16 @@
+N-dropped-refresh: 130 tracked file(s) opened
+N-finally-return: 2404 tracked file(s) opened
+N-leaf-imports-solver: 168 tracked file(s) opened
+N-mode-coupled-write: 130 tracked file(s) opened
+N-silent-zero: 136 tracked file(s) opened
+N-solve-recompute: 130 tracked file(s) opened
+N-stale-step-actuation: 130 tracked file(s) opened
+N-staleness: 140 tracked file(s) opened
+N-step-grid: 160 tracked file(s) opened
+N-swallowed-failure: 139 tracked file(s) opened
+N-uncleared-issue: 130 tracked file(s) opened
+P1: 130 tracked file(s) opened
+P11: 130 tracked file(s) opened
+P2: 130 tracked file(s) opened
+CLASS READS: 14 class(es), 0 unselected read(s), 0 stopped early
+rc=0

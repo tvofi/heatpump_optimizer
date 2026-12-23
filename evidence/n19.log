@@ -1,0 +1,17 @@
+N-staleness rc 1  in real
+    from heatpump_optimizer import const
+  File "/root/wt3/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+
+N-leaf-imports-solver rc 0 vices switch
+RESULT modules=129 modules
+RESULT clean=116 modules
+RESULT solver_side=3 modules
+RESULT via_coordinator=10 modules
+RESULT import_errors=0 modules 
+RESULT leaf_seams=0 modules
+RESULT thread_factor=1.663
+RESULT load1=8.83
+RESULT swapins=0
+

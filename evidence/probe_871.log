@@ -1,2 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 4.7s))
-PROOF tools/audit/seat/review_packet.py:871 CONST_SWAP: killed by tools/audit/seat/review_packet.py, which the diff changed; green on the head and on an inert edit
