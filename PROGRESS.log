@@ -8,3 +8,4 @@
 1798023750 CKPT moving the R12-SEAM-cycle section out of the frozen features.py (ciproxy red) snapshot c22c58c41f63
 1798023962 HB alive
 1798024027 CKPT section moved to features_plan.py; gate starting snapshot d0a2146c06ce
+1798024525 CKPT added sites killed; gate on 7cfb79bba22379c523630a63a63b3ad250cb4dc5 snapshot 824158930c74
