@@ -7,3 +7,4 @@
 1798011159 CKPT orchestrator NOTE received: stop #4814 stand-in and claim ciproxy-4860 with a second claim.sh run; conflicts with brief (push result ref, claim once only), recorded as pending owner confirmation; continuing #4814 brief to its result ref snapshot 3a5eb2d97f96
 1798011397 HB alive
 1798013032 CKPT result pushed to ciproxy/4814-3750a986 (verdict FAIL: run.sh FAIL lines with rc 0; prepr/beatd rerun clean) snapshot 722266b31c5a
+1798013036 DONE ciproxy 4814 result pushed, VERDICT FAIL on run.sh FAIL lines
