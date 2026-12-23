@@ -3,3 +3,4 @@
 1798063385 CKPT diff identity, live checks read; cheap scripts running on the stand-in's tree snapshot eb917b620ecc
 1798063787 CKPT five short scripts run on tree 6fa3b1ce, headers rerun in progress snapshot f15f04dc24b1
 1798063961 HB alive
+1798064142 CKPT red cloud run reproduced: harness_headers CPU bound; control on plain main running snapshot baf559de1c40
