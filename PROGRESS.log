@@ -4,3 +4,4 @@
 1798009160 CKPT pin shard 4/5 running (mutation_table pid 1752); awaiting PIN-DONE snapshot 9e80f0124716
 1798009283 HB alive
 1798009587 HB alive
+1798009889 CKPT pin shard 4/5 still running; awaiting PIN-DONE snapshot 05af61882c7d
