@@ -1,0 +1,129 @@
+## head clean rc=1 total=12 
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 4
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 4
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 4
+## head unregister-circ-space rc=1 total=18 
+    [unregistered_hold] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 6
+## head no-switch-release-cycle rc=1 total=18 
+    [error_exit_no_retry] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 1
+    [missing_mode_off_release] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 4
+    [post_upgrade_unreleased] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 1
+## head no-switch-release-unload rc=1 total=17 
+    [missing_unload_release] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 4
+    [post_upgrade_unreleased] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 1
+## head shutdown-skips-legionella rc=1 total=17 
+    [missing_unload_release] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 4
+    [post_upgrade_unreleased] heatpump_optimizer.disinfection::DisinfectionSwitch.turn_on 'heatpump_optimizer.disinfection.DisinfectionSwitch.owned' 0 -> 1
+## head no-unload rc=1 total=62 
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 4
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 1
+## head no-expire rc=1 total=52 
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 4
+## head no-mode-change rc=1 total=52 
+    [missing_mode_off_release] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 4
+    [missing_mode_off_release] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 4
+## head no-cycle-coord rc=1 total=12 
+## head no-cycle-any rc=1 total=44 
+    [error_exit_no_retry] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 1
+    [error_exit_no_retry] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 1
+    [stale_unreleased_hold] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+    [stale_unreleased_hold] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [stale_unreleased_hold] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+## head circ-space-stale-false rc=1 total=16 
+    [stale_unreleased_hold] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+## head supply-stale-false rc=1 total=12 
+## head numbers-stale-false rc=1 total=20 
+    [stale_unreleased_hold] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [stale_unreleased_hold] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+## head supply-unregistered rc=1 total=18 
+    [unregistered_hold] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 6
+## head arbiter-row-unregistered rc=1 total=18 
+    [unregistered_hold] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 6
+## head arbiter-space-unregistered rc=1 total=18 
+    [unregistered_hold] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 6
+## head curve-stale-true rc=0 total=0 
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 4 -> 0
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 4 -> 0
+    [stale_unreleased_hold] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 4 -> 0
+## head cycle-after-stale-return rc=1 total=12 
+## head arm-removed-circ rc=1 total=18 
+    [unowned_write] heatpump_optimizer.circulation::_send | boost: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+    [unowned_write] heatpump_optimizer.circulation::_send | dhw_only: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+    [unowned_write] heatpump_optimizer.circulation::_send | error_exit: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+    [unowned_write] heatpump_optimizer.circulation::_send | idle: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+    [unowned_write] heatpump_optimizer.circulation::_send | partial: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+    [unowned_write] heatpump_optimizer.circulation::_send | post_upgrade: actuator write site has no off_restore.async_arm or self-owned hold 0 -> 1
+## head unrelated-Other rc=1 total=62 
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 4
+    [missing_unload_release] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 4
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_dhw' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.circulation::command 'circulation_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_frequency 'compressor_frequency' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.coordinator::HeatPumpOptimizerCoordinator._command_valve_target 'mixing_valve_target' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::_write_persistent_target 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::publish 'heat_curve_mqtt' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.heat_curve::write_displace 'heat_curve' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_arm_space 'pump_arbiter_space' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::_held_back 'pump_arbiter_row' 0 -> 1
+    [post_upgrade_unreleased] heatpump_optimizer.pump_arbiter::switch_supply 'pump_arbiter_supply' 0 -> 1
