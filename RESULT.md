@@ -8,7 +8,7 @@ commands and rc:
 - tests/backtest.py: rc=0
 - tests/boost_drift_replay.py: rc=0
 - tests/optimality.py: rc=0
-- tests/rolling.py: NOT RUN
+- tests/rolling.py: SKIP (run.sh skips it unless SLOW=1)
 - tests/plan_view.py: NOT RUN
 - tests/frontend.py: NOT RUN
 - tests/card.mjs: NOT RUN
@@ -17,4 +17,4 @@ commands and rc:
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/optimality.py rc=0
+VERDICT: RUNNING tests/rolling.py SKIP
