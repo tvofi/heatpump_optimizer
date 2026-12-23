@@ -464,10 +464,7 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
     """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
     if not isinstance(raw, str):
         return kept
-    try:
-        return datetime.fromisoformat(raw)
-    except ValueError:
-        return None
+    return stored_instant(raw, naive_zone=None)
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -893,12 +890,9 @@ def _outage_reading(
     hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
     C13: #775's rule).
     """
-    try:  # None and "" fail the parse like any other garbage
-        last = datetime.fromisoformat(str(last_tick_iso))
-    except (TypeError, ValueError):
+    last = stored_instant(last_tick_iso, now.tzinfo)
+    if last is None:
         return None
-    if last.tzinfo is None and now.tzinfo is not None:
-        last = last.replace(tzinfo=now.tzinfo)
     gap_minutes = _utc_age_seconds(now, last) / 60.0
     if ahead or gap_minutes < 0.0:
         return "A heartbeat ahead of the clock"
@@ -3174,7 +3168,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     start = dt_util.now()
     rows = _plausible_forecast_rows(_forecast_in_model_units(state, [
         {
-            "datetime": (start + timedelta(hours=i)).isoformat(),
+            "datetime": utc_shift(start, timedelta(hours=i)).isoformat(),
             "temperature": temperature_c(attrs.get("temperature"), None),
             "wind_speed": attrs.get("wind_speed"),
             "precipitation": 0.0,
@@ -9007,16 +9001,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not getattr(self, "_ctx", self)._config.immersion_feedback_enabled:
             return 0.0
-        cutoff = now - timedelta(days=14)
+        cutoff = utc_shift(now, -timedelta(days=14))
         recent = 0
         for raw in self._immersion_events:
-            try:
-                when = datetime.fromisoformat(raw)
-            except (TypeError, ValueError):
+            when = stored_instant(raw, now.tzinfo)
+            if when is None:
                 continue
-            if when.tzinfo is None and now.tzinfo is not None:
-                when = when.replace(tzinfo=now.tzinfo)
-            if when >= cutoff:
+            if utc_elapsed_seconds(when, cutoff) >= 0.0:
                 recent += 1
         return 2.0 if recent >= 3 else 0.0
 
@@ -9654,7 +9645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             ts = _comparable_ts(entry.get("datetime"), now)
             distance = (
-                abs((ts - now).total_seconds())
+                abs(utc_elapsed_seconds(ts, now))
                 if ts is not None
                 else float("inf")
             )
