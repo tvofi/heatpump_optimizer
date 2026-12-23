@@ -857,3 +857,22 @@
 # four coordinator captures (coord_grid_fee, coord_minimal,
 # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
 # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
+
+# R12-SEAM-solver-objective (#4450, #4451): the ceiling is priced like the
+# floor, the pull to target is one-sided in setback steps, and the hot-water
+# solve races the reference's 0.35x start in one zone too. Measured by
+# env_drift.py --all against the merge base under OpenBLAS's Haswell, SkylakeX
+# and Nehalem kernels: these twelve move on each, in these directions; no
+# coordinator capture moves, nor config_flow.
+away_setback  # deferred_energy_cost up (29.526 -> 30.540): the 0.35x start's plan
+capacity_tariff  # deferred_energy_cost down (33.895 -> 27.017): warmth carried into the night is no deviation (#4451)
+cool_rainy_summer  # deferred_energy_cost up (1.662 -> 1.680): #4451
+dhw_cold_tank  # deferred_energy_cost up (32.8620 -> 32.8624): #4451
+horizon_48h  # deferred_energy_cost down (32.697 -> 32.608): #4451
+horizon_6h  # deferred_energy_cost up (1.831 -> 3.710): #4451
+mild_windy_rain  # deferred_energy_cost up (5.025 -> 6.588): #4451
+start_above_band  # deferred_energy_cost down (46.006 -> 44.883): a room above its ceiling is priced linearly too (#4450)
+start_below_band  # deferred_energy_cost up (-13.5825 -> -13.5797): #4451
+valve_storage_flat_prices  # the plan and buffer walk move, the evening no longer coasts down to the night target (#4451)
+valve_storage_low_target  # the plan and buffer walk move (#4451)
+valve_storage_small_tank  # the plan and buffer walk move (#4451)
