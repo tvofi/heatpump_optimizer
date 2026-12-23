@@ -7,3 +7,4 @@
 1798053288 CKPT fix committed on caae4689 (w1b absent after 10 min) snapshot d7ddf2c1a584
 1798053308 CKPT commit made; scoped scripts running snapshot 1fb3d69f2b67
 1798053815 HB alive
+1798053883 CKPT mutants run; full finite_boundary on the four survivors snapshot b5a161d655ef
