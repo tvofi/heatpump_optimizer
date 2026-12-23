@@ -10,3 +10,4 @@
 1798006501 CKPT code pushed to handoff/r12-seam-actuation-release; body waits on the API limit reset 06:35Z snapshot 6e6103510883
 1798006800 HB alive
 1798006804 INBOX acked through 1
+1798007128 CKPT inbox note 1 done: stored stale arm added, v_stale 3 -> 0, off 0; code pushed snapshot e1a45b4f2529
