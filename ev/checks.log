@@ -1,0 +1,30 @@
+# main moved on touched files/readers since base:
+# built-in mutants killed:
+62
+# class sweep: git grep -E/-G callers handing a Python \s/\d/\w/\b pattern
+tests/features.py:13006:# adds none (`git grep -ciE` over the package's Python sums to 4 on both).
+tests/throwaway_git.py:236:    r = subprocess.run(["git", "grep", "-n", "-I", "-i", "-E", r"init|clone", ref, "--",
+tools/audit/seat/closeout.py:221:    r = c.git("grep", "-I", "-n", "-E", CITED_GREP, c.main, "--", *CITATION_PATHS)
+tools/audit/seat/merge_train.py:1396:    Actions job-log read in the tree goes through here (`git grep -nE
+tools/audit/seat/ref_privacy.py:624:# The prefilter is strict POSIX ERE, no backslash escape at all: `git grep -E`
+tools/audit/seat/ref_privacy.py:632:    out = subprocess.run(["git", "grep", "-n", "-I", "-E", _GREP_PATTERN, ref, "--",
+tools/audit/seat/ref_privacy.py:1233:    # The prefilter is portable (#2554): the regcomp `git grep -E` uses is the
+tools/audit/seat/round_metrics.py:127:# git grep -E uses POSIX ERE on BSD/Apple git, where \s matches literal 's'; derive from BASELINE.
+tools/audit/seat/round_metrics.py:330:    p = subprocess.run(["git", "grep", "-h", "-E", BASELINE_ERE, "origin/main", "--", f"dev/audit/rounds/round{n}/"],
+tools/audit/seat/round_metrics_selftest.py:231:        r["round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s"] = chk(
+tools/audit/seat/round_metrics_selftest.py:716:                        "round_baselines: git grep -E receives a POSIX pattern"),
+tools/audit/seat/session_yield.py:96:# `git grep -n -E "WAIT|return 75|exit 75" -- tools .claude/hooks` at a59a1b0d9a and
+tools/audit/seat/session_yield.py:107:# Seeded by `git grep -n -E "ALLOW_|--force|--no-verify" -- .claude/hooks tools/pr` (it prints
+tools/audit/seat/tmp_paths.py:206:        ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref, "--",
+tools/audit/seat/tmp_paths.py:241:    r = subprocess.run(["git", "grep", "-n", "-I", "-E", r"/tmp/|/Users/|/home/|~/|\$\{?HOME|hpo-seats/", ref, "--", LEDGER],
+# version/claims diff:
+0
+tools/audit/seat/closeout.py:100:CITED_GREP = ("(handoff|handoff-body|fix|design|design-verdict|review|probe|claim|dispatch|"
+tools/audit/seat/closeout.py-101-              "record|verdict|ci-probe|wip-sync|brief)/[A-Za-z0-9._/-]+")
+tools/audit/seat/closeout.py-102-STEPS = ("in-main", "refs", "local", "issues", "report")   # the order is the gate
+tools/audit/seat/closeout.py-103-
+--
+tools/audit/seat/ref_privacy.py:628:_GREP_PATTERN = "push|send-pack|graphql|git/(refs|tags)|createRef|updateRef|release +create|/releases"
+tools/audit/seat/ref_privacy.py-629-
+tools/audit/seat/ref_privacy.py-630-
+tools/audit/seat/ref_privacy.py-631-def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
