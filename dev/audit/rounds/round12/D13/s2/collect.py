@@ -9,7 +9,7 @@ Kept per pull request: title, author; every issue comment and review whose trimm
   A verdict's reason and an entry's evidence are cut to `-`, since no count here reads them.
   Session links, e-mail addresses and absolute host paths are replaced by a placeholder; nothing else is edited.
 Run (repository root, `gh` authenticated): python3 dev/audit/rounds/round12/D13/s2/collect.py
-  [SINCE=v10.0.0] [BASE=3b7bae2f984dbdc4b29666e326816db30af4c2ce] ; about 4 reads per merge, 12 at a time
+  [SINCE=v10.0.0] [BASE=3b7bae2f984dbdc4b29666e326816db30af4c2ce] ; about 4 reads per merge, 2782 over this window, 12 at a time
 Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce
 """
 import json, os, re, subprocess, sys, time

@@ -4,7 +4,8 @@ failed check run and, for main, every concluded run of a check name some blocked
 
 Metric: none; the population. Input: window.json (collect.py). Output: checks.json, {heads, main, api_failures, base_first_parent}.
 Run (repository root, `gh` authenticated): python3 dev/audit/rounds/round12/D13/s2/collect_checks.py
-Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce. About 1300 reads, 16 at a time.
+Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce. At least 4100 reads, 16 at a time: a third of an
+  hour of the account's core quota, so re-run the measuring harnesses on the stored checks.json and not this one.
 """
 import json, re, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
