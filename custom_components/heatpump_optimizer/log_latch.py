@@ -18,6 +18,8 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from .const import DOMAIN
+
 _LOGGER = logging.getLogger(__name__)
 
 #: Per owner, each persisting condition logged at WARNING and the text it was
@@ -78,8 +80,8 @@ def forget_entry(hass: Any, entry: Any) -> None:
     held = _HELD_CONDITIONS.get(hass)
     if not held:
         return
-    domain = getattr(entry, "domain", None)
-    others = [e for e in getattr(getattr(hass, "config_entries", None), "async_entries", lambda _d: [])(domain)
+    entries = getattr(hass, "config_entries", None)
+    others = [e for e in (entries.async_entries(DOMAIN) if entries is not None else ())
               if e is not entry and getattr(e, "runtime_data", None) is not None]
     mine = _entity_ids(entry) - set().union(*map(_entity_ids, others))
     for key in [k for k in held if not others or entry.entry_id in k or any(e in k for e in mine)]:

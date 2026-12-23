@@ -17,6 +17,12 @@ refuses in cooling then lands without a second cycle.
 """
 from __future__ import annotations
 
+
+
+async def _run_supply(coro):  # EntryTasks.run for a wiring built by hand
+    await coro
+
+
 import asyncio as _asyncio
 import logging
 import sys
@@ -205,7 +211,7 @@ async def _ca_lag(acked):
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     await _ca_read(coord, 0)
     on, _calls = await _ca_cycle(coord, boosted=False)
-    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply)
+    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
     _ca_pa.note_supply(held, wiring, on, _CA_T0)
     seen = [(_ca_calls(hass), _ca_issues(hass))]
     if acked:
@@ -324,7 +330,7 @@ async def _ca_fault(state):
     held.supply_unsub = lambda: None
     await _ca_read(coord, 0)
     on, _calls = await _ca_cycle(coord)
-    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply)
+    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
     _ca_pa.note_supply(held, wiring, on, _CA_T0)
     seen = [(_ca_calls(hass), _ca_issues(hass))]
     for minute, alarm in ((1, state), (2, "off")):

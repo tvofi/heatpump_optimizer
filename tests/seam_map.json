@@ -178,6 +178,7 @@
   "_record_accuracy": "core",
   "_record_quiet_comfort_period": "learning",
   "_refresh_model_corrections": "learning",
+  "_release_failed_setup": "core",
   "_release_registrations": "core",
   "_resolve_away": "core",
   "_roll_month": "grid",

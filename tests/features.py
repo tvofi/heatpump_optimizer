@@ -11,6 +11,12 @@ tests that look at the mechanism rather than at the outcome.
 """
 from __future__ import annotations
 
+
+
+async def _run_supply(coro):  # EntryTasks.run for a wiring built by hand
+    await coro
+
+
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -80285,7 +80291,7 @@ async def _r11awb_cycle(c, minute, plan):
 async def _r11awb_tick(c, minute):
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     held = _r11ar_pa.state_for(c)
-    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply)
+    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
     if held.supply is not None or hasattr(held, "wiring"):  # the base arms its tick only with a supply switch
         await _r11ar_pa.supply_tick(held, wiring)
 
@@ -91040,7 +91046,7 @@ async def _sh_tick(mode):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91198,7 +91204,7 @@ async def _sh_tick_over(**over):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91235,7 +91241,7 @@ async def _sr_tick(restore):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return landed, wrote, held.supply_held, [c[:2] for c in inp.hass.services.calls]
 
 
@@ -91495,14 +91501,14 @@ async def _cg_release(leave):
     held = _cg_pa.state_for(coord)
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     on, _calls = await _cg_cycle(coord, boosted=False)
-    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply), on, _CG_T0)
+    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
     if leave:
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0 + timedelta(minutes=1)))
     seen = []
     for minute in (2, 15):
         _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
         try:
-            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply))
+            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])
