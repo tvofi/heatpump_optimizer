@@ -1,3 +1,4 @@
 1798015536 INIT r12-ciproxy-4853-bc7a794f
 1798015539 HB alive
 1798015544 INBOX acked through 1
+1798015814 CKPT gate, self-tests and brief_lint running; structure, policy_lint, no-copies rc 0; NOTE 1 taken snapshot 2740611476f8
