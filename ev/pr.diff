@@ -1,0 +1,20 @@
+diff --git a/dev/programme/delivery/4875.md b/dev/programme/delivery/4875.md
+new file mode 100644
+index 00000000000..9ed57716901
+--- /dev/null
++++ b/dev/programme/delivery/4875.md
+@@ -0,0 +1 @@
++- [#4875](https://github.com/tvofi/heatpump_optimizer/pull/4875) — **open**, tests: the blueprint template environment states its escaping (code-scanning alert 85) (R12-HOTFIX-BLUEPRINT-AUTOESCAPE)
+diff --git a/tests/entities.py b/tests/entities.py
+index c7c43261932..c2e2d1138a9 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -14952,7 +14952,7 @@ if _BpEnv is not None:
+                 return default
+             raise ValueError(f"round got invalid input {value!r} but no default was specified")
+ 
+-    _bp_env = _BpEnv()
++    _bp_env = _BpEnv(autoescape=True)  # Home Assistant does not escape; same text here, no value holds & < > or a quote
+     _bp_env.filters["round"] = _bp_round
+ 
+     def _bp_receipt_render(cfg):
