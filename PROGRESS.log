@@ -5,3 +5,4 @@
 1798003724 HB alive
 1798004159 CKPT fix pinned, gate running snapshot 953cf05f8829
 1798004327 HB alive
+1798004508 CKPT waiting on scoped gate and ledger drive snapshot b780dd090338
