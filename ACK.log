@@ -1,1 +1,2 @@
 ack 1 1798027376 STOP Head 91866486 is being replaced (review blocked). Stop the test, push no result, append DONE stopped to your log and end the session.
+ack 2 1798028589 STOP The head moved; publish what you have and end your session.
