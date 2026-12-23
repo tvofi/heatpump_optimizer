@@ -1,0 +1,1 @@
+1 1798067279 NOTE #4870's head will move: job merge-4870 pushes handoff/r12-merge-4870. Merge THAT head (not f4351f95) into yours; wait for the ref if it is not there yet, with sleep, one call at most 240 s.
