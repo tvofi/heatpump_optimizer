@@ -12656,7 +12656,7 @@ R.check("every raise that passes a translation key falls back to English its cat
         f"{_ut_matched} matched, {_ut_computed} computed; " + "; ".join(_ut_bad[:4]))
 _ut_planted = dict(_UT_PY)
 _ut_planted["services.py"] = _UT_PY["services.py"].replace(
-    "settings and learned state are \"\n                \"unchanged, and only the undo snapshot the reset takes first was saved",
+    "settings and learned state are unchanged",
     "nothing was changed")
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
