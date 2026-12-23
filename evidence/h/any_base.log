@@ -1,0 +1,19 @@
+thread_factor=1 (pinned)
+HIT assistant_flow.py:206 build_entry_catalog(entry: Any) uses ['data', 'options']
+HIT away.py:252 _watch(entry: Any) uses ['async_create_background_task']
+HIT config_flow.py:491 _in_force(entry: Any) uses ['data', 'options']
+HIT config_flow.py:496 identity_update(entry: Any) uses ['data', 'options']
+HIT debugger.py:1009 async_setup_debugger(entry: Any) uses ['async_create_background_task', 'async_on_unload', 'entry_id', 'options']
+HIT debugger.py:1042 async_command(entry: Any) uses ['entry_id', 'options', 'runtime_data']
+HIT debugger.py:807 begin(entry: Any) uses ['data', 'options']
+HIT debugger.py:977 _async_history(entry: Any) uses ['data', 'entry_id', 'minor_version', 'options']
+HIT diagnostics.py:340 redacted_published_sections(entry: Any) uses ['data', 'options']
+HIT entity.py:344 _pin_identity(entry: Any) uses ['entry_id']
+HIT fault_log.py:291 async_setup(entry: Any) uses ['async_on_unload', 'entry_id']
+HIT notifier.py:333 async_setup_notifier(entry: Any) uses ['async_create_background_task', 'async_on_unload', 'entry_id']
+HIT pump_arbiter.py:1837 _save_closed_row(entry: Any) uses ['entry_id']
+HIT repairs.py:75 _apply_connect(entry: Any) uses ['entry_id']
+HIT scenario_offer.py:281 schedule_offer_discovery(entry: Any) uses ['async_on_unload']
+HIT scenario_offer.py:626 schedule_backfill(entry: Any) uses ['async_create_background_task']
+RESULT entry_any=16
+RESULT unconfirmed_entry_params=110

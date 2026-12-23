@@ -1,0 +1,8 @@
+RESULT not_ready_raised=3
+RESULT warn_logs_per_not_ready_retry=0.00
+NOTE auth arm raised: ConfigEntryAuthFailed reauth_starts: 1
+RESULT auth_raises_config_entry_auth_failed=1
+RESULT warn_logs_before_auth_failed=0
+RESULT thread_factor=1.000
+RESULT load1=0.20
+RESULT swapins=0

@@ -1,0 +1,13 @@
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+# stored wood=False call={'layout': 'two_tank_4way', 'wood': True} accepted=True post-call config honours=True
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+# stored wood=True call={'layout': 'valve_upper_direct_slab', 'wood': False} accepted=True post-call config honours=True
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+# stored wood=True call={'layout': 'two_tank_4way', 'wood': False} accepted=False post-call config honours=False
+RESULT mismatches=0
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+# round trip start=two_tank_4way
+RESULT layout_after_wood_round_trip=two_tank_4way
+RESULT thread_factor=1.000
+RESULT load1=0.20
+RESULT swapins=0

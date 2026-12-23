@@ -1,0 +1,13 @@
+  LOG ERROR heatpump_optimizer.issues Price entity is empty
+  LOG ERROR heatpump_optimizer.issues Price entity is empty
+  LOG ERROR heatpump_optimizer.issues Price entity is empty
+RESULT not_ready_raised=3
+RESULT warn_logs_per_not_ready_retry=1.00
+  LOG ERROR heatpump_optimizer.issues Tibber refused the token (HTTP 401); reauthentication started
+  LOG WARNING heatpump_optimizer.coordinator Tibber refused the configured token; reauthentication is required (Home Assistant will off
+NOTE auth arm raised: ConfigEntryAuthFailed reauth_starts: 1
+RESULT auth_raises_config_entry_auth_failed=1
+RESULT warn_logs_before_auth_failed=2
+RESULT thread_factor=1.000
+RESULT load1=0.67
+RESULT swapins=0
