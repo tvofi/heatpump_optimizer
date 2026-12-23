@@ -407,7 +407,7 @@
       "--shapes"
      ],
      "key": "shapes",
-     "expect": 50
+     "expect": 95
     }
    ],
    "gate_self_test": true,
