@@ -4467,9 +4467,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-product-strings",
+   "into": "R12-TEXT-docs-setup",
    "round": 12,
-   "reason": "entity and service surface seam",
+   "reason": "the promise is in docs/configuration.md, which R12-TEXT-docs-setup owns",
    "condition": "re-verified at the R12 baseline by R12V-D17-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -4481,9 +4481,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-product-strings",
+   "into": "R12-TEXT-docs-setup",
    "round": 12,
-   "reason": "entity and service surface seam",
+   "reason": "the promise is in docs/configuration.md, which R12-TEXT-docs-setup owns",
    "condition": "re-verified at the R12 baseline by R12V-D17-2; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -12972,8 +12972,6 @@
     "D4-k2-B1",
     "D4-k2-B2",
     "D14-k1-3",
-    "D17-k1-A2",
-    "D17-k3-5",
     "D6-k3-5",
     "D6-k3-6",
     "D6-k3-7",
@@ -13001,8 +12999,6 @@
     4423,
     4425,
     4547,
-    4432,
-    4455,
     4545,
     4544
    ],
@@ -13015,13 +13011,11 @@
     "strings.js",
     "comfort_band.py",
     "assistant_flow.py",
-    "docs/configuration.md",
     "services.py",
     "entry_config.py",
     "sensor.py",
     "climate.py",
     "topology.py",
-    "www/heatpump-optimizer-card.js",
     "thermal_model.py"
    ],
    "after": [
@@ -13031,7 +13025,7 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-card-data",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS",
+    "R12-NZONE-CYCLE-SURFACE",
     "R12-P3-REPLAN",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-SEAM-services-repairs-F",
@@ -13048,9 +13042,13 @@
     "R12-SEAM-structure-counters",
     "R12-SEAM-learners-dhw",
     "R12-SEAM-climate-state",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-SEAM-card-visual",
+    "R12-SEAM-card-visual-F"
    ],
-   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 9 issues, 37 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
+   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 7 issues, 35 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -13083,7 +13081,9 @@
     "D5-s1-03",
     "D5-s1-04",
     "D5-s1-07",
-    "D6-s7-25"
+    "D6-s7-25",
+    "D17-k1-A2",
+    "D17-k3-5"
    ],
    "issues": [
     4376,
@@ -13098,7 +13098,9 @@
     4537,
     4373,
     4529,
-    4475
+    4475,
+    4432,
+    4455
    ],
    "merged": {
     "4520": "4367"
@@ -13358,7 +13360,6 @@
    "size": "L",
    "seam": "outside the package",
    "hot_files": [
-    "www/heatpump-optimizer-card.js",
     "optimizer.py",
     "thermal_model.py",
     "coordinator.py",
@@ -13372,7 +13373,7 @@
     "R12-SEAM-money-tariff",
     "R12-SEAM-card-visual",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS",
+    "R12-NZONE-CYCLE-SURFACE",
     "R12-P3-REPLAN",
     "R12-SEAM-actuation-release-F",
     "R12-SEAM-entry-config-F",
@@ -13395,7 +13396,11 @@
     "R12-SEAM-plan-breach-surface",
     "R12-SEAM-entity-metadata",
     "R12-SEAM-climate-state",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-SEAM-card-data",
+    "R12-SEAM-card-visual-F"
    ],
    "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
@@ -15868,13 +15873,13 @@
    "prework": {}
   },
   {
-   "group": "R12-TEXT-verify-final",
+   "group": "R12-TEXT-verify-docs",
    "findings": [],
    "issues": [],
    "merged": {},
    "severity": "medium",
    "size": "M",
-   "seam": "final text verification",
+   "seam": "final text verification: README and docs",
    "hot_files": [
     "README.md",
     "docs/configuration.md",
@@ -15884,20 +15889,146 @@
     "docs/dashboard-card.md"
    ],
    "after": [
-    "R12-TEXT-comments-tests",
     "R12-TEXT-docs-setup",
-    "R12-TEXT-comments-production",
     "R12-TEXT-docs-mechanics",
     "R12-TEXT-product-strings",
     "R12-TEXT-card",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "architect_note": "Part of the final text verification for one surface (README and docs): after every user-facing change and after its own text groups, each finding of R12-TEXT-docs-setup, R12-TEXT-docs-mechanics is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "adr": "ADR-R12-050",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-strings",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "final text verification: UI strings, translations and action texts",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json"
+   ],
+   "after": [
+    "R12-TEXT-product-strings",
+    "R12-TEXT-act-wrong-first",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-GOV-policy-dedup",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "architect_note": "Part of the final text verification for one surface (UI strings, translations and action texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-product-strings, R12-TEXT-act-wrong-first is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "adr": "ADR-R12-050",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-card",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "final text verification: card texts",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "after": [
+    "R12-TEXT-card",
+    "R12-TEXT-product-strings",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-GOV-policy-dedup",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "architect_note": "Part of the final text verification for one surface (card texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-card is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "adr": "ADR-R12-050",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-comments",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "final text verification: comments in the package",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/__init__.py"
+   ],
+   "after": [
+    "R12-TEXT-comments-production",
+    "R12-NZONE-CARD-DOCS",
+    "R12-GOV-policy-dedup",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-gates-F"
+   ],
+   "architect_note": "Part of the final text verification for one surface (comments in the package): after every user-facing change and after its own text groups, each finding of R12-TEXT-comments-production is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "adr": "ADR-R12-050",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-dev",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "final text verification: comments in tests and tools, and the development texts",
+   "hot_files": [
+    "tests/README.md",
+    "docs/CONTRIBUTING.md"
+   ],
+   "after": [
+    "R12-TEXT-comments-tests",
+    "R12-TEXT-comments-tooling",
     "R12-TEXT-dev-docs",
     "R12-TEXT-tests-readme",
-    "R12-TEXT-comments-tooling",
-    "R12-TEXT-act-wrong-first",
-    "R12-TEXT-tools-stable"
+    "R12-TEXT-tools-stable",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-scenario-hybrid-F"
    ],
-   "architect_note": "Rule 5 of the text order: after every user-facing change and before the last stamp, each text finding of the round is checked again against the code as merged.",
-   "adr": "ADR-R12-049",
+   "architect_note": "Part of the final text verification for one surface (comments in tests and tools, and the development texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-comments-tests, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-tests-readme, R12-TEXT-tools-stable is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "adr": "ADR-R12-050",
    "design_owed": false,
    "prework": {}
   }
@@ -16361,8 +16492,40 @@
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
-   "group": "R12-TEXT-verify-final",
-   "adr": "ADR-R12-049",
+   "group": "R12-TEXT-verify-docs",
+   "adr": "ADR-R12-050",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-verify-strings",
+   "adr": "ADR-R12-050",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-verify-card",
+   "adr": "ADR-R12-050",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-verify-comments",
+   "adr": "ADR-R12-050",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-verify-dev",
+   "adr": "ADR-R12-050",
    "metrics": {},
    "dS": 0.0,
    "dS_status": "no dS claimed: text, instrument or policy",
@@ -18291,7 +18454,31 @@
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-TEXT-verify-final": {
+   "R12-TEXT-verify-docs": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ]
+   },
+   "R12-TEXT-verify-strings": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ]
+   },
+   "R12-TEXT-verify-card": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ]
+   },
+   "R12-TEXT-verify-comments": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ]
+   },
+   "R12-TEXT-verify-dev": {
     "rank": 1,
     "classes": [
      "I5"
@@ -18376,6 +18563,11 @@
    },
    {
     "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-LEDGERED-SURVIVORS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-MOVE-M5-CARD-SPLIT",
     "adr": "ADR-R12-044"
    },
@@ -18418,6 +18610,16 @@
     "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-P3-REPLAN",
     "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
@@ -18538,6 +18740,11 @@
     "from": "R12-CLASS-CLOSE-PRODUCT",
     "to": "R12-P3-REPLAN",
     "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
    },
    {
     "from": "R12-MOVE-M2-SOLVE-PIPELINE",
@@ -18575,6 +18782,61 @@
     "adr": "ADR-R12-047"
    },
    {
+    "from": "R12-TEXT-card",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
     "from": "R12-TEXT-comments-production",
     "to": "R12-CATCHUP-D14-M3M4",
     "adr": "ADR-R12-046"
@@ -18656,11 +18918,6 @@
    },
    {
     "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
     "to": "R12-NZONE-CONFIG-FLOW",
     "adr": "ADR-R12-032"
    },
@@ -18695,577 +18952,7 @@
     "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-045"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-045"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-047"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-045"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
     "from": "R12-TEXT-comments-production",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
-    "to": "R12-RATCHET-LOCAL-ROWS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-RATCHET-LOCAL-ROWS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-LEDGERED-SURVIVORS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-RATCHET-LOCAL-ROWS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-SEAM-modes-F",
     "adr": "ADR-R12-049"
    },
@@ -19405,249 +19092,1239 @@
     "adr": "ADR-R12-049"
    },
    {
-    "from": "R12-TEXT-card",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-card",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-tests-readme",
-    "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D15-M1",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D15-M8",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D15-M9",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D2-M5",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D6-M2",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-D6-UNIT-ROWS",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-FINDERS-LATE",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-HARN-D14-GH",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-HARN-D15-INPUTS",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-HARN-D2-M5",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-HARN-D6-M2",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-INSTR-D5-SEAT-CONTINGENT",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-INSTR-STALE-STEP-PRECISION",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-INSTR-UNTRACKED-TASK",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-LEDGERED-SURVIVORS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-P3-REPLAN",
-    "adr": "ADR-R12-049"
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-comments-tooling",
     "to": "R12-RATCHET-LOCAL-ROWS",
     "adr": "ADR-R12-049"
    },
    {
-    "from": "R12-TEXT-verify-final",
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
     "to": "R12-SEAM-modes-F",
     "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-047"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-047"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-047"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-card",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-comments",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-LEDGERED-SURVIVORS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-dev",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-docs",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-050"
+   },
+   {
+    "from": "R12-TEXT-verify-strings",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-050"
    }
   ],
   "dispositions": {}

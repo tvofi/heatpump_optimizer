@@ -1,5 +1,5 @@
 {
- "_comment": "Round-12 roster, plan/r12 revision 14: revision 13 with resumes re-read from origin, five follow-on groups for the round-12 findings that built pull requests left out, R12-INSTR-STALE-STEP-PRECISION, and a finding-text line in every brief whose ids have no text on origin. The orchestrator applies it to the live roster at P4 after plan review and owner approval. Plan move of 2026-12-23: the late D5 and D6 findings and the text order (ADR-R12-049).",
+ "_comment": "Round-12 roster, plan/r12 revision 14: revision 13 with resumes re-read from origin, five follow-on groups for the round-12 findings that built pull requests left out, R12-INSTR-STALE-STEP-PRECISION, and a finding-text line in every brief whose ids have no text on origin. The orchestrator applies it to the live roster at P4 after plan review and owner approval. Plan move of 2026-12-23: the late D5 and D6 findings and the text order (ADR-R12-049). Plan move of 2026-12-24: the end of the chain is cut (ADR-R12-050).",
  "session": "r12",
  "repo": "tvofi/heatpump_optimizer",
  "serial": false,
@@ -3983,8 +3983,6 @@
     4423,
     4425,
     4547,
-    4432,
-    4455,
     4545,
     4544
    ],
@@ -4005,8 +4003,6 @@
     "D4-k2-B1",
     "D4-k2-B2",
     "D14-k1-3",
-    "D17-k1-A2",
-    "D17-k3-5",
     "D6-k3-5",
     "D6-k3-6",
     "D6-k3-7",
@@ -4042,19 +4038,17 @@
     "strings.js",
     "comfort_band.py",
     "assistant_flow.py",
-    "docs/configuration.md",
     "services.py",
     "entry_config.py",
     "sensor.py",
     "climate.py",
     "topology.py",
-    "www/heatpump-optimizer-card.js",
     "thermal_model.py"
    ],
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 9 issues, 37 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
+   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 7 issues, 35 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -4072,7 +4066,7 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-card-data",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS",
+    "R12-NZONE-CYCLE-SURFACE",
     "R12-P3-REPLAN",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-SEAM-services-repairs-F",
@@ -4089,7 +4083,11 @@
     "R12-SEAM-structure-counters",
     "R12-SEAM-learners-dhw",
     "R12-SEAM-climate-state",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-SEAM-card-visual",
+    "R12-SEAM-card-visual-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4100,7 +4098,6 @@
     "custom_components/heatpump_optimizer/comfort_band.py",
     "custom_components/heatpump_optimizer/translations/nb.json",
     "custom_components/heatpump_optimizer/assistant_flow.py",
-    "docs/configuration.md",
     "custom_components/heatpump_optimizer/services.py",
     "custom_components/heatpump_optimizer/entry_config.py",
     "custom_components/heatpump_optimizer/sensor.py",
@@ -4112,7 +4109,7 @@
     "custom_components/heatpump_optimizer/translations/fi.json",
     "custom_components/heatpump_optimizer/translations/sv.json"
    ],
-   "brief": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 9 issues, 37 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-04 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s2-03, D4-s2-06, D10-s2-01, D5-s2-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s2-01, D5-s2-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Finding text on origin: D14-s1-04 at handoff/audit-r12-find-d14-s1 29e929663c. Late findings, by finder ref: D6-s6-10, D6-s6-11, D6-s6-13, D6-s6-14 (REPORT.json at dcba245305); D6-s8-01 (REPORT.json at 5199fbd7e8); D6-s9-01 (REPORT.json at 3a0997aa7b); D6-s10-01 (REPORT.json at 0df41ea800); D6-s11-11, D6-s11-12, D6-s11-13, D6-s11-14 (REPORT.json at 1d903ae031). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-b e141f933 and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. Rows of D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14 and D6-s6-13 whose behaviour is repaired are not re-worded, only checked: set-point 55 for 60 and the uncleared notices (R12-SEAM-services-repairs-F), the start hold below the low limit (R12-SEAM-actuation-feedback), hot-water windows that leave planning off (R12-SEAM-config-flow-input), the live-power silent ceiling (R12-SEAM-inputs-freshness-F), one fee rule per line (#4439), an edited fee rule overwritten (#4440), a cleared field (#4442), Economy and 14 or 16 degrees (#4430), the learned-values reset (#4444). Rows corrected by R12-TEXT-act-wrong-first are re-read here and changed only if a later group changed the behaviour.",
+   "brief": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 7 issues, 35 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-04 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D4-s2-03, D4-s2-06, D10-s2-01, D5-s2-04 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D10-s2-01, D5-s2-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Finding text on origin: D14-s1-04 at handoff/audit-r12-find-d14-s1 29e929663c. Late findings, by finder ref: D6-s6-10, D6-s6-11, D6-s6-13, D6-s6-14 (REPORT.json at dcba245305); D6-s8-01 (REPORT.json at 5199fbd7e8); D6-s9-01 (REPORT.json at 3a0997aa7b); D6-s10-01 (REPORT.json at 0df41ea800); D6-s11-11, D6-s11-12, D6-s11-13, D6-s11-14 (REPORT.json at 1d903ae031). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-b e141f933 and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. Rows of D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14 and D6-s6-13 whose behaviour is repaired are not re-worded, only checked: set-point 55 for 60 and the uncleared notices (R12-SEAM-services-repairs-F), the start hold below the low limit (R12-SEAM-actuation-feedback), hot-water windows that leave planning off (R12-SEAM-config-flow-input), the live-power silent ceiling (R12-SEAM-inputs-freshness-F), one fee rule per line (#4439), an edited fee rule overwritten (#4440), a cleared field (#4442), Economy and 14 or 16 degrees (#4430), the learned-values reset (#4444). Rows corrected by R12-TEXT-act-wrong-first are re-read here and changed only if a later group changed the behaviour. Plan move of 2026-12-24 (ADR-R12-050): this group no longer waits for R12-NZONE-CARD-DOCS, because the two share no file; it waits for R12-NZONE-CYCLE-SURFACE and runs beside it. It edits no file under docs/, no README.md and not heatpump-optimizer-card.js: a unit found there goes to the text group that owns the file, by a line in the body. #4432 and #4455 (D17-k1-A2, D17-k3-5) are now in R12-TEXT-docs-setup, since the sentence they turn on is in docs/configuration.md. A card label that a translation names (#4532) is read again by R12-TEXT-verify-card.",
    "source": "audit",
    "carry": [
     "round12 register D4-s2-03",
@@ -4152,7 +4149,9 @@
     4537,
     4373,
     4529,
-    4475
+    4475,
+    4432,
+    4455
    ],
    "fixes": [],
    "findings": [
@@ -4181,7 +4180,9 @@
     "D5-s1-03",
     "D5-s1-04",
     "D5-s1-07",
-    "D6-s7-25"
+    "D6-s7-25",
+    "D17-k1-A2",
+    "D17-k3-5"
    ],
    "merged": {
     "4520": "4367"
@@ -4270,9 +4271,12 @@
     "docs/architecture.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
     "tools/policy/policy_lint.mjs",
-    "custom_components/heatpump_optimizer/sensor.py"
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/assistant_flow.py",
+    "tests/assistant.py",
+    "custom_components/heatpump_optimizer/services.py"
    ],
-   "brief": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues, 26 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D5-s1-03, D5-s1-04, D5-s1-07 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s1-03, D5-s1-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Late findings, by finder ref: D6-s7-25 (REPORT.json at 4f57f5763e). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-b e141f933 and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it.",
+   "brief": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues, 26 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D5-s1-03, D5-s1-04, D5-s1-07 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s1-03, D5-s1-04) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Late findings, by finder ref: D6-s7-25 (REPORT.json at 4f57f5763e). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-b e141f933 and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. Plan move of 2026-12-24 (ADR-R12-050): #4432 (D17-k1-A2) and #4455 (D17-k3-5) come from R12-TEXT-product-strings with their page docs/configuration.md; both harnesses are named in the issues.",
    "source": "audit",
    "carry": [
     "round12 register D5-s1-03",
@@ -4556,7 +4560,6 @@
    ],
    "seam": "outside the package",
    "hot_files": [
-    "www/heatpump-optimizer-card.js",
     "optimizer.py",
     "thermal_model.py",
     "coordinator.py",
@@ -4584,7 +4587,7 @@
     "R12-SEAM-money-tariff",
     "R12-SEAM-card-visual",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS",
+    "R12-NZONE-CYCLE-SURFACE",
     "R12-P3-REPLAN",
     "R12-SEAM-actuation-release-F",
     "R12-SEAM-entry-config-F",
@@ -4607,7 +4610,11 @@
     "R12-SEAM-plan-breach-surface",
     "R12-SEAM-entity-metadata",
     "R12-SEAM-climate-state",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-SEAM-card-data",
+    "R12-SEAM-card-visual-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -4634,7 +4641,7 @@
     "custom_components/heatpump_optimizer/narrative.py",
     "custom_components/heatpump_optimizer/room_history.py"
    ],
-   "brief": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D14-s1-05, D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Late findings, by finder ref: D5-s4-01, D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-09, D5-s4-10, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20 (REPORT.json at cbc87edc0e). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-c 118d903a and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. The units of #4387, #4388, #4389 and D5-s4-20 in heatpump-optimizer-card.js belong to R12-TEXT-card.",
+   "brief": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register. Finding text (revision 14): the round-12 claim, evidence and harness of D14-s1-05, D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s3-03) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed. Late findings, by finder ref: D5-s4-01, D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-09, D5-s4-10, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20 (REPORT.json at cbc87edc0e). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-c 118d903a and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. The units of #4387, #4388, #4389 and D5-s4-20 in heatpump-optimizer-card.js belong to R12-TEXT-card. Plan move of 2026-12-24 (ADR-R12-050): this group no longer waits for R12-NZONE-CARD-DOCS, because the two share no file; it waits for R12-NZONE-CYCLE-SURFACE and runs beside it. It edits no file under docs/, no README.md and not heatpump-optimizer-card.js: a unit found there goes to the text group that owns the file, by a line in the body. A comment that describes the card (D5-s4-11, D5-s4-12, D5-s4-16) is written to your merge base; R12-NZONE-CARD-DOCS holds the carry for what its own diff changes and R12-TEXT-verify-comments reads all three again after both.",
    "source": "audit",
    "carry": [
     "round12 register D14-s1-05",
@@ -10387,7 +10394,7 @@
    "prework": {}
   },
   {
-   "group": "R12-TEXT-verify-final",
+   "group": "R12-TEXT-verify-docs",
    "lane": "DOCS",
    "kind": "defect",
    "class": "production",
@@ -10400,7 +10407,7 @@
    "classes": [
     "I5"
    ],
-   "seam": "final text verification",
+   "seam": "final text verification: README and docs",
    "hot_files": [
     "README.md",
     "docs/configuration.md",
@@ -10412,7 +10419,308 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Rule 5 of the text order: after every user-facing change and before the last stamp, each text finding of the round is checked again against the code as merged.",
+   "architect_note": "Part of the final text verification for one surface (README and docs): after every user-facing change and after its own text groups, each finding of R12-TEXT-docs-setup, R12-TEXT-docs-mechanics is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-TEXT-docs-setup",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-product-strings",
+    "R12-TEXT-card",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "files": [
+    "README.md",
+    "docs/configuration.md",
+    "docs/setup.md",
+    "docs/how-it-works.md",
+    "docs/heat-curve.md",
+    "docs/dashboard-card.md",
+    "docs/automations.md",
+    "docs/index.html",
+    "docs/architecture.md",
+    "docs/ecl110.md"
+   ],
+   "brief": "R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. Re-run at main the harness of every finding and issue of R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md, and read each sentence whose behaviour a later group changed. Labels, option names and card texts that a page quotes are read against the strings and the card as merged. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
+   "source": "plan/r12 plan move 2026-12-24, final verification by surface",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch when every group in `after` has merged",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-strings",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "I5"
+   ],
+   "seam": "final text verification: UI strings, translations and action texts",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part of the final text verification for one surface (UI strings, translations and action texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-product-strings, R12-TEXT-act-wrong-first is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-TEXT-product-strings",
+    "R12-TEXT-act-wrong-first",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-GOV-policy-dedup",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "custom_components/heatpump_optimizer/legionella.py"
+   ],
+   "brief": "R12-TEXT-verify-strings (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, UI strings, translations and action texts. Re-run at main the harness of every finding and issue of R12-TEXT-product-strings, R12-TEXT-act-wrong-first, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md, and read each sentence whose behaviour a later group changed. All eleven facts of R12-TEXT-act-wrong-first are read again here, in every language. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-card, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
+   "source": "plan/r12 plan move 2026-12-24, final verification by surface",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch when every group in `after` has merged",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-card",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "I5"
+   ],
+   "seam": "final text verification: card texts",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part of the final text verification for one surface (card texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-card is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-TEXT-card",
+    "R12-TEXT-product-strings",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-GOV-policy-dedup",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates-F"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "brief": "R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. Re-run at main the harness of every finding and issue of R12-TEXT-card, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md, and read each sentence whose behaviour a later group changed. The card units of #4387, #4388, #4389 and D5-s4-20 are read again here, and so is each card label that a translation names (#4532). Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
+   "source": "plan/r12 plan move 2026-12-24, final verification by surface",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch when every group in `after` has merged",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-comments",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "I5"
+   ],
+   "seam": "final text verification: comments in the package",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/__init__.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part of the final text verification for one surface (comments in the package): after every user-facing change and after its own text groups, each finding of R12-TEXT-comments-production is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-TEXT-comments-production",
+    "R12-NZONE-CARD-DOCS",
+    "R12-GOV-policy-dedup",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-test-gates-F"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/defrost.py",
+    "custom_components/heatpump_optimizer/dhw_learning.py",
+    "custom_components/heatpump_optimizer/device_prefill.py",
+    "custom_components/heatpump_optimizer/mixing_valve.py",
+    "custom_components/heatpump_optimizer/off_restore.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/room_record.py",
+    "custom_components/heatpump_optimizer/scenario_offer.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/setup_slots.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/narrative.py",
+    "custom_components/heatpump_optimizer/room_history.py"
+   ],
+   "brief": "R12-TEXT-verify-comments (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in the package. Re-run at main the harness of every finding and issue of R12-TEXT-comments-production, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md, and read each sentence whose behaviour a later group changed. D5-s4-11, D5-s4-12 and D5-s4-16 describe the card and are read against the card as merged. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
+   "source": "plan/r12 plan move 2026-12-24, final verification by surface",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch when every group in `after` has merged",
+    "pr": null
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-dev",
+   "lane": "DOCS",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "I5"
+   ],
+   "seam": "final text verification: comments in tests and tools, and the development texts",
+   "hot_files": [
+    "tests/README.md",
+    "docs/CONTRIBUTING.md"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part of the final text verification for one surface (comments in tests and tools, and the development texts): after every user-facing change and after its own text groups, each finding of R12-TEXT-comments-tests, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-tests-readme, R12-TEXT-tools-stable is checked again against the code as merged. The five parts together replace R12-TEXT-verify-final (ADR-R12-050).",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -10425,37 +10733,23 @@
    "reviewerModel": "opus",
    "after": [
     "R12-TEXT-comments-tests",
-    "R12-TEXT-docs-setup",
-    "R12-TEXT-comments-production",
-    "R12-TEXT-docs-mechanics",
-    "R12-TEXT-product-strings",
-    "R12-TEXT-card",
+    "R12-TEXT-comments-tooling",
     "R12-TEXT-dev-docs",
     "R12-TEXT-tests-readme",
-    "R12-TEXT-comments-tooling",
-    "R12-TEXT-act-wrong-first",
-    "R12-TEXT-tools-stable"
+    "R12-TEXT-tools-stable",
+    "R12-NZONE-CARD-DOCS",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-scenario-hybrid-F"
    ],
    "files": [
-    "README.md",
-    "docs/configuration.md",
-    "docs/setup.md",
-    "docs/how-it-works.md",
-    "docs/heat-curve.md",
-    "docs/dashboard-card.md",
-    "docs/automations.md",
-    "docs/index.html",
-    "custom_components/heatpump_optimizer/strings.json",
-    "custom_components/heatpump_optimizer/translations/da.json",
-    "custom_components/heatpump_optimizer/translations/de.json",
-    "custom_components/heatpump_optimizer/translations/en.json",
-    "custom_components/heatpump_optimizer/translations/fi.json",
-    "custom_components/heatpump_optimizer/translations/nb.json",
-    "custom_components/heatpump_optimizer/translations/sv.json",
-    "custom_components/heatpump_optimizer/services.yaml"
+    "tests/README.md",
+    "docs/CONTRIBUTING.md"
    ],
-   "brief": "R12-TEXT-verify-final (plan/r12, plan move of 2026-12-23, ADR-R12-049). Re-run the harness of every text finding in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at main after the last user-facing merge, and read each sentence whose behaviour a later group changed. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. The round's last stamp waits for this merge. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched. The two class-closure groups do not wait for it and it does not wait for them: they change no text a user reads (ADR-R12-049).",
-   "source": "plan/r12 plan move 2026-12-23, late D5 and D6 findings",
+   "brief": "R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the development texts. Re-run at main the harness of every finding and issue of R12-TEXT-comments-tests, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-tests-readme, R12-TEXT-tools-stable, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md, and read each sentence whose behaviour a later group changed. The files are those of the five groups named above; the two listed are the ones a contributor reads first. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-comments; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
+   "source": "plan/r12 plan move 2026-12-24, final verification by surface",
    "carry": [],
    "wave": 12,
    "resume": {
