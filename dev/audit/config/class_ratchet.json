@@ -478,12 +478,26 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--returning"
+     ],
+     "expect": 30
+    },
+    {
+     "args": [
+      "--star"
+     ],
+     "expect": 4
+    }
+   ],
    "gate_self_test": true,
    "count": 54
   },
@@ -1016,7 +1030,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 51
+   "count": 39
   },
   "P11": {
    "issue": 3800,
