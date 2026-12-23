@@ -1697,7 +1697,7 @@ class ForecastArrays(NamedTuple):
 
     def has_min_prices(self) -> bool:
         """True when at least four steps are backed by published prices (#4454)."""
-        return len(self.prices) >= 4 and int(np.sum(self.price_known)) >= 4
+        return int(np.sum(self.price_known)) >= 4
 
     def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None,
                source: Mapping[str, Any] | None = None, room_heat_kw: np.ndarray | None = None) -> ForecastSeries:
@@ -6022,9 +6022,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 minutes=_ctx_of(self)._config.optimization_interval
             ))
 
-            payload = await _with_sensor_advisor(self, self._build_data_dict())
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return payload
+            return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -6033,7 +6031,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # day-long outage printed the same ERROR on every cycle.
             raise
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
         finally:
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
@@ -6065,7 +6063,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
-        await self._fetch_tibber_prices()
+        recovered = await self._fetch_tibber_prices()
+        issues.log_price_recovered(recovered, self.last_update_success)
         await self._fetch_weather_forecast()
         # Open-Meteo irradiance, if selected. Deliberately after the weather
         # fetch: it overrides whatever irradiance the weather entity supplied.
@@ -6104,13 +6103,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            payload = self._build_data_dict()
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return solve_gate.mark_first_solve_pending(payload, self.update_interval)
+            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
 
     def _solve_hubs(
         self, n_steps: int, *, banded: bool, band: draw_range.SolveBand | None = None
@@ -6751,12 +6748,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return learning_freeze.reason(_freeze_facts(self), keys, sample, evidence)
 
-    async def _fetch_tibber_prices(self) -> None:
+    async def _fetch_tibber_prices(self) -> int | None:
         """Fetch electricity prices (Tibber or a price entity).
 
         A failed fetch raises :class:`UpdateFailed` (D10-07) only once the
         last published prices no longer cover now; entity sources never
-        start reauthentication.
+        start reauthentication. Returns the cleared outage cycle count, if any.
         """
         cfg = getattr(self, "_ctx", self)._config
         hass = self.hass
@@ -6772,10 +6769,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
-                return
-            self._prices = payload
-            self._tibber_fetch_recovered()
-            _LOGGER.debug("Fetched %d price entries", len(payload))
+            else:
+                self._prices = payload
+                _LOGGER.debug("Fetched %d price entries", len(payload))
+                return self._tibber_fetch_recovered()
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise
         except aiohttp.ClientError as err:
@@ -6784,6 +6781,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._tibber_fetch_failed(
                 fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
+        return None
 
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
@@ -6795,15 +6793,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._tibber_start_reauth()
             _raise_price_failed(reason, auth)
 
-    def _tibber_fetch_recovered(self) -> None:
-        """Clear the outage latch after a successful fetch."""
-        if self._tibber_outage_cycles:
-            _LOGGER.info("Tibber prices recovered after %d failed cycle(s)",
-                         self._tibber_outage_cycles)
+    def _tibber_fetch_recovered(self) -> int:
+        """Clear the outage latch after a successful fetch; return the failed cycle count."""
+        cycles = self._tibber_outage_cycles
+        if cycles:
             issues.clear_issue(self.hass, "price_feed_stale")
         self._tibber_outage_cycles = 0
-        # A later revocation of the (new) token deserves its own flow.
         self._tibber_reauth_started = False
+        return cycles
 
     def _tibber_start_reauth(self) -> None:
         """Offer the reauthentication flow once per refused token (D10-08).
@@ -6821,7 +6818,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._tibber_reauth_started = True
         entry.async_start_reauth(self.hass)
-        _LOGGER.warning(
+        _LOGGER.debug(
             "Tibber refused the configured token; reauthentication is "
             "required (Home Assistant will offer it under Repairs)"
         )
@@ -10916,15 +10913,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 _LOGGER.warning("What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
 
-            async def _held_solve(asked: Mapping[str, Any]) -> Any:
-                return await _await_off_loop(self.hass, optimize_in_process, *_scratch(asked, True)[:2])
+            async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                return await _await_off_loop(self.hass, optimize_in_process, *job)
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             # A schedule change is priced by the thermostat's day energy on both
             # sides, at this instant on these arrays; anything else by the pair.
             days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             pair = await whatif.steady_pair(
-                held, result if base is None else base, snap.steady_key(solve_at, state, banded, params), _held_solve, overrides,
+                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
             ) if steady and days is None else None
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
@@ -11036,20 +11033,14 @@ def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
     )
 
 
-#: The latch key of an unexpected exception in the update cycle, held on the
-#: config entry (D1-s3-06): each setup retry builds a new coordinator whose
-#: shutdown forgets ``hass``'s latches, and the entry outlives both.
-_UPDATE_FAILED = "update_failed"
+def _fail_update_held(err: Exception) -> NoReturn:
+    """Fail the update on an unexpected ``err``, leaving ERROR to Home Assistant (D1-s3-06, #4468).
 
-
-def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
-    """Fail the update on an unexpected ``err``, logged once per outage (D1-s3-06).
-
-    Both update paths logged ERROR with a traceback on every refresh of a
-    persisting failure, beside #216's latched UpdateFailed arm; now only when
-    it starts or its text changes (``log_held``), each path's success clears it.
+    Home Assistant's DataUpdateCoordinator logs the first UpdateFailed at ERROR
+    and recovery at INFO; writing ERROR here too emitted every failure and
+    recovery twice. The traceback is kept at DEBUG for diagnosis.
     """
-    log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
+    _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
     _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
 
 

@@ -22,7 +22,7 @@ its own sign. Any other ask is THE STEADY PAIR: two more solves, the live
 configuration and the what-if one, each from a start held at its own schedule
 (``SolveInputs.held_start``). The live side depends on nothing the what-if
 overrides, so it is kept, one slot, for the next what-if against the same
-plan from the same start at the same solve instant. A pair that fails leaves
+plan whose live side builds the same solve (``job_key``). A pair that fails leaves
 the answer without the figure and the slot as it was: no caller falls back
 to a figure that prices something else.
 
@@ -50,7 +50,9 @@ so the coordinator class holds no state it never computes with.
 from __future__ import annotations
 
 import copy
+import hashlib
 import logging
+import pickle
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -64,7 +66,6 @@ from .const import (
     SIMULATE_MIN_INTERVAL_SECONDS,
 )
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
-from .draw_range import solve_approach
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
 from .quiet_windows import state_snapshot
@@ -158,7 +159,7 @@ class WhatIfState:
     #: That what-if's answer, returned while the slot is spent.
     answer: dict[str, Any] = field(default_factory=dict)
     #: The kept live steady solve: what it was solved against, and its result.
-    live_steady: tuple[Any, Any, Any] | None = None
+    live_steady: tuple[Any, bytes, Any] | None = None
 
 
 _STATES: WeakKeyDictionary[Any, WhatIfState] = WeakKeyDictionary()
@@ -217,31 +218,48 @@ def schedule_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[float, f
     return None if live_targets == sim_targets else (live_kwh, sim_kwh)
 
 
+def job_key(job: tuple[Any, Any]) -> bytes | None:
+    """A digest of a built solve: its optimizer and its inputs; None when it cannot be taken.
+
+    The solve is a function of these two objects, which the process worker
+    receives as a pickle, so equal digests are equal solves. No input is
+    listed here, so none can be left out (#4479). Two equal jobs may still
+    pickle apart (a filled cache field): that costs a solve, never a figure.
+    """
+    try:
+        blob = pickle.dumps(job, pickle.HIGHEST_PROTOCOL)
+    except (pickle.PicklingError, TypeError, AttributeError) as err:  # what an unpicklable member raises
+        _LOGGER.debug("What-if live solve has no key, so it is not kept: %s", err)
+        return None
+    return hashlib.sha256(blob).digest()
+
+
 async def steady_pair(
-    held: WhatIfState, anchor: Any, key: Any, solve: Callable[[Mapping[str, Any]], Awaitable[Any]],
-    overrides: Mapping[str, Any],
+    held: WhatIfState, anchor: Any, build: Callable[[Mapping[str, Any]], tuple[Any, Any]],
+    solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
 ) -> tuple[Any, Any] | None:
     """The live and the what-if plan from held starts, live first; None when either fails.
 
-    ``solve`` runs one held-start solve of the overrides it is handed, on an
-    optimizer of its own. The live side is reused when the kept one was
-    solved against this very ``anchor`` (the plan object, or the background
-    caller's record: identity, never equality, a re-solve hands out a new
-    one) under an equal ``key`` (the solve instant, the measured start and
-    whatever else the caller's live side reads). Nothing is kept from a pair
-    that failed.
+    ``build`` makes the held-start job of the overrides it is handed, on an
+    optimizer of its own, and ``solve`` runs one. The live side is reused when
+    the kept one was solved against this very ``anchor`` (the plan object, or
+    the background caller's record: identity, never equality, a re-solve hands
+    out a new one) from a job of equal ``job_key``. A job without a key is
+    never kept, and nothing is kept from a pair that failed.
     """
     kept = held.live_steady
     try:
+        job = build({})
+        key = job_key(job)
         if kept is not None and kept[0] is anchor and kept[1] == key:
             live = kept[2]
         else:
-            live = await solve({})
-        sim = await solve(overrides)
+            live = await solve(job)
+        sim = await solve(build(overrides))
     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
         _LOGGER.debug("What-if steady pair failed: %s", err)
         return None
-    held.live_steady = (anchor, key, live)
+    held.live_steady = None if key is None else (anchor, key, live)
     return live, sim
 
 
@@ -255,29 +273,6 @@ def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, f
     )
 
 
-def _array_key(arr: Any) -> tuple[tuple[int, ...], str, bytes] | None:
-    if arr is None:
-        return None
-    a = np.asarray(arr)
-    return (a.shape, str(a.dtype), a.tobytes())
-
-
-def _source_key(source: Mapping[str, Any] | None) -> tuple[Any, ...] | None:
-    if not source:
-        return None
-    sec = source.get("second_source")
-    return (
-        None if sec is None else (_array_key(sec.capacity_kw), sec.hold_temp_c, sec.design_spread_k),
-        _array_key(source.get("source_cost")),
-    )
-
-
-def _approach_key(approach: Any) -> tuple[Any, ...] | None:
-    if approach is None:
-        return None
-    return (_array_key(approach.entry), _array_key(approach.ramp), approach.age_h, approach.bin_h)
-
-
 @dataclass(frozen=True)
 class WhatIfSnapshot:
     """Loop-side live inputs captured once per ``async_simulate`` call (#4479)."""
@@ -287,8 +282,6 @@ class WhatIfSnapshot:
     horizon_hours: float
     optimizer_active: bool
     quiet_states: dict[str, Any]
-    quiet_key: tuple[tuple[str, bool, Any, Any, Any, Any], ...]
-    quiet_config: tuple[Any, Any, Any, Any]
     source: dict[str, Any] | None
     solved_charge: bool
     solved_running: bool
@@ -302,41 +295,19 @@ class WhatIfSnapshot:
     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
 
-    def steady_key(self, solve_at: datetime, state: Any, banded: bool, params: Any) -> tuple[Any, ...]:
-        """Cache key for ``steady_pair`` covering every live input the pair reads (#4479)."""
-        return (
-            solve_at,
-            state,
-            banded,
-            self.optimizer_active,
-            self.space_blocked,
-            self.dhw_blocked,
-            self.solved_charge,
-            self.solved_running,
-            self.lift,
-            _array_key(self.margins),
-            _array_key(self.mold_floors),
-            _source_key(self.source),
-            _approach_key(solve_approach(self.draw, params, solve_at.timestamp())),
-            self.quiet_key,
-            self.quiet_config,
-        )
-
 
 def build_snapshot(
-    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any] | None,
+    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
     rh_room: tuple[float | None, float | None],
     flags: tuple[bool, bool, bool, bool, bool],
 ) -> WhatIfSnapshot:
     """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479)."""
     cfg = dict(config)
-    q_states, q_key = state_snapshot(cfg, get_state)
-    q_cfg = (config.quiet_silent_windows, config.quiet_off_windows, config.silent_mode_power_fraction, config.silent_mode_windows)
     mf = mold_floors_for(outdoor, rh_room[0], rh_room[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
     optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
     return WhatIfSnapshot(
-        cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, q_states, q_key, q_cfg,
+        cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
         source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
         space_blocked, dhw_blocked,
     )
