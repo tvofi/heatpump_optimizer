@@ -1,6 +1,6 @@
 # reviewer's recorded_at simulation, real ledger_merge driver. $1 = false-red | hidden-growth
 set -u
-S=/home/user/heatpump_optimizer; P=d064bb503b5a3cdc1dc68390fdf8aa4287b664ac; D=$(mktemp -d /root/simr.XXXX); git clone -q --shared --no-checkout $S $D/r; cd $D/r
+S=/home/user/heatpump_optimizer; P=80d94119ea65f630997a2ce6c6a209600090c0c2; D=$(mktemp -d /root/simr.XXXX); git clone -q --shared --no-checkout $S $D/r; cd $D/r
 git config user.name hpo-fixer; git config user.email 70032254+tvofi@users.noreply.github.com
 git config merge.ledgermerge.driver 'python3 tools/merge/ledger_merge.py --merge %O %A %B %L %P'
 F=custom_components/heatpump_optimizer/optimizer.py

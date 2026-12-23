@@ -1,71 +1,38 @@
-"""Reviewer's own targeted mutants of tests/structure.py's PR-local row code.
-
-Each mutant is written to a private copy of tests/ and judged by local_row_self_check().
-"""
+"""Reviewer's own targeted mutants of tests/structure.py's unsettled-row code, judged by unsettled_row_self_check()."""
 import concurrent.futures as cf, pathlib, shutil, subprocess, sys, tempfile
-
-SRC = pathlib.Path("/root/wt/tests")
-TXT = (SRC / "structure.py").read_text()
-M = [
- ("null (unmutated)", None, None),
- ("verdict > to >=", "    if own_delta > allowed:", "    if own_delta >= allowed:"),
- ("verdict > to <", "    if own_delta > allowed:", "    if own_delta < allowed:"),
- ("own_delta sign", "own_delta = head_val - base_val", "own_delta = base_val - head_val"),
- ("allowed sign", "allowed = budget - rec_val", "allowed = rec_val - budget"),
- ("allowed ignores budget", "allowed = budget - rec_val", "allowed = 0"),
- ("own_delta vs recorded", "own_delta = head_val - base_val", "own_delta = head_val - rec_val"),
- ("local_keys empty", "local_keys = {k for k in budget_keys if k not in base_keys}", "local_keys = set()"),
- ("local_keys all", "local_keys = {k for k in budget_keys if k not in base_keys}", "local_keys = set(budget_keys)"),
- ("abs keys unfiltered", "abs_budget_keys = {k: v for k, v in budget_keys.items() if k not in local_keys}", "abs_budget_keys = dict(budget_keys)"),
- ("breached drops local", "breached=bool(local_failures or regression_rows(abs_budget_keys, metrics))", "breached=bool(regression_rows(abs_budget_keys, metrics))"),
- ("breached drops regression", "breached=bool(local_failures or regression_rows(abs_budget_keys, metrics))", "breached=bool(local_failures)"),
- ("base_err ignored", "    if base_err is not None:\n        print(f\"FAIL {BUDGET_FILE.name}", "    if False:\n        print(f\"FAIL {BUDGET_FILE.name}"),
- ("no dedupe", "        if resolved not in measured_revs:", "        if True:"),
- ("base key missing unguarded", "if base_m is None or key not in base_m:", "if base_m is None:"),
- ("rec key missing unguarded", "elif rec_m is None or key not in rec_m:", "elif rec_m is None:"),
- ("rec uses base", '_rev_metrics(budgets.get("recorded_at", ""))', "_rev_metrics(base_sha)"),
- ("outside root guard", "    except ValueError:\n        return None, None, None\n    upstream", "    except ValueError:\n        rel = 'x'\n    upstream"),
- ("absent table fallback", "    if not ls.stdout.strip():\n        return base_sha, None, None", "    if False:\n        return base_sha, None, None"),
- ("absent table -> all local", "    if not ls.stdout.strip():\n        return base_sha, None, None", "    if not ls.stdout.strip():\n        return base_sha, {}, None"),
- ("ls-tree rc", "    if ls.returncode != 0:", "    if False:"),
- ("show rc", "    if shown.returncode != 0:", "    if False:"),
- ("isinstance dict", "    if not isinstance(table, dict):\n        return base_sha, None, f\"{rel} at", "    if False:\n        return base_sha, None, f\"{rel} at"),
- ("merge-base rc", "    if mb.returncode != 0 or not base_sha:", "    if False:"),
- ("ref order", '    upstream: str | None = None\n    for ref in ("origin/main", "main"):', '    upstream: str | None = None\n    for ref in ("main", "origin/main"):'),
- ("ref only origin", '    upstream: str | None = None\n    for ref in ("origin/main", "main"):', '    upstream: str | None = None\n    for ref in ("origin/main",):'),
- ("dash guard", ' or rev.startswith("-"):', ":"),
- ("archive rc", "    if archive.returncode != 0 or not archive.stdout:", "    if not archive.stdout:"),
- ("archive empty", "    if archive.returncode != 0 or not archive.stdout:", "    if archive.returncode != 0:"),
- ("pkg dir", "            if not pkg.is_dir():", "            if False:"),
- ("no restore", "        REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE = saved\n", "        pass\n"),
- ("no cache_clear", "        _flow_static.cache_clear()\n        REPO_ROOT", "        REPO_ROOT"),
- ("PACKAGE_DIR not switched", "            PACKAGE_DIR = pkg\n", ""),
- ("SEAM_MAP not switched", '            SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"\n', ""),
- ("REPO_ROOT not switched", "            REPO_ROOT = tmp_path\n", ""),
- ("local breach not counted", "                if not ok:\n                    failures += 1\n", "                if not ok:\n"),
+W=pathlib.Path("/root/wt"); TXT=(W/"tests/structure.py").read_text()
+M=[("null (unmutated)",None,None),
+("caps not applied","    budget_keys.update(unsettled.caps)\n","    pass\n"),
+("min->max","        return min(values), None","        return max(values), None"),
+("always PR-local","        if landed and _git_out(","        if False and _git_out("),
+("ancestor off",'_git_out("merge-base", "--is-ancestor", landed, base) is not None','True'),
+("ref order",'for ref in ("origin/main", "main")\n                     if','for ref in ("main", "origin/main")\n                     if'),
+("breached const",None,None),
+("landing no first-parent",'"rev-list", "--first-parent", upstream','"rev-list", upstream'),
+("record uses numbers","{**previous, **unsettled_caps(previous).caps}","previous"),
+("cap only tightens","            found.caps[key] = cap\n","            found.caps[key] = min(cap, budgets[key])\n"),
+("cap only loosens","            found.caps[key] = cap\n","            found.caps[key] = max(cap, budgets[key])\n"),
+("measure at upstream tip","revs, where = [base],","revs, where = [upstream],"),
+("landing searched at base","landing_commit(key, upstream)","landing_commit(key, base)"),
+("no cache_clear","        _flow_static.cache_clear()\n        REPO_ROOT, PACKAGE_DIR","        REPO_ROOT, PACKAGE_DIR"),
+("SEAM_MAP not switched",'            SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"\n            result = measure()','            result = measure()'),
+("REPO_ROOT not switched",'            REPO_ROOT = tmp_path\n            PACKAGE_DIR = pkg\n','            PACKAGE_DIR = pkg\n'),
 ]
-
+i=TXT.index("def ratchet(result"); j=TXT.index("breached=",i); k=TXT.index("\n",j); print("breached line:",TXT[j:k])
 def run(m):
-    name, old, new = m
-    t = TXT
-    if old is not None:
-        if t.count(old) != 1:
-            return name, f"BAD-ANCHOR count={t.count(old)}", ""
-        t = t.replace(old, new)
+    n,o,w=m; t=TXT
+    if n=="breached const": t=TXT[:j]+"breached=False)"+TXT[k:]
+    elif o is not None:
+        if t.count(o)!=1: return n,f"BAD-ANCHOR {t.count(o)}",""
+        t=t.replace(o,w)
     with tempfile.TemporaryDirectory() as td:
-        d = pathlib.Path(td) / "tests"
-        d.mkdir()
-        for f in SRC.glob("*.py"):
-            (d / f.name).symlink_to(f)
-        (d / "structure.py").unlink()
-        (d / "structure.py").write_text(t)
-        code = ("import sys;sys.path.insert(0,%r);import structure as s;"
-                "c=s.local_row_self_check();b=[m for m,o in c if not o];"
-                "print(len(c),'checks',len(b),'failed;',' | '.join(b)[:220]);sys.exit(bool(b))" % str(d))
-        p = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, timeout=200)
-        tail = (p.stdout.strip() or p.stderr.strip().splitlines()[-1])
-        return name, ("SURVIVED" if p.returncode == 0 else "killed"), tail
-
+        r=pathlib.Path(td); (r/"tests").mkdir()
+        for f in (W/"tests").iterdir():
+            if f.name!="structure.py": (r/"tests"/f.name).symlink_to(f)
+        (r/"tests/structure.py").write_text(t)
+        for d in ("tools","custom_components"): (r/d).symlink_to(W/d)
+        c="import sys;sys.path.insert(0,%r);import structure as s;c=s.unsettled_row_self_check();b=[m for m,o in c if not o];print(len(c),'checks',len(b),'failed;',' | '.join(b)[:200]);sys.exit(bool(b))"%str(r/"tests")
+        p=subprocess.run([sys.executable,"-B","-c",c],capture_output=True,text=True,timeout=150)
+        return n,("SURVIVED" if p.returncode==0 else "killed"),(p.stdout.strip() or p.stderr.strip().splitlines()[-1])
 with cf.ThreadPoolExecutor(3) as ex:
-    for r in ex.map(run, M):
-        print("%-28s %-9s %s" % r, flush=True)
+    for r in ex.map(run,M): print("%-26s %-10s %s"%r,flush=True)

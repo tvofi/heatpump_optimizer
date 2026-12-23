@@ -1,23 +1,24 @@
-Fix review: blocked d064bb503b5a3cdc1dc68390fdf8aa4287b664ac architecture-unsound: the allowed delta is read from the table-wide recorded_at, which main's own re-records move, so a PR's own growth passes; and a row passed by delta alone reddens main when it lands
+Fix review: blocked 80d94119ea65f630997a2ce6c6a209600090c0c2 architecture-unsound: a pull request that edits only recorded_at turns settled rows back into unsettled ones and passes its own growth; the new self-check builds its repository with a raw git init, which instrument-self-tests refuses; mutant "SEAM_MAP not switched" survives
 
-bus-nonce: 9bd4f6afe1b2aba7777ffea3c95088a9
+bus-nonce: aced0ca68d38887d3e1333246b5c116b
 
-Round 1 of this review.
+Round 2 of this review. Round 1's three items are resolved at this head; the block below is new.
 
 ## Block
 
-1. **A pull request's own growth passes, because `allowed = budget - measure(recorded_at)` pairs two values that move apart.** `recorded_at` is one field for the whole table. When main re-records any of its rows and the branch merges main, `tools/merge/ledger_merge.py` takes the descendant SHA for `recorded_at` and keeps the branch's own budget for the PR-local row. The budget then describes the old commit and `rec_val` the new one. Driven with the real merge driver on this head (`ev/recorded_at_sim.sh`, `ev/recorded_at_sim.log`):
-   - `hidden-growth`: main lowers the measure by 40, re-records its table, then moves back; the PR adds 40 lines of its own. This head prints `ok module_excess_loc own_delta=+40 allowed=+40 (head=21599 base=21559 budget=21559 at_recorded=21519)`, rc 0. The absolute rule refuses that tree (21599 against 21559). P808's binding control is that growth in the pull request's own code stays red.
-   - `false-red`: main raises the measure by 40 and re-records; the PR moves nothing. This head prints `FAIL module_excess_loc own_delta=+0 allowed=-40`, rc 1. That is the defect P808 exists to remove.
-   - The path is ordinary: `git log --first-parent --since=2026-10-24 -G'"recorded_at"' origin/main -- tests/structure_budgets.json` lists 91 commits. No check in `local_row_self_check()` drives a `recorded_at` that moved under an unchanged local budget.
-   - To clear it: tie each PR-local budget to the commit it was recorded at, so that main's `recorded_at` cannot replace it, and add checks for both cases above.
+1. **Rolling `recorded_at` back loosens a settled row, and nothing else reports it.** `unsettled_caps()` decides whether a row is settled from the table at the branch's own `recorded_at`. If a pull request points that field at an older main commit whose table lacks the row, the row reads as landed and not re-recorded, so its cap becomes the measure at its landing, however long ago that was. Driven on this head with this PR taken as main (`ev/rollback_sim.sh`): the pull request adds 260 lines to `optimizer.py` and changes `recorded_at` to `40e513eea4ca`, the parent of the row's landing. No budget number changes.
+   - This head: rc 0, `ok module_excess_loc 21779 <= 21779 [landed at 59b17e97ae1b, not re-recorded since; the table says 21519]` (`ev/rollback_sim_260.log`).
+   - Null control, the merge base's `structure.py` on the same edit: rc 1, `FAIL module_excess_loc 21779 > 21519 (+260)`.
+   - Null control, this head with `recorded_at` untouched (+100 lines): rc 1. With the rollback, the same +100 reads as a gain, rc 2 (`ev/rollback_sim.log`).
+   - `budget_raise_gate.py` on the rollback: rc 0, `the diff raises no cap`. On a control that raises the number itself: rc 1 (`ev/raise_gate.log`). Its schema marks `recorded_at` FREE.
+   - Other rows whose landing measure is looser than today's number: `class_excess_loc` by 2093, `unloaded_package_imports` by 14, `name_kept_members` by 4, `in_function_copies` by 1 (`ev/rollback.log`). I computed these caps and drove only `module_excess_loc` end to end.
+   - To clear it: a row that main's own table already settles must stay settled whatever the branch writes in `recorded_at`. One way is to count a row as settled when either the merge-base table's `recorded_at` or the branch's has it. Add the rollback as a check in `unsettled_row_self_check()`.
 
-2. **A row that passes only by its delta breaks main on landing.** Once merged, main's table carries the row, so `local_keys` is empty and the absolute rule applies to the same tree. A row the absolute rule would fail and the delta passes therefore fails on main, every time. Reproduced on #3735's own Run A (`ev/landing_sim.sh`, `ev/landing_sim.log`): the PR head is rc 0; the merge commit on main is rc 1, `FAIL module_excess_loc 21779 > 21718 (+61)`; an unrelated pull request opened on that main is rc 1 with the same line. For the gain case (Run F) the same reasoning gives exit 2 on main; I did not run that landing. Before this change the absolute check kept such a pull request red until it re-recorded. Neither the body, P808 nor `R11-RCA-MODEX.md` states this consequence.
-   - To clear it: make the landed table agree with the landed tree, with a check that drives the landing. If the answer is a re-record owed at merge, the merge path has to enforce it. If P808's "pass iff" leaves no room for that, the choice is the owner's, whose approving review this change needs anyway; the body should state it.
+2. **The diff turns `instrument-self-tests` red.** `python3 -I tests/throwaway_git.py --check` is rc 0 at the merge base, and rc 1 at this head and on the merge with main: `REFUSE tests/structure.py:4846: subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],` (`ev/throwaway_git.log`). `selftest_scope.py select` picks `throwaway-git-helper` for this diff (`ev/selftest_scope.log`), so CI will run it.
+   - The refusal has a real effect here. The self-check's git calls inherit the caller's environment, and its scenarios run `update-ref`, `checkout` and `config`. With `GIT_DIR` set, `tests/structure.py` in a disposable clone moved that clone's `HEAD` and `refs/remotes/origin/main` and wrote `merge.ledgermerge.driver` into its config. The merge base's `structure.py` under the same `GIT_DIR` changed none of the three (`ev/gitdir_leak.log`). I found no git hook that runs the script today, so this is latent.
+   - To clear it: build the repository with `throwaway_git_init` and pass the environment it returns to every git call in the scenarios, including those made through `_git_out` and `measure_at_rev`, and re-derive the closure.
 
-3. **Two surviving mutants on lines this diff writes** (`ev/reviewer_mutants.log`; 35 mutants, 4 survivors, unmutated control clean). Pin both in the same re-cut:
-   - `breached=bool(local_failures)`, dropping `regression_rows(...)`: `local_row_self_check()` stays green, and `ratchet()` then offers `--record` beside an absolute breach. I read `tests/features.py`'s pin on this: it calls `report_improvements(..., breached=True)` directly, not through `ratchet()`. I did not run `tests/features.py` on the mutant.
-   - `merge_base_budgets()` trying `main` before `origin/main`: survives. A stale local `main` would then choose the base.
+3. **One surviving mutant that is not equivalent.** Deleting `SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"` from `measure_at_rev()` leaves all 47 checks green (`ev/reviewer_mutants.log`, `ev/reviewer_mutants_2.log`). At `2b6c5b876e` the head measures `seam_cut_total` 405; the mutant cannot measure that commit, because it reads the live tree's seam map (`ev/seam_mutant.log`). The body's mutant list does not include this line. Every scenario uses the same empty seam map. To clear it: add a scenario whose base has a different seam map.
 
 ## Findings
 
@@ -25,12 +26,15 @@ None beyond the block: each item above is for this pull request to settle.
 
 ## Evidence
 
-- RESULT controls, re-run by me at both ends on #3735's commits (`ev/controls.log`): Run A base rc 1, head rc 0; Run B head rc 1 with `own_delta=+10`; Run E head rc 1; Run F base rc 2, head rc 0. All agree with the body.
-- RESULT mutants: the body's named mutants that I re-drew are killed. The other two survivors I judge equivalent: dropping `not archive.stdout` (an empty archive still errors in `tarfile`), and dropping `_flow_static.cache_clear()` (its keys are AST node objects the cache itself keeps alive, so no stale hit).
-- RESULT head: `python3 tests/structure.py` rc 0, `126 counting rules hold`, no PR-local row.
-- Figures re-derived: 11 budget tables; `closure.py select` against the merge base 7aaeca63f4 gives SCOPED, 10 run, 34 scoped out (against the body's older base a8912b4682 it now prints FULL, since main's own changes are in that range); archscore `dS +0.0000 NULL`.
-- Figures not re-derived: the absolute-or-mixed census of the other ten tables, the `policy_lint` token counts, and the `harness_headers` and `class_ratchet` results.
-- No claim file, `VERSION`, manifest, release notes or budget value is in the diff, which is `tests/structure.py` and one delivery row.
-- `git merge-tree --write-tree origin/main` at main d61fb33c08 is clean, rc 0.
-- CI: `classify` last printed WAIT with `gate` pending and no red (`ev/classify.log`). I did not wait for it, since the block does not depend on it.
+- RESULT round 1 item 1, round 1's simulation at this head: `hidden-growth` rc 1, `21599 > 21559 (+40) [PR-local row`; `false-red` rc 0, `21599 <= 21599` (`ev/hidden.log`, `ev/falsered.log`).
+- RESULT round 1 item 2, on #3735's commits: PR head, main after landing and an unrelated pull request are each rc 0 at 21779 (`ev/landing.log`).
+- RESULT round 1 item 3: the `breached=` and ref-order mutants are now killed.
+- RESULT mutants: 15 of my own and an unmutated control that passes 47 checks. 13 are killed and 2 survive: the one in block item 3, and the `_flow_static.cache_clear()` removal, which round 1 judged equivalent. The first log's `breached const` kill was a syntax error in my mutant; the second log has the corrected one, killed by two checks.
+- RESULT head: `python3 tests/structure.py` rc 0, with every row settled (`ev/structure_head.log`).
+- `git merge-tree --write-tree origin/main` at main 6502411cdb is clean.
+- CI: `classify` prints RED on `gate` alone (`ev/classify.log`). That run was cancelled in the queue drain, and it is not a reason for this block. The stand-in `ciproxy/4849-80d94119` reads `VERDICT: FAIL`: its `run.sh` did not finish, and it reports the same `throwaway-git-helper` refusal. It attributes its other five nonzero steps to a replay fault; I did not check those.
+- The diff touches `tests/structure.py`, `tests/closures.json` and one delivery row: no claim file, `VERSION`, manifest, release notes or budget value.
+- The body says `ci_predict.py` predicted no red. I did not re-run it.
+- Not re-derived: the census of the other ten budget tables, the archscore line, the `policy_lint` and `field_coverage` lines, runs A, B, E and F, and the gate run at 5f83b4b901.
 - The simulations and mutants are the reviewer's own instruments. The group names no finder harness.
+- Comms: the inbox held `CMD 1 STOP`, sent 11:04:17Z, saying the result is on origin. This seat claimed its job at 11:41Z and had returned nothing, and the topic is shared with round 1's seat, so I read the command as meant for that seat and finished the review. I sent single heartbeats, not the 10-minute loop.

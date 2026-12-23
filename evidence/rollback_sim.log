@@ -1,0 +1,31 @@
+== rule=base recorded_at=keep diff:
+ custom_components/heatpump_optimizer/optimizer.py | 100 ++++++++++++++++++++++
+ 1 file changed, 100 insertions(+)
+structure.py rc=1
+FAIL module_excess_loc 21619 > 21519 (+100)
+1 STRUCTURE BUDGET(S) BREACHED
+== rule=base recorded_at=rollback diff:
+ custom_components/heatpump_optimizer/optimizer.py | 100 ++++++++++++++++++++++
+ tests/structure_budgets.json                      |   2 +-
+ 2 files changed, 101 insertions(+), 1 deletion(-)
+- "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
++ "recorded_at": "40e513eea4ca3dacad882b7a1a1366b6b188f777",
+structure.py rc=1
+FAIL module_excess_loc 21619 > 21519 (+100)
+1 STRUCTURE BUDGET(S) BREACHED
+== rule=head recorded_at=keep diff:
+ custom_components/heatpump_optimizer/optimizer.py | 100 ++++++++++++++++++++++
+ 1 file changed, 100 insertions(+)
+structure.py rc=1
+FAIL module_excess_loc 21619 > 21519 (+100)
+1 STRUCTURE BUDGET(S) BREACHED
+== rule=head recorded_at=rollback diff:
+ custom_components/heatpump_optimizer/optimizer.py | 100 ++++++++++++++++++++++
+ tests/structure_budgets.json                      |   2 +-
+ 2 files changed, 101 insertions(+), 1 deletion(-)
+- "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
++ "recorded_at": "40e513eea4ca3dacad882b7a1a1366b6b188f777",
+structure.py rc=2
+  gain module_excess_loc 21619 (budget 21779, -160; not yet recorded -- see below) [landed at 59b17e97ae1b, not re-recorded since; the table says 21519]
+########## 1 metric(s) IMPROVED and not yet recorded ##########
+1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED

@@ -1,0 +1,11 @@
+== wtb 7aaeca63f4714c93fc586e68efb0b3bde8ec762a
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+check rc=0
+== wt 80d94119ea65f630997a2ce6c6a209600090c0c2
+REFUSE tests/structure.py:4846: subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],
+throwaway_git: 1 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+check rc=1
+== wtm e5b7ca836bdae6d591230572ef0e117f1e8e4a88
+REFUSE tests/structure.py:4846: subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],
+throwaway_git: 1 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+check rc=1

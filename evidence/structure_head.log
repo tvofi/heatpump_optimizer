@@ -1,5 +1,5 @@
 ########## counting-rule self-check ##########
-  ok   126 counting rules hold
+  ok   131 counting rules hold
 ########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
   custom_components/heatpump_optimizer/coordinator.py:3605-11032  7428 LOC  243 methods  HeatPumpOptimizerCoordinator
   custom_components/heatpump_optimizer/optimizer.py:3712-6883  3172 LOC  56 methods  HeatPumpOptimizer
@@ -291,6 +291,6 @@ RESULT thread_factor=1.0 ratio
 
 STRUCTURE RATCHET PASSED
 
-real	0m28.282s
-user	0m28.207s
-sys	0m0.070s
+real	0m46.468s
+user	0m40.566s
+sys	0m1.361s
