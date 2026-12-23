@@ -10,11 +10,12 @@ Closes #4585
 
 Summary of changes:
 - **#4588 (`D12-k3-2`)**: `InstallCapability.can_duty_cycle` returns `False` whenever `"switch" in self.writes` without a frequency entity or sensor, matching switch+setpoint (monotone in write surfaces); `compressor_modulation=modulating` still opts out.
+  The clamp is the plan's alone: `learner_unmetered` read the same predicate, so the first version of this diff also stopped every learner on a switch-only install without a power meter. `learner_unmetered` now lets a power switch alone through, and freezes exactly the installs `main` freezes.
 - **#4445 (`D17-k1-E4`)**: `CONF_UPPER_FLOOR_HEAT_LOSS` and `CONF_LOWER_FLOOR_HEAT_LOSS` join `TWO_ZONE_FIELDS`, so saving either with Automatic turns two-zone on (`presets.derive` only emits them when `preset.two_zone` is True). Updated `dev/audit/config/supported_installs.json` `two_zone` axis to match `two_zone_from_config` (`docs/setup.md` generated block stays identical).
 - **#4433 (`D17-k1-B1`)**: Added `thermal_model.dhw_windows_save_updates` beside `dhw_enabled_from_config` (evaluating `dhw_enabled_from_config` without the stored flag) and called it from `async_step_modbus_prefill` (`explicit=True`) and `_hot_water_finish` (changed non-default windows); simplified `_omit_unstored_defaults` to drop untouched DHW presence-pair defaults whenever `not dhw_enabled_from_config(current)`.
 - **#4431 (`D17-k1-A1`)**: `ThermalModel.flow_target_for_indoor` reuses `ThermalParameters.house_heat_loss_base` on the direct branch, so one-zone direct curves read `house_heat_loss_coefficient` while two-zone curves keep the zone sum.
 - **#4671 (`D2-k3-15`)**: Added `InstallCapability.heat_estimated` and `metered_heat_basis` (computed in `_install_estimates`, keeping `probe_install` CC at 12). Both `heat_loss_basis` and `coordinator._async_earn_heat_basis` use `metered_heat_basis`, so an estimated thermal-power entity does not earn `measured_heat` or void metered evidence, while a metered heat entity with an estimated power entity, a heat counter, or flow heat still does.
-- **#4716 (`D3-k1-5`)**: Added `tests/features.py` checks pinning absent and empty `CONF_HOLIDAY_DHW_WINDOWS` to `None` and everyday `windows_in_force` on a holiday date.
+- **#4716 (`D3-k1-5`)**: Added `tests/features_model.py` checks pinning absent and empty `CONF_HOLIDAY_DHW_WINDOWS` to `None` and everyday `windows_in_force` on a holiday date.
 - **#4585 (`D12-k1-1`)**: Extracted `topology._advisor_candidates` (keeping `rank_sensor_advisor` CC at 10) to keep `CONF_LOWER_FLOOR_TEMP_ENTITY` only when `params.two_zone_enabled` and `CONF_DHW_TEMP_ENTITY` only when `dhw_enabled_from_config` holds with `CONF_DHW_TEMP_ENTITY` excluded (empty string cannot self-enable). `CONF_BUFFER_TANK_TEMP_ENTITY` stays admitted because `describe_setup` sets `"buffer_tank": True` on every plant (`topology.py`), `coordinator.py` learns `buffer_cooling_rate` when non-throttling, and `tests/features_surface.py` pins both `is_store=False` and `is_store=True` advisor labels.
 
 Design notes (`ADR-R12-004` alternatives):
@@ -23,11 +24,25 @@ Design notes (`ADR-R12-004` alternatives):
 
 ## Head
 
-`d02b4b22083da83c6adda1ed562fe92393f36022`: `origin/main` `7aaeca63f4` merged into `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` with the merge drivers; no conflict was resolved by hand.
+`0804f4bc62d6ffd7a389fa71a70ea02b41384f62`, base `origin/main` `d61fb33c08b266c1ac2491076769d8ee5d32e895` (2026-12-23). It is `1334ef29ff47db8a890044a9d4c3563cae89c761` plus the learner repair, two merges of main (one conflict by hand: both sides appended a section to `tests/features_model.py`, and both are kept) and the move of the added checks out of the frozen `tests/features.py`, whose recorded line count follows it down.
 
-Before that merge: `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` (base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`, `v11.0.0`; feature commit `1e15e4d4bfe251cfcae0cbf744f8698db5ff8b36`, plus stale `tests/mutation_ledger/` pin cleanup in `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe`).
+At this commit: `tests/entities.py`, `tests/features_model.py`, `tests/features_inputs.py`, `tests/physics_metamorphic.py`, `tests/manual_plan.py`, `tests/doc_claims.py`, `tests/structure.py`, `tests/class_ratchet.py`, `tests/guard_pins.py`, `tests/layout.py`. The rest of the scope, whole `tests/features.py` and `tests/stress.py` included, ran at `0e0d2a8fdf` on `a1e6856484`; no file under `custom_components/` and not `tests/features.py` has changed since.
+
+Figures marked (190e) were taken at `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` on base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` and not re-taken. The production delta since is `learner_unmetered` and main's own commits.
 
 ## Mutation proof
+
+At `0e0d2a8fdf`, each break by hand in its own worktree:
+
+- `learner_unmetered` without its switch-alone arm (`switch_alone = False`): `tests/features_inputs.py` red on "a clamped switch-only install without a power meter keeps its learners", and `tests/features.py` red on "#1736 H2 ..." (`bands []`).
+- `learner_unmetered` letting a declared on/off switch through (`and not cap.on_off` dropped): the same `tests/features_inputs.py` check red.
+- `compute_cop` ignoring `flow_curve_cop`: `tests/features_model.py` red on "an overloaded pump's plan is colder with the option on" and "the plan costs more with the option on and a +10 K bias".
+- `curve_flow_temp` dropping the learned bias: the same two red.
+- `dhw_planner` not masking the fire's two hours: `tests/features.py` red on "precondition: the no-fire plan buys hot water in the two hours a fire suppresses" and on "null: with the switch off a fire suppresses discretionary hot water".
+
+The #1736 and #3862 blocks were broken at `c27bdfef3f`; their text is the same here.
+
+Earlier (190e):
 
 `mutant_run.py --probe --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7...HEAD`:
 
@@ -45,6 +60,27 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 
 ## Null control
 
+- `learner_unmetered` over 768 configurations (switch, set-point, power meter, frequency sensor, frequency entity, frequency mode, modulation, legacy clamp key; every combination): 0 answers differ from `main`; at `1334ef29ff` 4 did. `levels_clamped` differs from `main` on 8, the switch-without-set-point ones, as #4588 asks.
+- The option off, or on with a curve below the reference: the plan is identical at bias 0 and +10 K.
+- Solver work over 37 `tests/stress.py` cases (every season x zones x hot water, every building in winter and shoulder, one tariff+PV): evaluations, calls, simulate steps, parameters and predicted cost all identical to `c2f41ca8ac`.
+
+### D12 matrix: what each plant gains or loses against main
+
+| plant | levels clamped to {0} or p_min and up | learners | two-zone | one-zone curve at -10 degC, house loss 0.3 kW/K |
+|---|---|---|---|---|
+| power switch alone | gains (no -> yes) | unchanged, run | off | 24.99 -> 28.97 degC |
+| power switch + power meter | gains (no -> yes) | unchanged, run | off | 24.99 -> 28.97 |
+| switch + set-point, no meter | unchanged, yes | unchanged, frozen | off | 24.99 -> 28.97 |
+| set-point alone | unchanged, no | unchanged, run | off | 24.99 -> 28.97 |
+| switch, declared modulating | unchanged, no | unchanged, run | off | 24.99 -> 28.97 |
+| a floor's heat loss saved, two-zone Automatic | unchanged, no | unchanged, run | gains (off -> on) | two-zone, 28.17 both |
+| a floor's heat loss saved, two-zone Off | unchanged, no | unchanged, run | off | 28.17 -> 28.97 |
+| none of these keys | unchanged, no | unchanged, run | off | 24.99 -> 28.97 |
+
+An upgraded install meets the first, second and sixth rows without a save: the switch and the floor's heat loss are already stored.
+
+Earlier (190e):
+
 - `tests/features_inputs.py`, `tests/config_flow_steps.py`, `tests/features_surface.py`, `tests/features_dhw.py`, `tests/features_model.py`, `tests/assistant.py`, `tests/guard_pins.py`, `tests/class_ratchet.py`: all passed.
 - Golden diff against cached `origin/main` baseline (`57` fixtures): `50` fixtures byte-identical (`config_flow` and 49 scenarios including `winter_single_no_dhw`, `winter_two_zone_dhw`, `winter_two_zone_no_dhw`, `shoulder_two_zone`, `wood_two_tank`, `wood_two_tank_smart_write`, `valve_upper_direct_slab`). Only the `6` `coord_*` fixtures (`sensor_advisor.candidates` phantom rows dropped, 2 leaves each) and `direct_flow_carnot` (turns two-zone on under `#4445` to match its docstring "two 0.2 kW/K zones") moved; all `7` are claimed in `tests/golden/claimed_drift.txt` (`# may-drift: direct_flow_carnot` suspended for this release).
 - `direct_flow_carnot` curve tuple in `tests/features.py` (`_tz_unchanged`) stays bit-for-bit `(30.142857142857146, 35.85714285714286, 41.57142857142857)`.
@@ -53,6 +89,17 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 - `D12-k3` null control: `null_all_features_cold=0`, `null_all_features_mild=0` at both ends.
 
 ## Figures
+
+- `tests/features.py` whole, not the sample: `1334ef29ff` 3 of 6493 fail, `c2f41ca8ac` all 6488 pass; the three are the only differences. At this head: all 6487 pass.
+- `tests/features_model.py` 341 pass; `tests/features_inputs.py` 0 fail; `dev/audit/harnesses/features_freeze.py --check`: HOLDS; `tests/features.py` 106191 lines, the frozen count recorded down from 106226 to match.
+- Fire against no fire, hot water in the first two hours, 2026-11-22 at half past each of 24 hours, on the #3862 fixture's switch-only plant: 6 hours have some and the fire removes some in all 6. Declared modulating: 10 hours, all 10.
+- `k3_A_switch_submin.py` (`refs/heads/r12pre/find/D12-k3`, sha1 e2498a3257606af630eb77aa7388be1c9dbf8e6b): `main` reads `switch_only_cold=2`, `switch_only_mild=4`, `climate_switch_only_mild=4` (0.835 kWh); this head reads 0 (0.000 kWh) in every arm; both null controls 0 at both ends.
+- Two-zone 0.2 + 0.2 kW/K on a 3 kW pump at -10 degC: cost 72.0 in all three arms; mean room 15.67 (option off), 15.44 (on), 15.18 degC (on, +5 K). 0.08 + 0.07 kW/K: cost 52.99 at bias 0, 55.63 at +10 K.
+- `python3 tests/structure.py`: passed, no figure raised.
+- Scoped gate: the selection (`tests/closure.py select`, MODE: SCOPED, 38 scripts run, 6 scoped out) was run as single scripts in parallel, part of it by `tests/run.sh` with `GATE_SCOPE=auto GOLDEN_MODE=drift`; every one passed, `tests/env_drift.py --all`, `tests/golden.py`, `tests/entities.py` and `tests/stress.py` included.
+- `tests/stress.py`: one run each, back to back, nothing else running during the timed sweep: `main` `a1e6856484` 63.34x, `0e0d2a8fdf` 62.91x, budget 68.54x; all 133 checks pass there.
+
+Earlier (190e):
 
 - `D12-k1` (`advisor.py`): `phantom_rows=10` -> `phantom_rows=0`
 - `D12-k1` (`states.py` + `card_cells.mjs`): `bp_fail=0`, `card_fail=0` (baseline 9), `advisor_phantom_rows=0` (baseline 18), `advisor_phantom_rows_with_reading=0`, `card_throws=0`
@@ -86,6 +133,7 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 - `custom_components/heatpump_optimizer/thermal_model.py:1503 BOOLOP`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1635 RETURN_DEL`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1640 RETURN_DEL`: pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_model.py:1689 BOOLOP`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1690 GUARD_OFF`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1692 RETURN_DEL`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1702 BOOLOP`: pinned by mutation-autofix
@@ -94,12 +142,20 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 
 ## Red checks
 
-- `tests / mutation` at 190e4f21ed4a: red by construction on the 22 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push. (8 stale `tests/mutation_ledger/` pins cleared in `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe`; `ci_predict.py` now reports 0 predicted reds.)
-- Note on local timeouts: full `tests/entities.py`, `tests/features.py`, `tests/doc_claims.py`, and `tests/env_drift.py --all` hit the 600s command timeout on the shared VM (`load1=7-10`). Before timeout, `tests/entities.py` flagged `dhw_enabled` P2 disposition (`thermal_model.py::dhw_windows_save_updates` added, stale `config_flow.py::_omit_unstored_defaults` removed — fixed in commit), and `tests/doc_claims.py` flagged `dev/audit/config/supported_installs.json` `two_zone` axis (fixed in commit; `d12-installs --markdown` matches `docs/setup.md` identically). The 57 goldens were diffed directly against the cached baseline JSON (`50` byte-identical, `7` claimed). All remaining checks run on CI.
+- `tests / fast (3.14, 3/4)` at `1334ef29ff`, `tests/features.py`, three checks, each with its own cause:
+  - "#1736 H2: an economy solve hands the quiet-period learner the configured comfort band": **a production defect.** `can_duty_cycle` became False for a power switch alone (#4588); `learner_unmetered` reads it, and its reason stops every learner but the defrost ratio. The check's plant is a switch, no meter, no modulation answer, which is the plainest real install, new or upgraded. Repaired in `learner_unmetered`; the check is unchanged.
+  - "null: with the switch off a fire suppresses discretionary hot water (#3862)": **the check's hour, not the feature.** The same switch-only plant now plans hot water in whole charges, and at its 19:30 none falls in the two hours a fire suppresses, so there was nothing to remove. The feature works on that plant at every hour that has such a charge (Figures). The check moves to 05:30, keeps its plant, and asserts first that the charge is there.
+  - "at -10 degC the plan costs more with the option on and a +5 K bias than at bias 0": **the check's plant.** It names two 0.2 kW/K floors. Before #4445 the plan heated the default 0.15 kW/K house while its curve used 0.4, the mismatch #4431 reports. Now the plan heats the 0.4 kW/K house: 12 kW of loss on a pump that gives 6, so it runs flat out and the bill cannot move. A real install can look like this, and for it the plan is right; the lift shows as a colder room, which the check now reads. The bill is read on a house the pump can carry.
+- `tests / fast (3.14, 2/4)` at `1334ef29ff`, `tests/entities.py`, 6 checks: five are `tests/features.py` over its frozen line count, answered by moving the added checks to `tests/features_model.py`; one is the suspended `direct_flow_carnot` entry in `tests/golden/claimed_drift.txt`, which was not in the form `stamp.py` restores and now is.
+- `tests/stress.py` in the full gate at `1334ef29ff`, 71.22x against 68.54x: {the host, not this diff. On one quiet machine main reads 63.34x and this diff 62.91x, and the solver does the same work in 37 of 37 cases (Null control). No budget moved and no solver code changed for it.}
+- `tests / mutation`: red by construction on the sites under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `gate`: red because the jobs above are.
+- Cheaper detector: the first version was handed off with `tests/features.py` and `tests/entities.py` timed out and left to CI. `tests/features_inputs.py` (about a minute) now holds the learner table, so this defect is red in the seam script a change to the predicate runs first. For the two others none is cheaper than running `tests/features.py`: each needs a solve of the plant it is about. The freeze and the claim note are read in seconds by `features_freeze.py --check` and `tests/entities.py`; running the first before a handoff costs nothing.
 
 ## Forward-carry
 
-`none`
+- `docs/configuration.md` ("Compressor runs below min power") and `strings.json` `compressor_modulation` still say Automatic counts a switch plus a set-point as on/off and anything else as modulating; after #4588 a switch alone counts too. The text belongs to R12-TEXT-docs-mechanics (ADR-R12-018). Carry: dismissed: `R12-TEXT-docs-mechanics` is planned on `plan/r12` and is not yet a group of `wave-r11-groups.json`; the orchestrator adds the sentence above to its brief
+- The unmetered-power freeze stops learners that never read the commanded power (quiet comfort periods, buffer cooling, internal gains) on a switch plus set-point install without a meter. Same on `main`, not touched here; ADR-R12-005 owns which reason refuses which sample. Carry: dismissed: `R12-SEAM-learners-admission` is planned on `plan/r12` and is not yet a group of `wave-r11-groups.json`; the orchestrator adds the sentence above to its brief
 
 ## Friction
 
@@ -109,3 +165,4 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
