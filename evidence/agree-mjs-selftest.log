@@ -232,4 +232,4 @@
   ok   null: the same sequence with an entry naming no awaited reader is red at main2 push, and only there
   ok   null: the reader PR without the entry on its base is UNREGISTERED
 SELF-TEST 233 of 233 probes held
-rc=0 secs=0 cmd: node tools/policy/agreement.mjs --self-test
+rc=0 wall=0s cmd: node tools/policy/agreement.mjs --self-test

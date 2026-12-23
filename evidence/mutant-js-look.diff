@@ -1,0 +1,13 @@
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index d711231c1d..6f651b52ce 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -7436,7 +7436,7 @@ const ATTRIB_TOOL_BOT_NAME =
+   '|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\\[bot\\]'
+ // The lookbehind names the local part's own characters, as ref_privacy.py's does, so a run is entered once.
+ const ATTRIB_EMAIL_AGENT_DOMAIN =
+-  '(?<![A-Za-z0-9._%+\\[\\]-])[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
++  '[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
+   '(?:aider\\.chat|cline\\.bot|roocode\\.com|opencode\\.ai|ampcode\\.com|devin\\.ai|sweep\\.dev)'
+ const ATTRIB_EMAIL_VENDOR =
+   '(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent' +

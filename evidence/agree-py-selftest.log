@@ -6,4 +6,4 @@
   ok   a workflow with no wave-script job is refused, not read as covered
   ok   and --out refuses to answer on it (the precondition, not a report)
 agreement_py self-test: 7 checks, 0 failed
-rc=0 secs=0 cmd: python3 -I tools/policy/agreement_py.py --self-test
+rc=0 wall=0s cmd: python3 -I tools/policy/agreement_py.py --self-test

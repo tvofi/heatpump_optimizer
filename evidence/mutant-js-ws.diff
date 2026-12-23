@@ -1,0 +1,17 @@
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index d711231c1d..43172ae4d0 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -7485,9 +7485,9 @@ const ATTRIBUTION = [
+     '^[ \\t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity' +
+     '|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \\t]*:', 'im')],
+   ['co-author-trailer', new RegExp(
+-    '^[ \\t]*Co-Authored-By[ \\t]*:(?:' +
+-    '[ \\t]*(?:' + ATTRIB_TOOL_NAME + '|' + ATTRIB_TOOL_BOT_NAME + ')(?![A-Za-z0-9_])' +
+-    '|[ \\t]*' + ATTRIB_AMBIG_TOOL + '(?=[ \\t]*(?:\\[bot\\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))' +
++    '^[ \\t]*Co-Authored-By[ \\t]*:[ \\t]*(?:' +
++    '(?:' + ATTRIB_TOOL_NAME + '|' + ATTRIB_TOOL_BOT_NAME + ')(?![A-Za-z0-9_])' +
++    '|' + ATTRIB_AMBIG_TOOL + '(?=[ \\t]*(?:\\[bot\\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))' +
+     '|[^\\r\\n\\u2028\\u2029]*' + ATTRIB_TOOL_EMAIL +
+     ')', 'im')],
+   ['generated-footer', new RegExp(

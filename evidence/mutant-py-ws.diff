@@ -1,0 +1,17 @@
+diff --git a/tools/audit/seat/ref_privacy.py b/tools/audit/seat/ref_privacy.py
+index 8e331c2b14..32b44c1c92 100644
+--- a/tools/audit/seat/ref_privacy.py
++++ b/tools/audit/seat/ref_privacy.py
+@@ -375,9 +375,9 @@ ATTRIBUTION = (
+      r"^[ \t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity"
+      r"|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \t]*:"),
+     ("co-author-trailer",
+-     r"^[ \t]*Co-Authored-By[ \t]*:(?:"
+-     + r"[ \t]*(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
+-     + r"|[ \t]*" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
++     r"^[ \t]*Co-Authored-By[ \t]*:[ \t]*(?:"
++     + r"(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
++     + r"|" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
+      + r"|[^\r\n\u2028\u2029]*" + _TOOL_EMAIL
+      + r")"),
+     ("generated-footer",
