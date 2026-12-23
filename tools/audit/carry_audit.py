@@ -1009,6 +1009,8 @@ def main(argv: list[str]) -> int:
                    "passes it: the workflow cannot name the group itself)")
     c.add_argument("--pr-group", help="the pull request's roster group: a closed destination's refusal "
                    "lists the live groups after-edged on it")
+    c.add_argument("--extra-ref", help="a ref (the pull request's head) whose own carry files join "
+                   "the valid destinations")
     for name in ("landed", "land-ops"):
         x = sub.add_parser(name)
         x.add_argument("--body", required=True)
@@ -1036,11 +1038,11 @@ def main(argv: list[str]) -> int:
             comments = json.loads(Path(a.comments).read_text()) if a.comments else []
             dests = None
             if FOLD_LINE.search(body):  # a fold answer's destination is read against the roster
-                dests = load_dests(Path(a.git_dir), ref, a.briefs_dir, pr_group=a.pr_group)
+                dests = load_dests(Path(a.git_dir), ref, a.briefs_dir, pr_group=a.pr_group, extra_ref=a.extra_ref)
             fold_rc = folds_rc(body, a.repo, a.issue_folds_file, dests)
             if not finding_rows(body, comments)[0]:
                 return report({"rows": []}) | fold_rc  # nothing to route: the roster is not read
-            dests = dests or load_dests(Path(a.git_dir), ref, a.briefs_dir, pr_group=a.pr_group)
+            dests = dests or load_dests(Path(a.git_dir), ref, a.briefs_dir, pr_group=a.pr_group, extra_ref=a.extra_ref)
             if not dests.pr_group and a.branch:
                 dests.pr_group = pr_group_of(dests, a.branch)  # mut:branch
             return report(audit(body, comments, dests)) | fold_rc
@@ -1490,6 +1492,31 @@ def _self_test() -> int:
     check("P43: ... and routes once the head is the extra ref (after)", r["b"] == 0)
     r = run(plant.rstrip() + " Carry: #778\n", d=load_dests(Path(gtmp.name), "origin/main", extra_ref="pr-carry"))
     check("P43: a #N with a carry file in neither main nor the head still refuses (null control)", r["b"] == 1)
+    def check_cli_extra(body: str, *extra: str, folds: "dict | None" = None) -> "tuple[int, str]":
+        buf = io.StringIO()
+        with tempfile.TemporaryDirectory() as td:
+            args = ["--git-dir", gtmp.name, "--roster-ref", "origin/main",
+                    "check", "--body", str(Path(td, "b.md"))]
+            Path(td, "b.md").write_text(body)
+            if folds is not None:
+                Path(td, "f.json").write_text(json.dumps(folds))
+                args += ["--issue-folds-file", str(Path(td, "f.json"))]
+            with contextlib.redirect_stdout(buf):
+                rc = main(args + list(extra))
+        return rc, buf.getvalue()
+    # Both load_dests call sites in `check` (fold-answer path and finding-row path) forward --extra-ref.
+    rc, out = check_cli_extra("Closes #7\n\nFold (a): Carry: #777\n", folds=fold_issue)
+    check("check CLI (fold path) refuses #777 without --extra-ref", rc == 1 and "FOLD-UNANSWERED" in out)
+    rc, out = check_cli_extra("Closes #7\n\nFold (a): Carry: #777\n", "--extra-ref", "pr-carry", folds=fold_issue)
+    check("check CLI (fold path) routes #777 with --extra-ref", rc == 0 and "FOLD-UNANSWERED" not in out)
+    rc, out = check_cli_extra("Closes #7\n\nFold (a): Carry: #778\n", "--extra-ref", "pr-carry", folds=fold_issue)
+    check("check CLI (fold path) refuses #778 even with --extra-ref (null control)", rc == 1 and "FOLD-UNANSWERED" in out)
+    rc, out = check_cli_extra(plant.rstrip() + " Carry: #777\n")
+    check("check CLI (finding path) refuses #777 without --extra-ref", rc == 1 and "BAD-DEST" in out)
+    rc, out = check_cli_extra(plant.rstrip() + " Carry: #777\n", "--extra-ref", "pr-carry")
+    check("check CLI (finding path) routes #777 with --extra-ref", rc == 0 and "BAD-DEST" not in out)
+    rc, out = check_cli_extra(plant.rstrip() + " Carry: #778\n", "--extra-ref", "pr-carry")
+    check("check CLI (finding path) refuses #778 even with --extra-ref (null control)", rc == 1 and "BAD-DEST" in out)
     # P319: an explicit ref (the pre-flight's origin/main) reads the round ref too.
     r = run(plant.rstrip() + " Carry: R10-BRANCH\n", d=load_dests(Path(gtmp.name), "origin/main"))
     check("load_dests at an explicit origin/main routes a group only on the round ref (P319)", r["b"] == 0)
