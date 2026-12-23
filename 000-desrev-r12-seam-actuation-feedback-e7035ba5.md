@@ -4,7 +4,7 @@ Comms (owner ruling): `git fetch origin cb841675c324d4c231eabb7ad5134e326f97adbf
 
 ---
 
-You are the Design Reviewer of R12-SEAM-actuation-feedback. Your full brief is PROMPT.md of commit 403856e37ad4c6947508f274fdb143c7b38ca8b0: `git fetch origin 403856e37ad4c6947508f274fdb143c7b38ca8b0 && git show 403856e37ad4c6947508f274fdb143c7b38ca8b0:PROMPT.md`. Read all of it and follow it exactly.
+You are the Design Reviewer of R12-SEAM-actuation-feedback. Your full brief is PROMPT.md of commit 0c1451c9a97398859f852d29613fc47c6da18d8a: `git fetch origin 0c1451c9a97398859f852d29613fc47c6da18d8a && git show 0c1451c9a97398859f852d29613fc47c6da18d8a:PROMPT.md`. Read all of it and follow it exactly.
 This is a later round: the reviewed design head is 5444c5c1f64e (verdict on refs/heads/design-verdict/R12-SEAM-actuation-feedback). Read the delta from it and check that the prior verdict points are answered.
 
 Orchestrator: round 3 of this design is at e7035ba5fe9f431a772dfe457affc106bd57eee7 (round 2 was 5444c5c1f64e). Judge the delta from 5444c5c1 and whether round 2's single open point is answered (an unsettled running class where the plan was used as evidence of itself), not the settled direction; name the harness run that shows it.
