@@ -1,0 +1,9 @@
+RESULT comfort_at_return=21.00 C
+RESULT room_at_return=21.074 C
+RESULT shortfall_at_return=-0.074 K
+RESULT recovery_start_h=11.25 h
+RESULT recovery_estimates_every_2h=[12.5, 10.8, 10.0, 9.0, 7.0, 5.0, 2.8, 1.2, 0.0]
+RESULT thread_factor=1.000
+RESULT load1=6.65
+RESULT swapins=0
+rc=0
