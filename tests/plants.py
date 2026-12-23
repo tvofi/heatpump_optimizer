@@ -208,8 +208,14 @@ _PA_IDS = __import__("itertools").count()
 _ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
+def _entry_tasks():
+    from heatpump_optimizer.entry_tasks import EntryTasks
+    return EntryTasks(FakeHass(), object())
+
+
 class _PaCoord:
     def __init__(self, options, duties="dds-", flow=True, duty="control"):
+        self.tasks = _entry_tasks()
         self.hass = FakeHass({
             "select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
             "number.dhw_set": FakeState("53", attributes={"min": 40, "max": 63}),
@@ -499,6 +505,7 @@ class _FbCoord:
 
     def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
                  ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):
+        self.tasks = _entry_tasks()
         self.hass = FakeHass({
             _FB_SET: FakeState("26.0", attributes={"min": 15, "max": 45, "step": step}),
             _FB_RETURN: FakeState("25.9", unit="°C"),
