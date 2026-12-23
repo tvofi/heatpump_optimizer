@@ -2,3 +2,4 @@
 1798026322 HB alive
 1798026366 CKPT CI green; lock hashes verified; running merged-tree browser lane snapshot cf29c517ed5f
 1798026705 CKPT both browser lanes done, identical; writing verdict snapshot b3324c1ec11f
+1798026824 DONE verdict merge 828f8f76 pushed to probe/rev-4780-5281d348 at 84bd9257
