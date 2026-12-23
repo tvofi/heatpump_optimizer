@@ -1,7 +1,0 @@
- 11:27:30 up 14 min,  0 user,  load average: 5.48, 7.13, 4.09
-## default, full python
-CI PREDICT: no closures, fast, governance or instrument red predicted against efb26448b4d2 (a data-file read is not seen)
-rc=0 secs=5.033116633
-## default, bare python
-CI PREDICT: no closures, fast, governance or instrument red predicted against efb26448b4d2 (a data-file read is not seen)
-rc=0 secs=4.678941538
