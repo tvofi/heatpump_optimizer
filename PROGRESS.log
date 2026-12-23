@@ -5,3 +5,4 @@
 1798026738 HB alive
 1798027091 CKPT code pushed, entities.py running snapshot 95735dc383bc
 1798027342 HB alive
+1798027588 DONE returned: handoff/r12-d6-harness a7bb28327e, body pushed; entities.py unfinished at handoff, left to CI
