@@ -9,3 +9,4 @@
 1797987598 HB alive
 1797988203 HB alive
 1797988563 CKPT handoff pushed fc7825753d, body e4c8c21ae0; local stress run finishing snapshot 6a288b506c26
+1797988737 DONE handoff/r12-seam-entity-metadata fc7825753d pushed with body; scoped prepr rc=0, 41/41 scoped scripts green
