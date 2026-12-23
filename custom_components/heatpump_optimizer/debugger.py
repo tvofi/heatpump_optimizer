@@ -68,6 +68,7 @@ from . import const, pump_arbiter, replay_doc
 from .accuracy import AccuracyTracker
 from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+    finite_float,
 )
 from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds
 
@@ -155,7 +156,7 @@ def _wire(value: Any) -> Any:
 def _finite(value: Any) -> Any:
     """Replace non-finite floats with None recursively so JSON stays strict (#4466)."""
     if isinstance(value, float):
-        return value if math.isfinite(value) else None
+        return finite_float(value)
     if isinstance(value, Mapping):
         return {k: _finite(v) for k, v in value.items()}
     if isinstance(value, (list, tuple, set, frozenset)):
