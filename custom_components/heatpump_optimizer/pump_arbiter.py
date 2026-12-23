@@ -1486,7 +1486,7 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datet
     held.dhw_since = held.dhw_since or now
     cold = float(inp.state.outdoor_temperature) < COLD_RAIL_C
     cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
-    if now - held.dhw_since <= timedelta(minutes=cap):
+    if utc_elapsed_seconds(now, held.dhw_since) <= cap * 60.0:
         return duty
     return None if _below_plan(inp, inp.plan, now) else duty
 
@@ -1515,7 +1515,7 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
             return None
         try:
             return int(round(float(raw)))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
