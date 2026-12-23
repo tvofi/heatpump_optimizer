@@ -424,7 +424,8 @@ def run_self_test() -> int:
             "classify_rc": 0, "classify_json": good_json, "classify_raw": None,
             "reviews": [{"user": approver, "state": "APPROVED", "commit_id": head}],
             "files": [{"filename": "tools/audit/seat/example.py"}],
-            "codeowners": "/CLAUDE.md @tvofi\n/dev/governance/roles/ @tvofi\n/dev/governance/roles/COMMON.md\n",
+            "codeowners": "/CLAUDE.md @tvofi\n/tools/policy/ @tvofi\n/dev/governance/roles/ @tvofi\n/dev/governance/roles/COMMON.md\n",
+            "mandates": {}, "thread": [],
             "carry_rc": 0,
             "fail": set(), "fail_merge": False, "fail_preflight": False,
             "calls": [], "ruleset_puts": [], "merges": 0,
@@ -477,6 +478,15 @@ def run_self_test() -> int:
                 if "comments" in fail:
                     return 1, "", "HTTP 502"
                 return 0, json.dumps(state["comments"]), ""
+            if argv[:2] == ["gh", "api"] and "/issues/comments/" in cmd:
+                cid = int(cmd.rsplit("/", 1)[1])
+                if "mandate" in fail:
+                    return 1, "", "HTTP 502"
+                return (0, json.dumps(state["mandates"][cid]), "") if cid in state["mandates"] else (1, "", "gh: Not Found (HTTP 404)")
+            if argv[:2] == ["gh", "api"] and re.search(r"/issues/(201|3394)/comments", cmd):
+                if "thread" in fail:
+                    return 1, "", "HTTP 502"
+                return 0, json.dumps(_slice_page(state["thread"] if "/3394/" in cmd else [], cmd)), ""
             if any("merge_train.py" in a for a in argv):
                 state["classify_argv"] = argv
                 raw = state["classify_raw"] if state["classify_raw"] is not None else json.dumps(state["classify_json"])
@@ -664,6 +674,69 @@ def run_self_test() -> int:
                 world(files=[{"filename": f"f{i}.py"} for i in range(3000)]), "cap")
         refuses("unreadable CODEOWNERS", world(fail={"codeowners"}), "CODEOWNERS")
         refuses("CODEOWNERS pattern the reader cannot judge", world(codeowners="*.md @tvofi\n"), "CODEOWNERS")
+
+        # Decision 0013: an owner-account approval an agent declares counts only under one mandate in
+        # force at the merge, scoped for the act. The App approves too, so only the owner rule decides.
+        def ago(minutes: int) -> str:
+            return (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        def grant(scope: str = "all", until: int = -600, rest: str = "", **over) -> dict:
+            return {"id": 9000001, "user": owner, "created_at": ago(600), "updated_at": ago(600),
+                    "issue_url": "https://api.github.com/repos/tvofi/heatpump_optimizer/issues/3394",
+                    "body": f"MANDATE: agents may approve as tvofi, scope {scope}, from {ago(600)} until {ago(until)}{rest}", **over}
+
+        app_ok = {"user": approver, "state": "APPROVED", "commit_id": head}
+        own_ok = {"user": owner, "state": "APPROVED", "commit_id": head, "body": "ok", "submitted_at": ago(60)}
+        own_no = {**own_ok, "state": "CHANGES_REQUESTED"}
+        seat_ok = {**own_ok, "body": "Approved by a seat under mandate 9000001."}
+        seat_no = {**seat_ok, "state": "CHANGES_REQUESTED"}
+        policy, code_owned, unowned = "CLAUDE.md", "tools/policy/example.py", "docs/x.md"
+
+        def mandated(path: str, *reviews: dict, given: dict | None = None, **over) -> dict:
+            return world(**{"files": [{"filename": path}], "reviews": [app_ok, *reviews],
+                            "mandates": {9000001: given or grant()}, **over})
+
+        for label, w, needle in (
+            ("an expired mandate, in force when the review was given", mandated(policy, seat_ok, given=grant(until=30)), "expired"),
+            ("a revoked mandate", mandated(policy, seat_ok, thread=[{"id": 9000002, "user": owner, "body": "revoked: mandate 9000001"}]), "was revoked"),
+            ("a revocation past the thread's first page",
+             mandated(policy, seat_ok, thread=[{"id": 1, "user": human, "body": "x"}] * 100
+                      + [{"id": 9000002, "user": owner, "body": "revoked: mandate 9000001"}]), "was revoked"),
+            ("a grant an agent posted", mandated(policy, seat_ok, given=grant(rest="\nPosted by the orchestrator.")), "declares an agent posted it"),
+            ("a mandate that does not exist", mandated(policy, seat_ok, mandates={}), "not a comment that exists"),
+            ("no mandate cited", mandated(policy, {**seat_ok, "body": "Approved by a seat."}), "declare an agent gave them"),
+            ("a budget-raise mandate", mandated(code_owned, seat_ok, given=grant("budget-raise")), "does not cover"),
+            ("a code-owned mandate where a policy path changes", mandated(policy, seat_ok, given=grant("code-owned")), "does not cover"),
+            ("a mandate comment off the record issues", mandated(policy, seat_ok, given=grant(issue_url="https://api.github.com/repos/tvofi/heatpump_optimizer/issues/7")), "record issues"),
+            ("a mandate over an approval at an older commit", mandated(policy, {**seat_ok, "commit_id": "e" * 40}), "not this head"),
+            ("an unreadable mandate", mandated(policy, seat_ok, fail={"mandate"}), "could not read mandate 9000001"),
+            ("an unreadable mandate thread", mandated(policy, seat_ok, fail={"thread"}), "could not read the mandate thread"),
+        ):
+            refuses(f"an agent's owner-account approval under {label}", w, needle)
+        for label, path in (("code-owned", policy), ("unowned", unowned)):
+            refuses(f"a mandated approval over the owner's CHANGES_REQUESTED ({label} path)",
+                    mandated(path, own_no, seat_ok), "CHANGES_REQUESTED by tvofi")
+        refuses("an agent's own change request under the owner account", mandated(unowned, own_ok, seat_no), "CHANGES_REQUESTED by tvofi")
+        refuses("an unmandated owner-account approval as the only one on an unowned path",
+                world(files=[{"filename": unowned}], reviews=[seat_ok]), "no approving review")
+        for label, w in (
+            ("the owner's own undeclared approval", mandated(policy, own_ok)),
+            ("the owner's own approval after their change request", mandated(policy, own_no, own_ok)),
+            ("the owner's own approval after an agent's change request", mandated(policy, seat_no, own_ok)),
+            ("an approval under a mandate in force", mandated(policy, seat_ok)),
+            ("an approval under a code-owned mandate on a code-owned path that is not policy",
+             mandated(code_owned, seat_ok, given=grant("code-owned"))),
+        ):
+            _, err = drive(w)
+            chk(f"null control: {label} merges", err is None and w["merges"] == 1, str(err))
+        st_last = mandated(policy, seat_ok)
+        drive(st_last)
+        cmds_last = [" ".join(a) for a, _ in st_last["calls"]]
+        at_read = [i for i, c in enumerate(cmds_last) if "/issues/comments/9000001" in c]
+        at_put = [i for i, c in enumerate(cmds_last) if "-X PUT" in c]
+        chk("the mandate is read last, with only its thread between it and the ruleset write",
+            len(at_read) == 1 and all("/issues/" in c for c in cmds_last[at_read[0]:at_put[0]]),
+            str(cmds_last))
 
         refuses("preflight rejection", world(fail_preflight=True), "preflight.sh")
         refuses("ruleset read failure", world(fail={"ruleset_read"}), "could not read ruleset")
