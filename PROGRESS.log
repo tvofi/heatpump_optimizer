@@ -27,3 +27,4 @@
 1798006201 CKPT all green at fdfa7ee3; main moved, one append conflict merged, rerunning what it reaches snapshot 19d948eb387e
 1798006349 HB alive
 1798007215 HB entities.py rerun at merged head, last item before the push
+1798007578 DONE returned: handoff/r12-seam-plant-shape 0804f4bc62d6, body 94bdba5bd193; three feature reds, the entities cap and the claim note answered; stress main 63.34x, this diff 62.91x
