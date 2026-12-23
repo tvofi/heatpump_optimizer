@@ -50,7 +50,7 @@ from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNN
 from .price_tiles import TILE_NAMES
 from .const import HISTORY_LENGTH
 from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR, stored_instant
-from .duty_ledger import VERDICTS, WRITE_REASONS
+from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
@@ -735,7 +735,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},
         # The duty ledger's closed rows (``duty_ledger.close``), each checked
         # again by ``duty_ledger.restored_row``.
-        "log/#/start": _AT._replace(ahead_told=True), "log/#/verdict": Domain("choice", choices=VERDICTS),
+        "log/#/start": _AT._replace(ahead_told=True), "log/#/verdict": Domain("choice", choices=STORED_VERDICTS),
         "log/#/planned": Domain("choice", null=True, choices=("dhw", "space", "both")),
         "log/#/actual": Domain("choice", null=True, choices=("dhw", "space", "idle")),
         "log/#/tank_open": Domain("real", null=True), "log/#/tank_close": Domain("real", null=True),
