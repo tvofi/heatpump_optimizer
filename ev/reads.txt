@@ -1,0 +1,8 @@
+N-registry-leak reads= ['pkg_py_r', 'tools/audit/classes/pkg_types.py'] | opened 131  | specs matching nothing opened: []
+N-unreleased-hold reads= ['pkg_py_r'] | opened 130  | specs matching nothing opened: []
+P7 reads= ['pkg_py_r', 'tools/audit/classes/pkg_types.py'] | opened 131  | specs matching nothing opened: []
+UNSELECTED 0
+control, reads=[VERSION] on N-registry-leak -> 130 unselected
+N-registry-leak rc=0 RESULT classes=1 controls_run=1 void=1 failed=0
+N-unreleased-hold rc=0 RESULT classes=1 controls_run=1 void=1 failed=0
+P7 rc=0 RESULT classes=1 controls_run=1 void=1 failed=0

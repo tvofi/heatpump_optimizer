@@ -1,0 +1,5 @@
+N-registry-leak rc=0 RESULT classes=1 controls_run=1 void=1 failed=0
+N-unreleased-hold rc=0 RESULT classes=1 controls_run=1 void=1 failed=0
+P7 rc=0 RESULT classes=1 controls_run=1 void=1 failed=0
+review_packet rc=0 review_packet self-test: 166 checks, 0 failed
+ci_predict arm rc=0 class_ratchet_self_test failed= 0

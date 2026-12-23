@@ -1,0 +1,11 @@
+unmutated: failed ([], 4)
+killed   seam hit ignored 1 of 4
+killed   total ignored 2 of 4
+killed   total ascending 3 of 4
+killed   max ignored 3 of 4
+killed   no sort 3 of 4
+killed   nine rows 3 of 4
+killed   seven rows 3 of 4
+killed   status not read 3 of 4
+killed   kind not read 3 of 4
+killed   tie by reverse id 2 of 4

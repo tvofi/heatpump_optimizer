@@ -1,0 +1,8 @@
+this head merged with main:
+  FAIL push-verdict refuses evidence names that differ only by case, naming both
+  FAIL dispatch under a superseded HPO_SEAT_GEN refuses and records nothing
+  FAIL dispatch under the current HPO_SEAT_GEN records as before (null control)
+plain main, same machine:
+  FAIL push-verdict refuses evidence names that differ only by case, naming both
+  FAIL dispatch under a superseded HPO_SEAT_GEN refuses and records nothing
+  FAIL dispatch under the current HPO_SEAT_GEN records as before (null control)
