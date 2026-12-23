@@ -1,3 +1,4 @@
 1798033236 INIT r12-fix-4876-r1
 1798033240 HB alive
 1798033426 CKPT verdict read, rewriting predicate snapshot 8c11eccb9b2b
+1798033566 CKPT predicate rewritten, count 9, 53 plants green snapshot 7181cd75fadb
