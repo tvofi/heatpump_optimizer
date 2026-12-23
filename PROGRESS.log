@@ -6,3 +6,4 @@
 1798045754 HB alive
 1798046328 CKPT entities still running; body drafted snapshot 848a9a7832b1
 1798046358 HB alive
+1798046903 DONE returned e933983124 on handoff/r12-gov-merge-integrity-r2; needs a one-line field_coverage predecessor on main, see Red checks in the body
