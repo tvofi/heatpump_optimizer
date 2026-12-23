@@ -1,0 +1,7 @@
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+
+body.md
+  ERROR   [pr-body] body.md: check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
+
+PR-BODY: 1 error(s) in body.md
