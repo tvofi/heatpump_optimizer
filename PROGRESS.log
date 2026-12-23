@@ -18,3 +18,4 @@
 1798043592 HB alive
 1798044196 HB alive
 1798044201 INBOX acked through 1
+1798044246 DONE merge verdict at probe/pre-4880-27a07805; STOP obeyed, unsigned. Head since moved to 722c2052 (main merge): review_carry says CARRY
