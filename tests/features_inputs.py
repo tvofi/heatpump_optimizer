@@ -3752,4 +3752,105 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+
+R.section("R12-SEAM-learners-sysid: room history report caching and zero rooms (#4360, #4558)")
+import asyncio as _r12rh_aio  # noqa: E402
+import json as _r12rh_json  # noqa: E402
+from datetime import datetime as _r12rh_dt, timedelta as _r12rh_td, timezone as _r12rh_tz  # noqa: E402
+from unittest import mock as _r12rh_mock  # noqa: E402
+from homeassistant.helpers import storage as _r12rh_storage  # noqa: E402
+from heatpump_optimizer import room_history as _r12rh  # noqa: E402
+from heatpump_optimizer import room_record as _r12rr  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _R12RhReading  # noqa: E402
+
+_R12RH_T0 = _r12rh_dt(2026, 1, 5, tzinfo=_r12rh_tz.utc)
+_R12RH_M0 = int(_R12RH_T0.timestamp()) // 60
+
+
+class _R12RhOwner:
+    def __init__(self, entry_id):
+        self.hass = FakeHass({})
+        self.entry = type("E", (), {"entry_id": entry_id})()
+
+
+async def _r12rh_off_loop(history):
+    return _r12rr.identifiability_report(history)
+
+
+def _r12rh_house():
+    return _r12rh.House(-2.0, 30.0, 2.0, True)
+
+
+def _r12rh_seed_doc():
+    history, period = _r12rh.History(), None
+    for m in range(0, 181, 10):
+        period, _ = _r12rh.note(
+            history, period, _R12RH_M0 + m,
+            [_R12RhReading("climate.a", 20.0, 21.0, m % 20 == 0, "heat"),
+             _R12RhReading("climate.b", 19.0, 20.0, True, "heat")],
+            _r12rh_house(),
+        )
+    return _r12rh.stored(history)
+
+
+_r12rh_doc = _r12rh_seed_doc()
+_r12rh_bad = {
+    **_r12rh_doc,
+    "rooms": {
+        **_r12rh_doc["rooms"],
+        "climate.a": {**_r12rh_doc["rooms"]["climate.a"], "t": "9999," + _r12rh_doc["rooms"]["climate.a"]["t"].split(",", 1)[1]},
+    },
+}
+
+
+def _r12rh_zero_room_report(owner, raw=None):
+    """report_of after one cycle on a loaded record that holds no room ring yet."""
+    if raw is not None:
+        _r12rh_storage._DISK[f"heatpump_optimizer_{owner.entry.entry_id}_room_history"] = _r12rh_json.dumps(raw)
+
+    async def _run():
+        await _r12rr.async_note_cycle(owner, _R12RH_T0 + _r12rh_td(minutes=30 * 2000), [_R12RhReading("sensor.a", 20.0)], _r12rh_house())
+        await _r12rr.async_refresh_report(owner, _r12rh_off_loop)
+
+    _r12rh_aio.run(_run())
+    try:
+        rep = _r12rr.report_of(owner)
+    except Exception as err:  # noqa: BLE001 - the defect raised here (#4360)
+        return f"raised {type(err).__name__}: {err}"
+    return rep and (rep["rooms"], _r12rh.separable_count({"rooms": {}}))
+
+
+# #4360: a fresh record (no row closed yet) and a stored ring whose every room loaded() drops
+# both hold zero rooms; the report reads no room, never a reshape error. Null control: the
+# same stored ring healthy loads its rooms.
+_r12rh_zero_fresh = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_fresh"))
+_r12rh_zero_dropped = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_dropped"), _r12rh_bad | {"rooms": {"climate.a": _r12rh_bad["rooms"]["climate.a"]}})
+_r12rh_zero_null = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_null"), _r12rh_doc)
+R.check(
+    "#4360: report_of on a loaded record holding zero rooms (a fresh install's first cycle; a stored "
+    "ring whose every room is dropped on load) reports no room, never raises; null control, the healthy "
+    "stored ring reports its rooms",
+    _r12rh_zero_fresh == ({}, 0) and _r12rh_zero_dropped == ({}, 0)
+    and isinstance(_r12rh_zero_null, tuple) and set(_r12rh_zero_null[0]) == {"climate.a", "climate.b"},
+    f"fresh {_r12rh_zero_fresh}; dropped {_r12rh_zero_dropped}; healthy {_r12rh_zero_null}",
+)
+try:
+    _r12rh_zero_r = _r12rh._correlations({}).shape
+except Exception as _r12rh_err:  # noqa: BLE001 - the defect raised here (#4360)
+    _r12rh_zero_r = f"raised {type(_r12rh_err).__name__}"
+R.check("#4360: the pairwise correlation matrix of zero rooms is 0 x 0", _r12rh_zero_r == (0, 0), f"{_r12rh_zero_r}")
+# #4558: report_of reads the cached report only and never calls identifiability_report on the loop.
+_r12rh_noc_owner = _R12RhOwner("r12rh_noc")
+_r12rh_aio.run(_r12rr.async_note_cycle(_r12rh_noc_owner, _R12RH_T0, [_R12RhReading("sensor.a", 20.0)], _r12rh_house()))
+with _r12rh_mock.patch.object(_r12rr, "identifiability_report", side_effect=AssertionError("must not run on loop")):
+    _r12rh_noc_before = _r12rr.report_of(_r12rh_noc_owner)
+_r12rh_aio.run(_r12rr.async_refresh_report(_r12rh_noc_owner, _r12rh_off_loop))
+with _r12rh_mock.patch.object(_r12rr, "identifiability_report", side_effect=AssertionError("must not run on loop")):
+    _r12rh_noc_after = _r12rr.report_of(_r12rh_noc_owner)
+R.check(
+    "#4558: report_of never calls identifiability_report synchronously (None until async_refresh_report runs, cached dict after)",
+    _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
+    f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

@@ -7904,5 +7904,351 @@ R.check(
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
 
+# --- R12-SEAM-solver-publish: #4361, #4362, #4441, #4657, #4660, #4661 ---
+R.section("R12-SEAM-solver-publish: published plan agrees with what it solved")
+from dataclasses import replace as _rsp_replace  # noqa: E402
+from datetime import timezone as _rsp_tz  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    mixing_valve as _rsp_mv,
+    payload as _rsp_pay,
+    quiet_windows as _rsp_qw,
+    runs as _rsp_runs,
+)
+from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  # noqa: E402
+from heatpump_optimizer.optimizer import (  # noqa: E402
+    SolveLimits as _RspLimits,
+    classify_space_steps as _rsp_classify,
+)
+
+# #4661: unvalved two-zone publishes buffer_temp_trajectory (single-zone unvalved stays empty).
+_rsp_cfg = _DspCfg(horizon_hours=2.0, time_step_minutes=15.0)
+_rsp_2z_p = _DspTP(
+    two_zone_enabled=True, mixing_valve_mode=_rsp_mv.MODE_NONE, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_2z_opt = _DspOpt(_DspTM(_rsp_2z_p), _rsp_cfg)
+_rsp_2z_st = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0,
+)
+_rsp_2z_res = _rsp_2z_opt.optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_1z_p = _DspTP(
+    two_zone_enabled=False, mixing_valve_mode=_rsp_mv.MODE_NONE, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_1z_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+R.check(
+    "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty",
+    len(_rsp_2z_res.buffer_temp_trajectory) == 9
+    and abs(_rsp_2z_res.buffer_temp_trajectory[0] - 40.0) < 1e-9
+    and _rsp_1z_res.buffer_temp_trajectory == [],
+    f"2z_len={len(_rsp_2z_res.buffer_temp_trajectory)} 1z_len={len(_rsp_1z_res.buffer_temp_trajectory)}",
+)
+
+# #4660: single-zone valved _stored_thermal_energy includes buffer tank; unvalved ignores it.
+_rsp_1zv_p = _DspTP(
+    two_zone_enabled=False, mixing_valve_mode=_rsp_mv.MODE_MANUAL, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_1zv_opt = _DspOpt(_DspTM(_rsp_1zv_p), _rsp_cfg)
+_rsp_1zu_opt = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg)
+_rsp_st_hi = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=50.0)
+_rsp_st_lo = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0)
+_rsp_dv = _rsp_1zv_opt._stored_thermal_energy(_rsp_st_hi) - _rsp_1zv_opt._stored_thermal_energy(_rsp_st_lo)
+_rsp_du = _rsp_1zu_opt._stored_thermal_energy(_rsp_st_hi) - _rsp_1zu_opt._stored_thermal_energy(_rsp_st_lo)
+_rsp_w2t_p = _DspTP(
+    two_zone_enabled=True, mixing_valve_mode=_rsp_mv.MODE_MANUAL, dhw_enabled=False,
+    buffer_tank_volume=200.0, wood_tank_configured=True, wood_tank_volume=500.0,
+    min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_w2t_off_p = _DspTP(
+    two_zone_enabled=True, mixing_valve_mode=_rsp_mv.MODE_NONE, dhw_enabled=False,
+    buffer_tank_volume=200.0, wood_tank_configured=False, wood_tank_volume=500.0,
+    min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_wst_hi = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=40.0, wood_tank_temperature=60.0,
+)
+_rsp_wst_lo = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=40.0, wood_tank_temperature=50.0,
+)
+_rsp_wdv_on = (
+    _DspOpt(_DspTM(_rsp_w2t_p), _rsp_cfg)._stored_thermal_energy(_rsp_wst_hi)
+    - _DspOpt(_DspTM(_rsp_w2t_p), _rsp_cfg)._stored_thermal_energy(_rsp_wst_lo)
+)
+_rsp_wdv_off = (
+    _DspOpt(_DspTM(_rsp_w2t_off_p), _rsp_cfg)._stored_thermal_energy(_rsp_wst_hi)
+    - _DspOpt(_DspTM(_rsp_w2t_off_p), _rsp_cfg)._stored_thermal_energy(_rsp_wst_lo)
+)
+R.check(
+    "#4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled",
+    abs(_rsp_dv - 10.0 * _rsp_1zv_p.buffer_tank_thermal_mass) < 1e-9
+    and abs(_rsp_du) < 1e-9
+    and abs(_rsp_wdv_on - 10.0 * _rsp_w2t_p.wood_tank_thermal_mass) < 1e-9
+    and abs(_rsp_wdv_off) < 1e-9,
+    f"dv={_rsp_dv} want={10.0 * _rsp_1zv_p.buffer_tank_thermal_mass} du={_rsp_du} wdv_on={_rsp_wdv_on} wdv_off={_rsp_wdv_off}",
+)
+
+# #4660: single-zone valved _deferred_energy_cost re-prices buffer share at buffer marginal COP.
+_rsp_dc_base_cfg = {
+    "mixing_valve_mode": _rsp_mv.MODE_MANUAL, "dhw_enabled": False,
+    "buffer_tank_volume": 200.0,
+}
+_rsp_1zv_dc_p = _DspTP.from_config(_rsp_dc_base_cfg)
+_rsp_2zv_dc_p = _rsp_replace(_rsp_1zv_dc_p, two_zone_enabled=True)
+_rsp_1zu_dc_p = _DspTP.from_config({**_rsp_dc_base_cfg, "mixing_valve_mode": _rsp_mv.MODE_NONE})
+_rsp_dc_plain_p = _rsp_replace(_rsp_1zv_dc_p, cop_flow_carnot=False)
+_rsp_dc_hi = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=45.0,
+)
+_rsp_dc_lo = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=35.0,
+)
+_rsp_dc_px = np.full(8, 1.0)
+_rsp_dc_out = np.zeros(8)
+_rsp_dc_caps = {"buffer": 55.0}
+_rsp_dc_1zv = _DspOpt(_DspTM(_rsp_1zv_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_2zv = _DspOpt(_DspTM(_rsp_2zv_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_plain = _DspOpt(_DspTM(_rsp_dc_plain_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_1zu = _DspOpt(_DspTM(_rsp_1zu_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+R.check(
+    "#4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero",
+    _rsp_1zv_dc_p.two_zone_enabled is False
+    and _rsp_2zv_dc_p.two_zone_enabled is True
+    and _rsp_1zv_dc_p.buffer_tank_volume == 200.0
+    and _rsp_1zv_dc_p.cop_flow_carnot is True
+    and _rsp_1zu_dc_p.cop_flow_carnot is False
+    and abs(_rsp_dc_1zv - _rsp_dc_2zv) < 1e-9
+    and _rsp_dc_1zv > _rsp_dc_plain + 0.1
+    and abs(_rsp_dc_1zu) < 1e-9,
+    f"dc_1zv={_rsp_dc_1zv:.6f} dc_2zv={_rsp_dc_2zv:.6f} dc_plain={_rsp_dc_plain:.6f} dc_1zu={_rsp_dc_1zu:.6f}",
+)
+
+# #4660: single-zone throttling combi store must not be double-counted as both buffer and DHW.
+_rsp_cb_hi = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0,
+)
+_rsp_cb_lo = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=35.0, dhw_temperature=35.0,
+)
+_rsp_cb_caps = {"buffer": 55.0, "dhw": 55.0}
+_rsp_cb_rows = []
+for _rsp_cb_mode in (_rsp_mv.MODE_MANUAL, _rsp_mv.MODE_SMART_READ, _rsp_mv.MODE_SMART_WRITE):
+    _rsp_cb_1z_p = _DspTP.from_config({
+        "mixing_valve_mode": _rsp_cb_mode, "buffer_tank_volume": 200.0,
+        "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    })
+    _rsp_cb_2z_p = _rsp_replace(_rsp_cb_1z_p, two_zone_enabled=True)
+    _rsp_cb_1z_opt = _DspOpt(_DspTM(_rsp_cb_1z_p), _rsp_cfg)
+    _rsp_cb_2z_opt = _DspOpt(_DspTM(_rsp_cb_2z_p), _rsp_cfg)
+    _rsp_cb_gap_1z = (
+        _rsp_cb_1z_opt._stored_thermal_energy(_rsp_cb_hi, include_dhw=True, caps=_rsp_cb_caps)
+        - _rsp_cb_1z_opt._stored_thermal_energy(_rsp_cb_lo, include_dhw=True, caps=_rsp_cb_caps)
+    )
+    _rsp_cb_gap_2z = (
+        _rsp_cb_2z_opt._stored_thermal_energy(_rsp_cb_hi, include_dhw=True, caps=_rsp_cb_caps)
+        - _rsp_cb_2z_opt._stored_thermal_energy(_rsp_cb_lo, include_dhw=True, caps=_rsp_cb_caps)
+    )
+    _rsp_cb_dc_1z = _rsp_cb_1z_opt._deferred_energy_cost(
+        _rsp_cb_hi, _rsp_cb_lo, _rsp_dc_px, _rsp_dc_out, include_dhw=True, caps=_rsp_cb_caps,
+    )
+    _rsp_cb_dc_2z = _rsp_cb_2z_opt._deferred_energy_cost(
+        _rsp_cb_hi, _rsp_cb_lo, _rsp_dc_px, _rsp_dc_out, include_dhw=True, caps=_rsp_cb_caps,
+    )
+    _rsp_cb_rows.append((
+        _rsp_cb_mode, _rsp_cb_1z_p.two_zone_enabled, _rsp_cb_2z_p.two_zone_enabled,
+        _rsp_cb_1z_p.dhw_store.combi, _rsp_cb_2z_p.dhw_store.combi,
+        _rsp_cb_gap_1z, _rsp_cb_gap_2z, 10.0 * _rsp_cb_1z_p.buffer_tank_thermal_mass,
+        _rsp_cb_dc_1z, _rsp_cb_dc_2z,
+    ))
+R.check(
+    "#4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count",
+    all(
+        tz1 is False and tz2 is True and c1 is True and c2 is True
+        and abs(g1 - g2) < 1e-9 and abs(g1 - want) < 1e-9 and abs(d1 - d2) < 1e-9
+        for _, tz1, tz2, c1, c2, g1, g2, want, d1, d2 in _rsp_cb_rows
+    ),
+    "; ".join(
+        f"{m}: tz={tz1}/{tz2} combi={c1}/{c2} gap={g1:.6f}/{g2:.6f} want={want:.6f} dc={d1:.6f}/{d2:.6f}"
+        for m, tz1, tz2, c1, c2, g1, g2, want, d1, d2 in _rsp_cb_rows
+    ),
+)
+
+# #4657: space-only predicted_cost uses received draw (matching DHW path), null without approach.
+_rsp_appr = _rsp_runs.Approach(
+    np.array([4.0, 4.0, 4.0]), np.array([1.2, 0.8, 0.4]), 0.0, 5.0 / 60.0,
+)
+_rsp_px = np.array([1.0, 1.0, 2.0, 2.0, 0.5, 0.5, 1.5, 1.5])
+_rsp_sp_a = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=_rsp_px, outdoor_temps=np.zeros(8), start_time=_PVP_T0),
+    approach=_rsp_appr,
+))
+_rsp_recv_a = _rsp_runs.received(np.asarray(_rsp_sp_a.power_schedule, float), 0.0, _rsp_appr, dt=0.25, p_max=4.0)
+_rsp_e_recv = float(np.sum(_rsp_px * _rsp_recv_a * 0.25))
+_rsp_e_ship = float(np.sum(_rsp_px * np.asarray(_rsp_sp_a.power_schedule, float) * 0.25))
+_rsp_sp_n = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=_rsp_px, outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_e_null = float(np.sum(_rsp_px * np.asarray(_rsp_sp_n.power_schedule, float) * 0.25))
+R.check(
+    "#4657: space-only predicted_cost equals received draw cost when approach is active, shipped when None",
+    abs(_rsp_sp_a.predicted_cost - _rsp_e_recv) < 1e-6
+    and abs(_rsp_e_recv - _rsp_e_ship) > 1e-4
+    and abs(_rsp_sp_n.predicted_cost - _rsp_e_null) < 1e-6,
+    f"pred={_rsp_sp_a.predicted_cost} recv={_rsp_e_recv} ship={_rsp_e_ship} null_err={_rsp_sp_n.predicted_cost - _rsp_e_null}",
+)
+
+# #4361: schedule row carries dhw_power (0.0 when absent or past shorter array).
+_rsp_d1 = {}
+_rsp_apply(_rsp_d1, _rsp_2z_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_dhw_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_dhw_res.power_schedule = [0.0] * 8
+_rsp_dhw_res.dhw_power_schedule = [4.0] + [0.0] * 7
+_rsp_d2 = {}
+_rsp_apply(_rsp_d2, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_dhw_res.dhw_power_schedule = [4.0]
+_rsp_d3 = {}
+_rsp_apply(_rsp_d3, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+R.check(
+    "#4361: schedule row carries dhw_power matching dhw_power_schedule (0.0 when empty or past end)",
+    _rsp_d2["schedule"][0].get("dhw_power") == 4.0
+    and _rsp_d2["schedule"][1].get("dhw_power") == 0.0
+    and _rsp_d1["schedule"][0].get("dhw_power") == 0.0
+    and _rsp_d3["schedule"][0].get("dhw_power") == 4.0
+    and _rsp_d3["schedule"][1].get("dhw_power") == 0.0,
+    f"d2[0]={_rsp_d2['schedule'][0].get('dhw_power')} d1[0]={_rsp_d1['schedule'][0].get('dhw_power')} d3[1]={_rsp_d3['schedule'][1].get('dhw_power')}",
+)
+
+# #4362: flat steady wind never triggers preheat_weather; storm spike does; short series keeps pin; exact 1.1x mean stays excluded.
+_rsp_flat_why = _rsp_classify(
+    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
+    np.full(16, 18.0), np.full(16, 1.18), None, 16,
+)
+_rsp_spike_why = _rsp_classify(
+    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
+    np.full(16, 18.0), np.array([1.0] * 12 + [1.5] * 4), None, 16,
+)
+_rsp_short_why = _rsp_classify(
+    np.full(4, 2.0), np.full(4, 2.0), np.full(5, 21.0),
+    np.full(4, 18.0), np.array([1.5, 1.5]), None, 4,
+)
+_rsp_edge_why = _rsp_classify(
+    np.full(4, 2.0), np.full(4, 2.0), np.full(5, 21.0),
+    np.full(4, 18.0), np.array([1.1, 0.9, 1.0, 1.0]), None, 4,
+)
+R.check(
+    "#4362: flat high heat-loss factor and exact 1.1x mean never emit preheat_weather; spike and short series do",
+    "preheat_weather" not in _rsp_flat_why
+    and all(r == "preheat_weather" for r in _rsp_spike_why[12:15])
+    and "preheat_weather" not in _rsp_spike_why[:12]
+    and _rsp_short_why[:2] == ["preheat_weather", "preheat_weather"]
+    and "preheat_weather" not in _rsp_short_why[2:]
+    and _rsp_edge_why[0] != "preheat_weather",
+    f"flat={set(_rsp_flat_why)} spike={_rsp_spike_why} short={_rsp_short_why} edge={_rsp_edge_why}",
+)
+
+# #4441: cap provenance separates silent mode and capacity envelope from fuse guard.
+_rsp_oo_p = _DspTP(
+    dhw_enabled=False, min_electrical_power=4.0, max_electrical_power=5.0,
+)
+_rsp_oo_cfg = _DspCfg(horizon_hours=4.0, time_step_minutes=15.0, clamp_planned_levels=True)
+_rsp_scfg = {"silent_mode_windows": "15:00-19:00", "silent_mode_power_fraction": 0.6}
+_rsp_t15 = datetime(2026, 1, 15, 14, 0, tzinfo=_rsp_tz.utc)
+_rsp_q = _rsp_qw.compose_with_silent(None, _rsp_scfg, None, _rsp_t15, 16, 0.25, 5.0)
+_rsp_oo_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_q.caps, power_caps_reasons=_rsp_q.cap_reasons),
+))
+_rsp_fuse_q = _rsp_qw.compose_with_silent(np.full(16, 3.0), {}, None, _rsp_t15, 16, 0.25, 5.0)
+_rsp_fuse_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_fuse_q.caps, power_caps_reasons=_rsp_fuse_q.cap_reasons),
+))
+_rsp_env_c, _rsp_env_r = _rsp_qw.tighten_caps(None, None, np.full(16, 3.0), _rsp_pay.REASON_IDLE_CAPACITY)
+_rsp_env_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_env_c, power_caps_reasons=_rsp_env_r),
+))
+_rsp_tie_c, _rsp_tie_r = _rsp_qw.tighten_caps(
+    np.full(4, 3.0), np.full(4, _rsp_pay.REASON_IDLE_FUSE, dtype=object),
+    np.array([3.0, 2.5, 3.5, 2.9]), _rsp_pay.REASON_IDLE_SILENT_MODE,
+)
+_rsp_mark_short = _rsp_pay.mark_cap_reasons(
+    [_rsp_pay.REASON_IDLE_FUSE, _rsp_pay.REASON_IDLE_FUSE],
+    [_rsp_pay.REASON_IDLE_CAPACITY],
+)
+R.check(
+    "#4441: silent-mode cap emits idle_silent_mode, capacity emits idle_capacity, fuse emits idle_fuse and wins ties",
+    all(r == _rsp_pay.REASON_IDLE_SILENT_MODE for r in _rsp_oo_res.space_reasons[4:])
+    and _rsp_pay.REASON_IDLE_FUSE not in _rsp_oo_res.space_reasons
+    and all(r == _rsp_pay.REASON_IDLE_CAPACITY for r in _rsp_env_res.space_reasons)
+    and all(r == _rsp_pay.REASON_IDLE_FUSE for r in _rsp_fuse_res.space_reasons)
+    and list(_rsp_tie_c) == [3.0, 2.5, 3.0, 2.9]
+    and list(_rsp_tie_r) == [
+        _rsp_pay.REASON_IDLE_FUSE, _rsp_pay.REASON_IDLE_SILENT_MODE,
+        _rsp_pay.REASON_IDLE_FUSE, _rsp_pay.REASON_IDLE_SILENT_MODE,
+    ]
+    and _rsp_mark_short == [_rsp_pay.REASON_IDLE_CAPACITY, _rsp_pay.REASON_IDLE_FUSE],
+    f"silent={set(_rsp_oo_res.space_reasons[4:])} env={set(_rsp_env_res.space_reasons)} fuse={set(_rsp_fuse_res.space_reasons)} tie_c={list(_rsp_tie_c)} tie={list(_rsp_tie_r)} mark_short={_rsp_mark_short}",
+)
+
+
+R.section("R12-SEAM-learners-sysid: solve gate listener raise (#4360)")
+from homeassistant.util import dt as _r12sg_dt  # noqa: E402
+from heatpump_optimizer import solve_gate as _r12sg_gate  # noqa: E402
+from plants import _R9F13_NOW as _R12SG_NOW, _r9f13_make as _r12sg_make  # noqa: E402
+
+
+async def _r12sg_listener_raise(raises):
+    """The solve's opening listener update raises (#4360: a listener loop with no per-listener
+    fence, as Home Assistant before 2026.12 and this stub run it): the gate is freed."""
+    _hass, _entry, coord = _r12sg_make(f"sg_listener_raise_{raises}")
+    real = coord.async_update_listeners
+    first = [raises]
+
+    def _update():
+        if first[0]:
+            first[0] = False
+            raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+        real()
+
+    coord.async_update_listeners = _update
+    try:
+        reason = await coord.async_run_optimization()
+    except Exception as err:  # noqa: BLE001 - the defect let it escape before the try
+        reason = f"escaped {type(err).__name__}"
+    return reason, _r12sg_gate.gate_for(coord).solving
+
+
+_r12sg_dt.freeze(_R12SG_NOW)
+_r12sg_lr, _r12sg_lr_null = _asyncio.run(_r12sg_listener_raise(True)), _asyncio.run(_r12sg_listener_raise(False))
+_r12sg_dt.freeze(None)
+R.check(
+    "#4360: a listener raising in the solve's opening update frees the solve gate and reads "
+    "'solve_failed', never a latched gate; null control, the same solve with no raise frees it too",
+    _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
+    f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
