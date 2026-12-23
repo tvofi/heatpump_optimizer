@@ -4,3 +4,4 @@
 1798022215 DONE verdict blocked absorb-verify pushed to probe/rev-4869-2404eaa5
 1798032541 INIT r12-rev-4869
 1798032546 INBOX acked through 1
+1798032670 CKPT verify re-run (403), table and runs checked snapshot bd0777d138e1
