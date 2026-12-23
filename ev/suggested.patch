@@ -1,0 +1,37 @@
+diff --git a/tools/audit/classes/n_swallowed_failure.py b/tools/audit/classes/n_swallowed_failure.py
+index d681e73ddd..c185d69942 100644
+--- a/tools/audit/classes/n_swallowed_failure.py
++++ b/tools/audit/classes/n_swallowed_failure.py
+@@ -348,12 +348,12 @@ def cannot_end(body, defs, seen=frozenset()):
+ 
+ 
+ def mentions(tree):
+-    """How often the module names each identifier in any way but a plain read, an attribute or a call's
+-    keyword. Every text field of every other node is counted, whatever the node is, so a binding form
++    """How often the module names each identifier in any way but a plain read, an attribute read or a
++    call's keyword. Every text field of every other node is counted, whatever the node is, so a binding form
+     unknown here counts too, and so does a string that spells the name."""
+     out = collections.Counter()
+     for n in ast.walk(tree):
+-        if isinstance(n, (ast.Attribute, ast.keyword)) or isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
++        if isinstance(n, ast.keyword) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load):
+             continue
+         out.update(v.split(".")[0] for _field, v in ast.iter_fields(n) if isinstance(v, str))
+     return out
+@@ -361,12 +361,13 @@ def mentions(tree):
+ 
+ def module_functions(tree):
+     """name -> def, for the module's own functions whose def is the only mention of the name in any
+-    scope. None in a module with a star import, and none whose name a class body would mangle.
+-    A rebinding from another module, or under a name computed at run time, is not visible here."""
++    scope. None in a module with a star import, and none whose name holds `__`, which a class body can mangle or spell.
++    A rebinding from another module, under a name computed at run time, by a source string that is executed
++    or by a call's keyword (`globals().update(f=...)`) is not visible here."""
+     named = mentions(tree)
+     return {n.name: n for n in tree.body
+             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and named[n.name] == 1
+-            and "*" not in named and not n.name.startswith("__")}
++            and "*" not in named and "__" not in n.name}
+ 
+ 
+ def _rank_keys(ids_funcs):
