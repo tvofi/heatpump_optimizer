@@ -6571,9 +6571,23 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         f"the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone={_tz_on}, rad={_rad}, hot={_hot})",
         all(np.array_equal(a, b) for a, b in zip(_ct_gated, _ct_full, strict=True))
         and all(np.array_equal(a, b) for a, b in zip(_ct_gated[:6], _ct_gated[6:], strict=True))
-        and len(_ct_calls) >= 2 * _ct_n and (float(_ct_gated[5].max()) > 0.0) is _hot and (_ct_n > 0 if _hot else _tz_on or _ct_n == 5 * 24),
+        and len(_ct_calls) >= 2 * _ct_n and (float(_ct_gated[5].max()) > 0.0) is _hot and (_ct_n > 0 if _hot else _ct_n == (0 if _tz_on else 5 * 24)),
         repr((_ct_n, len(_ct_calls), float(_ct_gated[5].max()))),
     )
+
+# Either circuit may be the hot one: with only the upper floor, or only the
+# slab, near the ceiling, the batch still refuses what the scalar walk does.
+_hc_got = {}
+for _hc_up, _hc_sl in ((54.0, 25.0), (25.0, 54.0)):
+    _hc_m = _hm_tm.ThermalModel(replace(
+        _hm_tm.ThermalParameters.from_config({"mixing_valve_mode": "none", "heat_pump_max_power": 4.0, "flow_heat_c": 55.0}),
+        two_zone_enabled=True, radiator_power_fraction=0.5))
+    _hc_s = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=_hc_sl, upper_floor_temperature=_hc_up, lower_floor_temperature=21.0)
+    _hc_w = _hm_tm.WeatherSeries(outdoor_temps=np.full(2, 5.0))
+    _hc_b = _hc_m.simulate_trajectory_batch(_hc_s, np.full((1, 2), 4.0), _hc_w, dt_hours=0.25)
+    _hc_r = _hc_m.simulate_trajectory(_hc_s, np.full(2, 4.0), _hc_w, dt_hours=0.25)
+    _hc_got[_hc_up] = (float(_hc_b["refused"][0, 0]) > 0.0, np.array_equal(_hc_b["upper"][0], _hc_r[2]), np.array_equal(_hc_b["slab"][0], _hc_r[1]))
+R.check("the batch's certificate reads the hotter circuit, upper floor or slab", set(_hc_got.values()) == {(True, True, True)}, repr(_hc_got))
 
 # A step called on its own, as the experiment calls it: a pump at rest reads no
 # limit, and a subdivided step reads them once for all its sub-steps.
