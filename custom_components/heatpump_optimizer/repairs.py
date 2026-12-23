@@ -6,7 +6,10 @@ test must ``import repairs`` or the file is an orphan and forces MODE: FULL.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 import voluptuous as vol
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
@@ -73,7 +76,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
         return await self.async_step_confirm(user_input)
 
     async def _apply_connect(
-        self, entry: Any, user_input: dict[str, Any], feed_cur: str
+        self, entry: HeatPumpOptimizerConfigEntry, user_input: dict[str, Any], feed_cur: str
     ) -> dict[str, str]:
         entity_id = user_input.get(CONF_SCENARIO_ENTITY)
         factor = finite_float(user_input.get(CONF_SCENARIO_CURRENCY_FACTOR))

@@ -514,7 +514,7 @@ const PAIRS = [
   },
   {
     concept: 'attribution',
-    what: "the tool attribution a text carries (R10-FLY-NO-FOOTERS): ref_privacy.py ATTRIBUTION (the push guard, on commit messages and comment bodies) against policy_lint.mjs attributionClasses (the body contract, kept there because pr-contract runs only the base's programs)",
+    what: "the tool attribution a text carries (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805): ref_privacy.py ATTRIBUTION (the push guard, on commit messages and comment bodies) against policy_lint.mjs attributionClasses (the body contract, kept there because pr-contract runs only the base's programs)",
     async corpus() {
       return Object.keys(py('attribution')).map((t) => [t, t])
     },
