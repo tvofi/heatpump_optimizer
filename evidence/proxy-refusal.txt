@@ -1,1 +1,0 @@
-agent proxy: productionresultssa{9,10,12,14,17}.blob.core.windows.net:443 connect_rejected HTTP 403 (this session's network settings don't allow this host)
