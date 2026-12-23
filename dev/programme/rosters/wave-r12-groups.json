@@ -73,7 +73,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "0fb93c2a50652ffdb0c7982e35027870ee5cd3d0",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -231,7 +231,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "0d9819c0206757b6561388f8e7946adba78b0258",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -380,7 +380,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "f8c046b00ea9049e6255fa4e5139c344820fcd5d",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -568,7 +568,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "f81b7b73a27b741617854ef65948b04b121e0ff2",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -649,7 +649,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "1334ef29ff47db8a890044a9d4c3563cae89c761",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -834,7 +834,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "8f4b36f27161aba85521212acdd09828ba5b1a11",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -938,7 +938,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "9a8f81897dfe5f70a37890f79a95feff52e4156f",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1042,7 +1042,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "097cb2dfced29a11bd85aee93420c35a8762cbcc",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1207,7 +1207,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "24f868b24820a04685caf64474847012704322b1",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1537,7 +1537,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "07d9785dececf3333f72b786e49b3eab377b85af",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1643,7 +1643,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "28028f372e787f698fe291b7a56f96605712d674",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -2300,7 +2300,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "e4821385bd770e2820055068c924f767f0867c69",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -2378,7 +2378,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "8e4118e363e83214240c326bc2410628c09b3c14",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -2846,7 +2846,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "f69199b5b860ce6e0053756a4e83bc0db3f36ca3",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -3432,7 +3432,9 @@
    ],
    "brief": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 24 (0-based): From r11-carry-merge-train-p2, body item 70f7e7b6: Carry 0's benchmark run, which now has its recorder: on the host holding the train log, `merge_train.py green-at <file> <the window's merged PRs>` and then `merge_throughput.py flow --bench-green <file> --bench-since .. --train-log ..`. Per the design it runs once over round 11's window, and its result is triaged at round end. It reads only where the train log lives (ruling C9)."
+   ],
    "wave": 12,
    "resume": {
     "stage": "design",
@@ -4609,7 +4611,10 @@
    ],
    "brief": "Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests/README.md, the seat instrument pages, the strict-typing row, and the two release-note bodies that miscount merges (bodies only; headings are stamp.py's). Policy files merge on the owner's approving review. 10 issues (0 merged in), 30 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 16 (0-based): From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief.",
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5) only (0-based). Re-measure at your own base; drop what main already answers. (5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -4689,7 +4694,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "9f36712654179a20f8358f2a483fca6d030d121d",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -4797,7 +4802,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "03121cd410c675cfe5d991e662025dfac1805269",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -4900,7 +4905,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "4be447b997eb4ed15da2a274957a7c49b31ef61d",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -4950,7 +4955,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "d064bb503b5a3cdc1dc68390fdf8aa4287b664ac",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -5173,7 +5178,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "1cd150a9b167dc00f9f3209c9f2031834d5a283d",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5224,7 +5229,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "3a5e8745c3d535aeaa3081517c588b011414fc0e",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5695,7 +5700,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "ac2eec04b10bfed7b1deb2d5ae143d806c7b79a0",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5745,7 +5750,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "4a2a3066092d6e152f2a86c0b1c7a221e96f8667",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5943,7 +5948,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "e5c4b698388835c8d61dc94f3823ba46e92f1ef6",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
@@ -6041,7 +6046,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "5de35bf7b1e2fcbe3b754b0e953f33e91ae564bb",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
@@ -8916,7 +8921,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "422c3863e6941a87f9a35f1bb59502daa0dfbf77",
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867
