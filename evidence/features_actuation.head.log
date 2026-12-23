@@ -358,6 +358,7 @@ Restore of switch.ud_neutral to 1.0 on off failed: the entity is unavailable, so
 
 -- R12-SEAM-actuation-release: displace hand-back, step-tail retry, unconfigured displace (#4399, #4409, #4589)
   ok   stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)
+  ok   a stored heat-curve entity displaced from 20 to 23 is written back to 20 on a stale plan; null: a fresh plan leaves it at 23 (#4399, D6-s6-02)
   ok   _command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, and ERROR logs once per episode (#4409, #4499 dr-4)
 Valve write entity number.v could not be commanded: valve offline
   ok   _command_valve_target failure sets step_tail pending=True; null: healthy write returns False (#4409)
@@ -366,4 +367,4 @@ mixing_valve_write_target_kind=flow needs two-zone
   ok   unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)
   ok   _update_current_state skips update_ecl110_displace_state on state-topic-only; null: configured updates (#4589)
 
-ALL 222 FEATURE CHECKS (ACTUATION SEAM) PASSED
+ALL 223 FEATURE CHECKS (ACTUATION SEAM) PASSED

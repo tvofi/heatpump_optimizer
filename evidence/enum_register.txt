@@ -1,9 +1,0 @@
-custom_components/heatpump_optimizer/circulation.py:91:    off_restore.register_consumer(pump, restorer, stale=stale, cooling=cooling)
-custom_components/heatpump_optimizer/heat_curve.py:170:off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint, cooling=True, stale=True)
-custom_components/heatpump_optimizer/heat_curve.py:197:off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True, stale=True)
-custom_components/heatpump_optimizer/number_restore.py:37:    off_restore.register_consumer(key, restorer, write, stale=True, cooling=cooling)
-custom_components/heatpump_optimizer/off_restore.py:160:def register_consumer(
-custom_components/heatpump_optimizer/off_restore.py:175:def register_release(key: str, release: Release, *, keeps: Callable[[Any], bool] | None = None) -> None:
-custom_components/heatpump_optimizer/pump_arbiter.py:2389:off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True)
-custom_components/heatpump_optimizer/pump_arbiter.py:2390:off_restore.register_release(ROW, _release_row, keeps=_retakes)
-custom_components/heatpump_optimizer/pump_arbiter.py:2391:off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)

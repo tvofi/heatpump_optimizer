@@ -1,4 +1,2 @@
-Architecture score: dS -1.3633 WORSENS (inadmissible: duplication_copies 8->9; coord_footprint 2515->2526)
-  duplication_copies 8 -> 9  -1.3570
+Architecture score: dS -0.0063 WORSENS (inadmissible: coord_footprint 2515->2526)
   coord_footprint 2515 -> 2526  -0.0063
-archscore rc=0

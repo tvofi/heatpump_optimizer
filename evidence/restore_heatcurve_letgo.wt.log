@@ -1,6 +1,0 @@
-# final [('number.offset', '0'), ('mqtt:ecl110/displace/set', '0'), ('mqtt:ecl110/command', '0')] armed ['circulation_dhw', 'pump_arbiter_row', 'pump_arbiter_space']
-RESULT heatcurve_unrestored=0 count  []
-RESULT heatcurve_writes_off_baseline_after_event=0 count
-RESULT thread_factor=1.000
-RESULT load1=1.81
-RESULT swapins=0
