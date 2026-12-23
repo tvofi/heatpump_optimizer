@@ -87,21 +87,14 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
     @property
     def is_on(self) -> bool:
         """Return true if the optimizer is active."""
-        return bool(self.coordinator.mode != MODE_OFF)
+        return self._live_mode != MODE_OFF
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return extra state attributes.
-
-        ``mode`` reads the live ``coordinator.mode``, the same source
-        ``is_on`` above reads, not the published payload's copy. The payload
-        only catches up once the refresh a mode change asks for has run its
-        solve, so the switch's own state and its ``mode`` attribute used to
-        disagree for that window (D8-s2-03).
-        """
+        """Return extra state attributes."""
         if self.coordinator.data:
             return {
-                "mode": self.coordinator.mode,
+                "mode": self._live_mode,
                 "optimization_status": self.coordinator.data.get("optimization_status"),
             }
         return {}
@@ -113,7 +106,7 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
         `auto`, which silently threw away a live economy or comfort selection --
         easy to trigger from a dashboard toggle or a scene.
         """
-        if self.coordinator.mode != MODE_OFF:
+        if self.is_on:
             self.async_write_ha_state()
             return
         await self.coordinator.async_set_mode(MODE_AUTO, refresh=False)

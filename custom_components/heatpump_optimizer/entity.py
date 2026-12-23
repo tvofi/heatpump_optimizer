@@ -383,6 +383,13 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         """The coordinator's published payload, empty before the first refresh."""
         return self.coordinator.data or Payload()
 
+    @property
+    def _live_mode(self) -> str:
+        """The operating mode now. The payload's copy catches up only once the
+        refresh a mode change asks for has run its solve (D8-s2-03)."""
+        mode: str = self.coordinator.mode
+        return mode
+
 
 def publish_then_refresh(
     entity: Any, then: Callable[[], Awaitable[None]] | None = None
