@@ -1,0 +1,5 @@
+RESULT mode=off notices_before=2 notices_after=2 space=(5.5, ['idle_fuse']) keys=['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse']
+RESULT mode=comfort notices_before=2 notices_after=2 space=(5.5, ['idle_fuse']) keys=['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse']
+RESULT mode=boost notices_before=2 notices_after=2 space=(5.5, ['idle_fuse']) keys=['plan_below_comfort_floor_idle_fuse', 'plan_below_hot_water_floor_idle_fuse']
+RESULT mode=economy notices_before=2 notices_after=0 space=(0.0, []) keys=[]
+RESULT mode=auto notices_before=2 notices_after=0 space=(0.0, []) keys=[]
