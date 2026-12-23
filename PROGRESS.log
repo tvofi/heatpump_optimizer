@@ -12,3 +12,4 @@
 1797995333 HB alive
 1797995937 HB alive
 1797996636 HB alive
+1797996650 CKPT self-tests 86/86 ok; gate: entities.py FAILED (observe_quiet_period undispositioned learner seam); waiting for the gate's tail snapshot d8bcbb144aac
