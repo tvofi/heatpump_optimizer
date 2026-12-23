@@ -302,6 +302,13 @@ orchestrator's.
   before CI is green; the train still gates CI).
 - 2026-12-23, about #4780 alone: "If 4780 genuinely was verifiable green, you
   may admin merge it with ruleset disable".
+- 2026-12-23 (as recorded): cloud tests stand in for GitHub at every step,
+  review start, mint, posting the signed verdict, approval and merge, when
+  GitHub's own run is missing or was cancelled; a GitHub check that concluded
+  failure still needs a named cause.
+- 2026-12-23 (as recorded): wave 1's product group may land before its
+  calculation-count results, and a minor speed regression is fixed in a
+  follow-up pull request.
 
 ## Reviews
 
@@ -398,6 +405,9 @@ orchestrator's.
   the repository may carry"). The second A: a pull request inside that fork is
   exempt from decision 0011's authorship rule and `pr-contract`'s author check
   (decision 0011, its 2026-12-02 paragraph).
+- 2026-12-23 (as recorded): host paths already published are removed where
+  possible, the residuals are accepted, and a mechanical check prevents new
+  ones.
 
 ## Releases
 
