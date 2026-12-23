@@ -1,0 +1,7 @@
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+# armed after the unload and the window's expiry: []
+RESULT unavailable_unload_freq_after_off=45 Hz  baseline=70
+RESULT unavailable_unload_armed_after_unload=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.81
+RESULT swapins=0

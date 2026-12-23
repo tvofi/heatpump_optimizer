@@ -1,0 +1,20 @@
+[
+ {
+  "name": "retry_const",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "NOT_HELD_RETRY_S = 6 * 3600.0",
+  "new": "NOT_HELD_RETRY_S = 5 * 3600.0"
+ },
+ {
+  "name": "persist_vanish",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "is None or still.value is None:",
+  "new": "is None and False:"
+ },
+ {
+  "name": "misses_kept",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "state[\"misses\"] = misses  # raised",
+  "new": "pass  # raised"
+ }
+]
