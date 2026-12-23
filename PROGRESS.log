@@ -1,3 +1,4 @@
 1798008532 INIT r12-rev-4841
 1798008591 HB alive
 1798008784 CKPT diff read, self-tests green, mutants next snapshot 88541b74edad
+1798009000 CKPT mutants run at head snapshot b95a9cb3a9f9
