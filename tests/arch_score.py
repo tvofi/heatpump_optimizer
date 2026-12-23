@@ -1319,8 +1319,14 @@ def hub_reaches() -> None:
     R.check("hub_solve_writes reach table: each library caller that draws an item hands it on", not drawn, f"{drawn}")
     cases = [
         ("a key function's default is not the item", "o = object()\nsorted([{H}], key=lambda c, cfg=o: setattr(cfg, 'x', 1))", 0),
+        ("a predicate's default is not the item", "o = object()\nlist(filter(lambda c, cfg=o: setattr(cfg, 'x', 1), [{H}]))", 0),
         ("map hands each parameter its own iterable", "list(map(_two, [{H}], [object()]))", 0),
         ("an argument before the callable is not handed to it", "self.hass.loop.run_in_executor({H}, _bump, object())", 0),
+        ("an argument before a callable passed by keyword is not handed to it", "self.hass.run({H}, callback=_bump)", 0),
+        ("a callable object calls what it was built with", "_Wrap(_bump)({H})", 1),
+        ("a caller reached through a call is read by its method", "self.hass.pool().map_async(_bump, [{H}])", 1),
+        ("a fold's initial value may be a package object", "functools.reduce(lambda h, n: h.apply(), [1], _Holder({H}))", 1),
+        ("a walk down a hub's own chain ends", "def _down(cfg):\n    cfg.x = 1\n    _down(cfg.x)\n_down({H})", 1),
         ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
         ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.x, None)", 1),
     ]

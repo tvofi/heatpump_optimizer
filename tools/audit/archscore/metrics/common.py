@@ -642,7 +642,6 @@ class KnownRoles(ast.expr):
     """An expression whose roles are known: an argument a caller outside the package draws from its own."""
 
     def __init__(self, roles: frozenset):
-        super().__init__()
         self.roles = roles
 
 
@@ -958,7 +957,7 @@ class Engine:
         out = []
         for r in self.ev(e, env, mod, cls, bare):
             r, off = r[1:] if r[0] == "part" else (r, 0)
-            if self.indirect and r[0] in ("self", "inst") and (q := self.pkg.member(r[1], "__call__")):
+            if r[0] in ("self", "inst") and (q := self.pkg.member(r[1], "__call__")):
                 r = ("fn", q, r)
             if r[0] in _CALLABLE:
                 out.append((r, off))
@@ -1165,7 +1164,7 @@ class Engine:
                 if name == CTX_ATTR:
                     return base
                 out = {s for r in base for s in self.step_all(r, name)}
-                if self.indirect and len(e.args) > 2:
+                if len(e.args) > 2:
                     out |= self.ev(e.args[2], env, mod, cls, bare)
                 return frozenset(out)
             if isinstance(f, ast.Name) and f.id == "cast" and len(e.args) == 2:
@@ -1454,7 +1453,7 @@ class Engine:
         """``x`` and an item of it. A hub itself is no container, so it has no item."""
         roles = self.ev(x, env, mod, cls)
         if any(r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS for r in roles):
-            return roles | items(roles)
+            return roles
         return roles | self.ev(ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()), env, mod, cls)
 
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, int, list, list]]:
@@ -1465,15 +1464,15 @@ class Engine:
         ``_SPLATTED``, ``_DRAWN``)."""
         name = (dotted(call.func, self._imports(mod)) or getattr(call.func, "attr", "")).split(".")[-1]
         named = {k.arg: k.value for k in call.keywords if k.arg}
-        kws = [ast.keyword(arg=None, value=named["kwargs"])] if "kwargs" in named else []
+        kws = [ast.keyword(arg=None, value=named["kwargs"])] if "kwargs" in named else call.keywords
         receiver = [call.func.value] if isinstance(call.func, ast.Attribute) else []
         out = []
         for at, v in [*enumerate(call.args), *named.items()]:
             for role, off in self._callable_roles(v, env, mod, cls):
                 rest = call.args[at + 1:] if isinstance(at, int) else []
                 if n := 1 if at == "key" else _DRAWN.get(name):
-                    others = [x for x in (*receiver, *call.args, *named.values()) if x is not v]
-                    drawn = frozenset().union(*(self._drawn(x, env, mod, cls) for x in others))
+                    drawn = frozenset().union(*(self._drawn(x, env, mod, cls)
+                                                for x in (*receiver, *call.args, *named.values())))
                     if n == 2:  # a fold: the first is also what the last call returned
                         drawn |= self.ev(ast.Call(func=v, args=[KnownRoles(drawn)] * n, keywords=[]), env, mod, cls)
                     out.append((role, off, [KnownRoles(drawn)] * n, []))
@@ -1485,7 +1484,7 @@ class Engine:
                                                        ctx=ast.Load()), ctx=ast.Load())]
                 elif name in _ZIPPED:
                     rest = [ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()) for x in rest]
-                out.append((role, off, rest, kws or (call.keywords if isinstance(at, int) else [])))
+                out.append((role, off, rest, kws))
         return out
 
     def _propagate(self, roots):
