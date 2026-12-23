@@ -1,3 +1,4 @@
 1798036576 INIT r12-ciproxy-4880-27a07805
 1798036588 HB alive
 1798037192 HB alive
+1798037388 CKPT run.sh and self-test replay in progress for PR 4880 at 27a07805 snapshot c4406d455d27
