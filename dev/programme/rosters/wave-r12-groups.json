@@ -379,7 +379,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "27de281a295b5c6eab9898dc1331e1bb68c5778d",
+    "commit": "6366e0810626e43a2c7988b92b62f6ebaed06b18",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -647,9 +647,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "ba97b02c870c43faed4157113d0d4d571c276afa",
+    "commit": "b91f022aa3237cee4d007076ffbea6ff721c4474",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -5835,9 +5835,9 @@
     "E12-T-band_tokens_per_change"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "974945da633ec9a7a9bd6b3a193a42d4682ea448",
+    "commit": "621ed5b78844267cb55b02cc3e452c2c7e45c4a7",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -9039,7 +9039,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "211b961299e10cf8beed1e722d907a4c325daa8d",
+    "commit": "03d67b1989bca95a09cb018e8ae6ad550bb2914e",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-plan-breach-surface-c1 1f98d4285a",
     "next_step": "dispatch fixer.md; merge after #4851 and #4860",
     "pr": 4879,
