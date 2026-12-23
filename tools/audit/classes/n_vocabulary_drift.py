@@ -14,7 +14,7 @@ is an unread source, not a clean one.
 
 Usage:
   python3 tools/audit/classes/n_vocabulary_drift.py [--root DIR]
-      [--null | --perturb [PLANT] | --broken NAME | --controls]
+      [--null | --perturb PLANT | --broken NAME | --controls]
 """
 from __future__ import annotations
 
@@ -76,17 +76,17 @@ PLANTS = {
     "verdict": (WAVE, "  'body',\n", ""),
     "friction": (LINT, "if (e.id && !frictionResolves(e.id)) {", "if (false) {"),
 }
-VOCABULARIES = {"STAGE_KIND": ROSTER, "KNOWN_STAGES": WAVE, "MECHANICAL_CLASSES": BUS,
-                "VERDICT_CLASSES": WAVE, "checkPrBody": LINT}
+# A source this cannot read: each name renamed, and a vocabulary emptied.
+BROKEN = {name: (rel, name, "RENAMED") for name, rel in (
+    ("STAGE_KIND", ROSTER), ("KNOWN_STAGES", WAVE), ("MECHANICAL_CLASSES", BUS), ("VERDICT_CLASSES", WAVE),
+    ("checkPrBody", LINT))} | {"empty": (BUS, '" body "', '" "')}
 
 
-def _fixture(edit: tuple[str, str, str] | None = None) -> Path:
+def _fixture(edits: list[tuple[str, str, str]]) -> Path:
     files = dict(CLEAN)
-    if edit:
-        rel, old, new = edit
-        if files[rel].count(old) != 1:
-            raise SystemExit(f"REFUSE fixture: {old!r} occurs {files[rel].count(old)} times in {rel}, want 1")
-        files[rel] = files[rel].replace(old, new)
+    for rel, old, new in edits:
+        before, after = files[rel].split(old)  # raises unless `old` occurs exactly once
+        files[rel] = before + new + after
     d = Path(tempfile.mkdtemp(prefix="vocab-drift-"))
     for rel, body in files.items():
         p = d / rel
@@ -100,14 +100,10 @@ def main(argv: list[str]) -> int:
         sys.path.insert(0, str(HERE))
         import ratchet
         return ratchet.main(["--controls", "N-vocabulary-drift"])
-    if "--null" in argv:
-        root = _fixture()
-    elif "--perturb" in argv:
-        named = argv[argv.index("--perturb") + 1:]
-        root = _fixture(PLANTS[named[0] if named else "stage"])
-    elif "--broken" in argv:
-        name = argv[argv.index("--broken") + 1]
-        root = _fixture((VOCABULARIES[name], name, "RENAMED"))
+    edits = [table[argv[argv.index(flag) + 1]] for flag, table in (("--perturb", PLANTS), ("--broken", BROKEN))
+             if flag in argv]
+    if edits or "--null" in argv:
+        root = _fixture(edits)
     else:
         root = Path(argv[argv.index("--root") + 1] if "--root" in argv else ".").resolve()
     seams = scan(root)

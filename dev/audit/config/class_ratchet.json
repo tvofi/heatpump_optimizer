@@ -827,6 +827,13 @@
       "checkPrBody"
      ],
      "says": "checkPrBody not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "empty"
+     ],
+     "says": "MECHANICAL_CLASSES holds no word"
     }
    ]
   },
