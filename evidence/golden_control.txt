@@ -1,0 +1,98 @@
+GOLDEN_MODE=strict tests/golden.py --only <name>, for coord_, winter_single_dhw, flat_prices, capacity_curve
+main side ed93672c0413 (merge base): 10 differ, 0 ok
+head 2ad32b993aa3:                   10 differ, 0 ok
+the two printed reports are byte-identical; golden.py prints at most six fields per scenario
+
+## coord_
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (set)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  DIFF coord_minimal
+         data.battery.components: length 3 -> 2; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 27.33 -> 27.08; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; (+2 more)
+  DIFF coord_dhw
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.51 -> 2.497; data.battery.hours_of_autonomy: 27.19 -> 26.96; (+5 more); data.dhw_advisor.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 14 -> 24; sensors.dhw_setpoint_advisor.extra_state_attributes.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; (+3 more)
+  DIFF coord_two_zone
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 28.98 -> 28.75; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 0: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 14.99} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 14.99}; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 15 -> 24; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 0: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 14.99} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 14.99}; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 15 -> 24; (+2 more)
+  DIFF coord_grid_fee
+         data.battery.components: length 3 -> 2; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 27.33 -> 27.08; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; (+2 more)
+  DIFF coord_all_features
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.51 -> 2.497; data.battery.hours_of_autonomy: 27.19 -> 26.96; (+5 more); data.dhw_advisor.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: 1/6 values differ, first at index 1: {'key': 'buffer_tank_temp_entity', 'label': 'Buffer tank temperature', 'parameters': ['buffer_cooling_rate'], 'priced': True, 'spread_c': 0.0} -> {'key': 'buffer_tank_temp_entity', 'label': 'System water temperature', 'priced': True, 'parameters': ['buffer_cooling_rate'], 'spread_c': 0.0}; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.plant.parts: length 11 -> 10; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 18 -> 28; sensors.dhw_setpoint_advisor.extra_state_attributes.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; (+3 more)
+  DIFF coord_pv_forecast_sensor
+         sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22
+
+6 of 6 GOLDEN SCENARIOS CHANGED
+
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
+## winter_single_dhw
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (set)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  DIFF winter_single_dhw
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 29.621284 -> 30.604508
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+
+1 of 1 GOLDEN SCENARIOS CHANGED
+
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
+## flat_prices
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (set)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  DIFF flat_prices
+         baseline_cost: 100.179654 -> 101.816839
+         compressor_starts: 5 -> 6
+         deferred_energy_cost: 4.782463 -> 6.976793
+         dhw_heating_cost: 7.613972 -> 8.441269
+         dhw_power_schedule: 20/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 15 more fields
+  DIFF valve_storage_flat_prices
+         baseline_cost: 108.500922 -> 107.513268
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.712657 -> 31.050735
+         deferred_energy_cost: -11.175629 -> -2.24708
+         displace_schedule: 94/96 values differ, first at index 0: 2.8 -> 0.6
+         lower_setpoints: 69/96 values differ, first at index 0: 23.3 -> 20.4
+         lower_temp_trajectory: 95/97 values differ, first at index 2: 20.819325 -> 20.825464
+         ... and 12 more fields
+
+2 of 2 GOLDEN SCENARIOS CHANGED
+
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
+## capacity_curve
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (set)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  DIFF capacity_curve
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 8 -> 6
+         deferred_energy_cost: 32.817854 -> 33.899308
+         dhw_heating_cost: 8.246593 -> 8.847628
+         dhw_power_schedule: 23/96 values differ, first at index 1: 0.0 -> 1.026606
+         dhw_reasons: 84/96 values differ, first at index 1: idle -> dhw_preheat
+         ... and 14 more fields
+
+1 of 1 GOLDEN SCENARIOS CHANGED
+
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
