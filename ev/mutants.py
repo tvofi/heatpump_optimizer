@@ -1,4 +1,4 @@
-"""Reviewer's mutants of the new rule, each read with --null (want 0) and --returning (want 24) and --star (want 4)."""
+"""Reviewer's mutants of the new rule, each read with --null (want 0) and --returning (want 30) and --star (want 4)."""
 import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 root = os.path.abspath(sys.argv[1]); P = root + "/tools/audit/classes/n_swallowed_failure.py"; S = open(P).read()
@@ -14,12 +14,18 @@ M = {
  "fall-off raises": ("    return False\n\n\ndef mentions", "    return True\n\n\ndef mentions"),
  "if not read": ("isinstance(s, ast.If) and", "False and"), "return call not read": ("(ast.Expr, ast.Return)) and s.value", "(ast.Expr,)) and s.value"),
  "count ignored": ("named[n.name] == 1", "True"), "count allows two": ("named[n.name] == 1", "named[n.name] <= 2"),
- "star ignored": (' and "*" not in named', ""), "dunder allowed": (' and not n.name.startswith("__")', ""),
- "loads counted": (" or isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)", ""),
- "attributes counted": ("(ast.Attribute, ast.keyword)", "(ast.keyword,)"), "keywords counted": ("(ast.Attribute, ast.keyword)", "(ast.Attribute,)"),
- "strings not counted": ("(ast.Attribute, ast.keyword)", "(ast.Attribute, ast.keyword, ast.Constant)"),
- "match captures not counted": ("(ast.Attribute, ast.keyword)", "(ast.Attribute, ast.keyword, ast.MatchAs)"),
- "arguments not counted": ("(ast.Attribute, ast.keyword)", "(ast.Attribute, ast.keyword, ast.arg)"),
+ "star ignored": (" and not star", ""), "double underscore allowed": (' and "__" not in n.name', ""),
+ "only leading dunder refused": ('"__" not in n.name', 'not n.name.startswith("__")'),
+ "loads counted": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "(ast.Attribute,)) and isinstance(n.ctx, ast.Load)"),
+ "attribute reads counted": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "(ast.Name,)) and isinstance(n.ctx, ast.Load)"),
+ "attribute stores skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.Attribute) or isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)"),
+ "keywords skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.keyword) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)"),
+ "strings and bytes skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.Constant) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)"),
+ "match captures skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.MatchAs) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)"),
+ "arguments skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.arg) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)"),
+ "imports skipped": ("(ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)", "ast.alias) or isinstance(n, (ast.Attribute, ast.Name)) and isinstance(n.ctx, ast.Load)"),
+ "bytes not decoded": ('v.decode("latin-1") if isinstance(v, bytes) else v', "v"),
+ "whole string only": ('re.findall(r"\\w+", v)', "[v]"),
  "module level only": ("    for n in ast.walk(tree):\n        if isinstance(n, (ast.Attribute", "    for n in walk_no_defs(tree.body):\n        if isinstance(n, (ast.Attribute"),
 }
 def run(kv):
@@ -34,5 +40,5 @@ def run(kv):
         return name, r
     finally: os.unlink(q.name)
 with ThreadPoolExecutor(3) as ex: R = list(ex.map(run, M.items()))
-for n, r in R: print("survived" if r == ["0", "24", "4"] else "killed  ", f"null={r[0]} returning={r[1]} star={r[2]}", n)
-print("RESULT survivors=%d of %d" % (sum(r == ["0", "24", "4"] for _, r in R), len(R)))
+for n, r in R: print("survived" if r == ["0", "30", "4"] else "killed  ", f"null={r[0]} returning={r[1]} star={r[2]}", n)
+print("RESULT survivors=%d of %d" % (sum(r == ["0", "30", "4"] for _, r in R), len(R)))

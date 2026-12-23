@@ -1,27 +1,32 @@
-killed   null=4 returning=24 star=4 rule removed
-killed   null=0 returning=23 star=4 seen returns True
+killed   null=4 returning=30 star=4 rule removed
+killed   null=0 returning=29 star=4 seen returns True
 killed   null=0 returning=crash star=4 seen ignored in guard, body only
-killed   null=0 returning=23 star=4 decorator ignored
-killed   null=0 returning=23 star=4 await ignored
-killed   null=0 returning=22 star=4 generator ignored
-killed   null=0 returning=23 star=4 generator: nested defaults skipped
-killed   null=0 returning=23 star=4 break/continue ignored
-killed   null=0 returning=23 star=4 return ignored
-killed   null=0 returning=22 star=4 leave check removed
-killed   null=0 returning=23 star=4 else ignored
-killed   null=0 returning=23 star=4 if-body ignored
+killed   null=0 returning=29 star=4 decorator ignored
+killed   null=0 returning=29 star=4 await ignored
+killed   null=0 returning=28 star=4 generator ignored
+killed   null=0 returning=29 star=4 generator: nested defaults skipped
+killed   null=0 returning=29 star=4 break/continue ignored
+killed   null=0 returning=29 star=4 return ignored
+killed   null=0 returning=28 star=4 leave check removed
+killed   null=0 returning=29 star=4 else ignored
+killed   null=0 returning=29 star=4 if-body ignored
 killed   null=0 returning=1 star=1 fall-off raises
-killed   null=1 returning=24 star=4 if not read
-killed   null=1 returning=24 star=4 return call not read
-killed   null=0 returning=15 star=4 count ignored
-killed   null=0 returning=15 star=4 count allows two
-killed   null=0 returning=24 star=0 star ignored
-killed   null=0 returning=23 star=4 dunder allowed
-killed   null=4 returning=24 star=4 loads counted
-killed   null=4 returning=24 star=4 attributes counted
-killed   null=4 returning=24 star=4 keywords counted
-killed   null=0 returning=23 star=4 strings not counted
-killed   null=0 returning=22 star=4 match captures not counted
-killed   null=0 returning=23 star=4 arguments not counted
-killed   null=0 returning=20 star=4 module level only
-RESULT survivors=0 of 26
+killed   null=1 returning=30 star=4 if not read
+killed   null=1 returning=30 star=4 return call not read
+killed   null=0 returning=16 star=4 count ignored
+killed   null=0 returning=16 star=4 count allows two
+killed   null=0 returning=30 star=0 star ignored
+killed   null=0 returning=28 star=4 double underscore allowed
+killed   null=0 returning=29 star=4 only leading dunder refused
+killed   null=4 returning=30 star=4 loads counted
+killed   null=4 returning=30 star=4 attribute reads counted
+killed   null=0 returning=29 star=4 attribute stores skipped
+killed   null=0 returning=29 star=4 keywords skipped
+killed   null=0 returning=27 star=4 strings and bytes skipped
+killed   null=0 returning=28 star=4 match captures skipped
+killed   null=0 returning=29 star=4 arguments skipped
+killed   null=0 returning=29 star=4 imports skipped
+killed   null=0 returning=29 star=4 bytes not decoded
+killed   null=0 returning=28 star=4 whole string only
+killed   null=0 returning=26 star=4 module level only
+RESULT survivors=0 of 31

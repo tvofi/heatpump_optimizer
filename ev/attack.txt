@@ -38,16 +38,26 @@ ok   ends_without_raise=True  dropped=False delta: conditional second def
 division by zero
 ok   ends_without_raise=True  dropped=False delta: setattr with the name
 division by zero
-MISS ends_without_raise=True  dropped=True  delta: globals().update keyword
+ok   ends_without_raise=True  dropped=False delta: globals().update keyword
 division by zero
-MISS ends_without_raise=True  dropped=True  delta: attribute store on the module itself
+ok   ends_without_raise=True  dropped=False delta: attribute store on the module itself
 division by zero
 MISS ends_without_raise=True  dropped=True  delta: computed name (stated residue)
 division by zero
-MISS ends_without_raise=True  dropped=True  delta: exec of a source string
+ok   ends_without_raise=True  dropped=False delta: exec of a source string
 division by zero
-MISS ends_without_raise=True  dropped=True  delta: mangled global store in a class
+ok   ends_without_raise=True  dropped=False delta: mangled global store in a class
 ok   ends_without_raise=True  dropped=False delta: helper else branch returns
 ok   ends_without_raise=True  dropped=False delta: elif without else
 ok   ends_without_raise=True  dropped=False delta: helper while/break then raise
-RESULT misses=5 cases=37
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: exec of bytes
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: exec of an f-string
+ok   ends_without_raise=True  dropped=False round 3: star import inside a try
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: module attribute, augmented
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: lambda parameter helper
+ok   ends_without_raise=False dropped=True  round 3: control, docstring names another word
+RESULT misses=1 cases=43

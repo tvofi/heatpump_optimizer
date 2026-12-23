@@ -45,6 +45,12 @@ C = {
  "delta: helper else branch returns": "def _fail(err):\n    if err:\n        raise err\n    else:\n        return\ndef use():\n    try:\n        1/0\n    except Exception as err:\n        err = None\n        _fail(err)\n",
  "delta: elif without else": "def _fail(err):\n    if err is None:\n        raise RuntimeError\n    elif err == 1:\n        raise RuntimeError\ndef use():\n" + H,
  "delta: helper while/break then raise": "def _fail(err):\n    while True:\n        try:\n            raise err\n        except Exception:\n            break\ndef use():\n" + H,
+ "round 3: exec of bytes": F + "exec(b'_fail = print')\ndef use():\n" + H,
+ "round 3: exec of an f-string": F + "exec(f'_fail = {'print'}')\ndef use():\n" + H,
+ "round 3: star import inside a try": F.replace("_fail","fail") + "try:\n    from elsewhere import *\nexcept ImportError:\n    pass\ndef use():\n" + H.replace("_fail","fail"),
+ "round 3: module attribute, augmented": F + "import types\nclass M:\n    pass\nm = M()\nm.__dict__ = globals()\nfor m._fail in [print]:\n    pass\ndef use():\n" + H,
+ "round 3: lambda parameter helper": F + "def use():\n    (lambda _fail: None)(1)\n    _fail = print\n" + H,
+ "round 3: control, docstring names another word": F.replace("    raise", "    'a _failure is raised'\n    raise") + "def use():\n" + H,
 }
 miss = 0
 for name, src in C.items():
