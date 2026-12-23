@@ -1,3 +1,4 @@
 1798000520 INIT r12-pins-4857-1of11
 1798000530 HB alive
 1798000545 CKPT pin shard 1/11 launched detached (pid 1368) snapshot 4f857bec32d2
+1798000736 CKPT pin run 1/11 in progress (mutation_table --pin-killed); awaiting PIN-DONE or PIN-FAIL snapshot 2fe1c21e3fe2
