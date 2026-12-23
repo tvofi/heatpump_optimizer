@@ -1,0 +1,32 @@
+== base
+  ok   every third-party requirement is installed
+  ok   mypy exited 0 or 1 (clean, or errors found)
+  ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+
+measurement written to ../census-base.json
+
+########## errors by module (reported, not ratcheted) ##########
+  ok   errors did not grow
+  ok   type_ignores did not grow
+
+ALL 9 typing-ruler checks PASSED
+rc 0
+== head
+  ok   every third-party requirement is installed
+  ok   mypy exited 0 or 1 (clean, or errors found)
+  ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+
+measurement written to ../census-head.json
+
+########## errors by module (reported, not ratcheted) ##########
+  ok   errors did not grow
+  ok   type_ignores did not grow
+
+ALL 9 typing-ruler checks PASSED
+rc 0
+== head with one planted return-value error in const.py
+  FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+  ok   type_ignores did not grow
+
+2 of 10 typing-ruler checks FAILED
+rc 1

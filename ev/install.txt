@@ -1,0 +1,25 @@
+install base ci rc 0
+install base typing rc 0
+install head ci rc 0
+install head typing rc 0
+== pip check, base vs head
+3,4d2
+< botocore 1.44.22 has requirement python-dateutil<3.0.0,>=2.1, but you have python-dateutil 4.0.0.
+< hass-nabucasa 2.9.1 has requirement acme==5.7.0, but you have acme 5.11.0.
+6a5,6
+> hass-nabucasa 2.10.0 has requirement acme==5.7.0, but you have acme 5.12.1.
+> hass-nabucasa 2.10.0 has requirement snitun==0.47.0, but you have snitun 0.48.0.
+7a8
+> homeassistant 2026.12.3 has requirement audioop-lts==0.2.2, but you have audioop-lts 0.3.1.
+10a12
+> homeassistant 2026.12.3 has requirement hass-nabucasa==2.9.1, but you have hass-nabucasa 2.10.0.
+14c16
+< homeassistant 2026.12.3 has requirement PyYAML==6.0.3, but you have pyyaml 6.0.4.
+---
+> homeassistant 2026.12.3 has requirement PyYAML==6.0.3, but you have pyyaml 6.0.5.
+17c19
+< homeassistant 2026.12.3 has requirement uv==0.13.8, but you have uv 0.13.13.
+---
+> homeassistant 2026.12.3 has requirement uv==0.13.8, but you have uv 0.14.0.
+18a21
+> scipy-stubs 1.18.1.1 has requirement optype[numpy]<0.20,>=0.15.0, but you have optype 0.20.0.

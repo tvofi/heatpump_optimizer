@@ -1,0 +1,14 @@
+== base
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+ALL 3259 ENTITY CHECKS PASSED
+rc 0
+  ok   every dependency install in every workflow is hash-pinned (#1548)
+  ok   no lock comment names a hash-pinned package as `name==` (Dependabot stale hashes)
+== head
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+ALL 3259 ENTITY CHECKS PASSED
+rc 0
+  ok   every dependency install in every workflow is hash-pinned (#1548)
+  ok   no lock comment names a hash-pinned package as `name==` (Dependabot stale hashes)

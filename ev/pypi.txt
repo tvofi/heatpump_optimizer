@@ -1,0 +1,36 @@
+requirements-ci.txt: pins 14 -> 14, changed 3, added [], removed []
+  idna 3.21 -> 3.22: lock 2 index 2 missing 0 foreign 0
+  multidict 7.2.1 -> 7.3.0: lock 151 index 151 missing 0 foreign 0
+  pyyaml 6.0.4 -> 6.0.5: lock 75 index 75 missing 0 foreign 0
+requirements-typing.txt: pins 117 -> 117, changed 19, added [], removed []
+  acme 5.11.0 -> 5.12.1: lock 2 index 2 missing 0 foreign 0
+  audioop-lts 0.2.2 -> 0.3.1: lock 49 index 49 missing 0 foreign 0
+  bluetooth-auto-recovery 1.6.4 -> 1.7.2: lock 2 index 2 missing 0 foreign 0
+  boto3 1.44.22 -> 1.45.5: lock 2 index 2 missing 0 foreign 0
+  botocore 1.44.22 -> 1.45.5: lock 2 index 2 missing 0 foreign 0
+  btsocket 0.3.0 -> 0.3.1: lock 2 index 2 missing 0 foreign 0
+  grpcio 1.86.0 -> 1.86.1: lock 61 index 61 missing 0 foreign 0
+  habluetooth 7.3.0 -> 9.0.0: lock 61 index 61 missing 0 foreign 0
+  hass-nabucasa 2.9.1 -> 2.10.0: lock 2 index 2 missing 0 foreign 0
+  idna 3.21 -> 3.22: lock 2 index 2 missing 0 foreign 0
+  josepy 2.3.0 -> 2.4.0: lock 2 index 2 missing 0 foreign 0
+  multidict 7.2.1 -> 7.3.0: lock 151 index 151 missing 0 foreign 0
+  optype 0.19.0 -> 0.20.0: lock 2 index 2 missing 0 foreign 0
+  pyyaml 6.0.4 -> 6.0.5: lock 75 index 75 missing 0 foreign 0
+  regex 2026.12.8 -> 2026.12.19: lock 114 index 114 missing 0 foreign 0
+  s3transfer 0.19.3 -> 0.19.4: lock 2 index 2 missing 0 foreign 0
+  snitun 0.47.0 -> 0.48.0: lock 2 index 2 missing 0 foreign 0
+  urllib3 2.8.0 -> 2.8.1: lock 2 index 2 missing 0 foreign 0
+  uv 0.13.13 -> 0.14.0: lock 19 index 19 missing 0 foreign 0
+requirements inside the typing lock that name a changed pin:
+  UNMET hass-nabucasa 2.10.0 needs acme==5.7.0; lock has 5.12.1 (main's lock had 5.11.0, also unmet)
+  UNMET hass-nabucasa 2.10.0 needs snitun==0.47.0; lock has 0.48.0 (main's lock had 0.47.0, met by the old pin)
+  UNMET homeassistant 2026.12.3 needs audioop-lts==0.2.2; lock has 0.3.1 (main's lock had 0.2.2, met by the old pin)
+  UNMET homeassistant 2026.12.3 needs hass-nabucasa==2.9.1; lock has 2.10.0 (main's lock had 2.9.1, met by the old pin)
+  MISSING homeassistant needs orjson==3.13.0
+  UNMET homeassistant 2026.12.3 needs PyYAML==6.0.3; lock has 6.0.5 (main's lock had 6.0.4, also unmet)
+  UNMET homeassistant 2026.12.3 needs uv==0.13.8; lock has 0.14.0 (main's lock had 0.13.13, also unmet)
+  UNMET scipy-stubs 1.18.1.1 needs optype<0.20,>=0.15.0; lock has 0.20.0 (main's lock had 0.19.0, met by the old pin)
+  MISSING webrtc-models needs orjson>=3.10.7
+done
+rc 0

@@ -1,0 +1,54 @@
+== base
+ok   homeassistant.core
+ok   homeassistant.config_entries
+v-base-typing/lib/python3.14/site-packages/acme/crypto_util.py:80: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  dsa.DSAPrivateKey,
+ok   homeassistant.helpers.aiohttp_client
+ok   homeassistant.util.yaml
+ok   homeassistant.components.sensor
+ok   homeassistant.components.recorder
+ok   homeassistant.components.stt
+FAIL homeassistant.components.tts ModuleNotFoundError No module named 'mutagen'
+FAIL homeassistant.components.assist_pipeline ModuleNotFoundError No module named 'hassil'
+FAIL homeassistant.components.bluetooth ModuleNotFoundError No module named 'aiousbwatcher'
+FAIL homeassistant.components.cloud ModuleNotFoundError No module named 'turbojpeg'
+ok   habluetooth
+ok   hass_nabucasa
+ok   snitun
+ok   audioop
+ok   acme
+ok   josepy
+ok   optype
+ok   grpc
+ok   boto3
+ok   regex
+ok   btsocket
+ok   bluetooth_auto_recovery
+ok   urllib3
+ok   uv
+== head
+ok   homeassistant.core
+ok   homeassistant.config_entries
+ok   homeassistant.helpers.aiohttp_client
+ok   homeassistant.util.yaml
+ok   homeassistant.components.sensor
+ok   homeassistant.components.recorder
+ok   homeassistant.components.stt
+FAIL homeassistant.components.tts ModuleNotFoundError No module named 'mutagen'
+FAIL homeassistant.components.assist_pipeline ModuleNotFoundError No module named 'hassil'
+FAIL homeassistant.components.bluetooth ModuleNotFoundError No module named 'aiousbwatcher'
+FAIL homeassistant.components.cloud ModuleNotFoundError No module named 'turbojpeg'
+ok   habluetooth
+ok   hass_nabucasa
+ok   snitun
+ok   audioop
+ok   acme
+ok   josepy
+ok   optype
+ok   grpc
+ok   boto3
+ok   regex
+ok   btsocket
+ok   bluetooth_auto_recovery
+ok   urllib3
+ok   uv
