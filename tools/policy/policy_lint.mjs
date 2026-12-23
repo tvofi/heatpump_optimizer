@@ -4282,23 +4282,23 @@ function assertAcceptance(derived) {
         return 1
       }
     }
+    // In a child, so an expression that never returns is refused rather than hung on. The planted
+    // pair is the null control: the two quadratic shapes co-author-trailer has had, each to be named.
     const redosProbe = spawnSync(
       process.execPath,
       ['--input-type=module', '-e',
-        'const { attributionClasses } = await import(process.argv[1])\n' +
-        'const p = "Co-Authored-" + "By:"\n' +
-        'for (const [label, ws, suf] of [["spaces"," ",""],["tabs","\\t",""],["spaces+email"," ","a@b.com"]]) {\n' +
-        '  const t0 = performance.now()\n' +
-        '  const got = attributionClasses(p + ws.repeat(20000) + suf)\n' +
-        '  const ms = performance.now() - t0\n' +
-        '  if (got.length || ms >= 1000) { console.error(label, got, ms.toFixed(1)); process.exit(1) }\n' +
-        '}\n',
+        'const { slowCases } = await import(process.argv[1])\n' +
+        'const { slow, probed } = slowCases()\n' +
+        'const counts = Object.values(probed)\n' +
+        'if (slow.length || !counts.length || Math.min(...counts) < 1) { console.error(JSON.stringify({ slow, probed })); process.exit(1) }\n' +
+        'const planted = [/^x:[ \\t]*(?:[ \\t]*y|[^\\r\\n]*z)/m, /^x:[^\\r\\n]*(?<![a-z])[a-z%]+@/m]\n' +
+        'for (const re of planted) if (!slowCases([["planted", re]], 30000).slow.length) { console.error("missed " + re.source); process.exit(1) }\n',
         import.meta.url],
-      { timeout: 3000, encoding: 'utf8' },
+      { timeout: 60000, encoding: 'utf8' },
     )
     if (redosProbe.error || redosProbe.status !== 0) {
       const why = redosProbe.error ? redosProbe.error.code || redosProbe.error.message : (redosProbe.stderr || '').trim()
-      console.log(`\nFIXTURE VACUOUS: co-author-trailer ReDoS guard failed (${why})`)
+      console.log(`\nFIXTURE VACUOUS: attribution ReDoS guard failed (${why})`)
       return 1
     }
   }
@@ -7424,8 +7424,9 @@ const ATTRIB_AMBIG_TOOL = '(?:Devin|Jules|Cline|Cody|Amp|Kiro|Droid|Cascade|Augm
 const ATTRIB_TOOL_BOT_NAME =
   '(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity' +
   '|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\\[bot\\]'
+// The lookbehind names the local part's own characters, as ref_privacy.py's does, so a run is entered once.
 const ATTRIB_EMAIL_AGENT_DOMAIN =
-  '[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
+  '(?<![A-Za-z0-9._%+\\[\\]-])[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
   '(?:aider\\.chat|cline\\.bot|roocode\\.com|opencode\\.ai|ampcode\\.com|devin\\.ai|sweep\\.dev)'
 const ATTRIB_EMAIL_VENDOR =
   '(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent' +
@@ -7489,6 +7490,89 @@ const ATTRIBUTION = [
 ]
 export function attributionClasses(text) {
   return ATTRIBUTION.filter(([, re]) => re.test(String(text))).map(([c]) => c)
+}
+
+// THE BACKTRACKING PROBE'S CASES COME FROM THE EXPRESSION (P805): a hand-written
+// list of runs passed two quadratic shapes. backtrackingCases returns the
+// [lead, unit] pairs whose `lead + unit * n` drives every repeated class of
+// `src`, on ref_privacy.py backtracking_cases's rule: each character the class
+// accepts, that character's kind against every other kind, and the lead itself,
+// where a kind is the characters the expression cannot tell apart. Syntax the
+// walk does not read throws, so a new construct is never left unprobed.
+const PROBE_CHARS = [...new Set(['a', ...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)), ' ', '\t', '\u00e9'])]
+const GROUP_OPENERS = ['(?<!', '(?<=', '(?:', '(?=', '(?!', '(']
+function backtrackingCases(src) {
+  const contexts = [], classes = [], literals = new Set()
+  let pos = 0
+  const accepts = (cls, c) => new RegExp(`^${cls}$`, 'i').test(c)
+  const take = (re) => { re.lastIndex = pos; const m = re.exec(src); if (m) pos = re.lastIndex; return m?.[0] }
+  const branch = (lead) => {
+    let text = lead
+    while (pos < src.length && !'|)'.includes(src[pos])) {
+      const opened = GROUP_OPENERS.find((o) => src.startsWith(o, pos))
+      let atom, cls = null
+      if (opened) {
+        pos += opened.length
+        const reached = group(text)
+        atom = opened === '(' || opened === '(?:' ? reached.slice(text.length) : ''
+      } else {
+        const token = take(/\[\^?(?:\\.|[^\]\\])+\]|\\[^A-Za-z0-9]|[^\\[.{}*+?]/y)
+        if (!token) throw new Error(`unread syntax at ${src.slice(pos, pos + 12)}`)
+        if (token[0] === '[') {
+          classes.push(cls = token)
+          atom = PROBE_CHARS.find((c) => accepts(cls, c))
+        } else {
+          atom = '^$'.includes(token) ? '' : token.at(-1)
+          if (atom) literals.add(atom)
+        }
+      }
+      if (/^(?:\{|[*+?][?+])/.test(src.slice(pos, pos + 2))) throw new Error(`unread quantifier at ${src.slice(pos, pos + 12)}`)
+      const quant = take(/[*+?]/y)
+      if (quant && quant !== '?' && cls) contexts.push([text, cls])
+      if (quant && quant !== '+') atom = ''
+      text += atom
+    }
+    return text
+  }
+  const group = (lead) => {
+    const found = [branch(lead)]
+    while (src[pos] === '|') { pos++; found.push(branch(lead)) }
+    pos++
+    return found.reduce((a, b) => (b.length < a.length ? b : a))
+  }
+  group('')
+  if (pos !== src.length + 1) throw new Error(`unbalanced group at ${pos}`)
+  const kinds = new Map()
+  for (const c of PROBE_CHARS) {
+    const key = JSON.stringify([/\W|_/.test(c) && literals.has(c) && c, ...classes.map((k) => accepts(k, c))])
+    if (!kinds.has(key)) kinds.set(key, c)
+  }
+  const cases = new Map()
+  for (const [lead, cls] of contexts) {
+    const units = PROBE_CHARS.filter((c) => accepts(cls, c))
+    for (const x of kinds.values()) if (accepts(cls, x)) for (const y of kinds.values()) if (x !== y) units.push(x + y)
+    for (const unit of lead ? [...units, lead] : units) cases.set(JSON.stringify([lead, unit]), [lead, unit])
+  }
+  return [...cases.values()]
+}
+
+const PROBE_LEN = 60000
+const PROBE_CPU_MS = 250
+// The first case of each [name, regex] that costs PROBE_CPU_MS of CPU, and the cases run per name.
+export function slowCases(patterns = ATTRIBUTION, len = PROBE_LEN) {
+  const slow = [], probed = {}
+  for (const [name, re] of patterns) {
+    const cases = backtrackingCases(re.source)
+    probed[name] = cases.length
+    for (const [lead, unit] of cases) {
+      const text = lead + unit.repeat(Math.ceil(len / unit.length)).slice(0, len) + '!'
+      const start = process.cpuUsage()
+      re.test(text)
+      const { user, system } = process.cpuUsage(start)
+      if (user + system >= PROBE_CPU_MS * 1000) { slow.push([name, lead, unit, Math.round((user + system) / 1000)]); break }
+    }
+  }
+  return { slow, probed }
 }
 
 // THE RAISE JUSTIFICATION IS THE GATE'S OWN READ (Triage P-F;
