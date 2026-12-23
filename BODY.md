@@ -11,26 +11,21 @@ Unifies learner admission, reload persistence, and factory-reset scope across `R
 
 All 6 group issues reproduced at baseline (`80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2`); 0 `NOT-REPRODUCED`.
 
-Enumerations at HEAD (`9b0415ef22dea79a96ee16299b0aa1fbc05cd18d`):
+Enumerations at `ff06048a55`:
 - `coordinator.py` `async_update_entry`: 3 sites (line 1595 `_async_rewrite_entry`, line 4357 `async_set_target_temperature`, line 6484 `async_update_thermal_params`), all preceded by their store saves.
 - `climate.py` `record_setpoint_override`: 0 matches.
 - `Sample.PLANT` sites: `coordinator.py:9910`, `dhw_learning.py:621`, `learning_freeze.py:141-142`.
-- `coordinator.py` `_comfort_learner.record_`: 1 site (line 10674 inside `record_setpoint_override`, gated at line 10672).
+- `coordinator.py` `_comfort_learner.record_`: 1 site (line 10674 inside `record_setpoint_override`, gated at line 10671).
 
 `#4457` live-clock harness note: the finder harness uses unpinned `dt_util.now()`, so `entA_comfort_override_lost.py` produced `overrides_counted=5` / `null_no_reload_overrides=7` at `2026-12-22T10:55Z` (versus `8` / `8` at `2026-12-21T22:48Z` on pre-merge `bcd63389ac`). A per-step trace at `9b0415ef22` confirms `listener=True` and `listener=False` match identically on all 8 steps (`0->1->1`, `1->2->2`, `2->2->2`, `2->3->3`, `3->3->3`, `3->4->4`, `4->4->4`, `4->5->5`; `w=5.000 -> 4.308 -> 3.731 -> 3.249`), with steps 2, 4, and 6 at `t=23.0 == planned=23.000` (`delta=0.000`, below `MIN_OVERRIDE_DELTA`).
 
-Verification notes:
-- `tests/features_actuation.py`: `ALL 211 FEATURE CHECKS (ACTUATION SEAM) PASSED` (exit 0).
-- `tests/features_model.py`: `ALL 340 FEATURE CHECKS (MODEL SEAM) PASSED` (exit 0).
-- `tests/features_inputs.py`: `ALL 169 FEATURE CHECKS (inputs) PASSED` (exit 0).
-- `tests/features_surface.py`: `ALL 842 FEATURE CHECKS (surface) PASSED` (exit 0).
-- `tests/finite_boundary.py`: `ALL 138 FINITE BOUNDARY CHECKS PASSED` (exit 0).
-- `tests/structure.py`: `STRUCTURE RATCHET PASSED` (exit 0; all 21 rows ok, `class_excess_loc 16371<=16371`, `max_class_loc 7393<=7393`, `module_excess_loc 21519<=21519`, `name_kept_members 35<=35`).
-- `dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))` (exit 0).
-- `tests/env_drift.py --claims-only 241d4b36b1f5226c8b6927e47252ba45f3f5770a`: ok (exit 0).
-- `tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS +0.0040 IMPROVES` (`coord_footprint 2515 -> 2508 +0.0040`, exit 0).
-- `tools/pr/ci_predict.py --base origin/main`: exit 0, 26 unpinned sites disposed below.
-- `tests/golden.py` (`GOLDEN_MODE=drift GOLDEN_REF=241d4b36b1f5226c8b6927e47252ba45f3f5770a`), `tests/entities.py`, and `tests/features.py` hit the 600s command timeout under elevated VM load (left to CI). Earlier partial `tests/entities.py` output reached line 3304 with all 58 `FAIL` lines belonging to embedded self-test mutation assertions (`a3:`, `a4:`, `hb:changed_save`, `hb:positive_control`, `a6:`, `a11:`, `a12:`, `a13:`). The `tests/features.py:100575` `_whatif_solve`/`_solve_record` source checks both evaluate `True` at HEAD.
+Verification, by the head each was run at. The deltas between them are four new checks and 26 pins (`c0fd21b7eb` to `d938b63e1b`), one test comment (`d938b63e1b` to `dc93d20d63`) and one census token (`dc93d20d63` to `ff06048a55`):
+- `ff06048a55`: `tests/entities.py` 3254 checks, exit 0.
+- `dc93d20d63`: `tests/features_model.py` 344 checks, `tests/doc_claims.py` 476 checks, `dev/audit/harnesses/features_freeze.py --check` HOLDS, `tests/comment_ratchet.py` OK; all exit 0. `Architecture score: dS +0.0034 IMPROVES` (`coord_footprint` 2515 to 2509).
+- `d938b63e1b`: `tests/golden.py` in drift mode against main, `tests/structure.py`, `tests/arch_score.py`, `tests/optimality.py`, `tests/backtest.py`, `tests/plan_view.py`, `tests/solar_alignment.py`, `tests/typing_ruler.py`, `tests/wood_advisor.py`, `tests/card_drift.mjs`, `tests/card.mjs`; all exit 0.
+- `c0fd21b7eb`: `tests/features.py` 6488 checks, `tests/features_actuation.py` 211, `tests/features_inputs.py` 169, `tests/features_surface.py` 845, `tests/features_plan.py` 364, `tests/finite_boundary.py` 138, `tests/guard_pins.py` 614, `tests/block_duty.py` 282, and the other scoped scripts; all exit 0.
+- `tests/class_ratchet.py`: 1 class red, named under `## Red checks`.
+- Left to CI: `tests/stress.py`, `tests/harness_headers.py`.
 
 Closes #4444
 Closes #4456
@@ -42,7 +37,7 @@ Closes #4760
 
 ## Head
 
-`9b0415ef22dea79a96ee16299b0aa1fbc05cd18d`
+`ff06048a55153aa50f2aebd67a982549881bd92b`
 
 ## Mutation proof
 
@@ -52,7 +47,7 @@ Closes #4760
 - `#4456`: `PROOF custom_components/heatpump_optimizer/button.py:170 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
 - `#4457`: `PROOF custom_components/heatpump_optimizer/coordinator.py:4356 CALL_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit`
 - `#4697`: `PROOF custom_components/heatpump_optimizer/learning_freeze.py:142 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
-- `#4698`: `PROOF custom_components/heatpump_optimizer/coordinator.py:10672 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit`
+- `#4698`: `PROOF custom_components/heatpump_optimizer/coordinator.py:10671 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit`
 
 `#4722` manual 1-line mutants in a `git archive HEAD` copy against `PYTHONPATH=tests:tests/hastub python3 tests/features_model.py` (unmodified head passes 340/340):
 
@@ -77,7 +72,12 @@ none
 
 ## Red checks
 
-- `tests / mutation` at 9b0415ef22de: red by construction on the 26 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / fast (3.14, 3/4)`: `tests/class_ratchet.py` reads N-stale-step-actuation 31 above its record of 30. It waits on topic `r12-instr-stale-step-precision`, which makes that enumerator resolve calls instead of joining them by bare name. `record_setpoint_override` writes no actuator; the old join gave it one. With that branch merged in, this head's class counts are all at their records.
+- Repaired here, both red at `8f4b36f271` (run 51210915602) and green at main `c2f41ca8ac`:
+  - `tests / fast (3.14, 2/4)`: `tests/entities.py` had 3 failures because `ComfortLearner.observe_quiet_period` was not in the N-confounded-learner census. It is registered as guarded.
+  - `tests / fast (3.14, 3/4)`: N-silent-zero read 53 above 52. A setpoint override refused by a freeze now logs the reason instead of returning silently.
+  - `tests / mutation`: 26 unpinned sites. All 26 are pinned here by `tests/mutation_table.py --pin-killed`, 0 left.
+- Cheaper detector: `tests/class_ratchet.py` takes under a minute, and the fixer's scoped gate already names it. The first handoff did not list it.
 
 ## Forward-carry
 
@@ -94,29 +94,5 @@ Third-party: none
 
 ## Unpinned sites
 
-- `custom_components/heatpump_optimizer/accuracy.py:72 CONST`: killed by `tests/features_model.py` (`#4722`, `PROMISE_DAYS = 2 -> 4` fails); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/accuracy.py:567 CLAMP_DROP`: killed by `tests/features_model.py` (`#4722`, clamp dropped fails); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/boost.py:876 GUARD_OFF`: exercised by `tests/features_actuation.py` (`#4444` room-source store caching); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/boost.py:880 RETURN_DEL`: exercised by `tests/features_actuation.py` (`#4444` room-source store return); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:92 BOOLOP`: moved from `coordinator.py:record_setpoint_override` (`OverrideEvent.from_setpoint`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:92 CMP_BOUND`: moved from `coordinator.py:record_setpoint_override` (`OverrideEvent.from_setpoint`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:183 GUARD_OFF`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:186 CMP_BOUND`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:186 GUARD_OFF`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:188 CMP_BOUND`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:188 GUARD_OFF`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:191 CMP_BOUND`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:191 GUARD_OFF`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/comfort_learning.py:195 CLAMP_DROP`: moved from `coordinator.py:_record_quiet_comfort_period` (`ComfortLearner.observe_quiet_period`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/coordinator.py:1566 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `async_arm_sysid` save only when not refused); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/coordinator.py:1568 RETURN_DEL`: exercised by `tests/features_model.py` (`#4456` `async_arm_sysid` returns refusal cause); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/coordinator.py:4353 GUARD_OFF`: exercised by `tests/features_actuation.py` (`#4457` `override` flag gate); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/coordinator.py:10672 GUARD_OFF`: killed by `tests/features_actuation.py` (`#4698` `PROOF` above); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2781 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `restore_state` non-mapping guard); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2783 GUARD_OFF`: exercised by `tests/features_model.py` and `tests/finite_boundary.py` (`#4456` valid `kind` restore); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2784 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `last_run` restore); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2785 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `probe_run` restore); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2786 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `probe_missed` bool restore); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2788 BOOLOP`: exercised by `tests/features_model.py` (`#4456` `phase == PHASE_ARMED and not self.active`); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2788 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` re-arm on restore); pinned by `mutation-autofix`.
-- `custom_components/heatpump_optimizer/sysid.py:2790 GUARD_OFF`: exercised by `tests/features_model.py` (`#4456` `last_attempt` restore); pinned by `mutation-autofix`.
+None. All 26 sites this diff adds are pinned under `tests/mutation_ledger/killed_by/`, each by a driver measured to kill it. Eight of them had survived every driver tried; four new checks in `tests/features_model.py` kill them.
+
