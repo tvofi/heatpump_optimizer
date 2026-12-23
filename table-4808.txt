@@ -1,0 +1,111 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:243 GUARD_OFF: if start is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:245 RETURN_DEL: return {"day": day, **promise, "measured": measured_since(self.samples, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:535 GUARD_OFF: if when is None or when.tzinfo is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:635 BOOLOP: if (start is None or start.tzinfo is None or not (np.isfinite(step) and 
+    ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:635 CMP_BOUND: if (start is None or start.tzinfo is None or not (np.isfinite(step) and 
+    ADDED UNPINNED custom_components/heatpump_optimizer/assistant_flow.py:296 CMP_BOUND: if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_
+    ADDED UNPINNED custom_components/heatpump_optimizer/assistant_flow.py:296 GUARD_OFF: if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:467 RETURN_DEL: return stored_instant(raw, naive_zone=None)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:894 GUARD_OFF: if last is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9018 GUARD_OFF: if when is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9020 CMP_BOUND: if utc_elapsed_seconds(when, cutoff) >= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9020 GUARD_OFF: if utc_elapsed_seconds(when, cutoff) >= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:335 BOOLOP: if at is not None and utc_instant(minute) <= utc_instant(at):
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:335 CMP_BOUND: if at is not None and utc_instant(minute) <= utc_instant(at):
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:335 GUARD_OFF: if at is not None and utc_instant(minute) <= utc_instant(at):
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:365 RETURN_DEL: return start, utc_shift(start, TRACE_EVERY * (block["n"] - 1 + skipped))
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:584 CLAMP_DROP: end = now if started_at is None else min(now, utc_shift(started_at, COLL
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:586 CLAMP_DROP: return (start if started_at is None else max(start, started_at, key=utc_
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:586 RETURN_DEL: return (start if started_at is None else max(start, started_at, key=utc_
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:735 CLAMP_DROP: max(start, utc_shift(end, -span), key=utc_instant) for span in REPLAY_SP
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:818 CMP_BOUND: if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_secon
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:818 GUARD_OFF: if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_secon
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:856 CMP_BOUND: if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_secon
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:856 GUARD_OFF: if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_secon
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:860 CMP_BOUND: if last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.tota
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:860 GUARD_OFF: if last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.tota
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:864 CMP_BOUND: if self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >=
+    ADDED UNPINNED custom_components/heatpump_optimizer/debugger.py:864 GUARD_OFF: if self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >=
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_approach.py:148 RETURN_DEL: return utc_shift(when, -timedelta(minutes=age_minutes))
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_approach.py:165 CLAMP_DROP: minutes = utc_elapsed_seconds(max(supply_at, tank_at, key=utc_instant), 
+    ADDED UNPINNED custom_components/heatpump_optimizer/disinfection.py:212 CMP_BOUND: if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.
+    ADDED UNPINNED custom_components/heatpump_optimizer/disinfection.py:212 GUARD_OFF: if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.
+    ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:200 CMP_BOUND: steady = [p for p in passes if utc_elapsed_seconds(p.at, first.at) >= SE
+    ADDED UNPINNED custom_components/heatpump_optimizer/draw_range.py:258 CMP_BOUND: utc_elapsed_seconds(rec.at, first.at) >= SEGMENT_MAX_MIN * 60.0):
+    ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:68 GUARD_OFF: if ts is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:76 RETURN_DEL: return res
+    ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:162 RETURN_DEL: return result
+    ADDED UNPINNED custom_components/heatpump_optimizer/duty_switch.py:709 CMP_BOUND: duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] 
+    ADDED UNPINNED custom_components/heatpump_optimizer/fault_hold.py:95 BOOLOP: return _move(latch, hass, latch.since is not None and utc_elapsed_second
+    ADDED UNPINNED custom_components/heatpump_optimizer/fault_hold.py:95 CMP_BOUND: return _move(latch, hass, latch.since is not None and utc_elapsed_second
+    ADDED UNPINNED custom_components/heatpump_optimizer/fault_hold.py:95 RETURN_DEL: return _move(latch, hass, latch.since is not None and utc_elapsed_second
+    ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:443 RETURN_DEL: return math.inf if stamp is None else utc_elapsed_seconds(now, stamp)
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:87 GUARD_OFF: if res is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:92 RETURN_DEL: return res
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:97 GUARD_OFF: if not isinstance(value, (datetime, str)):
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:103 GUARD_OFF: if parsed is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:108 RETURN_DEL: return parsed
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:270 GUARD_OFF: if expires_at is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:307 GUARD_OFF: if expires_ref is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:334 BOOLOP: if _slots and _instant(_slots[-1][0]) > _instant(cap):
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:334 CMP_BOUND: if _slots and _instant(_slots[-1][0]) > _instant(cap):
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:334 GUARD_OFF: if _slots and _instant(_slots[-1][0]) > _instant(cap):
+    ADDED UNPINNED custom_components/heatpump_optimizer/notifier.py:239 CMP_BOUND: if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/notifier.py:239 GUARD_OFF: if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/open_meteo.py:212 GUARD_OFF: if parsed is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:71 GUARD_OFF: if isinstance(now, datetime):
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:80 CMP_BOUND: if i + 1 < len(keys):
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:80 GUARD_OFF: if i + 1 < len(keys):
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:85 CMP_BOUND: span = keys[i] - keys[i - 1] if i > 0 else lone_span
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:86 CMP_BOUND: return i if point < keys[i] + span else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_step.py:86 RETURN_DEL: return i if point < keys[i] + span else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/price_tiles.py:149 CMP_BOUND*2: if 0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_H
+    ADDED UNPINNED custom_components/heatpump_optimizer/price_tiles.py:149 GUARD_OFF: if 0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_H
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1486 CMP_BOUND: if utc_elapsed_seconds(now, held.dhw_since) <= cap * 60.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1486 GUARD_OFF: if utc_elapsed_seconds(now, held.dhw_since) <= cap * 60.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:136 GUARD_OFF: if not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None
+    ADDED UNPINNED custom_components/heatpump_optimizer/snapshots.py:97 CMP_BOUND: return utc_elapsed_seconds(now, last) >= SNAPSHOT_INTERVAL_DAYS * 86400.
+    ADDED UNPINNED custom_components/heatpump_optimizer/snapshots.py:97 RETURN_DEL: return utc_elapsed_seconds(now, last) >= SNAPSHOT_INTERVAL_DAYS * 86400.
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:201 CMP_BOUND: if utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supp
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:201 GUARD_OFF: if utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supp
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:314 CMP_BOUND: if last is not None and not held.return_unheld and utc_elapsed_seconds(n
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:314 GUARD_OFF: if last is not None and not held.return_unheld and utc_elapsed_seconds(n
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:319 BOOLOP: or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES 
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:319 CMP_BOUND: or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES 
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:254 BOOLOP: if out and utc_instant(out[-1][1]) == utc_instant(ts):
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:254 GUARD_OFF: if out and utc_instant(out[-1][1]) == utc_instant(ts):
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:269 CLAMP_DROP: return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:269 RETURN_DEL: return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:286 CMP_BOUND*2: if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_inst
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:286 GUARD_OFF: if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_inst
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:348 RETURN_DEL: return comparable_ts(raw, ref, naive_zone=ref.tzinfo)
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:370 CMP_BOUND: if liters <= 0.0 or start is None or end is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:370 GUARD_OFF: if liters <= 0.0 or start is None or end is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:373 CMP_BOUND: if end_u <= start_u:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:373 GUARD_OFF: if end_u <= start_u:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:381 BOOLOP: if ts_u < end_u and ts_u + step > start_u:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:381 CMP_BOUND*2: if ts_u < end_u and ts_u + step > start_u:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:381 GUARD_OFF: if ts_u < end_u and ts_u + step > start_u:
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:406 CMP_BOUND*2: if liters <= 0.0 or start is None or end is None or utc_instant(end) <= 
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:406 GUARD_OFF: if liters <= 0.0 or start is None or end is None or utc_instant(end) <= 
+MUTATION TABLE REFUSED -- 739 unpinned site(s) against 654 at the ratchet base 7aaeca63f4714c93fc586e68efb0b3bde8ec762a, 94 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:155 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:164 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:243 GUARD_OFF: if start is None:
+    custom_components/heatpump_optimizer/accuracy.py:245 RETURN_DEL: return {"day": day, **promise, "measured": measured_since(self.samples, 
+    custom_components/heatpump_optimizer/accuracy.py:253 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:276 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:284 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:290 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:344 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:386 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:394 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:398 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:439 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:535 GUARD_OFF: if when is None or when.tzinfo is None:
+    custom_components/heatpump_optimizer/accuracy.py:635 BOOLOP: if (start is None or start.tzinfo is None or not (np.isfinite(step) and 
+    custom_components/heatpump_optimizer/accuracy.py:635 CMP_BOUND: if (start is None or start.tzinfo is None or not (np.isfinite(step) and 

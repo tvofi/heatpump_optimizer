@@ -12,7 +12,7 @@ python3 tests/env_drift.py --install-merge-driver >/dev/null 2>&1
 git -c user.name=hpo-fixer -c user.email=70032254+tvofi@users.noreply.github.com merge -q --no-edit origin/main || { echo "PIN-FAIL merge conflict"; exit 3; }
 echo "$head" > "$o/head"
 python3 -c 'import json,sys; sys.path.insert(0,"tests"); import mutation_table as m; print(json.dumps(m.load_budgets()))' > "$HOME/ledger-before.json" || exit 2
-python3 tests/mutation_table.py > "$HOME/mutation-table.txt" 2>&1; echo "table rc=$?"
+git show "${PIN_SRC:?}:table-${pr}.txt" > "$HOME/mutation-table.txt" || { echo "PIN-FAIL no table"; exit 2; }  # the CI drive's own table
 grep -E '^MUTATION TABLE REFUSED' "$HOME/mutation-table.txt" | cut -c1-160
 python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 3 --budget-minutes 260 --shard "$k/$n" > "$HOME/pin-run.txt" 2>&1
 echo "pin rc=$?"
