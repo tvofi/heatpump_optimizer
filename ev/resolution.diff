@@ -1,0 +1,133 @@
+diff --git a/custom_components/heatpump_optimizer/process_plant.py b/custom_components/heatpump_optimizer/process_plant.py
+index 697f4c5578..bb6a353698 100644
+--- a/custom_components/heatpump_optimizer/process_plant.py
++++ b/custom_components/heatpump_optimizer/process_plant.py
+@@ -33,15 +33,12 @@ from .const import (
+     CONF_NO_COOLING_CIRCUIT,
+     CONF_PV_ENABLED,
+     CONF_VVC_PUMP_ENTITY,
+-    CONF_WOOD_TANK_VOLUME,
+     DEFAULT_BUFFER_TANK_VOLUME,
+     DEFAULT_DHW_COMBI_TANK_TYPE,
+-    DEFAULT_WOOD_TANK_VOLUME,
+     PUMP_INLET_JOINING_PIPE,
+     TOPOLOGY_TWO_TANK_4WAY,
+     WATER_CP_KJ_PER_KG_K,
+     WATER_KG_PER_L,
+-    finite_float,
+ )
+ from .entry_config import EntryConfig
+ from .thermal_model import ThermalParameters
+@@ -72,11 +69,6 @@ def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
+     return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_THROUGH
+ 
+ 
+-def wood_tank_volume_l(config: Mapping[str, Any]) -> float:
+-    """The wood tank's litres, as configured whether or not the model runs that tank."""
+-    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or DEFAULT_WOOD_TANK_VOLUME
+-
+-
+ def _combi_type(config: Mapping[str, Any]) -> str:
+     """The combi store's exchanger type; an unknown answer is the default."""
+     value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
+@@ -167,7 +159,7 @@ def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, p
+         b.part("buffer_tank", "buffer", ("top", "mid", "bottom"), presence=presence, volume_l=p.buffer_tank_volume)
+     if "wood_tank" in places:
+         coil = ("coil_in", "coil_out") if ("wood_tank", "dhw_tank") in b.edges else ()
+-        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil), volume_l=wood_tank_volume_l(config))
++        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil), volume_l=EntryConfig.from_mapping(config).wood_tank_volume)
+         b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
+         b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
+ 
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/topology.py
+index ba6d778482..12a0200488 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -28,12 +28,8 @@ from typing import Any, Final
+ import numpy as np
+ 
+ from . import hybrid_source, mixing_valve, room_source
+-<<<<<<< d256b6c3e7 (card: the COP tile gives no reason the heat figure contradicts (#4867))
+-from .process_plant import describe_plant, wood_tank_volume_l
+-=======
+ from .entry_config import EntryConfig
+ from .process_plant import describe_plant
+->>>>>>> 27de281a29 (Name the census's unread states apart from fault_log's)
+ from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
+ from .payload import SensorAdvisor, SensorAdvisorRow
+ from .tariff import metering_windows
+@@ -1166,11 +1162,7 @@ def describe_setup(
+         },
+         "wood": {
+             "present": wood,
+-<<<<<<< d256b6c3e7 (card: the COP tile gives no reason the heat figure contradicts (#4867))
+-            "volume_l": wood_tank_volume_l(config),
+-=======
+             "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
+->>>>>>> 27de281a29 (Name the census's unread states apart from fault_log's)
+         },
+         "slots": slots,
+         "sensor_gaps": rank_sensor_gaps(config, language=language),
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+remerge CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+index 04be1fd917..cce1bad2be 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -70,13 +70,6 @@
+ # v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-coord_all_features  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-coord_dhw  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-coord_grid_fee  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-coord_minimal  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-coord_pv_forecast_sensor  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-coord_two_zone  # #4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+-direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 5 -> 1, deferred_energy_cost 32.650816 -> 73.118862 (818 leaves)
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+@@ -865,16 +858,6 @@ direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baselin
+ # four coordinator captures (coord_grid_fee, coord_minimal,
+ # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
+ # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
+-<<<<<<< tests/golden/claimed_drift.txt (this branch)
+-
+-# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3: each tank part of setup_topology.plant
+-# publishes its configured volume_l. Over env_drift.py --all against 7aaeca63f4
+-# exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
+-# coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
+-# The other captures draw no tank with a volume and are byte-identical.
+-coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
+-coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+-=======
+ # R12-SEAM-plant-shape (#4585, #4445, #4431): six coord_* fixtures drop only
+ # phantom sensor_advisor.candidates rows on both plan sensors (2 leaves each),
+ # and direct_flow_carnot moves because upper/lower_floor_heat_loss now turn
+@@ -891,5 +874,11 @@ coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on t
+ # leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+ # entities page, bare and seeded, the seeded weather_entity, and their entries in
+ # find_setting's option list. Every other fixture is byte-identical to main.
+-config_flow  # #4505: price_source, tibber_token and weather_entity leave the options page
+->>>>>>> tests/golden/claimed_drift.txt (incoming)
++
++# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3: each tank part of setup_topology.plant
++# publishes its configured volume_l. Over env_drift.py --all against 27de281a29
++# exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
++# coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
++# The other captures draw no tank with a volume and are byte-identical.
++coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
++coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+diff --git a/tests/mutation_ledger/killed_by/process_plant.py/wood_tank_volume_l.RETURN_DEL.9db42b4b.json b/tests/mutation_ledger/killed_by/process_plant.py/wood_tank_volume_l.RETURN_DEL.9db42b4b.json
+deleted file mode 100644
+index 4b91e74fd9..0000000000
+--- a/tests/mutation_ledger/killed_by/process_plant.py/wood_tank_volume_l.RETURN_DEL.9db42b4b.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:wood_tank_volume_l RETURN_DEL 9db42b4b",
+-  "killed_by": "tests/features_surface.py",
+-  "old": "    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or DEFAULT_WOOD_TANK_VOLUME",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+-}

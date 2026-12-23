@@ -1,0 +1,11 @@
+## surface: control, unmutated head
+ALL 868 FEATURE CHECKS (surface) PASSED
+## mut-plant-default: process_plant.py wood part: EntryConfig().wood_tank_volume (config ignored)
+  FAIL R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none  [{'set': {'buffer_tank': 750.0, 'wood_tank': 500.0, 'dhw_tank': 280.0}, 'unset': {'buffer_tank': 300.0, 'wood_tank': 500.0, 'dhw_tank': 200.0}, 'combi': {'buffer_tank': 500.0, 'dhw_tank': 90.0}, 'bare': {}}]
+1 of 868 FEATURE CHECKS (surface) FAILED
+## mut-plant-buffer: process_plant.py wood part: volume_l dropped
+  FAIL R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none  [{'set': {'buffer_tank': 750.0, 'dhw_tank': 280.0}, 'unset': {'buffer_tank': 300.0, 'dhw_tank': 200.0}, 'combi': {'buffer_tank': 500.0, 'dhw_tank': 90.0}, 'bare': {}}]
+1 of 868 FEATURE CHECKS (surface) FAILED
+## mut-topo-default: topology.py wood: EntryConfig().wood_tank_volume (config ignored)
+  FAIL every reader of a parsed number reads what EntryConfig reads, a stored zero, None, text and list included (#4710)  [[('wood_tank_volume', '3.5', 500.0, 3.5), ('wood_tank_volume', 3.5, 500.0, 3.5), ('wood_tank_volume', 50, 500.0, 50.0)] [] rows=44]
+1 of 868 FEATURE CHECKS (surface) FAILED

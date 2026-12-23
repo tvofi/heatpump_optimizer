@@ -1,0 +1,9 @@
+  CLAIMED coord_all_features: 4 leaves moved (R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.setup_topology.plant.parts[2].volume_l: present on one side only
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.setup_topology.plant.parts[6].volume_l: present on one side only
+         coord_all_features.sensors.space_heating_plan.extra_state_attributes.setup_topology.plant.parts[2].volume_l: present on one side only
+  CLAIMED coord_dhw: 2 leaves moved (R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.setup_topology.plant.parts[3].volume_l: present on one side only
+         coord_dhw.sensors.space_heating_plan.extra_state_attributes.setup_topology.plant.parts[3].volume_l: present on one side only
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 27de281a295b5c6eab9898dc1331e1bb68c5778d
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes

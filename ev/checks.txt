@@ -1,0 +1,12 @@
+## card: rc=0 263s
+ALL CARD CHECKS PASSED
+## carddrift: rc=0 8s
+card_drift: 49 state(s) moved and claimed, 1 identical
+## grid2: rc=0 69s
+GRID2 no contradiction
+## browser: rc=0
+ALL BROWSER CHECKS PASSED
+## structure: rc=0 46s
+STRUCTURE RATCHET PASSED
+## docclaims: rc=0 484s
+ALL 478 checks PASSED
