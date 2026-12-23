@@ -4512,7 +4512,7 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours) if held else (valve_ua(p), math.inf, 1.0)
+        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:

@@ -66,6 +66,7 @@ from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
+from .fd_gradient import _batch_fd_gradient
 from .entry_config import EntryConfig
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
@@ -1455,123 +1456,6 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
         return minimize(*args, **kwargs)
 
 
-def _batch_fd_gradient(
-    batch_objective: Callable[..., Any],
-    args: tuple[Any, ...],
-    x0: np.ndarray,
-    f0: float | None,
-    eps: float,
-    bounds: list[tuple[float, float]],
-) -> np.ndarray:
-    """The gradient scipy would estimate itself -- computed as ONE batch.
-
-    Replicates, exactly, what ``approx_derivative`` does for L-BFGS-B with
-    ``jac=None`` and the ``eps`` option: a 2-point forward difference with
-    the absolute step ``eps``, adjusted one-sided at the bounds by
-    scipy's own rule (flip the step when it fits; otherwise take the full
-    distance to the roomier side), and the division ``((x0+h)-x0)`` on
-    the same footing. Byte-identical to scipy's estimate wherever the
-    batched objective's rows are byte-identical to the scalar one --
-    which is the batched simulation's contract (issue #97).
-
-    The perturbed schedules, 97 where every one of 96 steps is free, are
-    evaluated by ONE call to ``batch_objective``: the simulation, which is
-    nearly the whole cost, runs vectorized across the batch instead of once
-    per schedule.
-
-    A FIXED variable (``lb == ub``) is the one place this deliberately
-    departs from scipy (D9-01): there the one-sided rule leaves a zero step
-    and scipy's own divided difference is 0/0 = NaN. That NaN is not a
-    derivative, it is an artefact of dividing by a step the bounds forbade,
-    and the true derivative of a variable that cannot move is 0.0 -- which
-    is what this returns. It matters because scipy survives its own NaN
-    only by accident (its first Fortran evaluation lands one ULP off the
-    pin, x=4.44e-16 against a (0, 0) bound, turning 0/0 into -0.0), while a
-    NaN arriving in a SUPPLIED jac kills L-BFGS-B in the first line search
-    at status 2, nit 0. Free variables are untouched: their entries are
-    still bit-for-bit scipy's, asserted per variable by
-    ``tests/features.py::_grad_parity``.
-
-    ``f0=None`` puts ``x0`` itself at the head of the batch as row 0 and
-    differences against that row, so a caller that needs ``f(x0)`` as well
-    reads it from the same batch instead of the scalar objective
-    (``_fused_value_and_gradient``, R9 D9-s1-02).
-
-    The batch holds one row per FREE variable. A fixed variable's step is
-    zero, so its row would be ``x0`` again: a whole simulated horizon whose
-    value the division then never reads. A committed mask, a full DHW block
-    and a manual plan fix most of the horizon, so those rows were most of
-    such a gradient's cost. The free rows are the same rows as before, and
-    each row's value does not depend on which other rows share its batch
-    (the batched simulation's contract, #97), so no entry moves.
-    """
-    h, free = _fd_steps(x0, eps, bounds)
-    lead = 1 if f0 is None else 0
-    if lead == 0 and not free.any():
-        return np.zeros(x0.size, dtype=float)
-    f = batch_objective(_fd_rows(x0, h, lead, free), *args)
-    if f0 is None:
-        f0 = float(f[0])
-    return _fd_divide(f[lead:], f0, x0, h, free)
-
-
-def _fd_steps(
-    x0: np.ndarray, eps: float, bounds: list[tuple[float, float]],
-) -> tuple[np.ndarray, np.ndarray]:
-    """scipy's 2-point steps for ``x0`` under ``bounds``, and which are free."""
-    n = x0.size
-    lb = np.array([b[0] for b in bounds], dtype=float)
-    ub = np.array([b[1] for b in bounds], dtype=float)
-    free = lb < ub
-    h = np.full(n, eps, dtype=float)
-    # scipy's zero-step fallback, replicated (issue #97): when x0 + eps
-    # lands on the same float -- a zero-range bound, which the with-DHW
-    # solve produces for space heating inside a full DHW block -- scipy
-    # falls back to a relative step of sqrt(machine eps). Without this
-    # the difference is 0/0 NaN and the iterate path diverges.
-    sign_x0 = (x0 >= 0).astype(float) * 2 - 1
-    dx_probe = (x0 + h) - x0
-    h = np.where(
-        dx_probe == 0,
-        np.finfo(np.float64).eps ** 0.5 * sign_x0 * np.maximum(1.0, np.abs(x0)),
-        h,
-    )
-    lower_dist = x0 - lb
-    upper_dist = ub - x0
-    x = x0 + h
-    violated = (x < lb) | (x > ub)
-    fitting = np.abs(h) <= np.maximum(lower_dist, upper_dist)
-    h[violated & fitting] *= -1
-    forward = (upper_dist >= lower_dist) & ~fitting
-    h[forward] = upper_dist[forward]
-    backward = (upper_dist < lower_dist) & ~fitting
-    h[backward] = -lower_dist[backward]
-    return h, free
-
-
-def _fd_rows(
-    x0: np.ndarray, h: np.ndarray, lead: int, free: np.ndarray,
-) -> np.ndarray:
-    """``lead`` copies of ``x0``, then one row per free variable, stepped by ``h``."""
-    stepped = np.flatnonzero(free)
-    rows = np.tile(x0, (lead + stepped.size, 1))
-    rows[lead + np.arange(stepped.size), stepped] = (x0 + h)[stepped]
-    return rows
-
-
-def _fd_divide(
-    f: np.ndarray, f0: float, x0: np.ndarray, h: np.ndarray, free: np.ndarray,
-) -> np.ndarray:
-    """The free rows' divided differences against ``f0``; 0.0 at a fixed variable."""
-    dx = (x0 + h) - x0
-    # ``f`` holds the free variables' rows only (``_fd_rows``), so a fixed
-    # entry keeps the 0.0 it starts as and its 0/0 is never computed. A free
-    # entry is elementwise the IEEE division it always was, bit for bit.
-    grad = np.zeros(x0.size, dtype=float)
-    grad[free] = (f - f0) / dx[free]
-    return grad
-
-
 def _fused_value_and_gradient(
     batch_objective: Callable[..., Any],
     bounds: list[tuple[float, float]],
@@ -1859,6 +1743,31 @@ class _Descents:
             if seen is not None and seen[0] == self.objective(res.x, *args):
                 return res
             self.batch, self.memo = self.law, {}
+
+
+def _with_continuation(
+    opt: HeatPumpOptimizer, first: int, scored: tuple[Any, Any, Any], bounds: list[tuple[float, float]],
+    cands: list[np.ndarray], maxiter: int,
+) -> list[np.ndarray]:
+    """Continuation for a two-zone solve's first start (R9-F2.1).
+
+    Each zone pays the full linear floor price, and a descent that
+    crosses the floor from the smooth guess can bend away from a
+    basin the half price reaches: the backtest's 750 L storage house
+    shipped a plan its own objective scores 0.83 worse. So the guess
+    is refined at the half price (one L-BFGS-B run in the multi-start's
+    budget) and joins the starts BESIDE the plain guess, never in its
+    place: from a low tank the half-price basin is the worse (#3881),
+    and the minimum that ships keeps the better only if both solve.
+    """
+    if not opt.model.params.two_zone_enabled:
+        return cands
+    opt._floor_l1_scale = 0.5
+    try:
+        moved = np.asarray(_Descents(*scored, bounds, (), maxiter).run(cands[first], polish=False).x, dtype=float)
+    finally:
+        opt._floor_l1_scale = 1.0
+    return cands[:first] + [moved] + cands[first:]
 
 
 def _gil_yield() -> None:
@@ -5821,33 +5730,8 @@ class HeatPumpOptimizer:
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
         free_batch = partial(descent_batch, held=False)
-
-        def move_starts(
-            cands: list[np.ndarray], maxiter: int
-        ) -> list[np.ndarray]:
-            """Continuation for a two-zone solve's first start (R9-F2.1).
-
-            Each zone pays the full linear floor price, and a descent that
-            crosses the floor from the smooth guess can bend away from a
-            basin the half price reaches: the backtest's 750 L storage house
-            shipped a plan its own objective scores 0.83 worse. So the guess
-            is refined at the half price (one L-BFGS-B run in the multi-start's
-            budget) and joins the starts BESIDE the plain guess, never in its
-            place: from a low tank the half-price basin is the worse (#3881),
-            and the minimum that ships keeps the better only if both solve.
-            """
-            first = len(h.extra_starts or ())
-            if not self.model.params.two_zone_enabled:
-                return cands
-            self._floor_l1_scale = 0.5
-            try:
-                moved = np.asarray(_Descents(
-                    descent, descent_batch, free_batch, bounds, (), maxiter,
-                ).run(cands[first], polish=False).x, dtype=float)
-            finally:
-                self._floor_l1_scale = 1.0
-            return cands[:first] + [moved] + cands[first:]
-
+        move_starts = partial(
+            _with_continuation, self, len(h.extra_starts or ()), (descent, descent_batch, free_batch), bounds)
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
