@@ -1,3 +1,4 @@
 1798041916 INIT r12-fix-4809-r1
 1798041926 HB alive
 1798042096 CKPT main merged, conflict resolved keeping both sides snapshot 739ea5297cad
+1798042247 CKPT fix + census committed snapshot be6c12621c1f
