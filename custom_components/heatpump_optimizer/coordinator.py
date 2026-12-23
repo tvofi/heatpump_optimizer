@@ -242,7 +242,7 @@ from .fabric_learning import (
     reset_joint_gains_moments,
     zone_capacity as _zone_capacity,
 )
-from . import circulation, debugger, issued_forecasts
+from . import circulation, issued_forecasts
 from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
@@ -6255,11 +6255,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ), band)
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
-        return None if debugger.collector_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
+        return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
 
     def _record_issued_forecast(self, solve_now: datetime, horizon: ForecastArrays, meta: tuple[float | None, bool, str] | None) -> None:
-        if meta is not None:
-            debugger.record_issued_forecast(self, solve_now, horizon, price_source=meta[2], step_minutes=PLAN_STEP_MINUTES, weather_stale_h=meta[0], weather_fabricated=meta[1])
+        if meta is not None and (listener := issued_forecasts.listener_for(self)) is not None:
+            listener(solve_now, horizon, price_source=meta[2], step_minutes=PLAN_STEP_MINUTES, weather_stale_h=meta[0], weather_fabricated=meta[1])
 
     async def async_run_optimization(self) -> str | None:
         """Run the MPC optimization.

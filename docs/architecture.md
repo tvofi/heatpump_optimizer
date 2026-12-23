@@ -320,6 +320,9 @@ custom_components/heatpump_optimizer/
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
+├── issued_forecasts.py   # The price and weather horizon each committed solve
+│                         #   used, one row per solve: encode, check and read
+│                         #   it for the debug bundle
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included

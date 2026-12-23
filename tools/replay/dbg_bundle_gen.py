@@ -121,7 +121,7 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
             col = debugger.DebugCollector(
                 self.hass, self.entry.entry_id, lambda coro: coro.close())
             col.started_at = dt_util.utcnow()
-            debugger._COLLECTORS[self] = col
+            debugger.attach(self, col)
             collectors.append((self, col))
         began = time.perf_counter()
         data = await real_tick(self)

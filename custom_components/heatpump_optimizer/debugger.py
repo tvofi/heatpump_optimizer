@@ -822,6 +822,19 @@ class DebugCollector:
             return
         self.issued_forecasts.append(row)
 
+    def record_solve(
+        self, solve_now: datetime, horizon: Any, *, price_source: str, step_minutes: int,
+        weather_stale_h: float | None = None, weather_fabricated: bool = False,
+    ) -> None:
+        """Record the horizon one committed solve was made from."""
+        row = issued_forecasts.encode_horizon(
+            solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
+            price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
+            weather_fabricated=weather_fabricated,
+        )
+        if row is not None:
+            self.record_forecast(row)
+
     def mark(self, event: str, now: datetime) -> None:
         """A lifecycle row while a collection runs: a load, a close or a start."""
         if self.started_at is None or self.final:
@@ -1039,24 +1052,10 @@ def collector_for(coordinator: Any) -> DebugCollector | None:
     return _COLLECTORS.get(coordinator)
 
 
-def record_issued_forecast(
-    coordinator: Any,
-    solve_now: datetime,
-    horizon: Any,
-    *,
-    price_source: str,
-    step_minutes: int,
-    weather_stale_h: float | None = None,
-    weather_fabricated: bool = False,
-) -> None:
-    """Record one committed solve's issued forecast horizon when collection runs."""
-    collector = collector_for(coordinator)
-    if collector is not None and (row := issued_forecasts.encode_horizon(
-        solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
-        price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
-        weather_fabricated=weather_fabricated,
-    )) is not None:
-        collector.record_forecast(row)
+def attach(coordinator: Any, collector: DebugCollector) -> None:
+    """Make ``collector`` the coordinator's own, and its listener for issued forecasts."""
+    _COLLECTORS[coordinator] = collector
+    issued_forecasts.listen(coordinator, collector.record_solve)
 
 
 async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any) -> None:
@@ -1073,7 +1072,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any
     )
     await collector.async_load()
     collector.begin(entry, coordinator.integration_version)
-    _COLLECTORS[coordinator] = collector
+    attach(coordinator, collector)
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
 
     @callback
@@ -1088,6 +1087,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any
 async def async_unload_debugger(coordinator: Any) -> None:
     """Flush the rows written since the last hourly save; record nothing more."""
     collector = _COLLECTORS.pop(coordinator, None)
+    issued_forecasts.listen(coordinator, None)
     if collector is not None:
         await collector.async_close()
 

@@ -2022,16 +2022,19 @@ of every sensor and switch the entry is set up to read. Each reading is stored
 under the entry's own setting name, such as `indoor_temp_entity`, never under
 an entity's name or id. A number is kept to two decimals, and the only text
 kept is an on/off or selector state; anything else is left blank, and so is
-any value the download's own redaction removes. The diagnostics file is kept
-within 8 MiB by dropping, in this order, all but the first and the newest
-daily snapshot, then hours of the recorded-history part, then the oldest days
-of minute readings, then the recorded-history part itself; the file lists what
-it dropped. A week still over 8 MiB is carried as its summary and the name of
+any value the download's own redaction removes. Each plan also leaves one row
+with the prices, grid fee and weather forecast it was made from. The diagnostics
+file is kept within 8 MiB by dropping, in this order, all but the first and the
+newest daily snapshot, then hours of the recorded-history part, then the oldest
+days of minute readings, then the oldest of those forecast rows, then the
+recorded-history part itself; the file lists what it dropped. A week still over 8 MiB is carried as its summary and the name of
 the store file under `.storage/` that holds the rows. The minute readings make
 the stored collection larger, and the whole collection is rewritten once an
 hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
-on its seventh day, against under 2 MB without the minute readings, so leave
-the option off when no bug report needs it.
+on its seventh day, against under 2 MB without the minute readings. The forecast
+rows come on top: about 1 kB for each plan, which at 48 plans a day is roughly
+8 MB more written on the seventh day. So leave the option off when no bug report
+needs it.
 
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 

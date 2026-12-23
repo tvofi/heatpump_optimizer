@@ -3,15 +3,18 @@
 Pure stdlib module with no Home Assistant, coordinator, ``const`` or numpy
 imports so ``debugger.py``, ``tools/replay/debug_ingest.py``,
 ``tools/replay/dbg_bundle_gen.py`` and ``tools/audit/regret_oracle.py`` share
-one encoder, one validator and one timestamp rule.
+one encoder, one validator and one timestamp rule. The coordinator hands each
+committed solve's horizon to whatever ``listen`` registered for it, so it names
+no observer.
 """
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from numbers import Real
 from typing import Any
+from weakref import WeakKeyDictionary
 
 SECTION_KEY = "issued_forecasts"
 SECTION_VERSION = 1
@@ -43,6 +46,20 @@ _COL_DECIMALS: dict[str, int] = {
 _REQUIRED_TOP = frozenset({"t", "n", "step_minutes", "price_source", "cols"})
 _ALLOWED_TOP = _REQUIRED_TOP | frozenset({"weather_stale_h", "weather_fabricated"})
 _PRICE_KNOWN_TOKENS = frozenset({"0", "1"})
+#: Keyed weakly by coordinator; a listener holds no reference back to its key.
+_LISTENERS: WeakKeyDictionary[Any, Callable[..., None]] = WeakKeyDictionary()
+
+
+def listen(coordinator: Any, listener: Callable[..., None] | None) -> None:
+    """Hand ``listener`` each horizon ``coordinator`` commits a solve on; ``None`` stops it."""
+    if listener is None:
+        _LISTENERS.pop(coordinator, None)
+    else:
+        _LISTENERS[coordinator] = listener
+
+
+def listener_for(coordinator: Any) -> Callable[..., None] | None:
+    return _LISTENERS.get(coordinator)
 
 
 def _is_real_int(value: Any) -> bool:

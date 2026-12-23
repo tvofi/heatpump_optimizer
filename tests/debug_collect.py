@@ -3184,14 +3184,21 @@ async def _ifc_ring_check():
         n2 = len(c2.issued_forecasts)
         bundle = await c2.async_bundle(_coord(integration_version="0.0.0"))
         c2.restart()
-        # null control: un-registered coordinator gets no record
-        unreg = _coord()
-        debugger.record_issued_forecast(
-            unreg, T0, _IfcFA.empty(), price_source="tibber", step_minutes=15,
-        )
-        return len(c1.issued_forecasts), n2, bundle, len(c2.issued_forecasts)
+        # an attached coordinator is listened to until its entry unloads
+        heard = _coord()
+        before = _ifc.listener_for(heard)
+        debugger.attach(heard, c2)
+        during = (_ifc.listener_for(heard), debugger.collector_for(heard))
+        await debugger.async_unload_debugger(heard)
+        wired = (before is None and during == (c2.record_solve, c2)
+                 and _ifc.listener_for(heard) is None and debugger.collector_for(heard) is None)
+        return len(c1.issued_forecasts), n2, bundle, len(c2.issued_forecasts), wired
 
-_ifc_n1, _ifc_n2, _ifc_b, _ifc_after_restart = asyncio.run(_ifc_ring_check())
+_ifc_n1, _ifc_n2, _ifc_b, _ifc_after_restart, _ifc_wired = asyncio.run(_ifc_ring_check())
+R.check(
+    "attach makes the collector the coordinator's issued-forecast listener, and unload removes both",
+    _ifc_wired,
+)
 R.check(
     "DebugCollector guards record_forecast when closed/final, persists/repairs issued_forecasts across reload, exposes them in hpo-debug/3 bundle, and clears on restart",
     _ifc_n1 == 2 and _ifc_n2 == 2 and _ifc_after_restart == 0
@@ -3206,25 +3213,20 @@ R.check(
 
 # Synthetic 7-arg ForecastArrays (empty humidity/raw_precip/raw_solar/grid_fee/snowfall)
 async def _ifc_7arg():
-    c = _coord()
     col = debugger.DebugCollector(FakeHass(), "s7", lambda coro: coro.close())
     col.started_at = T0
-    debugger._COLLECTORS[c] = col
-    try:
-        hz = _IfcFA(
-            _ifc_np.array([1.0, 2.0]), _ifc_np.array([0.0, 1.0]), _ifc_np.array([2.0, 3.0]),
-            _ifc_np.array([5.0, 5.0]), _ifc_np.array([200.0, 200.0]),
-            _ifc_np.array([1, 0], dtype=bool), _ifc_np.array([0.0, 0.0]),
-        )
-        debugger.record_issued_forecast(c, T0, hz, price_source="tibber", step_minutes=15,
-                                        weather_stale_h=None, weather_fabricated=False)
-        return list(col.issued_forecasts)
-    finally:
-        debugger._COLLECTORS.pop(c, None)
+    hz = _IfcFA(
+        _ifc_np.array([1.0, 2.0]), _ifc_np.array([0.0, 1.0]), _ifc_np.array([2.0, 3.0]),
+        _ifc_np.array([5.0, 5.0]), _ifc_np.array([200.0, 200.0]),
+        _ifc_np.array([1, 0], dtype=bool), _ifc_np.array([0.0, 0.0]),
+    )
+    col.record_solve(T0, hz, price_source="tibber", step_minutes=15,
+                     weather_stale_h=None, weather_fabricated=False)
+    return list(col.issued_forecasts)
 
 _ifc_s7 = asyncio.run(_ifc_7arg())
 R.check(
-    "record_issued_forecast on a 7-arg ForecastArrays encodes missing raw weather/humidity as ~ and never substitutes post-transform arrays",
+    "record_solve on a 7-arg ForecastArrays encodes missing raw weather/humidity as ~ and never substitutes post-transform arrays",
     len(_ifc_s7) == 1
     and _ifc_s7[0]["cols"]["precipitation"] == "~,"
     and _ifc_s7[0]["cols"]["solar_radiation"] == "~,"
@@ -3296,12 +3298,8 @@ def _ifc_fee_check(mode, fixed=0.0):
     fa = c._forecast_arrays(T0)
     col = debugger.DebugCollector(FakeHass(), "fee", lambda coro: coro.close())
     col.started_at = T0
-    debugger._COLLECTORS[c] = col
-    try:
-        debugger.record_issued_forecast(c, T0, fa, price_source="tibber", step_minutes=15)
-        return fa, col.issued_forecasts[0]
-    finally:
-        debugger._COLLECTORS.pop(c, None)
+    col.record_solve(T0, fa, price_source="tibber", step_minutes=15)
+    return fa, col.issued_forecasts[0]
 
 _ifc_fa_none, _ifc_r_none = _ifc_fee_check("none")
 _ifc_fa_rules, _ifc_r_rules = _ifc_fee_check("rules")
@@ -3381,14 +3379,14 @@ def _ifc_cycle(*, register=True, prices=True, weather=True, extra=None, meteo=No
         col = debugger.DebugCollector(FakeHass(), "cyc", lambda coro: coro.close())
         col.started_at = T0
         if register:
-            debugger._COLLECTORS[c] = col
+            debugger.attach(c, col)
         seen: list = []
         real_arrays = c._forecast_arrays
         c._forecast_arrays = lambda now=None: seen.append(real_arrays(now)) or seen[-1]
         status = asyncio.run(c.async_run_optimization())
         return status, list(col.issued_forecasts), c._forecast_meta(), seen[0], c._solve_failures
     finally:
-        debugger._COLLECTORS.pop(c, None)
+        asyncio.run(debugger.async_unload_debugger(c))
         _ifc_cm._await_optimize = real_solve
         dt_util.freeze(None)
 
@@ -3594,12 +3592,9 @@ R.check(
 )
 _ifc_meta_col = debugger.DebugCollector(FakeHass(), "dflt", lambda coro: coro.close())
 _ifc_meta_col.started_at = T0
-_ifc_meta_key = _coord()
-debugger._COLLECTORS[_ifc_meta_key] = _ifc_meta_col
-debugger.record_issued_forecast(_ifc_meta_key, T0, _ifc_hzn(), price_source="tibber", step_minutes=15)
-debugger._COLLECTORS.pop(_ifc_meta_key, None)
+_ifc_meta_col.record_solve(T0, _ifc_hzn(), price_source="tibber", step_minutes=15)
 R.check(
-    "record_issued_forecast called without a fabricated flag records none",
+    "record_solve called without a fabricated flag records none",
     len(_ifc_meta_col.issued_forecasts) == 1
     and "weather_fabricated" not in _ifc_meta_col.issued_forecasts[0],
     str(_ifc_meta_col.issued_forecasts),
