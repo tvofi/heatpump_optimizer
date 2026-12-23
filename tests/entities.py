@@ -4521,6 +4521,51 @@ def _p2_registry(sources):
                  (ast.Delete,), r"evidence\[:-",
                  lambda n: True),
              owners=["drift.py::EvidenceNotes.note"], dispositions={}),
+        # R12-SEAM-kernel-time (#4712, #4497): persisted/external ISO instant
+        # decoding belongs to drift.stored_instant (which strips whitespace,
+        # applies naive_zone, and rejects UTC-overflowing instants).
+        dict(fact="stored_instant_decode", finding="D7-k3-18",
+             match=_p2_match_node(
+                 (ast.Call,), r"^datetime\.fromisoformat\(",
+                 lambda n: getattr(n.func, "attr", None) == "fromisoformat"
+                 and getattr(n.func.value, "id", None) == "datetime"),
+             owners=["drift.py::stored_instant"], dispositions={
+                 "price_model.py::_noon":
+                     "synthesises '{day}T12:00:00' from an ISO day string; cannot overflow UTC",
+                 "price_model.py::_entries_by_day":
+                     "catches (TypeError, ValueError, OverflowError) and reads only when.date().isoformat()",
+                 "price_model.py::_raw_start":
+                     "validates ISO syntax and returns the original text unchanged",
+                 "replay_doc.py::_pv_time":
+                     "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
+                 "store.py::_bound_instants":
+                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
+             }),
+        # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
+        # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
+        # subtract as wall clock across DST transitions.
+        dict(fact="elapsed_seconds_owner", finding="D7-k3-16",
+             match=_p2_match_node(
+                 (ast.Call,), r"\.total_seconds\(\)$",
+                 lambda n: getattr(n.func, "attr", None) == "total_seconds"
+                 and isinstance(n.func.value, ast.BinOp)
+                 and isinstance(n.func.value.op, ast.Sub)),
+             owners=["drift.py::utc_elapsed_seconds"], dispositions={
+                 "coordinator.py::_utc_age_seconds":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "coordinator.py::HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "defrost.py::DefrostWindow._elapsed":
+                     "converts both operands with dt_util.as_utc before subtracting",
+                 "dhw_schedule.py::_offset_change":
+                     "binary search over UTC transition timestamps",
+                 "ledger.py::_real_hours":
+                     "converts both operands to timezone.utc when aware before subtracting",
+                 "open_meteo.py::IrradianceSeries.mean_over":
+                     "operates on UTC irradiance series timestamps",
+                 "open_meteo.py::_parse_block":
+                     "operates on UTC irradiance series timestamps from drift.utc_instant",
+             }),
     ]
 
 
