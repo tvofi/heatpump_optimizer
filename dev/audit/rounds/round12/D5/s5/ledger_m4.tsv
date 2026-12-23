@@ -1,0 +1,477 @@
+unit	line	kind	command	result	verdict	truth
+tools/audit/classes/n_dropped_refresh.py#a045eae50c	2	claim	drive the stub debouncer, scan() on latched/unlatched/listener fixtures, run --null/--perturb/--controls	stub debouncer runs=1; open per arm (0, 0, 1, 1, 0, 1); null/perturb/tree/default (0, 1, 0, True)	true	
+tools/audit/classes/n_dropped_refresh.py#6e8e9a5527	61	claim	scan() on one planted load and a null fixture	planted [('cc/pkg/coordinator.py', 2, 'f', False)]; null []	true	
+tools/audit/classes/n_finally_return.py#1c1ed75bfa	1	claim	run --reintroduce; ast of main() for the hooked symbol; read the printed RESULT keys	main() references _async_check_a4=False; 'RESULT runtime_swallowed=' printed=False; printed keys ['runtime_swallowed_control=0', 'runtime_swallowed_reintroduced=1']; baseline/total/reintroduced (1, 2, 1)	false	main() never calls tests/nightly_ha.py:_async_check_a4; it runs a synthetic coroutine built from text. The runtime keys are runtime_swallowed_control and runtime_swallowed_reintroduced, not runtime_swallowed.
+tools/audit/classes/n_finally_return.py#1d46f2a049	33	claim	scan_source() on an escaping and a contained jump	escaping return ['x:5:return']; contained jumps []	true	
+tools/audit/classes/n_finally_return.py#1941ba27f4	72	claim	files() on a temp tree before and after git init	no git ['a.py', 'sub/b.py']; git ['a.py']	true	
+tools/audit/classes/n_finally_return.py#9b81378604	45	claim	scan_source() on a break in an inner loop's orelse versus its body	break in loop orelse ['x:9:break']; in loop body []	true	
+tools/audit/classes/n_finally_return.py#794ad40ae4	66	claim	count finally blocks in CLEAN and scan it	CLEAN holds 1 finally block(s); seams []	false	CLEAN holds one finally, which both releases the lock and breaks inside its own loop; there are not two.
+tools/audit/classes/n_finally_return.py#f541c6634e	111	claim	scan_source() on the pre-fix tests/nightly_ha.py from history	pre-fix file seams ['x:1274:return']	true	
+tools/audit/classes/n_finally_return.py#3144e6c470	119	claim	run in the export, read the refind line	refind printed n/a=True; .git present=False	true	
+tools/audit/classes/n_finally_return.py#0d4c17f4c5	122	claim	run --reintroduce and compare coordinator.py bytes	reintroduced=1; coordinator.py unchanged	true	
+tools/audit/classes/n_finally_return.py#c72c459370	134	claim	ast of main(): which function the runtime arm drives	main() mentions _async_check_a4=False; runtime drives only 'async def shaped'	false	Neither arm drives the R9 seam; both run the synthetic coroutine shaped(), built from text.
+tools/audit/classes/n_finally_return.py#cd5e36375f	138	claim	scan_source() on the enumerator itself	seams in this file []; the jump is assembled from two literals	true	
+tools/audit/classes/n_leaf_imports_solver.py#37a01e9557	1	claim	run the harness on a planted tree and on archives of the named commits; count importers of store	{'direct_and_coordinator_seams_via': (0, 1), 'perturb_leaf_seams': 1, 'modules': 129, 'modules_at_92d38ecb': 95, 'pre_2371_seams': ['early_cutoff', 'legionella', 'pump_arbiter', 'quiet_windows', 'repairs', 'setpoint_check', 'silent_mode'], 'store_importers_at_99eb4ec1c3': 15}	false	At 92d38ecb the package has 95 modules, not 105. At 234087a510^1 the 7 leaf seams do not include store (it loads neither optimizer nor scipy there). store.py is imported by 15 modules at 99eb4ec1c3, not 22. A module that imports the optimizer directly and also the coordinator is counted via_coordinator, not as a seam.
+tools/audit/classes/n_leaf_imports_solver.py#93281f1fbe	77	claim	_package_imports() on relative and absolute imports	['a', 'b', 'c', 'd']	true	
+tools/audit/classes/n_leaf_imports_solver.py#3e3ac1aef7	89	claim	plant_target() on a tree with imported, scipy, optimizer and coordinator modules	skips imported/solver-naming -> f; unimported first -> a	true	
+tools/audit/classes/n_leaf_imports_solver.py#61c8301959	39	claim	run --null	modules/solver_side/seams/errors (3, 1, 0, 0) (third module is an empty __init__)	true	
+tools/audit/classes/n_leaf_imports_solver.py#d84e28f62e	146	claim	run --controls with a recording ratchet; read the class config	ratchet.main got [['--controls', 'N-leaf-imports-solver']]; config holds null and perturb	true	
+tools/audit/classes/n_mode_coupled_write.py#5e17bc574c	2	claim	scan() on five planted calls; run --null/--perturb/--controls	arms [[('DHW_GATE_C', True)], [('DHW_GATE_C', False)], [('5.0', False)], [('OTHER_C', False)], []]; null/perturb/default (0, 1, True)	true	
+tools/audit/classes/n_mode_coupled_write.py#6ac5f24c30	34	claim	_fixed() on literals, names and calls	['5.0', '7', 'DHW_GATE_C', None, None, None]	true	
+tools/audit/classes/n_mode_coupled_write.py#b3ed5b332b	43	claim	scan() on one fixed and one computed call	planted [('p.py', 2, 'slot', '5.0', False)]; computed value []	true	
+tools/audit/classes/n_silent_zero.py#bc2ba8debd	1	claim	scan() on planted C1 n_ key and an emptiness-checked D2; run --null/--plant/--json	n_samples:0 -> []; t_ms:0 -> ['C1']; emptiness-checked .get -> ['D2']; null 0; plants {'A': 1, 'B': 1, 'C1': 1, 'C2': 1, 'D1': 1, 'D2': 1}	false	C1 does not match an n_ key: MEAS anchors '^n_' with '$', so only a key that is exactly 'n_' counts. D2 flags every `.get(k) or {}|[]` under tools/, including one whose emptiness is checked on the next line.
+tools/audit/classes/n_silent_zero.py#06d4cc6daf	62	claim	nonnull_returners() on async/sync, None and module-level functions	{'a'}	true	
+tools/audit/classes/n_silent_zero.py#54a68852d2	99	claim	scan() with and without the None guard	planted ['A']; null []	true	
+tools/audit/classes/n_silent_zero.py#6aabc8fdd9	105	claim	scan() on an action handler and a plain method	planted ['B']; null []	true	
+tools/audit/classes/n_silent_zero.py#d81e630291	122	claim	scan() with and without an else	planted ['C2']; null []	true	
+tools/audit/classes/n_silent_zero.py#4db57de2cf	131	claim	scan() on a silent early return and a raise	planted ['D3']; null []	true	
+tools/audit/classes/n_silent_zero.py#21decfa6e9	137	claim	scan() on a zero beside not_run and beside ok	planted ['C1']; null []	true	
+tools/audit/classes/n_silent_zero.py#1f053763b5	145	claim	scan() D1 and D2 plants under tools/ and under the package	D1 tools, D2 tools, D2 package, null: (['D1'], ['D2'], [], [])	true	
+tools/audit/classes/n_silent_zero.py#dfdca752d0	158	claim	scan() on a coordinator builder with and without enable_store_loads	builder ['D3']; with enable_store_loads []; in package []	true	
+tools/audit/classes/n_silent_zero.py#6941edc5c5	227	claim	main() --plant B, record the roots loaded	--plant B loads [['custom_components/fixture']]	true	
+tools/audit/classes/n_silent_zero.py#d84e28f62e	247	claim	run --controls with a recording ratchet; read the class config	ratchet.main got [['--controls', 'N-silent-zero']]; config holds null and perturb	true	
+tools/audit/classes/n_solve_recompute.py#56b0ab4ca6	1	claim	seams() on a non-coordinator async_refresh; read the tree run	solar-client refresh counted: fixture 1, tree 1; receiver is _open_meteo: True	false	Calls are matched by name only: coordinator.py:6994 self._open_meteo.async_refresh (the solar data client, no solve) is listed as a seam.
+tools/audit/classes/n_solve_recompute.py#c654c3da9a	25	claim	repo_root() from a nested file and from a bare directory	found root=True; no marker raises=True	true	
+tools/audit/classes/n_solve_recompute.py#bb9ac80135	85	claim	seams() on fixture(False) and fixture(True)	clean 0, planted 1	true	
+tools/audit/classes/n_solve_recompute.py#cdd53c4670	21	claim	seams() inside and outside _async_update_data	in the cycle 0; elsewhere 1	true	
+tools/audit/classes/n_solve_recompute.py#385a748909	50	claim	seams() on an executor call; ast of the branch the comment sits on	executor call name='async_add_executor_job', hits ['optimize_in_process']; `if name is None` body is only pass=True	false	The branch is a no-op and is not the argument case: an executor call has a name. Arguments are matched by the loop over node.args below, for every call.
+tools/audit/classes/n_solve_recompute.py#42e3746f9f	80	claim	diff CLEAN and the planted text; seams() on it	lines added 1; [('async_diagnose_interval', 'async_request_refresh')]	true	
+tools/audit/classes/n_stale_step_actuation.py#91a6333c34	1	claim	drive pump_arbiter._step_writes over two step boundaries with a recording recut; scan a step-keyed fixture	step tick re-cut the action 2 times over 2 step boundaries, wired to coordinator._cut_action=True; step_keyed=1	false	The action is not cut once per solve: the arbiter's one-minute step tick calls coordinator._cut_action again at each new plan step where step_gate holds (pump_arbiter.py:2136-2193, coordinator.py:7631-7636), so a later write reading _current_action carries the covering step's value, not the last solve's cut
+tools/audit/classes/n_stale_step_actuation.py#c654c3da9a	31	claim	repo_root on a package file and on an empty directory	from const.py -> root=True; from an empty dir raises=True	true	
+tools/audit/classes/n_stale_step_actuation.py#a5573e4fe8	121	claim	run --null and --perturb	--null seams=0, --perturb seams=1	true	
+tools/audit/classes/n_stale_step_actuation.py#803400a33a	24	claim	scan one fixture per WRITE_PRIMS name and a non-write control	11/11 primitives make a seam; append -> []	true	
+tools/audit/classes/n_stale_step_actuation.py#318b937924	52	claim	scan two same-named methods	two defs named f give 2 records	true	
+tools/audit/classes/n_stale_step_actuation.py#639ca3391d	77	claim	scan a three-deep write chain through one of two definitions, plus a non-writer	transitive chain seams=['a']	true	
+tools/audit/classes/n_stale_step_actuation.py#a7fadf746f	86	claim	scan a cut getter and its writing caller	getter's caller seams=['cmd']	true	
+tools/audit/classes/n_stale_step_actuation.py#61c2c2c022	91	claim	scan a two-deep getter; check the named pair in coordinator	two-deep getter seams=['cmd']; named pair exists=True	true	
+tools/audit/classes/n_stale_step_actuation.py#3ee5e1b0de	116	claim	scan CLEAN with and without PLANT	clean=0, planted=1, lines changed=1	true	
+tools/audit/classes/n_staleness.py#42f90f55ef	2	claim	age_limit_for on a change-only source; judge the real seams and count unknown keys	never re-reported power source limit=None; seams=43, without a QUIET entry=12, e.g. ['CONF_BUFFER_ROOM_TEMP_ENTITY', 'pv_forecast_entities', 'CONF_HEAT_PUMP_DUTY_ENTITY']	false	QUIET has not been extended with every key the package has gained: many seams have no entry and are flagged 'unknown' whatever their limit (including unbounded ones)
+tools/audit/classes/n_staleness.py#568e1d8a2c	51	claim	table_seams on a two-key planted table	[('const.py', 'CONF_A', 1.0), ('const.py', 'b', 2.0)]	true	
+tools/audit/classes/n_staleness.py#e96573325c	46	claim	find the constant's reader in open_meteo and whether it reads an entity	used in ['current_irradiance']; HTTP client=True; entity read=False	true	
+tools/audit/classes/n_staleness.py#cde1c51373	64	claim	constant_seams on a planted module; table key inclusion	constant seams=['X_MAX_AGE_MINUTES']; polling keys all in on-change table=True	true	
+tools/audit/classes/n_staleness.py#1d0eb774cd	68	claim	constant_seams and judge on a non-literal limit	[('m.py', 'X_MAX_AGE_MINUTES', None, 'unknown', True)]	true	
+tools/audit/classes/n_staleness.py#2a92169f83	95	claim	judge the CLEAN table	[(360.0, 360.0), (180.0, 60.0), (inf, inf)]	true	
+tools/audit/classes/n_staleness.py#d3860b850a	109	claim	run --perturb; compare its planted limit with the polling-table power limit	polling power limit=30.0; --perturb flagged=1	true	
+tools/audit/classes/n_step_grid.py#53f763b596	1	claim	run the tree and each of the three --perturb flags	base write seams=3; (exit, write seams): {'--perturb': (0, 4), '--perturb-write': (1, None), '--perturb-freq': (1, None)}	false	--perturb-write and --perturb-freq both die with AssertionError (exit 1, no counts): the source text they replace is no longer in inputs.py or coordinator.py (n_step_grid.py:233-242); only --perturb moves the count
+tools/audit/classes/n_step_grid.py#da175870e6	106	claim	probe_card in Chromium on an off-grid range and number input	{'input.wi-temp': ['range sanitises stored 21.3 to 21.5'], 'input.sp-setpoint': ['value 21.3 stepMismatch on 0+k*0.5']}	true	
+tools/audit/classes/n_step_grid.py#bcdfc5eafb	49	no-claim	section banner	-	-	
+tools/audit/classes/n_step_grid.py#b9531216ab	73	claim	compare card_inputs of the card with CARD_BINDINGS; feed values to the validators	card input classes=['sp-setpoint', 'wi-dhw-min', 'wi-quiet-frac', 'wi-temp', 'wi-wood-liters']; bound=['sp-setpoint', 'wi-dhw-min', 'wi-quiet-frac', 'wi-temp', 'wi-wood-liters']; stored values accepted	true	
+tools/audit/classes/n_step_grid.py#24ed60055a	84	claim	sensor._dhw_min_ceiling(55.3)	_dhw_min_ceiling(55.3)=50.3, override=50.3	true	
+tools/audit/classes/n_step_grid.py#94c13cdc4e	116	claim	probe_card under --null in Chromium	--null probe seams='0'	true	
+tools/audit/classes/n_step_grid.py#0bba9ada64	147	claim	probe_card reports the page's value apart from the stored one	['range sanitises stored 21.3 to 21.5']	true	
+tools/audit/classes/n_step_grid.py#1f2933f160	162	no-claim	section banner	-	-	
+tools/audit/classes/n_step_grid.py#348ca8fd39	229	claim	run --perturb and find the planted function among the seams	write seams 3 -> 4	true	
+tools/audit/classes/n_step_grid.py#d84e28f62e	267	claim	run --controls	CONTROL N-step-grid null --null --no-card: seams_total=0 (want 0) | CONTROL N-step-grid perturb --perturb --no-card: seams_total=4 (want 4) | RESULT controls_classes=1 failed=0	true	
+tools/audit/classes/n_swallowed_failure.py#edff5776f2	2	claim	run tree, --null, --perturb; plant a WARNING helper in the same and another file	perturb deltas=[1, 1, 1, 1, 1]; null=0; seams when a WARNING helper is in the same file=0, in another package file=1	false	Only helpers defined in the handler's own file count (n_swallowed_failure.py:201-203 looks in funcs[f]); a handler calling a WARNING-logging helper from another package module is still listed as a seam
+tools/audit/classes/n_swallowed_failure.py#3757ad0537	90	claim	call planted_root and compare the copy	copy equals coordinator.py + PLANT=True	true	
+tools/audit/classes/n_swallowed_failure.py#a9b060a19e	135	claim	_rank_keys on two line-shifted handler sets	{'f.py:10': ('f.py', 'g', 0), 'f.py:30': ('f.py', 'g', 1), 'f.py:50': ('f.py', 'h', 0)}; unchanged after a 7-line shift=True	true	
+tools/audit/classes/n_swallowed_failure.py#300b1c9dd4	84	claim	parse PLANT and read its handler	broad=True, record level=10, raises=False	true	
+tools/audit/classes/n_swallowed_failure.py#82165ac89f	201	claim	plant a WARNING helper in the same and in another package file	seams with the WARNING helper in the same file=0, another package file=1	false	The lookup covers one level of functions in the handler's own file only, not package helpers (n_swallowed_failure.py:202 funcs[f].get(name))
+tools/audit/classes/n_uncleared_issue.py#350a8fb7ad	2	claim	enumerate the package for notices.report ids; plant a non-persistent gated clear; read the named example	ids absent from the listing=['grid_fee_sign', 'grid_fee_magnitude', 'comfort_band_contradiction', 'lower_floor_modelled', 'valve_target_above_comfort']; non-persistent gated-only clear seams=0; _clear_worker_fallback restart_gated=[False]	false	Ids raised through SetpointNotices.report are folded into one '$issue_id' entry, not listed; restart_gated is reported only for persistent issues (n_uncleared_issue.py:172), so it is no seam condition of its own; and _clear_worker_fallback, the given example, is not restart_gated at this tree
+tools/audit/classes/n_uncleared_issue.py#1711d5ab4f	58	claim	_fresh_attrs on a planted class	['a', 'b', 'c', 'd', 'e', 'f', 'h']	true	
+tools/audit/classes/n_uncleared_issue.py#fddd0fdc13	86	claim	_restart_gated on the two described shapes and a control	global return=True, fresh attribute=True, other attribute=False	true	
+tools/audit/classes/n_uncleared_issue.py#6acc603b64	189	claim	scratch_pkg(False) and scratch_pkg(True)	null fixture and planted copy as described=True	true	
+tools/audit/classes/n_uncleared_issue.py#4ea73757d2	97	claim	plant an early return on a local bound from a module global	['persistent']	false	Such a local does not count: it is added to `names`, but the test is `names & globs` and the local is not a module global, so the clear is not marked restart_gated (n_uncleared_issue.py:97-104)
+tools/audit/classes/n_uncleared_issue.py#c937018256	115	claim	list literal-id raises in issues.py	literal raises in issues.py=[('note_price_outage', 'price_feed_stale')]	true	
+tools/audit/classes/n_uncleared_issue.py#d934bf06dd	124	claim	enumerate a nested raise	['m.py:4:inner']	true	
+tools/audit/classes/n_uncleared_issue.py#ba63064546	132	claim	enumerate both argument shapes	ids=['three', 'two']	true	
+tools/audit/classes/n_uncleared_issue.py#9bbf771bbf	179	claim	run --null and enumerate CLEAN	raises=1, clears=1, seams=0	true	
+tools/audit/classes/n_uncleared_issue.py#c1d73cb8f3	183	claim	run --perturb and read the planted seam	SEAM planted_uncleared no_clear raises=['coordinator.py:11103:_planted_issue'] clears=[]	true	
+tools/audit/classes/p11_write_record.py#6db2ff78aa	2	claim	number_reading on an unavailable state; --null and --perturb runs	controls 0/1 hold=True; unavailable state -> NumberReading(value=None, unit='', lo=None, hi=None); missing entity -> None	false	number_reading returns None only when there is no state object; an unavailable or non-numeric state returns NumberReading(value=None, ...)
+tools/audit/classes/p11_write_record.py#c0ed08f244	39	claim	number_reading on unavailable and missing entities	unavailable state -> NumberReading(value=None, unit='', lo=None, hi=None); missing entity -> None	false	number_reading returns None only when there is no state object; an unavailable or non-numeric state returns NumberReading(value=None, ...)
+tools/audit/classes/p11_write_record.py#7fb8e53239	81	claim	scan a recorder whose only 'unavailable' is in its docstring	docstring-only flagged=True, code test flagged=False	true	
+tools/audit/classes/p11_write_record.py#affd742694	83	claim	scan recorders behind wrapper chains of depth 1..6	recorder behind a wrapper chain of depth d listed: {1: True, 3: True, 4: False, 6: False}	false	three passes (range(3)), not a fixed point: a wrapper chain of depth 4 or more is not a writer
+tools/audit/classes/p11_write_record.py#47908b85ee	85	claim	chain depth 3 vs 4; calls inside the three named functions	depth3 listed=True, depth4=False, named chain exists=True	true	
+tools/audit/classes/p11_write_record.py#d84e28f62e	154	claim	run as __main__ with --controls against a stub ratchet	ratchet.main got [['--controls', 'P11']]; entry has null and perturb	true	
+tools/audit/classes/p1_nonfinite_input.py#b6720a6b37	2	claim	scan_module on planted window and timedelta shapes	one window bound + unrelated compares flagged=False; no compare flagged=True (grid_fee.fee_bound flagged=True); timedelta(hours=raw['h']) listed=0	false	window: FLAG unless some name anywhere in the function is compared with two operands, related to the window or not, and a function comparing nothing is flagged; dyn-timedelta: only a bare name assigned from .get()/['k'] is a seam
+tools/audit/classes/p1_nonfinite_input.py#f900c944e1	97	claim	_own_nodes on a function with a nested function	names seen: ['a']	true	
+tools/audit/classes/p1_nonfinite_input.py#06481bb999	148	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#b2cad4be87	158	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#dac61feb4c	168	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#d60825c033	189	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#0426ed63f2	196	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#f9ee8e525c	214	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#d24520cff8	228	no-claim	family banner inside scan_module	-	-	
+tools/audit/classes/p1_nonfinite_input.py#8b1f72490e	293	claim	resolve every JUDGED family and file::qualname	7 entries, 0 malformed or unresolved []	true	
+tools/audit/classes/p1_nonfinite_input.py#d84e28f62e	358	claim	run as __main__ with --controls against a stub ratchet	ratchet.main got [['--controls', 'P1']]; entry has null and perturb	true	
+tools/audit/classes/p2_fact_twice.py#b44ae11f36	1	claim	control(), perturb() and f13 on a refresh-before-run plant	--control: AssertionError: thermal_model.py: 'return max(0.25, carnot_flow / carnot_ref)' found 0 times; --perturb not +1: ['F02_reader_settings', 'F03_data_shadow', 'F04_zone_fact', 'F13_run_publish']; refresh only BEFORE the run is a seam=False	false	--control dies on a stale plant anchor; --perturb is not +1 for F02, F03, F04, F13; F13 accepts a refresh anywhere in the function, before the run included
+tools/audit/classes/p2_fact_twice.py#b660b81eae	82	claim	_fn on a call nested in class/def/def	(b, K.a.b)	true	
+tools/audit/classes/p2_fact_twice.py#fa93d58b46	466	claim	f15 on matching twins	f15 compares 3 scalar/batch pairs, clean bad=0	true	
+tools/audit/classes/p2_fact_twice.py#321ae09ed6	112	no-claim	section banner	-	-	
+tools/audit/classes/p2_fact_twice.py#097cd49ba2	120	claim	f01 on an awaited and a plain .wait()	sites at lines [3]	true	
+tools/audit/classes/p2_fact_twice.py#93d0c281fb	166	claim	f04 on two planted from_config owners	'== ON' bad=[False]; '!= OFF' bad=[True]	true	
+tools/audit/classes/p2_fact_twice.py#5c346767ac	178	claim	f04 on a raw mode compare inside and outside thermal_model	elsewhere sites=1, thermal_model sites=0	true	
+tools/audit/classes/p2_fact_twice.py#3f667de7af	191	claim	f04 on an ungated _F row for each mode-dependent key	ungated rows listed 2/7; missed ['CONF_INTER_ZONE_TRANSFER', 'CONF_LOWER_FLOOR_HEAT_LOSS', 'CONF_LOWER_FLOOR_THERMAL_MASS', 'CONF_UPPER_FLOOR_HEAT_LOSS', 'CONF_UPPER_FLOOR_THERMAL_MASS']	false	only the two HOUSE_ONLY keys are examined; ZONE_ONLY is defined and never read
+tools/audit/classes/p2_fact_twice.py#239bfebe39	198	claim	f04 on a planted service field map	sites ['house_thermal_mass', 'upper_floor_thermal_mass']	true	
+tools/audit/classes/p2_fact_twice.py#f4d4af18eb	205	claim	f04 on zone columns with and without two_zone_enabled	trajectory only bad=True; with model mode bad=False	true	
+tools/audit/classes/p2_fact_twice.py#282b6580a3	234	claim	f05 on an options row and a plain read	_F row sites=0, plain read sites=1	true	
+tools/audit/classes/p2_fact_twice.py#4e8a3e1f49	279	claim	f07 on three refusal shapes	return/continue/assign bad={'a': True, 'c': False, 'b': True}	true	
+tools/audit/classes/p2_fact_twice.py#9e8663c23f	339	claim	f09 on a return inside and outside the boost branch	bad by line {5: True, 4: False}	true	
+tools/audit/classes/p2_fact_twice.py#04fec1d38b	477	claim	f15 with the scalar ratio inverted	ThermalModel.flow_lift_factor~_batch_cop: clean bad=False, planted bad=True	true	
+tools/audit/classes/p2_fact_twice.py#037ec1fe30	487	claim	f15 with the scalar floor removed	emitter_delivery~simulate_trajectory_batch: clean bad=False, planted bad=True	true	
+tools/audit/classes/p2_fact_twice.py#18820dae7e	495	claim	f15 with the scalar slice reversed	_exact_topk_sum~_plateau_aware_topk_sum_batch: clean bad=False, planted bad=True	true	
+tools/audit/classes/p2_fact_twice.py#0af0361026	516	claim	f16 on a water literal inside and outside const.py	a.py sites=1, const.py sites=0	true	
+tools/audit/classes/p2_fact_twice.py#0aff83c137	524	claim	f16 on a UTC and a host-local naive conversion	{'own:naive->UTC': False, 'local:naive->host-local': True}	true	
+tools/audit/classes/p2_fact_twice.py#ee57021a78	543	claim	f16 on a parser and a selector builder	parser sites=1, selector builder sites=0	true	
+tools/audit/classes/p2_fact_twice.py#777406b332	616	claim	check JUDGED shape, run control()	tuple shape=True; control: AssertionError: thermal_model.py: 'return max(0.25, carnot_flow / carnot_ref)' found 0 times	false	control() raises on a stale plant anchor instead of re-planting
+tools/audit/classes/p2_fact_twice.py#87d1a4c59c	652	claim	shape of PLANTS against JUDGED	5/5 PLANTS are one-line pairs for a JUDGED finding	true	
+tools/audit/classes/p2_fact_twice.py#e9caf27b9f	700	no-claim	section banner	-	-	
+tools/audit/classes/p2_fact_twice.py#c1ed89a12b	763	claim	PERTURB keys against FAMILIES	18 entries for 18 families	true	
+tools/audit/classes/p2_fact_twice.py#a178f036b4	789	claim	perturb() on the void families; main() with stubbed seams	F02/F03/F13 stale=True, F04 6->6=True, excluded from live=True	true	
+tools/audit/classes/p2_fact_twice.py#cf052e6207	805	claim	perturb() with a plant that raises AssertionError	bad=1; PERTURB F01_unbounded_reap STALE plant: gone	true	
+tools/audit/classes/p2_fact_twice.py#93da69511f	827	claim	apply the F02 plant to a copy of the package	anchor occurrences in coordinator.py=0; plant applies=False	false	coordinator.py holds no such InputReader(...) call, so the plant asserts and removes nothing; '5204's shape -> 9178's' resolves to nothing in the tree
+tools/audit/classes/p2_fact_twice.py#d84e28f62e	888	claim	run as __main__ with --controls against a stub ratchet	ratchet.main got [['--controls', 'P2']]; entry has null and perturb	true	
+tools/audit/classes/ratchet.py#d17609d23f	2	claim	self_test on fake reads, main --class, tests/class_ratchet.py verdict	entries well-formed=True; +1 fails=0; unmoved fails=1; expect fails=0; --class P1 ran 1; above recorded ok=False	true	
+tools/audit/classes/ratchet.py#32ebe2a43c	38	claim	load()	14 entries	true	
+tools/audit/classes/ratchet.py#e2b63a544a	43	claim	void()	2 void ids, each with a reading and no count	true	
+tools/audit/classes/ratchet.py#7ec5f97445	58	claim	read_key on two texts	last=7, none=None	true	
+tools/audit/classes/ratchet.py#dd49661e85	70	claim	self_test with and without a caller-supplied tree count	2 lines, failures []; tree=9 wants 10	true	
+tools/audit/seat/bus.sh#2d02a5f902	2	claim	dispatch a head lacking a delivery row; scan for arrays; run orphans and watch with a logging gh; drive app_comment check_pr	dispatch on a head with no delivery row rc=0 printed_nonce=True; arrays in code=['topic=()', 'arms=()']; orphans called 'gh pr list -R o/r --state merg'; watch without --post printed '['BUS', 'review', '9']'; app_comment accepts a merge verdict at a non-live head=True	false	dispatch mints a nonce for a head with no delivery row (retired, lines 154-156, 791 ff); the script uses bash arrays (topic=() in carry_landed, arms=() in orphans); orphans calls `gh pr list` for the merged arm (a REST/GraphQL call with a token) unless HPO_BUS_MERGED is set; watch prints BUS undispatched/unconfirmed only with --post; app_comment.sh accepts a merge verdict at a head it carries to, not only at exactly the live head
+tools/audit/seat/bus.sh#98e38b1073	154	claim	run delivery_row.sh --self-test beside a bus.sh holding a different ROW_DIR	delivery_row.sh --self-test beside a bus.sh with another ROW_DIR: rc=0 'delivery_row self-test: 6 checks, 0 failed'	false	delivery_row.sh's self-test never reads bus.sh; the comparison of the two ROW_DIR values is in bus.sh's own self-test (line 2224)
+tools/audit/seat/bus.sh#fcc1c97188	163	claim	home_rel on a path under HOME; app_approve.sh's ~/ expansion line	home_rel -> ~/a/b; app_approve expands ~/ with $HOME=True	true	
+tools/audit/seat/bus.sh#5eb7385afd	166	claim	home_rel inside and outside HOME	inside/outside HOME -> ['~/q', '/etc/q']	true	
+tools/audit/seat/bus.sh#cb3a41b6fb	169	claim	load with no poster; run push-design with a recording poster	missing poster rc=1; push-design rc=0 moved design/g1=True poster called=False	false	the guard refuses at load, but not every ref-moving subcommand posts: push-design and push-design-verdict move design/<topic> and design-verdict/<topic> and nothing ever posts them through $POSTER
+tools/audit/seat/bus.sh#6a6d598f67	185	claim	compare the two regexes with app_comment.sh's; verdict_sha on an off-grammar line	patterns equal=True n=2; other word rc=1	true	
+tools/audit/seat/bus.sh#33c488d3fd	187	claim	verdict_sha on a verdict line and on a two-line string	first line -> sha; second-line grammar -> no	true	
+tools/audit/seat/bus.sh#028c847a70	192	claim	verdict_nonce on two nonces and on a malformed one	two nonces -> aaaa..; malformed -> ''	true	
+tools/audit/seat/bus.sh#35c2ef6679	195	claim	dispatch_binding with a matching and a foreign record	bound -> rc=0; other pr -> 'nonce 00000000000000000000000000000000 belong..' rc=1	true	
+tools/audit/seat/bus.sh#f2f8e5e7b4	198	claim	dispatch_binding before and after rekey of a topic: record	topic record only -> unknown nonce=True; after rekey -> rc=0	true	
+tools/audit/seat/bus.sh#d278fdea3c	199	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#2a36448a82	206	claim	review_gate under each classify answer, including pending with an inherited red and a green main tip	rc ready=0 approval=0 pending=3 pending-green=5 red=5 moved=1 unread=1	false	a pending head (classify rc 3) whose inherited read says INHERITED with tip=green returns 5 with REPAIR-OWED, not PENDING/3
+tools/audit/seat/bus.sh#75610045a0	210	claim	the set of review_gate return codes and where it prints	rc set [0, 1, 3, 5]; ready silent and pending on stderr=True	true	
+tools/audit/seat/bus.sh#715e514c5e	215	claim	which classify answers call the inherited-red stub; its rc 2 text	asked on pending/red and not ready=True; rc 2 reads unread=True	true	
+tools/audit/seat/bus.sh#a73d989a88	226	claim	review_gate on a pending head with INHERITED tip=green	rc=5, says merge origin/main, not re-run	true	
+tools/audit/seat/bus.sh#1ca51e9ace	232	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#88213579f4	252	claim	approver_key with and without the key file	present: path rc=0; absent: rc=['1']	true	
+tools/audit/seat/bus.sh#2ce1afb877	256	claim	sign pr+tree with the key; verify for the same and another pr	right pr rc=0, other pr rc=1	true	
+tools/audit/seat/bus.sh#148e0719b9	260	claim	verify a non-canonical re-encoding of a good signature	signature line with one extra '=' rc=1	true	
+tools/audit/seat/bus.sh#3a7f072a1d	269	claim	carry_landed with a stubbed carry_audit answering 1 and 0	missing -> rc=1 with lines and roster op on stderr; landed -> rc=0	true	
+tools/audit/seat/bus.sh#49d29b13ea	270	claim	carry_landed with a failing gh and with carry_audit rc 3	body unread -> rc=0, roster unread -> rc=0, both said UNREAD	true	
+tools/audit/seat/bus.sh#0f8c1462d8	273	claim	carry_landed's argv and body file with a head-ref reader and a body-only reader	HEADREF -> --topic passed; body kept 'line\n\n'; body-only reader -> topic=False	true	
+tools/audit/seat/bus.sh#27e7189670	282	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#aa20c4eb19	294	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#a7474f8b69	296	claim	carry_gate with carry_audit stubbed to rc 0, 1, 2	0 -> rc=0; 1 -> '2 finding item(s) with no valid Carry: (carry_audit.py); fir..'; 2 -> 'the carry check could not read the roste..'	true	
+tools/audit/seat/bus.sh#cfe220360d	297	claim	carry_gate on an item-free verdict in a repo with no roster; its argv; load_dests	no finding item, no roster -> rc=0; reads at origin/main; no fetch in load_dests=True	true	
+tools/audit/seat/bus.sh#52590e9a20	317	claim	case_collision_names on file a against dir A/x and on distinct names	'A and a\n rc=0'; distinct -> rc=1	true	
+tools/audit/seat/bus.sh#b307b14439	319	claim	case_collision_names fed on stdin	two stdin lines -> H and h	true	
+tools/audit/seat/bus.sh#19667f6c48	322	claim	case_collision on a directory	directory argument -> HEAD and head	true	
+tools/audit/seat/bus.sh#9fb1935d32	326	claim	push-verdict with a dispatched verdict and evidence	push-verdict rc=0 'review/7'	true	
+tools/audit/seat/bus.sh#8d0e1a0603	341	claim	push-verdict with a nonce no dispatch minted	rc=1, no review ref	true	
+tools/audit/seat/bus.sh#7e9a8917d9	345	claim	push-verdict with a home-path line; order of carry_gate and the push	home path line rc=1, no ref; carry_gate precedes append_commit=True	true	
+tools/audit/seat/bus.sh#2d292bbdb5	351	claim	push-verdict of a mutation-vacuous block omitting then listing a survivor	omitted survivor rc=1 UNLISTED; listed -> rc=0	true	
+tools/audit/seat/bus.sh#1ed5baac2e	358	claim	push-verdict with a global exclude on *.log; compare the caller's index and HEAD	caller unchanged=True; tree=['VERDICT.md', 'evidence/run.log']	true	
+tools/audit/seat/bus.sh#13f8139842	368	claim	order of ls-remote and fetch in append_commit; adopt-from-main run from a matching and a foreign tree	tip read before fetch=True; FETCH_HEAD never parsed=True; adopt-from-main refuses another tree=True; review commit read by ls-tree/cat-file only=True	true	
+tools/audit/seat/bus.sh#1bb254fbd9	395	claim	adopt with a non-numeric comment id	adopt 7 x -> 'bus: REFUSE: adopt: the comment id 'x' is not a nu'	true	
+tools/audit/seat/bus.sh#4bb52d8e92	401	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#45ff0e069b	406	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#ae575f6b4a	414	claim	json_field on a string, a number and two missing keys	string, number, missing, missing -> ['[s]', '[3]', '[]', '[]']	true	
+tools/audit/seat/bus.sh#5511288d72	422	claim	adopt-from-main from the tree at the sha and with another sha	matching tree rc=0; foreign sha refused=True	true	
+tools/audit/seat/bus.sh#6026e14299	428	claim	run the same trap quoting with the variable changed afterwards	a double-quoted trap expands at set time -> aa	true	
+tools/audit/seat/bus.sh#136ee9989e	444	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#f4b69a9d36	447	claim	the fork-name pattern on four names	name pattern accepts owner/name only -> ['y', 'n', 'n', 'n']; source is pulls head.repo.full_name	true	
+tools/audit/seat/bus.sh#310835c316	452	claim	adopt a review commit with an extra file and a clean one	extra file refused rc=1; plain commit rc=0; size and count caps present=True	true	
+tools/audit/seat/bus.sh#4da63341af	455	claim	split an ls-tree -l line as the loop does	set -- meta -> mode type sha-len size = 100644 blob 40 4	true	
+tools/audit/seat/bus.sh#d801668ede	469	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#703e9d1c7e	472	claim	what the stubbed linter and carry audit received in an adoption	lint got body 'LIVE BODY'; carry audit at main sha=True	true	
+tools/audit/seat/bus.sh#8ef10f0e33	481	claim	the dispatch record an adoption writes	dispatched record reviewer=outside:out, model=-	true	
+tools/audit/seat/bus.sh#9e59a5d78c	491	claim	append_commit twice with different trees; read the ref's history	printed 'review/7'; history ['m3', 'm1']	true	
+tools/audit/seat/bus.sh#5941781dea	500	claim	git commit-tree with an unreadable parent; fetch precedes commit-tree	commit-tree on an absent parent rc=128 'not a valid object'=True	true	
+tools/audit/seat/bus.sh#4c25201f3f	506	claim	append_commit of the same tree twice; look for a signing call in post_verdict	same tree: ref unmoved=True, tip answered=True; post_verdict signs=False	false	the no-op behaviour holds, but post_verdict signs nothing: it only verifies; `<pr> <tree>` is signed in confirm_locked
+tools/audit/seat/bus.sh#5336caf7cd	509	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#67b72b875b	515	claim	every assignment to $parent in append_commit	assignments to parent: ['""', '"-p $tip"']	true	
+tools/audit/seat/bus.sh#e98d3e9e0c	519	claim	the postBuffer value on the push line, against a 30 MB pack	push passes http.postBuffer=524288000 bytes	true	
+tools/audit/seat/bus.sh#959b33e06f	525	claim	snapshot against a remote holding all six ref families	6 bus refs pushed, snapshot lists ['handoff-body/a', 'handoff/a', 'review/1', 'verdict/1']	false	only handoff, handoff-body, review and verdict are listed; design/ and design-verdict/ refs are left out
+tools/audit/seat/bus.sh#4291a1e9eb	531	claim	kind_of on two bus refs and on main	-> ['body t', 'review 3'], other ref prints nothing	true	
+tools/audit/seat/bus.sh#e6229b5dfc	540	claim	unpack a pushed review ref and a missing one	sets c,d,first,hsha(len 40); missing ref -> BUS refused rc=1	true	
+tools/audit/seat/bus.sh#cf4e1187d7	554	claim	unpack a commit holding HEAD.txt and head.txt	' case-insensitively: evidence/HEAD.txt and evidence/head.txt'; names read from the commit=True	true	
+tools/audit/seat/bus.sh#f64a41e6ec	568	claim	dispatched_to with and without a matching record	match -> rc 0 thread=sess1; other head -> BUS undispatched rc 1	true	
+tools/audit/seat/bus.sh#a6eed26053	576	claim	review_status in its three outcomes	unconfirmed, undispatched, refused each rc=1	true	
+tools/audit/seat/bus.sh#60c615191f	584	claim	carry_head under review_carry rc 0, 1, 2 and an unreadable live head	(head digit, rc): {'carry': ('2', '0'), 'fresh': ('1', '1'), 'undecided': ('1', '1'), 'unread': ('1', '1')}	true	
+tools/audit/seat/bus.sh#d29fd2fee3	590	claim	carry_head with a moved and an unmoved head	moved+carry ('2', '0'); unmoved ('1', '1')	true	
+tools/audit/seat/bus.sh#5fa10a84f0	596	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#d99569eb2b	601	claim	confirm (posts) then post again	first: 1 status line rc=0; second rc=1 already posted	true	
+tools/audit/seat/bus.sh#d552407062	610	claim	re-commit a posted tree and post; confirm a merge verdict on a red head	re-committed tree -> replay refused=True; red head -> refused naming cause=True	true	
+tools/audit/seat/bus.sh#c21dc8c3cc	641	claim	kill bus.sh inside the poster, and refuse a post	killed mid-post -> 'already posted'; refused post leaves record ''	true	
+tools/audit/seat/bus.sh#4956e13543	652	claim	confirm a verdict whose live head carries; read $S/carried and the tick's reader	carried record fields=4 (pr, verdict head, carried head, utc); tick reads it=True; rc=0	true	
+tools/audit/seat/bus.sh#95b588fea7	661	claim	train_add with the command stubbed: on, off, failing	argv 'dgmyh/tmpn5mhpfgh/ts --mandate M1 --auto'; off without state=True; failing add leaves rc 0=True	true	
+tools/audit/seat/bus.sh#fbb4d50c9c	671	claim	train_add on a merge and a blocked first line	merge -> 'BUS train-add 7 rc=0 last-line'; blocked -> ''	true	
+tools/audit/seat/bus.sh#edb107772c	675	claim	train_add with a listed, a malformed and an unrelated hold file	listed held rc=0; malformed held rc=2; other pr added; other shell readers=[]	true	
+tools/audit/seat/bus.sh#57fbbee6af	677	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#425fcda0fd	686	claim	verdict_log on a four-commit ref, a missing ref, a bad remote	newest first; no ref -> empty rc 0; bad remote -> rc 1	true	
+tools/audit/seat/bus.sh#bd2d22acab	695	claim	blocked_rounds with a re-post at one head	two blocks at one head + one at another -> 2; none -> 0	true	
+tools/audit/seat/bus.sh#dd654d1cb4	701	claim	verdict_at for a blocked, a merged and an unnamed sha	-> [blocked][merge][]	true	
+tools/audit/seat/bus.sh#4a666c2165	707	claim	last_merge_verdict with a later blocked verdict and with no ref	-> the merge sha, then empty: True	true	
+tools/audit/seat/bus.sh#cb1e23b643	713	claim	three_rounds at 2,3,4 rounds; diff MECHANICAL_CLASSES against fixer.md's paragraph	2/3/3+note/4+note/past rc=01010; fixer.md minus MECHANICAL_CLASSES=[]; third round after class-ratchet-red rc=1	true	
+tools/audit/seat/bus.sh#2a86107db2	724	claim	mechanical_block on latest-mechanical, latest-judgement and no ref	latest mechanical, latest judgement, no ref -> ['0', '1', '1']	true	
+tools/audit/seat/bus.sh#c8fc09b2e1	731	claim	two blocks on one axis: axis_repeat and three_rounds	same axis at two heads -> axis_repeat rc 0, dispatch refused rc 1 after 2 rounds	true	
+tools/audit/seat/bus.sh#1f06519382	733	claim	axis_repeat at two heads and at one head	{'two-heads': '0', 'one-head': '1', 'latest-other': '1'}	true	
+tools/audit/seat/bus.sh#6c233f8518	738	claim	axis_repeat when the latest block is of another class	latest block not an axis block -> rc 1	true	
+tools/audit/seat/bus.sh#c37273b354	742	claim	three_rounds return codes and message	1 round rc=0; 3 rounds rc=1 with reason text	true	
+tools/audit/seat/bus.sh#6a212125e9	744	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#4c291696b8	749	claim	a third round after a mechanical, a judgement and an unknown class	mechanical rc=0 body not read=True; judgement rc=1; unknown rc=1	true	
+tools/audit/seat/bus.sh#b1e4eeb38c	751	no-claim	mutation anchor label	-	-	
+tools/audit/seat/bus.sh#360bdcfbf1	755	claim	grep -q under pipefail on a 4 MB body, piped and as a here-string	4 MB body: pipe rc=141, here-string rc=0	true	
+tools/audit/seat/bus.sh#6c476e397c	760	claim	autofix_inflight on three check runs and on a failing read	-> ['closures-autofix', '0']; failed read rc=['1']	true	
+tools/audit/seat/bus.sh#6739e64141	764	claim	autofix_inflight over two JSON pages, a 404 and a 502 reader; count reads	pages read=claims-autofix,mutation-autofix paginate=True (rc,reads)={'perm': (1, 1), 'trans': (1, 4)} python importers=8	true	
+tools/audit/seat/bus.sh#f1a61dc09d	768	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#04269979e5	780	claim	dispatch then dispatch --nonce; registry line format, packet, reviewer-fire closed	lines=2 format=[True, True] fire-closed=True packet=True	true	
+tools/audit/seat/bus.sh#245db76a22	791	claim	dispatch with every listed flag; output tail and records	rc=0,0 tail=['review-packet', 'bus-nonce'] records=2 (parser also takes --force)	true	
+tools/audit/seat/bus.sh#02dfab5477	792	claim	dispatch under a superseded and a current HPO_SEAT_GEN	superseded rc=1 records=0; current rc=0 records=1	true	
+tools/audit/seat/bus.sh#e466aa33d9	812	claim	dispatch a head only origin holds, and an unknown sha	absent-before=True fetched-and-dispatched rc=0; unknown sha rc=1	true	
+tools/audit/seat/bus.sh#2a78131891	817	claim	dispatch with stubbed PR bodies over a roster at origin/main	bad-dest rc=1 open group lacking id refused with roster op=True records=0; no carry rc=0; --nonce skips gate rc=0	true	
+tools/audit/seat/bus.sh#73c8722ba8	822	claim	dispatch under three classifier answers; merge_train.py classify with HPO_CLASSIFY	wait/red/green rc=3,5,0 call ok=True merge_train honours HPO_CLASSIFY=True	true	
+tools/audit/seat/bus.sh#166d2064c5	826	claim	dispatch over a clean range with merge, unreadable and blocked verdict refs	merge+clean rc=1 derived rc=1 unreadable rc=1 records=0; blocked rc=0	true	
+tools/audit/seat/bus.sh#8b32b8a2fc	859	claim	second dispatch and --nonce re-record at a merge-verdict head	new dispatch rc=1; --nonce rc=0 records=2	true	
+tools/audit/seat/bus.sh#053f2b32ef	863	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#32288dfd21	865	claim	dispatch with stubbed check-runs per job and status, and --force	held rc=[3, 3, 3, 3, 3, 3] completed rc=0 --force rc=0 dispatch-force lines=1 jobs exist=True	true	
+tools/audit/seat/bus.sh#0763045a73	872	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#44f0bd7981	884	claim	dispatch with the renderer refusing and unavailable	REFUSE rc=1 records=0; UNAVAILABLE rc=0 records=1	true	
+tools/audit/seat/bus.sh#f79a556e3b	899	claim	printf|grep -q against a here-string under pipefail	pipe rc=141 here-string rc=0 code uses here-string=True	true	
+tools/audit/seat/bus.sh#e8fe469c60	924	claim	dispatch-handoff --pr with gh/classifier stubs; run cloud_relay.sh topic_verdict on the topic: record	dispatch-handoff --pr read gh+CI classify=True (rc=3); cloud_relay.topic_verdict finds the topic: record=True	false	cloud_relay.sh topic_verdict reads the topic:<topic> records, and dispatch-handoff with a known PR reads the live head through gh and CI through classify --stage review (review_gate)
+tools/audit/seat/bus.sh#b0f3049c76	933	claim	dispatch-handoff with --model; record and output	rc=0 record starts topic:t1=True nonce printed=True	true	
+tools/audit/seat/bus.sh#64152e79e2	948	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#7632296124	950	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#3bbf393920	953	claim	dispatch-handoff with and without a rekeyed line; gh call count	no PR known: gh calls 0=True; rekeyed line alone keys #58=True	true	
+tools/audit/seat/bus.sh#6f5be560cb	954	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#9c8fdc3145	955	claim	merge main plus a delivery row over a handoff head, then review_carry.py; open_pr.sh lines	open_pr.sh merges main and commits a row=True; review_carry over handoff..merge+row rc=0	true	
+tools/audit/seat/bus.sh#6ff7e346fe	960	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#f4efb43bb0	966	claim	dispatch-handoff --pr keys the fresh record	rc=0 record under #57 at dispatch=True	true	
+tools/audit/seat/bus.sh#ac9d54be0b	973	claim	rekey a topic with a record and one without	rekey rc=0 records=2; topic with none rc=3	true	
+tools/audit/seat/bus.sh#972d19d71b	980	claim	rekey twice	records 2->2: BUS rekeyed t1 -> #55 (0 record(s) added)	true	
+tools/audit/seat/bus.sh#b97e35fcab	984	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#788fb4b9d2	989	claim	propose then confirm; signature and post	rc=0 verdict/7 signed=True posted=True	true	
+tools/audit/seat/bus.sh#9cc05e4706	992	claim	confirm against a live and a dead lock holder	live holder: waiting=True; dead holder taken over rc=1 released=True	true	
+tools/audit/seat/bus.sh#2350644a6b	996	claim	confirm against an empty pid file, default polls against 0 polls	empty pid file: default minus 0 polls = 2.0 s	true	
+tools/audit/seat/bus.sh#fc943f52d7	1001	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#caff42c047	1003	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#3e40564976	1004	claim	HPO_BUS_WAIT_MARK written while waiting; self-test sets it	mark written while waiting=True; self-test sets it=True	true	
+tools/audit/seat/bus.sh#59e1d0e665	1016	claim	poster stub observes the lock directory	lock present while posting=True, after=False	true	
+tools/audit/seat/bus.sh#030c34dac6	1025	claim	replay a posted confirm with the pre-check cut out; watch verdict/7	without the pre-check a replay is refused (True) and verdict/7 moved=False	false	append_commit answers the existing tip for a same-tree replay (sametree), so verdict/<pr> does not move; post_verdict refuses 'already posted' without the pre-check having prevented any move
+tools/audit/seat/bus.sh#b619c34744	1032	claim	confirm with and without a dispatched --model	recorded model signed=True; unrecorded omitted=True; review_strength reads it=True	true	
+tools/audit/seat/bus.sh#237520d358	1043	claim	confirm with a read-back miss, poster refusal, replay and unreadable read-back	miss rc=1 refused rc=1 replay rc=1 unreadable rc=0	true	
+tools/audit/seat/bus.sh#0804dfdf29	1047	claim	confirm_post return codes for merge, blocked and already posted	merge rc=0 blocked rc=0 already-posted rc=1	true	
+tools/audit/seat/bus.sh#1e679aac58	1056	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#48d08d97b5	1070	claim	watch_once baseline, quiet, event and dead-remote return codes	baseline,quiet,event,error rc=3,3,0,1	true	
+tools/audit/seat/bus.sh#4aebd102d8	1112	claim	watch --once against a live and a dead lock holder	live holder rc=1; dead holder rc=0; lock released=True	true	
+tools/audit/seat/bus.sh#284467e908	1119	no-claim	mutant marker tag	-	-	
+tools/audit/seat/bus.sh#4c6804417b	1133	claim	orphans over a fixture of handoff refs, each flag	rc with stranded=1, with none=0, one line per topic=True, flag runs rc=[1, 1, 1, 1]	true	
+tools/audit/seat/bus.sh#a6b2319d6a	1149	claim	orphans after a non-ff rewrite, a deleted ref and a dead remote	non-ff rewrite rc=0 mirrored, pruned fix/z=True; dead remote rc=1	true	
+tools/audit/seat/bus.sh#346591ede2	1167	claim	ledger.py landed output; single call in bus.sh; handoff_level uses landed()	output=['ancestor', '-', 'reverse-apply'] calls in bus.sh=1 level uses landed()=True	true	
+tools/audit/seat/bus.sh#bdd14ef98a	1175	claim	orphans with a listed merge and with a failing listing	listed merge discharges=True; unread: warned=True, lines 5->6 (superset=True)	true	
+tools/audit/seat/bus.sh#d9973b8860	1185	claim	counter after heredoc loop and after piped loop	heredoc count=2 pipe count=0; summary named=1	true	
+tools/audit/seat/bus.sh#65e7f60ae8	1190	claim	orphans with and without a body ref; open_pr.sh refusal	no body ref: unlisted=True; open_pr.sh refuses without BODY.md=True	true	
+tools/audit/seat/bus.sh#7dbafaf5b4	1195	claim	orphans: exact-name, behind and de-prefixed heads	exact name carrying tip skipped=True; behind=['repair=update']; de-prefixed head carrying tip listed by the name half alone=True	true	
+tools/audit/seat/bus.sh#bc616e0e5b	1207	claim	orphans with and without --no-ancestry	tip inside a fix/* head skipped=True; --no-ancestry lines 5->7	true	
+tools/audit/seat/bus.sh#78c308a873	1212	claim	orphans with young and future-stamped tips	young skipped=True; future-stamped skipped=True	true	
+tools/audit/seat/bus.sh#89ce2d7321	1227	claim	orphans over a change main carries under another commit	main-carried change -> SUPERSEDED, run rc=0 (an empty-net-change tip prints ORPHAN)	true	
+tools/audit/seat/bus.sh#90c3770668	1235	claim	repair words; branch spellings open_pr.sh assigns	repair words={'behind': 'update', 'r7-pre': 'update'}; open_pr.sh branch spellings=['${BR:-fix/$T}', '$BR-pr'], de-prefixes the topic=False	false	open_pr.sh's two spellings are fix/<topic> and fix/<topic>-pr; it never de-prefixes. bus.sh probes four names (exact, -pr, and both de-prefixed)
+tools/audit/seat/bus.sh#bff298959b	1269	claim	source expect/ok/bad and call with 0 and 1	ok yes FAIL no 1/1	true	
+tools/audit/seat/bus.sh#837ca1c62b	1272	claim	echo|grep -q against a here-string with SIGPIPE ignored	echo|grep -q rc=1 here-string rc=0 code lines piping=0	true	
+tools/audit/seat/bus.sh#8a9f7db7ab	1276	claim	throwaway_git_env then git config --list	global/system config files read=[]; auto-maintenance off=True	true	
+tools/audit/seat/bus.sh#ab51ba49db	1283	claim	dispatch at a rowless head; expand the fixture's PR list	dispatch at a head with no row rc=0; fixture writes 31 rows	false	dispatch accepts a head with no row (card C5), and the loop writes rows for 7, 9, 12, 21, 22, 24 and 30-54, not only the six named
+tools/audit/seat/bus.sh#7802f6045f	1306	claim	run the poster stub	args and body file copied	true	
+tools/audit/seat/bus.sh#e07344d77c	1311	claim	run the poster stub behind a gate file	blocked until gate exists=True, rc after=0	true	
+tools/audit/seat/bus.sh#dd1d2f284d	1319	claim	run the packer stub	named head, override, refuse rc=1	true	
+tools/audit/seat/bus.sh#45787eda4c	1328	claim	run the classifier stub	default rc=0 GREEN; rc=1 default cause red-introduced; CAUSE override honoured	true	
+tools/audit/seat/bus.sh#0b997605dd	1333	claim	run the classifier stub with BUS_CLASSIFY_RED_AT	named head rc=1, other rc=0; used by the carry arms=True	true	
+tools/audit/seat/bus.sh#cb8dcce005	1347	claim	run the inherited-red stub	default CLEAR, rc1 INHERITED, rc2 UNREAD planted	true	
+tools/audit/seat/bus.sh#e44064a8a5	1356	claim	run the read-back stub	called/uncalled/MISS rc=0,1,1	true	
+tools/audit/seat/bus.sh#af07a9ecd5	1364	claim	approver_key per identity directory	key found ap,fx,noid rc=[0, 0, 1]; run() takes BUS_ID=True	true	
+tools/audit/seat/bus.sh#c3b0068bc5	1370	claim	source run() over a probe bus.sh; home_rel	run(): HOME=scratch, HPO_STATE_DIR=<real home>/.local/state/hpo; home_rel -> ~/state/x	true	
+tools/audit/seat/bus.sh#810e9f3adb	1381	claim	source raw(), make a commit, look for it in origin	tree=['VERDICT.md', 'evidence/run.log']; commit present in origin=False	false	raw() only writes the commit object in the seat clone and prints its sha; nothing reaches origin until a caller pushes it
+tools/audit/seat/bus.sh#767099b1bc	1395	claim	count whole-line and substring matches of the pinned line	whole-line matches=1, substring matches=2	true	
+tools/audit/seat/bus.sh#518c137f55	1423	claim	hand-push review/ and verdict/ refs then watch --post	push-verdict undispatched rc=1; hand-made refs posted=0	true	
+tools/audit/seat/bus.sh#7b5b2c8ed6	1439	claim	signed_by_approver with another key and the approver's	signature check rc: other key=1, approver key=0	true	
+tools/audit/seat/bus.sh#5dca483e0c	1449	claim	two open reviewer-fire entries, dispatch at one head	open after dispatch: at head=False, at another head=True	true	
+tools/audit/seat/bus.sh#87421f9a67	1471	claim	dispatch under a superseded and a current HPO_SEAT_GEN	superseded rc=1 records=0; current rc=0 records=1	true	
+tools/audit/seat/bus.sh#79c6a60eb1	1480	claim	dispatch at a merge-verdict head directly and through dhid	merge verdict at head: dispatch rc=1; through dhid rc=0, ref restored=True	true	
+tools/audit/seat/bus.sh#67e6cf5ede	1485	claim	dispatch at the rowless base	dispatch at a rowless head rc=0; norow is HEAD~2 (the base)=True	true	
+tools/audit/seat/bus.sh#3a78ebdf1b	1490	claim	dispatch at a merge-only move and at a code commit	merge-only move rc=1; code line rc=0; arm restores main=True	true	
+tools/audit/seat/bus.sh#97c68dcd58	1507	claim	verdict histories in both orders, a later commit naming another head	merge-then-blocked rc=0, blocked-then-merge rc=1 (later commit for another head ignored)	true	
+tools/audit/seat/bus.sh#7490d32ac0	1533	claim	dispatch without --reviewed-head	no --reviewed-head rc=1, names the merge-verdict head=True	true	
+tools/audit/seat/bus.sh#600f58eee0	1557	claim	review_carry.py over an empty commit and a code commit	empty commit rc=0 (CARRY), with a code line rc=1	true	
+tools/audit/seat/bus.sh#d4a0adbba3	1567	claim	dispatch-handoff then rekey; open_pr.sh call	rekey rc=0 records=2; topic with none rc=3; open_pr.sh runs rekey=True	true	
+tools/audit/seat/bus.sh#fc218e6711	1583	claim	dispatch-handoff --pr with a live head differing from the handoff	asked at live head, stage review; rc=3	true	
+tools/audit/seat/bus.sh#7b7acb3f68	1610	claim	re-key from a rekeyed line and from --pr	no PR known: gh calls 0=True; rekeyed line alone keys #58=True; rc=0 record under #57 at dispatch=True	true	
+tools/audit/seat/bus.sh#ef18143b53	1628	claim	rekeyed with 58, 59 and a non-numeric line	record keys=['topic:t1', '59']	true	
+tools/audit/seat/bus.sh#aed74b24a1	1640	claim	orphans with the ht1 refs left and deleted	leftover ht1 ref makes orphans rc=1, deleted rc=0	true	
+tools/audit/seat/bus.sh#82e605aef7	1643	claim	push-verdict with an unminted and another PR's nonce	unminted rc=1, other PR's rc=1, review/7 pushed=False	true	
+tools/audit/seat/bus.sh#d62994dd21	1673	claim	confirm with and without HPO_BUS_TRAIN_STATE using the self-test's add stub	state unset adds=False; set: argv starts add|7|head, line=True	true	
+tools/audit/seat/bus.sh#b22e4c0a58	1682	claim	train_add with listed, unlisted and malformed hold files	listed/unlisted/malformed -> ['held (cloud-handoff-hold, rc=0)', 'rc=0 ADDED', 'held (cloud-handoff-hold, rc=2)']	true	
+tools/audit/seat/bus.sh#c03b1141da	1714	claim	run the arm(s) over stubbed repositories: a second confirm of a posted tree is refused and verdict/<pr> stays	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#6e049a941a	1720	claim	run the arm(s) over stubbed repositories: a confirm under a live holder's lock waits	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#ed041b953b	1729	claim	run the arm(s) over stubbed repositories: moved to another pull request does not post	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#667b350d78	1741	claim	run the arm(s) over stubbed repositories: round 1's nonce does not count at another head	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#8c498e86bc	1760	claim	run the arm(s) over stubbed repositories: a confirmed verdict replayed after a later round does not post again	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#b73991ee5c	1768	claim	run the arm(s) over stubbed repositories: a replay with its signature line re-encoded does not post again	3 arm(s) ok	true	
+tools/audit/seat/bus.sh#d6018482d7	1783	claim	post an unsigned malformed raw ref; order of checks in post_verdict	1 arm(s) ok; post_verdict calls unpack before the signature check: True	true	
+tools/audit/seat/bus.sh#0064c536d6	1796	claim	run the arm(s) over stubbed repositories: unpack refuses a proposal whose evidence names differ only by case	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#af7dcb4bf0	1798	claim	call the rawev helper with two names and read the commit back	V|VERDICT.md evidence/a.log evidence/b.log	true	
+tools/audit/seat/bus.sh#be460c010a	1812	claim	run the arm(s) over stubbed repositories: unpack names both colliding names when the folded file would not name	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#eea6b3b129	1858	claim	run the arm(s) over stubbed repositories: the read-back does not find prints signed-not-posted	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#d332606061	1867	claim	run the automatic-carry arms: real review_carry.py over pin, own-file and conflict ranges	4 arm(s) ok	true	
+tools/audit/seat/bus.sh#1cf0a5c24e	1926	claim	grep code lines for a timeout invocation and run the waiting-watch arm	1 arm(s) ok; code lines invoking timeout: 0	true	
+tools/audit/seat/bus.sh#26f36ef148	1934	claim	trace ls-remote/fetch during an appending push-verdict	git calls on the ref during an append, in order: ls-remote fetch	false	append_commit reads the tip with ls-remote BEFORE its fetch; there is no window between 'fetch of the bus ref' and 'its read of the tip'
+tools/audit/seat/bus.sh#08af5be6de	1966	claim	append with a fresh dispatch at h2 under a planted fetch; refuse an old-head nonce	1 arm(s) ok; 1 arm(s) ok	true	
+tools/audit/seat/bus.sh#759018d832	1980	claim	run the arm(s) over stubbed repositories: an ordinary append with no intervening fetch is the same commit object	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#3bcf96a104	1988	claim	push a verdict for another pull request with pull request 30's nonce	rc=1 bus: REFUSE: push-verdict: nonce 61fffb47a6ecd749e3455e474df92109 belongs to pull req	true	
+tools/audit/seat/bus.sh#6246f74d6e	2005	claim	run the arm(s) over stubbed repositories: a repeated push-verdict of one verdict appends nothing	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#2b49bc90d3	2018	claim	run the copied-script arm; scan the self-test's other bus.sh calls for HPO_BUS_POSTER	1 arm(s) ok; other self-test calls of bus.sh without HPO_BUS_POSTER at line(s) [1931]	false	the guard behaves as said, but 'every other call in this self-test sets it' is false: the waiting-watch call sets only HPO_BUS_STATE
+tools/audit/seat/bus.sh#60c7a145c0	2043	claim	run the orphans arms; compare HEAD with origin's main	6 arm(s) ok; HEAD equals origin main: True	true	
+tools/audit/seat/bus.sh#b547f9f62c	2048	claim	run mkc on a parent holding one file and diff	diff of the new commit against its parent: D keep.txt;A new;	false	mkc commits a tree holding ONLY <file> (mktree of one entry): every other file of the parent is deleted
+tools/audit/seat/bus.sh#f6cba51da1	2053	claim	run mkd on a parent holding one file and diff	diff of the new commit against its parent: A d/new;D keep.txt;	false	mkd commits a tree holding ONLY <dir>/<file>: every other file of the parent is deleted
+tools/audit/seat/bus.sh#9994f05b7d	2059	claim	run mkf with and without a second parent	diff: A new;; words with second parent: 3	true	
+tools/audit/seat/bus.sh#0cbbebe376	2068	claim	run the arm(s) over stubbed repositories: repair=opener, exit 1	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#0d0081f1ab	2074	claim	run the arm(s) over stubbed repositories: merged at or after its tip is merged-pr	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#1530eb26a1	2086	claim	run the arm(s) over stubbed repositories: inside the two-hour window is in flight	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#2a0ecc6bff	2090	claim	run the arm(s) over stubbed repositories: a handoff ref with no body ref is never owed	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#89e3429fe7	2096	claim	run the arm(s) over stubbed repositories: behind its ref is repair=update	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#bd411f9d84	2105	claim	run the arm(s) over stubbed repositories: behind its newer handoff is repair=update	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#83eac0adb7	2118	claim	run the arm(s) over stubbed repositories: repair=review, a human decision	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#1df87dbbd7	2126	claim	run the arm(s) over stubbed repositories: under a moved path is SUPERSEDED	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#812b909a89	2139	claim	run the arm(s) over stubbed repositories: #2397's shape	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#919ca98efc	2148	claim	call ledger.landed/reverse_applies/covered on the planted patch	landed=reverse-apply reverse=True covered=False; 1 arm(s) ok	true	
+tools/audit/seat/bus.sh#2e987af826	2157	claim	run the arm(s) over stubbed repositories: a patch main does not hold stays stranded	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#d49230db26	2163	claim	run the arm(s) over stubbed repositories: only by a clean merge is discharged	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#36f3481cb3	2174	claim	run the arm(s) over stubbed repositories: a merge with its own resolution	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#9518ab44e3	2184	claim	run the green orphans arm and read the summary line	orphans: 0 stranded, 3 superseded; skipped no-body=1 named=4 ancestor=1 young=0	true	
+tools/audit/seat/bus.sh#676e26189d	2191	claim	run orphans after a force-push, with and without the '+' refspec	1 arm(s) ok; without '+': rc=1 1 / rc=1 1	true	
+tools/audit/seat/bus.sh#f44337a766	2202	claim	run the arm(s) over stubbed repositories: a classifier that fails refuses orphans	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#bbd341f006	2211	claim	run the arm(s) over stubbed repositories: an unreachable remote still refuses	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#e51626a21c	2215	claim	dispatch at a head with no delivery row; search dispatch() for ROW_DIR	dispatch reads ROW_DIR: False; head with no row: MINT rc=0 1	false	dispatch requires no delivery row and reads no ROW_DIR (retired, card C5): it mints at a head with none
+tools/audit/seat/bus.sh#bb28f15d08	2222	claim	scan tools/audit/seat/*.sh for write_row definitions and row commit messages	scripts defining write_row or a row commit: ['delivery_row.sh']	true	
+tools/audit/seat/bus.sh#63d5a4a37b	2228	claim	run the arm(s) over stubbed repositories: refuses a first line naming a host path	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#827f262cfe	2240	claim	run the arm(s) over stubbed repositories: a head holding a merge verdict is refused, recording nothing	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#ba20c0f295	2247	claim	run the arm(s) over stubbed repositories: while mutation-autofix is in progress	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#bc574fe009	2249	claim	call chk with a name-status pair and inspect the stub it writes	stub lines holding the passed name-status pair: '0'	false	chk takes no arguments: it writes the stub that reads the name/status lines from $W/checks-in
+tools/audit/seat/bus.sh#a40844973c	2272	claim	dispatch with a 404 check-runs reader; count the reads	1 arm(s) ok; reads made on a 404: 1	true	
+tools/audit/seat/bus.sh#7a7f802b83	2276	claim	run the arm(s) over stubbed repositories: leaves verdict/<pr> at the first signed commit and posts there	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#d697c16f6c	2289	claim	run the arm(s) over stubbed repositories: two concurrent confirms produce one verdict commit and one post	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#9ef994701a	2294	claim	run the arm(s) over stubbed repositories: two concurrent confirms produce one verdict commit and one post	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#01d7953fa1	2307	claim	run the arm(s) over stubbed repositories: a lock whose pid is not yet written	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#2c7275df6d	2314	claim	locate the pull request 30 refusal arms relative to the comment	comment at line 2319; dispatches of pull request 30 at lines [2237, 2241, 2246, 2249]	false	the pull request 30 arms are ABOVE this comment, not below
+tools/audit/seat/bus.sh#4f6c1eddd7	2328	claim	run the arm(s) over stubbed repositories: refuses an unrouted finding item	4 arm(s) ok	true	
+tools/audit/seat/bus.sh#6539718388	2350	claim	read run()'s environment and run the home-path arm	1 arm(s) ok; run() sets HOME=$W: True	true	
+tools/audit/seat/bus.sh#1005d771fd	2356	claim	run the arm(s) over stubbed repositories: naming one of two survivors	3 arm(s) ok	true	
+tools/audit/seat/bus.sh#51d4da3a72	2377	claim	dispatch over five blocked commits at one head	five blocked commits at one head dispatch as one round: True	false	rounds are the DISTINCT blocked heads (blocked_rounds: sort -u), not the blocked commits
+tools/audit/seat/bus.sh#688b542013	2385	claim	run the two-round arm; read both jq filters	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#7fc4f4c6a0	2407	claim	run the arm(s) over stubbed repositories: five re-posts at one head count as one round	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#8c0ade77b0	2417	claim	a fourth round whose latest block is each mechanical class	13 mechanical classes dispatch a fourth round; all ok: True	true	
+tools/audit/seat/bus.sh#11322356f7	2424	claim	compare the paragraph's backticked words with MECHANICAL_CLASSES	in fixer.md only: []; in MECHANICAL_CLASSES only: []	true	
+tools/audit/seat/bus.sh#5c969361e7	2430	claim	run the arm(s) over stubbed repositories: every MECHANICAL_CLASSES word is a web-fix-wave.js VERDICT_CLASSES wor	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#ed554e5b41	2454	claim	run the arm(s) over stubbed repositories: a second class-open block on one axis refuses at round two	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#cd2112284c	2475	claim	dispatch with a rendering, refusing and unavailable packer stub	refused: rc=1 0; unrenderable: rc=0 review-packet: unavailable -- review_packet: UNAVAILABLE: planted	true	
+tools/audit/seat/bus.sh#7606deeaeb	2495	claim	dispatch with the classifier stub not-ready, pending, ready and unreadable	rc/records/repair-lines: {'1': 'rc=5 0 1', '3': 'rc=3 0 0', '0': 'rc=0 1 0', '2': 'rc=1 0 0'}; moved: rc=1 0	true	
+tools/audit/seat/bus.sh#e79ccd2c17	2529	claim	review_gate with the inherited-red stub on a pending and a not-ready head	pending: rc=3 1; not ready: rc=5 1	true	
+tools/audit/seat/bus.sh#ed50c8fe6f	2563	claim	push-design and push-design-verdict, with a wrong sha as null	verdict: rc=0 1; other sha: rc=1	true	
+tools/audit/seat/bus.sh#b478b70642	2587	claim	run the arm(s) over stubbed repositories: dispatch refuses a body carry its group does not hold	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#8682de7152	2590	claim	call lroster with one carry and read origin/main's roster	R {"groups": [{"group": "R10-LIVE", "resume": {"stage": "not-started"}, "brief": "b", "carry": ["c1"	true	
+tools/audit/seat/bus.sh#7d226f15af	2609	claim	dispatch with the status line under own and another head ref	OWN fix/r10-live rc=0 0; OWN fix/unrelated-x rc=1 1	true	
+tools/audit/seat/bus.sh#1aefcc3ad3	2623	claim	run the arms, then carry_landed with the '&& echo x' sentinel removed	2 arm(s) ok; without the sentinel: MUT rc=1 1	true	
+tools/audit/seat/bus.sh#6a44dcef18	2640	claim	run the arm(s) over stubbed repositories: watch --once under a live watcher's lock	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#f82219117d	2650	claim	build the adoption origin and fork and adopt once	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#d3f7b9722d	2664	claim	adopt with the seat's origin/main left behind	1 arm(s) ok; later seat fetches in the fixture: 0	true	
+tools/audit/seat/bus.sh#b7c0ed9ba8	2667	claim	call fx and read refs/pull/7/head before and after	pull ref after fx equals the new head: False	false	fx only commits and prints the head; the pull ref is pushed by aset
+tools/audit/seat/bus.sh#6edf9247bc	2673	claim	adopt a head whose main has since moved in tools/ (three-dot range in adopt_from_main)	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#a19f34e42b	2675	claim	run aset and adopt from what it wrote	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#32f323bd50	2713	claim	adopt from a seat at the old main; the provenance line must name the new one	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#df681441ec	2719	claim	run the arm(s) over stubbed repositories: adopt refuses class-R	2 arm(s) ok	true	
+tools/audit/seat/bus.sh#608152272a	2720	claim	read arefuse's two positional parameters	$1 is the arm name, $2 the expected pattern	true	
+tools/audit/seat/bus.sh#8e0bdef63f	2739	claim	run the arm(s) over stubbed repositories: adopt refuses by MAIN's copy of outside.py	1 arm(s) ok	true	
+tools/audit/seat/bus.sh#d6d3b785f6	2747	claim	scan the file for captured output piped to grep -q; reproduce the pipefail failure	offending lines: []; matched probe through a pipe under pipefail: rc 141	true	
+tools/audit/seat/bus.sh#9a2f6a25ce	2757	claim	call design_tip on a pushed and an absent topic	design_tip: 982ce534..., missing: empty	true	
+tools/audit/seat/bus.sh#144b07bb3e	2760	claim	call one_file_tree and inspect the object	one_file_tree printed a tree design.md	true	
+tools/audit/seat/bus.sh#6e5445f9f9	2769	claim	push-design and read design.md back	design/<topic>:design.md = # note	true	
+tools/audit/seat/bus.sh#e4f9b24af7	2776	claim	push-design-verdict and read verdict.md back	rc=0 1	true	
+tools/audit/seat/mutant_run.py#a3df702656	2	claim	runs spec mode on a red command, mutate_line on elif and a float, --diff listing on string-only, spacing-only and renamed-file edits	red null='UNMEASURED NULL'; elif->[' elif False:']; 2.5->['x = 5.0']; spacing reverts=1; string-change reverts=0; renamed-file mutants=0	false	a red NULL prints UNMEASURED NULL (KILLED NULL is never printed); `elif c:` becomes `elif False:`; a non-zero float is doubled (2.5 to 5.0); LINE_REVERT is drawn for a spacing-only change and not for a same-length string change; a renamed-and-edited file is not mutated (--diff-filter=AM with rename detection)
+tools/audit/seat/mutant_run.py#eb45ced8f7	177	claim	calls _subreaper(1) and restores; orphans a grandchild and reads its ppid; fakes a libc without prctl	prev=0 now=1 orphan ppid is self=True no prctl=-1	true	
+tools/audit/seat/mutant_run.py#9ba5423b2d	190	claim	_ptable() with /proc and with a missing procfs root (ps), comparing this process's row; getsid stubbed to refuse	procfs=(8905, 8903, 8900) ps=(8905, 8903, 8900) refused session=None	true	
+tools/audit/seat/mutant_run.py#6167ae8c3b	224	claim	_carries on a marked child, an unmarked one, a missing pid and a missing procfs root	[True, False, False, False]	true	
+tools/audit/seat/mutant_run.py#ce3f598732	234	claim	family() on a session member, a setsid+clean-env child found only by root, the same child in skip, and a zombie	session finds lead only=True; root finds escaped=True; zombie counted=False	true	
+tools/audit/seat/mutant_run.py#bfc263d5f5	256	claim	_reap() with three dead children: one skipped, one as keep, one plain	still zombie (skip, keep, other)=[True, True, False]	true	
+tools/audit/seat/mutant_run.py#ca079a4376	268	claim	_kill_family with family() stubbed to keep returning a member	returned after 20 rounds with a member still alive	false	it makes at most 20 kill rounds (range(20), 0.05 s apart) and then returns with members still listed
+tools/audit/seat/mutant_run.py#80b35338f2	284	claim	run_cmd on a hang, a fork chain past a cap of 5, and a command that dies of SIGINT	hang=-1 chain=-2 died-of-SIGINT=-2	false	a command killed by a signal returns the negative signal number, so one that dies of SIGINT returns -2 (FORKCAP_RC) though nothing forked, and SIGHUP returns -1 (TIMEOUT_RC)
+tools/audit/seat/mutant_run.py#ebc08f9052	329	claim	recorded_seconds on a recorded script, features_block.py, and a command naming none	[('tests/a.py', 4.0), ('tests/features.py', 9.0), None]	true	
+tools/audit/seat/mutant_run.py#f58b20f91e	345	claim	Bound with --timeout, with the env var, and measured; searches the tree for any definition or setter of 'the overlay'	given=7 env=9.0 host100=300 host1=60.0 setters=[]	false	the arithmetic holds, but 'the overlay' is defined nowhere a reader of the tool can resolve: no tracked script or workflow sets MUTANT_RUN_TIMEOUT_S
+tools/audit/seat/mutant_run.py#32ef36f348	369	claim	run_baseline on a passing, a failing and a hanging command	[None, 'UNMEASURED on this host (linux): the command exited 1 on the unedited tree', 'UNMEASURED on this host (linux): the command hung past 0s on the unedited tree']	true	
+tools/audit/seat/mutant_run.py#a9600e9863	381	claim	builds a copy Workspace and an --in-place one (subprocess, guard) and reads where each writes	copy elsewhere=True in-place=True True	true	
+tools/audit/seat/mutant_run.py#f0401e8a1d	443	claim	python3 -I with PYTHONDONTWRITEBYTECODE, an equal-size edit at the same mtime, before and after _drop_bytecode	stale=1 after drop=2	true	
+tools/audit/seat/mutant_run.py#1f790d184c	496	claim	takes the first item _hunks yields over a one-line change	yields ('a.py', [1], ['x = 1'], 1)	false	each item is a 4-tuple (file, added line numbers, removed texts, hunk start line)
+tools/audit/seat/mutant_run.py#b5a819b761	528	claim	changed_lines over a 2:2 hunk, a pure addition and a pure deletion	{'a.py': {1: 'a = 1', 2: 'b = 1'}}	true	
+tools/audit/seat/mutant_run.py#4e80a7be1b	538	claim	string_lines on a docstring, a multi-line f-string and single-line strings	[2, 3, 4, 5]	true	
+tools/audit/seat/mutant_run.py#f51784d7fd	556	claim	mutate_line on a comparison line and on a comment	[('CMP_BOUND', ' x = a <= b')]	true	
+tools/audit/seat/mutant_run.py#8a46cac3cd	589	claim	_module_names on top-level if/try blocks, a comprehension, and an unparsable file	names=['i', 'os', 'y']	false	a def or import inside a top-level if/try is left out although assignments there are collected, and comprehension variables are reported as module names
+tools/audit/seat/mutant_run.py#0004c85fb1	606	claim	gone_names over `from pkg import mod` and plain `import mod` of tree modules lacking the attribute	from-import=['mod.lifted'] plain import=[] section 5 names HAND-OWED=True	false	for `import` statements only the `as` form is followed: after a plain `import m`, `m.gone` is not reported, so its revert is run (and killed by AttributeError) instead of being HAND-OWED
+tools/audit/seat/mutant_run.py#dd6465af5d	634	claim	LINE_REVERT listing for a comment-only, a spacing-only, a same-length string and a gone-attribute change	reverts: comment=0 spacing=1 string=0; gone-attr text=[None]	false	the no-change test masks string literals and only strips line ends: a same-length string change draws no revert, and an inner spacing-only change draws one
+tools/audit/seat/mutant_run.py#cd43903501	656	claim	diff_mutants order over one changed line, one added line, with a cap of 1	[('LINE_REVERT', 3), ('CONST_SWAP', 3), ('STMT_DEL', 3), ('CONST_SWAP', 1), ('STMT_DEL', 1)]	true	
+tools/audit/seat/mutant_run.py#ebf1f337e4	686	claim	STMT_DEL over shared lines, a docstring, print, _LOGGER, a single-line call and return, and a two-line statement	STMT_DEL lines=[8] of 10	true	
+tools/audit/seat/mutant_run.py#a6b7a3fa04	788	claim	cmd_scripts in a repository on a tracked file, an untracked file and features_block.py	['t.py', 'untracked.py', 'tests/features.py']	false	it returns every existing file the command names, tracked or not (is_file() is the only test)
+tools/audit/seat/mutant_run.py#9a7fc6f480	799	claim	probe_mutants on a spec whose old text ends in a newline and changes only its first line	claimed edited lines=[1, 2, 3], edited line=1	false	the line set is every line the spec's `old` text spans (plus one after a trailing newline), unchanged lines included, not the lines the mutant edits; a multi-line STMT_DEL gives only its first line
+tools/audit/seat/mutant_run.py#ce9066cd7a	819	claim	run_probe: a changed killing test, an unchanged one, a red baseline, an inert-edit-sensitive test, an unchanged mutated line	rc=0 PROOF m; rc=1 VACUOUS m rule A; rc=1 VACUOUS m rule B; rc=0 PROOF m	true	
+tools/audit/seat/mutant_run.py#11e7a823a1	866	claim	pin_only over a bot pin commit, then a later commit touching another file	pin=None other=939e71ffa8 touches a.py, outside the pin ledger	true	
+tools/audit/seat/mutant_run.py#fe86f6ad19	1002	claim	_can_subreap() and reads the subreaper flag before and after	can=True flag after=0 (set to 0 before)	true	
+tools/audit/seat/mutant_run.py#153ad35001	1008	claim	_no_session on a live session, then after it is reaped, timing the wait	live=False after 5.3s; gone=True	true	
+tools/audit/seat/mutant_run.py#b5e646b529	1017	claim	_zombie on an exited unreaped child and on the same pid once reaped	unreaped=True reaped=False	true	
+tools/audit/seat/mutant_run.py#431300eabb	1026	claim	_gone on a live pid and on a reaped one	live=False after 5.0s	true	
+tools/audit/seat/mutant_run.py#17fd00bdd3	1037	claim	_Procfs block, including an exception inside it	inside=/nonexistent after=/proc	true	
+tools/audit/seat/mutant_run.py#e0837b1405	1050	claim	_fake_procfs for this process with an environ, read back through _ptable and the stat text	stat='9171 (a) b) R 8905 8903 8900 0 -1' ppid read=8905	true	
+tools/audit/seat/mutant_run.py#d95d6036fb	1061	claim	_procless_checks with a recording check and skip and a host procfs that does not exist	checks=14 failed=0 skipped=1	true	
+tools/audit/seat/mutant_run.py#4c348636ad	1141	claim	reads the check names _revert_probe_checks registers (ast) for each named area	{'LINE_REVERT': 12, 'order:': 2, 'probe:': 12, 'bound:': 7, 'pin-only:': 4}	true	
+tools/audit/seat/mutant_run.py#b4f32b4fd0	430	claim	Workspace.apply with a command that reads the file, then reads it again	run saw new text rc=0; after='x = 1\n'	true	
+tools/audit/seat/mutant_run.py#4fadd216c8	144	claim	imports the two constants; run_cmd on a hang, and a 12-link chain with the cap at 0	TIMEOUT_RC=-1 FORKCAP_RC=-2 cap 0 chain rc=0	true	
+tools/audit/seat/mutant_run.py#0d76d9e521	147	claim	imports the tool with MUTANT_RUN_PROCFS naming a missing path and lists processes	/nonexistent-d5 True	true	
+tools/audit/seat/mutant_run.py#62099e99c8	157	claim	Bound.measured at 0.1 s and 100 s, baseline() with and without a recording; mutation_table.py's scale	(60.0, 300, 600.0, 1500.0) mutation_table scale=3	true	
+tools/audit/seat/mutant_run.py#f5e75b5a79	161	claim	reads _child from inside a run (stubbed family) and checks the signal handler iterates it	during=1 after=0 handler reads it=True	true	
+tools/audit/seat/mutant_run.py#95ce0ee59b	172	claim	compares the two constants with /usr/include/linux/prctl.h	(36, 37)	true	
+tools/audit/seat/mutant_run.py#4e9282ef5e	204	claim	_ptable through ps, capturing the ps pid	ps pid listed=False	true	
+tools/audit/seat/mutant_run.py#e2301504ac	208	claim	os.getsid on a reaped pid, and _ptable through ps with getsid refusing	exited=ProcessLookupError, refused rows kept=101	true	
+tools/audit/seat/mutant_run.py#8e8aa9a7b2	219	claim	_ptable on a procfs root with a listed pid directory that has no stat file	[(8, 'S', 1, 8, 8)]	true	
+tools/audit/seat/mutant_run.py#17bc354e0b	291	claim	run_cmd while this process already holds a child: the child must survive and not be counted	rc=0 earlier child alive=True	true	
+tools/audit/seat/mutant_run.py#d23e6647e6	295	no-claim	lint directive	-	-	
+tools/audit/seat/mutant_run.py#f00024359e	317	claim	run_cmd of a command that leaves a setsid daemon behind, then checks the daemon	rc=0 daemon alive=False	true	
+tools/audit/seat/mutant_run.py#7d17d047dd	323	claim	compares RECORDED_DIR with tests/closure.py, and reads a recording from a lone copy of the tool	lone copy read ('a.py', 3.0); RECORDED_REL=tests/closures_recorded/; prepr copies it=True	true	
+tools/audit/seat/mutant_run.py#211702f083	388	claim	arms an --in-place Workspace in a throwaway tree and looks for a __pycache__ beside the guard	rc=0 __pycache__=False	true	
+tools/audit/seat/mutant_run.py#f06d65b444	390	claim	arms the guard from two places (the tool and another harness) and SIGTERMs a mutated file	other users=17 after SIGTERM='x = 1\n'	true	
+tools/audit/seat/mutant_run.py#f36eb564fc	410	claim	orders the calls in the signal handler: kill the command, drop bytecode, then the guard's handler	offsets=[78, 151, 248]	true	
+tools/audit/seat/mutant_run.py#af7eee69f3	415	claim	SIGTERMs an --in-place Workspace holding a mutated file; reads exit status and file	rc=143 file='x = 1\n'	true	
+tools/audit/seat/mutant_run.py#199b1abeb3	447	claim	_drop_bytecode with no cache directory, and the order of run_cmd and the drop in apply	drop follows a finished run=True	true	
+tools/audit/seat/mutant_run.py#60a43f4759	450	no-claim	section banner	-	-	
+tools/audit/seat/mutant_run.py#44adff4fc9	494	no-claim	section banner	-	-	
+tools/audit/seat/mutant_run.py#ddb370d86e	681	claim	diff_mutants over two added lines in one rank and reads the line order	[(1, 'CONST_SWAP'), (2, 'CONST_SWAP'), (1, 'STMT_DEL'), (2, 'STMT_DEL')]	false	within a rank and file, every STMT_DEL follows all the line-operator mutants (it is appended per file), so line numbers go back
+tools/audit/seat/mutant_run.py#643acad826	758	claim	run_diff over a revert naming a removed function, with a command that leaves a trace per run	rc=1 ['HAND-OWED u.py:2 LINE_REVERT k.a() [HAND-OWED: names k.a, gone at the head]']	true	
+tools/audit/seat/mutant_run.py#6f8af6a10c	763	claim	applies survivor_list.py's line patterns to a FORKCAP line and a SURVIVED line	SURVIVED matched=True FORKCAP matched=False	true	
+tools/audit/seat/mutant_run.py#fad29e6ff3	774	no-claim	section banner	-	-	
+tools/audit/seat/mutant_run.py#b4a4cb10fa	776	claim	compares PIN_AUTHOR/PIN_SUBJECT with tests.yml's mutation-autofix job	job commits that subject as that author=True	true	
+tools/audit/seat/mutant_run.py#532f08db54	882	no-claim	section banner	-	-	
+tools/audit/seat/mutant_run.py#35ae7947a8	938	no-claim	section banner	-	-	
+tools/audit/seat/mutant_run.py#f52bf9ec07	1075	claim	family() by token on a child carrying the token plus one character	near token matches=False exact=True	true	
+tools/audit/seat/mutant_run.py#61430e9bc9	1080	claim	a statement about another platform's os module	needs a macOS interpreter	unverifiable	whether macOS provides os.waitid/WNOWAIT cannot be executed on this host
+tools/audit/seat/mutant_run.py#7e9ba13c61	1095	claim	reads the staged ps script's rows in _procless_checks: refused session, a non-row, a Zs zombie	[True, True, True]	true	
+tools/audit/seat/mutant_run.py#cce612b926	1097	claim	spawns, reaps, then calls os.getsid on the pid	ProcessLookupError	true	
+tools/audit/seat/mutant_run.py#bc379bb202	1113	claim	family(root=self) through ps with a zombie child present; checks neither it nor ps is listed	zombie in=False ps in=False	true	
+tools/audit/seat/mutant_run.py#70aeb29a51	1142	no-claim	lint directive	-	-	
+tools/audit/seat/mutant_run.py#d23e6647e6.1	1165	no-claim	lint directive	-	-	
+tools/audit/seat/mutant_run.py#e7b36e0b97	1280	claim	compares RECORDED_DIR with tests/closure.py's RECORDED_REL	tests/closures_recorded/	true	
+tools/audit/seat/mutant_run.py#d23e6647e6.2	1337	no-claim	lint directive	-	-	
+tools/audit/seat/mutant_run.py#a12e92f99c	1394	claim	run_spec with a killing mutant then an equivalent one: the second survives only on a restored file	SURVIVED NULL; KILLED k; SURVIVED e;	true	
+tools/audit/seat/mutant_run.py#b2c6f31894	1400	claim	run_spec under python3 -I over two equal-size mutants of one module with a fixed mtime	SURVIVED NULL; KILLED a_off; SURVIVED eq; SURVIVED b_off;	true	
+tools/audit/seat/mutant_run.py#33fcd8607b	1410	no-claim	test-section label	-	-	
+tools/audit/seat/mutant_run.py#d23e6647e6.3	1414	no-claim	lint directive	-	-	
+tools/audit/seat/mutant_run.py#22f836807a	1417	claim	evaluates the self-test's SIGTERM command shape on unedited and mutated text: sleeps only when mutated	null runs first=True; guard false on LIB=True, true on mutant=True	true	
+tools/audit/seat/mutant_run.py#f408bb20ba	1430	claim	SIGTERMs the tool mid-mutant with --in-place and counts cached files of the target	rc=143 pyc left=0 file='A = 1\n'	true	
+tools/audit/seat/mutant_run.py#c2da5d9c73	1440	claim	the flag the hanging command writes after importing the mutant: was the mutant cached at that moment	cached pyc present when flag written=1	true	
+tools/audit/seat/mutant_run.py#f53266d6af	1445	claim	run_cmd of a command whose child hangs: status and whether the child survives	rc=-1 child alive=False	true	
+tools/audit/seat/mutant_run.py#73b2b7a3c6	1472	no-claim	test-section label	-	-	
+tools/audit/seat/mutant_run.py#4bd5e4be5e	1509	claim	run_cmd of a 120-link chain under a cap of 8, then lists the chain's processes	rc=-2 left=0	true	
+tools/audit/seat/mutant_run.py#cdc03218f7	1534	claim	forking past the cap on the unedited tree (run_spec) and in a diff-mode mutant (run_diff)	FORKCAP NULL; FORKCAP a.py:1 CONST_SWAP x = 2 rc=1	true	
+tools/audit/seat/mutant_run.py#6abd33f4e2	1553	claim	chains leaving the process group and the session at every link, under a cap of 6	rc=[-2, -2] left=0	true	
+tools/audit/seat/mutant_run.py#4f72fa1fff	1565	claim	a setsid child with an empty environment: family() with and without the ppid leg; the self-test's skip arm	without ppid leg=False with=True skip calls=3	true	
+tools/audit/seat/mutant_run.py#e3a7818c76	1596	no-claim	test-section label	-	-	
+tools/audit/seat/mutant_run.py#de177428c5	1616	claim	STMT_DEL sites over the self-test's shared-line fixture	[4]	true	
+tools/audit/seat/nightly_ha_local.sh#37621da9b2	2	claim	whole script and its shim with stubbed git, uv, python, id, unshare	6/6 of usage, root refusal, venv, driver, shim, check names; failed []	true	
+tools/audit/seat/nightly_ha_local.sh#9fe633ddfe	34	no-claim	shellcheck directive	-	-	
+tools/audit/seat/nightly_ha_local.sh#5e64bd209f	37	claim	the guard one-liner with stub aiodns and pycares modules	exit for (old aiodns,new pycares), matched pair, new aiodns: [1, 0, 0]	true	
+tools/audit/seat/nightly_ha_local.sh#dffe27a9c8	41	claim	the embedded resolver against a stub homeassistant package	printed ['zz-notify==1', 'zz-one==1', 'zz-three==1', 'zz-totp==1', 'zz-two==1']	true	
+tools/audit/seat/nightly_ha_local.sh#9fe633ddfe.1	78	no-claim	shellcheck directive	-	-	
+tools/audit/seat/nightly_ha_local.sh#0427f89ee8	96	claim	shim on docker_command's argv with a stubbed unshare	args handed on start with ['<tmp>/D/nightly_ha.py', '--inside']; 'img' dropped=True	true	
+tools/audit/seat/nightly_ha_local.sh#e6cdec3395	103	claim	the shim for real on temporary directories in a private mount namespace	inside the namespace: ['both=mount', 'keep=host', 'new=mount']	true	
