@@ -7,3 +7,5 @@
 1797990448 CKPT merged tree a97340ec built at main c2f41ca8; quick checks rc 0; closures(FULL) and selftests(FULL) running, gate queued snapshot b149013549c4
 1797990974 HB alive
 1797991578 HB alive
+1797992128 HB alive
+1797992128 CKPT GitHub tests/closures cancelled at its 100 min cap; own recording 4/45, selftests 53/135, no failure so far snapshot 1cebbafb3c94
