@@ -11,3 +11,4 @@
 1798012009 HB alive
 1798012159 CKPT prepr rc 0; verifying recorded scopes, then handoff snapshot 29932a645ed4
 1798012623 HB alive
+1798012821 DONE returned: handoff 857c7d280ed7, body 7b3e15fca7ce
