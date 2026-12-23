@@ -30,7 +30,7 @@ Failing tests first: commit `2dc01978c8` holds this round's tests alone. On it `
 - `PROOF tools/audit/seat/token_ledger.py:399 LINE_REVERT: killed by tools/audit/seat/token_ledger.py, which the diff changed; green on the head and on an inert edit` (the published rows carrying the raw id again)
 - `PROOF tools/audit/seat/prune_refs.py:443 LINE_REVERT: killed by tools/audit/seat/prune_refs.py, which the diff changed; green on the head and on an inert edit` (taken at `02aad201a9`; the file is unchanged since)
 
-By hand, in a clone per mutant, taken before the last test-only commits (`cloud_dispatch.py` and `prune_refs.py` unchanged since): dropping the telemetry ref from the reviewer's, the fixer's, the designer's, the design reviewer's or the closing limit each fails `in every role's full rendered prompt, each sentence that limits pushes names the telemetry ref`; the unmutated clone passes.
+By hand, in a clone per mutant, taken at the fix commit (`cloud_dispatch.py` and `prune_refs.py` unchanged since): dropping the telemetry ref from the reviewer's, the fixer's, the designer's, the design reviewer's or the closing limit each fails `in every role's full rendered prompt, each sentence that limits pushes names the telemetry ref`; the unmutated clone passes.
 
 In-tree mutants, all killed: `token_ledger.py --self-test` 18 (new: `cloud_raw_session_row`, `cloud_raw_key_returned`, `cloud_session_shape_dropped`, `cloud_mail_label_allowed`, `cloud_raw_id_scan_dropped`), `session_yield.py --self-test` 12 (new: `cloud_yield_raw_session_key`), and `beat_jobs.py --self-test`'s `scorecard_cloud_repo_dropped`.
 
