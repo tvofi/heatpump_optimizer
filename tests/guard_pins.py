@@ -8170,9 +8170,196 @@ def main() -> int:
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
     for name, ok in _cop_observed_refusal_pins().items():
         R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
-    for name, ok in _instant_lookup_pins().items():
+    for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
         R.check(f"R12-SEAM-kernel-time {name}", ok)
     return R.close("GUARD PIN CHECKS")
+
+
+def _r12_kernel_time_pins() -> dict[str, bool]:
+    """Pin boundary and overflow guards added by R12-SEAM-kernel-time."""
+    from zoneinfo import ZoneInfo
+
+    from heatpump_optimizer import (
+        accuracy as acc_mod,
+        coordinator as coord_mod,
+        dhw_approach as app_mod,
+        disinfection as dis_mod,
+        draw_range as draw_mod,
+        drift as drift_mod,
+        duty_switch as ds_mod,
+        fault_hold as fh_mod,
+        heat_curve as hc_mod,
+        plan_step as ps_mod,
+        price_tiles as tiles_mod,
+        pump_arbiter as arb_mod,
+        snapshots as snap_mod,
+        supply_hold as sup_mod,
+    )
+    from harness import FakeEntry, FakeHass, FakeState
+
+    tz = ZoneInfo("Europe/Stockholm")
+    t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc).astimezone(tz)
+    edge_lo = "0001-01-01T00:00:00+05:00"
+
+    # accuracy.py: replay, from_dict, _stored_promise
+    yday = (t0.date() - timedelta(days=1)).isoformat()
+    valid_p = {"start": (t0 - timedelta(days=1)).isoformat(), "step_minutes": 15.0, "room": [20.0, 20.1], "cost": [0.0, 1.0]}
+    acc_bad = acc_mod.AccuracyTracker(promises={yday: {**valid_p, "start": edge_lo}})
+    acc_ok = acc_mod.AccuracyTracker(promises={yday: valid_p})
+    acc_fd = acc_mod.AccuracyTracker.from_dict({"lead_pending": [[edge_lo, 1.0, 20.0], ["2026-01-01T00:00:00", 1.0, 20.0]]})
+    acc_ok_res = acc_ok.replay(t0)
+    accuracy_ok = (
+        acc_bad.replay(t0) is None
+        and acc_ok_res is not None
+        and acc_fd.lead_pending == []
+        and acc_mod._stored_promise({**valid_p, "start": "2026-03-15T00:05:00"}) is None
+        and acc_mod._stored_promise({**valid_p, "step_minutes": 0.0}) is None
+        and acc_mod._stored_promise(valid_p) is not None
+    )
+
+    # coordinator.py: _stored_isoformat, _outage_reading, _immersion_dhw_margin
+    cutoff = drift_mod.utc_shift(t0, -timedelta(days=14))
+    fake_c = SimpleNamespace(
+        _ctx=SimpleNamespace(_config=SimpleNamespace(immersion_feedback_enabled=True)),
+        _immersion_events=[edge_lo, edge_lo, edge_lo],
+    )
+    m_edge = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    fake_c._immersion_events = [cutoff.isoformat()] * 3
+    m_at = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    fake_c._immersion_events = [(cutoff - timedelta(seconds=1)).isoformat()] * 3
+    m_old = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
+    coord_ok = (
+        coord_mod._stored_isoformat("2026-01-01T06:00:00+00:00", None) == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+        and coord_mod._outage_reading(edge_lo, t0, False) is None
+        and m_edge == 0.0
+        and m_at == 2.0
+        and m_old == 0.0
+    )
+
+    # dhw_approach.py: source_stamp, passed_minutes across autumn fold
+    ep = app_mod.Episode(at=t0, from_stop=False, served=5.0)
+    fold_now = datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(tz)
+    stamp = app_mod.source_stamp(fold_now, 60.0, True)
+    app_ok = (
+        stamp is not None
+        and drift_mod.utc_elapsed_seconds(fold_now, stamp) == 3600.0
+        and app_mod.passed_minutes(ep, fold_now, (50.0, 60.0, True), (45.0, 15.0, True)) == 25.0
+    )
+
+    # disinfection.py: release boundary
+    sw_at = dis_mod.DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+    sw_at.owned = ["switch.d"]
+    sw_at._unreadable_since = {"switch.d": t0}
+    sw_at._readings = {"switch.d": (None, "missing_entity")}
+    asyncio.run(sw_at.release(drift_mod.utc_shift(t0, timedelta(minutes=dis_mod.DHW_DISINFECTION_LOST_MINUTES))))
+    sw_in = dis_mod.DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+    sw_in.owned = ["switch.d"]
+    sw_in._unreadable_since = {"switch.d": t0}
+    sw_in._readings = {"switch.d": (None, "missing_entity")}
+    asyncio.run(sw_in.release(drift_mod.utc_shift(t0, timedelta(minutes=dis_mod.DHW_DISINFECTION_LOST_MINUTES, seconds=-1))))
+    dis_ok = "switch.d" in sw_at.lost and "switch.d" in sw_in.owned
+
+    # draw_range.py: take_pass SEGMENT_MAX_MIN boundary
+    rows = draw_mod.MapRows()
+    for off in (0.0, draw_mod.SEGMENT_MAX_MIN):
+        rows.take_pass(draw_mod.PassRecord(
+            at=drift_mod.utc_shift(t0, timedelta(minutes=off)),
+            drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+            written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+            level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+            origin="live", duty="space", mode="heating",
+        ))
+    draw_ok = len(rows.open) == 1
+
+    # duty_switch.py: served_leg exact leg-end boundary
+    ds_rec = ds_mod._Record(hass=FakeHass(), store=None, loaded=True, order=(t0, (("dhw", 5.0), ("space", 10.0))))
+    ds_res = SimpleNamespace(timestamps=[t0], step_hours=0.25)
+    with (
+        mock.patch.object(ds_mod, "leg_rule", return_value=None),
+        mock.patch.object(ds_mod, "_plan_legs", return_value=((("dhw", 5.0), ("space", 10.0)),)),
+        mock.patch.object(ds_mod, "_kept_leg", side_effect=lambda _r, d, *_a: d),
+    ):
+        ds_got = ds_mod.served_leg(
+            ds_rec, ds_res, 0, "both",
+            drift_mod.utc_shift(t0, timedelta(minutes=5)), {}, 15.0,
+        )
+    ds_ok = ds_got == "space"
+
+    # fault_hold.py: holding exact FAULT_HOLD_AFTER boundary
+    fh_entry = FakeEntry(entry_id="kt_fh_pin")
+    fh_mod._latch(fh_entry).since = t0
+    fh_ok = fh_mod.holding(
+        fh_entry, FakeHass({"binary_sensor.f": FakeState("on")}),
+        {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True},
+        off=False, now=drift_mod.utc_shift(t0, fh_mod.FAULT_HOLD_AFTER),
+    ) is True
+
+    # heat_curve.py: _age_s returns elapsed seconds
+    hc_ok = abs(hc_mod._age_s({"written_at": t0.isoformat()}, drift_mod.utc_shift(t0, timedelta(minutes=20))) - 1200.0) < 1e-6
+
+    # plan_step.py: covering_index across DST and numeric bounds
+    au = [datetime(2026, 10, 25, 2, 45, tzinfo=tz, fold=0), datetime(2026, 10, 25, 2, 0, tzinfo=tz, fold=1)]
+    ps_ok = (
+        ps_mod.covering_index(au, datetime(2026, 10, 25, 2, 5, tzinfo=tz, fold=1), timedelta(minutes=15)) == 1
+        and ps_mod.covering_index([0.0], 899.0, 900.0) == 0
+        and ps_mod.covering_index([0.0, 900.0], 450.0, 100.0) == 0
+        and ps_mod.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
+        and ps_mod.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
+    )
+
+    # price_tiles.py: take bounds (0.0 <= elapsed < STEADY_REFRESH_HOURS * 3600)
+    specs = [("cap", {"power_cap_kw": 3.0})]
+    tiles_ok = (
+        tiles_mod.take(tiles_mod.Rotation(cursor=0, steady_taken=t0), specs, t0) is None
+        and tiles_mod.take(
+            tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
+            drift_mod.utc_shift(t0, timedelta(hours=tiles_mod.STEADY_REFRESH_HOURS)),
+        ) is not None
+        and tiles_mod.take(
+            tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
+            drift_mod.utc_shift(t0, timedelta(seconds=-1)),
+        ) is not None
+    )
+
+    # pump_arbiter.py: _leased exact cap boundary
+    arb_inp = SimpleNamespace(state=SimpleNamespace(outdoor_temperature=5.0), plan=None)
+    arb_held = arb_mod.ArbiterState(dhw_since=t0)
+    with mock.patch.object(arb_mod, "_below_plan", return_value=True):
+        arb_ok = arb_mod._leased(
+            arb_inp, arb_held, "dhw", drift_mod.utc_shift(t0, timedelta(minutes=arb_mod.LEASE_MINUTES)),
+        ) == "dhw"
+
+    # snapshots.py: due exact boundary
+    ring = snap_mod.SnapshotRing(snapshots=[{"taken_at": t0.isoformat()}])
+    snap_ok = (
+        ring.due(drift_mod.utc_shift(t0, timedelta(days=snap_mod.SNAPSHOT_INTERVAL_DAYS))) is True
+        and ring.due(drift_mod.utc_shift(t0, timedelta(days=snap_mod.SNAPSHOT_INTERVAL_DAYS, seconds=-1))) is False
+    )
+
+    # supply_hold.py: _ends_soon exact MIN_RUN boundary
+    sup_now = datetime(2026, 3, 29, 0, 45, tzinfo=timezone.utc).astimezone(tz)
+    sup_start = ps_mod.plan_step_start(sup_now)
+    sup_exact = drift_mod.utc_shift(
+        drift_mod.utc_shift(sup_start, timedelta(minutes=ps_mod.PLAN_STEP_MINUTES)), -sup_mod.MIN_RUN,
+    )
+    with mock.patch.object(sup_mod, "step_supply", return_value=False):
+        sup_ok = sup_mod._ends_soon(SimpleNamespace(plan=None, config={}), None, sup_exact) is False
+
+    return {
+        "accuracy replay/from_dict/_stored_promise": accuracy_ok,
+        "coordinator _stored_isoformat/_outage_reading/_immersion_dhw_margin": coord_ok,
+        "dhw_approach source_stamp/passed_minutes": app_ok,
+        "disinfection release boundary": dis_ok,
+        "draw_range take_pass SEGMENT_MAX_MIN": draw_ok,
+        "duty_switch served_leg boundary": ds_ok,
+        "fault_hold holding boundary": fh_ok,
+        "heat_curve _age_s": hc_ok,
+        "plan_step covering_index DST/bounds": ps_ok,
+        "price_tiles take bounds": tiles_ok,
+        "pump_arbiter _leased boundary": arb_ok,
+        "snapshots due boundary": snap_ok,
+        "supply_hold _ends_soon boundary": sup_ok,
+    }
 
 
 def _cop_observed_refusal_pins() -> dict[str, bool]:
