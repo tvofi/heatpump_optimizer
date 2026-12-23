@@ -1,1 +1,1 @@
-prelude self-test: 179 checks, 0 failed
+prelude self-test: 181 checks, 0 failed

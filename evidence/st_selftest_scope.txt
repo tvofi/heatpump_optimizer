@@ -165,7 +165,7 @@
   ok   precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
   ok   precheck: after `record --step a` the same diff passes
   ok   precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
-  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.946d6ca9c2ba42bfa86cd54748f0551fc71b5210', 'rendezvous.met.e643a116515a2bcf28bb8c8b338ee0c0515bcb59']; null control: the head's step traced alone meets nobody, [])
+  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.4dc571e9f658d39c21d6b06745b4c704a1592fd5', 'rendezvous.met.9a2305a7c6fcffa92453e1f65f6b1ced42317d54']; null control: the head's step traced alone meets nobody, [])
   ok   precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: True)
   ok   precheck: under the real tracer the step's new read is refused the same
   ok   the bot: main's drift step is red on an unrecorded read, `absorb` of that run's artifact adds exactly it, and the drift step is green after
