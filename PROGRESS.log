@@ -20,3 +20,4 @@
 1797998729 HB alive
 1797998733 INBOX acked through 5
 1797998746 CKPT A: ff06048a complete, last full entities.py run ending; handoff follows at once snapshot f00e2aca0d92
+1797998907 DONE handed off: r12-seam-learners-admission ff06048a; r12-instr-stale-step-precision e782516a
