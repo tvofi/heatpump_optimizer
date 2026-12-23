@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/price_model.py:apply_price_adjustments RETURN_DEL 5aea2c2f",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    return _keep_plausible_rows(out, price_bound(currency), owner=owner)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}
