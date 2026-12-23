@@ -1,2 +1,3 @@
 1798066832 INIT r12-fix-4862-r4
 1798066854 HB alive
+1798066891 CKPT claimed; read engine, verdict, body; design: decide at the write, not the route snapshot 27e2299cf1dd
