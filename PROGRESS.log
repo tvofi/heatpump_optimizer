@@ -31,3 +31,4 @@
 1798029133 HB alive
 1798029736 HB alive
 1798030097 CKPT control at the old head also misses the sweep budget (69.6x of 68.5x); one scenario compared directly on both trees, then handoff snapshot 1f57958d4468
+1798030755 DONE 057b0fd6a53688c96a60a1800c699d9a79a4ef33 body=ec55f54ccf3016ca1c649ed96f5286951a544766
