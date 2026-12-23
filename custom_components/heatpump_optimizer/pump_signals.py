@@ -640,15 +640,9 @@ def record_immersion(events: list[str], now: datetime) -> None:
     del events[:-20]
 
 
-def _booster_flag(raw: Any) -> bool | None:
-    if raw is None or str(raw).lower() in ("unknown", "unavailable"):
-        return None
-    return parse_bool(raw)
-
-
 def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:
     """Whether a booster state-change event is a legible False -> True rising edge (#4434)."""
-    return _booster_flag(old_raw) is False and _booster_flag(new_raw) is True
+    return parse_bool(old_raw) is False and parse_bool(new_raw) is True
 
 
 def watch_booster(
@@ -666,7 +660,7 @@ def watch_booster(
         if booster_rising_edge(old_raw, new_raw):
             slot[1] = True
             record(now())
-        elif _booster_flag(new_raw) is False:
+        elif parse_bool(new_raw) is False:
             slot[1] = False
 
     slot[0] = track(hass, [entity_id], _on_event)
@@ -687,5 +681,4 @@ def claim_cycle_booster_edge(entry: Any, dhw_booster: bool | None, started: bool
         return started
     if dhw_booster is False:
         slot[1] = False
-        return False
     return started and not slot[1]

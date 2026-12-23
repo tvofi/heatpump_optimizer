@@ -4167,22 +4167,33 @@ def _b_run():
     _b_fire(c.hass, _B_ENTITY, "on", "off")
     c._detect_immersion()
     after_fallback = len(c._immersion_events) - between - after_span
+    # Missed off event: the listener books a run and its off never arrives; a cycle that reads the
+    # booster off clears the latch, so the next run, seen by the cycle alone, books 1.
+    _b_fire(c.hass, _B_ENTITY, "off", "on")
+    _b_on = c._pump_signals
+    c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=False))
+    c._detect_immersion()
+    before_unseen = len(c._immersion_events)
+    c._pump_signals = _b_on
+    c._detect_immersion()
+    after_missed_off = len(c._immersion_events) - before_unseen
     # Release unsubscribes so a later transition books nothing.
     c._release_registrations()
+    before_release = len(c._immersion_events)
     _b_fire(c.hass, _B_ENTITY, "off", "on")
-    after_release = len(c._immersion_events) - between - after_span - after_fallback
+    after_release = len(c._immersion_events) - before_release
     # Null control: no booster configured registers no booster listener.
     c0 = _t2_coord(dhw_tank_volume=200.0)
     unwatched = [e for e, _ in getattr(c0.hass, "state_listeners", []) if _B_ENTITY in e]
-    return between, after_span, after_fallback, after_release, unwatched
+    return between, after_span, after_fallback, after_missed_off, after_release, unwatched
 
 
 _b_got = _b_run()
 R.check(
     "three booster switch-ons between cycles book 3 rescues (ignoring None/unavailable/unknown/on->on), "
-    "a spanning run books 1 (no double count), a missed event falls back to the cycle edge, release stops "
-    "listening, and no slot registers none",
-    _b_got == (3, 1, 1, 0, []),
+    "a spanning run books 1 (no double count), a missed event falls back to the cycle edge, a missed off event "
+    "is cleared by a cycle reading the booster off, release stops listening, and no slot registers none",
+    _b_got == (3, 1, 1, 1, 0, []),
     f"{_b_got}",
 )
 R.check(

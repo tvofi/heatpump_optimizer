@@ -6337,4 +6337,42 @@ R.check(
     f"last={_cs_s.last_heated_time} in={_cs_in_win} grace={_cs_in_grace} past={_cs_past_grace}",
 )
 
+# The edges themselves: the settle window and its grace cap are inclusive, and each bound of
+# _is_falling is read on the bound and one step past it.
+def _cs_edge(minutes, falling):
+    s = _cs_dhwl.ChargeSettle()
+    s.classify(_cs_t0, True, False)
+    s.advance(True, False, [50.0, 0.0, 0.25, 6, False])
+    return s.classify(_cs_t0 + timedelta(minutes=minutes), False, False, falling=falling)[1]
+
+
+_cs_edges = {k: _cs_edge(*k) for k in ((15, False), (16, False), (30, True), (31, True), (30, False))}
+R.check(
+    "an unheated sample exactly 15 min after the charge end still settles, and exactly 30 min while "
+    "the tank falls; a minute later, or at 30 min with a tank not falling, does not (null controls)",
+    _cs_edges == {(15, False): True, (16, False): False, (30, True): True, (31, True): False, (30, False): False},
+    f"{_cs_edges}",
+)
+
+
+def _cs_fall(seconds, drop, standby=0.0):
+    return _cs_dhwl._is_falling(_cs_t0 + timedelta(seconds=seconds), 0.0, drop, _cs_t0, lambda _t: standby)
+
+
+_cs_max_s = int(_cs_dhwl.DHW_COOLING_MAX_SAMPLE_HOURS * 3600)
+_cs_falls = {
+    "shortest": (_cs_fall(72, 5.0), _cs_fall(73, 5.0)),
+    "longest": (_cs_fall(_cs_max_s, 5.0), _cs_fall(_cs_max_s + 1, 5.0)),
+    "least_drop": (_cs_fall(900, 0.15), _cs_fall(900, 0.149)),
+    "least_rate": (_cs_fall(4 * 3600, 0.2), _cs_fall(4 * 3600, 0.21)),
+    "standby": (_cs_fall(3600, 1.0, 1.0), _cs_fall(3600, 1.0, 0.5)),
+}
+R.check(
+    "a fall counts over more than 72 s and up to the longest sample inclusive, from a 0.15 K drop "
+    "inclusive, and only faster than standby by more than 0.05 K/h",
+    _cs_falls == {"shortest": (False, True), "longest": (True, False), "least_drop": (True, False),
+                  "least_rate": (False, True), "standby": (False, True)},
+    f"{_cs_falls}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

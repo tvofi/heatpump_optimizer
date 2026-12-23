@@ -975,6 +975,11 @@ def ceiling_contradicted(draw: DrawRange) -> bool:
     above the median by more than ``AGREE_TOLERANCE`` show the pump draws more,
     and the median is the house's load, not the top. Read on a store of at
     least ``CEILING_MIN_SAMPLES`` samples.
+
+    It does not tell a store with fewer such samples: draws all at the load,
+    clear of the floor in force, are the same store a pump whose top is that
+    low leaves, so their median is learned until two ordinary ceiling-written
+    intervals overdraw it (``DrawRange._overdrawn``).
     """
     bound = (1.0 + AGREE_TOLERANCE) * draw._ceiling_median()
     return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
