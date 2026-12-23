@@ -8173,7 +8173,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._sysid.restore_state(
             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
         await self._thermal_learning_store.async_wait_for_read()  # the learned house a restored fit is seeded from
-        sysid.seed_from_plant(self._sysid, self._sysid.kind, _ctx_of(self)._thermal_params)
+        self._sysid.seed_from_plant(self._sysid.kind, _ctx_of(self)._thermal_params)
     async def _async_save_accuracy(self) -> None:
         async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52

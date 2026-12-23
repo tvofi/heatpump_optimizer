@@ -1866,7 +1866,7 @@ class SystemIdentification:
         self.last_attempt, self.held = now, None
         kind, why = _resumable(resume, probe, sweep) if resume is not None else armable(
             self.config, now, self.last_run, learner_samples, probe, self.probe_run, sweep, self.probe_missed)
-        refused = why if kind is None else seed_from_plant(self, kind, plant)
+        refused = why if kind is None else self.seed_from_plant(kind, plant)
         if kind is None or refused is not None:
             _LOGGER.info("System identification not armed: %s", refused)
             self.result = SysIdResult(completed=False, reason=refused or why)
@@ -1879,6 +1879,28 @@ class SystemIdentification:
         self.phase_started = now
         self.samples = []
         return True
+
+    def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
+        """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it. The
+        arm calls it, and the accuracy load again once the learned house is read (#4456)."""
+        self._slab_pair = self._slab_prior = None
+        self._slab_fit_used = False
+        self._two_zone_plant = replace(plant) if plant is not None and plant.two_zone_enabled else None
+        if plant is None or kind != KIND_FIT:
+            return None
+        identifiable, why = slab_mode_identifiability(plant)
+        if not identifiable:
+            return why
+        # The gate passed: the fit may take the two-state form, seeded from the plant's own figures.
+        self._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
+        # #1655 (P5): one night cannot tell free heat it was not told about from
+        # heat loss, so the intercept's prior is the house's own learned free heat
+        # over the experiment's night window (``night_gains_prior_kw``).
+        self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
+        loss, mass = (float(plant.heat_loss_coefficient), plant.room_thermal_mass) if not plant.two_zone_enabled else (
+            _zone_heat_loss(plant), plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass)
+        self._slab_prior = (loss * float(plant.house_heat_loss_scale), float(mass))
+        return None
 
     def abort(self, reason: str) -> None:
         if not self.active:
@@ -2762,31 +2784,6 @@ class SystemIdentification:
         if raw.get("phase") == PHASE_ARMED and kind == self.kind and not self.active:
             arm_from_config(self, now, config, plant, 0, draw, sweep=kind == KIND_SWEEP, resume=kind)
         if last_attempt is not None: self.last_attempt = last_attempt
-
-
-def seed_from_plant(ident: SystemIdentification, kind: str, plant: ThermalParameters | None) -> str | None:
-    """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it.
-
-    The arm calls it, and the accuracy load again once the learned house is read (#4456).
-    """
-    ident._slab_pair = ident._slab_prior = None
-    ident._slab_fit_used = False
-    ident._two_zone_plant = replace(plant) if plant is not None and plant.two_zone_enabled else None
-    if plant is None or kind != KIND_FIT:
-        return None
-    identifiable, why = slab_mode_identifiability(plant)
-    if not identifiable:
-        return why
-    # The gate passed: the fit may take the two-state form, seeded from the plant's own figures.
-    ident._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
-    # #1655 (P5): one night cannot tell free heat it was not told about from
-    # heat loss, so the intercept's prior is the house's own learned free heat
-    # over the experiment's night window (``night_gains_prior_kw``).
-    ident.config.gains_prior_kw = night_gains_prior_kw(plant, ident.config)
-    loss, mass = (float(plant.heat_loss_coefficient), plant.room_thermal_mass) if not plant.two_zone_enabled else (
-        _zone_heat_loss(plant), plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass)
-    ident._slab_prior = (loss * float(plant.house_heat_loss_scale), float(mass))
-    return None
 
 
 def arm_from_config(
