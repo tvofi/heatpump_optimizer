@@ -106539,20 +106539,27 @@ R.check(
 _r12sc_held = _r12sc_cm.whatif.WhatIfState()
 _r12sc_nokey_runs = []
 
-async def _r12sc_nokey(job):
+async def _r12sc_nokey(job, anchor=_R12SC_QUIET):
     async def _solve(j):
         _r12sc_nokey_runs.append(j)
         return j
-    return await _r12sc_cm.whatif.steady_pair(_r12sc_held, _R12SC_QUIET, lambda _asked: job, _solve, {})
+    return await _r12sc_cm.whatif.steady_pair(_r12sc_held, anchor, lambda _asked: job, _solve, {})
 
 _r12sc_nk = [_r12sc_aio.run(_r12sc_nokey((lambda: 0, 1))) for _ in range(2)]
 _r12sc_nk_kept, _r12sc_nk_runs = _r12sc_held.live_steady, len(_r12sc_nokey_runs)
 _r12sc_aio.run(_r12sc_nokey((0, 1)))
 _r12sc_aio.run(_r12sc_nokey((0, 1)))
+_r12sc_same_plan = len(_r12sc_nokey_runs)
+_r12sc_aio.run(_r12sc_nokey((0, 1), dict(_R12SC_QUIET)))  # an equal plan, another object
 R.check(
     "a live half that cannot be digested still prices the ask and is never kept; one that can is (#4479)",
-    None not in _r12sc_nk and _r12sc_nk_kept is None and _r12sc_nk_runs == 4 and len(_r12sc_nokey_runs) == 4 + 2 + 1,
-    f"pairs={len(_r12sc_nk)} kept={_r12sc_nk_kept} runs={_r12sc_nk_runs}/{len(_r12sc_nokey_runs)}",
+    None not in _r12sc_nk and _r12sc_nk_kept is None and _r12sc_nk_runs == 4 and _r12sc_same_plan == 4 + 2 + 1,
+    f"pairs={len(_r12sc_nk)} kept={_r12sc_nk_kept} runs={_r12sc_nk_runs}/{_r12sc_same_plan}",
+)
+R.check(
+    "a new plan object solves its own live half, whatever its inputs equal (#4479)",
+    len(_r12sc_nokey_runs) - _r12sc_same_plan == 2,
+    f"runs under a second plan: {len(_r12sc_nokey_runs) - _r12sc_same_plan}",
 )
 
 # 3) #4548: a refresh request arriving during the disinfection-follower await
