@@ -1,0 +1,38 @@
+Design review: revise f5c324a3275a9a2ebf248f4050a0e19781bf5286 class-open
+
+- Reviewed: `refs/heads/design/R12-SEAM-plant-laws` at `f5c324a327` (`design.md`, round 1), against base `7aaeca63f4`; prototype `handoff/r12-seam-plant-laws` at `6203c7f322`; plan `plan/r12` at `56aaa3b951`.
+- Line numbers are at `7aaeca63f4`; paths are under `custom_components/heatpump_optimizer/` unless given in full.
+- Token count: not reported by this harness.
+
+The owners, the three physical bounds, the lost alternatives and the cuts against the prototype are sound. The points below are sites of the group's own findings that the note does not cover. The first makes a correct path wrong.
+
+## Revise points
+
+1. **`sysid.py:310` (`_valve_drive`), #4706, `class-open`: the note's booking fix derates the same heat twice on a valved install.** The replay turns recorded heat back into a draw as `q / compute_cop(outdoor)`, and `simulate_step` then applies the part-load law. Today the bare booking `cop * P` cancels that division, so the replay is right. Once both `SystemIdentification.step` bookings record delivered heat, it is not. Measured in memory (derate 0.2, 1-4 kW band, P 3.5 kW, 0 C, valve `manual`), as heat at the replayed draw and the bare COP: the law gives 8.4219 kW, today's booking replays 8.4219, the note's booking replays 7.3457. At derate 0 all three are 10.1062. Fix wanted: `_valve_drive` inverts with `power_for_heat_kw`, in the same change as the bookings, with a booking-to-replay round-trip check at derate above 0 on a valved plant.
+2. **`sysid.py:1641`, `:1955`, `:1988`, `:2004`, `:2058`, #4706, `class-open`: the experiment is still sized with the bare COP.** `_begin_bounded`, `_size_step_power` and `_begin_step_phase` compute top heat, the step's draw and the adoptability check as `P * cop` or `q / cop`, while the bookings would record the derated heat. The finder's own census (`M8-C_physics_money_agreement.py --list`, 17 heat/power sites at this base) lists 1641, 1955 and 1988; the note names only the two bookings in `sysid.py`. Fix wanted: route these through the forward law and its inverse, and give each remaining census site (`accuracy.py:919`, `coordinator.py:9061`, `dhw_planner.py:464`, `flow_lift.py:382`, `flow_meter.py:315-316`, `optimizer.py:1035`, `sysid.py:990`, `topology.py:1364`) a one-line disposition.
+3. **#4706 evidence, `harness`: the finder's harness cannot show the sysid fix as the note plans it.** M8-C calls `SystemIdentification.step` with no `house` and no parameters, only the bare `cop`. If `step` reads the derate from `HousePlant`, as the prototype does, its 12 sysid probes still disagree at head. The note does not say where `step` gets the band and derate. Fix wanted: state that interface, state the reading expected at head per seam, and name the check that covers sysid if the 12 stay.
+4. **`thermal_model.py:2708`, `:2715`, `:2673`, `:2658`, #4651, `class-open`: the floor is put on the forward law and left off its inverses.** The note carries `dhw_power_kw` and `dhw_added_power_kw` to R12-SEAM-solver-dhw-legs as "its files", but that group's `files` in the plan do not include `thermal_model.py`, and #4651's suggested fix asks for the inverse to be floored the same way. `added_power_for_heat_per_cop_kw` (`optimizer.py:5426`) and `refill_power_kwh` (`optimizer.py:3619`) are not mentioned. Fix wanted: floor them here with their owner, or say per function why the unfloored inverse is right.
+5. **`dhw_planner.py:875` (`_dhw_planner_draws`), #4648, `class-open`: the planner has its own unbounded coil relief.** It calls `dhw_coil_draw_reduction` and drops the coil heat without asking whether the wood tank holds it. With only `apply_dhw_coil` bounded, the planner plans for relief the walk no longer gives, in exactly the small-tank case #4648 reports. Fix wanted: bound both through `valve_store.dhw_coil_debit`, or state why the planner may stay optimistic and what then covers the shortfall.
+6. **`sysid.py:250`, #4693, `class-open`: a further spelling of the floor-weighted room.** `_held_equilibrium` writes `observed * area + lower * (1.0 - area)`; the note's owner row lists only scalar, batch, valve equilibrium and hold draw. Fix wanted: add it as a reader of `floor_weighted_room`, and give a disposition for the clamped buffer-loss forms at `optimizer.py:1343` and `:6323`.
+7. **Roll-up #4769, `class-open`: no enumeration and no closing sweep.** The class has no entry in `dev/audit/config/class_ratchet.json`, so by ADR-R12-029 it closes on the member fixes plus a sweep cited in the body. The note lists #4769 and gives neither a sweep nor any enumerating command (`designer.md` step 5). Fix wanted: name the command and its result for this class, and the commands behind points 1-6.
+
+## Decisions
+
+- `decision: orchestrator`: the space solve's batch. #4656's evidence names the batch twin, and the note leaves it at each leg's own draw while the published walk books the combined level. The note carries it to R12-SEAM-solver-dhw-legs, whose `files` hold neither `thermal_model.py` nor `optimizer.py`. Either widen that group's files or keep the batch here.
+- `decision: orchestrator`: files outside this group's roster entry. The note needs `valve_store.py`, `heat_price.py`, `optimizer.py`, `dhw_planner.py`, `dhw_charges.py`, `entity.py`, `button.py`, `strings.json` and the translations, none of which is in the group's `files`. Its hot list also omits `coordinator.py`, `sysid.py`, `scenario_savings.py`, `wood_fuel.py`, `tests/features_model.py` and `tests/mutation_table.py`, which the roster marks hot.
+
+## Checked and holding
+
+- Base: `thermal_model.py`, `valve_store.py`, `heat_price.py` and `cop_law.py` are unchanged from `8178ae9f36` to `7aaeca63f4`, as the note says.
+- #4650 ceiling law on the goldens, instrumented in memory: at 55 C no published plan of the 41 unvalved goldens exceeds the bound. The null arm (ceiling 1e9, no `C/dt` term) reads 0 throughout. The bound was measured, not applied.
+- No golden scenario sets a part-load derate, so the derate changes cannot move one.
+- #4695 (three exits in `wood_fuel.py`), #4549 (its three pairs), #4652 and #4729: no missed site found.
+- Siblings: no open design claims a law this note owns. R12-NZONE-PHYSICS follows it and re-reads its merged diff; the approved R12-SEAM-solver-objective shares `optimizer.py` and `thermal_model.py` in other functions.
+
+## Notes for the fixer
+
+- `Carry: R12-SEAM-plant-laws (item dr1-1)`: "no golden moves" rests on the published plans. The bound does bind on search candidates at 55 C in `summer_dhw_only`, `negative_prices`, `cool_rainy_summer` and `cop_scale_learned`, so confirm byte identity by running them.
+- `Carry: R12-SEAM-plant-laws (item dr1-2)`: with a configured heating flow of 35 C the bound would bind on 12 of the goldens' published plans, as solved today without it (up to 11.09 kW, `mild_windy_rain`). Add a low-flow case to the #4650 check.
+- `Carry: R12-SEAM-plant-laws (item dr1-3)`: refused heat on an unvalved step has no consumer today: `_tighten_buffer_caps` runs only when throttling (`optimizer.py:4802`). In the two-zone step, take the excess off `thermal_power` as well as the circuit, or the buffer balance absorbs it.
+- `Carry: R12-SEAM-plant-laws (item dr1-4)`: `sysid.py` and `optimizer.py` moved between the prototype's base and `7aaeca63f4`; re-derive those hunks instead of applying the prototype's.
+- `Carry: R12-SEAM-plant-laws (item dr1-5)`: R12-SEAM-solver-objective edits `_deferred_energy_cost`, where `_capped` lives; whichever lands second re-reads the other's diff.
