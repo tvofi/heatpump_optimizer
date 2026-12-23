@@ -6,3 +6,4 @@
 1798051542 CKPT peek race confirmed through real setup; faults and mutants running snapshot 3e04d014d89e
 1798051859 CKPT lifecycle arms rerun; mutants finishing snapshot 72c36f8948e6
 1798052081 HB alive
+1798052180 DONE blocked 9b173772 class-open: store.peek beside the owner's failing read; verdict on probe/pre-seam-store-caae4689
