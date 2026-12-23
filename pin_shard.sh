@@ -16,7 +16,18 @@ echo "$head" > "$o/head"
 python3 -c 'import json,sys; sys.path.insert(0,"tests"); import mutation_table as m; print(json.dumps(m.load_budgets()))' > "$HOME/ledger-before.json" || exit 2
 git show "${PIN_SRC:?}:table-${pr}.txt" > "$HOME/mutation-table.txt" || { echo "PIN-FAIL no table"; exit 2; }  # the CI drive's own table
 grep -E '^MUTATION TABLE REFUSED' "$HOME/mutation-table.txt" | cut -c1-160
-python3 tests/mutation_table.py --pin-killed --base "$base" --jobs 3 --budget-minutes 260 --shard "$k/$n" > "$HOME/pin-run.txt" 2>&1
+if [ -n "${PIN_SITE:-}" ]; then
+  python3 - --pin-killed --base "$base" --jobs 3 --budget-minutes 120 --shard 1/1 > "$HOME/pin-run.txt" 2>&1 <<'PY'
+import os, sys
+sys.path.insert(0, "tests")
+import mutation_table as m
+f, line = os.environ["PIN_SITE"].rsplit(":", 1)
+m.pin_shard = lambda pool, k, n: [s for s in pool if s["file"] == f and s["line"] == int(line)]
+sys.exit(m.main(sys.argv[1:]))
+PY
+else
+python3 tests/mutation_table.py --pin-killed --base "$base" ${PIN_SCRIPTS:+--scripts "$PIN_SCRIPTS"} --jobs 3 --budget-minutes 260 --shard "$k/$n" > "$HOME/pin-run.txt" 2>&1
+fi
 echo "pin rc=$?"
 python3 - "$HOME" "$o" <<'PY'
 import json, sys
