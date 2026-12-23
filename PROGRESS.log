@@ -9,3 +9,4 @@
 1798049645 HB alive
 1798049865 CKPT scope green; stress rerun alone snapshot 50b91f8df81f
 1798050424 HB alive
+1798050871 CKPT merged main ed93672c04 (budget conflict); gate rerun snapshot f99aa547691c
