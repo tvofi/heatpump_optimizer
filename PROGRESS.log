@@ -8,3 +8,4 @@
 1798037023 HB entities at the fix and at the unfixed head, both running
 1798037498 HB alive
 1798037584 HB entities still running, twice
+1798037672 DONE returned handoff/r12-fix-4867-escape 284be88b; card, doc_claims, entities, plan_view, card_drift, structure green
