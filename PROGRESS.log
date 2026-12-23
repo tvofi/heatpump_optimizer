@@ -1,2 +1,3 @@
 1797992543 INIT r12-ciproxy-4847-b49ec7e4-r2
 1797992561 HB alive
+1797992946 CKPT structure, lints, no-copies rc 0; gate and self-tests running snapshot 811b0e9f4069
