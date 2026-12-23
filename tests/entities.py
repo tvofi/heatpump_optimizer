@@ -4220,9 +4220,7 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Name,), r"^_PEAK_TIE_BAND$",
                  lambda n: n.id == "_PEAK_TIE_BAND" and isinstance(n.ctx, ast.Load)),
-             owners=["tariff.py::_plateau_aware_topk_sum",
-                     "tariff.py::_plateau_aware_topk_sum_batch",
-                     "tariff.py::_tie_blend"], dispositions={}),
+             owners=["tariff.py::_tie_blend"], dispositions={}),
         # D7-s2-59 (R10-TARIFF, R10-ARCH-SHAPES): a range over a named cycle
         # (months, weekdays) wraps where its end precedes its start;
         # dhw_schedule.cyclic_span owns it, and grid_fee's month and weekday

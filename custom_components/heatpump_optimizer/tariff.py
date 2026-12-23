@@ -408,7 +408,7 @@ class PeakTracker:
         if not self.peaks:
             return float("inf")
         n = max(1, tariff.peaks_averaged)
-        base = float(self.peaks[-1] if len(self.peaks) < n else self.peaks[n - 1])
+        base = float(self.peaks[min(n, len(self.peaks)) - 1])
         today = self.today_peak(tariff, when) if when is not None else None
         return max(base, today[1]) if today is not None else base
 
@@ -788,7 +788,8 @@ def _tie_blend(gap: Any) -> Any:
     bound-pinned tie inside the smooth arm).
     """
     half = 0.5 * _PEAK_TIE_BAND
-    t = np.clip((_PEAK_TIE_BAND - gap) / half, 0.0, 1.0)
+    # Two ufuncs, not np.clip: the scalar twin calls this once per day per solve step.
+    t = np.minimum(np.maximum((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
     return t * t * (3.0 - 2.0 * t)
 
 
@@ -921,14 +922,10 @@ def _window_thresholds(bill: PeakBilling, n_windows: int) -> float | np.ndarray:
     if not bill.distinct_days or bill.today_peak is None or bill.window_days is None:
         return bill.threshold_kw
     day_ord, day_kw = bill.today_peak
-    if day_kw <= bill.threshold_kw or not np.isfinite(bill.threshold_kw):
-        return bill.threshold_kw
-    days = np.asarray(bill.window_days)[:n_windows]
-    if days.size < n_windows:
-        days = np.pad(days, (0, n_windows - days.size), mode="edge")
-    if not np.any(days == day_ord):
-        return bill.threshold_kw
-    return np.where(days == day_ord, float(day_kw), bill.threshold_kw)
+    days = np.asarray(bill.window_days)
+    # A window past the last recorded day belongs to that day.
+    today = days[np.minimum(np.arange(n_windows), days.size - 1)] == day_ord
+    return np.where(today, np.maximum(day_kw, bill.threshold_kw), bill.threshold_kw)
 
 
 def billed_windows(
@@ -1028,13 +1025,12 @@ def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
         return exact
     gap = peak - s[:, -k - 1]
     out = exact.copy()
-    pure = gap <= 0.5 * _PEAK_TIE_BAND
-    blend = (~pure) & (gap < _PEAK_TIE_BAND)
-    need = np.flatnonzero(pure | blend)
+    weight = _tie_blend(gap)
+    need = np.flatnonzero(weight)
     if need.size:
+        w = weight[need]
         smooth = _smooth_topk_sum_batch(x[need], k, _PEAK_SMOOTH_TAU)
-        w = _tie_blend(gap[need])
-        out[need] = np.where(pure[need], smooth, (1.0 - w) * exact[need] + w * smooth)
+        out[need] = (1.0 - w) * exact[need] + w * smooth
     return out
 
 
@@ -1050,14 +1046,10 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     exact = peak if k == 1 else float(np.sum(s[-k:]))
     if s.size <= k:
         return exact
-    gap = peak - float(s[-k - 1])
-    if not (gap < _PEAK_TIE_BAND):
-        return exact
-    smooth = _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
-    if gap <= 0.5 * _PEAK_TIE_BAND:
-        return smooth
-    w = float(_tie_blend(gap))
-    return (1.0 - w) * exact + w * smooth
+    w = float(_tie_blend(peak - float(s[-k - 1])))
+    if w:
+        return (1.0 - w) * exact + w * _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
+    return exact
 
 
 def _peak_charge(

@@ -36,7 +36,7 @@ import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -206,49 +206,39 @@ class FeeRule:
 
     def coverage(self, start: datetime, end: datetime) -> float:
         """Fraction of ``[start, end)`` covered by this rule, exact at window edges (#4665)."""
-        aware, tz = start.tzinfo is not None, start.tzinfo
-        cur = start.astimezone(timezone.utc) if aware else start
-        stop = end.astimezone(timezone.utc) if aware else end
+        tz = start.tzinfo or timezone.utc
+        cur, stop = (t.replace(tzinfo=t.tzinfo or tz).astimezone(timezone.utc) for t in (start, end))
         total_s = (stop - cur).total_seconds()
         if total_s <= 0.0:
             return 1.0 if self.applies(start) else 0.0
         covered_s = 0.0
-        while cur < stop:
-            local = cur.astimezone(tz) if aware else cur
-            next_day = datetime(local.year, local.month, local.day, tzinfo=tz if aware else None) + timedelta(days=1)
-            seg_end = min(stop, next_day.astimezone(timezone.utc) if aware else next_day)
-            if seg_end <= cur:
-                break
-            seg_s = (seg_end - cur).total_seconds()
-            if (self.months is None or local.month in self.months) and (self.days is None or local.weekday() in self.days):
-                covered_s += _segment_covered_seconds(self.hours, cur, seg_end, tz, aware)
-            cur = seg_end
+        first = cur.astimezone(tz).date()
+        for n in range((stop.astimezone(tz).date() - first).days + 1):
+            day = first + timedelta(days=n)
+            midnight, following = (
+                datetime.combine(d, time(), tz).astimezone(timezone.utc) for d in (day, day + timedelta(days=1))
+            )
+            lo, hi = max(cur, midnight), min(stop, following)
+            if lo < hi and (self.months is None or day.month in self.months) and (
+                self.days is None or day.weekday() in self.days
+            ):
+                covered_s += _segment_covered_seconds(self.hours, lo, hi, tz)
         return covered_s / total_s
 
 
 def _segment_covered_seconds(
-    hours: tuple[Window, ...] | None, start: datetime, end: datetime, tz: Any, aware: bool
+    hours: tuple[Window, ...] | None, start: datetime, end: datetime, tz: Any
 ) -> float:
-    """Seconds of single-day ``[start, end)`` inside ``hours``, splitting DST offset changes."""
-    if not aware:
-        return _day_covered_seconds(hours, start, (end - start).total_seconds())
-    covered, cur, us = 0.0, start, timedelta(microseconds=1)
-    while cur < end:
-        off = cur.astimezone(tz).utcoffset()
-        last = end - us
-        run_end = end
-        if last > cur and last.astimezone(tz).utcoffset() != off:
-            lo, hi = cur, last
-            while hi - lo > us:
-                mid = lo + (hi - lo) // 2
-                if mid.astimezone(tz).utcoffset() == off:
-                    lo = mid
-                else:
-                    hi = mid
-            run_end = hi
-        covered += _day_covered_seconds(hours, cur.astimezone(tz), (run_end - cur).total_seconds())
-        cur = run_end
-    return covered
+    """Seconds of non-empty single-day UTC ``[start, end)`` inside ``hours``.
+
+    A segment whose first and last instants differ in UTC offset is halved
+    until the DST change falls between two halves.
+    """
+    local, last = start.astimezone(tz), (end - timedelta(microseconds=1)).astimezone(tz)
+    if local.utcoffset() == last.utcoffset():
+        return _day_covered_seconds(hours, local, (end - start).total_seconds())
+    mid = start + (end - start) // 2
+    return _segment_covered_seconds(hours, start, mid, tz) + _segment_covered_seconds(hours, mid, end, tz)
 
 
 def _day_covered_seconds(
@@ -258,7 +248,7 @@ def _day_covered_seconds(
     if hours is None:
         return seg_s
     h0 = local.hour + local.minute / 60.0 + local.second / 3600.0 + local.microsecond / 3_600_000_000.0
-    h1 = min(24.0, h0 + seg_s / 3600.0)
+    h1 = h0 + seg_s / 3600.0
     hit_h = 0.0
     for lo, hi in hours:
         for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):
@@ -419,8 +409,6 @@ class GridFeeSchedule:
         """Time-mean SEK/kWh fee over ``[start, end)`` (#4665)."""
         if self.mode != MODE_RULES:
             return self.current_fee(start, entity_value)
-        if not self.rules:
-            return self.fixed
         return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)
 
     def fee_vector(
