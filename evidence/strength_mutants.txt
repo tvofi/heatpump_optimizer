@@ -1,0 +1,2 @@
+m_jsclass: review_strength: VERDICT_CLAUSES keys are not the taught classes, one each: missing [], untaught ['class-ratchet-red'], twice []
+m_jsclause: review_strength: VERDICT_CLAUSES keys are not the taught classes, one each: missing ['class-ratchet-red'], untaught [], twice []

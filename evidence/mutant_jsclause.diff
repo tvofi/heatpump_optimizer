@@ -1,0 +1,12 @@
+diff --git a/.claude/workflows/web-fix-wave.js b/.claude/workflows/web-fix-wave.js
+index 26595e61de..50090c329c 100644
+--- a/.claude/workflows/web-fix-wave.js
++++ b/.claude/workflows/web-fix-wave.js
+@@ -275,7 +275,6 @@ const VERDICT_CLAUSES = {
+   'carry': null,
+   'ungated': null,
+   'introduced-red': 'fix-review.md step 11',
+-  'class-ratchet-red': null,
+ }
+ 
+ // Non-canonical spellings reviewers have written for `ci-red` and `conflict`

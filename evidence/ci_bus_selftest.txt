@@ -1,0 +1,6 @@
+2026-12-22T22:51:47.8022826Z   ok   a confirm under a live holder's lock waits and moves nothing (P354)
+2026-12-22T22:51:47.9003262Z   ok   null control: a dead holder's lock is taken over and released (P354)
+2026-12-22T22:52:35.0470825Z   ok   two concurrent confirms produce one verdict commit and one post (P354)
+2026-12-22T22:52:36.0550875Z   ok   a lock whose pid is not yet written is a live holder inside the settle (P354)
+2026-12-22T22:52:37.2163679Z   ok   null control: an empty pid left past the settle is a dead holder's, taken over (P354)
+2026-12-22T22:54:00.0884955Z bus self-test: 271 checks, 0 failed
