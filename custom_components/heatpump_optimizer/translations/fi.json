@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
-          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien nimet käyttävät kiinteää laitenimeä Heat Pump Optimizer.",
+          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
           "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
           "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
@@ -2776,7 +2776,7 @@
           "device-fault": "Laitevika",
           "frost-hold": "Pakkassuoja",
           "incomplete": "Epätäydellinen",
-          "unknown": "Tuntematon",
+          "unmeasured": "Mittaamaton",
           "baseline": "Perustaso"
         }
       },
@@ -2800,8 +2800,7 @@
           "normal": "Normaali teho",
           "off": "Pois",
           "pre_heat": "Suuri teho",
-          "system_identification": "Järjestelmän tunnistus",
-          "unknown": "Tuntematon"
+          "system_identification": "Järjestelmän tunnistus"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2846,7 @@
           "boost": "Tehostus",
           "comfort": "Mukavuus",
           "economy": "Säästö",
-          "off": "Pois",
-          "unknown": "Tuntematon"
+          "off": "Pois"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2904,13 @@
         "name": "Ennustetarkkuus"
       },
       "predictive_optimization_insight": {
-        "name": "Ennakoivan optimoinnin oivallus"
+        "name": "Ennakoivan optimoinnin oivallus",
+        "state": {
+          "no_forecast": "Ei ennustetta",
+          "normal": "Normaali",
+          "pre_heating": "Esilämmitys",
+          "solar_anticipation": "Aurinkoennakointi"
+        }
       },
       "recommended_power": {
         "name": "Suositeltu teho"
@@ -3004,7 +3008,7 @@
         "name": "Sisälämpötila (ennustettu)"
       },
       "hybrid_source": {
-        "name": "Toinen lämmönlähde",
+        "name": "Toinen lämmönlähde: tila",
         "state": {
           "active": "Aktiivinen",
           "standby": "Valmiustila",
@@ -3013,7 +3017,7 @@
           "manual": "Käsiohjaus",
           "cooling": "Jäähdytystila",
           "off": "Pois kaudeksi",
-          "unknown": "Saatavuus tuntematon",
+          "availability_unknown": "Saatavuus tuntematon",
           "stale": "Saatavuus vanhentunut",
           "refused": "Ei yhteensopiva kytkennän kanssa"
         },
@@ -3507,7 +3511,7 @@
     },
     "apply_manual_plan": {
       "name": "Ota käyttöön manuaalinen suunnitelma",
-      "description": "Kiinnitä tarkalleen, milloin tilalämmitys ja lämmin vesi käyvät seuraavat 20 tuntia. Toisin kuin apply_schedule, joka vain siirtää kehystä, jonka sisällä optimoija päättää jatkuvasti uudelleen, tämä kiinnittää todelliset ajoaikavälit, kunnes ohitus vanhenee. Turvallisuus voittaa silti: jos varaaja putoaa vähimmäisarvonsa alle, legionellakierto erääntyy tai talo putoaa mukavuusalarajansa alle, kiinnitetty pois-aikaväli vapautetaan ja järjestelmä käy joka tapauksessa.",
+      "description": "Kiinnitä tarkalleen, milloin tilalämmitys ja lämmin vesi käyvät seuraavat 20 tuntia. Toisin kuin apply_schedule, joka vain siirtää kehystä, jonka sisällä optimoija päättää jatkuvasti uudelleen, tämä kiinnittää todelliset ajoaikavälit, kunnes ohitus vanhenee. Turvallisuus voittaa silti: jos varaaja putoaa vähimmäisarvonsa alle, legionellakierto erääntyy tai talo putoaa mukavuusalarajansa alle, kiinnitetty pois-aikaväli vapautetaan ja järjestelmä käy joka tapauksessa. Mukavuus- ja tehostustilassa kiinnitykset pitävät pumpun edelleen pois päältä, ellei turvaraja vapauta askelta; pois-tilassa optimoija on poissa käytöstä eikä aktiivista ohitusta ilmoiteta.",
       "fields": {
         "space_slots": {
           "name": "Tilalämmityksen aikavälit",

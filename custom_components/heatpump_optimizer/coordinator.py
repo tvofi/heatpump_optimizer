@@ -294,10 +294,8 @@ from . import solve_gate, whatif
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
-    CHANNEL_DHW,
-    CHANNEL_SPACE,
-    ManualOverride,
-    ManualPlanError,
+    CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
+    apply_fixed_pin,
 )
 from .price_model import (
     PriceShapeLearner,
@@ -1247,7 +1245,7 @@ async def _async_earn_heat_basis(coord: Any, heat_kw: float | None) -> None:
     the void path runs first, before the replay, and the earned basis is saved.
     """
     meter = heat_energy.meter_of(coord)
-    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).measured_heat):
+    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis):
         prior = coord._heat_loss_anchors()
         meter.earn_basis()
         coord._reanchor_house_heat_loss_scale(prior)
@@ -4189,6 +4187,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
         }[self._mode]
+        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
+            now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+            row = apply_fixed_pin(row, override.judge_now(
+                plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
+                pump_schedule.zone_temps(state, params.two_zone_enabled),
+                state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,
+            ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
@@ -4292,7 +4297,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
-            name="Heat Pump Optimizer",
+            name=self.entry.title or "Heat Pump Optimizer",
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -8305,27 +8310,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _manual_plan_state(self) -> ManualPlan | None:
-        """The override state the plan sensors expose, or ``None`` when inactive.
+        """The override the plan sensors expose, judged at the solve anchor the pins were built on.
 
-        Expiry is judged at the snapped solve anchor, the same clock the
-        pins were built against: judged at raw ``now`` instead, an override
-        expiring mid-step read "inactive" here while the live plan still
-        forced the step the anchor pinned — the sensor contradicting the
-        actuation for up to a quarter hour.
+        Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
         """
         override = self._manual_override
-        if override is None or override.is_expired(
-            plan_step_start(dt_util.now())
-        ):
-            return None
-        return {
-            "active": True,
-            "expires_at": override.expires_at.isoformat(),
-            "space_slots": override.normalized_slots(CHANNEL_SPACE),
-            "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-            "released_space": list(override.released_space),
-            "released_dhw": list(override.released_dhw),
-        }
+        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)
 
     async def async_apply_manual_plan(
         self, override: ManualOverride
@@ -8590,7 +8580,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         state = ctx._current_state
-        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:
+        if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):
             return True
         floor = self._delivered_floor(dt_util.now())
         return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))
@@ -9582,13 +9572,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         active, ret = self._expire_away_override(now)
         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
         written = self._away_state
+        comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
         resolved = await away_mode.resolve(
             config,
             now=now,
             presence_raw=presence_raw,
             presence_attributes=presence_attrs,
             return_raw=None,
-            comfort_temp=ctx._opt_config.get_comfort_temp(now.hour + now.minute / 60.0),
+            comfort_temp=comfort_at(now),
+            comfort_at=comfort_at,
             estimate_recovery=_recovery_off_loop(
                 self.hass, self._thermal_model, ctx._current_state
             ),

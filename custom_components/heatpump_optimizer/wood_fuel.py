@@ -197,17 +197,14 @@ def cheaper_steps(
 
     ``runs`` is the plan's own on schedule (``heat_pump_on_schedule``): a
     step it calls off buys no pump heat for wood to undercut (D8-s1-01).
-    A step with no usable COP is never cheaper.
+    A step with no usable price or COP is never cheaper.
     """
-    out: list[bool] = []
-    for price, cop, on in zip(prices, cops, runs, strict=False):
-        cop_f = finite_float(cop, 0.0)
-        out.append(
-            bool(on)
-            and cop_f > 0.0
-            and wood_sek < finite_float(price, 0.0) / cop_f
-        )
-    return out
+    n = min(len(prices), len(cops))
+    raw = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
+    return [
+        bool(on) and pump_cost is not None and wood_sek < pump_cost
+        for on, pump_cost in zip(runs, raw, strict=False)
+    ]
 
 
 def cheaper_hour_count(
@@ -282,14 +279,14 @@ def _scan_wood_night(
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
+    pump_costs = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
     for i in range(n):
         when = timestamps[i]
         if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
             continue
-        cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
-        if cop <= 0.0:
+        pump = pump_costs[i]
+        if pump is None:
             continue
-        pump = finite_float(prices[i], 0.0) / cop
         margin = pump - float(wood_sek)
         hour = when.hour + when.minute / 60.0
         if (hour >= 18.0 or hour < 6.0) and margin > best_margin:

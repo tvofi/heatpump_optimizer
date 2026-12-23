@@ -569,7 +569,7 @@ R.check(
     _room_by_key["room_average_temperature"].native_value == 19.85
     and _room_by_key["room_temperature_spread"].native_value == 0.7
     and _room_by_key["room_temperature_spread"].native_unit_of_measurement == "K"
-    and getattr(_room_by_key["room_temperature_spread"], "_attr_device_class", None) is None
+    and getattr(_room_by_key["room_temperature_spread"], "_attr_device_class", None) == sensor._TEMPERATURE_DELTA
     and _room_by_key["room_average_temperature"].extra_state_attributes["dropped"] == {"climate.c": "unavailable"}
     and _room_by_key["room_temperature_spread"].extra_state_attributes
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
@@ -4014,6 +4014,11 @@ def _p2_match_water_heat(n, parents):
 
 _p2_match_water_heat.live = True
 
+_p2_match_unit_scale = _p2_match_node(
+    (ast.Compare,), r" (==|in) \(?'(Wh|MWh|°F|degF)'",
+    lambda n: any(isinstance(op, (ast.Eq, ast.In)) for op in n.ops))
+_p2_match_unit_scale.live = True
+
 
 def _p2_registry(sources):
     """owners: ``file.py::Qual.name`` where the shape may live. dispositions:
@@ -4069,10 +4074,9 @@ def _p2_registry(sources):
                  # F1.2's two reads (its carry-in to this registry):
                  "config_flow.py::HeatPumpOptimizerConfigFlow.async_step_dhw":
                      answer + ": the page suggests the stored answer back",
-                 "config_flow.py::_omit_unstored_defaults":
-                     answer + " and canonical predicate: it asks only whether "
-                     "the explicit answer is stored and takes its verdict from "
-                     "dhw_enabled_from_config",
+                 "thermal_model.py::dhw_windows_save_updates":
+                     "guarded: normalises the flag through dhw_enabled_from_config "
+                     "when an options save supplies non-empty dhw_windows (#4433)",
              }),
         # D1-s3-04: a killed worker's reap. The transport arm waited without a
         # bound, holding the lock every peer's solve waits on, where its
@@ -4566,6 +4570,18 @@ def _p2_registry(sources):
                  "open_meteo.py::_parse_block":
                      "operates on UTC irradiance series timestamps from drift.utc_instant",
              }),
+        # D7-k3-2 (#4701): scenario currency-mismatch rule lives once in
+        # scenario_savings.currency_mismatch; scenario_offer and both
+        # scenario_savings callers delegate to it.
+        dict(fact="scenario_currency_mismatch", finding="D7-k3-2",
+             match=_p2_match_node(
+                 (ast.Compare,), r"!= feed(_currency)?\b",
+                 lambda n: any(isinstance(op, ast.NotEq) for op in n.ops)),
+             owners=["scenario_savings.py::currency_mismatch"], dispositions={}),
+        # D7-k3-7 (#4702): energy/temperature unit conversion reads const's
+        # tables through inputs.normalize_*, never an inline unit branch.
+        dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
+             match=_p2_match_unit_scale, owners=[], dispositions={}),
     ]
 
 
@@ -4668,6 +4684,10 @@ _P2_CENSUSES = {
     "store_loader_keeps_writers": (
         "tests/finite_boundary.py",
         "the healthy rich seed round-trips unchanged through every loader and saver"),
+    # R12-SEAM-modes (#4452): every mode skipping the solve honours or hides manual pins.
+    "fixed_mode_manual_pins": (
+        "tests/manual_plan.py",
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed"),
     # R12-SEAM-solver-publish (#4657, #4661): both solve paths book predicted_cost
     # on received draw, and buffer trajectory publication matches stored energy.
     "predicted_cost_received_draw": (
@@ -4828,6 +4848,14 @@ _P2_PLANTS["defrost_standoff"] = (
     "    if signals.defrosting:\n"
     "        return 1\n"
     "    return 0\n"
+)
+_P2_PLANTS["scenario_currency_mismatch"] = (
+    "\n\ndef _p2_plant(ent_cur, feed_currency, factor):\n"
+    "    return ent_cur != feed_currency and abs(factor - 1.0) < 1e-12\n"
+)
+_P2_PLANTS["scenario_stat_unit_scale"] = (
+    "\n\ndef _p2_plant(v, u):\n"
+    "    return v * 0.001 if u == 'Wh' else v\n"
 )
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
@@ -10015,28 +10043,40 @@ R.check(
     _adv_ranked["basis"] == "config",
     f"basis={_adv_ranked.get('basis')!r}",
 )
-# The null control the issue demands: on a single-zone house no model term
-# reads the lower-floor sensor's learner lane -- _simulate_step_single never
-# touches lower_floor_loss_ratio -- so its measured spread is EXACTLY zero
-# and it ranks last among the priced rows. The table claims only "this
-# sensor's learner fits this scalar"; the INSTALL, through the model's own
-# simulation, decides the scalar is worth nothing here.
+# R12-SEAM-plant-shape (#4445, #4585): the advisor lists a feature's probe only
+# when the configured plant has that feature. Lower-floor and DHW probes are
+# omitted on one-zone and no-DHW installs (empty-string dhw_temp_entity does not
+# self-enable DHW); buffer_tank_temp_entity stays present because describe_setup
+# models buffer_tank on every plant (topology.py:1063, features_surface.py:4343).
 _adv_one_zone = {
     const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
-    "lower_floor_heat_loss": 0.08,
-    "upper_floor_heat_loss": 0.12,
     "max_electrical_power": 6.0,
-    "dhw_enabled": True,
-    "dhw_tank_volume": 200,
 }
-_adv_one = topology.rank_sensor_advisor(_adv_one_zone) or {}
-_adv_one_priced = [r for r in _adv_one.get("candidates", []) if r.get("priced")]
+_adv_one_keys = [r["key"] for r in (topology.rank_sensor_advisor(_adv_one_zone) or {}).get("candidates", [])]
+_adv_one_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, "dhw_enabled": True, "dhw_tank_volume": 200}) or {}).get("candidates", [])]
+_adv_one_empty_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_DHW_TEMP_ENTITY: ""}) or {}).get("candidates", [])]
+_adv_two_no_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_TWO_ZONE_MODE: "on"}) or {}).get("candidates", [])]
 R.check(
-    "a sensor no model term reads ranks exactly 0.0 and last (null control)",
-    _adv_one_priced
-    and _adv_one_priced[-1]["key"] == const.CONF_LOWER_FLOOR_TEMP_ENTITY
-    and float(_adv_one_priced[-1]["spread_c"]) == 0.0,
-    f"one-zone priced={_adv_one_priced!r}",
+    "advisor lists lower-floor and DHW probes only when their plant feature is on (#4585)",
+    const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_BUFFER_TANK_TEMP_ENTITY in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY in _adv_one_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_empty_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY in _adv_two_no_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_two_no_dhw_keys,
+    f"one={_adv_one_keys} dhw={_adv_one_dhw_keys} empty_dhw={_adv_one_empty_dhw_keys} two_no_dhw={_adv_two_no_dhw_keys}",
+)
+R.check(
+    "a plant with every admitted optional slot configured publishes no advisor payload (#4585)",
+    topology.rank_sensor_advisor({
+        **_adv_one_zone,
+        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
+        const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
+    }) is None,
+    "one-zone no-DHW plant should not require lower_floor or dhw slots to return None",
 )
 # Null control: nothing left to suggest -- the attribute is absent, not an
 # empty list, so a fully wired install publishes exactly what it did before
@@ -14175,9 +14215,9 @@ _ord_disabled_platform_keys = {
     e._key for e in _ord_entities if not _ord_default_on(e)
 }
 R.check(
-    "the disabled roster is platform-wide: sensors plus the wood pair (#1335)",
-    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper"},
-    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper'}))}",
+    "the disabled roster is platform-wide: sensors, wood_cheaper and debug_finalize (#1335, #4366)",
+    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper", "debug_finalize"},
+    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper', 'debug_finalize'}))}",
 )
 def _ord_state(e):
     # Sensors publish native_value, binary sensors is_on; the climate,
@@ -14342,6 +14382,10 @@ _ungated = sorted(
     if n not in _INPUT_GATE_EXCEPTIONS
     and not isinstance(
         e, (_InputGate, _DHWGate, sensor._MixingValveGate)
+    )
+    and not (
+        isinstance(e, button.DebugFinalizeButton)
+        and isinstance(type(e).__dict__.get("entity_registry_enabled_default"), property)
     )
 )
 R.check(
@@ -15567,7 +15611,7 @@ R.check(
     "the state summarises the same signals, and says so when there are none "
     "(#246)",
     _pred.native_value == "solar_anticipation"
-    and by_name["Predictive Optimization Insight"].native_value == "no forecast",
+    and by_name["Predictive Optimization Insight"].native_value == "no_forecast",
     f"with a forecast {_pred.native_value!r}, without "
     f"{by_name['Predictive Optimization Insight'].native_value!r}",
 )
@@ -30961,6 +31005,15 @@ from heatpump_optimizer import optimizer as optimizer_mod
 # missing from it takes the entity down on a real install -- where nothing in
 # this suite would have seen it, because the stub had no state path at all
 # until #558 gave it one.
+def _predictive_mk(_s):
+    return FakeCoordinator({
+        "no_forecast": {"predictive_info": {}},
+        "solar_anticipation": {"predictive_info": {"solar_reduction_factor": 0.5}},
+        "pre_heating": {"predictive_info": {"pre_heat_urgency": 0.8}},
+        "normal": {"predictive_info": {"solar_reduction_factor": 1.0, "pre_heat_urgency": 0.0}},
+    }.get(_s))
+
+
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
@@ -30979,10 +31032,15 @@ _ENUM_SENSORS = {
             {"insight": {"narrative": {"items": [{"reason": s}]}}}
         ),
     ),
+    "predictive_optimization_insight": (
+        sensor.PredictiveInsightSensor,
+        sensor.PREDICTIVE_INSIGHT_STATES,
+        _predictive_mk,
+    ),
 }
 
 for _key, (_cls, _states, _mk) in _ENUM_SENSORS.items():
-    _e = _cls(_mk("unknown"), ENTRY)
+    _e = _cls(_mk(_states[0]), ENTRY)
     R.check(
         f"{_key} declares the enum device class",
         getattr(_e, "_attr_device_class", None) == "enum",
@@ -31030,10 +31088,21 @@ R.check(
 # NULL CONTROL for the check above. If it cannot fail it pins nothing, and a
 # check that supplies the value it then asserts is this repository's most
 # repeated defect. A state outside the options must raise.
+# PredictiveInsightSensor computes its state from numeric thresholds rather
+# than echoing an input string, so override native_value to exercise HA's check.
 _control_raised = []
 for _key, (_cls, _states, _mk) in _ENUM_SENSORS.items():
+    _probe_cls = (
+        type(
+            "_BadPredictiveInsight",
+            (_cls,),
+            {"native_value": property(lambda _self: "a_state_no_producer_emits")},
+        )
+        if _key == "predictive_optimization_insight"
+        else _cls
+    )
     try:
-        _cls(_mk("a_state_no_producer_emits"), ENTRY).state
+        _probe_cls(_mk("a_state_no_producer_emits"), ENTRY).state
     except ValueError:
         _control_raised.append(_key)
 R.check(
@@ -31049,15 +31118,20 @@ R.check(
     sensor.PlanNarrativeSensor(
         FakeCoordinator({"insight": {"narrative": {"items": []}}}), ENTRY
     ).state
-    is None,
+    is None
+    and sensor.OptimizationModeSensor(FakeCoordinator(None), ENTRY).state is None
+    and sensor.OptimizationModeSensor(FakeCoordinator({}), ENTRY).state is None
+    and sensor.HeatPumpActionSensor(FakeCoordinator(None), ENTRY).state is None
+    and sensor.HeatPumpActionSensor(FakeCoordinator({}), ENTRY).state is None
+    and sensor.PredictiveInsightSensor(FakeCoordinator(None), ENTRY).state is None,
 )
 
 # The option lists stay derived from their producers rather than maintained
 # beside them. Two are checkable against the production constant directly;
 # the narrative's IS the template table, which is also what renders it.
 R.check(
-    "the mode options are OPERATION_MODES plus the no-data fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES) | {"unknown"},
+    "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
+    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
     repr(const.OPTIMIZATION_MODE_STATES),
 )
 
@@ -31109,10 +31183,10 @@ R.check(
     f"uncovered: {sorted(_emitted_modes - set(const.HEAT_PUMP_ACTION_STATES))}",
 )
 # The other direction, so the list cannot quietly grow states nothing emits:
-# only the sensor's own no-data fallback may be there without a producer.
+# no reserved no-data fallback may remain in the option tuple.
 R.check(
-    "and declares nothing beyond them but the no-data fallback",
-    set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes == {"unknown"},
+    "and declares nothing beyond what its producers emit",
+    set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes == set(),
     f"unproduced: {sorted(set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes)}",
 )
 # Every reason the optimizer can tag a step with needs a narrative sentence,
@@ -31403,9 +31477,9 @@ R.check(
     "; ".join(_state_string_errors[:6]),
 )
 
-# The two string-state sensors that deliberately do NOT get ENUM, pinned with
-# their measurement in the same shape as the bare-device-class pins above,
-# because a future consistency pass that adds ENUM to either takes the entity
+# The string-state sensor that deliberately does NOT get ENUM, pinned with
+# its measurement in the same shape as the bare-device-class pins above,
+# because a future consistency pass that adds ENUM to it takes the entity
 # down on a real install.
 #
 # OptimizationStatusSensor publishes _solver_status's
@@ -31413,13 +31487,10 @@ R.check(
 # SciPy's message and an arbitrary exception string. Neither is enumerable,
 # and _solver_status's own docstring says its suboptimal branch "fires
 # routinely" on a flat price curve, so ENUM here would raise in ordinary
-# operation. PredictiveInsightSensor's "no forecast" carries a SPACE, which
-# RE_TRANSLATION_KEY above refuses, so that state cannot be a translation key
-# at all. Both want a bounded companion sensor and a deprecation -- the
+# operation. It wants a bounded companion sensor and a deprecation -- the
 # reshaped D6 treatment -- never a mutated state.
 for _bare, _why in (
     ("OptimizationStatusSensor", "embeds SciPy and exception text"),
-    ("PredictiveInsightSensor", "emits 'no forecast', which is not a slug"),
 ):
     R.check(
         f"{_bare} stays bare: it {_why}",
@@ -51100,6 +51171,251 @@ R.check(
     "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
     and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
+)
+
+R.section("R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks")
+from heatpump_optimizer import debugger as _r12_dbg  # noqa: E402
+from heatpump_optimizer import duty_ledger as _r12_dl  # noqa: E402
+from heatpump_optimizer import hybrid_source as _r12_hs  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _r12_pa  # noqa: E402
+
+# dr-4: HybridSourceSensor and DutyStepSensor stay outside _ENUM_SENSORS because
+# tests/entities.py enforces stateful sensor icons == set(_ENUM_SENSORS), so pin
+# their translation keys, non-English != English strings, reserved-word absence,
+# and runtime HA ValueError validation directly here.
+def _r12_duty_mk(_s):
+    _c = FakeCoordinator({})
+    _r12_pa.state_for(_c).log.append({"start": "2026-01-10T06:00:00+00:00", "verdict": _s})
+    return _c
+
+
+def _r12_check_extra_enum(_key, _cls, _states, _mk):
+    _errs = []
+    _cls_opts = tuple(getattr(_cls, "_attr_options", ()) or ())
+    if getattr(_cls, "_attr_device_class", None) != "enum" or _cls_opts != tuple(_states):
+        _errs.append(f"{_key}: class enum/options mismatch {_cls_opts!r} != {tuple(_states)!r}")
+    _en_states = (_ENTITY_STRINGS["sensor"].get(_key) or {}).get("state") or {}
+    if set(_en_states) != set(_states):
+        _errs.append(f"{_key}: strings.json states {sorted(set(_en_states) ^ set(_states))}")
+    for _st in _states:
+        if not _RE_TRANSLATION_KEY.match(_st):
+            _errs.append(f"{_key}.{_st}: not a legal translation key")
+        if _st in ("unknown", "unavailable"):
+            _errs.append(f"{_key}.{_st}: reserved state word")
+        try:
+            _got = _cls(_mk(_st), ENTRY).state
+        except ValueError as _err:
+            _errs.append(f"{_key}.{_st}: raised {_err}")
+        else:
+            if _got != _st:
+                _errs.append(f"{_key}.{_st}: rendered as {_got!r}")
+    for _lang, _lang_ents in _tr_entities.items():
+        _tr_states = (_lang_ents["sensor"].get(_key) or {}).get("state") or {}
+        if set(_tr_states) != set(_states):
+            _errs.append(f"{_key}: {_lang}.json states {sorted(set(_tr_states) ^ set(_states))}")
+        for _st in sorted(set(_en_states) & set(_tr_states)):
+            if _tr_states[_st] == _en_states[_st]:
+                _errs.append(f"{_key}.{_st} identical in {_lang}")
+    try:
+        _cls(_mk("a_state_no_producer_emits"), ENTRY).state
+    except ValueError:
+        pass
+    else:
+        _errs.append(f"{_key}: undeclared state did not raise ValueError")
+    return _errs
+
+
+_r12_extra_errs = (
+    _r12_check_extra_enum(
+        "hybrid_source", sensor.HybridSourceSensor, _r12_hs.STATES,
+        lambda _s: FakeCoordinator({"hybrid_source": {"status": _s}}),
+    )
+    + _r12_check_extra_enum("duty_step", sensor.DutyStepSensor, _r12_dl.VERDICTS, _r12_duty_mk)
+)
+_r12_hs_mapped = sensor.HybridSourceSensor(
+    FakeCoordinator({"hybrid_source": {"status": _r12_hs.REASON_UNKNOWN}}), ENTRY
+).state
+R.check(
+    "HybridSourceSensor and DutyStepSensor pass enum, slug, all-language translation, and ValueError checks (dr-4)",
+    not _r12_extra_errs and _r12_hs_mapped == _r12_hs.STATE_AVAILABILITY_UNKNOWN,
+    "; ".join(_r12_extra_errs[:8]) or f"mapped={_r12_hs_mapped!r}",
+)
+_r12_bad_hs = _r12_hs.sensor_value({"hybrid_source": {"status": _r12_hs.REASON_UNKNOWN}})
+R.check(
+    "hybrid_source.REASON_UNKNOWN stays 'unknown' while sensor_value maps it to 'availability_unknown'",
+    _r12_hs.REASON_UNKNOWN == "unknown"
+    and _r12_hs.STATE_AVAILABILITY_UNKNOWN == "availability_unknown"
+    and _r12_hs.STATE_AVAILABILITY_UNKNOWN in _r12_hs.STATES
+    and _r12_hs.REASON_UNKNOWN not in _r12_hs.STATES
+    and _r12_hs.REASON_UNKNOWN in _r12_hs.FREEZE_REASONS
+    and _r12_bad_hs == "availability_unknown",
+    f"mapped={_r12_bad_hs!r}",
+)
+
+
+# #4740 (R12-N-entity-metadata) sweep 1: no entity.*.*.state key in any catalogue or icons.json is reserved.
+def _r12_reserved_state_keys(_cats, _ic_doc):
+    _bad = []
+    for _name, _ents in _cats:
+        for _plat, _items in _ents.items():
+            for _k, _spec in (_items or {}).items():
+                for _sk in (_spec.get("state") or {}):
+                    if _sk in ("unknown", "unavailable"):
+                        _bad.append(f"{_name}:entity.{_plat}.{_k}.state.{_sk}")
+    for _plat, _items in (_ic_doc.get("entity") or {}).items():
+        for _k, _spec in (_items or {}).items():
+            for _sk in (_spec.get("state") or {}):
+                if _sk in ("unknown", "unavailable"):
+                    _bad.append(f"icons.json:entity.{_plat}.{_k}.state.{_sk}")
+    return _bad
+
+
+_r12_all_cats = [("strings.json", _ENTITY_STRINGS)] + [
+    (f"{_lg}.json", _tr_entities[_lg]) for _lg in sorted(_tr_entities)
+]
+_r12_reserved_bad = _r12_reserved_state_keys(_r12_all_cats, _icons)
+_r12_reserved_null = _r12_reserved_state_keys(
+    [("planted", {"sensor": {"probe": {"state": {"unknown": "Unknown"}}}})], {}
+)
+_r12_freeze_kept = _ENTITY_STRINGS["sensor"]["hybrid_source"]["state_attributes"]["freeze_reason"]["state"].get("unknown")
+R.check(
+    "no entity.*.*.state key is 'unknown' or 'unavailable' in any catalogue or icons.json; freeze_reason.unknown kept (#4740, dr-7)",
+    not _r12_reserved_bad and bool(_r12_reserved_null) and bool(_r12_freeze_kept),
+    f"bad={_r12_reserved_bad} null={_r12_reserved_null} freeze={_r12_freeze_kept!r}",
+)
+
+# #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
+_r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
+_r12_all_sensors = {
+    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+}.values()
+
+
+def _r12_temp_class_gaps(_ents):
+    if _r12_temp_dc is None:
+        return []
+    return sorted(
+        type(_e).__name__
+        for _e in _ents
+        if getattr(_e, "_attr_native_unit_of_measurement", None) in ("°C", "°F", "K")
+        and getattr(_e, "_attr_device_class", None) not in (SensorDeviceClass.TEMPERATURE, _r12_temp_dc)
+    )
+
+
+_r12_temp_gaps = _r12_temp_class_gaps(_r12_all_sensors)
+_r12_temp_null = _r12_temp_class_gaps(
+    [type("_BadSpread", (), {"_attr_native_unit_of_measurement": "K", "_attr_device_class": None})()]
+)
+R.check(
+    "every sensor (max-config) with °C/°F/K unit declares TEMPERATURE or TEMPERATURE_DELTA (#4740, #4471)",
+    not _r12_temp_gaps and _r12_temp_null == ["_BadSpread"],
+    f"gaps={_r12_temp_gaps} null={_r12_temp_null}",
+)
+
+# #4740 sweep 3: every binary_sensor with a stateful device class declares a state map in icons.json.
+_R12_STATEFUL_BIN = {
+    "battery", "battery_charging", "carbon_monoxide", "cold", "connectivity", "door", "garage_door",
+    "gas", "heat", "light", "lock", "moisture", "motion", "moving", "occupancy", "opening", "plug",
+    "power", "presence", "problem", "running", "safety", "smoke", "sound", "tamper", "update",
+    "vibration", "window",
+}
+
+
+def _r12_frozen_bins(_ents, _ic_doc):
+    _bs_ic = (_ic_doc.get("entity") or {}).get("binary_sensor") or {}
+    return sorted(
+        _e._attr_translation_key
+        for _e in _ents
+        if getattr(_e, "device_class", None) in _R12_STATEFUL_BIN
+        and not (_bs_ic.get(_e._attr_translation_key) or {}).get("state")
+    )
+
+
+_r12_bins = collect(binary_sensor, coordinator=FakeCoordinator({}))
+_r12_bin_gaps = _r12_frozen_bins(_r12_bins, _icons)
+_r12_bin_null = _r12_frozen_bins(_r12_bins, {"entity": {"binary_sensor": {}}})
+R.check(
+    "every stateful binary_sensor declares a state icon map in icons.json (#4740, #4474)",
+    not _r12_bin_gaps and len(_r12_bin_null) == 4,
+    f"gaps={_r12_bin_gaps} null={_r12_bin_null}",
+)
+
+# #4740 sweep 4 & 6: learner reset/finalize buttons carry entity_category; DebugFinalizeButton default follows collector.
+_r12_btns = collect(button, coordinator=FakeCoordinator({}))
+_r12_btn_re = re.compile(r"^learning_(reset|finalize)_")
+
+
+def _r12_uncat_btns(_ents):
+    return sorted(
+        _e._attr_translation_key
+        for _e in _ents
+        if _r12_btn_re.match(_e._attr_translation_key)
+        and getattr(_e, "entity_category", None) is None
+    )
+
+
+_r12_btn_gaps = _r12_uncat_btns(_r12_btns)
+_r12_btn_null = _r12_uncat_btns(
+    [type("_BadBtn", (), {"_attr_translation_key": "learning_reset_probe", "entity_category": None})()]
+)
+_r12_dbg_coord = FakeCoordinator({})
+_r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
+_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
+try:
+    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+finally:
+    _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
+R.check(
+    "learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)",
+    not _r12_btn_gaps
+    and _r12_btn_null == ["learning_reset_probe"]
+    and _r12_dbg_off is False
+    and _r12_dbg_on is True
+    and button.ResetComfortWeightButton._attr_entity_category == EntityCategory.CONFIG
+    and button.ResetHeatLossButton._attr_entity_category == EntityCategory.CONFIG
+    and button.DebugFinalizeButton._attr_entity_category == EntityCategory.DIAGNOSTIC,
+    f"gaps={_r12_btn_gaps} null={_r12_btn_null} dbg=({_r12_dbg_off}, {_r12_dbg_on})",
+)
+
+
+# #4768 (R12-N12-duplicate-display-name): unique display names across all platforms and catalogues,
+# and entry-title device names (ADR-R12-011).
+def _r12_dup_display_names(_cats):
+    _dups = []
+    for _cname, _ents in _cats:
+        _seen = {}
+        for _plat in ("sensor", "binary_sensor", "button", "switch", "climate", "datetime"):
+            for _k, _spec in (_ents.get(_plat) or {}).items():
+                _nm = (_spec.get("name") or "").casefold()
+                if not _nm:
+                    continue
+                if _nm in _seen:
+                    _dups.append(f"{_cname}:{_seen[_nm]}=={_plat}.{_k}:{_spec['name']!r}")
+                else:
+                    _seen[_nm] = f"{_plat}.{_k}"
+    return _dups
+
+
+_r12_name_dups = _r12_dup_display_names(_r12_all_cats)
+_r12_name_null = _r12_dup_display_names(
+    [("planted", {"sensor": {"hybrid_source": {"name": "Second Heat Source"}},
+                  "switch": {"hybrid_source": {"name": "Second Heat Source"}}})]
+)
+_r12_e1, _r12_e2, _r12_e3, _r12_e4 = (
+    FakeEntry(entry_id="r12_1"),
+    FakeEntry(entry_id="r12_2"),
+    FakeEntry(entry_id="r12_3"),
+    FakeEntry(entry_id="r12_4"),
+)
+_r12_e1.title, _r12_e2.title, _r12_e3.title, _r12_e4.title = "North House", "South House", "North House", ""
+_r12_dn = [HeatPumpOptimizerCoordinator(FakeHass(), _e).device_info.get("name") for _e in (_r12_e1, _r12_e2, _r12_e3, _r12_e4)]
+R.check(
+    "no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)",
+    not _r12_name_dups
+    and len(_r12_name_null) == 1
+    and _r12_dn == ["North House", "South House", "North House", "Heat Pump Optimizer"],
+    f"dups={_r12_name_dups} null={_r12_name_null} dn={_r12_dn}",
 )
 
 R.section("R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent")
