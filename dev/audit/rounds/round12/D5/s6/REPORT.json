@@ -1,0 +1,1343 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D5/s6/REPORT.md",
+ "exposure": "Comments cite earlier finding ids, issue numbers and review rounds; none was followed. One file the export strips, dev/audit/rounds/round9/fixplan/gen.py, was read at the baseline only to confirm that the function a docstring cites exists. The seat prompt listed 211 unfinished items of earlier rounds.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --root . tools/audit/carry_audit.py tools/audit/check_scopes.py tools/audit/seat/plan_page.py tools/audit/seat/plan_phases.py tools/audit/seat/roster_lib.py tools/ci/shards.py tools/merge/ledger_merge.py",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "structure.py: RESULT outline_rows=0. The seven files hold no document row, so no reader path crosses them. The handed-over items lie outside this round's seven files, or name no file and cannot be closed by them; not measured."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --root . tools/audit/carry_audit.py tools/audit/check_scopes.py tools/audit/seat/plan_page.py tools/audit/seat/plan_phases.py tools/audit/seat/roster_lib.py tools/ci/shards.py tools/merge/ledger_merge.py",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "structure.py: RESULT outline_rows=0: no heading and no link row in the seven files."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/carry_audit.py tools/audit/check_scopes.py tools/audit/seat/plan_page.py tools/audit/seat/plan_phases.py tools/audit/seat/roster_lib.py tools/ci/shards.py tools/merge/ledger_merge.py | awk -F'\\t' '$3==\"docstring\"'",
+   "universe": 222,
+   "examined": 222,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The files hold no document paragraph, so the step ran on their docstrings, each traced to its code path by its check in checks/ (ledger.tsv). The handed-over items lie outside this round's seven files, or name no file and cannot be closed by them; not measured."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/carry_audit.py tools/audit/check_scopes.py tools/audit/seat/plan_page.py tools/audit/seat/plan_phases.py tools/audit/seat/roster_lib.py tools/ci/shards.py tools/merge/ledger_merge.py",
+   "universe": 578,
+   "examined": 578,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ledger.tsv and detail.tsv; text_ledger.py check --plant: unrowed=0 orphan=0 malformed=0 plant_refused=1. The handed-over items lie outside this round's seven files, or name no file and cannot be closed by them; not measured."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M1",
+   "what": "Handed-over items C1, C202 were not examined: they lie outside the seven files round 12 gives this seat, or name no file."
+  },
+  {
+   "step": "D5.M3",
+   "what": "Handed-over items C2-C3, C201, C205, C208, C210 were not examined: they lie outside the seven files round 12 gives this seat, or name no file."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Handed-over items C4-C200, C203-C204, C206-C207, C209, C211 were not examined: they lie outside the seven files round 12 gives this seat, or name no file."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Issue and pull-request numbers cited in the 578 units were not resolved (the seat reads no GitHub). Equivalence with the archived gen_table_rev3.py, and cited past measurements, were not re-run."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s6-01",
+   "scope": "D5-s6",
+   "step": "D5.M3",
+   "title": "The ledger merge driver refuses the committed bug-class register it says it merges",
+   "severity": "medium",
+   "claim": "When two branches each append an _rca entry to the committed dev/audit/config/bugclasses.json, the merge driver exits 1 and leaves conflict markers, while its module docstring says the _rca table merges entry by entry.",
+   "mechanism": "_format accepts a file only if json.dumps(...) plus a final newline equals its bytes. The committed register ends in `}` with no newline, because its writer, tools/audit/fold_ledger.py lines 203 and 516, writes json.dumps output alone. merge_text therefore raises Refuse before merge3 runs, and git's text merge leaves the conflict the driver exists to remove. The self-test builds its own register text with a newline, so it passes. The eight latest commits that touch the register all lack the newline.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/register_merge.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/register_merge.py",
+    "value": 1,
+    "unit": "ledgers refused",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/merge/ledger_merge.py:run_driver",
+   "perturbation": {
+    "change": "End the register text with a newline (register_merge.py --newline)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "ledgers whose committed text the driver exits 1 on when two sides each append one record to the same table",
+   "phenomenon_property": "The driver merges every routed ledger in the byte layout its own writer commits.",
+   "seam_rule": "grep -n 'merge=ledgermerge' .gitattributes (each routed JSON ledger against ledger_merge._format)",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/register_merge.py",
+    "value": 0,
+    "note": "RESULT refused_null_control: closures.json and mutation_budgets.json merge both records"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/register_merge.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/register_merge.py --newline"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "I4",
+   "files": [
+    "tools/merge/ledger_merge.py",
+    "tools/audit/fold_ledger.py",
+    "dev/audit/config/bugclasses.json"
+   ],
+   "proposed_fix_scope": "Make the writer and the driver agree on the final newline, and have the self-test check that every committed routed JSON ledger round-trips through _format."
+  },
+  {
+   "id": "D5-s6-02",
+   "scope": "D5-s6",
+   "step": "D5.M3",
+   "title": "The plan page and its source place the round phases above the group lanes; they are drawn below",
+   "severity": "low",
+   "claim": "Six texts, one of them printed on the page (\"The fix waves are the group lanes below\"), state a section order that render() contradicts.",
+   "mechanism": "The page template puts {{phases}} after the Swimlanes section and the status strip. Two arms of plan_page.py --self-test pin that order, and fail when the placeholder moves up, so the order is intended and the texts are wrong.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/page_order.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/page_order.py",
+    "value": 6,
+    "unit": "texts contradicted",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/plan_page.py:render",
+   "perturbation": {
+    "change": "Move {{phases}} above the Swimlanes section in _TEMPLATE (page_order.py --move)",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "texts stating an order of page sections that the heading offsets in the rendered page contradict",
+   "phenomenon_property": "Every text that places a section of the plan page relative to another agrees with the rendered order.",
+   "seam_rule": "grep -nE 'above the|below, on|first section|under it' tools/audit/seat/plan_page.py tools/audit/seat/plan_phases.py",
+   "stop_rule_class": "bug",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/seat/plan_page.py",
+    "tools/audit/seat/plan_phases.py"
+   ],
+   "proposed_fix_scope": "Correct the sentence plan_phases.section prints and the five comment texts; the drawn order is pinned by the self-test."
+  },
+  {
+   "id": "D5-s6-03",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "carry_audit.py: 11 of 152 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "11 of the 152 comment and docstring units of tools/audit/carry_audit.py fail criterion C1 or C2 under an executed check of the code: sweep_ref \"never main's copy\" returns origin/main when the round ref is absent; NOTE_HEADING \"makes every item under it a note\" is not consulted in a blocked verdict; the `# a fence, as tests/doc_claims.py reads one` line also toggles on ~~~, which that file does not read. Also 10 units fail C5 (a sentence over 40 words) and 2 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): 46bb5aa976 2, e6dffe932c 875, fe54ae8ab3 883, 855918eb49 914, 2565f8c976 972, 1d052ca7fa 115, b688360ed6 152, 563c4d46d2 160, 9aba63ea19 222, c9967539d2 1554, 2818f5cf00 1938. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/carry_audit.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 11,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/carry_audit.py:items",
+   "perturbation": {
+    "change": "FRICTION_OPENS admits `*` in an id (perturb.py --file tools/audit/carry_audit.py)",
+    "expected_direction": "down",
+    "observed_value": 10
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/carry_audit.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/carry_audit.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/carry_audit.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-04",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "check_scopes.py: 5 of 63 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "5 of the 63 comment and docstring units of tools/audit/check_scopes.py fail criterion C1 or C2 under an executed check of the code: the docstring and two self-test comments say each perturbed tree is refused by the path it names, but several arms test only the return value; the `rest` comment omits that mode `files` ignores steps. Also 10 units fail C5 (a sentence over 40 words) and 0 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): 3b18835e26 2, 1c04124e84 102, e70c8acb23 778, d92e572d88 1167, 4212e119ac 1218. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/check_scopes.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 5,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/check_scopes.py:resolver",
+   "perturbation": {
+    "change": "resolver: drop the `d[\"mode\"] == \"files\" or` clause (perturb.py --file tools/audit/check_scopes.py)",
+    "expected_direction": "down",
+    "observed_value": 4
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/check_scopes.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/check_scopes.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/check_scopes.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-05",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "plan_page.py: 8 of 104 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "8 of the 104 comment and docstring units of tools/audit/seat/plan_page.py fail criterion C1 or C2 under an executed check of the code: fetch_github is called the only network edge while main() runs git fetch; the closed predicate also covers refused and deferred; bottleneck_check is called the one owner of thresholds this file types again as 0.6, 0.7 and 2 h. Also 3 units fail C5 (a sentence over 40 words) and 0 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): 8f745459c1 2, 8a2d59a551 121, 270364f06b 564, bb22dbaf92 1010, 563b8f77fe 84, 2d99575227 215, a96f497f5e 320, 19f6fb8e9f 1443. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/plan_page.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 8,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/plan_page.py:flow_section",
+   "perturbation": {
+    "change": "flow_section: read the three alert thresholds from bottleneck_check.THRESHOLDS (perturb.py --file tools/audit/seat/plan_page.py)",
+    "expected_direction": "down",
+    "observed_value": 7
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/seat/plan_page.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/plan_page.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/seat/plan_page.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-06",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "plan_phases.py: 4 of 26 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "4 of the 26 comment and docstring units of tools/audit/seat/plan_phases.py fail criterion C1 or C2 under an executed check of the code: timeline says a phase reaching past either end of the axis says so, but a bar cut at the right end prints nothing; the docstring says waiting_on is present only with status waiting, and violations accepts it on a done phase. Also 3 units fail C5 (a sentence over 40 words) and 0 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): 78de88b88a 2, bdf1e4a9c2 259, 3ee8e0474e 385, efe602284c 517. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/plan_phases.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 4,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/plan_phases.py:timeline",
+   "perturbation": {
+    "change": "timeline: print \"until <date>\" on a bar cut at the right end (perturb.py --file tools/audit/seat/plan_phases.py)",
+    "expected_direction": "down",
+    "observed_value": 3
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/seat/plan_phases.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/plan_phases.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/seat/plan_phases.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-07",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "roster_lib.py: 17 of 146 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "17 of the 146 comment and docstring units of tools/audit/seat/roster_lib.py fail criterion C1 or C2 under an executed check of the code: the module docstring and the DONE_STAGES comment define open by DONE_STAGES while is_open reads CLOSED_STAGES; default_roster_ref says no reader silently reads a stale roster while four callers drop its note; depth_of says open groups only and returns every group. Also 19 units fail C5 (a sentence over 40 words) and 6 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): d0dce9e6e5 2, 0facecb634 370, 8a7fa084fc 682, 7756c72b99 815, dbd6efeb0d 919, 37291225d2 947, c04baabbe4 1091, 6c069534e3 1186, 927bf2ab5f 34, 13181cf03a 82, c41d3a75cb 86, b20c9d83c4 104, e41163b70f 106, 3afef1dd4e 114, f6e8a986a9 672, 14b7b04875 1001, 86c0a324b6 1436. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/roster_lib.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 17,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/roster_lib.py:is_open",
+   "perturbation": {
+    "change": "rca_subjects: rstrip instead of strip (perturb.py --file tools/audit/seat/roster_lib.py)",
+    "expected_direction": "down",
+    "observed_value": 16
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/audit/seat/roster_lib.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/audit/seat/roster_lib.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/audit/seat/roster_lib.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-08",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "shards.py: 2 of 23 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "2 of the 23 comment and docstring units of tools/ci/shards.py fail criterion C1 or C2 under an executed check of the code: the docstring gives the shard count as a clamped ceiling, but one heavy script gives 2 where the formula gives 4; tools/plan/durations.json is listed as self-test data while replan.py reads it. Also 1 units fail C5 (a sentence over 40 words) and 0 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): 38db400953 2, 2e820ab477 76. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/ci/shards.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 2,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/ci/shards.py:plan",
+   "perturbation": {
+    "change": "READERS: class tools/plan/durations.json generic (perturb.py --file tools/ci/shards.py)",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/ci/shards.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/ci/shards.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/ci/shards.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  },
+  {
+   "id": "D5-s6-09",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "ledger_merge.py: 6 of 64 comment units are false of the code they sit on",
+   "severity": "low",
+   "claim": "6 of the 64 comment and docstring units of tools/merge/ledger_merge.py fail criterion C1 or C2 under an executed check of the code: replay says a first parent's .gitattributes routes no ledger, which stopped holding once the routing merged, so its \"without the driver\" column runs the driver; the cap comment says no gate compares a cap with its base while budget_raise_gate.py does. Also 2 units fail C5 (a sentence over 40 words) and 4 fail C3 (restatement).",
+   "mechanism": "Each text states something the code beside it does not do. Units (id, line): a27df1efa0 2, 9c634c81ba 1012, 265549d31e 339, bd0b2a4c23 670, 8ab5bea752 804, 821e933eb7 1028. ledger.tsv gives what the code does for each.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/merge/ledger_merge.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+    "value": 6,
+    "unit": "false units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other work of the same seat running",
+    "tolerance": "exact",
+    "load1": 5.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/merge/ledger_merge.py:merge_text",
+   "perturbation": {
+    "change": "self-test fixture: give one side a different dead_methods (perturb.py --file tools/merge/ledger_merge.py)",
+    "expected_direction": "down",
+    "observed_value": 5
+   },
+   "metric_definition": "units of text_ledger.py units --dim D5 whose claim the unit's executed check of the code contradicts, keyed on unit id",
+   "phenomenon_property": "Every comment and docstring of the file is true of the code it sits on and names only what exists (D5 criteria C1 and C2).",
+   "seam_rule": "python3 tools/audit/text_ledger.py units --dim D5 --root . tools/merge/ledger_merge.py",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py --file tools/merge/ledger_merge.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5",
+   "files": [
+    "tools/merge/ledger_merge.py"
+   ],
+   "proposed_fix_scope": "Correct or delete each listed unit; change the code instead where the text states the intended behaviour. Split the sentences over 40 words."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "493 of 546 claim units are true of the code beneath them; 25 of those fail a literal probe and hold as read, with the ground for each in adjudication.py",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py",
+   "value": "true=493 false=53 no-claim=32 error=0"
+  },
+  {
+   "claim": "No unit fails C4 (history over half)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py",
+   "value": "C4=0 (judged by reading each unit)"
+  },
+  {
+   "claim": "Of 179 path citations, 27 do not resolve in the stripped export. Read one by one, 2 name nothing in the baseline (own.py, orch-machinery DESIGN.md; both counted above). The rest are placeholders, output names, planted names, archived files the text says are archived, or files the strip removed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/structure.py",
+   "value": "paths_cited=179 paths_unresolved=27"
+  },
+  {
+   "claim": "Every flag a module docstring shows for its own command is read by the module; the 3 unread ones belong to other commands the text names (replan.py --out and --check, mutation_table.py --normalize)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/structure.py",
+   "value": "usage_flags=49 usage_flags_unread=3"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s6/run_ledger.py",
+  "dev/audit/rounds/round12/D5/s6/structure.py",
+  "dev/audit/rounds/round12/D5/s6/register_merge.py",
+  "dev/audit/rounds/round12/D5/s6/page_order.py",
+  "dev/audit/rounds/round12/D5/s6/perturb.py",
+  "dev/audit/rounds/round12/D5/s6/adjudication.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_carry_a.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_carry_b.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_ledger.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_page_a.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_page_b.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_phases.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_roster_a.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_roster_b.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_scopes.py",
+  "dev/audit/rounds/round12/D5/s6/checks/c_shards.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D5-s5",
+   "file": "tools/audit/seat/ci_priority.py",
+   "symbol": "default_roster_ref call, line 275",
+   "what": "drops the staleness note roster_lib says the caller prints; ci_pause.py line 141 and outside_intake.py line 259 do the same"
+  },
+  {
+   "owner_seat": "D5-s10",
+   "file": "tools/pr/cancel_superseded.py",
+   "symbol": "default_roster_ref call, line 383",
+   "what": "drops the staleness note as well"
+  },
+  {
+   "owner_seat": "D5-s10",
+   "file": "tools/plan/group_costs.py",
+   "symbol": "model reads, lines 234, 381 and 478",
+   "what": "reads a group's model field directly, beside roster_lib.group_model, which calls itself the one reader"
+  },
+  {
+   "owner_seat": "D5-s6",
+   "file": "tools/audit/fold_ledger.py",
+   "symbol": "register writes, lines 203 and 516",
+   "what": "writes the bug-class register with no final newline; outside this round's seven files, cause of D5-s6-01"
+  }
+ ]
+}
