@@ -5688,29 +5688,54 @@
   "critical-path-and-flow": {
    "run_sha": "0ba2529c06b1249ce07c70b8c93a13dea43c594e2cae1de8dc3daf1e3a2e2d1a",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
+    ".github/workflows/tests.yml",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "dev/governance/config/corpus_excluded.json",
+    "dev/governance/config/policy_budgets.json",
+    "tests/card_drift.mjs",
+    "tests/closures.json",
+    "tests/layout.json",
+    "tests/structure_budgets.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/ci_critpath.py",
     "tools/audit/seat/fixtures/ci_critpath/**",
     "tools/audit/seat/flow_metrics.py",
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/counts.mjs",
+    "tools/policy/dependabot_contract.mjs",
+    "tools/policy/legacy_control_files.json",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/render_md.mjs",
+    "tools/policy/vendor/markdown-it.min.js"
    ],
    "probes": [
     ".",
     ".mailmap",
+    "dev/governance/dimensions",
+    "package.json",
     "tests",
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/package.json",
+    "tools/policy",
+    "tools/policy/fixtures",
+    "tools/policy/package.json",
+    "tools/policy/vendor",
+    "tools/policy/vendor/package.json",
     "w.yml"
    ],
    "dirs": [
+    "dev/governance/dimensions",
     "tests",
     "tools/audit/seat",
     "tools/audit/seat/fixtures/ci_critpath"
    ],
-   "index": false,
+   "index": true,
    "objects": true,
    "git": [
     "show"
@@ -9457,10 +9482,8 @@
     ".claude/rules/**",
     ".claude/skills/steward/SKILL.md",
     ".claude/workflows/audit-find.js",
-    ".claude/workflows/audit-fix.js",
     ".claude/workflows/audit-plan.js",
     ".claude/workflows/audit-verify.js",
-    ".claude/workflows/audit-wave.js",
     ".claude/workflows/web-decomp-stage.js",
     ".claude/workflows/web-fix-wave.js",
     ".claude/workflows/web-fragments.md",
@@ -10517,6 +10540,7 @@
     "tests/layout.py",
     "tools/audit/carry_audit.py",
     "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/postmerge.py",
@@ -10527,7 +10551,8 @@
     "tools/audit/seat/roster_queue.py",
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/topic_grammar.py",
-    "tools/policy/budget_raise_gate.py"
+    "tools/policy/budget_raise_gate.py",
+    "tools/policy/fixtures/required-contexts.json"
    ],
    "probes": [
     ".",
@@ -12682,6 +12707,8 @@
   "review-carry": {
    "run_sha": "02aaf8bcf11f88f6d26667091882c9f79e22ecdc327f914b0686f1d3f81f657d",
    "files": [
+    "tests/closure.py",
+    "tests/closures.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/review_carry.py",
     "tools/pr/app_approve.sh"
@@ -12707,6 +12734,7 @@
   "review-packet": {
    "run_sha": "5cd83d880b60b227f269115fd2e37e970b8eb1970bd7639d87faf881775b4155",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
     ".github/workflows/tests.yml",
     "custom_components/heatpump_optimizer/services.yaml",
     "dev/governance/config/corpus_excluded.json",
@@ -12727,6 +12755,7 @@
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/review_carry.py",
     "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/audit/seat/unread.py",
@@ -12778,11 +12807,19 @@
    "run_sha": "dd4e2d95f02c3d09150bf9b6b3f512aec576ab8ca32cc18a0cc6aa174e0234dd",
    "files": [
     ".claude/workflows/web-fix-wave.js",
+    ".github/workflows/tests.yml",
+    "custom_components/heatpump_optimizer/services.yaml",
     "dev/audit/rounds/round10/D13/yield-probe.md",
+    "dev/governance/config/corpus_excluded.json",
+    "dev/governance/config/policy_budgets.json",
     "dev/governance/roles/fix-review.md",
     "dev/programme/rosters/wave-r10-groups.json",
     "dev/programme/rosters/wave-r11-groups.json",
     "dev/programme/rosters/wave-r9-groups.json",
+    "tests/card_drift.mjs",
+    "tests/closures.json",
+    "tests/layout.json",
+    "tests/structure_budgets.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/cloud_dispatch.py",
     "tools/audit/seat/gh_read.py",
@@ -12791,24 +12828,40 @@
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/token_ledger.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/counts.mjs",
+    "tools/policy/dependabot_contract.mjs",
+    "tools/policy/legacy_control_files.json",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/render_md.mjs",
+    "tools/policy/vendor/markdown-it.min.js"
    ],
    "probes": [
     ".",
     "config",
+    "dev/governance/dimensions",
     "objects",
+    "package.json",
     "refs",
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/package.json",
+    "tools/policy",
+    "tools/policy/fixtures",
+    "tools/policy/package.json",
+    "tools/policy/vendor",
+    "tools/policy/vendor/package.json"
    ],
    "dirs": [
+    "dev/governance/dimensions",
     "dev/programme/rosters",
     "tests",
     "tools/audit/seat"
    ],
-   "index": false,
+   "index": true,
    "objects": false,
    "git": []
   },
@@ -13023,28 +13076,53 @@
   "round-metrics": {
    "run_sha": "c227d51175cbb33d863c1d66275c946b02feafc5af8c3e926505148191d2bcd4",
    "files": [
+    ".claude/workflows/web-fix-wave.js",
+    ".github/workflows/tests.yml",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "dev/governance/config/corpus_excluded.json",
+    "dev/governance/config/policy_budgets.json",
+    "tests/card_drift.mjs",
+    "tests/closures.json",
+    "tests/layout.json",
+    "tests/structure_budgets.json",
     "tests/throwaway_git.py",
     "tools/audit/machinery_ratchet.py",
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/round_metrics.py",
     "tools/audit/seat/round_metrics_selftest.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/counts.mjs",
+    "tools/policy/dependabot_contract.mjs",
+    "tools/policy/legacy_control_files.json",
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/render_md.mjs",
+    "tools/policy/vendor/markdown-it.min.js"
    ],
    "probes": [
     ".",
+    "dev/governance/dimensions",
+    "package.json",
     "tests",
     "tools",
     "tools/audit",
-    "tools/ci"
+    "tools/ci",
+    "tools/package.json",
+    "tools/policy",
+    "tools/policy/fixtures",
+    "tools/policy/package.json",
+    "tools/policy/vendor",
+    "tools/policy/vendor/package.json"
    ],
    "dirs": [
+    "dev/governance/dimensions",
     "tests",
     "tools/audit",
     "tools/audit/seat",
     "tools/ci"
    ],
-   "index": false,
+   "index": true,
    "objects": false,
    "git": []
   },
@@ -13146,10 +13224,8 @@
     ".claude/rules/**",
     ".claude/skills/steward/SKILL.md",
     ".claude/workflows/audit-find.js",
-    ".claude/workflows/audit-fix.js",
     ".claude/workflows/audit-plan.js",
     ".claude/workflows/audit-verify.js",
-    ".claude/workflows/audit-wave.js",
     ".claude/workflows/web-decomp-stage.js",
     ".claude/workflows/web-fix-wave.js",
     ".claude/workflows/web-fragments.md",

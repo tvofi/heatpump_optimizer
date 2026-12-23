@@ -21,9 +21,9 @@
 # (R10-ROW-ONLY-UPDATE): app_push.sh's own verdict replaces the full prepr with the body contract
 # when the push is exactly this PR's row added onto its live head under the body plus this run's
 # note, and runs prepr otherwise; its `app_push: ROW-ONLY:` line, naming which and why, is printed
-# here. A head that merges new code, or main, asks for --reuse instead (P386): prepr's own receipt
-# cover runs the code lane over only the paths no tree-keyed receipt measured (tools/pr/prepr_receipt.py),
-# and its `RECEIPT:` line names which.
+# here. A head that merges new code, or main, asks for --reuse instead (P386). Both push calls
+# default to scoped prepr (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1) unless PREPR_FULL='<reason>'
+# is set (P806). Merges pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi (P811).
 # BODY-ONLY (R10-FLOW-BODY-ONLY): when the merges and the row leave the head exactly the live head
 # (the code sha already in it, or `-`; main clean; the row present), nothing is pushed:
 # body_patch.sh runs the body contract at that head from this run's worktree and PATCHes the body,
@@ -38,13 +38,45 @@
 . "$(dirname -- "$0")/delivery_row.sh"; . "$(dirname -- "$0")/pr_args.sh"
 [ "${1:-}" = --self-test ] && { [ -n "${PR_BOUND:-}" ] || pr_bounded update_pr bash "$0" --self-test  # pr_args.sh's bound
   bash "$(dirname -- "$0")/delivery_row.sh" --self-test; r=$?
-  bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1; exit $r; }
+  bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1
+  _st=$(mktemp -d); trap 'rm -rf "$_st"' EXIT; : > "$_st/body.md"
+  ( PREPR_FULL="  " bash "$0" fix/x - "$_st/body.md" ) >/dev/null 2>"$_st/e1" && { echo "FAIL update_pr: blank PREPR_FULL passed" >&2; exit 1; }
+  grep -qF 'PREPR_FULL requires a non-empty reason' "$_st/e1" || { echo "FAIL update_pr: blank PREPR_FULL wrong msg: $(cat "$_st/e1")" >&2; exit 1; }
+  ( unset PREPR_FULL; PREPR_SKIP_CLOSURES="" bash "$0" fix/x - "$_st/body.md" ) >/dev/null 2>"$_st/e2" && { echo "FAIL update_pr: empty PREPR_SKIP_CLOSURES without PREPR_FULL passed" >&2; exit 1; }
+  grep -qF "requires PREPR_FULL='<reason>'" "$_st/e2" || { echo "FAIL update_pr: empty PREPR_SKIP_CLOSURES wrong msg: $(cat "$_st/e2")" >&2; exit 1; }
+  printf '#!/bin/bash\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$_st/push.sh"; chmod +x "$_st/push.sh"
+  _blk=$(sed -n '/^# upd_push_def$/,/^# upd_push_end$/p' "$0")
+  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" )
+  [ "$_got" = "CODE=1 CL=1 FULL=unset" ] || { echo "FAIL update_pr: scoped default got '$_got'" >&2; exit 1; }
+  _got=$( PREPR_FULL="check reason"; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" 2>/dev/null )
+  [ "$_got" = "CODE=unset CL=unset FULL=check reason" ] || { echo "FAIL update_pr: PREPR_FULL opt-in got '$_got'" >&2; exit 1; }
+  _got=$( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" 2>/dev/null )
+  [ "$_got" = "CODE=unset CL=unset FULL=release check" ] || { echo "FAIL update_pr: PREPR_FULL did not clear inherited skips got '$_got'" >&2; exit 1; }
+  # P811: verify update_pr.sh's merge lines pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi.
+  _nff=$(grep -cE 'merge_or_conflict \. .* --no-ff ' "$0")
+  [ "$_nff" = 2 ] || { echo "FAIL update_pr: expected 2 --no-ff merge_or_conflict calls, got $_nff" >&2; exit 1; }
+  . "$(dirname -- "$0")/../../../tests/throwaway_git.sh"; throwaway_git_env
+  throwaway_git_init "$_st/r" -q -b main
+  ( unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+    cd "$_st/r" && echo a > a && git add a && git -c user.name=tvofi -c user.email=t@t commit -qm base \
+    && git checkout -q -b handoff/t && echo b > b && git add b && git -c user.name=hpo-fixer -c user.email=f@f commit -qm ff \
+    && git checkout -q main && git -c user.name=tvofi -c user.email=t@t merge --no-ff --no-edit -q handoff/t ) || { echo "FAIL update_pr: --no-ff merge failed" >&2; exit 1; }
+  [ "$(git -C "$_st/r" log -1 --format=%an)" = tvofi ] || { echo "FAIL update_pr: --no-ff merge author not tvofi" >&2; exit 1; }
+  [ "$(git -C "$_st/r" rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')" = 3 ] || { echo "FAIL update_pr: --no-ff did not create 2-parent merge" >&2; exit 1; }
+  rm -rf "$_st"; echo "update_pr: scoped-default and --no-ff self-test ok (8 checks)"; exit $r; }
 PR_NAME=update_pr; pr_trap; unset GIT_AUTHOR_NAME; export PATH=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/venv-ci/bin:$PATH
 SEAT=$(cd "$(dirname -- "$0")" && pwd); PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
 pr_need_args 3 $# "update_pr.sh <fix/ branch (a handoff/ branch is not accepted)> <code-sha|-> <body-file> [issues...]"  # mut:updusage
 pr_update_branch_ok "$1"
 [ "$2" = - ] || pr_code_sha_shape "$2"
 [ -f "$3" ] || pr_refuse "no body file at $3"
+# P806: scoped prepr is the default; a full run requires PREPR_FULL='<reason>'.
+if [ -n "${PREPR_FULL+x}" ]; then
+  [ -n "${PREPR_FULL//[[:space:]]/}" ] || pr_refuse "PREPR_FULL requires a non-empty reason"
+elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
+  || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
+  pr_refuse "a full prepr run requires PREPR_FULL='<reason>'"
+fi
 M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd); pr_state_root; P=$PR_STATE/pr  # physical: matched against git worktree list below
 BR=$1; C=$2; B=$3; shift 3; ISS="$*"; R=tvofi/heatpump_optimizer
 WT=$P/upd-${BR//\//-}
@@ -89,7 +121,7 @@ N=${PR_N:-$(gh pr list -R $R --head "$BR" --state open --json number -q '.[0].nu
 [ -n "$N" ] || { echo "no open pull request at $BR, so no row to check"; exit 1; }
 pr_not_merged "$N" $R
 NOTE=""
-if [ "$C" != "-" ]; then merge_or_conflict . $C "the authored code head $C" -q; NOTE="merges the authored code head \`$C\`"; fi  # mut:updcodeconflict
+if [ "$C" != "-" ]; then merge_or_conflict . $C "the authored code head $C" --no-ff -q; NOTE="merges the authored code head \`$C\`"; fi  # mut:updcodeconflict
 OLD=$(git rev-parse HEAD)
 # Ruling R4 (Lean flow K12): origin/main is merged only when the pull request is DIRTY or the merge
 # would conflict; a clean head is not moved to absorb main (fixer.md step 6, orchestrator.md section 6). An
@@ -98,7 +130,7 @@ ST=$(gh pr view "$N" -R $R --json mergeStateStatus -q .mergeStateStatus 2>/dev/n
 MAIN=""
 git merge-tree --write-tree origin/main HEAD >/dev/null 2>&1 || MAIN=1
 [ "$ST" != DIRTY ] || MAIN=1
-[ -z "$MAIN" ] || merge_or_conflict . origin/main origin/main -q  # mut:updconflict
+[ -z "$MAIN" ] || merge_or_conflict . origin/main origin/main --no-ff -q  # mut:updconflict
 # Keys taken at the code sha, or at the previous head when none was given, re-keyed where the merges
 # only shifted their lines (ci_predict.py --rekey-body; open_pr.sh's why).
 python3 "$PRT/ci_predict.py" --rekey-body "$B" --from "$([ "$C" = - ] && echo "$OLD" || echo "$C")" || echo "update_pr: the unpinned-site re-key did not run; prepr reads the body as written" >&2
@@ -156,9 +188,17 @@ upd_figures "at the head to push"  # mut:updfig1
 if test -f tools/audit/app_push.sh; then _push=tools/audit/app_push.sh; else _push=tools/pr/app_push.sh; fi
 RO=""; [ "$(git rev-parse "$H^@")" != "$LIVE" ] || RO=--row-only  # mut:rowonly
 [ -n "$RO" ] || RO=--reuse  # mut:updreuse
+# upd_push_def
+if [ -n "${PREPR_FULL+x}" ]; then
+  echo "$PR_NAME: full prepr opt-in: $PREPR_FULL" >&2
+  upd_push() { env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub "$@"; }
+else
+  upd_push() { env PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub "$@"; }
+fi
+# upd_push_end
 # Asynchronous, so a stop signal interrupts the `wait` and the EXIT trap reaps
 # the tree (pr_args.sh's why).
-{ pr_push_hold; PREPR_SKIP_CLOSURES=1 PYTHONPATH=tests/hastub bash "$_push" $RO $R $WT $BR $B $ISS > $WT.log 2>&1 & } 9>>"$PR_PUSH_LOCK"
+{ pr_push_hold; upd_push bash "$_push" $RO $R $WT $BR $B $ISS > $WT.log 2>&1 & } 9>>"$PR_PUSH_LOCK"
 pr_wait $! $WT.log
 grep -h '^app_push: \(ROW-ONLY\|REUSE\):' $WT.log || :
 echo "HEAD=$H"

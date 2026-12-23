@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.interval_fee GUARD_OFF f243727f",
-  "killed_by": "tests/features_plan.py",
+  "killed_by": "tests/guard_pins.py",
   "old": "        if self.mode != MODE_RULES:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

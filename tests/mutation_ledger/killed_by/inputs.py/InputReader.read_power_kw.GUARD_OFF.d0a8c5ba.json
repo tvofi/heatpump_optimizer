@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader.read_power_kw GUARD_OFF d0a8c5ba",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        if converted is None or not math.isfinite(converted):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=3."
+}
