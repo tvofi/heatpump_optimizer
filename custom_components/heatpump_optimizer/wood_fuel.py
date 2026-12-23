@@ -198,9 +198,12 @@ def cheaper_steps(
     step it calls off buys no pump heat for wood to undercut (D8-s1-01).
     A step with no usable price or COP is never cheaper.
     """
-    n = min(len(prices), len(cops), len(runs))
+    n = min(len(prices), len(cops))
     raw = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
-    return [bool(runs[i]) and raw[i] is not None and wood_sek < raw[i] for i in range(n)]
+    return [
+        bool(on) and pump_cost is not None and wood_sek < pump_cost
+        for on, pump_cost in zip(runs, raw, strict=False)
+    ]
 
 
 def cheaper_hour_count(
