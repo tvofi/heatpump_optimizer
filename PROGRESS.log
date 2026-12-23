@@ -21,3 +21,4 @@
 1798050093 HB alive
 1798050697 HB alive
 1798051301 HB alive
+1798051584 DONE handoff/r12-fix-4852 ba97b02c, body ec039672: 23/23 added sites pinned, 0 added unpinned. Shard 5 of 51327287482 recorded nothing (skip-measure-failed), so 8 sites were pinned here. class_ratchet red is inherited: red at merge base cfd6c77f, green on origin/main ed93672c
