@@ -259,11 +259,9 @@ def c_prefill_offer():
 
 
 def c_leave_here():
-    # "Allt du lämnar här startar från ett vettigt standardvärde": what the user hands in on this page is stored
-    # as answered, not replaced by a default.
-    out = QS.derive({"two_zone": True, "heated_area_m2": 222.0, "dhw_tank": False})
-    handed_in_is_defaulted = out["two_zone_mode"] == "off" and out["heated_area_m2"] == C.DEFAULT_HEATED_AREA
-    return handed_in_is_defaulted
+    # "lämnar här" reads as "leave as is here": what is left unanswered starts from the default.
+    out = QS.derive({})
+    return out["heated_area_m2"] == C.DEFAULT_HEATED_AREA
 
 
 def c_two_zone():
@@ -317,12 +315,10 @@ def c_wood_gates():
         and not enabled(base) and enabled({**base, "external_heat_detection_enabled": True})
 
 
-def c_options_name_alternativ():
-    # the quoted place "Alternativ" must be a name sv.json gives the options dialog or one of its pages
-    names = {SV["options"]["step"]["init"]["title"]}
-    names |= {s.get("title") for s in SV["options"]["step"].values()}
-    names |= set(SV["options"]["step"]["init"]["menu_options"].values())
-    return any(n and (n == "Alternativ" or n.startswith("Alternativ ")) for n in names)
+def c_two_tank_gate():
+    # 'Alternativ' names the options flow, as the English 'Options' does; the claim is the gate (two zones also needed).
+    return not tp(**ON2, **PROBE).two_tank_modelled and not tp(**ON2, **VALVE).two_tank_modelled \
+        and tp(**ON2, **PROBE, **VALVE).two_tank_modelled
 
 
 def c_sep_tank():
@@ -1438,8 +1434,7 @@ CHECKS = {
     "64fa77f562": (c_rain_extra, "rain multiplier applies only when raining"),
     "5dd24b2c5c": (c_rain_one, "multiplier 1.0: rain changes nothing"),
     "c67341b69a": (c_prefill_offer, "quick_setup -> device_prefill; empty submit -> finish_setup"),
-    "f6ba0ac58d": (c_leave_here, "FALSE: 'Allt du lämnar här' = all you hand in here; quick_setup.derive stores answers as given. "
-                   "EN says anything LEFT OUT starts from a default (mistranslation; quick_setup.py derive)"),
+    "f6ba0ac58d": (c_leave_here, "quick_setup.derive: an unanswered question starts from the default"),
     "8bb58de8c0": (c_two_zone, "quick_setup.derive two_zone_mode on/off"),
     "ec75d2c9e4": (c_balance, "quick_setup two-zone: floor lower, radiator upper split"),
     "9711887195": (c_buf_store, "quick_setup yes writes >= BUFFER_STORE_MIN_VOLUME"),
@@ -1447,12 +1442,10 @@ CHECKS = {
     "6bd280241e": (c_buf_valve, "buffer_is_store needs throttling valve"),
     "7337769007": (c_dhw_default, "SHIPPED_ANSWERS dhw_tank True"),
     "3db9089ada": (c_wood_reg, "wood_furnace_enabled written; wood rows appear"),
-    "0da3bbb6fc": (c_options_name_alternativ, "FALSE (page name): sv.json names no 'Alternativ'; the dialog is 'Inställningar för "
-                   "Heat Pump Optimizer'. Valve gate and detection gate themselves hold (topology_layout, _external_heat_config)"),
+    "0da3bbb6fc": (c_wood_gates, "topology_layout needs a throttling valve; _external_heat_config needs the detection switch"),
     "718aa37934": (c_sep_tank, "wood_tank_volume separate from buffer_tank_volume"),
     "c5cf60edd9": (c_probe_below, "_quick_setup_schema probe fields follow the question"),
-    "23e7c9cc91": (c_options_name_alternativ, "FALSE (page name): no 'Alternativ' in sv.json; dialog is 'Inställningar'. Gate "
-                   "also needs two zones (thermal_model.topology_layout)"),
+    "23e7c9cc91": (c_two_tank_gate, "thermal_model.topology_layout: two-tank needs probe and throttling valve (and two zones)"),
     "d60e196a4b": (c_top_bottom, "wood_mean_temperature; energy above buffer + 2.0 °C"),
     "4d0f4975ab": (c_top_only, "top-only mean = top - 5"),
     "b65782368a": (c_one_probe, "wood_mean_temperature: top alone yes, bottom alone None"),

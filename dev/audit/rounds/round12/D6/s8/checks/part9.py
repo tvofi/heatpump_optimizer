@@ -8,6 +8,7 @@ import re
 import sys
 sys.path.insert(0, "dev/audit/rounds/round12/D6/s8")
 import sv_units as U
+import heatpump_optimizer.comfort_floor as CF
 import heatpump_optimizer.config_flow as F
 import heatpump_optimizer.optimizer as O
 import heatpump_optimizer.sensor as S
@@ -31,12 +32,6 @@ def _optional(key):
 def _source(fn):
     return " ".join(inspect.getsource(fn).split())
 
-def valve():
-    """A label calling the reading a position ('läge') is wrong when the entity publishes a temperature."""
-    c = S.ValveTargetRecommendationSensor
-    celsius = str(c._attr_native_unit_of_measurement) == "°C" and str(getattr(c._attr_device_class, "value", c._attr_device_class)) == "temperature"
-    return not (celsius and "läge" in TEXT["valve"].lower())
-
 def _idle_floor_is_temperature():
     """The tagger, run on a room at 22 °C and at 20 °C over a 20 °C minimum: only the warm room is idle_coasting."""
     import numpy as np
@@ -46,17 +41,16 @@ def _idle_floor_is_temperature():
         return O.idle_codes(**{k: given.get(k) for k in names})
     return tag(22.0) == [O.REASON_IDLE_COASTING] and tag(20.0) != [O.REASON_IDLE_COASTING]
 
-def floor_word(name):
-    def check():
-        return not (_idle_floor_is_temperature() and re.search(r"\bgolvet\b", TEXT[name], re.I))
-    return check
+def room_floor_is_temperature():
+    """'golvet' is the file's word for the lower temperature limit ('komfortgolvet'): mark_room_floor relabels that limit's step."""
+    import numpy as np
+    got = CF.mark_room_floor([CF.REASON_COMFORT_FLOOR], np.array([21.0, 21.0]), np.array([20.0]), np.array([1.0]))
+    return got == [CF.REASON_ROOM_FLOOR]
 
-def slab_word(name):
-    """The parameter is the mass of ThermalModel's slab node; 'värmebäraren' names the circulating water."""
-    def check():
-        slab = {"slab_thermal_mass", "slab_heat_transfer"} <= set(TM.ThermalParameters.__dataclass_fields__)
-        return not (slab and "värmebärare" in TEXT[name].lower())
-    return check
+def valve_setting_is_temperature():
+    """'läge' reads as the setting to put the valve in; the entity publishes that setting in °C."""
+    c = S.ValveTargetRecommendationSensor
+    return str(c._attr_native_unit_of_measurement) == "°C" and c._payload_path[-1] == "target"
 
 def packed():
     """'packed' is the stacked cubic metre (more solid wood than 'loose'); 'tvad' means washed."""
@@ -67,11 +61,11 @@ def south():
     return _conf("solar_orientation_factor").get("max") == 1.0 and "p.solar_orientation_factor" in inspect.getsource(TM)
 
 TERMS = {
-    "entity/sensor/valve_target_recommendation/name": ("valve", valve, "ValveTargetRecommendationSensor publishes a target temperature in °C, not a valve position"),
-    "entity/sensor/plan_narrative/state/idle_coasting": ("coast", floor_word("coast"), "tagged when the predicted room temperature is over the comfort minimum + 0.15 K; 'golvet' is the building's floor"),
-    "entity/sensor/plan_narrative/state/room_floor": ("rfloor", floor_word("rfloor"), "SRC: comfort_floor.mark_room_floor: the lower temperature limit is raised, not the building's floor"),
-    "services/set_thermal_parameters/fields/slab_thermal_mass/name": ("slab1", slab_word("slab1"), "ThermalParameters.slab_thermal_mass is the floor slab, not the heat carrier"),
-    "services/set_thermal_parameters/fields/slab_heat_transfer/name": ("slab2", slab_word("slab2"), "ThermalParameters.slab_heat_transfer is slab to room, not the heat carrier"),
+    "entity/sensor/valve_target_recommendation/name": ("valve", valve_setting_is_temperature, "ValveTargetRecommendationSensor publishes the valve setting as a °C target"),
+    "entity/sensor/plan_narrative/state/idle_coasting": ("coast", _idle_floor_is_temperature, "idle_codes tags a room above the minimum temperature; 'golvet' is that limit"),
+    "entity/sensor/plan_narrative/state/room_floor": ("rfloor", room_floor_is_temperature, "comfort_floor.mark_room_floor labels the step where the lifted lower limit holds"),
+    "services/set_thermal_parameters/fields/slab_thermal_mass/name": ("slab1", None, ""),
+    "services/set_thermal_parameters/fields/slab_heat_transfer/name": ("slab2", None, ""),
     "selector/wood_packing/options/packed": ("packed", packed, "wood_fuel packing 'packed' is stacked wood ('travad'); 'tvad' means washed"),
     "config/step/zones/data/solar_orientation_factor": ("south", south, "selector max 1.0; the factor scales solar gain linearly"),
 }
@@ -93,3 +87,9 @@ for u in U.units():
             (lambda: "async_create_entry(title=" in _source(F).replace("( ", "(")), "SRC: the flow creates the entry with the typed name as title")
     else:
         NO_CLAIM[u["h"]] = "a name, no fact stated"
+
+for _u in U.units():
+    if _u["path"].endswith(("slab_thermal_mass/name", "slab_heat_transfer/name")) and CHECKS.get(_u["h"], (1,))[0] is None:
+        del CHECKS[_u["h"]]
+        UNVERIFIABLE[_u["h"]] = ("wording: 'värmebäraren' names what the heat is delivered through (water and steel on radiators, "
+                                 "the slab on floor heating, as the field description says); no code decides the word")

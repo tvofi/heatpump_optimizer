@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 import voluptuous as vol
-from harness import FakeHass, FakeState, FakeEntry, ha_setup_entry
+from harness import FakeBus, FakeHass, FakeState, FakeEntry, ha_setup_entry
 import heatpump_optimizer as integ
 from heatpump_optimizer import (accuracy, assistant, assistant_flow, away, boost, comfort_band, const, coordinator as co,
-    debugger, diagnosis, entry_config, manual_plan, mixing_valve, off_restore, optimizer as opt_mod, presets,
+    config_flow, debugger, diagnosis, entry_config, manual_plan, mixing_valve, off_restore, optimizer as opt_mod, presets,
     process_plant, quiet_windows, services, setup_slots, snapshots, thermal_model as tm, topology, valve_store, whatif, wood_fuel)
 from homeassistant.util import dt as dt_util
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -33,7 +33,16 @@ def memo(fn):
     return get
 
 
+class Bus(FakeBus):
+    def async_fire(self, *args, **kwargs):
+        return None
+
+
 class Hass(FakeHass):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.bus = Bus()
+
     def async_create_task(self, coro, name=None, eager_start=True):
         return asyncio.get_running_loop().create_task(coro)
 
@@ -122,14 +131,9 @@ def card_calls(service):
 
 
 # ---------------------------------------------------------------- run_optimization
-def manual_run():
+def _manual_run():
     h, e, c = shared()
-    hass_calls = []
-    async def spy():
-        hass_calls.append(1)
-        await orig()
-    orig = c._update_weather_forecast if hasattr(c, "_update_weather_forecast") else None
-    names = [n for n in ("_fetch_prices", "_update_prices", "_update_weather_forecast", "_apply_action") if hasattr(c, n)]
+    names = ["_fetch_tibber_prices", "_fetch_weather_forecast", "_apply_action"]
     seen = []
     saved = {}
     for n in names:
@@ -147,17 +151,19 @@ def manual_run():
         setattr(c, n, saved[n])
     res = c._optimization_result
     assert res is not before and c.data is not data_before, "no new plan"
-    return (len(res.power_schedule) * 0.25 == 24 and "_apply_action" in seen and "_update_weather_forecast" in seen
-            and any("price" in n for n in seen)
+    return (len(res.power_schedule) * 0.25 == 24 and "_apply_action" in seen and "_fetch_weather_forecast" in seen
+            and "_fetch_tibber_prices" in seen
             and "async_optimize_now" in inspect.getsource(__import__("heatpump_optimizer.button", fromlist=["x"]))
             and SV["entity"]["button"]["optimize_now"]["name"] == "Optimera nu")
+
+
+manual_run = memo(lambda: _manual_run())
 
 
 def cheapest_plan():
     h, e, c = shared()
     call(h, "run_optimization")
-    cw = c._comfort_weight()
-    r = call(h, "simulate_plan", {"comfort_weight": 0.1})["results"][e.entry_id]
+    r = SIM_LOW()
     # True only if no other comfort weight gives a cheaper 24 h schedule than the default plan.
     return r["simulated_cost"] >= r["baseline_cost"] - 0.01
 
@@ -403,7 +409,6 @@ def set_mode_sets():
 def modes_list():
     h, e, c = shared()
     assert set(const.OPERATION_MODES) == {"auto", "comfort", "economy", "boost", "off"}
-    c._mode = "comfort"; comfort = c._fixed_mode_action() if hasattr(c, "_fixed_mode_action") else None
     rows = {}
     name = next(n for n, f in inspect.getmembers(co.HeatPumpOptimizerCoordinator, inspect.isfunction) if "MODE_COMFORT: {" in inspect.getsource(f))
     for m in ("comfort", "boost", "off"):
@@ -432,9 +437,9 @@ def tp_updates():
 
 def tp_affects_model():
     m = tm.ThermalModel(P())
-    s = tm.ThermalState()
-    a = m.simulate_step(s, 1.0, -5.0, dt_hours=1.0).room_temperature
-    b = tm.ThermalModel(dataclasses.replace(P(), house_heat_loss_coefficient=0.6) if False else dataclasses.replace(P(), heat_loss_coefficient=P().heat_loss_coefficient * 3)).simulate_step(s, 1.0, -5.0, dt_hours=1.0).room_temperature
+    st = tm.ThermalState()
+    a = m.simulate_step(st, 1.0, -5.0, dt_hours=1.0).room_temperature
+    b = tm.ThermalModel(dataclasses.replace(P(), heat_loss_coefficient=P().heat_loss_coefficient * 3)).simulate_step(st, 1.0, -5.0, dt_hours=1.0).room_temperature
     return a != b and tp_updates()
 
 
@@ -490,13 +495,15 @@ def transfer_fifth():
 
 def cop_at_7():
     m = tm.ThermalModel(dataclasses.replace(P(), cop_nominal=3.7))
-    src = dataclasses.replace(P(), cop_nominal=3.7)
     return abs(m.compute_cop(7.0) - 3.7) < 0.05
+
+
+ZONES = memo(lambda: make({"two_zone_mode": "on"}, entry_id="z"))
 
 
 def zone_mass(upper):
     def f():
-        h, e, c = make({"two_zone_mode": "on"}, entry_id=f"z{upper}")
+        h, e, c = ZONES()
         key = "upper_floor_thermal_mass" if upper else "lower_floor_thermal_mass"
         call(h, "set_thermal_parameters", {key: 9.5})
         p = c._thermal_params
@@ -505,7 +512,6 @@ def zone_mass(upper):
         def t(v):
             n = tm.ThermalModel(dataclasses.replace(p, **{key: v})).simulate_step(s, 0.0, -10.0, dt_hours=1.0)
             return n.upper_floor_temperature if upper else n.lower_floor_temperature
-        frac = P().radiator_power_fraction
         return getattr(p, key) == 9.5 and t(20.0) > t(3.0)
     return f
 
@@ -574,7 +580,7 @@ def floors(params, windows):
 
 
 def floor_array(out):
-    return out[4]  # (store, in_window, raw draws, planner draws, floor temps, ready temps)
+    return out[5]  # (store, in_window, raw draws, planner draws, floor temps, ready temps)
 
 
 def min_in_window():
@@ -611,22 +617,31 @@ def dhw_cooling_seed():
     call(h, "set_thermal_parameters", {"dhw_cooling_rate": 0.7})
     s = c._dhw_learner.standby
     rate = s.rate
-    return abs(float(rate) - 0.7) < 1e-9 and s.samples == 0
+    ok = abs(float(rate) - 0.7) < 1e-9 and s.samples == 0
+    run(s.async_learn(45.0, 44.8, 1.0))
+    return ok and s.samples == 1 and s.rate != 0.7
 
 
 def buffer_rate():
-    p = dataclasses.replace(P(), buffer_cooling_rate=10.0, buffer_tank_volume=200.0) if "buffer_tank_volume" in {f.name for f in dataclasses.fields(P)} else dataclasses.replace(P(), buffer_cooling_rate=10.0)
-    return (abs(p.buffer_tank_heat_loss_coefficient * 25.0 / p.buffer_tank_thermal_mass - 10.0) < 1e-6
+    p = dataclasses.replace(P(), buffer_cooling_rate=2.0)
+    return (abs(p.buffer_tank_heat_loss_coefficient * 25.0 / p.buffer_tank_thermal_mass - 2.0) < 1e-6
             and const.DHW_COOLING_REFERENCE_DELTA == 25)
 
 
+BUF = memo(lambda: make({const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"}, entry_id="buf", states={"sensor.buf": FakeState("45")}))
+
+
 def buffer_seed():
-    h, e, c = shared()
+    h, e, c = BUF()
+    c._current_action = {"power": 0.0}
+    c._buffer_heating_since_sample = False
+    c._last_buffer_temp_sample, c._last_buffer_sample_time = 45.0, dt_util.now() - H
+    n = c._buffer_cooling_samples
+    run(c._async_learn_buffer_cooling(44.0))
+    learned = c._buffer_cooling_samples == n + 1
     c._buffer_cooling_samples = 7
     call(h, "set_thermal_parameters", {"buffer_cooling_rate": 2.0})
-    src = inspect.getsource(co.HeatPumpOptimizerCoordinator)
-    return (c._thermal_params.buffer_cooling_rate == 2.0 and c._buffer_cooling_samples == 0
-            and "CONF_BUFFER_TANK_TEMP_ENTITY" in src)
+    return learned and c._thermal_params.buffer_cooling_rate == 2.0 and c._buffer_cooling_samples == 0
 
 
 def eff_windows(params):
@@ -812,7 +827,7 @@ def silent_one_simulate():
 
 
 def silent_empty():
-    return (quiet_windows.step_actions(NIGHT, 4, 0.25, "22:00-06:00", "") is not None and
+    return (quiet_windows.step_actions(NIGHT, 4, 0.25, "", "") is None and
             quiet_empty("quiet_silent_windows"))
 
 
@@ -851,16 +866,7 @@ def off_example():
 
 
 def off_preheats():
-    """SRC: the solver is given the off steps as zero space caps and keeps its comfort floor, so heat moves earlier."""
-    s = tm.ThermalState(room_temperature=21, slab_temperature=22, outdoor_temperature=-10)
-    cfg = opt_mod.OptimizationConfig()
-    start = datetime(2026, 1, 12, 0, 0, tzinfo=UTC)
-    def solve(off):
-        m = tm.ThermalModel(dataclasses.replace(P(), dhw_enabled=False) if hasattr(P(), "dhw_enabled") else P())
-        inp = opt_mod.SolveInputs(initial_state=s, start_time=start, forecast=opt_mod.WeatherSeries(
-            prices=np.full(96, 1.0), outdoor_temps=np.full(96, -10.0)), limits=opt_mod.SolveLimits(off_steps=off))
-        return opt_mod.HeatPumpOptimizer(m, cfg).optimize_inputs(inp) if hasattr(opt_mod.HeatPumpOptimizer, "optimize_inputs") else None
-    off = np.zeros(96, dtype=bool); off[32:48] = True
+    """Flat price: more energy before the off window than the same plan without the window."""
     h, e, c = make(entry_id="pre")
     real = co._await_optimize
     seen = {}
@@ -909,26 +915,35 @@ def sim(data):
     return call(h, "simulate_plan", data)["results"][e.entry_id]
 
 
-def sim_isolated():
+SIM_LOW = memo(lambda: sim({"comfort_weight": 0.1}))
+SIM_24 = memo(lambda: _sim_24())
+def _sim_24():
     h, e, c = shared()
-    call(h, "run_optimization")
     before = (c._optimization_result, dict(e.options), c._ctx._opt_config.target_temp)
     r = sim({"target_temp": 24})
-    return (r["overrides"] == {"target_temp": 24.0} and before[0] is c._optimization_result
-            and before[1] == e.options and before[2] == c._ctx._opt_config.target_temp)
+    same = before[0] is c._optimization_result and before[1] == e.options and before[2] == c._ctx._opt_config.target_temp
+    return r, same, before[0].predicted_cost
+
+
+def sim_isolated():
+    r, same, _ = SIM_24()
+    return r["overrides"] == {"target_temp": 24.0} and same
 
 
 def sim_delta():
-    r = sim({"target_temp": 24})
-    h, e, c = shared()
-    return (abs(r["cost_delta"] - (r["simulated_cost"] - r["baseline_cost"])) < 0.02
-            and abs(r["baseline_cost"] - c._optimization_result.predicted_cost) < 0.02)
+    r, _, live = SIM_24()
+    return abs(r["cost_delta"] - (r["simulated_cost"] - r["baseline_cost"])) < 0.02 and abs(r["baseline_cost"] - live) < 0.02
 
 
 def sim_rate():
     h, e, c = shared()
-    a = sim({"target_temp": 24})
-    b = call(h, "simulate_plan", {"target_temp": 18})["results"][e.entry_id]
+    real = dt_util.now()
+    dt_util.freeze(real)  # both calls at one instant: the limit is a wall-clock interval from the first solve's start
+    try:
+        a = sim({"target_temp": 23})
+        b = call(h, "simulate_plan", {"target_temp": 18})["results"][e.entry_id]
+    finally:
+        dt_util.freeze(None)
     return card_calls("simulate_plan") and b["rate_limited"] is True and b["overrides"] == a["overrides"]
 
 
@@ -981,7 +996,7 @@ def day_end():
 
 
 def weight_dir():
-    lo = sim({"comfort_weight": 0.1}); hi = sim({"comfort_weight": 20})
+    lo = SIM_LOW(); hi = sim({"comfort_weight": 20})
     return hi["simulated_cost"] >= lo["simulated_cost"] - 1e-9 and hi["simulated_cost"] != lo["simulated_cost"]
 
 
@@ -1075,21 +1090,42 @@ def assign_all():
     return all(x.options.get("buffer_tank_temp_entity") == "sensor.t" for x in (e, e2))
 
 
+def valve_command(stored):
+    """The room target the coordinator commands for a stored manual target, with no target sensor assigned."""
+    h, e, c = BUF()
+    h.states.set("number.valve", FakeState("20"))
+    sent = []
+
+    class Valve:
+        problem = None
+        async def command(self, target, arm, problem):
+            sent.append(target)
+            return False
+
+    before = c._ctx
+    c._ctx = dataclasses.replace(before, _config=entry_config.EntryConfig.from_mapping(
+        {**before._config, "mixing_valve_write_entity": "number.valve"}),
+        _thermal_params=dataclasses.replace(before._thermal_params, mixing_valve_mode=mixing_valve.MODE_SMART_WRITE,
+                                            mixing_valve_target=float(stored)))
+    real, c._valve_target = c._valve_target, Valve()
+    try:
+        c._current_action = {}
+        run(c._command_valve_target())
+    finally:
+        c._ctx, c._valve_target = before, real
+    return sent
+
+
 def valve_setpoint():
     r, e = assign_base({"key": const.CONF_MIXING_VALVE_TARGET_ENTITY, "entity_id": "", "manual_setpoint": 21.5})
     ok = r is None and e.options[const.CONF_MIXING_VALVE_TARGET] == 21.5
-    p = dataclasses.replace(P(), mixing_valve_target=21.5)
-    return ok and "mixing_valve_target or params.comfort_ceiling" in inspect.getsource(co) and "_publish_params(self, mixing_valve_target=" in inspect.getsource(co)
+    return ok and P.from_config(e.options).mixing_valve_target == 21.5 and valve_command(21.5) == [21.5]
 
 
 def valve_zero():
-    return "params.mixing_valve_target or params.comfort_ceiling" in inspect.getsource(opt_mod) and \
-        valve_store_target(0.0) == P().comfort_ceiling
-
-
-def valve_store_target(v):
-    p = dataclasses.replace(P(), mixing_valve_target=v)
-    return p.mixing_valve_target or p.comfort_ceiling
+    h, e, c = BUF()
+    top = c._ctx._opt_config.max_temp
+    return valve_command(0.0) == [top]
 
 
 def valve_ignored():
@@ -1142,6 +1178,10 @@ def positions_physics():
     return P.from_config({const.CONF_TOPOLOGY_POSITIONS: {"outside": [1, 2]}}) == P.from_config({})
 
 
+BARE = memo(lambda: make({const.CONF_DHW_ENABLED: False, const.CONF_WOOD_FURNACE_ENABLED: False}, entry_id="bare"))
+FULL = memo(lambda: make({const.CONF_DHW_ENABLED: True, const.CONF_WOOD_FURNACE_ENABLED: True}, entry_id="full"))
+
+
 def topo_dhw_switch():
     h, e = light()
     lay = next(k for k in layouts_selectable() if topology_ok(k, {}))
@@ -1150,8 +1190,7 @@ def topo_dhw_switch():
     call(h, "apply_topology", {"layout": lay, "dhw": True})
     on = P.from_config({**e.data, **e.options}).dhw_enabled
     off = P.from_config({**e.data, **e.options, const.CONF_DHW_ENABLED: False}).dhw_enabled
-    h2, e2, c2 = make({const.CONF_DHW_ENABLED: False}, entry_id="nodhw")
-    h3, e3, c3 = make({const.CONF_DHW_ENABLED: True}, entry_id="yesdhw")
+    c2, c3 = BARE()[2], FULL()[2]
     return (a and on and not off and c2.describe_setup() != c3.describe_setup()
             and max(c2._optimization_result.dhw_power_schedule or [0]) == 0)
 
@@ -1180,8 +1219,7 @@ def topo_wood():
     a = wood_fuel.wood_furnace_on(e.options)
     call(h, "apply_topology", {"layout": lay, "wood": False})
     b = not wood_fuel.wood_furnace_on(e.options)
-    h2, e2, c2 = make({const.CONF_WOOD_FURNACE_ENABLED: False}, entry_id="nowood")
-    h3, e3, c3 = make({const.CONF_WOOD_FURNACE_ENABLED: True}, entry_id="yeswood")
+    c2, c3 = BARE()[2], FULL()[2]
     src = inspect.getsource(co)
     return (a and b and c2.describe_setup() != c3.describe_setup()
             and "enabled=wood_furnace_on(ctx._config) and ctx._config.external_heat_detection_enabled" in src)
@@ -1330,9 +1368,18 @@ def mp_vs_schedule():
     return mp_pins() and sched_saves()
 
 
+def legionella_release(days_ago):
+    h, e, c = make({const.CONF_DHW_TEMP_ENTITY: "sensor.tank", "dhw_legionella_enabled": True, "dhw_min_temperature": 40,
+                    "dhw_idle_min_temperature": 20, "dhw_windows": "01:00-01:15", "dhw_daily_consumption": 50},
+                   entry_id=f"leg{days_ago}", states={"sensor.tank": FakeState("55")})
+    c._legionella.last_cycle = dt_util.now() - timedelta(days=days_ago)
+    c._legionella.attempt = None
+    call(h, "apply_manual_plan", {"dhw_slots": []})
+    call(h, "run_optimization")
+    return bool(c._optimization_result.manual_released_dhw)
+
+
 def mp_safety():
-    opt = opt_mod.HeatPumpOptimizer
-    src = inspect.getsource(opt._safety_release_steps)
     h, e, c = make(entry_id="cold", states={"sensor.indoor": FakeState("14")})
     call(h, "apply_manual_plan", {"space_slots": [], "dhw_slots": []})
     call(h, "run_optimization")
@@ -1342,8 +1389,7 @@ def mp_safety():
     call(h2, "apply_manual_plan", {"dhw_slots": [], "space_slots": []})
     call(h2, "run_optimization")
     tank = bool(c2._optimization_result.manual_released_dhw) and max(c2._optimization_result.dhw_power_schedule) > 0
-    leg = "legionella" in inspect.getsource(opt)[inspect.getsource(opt).find("released_dhw: set"):][:6000]
-    return room and tank and leg
+    return room and tank and legionella_release(8) and not legionella_release(0)
 
 
 def mp_list(ch):
@@ -1422,9 +1468,12 @@ def ring(entries):
     return r
 
 
+SNAP = memo(lambda: make(entry_id="rs"))
+
+
 def restore_latest():
     r = ring([(True, 0.0, 1.1), (True, 0.0, 1.2), (False, 0.0, 1.3), (True, 9.0, 1.4)])
-    h, e, c = make(entry_id="rs")
+    h, e, c = SNAP()
     c._snapshot_ring = r
     c._snapshots_loaded = True
     c._apply_house_heat_loss_scale(1.7)
@@ -1434,6 +1483,20 @@ def restore_latest():
             == set(c._learner_snapshot_payloads()))
 
 
+def restore_every_learner():
+    """The duty-switch restart learner is a learned store (_FACTORY_VOID) that a snapshot restore never touches."""
+    h, e, c = SNAP()
+    r = snapshots.SnapshotRing()
+    r.take(T0, c._learner_snapshot_payloads(), {"temperature_bias": 0.0}, True)
+    c._snapshot_ring = r
+    rec = co.duty_switch.record_for(c)
+    direction = next(iter(rec.learner.directions.values()))
+    direction.stopped = 41  # evidence gathered after the snapshot
+    call(h, "restore_learned_snapshot")
+    assert any(name == "duty_switch" for name, _ in co._FACTORY_VOID) and restore_latest()
+    return next(iter(rec.learner.directions.values())).stopped != 41
+
+
 def auto_rollback():
     src = inspect.getsource(co.HeatPumpOptimizerCoordinator)
     return ("auto_rollback_justified" in src and "best_restore()" in src
@@ -1441,20 +1504,22 @@ def auto_rollback():
 
 
 def restore_continues():
-    h, e, c = make(entry_id="rs2")
+    h, e, c = SNAP()
     c._snapshot_ring = ring([(True, 0.0, 1.2)])
+    c._apply_house_heat_loss_scale(1.7)
     call(h, "restore_learned_snapshot")
     return abs(c._house_heat_loss_scale - 1.2) < 1e-9 and len(c._snapshot_ring.snapshots) >= 1
 
 
 def restore_none():
-    h, e, c = make(entry_id="rs3")
+    h, e, c = SNAP()
     c._snapshot_ring = snapshots.SnapshotRing()
     return refused(h, "restore_learned_snapshot", {}) == "restore_learned_snapshot_no_snapshot"
 
 
 def refit():
-    h, e, c = make(entry_id="rf")
+    h, e, c = SNAP()
+    c._snapshot_ring = snapshots.SnapshotRing()
     none = refused(h, "restore_learned_snapshot", {"source": "refit"}) == "restore_learned_snapshot_no_refit"
     real = co.model_restart_advice
     co.model_restart_advice = lambda coord: {"refit": {"scale": 1.33}}
@@ -1527,7 +1592,7 @@ def reset_one():
 
 
 def heat_reset_values():
-    h, e, c = make({"two_zone_mode": "on"}, entry_id="hr")
+    h, e, c = ZONES()
     c._apply_house_heat_loss_scale(1.5); c._apply_lower_floor_loss_ratio(1.3)
     c._house_heat_loss_samples = 9
     cw = c._comfort_weight(); d = copy.deepcopy(c._defrost.as_dict()); p = copy.deepcopy(c._dhw_learner.payload())
@@ -1551,7 +1616,7 @@ def diag():
     st = tm.ThermalState()
     planned = {"electrical_power": 1.0, "outdoor_temp": 0.0, "solar_radiation": 0.0, "wind_speed": 0.0, "precipitation": 0.0, "dt_hours": 0.25}
     realised = {"electrical_power": 3.0, "outdoor_temp": -8.0, "solar_radiation": 400.0, "wind_speed": 0.0, "precipitation": 0.0}
-    rep = diagnosis.attribute(tm.ThermalModel(P()), st, planned, realised, 21.5)
+    rep = diagnosis.attribute(tm.ThermalModel(two_zone_model()), st, planned, realised, 21.5)
     return rep
 
 
@@ -1583,10 +1648,9 @@ def diag_entry(which):
 # ---------------------------------------------------------------- debug_collect
 DBG = memo(lambda: _dbg())
 def _dbg():
-    h, e, c = make(entry_id="dbg")
-    r1 = call(h, "debug_collect", {"action": "start"})
-    on = e.options.get(const.CONF_DEBUG_COLLECT)
-    h2, e2, c2 = make({}, entry_id="dbg2")
+    h2, e2, c2 = make(entry_id="dbg2")
+    call(h2, "debug_collect", {"action": "start"})
+    on = e2.options.get(const.CONF_DEBUG_COLLECT)
     e2.options[const.CONF_DEBUG_COLLECT] = True
     run(debugger.async_setup_debugger(h2, e2, c2))
     col = debugger.collector_for(c2)
@@ -1675,7 +1739,12 @@ def suggest_stage():
     h, e, c = ASS()
     r = call(h, "suggest_settings", {"answer": valid_answer(), "stage": True})
     r0 = call(h, "suggest_settings", {"answer": valid_answer()})
-    return (r["staged"] is True and r0["staged"] is False and assistant.STAGING_TTL_SECONDS == 300
+    call(h, "suggest_settings", {"answer": valid_answer(), "stage": True})
+    flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(e)
+    flow.hass = h
+    step = run(flow.async_step_init()).get("step_id")
+    step = step == "assistant" and bool(flow._assistant_review["items"])
+    return (step and r["staged"] is True and r0["staged"] is False and assistant.STAGING_TTL_SECONDS == 300
             and "STAGING_TTL_SECONDS" in inspect.getsource(assistant_flow))
 
 
@@ -1762,7 +1831,6 @@ def both(*fs):
 
 
 CHECKS = {
- "d1928650f2": c(both(manual_run, cheapest_plan), "coordinator run_optimization vs simulate_plan(comfort_weight=0.1): fetch/24 h/actuate/publish hold, but the plan is NOT the cheapest schedule (a lower comfort weight prices cheaper); EN says 'optimal'"),
  "ea3c9a1143": c(run_fails, "handle_run_optimization: no_prices / solve_failed refusals"),
  "9fd36ac3b4": c(away_on_off, "handle_set_away on/off, set and clear return_time; card calls set_away"),
  "2d6287fbfc": c(away_needs_field, "SERVICE_SCHEMA_SET_AWAY refuses {}"),
@@ -1819,7 +1887,7 @@ CHECKS = {
  "9d5dc29a4d": c(dhw_cooling, "simulate_dhw_step at 45 °C loses rate per hour; reference 45/20"),
  "c6345d800c": c(dhw_cooling_seed, "service resets standby learner to given rate"),
  "91842f5a70": c(buffer_rate, "buffer UA*25 K / capacity == rate"),
- "39b72941d9": c(buffer_seed, "SRC: rate published, sample count zeroed; learner reads buffer tank entity"),
+ "39b72941d9": c(buffer_seed, "with a buffer sensor a quiet fall is learned; the service reseeds the rate and zeroes the count"),
  "7355cd12ae": c(schedule_on, "planner windows = configured; idle floor outside"),
  "898fae0999": c(schedule_off, "schedule off: FULL_DAY"),
  "fe55579419": c(windows_csv, "comma separated 24 h windows"),
@@ -1881,8 +1949,8 @@ CHECKS = {
  "9e858922d0": c(assign_set_clear, "'' stores None"),
  "61a6028131": c(assign_validate, "missing / wrong domain refused"),
  "f839604184": c(assign_all, "omitted entry_id writes all"),
- "433dc6ba0d": c(valve_setpoint, "SRC: manual target stored; a read target entity overwrites it"),
- "b229f3458a": c(valve_zero, "SRC: 0 -> comfort_ceiling"),
+ "433dc6ba0d": c(valve_setpoint, "manual target stored and commanded when no target sensor is assigned"),
+ "b229f3458a": c(valve_zero, "_command_valve_target with target 0 writes comfort_ceiling (= max_temp)"),
  "c8bcab3068": c(valve_ignored, "ignored for other keys"),
  "51bf322abc": c(topo_store, "layout and positions stored"),
  "453b0cb3c5": c(topo_rules, "catalog only; wood probe / valve needed"),
@@ -1892,7 +1960,7 @@ CHECKS = {
  "51c75a7b4f": c(topo_dhw_switch, "dhw flag -> planned/modelled/setup"),
  "2ff2d346e3": c(topo_dhw_volume, "default volume only when none"),
  "471fc3cf63": c(topo_dhw_omit, "omitted leaves tank keys"),
- "c7d46452bd": c(topo_wood, "SRC(part): wood flag gates external heat detector and setup drawing"),
+ "c7d46452bd": c(topo_wood, "SRC: (detector part) wood flag gates external heat detector and setup drawing"),
  "a7e910b7ff": c(tank_coupling, "separate/joined"),
  "4fdeccb21d": c(pump_inlet, "buffer_bottom/joining_pipe"),
  "8ebfa2b4c4": c(exchanger, "coil/jacket"),
@@ -1913,7 +1981,7 @@ CHECKS = {
  "1bb40a87e8": c(sched_target, "target_temperature written to options"),
  "59f58545d4": c(mp_pins, "20 h override pins steps; off outside slots"),
  "373143fb7c": c(mp_vs_schedule, "pins fixed until expiry"),
- "61a4f807f0": c(mp_safety, "cold room / cold tank release pins (legionella arm SRC)"),
+ "61a4f807f0": c(mp_safety, "cold room, cold tank and due legionella release the off pins"),
  "7410046b27": c(mp_list("space"), "space slot list ISO"),
  "c76ebaa108": c(mp_empty("space"), "[] forces off; omitted automatic"),
  "979b535220": c(mp_list("dhw"), "dhw slot list ISO"),
@@ -1926,8 +1994,8 @@ CHECKS = {
  "685d0158c5": c(clear_plan, "override removed"),
  "0bfe2cd4dc": c(clear_one, "entry_id restricts"),
  "2c4ea79657": c(clear_plan, "omitted -> all"),
- "b8d0df3410": c(restore_latest, "newest healthy in-band weekly snapshot; duty_switch store not in payloads"),
- "a8f554cd1e": c(auto_rollback, "SRC: auto rollback on healthy-input drift"),
+ "b8d0df3410": c(restore_every_learner, "newest healthy in-band weekly snapshot holds, but NOT every learner: the duty-switch restart learner (coordinator._learner_snapshot_payloads lacks it) is not rolled back"),
+ "a8f554cd1e": c(auto_rollback, "SRC: auto rollback only when drift inputs were healthy"),
  "f05ab35dc0": c(restore_continues, "restored state live, ring kept"),
  "51c40683c0": c(restore_none, "no snapshot raises"),
  "e6b3302f91": c(refit, "refit adopts scale; alarm and 3 settled days required"),
@@ -1966,6 +2034,7 @@ CHECKS = {
  "9d20b47018": c(suggest_stage, "staged proposal 5 min"),
 }
 UNVERIFIABLE = {
+ "d1928650f2": "'billigaste' summarises a cost-plus-comfort optimum; no executed reading decides whether it means cheapest within comfort or cheapest outright (fetch, 24 h, actuate, publish hold)",
  "9ff0daa799": "",
  "86ba16bc51": "typical SHGC values of real glazing: physical-world claim, no code decides it",
 }

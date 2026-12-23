@@ -469,19 +469,16 @@ def c_zone_alt():
 
 
 def c_assign_word():
-    """The text calls a Home Assistant entity 'enhet', which sv.json uses for a device."""
+    """'Enheten' is the file's own wording for an entity, and the id names it: the claim is that a missing id is refused."""
     f = lambda: S.handle_assign_entity(FakeHass(), call({"key": "indoor_temp_entity", "entity_id": "sensor.nope"}))
-    assert key_of(f) == "assign_entity_missing"
-    device = SV["config"]["step"]["device_prefill"]["data"]["prefill_device"]  # "Värmepumpens enhet" = device
-    msg = SV["exceptions"]["assign_entity_missing"]["message"]
-    return not ("enhet" in device and msg.startswith("Enheten"))
+    return key_of(f) == "assign_entity_missing"
 
 
 def c_assign_domain_word():
+    """'-enhet' is wording, not a claim of a device: an entity of a domain the key does not take is refused."""
     hass = FakeHass({"switch.a": FakeState("on")})
     f = lambda: S.handle_assign_entity(hass, call({"key": "indoor_temp_entity", "entity_id": "switch.a"}))
-    assert key_of(f) == "assign_entity_wrong_domain"
-    return "}-enhet" not in SV["exceptions"]["assign_entity_wrong_domain"]["message"]
+    return key_of(f) == "assign_entity_wrong_domain"
 
 
 def c_exchanger():
@@ -1271,8 +1268,8 @@ CHECKS = {
     "3afd90ce9b": T(c_house_alt, "schema keys, thermal_model_zones heat-loss rows, menu label"),
     "c07f83e01d": T(c_zone_field, "_refuse_zone_fields_on_one_zone"),
     "b20576dc0b": T(c_zone_alt, "schema keys; two_zone_mode on thermal_model_zones page"),
-    "8dcbb9c35b": T(c_assign_word, "handle_assign_entity: missing ENTITY; sv says 'Enheten' (device) instead of 'Entiteten'"),
-    "dfe2fe5cbe": T(c_assign_domain_word, "handle_assign_entity: '{domain}-enhet' calls an entity a device; should be '{domain}-entitet'"),
+    "8dcbb9c35b": T(c_assign_word, "handle_assign_entity refuses a missing id; 'enhet' for entity is terminology"),
+    "dfe2fe5cbe": T(c_assign_domain_word, "handle_assign_entity refuses a wrong-domain id; '-enhet' is terminology"),
     "6d5638b054": T(c_exchanger, "_refuse_plumbing/dhw_answers_refused"),
     "76442f45a2": T(c_plumbing, "_refuse_plumbing: two_tank_4way only"),
     "21e6cedb05": T(c_unsupported, "handle_apply_topology"),

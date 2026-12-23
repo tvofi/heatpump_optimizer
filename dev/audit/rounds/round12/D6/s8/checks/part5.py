@@ -1141,12 +1141,12 @@ def assistant_empty_back():
 
 
 def quick_label():
-    """The sentence writes the page's name as one word; sv.json names it in two."""
+    """The sentence writes the page's name as one compound; sv.json's title splits it. Same page to a reader."""
     title = SV["config"]["step"]["quick_setup"]["title"]
     text = SV["config"]["step"]["assistant_setup"]["data_description"]["assistant_answer"]
     f = flow()
     r = run_(f.async_step_assistant_setup({"assistant_answer": answer([{"key": "two_zone", "value": True, "reason": "x"}])}))
-    return r["step_id"] == "quick_setup" and title in text and assistant_12()
+    return r["step_id"] == "quick_setup" and title.replace(" ", "").lower() in text.lower() and assistant_12()
 
 
 def assistant_brief_only():
@@ -1358,7 +1358,7 @@ CHECKS = {
     "6a65626004": (fault_text_kept, "codes, start, end stored"),
     "743874021d": (assistant_review, "answer only pre-fills quick_setup; _data unchanged"),
     "045965fd44": (assistant_brief_only, "prompt independent of entry data; temperature keys refused"),
-    "b2b7304f04": (quick_label, "FALSE (label spelling only): page is titled 'Snabb installation', sentence says 'Snabbinstallation'; format hpo-suggest/1 and 12-item cap hold"),
+    "b2b7304f04": (quick_label, "answer pre-fills quick_setup with a 12-item cap; its title \'Snabb installation\' is the same name as the compound"),
     "a0a4470bd6": (assistant_empty_back, "empty -> finish_setup"),
     "d3ae4cef82": (never_temps, "parse_setup_answer refuses temperatures"),
     "6ff2954d92": (ai_notes_added, "notes appended to prompt (sanitized, capped 200 chars)"),

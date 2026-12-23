@@ -5,7 +5,7 @@ Metric: per release section, the stated merge count minus the count of merged pu
 prev-tag..tag, pull requests named in the section but merged outside that range, and merged ones the section omits;
 per backticked token, whether it occurs in the tree at that tag.
 Run from the export root (REPO is a full clone; local objects only, no GitHub):
-  REPO=<clone> python3 dev/audit/rounds/round12/D6/s8/rn_checks.py [--notes FILE]
+  REPO=<clone> python3 dev/audit/rounds/round12/D6/s8/rn_checks.py [--counts] [--notes FILE]   (--counts skips the token search)
 Hooks RELEASE_NOTES.md and the tag objects; baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce; linux x86_64, 4 cores.
 Perturbation: change a stated count, or a #number, in a --notes copy: the matching RESULT rises by one.
 """
@@ -55,10 +55,10 @@ def one(section):
         r["foreign"] = sorted(bul - set(got)); r["omitted"] = sorted(n for n in got if str(n) not in txt)
         toks = {t for t in re.findall(r"`([^`\n]+)`", txt) if re.fullmatch(r"[A-Za-z_][\w./-]{3,}", t)}
         args = [x for t in sorted(toks) for x in ("-e", t.rstrip("/"))]
-        hay = git("grep", "-hF", *args, tag, "--", ".", ":!RELEASE_NOTES.md", ":!dev/audit/rounds").stdout if toks else ""
+        hay = git("grep", "-hF", *args, tag, "--", ".", ":!RELEASE_NOTES.md", ":!dev/audit/rounds").stdout if toks and "--counts" not in sys.argv else ""
         miss = [t for t in sorted(toks) if t.rstrip("/") not in hay and not git("ls-tree", "-r", "--name-only", tag, t).stdout
                 and git("rev-parse", "-q", "--verify", t + "^{object}").returncode]
-        r["tokens"], r["absent"] = len(toks), miss
+        r["tokens"], r["absent"] = len(toks), [] if "--counts" in sys.argv else miss
         return r
 
 if __name__ == "__main__":
