@@ -1,9 +1,14 @@
 Makes the N-stale-step-actuation enumerator join a call to the definitions it reaches instead of to every function of the same bare name (#3764). PR #4843's `record_setpoint_override`, which writes no actuator, read as a new seam of the class through that join.
 
 - `self.x` joins the class, its package bases and every override; `self._attr.x` the class each assignment of the attribute builds; a plain or module-qualified name its definition or import.
-- A call the tree does not decide keeps the bare-name join. A name is undecided once anything but a plain `def`, an import or a method's `self.x = C()` binds it: a class body (field, alias, conditional or decorated def), a store from outside the class or by name (`setattr`, `__dict__`, `vars`, `globals`), a `global` or `match` rebinding, a class whose bases, metaclass, `__new__` or decorator are not decided. No function name or file is special-cased.
-- A factory `C.make()` is decided from what its returns build, not from its annotation, which may name a Protocol.
-- `--shapes` plants one stale write per such binding (`SHAPES`) and the gate requires every one listed. It holds the review's eight and the siblings of each cause; the head the review blocked loses 45 of the 50, main's bare-name rule loses none. The docstring states what stays unfollowed: a function reached under another name, a name assembled at run time or relayed through more than one call, a module patched through something other than its own binding, and a getter that an undecided join makes a writer.
+- A call the tree does not decide keeps the bare-name join. The module docstring states what leaves a name undecided and, by category, the residue no clause follows. No function name or file is special-cased.
+- `--shapes` plants one stale write per such binding (`SHAPES`), and the gate requires every one listed. It holds the shapes both review rounds named and the siblings of each cause; main's bare-name rule loses none of them.
+- The seven writes the round-2 review names are undecided now, each cause closed as a rule:
+  - `lazy_import_rel_name`, `lazy_import_rel_kw`: an outside call decides nothing but `logging.getLogger(...)`, so no import call, relative or through `__name__`, reads as an outside object.
+  - `dict_handed`, `dunder_dict_handed`: a store by name opens the strings of the function it is in, of the statement that calls it, of a function its `__dict__` is handed to or returned to, and of the constants any of those reads.
+  - `getattribute`: a class that defines or is given `__getattribute__`, `__setattr__`, `__new__` or `__class_getitem__`, or that has a metaclass or a replacing decorator, is not decided.
+  - `own_callback_used`, `own_dataclass`: a decorator name the package binds anywhere is not a plain one.
+- The review's unpinned guard is planted as `heir_attr`.
 - Holds #4839's head `992ff1e995`, merged in: any `STEP_CALLS` lookup marks a step-keyed function there, and calls resolve as above. The seam list is the same 26 before and after that merge.
 - Calls made through a callback passed as a value are not followed, as before; the docstring now says so.
 - The record goes down from 30 to 26 in `dev/audit/config/class_ratchet.json`, and `bugclasses.json` states the new reading.
@@ -39,43 +44,43 @@ PR #4843's head `3a00e18d32` reads 26 with this head merged in, and lists neithe
 
 ## Head
 
-`259587f715bacfc4427e8002457aea3818d05a27`
+`906abf5d391d4b96ff899309f6d0cc76fe320d39`
 
 ## Mutation proof
 
 By hand, on the rule itself: the call join in `scan` put back to every function of the bare name. `--null` then reads 1 (want 0), so `--controls` fails.
 
-By hand, each clause that leaves a name undecided removed or inverted, one at a time, 35 clauses: every one makes `--shapes` print at least one `LOST` line and exit 1. For the review's eight:
+By hand, 40 further mutants, one per clause this round adds or changes: every one makes `--shapes` lose at least one shape. For the review's items:
 
-- class-body names in `attr_classes`: loses `dataclass_field`, `class_attr`, `class_attr_if`
-- class-body names in `method`: loses `class_alias`, `method_if`, `method_property`
-- stores by name: loses `attr_setattr`, `object_setattr`, `dict_update` and 7 more
-- `ast.MatchAs` in `_bind_of`: loses `match_capture`, `match_module`
-- factory returns read from the annotation again (the blocked head): loses `protocol_factory`, `factory_annotation`
+- the outside-call allow-list removed: loses `lazy_import_relative`, `lazy_import_package`, `lazy_import_self`, `outside_object`
+- the functions a `__dict__` is handed to not read: loses `dict_handed`, `dunder_dict_handed` and 5 more
+- `HOOKS` not looked for in a class: loses `getattribute`, `getattribute_self`, `getattribute_heir`, `getattribute_alias`, `setattr_dunder`
+- decorators matched by bare name again: loses `own_callback` and 3 more; for classes, `own_dataclass`
+- `attr_classes` reading a class and its bases only: loses `heir_attr`
 
-`mutant_run.py --probe` on the one site its `--list` draws as `LINE_REVERT`, with `--controls` as the command:
+`mutant_run.py --probe` on a site its `--list` draws as `LINE_REVERT`, with `--controls` as the command:
 
-`PROOF tools/audit/classes/n_stale_step_actuation.py:655 LINE_REVERT: killed by tools/audit/classes/n_stale_step_actuation.py, which the diff changed; green on the head and on an inert edit`
+`PROOF tools/audit/classes/n_stale_step_actuation.py:820 LINE_REVERT: killed by tools/audit/classes/n_stale_step_actuation.py, which the diff changed; green on the head and on an inert edit`
 
-The corpus came first: at `20c966539ef7b3f970e7c05a3ab6f018fbb4719a` it lost 41 of its first 44 shapes.
+The rule at `f6db76ab76` loses 43 of the 96 shapes.
 
 ## Null control
 
 `--null` holds stale-valued calls the tree does decide, beside another class's `record` that writes: a learner through a constructor, one through a factory, and a logger. It reads 0 at the head and 1 under main's rule. Each planted seam (`direct`, `getter`, `helper` on another object, `undecided` receiver) reads 1.
 
-The precision is kept: the tree's seam list is identical, line for line, to the one at `20c966539e`.
+The precision is kept: the tree's seam list is identical, line for line, to the one at `f6db76ab76`. A draft that opened every string of a calling function moved that list to 28 seams, so the comparison can fail.
 
 ## Figures
 
 - 26 seams at the head, 30 at main: `python3 tools/audit/classes/n_stale_step_actuation.py`
-- 50 of 50 shapes listed: `python3 tools/audit/classes/n_stale_step_actuation.py --shapes`
-- null 0, each of 4 plants 1, shapes 50: `python3 tools/audit/classes/n_stale_step_actuation.py --controls`
+- 96 of 96 shapes listed: `python3 tools/audit/classes/n_stale_step_actuation.py --shapes`
+- null 0, each of 4 plants 1, shapes 96: `python3 tools/audit/classes/n_stale_step_actuation.py --controls`
 - 3256 entity checks, 0 failed: `PYTHONPATH=tests:tests/hastub python3 tests/entities.py`
 - 18 classes, 1 failed, inherited (see Red checks): `PYTHONPATH=tests:tests/hastub python3 tests/class_ratchet.py`
 
 ## Red checks
 
-`tests/class_ratchet.py`: `N-swallowed-failure` reads 56 against its record of 54. Inherited: main `7669b3f807` and the merge base `c696b9e580` read the same 56 (`python3 tools/audit/classes/ratchet.py N-swallowed-failure`), and this diff touches no production file. The check itself is the cheap detector; the count belongs to #3784, not to this class. Every other class is at its record.
+`gate`, through `tests/class_ratchet.py`: `N-swallowed-failure` reads 56 against its record of 54. Inherited: this diff touches no production file. Main `ed93672c04` holds #4874, which clears it: this head merged with that main reads 18 classes, 0 failed. The branch does not merge main, as the two do not conflict. The check itself is the cheap detector; the count belongs to #3784. Every other class is at its record.
 
 ## Forward-carry
 
