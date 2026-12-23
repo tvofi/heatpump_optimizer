@@ -1,8 +1,0 @@
-Total narrow handlers: 177
-custom_components/heatpump_optimizer/__init__.py:196 _take_fresh_handover :: except (AttributeError, TypeError):
-custom_components/heatpump_optimizer/defrost.py:737 DefrostWindow._elapsed :: except (AttributeError, TypeError):
-custom_components/heatpump_optimizer/price_model.py:500 is_iso_day :: except ValueError:
-custom_components/heatpump_optimizer/price_model.py:512 _noon :: except ValueError:
-custom_components/heatpump_optimizer/price_model.py:818 _raw_start :: except ValueError:
-custom_components/heatpump_optimizer/store.py:166 _bound_instants :: except ValueError:
-Total matching without OverflowError: 6

@@ -1,5 +1,0 @@
-ok   P11: flagged=23 at its recorded 23
-ok   P2: seams_live=33 at its recorded 33
-RESULT classes=14 controls_run=11 void=2 failed=0
-base P1: 51 P2: 33
-head P1: 39 P2: 33

@@ -1,0 +1,9 @@
+iso naive kept naive True aware True bad None overflow None nonstr kept True
+identity True True
+covering_index lookups 9600 wrong 0
+wood_slots_to_kw slots 120 wrong 0
+9999-12-31T23:59:59.999999-05:00 None None
+9999-12-31T23:59:59.999999+00:00 9999-12-31 23:59:59.999999+00:00 9999-12-31 23:59:59.999999+00:00
+0001-01-01T00:00:00+00:00 0001-01-01 00:00:00+00:00 0001-01-01 00:00:00+00:00
+0001-01-01T00:00:00+14:00 None None
+probe rc=0

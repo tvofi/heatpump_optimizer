@@ -1,0 +1,8 @@
+tests/structure_budgets.json
+/class_excess_loc 16375 -> 16374
+/max_class_loc 7428 -> 7425
+/module_excess_loc 21519 -> 21510
+/seam_cut_total 416 -> 412
+dev/audit/config/class_ratchet.json
+/classes/P1/count 51 -> 39
+protected touched: []
