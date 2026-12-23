@@ -1,0 +1,23 @@
+MUTANT examined-filter rc 1
+  FAIL a carried item of a step 2 seats own (D0.M4) leaves the ledger once the seat holding its cell (D0-s3) examined it {"error":"","missing":[],"nr":["unfinished: valve storage, wood, horizon 6/48 h and coordinator captures not 
+  FAIL (probe, expected) threw: deliberate
+313 passed, 1 failed
+MUTANT again rc 1
+  FAIL a carried item answered not_reached stays in the ledger under its original words, beside the seat's own not_reached {"m41":"M1","nr":["z"],"item":"the whole step: round 10 recorded it \"spot\" with no denominator","error":"
+  FAIL ...and stays, once, when no owner examined it (null control) {"error":"","missing":[],"nr":[]}
+  FAIL (probe, expected) threw: deliberate
+312 passed, 2 failed
+MUTANT b16 rc 1
+  FAIL every seat is on exactly one box, at most three compute-heavy per box, the Chromium seat alone D3-s4 is in 0 box(es), not exactly one
+  FAIL round 9 dispatches exactly the scopes.json seats, one agent each the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL ...after Prepare, which runs check_scopes.py at the baseline 
+  FAIL Prepare refuses the round when check_scopes.py exits non-zero, before any finder {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","finders":0}
+MUTANT pathtest rc 1
+  FAIL ...and one relative path in the list refuses the run accepted
+  FAIL a relative bundle path is refused before Prepare (D15 brief) accepted
+  FAIL (probe, expected) threw: deliberate
+312 passed, 2 failed
+MUTANT firstbundle rc 1
+  FAIL every bundle of a list reaches the D15 finders, under its label a bundle is missing
+  FAIL (probe, expected) threw: deliberate
+313 passed, 1 failed

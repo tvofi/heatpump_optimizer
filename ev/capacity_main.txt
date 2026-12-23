@@ -1,0 +1,7 @@
+OVER D2 s3 rows=321 cap=311
+OVER D7 s1 rows=258 cap=173
+OVER D3 B1 (shared) rows=211 cap=309
+OVER D3 B2 (shared) rows=53 cap=309
+OVER D3 B3 (shared) rows=451 cap=309
+OVER D11 s3 rows=269 cap=66
+RESULT over=6
