@@ -242,6 +242,9 @@ orchestrator's.
   and owner groups."
 - 2026-12-23: "Critical path, outside and owner groups are never on hold, they
   go above the cap".
+- 2026-12-23 (as recorded, from 09:21Z): the drain order: 42 open pull requests
+  against the soft cap of 20, a drain strategy with merge order, batching,
+  stacking and admin merges with ruleset disable for instrument-only errors.
 - 2026-11-11: "Do it, it is already decided and should be built in, no critical
   path, outside or hotfix PR should wait in CI queue"; "Dont do A" (no merging
   on a combined proof with the required-check rule narrowed).
