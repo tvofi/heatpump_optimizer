@@ -15,3 +15,4 @@
 1798055490 HB waiting on features.py and entities.py
 1798055628 HB alive
 1798055866 CKPT features.py: two fakes stood in for the peek, repaired; re-running it whole snapshot bdd09ca0c7f4
+1798056015 CKPT commit 465a35b9 final; features.py and entities.py re-running, then push snapshot 90fe487f2baf
