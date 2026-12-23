@@ -9,3 +9,4 @@
 1798011406 HB alive
 1798011483 CKPT self-test scopes recording; prepr self-test running snapshot 2468f0fb9d93
 1798012009 HB alive
+1798012159 CKPT prepr rc 0; verifying recorded scopes, then handoff snapshot 29932a645ed4
