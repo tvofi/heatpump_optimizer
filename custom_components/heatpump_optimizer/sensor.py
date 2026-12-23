@@ -28,10 +28,6 @@ from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     DEFAULT_DHW_MIN_TEMP,
@@ -50,8 +46,8 @@ from .coordinator import (
 )
 from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
-from .entity import HeatPumpOptimizerEntity, commanded_power_kw
-from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+from .entity import ECL110_TOPIC_SLOTS, HeatPumpOptimizerEntity, action_mode, commanded_power_kw
+from .entity import dhw_setpoint, effective_outdoor, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
@@ -64,15 +60,6 @@ if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
 else:
     _SensorMixinBase = object
-
-#: The heat-curve outputs: any one stored means the displace is commanded --
-#: the ECL110 MQTT topics, or the heat-curve entity (R10-GENERIC-HEAT-CURVE).
-ECL110_TOPIC_SLOTS = (
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
-)
 
 #: A temperature DIFFERENCE in K/degC (D10-s2-04): TEMPERATURE would convert it
 #: as an absolute for a Fahrenheit user. Home Assistant 2025.11.0 added this class,
@@ -944,7 +931,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
     def native_value(self) -> str | None:
         if self.coordinator.data:
             action = _mapping(self.coordinator.data.get("current_action", {}))
-            return _as_str(action.get("mode", "unknown"), "unknown")
+            return _as_str(action_mode(action), "unknown")
         return "unknown"
 
     @property
@@ -959,7 +946,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 "price": action.get("price"),
                 "power_normalized": action.get("power_normalized"),
                 "heat_pump_on": action.get("heat_pump_on"),
-                "ecl110_displace": action.get("displace_value"),
+                "ecl110_displace": published_displace(self.coordinator),
             }
             attrs.update(zone_setpoint_attributes(action))
             if "solar_gain_kw" in action:
@@ -1280,7 +1267,7 @@ class DHWTemperatureSensor(
             data = self.coordinator.data
             info = data.get("predictive_info", {})
             return {
-                "dhw_setpoint": data.get("dhw_setpoint"),
+                "dhw_setpoint": dhw_setpoint(data),
                 "dhw_min_temperature": data.get("dhw_min_temperature"),
                 "dhw_heating_active": data.get("dhw_heating_active", False),
                 "dhw_enabled": data.get("dhw_enabled", False),

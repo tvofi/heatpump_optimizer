@@ -31,8 +31,8 @@ from .const import (
     MODE_BOOST,
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import HeatPumpOptimizerEntity, action_heating, commanded_power_kw, publish_then_refresh
-from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
+from .entity import dhw_setpoint, effective_outdoor, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 
@@ -74,10 +74,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     """Climate entity for the Heat Pump Optimizer."""
 
     # The device's main feature: a device-named entity (name None) takes the
-    # device's own name, which is what the old literal "Heat Pump Optimizer"
-    # resolved to after registry deduplication — same display, idiomatically.
-    # The translation key keeps that display (the catalogues name the entity)
-    # and gives the frontend a place to translate the entity's own preset
+    # device's own name, which follows the language (``device_info``). A name
+    # of its own would show twice: Home Assistant prefixes the device's.
+    # The translation key gives the frontend a place to translate the preset
     # states (#1651 P6): auto and economy are this integration's own words;
     # comfort and boost are Home Assistant's and need no entry.
     _attr_name = None
@@ -216,7 +215,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         attrs = {}
         if self.coordinator.data:
             action = self.coordinator.data.get("current_action", {})
-            attrs["optimizer_mode"] = action.get("mode", "unknown")
+            attrs["optimizer_mode"] = action_mode(action) or "unknown"
             attrs["optimizer_setpoint"] = action.get("setpoint")
             attrs["recommended_power_kw"] = commanded_power_kw(action)
             attrs["current_price"] = self.coordinator.data.get("current_price")
@@ -229,7 +228,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             )
             attrs["slab_temperature"] = self._measured("slab_temperature")
             attrs["heat_pump_on"] = action.get("heat_pump_on")
-            attrs["ecl110_displace"] = action.get("displace_value")
+            attrs["ecl110_displace"] = published_displace(self.coordinator)
             attrs["ecl110_effective_displace"] = self.coordinator.data.get(
                 "ecl110_effective_displace"
             )
@@ -264,7 +263,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # DHW status
             attrs["dhw_enabled"] = self.coordinator.data.get("dhw_enabled", False)
             attrs["dhw_temperature"] = self._measured("dhw_temperature")
-            attrs["dhw_setpoint"] = self.coordinator.data.get("dhw_setpoint")
+            attrs["dhw_setpoint"] = dhw_setpoint(self.coordinator.data)
             attrs["dhw_heating_active"] = self.coordinator.data.get(
                 "dhw_heating_active", False
             )

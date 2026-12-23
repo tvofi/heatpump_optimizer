@@ -2692,6 +2692,11 @@
       }
     }
   },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Heat Pump Optimizer"
+    }
+  },
   "entity": {
     "climate": {
       "heat_pump_optimizer": {
