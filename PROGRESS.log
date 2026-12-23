@@ -1,3 +1,4 @@
 1798059771 INIT r12-ciproxy-4885-c9c44ad6-r2
 1798060172 CKPT gate running; static checks structure, policy_lint, brief_lint rc=0 snapshot 5ece882e4622
 1798060629 CKPT gate still running at 21:15 snapshot 0223db15b4d8
+1798061585 DONE scoped CI PASS, not final, result pushed ff755d5
