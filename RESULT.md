@@ -7,5 +7,8 @@ rc=0 tests/env_drift.py --claims-only origin/main
 rc=0 tests/closure.py selftest
 rc=1 tests/features.py
 FAIL tests/features.py rc=1
+rc=1 tests/features_plan.py
+FAIL tests/features_plan.py rc=1
 FAIL tests/features.py rc=1
-VERDICT: RUNNING quarter1 tests/features.py
+FAIL tests/features_plan.py rc=1
+VERDICT: RUNNING quarter1 tests/features_plan.py
