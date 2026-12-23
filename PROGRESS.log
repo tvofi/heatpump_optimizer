@@ -14,3 +14,4 @@
 1798068441 HB alive
 1798068522 CKPT BLOCKED on body_push own-pr ambiguity (#4878 and #4809); entities still running snapshot 2bb0a6c2cc05
 1798069045 HB alive
+1798069050 DONE BLOCKED: body_push refuses own-pr ambiguous (#4878, #4809); head 5a7fd4e22427956b6a614df0ef65f7a1a32e993c; body kept at handoff-wip/r12-fix-4809-w2b-body a3fc5ca325c4acf908837b97917b05e90f36bbdb; question at handoff-wip/r12-body-4809-w2b 0cbd80fb999226c33baf5447a7bc4c4baa7daebd
