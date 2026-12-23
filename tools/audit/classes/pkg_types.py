@@ -1,0 +1,535 @@
+"""Static types of a package's expressions, for the class enumerators that need them.
+
+Reads annotations, assignments, returns, loop and comprehension targets and the
+package's own classes; no third-party checker, because the gate installs none.
+`Package.infer(expr)` answers a frozenset of types; the empty set is "unknown",
+never a guess from a variable's name.
+
+A type is a tuple: ("dt",) a datetime of any zone, ("utc",) a datetime known to
+be in UTC, ("scalar", name), ("seq", T), ("tup", (T, ...)), ("map", K, V),
+("cls", key), ("fn", function node), ("bound", function node, owner key),
+("mod", module), ("call", T) a callable returning T. T is itself such a frozenset.
+"""
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+from typing import Any, Iterator
+
+FuncDef = (ast.FunctionDef, ast.AsyncFunctionDef)
+Comp = (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)
+Types = frozenset
+UNKNOWN: Types = frozenset()
+DT, UTC = frozenset({("dt",)}), frozenset({("utc",)})
+SEQ_NAMES = frozenset({"list", "set", "frozenset", "deque", "Sequence", "Iterable", "Iterator", "Collection",
+                       "List", "Set", "MutableSequence", "Generator"})
+MAP_NAMES = frozenset({"dict", "Mapping", "MutableMapping", "Dict", "OrderedDict", "defaultdict", "WeakKeyDictionary"})
+SCALARS = frozenset({"float", "int", "str", "bool", "bytes", "None", "date", "time", "timedelta", "Decimal"})
+SCALAR_CALLS = frozenset({"float", "int", "str", "bool", "len", "round", "timestamp", "isoformat", "strftime",
+                          "total_seconds", "date", "time", "weekday", "isoweekday", "toordinal", "timedelta"})
+# Home Assistant's own stamps and helpers: State stamps and utcnow are UTC, the rest carry the configured zone.
+HA_UTC_ATTRS = frozenset({"last_updated", "last_changed", "last_reported"})
+UTC_CALLS = frozenset({"utcnow", "as_utc", "utc_from_timestamp"})
+DT_CALLS = frozenset({"as_local", "parse_datetime", "start_of_local_day"})
+
+
+def scalar(name: str) -> Types:
+    return frozenset({("scalar", name)})
+
+
+def dotted(node: ast.AST) -> str:
+    return ast.unparse(node) if isinstance(node, (ast.Name, ast.Attribute)) else ""
+
+
+def is_utc_zone(node: ast.AST | None) -> bool:
+    return node is not None and dotted(node).rsplit(".", 1)[-1].lower() == "utc"
+
+
+class Module:
+    def __init__(self, name: str, rel: str, src: str) -> None:
+        self.name, self.rel = name, rel
+        self.tree = ast.parse(src, filename=rel)
+        self.parent: dict[ast.AST, ast.AST] = {}
+        self.defs: dict[str, ast.AST] = {}
+        self.imports: dict[str, tuple[str, str | None]] = {}
+        self.binds: dict[ast.AST, dict[str, list[tuple[ast.AST, ast.AST, Any]]]] = {}
+        for node in ast.walk(self.tree):
+            for child in ast.iter_child_nodes(node):
+                self.parent[child] = node
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.ImportFrom):
+                for a in node.names:
+                    self.imports[a.asname or a.name] = ((node.module or "").rsplit(".", 1)[-1], a.name)
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    self.imports[a.asname or a.name.split(".")[0]] = (a.name.rsplit(".", 1)[-1], None)
+            self._bind(node)
+        for stmt in self.tree.body:
+            if isinstance(stmt, (*FuncDef, ast.ClassDef)):
+                self.defs[stmt.name] = stmt
+
+    def scope(self, node: ast.AST) -> ast.AST:
+        """The innermost function (or the module, or a class body) that holds `node`."""
+        node = self.parent.get(node, self.tree)
+        while node in self.parent and not isinstance(node, (*FuncDef, ast.ClassDef, ast.Lambda)):
+            node = self.parent[node]
+        return node
+
+    def _bind(self, node: ast.AST) -> None:
+        """Record each name binding as (statement, target path source, how to read it)."""
+        pairs: list[tuple[ast.expr, tuple[str, Any]]] = []
+        if isinstance(node, ast.Assign):
+            pairs = [(t, ("value", node.value)) for t in node.targets]
+        elif isinstance(node, ast.AnnAssign):
+            pairs = [(node.target, ("anno", node.annotation, node.value))]
+        elif isinstance(node, ast.NamedExpr):
+            pairs = [(node.target, ("value", node.value))]
+        elif isinstance(node, ast.AugAssign):
+            pairs = [(node.target, ("aug", node))]
+        elif isinstance(node, (ast.For, ast.AsyncFor)):
+            pairs = [(node.target, ("iter", node.iter))]
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            pairs = [(i.optional_vars, ("none",)) for i in node.items if i.optional_vars is not None]
+        for target, how in pairs:
+            for name, path in unpack(target):
+                self.binds.setdefault(self.scope(node), {}).setdefault(name, []).append((node, path, how))
+
+    def blocks(self, node: ast.AST) -> dict[int, ast.AST]:
+        """Each statement list enclosing `node`: id(list) -> the statement of it that leads to `node`."""
+        out, child = {}, node
+        while child in self.parent:
+            up = self.parent[child]
+            for field in ("body", "orelse", "finalbody", "handlers"):
+                body = getattr(up, field, None)
+                if isinstance(body, list) and any(s is child for s in body):
+                    out[id(body)] = child
+            if isinstance(up, FuncDef):
+                break
+            child = up
+        return out
+
+
+def unpack(target: ast.expr, path: tuple[int, ...] = ()) -> Iterator[tuple[str, tuple[int, ...]]]:
+    if isinstance(target, ast.Name):
+        yield target.id, path
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for i, elt in enumerate(target.elts):
+            yield from unpack(elt, (*path, i))
+
+
+class Package:
+    def __init__(self, sources: dict[str, tuple[str, str]]) -> None:
+        """`sources`: module name -> (path to print, source text)."""
+        self.modules = {name: Module(name, rel, src) for name, (rel, src) in sources.items()}
+        self.home: dict[ast.AST, Module] = {}
+        self.by_name: dict[str, list[ast.ClassDef]] = {}
+        self.writes: dict[tuple[int, str], list[ast.AST]] = {}
+        for m in self.modules.values():
+            for node in ast.walk(m.tree):
+                self.home[node] = m
+                if isinstance(node, ast.ClassDef):
+                    self.by_name.setdefault(node.name, []).append(node)
+        self.classes = {id(c): c for cs in self.by_name.values() for c in cs}
+        self.memo: dict[int, Types] = {}
+        self.busy: set[int] = set()
+        self.fields: dict[int, dict[str, ast.expr]] = {}
+        for cid, c in self.classes.items():
+            self.fields[cid] = {s.target.id: s.annotation for s in c.body
+                                if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name)}
+        self.self_writes: dict[int, dict[str, list[ast.AST]]] = {}
+        for cid, c in self.classes.items():
+            found: dict[str, list[ast.AST]] = {}
+            for node in ast.walk(c):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+                for t in targets:
+                    if isinstance(t, ast.Attribute) and dotted(t.value) == "self":
+                        found.setdefault(t.attr, []).append(node)
+            self.self_writes[cid] = found
+
+    @classmethod
+    def read(cls, pkg: Path) -> "Package":
+        root = pkg.parent.parent if pkg.parent.name == "custom_components" else pkg.parent
+        return cls({".".join(p.relative_to(pkg).with_suffix("").parts): (str(p.relative_to(root)), p.read_text(encoding="utf-8"))
+                    for p in sorted(pkg.rglob("*.py"))})
+
+    # -- names -----------------------------------------------------------------
+
+    def lookup_def(self, mod: Module, name: str) -> ast.AST | None:
+        """A class or function `name` as `mod` sees it: its own, else the one it imports."""
+        if name in mod.defs:
+            return mod.defs[name]
+        src, orig = mod.imports.get(name, (None, None))
+        if src in self.modules and orig is not None:
+            other = self.modules[src]
+            return other.defs.get(orig) if orig in other.defs or orig not in other.imports else self.lookup_def(other, orig)
+        return None
+
+    def anno(self, node: ast.AST | None, mod: Module, depth: int = 0) -> Types:
+        """The types an annotation admits."""
+        if node is None or depth > 12:
+            return UNKNOWN
+        if isinstance(node, ast.Constant):
+            if node.value is None:
+                return scalar("None")
+            if isinstance(node.value, str):
+                try:
+                    return self.anno(ast.parse(node.value, mode="eval").body, mod, depth + 1)
+                except SyntaxError:
+                    return UNKNOWN
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            return self.anno(node.left, mod, depth + 1) | self.anno(node.right, mod, depth + 1)
+        if isinstance(node, ast.Subscript):
+            head = dotted(node.value).rsplit(".", 1)[-1]
+            args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            sub = [self.anno(a, mod, depth + 1) for a in args]
+            if head in ("Optional", "Final", "ClassVar", "Annotated", "Awaitable"):
+                return sub[0]
+            if head == "Coroutine":
+                return sub[-1]
+            if head == "Union":
+                return frozenset().union(*sub)
+            if head in ("tuple", "Tuple"):
+                if len(args) == 2 and isinstance(args[1], ast.Constant) and args[1].value is Ellipsis:
+                    return frozenset({("seq", sub[0])})
+                return frozenset({("tup", tuple(sub))})
+            if head in SEQ_NAMES:
+                return frozenset({("seq", sub[0])})
+            if head in MAP_NAMES and len(sub) == 2:
+                return frozenset({("map", sub[0], sub[1])})
+            if head == "Callable":
+                return frozenset({("call", sub[-1])})
+            return self.anno(node.value, mod, depth + 1)
+        text = dotted(node)
+        last = text.rsplit(".", 1)[-1]
+        if last == "datetime":
+            return DT
+        if last in SCALARS:
+            return scalar(last)
+        found = self.lookup_def(mod, last)
+        if isinstance(found, ast.ClassDef):
+            return frozenset({("cls", id(found))})
+        owner = mod if last not in mod.imports else self.modules.get(mod.imports[last][0])
+        for stmt in owner.tree.body if owner else ():   # a module-level alias, `X = tuple[...]` or `type X = ...`
+            if isinstance(stmt, ast.Assign) and any(dotted(t) == last for t in stmt.targets):
+                return self.anno(stmt.value, owner, depth + 1)
+            if isinstance(stmt, ast.AnnAssign) and dotted(stmt.target) == last and dotted(stmt.annotation).endswith("TypeAlias"):
+                return self.anno(stmt.value, owner, depth + 1)
+            if type(stmt).__name__ == "TypeAlias" and dotted(stmt.name) == last:
+                return self.anno(stmt.value, owner, depth + 1)
+        return UNKNOWN
+
+    # -- containers --------------------------------------------------------------
+
+    @staticmethod
+    def element(types: Types) -> Types:
+        out = UNKNOWN
+        for t in types:
+            if t[0] in ("seq", "map"):
+                out |= t[1]
+            elif t[0] == "tup":
+                out = out.union(*t[1])
+        return out
+
+    @staticmethod
+    def item(types: Types, key: ast.expr | int | None) -> Types:
+        out = UNKNOWN
+        if isinstance(key, ast.UnaryOp) and isinstance(key.op, ast.USub) and isinstance(key.operand, ast.Constant):
+            key = -key.operand.value
+        elif isinstance(key, ast.Constant):
+            key = key.value
+        for t in types:
+            if t[0] == "seq":
+                out |= t[1]
+            elif t[0] == "map":
+                out |= t[2]
+            elif t[0] == "tup":
+                n = len(t[1])
+                out = out | t[1][key] if type(key) is int and -n <= key < n else out.union(*t[1])
+        return out
+
+    def at(self, types: Types, path: tuple[int, ...]) -> Types:
+        for i in path:
+            types = self.item(types, i)
+        return types
+
+    # -- expressions ---------------------------------------------------------------
+
+    def infer(self, node: ast.AST | None) -> Types:
+        if node is None:
+            return UNKNOWN
+        key = id(node)
+        if key in self.memo:
+            return self.memo[key]
+        if key in self.busy:
+            return UNKNOWN
+        self.busy.add(key)
+        top = len(self.busy) == 1
+        got = self._infer(node, self.home[node])
+        self.busy.discard(key)
+        if top or got:   # an answer cut short by recursion is not remembered as unknown
+            self.memo[key] = got
+        return got
+
+    def _infer(self, node: ast.AST, mod: Module) -> Types:
+        if isinstance(node, ast.Constant):
+            return scalar(type(node.value).__name__ if node.value is not None else "None")
+        if isinstance(node, (ast.JoinedStr, ast.Compare)):
+            return scalar("str" if isinstance(node, ast.JoinedStr) else "bool")
+        if isinstance(node, (ast.Await, ast.Starred, ast.NamedExpr)):
+            return self.infer(node.value)
+        if isinstance(node, ast.UnaryOp):
+            return scalar("bool") if isinstance(node.op, ast.Not) else self.infer(node.operand)
+        if isinstance(node, ast.BoolOp):
+            return frozenset().union(*(self.infer(v) for v in node.values))
+        if isinstance(node, ast.IfExp):
+            return self.infer(node.body) | self.infer(node.orelse)
+        if isinstance(node, ast.Tuple):
+            return frozenset({("tup", tuple(self.infer(e) for e in node.elts))})
+        if isinstance(node, (ast.List, ast.Set)):
+            return frozenset({("seq", frozenset().union(*(self.infer(e) for e in node.elts)))})
+        if isinstance(node, ast.Dict):
+            return frozenset({("map", frozenset().union(*(self.infer(k) for k in node.keys if k)),
+                               frozenset().union(*(self.infer(v) for v in node.values)))})
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
+            return frozenset({("seq", self.infer(node.elt))})
+        if isinstance(node, ast.DictComp):
+            return frozenset({("map", self.infer(node.key), self.infer(node.value))})
+        if isinstance(node, ast.BinOp):
+            return self._binop(self.infer(node.left), self.infer(node.right), node.op)
+        if isinstance(node, ast.Subscript):
+            base = self.infer(node.value)
+            return base if isinstance(node.slice, ast.Slice) else self.item(base, node.slice)
+        if isinstance(node, ast.Name):
+            return self._name(node, mod)
+        if isinstance(node, ast.Attribute):
+            return self.attribute(self.infer(node.value), node.attr)
+        if isinstance(node, ast.Call):
+            return self._call(node, mod)
+        return UNKNOWN
+
+    @staticmethod
+    def _binop(left: Types, right: Types, op: ast.operator) -> Types:
+        stamps = (left | right) & (DT | UTC)
+        if not stamps or not isinstance(op, (ast.Add, ast.Sub)):
+            return (left | right) - scalar("None")
+        if isinstance(op, ast.Sub) and right & (DT | UTC):
+            return scalar("timedelta")
+        return stamps
+
+    def attribute(self, base: Types, attr: str) -> Types:
+        out, known = UNKNOWN, False
+        for t in base:
+            if t[0] == "cls":
+                known = True
+                out |= self.member(t[1], attr)
+            elif t[0] == "mod":
+                known = True
+                target = self.modules[t[1]]
+                if (d := target.defs.get(attr)) is not None:
+                    out |= frozenset({("fn", id(d))}) if isinstance(d, FuncDef) else frozenset({("cls", id(d))})
+                else:
+                    out |= self._bound(target, target.tree, attr, None)
+        if known or base - scalar("None"):
+            return out
+        if attr in HA_UTC_ATTRS:
+            return UTC
+        # An untyped owner: the attribute is what every package class declaring it says it is.
+        said = [self.member(cid, attr) for cid, c in self.classes.items() if attr in self.fields[cid] or attr in self.self_writes[cid]
+                or any(isinstance(s, FuncDef) and s.name == attr for s in c.body)]
+        return frozenset().union(*said) if said and all(said) else UNKNOWN
+
+    def bases(self, cid: int) -> Iterator[ast.ClassDef]:
+        todo, seen = [self.classes[cid]], set()
+        while todo:
+            c = todo.pop(0)
+            if id(c) in seen:
+                continue
+            seen.add(id(c))
+            yield c
+            todo += [b for x in c.bases if isinstance(b := self.lookup_def(self.home[c], dotted(x.value if isinstance(x, ast.Subscript) else x)
+                                                                            .rsplit(".", 1)[-1]), ast.ClassDef)]
+
+    def member(self, cid: int, attr: str) -> Types:
+        for c in self.bases(cid):
+            mod = self.home[c]
+            if attr in self.fields[id(c)]:
+                got = self.anno(self.fields[id(c)][attr], mod)
+                if got:
+                    return got
+            for stmt in c.body:
+                if isinstance(stmt, FuncDef) and stmt.name == attr:
+                    if any(dotted(d).rsplit(".", 1)[-1] in ("property", "cached_property") for d in stmt.decorator_list):
+                        return self.returns(stmt)
+                    return frozenset({("bound", id(stmt), cid)})
+                if isinstance(stmt, ast.Assign) and any(dotted(t) == attr for t in stmt.targets):
+                    return self.infer(stmt.value)
+            out = UNKNOWN
+            for w in self.self_writes[id(c)].get(attr, ()):
+                out |= (self.anno(w.annotation, mod) if isinstance(w, ast.AnnAssign) else UNKNOWN) or self.infer(w.value)
+            if out:
+                return out
+        return UNKNOWN
+
+    def _name(self, node: ast.Name, mod: Module) -> Types:
+        at, name = node, node.id
+        while at in mod.parent:
+            at = mod.parent[at]
+            if isinstance(at, Comp):
+                for gen in at.generators:
+                    for bound, path in unpack(gen.target):
+                        if bound == name and not any(x is node for x in ast.walk(gen.iter)):
+                            return self.at(self.element(self.infer(gen.iter)), path)
+            elif isinstance(at, ast.Lambda):
+                if any(a.arg == name for a in at.args.args):
+                    return self._lambda_arg(at, name, mod)
+            elif isinstance(at, FuncDef):
+                got = self._bound(mod, at, name, node)
+                args = [*at.args.posonlyargs, *at.args.args, *at.args.kwonlyargs]
+                if got or name in mod.binds.get(at, {}) or any(a.arg == name for a in args):
+                    return got
+                nested = next((s for s in ast.walk(at) if isinstance(s, FuncDef) and s.name == name and mod.scope(s) is at), None)
+                if nested is not None:
+                    return frozenset({("fn", id(nested))})
+        if name in mod.binds.get(mod.tree, {}):
+            return self._bound(mod, mod.tree, name, None)
+        found = self.lookup_def(mod, name)
+        if found is not None:
+            return frozenset({("cls" if isinstance(found, ast.ClassDef) else "fn", id(found))})
+        src, orig = mod.imports.get(name, (None, None))
+        if orig in self.modules and src in ("", "heatpump_optimizer") or (orig is None and src in self.modules):
+            return frozenset({("mod", orig or src)})
+        if src in self.modules and orig is not None:
+            return self._bound(self.modules[src], self.modules[src].tree, orig, None)
+        return UNKNOWN
+
+    def _lambda_arg(self, lam: ast.Lambda, name: str, mod: Module) -> Types:
+        """`key=lambda s: ...` of min/max/sorted/.sort: the element of what is sorted."""
+        kw = mod.parent.get(lam)
+        call = mod.parent.get(kw) if isinstance(kw, ast.keyword) and kw.arg == "key" else None
+        if not isinstance(call, ast.Call) or lam.args.args[0].arg != name:
+            return UNKNOWN
+        if isinstance(call.func, ast.Attribute) and call.func.attr == "sort":
+            return self.element(self.infer(call.func.value))
+        return self.element(self.infer(call.args[0])) if len(call.args) == 1 else UNKNOWN
+
+    def _bound(self, mod: Module, scope: ast.AST, name: str, use: ast.AST | None) -> Types:
+        """What `name` holds in `scope` at `use`: its bindings from the last unconditional one before it."""
+        binds = mod.binds.get(scope, {}).get(name, [])
+        if use is not None and mod.scope(use) is scope:
+            blocks = mod.blocks(use)
+            inside = {id(b[0]) for b in binds if any(x is use for x in ast.walk(b[0])) and not isinstance(b[0], (ast.For, ast.AsyncFor))}
+            certain = [b for b in binds if id(b[0]) not in inside and isinstance(b[0], (ast.Assign, ast.AnnAssign))
+                       and any(id(body) in blocks and any(s is b[0] for s in body) and b[0].lineno < blocks[id(body)].lineno
+                               for up in [mod.parent.get(b[0])] for f in ("body", "orelse", "finalbody")
+                               for body in [getattr(up, f, None)] if isinstance(body, list))
+                       and not (isinstance(b[0], ast.AnnAssign) and b[0].value is None)]
+            if certain:
+                last = max(b[0].lineno for b in certain)
+                binds = [b for b in binds if b[0].lineno >= last and id(b[0]) not in inside]
+                return frozenset().union(*(self._read(mod, b) for b in binds))
+            binds = [b for b in binds if id(b[0]) not in inside]
+        declared = [b for b in binds if b[2][0] == "anno"]
+        out = frozenset().union(*(self._read(mod, b) for b in binds)) if binds else UNKNOWN
+        if isinstance(scope, FuncDef):
+            args = [*scope.args.posonlyargs, *scope.args.args, *scope.args.kwonlyargs]
+            for i, a in enumerate(args):
+                if a.arg == name:
+                    owner = mod.parent.get(scope)
+                    if i == 0 and isinstance(owner, ast.ClassDef) and name in ("self", "cls"):
+                        return frozenset({("cls", id(owner))})
+                    out |= self.anno(a.annotation, mod)
+        return out if out or not declared else self.anno(declared[0][2][1], mod)
+
+    def _read(self, mod: Module, bind: tuple[ast.AST, tuple[int, ...], Any]) -> Types:
+        _stmt, path, how = bind
+        if how[0] == "value":
+            return self.at(self.infer(how[1]), path)
+        if how[0] == "anno":
+            said, held = self.anno(how[1], mod), self.infer(how[2])
+            return held if held == UTC and said & DT else said or held
+        if how[0] == "aug":
+            return self._binop(self.infer(how[1].target), self.infer(how[1].value), how[1].op)
+        if how[0] == "iter":
+            return self.at(self.element(self.infer(how[1])), path)
+        return UNKNOWN
+
+    # -- calls -------------------------------------------------------------------
+
+    def returns(self, fn: ast.AST) -> Types:
+        """A function's return: its annotation, narrowed to UTC when every stamp it returns is UTC."""
+        said = self.anno(fn.returns, self.home[fn])
+        if said and not said & DT:
+            return said
+        mod = self.home[fn]
+        held = UNKNOWN
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Return) and n.value is not None and mod.scope(n) is fn:
+                got = self.infer(n.value)
+                held |= got if got else DT & said
+        return (said - DT) | (held & (DT | UTC)) if said and held & UTC and not held & DT else said or held
+
+    def _call(self, node: ast.Call, mod: Module) -> Types:
+        f, args = node.func, node.args
+        name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")
+        kw = {k.arg: k.value for k in node.keywords}
+        head = self.infer(f)
+        out = UNKNOWN
+        for t in head:
+            if t[0] == "cls":
+                out |= frozenset({t})
+            elif t[0] in ("fn", "bound"):
+                out |= self.returns(next(n for n in [self._fn(t[1])]))
+            elif t[0] == "call":
+                out |= t[1]
+        if out or any(t[0] in ("cls", "fn", "bound") for t in head):
+            return out
+        owner = self.infer(f.value) if isinstance(f, ast.Attribute) else UNKNOWN
+        owned = dotted(f.value).rsplit(".", 1)[-1] if isinstance(f, ast.Attribute) else ""
+        if name in UTC_CALLS:
+            return UTC
+        if name == "astimezone" and args and is_utc_zone(args[0]):
+            return UTC
+        if name == "datetime" or (owned == "datetime" and name in ("now", "fromtimestamp", "combine", "fromisoformat", "strptime")):
+            zone = kw.get("tzinfo") or kw.get("tz") or (args[{"now": 0, "fromtimestamp": 1, "combine": 2, "datetime": 7}[name]]
+                    if name in ("now", "fromtimestamp", "combine", "datetime") and len(args) > {"now": 0, "fromtimestamp": 1, "combine": 2, "datetime": 7}[name] else None)
+            return UTC if is_utc_zone(zone) else DT
+        if name in DT_CALLS or name == "astimezone" or (name == "now" and owned.startswith("dt")):
+            return DT
+        if name == "replace" and owner & (DT | UTC):
+            zone = kw.get("tzinfo")
+            return owner & (DT | UTC) if zone is None else UTC if is_utc_zone(zone) else DT
+        if name in SCALAR_CALLS:
+            return scalar("float" if name in ("total_seconds", "timestamp") else name)
+        if name in ("min", "max"):
+            got = self.element(self.infer(args[0])) if len(args) == 1 else frozenset().union(*(self.infer(a) for a in args))
+            return got | (self.infer(kw["default"]) if "default" in kw else UNKNOWN)
+        if name in ("abs", "sum"):
+            return self.element(self.infer(args[0])) if name == "sum" and args else self.infer(args[0]) if args else UNKNOWN
+        if name in ("list", "tuple", "sorted", "set", "frozenset", "reversed", "iter", "deque") and args:
+            return frozenset({("seq", self.element(self.infer(args[0])))})
+        if name == "enumerate" and args:
+            return frozenset({("seq", frozenset({("tup", (scalar("int"), self.element(self.infer(args[0]))))}))})
+        if name == "zip":
+            return frozenset({("seq", frozenset({("tup", tuple(self.element(self.infer(a)) for a in args))}))})
+        if name == "range":
+            return frozenset({("seq", scalar("int"))})
+        if name == "next" and args:
+            return self.element(self.infer(args[0])) | (self.infer(args[1]) if len(args) > 1 else UNKNOWN)
+        if name in ("get", "pop", "setdefault", "popleft"):
+            got = UNKNOWN
+            for t in owner:
+                got |= t[2] if t[0] == "map" else t[1] if t[0] == "seq" else UNKNOWN
+            return got | (self.infer(args[1]) if got and len(args) > 1 else UNKNOWN)
+        if name in ("items", "values", "keys", "copy"):
+            maps = [t for t in owner if t[0] == "map"]
+            if name == "copy":
+                return owner
+            return frozenset(("seq", frozenset({("tup", (t[1], t[2]))}) if name == "items" else t[2 if name == "values" else 1]) for t in maps)
+        if name == "replace" and args and not owner:   # dataclasses.replace
+            return self.infer(args[0])
+        return UNKNOWN
+
+    def _fn(self, key: int) -> ast.AST:
+        if not hasattr(self, "_fns"):
+            self._fns = {id(n): n for n in self.home if isinstance(n, FuncDef)}
+        return self._fns[key]
