@@ -18,7 +18,6 @@ at its own level (``dhw_charges``).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -115,6 +114,25 @@ def dhw_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[fl
     return _heat_cops(result.dhw_cop, getattr(result, "dhw_power_schedule", None), thermal_params, partload_at)
 
 
+def raw_heat_prices(
+    prices: Sequence[Any], cops: Sequence[Any], n: int, cooling: bool,
+) -> list[float | None]:
+    """Per step of ``n``, unrounded ``prices[i] / cops[i]``, else ``None``.
+
+    ``None`` where cooling, the price or COP is missing or non-finite, or the
+    COP is not positive. A zero or negative price divides as is, its sign kept.
+    """
+    out: list[float | None] = []
+    for i in range(n):
+        price = finite_float(prices[i]) if i < len(prices) else None
+        cop = finite_float(cops[i]) if i < len(cops) else None
+        if cooling or price is None or cop is None or cop <= 0.0:
+            out.append(None)
+        else:
+            out.append(price / cop)
+    return out
+
+
 def heat_prices(
     prices: list[float], cops: list[float], n: int, cooling: bool,
 ) -> list[float | None]:
@@ -125,12 +143,7 @@ def heat_prices(
     cooling, where a heating price would describe heat nobody buys. A zero
     or negative price divides as is, its sign kept.
     """
-    out: list[float | None] = []
-    for i in range(n):
-        price = prices[i] if i < len(prices) else None
-        cop = cops[i] if i < len(cops) else None
-        if cooling or price is None or cop is None or not math.isfinite(cop) or cop <= 0:
-            out.append(None)
-        else:
-            out.append(round(float(price) / cop, HEAT_PRICE_DECIMALS))
-    return out
+    return [
+        None if raw is None else round(raw, HEAT_PRICE_DECIMALS)
+        for raw in raw_heat_prices(prices, cops, n, cooling)
+    ]

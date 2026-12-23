@@ -161,7 +161,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -175,6 +175,7 @@ from .const import (
     FLOW_HEAT_C_MAX,
     MODE_AUTO,
     MODE_BOOST,
+    MODE_COMFORT,
     MODE_ECONOMY,
     MODE_OFF,
     PUMP_DUTY_MODES,
@@ -196,7 +197,7 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, read_dhw_running, read_setpoint, reads_back, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -838,6 +839,8 @@ def _flow_target(
     writes the gate. The fallback leaves the pump on its own, so it holds
     the rated :data:`FLOW_HOLD_C`, or the curve where that is higher.
     """
+    if duty == "space" and inp.mode == MODE_COMFORT:
+        duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
     if duty in ("space", "both"):
         m = _map_inputs(inp, now, boosted, sweep_floor_c, settle)
         return _bounded(
@@ -904,16 +907,14 @@ def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
 def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any) -> bool:
     """Whether this pass's water target (the caller's water unit) is the loop's.
 
-    A space-only step below the band top, on an install with a power meter
+    An Auto or Economy space-only step below the band top, on an install with a power meter
     and the option on, outside a boost (``boosts``, the
-    coordinator's ``boost.BoostState``), an experiment and a defrost. Space
-    only comes from a fresh plan in Auto or Economy, an experiment or a
-    boost (:func:`_planned_duty`). Anywhere else the meter reads a draw that
+    coordinator's ``boost.BoostState``), an experiment and a defrost. Anywhere else the meter reads a draw that
     is not this target's response (hot water, a reversed cycle), the step
     wants the ceiling, or the level is not the plan's.
     """
     cfg = EntryConfig.from_mapping(inp.config)
-    if duty != "space" or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
+    if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
         return False
     planned, top = _step_kw(inp.plan, now), _band_kw(inp)[1]
     return bool(
@@ -1380,11 +1381,10 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     thermostat for the boost's window, and when that duty runs is the
     plan's. So Boost Space Heating is heating only, DHW boost hot water
     only (leased like any), and ``both`` where the step or the other boost
-    wants the other duty too. The global boost mode plans no hot water, so
-    it is ``both``: the heating flow, not the baseline's hold.
+    wants the other duty too. Comfort and boost: ``manual_plan.fixed_duty``.
     """
-    if inp.mode == MODE_BOOST:
-        return "both"
+    if inp.mode in (MODE_BOOST, MODE_COMFORT):
+        return manual_plan.fixed_duty(inp.mode, inp.action)
     if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
         return None
     experiment = _experiment_kw(inp)
@@ -1478,7 +1478,8 @@ def ran_kw(inp: ArbiterInputs) -> float:
 def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datetime) -> str | None:
     """``duty``, or ``None`` once a hot-water-only stretch outlives its lease.
 
-    An idle step keeps whatever mode is on the pump, so it keeps counting.
+    An idle step keeps whatever mode is on the pump, so it keeps counting. A
+    comfort or boost pin has no plan to lapse to; ``judge_now`` releases it.
     """
     if duty != "dhw" and (duty != "idle" or held.dhw_since is None):
         held.dhw_since = None
@@ -1486,9 +1487,9 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datet
     held.dhw_since = held.dhw_since or now
     cold = float(inp.state.outdoor_temperature) < COLD_RAIL_C
     cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
-    if now - held.dhw_since <= timedelta(minutes=cap):
+    if utc_elapsed_seconds(now, held.dhw_since) <= cap * 60.0:
         return duty
-    return None if _below_plan(inp, inp.plan, now) else duty
+    return None if not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now) else duty
 
 
 def _differs(slot: str, observed: Any, value: Any) -> bool:
@@ -1515,16 +1516,12 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
             return None
         try:
             return int(round(float(raw)))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        if raw == "on":
-            return True
-        if raw == "off":
-            return False
-        return None
+        return None if raw is None else parse_bool(raw)
     return read_setpoint(inp.hass, entity)
 
 
@@ -2226,6 +2223,16 @@ def supply_switch(inp: ArbiterInputs) -> Any:
     return inp.hass.states.get(entity) if entity else None
 
 
+def supply_on(inp: ArbiterInputs) -> bool | None:
+    """The configured power switch's reading: on, off, or ``None`` unreadable or unconfigured.
+
+    The one reading of the slot, over each domain it accepts
+    (``setup_slots.ASSIGNABLE_KEYS``): :func:`inputs.reads_on`.
+    """
+    entity = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
+    return reads_on(getattr(supply_switch(inp), "state", None), entity)
+
+
 def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     """Whether the configured power switch reads off.
 
@@ -2235,7 +2242,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     never adopted as a person's edit: the space reading before the next
     write is forgotten here (:func:`_edited`).
     """
-    off = getattr(supply_switch(inp), "state", None) == "off"
+    off = supply_on(inp) is False
     held.space_before = None if off else held.space_before
     return off
 
