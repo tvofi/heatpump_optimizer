@@ -1,0 +1,11 @@
+tests/structure.py at 84c8c3bf, rc 0
+  ok   class_excess_loc 16362 <= 16362
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   inherited_excess_loc 889 <= 889
+  ok   max_class_loc 7415 <= 7415
+  ok   module_excess_loc 21492 <= 21492
+  ok   seam_cut_total 412 <= 412
+STRUCTURE RATCHET PASSED

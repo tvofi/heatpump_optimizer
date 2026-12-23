@@ -1,0 +1,15 @@
+Real census at 84c8c3bf (5013 s of wall time, with a pause in it): 11 planted members, each refused on its own row, dead_class_constants 4 -> 5 and dead_nested_functions 0 -> 1 among them; refused=0; FIELD COVERAGE ok; rc 0.
+Registry pass, instrument copy against tree:
+  main's copy, this tree         REFUSED 2 (dead_class_constants, dead_nested_functions), rc 1
+  befefe616a's copy, this tree   ok, rc 0
+  head's copy, this tree         ok, rc 0
+  befefe616a's copy, main's tree 2 pending printed, rc 0
+  head's copy, main's tree       REFUSED 2, rc 1 (the rows are not on main yet)
+Self-test at the head: rc 0, 46 ok.
+Mutants of the new lines, all killed by a named self-test check:
+  mutant M1 pending tolerated without a reason
+  mutant M2 pending tolerated although the row exists
+  mutant M3 waiting censuses still run
+  mutant M4 unplanted run not shared
+  mutant M5 liveness row without census not refused
+  mutant M6 census without row not refused
