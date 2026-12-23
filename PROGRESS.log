@@ -1,3 +1,4 @@
 1798045361 INIT r12-ciproxy-batch-w1b-e
 1798045370 HB alive
 1798045687 HB alive
+1798046805 DONE part e PASS: 67 odd-numbered gated steps plus scope and launch, all rc=0; result pushed to ciproxy/batch-r12-w1b-da7d20be-e
