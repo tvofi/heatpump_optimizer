@@ -2169,11 +2169,12 @@ _OV_KEYS = {
     _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
     _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+    _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
 _OV_LINES = [ln for ln in _OV_SRC.splitlines() if "ok_value" in ln]
-_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)\)\.ok_value")
+_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)(?:, entity_id=entity_id)?\)\.ok_value")
 _OV_SITES = {(m.group(1), getattr(_in_const, m.group(2))) for ln in _OV_LINES for m in _OV_INLINE.finditer(ln)}
 
 
