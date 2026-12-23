@@ -14933,7 +14933,7 @@ R.check(
 )
 
 try:
-    from jinja2 import Environment as _BpEnv
+    from jinja2 import Environment as _BpEnv, select_autoescape as _bp_autoescape
 except ImportError:
     _BpEnv = None
 if _BpEnv is not None:
@@ -14952,7 +14952,7 @@ if _BpEnv is not None:
                 return default
             raise ValueError(f"round got invalid input {value!r} but no default was specified")
 
-    _bp_env = _BpEnv()
+    _bp_env = _BpEnv(autoescape=_bp_autoescape(default_for_string=False))  # plain text, as Home Assistant renders it
     _bp_env.filters["round"] = _bp_round
 
     def _bp_receipt_render(cfg):
