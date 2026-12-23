@@ -1,0 +1,3 @@
+request {'refresh_task_set': True, 'where': 'during _async_read_inputs', 'rerun': False, 'trailing': True, 'end_of_timer': False}
+RESULT updates=2
+rc=0

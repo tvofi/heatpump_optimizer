@@ -1,0 +1,3 @@
+request {'refresh_task_set': True, 'where': "during the finally's follower await", 'rerun': False, 'trailing': True, 'end_of_timer': False}
+RESULT updates=2
+rc=0
