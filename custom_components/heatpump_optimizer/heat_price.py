@@ -98,7 +98,7 @@ def _heat_cops(
     levels = []
     for i, p in enumerate(draws or ()):
         own = finite_float(p, 0.0)
-        both = own + max(0.0, finite_float(other[i], 0.0)) if own > 0.0 and i < len(other) else own
+        both = own + finite_float(other[i], 0.0) if own > 0.0 and i < len(other) else own
         levels.append(float(partload_at(thermal_params, both)))
     return derated_cops(out, levels)
 

@@ -58,12 +58,12 @@ def dhw_coil_debit(
     wood: float, inlet: float, mass: float, coil_kw: float, scale: float, dt_hours: float,
 ) -> tuple[float, float]:
     """A refill coil's debit of ``coil_kw * scale`` from a wood tank, as
-    ``(its new temperature, the coil kW it could not serve)``: the tank stops
-    at ``inlet`` and the rest stays on the hot-water draw (#4648)."""
-    held_kw = max(0.0, wood - inlet) * mass / max(dt_hours, 1e-6)
-    if coil_kw * scale > held_kw:
-        return inlet, coil_kw - held_kw / scale
-    return max(inlet, wood - coil_kw * scale * dt_hours / mass), 0.0
+    ``(its new temperature, the coil kW it could not serve)``: the tank gives
+    what it holds above ``inlet`` and the rest stays on the hot-water draw
+    (#4648), exactly 0 where the tank serves it all."""
+    asked = coil_kw * scale * dt_hours
+    served = min(asked, max(0.0, wood - inlet) * mass)
+    return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)
 
 
 #: A charging offset below this, kelvin, prices the store itself: a learner
@@ -189,17 +189,20 @@ def direct_limits(p: ThermalParameters) -> tuple[float, float]:
     return valve_ua(p), ceiling
 
 
+def _positive(x: Any) -> Any:
+    """``x`` where it is positive, else 0, exactly: one spelling for a float
+    and for the batch twin's rows, without numpy's scalar call cost."""
+    return 0.5 * (x + abs(x))
+
+
 def direct_excess_kw(
     heat_kw: Any, temp: Any, ua: float, ceiling_c: float, mass: float, dt_hours: float,
 ) -> Any:
     """The part of ``heat_kw`` an unvalved circuit cannot pass into a store at
     ``temp`` (#4650): the valved branch's ``ua * (flow - store)`` at the
     hottest flow, the conductance held to what one step can take without
-    passing the ceiling. Exactly 0 under the bound. Spelled without min/max
-    so a float and the batch twin's rows are the same operations."""
-    lead = ceiling_c - temp
-    over = heat_kw - min(ua, mass / max(dt_hours, 1e-6)) * (lead * (lead > 0.0))
-    return over * (over > 0.0)
+    passing the ceiling. Exactly 0 under the bound."""
+    return _positive(heat_kw - min(ua, mass / max(dt_hours, 1e-6)) * _positive(ceiling_c - temp))
 
 
 def valve_flow_set(

@@ -6302,6 +6302,14 @@ R.check(
     repr((_cl_s_small.wood_tank_temperature, _cl_wood_given, _cl_dhw_saved, _cl_s_big.wood_tank_temperature)),
 )
 
+R.check(
+    "dhw_coil_debit: a tank at or under inlet gives nothing, a tap that takes no share leaves it whole, and no debit books no excess",
+    _pl_vs.dhw_coil_debit(9.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (9.0, 4.0)
+    and _pl_vs.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.0, 0.25) == (30.0, 0.0)
+    and _pl_vs.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (29.0, 0.0)
+    and _pl_vs.dhw_coil_debit(11.0, 10.0, 0.5, 8.0, 0.5, 0.25) == (10.0, 4.0),
+)
+
 # #4649 (D2-k1-3): combi store draw is bounded above min(inlet, ambient).
 _cb_p = _hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "buffer_tank_volume": 100.0, "buffer_max_temperature": 70.0,
@@ -6327,6 +6335,18 @@ R.check(
     and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-9
     and _cb_exo_capped > _cb_exo_uncapped,
     repr((float(np.min(_cb_out[4])), float(np.min(_cb_out45[4])), _cb_floor, _cb_exo_uncapped, _cb_exo_capped)),
+)
+
+# The bound itself, on a 1 kWh/K store: inlet 10, room 15, 0.1 kW/K
+_cb_s1 = _NS_P6(inlet_c=10.0, ambient_c=15.0, capacity_kwh_per_c=1.0, ua_kw_per_c=0.1)
+_cb_warm = _NS_P6(inlet_c=10.0, ambient_c=8.0, capacity_kwh_per_c=1.0, ua_kw_per_c=0.1)
+R.check(
+    "combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it "
+    "no more, in a room under inlet the standing loss is not refilled, and a zero-length step is finite",
+    [round(float(_pl_vs.combi_net_floored_kw(s, t, q, h)), 9) for s, t, q, h in (
+        (_cb_s1, 20.0, -5.0, 0.25), (_cb_s1, 20.0, 3.0, 0.25), (_cb_s1, 11.0, -9.0, 0.25), (_cb_s1, 10.0, -9.0, 0.25),
+        (_cb_s1, 9.0, -9.0, 0.25), (_cb_warm, 8.1, -9.0, 100.0), (_cb_s1, 10.0, -9.0, 0.0))]
+    == [-5.0, 3.0, -4.4, -0.5, -0.6, 0.0, -0.5],
 )
 
 # The bound is taken inside the stability sub-steps, scalar step and batch twin
@@ -6420,6 +6440,7 @@ R.check(
     and _pl_vs.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
     and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
     and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
+    and _pl_vs.direct_excess_kw(5.0, 54.0, 1.0, 55.0, 4.0, 0.0) == 4.0
     and np.array_equal(_pl_vs.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
 )
 
@@ -6457,6 +6478,11 @@ R.check(
     _hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0) == 5.0
     and _hm_tm.delivered_heat_kw(_pf_p0, 1.05, 5.0) == 1.05 * 5.0
     and _pl_cop.derated_cop(0.5, 0.8) == 0.4
+    and _pl_cop.derated_cop(1.0, 0.8) == 1.0
+    and _pl_cop.derated_cop(np.array([0.5, 1.0, 1.05, 3.0]), 0.8).tolist() == [0.4, 1.0, 1.0, 3.0 * 0.8]
+    and _pl_cop._grid_refusal([-7.0, 2.0], [35.0, 55.0], [[_pl_cop.carnot_cop(35.0, -7.0), 4.0], [3.0, 3.5]]) is None
+    and _hpr.space_heat_cops(_NS_P6(space_cop=[3.0, 3.0], power_schedule=[1.4, 1.4], dhw_power_schedule=[3.0]), _pf_p,
+                             _hm_tm.partload_factor) == [3.0 * _hm_tm.partload_factor(_pf_p, 4.4), 3.0 * _hm_tm.partload_factor(_pf_p, 1.4)]
     and _pf_dhw >= 5.0
     and _hpr.derated_cops([1.05], [0.8]) == [1.0]
     and abs(_pf_sp_cops[0] - 3.0 * _pf_want_f) < 1e-12
@@ -6509,7 +6535,8 @@ R.check(
     "battery._soc, KeyedEntity, and optimizer._capped_value each own one shared rule",
     _sc_c.soc == _pl_bat._soc(_sc_c.stored_kwh, _sc_c.usable_capacity_kwh) == 0.5
     and _sc_vb.soc == 0.5
-    and _pl_bat._soc(1.0, 0.0) == 0.0
+    and _pl_bat._soc(1.0, 0.0) == _pl_bat._soc(1.0, 1e-9) == 0.0 and _pl_bat._soc(3.0, 2.0) == 1.0
+    and _hm_tm.flow_setpoint_for_level(0.05, 0.0, 0.1, 55.0, 35.0) == 55.0
     and issubclass(_pl_bs._OptimizerBinarySensorBase, _pl_ent.KeyedEntity)
     and issubclass(_pl_btn._OptimizerButtonBase, _pl_ent.KeyedEntity)
     and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0

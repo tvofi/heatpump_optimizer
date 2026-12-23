@@ -4653,7 +4653,7 @@ class ThermalModel:
                 room[:, i + 1], slab[:, i + 1] = out_room, T_slab
                 upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
                 buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
-                if wood is not None and T_wood is not None:
+                if wood is not None:
                     wood[:, i + 1] = T_wood
             if source is not None:
                 source[:, i] = source_acc / n_sub
