@@ -1,0 +1,5 @@
+#4842 own patch: old head over 7aaeca63f471: 321ba5d59c4dad28; new head over b570a55da75: 321ba5d59c4dad28
+files the batch merge settled by hand:
+ tests/entities.py     | 27 ++++++++----------
+ tests/wood_advisor.py | 79 +++++++++++++++++++++++++--------------------------
+ 2 files changed, 51 insertions(+), 55 deletions(-)
