@@ -17392,7 +17392,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
     const summer = { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4", flow_meter_entity: "14.5",
       heat_pump_supply_temp_entity: "12", heat_pump_return_temp_entity: "17", house_flow_meter_entity: "11.2" };
-    const inMode = (mode, more = {}, topo = cool.topo) => view(topo, { ...summer, heat_pump_mode_entity: mode, ...more });
+    const inMode = (mode, more = {}, topo = cool.topo, opts = {}) => view(topo, { ...summer, heat_pump_mode_entity: mode, ...more }, opts);
     const wrong = cool.opts.filter(([word, cooling]) => {
       const html = inMode(word);
       return />cooling</.test(partOf(html, "heat_pump")) !== cooling || / data-on/.test(partOf(html, "cooling")) !== cooling
@@ -17413,6 +17413,20 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop",
       tileOf(signed, "process.tile_cooling_output") === "7.4 kW measured" && tileOf(byFlow, "process.tile_cooling_output") === `${lift.toFixed(1)} kW calculated`,
       [tileOf(signed, "process.tile_cooling_output"), tileOf(byFlow, "process.tile_cooling_output"), lift].join(" | "));
+    // Hot water made in a cooling mode is heat: the tank gets it, not the rooms.
+    const tank = inMode("cool", { heat_pump_supply_temp_entity: "52", heat_pump_return_temp_entity: "45", dhw_temp_entity: "48" }, cool.topo, { dhwActive: true });
+    check("process view cooling: hot-water charging in a cooling mode is drawn as heating, with the Cooling box at rest",
+      />charging hot water</.test(partOf(tank, "heat_pump")) && !/ data-on/.test(partOf(tank, "cooling"))
+      && tileOf(tank, "process.tile_heat_output") === "7.4 kW measured" && tileOf(tank, "process.tile_cooling_output") === null,
+      [tileOf(tank, "process.tile_heat_output"), tileOf(tank, "process.tile_cooling_output"), partOf(tank, "cooling")].join(" | "));
+    // The meter's sign alone shows the pump runs, and its size gives the flow.
+    const alone = (q) => view(cool.topo, { heat_pump_mode_entity: "cool", heat_pump_thermal_power_entity: q });
+    const hpFlow = (html) => (/>Heat pump<\/span> <span class="pv-bal-v">([^<]*)<\/span> <span class="pv-bal-pill pv-pill-(\w+)"/.exec(html) || []).slice(1).join(" ");
+    check("process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size",
+      />cooling</.test(partOf(alone("-7.4"), "heat_pump")) && / data-on/.test(partOf(alone("-7.4"), "cooling"))
+      && tileOf(alone("-7.4"), "process.tile_cooling_output") === "7.4 kW measured"
+      && / calculated$/.test(hpFlow(alone("-7.4"))) && hpFlow(alone("-7.4")) === hpFlow(alone("7.4")),
+      [partOf(alone("-7.4"), "heat_pump").slice(-120), hpFlow(alone("-7.4")), hpFlow(alone("7.4"))].join(" | "));
     check("process view cooling: no COP is calculated from cooling", !/^\d/.test(tileOf(inMode("cool"), "process.tile_cop") || ""), String(tileOf(inMode("cool"), "process.tile_cop")));
 
     // 2. Every word the view can draw resolves, in every language: over the cells, each run state and the alerts.
@@ -17467,6 +17481,21 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const cops = [["-3.2", "on"], ["0", "on"], ["7.4", "on"]].map(([q, sw]) => tileOf(view(slotted, { heat_pump_switch_entity: sw, heat_pump_power_entity: "2.1",
       heat_pump_thermal_power_entity: q, heat_pump_defrost_entity: "on" }), "process.tile_cop"));
     check("process view COP: none is calculated from heat at or below zero", cops.join() === "— no heat right now,— no heat right now,3.5 calculated", cops.join());
+    // A COP sensor at 0 over every state of the readings beside it: the reason given never contradicts the heat figure.
+    const axes = { heat_pump_power_entity: [null, "unavailable", "0", "2.1"], heat_pump_thermal_power_entity: [null, "unavailable", "-3.2", "0", "7.4"],
+      heat_pump_switch_entity: [null, "on", "off"], flow_meter_entity: [null, "14.5"], heat_pump_mode_entity: [null, "heat", "cool"], heat_pump_cop_entity: [null, "0"] };
+    const states = Object.entries(axes).reduce((rows, [key, vals]) => rows.flatMap((row) => vals.map((v) => (v === null ? row : { ...row, [key]: v }))), [{}]);
+    const reasons = {};
+    const untrue = states.filter((vals) => {
+      const html = view(cool.topo, vals);
+      const heat = parseFloat(tileOf(html, "process.tile_heat_output"));
+      const why = (/^— (.*)/.exec(tileOf(html, "process.tile_cop") || "") || [])[1];
+      reasons[why] = (reasons[why] || 0) + 1;
+      return (why === "no heat right now" && !(heat <= 0)) || (why === "idle" && (heat > 0 || !/>idle</.test(partOf(html, "heat_pump"))));
+    });
+    check(`process view COP: over ${states.length} states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown`,
+      states.length === 720 && ["no heat right now", "idle", "no reading", "cooling"].every((w) => reasons[w] > 0) && untrue.length === 0,
+      `${untrue.length} untrue, e.g. ${JSON.stringify(untrue[0])}; ${JSON.stringify(reasons)}`);
 
     // 11, 12, 13: what colour an unread pipe has, what the gauge shows, where the scale stops.
     const unreadPipes = pvCells.filter((c) => c.setup_topology.plant.parts.some((p) => p.kind === "dhw_tank")).flatMap((c) => [...pvView(c.setup_topology, {}, {})
