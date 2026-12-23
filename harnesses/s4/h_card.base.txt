@@ -1,0 +1,57 @@
+ heatpump-optimizer-card  v11.0.1 
+charging | 2 kW measured, plan says dhw, no supply probe (duty entity not read): {"hp":true,"house":null,"dhw":true,"burning":null} title: process.charging_hot_water
+charging | duty entity state 'space' -> processOn = null
+pill_ok | All inputs fresh
+savings_wait | below_meter_floor This month's reference is under half the metered energy, so no saving is stated
+savings_wait | fuel_unpriced A heat source's fuel has no price this month, so no saving is stated
+learn_accuracy | accuracy sensor unavailable -> Still learning Prediction accuracy Waiting for the first scored interval
+model_lower | ratio 1.2 Lower floor Learned from 50 samples. The lower floor loses heat 20 % faster than the settings estimated.
+model_lower | ratio 0.9 Lower floor Learned from 50 samples. The lower floor loses heat 10 % slower than the settings estimated.
+model_lower | ratio 1 Lower floor Learned from 50 samples. The lower floor loses heat as the settings estimated.
+unobservable | thermal power meter, no power meter, house learned -> What the model has learned House heat loss Not observable without a power meter. 150 W/K
+check_control | space_setpoint assigned, no switch -> data-check="control" data-done="false"
+learner_frozen | block freeze -> Paused after a boost until 02:00 AM.
+learner_frozen_other | ventilation -> Paused until its inputs are usable again.
+learner_eta | Learning: 30 % of the samples it needs. About 4 days until learned. | at gate: Settling on its value: 0 %.
+cop:not_measurable | COP cannot be measured on this install: it has no heat reading, and without one the efficiency shown is the model's own. A heat energy meter or a thermal power meter covering the heating circuit, hot water included, would measure it.
+cop:sensor_estimate_off | COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.
+cop:no_electric | Needs a power or energy meter on the heat pump.
+cop:map_learns | No sign of degradation. Measured by the heat meter. A performance map is in force: what is learned is one correction factor on it, the COP scale.
+cop:map_fixed | Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and nothing is learned.
+cop:duty_floor | The heat pump ran too little in the interval to judge.
+cop:off_ask | The power draw departed from what the plan asked for.
+cop:rollover | The heat meter's counter rolled over.
+advisor.empty | sensor_advisor attribute missing -> true inbox_empty also: true
+inbox_empty | no advisor entities -> false
+optin | wood already configured -> wood row under heading: true More advice, once turned on
+dhw_detail | covers_heaviest_window=false -> ["Cheapest setpoint that still covers your heaviest draw."]
+refit | ["Predictions are drifting. A refit needs 3 settled days of evidence; 8.3 so far."]
+feedback | Add a heat pump power, energy, frequency or flow sensor Without one the planner cannot see what the pump really draws, and no reliable estimate exists without it. Any one is enough: power (heat_pump_power_entity), energy (heat_pump_energy_entity). Configure → Sensors & heat pump → Power and solar sensors Open settings Dismiss
+assistant | No usable suggestion: all 1 were refused (listed below).
+savings_notes | The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing. || The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.
+replay | 2 samples of 24: undefined
+replay | cost null: true
+band_note | Dashed: the model's expected error, which widens further ahead. Absent until there is enough history.
+band_note | Dashed: the model's expected error, which widens further ahead. Inside a demand window the lower edge is floored at the window minimum. Absent until there is enough history.
+space_blocked_text | No space heating in the pump's current mode: the house trace is the plan's promise, not what the pump is executing.
+shared | Shared step: the pump alternates circuits — hot water first. Combined 3 kW stays under the pump's maximum.
+why_other | the other channel has the capacity
+whatif_hint | no dhw setpoint/plan -> hint shown: false dhw slider shown: false cap_no_setpoint shown: no
+clamped | dhwMin() seeds min(saved, ceiling): 45
+clamped_src | ["clamped = null;","clamped = draft.dhwMin;"]
+same | delta 0, shifted +48 -> About the same cost as the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+cheaper | delta -24, shifted +24 -> 24 less per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+dearer | delta +3.04, shifted -18.24 -> 3–18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+min_dhw | min_dhw_temperature null -> Coldest the house gets: 20.0 °C · Lowest tank temperature: 0.0 °C
+rate | rate_limited only -> (previous estimate; simulations are rate-limited)
+no_plan | published plan with 0 planned & edited -> No plan data to compare against yet.
+setup_click | HARNESS-ERR this.closePicker is not a function
+fold_hide | one of 2 keys open: label Hide the 2 unset inputs | click opens(true)/closes(false): true toggle uses every(): true
+score_title | How well the whole installation is set up and running, 0–100.
+typical | dear_hours -0, cheap 0 -> bought at the day's flat mean price
+narr | line
+pill | HARNESS-ERR plan.manualOverride is not a function
+lane | slot covers middle: indexAt(mid)= 0 -> menu offers remove only; aria: Heating lane. Press Enter to add a slot.
+actions | band from recorded action mode: [{"start":0,"end":3600000,"mode":"heating"}]
+history | catch -> unavailable: true note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+history | HARNESS-ERR this.host.renderForced is not a function

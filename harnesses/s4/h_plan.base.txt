@@ -1,0 +1,51 @@
+pump_dhw | no vvc configured: parts= ['dhw_tank', 'diverter', 'pump_dhw']
+heat_note | ['cop_partload_derate'] at max power: bare cop [4.0] divisor used [2.8]
+heat_note | coordinator passes partload_factor: True
+dhw_band_note | sigma at lead 1,3,6,12,24,36 h = [0.9, 0.9, 0.5, 0.5, 0.3, 0.3]
+space_blocked | space_blocked=False: planned space kWh= 36.26 room trace end= 19.87
+space_blocked | space_blocked=True: planned space kWh= 0.0 room trace end= 15.82
+preheat_weather | windy first 8 steps then calm, flat temperature: reasons[0..2]= ['preheat_weather', 'preheat_weather', 'preheat_weather'] reasons[20]= cheap_price
+preheat_weather | calm now, wind in the last 8 steps: reasons[0]= cheap_price
+sub_other | hot-water idle, tank 55 (floor 45), space draws 0.3 kW under 5 kW cap -> idle_other_channel
+pinned | _apply_pins_to_bounds ['bounds', 'pins', 'min_on_power'] forced-on pin with ceiling 0 -> (0.0, 0.0) | with ceiling 3 -> (0.5, 3.0)
+pinned | full solve: all steps pinned on, space blocked: space kWh= 0.0 released= {'manual_released_space': [], 'manual_released_dhw': []}
+shared_order | stop_probability(dir0,dir1)= (0.0, 0.0) -> LegRule(first='dhw', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.0, 0.5) -> LegRule(first='dhw', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.5, 0.0) -> LegRule(first='space', extra=None, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+shared_order | stop_probability(dir0,dir1)= (0.5, 0.5) -> LegRule(first='dhw', extra=3.0, heat_min=0.0, dhw_min=0.0, before=0, stopped=False)
+refit_wait | days=8.3 pairs=10 dt=.25 -> None | days=8.3 pairs=200 -> 3.0 need 3.0
+feedback | no sensor -> ['power', 'energy', 'frequency', 'flow']
+feedback | energy meter only -> []
+feedback | energy only: measured_power= False cop_electric= False
+feedback | energy only: coordinator measured power= None
+advisor_candidates | optional temperature candidates= ['indoor_temp_entity', 'outdoor_temp_entity', 'floor_return_temp_entity', 'lower_floor_temp_entity', 'dhw_temp_entity', 'buffer_tank_temp_entity']
+dhw_covers | no candidate covers -> highest recommended: True
+replay_cost | 2 of 24 intervals recorded: measured cumulative cost= [1.0, 2.0] n= 2
+no_meter | metered day with no recorded sample -> None
+wood_note | added after first settlement: cost= not_counted
+hybrid_note | added after first settlement: cost= not_counted
+drv_cheap | falling day, buys 13-18 (all above mean 12.5) day mean 12.5 kwh_lo= 6.0 of 6.0 bought at 13 - 18
+drv_dear | rising day, buys six cheapest hours: kwh_lo= 0 drivers= {'cheap_hours': 0.0, 'dear_hours': 50.0}
+drv_typical | bought at 22.5 vs mean 12.5: grade= 0.0 drivers= {'cheap_hours': 0.0, 'dear_hours': -0.0} published= [('cheap_hours', 0.0), ('dear_hours', -0.0), ('earlier_days', 0.0)]
+score_title | house 5 machine 100 operation 100 -> overall 100.0 envelope 5.0
+part_machine | cop sensor+power cop_measured= True measured_heat= False
+part_machine | heat_energy+power cop_measured= False measured_heat= True
+part_machine | heat_energy+energy cop_measured= True measured_heat= True
+part_machine | thermal+power cop_measured= True measured_heat= True
+narrative_total | group_by_reason cost= 4.0 group_by_reason params= ['powers', 'prices', 'reasons', 'dt_hours']
+tiles_cost | plan view total_cost = sum(power*price): True
+pv_cost | surplus covers all: predicted_cost= 4.6 sum(power*import price)= 45.97
+rate_limited | no held answer: {'rate_limited': True}
+basis_schedule | live 10 sim 11 kWh, mean price 1.0, realised 0.3, wood extra -0.9: {'monthly_steady_cost_delta': 3.04, 'monthly_steady_cost_delta_shifted': -18.24}
+cap | DHW_MIN_TEMP_SETPOINT_MARGIN= 5.0 DHW_MIN_TEMP default 45.0
+min_dhw | _sim_dhw_low with no tank trajectory: None
+dearer | reference_day mentions wood/external heat: False
+external_heat | flue entity on, no valve/tank sensors: suppressing= True free_heat forecast= 0.0
+external_heat | no-DHW solve space kWh with flag False/True= [39.764, 39.764]
+wood | no valve, combi=False: two_tank=False coil_active=False combi_active=False (buffer,slab,room) after 2h at 0 kW vs 8 kW wood: [(30.0, 21.67, 20.601), (30.0, 24.47, 20.798)]
+wood | no valve, combi=True: two_tank=False coil_active=False combi_active=False (buffer,slab,room) after 2h at 0 kW vs 8 kW wood: [(30.0, 21.67, 20.601), (30.0, 24.47, 20.798)]
+wood | with valve combi: two_tank= False buffer_is_store= True combi_active= True coil_active= False
+wood | with valve combi: buffer after 2h, 0 vs 8 kW wood: [23.28, 39.29]
+unobservable | replay_freeze(unmetered, thermal meter, 3 kW measured) -> None | without meter -> unmetered_power
+price_help | fee series with a configured grid fee: [np.float64(0.5), np.float64(0.5), np.float64(0.5)] | added to plan prices: True
+actioned | action sensor state reads current_action mode: True | reads a measured draw: False

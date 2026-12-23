@@ -212,3 +212,7 @@ def _():
 def _():
     r = py("import sweep_gantt as s, datetime as d\nn=d.datetime.now(d.timezone.utc)\nlive,acc=s.read_acks(['2026-11-01T17:30Z LATE:G accept until=2099-01-01T00:00Z why'],n)\nprint(s.stale_acks(acc), live)")
     return "carries no value=" in r, f"the documented form 'accept until=...': {r[:120]}"
+@c(143)
+def _():
+    a = cnt(S("body_push.sh"), r"^\[ -z \"\$PT\" \] \|\| MSG=\$\(printf")
+    return False, f"a second trailer (Prepr:, appended={a > 0}) can follow Code: in the same trailer block; the commit does end with its trailers and Code: is what consumers read: positional reading is pedantic"

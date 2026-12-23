@@ -1,0 +1,14 @@
+ heatpump-optimizer-card  v11.0.1 
+whatif_hint | topology dhw=false: hint mentions tank: true 'Both are priced': true dhw slider: false
+cap_no_setpoint | space sensor unavailable, dhw setpoint 45 on the hot-water sensor: ceiling= 45 text: Capped at 45 °C, far enough below the hot water setpoint to leave the tank a band to work in.
+clamped | saved 42, dragged 48 unsaved, ceiling drops 50->45: Your saved minimum of 48 °C is above that limit, so the slider shows 45 °C. Saving will store the lower value.
+click | non-admin openPicker returns false | hint text: Click any sensor to assign it, or to clear it.
+click | HARNESS-ERR Card is not defined
+history | recorder call rejects (HTTP 500): unavailable= true note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+fallback | both plan sensors 'no plan', marker absent/expired: Fallback: pump's own curve | The integration has no plan yet, so the pump runs on its own curve.
+replay | 2 samples: It cost 2.00 SEK against 3.00 SEK promised.
+narr | summary: 2.0 kWh · 2.00 SEK in total
+tiles_src | cost tile reads attribute total_cost: false What the current plan's electricity costs over its horizon.
+fold_toggle | every(): true
+fold_hide | one of 2 open (box labelled 'Hide'), after click open set= ["a","b"]
+replay | 10 h gap in samples: It cost 2.00 SEK against 13.00 SEK promised.

@@ -139,3 +139,7 @@ def close(heat_kwh):
     s._close(T0 + timedelta(hours=5.9), T0, heat_kwh, 0.25, (0.25, 6.0), 10.0)
     return s.refusal
 out("rollover", "step +1000 kWh in 1 h ->", close(1000.0), "| step -1000 (wrap) ->", close(-1000.0))
+p = TM.ThermalParameters(); p.two_zone_enabled = True; p.lower_floor_loss_ratio = 1.2; p.house_heat_loss_scale = 0.8
+m = TM.ThermalModel(p)
+out("model_lower", "executed effective_heat_loss_coefficient / configured =",
+    round(m.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned) / p.lower_floor_heat_loss, 3))

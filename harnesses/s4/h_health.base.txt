@@ -1,0 +1,31 @@
+pill_ok | external_heat_entity unavailable -> problems []
+pill_ok | valve_outlet_temp_entity unavailable -> problems []
+pill_ok | wood_tank_top_entity unavailable -> problems []
+pill_ok control: indoor unavailable -> | [[('age_minutes', None), ('entity_id', 'sensor.indoor')]]
+below_floor | settled with planned kWh as actual (no meter): reason= below_meter_floor actual_line_kwh= 60.0 est= True
+fuel_unpriced | wood configured from month start reason= None unpriced_meta= [] wood_cost= estimated
+fuel_unpriced | wood enabled after first settlement reason= fuel_unpriced unpriced_meta= [] wood_cost= not_counted
+model_lower | scale=0.8 ratio=1.2 effective/configured=0.960 card compares ratio 1.2
+model_lower | scale=1.2 ratio=0.9 effective/configured=1.080 card compares ratio 0.9
+model_lower | scale=0.8 ratio=1.0 effective/configured=0.800 card compares ratio 1.0
+model_lower | scale=1.0 ratio=1.2 effective/configured=1.200 card compares ratio 1.2
+learner_frozen | space block only, no boost: space_learning_frozen= True freeze_end= 2026-01-10 14:00:00+00:00 boost until= {}
+learner_frozen | freeze reason constant boost_space set from space_learning_frozen: True
+frozen_other | ventilation -> frozen ventilation
+eta | counting counting 4.0
+eta | at the gate settling progress 0.0
+cop_obs | power -> not_measurable
+cop_obs | power+heat_energy -> no_electric_meter
+cop_obs | power+thermal -> heat_metered
+cop_obs | heat_energy+elec_energy -> heat_metered
+cop_obs | energy only -> no_electric_meter
+cop_obs | energy+thermal -> no_electric_meter
+cop_obs | power+cop_sensor(measured) -> sensor
+sensor_estimate | learning off: refusal= cop_learning_off fold calls= 0
+sensor_estimate | obs still = sensor
+cop_map | map 3.0, scale 1, includes_defrost False, derate 0.8 -> priced 2.4000000000000004
+cop_map | cop_learning_enabled=False: defrost factor before 1.0 after 40 settles 0.737
+duty_floor | asked 0 drawn 2.0 -> duty_floor | asked 2 drawn 2 -> None
+draw_off_ask | experiment asked=drawn=2 -> draw_off_ask | approach -> draw_off_ask
+rollover | step +1000 kWh in 1 h -> counter_rollover | step -1000 (wrap) -> counter_reset
+model_lower | executed effective_heat_loss_coefficient / configured = 0.96

@@ -1,0 +1,559 @@
+[
+{
+"id": "20fa8b79da",
+"fi": "Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n.",
+"en": "The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C.",
+"keys": [
+"config.step.temperature.data_description.min_temperature",
+"options.step.comfort.sections.band.data_description.min_temperature"
+]
+},
+{
+"id": "aa3fc07a14",
+"fi": "Hinnoiteltu samalla tavalla kuin alaraja, ja yhtä jämäkkä kaikilla todellisilla hinnoilla.",
+"en": "Priced the same way as the minimum, and just as firm at any real price.",
+"keys": [
+"config.step.temperature.data_description.max_temperature",
+"options.step.comfort.sections.band.data_description.max_temperature"
+]
+},
+{
+"id": "5ee9f4c534",
+"fi": "Asteeseen varastoitunut lämpö siinä, minkä kautta lämpö luovutetaan: lattialämmitteisessä talossa betonilaatta — puskuri, jonka ansiosta lattian voi kytkeä pois päältä hintapiikkien ajaksi — tai patterien kohdalla patteripiirin vesi ja teräs, mikä on paljon vähemmän.",
+"en": "Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house — the buffer that lets the floor be switched off during price peaks — or, with radiators, the water and steel of the radiator circuit, which is far smaller.",
+"keys": [
+"config.step.thermal.data_description.slab_thermal_mass",
+"options.step.thermal_model.data_description.slab_thermal_mass",
+"options.step.assistant.data_description.slab_thermal_mass"
+]
+},
+{
+"id": "331f6fa977",
+"fi": "Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa.",
+"en": "Heat stored per degree in the radiator-heated upper floor.",
+"keys": [
+"config.step.zones.data_description.upper_floor_thermal_mass",
+"options.step.thermal_model_zones.sections.zones.data_description.upper_floor_thermal_mass",
+"options.step.assistant.data_description.upper_floor_thermal_mass"
+]
+},
+{
+"id": "7eb641bbe2",
+"fi": "Asteeseen varastoitunut lämpö laattalämmitteisessä alakerrassa.",
+"en": "Heat stored per degree in the slab-heated lower floor.",
+"keys": [
+"config.step.zones.data_description.lower_floor_thermal_mass",
+"options.step.thermal_model_zones.sections.zones.data_description.lower_floor_thermal_mass",
+"options.step.assistant.data_description.lower_floor_thermal_mass"
+]
+},
+{
+"id": "569e434431",
+"fi": "Vain luku, ellei Pumpun toimintatilan ohjaus ole tilassa Ohjaus.",
+"en": "Read only, unless Pump duty control is set to Control.",
+"keys": [
+"config.step.user_sensors.data_description.heat_pump_mode_entity",
+"config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+"options.step.entities_pump.data_description.heat_pump_mode_entity"
+]
+},
+{
+"id": "9ae054e77c",
+"fi": "Päällä tallentaa kattilan ja sen puuasetukset.",
+"en": "On records the furnace and its wood settings.",
+"keys": [
+"config.step.quick_setup.data_description.wood_furnace",
+"options.step.quick_setup.data_description.wood_furnace"
+]
+},
+{
+"id": "06d22ae0cb",
+"fi": "Optimoija käyttää kahden varaajan mallia vasta, kun anturi on määritetty ja asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain tallentaa varaajan.",
+"en": "The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.",
+"keys": [
+"config.step.quick_setup.data_description.wood_buffer_tank",
+"options.step.quick_setup.data_description.wood_buffer_tank"
+]
+},
+{
+"id": "5351f6891b",
+"fi": "Luettu pumpun käyttöveden normaalin asetusarvon rekisteristä (0194H), kerrottuna 0,1:llä.",
+"en": "Read from the pump's DHW normal setpoint register (0194H), times 0.1.",
+"keys": [
+"config.step.device_prefill.data_description.dhw_setpoint",
+"options.step.modbus_prefill.data_description.dhw_setpoint"
+]
+},
+{
+"id": "83e251d25b",
+"fi": "Luettu pumpun käyttöveden säästöasetusarvon rekisteristä (0196H), kerrottuna 0,1:llä.",
+"en": "Read from the pump's DHW economic setpoint register (0196H), times 0.1.",
+"keys": [
+"config.step.device_prefill.data_description.dhw_min_temperature",
+"options.step.modbus_prefill.data_description.dhw_min_temperature"
+]
+},
+{
+"id": "e8926e37b0",
+"fi": "Lämpimän veden aikajakson tallentaminen tähän ottaa lämpimän veden suunnittelun käyttöön, kuten Lämmin vesi -sivullakin.",
+"en": "Saving a hot water time frame here turns hot water planning on, as it does on the Hot water page.",
+"keys": [
+"config.step.device_prefill.data_description.dhw_windows",
+"options.step.modbus_prefill.data_description.dhw_windows"
+]
+},
+{
+"id": "8650cafb96",
+"fi": "Luettu pumpun käyttöveden legionellan asetusarvon rekisteristä (0195H), kerrottuna 0,1:llä.",
+"en": "Read from the pump's DHW anti-legionella setpoint register (0195H), times 0.1.",
+"keys": [
+"config.step.device_prefill.data_description.dhw_legionella_temperature",
+"options.step.modbus_prefill.data_description.dhw_legionella_temperature"
+]
+},
+{
+"id": "623b045e36",
+"fi": "Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, optimoija kirjoittaa siihen jokaisella suunnitelma-askeleella, kuten Pumpun toimintatilan ohjaus kuvaa, ja Optimoija aktiivinen -kytkimen sammuttaminen kirjoittaa takaisin arvon, jonka se luki ennen ensimmäistä kirjoitustaan.",
+"en": "With Pump duty control at Control the optimizer writes it on every plan step, as Pump duty control describes, and turning Optimizer active off writes back the value it read before its first write.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.space_setpoint_entity"
+]
+},
+{
+"id": "fa768ecadf",
+"fi": "Paluuveden lämpötila on ohjaimelle, joka ottaa asetusarvon paluuveden tavoitteena (esimerkiksi Luxtronik Smart Home Interfacen kautta oletetaan olevan sellainen); se kirjoitetaan kuten menoveden asetusarvo, mutta mitoitettu pito, säännöllinen käyrä ja 25 °C:n raja siirretään 5 K alemmas paluuveden termeihin.",
+"en": "Return temperature is for a controller that takes the set-point as its return-water target (a Luxtronik through its Smart Home Interface, for example, is assumed to be one); it is written like a flow set-point, with the rated hold, the weather curve and the 25 °C gate moved 5 K down to return terms.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.space_setpoint_unit"
+]
+},
+{
+"id": "4f7ee36b0d",
+"fi": "Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, suunnitelman pienimmällä teholla kirjoitettava vesiasetusarvo on mitattu tuleva vesi plus tämä: lämpöpumpun paluu, puskurivaraaja, lattian paluu tai venttiilin ulostulo, ja Paluuveden lämpötila -entiteetille vain kolme ensimmäistä.",
+"en": "With Pump duty control at Control, the water set-point written at the plan's lowest power is the measured inlet water plus this: heat-pump return, buffer tank, floor return or valve outlet, and for a Return temperature entity the first three only.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.flow_min_lift_k"
+]
+},
+{
+"id": "093fba28ca",
+"fi": "Pois kirjoittaa tulevan veden plus noston.",
+"en": "Off writes the inlet plus the lift.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.space_setpoint_power_feedback"
+]
+},
+{
+"id": "8d1b7c921c",
+"fi": "Sen kanssa Seuraa suunniteltua tehoa mitatun ottotehon mukaan ei koskaan lähetä sen alle jäävää arvoa sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen.",
+"en": "With it, Follow the planned power never sends a value below it, instead of finding the limit when the controller cuts a write.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.space_setpoint_low_limit_entity"
+]
+},
+{
+"id": "844d124f82",
+"fi": "Käytetään vain kyseisessä asetuksessa; tyhjänä mikään ei muutu.",
+"en": "Used by that option alone; left empty, nothing changes.",
+"keys": [
+"options.step.entities.sections.indoor.data_description.space_setpoint_low_limit_entity"
+]
+},
+{
+"id": "b1062cb926",
+"fi": "Vesikiertoisen lämmönjaon ulkopuolinen huoneilmaa suoraan lämmittävä lähde.",
+"en": "A heat source heating room air directly outside the hydronic loop (masonry stove, wood stove, fireplace, air-to-air heat pump or direct electric heater).",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_kind"
+]
+},
+{
+"id": "d8a74ee3e5",
+"fi": "Yhden tyypillisen lämmityskerran luovuttama energia (kWh).",
+"en": "Delivered heat energy per typical firing batch (kWh). Pre-filled from the chosen kind.",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_firing_kwh"
+]
+},
+{
+"id": "27e012edf8",
+"fi": "Tyypillinen aktiivisen palamisen kesto (tuntia).",
+"en": "Typical length of active combustion when firing (hours). Pre-filled from the chosen kind.",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_burn_hours"
+]
+},
+{
+"id": "5ca9d1d95d",
+"fi": "Varastoituneen lämmön eksponentiaalinen aikavakio (tuntia).",
+"en": "Exponential cooling time constant of stored heat (hours). Pre-filled from the chosen kind.",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_decay_hours"
+]
+},
+{
+"id": "d7dfb509d8",
+"fi": "Lämpötehon suhde mitattuun sähkötehoon.",
+"en": "Ratio of thermal heat output to measured electrical power (1.0 for electric resistance, ~3.0 for air-to-air).",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_factor"
+]
+},
+{
+"id": "c7955459be",
+"fi": "Nimellinen lämpöteho (kW) pelkällä käyntitiedolla ja varaavan piikin rajaajana.",
+"en": "Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.",
+"keys": [
+"options.step.building.sections.room_source.data_description.room_source_a_rated_kw"
+]
+},
+{
+"id": "6f143d1737",
+"fi": "Jokaisen ajastetun optimoinnin jälkeen hinnoitellaan yksi mitä jos -laatta — mukavuusaikataulu aste alempana, aste ylempänä ja teho rajattuna 75 %:iin, vuorotellen, kukin keskiarvona 30 päivältä.",
+"en": "After each scheduled optimization, price one what-if tile — the comfort schedule one degree lower, one degree higher, and power capped at 75 %, in rotation, each averaged over 30 days.",
+"keys": [
+"options.step.tuning.sections.risk.data_description.price_tiles_enabled",
+"options.step.assistant.data_description.price_tiles_enabled"
+]
+},
+{
+"id": "4cc8150dfb",
+"fi": "Koetin ja pyyhkäisy ajavat lämpöpumpun alueensa ääripäihin jopa kaksi ja puoli tuntia ja keskeyttävät lämpimän veden sen ajaksi.",
+"en": "The probe and the sweep drive the heat pump to the ends of its range for up to two and a half hours and pause hot water meanwhile.",
+"keys": [
+"options.step.learning.data_description.system_identification_enabled",
+"options.step.assistant.data_description.system_identification_enabled"
+]
+},
+{
+"id": "0f5bae794c",
+"fi": "Jokainen oppija kouluttautuu kummallakin; vain mitattu lämpö mitatun tehon yli näytetään ja arvioidaan mitattuna COP:na.",
+"en": "Every learner trains on either; only metered heat over metered power is shown and graded as a measured COP.",
+"keys": [
+"options.step.entities_metering.sections.meters.data_description.heat_pump_power_source"
+]
+},
+{
+"id": "a0e69476a9",
+"fi": "Automaattinen tulkitsee arvioksi entiteetin, jonka tunnus sisältää \"estimat\".",
+"en": "Auto reads an entity whose id contains \"estimat\" as an estimate.",
+"keys": [
+"options.step.entities_metering.sections.meters.data_description.heat_pump_cop_source"
+]
+},
+{
+"id": "c26bbacfa8",
+"fi": "Pois (oletus) ei koskaan kirjoita pumpun toimintatilaa tai asetusarvoja.",
+"en": "Off (the default) never writes the pump's operating mode or set-points.",
+"keys": [
+"options.step.entities_pump.data_description.pump_duty_mode"
+]
+},
+{
+"id": "fd8bbaa0d2",
+"fi": "Tarkkaile ei myöskään kirjoita mitään ja pitää diagnostiikassa 24 tunnin kirjanpitoa siitä, mitä toimintaa kukin suunnitelma-askel pyysi verrattuna siihen, mitä pumppu teki (tehoentiteetistä, tilasta ja varaajan lämpötilasta).",
+"en": "Observe writes none either and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature).",
+"keys": [
+"options.step.entities_pump.data_description.pump_duty_mode"
+]
+},
+{
+"id": "a79f04c139",
+"fi": "Ohjaus kirjoittaa toimintatilan yllä (vain lämmin vesi vain lämpimän veden askelilla, vain lämmitys vain tilalämmityksen askelilla, ennallaan joutoaskelilla; askeleella, joka suunnittelee molemmat, vain lämmin vesi askeleen lämpimän veden osuudelle ja sitten lämmitys, alle 5 minuutin osuus menee toiselle toiminnolle; alla olevat lyhimmät jaksot pidentävät tai yhdistävät jaksoja, eikä pumppu poistu lämminvesijaksolta tai kahden lämminvesijakson välisestä lämmitysjaksosta aikaisemmin eikä siirry sellaiseen, jonka suunnitelma pitää vähemmän aikaa; Lämmitys + lämmin vesi, kun tehostus tai legionellakierto vaatii molempia, ja aina kun suunnitelma ei ole ohjauksessa), lämpimän veden asetusarvoentiteettiä (lämpimän veden sivulla määritetty lämpimän veden asetusarvo tai legionellalämpötila kierron aikana) ja tilan asetusarvoentiteettiä (menoveden asetusarvolle suunniteltua tehoa seuraava tavoite — lämmityksen meno (55 °C tai Lämmityksen menoveden katto) täydellä teholla, kohti 5 °C:ta (tai Vähimmäisnosto tulevan veden yläpuolelle) lämpöpumpun paluun, puskurivaraajan, lattian paluun tai venttiilin ulostulon ensimmäisen tuoreen lukeman yläpuolella (35 °C, kun mitään ei ole määritetty) moduloinnin alarajalla — taloa lämmittävillä askelilla, 25 °C askelilla, jotka eivät lämmitä (20 °C Paluuveden lämpötila -asetusarvolle tai entiteetin oma minimi, jos se on korkeampi), ja 35 °C tai säämukainen käyrä, kumpi on korkeampi, kun suunnitelma ei ole ohjauksessa; sisäasetusarvolle suunniteltu huonelämpötila).",
+"en": "Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps; on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature).",
+"keys": [
+"options.step.entities_pump.data_description.pump_duty_mode"
+]
+},
+{
+"id": "1bd1f03401",
+"fi": "Kun tila ei tarjoa yhden toiminnon vaihtoehtoa, kuten GCHV Modbus -paketissa, toisen toiminnon asetusarvoa lasketaan sen sijaan: lämpimän veden asetusarvo 30 °C:een, menoveden asetusarvo samaan 25 °C:een (20 °C Paluuveden lämpötilalle), sisäasetusarvo 5 °C:een, kukin ei koskaan entiteetin oman minimin alle.",
+"en": "Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum.",
+"keys": [
+"options.step.entities_pump.data_description.pump_duty_mode"
+]
+},
+{
+"id": "0c4f2c1ed3",
+"fi": "Suunnitelma ei sitten sijoita latausta tätä lämpimämpään varaajaan (nykyisellä askeleella jo käynnissä oleva lataus säilytetään; desinfiointilatausta arvioidaan desinfiointilämpötilaa vasten), ja toimintakirjanpito merkitsee tällaisen varaajan joutoaskeleen lämpimälle vedelle ei-käynnistettäväksi eikä joutoa-sen-sijaan-tilaksi.",
+"en": "The plan then places no charge on a tank warmer than that (a charge already under way at the current step is kept; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead.",
+"keys": [
+"options.step.entities_pump.data_description.dhw_hysteresis_entity"
+]
+},
+{
+"id": "4445441722",
+"fi": "Lämpö lasketaan silti: se on todellista lämpöä taloon, ja talon oppijat jatkavat toimintaansa.",
+"en": "The heat still counts: it is real heat into the house, and the house learners keep running.",
+"keys": [
+"options.step.entities_pump.data_description.heat_pump_backup_heater_entity"
+]
+},
+{
+"id": "832a1aab17",
+"fi": "Kytkin tai apu, joka käynnistää lämpöpumpun oman legionellaohjelman.",
+"en": "A switch or helper that starts the heat pump's own anti-legionella program.",
+"keys": [
+"options.step.hot_water_tank.sections.disinfection.data_description.dhw_disinfection_switch_entity"
+]
+},
+{
+"id": "1d759ba365",
+"fi": "Tarkkaile-tilassa sen tila vain luetaan ja näytetään lämpimän veden anturin attribuuteissa; ohjaustilassa integraatio kytkee sen päälle desinfiointikierron alkaessa ja pois kierron päättyessä.",
+"en": "In observe mode its state is only read and shown on the hot water sensor's attributes; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
+"keys": [
+"options.step.hot_water_tank.sections.disinfection.data_description.dhw_disinfection_switch_entity"
+]
+},
+{
+"id": "7764e7b384",
+"fi": "0 jättää sen määrittämättä, jolloin sulakeneuvoja ja sulakesuoja pysyvät lepotilassa ja varaustilaanturi seuraa vain tehotariffin huippua, ollen ei-saatavilla ilman tehotariffia — turvallista oletusta ei voi arvata, ja väärä rajoittaisi isompaa taloa.",
+"en": "0 leaves it unconfigured, which keeps the fuse advisor and the fuse guard dormant, and leaves the headroom sensor following the capacity-tariff peak alone, unavailable without a capacity tariff — there is no safe default to guess, and a wrong one would cap a bigger house.",
+"keys": [
+"options.step.grid_connection.data_description.main_fuse_amperes"
+]
+},
+{
+"id": "12f2e7096a",
+"fi": "Jos raja tekisi mukavuusalarajan saavuttamattomaksi, suunnitelma kertoo siitä antureillaan sen sijaan, että hiljaa kylmenisi.",
+"en": "If a cap would make the comfort floor unreachable, the plan says so on its sensors instead of silently going cold.",
+"keys": [
+"options.step.grid_connection.data_description.fuse_guard_enabled"
+]
+},
+{
+"id": "b8e7acc0e7",
+"fi": "Tämä lisäksi laskee alinta suunnitelman hyväksymää sisälämpötilaa 1 °C, ei koskaan alle 15 °C:n, kun ikkuna näyttää olevan auki, jotta lämpöpumppu lakkaa maksamasta puutarhan lämmityksestä.",
+"en": "This additionally lowers the coldest indoor temperature the plan accepts by 1 °C, never below 15 °C, while a window appears to be open, so the heat pump stops paying to heat the garden.",
+"keys": [
+"options.step.learning_features.sections.weather.data_description.open_window_relax_enabled",
+"options.step.assistant.data_description.open_window_relax_enabled"
+]
+},
+{
+"id": "ee17fdb1ad",
+"fi": "Kun tämä on päällä, pitkä päivitysten aukko avaa kahden tunnin palautumisikkunan, jossa tehomaksu otetaan vakavasti ensimmäisestä kilowatista lähtien ja lämmin vesi jonottaa 45 minuuttia tilalämmityksen perässä, ellei varaaja ole todella vajaa.",
+"en": "With this on, a long gap in updates opens a two-hour recovery window where the capacity charge is taken seriously from the first kW and hot water queues 45 minutes behind space heating, unless the tank is genuinely low.",
+"keys": [
+"options.step.learning_features.sections.weather.data_description.outage_recovery_enabled",
+"options.step.assistant.data_description.outage_recovery_enabled"
+]
+},
+{
+"id": "f54fe98e80",
+"fi": "Valitse, mitä palautetaan: - **Asetukset**: kaikki näiden sivujen asetukset (mukavuus, lämmin vesi, hinnat ja maksut, lämpömalli, tilat ja ominaisuudet) palautuvat oletuksiinsa.",
+"en": "Choose what to reset: - **Settings**: every setting on these pages (comfort, hot water, prices and fees, the thermal model, modes and features) goes back to its default.",
+"keys": [
+"options.step.factory_reset.description"
+]
+},
+{
+"id": "363a29a850",
+"fi": "Anturisi ja muut määritetyt entiteetit, vyöhykkeet ja lämmönluovuttimet, käyttövesivaraaja, venttiilin ja kattilan asettelu, hintalähde ja pääsulake säilytetään, jotta optimoija pysyy yhteydessä taloosi. - **Opitut arvot**: kaikki, mitä optimoija on oppinut talostasi, unohdetaan (lämpöhäviö, alakerran osuus, mukavuuspaino, COP, lämpimän veden jäähtyminen ja käyttö, sulatus, lämmityskäyrä ja ennustetarkkuuden historia), ja oppiminen alkaa uudelleen asetuksista. - **Molemmat**.",
+"en": "Your sensors and other assigned entities, the zones and emitters, the hot water tank, valve and furnace layout, the price source and the main fuse are kept, so the optimizer stays connected to your house. - **Learned values**: everything the optimizer has learned about your house is forgotten (heat loss, the lower floor's share, the comfort weight, COP, hot water cooling and use, defrost, the heat curve and the prediction accuracy history), and learning starts again from the settings. - **Both**.",
+"keys": [
+"options.step.factory_reset.description"
+]
+},
+{
+"id": "bde2106c9d",
+"fi": "Entiteetin {entity} ilmoittama kompressorin taajuus poikkesi toistuvasti komennetusta arvosta, joten taajuusohjaus palasi tarkkailutilaan eikä enempää kirjoituksia tehdä.",
+"en": "The compressor frequency reported by {entity} kept diverging from the commanded value, so frequency control fell back to observe mode and no further writes will be made.",
+"keys": [
+"issues.freq_watchdog.description"
+]
+},
+{
+"id": "1ef3b58967",
+"fi": "Viimeiset {count} optimointiajoa epäonnistuivat, joten integraatio näyttää — ja vielä äskettäin toimi — ajalla {last_success} lasketun suunnitelman mukaan.",
+"en": "The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}.",
+"keys": [
+"issues.solve_failures.description"
+]
+},
+{
+"id": "611635ea91",
+"fi": "Legionellakierto yritti asettaa {entity_id}:n, ja Home Assistant kieltäytyi kutsusta, joten pumpun oma desinfiointiohjelma ei välttämättä käy, kun suunnitelma sitä odottaa.",
+"en": "The anti-legionella cycle tried to set {entity_id}, and Home Assistant refused the call, so the pump's own disinfection program may not be running when the plan expects it to.",
+"keys": [
+"issues.dhw_disinfection_write_failed.description"
+]
+},
+{
+"id": "d58f6daf40",
+"fi": "Kirjoitusta yritetään uudelleen jokaisella päivityksellä, ja tämä ilmoitus poistuu itsestään heti, kun yksi onnistuu.",
+"en": "The write is retried on every update, and this notice clears itself as soon as one goes through.",
+"keys": [
+"issues.dhw_disinfection_write_failed.description"
+]
+},
+{
+"id": "f7cf551342",
+"fi": "Legionellakierron olisi pitänyt ajaa {overdue_days} päivä(ä) sitten, mutta lämpöpumppu ilmoittaa toimintatilan, joka ei tee lämmintä vettä lainkaan, joten suunnitelmalla ei ole paikkaa kierrolle eikä sitä ajoiteta.",
+"en": "The anti-legionella cycle was due {overdue_days} day(s) ago, but the heat pump reports an operating mode that makes no hot water at all, so the plan has nowhere to put the cycle and is not scheduling it.",
+"keys": [
+"issues.dhw_legionella_mode_blocked.description"
+]
+},
+{
+"id": "0265fc37be",
+"fi": "Legionellakierto on asetettu arvoon {legionella_temp} °C, mutta lämpimän veden asetusarvo ottaa vain {step} askelia, eikä kierto koskaan kirjoita valitsemaasi lämpötilaa korkeammalle, joten se kirjoittaa {written} °C.",
+"en": "The anti-legionella cycle is set to {legionella_temp} °C, but the hot water set-point only takes steps of {step}, and the cycle never writes above the temperature you chose, so it writes {written} °C.",
+"keys": [
+"issues.dhw_legionella_off_step.description"
+]
+},
+{
+"id": "0e9a621812",
+"fi": "Se on liian kaukana arvon {legionella_temp} °C alapuolella, jotta kierto laskettaisiin desinfioinniksi: se ajetaan silti, mitään ei hyvitetä, ja sitä yritetään uudelleen noin päivän kuluttua.",
+"en": "That is too far below {legionella_temp} °C for the cycle to count as a disinfection: it still runs, nothing is credited, and it is retried about a day later.",
+"keys": [
+"issues.dhw_legionella_off_step.description"
+]
+},
+{
+"id": "91500646da",
+"fi": "Tämä ilmoitus poistuu itsestään, kun asetus on askeleella.",
+"en": "This notice clears itself once the setting is on the step.",
+"keys": [
+"issues.dhw_legionella_off_step.description"
+]
+},
+{
+"id": "525017e6ea",
+"fi": "Asetusdialogin rahakentät on merkitty valuutalla {configured}, mutta verkkomaksut, sopimushinta ja polttopuun hinta on syötettävä myös valuutassa {feed}.",
+"en": "The money fields in the options dialog are labelled {configured}, but grid fees, the contract price and the firewood price must be entered in {feed} too.",
+"keys": [
+"issues.price_currency_mismatch.description"
+]
+},
+{
+"id": "bbd26174e1",
+"fi": "Siirtomaksut ovat muutamia kymmenyksiä {currency}:a kWh:a kohti, joten tämän kokoinen arvo on lähes aina öre tai senttejä kirjoitettuna kohtaan, jossa tarkoitettiin kokonaisia {currency} — 25 arvon 0,25 sijaan.",
+"en": "Transfer fees run a few tenths of a {currency} per kWh, so a value this size is almost always öre or cents entered where whole {currency} were meant — 25 instead of 0.25.",
+"keys": [
+"issues.grid_fee_magnitude.description"
+]
+},
+{
+"id": "09624f73d9",
+"fi": "Integraatio arvioi, kuinka paljon lämpöä lattialaatta pitää sisällään, tästä kentästä: näin lämmin lukema sai suunnitelman uskomaan laatan olevan jo täynnä ja suunnittelemaan vähän tai ei lainkaan lämmitystä huoneiden ollessa tavoitteen alapuolella.",
+"en": "The integration estimates how much heat the floor slab holds from that field: a reading this warm made the plan believe the slab was already full, and plan little or no heating while the rooms were below target.",
+"keys": [
+"issues.floor_return_implausible.description"
+]
+},
+{
+"id": "0857ffb0db",
+"fi": "\"Alakerran lämpötila-anturin\" määrittäminen vyöhykeasetuksissa sulkee silmukan; tämä ilmoitus poistuu, kun teet niin.",
+"en": "Assigning \"Lower floor temperature sensor\" under the zone options closes that loop; this notice clears when you do.",
+"keys": [
+"issues.lower_floor_modelled.description"
+]
+},
+{
+"id": "95b2ef1755",
+"fi": "Aseta pumpuksi {target} °C",
+"en": "Set the pump to {target} °C",
+"keys": [
+"issues.dhw_setpoint_below_disinfection.fix_flow.step.confirm.title"
+]
+},
+{
+"id": "40fecc347d",
+"fi": "Tämä kirjoittaa vähintään {target} °C kyseiseen entiteettiin, jo määritettyyn desinfiointi- tai vähimmäislämpötilaan.",
+"en": "This writes at least {target} °C to that entity, the disinfection or minimum temperature already configured.",
+"keys": [
+"issues.dhw_setpoint_below_disinfection.fix_flow.step.confirm.description"
+]
+},
+{
+"id": "b41acce847",
+"fi": "Jos haluat kytkeä pumpun käsin, kytke ensin Optimoija aktiivinen pois, tai optimoija kytkee sen takaisin päälle minuutin sisällä.",
+"en": "To switch the pump by hand, turn Optimizer active off first, or the optimizer switches it on again within a minute.",
+"keys": [
+"issues.pump_fault_hold.description"
+]
+},
+{
+"id": "9bd46ea329",
+"fi": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen.",
+"en": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads \"Cooling\", and the pump makes no heat for the house while it does.",
+"keys": [
+"issues.pump_mode_cooling_kept_cool.description"
+]
+},
+{
+"id": "04e3db554e",
+"fi": "Optimoija kirjoittaa sen uudelleen 5 minuutin välein.",
+"en": "The optimizer writes it again every 5 minutes.",
+"keys": [
+"issues.pump_mode_cooling_kept_cool.description",
+"issues.pump_mode_cooling_kept_cooldhw.description"
+]
+},
+{
+"id": "71cc0b6bd0",
+"fi": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys ja käyttövesi\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen.",
+"en": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads \"Cooling and hot water\", and the pump makes no heat for the house while it does.",
+"keys": [
+"issues.pump_mode_cooling_kept_cooldhw.description"
+]
+},
+{
+"id": "9381257442",
+"fi": "Nostetaan lattiaa tavoitteensa alapuolella olevan huoneen vuoksi",
+"en": "Lifting the floor for a room below its target",
+"keys": [
+"entity.sensor.plan_narrative.state.room_floor"
+]
+},
+{
+"id": "e912d9a70b",
+"fi": "Määritetty: mitattu enimmäisteho on sen kanssa samaa mieltä",
+"en": "Configured: the measured maximum agrees with it",
+"keys": [
+"entity.sensor.learning_model_status.state_attributes.pump_max_power_reason.state.not_below_configured"
+]
+},
+{
+"id": "d693561dde",
+"fi": "Käynnistä, jatka tai pysäytä yhden lämpöpumpun lämpimän veden tai tilalämmityksen tehostus.",
+"en": "Start, extend or stop the hot-water or space-heating boost of one heat pump.",
+"keys": [
+"services.set_boost.description"
+]
+},
+{
+"id": "a3143a0091",
+"fi": "Noin 0,02 kWh/°C lämmitettyä neliömetriä kohti puutalossa; raskaat lattiat lasketaan sen sijaan kohdassa slab_thermal_mass.",
+"en": "Roughly 0.02 kWh/°C per m² of heated area for a timber house; heavy floors are counted under slab_thermal_mass instead.",
+"keys": [
+"services.set_thermal_parameters.fields.house_thermal_mass.description"
+]
+},
+{
+"id": "0dc0c8a2bb",
+"fi": "Mitä jos -polttopuun hinta SEK:na laskutettua kuutiometriä kohti.",
+"en": "What-if firewood price in SEK per billed cubic metre.",
+"keys": [
+"services.simulate_plan.fields.wood_price_sek_m3.description"
+]
+},
+{
+"id": "d5568e01df",
+"fi": "Miten kaksi säiliötä on kytketty: erilliset, tai yhdistetty ylä- ja alaputkella.",
+"en": "How the two tanks of the two_tank_4way layout are joined: separate, or joined by a top and a bottom pipe. Omit to leave it as it is.",
+"keys": [
+"services.apply_topology.fields.tank_coupling.description"
+]
+},
+{
+"id": "f572336731",
+"fi": "Mistä lämpöpumppu ottaa paluuvetensä: puskurisäiliön pohjalta tai alemmasta yhdysputkesta.",
+"en": "Where the heat pump draws its inlet water: the buffer tank's bottom, or the bottom joining pipe. Omit to leave it as it is.",
+"keys": [
+"services.apply_topology.fields.pump_inlet.description"
+]
+}
+]

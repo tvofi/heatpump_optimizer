@@ -1,5 +1,1957 @@
 [
  {
+  "id": "D6-s5-01",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 10,
+  "my_number": 10,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file .claude/skills/steward/SKILL.md (also run_all.sh for all documents)",
+   "result": "10 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 10,
+  "sentences_hold": 10,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "10 of 10 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-02",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file .claude/workflows/web-fragments.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 11 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 1,
+  "sentences_not_hold": [
+   {
+    "where": ".claude/workflows/web-fragments.md:152",
+    "quote": "The worktree root is a parameter.** `/home/user/wt/` in the container; `~/wt/` on this Mac.",
+    "why": "hard-coded /home/user/wt=5, but section says the Mac session substitutes by hand with no script change=True: 'parameter' = substitution"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-03",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 6,
+  "my_number": 5,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold; weakest holds: row 15 (D7's criteria is a decision file, not a *-criteria.md; the list may be read as the files only).",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file CLAUDE.md (also run_all.sh for all documents)",
+   "result": "6 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 14 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 5,
+  "sentences_not_hold": [
+   {
+    "where": "CLAUDE.md:134",
+    "quote": "### Dimension briefs — the audit rounds One per dimension, under `dev/governance/dimensions/`, in the owner's own words.",
+    "why": "D16 drafted by seat=True, but owner ruling counts mandate-written wording as his own words=True"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-04",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 8,
+  "my_number": 8,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/README.md (also run_all.sh for all documents)",
+   "result": "8 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_hold": 8,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "8 of 8 holding sentences still hold at main",
+  "kind": "both",
+  "behaviour_rows": [
+   "row 18 (dev/README.md:13): marker accepted for R10/R11/R12 group: [True, False, False] wave-r10-groups.json"
+  ],
+  "owner_module": "tests/doc_claims.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-05",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 13,
+  "my_number": "13 of 13 sentences false",
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold; finder's harness gives 12 of 13 here: row 38 needs git history the shallow checkout lacks.",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/audit/README.md (also run_all.sh for all documents)",
+   "result": "13 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 13,
+  "sentences_hold": 13,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "13 of 13 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-06",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 7,
+  "my_number": 6,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/brief-citations.md (also run_all.sh for all documents)",
+   "result": "7 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 45 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_hold": 6,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/rules/brief-citations.md:36",
+    "quote": "```\n# BAD — only in the plan, or a range whose anchor is gone or sits at several places\ntests/entities.py:6042-6062 \"return\"\n\n# GOOD — in the group's brief, re-anchored, quoted phrase still at the range\ntests/entities.py:7305 \"does not run ahead\"\n```",
+    "why": "phrase at line 26536, not 7305; but the block is a shape illustration (GOOD/BAD), a fair reader does not take it as a live pin"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "6 of 6 holding sentences still hold at main",
+  "kind": "both",
+  "behaviour_rows": [
+   "row 39 (dev/governance/rules/brief-citations.md:19): 'nothing/__init__.py' errors=0 with 10 same-named files",
+   "row 40 (dev/governance/rules/brief-citations.md:20): range 1-999999 errors=0",
+   "row 43 (dev/governance/rules/brief-citations.md:24): arrow a->live: ['ERROR [arrow] version: VERSION 1.0.0 cited; live VERSION is 11.0.1']",
+   "row 44 (dev/governance/rules/brief-citations.md:26): bare snake errors=1; backticked camelCase errors=0"
+  ],
+  "owner_module": "tools/policy/brief_lint.mjs",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-07",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 3,
+  "my_number": 3,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/ci-autofix.md (also run_all.sh for all documents)",
+   "result": "3 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 3,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "3 of 3 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-08",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/claim-files.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-09",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold; row 50 is a frontmatter glob, not a sentence: dead but without effect (dev/governance/** already covers the briefs).",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/defect-root-cause.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-10",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/gate-scoping.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-11",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold; a frontmatter glob matching nothing; dev/audit/README.md is listed beside it, so no behavioural effect.",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/governance/rules/ratchet-budgets.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-12",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 54,
+  "my_number": "48 of 54 sentences false",
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold; finder's harness gives 49 of 54 here (shallow checkout). Rows 57 and 71, GONE in that replay, hold on tree evidence.",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/programme/HANDOVER.md (also run_all.sh for all documents)",
+   "result": "54 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 59; row 64; row 65; row 74; row 99; row 107 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 54,
+  "sentences_hold": 48,
+  "sentences_not_hold": [
+   {
+    "where": "dev/programme/HANDOVER.md:125",
+    "quote": "Process state (b): the rule existed and nothing enforces it.",
+    "why": "RCA process-state line in the round-10 record of #3599; describes the process at the defect (check added later: 1)"
+   },
+   {
+    "where": "dev/programme/HANDOVER.md:283",
+    "quote": "The stamp reads `gate` only, and tvofi ruled on 2026-11-13 ~23:51Z (verbatim) \"Instrument self test also in scope\" for merging over the strace `PTRACE_LISTEN` red of that job.",
+    "why": "inside 'Known red at closure' of the round-10 record: states what the stamp read then (stamp.py now reads PRODUCT jobs)"
+   },
+   {
+    "where": "dev/programme/HANDOVER.md:347",
+    "quote": "**Sequence.** (a) The pre-finder groups merge first, R11-PRE-MACHINERY-LIMITER before the other instrument groups (item 5): every R11-PRE group except the pipeline's later stages, plus the D5/D6 CADENCE carry and R10-DIMENSIONS-FULL-COVERAGE part 2 (both carried on R11-INTAKE-R10-RESIDUE).",
+    "why": "CADENCE carry marked moved-to-intake=1, part-2 marks=4; HANDOVER defines a moved mark as adding to intake=True"
+   },
+   {
+    "where": "dev/programme/HANDOVER.md:702",
+    "quote": "Until R11-PRE-RULINGS-FILE merges these exist in the tree only here (the orchestrator's notes are not in it).",
+    "why": "sentence is conditional ('Until R11-PRE-RULINGS-FILE merges ...'); it merged (RULINGS.md exists=True), so the condition lapsed, nothing false asserted"
+   },
+   {
+    "where": "dev/programme/HANDOVER.md:1613",
+    "quote": "| PC-1113-02 | no tick line for a merged group with pending carries and no seat | dispatch seat enumerates by hand; **owned by R11-PRE-ACK-COMPLETION** |",
+    "why": "row is marked 'owned by R11-PRE-ACK-COMPLETION' in a list that says owned items need no triage; the owner then built it (tick UNDISPATCHED=7)"
+   },
+   {
+    "where": "dev/programme/HANDOVER.md:1639",
+    "quote": "- Bare citations of doomed refs at the closeout dry plan, `origin/main` `a77d71fb75`, 2026-11-14: 285 (283 in the round-10 roster, 1 in the round-9 roster, 1 in `.claude/hooks/pre-bash.sh`); enumerator: the `cited bare` lines of `python3 tools/audit/seat/closeout.py --roster-file <roster> --repo tvofi/heatpump_optimizer --report-dir <dir> --verdicts-drained --successor <N>` (dry, without `--apply`).",
+    "why": "dated reading pinned to origin/main a77d71fb75 (2026-11-14) with the command that printed it then; rc today without --orch-root=2"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "48 of 48 holding sentences still hold at main",
+  "kind": "both",
+  "behaviour_rows": [
+   "row 92 (dev/programme/HANDOVER.md:1487): detached worktree at an open PR head, dry run: remove on-remote"
+  ],
+  "owner_module": "tools/audit/worktree_gc.sh",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-13",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file dev/programme/RULINGS.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-14",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 16,
+  "my_number": 12,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tests/README.md (also run_all.sh for all documents)",
+   "result": "16 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 115; row 116; row 117; row 118 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 16,
+  "sentences_hold": 12,
+  "sentences_not_hold": [
+   {
+    "where": "tests/README.md:108",
+    "quote": "| a change to `tests/card.mjs` | 3 — `plan_view.py`, `card.mjs`, `card_drift.mjs` | 15 | 100% |",
+    "why": "selects 4 now (row says 3); table is a dated measurement and says 'Script counts move as lanes are added; select prints the live selection'"
+   },
+   {
+    "where": "tests/README.md:109",
+    "quote": "| a change to the card's JavaScript | 5 — `plan_view.py`, `card.mjs`, `card_drift.mjs`, `features.py`, `entities.py` | 430 | 82% |",
+    "why": "selects 9 now (row says 5); same stated condition (counts move; use select)"
+   },
+   {
+    "where": "tests/README.md:110",
+    "quote": "| a config-flow change (`config_flow.py`, `strings.json`, both translations) | 4 — `features.py`, `entities.py`, `golden.py`, `env_drift.py` | 431 | 82% |",
+    "why": "selects 24 now (row says 4); same stated condition"
+   },
+   {
+    "where": "tests/README.md:111",
+    "quote": "| a change to `optimizer.py` | 14 — everything but `frontend.py` and `open_meteo.py` | 2424 | 0% |",
+    "why": "selects 38 of 44 now (row says 14); row is the same dated measurement; its point (solver change reaches almost all) holds"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "12 of 12 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-15",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 9,
+  "my_number": 7,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/archscore/ABOUT.md (also run_all.sh for all documents)",
+   "result": "9 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 127; row 128 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_hold": 7,
+  "sentences_not_hold": [
+   {
+    "where": "tools/audit/archscore/ABOUT.md:166",
+    "quote": "Today's tree reads 38 -> 41, the three event writes `tests/arch_score_head.py` now lists as producers.",
+    "why": "inside dated change record 'What ... part 2 moved' (heading line 164): 'Today' is that change's tree"
+   },
+   {
+    "where": "tools/audit/archscore/ABOUT.md:174",
+    "quote": "Today's tree still reads 41, and the plant reads 41 -> 41 (40 with `C16b` off).",
+    "why": "inside dated change record 'What ... part 2 moved' (heading line 164): 'Today' is that change's tree"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "7 of 7 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-16",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 5,
+  "my_number": 5,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/INSTRUMENTS.md (also run_all.sh for all documents)",
+   "result": "5 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-17",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/app_push.sh.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-18",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/beat_jobs.py.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "both",
+  "behaviour_rows": [
+   "row 142 (tools/audit/seat/instruments/beat_jobs.py.md:3): digest lines for a refused push: ['OWED selftest-absorb 1 read(s) 2 step(s) on handoff/selftest-absorb']"
+  ],
+  "owner_module": "tools/audit/seat/beat_jobs.py",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-19",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/body_push.sh.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 143 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 1,
+  "sentences_not_hold": [
+   {
+    "where": "tools/audit/seat/instruments/body_push.sh.md:3",
+    "quote": "A PR body's commit (a `handoff/<topic>` exists) ends its message in a trailer line `Code: <handoff/<topic> tip>`, the sha the script has proved equal to the checkout's HEAD; a result body writes none.",
+    "why": "a second trailer (Prepr:, appended=True) can follow Code: in the same trailer block; the commit does end with its trailers and Code: is what consumers read: positional reading is pedantic"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-20",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 4,
+  "my_number": 4,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/bus.sh.md (also run_all.sh for all documents)",
+   "result": "4 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_hold": 4,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "4 of 4 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-21",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/ci_probe.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-22",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/cloud_dispatch.py.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-23",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 9,
+  "my_number": 8,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/cloud_relay.sh.md (also run_all.sh for all documents)",
+   "result": "9 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 152 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_hold": 8,
+  "sentences_not_hold": [
+   {
+    "where": "tools/audit/seat/instruments/cloud_relay.sh.md:3",
+    "quote": "Refusal: a nonce that does not match the verdict's `bus-nonce:` line, a ref whose commit subject (`verdict <pr> <head>`) or verdict first line names another PR or head, a missing `ev/`, and a ref already relayed (a ledger of `<ref> <sha>` under the state directory, written only after `push-verdict` succeeded, so a re-pushed ref relays again).",
+    "why": "the guard writes the ledger only when review/<pr> already holds this verdict's tree (guard appends=1), i.e. after a push that succeeded; a re-push with new content relays"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "8 of 8 holding sentences still hold at main",
+  "kind": "both",
+  "behaviour_rows": [
+   "row 153 (tools/audit/seat/instruments/cloud_relay.sh.md:3): log after a posted and an unposted confirm: 'POSTED 2026-12-23T06:13:32Z 1 abc'",
+   "row 155 (tools/audit/seat/instruments/cloud_relay.sh.md:3): line in the log / in events.tsv: False True"
+  ],
+  "owner_module": "tools/audit/seat/cloud_relay.sh",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-24",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/delivery_row.sh.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-25",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/head_ready.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "no",
+  "still_at_main_detail": "0 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-26",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/hooks_setup.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-27",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 9,
+  "my_number": 8,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/merge_train.py.md (also run_all.sh for all documents)",
+   "result": "9 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 168 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_hold": 8,
+  "sentences_not_hold": [
+   {
+    "where": "tools/audit/seat/instruments/merge_train.py.md:3",
+    "quote": "A refusal, an unread pull request or a stale copy parks the entry `[OUTSIDE]`, naming the fork.",
+    "why": "in the contract check the sentence describes, an unread contract parks cls=OUTSIDE naming the fork=True"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "8 of 8 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-28",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/mutant_run.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-29",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/orchestrator_tick.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-30",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/owner_only.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-31",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/plan_page.py.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-32",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/probe_bridge.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-33",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/regret_oracle.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-34",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/review_carry.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-35",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/review_packet.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-36",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/roster_lib.py.md (also run_all.sh for all documents)",
+   "result": "2 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-37",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/scorecard.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-38",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; all checked sentences hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/instruments/toolchain.py.md (also run_all.sh for all documents)",
+   "result": "1 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "none rescued a sentence"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s5-39",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 6,
+  "my_number": 5,
+  "metric_definition": "ledger sentences of the document, asserted present by text_ledger.units_of, whose deciding code/file/executed behaviour (my own check) contradicts them and which no stated condition, date or fair reading rescues",
+  "method": "run.py (c_a..c_d.py): one check per sentence on base and main; votes partial because some sentences do not hold",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout with history> python3 dev/audit/rounds/round12/D6/s5/stale_rows.py --file tools/audit/seat/sweep_template.md (also run_all.sh for all documents)",
+   "result": "6 at the baseline on full history (run_all.sh: 192 over 39 documents)",
+   "perturbation_result": "--corrected -> 0 (tautological: it subtracts the counted unit ids, so it moves whatever the tree says)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune"
+   },
+   {
+    "attack": "null control / perturbation",
+    "outcome": "--corrected is zero by construction; the replay prints the same line whether or not the sentence is false, so truth was re-decided per sentence here"
+   },
+   {
+    "attack": "real Home Assistant reach",
+    "outcome": "developer documentation and dev tooling; no end-user path"
+   },
+   {
+    "attack": "dated or conditional reading",
+    "outcome": "row 190 fail on it or on a fair reading"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: a seat is misled at bounded cost; CI and code gates still decide"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_hold": 5,
+  "sentences_not_hold": [
+   {
+    "where": "tools/audit/seat/sweep_template.md:68",
+    "quote": "A handed-off seat is not resumed and an unblocked roster group gets a fixer (`dev/governance/roles/orchestrator.md` section 5).",
+    "why": "sections 5/5b carry 'handoff with no PR gets an opener, never a fresh implementer'=True and the ready-group dispatch rule=True: fair paraphrase"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences still hold at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
   "id": "D6-s6-01",
   "seat": "s6",
   "vote": "verify",
@@ -683,7 +2635,7 @@
   "vote": "weaken",
   "severity": "medium",
   "finder_number": "46 distinct sentences / 69 units (re-run: 46 of 46 false again)",
-  "my_number": "41 of 46 sentences false (63 units)",
+  "my_number": "40 of 46 statements false",
   "metric_definition": "Grouped sv.json sentences for which my executed check contradicts the sentence in a reachable configuration.",
   "method": "sv_check.py: one check per sentence against production code, base and main",
   "rerun": {
@@ -714,7 +2666,7 @@
    }
   ],
   "sentences_total": 46,
-  "sentences_hold": 41,
+  "sentences_hold": 40,
   "sentences_not_hold": [
    {
     "where": "config/step/dhw/data_description/dhw_enabled",
@@ -740,6 +2692,11 @@
     "where": "issues/pump_write_ignored/description",
     "quote": "Stäng av Optimerare aktiv först om du vill ändra pumpen för hand.",
     "why": "same"
+   },
+   {
+    "where": "issues/solve_failures/description",
+    "quote": "agerade tills nyligen",
+    "why": "lead: true at the default interval, the next sentence states the hand-over rule; same ruling as Norwegian"
    }
   ],
   "sentences_not_checked": [],
@@ -844,7 +2801,7 @@
   "vote": "weaken",
   "severity": "medium",
   "finder_number": "57 facts (77 units); 21 probed",
-  "my_number": "53 of 57 facts false",
+  "my_number": "52 of 57 statements false",
   "metric_definition": "Grouped facts whose sentence my executed check contradicts in a reachable configuration.",
   "method": "check.py: one check per fact, sentences asserted present; base and main",
   "rerun": {
@@ -875,7 +2832,7 @@
    }
   ],
   "sentences_total": 57,
-  "sentences_hold": 53,
+  "sentences_hold": 52,
   "sentences_not_hold": [
    {
     "where": "2: config/step/user/data_description/tibber_token options/step/entities/sections/credentials/data_description/tibber_token",
@@ -888,14 +2845,19 @@
     "why": "'redigerede' is loose for redacted, not false"
    },
    {
-    "where": "53: entity/sensor/plan_narrative/state/room_floor",
-    "quote": "Hæver gulvet, fordi et rum er under sit mål",
-    "why": "literal rendering of the English figure 'floor'"
-   },
-   {
     "where": "55: services/apply_topology/fields/tank_coupling/description",
     "quote": "Hvordan de to tanke er forbundet: adskilte, eller forbundet med et top- og et bundrør.",
     "why": "omits a restriction, states nothing false"
+   },
+   {
+    "where": "7: config/step/quick_setup/data_description/wood_buffer_tank options/step/quick_setup/data_description/wood_buffer_tank",
+    "quote": "kun",
+    "why": "lead: the sentence states a necessary condition, which holds; same ruling as the German row"
+   },
+   {
+    "where": "26: options/step/learning/data_description/system_identification_enabled options/step/assistant/data_description/system_identification_enabled",
+    "quote": "Sonden og sweepet",
+    "why": "lead: hot water is served only below the pump's start temperature, a safety exception; same ruling as German"
    }
   ],
   "sentences_not_checked": [],
@@ -966,6 +2928,207 @@
   "kind": "text",
   "behaviour_rows": [],
   "owner_module": "docs/index.html + README.md/docs",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s10-01",
+  "seat": "s10",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": 67,
+  "my_number": "54 of 67 statements (47 false, 7 true but missing a fact the English states)",
+  "my_number_split": {
+   "false": 50,
+   "lost_fact_fi_still_true": 7,
+   "false_fi_only": 5,
+   "false_also_in_en": 45,
+   "lost_fi_only": 7,
+   "not_holding": 10,
+   "behaviour_rows": 8
+  },
+  "metric_definition": "of the 67 quoted fi sentences present in fi.json, those an executed check (or a file assertion, for wording) finds contradicted by the code (false), or omitting a fact en states and the code bears out (lost)",
+  "method": "fi_check.py: one row per sentence; drivers of verifier seats s8/s9/s11 for shared facts, probe_x.py for the rest; wording rows are my judgement over asserted labels",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s10/recheck.py",
+   "result": "67 texts, 21 finnish-only at base (load1 2.70, thread_factor 1.00) and at main (load1 2.88)",
+   "perturbation_result": "--fix-code 67->66; --fix-text 67->58 (12 finnish-only); both as stated"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; immune (load1 2.5-3.0)"
+   },
+   {
+    "attack": "null control",
+    "outcome": "not a cost/gain claim; per-row control arms used (25 C reading seeds the slab; one entry_id boosts one; power-meter-less and room-only arms)"
+   },
+   {
+    "attack": "perturbation strength",
+    "outcome": "--fix-text replaces the very words the wording probes look for, so it shows no more than string presence; wording rows rest on judgement"
+   },
+   {
+    "attack": "loose translation is not false",
+    "outcome": "9 fi-only wording rows do not hold: 3,4,5,28,33,35,55,58,60"
+   },
+   {
+    "attack": "pedantic",
+    "outcome": "row 47 does not hold"
+   },
+   {
+    "attack": "lost fact is not falsehood",
+    "outcome": "7 rows (19-23,66,67) stay true in Finnish; counted apart; 'pre-filled' confirmed on a real options save"
+   },
+   {
+    "attack": "stub reachability",
+    "outcome": "no row rests on FakeHass executor or coroutine behaviour; rows 57 (switch age), 62 (learner), 63 (entry list) patch an input; the stub Store is process-global and was cleared per row"
+   },
+   {
+    "attack": "severity",
+    "outcome": "medium stands: user-visible wrong help and notices with bounded cost; lost facts and wording rows are low"
+   }
+  ],
+  "sentences_total": 67,
+  "sentences_hold": 54,
+  "sentences_not_hold": [
+   {
+    "where": "#3 config.step.thermal.data_description.slab_thermal_mass [fi-only]",
+    "quote": "Asteeseen varastoitunut lämpö siinä, minkä kautta lämpö luovutetaan: lattialämmitteisessä talossa betonilaatta — puskuri, jonka ansiosta lattian voi kytkeä pois päältä hintapiikkien ajaksi — tai patterien kohdalla patteripiirin vesi ja teräs, mikä on paljon vähemmän.",
+    "why": "judgement: 'asteeseen varastoitunut lämpö' is unidiomatic for 'heat stored per degree' but states nothing the code contradicts; unit kWh/°C stands beside it"
+   },
+   {
+    "where": "#4 config.step.zones.data_description.upper_floor_thermal_mass [fi-only]",
+    "quote": "Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa.",
+    "why": "judgement: 'asteeseen varastoitunut lämpö' is unidiomatic for 'heat stored per degree' but states nothing the code contradicts; unit kWh/°C stands beside it"
+   },
+   {
+    "where": "#5 config.step.zones.data_description.lower_floor_thermal_mass [fi-only]",
+    "quote": "Asteeseen varastoitunut lämpö laattalämmitteisessä alakerrassa.",
+    "why": "judgement: 'asteeseen varastoitunut lämpö' is unidiomatic for 'heat stored per degree' but states nothing the code contradicts; unit kWh/°C stands beside it"
+   },
+   {
+    "where": "#28 options.step.entities_metering.sections.meters.data_description.heat_pump_cop_source [fi-only]",
+    "quote": "Automaattinen tulkitsee arvioksi entiteetin, jonka tunnus sisältää \"estimat\".",
+    "why": "judgement: 'Automaattinen' is the plain Finnish for the option shown as 'Auto (...)'; a reader identifies it"
+   },
+   {
+    "where": "#33 options.step.entities_pump.data_description.dhw_hysteresis_entity [fi-only]",
+    "quote": "Suunnitelma ei sitten sijoita latausta tätä lämpimämpään varaajaan (nykyisellä askeleella jo käynnissä oleva lataus säilytetään; desinfiointilatausta arvioidaan desinfiointilämpötilaa vasten), ja toimintakirjanpito merkitsee tällaisen varaajan joutoaskeleen lämpimälle vedelle ei-käynnistettäväksi eikä joutoa-sen-sijaan-tilaksi.",
+    "why": "judgement: the duty states are paraphrased (not startable / idle-instead), matching en; the sensor labels remain recognisable"
+   },
+   {
+    "where": "#35 options.step.hot_water_tank.sections.disinfection.data_description.dhw_disinfection_switch_entity [fi-only]",
+    "quote": "Kytkin tai apu, joka käynnistää lämpöpumpun oman legionellaohjelman.",
+    "why": "judgement: 'apu' for helper is a poor term (file elsewhere 'apuri') but claims nothing false"
+   },
+   {
+    "where": "#47 issues.dhw_legionella_mode_blocked.description [also-in-en]",
+    "quote": "Legionellakierron olisi pitänyt ajaa {overdue_days} päivä(ä) sitten, mutta lämpöpumppu ilmoittaa toimintatilan, joka ei tee lämmintä vettä lainkaan, joten suunnitelmalla ei ole paikkaa kierrolle eikä sitä ajoiteta.",
+    "why": "code rounds up to whole days: hours overdue -> published overdue_days {-1.0: 1, -25.0: 2}; 'due 1 day ago' one hour late is rounding a reader accepts (pedantic)"
+   },
+   {
+    "where": "#55 issues.dhw_setpoint_below_disinfection.fix_flow.step.confirm.title [fi-only]",
+    "quote": "Aseta pumpuksi {target} °C",
+    "why": "judgement: 'Aseta pumpuksi X °C' has the wrong case but reads as setting the pump to X; not a false claim"
+   },
+   {
+    "where": "#58 issues.pump_mode_cooling_kept_cool.description [fi-only]",
+    "quote": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen.",
+    "why": "judgement: 'Ei jäähdytyspiiriä on päällä' lacks the quotes round the setting's exact label; ungrammatical, not false"
+   },
+   {
+    "where": "#60 issues.pump_mode_cooling_kept_cooldhw.description [fi-only]",
+    "quote": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys ja käyttövesi\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen.",
+    "why": "judgement: 'Ei jäähdytyspiiriä on päällä' lacks the quotes round the setting's exact label; ungrammatical, not false"
+   },
+   {
+    "where": "#8 06d22ae0cb config.step.quick_setup.data_description.wood_buffer_tank [false; also-in-en]",
+    "quote": "",
+    "why": "lead: same ruling as the other languages (necessary condition / default interval with the hand-over rule in the next sentence / safety exception)"
+   },
+   {
+    "where": "#44 1ef3b58967 issues.solve_failures.description [false; also-in-en]",
+    "quote": "",
+    "why": "lead: same ruling as the other languages (necessary condition / default interval with the hand-over rule in the next sentence / safety exception)"
+   },
+   {
+    "where": "#26 4cc8150dfb options.step.learning.data_description.system_identification_enabled [false; also-in-en]",
+    "quote": "",
+    "why": "lead: same ruling as the other languages (necessary condition / default interval with the hand-over rule in the next sentence / safety exception)"
+   }
+  ],
+  "sentences_not_checked": [
+   "multi-claim sentences (rows 30, 31 and others) were checked on the contradicted clause only",
+   "rows 9, 10, 12: the second occurrence (options page, package-prefix route, where the register text is true) not re-executed",
+   "the finder's 85-units-of-3253 figure"
+  ],
+  "still_at_main": "yes",
+  "still_at_main_detail": "57 of 57 holding rows hold at main; no verdict differs; fi.json and en.json are identical",
+  "kind": "both",
+  "behaviour_rows": [
+   {
+    "rows": [
+     1,
+     39
+    ],
+    "severity": "medium",
+    "owner": "away.py",
+    "what": "a configured minimum of 14 is raised to 15 by Economy or an open window; with 16, Economy's night floor is 14.5"
+   },
+   {
+    "rows": [
+     11
+    ],
+    "severity": "medium",
+    "owner": "config_flow.py (thermal_model.dhw_enabled_from_config)",
+    "what": "saving a hot water time frame leaves planning off when dhw_enabled is stored False"
+   },
+   {
+    "rows": [
+     17
+    ],
+    "severity": "medium",
+    "owner": "pump_arbiter.py",
+    "what": "the feedback start hold writes 35 under a controller low limit of 45"
+   },
+   {
+    "rows": [
+     36
+    ],
+    "severity": "low",
+    "owner": "sensor.py",
+    "what": "observe-mode disinfection switch state is published by no sensor"
+   },
+   {
+    "rows": [
+     38
+    ],
+    "severity": "medium",
+    "owner": "optimizer.py / sensor.py",
+    "what": "a cap that puts the room under the comfort floor changes no published reason and publishes no breach"
+   },
+   {
+    "rows": [
+     42
+    ],
+    "severity": "medium",
+    "owner": "coordinator.py (_FACTORY_VOID)",
+    "what": "resetting learned values keeps the room-heat-source coefficient and decay time"
+   },
+   {
+    "rows": [
+     50
+    ],
+    "severity": "low",
+    "owner": "legionella.py (OffStepNotice)",
+    "what": "after the fixing options save reloads, the off-step notice is never cleared by the new instance"
+   }
+  ],
+  "owner_module": "translations/fi.json and strings.json for text; modules per behaviour row",
+  "notes": [
+   "closest judgement calls: rows 14, 27, 37, 48, 61 (held) and 3-5, 28, 55 (not held)",
+   "rows 9/10/12 are false at the setup-wizard location only; row 46 is false for ON (2 attempts per boost), an OFF is retried; row 59 is false without a power switch",
+   "rows 29, 30, 6 (a write at duty Off/Observe under No cooling circuit) and 57 (10 min pause) graded text: the code behaviour looks deliberate"
+  ],
   "duplicate_of": null
  },
  {
@@ -1546,7 +3709,7 @@
   "vote": "weaken",
   "severity": "medium",
   "finder_number": "54 probes FAILS",
-  "my_number": "43 of 54 statements do not hold in the code; 11 are acceptable",
+  "my_number": "42 of 54 statements do not hold in the code (57 of 70 ledger rows); 12 are acceptable",
   "metric_definition": "ledger sentences of the finding whose stated fact my own executed check contradicts and which a normal reader would not accept",
   "method": "own checks h.py, h2.py, h3.py, solve.py driving production symbols on base and main; rows.tsv",
   "rerun": {
@@ -1575,7 +3738,7 @@
    }
   ],
   "sentences_total": 70,
-  "sentences_hold": 58,
+  "sentences_hold": 57,
   "sentences_not_hold": [
    {
     "where": "translations/nb.json:config.step.device_prefill.description",
@@ -1636,6 +3799,11 @@
     "where": "translations/nb.json:services.apply_schedule.fields.dhw_setpoint.description",
     "quote": "Tanktemperaturen planen varmer mot.",
     "why": "'heats toward' is a fair reading of a ceiling: 200 L/150 l per day reaches 55 and 65; only 500 L/50 l per day stops at 52.8"
+   },
+   {
+    "where": "translations/nb.json:services.set_boost.fields.block.description",
+    "quote": "block_all",
+    "why": "lead: an extension of a block that does not exist blocks nothing; same ruling as German"
    }
   ],
   "sentences_not_checked": [],
