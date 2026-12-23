@@ -8,3 +8,4 @@
 1797998484 CKPT self-tests all rc 0; gate finishing snapshot 5768f105f40f
 1797999001 HB alive
 1797999627 HB alive
+1797999866 DONE returned PASS on ciproxy/4842-24f868b2
