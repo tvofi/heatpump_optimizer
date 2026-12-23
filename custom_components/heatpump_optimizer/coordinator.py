@@ -1244,7 +1244,7 @@ async def _async_earn_heat_basis(coord: Any, heat_kw: float | None) -> None:
     the void path runs first, before the replay, and the earned basis is saved.
     """
     meter = heat_energy.meter_of(coord)
-    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).measured_heat):
+    if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis):
         prior = coord._heat_loss_anchors()
         meter.earn_basis()
         coord._reanchor_house_heat_loss_scale(prior)
