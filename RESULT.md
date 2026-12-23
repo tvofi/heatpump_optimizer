@@ -1,6 +1,6 @@
 main=ed93672c04138000de371b57df5c5c09f228bab3
 w1b=da7d20be5edd0dacec41f8c16ef4565ab7d79b22
-VERDICT: same work
+VERDICT: same work; CPU time: no slowdown beyond the control's spread, but the timing resolves only about 15 % (section 7)
 
 No scenario rises: all 54 sweep scenarios have the same solves, scipy evaluations, scalar objective evaluations, batch calls, batch rows,
 simulate steps, objective value and plan digest on both trees. A CPU difference between the two sweeps is therefore not more solver work.
@@ -25,8 +25,8 @@ Nothing rises, so no pull request adds solver work. Counted anyway; each is iden
 #4852 0e78eaec, #4851 fbebb2f2, #4857 b570a55d, #4842 0cef5d1f, #4853 27de281a.
 
 ## Limits
-Cold solves only, as the sweep runs them; the warm re-solve was not counted. Counts cannot see a call that became slower at the same count.
-CPU time was not measured.
+Cold solves only, as the sweep runs them; the warm re-solve was not counted. Counts cannot see a call that became slower at the same count; section 7 covers
+that for three scenarios.
 
 ## 5. Table, main against w1b (a single number means equal)
 mainA 54 scenarios, w1b 54; specs identical: True; rows identical: True
@@ -87,3 +87,49 @@ mainA 54 scenarios, w1b 54; specs identical: True; rows identical: True
 | winter_mild/2z/dhw | 14 | 786 | 24 | 763 | 74011 | 7111758 | same |
 | winter_mild/2z/space | 15 | 690 | 21 | 667 | 64699 | 6213504 | same |
 | TOTAL | 709 -> 709 (+0.00%) | 27253 -> 27253 (+0.00%) | 796 -> 796 (+0.00%) | 26038 -> 26038 (+0.00%) | 2498193 -> 2498193 (+0.00%) | 240136693 -> 240136693 (+0.00%) | |
+
+## 6. Production calls per function (inbox note 1)
+Entries plus call sites, one cold solve each. Every changed function reads or builds the configuration; none is in the solve loop.
+
+shoulder/tariff+pv+cycle: 7448253 -> 7448339 (+86, +0.0012%)
+
+| function | main entries+calls | w1b entries+calls | change |
+|---|---|---|---|
+| const.py:finite_float | 22+80 | 34+134 | +66 |
+| entry_config.py:EntryConfig.from_mapping | 0+0 | 2+23 | +25 |
+| thermal_model.py:ThermalParameters.from_config | 1+34 | 1+27 | -7 |
+| entry_config.py:_nonzero_number | 0+0 | 1+1 | +2 |
+| thermal_model.py:_flow_curve_values | 1+4 | 1+3 | -1 |
+| entry_config.py:EntryConfig.__getitem__ | 0+0 | 1+0 | +1 |
+
+winter/2z/dhw: 3448576 -> 3448662 (+86, +0.0025%)
+
+| function | main entries+calls | w1b entries+calls | change |
+|---|---|---|---|
+| const.py:finite_float | 24+86 | 36+140 | +66 |
+| entry_config.py:EntryConfig.from_mapping | 0+0 | 2+23 | +25 |
+| thermal_model.py:ThermalParameters.from_config | 1+34 | 1+27 | -7 |
+| entry_config.py:_nonzero_number | 0+0 | 1+1 | +2 |
+| thermal_model.py:_flow_curve_values | 1+4 | 1+3 | -1 |
+| entry_config.py:EntryConfig.__getitem__ | 0+0 | 1+0 | +1 |
+
+## 7. CPU time, alternating (inbox note 1)
+Fresh process per run, BLAS at one thread, after one small warm-up solve; `solve_cpu_ms` (process CPU) of one cold solve per scenario. Order per block: M W W M, then the null M N N M
+(N is main from a second worktree). Two lanes ran at once, pinned to cores 0 and 2, two blocks each. Ratios are of adjacent runs. In lane 1 the first run overlapped
+the tail of an earlier timing process on the same core; its pair is kept.
+
+pairs: main/w1b 8, main/main 8
+
+| scenario | comparison | median ms, first arm | median ms, second arm | median paired ratio | paired ratios, min to max |
+|---|---|---|---|---|---|
+| shoulder/tariff+pv+cycle | main, w1b | 10116 | 9842 | -3.46% | -18.04% to +24.56% |
+| shoulder/tariff+pv+cycle | main, main (null) | 9269 | 9050 | +1.77% | -20.08% to +13.72% |
+| winter/2z/dhw | main, w1b | 3433 | 3588 | +0.09% | -13.95% to +34.07% |
+| winter/2z/dhw | main, main (null) | 3394 | 3267 | -14.17% | -20.88% to +14.83% |
+| shoulder/pv | main, w1b | 5961 | 5679 | +0.82% | -15.89% to +12.75% |
+| shoulder/pv | main, main (null) | 5536 | 5455 | -0.05% | -30.63% to +47.49% |
+
+Reading: w1b's median paired ratios (-3.46 %, +0.09 %, +0.82 %) lie inside the null's range in every scenario, so no slowdown is shown. The machine is noisy:
+main against itself has a median as far off as -14.17 % and single pairs from -30.63 % to +47.49 %. A slowdown under about 15 % could not be seen here,
+so the timing alone does not prove equal speed. The support for "same" is the counts: identical solver work and +86 calls in 7.4 million.
+The CPU rows are in `cpu.jsonl` (lane 0, then lane 1).
