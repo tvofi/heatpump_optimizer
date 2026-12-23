@@ -1,2 +1,3 @@
 1798019036 INIT r12-ciproxy-4868-1b20c91b
 1798019310 CKPT gate run.sh rc=0, structure/policy/brief/owed/no-copies rc=0; self-test replay running
+1798019316 INBOX acked through 1
