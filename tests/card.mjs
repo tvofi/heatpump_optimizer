@@ -16721,7 +16721,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     if (ov.length) bad.push(`collinear=${ov[0]}`);
     const bh = pvBoxHits(g.paths, g.boxes);
     if (bh.length) bad.push(`boxHit=${bh[0]}`);
-    if (g.width > 1120) bad.push(`vbW=${g.width}`);
+    // The template's columns stay within 1120; a localized label may reach past them, by the C1 loop's bound.
+    const columns = Math.max(...Object.values(g.cols).map((c) => c.x + c.w));
+    if (columns > 1120) bad.push(`columns=${columns}`);
     for (const [sid, pts] of Object.entries(g.paths)) {
       for (let i = 1; i < pts.length; i++) {
         if (Math.abs(pts[i][0] - pts[i - 1][0]) > 1e-6 && Math.abs(pts[i][1] - pts[i - 1][1]) > 1e-6) {
@@ -16764,6 +16766,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     return bad;
   };
   const c1Bad = [];
+  const cutBad = [];
+  const pvTaps = (lang) => vm.runInContext("STRINGS", ctx)[lang]["process.to_taps"];
   const balBad = [];
   const measuredBad = [];
   const topoBad = [];
@@ -16775,6 +16779,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const net = pvNet(topo.plant);
       const g = pvGeom(topo.plant, net);
       const bad = pvC1(topo, net, g);
+      if (g.width > 1180) bad.push(`vbW=${g.width}`);
+      // The drawing is as wide as its localized labels, the tap label's text taken at the caption's character width.
+      const right = Math.max(...g.labels.map((l) => l.x + l.w), g.ends.taps ? g.ends.taps.x + 8 + pvTaps(lang).length * 6 : 0);
+      if (right > g.width) cutBad.push(`${lang} ${c.label}: ${Math.round(right - g.width)}`);
       if (bad.length) c1Bad.push(`${lang} ${c.label}: ${bad.slice(0, 3).join("; ")}`);
       if (lang !== "en") continue;
       const tb = pvTopoBad(topo.plant, net, g);
@@ -16798,9 +16806,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
   }
   pvSetLang("en");
-  check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges`,
+  check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, a drawing within 1180, and draws exactly layout_edges`,
     pvCells.length > 0 && c1Bad.length === 0, c1Bad.slice(0, 4).join(" | "));
-  check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, zero diagonal pipes, vbW <= 1120",
+  check("process view width: in six languages no title, status or tap label passes the drawing's edge", cutBad.length === 0, cutBad.slice(0, 4).join(" | "));
+  check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, zero diagonal pipes, columns within 1120",
     topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
   check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
     crossBad.length === 0, crossBad.slice(0, 4).join(" | "));
@@ -16843,9 +16852,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const net = pvNet(topo.plant);
         const g = pvGeom(topo.plant, net);
         const svg = pvView(topo, {}, {});
-        for (const m of svg.matchAll(/<text class="pv-title" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g)) {
-          const [x, y, text] = [Number(m[1]), Number(m[2]), m[3].replace(/&amp;/g, "&")];
-          const box = g.labels.find((l) => l.role === "title" && Math.abs(l.x + l.w / 2 - x) < 0.6 && y > l.y && y < l.y + l.h);
+        for (const m of svg.matchAll(/<text class="pv-title" x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)</g)) {
+          const [x, y, text] = [Number(m[1]), Number(m[2]), m[4].replace(/&amp;/g, "&")];
+          const at = { start: 0, middle: 0.5, end: 1 }[m[3]];
+          const box = g.labels.find((l) => l.role === "title" && Math.abs(l.x + l.w * at - x) < 0.6 && y > l.y && y < l.y + l.h);
           if (!box || box.w < text.length * charW - 0.1) short.push(`${lang} ${c.label}: ${text}`);
         }
       }
@@ -16972,7 +16982,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "3a7f113609d7f9e1,59137171cb5d4526", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "34235ee4041100d5,2865d374c7d1d9f2", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -17146,7 +17156,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         if (/<pattern|class="[^"]*grid/.test(svg) || (svg.match(/class="pv-bg"/g) || []).length !== 1) svgBad.push(`${c.label}: background`);
         for (const m of svg.matchAll(/<text[^>]*>([^<]*)</g)) {
           const t = m[1].replace(/&amp;/g, "&");
-          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—|A|B|C|AB|[\d.]+ (kW|Hz|L|kWh|%)( · ([\d.]+ (kW|Hz|L|kWh|%)|COP [\d.]+))*|COP [\d.]+)$/.test(t)
+          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—|A|B|C|AB|[\d.]+ (kW|Hz|L|kWh|%)( · ([\d.]+ (kW|Hz|L|kWh|%)|COP [\d.]+))*|COP [\d.]+|electric [\d.]+ kW)$/.test(t)
             && !words.has(t.replace(/ \+\d+$/, ""))) svgBad.push(`${c.label}: text "${t}"`);
         }
         if (/animation/.test(svg.replace(/<path class="pv-dots"[^>]*>/g, ""))) svgBad.push(`${c.label}: animation off the dots`);
@@ -17356,6 +17366,124 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common",
       la.a[1] === "measured" && Math.abs(la.a[0]) < 1e-9 && la.b[1] !== "measured" && la.b[0] > 0 && lc.common[1] === "measured",
       JSON.stringify({ la, lc }));
+  }
+  // The visual review of 2026-12-23: what the view says about cooling, a silent sensor, the heat figure and a stopped heat pump.
+  {
+    const langs = ["en", "sv", "de", "fi", "nb", "da"];
+    const strings = vm.runInContext("STRINGS", ctx);
+    const partOf = (svg, id) => svg.slice(svg.indexOf(`data-part="${id}"`)).split("</g>")[0];
+    const tileOf = (html, key) => {
+      const m = new RegExp(`<span class="tile-k">${strings.en[key]}</span><span class="tile-v">(.*?)</span></div>`).exec(html);
+      return m ? [...m[1].matchAll(/<span class="tile-[nu]">([^<]*)/g)].map((x) => x[1]).join(" ") : null;
+    };
+    const view = (topo, vals, opts = {}) => { const r = pvRead(topo, vals); return pvView(r.topo, r.states, opts); };
+    // 1. Cooling, over every spelling the mode table reads.
+    const cool = JSON.parse(execFileSync("python3", ["-c",
+      "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from heatpump_optimizer import pump_mode;"
+      + "from heatpump_optimizer.topology import describe_setup;"
+      + "cfg={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':200.0,'dhw_enabled':True,'heat_pump_mode_entity':'select.m'};"
+      + "opts=[(o,m.cooling) for m in pump_mode.MODES.values() for o in (m.key,m.label,*m.options)];"
+      + "print(json.dumps({'topo':describe_setup(cfg),'bare':describe_setup({**cfg,'no_cooling_circuit':True}),'opts':opts}))"],
+    { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    const summer = { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4", flow_meter_entity: "14.5",
+      heat_pump_supply_temp_entity: "12", heat_pump_return_temp_entity: "17", house_flow_meter_entity: "11.2" };
+    const inMode = (mode, more = {}, topo = cool.topo) => view(topo, { ...summer, heat_pump_mode_entity: mode, ...more });
+    const wrong = cool.opts.filter(([word, cooling]) => {
+      const html = inMode(word);
+      return />cooling</.test(partOf(html, "heat_pump")) !== cooling || / data-on/.test(partOf(html, "cooling")) !== cooling
+        || (tileOf(html, "process.tile_cooling_output") !== null) !== cooling || (tileOf(html, "process.tile_heat_output") !== null) === cooling;
+    });
+    check(`process view cooling: over the ${cool.opts.length} words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does`,
+      cool.opts.length >= 15 && wrong.length === 0, JSON.stringify(wrong));
+    const pairs = [{}, { heat_pump_switch_entity: "off" }, { heat_pump_switch_entity: "unknown", heat_pump_power_entity: "unknown", heat_pump_thermal_power_entity: "unknown", flow_meter_entity: "unknown" }];
+    check("process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread",
+      pairs.every((more) => inMode("cool", more) !== inMode("heat", more)));
+    const unread = ["unavailable", "unknown", "", "auto", "defrosting"].map((m) => inMode(m)).concat(view(cool.topo, summer));
+    check("process view cooling: a mode nobody reads, or a word the mode table does not hold, is never called cooling",
+      unread.every((h) => !/>cooling|Cooling output/.test(h) && !/ data-on/.test(partOf(h, "cooling"))));
+    check("process view cooling: with no cooling circuit drawn the status still says so", />cooling</.test(partOf(inMode("cool", {}, cool.bare), "heat_pump")));
+    const signed = inMode("cool", { heat_pump_thermal_power_entity: "-7.4" });
+    const byFlow = inMode("cool", { heat_pump_thermal_power_entity: "unavailable" });
+    const lift = (14.5 / 60) * cool.topo.plant.estimate.water_kg_per_l * cool.topo.plant.estimate.water_cp_kj_per_kg_k * 5;
+    check("process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop",
+      tileOf(signed, "process.tile_cooling_output") === "7.4 kW measured" && tileOf(byFlow, "process.tile_cooling_output") === `${lift.toFixed(1)} kW calculated`,
+      [tileOf(signed, "process.tile_cooling_output"), tileOf(byFlow, "process.tile_cooling_output"), lift].join(" | "));
+    check("process view cooling: no COP is calculated from cooling", !/^\d/.test(tileOf(inMode("cool"), "process.tile_cop") || ""), String(tileOf(inMode("cool"), "process.tile_cop")));
+
+    // 2. Every word the view can draw resolves, in every language: over the cells, each run state and the alerts.
+    const raw = new Set();
+    const seen = new Set();
+    for (const lang of langs) {
+      pvSetLang(lang);
+      // English draws every cell; the other languages, whose tables are checked word by word below, every 40th.
+      for (const c of pvCells.filter((_, i) => lang === "en" || i % 40 === 0)) {
+        for (const vals of [PV_RUN.none, PV_RUN.stopped, PV_RUN.metered]) {
+          const html = view(c.setup_topology, vals);
+          for (const m of html.matchAll(/>([^<]*\b(?:process|setup)\.[a-z_.]+)/g)) raw.add(`${lang} ${m[1]}`);
+          for (const m of html.matchAll(/data-label="(\w+)"/g)) seen.add(m[1]);
+        }
+      }
+    }
+    pvSetLang("en");
+    const lost = langs.flatMap((lang) => [...seen].filter((l) => !strings[lang][`process.label_${l}`]).map((l) => `${lang}:${l}`));
+    check("process view words: every flow label the solver writes is a word in all six languages, and no program key is drawn",
+      ["measured", "calculated", "assumed", "set"].every((l) => seen.has(l)) && lost.length === 0 && raw.size === 0, [...lost, ...raw].slice(0, 6).join(" | "));
+
+    // 4. A silent sensor is not an empty slot.
+    const slotted = pvCells.find((c) => c.label === "two tank + cop sensor").setup_topology;
+    const tileKeys = { outdoor: "outdoor_temp_entity", heat_output: "heat_pump_thermal_power_entity", cop: "heat_pump_cop_entity", stored: "house_return_temp_entity",
+      hot_water: "dhw_temp_entity", indoor: "indoor_temp_entity" };
+    const silentAll = view(slotted, Object.fromEntries(Object.values(tileKeys).concat("buffer_tank_temp_entity", "heat_pump_power_entity").map((k) => [k, "unavailable"])));
+    const none = view(slotted, {});
+    const said = (html) => Object.fromEntries(Object.keys(tileKeys).map((k) => [k, tileOf(html, `process.tile_${k}`)]));
+    check("process view silent sensors: every tile whose sensor is assigned and reads nothing stays and says no reading; an empty slot says not configured",
+      Object.values(said(silentAll)).every((v) => v === "— no reading") && !/not configured<\/span>/.test(silentAll)
+      && ["outdoor", "heat_output", "hot_water", "indoor"].every((k) => said(none)[k] === "— not configured") && !/no reading/.test(none),
+      JSON.stringify([said(silentAll), said(none)]));
+    const storeSilent = view(slotted, { house_return_temp_entity: "30", buffer_tank_temp_entity: "unavailable" });
+    check("process view silent sensors: Stored says no reading when the return reads and the tanks do not", tileOf(storeSilent, "process.tile_stored") === "— no reading", String(tileOf(storeSilent, "process.tile_stored")));
+
+    // 5. One heat figure: the cabinet's is the tile's, and electricity is named.
+    const figures = [];
+    for (const [name, vals] of [["electric only", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", flow_meter_entity: "14.5" }],
+      ["heat meter", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4" }],
+      ["stopped", { heat_pump_switch_entity: "off", heat_pump_power_entity: "0.1" }], ["nothing", {}]]) {
+      const html = view(slotted, vals);
+      const hero = (/class="pv-hero[^>]*>([^<]*)</.exec(partOf(html, "heat_pump")) || [])[1];
+      const tile = (tileOf(html, "process.tile_heat_output") || "").split(" ");
+      const want = tile[0] === "—" ? "—" : `${tile[0]} kW`;
+      const electric = "heat_pump_power_entity" in vals;
+      if (hero !== want || new RegExp(`>electric ${vals.heat_pump_power_entity} kW<`).test(partOf(html, "heat_pump")) !== electric) figures.push(`${name}: ${hero} / ${tile.join(" ")}`);
+    }
+    check("process view heat pump: the figure on it is the Heat output tile's, and its electricity is named", figures.length === 0, figures.join(" | "));
+
+    // 6. No COP out of heat that is not made.
+    const cops = [["-3.2", "on"], ["0", "on"], ["7.4", "on"]].map(([q, sw]) => tileOf(view(slotted, { heat_pump_switch_entity: sw, heat_pump_power_entity: "2.1",
+      heat_pump_thermal_power_entity: q, heat_pump_defrost_entity: "on" }), "process.tile_cop"));
+    check("process view COP: none is calculated from heat at or below zero", cops.join() === "— no heat right now,— no heat right now,3.5 calculated", cops.join());
+
+    // 11, 12, 13: what colour an unread pipe has, what the gauge shows, where the scale stops.
+    const unreadPipes = pvCells.filter((c) => c.setup_topology.plant.parts.some((p) => p.kind === "dhw_tank")).flatMap((c) => [...pvView(c.setup_topology, {}, {})
+      .matchAll(/data-seg="(\w+)"[\s\S]*?class="(pv-pipe[^"]*)"/g)].map(([, id, cls]) => ({ cls, cold: pvNet(c.setup_topology.plant).segments.find((s) => s.id === id).from === "cold" })));
+    const cssRule = (sel) => (new RegExp(`\\n\\s*${sel.replace(/\./g, "\\.")} \\{([^}]*)\\}`).exec(cardSrc) || [])[1] || "";
+    check("process view pipes: only the cold mains is blue without a sensor",
+      unreadPipes.some((p) => p.cold) && unreadPipes.every((p) => /pv-mains/.test(p.cls) === p.cold)
+      && /--hpo-accent/.test(cssRule(".pv-mains")) && !/stroke:/.test(cssRule(".pv-side-potable") + cssRule(".pv-side-recirc")));
+    const gauge = view(owner.setup_topology, { wood_tank_top_entity: "76", wood_tank_bottom_entity: "41" });
+    check("process view vessels: the gauge shows the mean of the tank's two sensors", /pv-sight-level"[^>]*data-ramp="58.5"/.test(partOf(gauge, "wood_tank")));
+    check("process view vessels: the legend says between which volumes the scale holds", langs.every((lang) => {
+      pvSetLang(lang);
+      const note = (/<p class="pv-legend">([^<]*)/.exec(pvView(owner.setup_topology, {}, {})) || [])[1] || "";
+      return /\b200\b.*\b1000 L/.test(note);
+    }));
+    pvSetLang("en");
+    // 10. A standing pipe keeps its opacity and gains an outline in the equipment colour.
+    const still = view(owner.setup_topology, PV_RUN.stopped);
+    check("process view pipes: a standing pipe has a thin outline in the equipment colour, a running one its casing",
+      [...still.matchAll(/<g class="pv-seg"[\s\S]*?<\/g>/g)].every(([g]) => /pv-pipe[^"]* still"/.test(g) === /pv-casing still"/.test(g) && /pv-core"/.test(g) === /pv-casing still"/.test(g))
+      && /pv-casing still"/.test(still) && /--hpo-ink-2/.test(cssRule(".pv-casing.still")) && /opacity: 0\.45/.test(cssRule(".pv-pipe.still")));
+    // 8. The scroll hint stands above the drawing.
+    check("process view scroll hint: it stands before the drawing", none.indexOf("pv-scroll-hint") > 0 && none.indexOf("pv-scroll-hint") < none.indexOf('class="pv-canvas"'));
   }
   // The switch: Setup is the default and unchanged; Process draws the view.
   {

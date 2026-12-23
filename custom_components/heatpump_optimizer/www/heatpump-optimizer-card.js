@@ -57,6 +57,8 @@ const STRINGS = {
     "process.running": "running",
     "process.idle": "idle",
     "process.burning": "burning",
+    "process.cooling": "cooling",
+    "process.cooling_mode": "cooling mode",
     "process.to_taps": "to taps",
     "process.cold_in": "cold in",
     "process.zone_one": "House",
@@ -84,6 +86,7 @@ const STRINGS = {
     "process.coil": "coil",
     "process.tile_outdoor": "Outdoor",
     "process.tile_heat_output": "Heat output",
+    "process.tile_cooling_output": "Cooling output",
     "process.tile_cop": "COP now",
     "process.tile_stored": "Stored",
     "process.tile_hot_water": "Hot water",
@@ -91,8 +94,13 @@ const STRINGS = {
     "process.label_measured": "measured",
     "process.label_calculated": "calculated",
     "process.label_assumed": "assumed",
+    "process.label_set": "set",
+    "process.no_reading": "no reading",
+    "process.no_heat": "no heat right now",
+    "process.electric_n": "electric {n} kW",
     "process.set_n": "set {n}",
     "process.legend": "color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow",
+    "process.vessel_scale": "tanks drawn to scale from {lo} to {hi} L",
     "process.typical": "typical plumbing (not configured)",
     "process.scroll_hint": "Scroll sideways to inspect the full diagram.",
     "process.ramp_legend": "Temperature",
@@ -1181,6 +1189,8 @@ const STRINGS = {
     "process.running": "i drift",
     "process.idle": "vilar",
     "process.burning": "eldar",
+    "process.cooling": "kyler",
+    "process.cooling_mode": "kylläge",
     "process.to_taps": "till tappställen",
     "process.cold_in": "kallvatten in",
     "process.zone_one": "Huset",
@@ -1208,6 +1218,7 @@ const STRINGS = {
     "process.coil": "slinga",
     "process.tile_outdoor": "Ute",
     "process.tile_heat_output": "Värmeeffekt",
+    "process.tile_cooling_output": "Kyleffekt",
     "process.tile_cop": "COP nu",
     "process.tile_stored": "Lagrat",
     "process.tile_hot_water": "Varmvatten",
@@ -1215,8 +1226,13 @@ const STRINGS = {
     "process.label_measured": "uppmätt",
     "process.label_calculated": "beräknad",
     "process.label_assumed": "antagen",
+    "process.label_set": "satt",
+    "process.no_reading": "ingen avläsning",
+    "process.no_heat": "ingen värme just nu",
+    "process.electric_n": "el {n} kW",
     "process.set_n": "bör {n}",
     "process.legend": "färg: temperatur · punkt: T-koppling · bro: korsning · pilar och streck följer flödet",
+    "process.vessel_scale": "tankar ritade i skala från {lo} till {hi} L",
     "process.typical": "typisk rördragning (ej konfigurerad)",
     "process.scroll_hint": "Skrolla i sidled för att se hela schemat.",
     "process.ramp_legend": "Temperatur",
@@ -2250,6 +2266,8 @@ const STRINGS = {
     "process.running": "läuft",
     "process.idle": "ruht",
     "process.burning": "brennt",
+    "process.cooling": "kühlt",
+    "process.cooling_mode": "Kühlbetrieb",
     "process.to_taps": "zu den Zapfstellen",
     "process.cold_in": "Kaltwasser",
     "process.zone_one": "Haus",
@@ -2277,6 +2295,7 @@ const STRINGS = {
     "process.coil": "Wendel",
     "process.tile_outdoor": "Außen",
     "process.tile_heat_output": "Heizleistung",
+    "process.tile_cooling_output": "Kühlleistung",
     "process.tile_cop": "COP jetzt",
     "process.tile_stored": "Gespeichert",
     "process.tile_hot_water": "Warmwasser",
@@ -2284,8 +2303,13 @@ const STRINGS = {
     "process.label_measured": "gemessen",
     "process.label_calculated": "berechnet",
     "process.label_assumed": "angenommen",
+    "process.label_set": "eingestellt",
+    "process.no_reading": "kein Messwert",
+    "process.no_heat": "gerade keine Wärme",
+    "process.electric_n": "Strom {n} kW",
     "process.set_n": "Soll {n}",
     "process.legend": "Farbe: Temperatur · Punkt: T-Stück · Brücke: Kreuzung · Pfeile und Striche folgen dem Fluss",
+    "process.vessel_scale": "Speicher maßstäblich von {lo} bis {hi} L",
     "process.typical": "typische Verrohrung (nicht konfiguriert)",
     "process.scroll_hint": "Seitlich scrollen, um das gesamte Schema zu sehen.",
     "process.ramp_legend": "Temperatur",
@@ -3133,6 +3157,8 @@ const STRINGS = {
     "process.running": "käynnissä",
     "process.idle": "lepää",
     "process.burning": "palaa",
+    "process.cooling": "jäähdyttää",
+    "process.cooling_mode": "jäähdytystila",
     "process.to_taps": "vesipisteille",
     "process.cold_in": "kylmä vesi sisään",
     "process.zone_one": "Talo",
@@ -3160,6 +3186,7 @@ const STRINGS = {
     "process.coil": "kierukka",
     "process.tile_outdoor": "Ulkona",
     "process.tile_heat_output": "Lämpöteho",
+    "process.tile_cooling_output": "Jäähdytysteho",
     "process.tile_cop": "COP nyt",
     "process.tile_stored": "Varastoitu",
     "process.tile_hot_water": "Käyttövesi",
@@ -3167,8 +3194,13 @@ const STRINGS = {
     "process.label_measured": "mitattu",
     "process.label_calculated": "laskettu",
     "process.label_assumed": "oletettu",
+    "process.label_set": "asetettu",
+    "process.no_reading": "ei lukemaa",
+    "process.no_heat": "ei lämpöä juuri nyt",
+    "process.electric_n": "sähkö {n} kW",
     "process.set_n": "asetus {n}",
     "process.legend": "väri: lämpötila · piste: haara · silta: risteys · nuolet ja viivat seuraavat virtausta",
+    "process.vessel_scale": "säiliöt piirretty mittakaavaan välillä {lo}–{hi} L",
     "process.typical": "tyypillinen putkitus (ei määritetty)",
     "process.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko kaavion.",
     "process.ramp_legend": "Lämpötila",
@@ -4007,6 +4039,8 @@ const STRINGS = {
     "process.running": "i drift",
     "process.idle": "hviler",
     "process.burning": "fyrer",
+    "process.cooling": "kjøler",
+    "process.cooling_mode": "kjølemodus",
     "process.to_taps": "til tappesteder",
     "process.cold_in": "kaldtvann inn",
     "process.zone_one": "Huset",
@@ -4034,6 +4068,7 @@ const STRINGS = {
     "process.coil": "spiral",
     "process.tile_outdoor": "Ute",
     "process.tile_heat_output": "Varmeeffekt",
+    "process.tile_cooling_output": "Kjøleeffekt",
     "process.tile_cop": "COP nå",
     "process.tile_stored": "Lagret",
     "process.tile_hot_water": "Varmtvann",
@@ -4041,8 +4076,13 @@ const STRINGS = {
     "process.label_measured": "målt",
     "process.label_calculated": "beregnet",
     "process.label_assumed": "antatt",
+    "process.label_set": "satt",
+    "process.no_reading": "ingen måling",
+    "process.no_heat": "ingen varme akkurat nå",
+    "process.electric_n": "strøm {n} kW",
     "process.set_n": "settpunkt {n}",
     "process.legend": "farge: temperatur · prikk: T-ledd · bro: kryss · piler og streker følger strømmen",
+    "process.vessel_scale": "tanker tegnet i skala fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigurert)",
     "process.scroll_hint": "Bla sidelengs for å se hele skjemaet.",
     "process.ramp_legend": "Temperatur",
@@ -4881,6 +4921,8 @@ const STRINGS = {
     "process.running": "kører",
     "process.idle": "hviler",
     "process.burning": "fyrer",
+    "process.cooling": "køler",
+    "process.cooling_mode": "køletilstand",
     "process.to_taps": "til tapsteder",
     "process.cold_in": "koldt vand ind",
     "process.zone_one": "Huset",
@@ -4908,6 +4950,7 @@ const STRINGS = {
     "process.coil": "spiral",
     "process.tile_outdoor": "Ude",
     "process.tile_heat_output": "Varmeeffekt",
+    "process.tile_cooling_output": "Køleeffekt",
     "process.tile_cop": "COP nu",
     "process.tile_stored": "Lagret",
     "process.tile_hot_water": "Varmt vand",
@@ -4915,8 +4958,13 @@ const STRINGS = {
     "process.label_measured": "målt",
     "process.label_calculated": "beregnet",
     "process.label_assumed": "antaget",
+    "process.label_set": "indstillet",
+    "process.no_reading": "ingen måling",
+    "process.no_heat": "ingen varme lige nu",
+    "process.electric_n": "strøm {n} kW",
     "process.set_n": "setpunkt {n}",
     "process.legend": "farve: temperatur · prik: T-stykke · bro: krydsning · pile og streger følger flowet",
+    "process.vessel_scale": "tanke tegnet i målestok fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigureret)",
     "process.scroll_hint": "Rul sidelæns for at se hele diagrammet.",
     "process.ramp_legend": "Temperatur",
@@ -9231,7 +9279,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         padding: var(--hpo-space-2, 8px);
       }
       .pv-svg { display: block; width: auto; height: auto; font-variant-numeric: tabular-nums; }
-      .pv-scroll-hint { display: none; margin: var(--hpo-space-1, 4px) 0 0; color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
+      /* A caption too long for its tile takes the next line whole, not a break inside a word. */
+      .pv-kpi .tile-n, .pv-kpi .tile-u { margin: 0 var(--hpo-space-1, 4px) 0 0; }
+      .pv-kpi .tile-u { display: inline-block; max-width: 100%; }
+      .pv-scroll-hint { margin: var(--hpo-space-2, 8px) 0 0; color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
       @media (min-width: 900px) {
         .pv-canvas { overflow-x: visible; }
         .pv-svg { width: 100%; max-height: min(640px, 68vh); }
@@ -9240,16 +9291,18 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         .pv-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .pv-svg { min-width: 840px; max-width: none; }
         .pv-svg.pv-compact { min-width: 570px; }
-        .pv-scroll-hint { display: block; }
       }
       .pv-bg { fill: var(--hpo-plot); }
       .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-casing { fill: none; stroke: var(--hpo-divider); stroke-linejoin: round; stroke-linecap: round; }
+      .pv-casing.still { stroke: var(--hpo-ink-2); }
+      .pv-core { fill: none; stroke: var(--hpo-plot); stroke-linejoin: round; stroke-linecap: round; }
       .pv-bridge { fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.halo}; stroke-linecap: butt; }
       .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; stroke-linejoin: round; stroke-linecap: round; }
       .pv-side-supply { stroke-width: ${PROCESS_STROKES.supply}; }
-      .pv-side-potable { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.potable}; }
-      .pv-side-recirc { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.recirc}; }
+      .pv-side-potable { stroke-width: ${PROCESS_STROKES.potable}; }
+      .pv-side-recirc { stroke-width: ${PROCESS_STROKES.recirc}; }
+      .pv-mains { stroke: var(--hpo-accent); }
       .pv-pipe.still { opacity: 0.45; }
       .pv-dots {
         fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.dots};
@@ -9293,6 +9346,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-emit { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-title { fill: var(--hpo-ink); font-size: var(--hpo-text-sm, 13px); font-weight: 600; }
       .pv-hero { fill: var(--hpo-ink); font-size: var(--hpo-text-md, 15px); font-weight: 600; }
+      .pv-hero.pv-tight { font-size: var(--hpo-text-xs, 12px); }
       .pv-cap { fill: var(--hpo-ink-2); font-size: var(--hpo-text-xs, 12px); font-weight: 400; }
       .pv-tone-ok { fill: var(--hpo-ok); }
       .pv-tone-warn { fill: var(--hpo-warn); }
@@ -18214,7 +18268,7 @@ class WhatIfPanel {
 // Stroke, dash, radius, and bridge constants for the schematic pipework.
 const PROCESS_STROKES = {
   supply: 4, return: 3, potable: 3, recirc: 2.5,
-  casing: 1.5, dots: 1.5, halo: 8, chevron: 4, chevronRun: 136, elbow: 8,
+  casing: 1.5, outline: 2, dots: 1.5, halo: 8, chevron: 4, chevronRun: 136, elbow: 8,
 };
 
 // The 8 px template grid: collapsible columns [col, bodySlots, minGutterSlots]
@@ -18243,7 +18297,7 @@ const PROCESS_GRID = {
   ],
   packBands: ["U", "L", "R", "SL", "H", "W"],
   columns: [
-    [1, 15, 3],
+    [1, 15, 3.5],
     [2, 11, 3],
     [3, 9, 5],
     [4, 15, 4],
@@ -18255,7 +18309,7 @@ const PROCESS_GRID = {
   subDiverterW: 6,
   rowPad: 2,
   tapsStub: 20,
-  tapsLabelW: 52,
+  heroW: 8.2,
   minFlowVis: 0.01,
   flowSpeedScale: 160,
   flowSpeedMin: 7,
@@ -18266,15 +18320,15 @@ const PROCESS_GRID = {
 
 // One scale for every vessel: a cylinder of fixed proportions whose contents
 // (width squared times height) are its configured litres. 750 L draws
-// 14 x 15.4 slots; `min` and `max` bound the width, so 200 L to 1000 L is true
-// to scale and a smaller or larger tank stops at the readable bound.
-const PROCESS_VESSEL = { litres: 750, w: 14, aspect: 1.1, min: 9, max: 15.4 };
+// 14 x 15.4 slots; `lo` to `hi` litres is true to scale and a smaller or
+// larger tank stops at that readable bound, which the legend names.
+const PROCESS_VESSEL = { litres: 750, w: 14, aspect: 1.1, lo: 200, hi: 1000 };
 
 /** A vessel's `{ w, h }` in slots from its configured volume, whole pixels; an unknown volume draws as `litres`. */
 function processVesselSize(litres) {
   const V = PROCESS_VESSEL;
   const px = (slots) => Math.round(slots * PROCESS_GRID.slot) / PROCESS_GRID.slot;
-  const w = Math.min(V.max, Math.max(V.min, V.w * Math.cbrt((Number.isFinite(litres) ? litres : V.litres) / V.litres)));
+  const w = V.w * Math.cbrt(Math.min(V.hi, Math.max(V.lo, Number.isFinite(litres) ? litres : V.litres)) / V.litres);
   return { w: px(w), h: px(w * V.aspect) };
 }
 
@@ -18310,7 +18364,7 @@ const PROCESS_PLACE = {
     col: 3, band: "B", dx: 0.5, dy: 3, w: 7, h: 6, title: "above", ports: {},
   },
   buffer: {
-    col: 4, band: "A", vessel: true, center: true, mid: 11, clear: 2.75, front: "left", title: "above",
+    col: 4, band: "A", vessel: true, center: true, mid: 11, clear: 3.75, front: "left", title: "above",
     store: "primary",
     ports: {
       top: ["left", 0.14], mid: ["left", 0.5], bottom: ["bottom", 0.5],
@@ -18349,7 +18403,7 @@ const PROCESS_PLACE = {
     ports: { in: ["left", 0.3], out: ["right", 0.7] },
   },
   room_heat_source: {
-    col: 6, band: "A", dx: 15.5, dy: 1, w: 5, h: 3.5, title: "above", titleEnd: true, ports: {},
+    col: 6, band: "A", dx: 15.5, dy: 1, w: 5, h: 3.5, title: "above", titleAnchor: "end", ports: {},
   },
   pv: {
     col: 6, band: "S", dx: 12, dy: 0, w: 8, h: 3.5, title: "none", ports: {},
@@ -18373,7 +18427,7 @@ const PROCESS_PUMPS = {
     ports: { in: ["left", 0.5], out: ["right", 0.5] },
   },
   dhw_circulation: {
-    col: 6, band: "B", dx: 18, dy: 9.5, w: 4, h: 4, title: "below",
+    col: 6, band: "B", dx: 18, dy: 9.5, w: 4, h: 4, title: "below", titleAnchor: "start",
     ports: { in: ["top", 0.5], out: ["left", 0.5] },
   },
 };
@@ -18987,6 +19041,7 @@ function processReader(topo, states) {
   const unit = (key) => ((state(key) || {}).attributes || {}).unit_of_measurement || "";
   return {
     present: (key) => !!entityOf(key),
+    silent: (key) => !!entityOf(key) && processNumber(state(key)) === null,
     num: (key) => processNumber(state(key)),
     temp: (key) => {
       const v = processNumber(state(key));
@@ -19001,11 +19056,33 @@ function processReader(topo, states) {
   };
 }
 
-/** Heat pump supply-minus-return lift when both probes read >= 2 K apart. */
-function processLift(read) {
+/** Heat pump supply-minus-return lift, return-minus-supply while cooling, when both probes read >= 2 K apart. */
+function processLift(read, cooling = false) {
   const sup = read.temp("heat_pump_supply_temp_entity");
   const ret = read.temp("heat_pump_return_temp_entity");
-  return sup === null || ret === null || sup - ret < 2 ? null : sup - ret;
+  if (sup === null || ret === null) return null;
+  const lift = cooling ? ret - sup : sup - ret;
+  return lift < 2 ? null : lift;
+}
+
+/** Whether the heat pump's operating mode reads as cooling; false when unread or a word the mode table does not hold. */
+function processCoolingMode(plant, read) {
+  const words = (processPart(plant, "heat_pump") || {}).cooling_modes || [];
+  return words.includes(read.str("heat_pump_mode_entity").toLowerCase().replace(/[^a-z0-9]+/g, ""));
+}
+
+/** The heat pump's output, for the tile and the cabinet alike: `{ kw, label }`, kw null when nothing gives it. */
+function processOutput(plant, flows, read) {
+  const { cooling } = flows.run;
+  const q = processKw(read, "heat_pump_thermal_power_entity");
+  if (q !== null) return { kw: cooling ? Math.abs(q) : q, label: "measured" };
+  const hp = processPart(plant, "heat_pump");
+  const seg = hp && flows.segments.find((s) => s.from === `${hp.id}.out`);
+  const est = plant.estimate || {};
+  // The emitters' design drop stands in for unread probes when heating only.
+  const lift = processLift(read, cooling) ?? (cooling ? null : est.emitter_design_delta_t_k);
+  if (!seg || !(flows.flows[seg.id] > 0) || lift === null) return { kw: null, label: "" };
+  return { kw: flows.flows[seg.id] * est.water_cp_kj_per_kg_k * lift, label: flows.labels[seg.id] === "assumed" ? "assumed" : "calculated" };
 }
 
 /** `v` when positive, else null. */
@@ -19046,11 +19123,12 @@ function processFlows(plant, net, read, opts = {}) {
     if (vvc === true) known(recircSeg, PROCESS_GRID.vvcNominalKgS, "assumed");
     else known(recircSeg, 0, "calculated");
   }
-  const q = processKw(read, "heat_pump_thermal_power_entity");
+  const meterQ = processKw(read, "heat_pump_thermal_power_entity");
+  const q = run.cooling && meterQ !== null ? Math.abs(meterQ) : meterQ;
   let hpM = null;
   let hpLabel = "assumed";
   if (processPositive(q) !== null) {
-    hpM = clampM(q / (cp * (processLift(read) ?? designDt)));
+    hpM = clampM(q / (cp * (processLift(read, run.cooling) ?? designDt)));
     hpLabel = "calculated";
   } else {
     const p = processKw(read, "heat_pump_power_entity");
@@ -19113,10 +19191,11 @@ function processRunState(plant, read, opts) {
   const power = processKw(read, "heat_pump_power_entity");
   const heat = processKw(read, "heat_pump_thermal_power_entity");
   const whole = processWholeMeter(plant);
+  const coolingMode = processCoolingMode(plant, read);
   let hp = null;
   if (duty !== null) hp = duty;
   else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
-  else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0;
+  else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0);
   if (sw === false) hp = false;
   const pump = read.on("space_circulation_pump_entity");
   const hm = read.num("house_flow_meter_entity");
@@ -19133,7 +19212,7 @@ function processRunState(plant, read, opts) {
   const supply = read.temp("heat_pump_supply_temp_entity");
   const dhw = hp === true && !!opts.dhwActive && plant.parts.some((p) => p.kind === "diverter")
     && (supply === null || dhwTemp === null || supply > dhwTemp);
-  return { hp, house, dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
+  return { hp, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
 }
 
 /** Valve inlet flows from outlet flow and temperature probes (wood first on 4-way). */
@@ -19292,16 +19371,13 @@ function processGeometry(plant, net) {
       ? ((hasSub.series ? G.subHybridW * u : 0) + (hasSub.split ? G.subDiverterW * u : 0))
       : 0;
     const bw = bodySlots * u + extraSub;
-    const gw = col === G.columns[G.columns.length - 1][0] && hasVvc
-      ? Math.max(extraG, G.tapsStub + G.tapsLabelW)
-      : extraG;
+    const gw = extraG;
     const g = { x: x + bw, w: gw, slots: [] };
     cols[col] = { x, bodyW: bw, gutterW: gw, w: bw + gw, left: prev, right: g };
     gutters.push(g);
     prev = g;
     x += bw + gw;
   }
-  const width = x + G.pad;
 
   // Initial band heights; packBands compute exact track counts below.
   const bands = {};
@@ -19384,7 +19460,7 @@ function processGeometry(plant, net) {
   const endX = (ref, seg) => {
     if (Object.hasOwn(jx, ref)) return jx[ref];
     if (ref === "cold") return leadX;
-    if (ref === "taps") return (portX(seg.from) ?? (width - G.pad)) + G.tapsStub;
+    if (ref === "taps") return (portX(seg.from) ?? x) + G.tapsStub;
     const r = riserOf(seg);
     const p = portCoord(ref);
     return r != null && isSideFace(p) ? r : (p ? clearX(p) : null);
@@ -19479,7 +19555,7 @@ function processGeometry(plant, net) {
     if (ref === "taps") {
       const p = portAt(seg.from) || jpos[seg.from];
       const ty = p ? p.y : trackY(PROCESS_LANE.potable, 0);
-      const tx = (p ? p.x : width - G.pad) + G.tapsStub;
+      const tx = (p ? p.x : x) + G.tapsStub;
       ends.taps = { x: tx, y: ty };
       return { x: tx, y: ty, terminal: true };
     }
@@ -19535,9 +19611,12 @@ function processGeometry(plant, net) {
     paths[s.id] = processSimplify(pts);
   }
   const crossings = processCrossings(net, paths, jpos);
+  const labels = processLabelBoxes(plant, boxes);
+  // The drawing is as wide as its columns and every localized label in it.
+  const tapsEnd = ends.taps ? ends.taps.x + G.slot + L("process.to_taps").length * G.capW : 0;
+  const width = Math.ceil(Math.max(x, tapsEnd, ...labels.map((l) => l.x + l.w))) + G.pad;
   return {
-    width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends,
-    labels: processLabelBoxes(plant, boxes),
+    width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends, labels,
   };
 }
 
@@ -19653,12 +19732,13 @@ function processLabelBoxes(plant, boxes) {
     const above = row.title === "above";
     const below = row.title === "below";
     const w = chars * G.charW;
-    const tx = row.titleEnd ? b.x + b.w - w : b.x + b.w * 0.5 - w * 0.5;
+    const anchor = row.titleAnchor || "middle";
+    const tx = { start: b.x, middle: b.x + b.w * 0.5 - w * 0.5, end: b.x + b.w - w }[anchor];
     const aboveGap = (row.abovePad || G.labelGap) + (row.aboveCaption && processCaption(part) ? G.capH : 0);
     const ty = above ? b.y - G.title - aboveGap
       : below ? b.y + b.h + (row.belowPad || G.labelGap)
         : b.y + G.inset;
-    out.push({ part: part.id, role: "title", x: tx, y: ty, w, h: G.title });
+    out.push({ part: part.id, role: "title", anchor, x: tx, y: ty, w, h: G.title });
     const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
     if (words.length) {
       const sw = Math.max(...words) * G.capW;
@@ -19670,7 +19750,8 @@ function processLabelBoxes(plant, boxes) {
 }
 
 const PROCESS_STATUS_WORDS = {
-  heat_pump: ["process.unknown", "process.charging_hot_water", "process.running", "process.idle"],
+  heat_pump: ["process.unknown", "process.charging_hot_water", "process.running", "process.idle", "process.cooling", "process.cooling_mode"],
+  cooling: ["process.running", "process.idle", "process.unknown"],
   wood_boiler: ["process.burning", "process.idle"],
 };
 
@@ -19756,9 +19837,16 @@ function processSegTemp(net, read, seg, depth = 0) {
 /** Equipment status badge descriptor. */
 function processStatus(part, flows, read) {
   if (part.kind === "heat_pump") {
-    if (flows.run.hp === null) return { key: "process.unknown", tone: "idle" };
+    if (flows.run.hp === null) return { key: flows.run.coolingMode ? "process.cooling_mode" : "process.unknown", tone: "idle" };
     if (flows.run.dhw) return { key: "process.charging_hot_water", tone: "warn" };
+    if (flows.run.cooling) return { key: "process.cooling", tone: "ok" };
     return flows.run.hp ? { key: "process.running", tone: "ok" } : { key: "process.idle", tone: "idle" };
+  }
+  if (part.kind === "cooling") {
+    // No word unless the mode reads cooling: an unread mode is not called anything.
+    if (!flows.run.coolingMode) return null;
+    if (flows.run.cooling) return { key: "process.running", tone: "ok" };
+    return { key: flows.run.hp === null ? "process.unknown" : "process.idle", tone: "idle" };
   }
   if (part.kind === "wood_boiler") {
     const b = read.on("external_heat_entity");
@@ -19782,15 +19870,21 @@ function processAlerts(part, read) {
   return out;
 }
 
-/** Centered reading inside a vessel, a room or the heat pump. */
-function processHero(x, y, text) {
-  return `<text class="pv-hero" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
+/** Centered reading inside a vessel, a room or the heat pump; smaller when it is longer than `room`. */
+function processHero(x, y, text, room = Infinity) {
+  return `<text class="pv-hero${text.length * PROCESS_GRID.heroW > room ? " pv-tight" : ""}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
 }
 
 /** Formatted temperature text, or `"—"`. */
 function processTempText(v) {
   return v === null ? "—" : `${fmtTemp(Math.round(v * 10) / 10)} °C`;
 }
+
+/** `v` with one decimal, or none from 100 up, so an implausible reading stays inside its symbol. */
+function processShort(v) { return Math.abs(v) < 100 ? v.toFixed(1) : String(Math.round(v)); }
+
+/** Mean of a tank's top and bottom sensors, the top alone without a bottom one, or null. */
+function processTankMean(top, bottom) { return top === null ? null : (top + (bottom ?? top)) * 0.5; }
 
 /** Rounded-dome cylinder SVG path shared by `<clipPath>` and vessel outline. */
 function processDomePath(b) {
@@ -19814,7 +19908,7 @@ const PROCESS_SYMBOLS = {
   zone: (b, p, st) => processZoneSvg(b, p, st),
   pv: (b) => `<path class="pv-eq" d="M${b.x} ${b.y + b.h} L${b.x + b.w * 0.25} ${b.y} H${b.x + b.w} L${b.x + b.w * 0.75} ${b.y + b.h} Z" />`
     + `<path class="pv-line" d="M${b.x + b.w * 0.125} ${b.y + b.h * 0.5} H${b.x + b.w * 0.875} M${b.x + b.w * 0.5} ${b.y} L${b.x + b.w * 0.375} ${b.y + b.h}" />`,
-  cooling: (b) => `<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
+  cooling: (b, p, st) => `<rect class="pv-eq"${st.cooling ? " data-on" : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
     + `<circle class="pv-line" cx="${b.x + b.w * 0.5}" cy="${b.y + b.h * 0.5}" r="${b.h * 0.28}" />`,
   room_heat_source: (b) => `<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
     + `<g class="pv-line" transform="translate(${b.x + b.w * 0.5} ${b.y + b.h * 0.55}) scale(1.8)">${SETUP_BADGE_GLYPH.heat_source}</g>`,
@@ -19837,7 +19931,7 @@ function processTankSvg(b, p, st) {
   const wall = b.h - r * 2;
   const layer = (cls, fill = "") => `<rect class="${cls}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"${fill} clip-path="url(#pv-clip-${p.id})" />`;
   const tint = st.top === null ? "" : layer("pv-vessel-tint", ` style="fill:url(#pv-grad-${p.id})"`);
-  const sight = processLevelBar({ x: b.x + b.w - G.sightW - G.inset, y: b.y + r, w: G.sightW, h: wall, val: st.top, lo: 10, hi: st.tMax, vertical: true, trackCls: "pv-sight-track", barCls: "pv-sight-level", st });
+  const sight = processLevelBar({ x: b.x + b.w - G.sightW - G.inset, y: b.y + r, w: G.sightW, h: wall, val: processTankMean(st.top, st.bottom), lo: 10, hi: st.tMax, vertical: true, trackCls: "pv-sight-track", barCls: "pv-sight-level", st });
   const probes = [[st.top, 0.2], [st.bottom, 0.8]].filter(([t]) => t !== null)
     .map(([, f]) => `<circle class="pv-probe" cx="${b.x}" cy="${b.y + r + wall * f}" r="${G.probeR}" />`).join("");
   const feet = `<path class="pv-line" d="M${b.x + b.w * 0.2} ${b.y + b.h} v${G.feetH} M${b.x + b.w * 0.8} ${b.y + b.h} v${G.feetH}" />`;
@@ -19918,7 +20012,7 @@ function processHeatPumpSvg(b, st) {
     `<path class="pv-pump${st.running ? " on" : ""}" transform="translate(${cx} ${cy}) rotate(${a})" d="M0 0 Q${r * 0.7} ${-r * 0.6} ${r - 2} 0 Q${r * 0.5} ${r * 0.1} 0 0 Z" />`).join("");
   return `<rect class="pv-eq"${st.running ? " data-on" : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" />`
     + `<circle class="pv-grille" cx="${cx}" cy="${cy}" r="${r + 3}" />${blades}`
-    + `<path class="pv-divide" d="M${b.x + b.w * 0.4} ${b.y + 12} V${b.y + b.h - 12}" />`;
+    + `<path class="pv-divide" d="M${b.x + b.w * 0.4} ${b.y + 20} V${b.y + b.h - 20}" />`;
 }
 
 /** House zone as a room: emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
@@ -19972,8 +20066,11 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const label = flows.labels[s.id];
     const t = processSegTemp(net, read, s);
     const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
-    const cls = `pv-pipe pv-side-${s.side}${Math.abs(m) < G.minFlowVis ? " still" : ""}`;
-    const casingW = (S[s.side] || S.return) + S.casing;
+    const still = Math.abs(m) < G.minFlowVis ? " still" : "";
+    const cls = `pv-pipe pv-side-${s.side}${s.from === "cold" ? " pv-mains" : ""}${still}`;
+    const pipeW = S[s.side] || S.return;
+    // A standing pipe is faint, so it gets a thin outline: equipment ink around an opaque core.
+    const core = still ? `<path class="pv-core" d="${d}" stroke-width="${pipeW}" />` : "";
     const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
     const bridge = bridgeD ? `<path class="pv-bridge" d="${bridgeD}" />` : "";
     const speed = Math.min(G.flowSpeedMax, Math.max(G.flowSpeedMin, G.flowSpeedScale * Math.abs(m)));
@@ -19981,7 +20078,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
       ? `<path class="pv-dots" d="${d}" style="animation-duration:${(G.dashCycle / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
     const chev = processChevron(pts, m);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
-      + `${bridge}<path class="pv-casing" d="${d}" stroke-width="${casingW}" />`
+      + `${bridge}<path class="pv-casing${still}" d="${d}" stroke-width="${pipeW + (still ? S.outline : S.casing)}" />${core}`
       + `<path class="${cls}" d="${d}"${paint} />${dots}${chev}</g>`;
   }).join("");
   const tees = Object.values(geom.junctions).map((j) =>
@@ -19999,7 +20096,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
       top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
-      hpRunning: flows.run.hp === true, dhwActive: !!flows.run.dhw,
+      cooling: flows.run.cooling, hpRunning: flows.run.hp === true, dhwActive: !!flows.run.dhw,
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
       burning: read.on("external_heat_entity") === true,
     };
@@ -20007,7 +20104,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const tb = geom.labels.find((l) => l.part === p.id && l.role === "title");
     const sb = geom.labels.find((l) => l.part === p.id && l.role === "status");
     const title = !tb ? `<title>${esc(processTitle(p, zoneIdx, plant))}</title>`
-      : `<text class="pv-title" x="${tb.x + tb.w * 0.5}" y="${tb.y + tb.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(processTitle(p, zoneIdx, plant))}</text>`
+      : `<text class="pv-title" x="${{ start: tb.x, middle: tb.x + tb.w * 0.5, end: tb.x + tb.w }[tb.anchor]}" y="${tb.y + tb.h * 0.5}" text-anchor="${tb.anchor}" dominant-baseline="central">${esc(processTitle(p, zoneIdx, plant))}</text>`
         + (status && sb ? `<text class="pv-cap pv-tone-${status.tone}" x="${sb.x + sb.w * 0.5}" y="${sb.y + sb.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(L(status.key))}</text>` : "");
     let reading = "";
     const caption = processCaption(p);
@@ -20018,13 +20115,13 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
       const readings = keys[1] ? [top, bottom] : [top];
       // Readings hang from the dome; the litres stand on the vessel's floor.
       const room = b.h - G.domeR * 2 - G.capH - (processTankHasCoil(p) ? G.capH : 0);
-      reading = readings.map((t, i) => processHero(mx - G.inset, b.y + G.domeR + (room * (i + 0.5)) / readings.length, processTempText(t))).join("");
+      reading = readings.map((t, i) => processHero(mx - G.inset, b.y + G.domeR + (room * (i + 0.5)) / readings.length, t !== null && Math.abs(t) >= 100 ? `${processShort(t)} °C` : processTempText(t), b.w - G.sightW - G.inset * 2)).join("");
       if (p.volume_l > 0) {
         reading += `<text class="pv-cap pv-litres" x="${mx - G.inset}" y="${b.y + b.h - G.domeR - G.capH * 0.5 + 2}" text-anchor="middle" dominant-baseline="central">${Math.round(p.volume_l)} L</text>`;
       }
     } else if (p.kind === "heat_pump") {
-      const kw = processKw(read, "heat_pump_thermal_power_entity") ?? processKw(read, "heat_pump_power_entity");
-      reading = processHero(b.x + b.w * 0.7, b.y + b.h * 0.5, kw === null ? "—" : `${kw.toFixed(1)} kW`);
+      const { kw } = processOutput(plant, flows, read);
+      reading = processHero(b.x + b.w * 0.7, b.y + b.h * 0.5, kw === null ? "—" : `${processShort(kw)} kW`, b.w * 0.6);
     }
     const extraBadges = processPartBadges(p, b, read, opts.topo);
     let cap = "";
@@ -20071,6 +20168,10 @@ function processPartBadges(p, b, read, topo) {
     if (cop !== null) bits.push(`COP ${cop.toFixed(1)}`);
     if (bits.length) {
       out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + 16}" text-anchor="middle">${esc(bits.join(" · "))}</text>`);
+    }
+    const electric = processKw(read, "heat_pump_power_entity");
+    if (electric !== null) {
+      out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + b.h - 8}" text-anchor="middle">${esc(L("process.electric_n", { n: processShort(electric) }))}</text>`);
     }
   }
   const alerts = processAlerts(p, read);
@@ -20135,42 +20236,41 @@ function processCaption(part) {
   return "";
 }
 
+/** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one. */
+function processCopTile(flows, read, out) {
+  const direct = processPositive(read.num("heat_pump_cop_entity"));
+  if (direct !== null) return { value: direct.toFixed(1), caption: L("process.label_measured") };
+  const power = processPositive(processKw(read, "heat_pump_power_entity"));
+  const heat = flows.run.cooling ? null : processPositive(out.kw);
+  const known = out.label !== "assumed";
+  if (power !== null && heat !== null && known) return { value: (heat / power).toFixed(1), caption: L("process.label_calculated") };
+  const why = ["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent) ? "process.no_reading"
+    : flows.run.cooling ? "process.cooling"
+      : flows.run.hp === false ? "process.idle" : "process.no_heat";
+  // Without a COP sensor or both power readings there is no COP to miss.
+  const expected = read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known));
+  return expected ? { value: "—", caption: L(why) } : null;
+}
+
 /** Top KPI strip: Outdoor, Heat output, COP now, Stored, Hot water, Indoor. */
 function processTilesHtml(plant, flows, read, opts = {}) {
   const has = (kind) => plant.parts.some((p) => p.kind === kind);
   const tiles = [];
+  // An assigned sensor that gives nothing is not a missing assignment.
+  const gap = (...keys) => ({ value: "—", unit: "", caption: L(keys.some(read.present) ? "process.no_reading" : "setup.not_configured") });
   const temp = (key, label, caption) => {
     const v = read.temp(key);
-    tiles.push({
-      label, value: v === null ? "—" : fmtTemp(Math.round(v * 10) / 10),
-      unit: v === null ? "" : "°C",
-      caption: v === null ? L("setup.not_configured") : caption,
-    });
+    tiles.push({ label, ...(v === null ? gap(key) : { value: fmtTemp(Math.round(v * 10) / 10), unit: "°C", caption }) });
   };
   temp("outdoor_temp_entity", L("process.tile_outdoor"), "");
-  const hp = processPart(plant, "heat_pump");
-  const hpOut = hp ? flows.segments.find((s) => s.from === `${hp.id}.out`) : null;
-  const q = processKw(read, "heat_pump_thermal_power_entity");
-  let qLabel = "measured";
-  let qv = q;
-  const est = plant.estimate || {};
-  if (qv === null && hpOut && flows.flows[hpOut.id] > 0) {
-    qv = flows.flows[hpOut.id] * est.water_cp_kj_per_kg_k * (processLift(read) ?? est.emitter_design_delta_t_k);
-    qLabel = flows.labels[hpOut.id] === "assumed" ? "assumed" : "calculated";
-  }
-  if (hp) {
+  if (has("heat_pump")) {
+    const out = processOutput(plant, flows, read);
     tiles.push({
-      label: L("process.tile_heat_output"), value: qv === null ? "—" : qv.toFixed(1),
-      unit: qv === null ? "" : "kW",
-      caption: qv === null ? L("setup.not_configured") : L(`process.label_${qLabel}`),
+      label: L(flows.run.cooling ? "process.tile_cooling_output" : "process.tile_heat_output"),
+      ...(out.kw === null ? gap("heat_pump_thermal_power_entity") : { value: out.kw.toFixed(1), unit: "kW", caption: L(`process.label_${out.label}`) }),
     });
-  }
-  const directCop = processPositive(read.num("heat_pump_cop_entity"));
-  const p = processKw(read, "heat_pump_power_entity");
-  if (hp && directCop !== null) {
-    tiles.push({ label: L("process.tile_cop"), value: directCop.toFixed(1), unit: "", caption: L("process.label_measured") });
-  } else if (hp && processPositive(p) !== null && qv !== null && qLabel !== "assumed") {
-    tiles.push({ label: L("process.tile_cop"), value: (qv / p).toFixed(1), unit: "", caption: L("process.label_calculated") });
+    const cop = processCopTile(flows, read, out);
+    if (cop) tiles.push({ label: L("process.tile_cop"), unit: "", ...cop });
   }
   const stored = processStored(plant, read);
   if (stored) tiles.push(stored);
@@ -20185,18 +20285,19 @@ function processTilesHtml(plant, flows, read, opts = {}) {
     + `${[t.unit, t.caption].filter(Boolean).map((u) => `<span class="tile-u">${esc(u)}</span>`).join("")}</span></div>`).join("")}</div>`;
 }
 
-/** Stored energy above `house_return_temp_entity`, or null. */
+/** Stored energy above `house_return_temp_entity`; null without that sensor or a store. */
 function processStored(plant, read) {
   const tr = read.temp("house_return_temp_entity");
   const est = plant.estimate || {};
   const stores = plant.parts.filter((p) => ["buffer", "wood_tank"].includes(p.kind) && p.volume_l > 0).map((p) => {
     const [top, bottom] = PROCESS_READINGS[p.kind].map((key) => (key ? read.temp(key) : null));
-    return { v: p.volume_l, t: top === null ? null : (top + (bottom ?? top)) * 0.5, name: L(`process.part.${p.kind}`) };
+    return { v: p.volume_l, t: processTankMean(top, bottom), key: PROCESS_READINGS[p.kind][0], name: L(`process.part.${p.kind}`) };
   });
   const probed = stores.filter((s) => s.t !== null);
-  if (!stores.length) return null;
+  if (!stores.length || !read.present("house_return_temp_entity")) return null;
   if (tr === null || !probed.length) {
-    return tr === null ? null : { label: L("process.tile_stored"), value: "—", unit: "", caption: L("setup.not_configured") };
+    const silent = tr === null || stores.some((s) => read.present(s.key));
+    return { label: L("process.tile_stored"), value: "—", unit: "", caption: L(silent ? "process.no_reading" : "setup.not_configured") };
   }
   const kwh = probed.reduce((sum, s) => sum + (s.v * est.water_kg_per_l * est.water_cp_kj_per_kg_k * Math.max(0, s.t - tr)) / 3600, 0);
   return { label: L("process.tile_stored"), value: kwh.toFixed(1), unit: "kWh", caption: probed.map((s) => s.name).join(" · ") };
@@ -20242,10 +20343,10 @@ function processViewHtml(topo, states, opts = {}) {
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
   const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
   return `${processTilesHtml(plant, flows, read, opts)}`
+    + `<p class="pv-scroll-hint" hidden>${esc(L("process.scroll_hint"))}</p>`
     + `<div class="pv-canvas" aria-label="${esc(L("process.aria"))}">${svg}</div>`
-    + `<p class="pv-scroll-hint">${esc(L("process.scroll_hint"))}</p>`
     + `${processRampBarHtml(tMax, !!opts.darkMode)}${processBalanceStripHtml(plant, net, flows)}`
-    + `<p class="pv-legend">${[L("process.legend"), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
+    + `<p class="pv-legend">${[L("process.legend"), plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi }), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
 }
 
 /** The Setup | Process switch on the setup tab (BETA badge preserved for PR 3). */
@@ -20253,6 +20354,13 @@ function processSwitchHtml(mode) {
   return `<div class="dlg-tabs pv-switch" role="tablist">${["setup", "process"].map((m) =>
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
     + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
+}
+
+/** Show the scroll hint above the drawing only while the drawing is wider than its canvas. */
+function fitProcessHint(root) {
+  const canvas = root.querySelector(".pv-canvas");
+  const hint = root.querySelector(".pv-scroll-hint");
+  if (canvas && hint) hint.hidden = !(canvas.scrollWidth > canvas.clientWidth + 1);
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
@@ -22287,6 +22395,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     if (this.layoutEditor && this.layoutEditor.edit && this.layoutEditor.edit.drag) {
       return;
     }
+    fitProcessHint(this.shadowRoot);
     let drifted = false;
     for (let i = 0; i < this._chartWidthUsed.length && !drifted; i++) {
       const assumed = this._chartWidthUsed[i];
