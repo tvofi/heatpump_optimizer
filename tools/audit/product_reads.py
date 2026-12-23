@@ -427,8 +427,6 @@ def read_operation(repo, ledger, jobs):
         rows = read_ledger(ledger, set(universe_items), False)
         for r in rows:
             parsed = operation_runner.parse_symbol_cell(r["item"])
-            if parsed is None:
-                raise Refuse(f"{ledger}: mixed symbol-keyed and legacy rows are refused: {r['item']!r}")
             r["kind"] = parsed["kind"]
             r["symbol"] = f"{parsed['module']}::{parsed['qualname']}"
             r["site"] = r["symbol"]
@@ -974,7 +972,7 @@ def self_test():
             sw_sym = "write heatpump_optimizer.pump_arbiter::apply domain=? | idle"
             sh_sym = "hold heatpump_optimizer.pump_arbiter::apply | idle"
             sym_led = root / "op_sym.tsv"
-            sym_led.write_text(f"{sw_sym}\t{S}payload\n{sh_sym}\t{S}held\n")
+            sym_led.write_text(f"# symbol rows\n\n{sw_sym}\t{S}payload\n{sh_sym}\t{S}held\n")
             sout = read_operation(root, sym_led, 2)
             arm("symbol: write row moves on clean fake tree",
                 next(l for l in sout if l.startswith(sw_sym + "\t")).split("\t")[2], "moved")

@@ -125,7 +125,7 @@ class CallSite:
     domain: str | None
     line: int
     call_index: int
-    return_response: bool = False
+    return_response: bool
 
 
 @dataclasses.dataclass(frozen=True)
@@ -360,20 +360,24 @@ def parse_legacy_cell(text: str) -> dict[str, Any] | None:
     }
 
 
-def _call_bool_kw(call: ast.Call, name: str, default: bool = False) -> bool:
-    for kw in call.keywords:
-        if kw.arg == name and isinstance(kw.value, ast.Constant):
-            return bool(kw.value.value)
-    return default
-
-
 Fn = tuple[str, str]  # (module, qualname)
 Target = tuple[str, str, str]  # ("module" | "function" | "class" | "instance", module, qualname)
 _FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def _stored_names(*nodes: ast.AST) -> set[str]:
-    return {n.id for root in nodes for n in ast.walk(root) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load)}
+    """Every name ``nodes`` bind: a store, a capture, an import, a def."""
+    out: set[str | None] = set()
+    for n in (n for root in nodes for n in ast.walk(root)):
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            out.add(n.id)
+        elif isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, *_FUNCS, ast.ClassDef)):
+            out.add(n.name)
+        elif isinstance(n, ast.MatchMapping):
+            out.add(n.rest)
+        elif isinstance(n, ast.alias):
+            out.add(n.asname or n.name)
+    return out - {None}
 
 
 class Package:
@@ -482,8 +486,6 @@ class Package:
             if b[0] == "from":
                 sub = f"{b[1]}.{b[2]}"
                 got.add(("module", sub, "") if sub in self.trees else self.lookup(b[1], b[2], depth + 1) if b[1] in self.trees else None)
-            elif b[0] == "module":
-                got.add(b if b[1] in self.trees else None)
             elif b[0] == "expr":
                 got.add(self.resolve(fn, b[1]))
             elif b[0] == "annotation":
@@ -795,7 +797,7 @@ class _FlowWalk:
             done = self.block([*s.body, *s.orelse], env)
             falls = [] if done else [env.copy()]
             for h in s.handlers:
-                sub = dict(entry)
+                sub = {**entry, h.name: None} if h.name else dict(entry)
                 if not self.block(h.body, sub):
                     falls.append(sub)
             env.update({k: falls[0].get(k) if len({e.get(k) for e in falls}) == 1 else None for k in {k for e in falls for k in e}})
@@ -805,6 +807,7 @@ class _FlowWalk:
         if isinstance(s, (ast.With, ast.AsyncWith)):
             for item in s.items:
                 self.expr(item.context_expr, env)
+                self._set(env, _stored_names(item))
             swallows = any("suppress" in ast.unparse(i.context_expr) for i in s.items)
             before = _stored_names(s) if swallows else set()
             done = self.block(s.body, env)
@@ -816,6 +819,7 @@ class _FlowWalk:
             self._branches([*(c.body for c in s.cases), []], env)
             return False
         if isinstance(s, (*_FUNCS, ast.ClassDef)):
+            self._set(env, {s.name})
             return False  # its body is its own function
         value = self.expr(getattr(s, "value", None), env) if isinstance(s, (ast.Assign, ast.AnnAssign, ast.Expr)) else None
         if isinstance(s, (ast.Assign, ast.AnnAssign)):
@@ -850,7 +854,7 @@ def discover_sites(repo: Path | str | Package) -> list[SymbolSite]:
                 dom = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else "?"
                 if dom in census.READ_ONLY_DOMAINS:
                     continue
-                ret_resp = bool(c and _call_bool_kw(c, "return_response", False))
+                ret_resp = any(k.arg == "return_response" and isinstance(k.value, ast.Constant) and k.value.value is True for k in (c.keywords if c else ()))
                 key = ("write", mod, qual)
                 _rel, lst = grouped.setdefault(key, (relpath, []))
                 lst.append(CallSite("write", dom, n.lineno, len(lst), ret_resp))
@@ -1454,7 +1458,7 @@ _UNRELATED = (
 
 
 _LIB = (
-    "from .deep import target as alias\n"
+    "from .deep import target as alias\nfrom .deep import loop\n"
     "class Base:\n"
     "    def inherited(self): pass\n"
     "class Thing(Base):\n"
@@ -1507,6 +1511,9 @@ _RESOLVES = {
     "def by_two(x):\n    y = lib.Thing()\n    y = lib.make\n    y.go()": None,
     "def by_loop(xs):\n    y = lib.Thing()\n    for y in xs: pass\n    y.go()": None,
     "def by_shadow(plain): plain()": None,
+    "def by_package(): pkg.lib.plain()": "lib.plain",
+    "def by_cycle(): deep.loop()": None,
+    "def by_attribute_of_function(): lib.plain.go()": None,
     "def by_itself():\n    x = x\n    x.go()": None,
     "def by_lazy(): _async_lazy(None, 'deep').target()": "deep.target",
     "def by_lazy_missing(): _async_lazy(None, 'gone').target()": None,
@@ -1523,6 +1530,108 @@ _SUPPLIES = {
     "arm('p', **rest)": (None, None, None),
     "pass_on(arm)": (None, None, None),
 }
+
+
+# What a stale plan does to each statement shape, ``g`` being the guard: ``cut()`` is skipped, ``ran()``
+# is not, ``dead()`` runs on no plan at all.
+_FLOW_HEAD = (
+    "from .coordinator import _plan_let_go as g\n"
+    "def none_if(s):\n    if g(s): return None\n    return q()\n"
+    "def bare_if(s):\n    if g(s): return\n    return q()\n"
+    "def falls(s):\n    if not g(s): return 1\n"
+    "def either(s): return g(s) or q()\n"
+    "def two(s):\n    if q(): return 1\n    return 0\n"
+    "def rec(s): return rec(s)\n"
+)
+_FLOWS = (
+    "if g(s):\n  ran()\n  return\ncut()",
+    "if g(s): raise E(ran(), g(s) or cut())\ncut()",
+    "if g(s): ran()\nelse: cut()\nran()",
+    "if not g(s): cut()\nelse: ran()",
+    "for i in xs:\n  if g(s): continue\n  cut()\nran()",
+    "for i in xs:\n  if g(s): break\n  cut()\nran()",
+    "for i in xs:\n  if g(s): return\n  cut()\nran()",
+    "for i in (g(s) or cut()): ran()",
+    "for i in xs: pass\nelse:\n  if g(s): return\n  cut()\nran()",
+    "while not g(s): cut()\nran()",
+    "while g(s): ran()\nran()",
+    "while q(): ran()",
+    "while True:\n  if g(s): break\n  cut()\nran()",
+    "x = g(s) and ran()",
+    "x = g(s) or cut()",
+    "x = not g(s) and cut()",
+    "x = not g(s) or ran()",
+    "x = q() or ran()",
+    "x = q() and ran()",
+    "if g(s) and 1: ran()\nelse: cut()",
+    "if g(s) and q(): ran()\nelse: ran()",
+    "if 0 or not g(s): cut()",
+    "if q() or g(s): ran()\nelse: cut()",
+    "if not q(): ran()\nelse: ran()",
+    "x = ran() if g(s) else cut()",
+    "x = cut() if not g(s) else ran()",
+    "x = ran() if q() else ran()",
+    "x = g(s) if q() else g(s)\nif not x: cut()",
+    "x = g(s) if q() else 0\nif x: ran()\nelse: ran()",
+    "x = g(s) if g(s) else 0\nif not x: cut()",
+    "x = 0 if not g(s) else g(s)\nif not x: cut()",
+    "if (x := g(s)): ran()\nelse: cut()\nif not x: cut()",
+    "x = g(s)\nf = lambda: x and ran()\nh = lambda: x or cut()\nk = lambda x: x or ran()",
+    "q(g(s) or cut(), k=g(s) or cut())",
+    "assert g(s) or cut()",
+    "return g(s) or cut()",
+    "if await g(s): return\ncut()",
+    "if none_if(s): cut()\nran()",
+    "if bare_if(s): cut()\nran()",
+    "if falls(s): cut()\nran()",
+    "if not either(s): cut()\nran()",
+    "if two(s): ran()\nelse: ran()",
+    "if rec(s): ran()\nelse: ran()",
+    "if E(s): ran()\nelse: ran()",
+    "return\ndead()",
+    "if 0: dead()",
+    "if q(): return\nelse: return\ndead()",
+    "if q(): x = g(s)\nelse: x = 0\nif x: ran()\nelse: ran()",
+    "if q(): x = 1\nelse: x = g(s)\nif not x: cut()",
+    "if q(): x = g(s)\nif not x: ran()",
+    "if q():\n  x = 0\n  return\nelse: x = g(s)\nif not x: cut()",
+    "x = g(s)\nfor i in xs: x = q()\nif not x: ran()",
+    "x = g(s)\nfor i in xs:\n  if not x: ran()\n  x = q()",
+    "x = g(s)\nfor x in xs: pass\nif not x: ran()",
+    "x = g(s)\nx = q()\nif not x: ran()",
+    "x = g(s)\nx &= q()\nif not x: ran()",
+    "x = g(s)\nx, y = q()\nif not x: ran()",
+    "x, y = g(s)\nif not x: ran()",
+    "x: bool = g(s)\nif not x: cut()",
+    "x = y = g(s)\nif not y: cut()",
+    "x = g(s)\nfrom q import x\nif not x: ran()",
+    "x = g(s)\ndef x(): pass\nif not x: ran()",
+    "x = g(s)\ndef inner():\n  nonlocal x\n  x = 0\ninner()\nif not x: ran()",
+    "try:\n  if g(s): return\n  cut()\nexcept E: return\ncut()",
+    "try:\n  if g(s): return\n  cut()\nexcept E: pass\nran()",
+    "try:\n  if g(s): raise E\n  cut()\nexcept E: ran()\nran()",
+    "try: q()\nexcept E: return\nelse:\n  if g(s): return\n  cut()\ncut()",
+    "try: x = g(s)\nexcept E: x = 1\nif not x: cut()",
+    "try: x = g(s)\nexcept E: x = 0\nif not x: ran()",
+    "x = g(s)\ntry: x = q()\nexcept E: pass\nif not x: ran()",
+    "x = 0\ntry:\n  x = g(s)\n  q()\nexcept E:\n  if x: ran()",
+    "x = g(s)\ntry: return\nexcept E as x: pass\nif not x: ran()",
+    "try: return\nfinally: ran()",
+    "try: q()\nfinally:\n  if g(s): return\n  cut()\ncut()",
+    "x = g(s)\ntry: q()\nfinally: x = q()\nif not x: ran()",
+    "x = g(s)\ntry: q()\nfinally:\n  if not x: cut()",
+    "with g(s) or cut(): ran()",
+    "with o():\n  if g(s): return\n  cut()\ncut()",
+    "with suppress(E):\n  if g(s): return\n  cut()\nran()",
+    "x = g(s)\nwith suppress(E): x = q()\nif not x: ran()",
+    "with o(): x = g(s)\nif not x: cut()",
+    "x = g(s)\nwith o() as x: pass\nif not x: ran()",
+    "match g(s) or cut():\n  case 1: ran()\n  case _: return\nran()",
+    "match q():\n  case 1:\n    if g(s): return\n    cut()\nran()",
+    "x = g(s)\nmatch q():\n  case x: pass\nif not x: ran()",
+    "x = g(s)\nmatch q():\n  case [*x]: pass\nif not x: ran()",
+    "x = g(s)\nmatch q():\n  case {**x}: pass\nif not x: ran()",
+)
 
 
 def _refuses(call: Any, *args: Any) -> bool:
@@ -1653,9 +1762,9 @@ def self_test() -> tuple[int, list[str]]:
         # What a name resolves to, and what a call supplies.
         root = base / "resolve"
         shutil.copytree(clean, root)
-        head = ("import json\nimport custom_components.heatpump_optimizer.lib as whole\nfrom os.path import dirname\n"
-                "from . import lib\nfrom .lib import plain\nfrom .lib import plain as renamed\nfrom .loader import _async_lazy\n")
-        for name, text in {"deep.py": "def target(): pass\n", "lib.py": _LIB, "loader.py": "def _async_lazy(hass, module): pass\n",
+        head = ("import json\nimport custom_components.heatpump_optimizer as pkg\nimport custom_components.heatpump_optimizer.lib as whole\nfrom os.path import dirname\n"
+                "from . import lib, deep\nfrom .lib import plain\nfrom .lib import plain as renamed\nfrom .loader import _async_lazy\n")
+        for name, text in {"deep.py": "from .lib import loop\ndef target(): pass\n", "lib.py": _LIB, "loader.py": "def _async_lazy(hass, module): pass\n",
                            "use.py": head + "\n".join(_RESOLVES) + "\n",
                            "lib_k.py": "K = 'k'\n",
                            "supply.py": "from . import lib_k\nfrom .lib_k import K\nK2 = K\ndef other(): return 'x'\ndef pass_on(f): pass\n"
@@ -1681,6 +1790,18 @@ def self_test() -> tuple[int, list[str]]:
         arm("supply: a value passed on by a caller", through, [(["deep"], ["outer", "top"])])
         arm("supply: a method's own argument, past self", [vals for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "M.arm"), exprs[:1])], [["p"]])
         arm("supply: a parameter rebound in the body is unknown", [vals[0] is _UNKNOWN for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "moved"), exprs[:1])], [True])
+
+        # What a stale plan skips, shape by shape.
+        lines = [_FLOW_HEAD]
+        for i, body in enumerate(_FLOWS):
+            lines.append(f"async def f{i}(s, xs):\n" + "".join(f"  {line}\n" for line in body.split("\n")))
+        (root / PKG / "flows.py").write_text("".join(lines))
+        pkg = Package(root)
+        for i, body in enumerate(_FLOWS):
+            fn = ("heatpump_optimizer.flows", f"f{i}")
+            for name, want in (("ran", (False, False)), ("cut", (True, False)), ("dead", (False, True))):
+                calls = [n for n in pkg.children[fn] if isinstance(n, ast.Call) and census.fname(n) == name]
+                arm(f"flow: {name}() in {body!r}", {(pkg.skipped(fn, n), pkg.dead(fn, n)) for n in calls}, {want} if calls else set())
 
         # A key passed as a parameter.
         pumps = {"pumps.py": _PUMPS, "driver.py": _PUMP_DRIVER}
@@ -1734,7 +1855,15 @@ def self_test() -> tuple[int, list[str]]:
         lost = {("missing_mode_off_release", "LatchSwitch.turn_on"), ("error_exit_no_retry", "LatchSwitch.turn_on"),
                 ("post_upgrade_unreleased", "LatchSwitch.turn_on")}
         arm("null: a self-owned hold released by its owner", gaps(files=latch), set())
+        handed = {**latch, "built.py": "from . import latch\ndef build(hass):\n    return latch.LatchSwitch(hass.services.async_call)\n"}
+        arm("a write handed to a class keeping its own holds reads that class's exits", {(r["release_owner"], *r["release_paths"].values()) for r in
+            plant(drop, files=handed)["records"] if r["module"].endswith(".built")}, {("self_owned:heatpump_optimizer.latch.LatchSwitch", "gap", "covered", "covered", "gap", "gap")})
         arm("planted: no caller of the release; the failed claim's rollback is none", gaps(drop, files=latch), lost)
+        arm("planted: a release only the class itself calls is none",
+            gaps(drop, ("latch.py", "    def release_blind(self):\n", "    def view(self):\n        self.release('e')\n    def release_blind(self):\n"), files=latch), lost)
+        arm("planted: a release called past a return is none", gaps(("latch_guard.py", "            switch.release('e')", "            return\n            switch.release('e')"), files=latch), lost)
+        arm("planted: a release only the unload reaches is no cycle release",
+            gaps(drop, ("latch_guard.py", "self.switch.release_blind()", "self.last()\n    def last(self):\n        self.switch.release('e')"), files=latch), lost)
         arm("planted: another class's release() is none", gaps(("latch_guard.py", "switch.release('e')", "Other().release('e')"), files=latch), lost)
         arm("planted: a release past a return is none",
             gaps(("latch.py", "    def release(self, eid):\n", "    def release(self, eid):\n        return\n"), files=latch), lost)
@@ -1763,6 +1892,8 @@ def self_test() -> tuple[int, list[str]]:
         legacy.write_text(
             "# Legacy seed comment\n"
             f"write {PKG}/actuator.py:999 write_demo domain=switch | idle\ttests/demo.py::c1\n"
+            "\n"
+            f"hold {PKG}/actuator.py:888 write_demo | baseline\ttests/demo.py::c2\n"
             f"hold {PKG}/actuator.py:888 write_demo | baseline\ttests/demo.py::c2\n"
         )
         migrated = migrate_legacy_tsv(legacy, shifted)
@@ -1773,9 +1904,29 @@ def self_test() -> tuple[int, list[str]]:
         arm("migrate: preserves legacy checks, lines, states, and comments",
             (source["checks"], source["legacy_lines"], source["legacy_states"], migrated["source_comments"]),
             (["tests/demo.py::c1", "tests/demo.py::c2"], [999, 888], ["idle", "baseline"], ["# Legacy seed comment"]))
+        arm("migrate: each row counts, each cited item is listed once", (migrated["migrated_legacy_rows"], len(source["legacy_items"])), (3, 2))
+        joined = build_seed_ledger(clean, legacy)
+        arm("seed: a migrated row's citations join its cell",
+            ([r["state"] for r in joined["records"] if "legacy_source" in r], joined["migrated_legacy_rows"], "# Legacy seed comment" in joined["source_comments"]),
+            (["idle"], 3, True))
+        arm("seed: no legacy ledger migrates no row", clean_seed["migrated_legacy_rows"], 0)
         bad_legacy = base / "bad.tsv"
-        bad_legacy.write_text(f"write {PKG}/actuator.py:1 no_such_fn domain=switch | idle\ttests/x.py::y\n")
-        arm("refuse: unknown symbol in legacy migration", _refuses(migrate_legacy_tsv, bad_legacy, clean), True)
+        row = f"write {PKG}/actuator.py:1 write_demo domain=switch | idle"
+        for name, text, says in (
+            ("an unknown symbol", f"write {PKG}/actuator.py:1 no_such_fn domain=switch | idle\ttests/x.py::y\n", ":1: symbol"),
+            ("a row with no check", f"# c\n{row}\n", ":2: expected"),
+            ("a check naming no script", f"{row}\ttests/x.py\n", ":1: expected"),
+            ("a symbol-keyed row", "write heatpump_optimizer.actuator::write_demo domain=switch | idle\ttests/x.py::y\n", ":1: not a legacy"),
+            ("an unknown state", f"{row[:-4]}running\ttests/x.py::y\n", ":1: unknown legacy state"),
+            ("no row at all", "# only a comment\n", ": no legacy ledger rows"),
+        ):
+            bad_legacy.write_text(text)
+            try:
+                migrate_legacy_tsv(bad_legacy, clean)
+                said = "accepted"
+            except Refuse as err:
+                said = str(err)
+            arm(f"refuse: migrating {name}", said.startswith(f"{bad_legacy}{says}"), True)
 
         # Ledger validation: one bad value per field.
         first = clean_seed["records"][0]
