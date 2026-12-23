@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import importlib
 import logging
-import sys
 from collections.abc import Mapping
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
@@ -35,10 +34,10 @@ from .const import (
 )
 from .entry_config import EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers
 
-# Bound here, not via ``_lazy``. Home Assistant 2026 evaluates
+# Bound here, not loaded lazily. Home Assistant 2026 evaluates
 # ``async_setup_entry``'s annotations with ``get_type_hints``, which looks
-# this name up on the package during setup. ``_lazy`` is ``import_module``
-# of a relative name (never a ``sys.modules`` key), so that lookup was a
+# this name up on the package during setup. A lazy ``import_module``
+# of a relative name (never a ``sys.modules`` key) made that lookup a
 # blocking call on the event loop and silenced the #588 probe by
 # de-duplicating at ``(integration, file, lineno)``.
 #
@@ -74,53 +73,20 @@ else:
 # frontend or the narrative select a forty-minute stress run the change
 # could not affect. Home Assistant reaches everything below through
 # ``async_setup``/``async_setup_entry``, which run long after import.
-_LAZY_ATTRS = {
-    "HeatPumpOptimizerCoordinator": "coordinator",
-    # The four service schemas the test suite pokes through the package root
-    # (the facade rule): they are defined in -- and re-exported from --
-    # services.py, along with everything else the domain's services are made of.
-    "SERVICE_SCHEMA_APPLY_MANUAL_PLAN": "services",
-    "SERVICE_SCHEMA_APPLY_SCHEDULE": "services",
-    "SERVICE_SCHEMA_CLEAR_MANUAL_PLAN": "services",
-    "SERVICE_SCHEMA_SIMULATE_PLAN": "services",
-}
-
-
-def _lazy(module: str) -> ModuleType:
-    """A sibling module, imported on first use. See ``_LAZY_ATTRS``."""
-    return importlib.import_module(f".{module}", __package__)
 
 
 async def _async_lazy(hass: HomeAssistant, module: str) -> ModuleType:
     """``import_module`` off the event loop (#525).
 
-    The job target is ``import_module`` itself. Passing ``_lazy`` made
+    The job target is ``import_module`` itself. Passing a wrapper made
     Home Assistant's import executor treat the callable as ordinary work
-    and run it on the loop -- the A14 report at ``_lazy``'s
+    and run it on the loop -- the A14 report at the wrapper's
     ``import_module`` line, which then de-duplicated the #588 probe on
     2025.2.0.
     """
     return await hass.async_add_import_executor_job(
         importlib.import_module, f".{module}", __package__
     )
-
-
-def __getattr__(name: str) -> Any:
-    """Resolve a re-export from the package root (PEP 562).
-
-    When the sibling is already in ``sys.modules`` (setup's ``_async_lazy``),
-    do not call ``import_module``. ``_lazy`` passes a relative name, which
-    is never a ``sys.modules`` key, so Home Assistant reports that call on
-    the loop even for a cached module and then de-duplicates the #588 probe.
-    """
-    module = _LAZY_ATTRS.get(name)
-    if module is None:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    loaded = sys.modules.get(f"{__package__}.{module}")
-    source = loaded if loaded is not None else _lazy(module)
-    value = getattr(source, name)
-    globals()[name] = value
-    return value
 
 
 _LOGGER = logging.getLogger(__name__)

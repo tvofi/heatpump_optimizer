@@ -1708,9 +1708,9 @@ _TR_DRIVERS = {
     ("dhw_learning", "StandbyCooling.at"): (lambda r: _tr_learner(r)[1], "more"),
     ("dhw_learning", "StandbyCooling.async_learn"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
-    # hold power Q -- a value _held_state discards -- so its state is inert to it.
-    ("sysid", "_held_state"): (
-        lambda r: astuple(_tr_sysid._held_state(_tr_tm_model(r), 21.0, -5.0))[:6], "inert"),
+    # hold power Q; a colder room raises standing loss and therefore Q (its state stays inert).
+    ("sysid", "_held_equilibrium"): (
+        lambda r: _tr_sysid._held_equilibrium(_tr_tm_model(r), 21.0, -5.0)[1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
@@ -1859,7 +1859,7 @@ _TR_FOLLOWS = {
     ("optimizer", "_thermostat_demand"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
-    ("sysid", "_held_state"),
+    ("sysid", "_held_equilibrium"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
 }
@@ -5952,5 +5952,296 @@ R.check("pump_heat_now_kw: the meter's reading wins; neither reading is None",
 R.check("simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank",
         _kb_tm.simulate_dhw_step(50.0, 2.0, 0.0, dt_hours=0.0, draw_power=0.0) == 50.0)
 
+
+R.section("R12-SEAM-learners-sysid")
+import logging as _r12_log  # noqa: E402
+from unittest import mock as _r12_mock  # noqa: E402
+from homeassistant.helpers import storage as _r12_storage  # noqa: E402
+from homeassistant.util import dt as _r12_dt  # noqa: E402
+from heatpump_optimizer import coordinator as _r12_co  # noqa: E402
+from heatpump_optimizer import fabric_learning as _r12_fl  # noqa: E402
+from heatpump_optimizer import sysid as _r12_sid_mod  # noqa: E402
+from heatpump_optimizer.const import (  # noqa: E402
+    CONF_INDOOR_TEMP_ENTITY as _R12_INDOOR,
+    CONF_OUTDOOR_TEMP_ENTITY as _R12_OUTDOOR,
+)
+from heatpump_optimizer.thermal_model import (  # noqa: E402
+    ThermalModel as _R12TM,
+    ThermalParameters as _R12TP,
+)
+
+# R12-P5 (#4564): a heat-metered series (measured=True) is invariant to COP_PRIOR_LOG_SD,
+# whereas the identical unmeasured series shifts with cop_scale.
+_r12p5_night = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)
+_r12p5_decl = _R12TP()
+_r12p5_ua = _r12p5_decl.heat_loss_coefficient * _r12p5_decl.house_heat_loss_scale
+_r12p5_cr = _r12p5_decl.room_thermal_mass
+_r12p5_pair = (_r12p5_decl.slab_thermal_mass, _r12p5_decl.slab_heat_transfer)
+_r12p5_g = 0.3
+_r12p5_pw = np.array([max(_r12p5_ua * 21.0 - _r12p5_g, 0.0)] * 6 + [5.0] * 12 + [0.0] * 12)
+_r12p5_out = np.zeros(_r12p5_pw.size + 1)
+_r12p5_dt = np.full(_r12p5_pw.size, 10.0 / 60.0)
+_r12p5_rm = _r12_sid_mod._simulate_slab_path(
+    _r12p5_ua, _r12p5_cr, _r12p5_g, _r12p5_pair, 21.0, _r12p5_out[:-1], _r12p5_pw, _r12p5_dt, None
+)
+_r12p5_pf = np.append(_r12p5_pw, 0.0)
+_r12p5_x0 = np.array([np.log(_r12p5_ua), np.log(_r12p5_cr), _r12p5_g])
+_r12p5_told_unm = _r12_sid_mod._told_path_error(
+    (_r12p5_rm, _r12p5_out, _r12p5_pf, _r12p5_dt, np.zeros(_r12p5_rm.size, dtype=bool)),
+    _r12p5_pair, None,
+)
+_r12p5_told_met = _r12_sid_mod._told_path_error(
+    (_r12p5_rm, _r12p5_out, _r12p5_pf, _r12p5_dt, np.ones(_r12p5_rm.size, dtype=bool)),
+    _r12p5_pair, None,
+)
+_r12p5_hw_unm = _r12_sid_mod._slab_ua_told_halfwidth(
+    _r12p5_x0, _r12p5_told_unm, _r12p5_g, _r12_sid_mod.SLAB_INTERCEPT_PRIOR_SD_KW
+)
+_r12p5_hw_met = _r12_sid_mod._slab_ua_told_halfwidth(
+    _r12p5_x0, _r12p5_told_met, _r12p5_g, _r12_sid_mod.SLAB_INTERCEPT_PRIOR_SD_KW
+)
+R.check(
+    "#4564: an unmeasured night carries COP uncertainty in ua_told_halfwidth; a heat-metered night drops it",
+    _r12p5_hw_unm > _r12p5_hw_met and _r12p5_hw_met > 0.0,
+    f"unmeasured={_r12p5_hw_unm:.4f}, metered={_r12p5_hw_met:.4f}",
+)
+# R12 (#4666): a drifting room sensor (+0.015 C/h) raises _slab_drift_bias_halfwidth
+# and causes the adoption gate to refuse the biased fit; noise-free reads 0.0.
+_r12d_t = np.concatenate(([0.0], np.cumsum(_r12p5_dt)))
+_r12d_sid = _r12_sid_mod.SystemIdentification(_r12_sid_mod.SysIdConfig())
+_r12d_sid._slab_pair, _r12d_sid._slab_prior = _r12p5_pair, (_r12p5_ua, _r12p5_cr)
+_r12d_sid.config.gains_prior_kw = _r12p5_g
+_r12d_sid.samples = [
+    _r12_sid_mod.SysIdSample(
+        _r12p5_night + timedelta(hours=float(th)), float(rm + 0.015 * th), 0.0, float(pw),
+        _r12_sid_mod.PHASE_SETTLING if i < 6 else (_r12_sid_mod.PHASE_STEP if i < 18 else _r12_sid_mod.PHASE_RELAX),
+    )
+    for i, (th, rm, pw) in enumerate(zip(_r12d_t, _r12p5_rm, _r12p5_pf))
+]
+_r12d_res = _r12d_sid.identify_slab()
+_r12d_dec = _r12_sid_mod.adoption_decision(_r12d_res, _r12p5_decl)
+_r12d_clean = _r12_sid_mod._slab_drift_bias_halfwidth(
+    _r12p5_x0, _r12p5_told_unm(1.0, 1.0), _r12p5_dt, _r12p5_g, _r12_sid_mod.SLAB_INTERCEPT_PRIOR_SD_KW
+)
+R.check(
+    "#4666: a +0.015 C/h drifting room sensor is priced by _slab_drift_bias_halfwidth and refused; noise-free reads 0.0",
+    _r12d_res.completed and not _r12d_dec.admit and _r12d_res.ua_noise_halfwidth > _r12_sid_mod.UA_ADOPTION_HALFWIDTH_BAR
+    and _r12d_clean == 0.0,
+    f"admit={_r12d_dec.admit} noise_hw={_r12d_res.ua_noise_halfwidth:.4f} clean={_r12d_clean:.4f}",
+)
+# R12 (#4666 r2): -0.005 C/h drift under 0.002 C white sensor noise (sysid_bias.py
+# s_true=0.8 cap=1.4 seed=1) drops naive F below 49.0 (F=21.83) with +11.1% bias.
+_r12n_decl = _R12TP()
+_r12n_ua0 = _r12n_decl.heat_loss_coefficient * _r12n_decl.house_heat_loss_scale
+_r12n_cr0 = _r12n_decl.room_thermal_mass
+_r12n_cs, _r12n_ks = _r12n_decl.slab_thermal_mass, _r12n_decl.slab_heat_transfer
+_r12n_ua, _r12n_cr = _r12n_ua0 * 0.8, _r12n_cr0 * 1.4
+_r12n_mod = _r12_sid_mod._candidate_model(_r12n_ua, _r12n_cr, 0.3, _r12n_cs, _r12n_ks, None)
+_r12n_st = _r12_sid_mod._held_state(_r12n_mod, 21.0, 0.0)
+_r12n_hold = max(_r12n_ua * 21.0 - 0.3, 0.0)
+_r12n_cad = 10.0 / 60.0
+_r12n_sub = int(np.ceil(_r12n_cad / _r12_sid_mod.SYSID_ROLLOUT_STEP_HOURS - 1e-9))
+_r12n_rng = np.random.default_rng(1000 * 1 + 80 + 14)
+_r12n_sid = _r12_sid_mod.SystemIdentification(_r12_sid_mod.SysIdConfig(gains_prior_kw=0.3))
+_r12n_sid._slab_pair, _r12n_sid._slab_prior = (_r12n_cs, _r12n_ks), (_r12n_ua0, _r12n_cr0)
+_r12n_t = 0.0
+for _r12n_ph, _r12n_q, _r12n_cnt in (
+    (_r12_sid_mod.PHASE_SETTLING, _r12n_hold, 6),
+    (_r12_sid_mod.PHASE_STEP, _r12n_hold + 3.0, 12),
+    (_r12_sid_mod.PHASE_RELAX, 0.0, 12),
+):
+    for _ in range(_r12n_cnt):
+        _r12n_sid.samples.append(_r12_sid_mod.SysIdSample(
+            _r12p5_night + timedelta(hours=_r12n_t),
+            float(_r12n_st.room_temperature + _r12n_rng.normal(0.0, 0.002) - 0.005 * _r12n_t),
+            0.0, _r12n_q, _r12n_ph,
+        ))
+        for _ in range(_r12n_sub):
+            _r12n_st = _r12_sid_mod._valve_drive(_r12n_mod, _r12n_st, _r12n_q, 0.0, _r12n_cad / _r12n_sub)
+        _r12n_t += _r12n_cad
+_r12n_sid.samples.append(_r12_sid_mod.SysIdSample(
+    _r12p5_night + timedelta(hours=_r12n_t),
+    float(_r12n_st.room_temperature + _r12n_rng.normal(0.0, 0.002) - 0.005 * _r12n_t),
+    0.0, 0.0, _r12_sid_mod.PHASE_RELAX,
+))
+_r12n_res = _r12n_sid.identify_slab()
+_r12n_dec = _r12_sid_mod.adoption_decision(_r12n_res, _r12n_decl)
+_r12n_hw = _r12_sid_mod.slab_ua_adoption_halfwidth(
+    _r12n_res.ua_profile_halfwidth, _r12n_res.ua_prior_halfwidth,
+    _r12n_res.ua_told_halfwidth, _r12n_res.ua_noise_halfwidth,
+)
+R.check(
+    "#4666: s_true=0.8 cap=1.4 at -0.005 C/h drift + 0.002 C noise is priced and refused",
+    _r12n_res.completed and not _r12n_dec.admit and _r12n_hw > _r12_sid_mod.UA_ADOPTION_HALFWIDTH_BAR,
+    f"admit={_r12n_dec.admit} hw={_r12n_hw:.4f} noise_hw={_r12n_res.ua_noise_halfwidth:.4f}",
+)
+
+
+# #4500: fabric-learning replay failures warn once per label via log_held and clear on recovery.
+class _R12LogCap(_r12_log.Handler):
+    def __init__(self):
+        super().__init__(_r12_log.DEBUG)
+        self.warnings, self.infos = [], []
+
+    def emit(self, rec):
+        if rec.levelno >= _r12_log.WARNING:
+            self.warnings.append(rec.getMessage())
+        elif rec.levelno == _r12_log.INFO:
+            self.infos.append(rec.getMessage())
+
+
+async def _r12_check_replay_logs():
+    cap = _R12LogCap()
+    lg = _r12_log.getLogger("heatpump_optimizer")
+    lg.addHandler(cap)
+    old_lvl = lg.level
+    lg.setLevel(_r12_log.DEBUG)
+    hass = FakeHass({"sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("-3.0")})
+    coord = _r12_co.HeatPumpOptimizerCoordinator(
+        hass, FakeEntry(entry_id="r12_replay", data={
+            _R12_INDOOR: "sensor.indoor", _R12_OUTDOOR: "sensor.outdoor",
+        })
+    )
+    await coord._update_current_state()
+    st, now = coord._ctx._current_state, _r12_dt.now()
+    iv = _r12_co.FabricInterval(st, now, now, 0.25, 2.0)
+    real_step, real_worker = _R12TM.simulate_step, _r12_co._run_in_process
+    try:
+        _r12_co._run_in_process = lambda *a, **k: (_ for _ in ()).throw(_r12_co.ProcessWorkerUnavailable("bypass"))
+        _R12TM.simulate_step = lambda self, *a, **k: (_ for _ in ()).throw(TypeError("boom"))
+        for _ in range(3):
+            await _r12_co._replay_interval(coord, st, 2.0, now, 0.25, "House scale", None)
+            await _r12_co._hybrid_replayed(coord, iv, object(), None)
+        n_warn = len([m for m in cap.warnings if "learning simulation failed" in m])
+        _R12TM.simulate_step = real_step
+        ok_r = await _r12_co._replay_interval(coord, st, 2.0, now, 0.25, "House scale", None)
+        ok_h = await _r12_co._hybrid_replayed(coord, iv, object(), None)
+        n_res = len([m for m in cap.infos if "Resolved: replay failed:" in m])
+        return n_warn, n_res, ok_r is not None, ok_h is not None
+    finally:
+        _R12TM.simulate_step, _r12_co._run_in_process = real_step, real_worker
+        lg.removeHandler(cap)
+        lg.setLevel(old_lvl)
+
+
+_r12_rep_res = asyncio.run(_r12_check_replay_logs())
+R.check(
+    "#4500: _replay_interval and _hybrid_replayed warn once per label on repeated failures and clear on recovery",
+    _r12_rep_res == (2, 2, True, True),
+    str(_r12_rep_res),
+)
+
+
+# #4554: async_adopt_heat_loss_refit waits for the real QuarantiningStore startup load before writing.
+async def _r12_check_refit_wait():
+    hass = FakeHass({"sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("-3.0")})
+    coord = _r12_co.HeatPumpOptimizerCoordinator(
+        hass, FakeEntry(entry_id="r12_refit", data={
+            _R12_INDOOR: "sensor.indoor", _R12_OUTDOOR: "sensor.outdoor",
+        })
+    )
+    stored = dict(coord._thermal_learning_payload())
+    gate = asyncio.Event()
+    real_base = _r12_storage.Store.async_load
+
+    async def slow_base(self_store):
+        if self_store is coord._thermal_learning_store:
+            await gate.wait()
+            return dict(stored)
+        return await real_base(self_store)
+
+    async def noop_save(data):
+        return None
+
+    coord._thermal_learning_store.async_save = noop_save
+    coord._thermal_learning_store.async_save_if_changed = noop_save
+    with _r12_mock.patch.object(_r12_storage.Store, "async_load", slow_base), \
+            _r12_mock.patch.object(_r12_co, "model_restart_advice", lambda _c: {"refit": {"scale": 1.37}}):
+        load_task = asyncio.create_task(coord._async_load_thermal_learning())
+        await asyncio.sleep(0)
+        adopt_task = asyncio.create_task(_r12_co.async_adopt_heat_loss_refit(coord))
+        await asyncio.sleep(0)
+        early_done = adopt_task.done()
+        gate.set()
+        applied = await adopt_task
+        await load_task
+    return early_done, applied, round(coord._house_heat_loss_scale, 4)
+
+
+_r12_refit_res = asyncio.run(_r12_check_refit_wait())
+R.check(
+    "#4554: async_adopt_heat_loss_refit blocks until QuarantiningStore read lands and keeps adopted refit 1.37",
+    _r12_refit_res == (False, True, 1.37),
+    str(_r12_refit_res),
+)
+
+
+# #4667 & #4668: joint frame-invariant (dT, z) OLS separates UA from genuine internal gains
+# and stays unbiased under zero-mean sensor noise.
+class _R12Owner:
+    pass
+
+
+_r12_own = _R12Owner()
+_r12_p = _R12TP(
+    heat_loss_coefficient=0.20, room_thermal_mass=6.0, internal_gains=0.30, two_zone_enabled=False,
+)
+_r12_ua_true, _r12_g_true, _r12_dt = 0.25, 0.80, 0.25
+_r12_t0 = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+_r12_sc, _r12_pr = 1.0, None
+for _r12_k in range(600):
+    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+    _r12_h = _r12_k % 24
+    _r12_g_cur = _r12_pr[_r12_h] if _r12_pr is not None else _r12_p.internal_gains
+    _r12_resid = ((_r12_g_true - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_sc) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass
+    _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
+        _r12_fl.joint_gains_moments(_r12_own), _r12_sc, _r12_pr, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
+    )
+    if _r12_out is not None:
+        _r12_sc, _r12_pr = _r12_out
+R.check(
+    "#4667: fold_joint_heat_loss_and_gains recovers both true UA scale (1.25) and genuine internal gains (0.80 kW)",
+    _r12_pr is not None and abs(_r12_sc - 1.25) < 0.01 and abs(float(np.mean(_r12_pr)) - 0.80) < 0.02,
+    f"scale={_r12_sc:.4f} gains={None if _r12_pr is None else round(float(np.mean(_r12_pr)), 4)}",
+)
+_r12_own_n = _R12Owner()
+_r12_rng = np.random.default_rng(7)
+_r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
+_r12_scn, _r12_prn = 1.0, None
+for _r12_k in range(1200):
+    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+    _r12_h = _r12_k % 24
+    _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
+    _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+    _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
+        _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
+    )
+    if _r12_out is not None:
+        _r12_scn, _r12_prn = _r12_out
+_r12_fl.reset_joint_gains_moments(_r12_own)
+R.check(
+    "#4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS",
+    _r12_own not in _r12_fl._JOINT_MOMENTS and _r12_own_n in _r12_fl._JOINT_MOMENTS,
+    f"own={_r12_own in _r12_fl._JOINT_MOMENTS} other={_r12_own_n in _r12_fl._JOINT_MOMENTS}",
+)
+R.check(
+    "#4668: fold_joint_heat_loss_and_gains stays near 0.30 kW under 0.05 C white reading noise without clip bias",
+    _r12_prn is not None and abs(float(np.mean(_r12_prn)) - 0.30) < 0.08 and abs(_r12_scn - 1.25) < 0.05,
+    f"scale={_r12_scn:.4f} gains={None if _r12_prn is None else round(float(np.mean(_r12_prn)), 4)}",
+)
+
+
+# #4699: _held_equilibrium returns positive steady-state hold power for slab plants with zero 1-step room response.
+_r12_slab_p = _R12TP(
+    heat_loss_coefficient=0.20, room_thermal_mass=6.0, slab_thermal_mass=12.0,
+    slab_heat_transfer=0.5, internal_gains=0.30, two_zone_enabled=False,
+)
+_r12_slab_m = _R12TM(_r12_slab_p)
+_r12_st, _r12_qh = _r12_sid_mod._held_equilibrium(_r12_slab_m, 20.0, 2.0)
+R.check(
+    "#4699: _held_equilibrium returns steady-state hold power 3.3 kW matching ua*(T-Tout)-g",
+    abs(_r12_qh - (0.20 * 18.0 - 0.30)) < 1e-9 and _r12_qh > 0.0,
+    f"q_hold={_r12_qh}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

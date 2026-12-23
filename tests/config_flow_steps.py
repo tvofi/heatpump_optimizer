@@ -1991,9 +1991,9 @@ async def options_menus():
     check(
         "opt_init",
         "happy",
-        "the first menu offers exactly _TOP_MENU, at most seven entries, in registry order",
+        "the first menu offers exactly the init children, at most seven entries, in registry order",
         shows_menu(top, "init")
-        and list(top.get("menu_options", {})) == list(Flow._TOP_MENU) == init_entries
+        and list(top.get("menu_options", {})) == list(settings_index.menu_children(nodes, settings_index.INIT_STEP)) == init_entries
         and len(init_entries) <= 7,
         str(list(top.get("menu_options", {}))),
     )
@@ -5107,7 +5107,7 @@ async def options_cross_page_save_scope():
     """A no-op save must not write keys the page never offered (#542).
 
     Every option page is driven, and the page list is read from
-    ``_MENU_LABELS`` rather than named here. That derivation is the point:
+    ``_OPTION_PAGES`` rather than named here. That derivation is the point:
     #542 survived because both hand-written witnesses iterate hand-written
     page lists, so a page absent from them is a page nothing asks about, and
     ``learning`` was absent from both.
@@ -5126,7 +5126,7 @@ async def options_cross_page_save_scope():
     the save, or the comparison is against a value that was never there.
     """
     R.section("options: a page's save stays inside its own schema (#542)")
-    for page in config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS:
+    for page in [p.step for p in config_flow._OPTION_PAGES]:
         flow, entry, _ = fresh_options(pre_options=dict(CROSS_PAGE_SEED))
         form = await getattr(flow, f"async_step_{page}")(None)
         if form.get("type") != "form":
@@ -5185,7 +5185,7 @@ async def options_cross_page_save_scope():
 # ---------------------------------------------------------------------------
 # #223: the settings registry, and the invariants it makes structural.
 #
-# Every list below is DERIVED -- pages from ``_MENU_LABELS``, fields from the
+# Every list below is DERIVED -- pages from ``_OPTION_PAGES``, fields from the
 # rendered schema -- so a page the registry gains is covered without anyone
 # remembering it. That is the property the two witnesses above lack: their
 # hand-written page lists are why #542 lived, and their union still does not
@@ -5284,7 +5284,7 @@ async def registry_drives_every_page():
     """
     R.section("options: the settings registry drives every page (#223)")
     Flow = config_flow.HeatPumpOptimizerOptionsFlow
-    pages = list(Flow._MENU_LABELS)
+    pages = [p.step for p in config_flow._OPTION_PAGES]
     rows = getattr(config_flow, "_OPTION_FIELDS", ())
     dynamic_rule = getattr(config_flow, "_DYNAMIC", None)
 
@@ -5444,7 +5444,7 @@ async def registry_drives_every_page():
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
-    roster = set(Flow._OPTIONAL_ENTITY_KEYS)
+    roster = set(config_flow._FLOW_OPTIONAL_ENTITY_KEYS)
     check(
         "registry",
         "happy",
@@ -9859,7 +9859,7 @@ async def options_settings_index_generic():
     installs = d12_installs()
     indexed = [p.step for p in config_flow._OPTION_PAGES
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
-    pages_without_rows = sorted(set(config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS) - set(indexed))
+    pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
           "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
           pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
@@ -10022,7 +10022,7 @@ async def options_all_settings():
           and not hass.config_entries.updated)
     # A probe suggestion is shown in an empty slot, never taken as its value.
     buffered = fresh_options(pre_options={const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer_probe"})[0]
-    suggested = {key for page in config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS
+    suggested = {key for page in [p.step for p in config_flow._OPTION_PAGES]
                  if any(r.step == page for r in config_flow._OPTION_FIELDS)
                  for marker, _w in _presented_fields((await getattr(buffered, f"async_step_{page}")(None))["data_schema"])
                  if (getattr(marker, "description", None) or {}).get("suggested_value") == "sensor.buffer_probe"
@@ -10243,7 +10243,7 @@ async def options_settings_index_optional_slots():
     from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
 
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
-    slots = config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
+    slots = config_flow._FLOW_OPTIONAL_ENTITY_KEYS
     wrong = {}
     for key in slots:
         absent = fresh_options(pre_options={key: None})[0]
