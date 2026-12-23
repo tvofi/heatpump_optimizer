@@ -14,3 +14,4 @@
 1798022374 HB alive
 1798022807 CKPT gate done, stress.py failed under load; re-running it alone, heartbeat paused snapshot 91efe3a1de9f
 1798022820 CKPT stress alone-run finished snapshot 52a40c937c17
+1798022831 HB stress alone-run relaunched with run.sh PYTHONPATH; heartbeat paused about 20 min
