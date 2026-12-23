@@ -1,0 +1,8 @@
+## G2_3.py base
+policy files: 86
+  unowned: dev/governance/roles/COMMON.md
+RESULT unowned_policy_files=1
+## policy_owner_gap.py base
+  UNOWNED dev/governance/roles/COMMON.md
+RESULT policy_files=54 count
+RESULT unowned_policy_files=1 count

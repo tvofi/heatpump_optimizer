@@ -1,0 +1,5 @@
+RESULT ref_verdict_at_head=59
+RESULT admitted=41/59
+RESULT admitted_without_app_verdict=0/59
+RESULT refused_with_app_verdict=0/59
+exit 0

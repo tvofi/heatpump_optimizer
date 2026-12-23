@@ -1,0 +1,10 @@
+RESULT fetched=116 prs
+RESULT owner_account_reviews_citing_mandate=110 reviews
+RESULT distinct_mandates_cited=2 comments
+RESULT accepted_reviews_any_mandate=109 reviews
+RESULT accepted_reviews_under_agent_mandate=109 reviews
+RESULT agent_declared_mandates_in_force=2 comments ([6893738184, 7761231887])
+RESULT null_control_plain_mandate_in_force=1 (must be 1 in both arms)
+RESULT thread_factor=1.000
+RESULT load1=1.55
+RESULT swapins=0

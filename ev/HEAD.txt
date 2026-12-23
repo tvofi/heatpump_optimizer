@@ -1,0 +1,5 @@
+head 4c25f7eebffe11527fd608d6d26e88c55822d411
+merge-base a8912b46825f7ab650b45c172e1630d8f8c82538
+origin/main at measurement e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea; git merge-tree of it with the head: exit clean, no conflicting path
+policy_lint_base.txt and policy_lint_head.txt: same session, same token, which can read bypass_actors; values redacted
+*_base.txt ran at the merge-base tree, *_head.txt at the head

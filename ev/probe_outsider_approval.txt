@@ -1,0 +1,5 @@
+RESULT null_no_review=REFUSED (EFUSE PR #1 has no approving review at aaaaaaaa)
+RESULT null_approver_app=ADMITTED ['hpo-approver[bot]']
+RESULT outsider_association_NONE=ADMITTED ['outsider']
+RESULT outsider_first_time_contributor=ADMITTED ['outsider']
+RESULT outsider_only_code_owned_path=REFUSED (EFUSE PR #1 changes code-owned path(s) CLAUDE.md with no approval by the owner at aaaa)

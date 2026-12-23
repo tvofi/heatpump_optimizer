@@ -1,0 +1,19 @@
+RESULT unmutated=PASS
+KILLED M1 CODEOWNERS: COMMON.md un-owned again (head: exit 1 uncovered ['dev/governance/roles/COMMON.md'] residue ['tests/entities.py', 'tests/features.py'])
+KILLED M2 CODEOWNERS: structure.py line dropped (head: exit 1 uncovered ['tests/structure.py'] residue ['tests/entities.py', 'tests/features.py'])
+KILLED M3 G and H dropped from the surface (base: uncovered ['tests/structure.py'])
+KILLED M4 G and H pinnable (base: uncovered ['dev/governance/roles/COMMON.md', 'tests/cycle_lane.py'])
+KILLED M5 comment lines read as code (self-test red)
+KILLED M6 policy corpus not located (base: uncovered ['tests/cycle_lane.py', 'tests/structure.py'])
+KILLED M7 commented run.sh lines counted (self-test red)
+KILLED M8 residue never stale (self-test red)
+KILLED M9 residue entry need not be derived by H (self-test red)
+KILLED M10 residue ignores an owner (self-test red)
+KILLED M11 residue drops the file from every group (head: features.py left its other group)
+KILLED M12 residue emptied (head: exit 1 uncovered ['tests/entities.py', 'tests/features.py'] residue [])
+KILLED M13 residue widened to every grader (self-test red)
+RESULT mutants_killed=13/13
+
+real	0m29.731s
+user	0m27.957s
+sys	0m2.311s

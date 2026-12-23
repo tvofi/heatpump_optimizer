@@ -1,0 +1,20 @@
+## tree=head rulesets=non-admin-view
+RESULT baseline_drift=0
+RESULT detected_22628467_change=1
+RESULT detected_23937752_change=1
+RESULT detected_28726563_change=1
+RESULT detected_28726572_change=1
+RESULT detected_unrecorded_added=1
+RESULT detected_recorded_deleted=1
+RESULT null_detected_23698884_change=1
+RESULT uncontrolled_rulesets=0
+## tree=head rulesets=admin-view
+RESULT baseline_drift=11
+RESULT detected_22628467_change=1
+RESULT detected_23937752_change=1
+RESULT detected_28726563_change=1
+RESULT detected_28726572_change=1
+RESULT detected_unrecorded_added=1
+RESULT detected_recorded_deleted=0
+RESULT null_detected_23698884_change=1
+RESULT uncontrolled_rulesets=0

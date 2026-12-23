@@ -1,0 +1,5 @@
+RESULT receipt PASS, required check pr-contract FAILURE on GitHub: ruleset_disabled=0 merges=0 (agy_cloud_admin_merge: REFUSE could not read the approver App allowlis)
+RESULT receipt Status FAIL: ruleset_disabled=0 merges=0 (agy_cloud_admin_merge: REFUSE could not read the approver App allowlis)
+RESULT PR state CLOSED: ruleset_disabled=0 merges=0 (agy_cloud_admin_merge: REFUSE PR #7 is state='CLOSED', not OPEN)
+RESULT live head differs from --head: ruleset_disabled=0 merges=0 (agy_cloud_admin_merge: REFUSE live PR #7 head dddddddddddddddddddddddd)
+exit 0
