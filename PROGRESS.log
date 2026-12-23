@@ -4,3 +4,4 @@
 1798062905 CKPT harness runs started snapshot ad4d77776b3f
 1798063255 CKPT dedup done, runs continue
 1798063301 HB alive
+1798063831 DONE DONE judge-d5d6-late-c refs/heads/handoff/audit-r12-judge-d5d6-late-c 118d903a56c3954803ffcd9fc5787b075bed7f4f: 67 findings, 42 verified (2 fixed at main), 20 weakened, 4 duplicates, 1 void; 60 register rows; security or privacy matters: 0
