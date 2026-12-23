@@ -1,0 +1,10 @@
+batch=da7d20be5edd0dacec41f8c16ef4565ab7d79b22
+tree=d9ae9d482f3de5bdfc2436f535e0840f592b0bfa
+base=ed93672c04138000de371b57df5c5c09f228bab3
+part=f
+closure-scope derive (changed + affected, BASE..BATCH, 358 files): case=full rc=0 seconds=1
+derive_closures.sh --out-dir <tmp> --record-only (full arm, GOLDEN_REF=BASE, OMP/OPENBLAS/MKL=1, strace): name=derive rc=0 seconds=4311 (45 scripts recorded, 45 "exit 0")
+closure.py check --in-dir <tmp> (full, not partial): name=check rc=0 seconds=1
+closure.py no-copies: name=no-copies rc=0 seconds=15
+VERDICT: PASS
+

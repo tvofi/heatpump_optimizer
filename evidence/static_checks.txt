@@ -1,0 +1,7 @@
+structure.py, tree 084aaecc: STRUCTURE RATCHET PASSED, rc 0
+class_ratchet.py, tree 084aaecc: RESULT classes=18 controls_run=15 void=2 failed=0, rc 0
+mutation_table.py --scope changed --base d92805c8 --max 0 --jobs 1, tree 025de8c6:
+  632 unpinned site(s) of 10798 candidate sites, 632 at the ratchet base d92805c8; the ledger agrees with the deterministic inventory
+  scope changed: 4 production file(s); no mutant is both generatable and drivable
+  MUTATION TABLE PASSED (empty pool), rc 0
+return codes as relayed by the coordinator; the summary lines are read from the logs
