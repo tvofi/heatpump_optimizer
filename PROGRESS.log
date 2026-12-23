@@ -1,2 +1,3 @@
 1797986529 INIT r12-seam-structure-counters-r2
 1797986563 HB alive
+1797986634 CKPT merged main; const.py/__init__.py resolved to main's side. Remaining rows above main: class_excess_loc +839, duplication_copies +2, name_kept_members +2, new row dead_class_constants 4. Paying duplication and name_kept; assessing class_excess (#4683) snapshot 5af01b505aa1
