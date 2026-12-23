@@ -66,7 +66,7 @@ from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
-from .fd_gradient import _batch_fd_gradient
+from .fd_gradient import batch_fd_gradient as _batch_fd_gradient
 from .entry_config import EntryConfig
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor

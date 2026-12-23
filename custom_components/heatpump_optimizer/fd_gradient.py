@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 
-def _batch_fd_gradient(
+def batch_fd_gradient(
     batch_objective: Callable[..., Any],
     args: tuple[Any, ...],
     x0: np.ndarray,
