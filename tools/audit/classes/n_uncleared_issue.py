@@ -50,11 +50,11 @@ def _const_map(trees):
     return m
 
 
-def _iid(node, consts):
+def _iid(node, consts, mod=None):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value
     if isinstance(node, ast.Name):
-        return consts.get(node.id, "$" + node.id)
+        return consts.get(f"{mod}.{node.id}", consts.get(node.id, "$" + node.id))  # its own module's first
     if isinstance(node, ast.Attribute):
         if isinstance(node.value, ast.Name):
             qual = f"{node.value.id}.{node.attr}"
@@ -161,7 +161,7 @@ def enumerate_pkg(pkg: Path):
                     idn = args[2] if len(args) > 2 else None
                 if idn is None or (p.name == "issues.py" and fname in ("create_issue", "clear_issue")):
                     continue
-                iid = _iid(idn, consts)
+                iid = _iid(idn, consts, p.stem)
                 e = issues.setdefault(iid, {"raises": [], "clears": [], "persistent": False})
                 site = f"{p.name}:{c.lineno}:{fname}"
                 if nm in RAISE:
@@ -171,7 +171,7 @@ def enumerate_pkg(pkg: Path):
                 else:
                     e["clears"].append({"site": site, "restart_gated": _restart_gated(func, c, globs)})
             elif nm == "set_issue" and len(c.args) >= 3:
-                iid = _iid(c.args[1], consts)
+                iid = _iid(c.args[1], consts, p.stem)
                 e = issues.setdefault(iid, {"raises": [], "clears": [], "persistent": False})
                 site = f"{p.name}:{c.lineno}:{fname}"
                 rv = c.args[2]
