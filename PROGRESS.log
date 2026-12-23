@@ -16,3 +16,4 @@
 1798020095 HB alive
 1798020691 CKPT pin run alive; heartbeat re-armed (4th) snapshot a8262b4f20c1
 1798020699 HB alive
+1798020826 CKPT PIN-DONE pins/4872-95b3f25c/1of3 515fba22; status skip-measure-failed, 0 anchors snapshot 4c3bb0dce03a
