@@ -11,3 +11,4 @@
 1798062336 CKPT body drafted; stress control on wave 1 running snapshot 27a2e8a44176
 1798062389 HB alive
 1798062993 HB alive
+1798063656 DONE handoff/r12-fix-4867-w1 4e2da14c11c1, body on handoff-body/r12-fix-4867-w1; stress sweep CPU budget 71.53x of 68.54x, wave 1 alone 68.79x on the same machine
