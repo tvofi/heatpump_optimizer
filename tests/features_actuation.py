@@ -3740,4 +3740,230 @@ R.check(
     f"lost={_lf_dis_lost} warns={_lf_dis_warns}",
 )
 
+R.section("R12-SEAM-actuation-release: displace hand-back, step-tail retry, unconfigured displace (#4399, #4409, #4589)")
+import asyncio as _rb_asyncio  # noqa: E402
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+from heatpump_optimizer import boost as boost_mod, pump_arbiter as _rb_pa, sensor as _sa_sensor  # noqa: E402
+from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
+from plants import _rb_coord  # noqa: E402
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES as _r4409_samples  # noqa: E402
+
+# D16-k1-3 / D16-k3-4 (#4399): both heat-curve consumers hand back on stale plans.
+from heatpump_optimizer import climate as _hc_climate  # noqa: E402
+from heatpump_optimizer import heat_curve as _hc_mod  # noqa: E402
+from heatpump_optimizer import off_restore as _hc_or  # noqa: E402
+
+
+async def _r4399_run(stale: bool):
+    ent = "number.hc4399"
+    hass = _rb_hass({ent: FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})})
+    entry = _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                            "heat_curve_displace_entity": ent, _rb_set_key: "ecl110/4399/set"},
+                      entry_id=f"r4399_{stale}")
+    c = Coord(hass, entry)
+    await c.async_publish_ecl110_command(2.0, True)
+    hass.services.calls.clear()
+    await _hc_or.async_cycle(hass, entry, c.effective_config, False, stale)
+    return (
+        [d["value"] for _dom, s, d in hass.services.calls if s == "set_value"],
+        [d["payload"] for dom, s, d in hass.services.calls if (dom, s) == ("mqtt", "publish")],
+    )
+
+
+_r4399_stale = _rb_asyncio.run(_r4399_run(True))
+_r4399_fresh = _rb_asyncio.run(_r4399_run(False))
+R.check(
+    "stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)",
+    _hc_mod.CONSUMER in _hc_or._STALE and _hc_mod.MQTT_CONSUMER in _hc_or._STALE
+    and _r4399_stale == ([0.0], ["0"]) and _r4399_fresh == ([], []),
+    f"stale={_r4399_stale} fresh={_r4399_fresh} set={sorted(_hc_or._STALE)}",
+)
+
+
+# D16-k2-5 / D16-k2-6 (#4409, plus #4499 dr-4 freq ERROR latch): step-tail retries
+# failed frequency and valve writes without leaving step_pending stuck on healthy steps.
+import logging as _r4409_log  # noqa: E402
+
+
+async def _r4409_freq():
+    c = _rb_coord({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})},
+                  compressor_freq_entity="number.freq", freq_control_mode="control")
+    c._measured_power = 2.0
+    c._current_action = {"power": 1.5, "dhw_power": 0.5}
+    for _ in range(_r4409_samples + 1):
+        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    c._freq_last_write = None
+    boost_mod.adopt_plan(c, {"power": 1.5, "dhw_power": 0.5})
+    real, state = c.hass.services.async_call, {"fail": True}
+    recs = []
+
+    class _Cap(_r4409_log.Handler):
+        def emit(self, record):
+            recs.append((record.levelno, record.getMessage()))
+
+    log = _r4409_log.getLogger("heatpump_optimizer")
+    cap, prev = _Cap(_r4409_log.INFO), log.level
+    log.addHandler(cap)
+    log.setLevel(_r4409_log.INFO)
+    try:
+        async def call(domain, service, data=None, **kw):
+            if state["fail"] and service == "set_value":
+                raise RuntimeError("freq offline")
+            return await real(domain, service, data, **kw)
+
+        c.hass.services.async_call = call
+        r_fail = [await c._command_frequency() for _ in range(6)]
+        await c._actuate_plan()
+        pend_fail = _rb_pa.state_for(c).step_pending
+        state["fail"] = False
+        pend_ok = await c._async_step_tail()
+        state["fail"] = True
+        c._freq_last_write = None
+        c._freq_watchdog.commanded = None
+        r_again = await c._command_frequency()
+    finally:
+        log.removeHandler(cap)
+        log.setLevel(prev)
+    errs = [t for lvl, t in recs if lvl == _r4409_log.ERROR and "compressor frequency" in t]
+    return r_fail, pend_fail, pend_ok, r_again, len(errs)
+
+
+_r4409_f = _rb_asyncio.run(_r4409_freq())
+R.check(
+    "_command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, "
+    "and ERROR logs once per episode (#4409, #4499 dr-4)",
+    _r4409_f[0] == [True] * 6 and _r4409_f[1] is True and _r4409_f[2] is False
+    and _r4409_f[3] is True and _r4409_f[4] == 2,
+    repr(_r4409_f),
+)
+
+
+async def _r4409_valve():
+    c = _rb_coord(
+        {"number.v": FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        mixing_valve_mode="smart_write", mixing_valve_write_entity="number.v", mixing_valve_target=24.0,
+    )
+    c._current_action = {"mode": "heat", "valve_target": 24.0}
+    real, state = c.hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"] and service == "set_value":
+            raise RuntimeError("valve offline")
+        return await real(domain, service, data, **kw)
+
+    c.hass.services.async_call = call
+    fail_tail = await c._async_step_tail()
+    state["fail"] = False
+    ok_tail = await c._async_step_tail()
+    return fail_tail, ok_tail
+
+
+_r4409_v = _rb_asyncio.run(_r4409_valve())
+R.check(
+    "_command_valve_target failure sets step_tail pending=True; null: healthy write returns False (#4409)",
+    _r4409_v == (True, False),
+    repr(_r4409_v),
+)
+
+
+async def _r4409_gate(**extra):
+    """(answer, valve writes) of one ``_command_valve_target`` on a valve that takes writes."""
+    c = _rb_coord(
+        {"number.v": FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        **{"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.v",
+           "mixing_valve_target": 24.0, **extra},
+    )
+    c._current_action = {"mode": "heat", "valve_target": 24.0}
+    find = c.hass.states.get
+
+    def get(entity_id):
+        return find(entity_id.lower())  # Home Assistant's own first step, which refuses a missing id
+
+    c.hass.states.get = get
+    answer = await c._command_valve_target()
+    return answer, sum(s == "set_value" for _, s, _d in c.hass.services.calls)
+
+
+_r4409_gates = {name: _rb_asyncio.run(_r4409_gate(**extra)) for name, extra in {
+    "written by hand": {"mixing_valve_mode": "manual"},
+    "one zone, flow target": {"mixing_valve_write_target_kind": "flow"},
+    "no entity": {"mixing_valve_write_entity": None},
+    "smart_write": {},
+}.items()}
+R.check(
+    "a valve outside smart_write, a flow target in a one-zone home, or no valve entity, is neither written nor owed a retry; "
+    "null control: the same valve in smart_write is written once (#4409)",
+    _r4409_gates == {"written by hand": (False, 0), "one zone, flow target": (False, 0),
+                     "no entity": (False, 0), "smart_write": (False, 1)},
+    f"{_r4409_gates!r}",
+)
+
+
+# D12-k2-2 / D12-k3-3 (#4589): unconfigured or state-topic-only installs publish
+# no displace, keep ecl110_* attribute keys as None, and gate ECL110DisplaceSensor.
+async def _r4589_check(**extra):
+    c = Coord(
+        _rb_hass({}), _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home", **extra},
+                                entry_id=f"r4589_{'_'.join(sorted(extra)) or 'min'}")
+    )
+    c._current_action = {"mode": "heat", "displace_value": 2.0, "heat_pump_on": True}
+    c._optimization_result = None
+    c.data = c._build_data_dict()
+    pub = await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {"command": {"displace": 2}})
+    armed = _hc_or.diagnostics(c.entry)["armed"]
+    clim = _hc_climate.HeatPumpOptimizerClimate(c, c.entry)
+    act = _sa_sensor.HeatPumpActionSensor(c, c.entry)
+    disp = _sa_sensor.ECL110DisplaceSensor(c, c.entry)
+    eff = _sa_sensor.ECL110EffectiveDisplaceSensor(c, c.entry)
+    return (
+        pub, armed,
+        clim.extra_state_attributes["ecl110_displace"],
+        clim.extra_state_attributes["ecl110_effective_displace"],
+        act.extra_state_attributes["ecl110_displace"],
+        disp.available, eff.available,
+        "ecl110_displace" in clim.extra_state_attributes,
+        "ecl110_effective_displace" in clim.extra_state_attributes,
+        "ecl110_displace" in act.extra_state_attributes,
+    )
+
+
+_r4589_min = _rb_asyncio.run(_r4589_check())
+_r4589_state_only = _rb_asyncio.run(_r4589_check(ecl110_state_topic="ecl/state"))
+_r4589_cfg = _rb_asyncio.run(_r4589_check(**{_rb_set_key: "ecl/set"}))
+_r4589_off_cfg = _rb_coord(heat_curve_displace_entity="number.hc").effective_config
+_r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
+    _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
+))
+R.check(
+    "unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and "
+    "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
+    _r4589_min == (False, [], None, None, None, False, False, True, True, True)
+    and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
+    and _r4589_cfg[0] is True and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
+    and _r4589_off_ent is False,
+    f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
+)
+
+# Also verify _update_current_state skips update_ecl110_displace_state when not commanded (#4589).
+async def _r4589_update_guard(**extra):
+    c = Coord(
+        _rb_hass({"sensor.in": FakeState("21"), "sensor.out": FakeState("5")}),
+        _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                        "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out", **extra},
+                  entry_id=f"r4589u_{'_'.join(sorted(extra)) or 'none'}"),
+    )
+    c._current_action = {"mode": "heat", "displace_value": 3.0}
+    c._ecl110_current_displace = 0.0
+    await c._update_current_state()
+    return c._ecl110_current_displace
+
+
+_r4589_ug_off = _rb_asyncio.run(_r4589_update_guard(ecl110_state_topic="ecl/state"))
+_r4589_ug_on = _rb_asyncio.run(_r4589_update_guard(**{_rb_set_key: "ecl/set"}))
+R.check(
+    "_update_current_state skips update_ecl110_displace_state on state-topic-only; null: configured updates (#4589)",
+    _r4589_ug_off == 0.0 and _r4589_ug_on == 3.0,
+    f"off={_r4589_ug_off} on={_r4589_ug_on}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

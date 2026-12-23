@@ -121,7 +121,9 @@ R.section("#4398: a cycle that fails in its reads still hands back a stale plan'
 # under the outage keeps its last writes until a cycle succeeds. The plant is
 # tests/plants.py's R11-SEAM-actuation-release one; its drive leaves the supply off.
 from homeassistant.helpers.update_coordinator import UpdateFailed as _fh_update_failed  # noqa: E402
-from heatpump_optimizer import coordinator as _fh_coordinator, off_restore as _fh_restore  # noqa: E402
+from heatpump_optimizer import coordinator as _fh_coordinator  # noqa: E402
+
+_fh_restore = _fh_coordinator.off_restore
 
 
 async def _fh_scn(raiser, *, fresh=False, released=False):
