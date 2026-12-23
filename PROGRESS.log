@@ -4,3 +4,4 @@
 1798051081 CKPT peek race reproduced at store level; coordinator-level check next snapshot a6f1b2cb0136
 1798051477 HB alive
 1798051542 CKPT peek race confirmed through real setup; faults and mutants running snapshot 3e04d014d89e
+1798051859 CKPT lifecycle arms rerun; mutants finishing snapshot 72c36f8948e6
