@@ -1,0 +1,21 @@
+added 19 dropped 0
+('steps', 'beat-job-rows', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'beat-job-rows', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'merge-train', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'merge-train', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'open-pr', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'open-pr', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'open-pr', 'probes', '"tools/pr"') tracked
+('steps', 'pr-args', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'pr-args', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'prepr', 'files', '"tools/audit/check_scopes.py"') tracked
+('steps', 'prepr', 'files', '"tools/audit/enumerate.py"') tracked
+('steps', 'prepr', 'files', '"tools/audit/text_ledger.py"') tracked
+('steps', 'prepr', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'prepr', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'selftest-wiring', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'selftest-wiring', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'update-pr', 'files', '"tools/pr/hunks.py"') tracked
+('steps', 'update-pr', 'files', '"tools/pr/lang_subsets.py"') tracked
+('steps', 'update-pr', 'probes', '"tools/pr"') tracked
+changed files: ['tools/ci/selftest_closures.json']
