@@ -2,6 +2,8 @@ Brings `dev/programme/RULINGS.md` up to date: the current-mandate bullet names c
 
 ## Head
 
+`9a3fc774b87715f1ece4a354ebed148414ebbe08` merges main into `ab652a3be115f28e655a41472ae0b31da94de4b2`, which adds the 2026-12-23 entries (mandate, round-12 freeze, seat offload) to the text described below; the conflict is resolved as main's text plus each of those additions.
+
 1604cc725ddbb5ce29987d5c0ed7e6a0c175b00b
 
 ## Mutation proof
