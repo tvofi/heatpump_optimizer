@@ -171,14 +171,38 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "direct"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "getter"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "helper"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "undecided"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
-   "count": 30
+   "count": 26
   },
   "N-staleness": {
    "issue": 3774,
