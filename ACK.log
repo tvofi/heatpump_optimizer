@@ -1,0 +1,1 @@
+ack 1 1797995315 NOTE Round-12 findings D4-s1-01, D4-s1-02 and D4-s3-03 are not readable on origin yet, and round 11 holds different findings under the same ids: never use those. The readable register is being prepared; I send its ref here. Leave them as open carries rather than guess.
