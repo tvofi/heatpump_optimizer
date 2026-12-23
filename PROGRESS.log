@@ -4,3 +4,4 @@
 1798014717 CKPT harness_headers.py re-run started on merged tree 95dc6961 under lease r2-4851 snapshot 5cd9aa81e270
 1798014874 CKPT harness_headers re-run uncapped (previous run killed by my own 230s timeout, rc=124) snapshot 12543837850e
 1798015247 CKPT harness_headers rerun rc=1 (sysid cpu 306s vs 240s bound, the only failure); five app_approve self-tests running snapshot a98339ce5412
+1798015543 DONE ciproxy 4851 re-run: VERDICT FAIL (harness sysid CPU bound 306s vs 240s; self-tests 5/5 rc=0); pushed ciproxy/4851-c541b389-r2 at 1cf4afc2
