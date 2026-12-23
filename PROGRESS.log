@@ -2,3 +2,4 @@
 1798055462 HB alive
 1798055593 CKPT ratchet and self-tests run at head snapshot 6663815f6cb5
 1798055885 CKPT mutation driver run snapshot 5998de715ada
+1798055924 DONE returned: merge 1123a9ac at probe/pre-4870-1123a9ac
