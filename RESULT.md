@@ -1,0 +1,6 @@
+ciproxy-4862-fc4088ca, CI stand-in for #4862's repair
+head=fc4088ca1b2b94e76dd56499be3cc52590e388ff
+merged=1eb852353afc75fb2dcd04e52572ce306fd81b29
+main=114a0cb4cb6b1f2ac9a2b6930a64de5371abf158
+tree=c40ca1c78986e27111339d70f010cc9bbea3eb6f
+VERDICT: RUNNING gate
