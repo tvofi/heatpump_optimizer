@@ -102212,9 +102212,9 @@ R.check(
 )
 
 
-def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag=""):
+def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag="", **extra):
     """One closed-loop cycle on the r9f12 rig: (payload, coordinator)."""
-    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity)
+    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity, **extra)
     hass = FakeHass()
     hass.bus.async_fire = lambda *_a, **_k: None
     hass.states.set("sensor.indoor", FakeState("19.6", unit="°C"))
@@ -102274,7 +102274,7 @@ R.check(
 def _rm_displace(cmd):
     """The coordinator's ECL110 displace read after one more state update, the
     action carrying ``cmd`` as its displace (None: no displace key at all)."""
-    _, coord = _rm_cycle(tag=f"displace_{cmd}")
+    _, coord = _rm_cycle(tag=f"displace_{cmd}", ecl110_displace_set_topic="ecl/set")  # commanded (#4589)
     coord._ecl110_current_displace = -1.25
     action = {k: v for k, v in coord._current_action.items() if k != "displace_value"}
     coord._current_action = action if cmd is None else {**action, "displace_value": cmd}
