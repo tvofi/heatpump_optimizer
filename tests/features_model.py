@@ -6879,8 +6879,6 @@ async def _sg_seeded(route, learns):
             else:
                 await loads.pop(route)()
                 await next(iter(loads.values()))()
-                if route == "accuracy":
-                    c._refresh_model_corrections()  # its load ended before the thermal read began: the next cycle's
         prior = c._sysid._slab_prior
         return (c._sysid.active, round(c._sysid.config.gains_prior_kw, 6),
                 prior and round(prior[0] / c._ctx._thermal_params.heat_loss_coefficient, 6))

@@ -4691,6 +4691,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "back to control to re-arm it"
             )
         self._load_t4b_learners(stored)
+        self._refresh_model_corrections()  # published at the read like the scalars above; a restored fit is seeded from it
         # Last: the store's read fence is every save's and restore's load barrier only while nothing between
         # the read and here awaits; mid-load, this save wrote the COP and T4b defaults (R10-LEARNED-STORE-LOAD).
         if save:
@@ -8173,8 +8174,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._apply_comfort_weight()
         self._sysid.restore_state(
             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
-        await self._thermal_learning_store.async_wait_for_read()  # the learned house a restored fit is seeded from
-        self._refresh_model_corrections()
     async def _async_save_accuracy(self) -> None:
         async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52

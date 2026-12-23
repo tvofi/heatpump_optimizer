@@ -9187,6 +9187,9 @@ class _LearnPersist:
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
 
+    def _refresh_model_corrections(self) -> None:
+        """The fake reads no live sensors; features_model.py pins the loader's publish."""
+
     def __init__(self, store) -> None:
         self._thermal_learning_store = store
         # The entry's settings: the payload records the power basis (#2239).
