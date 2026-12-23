@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_internal_gains CLAMP_DROP d8e6e38c",
-  "killed_by": "tests/features_surface.py",
-  "old": "    folded[hour] = float(np.clip(g, 0.0, _internal_gains_ceiling(params)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`folded[hour] = float((g))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

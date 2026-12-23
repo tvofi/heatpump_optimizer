@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_record.py:report_of RETURN_DEL 0334c58d",
-  "killed_by": "tests/features.py",
-  "old": "    return rec.cached[1] if rec is not None and rec.loaded and rec.cached is not None else None",
-  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
-}

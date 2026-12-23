@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations BOOLOP bf23d0a1",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    if (floored and pair_day < minimum) or pair_day > maximum:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (floored or pair_day < minimum) or pair_day > maximum:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=15."
-}
