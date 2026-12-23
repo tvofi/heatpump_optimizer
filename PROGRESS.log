@@ -3,3 +3,4 @@
 1798057495 CKPT self-tests green, diff read snapshot 15cc92ad87e4
 1798057500 INBOX acked through 1
 1798057716 CKPT findings so far at 553bac30: (1) origin_scan drops a standing finding when the ref is amended on top of the leaking commit or moved back to it (it tests ancestry of the old tip, not of the leak); (2) pre-push hook sends a leak that a stale tracking ref of a rebuilt branch still holds; (3) a file that held one listed word is exempt for every listed word, untested both ways snapshot a9d78791cb1a
+1798057879 DONE blocked at 553bac30 (4 items); verdict on probe/pre-4899-553bac30 at f270b4db; the head had not moved when published
