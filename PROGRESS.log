@@ -1,3 +1,4 @@
 1797997694 INIT r12-pins-4853-2of4
 1797997706 HB alive
 1797997720 CKPT pin shard 2of4 launched detached for PR 4853 at f8c046b0 snapshot de4d13ebc10c
+1797997850 CKPT pin shard 2of4 running; watching pin.log snapshot 639505b11fdd
