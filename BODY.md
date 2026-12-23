@@ -2,6 +2,8 @@ Make `tests/structure.py`'s counters see every spelling their docstrings claim (
 
 A counter that sees more reads more. Against main every existing row of `tests/structure_budgets.json` is equal or lower; three rows are new, recorded at what the tree holds (`dead_class_constants` 4, `dead_nested_functions` 0, `inherited_excess_loc` 889).
 
+**Merge order: part 1 first.** Part 1 is commit `befefe616ab1513366e0e18ea85930cedbb8ec01` (`handoff-wip/r12-seam-structure-counters-r2-p1`), `tools/policy/field_coverage.mjs` alone. Until it is on main and this pull request's base has moved to it, `governance / policy-docs` stays red here whatever this branch carries (Red checks). This branch contains that commit as an ancestor, so it merges without a conflict.
+
 Closes #4672
 Closes #4673
 Closes #4676
@@ -60,9 +62,9 @@ The production edits change no behaviour on any setup (no hot water, one zone, s
 
 ## Head
 
-d3c389fb881d16d847fec4b81c40e6d4901f87ac
+a2db9d6fc73d2a106fbb920f61a8fdc054c78816
 
-Merge base with main: 7aaeca63f4714c93fc586e68efb0b3bde8ec762a.
+Merge base with main: c2f41ca8ac4ee9382702b0d19c31ab8dfb575871. The counter figures below were measured at d3c389fb881d16d847fec4b81c40e6d4901f87ac; since then the branch merged main and changed one file of its own, `tools/policy/field_coverage.mjs`, which no counter reads.
 
 ## Mutation proof
 
@@ -86,6 +88,18 @@ By hand: each edit below reverts one predicate, and `r12_counter_self_check()` i
 | module `__getattr__` loads count | `D7-k3-4` |
 | star import not expanded | `D7-k1-30` |
 
+The two planted censuses, in `tools/policy/field_coverage.mjs`, run on copies of the tree with one edit to `tests/structure.py`:
+
+| Edit | `dead_class_constants` census | `dead_nested_functions` census |
+|---|---|---|
+| none | read, 4 -> 5, refused on its row | read, 0 -> 1, refused on its row |
+| the `dead_class_constants` metric set to 0 | BLIND, 0 -> 0 | read, 0 -> 1 |
+| the `dead_nested_functions` metric set to 0 | read, 4 -> 5 | BLIND, 0 -> 0 |
+| the `("cconst", ...) not in live` predicate made false | REFUSED, no count line | REFUSED, no count line |
+| the `("nested", ...) not in live` predicate made false | REFUSED, no count line | REFUSED, no count line |
+
+In the last two rows `tests/structure.py`'s own self-check goes red first (`D7-k3-4`, `D7-k1-12`) and the program stops before it prints a count. In the two metric rows that self-check stays green and only the census sees the loss.
+
 Production, on the lines rewritten here:
 
 - `prices_from_tibber_payload`: dropping the `isinstance` filter raises `AttributeError` in the Tibber block of `tests/features.py`; dropping the `total` filter reds "every Tibber total the parse returns is a finite float; the rest drop"; dropping the `start` filter reds "#2233/#2236: a Tibber body with no usable row is a failure reason".
@@ -97,6 +111,7 @@ Six `killed_by` entries named lines this diff deleted or rewrote and are removed
 ## Null control
 
 - The head's 20 self-checks run against main's counters: 20 fail. Some of these fail because main lacks the function they call, so the harness readings under Figures are the like-for-like comparison.
+- Each census plants its dead definition inside a live one, so the other census's count does not move: with the constant planted `dead_nested_functions` reads 0, with the nested function planted `dead_class_constants` reads 4.
 - An unrelated subscripted base (`SensorEntity, Generic["C"]`) leaves `self.coordinator` untyped; an unrelated class adds 0 to `inherited_excess_loc`; an unpaired or starred tuple store types nothing.
 - Differential comparison of the two production functions reads identical against main; overwriting instead of reusing a page's bucket makes the same comparison differ.
 
@@ -134,11 +149,17 @@ Affected suites at the head, scoped by `python3 tests/closure.py select` (35 scr
 - At 3c049b2df5, which the head's last two commits change only in `tests/structure.py`, its budget file and four ledger pins: the scoped scripts those files do not reach, 23 of them, all exit 0. `arch_score.py` was red there and is repaired by the head commit.
 - Not run here: `stress.py`, left to CI's gate; `golden.py`, which the drift comparison replaces.
 
-- Scoped prepr receipt: `PRE-PR: d3c389fb881d16d847fec4b81c40e6d4901f87ac 000000000000000000 rc=0 elapsed=117s`
+- Field coverage at the head: `node tools/policy/field_coverage.mjs`, exit 0, `read=64 ignored=29 declared_none=40 blind=0 dead=0 refused=0`; the same program at part 1 on its own: exit 0.
+- What CI will read once part 1 is on main: part 1's copy of the program on this head's tree, `--only census`, exit 0 (`read=11 blind=0 dead=0 refused=0`).
+- `python3 tests/closure.py select --diff f69199b5b8` over the field-coverage change names one script, `tests/entities.py`: exit 0, 3254 checks. `tests/structure.py`, `node tools/policy/policy_lint.mjs` and `python3 tests/closure.py no-copies`: exit 0.
+- Scoped prepr at this head: `PRE-PR: a2db9d6fc73d2a106fbb920f61a8fdc054c78816 00000000000000000000 rc=0 elapsed=131s`, code and closure steps skipped as its log says.
+- Scoped prepr receipt at d3c389fb88: `PRE-PR: d3c389fb881d16d847fec4b81c40e6d4901f87ac 000000000000000000 rc=0 elapsed=117s`
 
 ## Red checks
 
-none
+- `governance / policy-docs`, red at f69199b5b8. Cause: `dead_class_constants` and `dead_nested_functions` are new budget rows whose names say they count unreached definitions, and no census in `CENSUSES` planted one, so the field-coverage step ended `refused=2`. Both are registered now. The job does not read this branch's registration: its first step restores `tools/policy/*.mjs` from the base commit (its log at that head: `check source restored from c2f41ca8ac4ee9382702b0d19c31ab8dfb575871`). The base's copy on this head's tree still ends `refused=2`; `graders-head-copy` runs this branch's copy. The base's program also refuses a census whose row does not exist, so neither half could land first. Part 1 (`befefe616a`) lets a census wait for its row under a `pending` reason, as the program's `DECLARED` table already does, and registers the two; this branch drops the reason because the rows are here.
+  Process state: the check existed and nothing ran it before the push. Scoped prepr (`PREPR_SKIP_CODE=1`) skips its field-coverage step, and `tools/pr/ci_predict.py` does not cover it: at this head it predicts no governance red although the base's copy refuses. Cheaper detector: `node tools/policy/field_coverage.mjs --only census`, whose registry pass refuses both rows before any planted run. Run with the base's copy of the program it predicts this job, and takes 0.2 s when the planted runs are left out. Standing cost of a new countermeasure: none is added; `tools/pr/prepr.sh` already runs the program when its code steps are not skipped.
+- `tests/stress.py` was red in the stand-in run at f69199b5b8 (sweep 69.66x and 71.83x against a 68.54x budget), not in CI, which had not finished. Main and this head were run side by side on one machine, once each: both exit 0 with 133 checks passed, main c2f41ca8ac at 68.00x and this head at 68.29x. The red does not reproduce, and main alone stands 0.54x under the budget, so a machine's own ratio can cross it with or without this branch.
 
 ## Forward-carry
 
