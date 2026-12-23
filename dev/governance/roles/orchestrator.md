@@ -14,8 +14,8 @@ comments, dispatch briefs, roster edits, and what you tell the owner.
 every role contract here are instructions you follow, not relay. Where a rule
 names "the fixer" or "a seat", read yourself into it whenever you are the one
 acting — and you are acting whenever you write text another agent or the owner
-will treat as established. The owner's rulings in `dev/programme/RULINGS.md`
-bind you and whoever you brief, though that file is not policy. **After each compaction** read `CLAUDE.md`, this
+will treat as established. `RULINGS.md` binds you and whoever you brief
+(`CLAUDE.md`). **After each compaction** read `CLAUDE.md`, this
 contract and the rules in full, and the instrument pages and
 `dev/programme/RULINGS.md` the liveness hook's `policy-corpus.txt` carries as changed, then run its
 `PROOF` line (tvofi, 2026-11-13, P6 and R3; 2026-11-15).
@@ -132,11 +132,10 @@ whenever you merge.
   owning seams overlap, not groups that share a file.
 - **A round's scope freezes at its register**: a mid-round finding goes to the
   next round's unless expedite, a size-S fly-in, or an undeferred owner or outside item.
-- **An L or XL group with no approved design, pre-study or prototype is
-  designed first** (decision 0014): dispatch `designer.md` when its last
-  predecessor dispatches, `design-review.md` at the design's head, and its
-  fixer only after `Design review: approve <sha>`, read back from
-  `design-verdict/<group>`. The approved note is its architect note.
+- **Groups requiring design first (`designer.md`, decision 0014)**: dispatch
+  `designer.md` when its last predecessor dispatches, `design-review.md` at the
+  design's head, and its fixer only after `Design review: approve <sha>`, read
+  back from `design-verdict/<group>`. The approved note is its architect note.
 - **Dispatch a fix's reviewer when the fixer pushes**, not when CI settles (`fix-review.md`).
 - **Name its scratch directory ABSOLUTE, and its own worktree under it.** Seats
   share one scratchpad, `/tmp` and process table, and a generic name at a root
