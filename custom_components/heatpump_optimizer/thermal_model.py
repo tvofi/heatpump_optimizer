@@ -2238,17 +2238,18 @@ def dhw_charge_kw(
 
 def combi_dhw_net_series(
     model: ThermalModel, temps: Any, dhw_power: Any, draw_rates: Any,
-    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float,
+    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float, level_kw: Any = None,
 ) -> np.ndarray:
     """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory
     ``temps`` (length n + 1): the series the space solve takes as
-    ``WeatherSeries.buffer_exo_kw``."""
+    ``WeatherSeries.buffer_exo_kw``. ``level_kw`` is the compressor's draw per
+    step where a space plan is known; without it the DHW draw is the level."""
     store = model.params.dhw_store
     return np.array([
         combi_dhw_net_kw(
             model, store, float(temps[i]), float(dhw_power[i]), float(draw_rates[i]),
             float(outdoor_temps[i]), None if humidity is None else float(humidity[i]),
-            dt_hours=dt_hours)
+            dt_hours=dt_hours, level_kw=None if level_kw is None else float(level_kw[i]))
         for i in range(len(dhw_power))
     ])
 
@@ -2659,21 +2660,23 @@ def added_power_for_heat_per_cop_kw(
         params, heat_per_cop_kw(params, power_kw, cop, beside_kw) + heat_per_cop, 1.0, cop, beside_kw) - power_kw
 
 
-def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
+def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any, cop: Any = None) -> Any | None:
     """The hot-water charge's taper at the pump's maximum outlet, as heat per
-    unit of COP (``valve_store.dhw_heat_cap_kw`` at the pump's full draw; the
-    COP cancels), or ``None`` where nothing tapers. Every hot-water power<->heat
-    conversion takes it through the three functions below and nowhere else."""
+    unit of COP (``valve_store.dhw_heat_cap_kw`` at the pump's full draw), or
+    ``None`` where nothing tapers. ``cop`` floors it as the law it bounds is
+    floored (:func:`heat_per_cop_kw`); above the floor the COP cancels. Every
+    hot-water power<->heat conversion takes it through the three functions
+    below and nowhere else."""
     if params.pump_max_outlet_c is None:
         return None
-    return dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power), temp,
+    return dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power, cop), temp,
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
 def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop: Any = None) -> Any:
     """:func:`heat_per_cop_kw` of a hot-water draw into a tank at ``temp``,
     under the taper."""
-    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp)
+    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp, cop)
     return per_cop if cap is None else np.minimum(per_cop, cap)
 
 
@@ -2683,7 +2686,7 @@ def dhw_heat_kw(
     """The forward hot-water charge law: the heat a draw of ``power_kw`` puts
     into a tank at ``temp`` at ``cop`` (:func:`delivered_heat_kw`), bounded by
     the taper."""
-    heat, cap = delivered_heat_kw(params, cop, power_kw, level_kw), dhw_cap_per_cop_kw(params, temp)
+    heat, cap = delivered_heat_kw(params, cop, power_kw, level_kw), dhw_cap_per_cop_kw(params, temp, cop)
     return heat if cap is None else np.minimum(heat, cop * cap)
 
 
@@ -2697,7 +2700,7 @@ def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: A
 def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any, cop: Any = None) -> Any:
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
-    cap = dhw_cap_per_cop_kw(params, temp)
+    cap = dhw_cap_per_cop_kw(params, temp, cop)
     if cap is not None:
         heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0))
     return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)
@@ -4434,6 +4437,7 @@ class ThermalModel:
         dt_hours: float = 0.25,
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
+        held: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
 
@@ -4453,6 +4457,8 @@ class ThermalModel:
         values (never re-associated arithmetic), and every expression keeps
         the scalar code's exact operation order -- the comments in the
         two-zone step about division-vs-reciprocal ulps apply here doubly.
+
+        ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
@@ -4498,7 +4504,7 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours)
+        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:

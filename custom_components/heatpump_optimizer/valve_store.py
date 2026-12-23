@@ -181,7 +181,7 @@ def valve_ua(p: ThermalParameters) -> float:
     )
 
 
-def direct_limits(p: ThermalParameters, dt_hours: float) -> tuple[float, float, float]:
+def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
     """What bounds an unvalved plant's delivery, taken once per trajectory:
     the emitters' conductance, kW/K, the ceiling, degC, and the kW per kelvin
     under it that every circuit is sure to pass in ``dt_hours`` or less.
@@ -190,8 +190,12 @@ def direct_limits(p: ThermalParameters, dt_hours: float) -> tuple[float, float, 
     flow, or its own maximum outlet where that is lower. The third figure
     certifies a step. Pump heat at or under it, times what the hottest circuit
     is under the ceiling, refuses nothing, so the law is skipped there. The
-    1e-9 keeps the certificate on the safe side of the law's own rounding."""
+    1e-9 keeps the certificate on the safe side of the law's own rounding.
+
+    Not ``held``, there is no ceiling: the slope a descent takes over heat the
+    law refuses (``optimizer._Descents``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
+    ceiling = ceiling if held else np.inf
     ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
     sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
                p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
