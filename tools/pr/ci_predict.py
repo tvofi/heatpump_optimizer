@@ -2637,7 +2637,7 @@ def gated_arms_self_test() -> int:
     only = [line for _, line in run_arms(arms, "selftest-scope", False)]
     # Named here, not read from GATED_ARMS: an expected value derived from the
     # tuple under test holds for any membership, so a dropped arm went unseen.
-    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope")
+    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope", "class-ratchet")
     cases = [("gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay, selftest-scope and class-ratchet",
               sorted(GATED_ARMS) == sorted(gated)),
              ("gated arms: a default call runs every ungated arm and none of the five named gated ones",
