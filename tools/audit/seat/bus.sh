@@ -2455,6 +2455,16 @@ B
   out=$(seat push-verdict 7 "$W/merge-next.md" "$W/ev1" 2>&1); rc=$?
   [ $rc = 0 ] && [ "$(git -C "$W/seat" ls-remote origin refs/heads/review/7 | cut -f1)" != "$r7" ]
   expect "a clean round is sent over an earlier round that holds an address" $?
+  # A ref deleted between the read of its tip and the push: what it held does not go out again.
+  r7=$(tip review/7); mkdir -p "$W/gone"
+  # shellcheck disable=SC2016 # the wrapper's own variables
+  printf '#!/bin/sh\nfor a; do [ "$a" != push ] || "%s" --git-dir="%s" update-ref -d refs/heads/review/7; done\nexec "%s" "$@"\n' \
+    "$(command -v git)" "$W/origin.git" "$(command -v git)" > "$W/gone/git"; chmod +x "$W/gone/git"
+  sed 's/ removed/ away/' "$W/merge-clean.md" > "$W/merge-gone.md"
+  out=$(PATH="$W/gone:$PATH"; seat push-verdict 7 "$W/merge-gone.md" "$W/ev1" 2>&1); rc=$?
+  [ $rc != 0 ] && [ -z "$(git -C "$W/seat" ls-remote origin refs/heads/review/7)" ]
+  expect "a round over a ref deleted before the push is refused, and what the ref held stays off origin" $?
+  git -C "$W/seat" fetch -q "$W/origin.git" 2>/dev/null; git --git-dir="$W/origin.git" update-ref refs/heads/review/7 "$r7"
 
   # P76, P40/P207: a verdict refused before review/7 moves -- a line its post would refuse, a
   # finding item with no valid Carry: -- each beside the same verdict that proposes (null control).

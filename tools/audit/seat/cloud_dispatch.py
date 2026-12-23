@@ -1871,6 +1871,32 @@ def _group_checks(check) -> None:
                   "CONTENT credential" in got and token not in got and before == git(work, "ls-remote", str(origin), "refs/heads/dispatch/ptu-clean"))
             check(f"{name} sends the same without it (null control)", is_head(send("use nothing")))
         git(work, "push", "-q", str(origin), ":refs/heads/dispatch/ptu-clean")
+        # A ref deleted between the read of its tip and the push: what it held does not go out again.
+        real_refusal = globals()["_content_refusal"]
+        for name, gone in (("publish_tree_updates", "dispatch/ptu-gone"), ("_publish", "dispatch/pub-gone")):
+            def send(text: str) -> str:
+                if name == "_publish":
+                    return _publish(str(work), gone, {"PROMPT.md": text})
+                return publish_tree_updates(str(work), gone, {"PROMPT.md": text}, "dispatch: x")
+
+            def deleting(*a: str) -> None:
+                globals()["_content_refusal"] = real_refusal
+                git(work, "push", "-q", str(origin), f":refs/heads/{gone}")
+                real_refusal(*a)
+            held = send("one\n")
+            over = send("two\n")
+            check(f"null: {name} sends over a ref that stands, on top of what it held",
+                  git(work, "ls-remote", str(origin), f"refs/heads/{gone}").startswith(over) and held in git(work, "--git-dir", str(origin), "rev-list", over))
+            globals()["_content_refusal"] = deleting
+            try:
+                send("three\n")
+            except Refusal:
+                pass
+            finally:
+                globals()["_content_refusal"] = real_refusal
+            now = git(work, "ls-remote", str(origin), f"refs/heads/{gone}").split()[:1]
+            check(f"{name} over a ref deleted before its push sends nothing the ref held",
+                  not now or held not in git(work, "--git-dir", str(origin), "rev-list", now[0]))
         # A step push matches no glob the handoff machinery lists, read from its own source.
         # (carry_fold_arm lists handoff-wip/* on purpose, to read a BLOCKED.md; it moves no PR, so it is not a handoff glob)
         # (the same glob listed by two arms is one glob: the pin is the set the handoff machinery lists, not how often)

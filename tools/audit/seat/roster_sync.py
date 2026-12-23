@@ -1577,6 +1577,26 @@ def self_test() -> int:
         check("groups sharing one topic share its pull requests",
               got.get("T-ONE") == [twin] and got.get("T-TWO") == [twin], got)
 
+        # A roster branch deleted on origin: this clone still tracks its old tip,
+        # which is neither the roster a pass derives from nor a base to write on.
+        bare_g, drv_g, _ = build(root / "gone", LINT_OK)
+        wt_g = root / "wt-gone"
+        old = git("-C", str(bare_g), "hash-object", "-w", str(state))
+        tree = subprocess.run(["git", "-C", str(bare_g), "mktree"], capture_output=True, text=True, check=True,
+                              input=git("-C", str(bare_g), "ls-tree", "main") + f"\n100644 blob {old}\told.log\n").stdout.strip()
+        tip_g = git("-C", str(bare_g), "commit-tree", tree, "-p", "main", "-m", "an earlier edit")
+
+        def old_log() -> str:
+            return git("-C", str(bare_g), "log", "--format=%h", f"refs/heads/{branch}", "--", "old.log").strip()
+        git("-C", str(bare_g), "update-ref", f"refs/heads/{branch}", tip_g)
+        rc, out, err = calls(drv_g, state, "--apply", "--worktree", str(wt_g))
+        check("null: over a live branch the pass is sent, its old lines with it", rc == 0 and old_log() != "", (rc, out, err))
+        git("-C", str(bare_g), "update-ref", "-d", f"refs/heads/{branch}")
+        rc, out, err = calls(drv_g, state, "--apply", "--worktree", str(wt_g))
+        check("a pass after the branch was deleted on origin derives from the ref, and sends nothing the branch held",
+              rc == 0 and branch in branches(bare_g) and old_log() == ""
+              and roster_lib.groups_of(roster_at(bare_g, branch))["R9-LIVE"]["resume"]["stage"] == "done", (rc, out, err))
+
         # A REFUSED PUSH is recoverable: the pass's local commit is dropped, so
         # the next pass in the same --worktree is not refused for an unpushed
         # edit (roster_edit.prepare_worktree's guard).

@@ -3318,6 +3318,39 @@ def _self_test() -> int:
     finally:
         hook.unlink()
 
+    # A branch deleted on origin: this clone's tracking ref still holds its old tip, which vouches for nothing and is no base.
+    def leaked(name="edit-gone"):
+        return bare("log", "--format=%h", f"refs/heads/{name}", "--", "old.log")
+
+    def plant():
+        """edit-gone on origin with an address in its history, fetched here and by the worktree the next edit reuses."""
+        edit("set-stage", "R9-A", "fixing", branch="edit-gone", wt="wt-gone")
+        tree = bare("mktree", text=bare("ls-tree", "edit-gone") + "\n100644 blob "
+                    + bare("hash-object", "-w", "--stdin", text="to alice@" + "mail.se\n") + "\told.log\n")
+        bare("update-ref", "refs/heads/edit-gone", bare("commit-tree", tree, "-p", "edit-gone", "-m", "an earlier edit"))
+        return edit("set-stage", "R9-A", "in-flight", branch="edit-gone", wt="wt-gone")
+    check("null: over a live branch the same edit is sent, its old lines with it", plant() == 0 and leaked() != "", leaked())
+    bare("update-ref", "-d", "refs/heads/edit-gone")
+    rc, out = captured(lambda: edit("set-stage", "R9-B", "review", branch="edit-gone", wt="wt-gone"))
+    r = branch_roster("edit-gone") if rc == 0 else None
+    check("an edit to a branch deleted on origin starts at the ref, and sends nothing the branch held",
+          rc == 0 and leaked() == "" and r["groups"][1]["resume"]["stage"] == "review"
+          and r["groups"][0]["resume"]["stage"] != "in-flight", (rc, out[-400:]))
+    bare("update-ref", "-d", "refs/heads/edit-gone")
+    plant()
+
+    def deleting(*args):
+        globals()["lint_gate"] = real_lint
+        bare("update-ref", "-d", "refs/heads/edit-gone")
+        return real_lint(*args)
+    globals()["lint_gate"] = deleting
+    try:
+        rc, out = captured(lambda: edit("set-stage", "R9-B", "review", branch="edit-gone", wt="wt-gone"))
+    finally:
+        globals()["lint_gate"] = real_lint
+    check("the same when the branch goes between the edit and its push",
+          rc == 0 and "lost a race" in out and leaked() == "", (rc, out[-400:]))
+
     # WHICH ROSTER (R10-TICK b): a tree carrying round 9's roster AND round
     # 10's. The edit lands in the newest unless --roster-path names another;
     # a fixed round-9 path refused every round-10 group ("no roster group").

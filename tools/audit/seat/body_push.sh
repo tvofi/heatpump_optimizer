@@ -120,6 +120,16 @@ if [ "${1:-}" = "--self-test" ]; then
   st "$rc$(git -C "$W/o.git" show handoff-body/t:BODY.md 2>/dev/null)" "0$BODYTXT" "a clean body is sent over a body that held an address"
   drop; leak handoff-wip/t-body; first=$(keepsha); : > "$W/flags/lint"; run t
   st "$(git -C "$W/o.git" rev-parse "$(keepsha)^" 2>/dev/null)" "$first" "... and a refused one is kept over a kept body that held one"
+  # A ref deleted between the read of its tip and the push: what it held does not go out again.
+  mkdir -p "$W/gone"
+  # shellcheck disable=SC2016 # the wrapper's own variables
+  printf '#!/bin/sh\nfor a; do [ "$a" != push ] || "%s" --git-dir="%s" update-ref -d "refs/heads/$GONE"; done\nexec "%s" "$@"\n' \
+    "$(command -v git)" "$W/o.git" "$(command -v git)" > "$W/gone/git"; chmod +x "$W/gone/git"
+  gone() { ( export GONE=$1 PATH="$W/gone:$PATH"; run t ); }
+  leak handoff-body/t; drop; gone handoff-body/t; rc=$?
+  st "$((rc != 0))$(git -C "$W/o.git" rev-parse -q --verify refs/heads/handoff-body/t || echo none)" 1none "a body over a ref deleted before the push is refused, and what the ref held stays off origin"
+  leak handoff-wip/t-body; : > "$W/flags/lint"; gone handoff-wip/t-body; rm -f "$W/flags/lint"
+  st "$(keepsha)" none "... and a refused body is not kept over one"
   printf '%s\n\nto alice@%s\n' "$BODYTXT" mail.se > "$W/body.md"
   leak handoff-body/t; first=$(git -C "$W/o.git" rev-parse handoff-body/t); drop; run t; rc=$?
   st "$((rc != 0))$(git -C "$W/o.git" rev-parse handoff-body/t)$(grep -c '^CONTENT email BODY.md' "$W/out")" "1${first}1" "a body that adds an address is refused all the same"
