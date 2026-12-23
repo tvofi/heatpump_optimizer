@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fetch_tibber_prices RETURN_DEL e2e430d6": {
+    "killed_by": "tests/features.py",
+    "old": "                return self._tibber_fetch_recovered()",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:_finite GUARD_OFF 9bae0ef2": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if isinstance(value, float):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/issues.py:log_price_recovered GUARD_OFF a1b50391": {
+    "killed_by": "tests/features.py",
+    "old": "    if bridged:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_apply_topology GUARD_OFF 01dcea71": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if toggles.get(CONF_DHW_ENABLED) and {**entry.data, **options}.get(CONF_DHW_TANK_VOLUME) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}
