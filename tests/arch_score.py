@@ -1179,6 +1179,15 @@ class _Runs:
     def __add__(self, cfg):
         cfg.x = 1
 
+    def __getitem__(self, cfg):
+        cfg.x = 1
+
+    def __contains__(self, cfg):
+        cfg.x = 1
+
+    def __init_subclass__(cls, cfg=None):
+        cfg.x = 1
+
     @property
     def held(self):
         return self.n
@@ -1215,7 +1224,7 @@ class _Settled:
         cfg.x = 1
 """
 
-#: Every way a hub reaches a parameter: way -> (sites read, program). By who binds the parameter: the call that
+#: The ways a hub reaches a parameter, one program each: way -> (sites read, program). By who binds it: the call that
 #: names the callable, a caller outside the package (by what it draws the argument from), or Python itself.
 #: ``ABOUT.md`` prints the same table; ``hub_reaches`` holds the two together. A row that reads 0 is residue.
 _REACHES = {
@@ -1246,6 +1255,11 @@ _REACHES = {
     "call: callable object": (1, "_Runs()({H})"),
     "call: callable object held": (1, "f = _Runs()\nf({H})"),
     "call: `getattr` by name": (1, 'getattr(_Bumper(), "apply")({H})'),
+    "call: `__call__` of a function": (1, "_bump.__call__({H})"),
+    "call: `__call__` of a bound method": (1, "_Bumper().apply.__call__({H})"),
+    "call: `__func__` of a bound method": (1, "_Bumper().apply.__func__(None, {H})"),
+    "call: function looked up by a name built at runtime": (0, 'globals()["_bump"]({H})'),
+    "call: method of a class held as a value": (0, "type(_Bumper()).apply(_Bumper(), {H})"),
     "caller: arguments after the callable": (1, "self.hass.loop.call_later(1, _bump, {H})"),
     "caller: callable object": (1, "await self.hass.async_add_executor_job(_Runs(), {H})"),
     "caller: keyword beside the callable": (1, "pool.submit(_bump, cfg={H})"),
@@ -1256,6 +1270,16 @@ _REACHES = {
     "caller: tuple of arguments": (1, "threading.Timer(1, _bump, [{H}]).start()"),
     "caller: tuple of arguments past a gap": (1, "threading.Thread(None, _two, None, (1, {H})).start()"),
     "caller: tuple of arguments, `apply_async`": (1, "pool.apply_async(_bump, ({H},))"),
+    "caller: tuple of arguments, `Handle`": (1, "asyncio.Handle(_bump, ({H},), loop)"),
+    "caller: `argument=`": (1, "sched.scheduler().enter(1, 1, _bump, argument=({H},))"),
+    "caller: `kwds=`": (1, 'pool.apply_async(_bump, kwds={"cfg": {H}})'),
+    "caller: `initargs=`": (1, "ThreadPoolExecutor(initializer=_bump, initargs=({H},))"),
+    "caller: `func=` and `iterable=`": (1, "pool.map(func=_bump, iterable=[{H}])"),
+    "caller: `func=` and `iterable=`, splatted": (1, "pool.starmap(func=_two, iterable=[(1, {H})])"),
+    "caller: callable in a `*` splat": (1, "threading.Thread(*(None, _bump, None, ({H},))).start()"),
+    "caller: callable in a `**` splat": (1, 'threading.Thread(**{"target": _bump, "args": ({H},)}).start()'),
+    "caller: callable inside an argument": (0, "run_all([(_bump, {H})])"),
+    "caller: callable given in an earlier call": (0, 'connect("s", _bump)\nsend("s", {H})'),
     "caller: item, `map`": (1, "list(map(_two, [1], [{H}]))"),
     "caller: item, `imap`": (1, "pool.imap(_bump, [{H}])"),
     "caller: item, predicate": (1, "list(filter(_bump, [{H}]))"),
@@ -1274,12 +1298,16 @@ _REACHES = {
     "caller: `partial`": (1, "list(map(functools.partial(_two, 1), [{H}]))"),
     "adapter: comparison, `cmp_to_key`": (0, "sorted([1, {H}], key=functools.cmp_to_key(_two))"),
     "adapter: `methodcaller`": (0, 'operator.methodcaller("apply", {H})(_Bumper())'),
+    "adapter: library wrapper object": (0, "job = HassJob(_bump)\nself.hass.async_run_hass_job(job, {H})"),
     "adapter: package decorator": (0, "_decorated({H})"),
     "adapter: class held as a callable": (0, "list(map(_Built, [{H}]))"),
     "protocol: `__new__`": (0, "_Allocated({H})"),
     "protocol: `__post_init__`": (0, "_Settled({H})"),
     "protocol: item store on a package object": (0, '_Runs()["c"] = {H}'),
     "protocol: operator on a package object": (0, "_Runs() + {H}"),
+    "protocol: subscript key of a package object": (0, "_Runs()[{H}]"),
+    "protocol: membership test on a package object": (0, "{H} in _Runs()"),
+    "protocol: class keyword": (0, "class _Q(_Runs, cfg={H}):\n    pass"),
     "protocol: property setter": (0, "_Runs().held = {H}"),
 }
 
@@ -1346,6 +1374,11 @@ def hub_reaches() -> None:
         ("a callable object calls what it was built with", "_Wrap(_bump)({H})", 1),
         ("a caller reached through a call is read by its method", "self.hass.pool().map_async(_bump, [{H}])", 1),
         ("a fold's initial value may be a package object", "functools.reduce(lambda h, n: h.apply(), [1], _Holder({H}))", 1),
+        ("a hub before the callable in a splat's siblings is not handed to it", "self.hass.run({H}, *(1, _bump))", 0),
+        ("a container before the callable is not spread to it", "self.hass.run([{H}], _bump, 1)", 0),
+        ("a callable in a splat is folded over", "functools.reduce(*(_two, [{H}], None))", 1),
+        ("a fold in a splat hands back its result",
+         "functools.reduce(*(lambda a, n: _bump(a) if a else self._opt_config, [1, 2], None))", 1),
         ("a walk down a hub's own chain ends", "def _down(cfg):\n    cfg.x = 1\n    _down(cfg.x)\n_down({H})", 1),
         ("the coordinator in a parameter annotated a number", "_num_on(self)", 1),
         ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
@@ -1354,6 +1387,156 @@ def hub_reaches() -> None:
     for label, prog, want in cases:
         got = sites(prog, HUB)
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
+
+
+#: One callable of the package per ``ast.expr`` class a call can name it by; None is a class that never
+#: evaluates to a callable.
+_CALLEES = {
+    "Name": "_bump", "Attribute": "_Bumper().apply", "Call": "_same(_bump)", "Subscript": "_STEPS[0]",
+    "Lambda": "(lambda cfg: _bump(cfg))", "IfExp": "(_bump if self else None)", "BoolOp": "(None or _bump)",
+    "NamedExpr": "(g := _bump)", "Await": "(await _picked())", **dict.fromkeys((
+        "BinOp", "UnaryOp", "Dict", "Set", "ListComp", "SetComp", "DictComp", "GeneratorExp", "Yield", "YieldFrom",
+        "Compare", "FormattedValue", "Interpolation", "JoinedStr", "TemplateStr", "Constant", "Starred", "List",
+        "Tuple", "Slice")),
+}
+#: Each way ``ast.Call`` passes an argument: its two fields, plain and splatted.
+_PASSED = {"args": "({H})", "args, Starred": "(*({H},))", "keywords": "(cfg={H})", "keywords, no arg": '(**{"cfg": {H}})'}
+#: Each ``inspect`` parameter kind, as the signature that has it.
+_KINDS = {"POSITIONAL_ONLY": "cfg, /", "POSITIONAL_OR_KEYWORD": "cfg", "KEYWORD_ONLY": "*, cfg", "VAR_POSITIONAL": "*cfg",
+          "VAR_KEYWORD": "**cfg"}
+
+#: The names the standard library gives a parameter that takes a callable, and one that takes what to call it with.
+_TAKES = {"func", "function", "fn", "callable", "callback", "target", "predicate", "action", "initializer"}
+_CONVEYS = {**dict.fromkeys(("args", "argument", "initargs"), "({H},)"), **dict.fromkeys(("kwargs", "kwds"), '{"cfg": {H}}'),
+            **dict.fromkeys(("iterable", "*iterables"), "[{H}]")}
+
+
+def stdlib_callers() -> dict[tuple[str, str], tuple[list[str], str | None, str | None]]:
+    """``(module, function)`` -> its signature, for every public function, method and constructor of the
+    standard library's own source that takes a callable and what to call it with."""
+    import sysconfig
+
+    root, found = Path(sysconfig.get_path("stdlib")), {}
+    for path in sorted(root.rglob("*.py")):
+        parts = path.relative_to(root).parts
+        if {"test", "tests", "idlelib", "site-packages", "dist-packages"} & set(parts):
+            continue
+        try:
+            tree = ast.parse(path.read_bytes())
+        except (SyntaxError, ValueError):  # a template or a sample, not a module
+            continue
+        for scope in [tree, *(c for c in tree.body if isinstance(c, ast.ClassDef))]:
+            for fn in scope.body:
+                if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name.startswith("_") and fn.name != "__init__":
+                    continue
+                a = fn.args
+                names = [p.arg for p in (*a.posonlyargs, *a.args)][scope is not tree:]
+                names += [p.arg for p in a.kwonlyargs]
+                if _TAKES & set(names) and (a.vararg or a.kwarg or set(_CONVEYS) & set(names)):
+                    called = scope.name if fn.name == "__init__" else fn.name
+                    found["/".join(parts), called] = (names, a.vararg and a.vararg.arg, a.kwarg and a.kwarg.arg)
+    return found
+
+
+def hub_ways_in() -> None:
+    """#4678: the ways into a parameter as three generated domains, one per caller there can be: the package's
+    own calls (Python's grammar), the standard library's (its signatures) and the interpreter's (its special
+    methods). ``_REACHES`` names one program per way; here none is chosen by hand."""
+    import builtins
+    import inspect
+    import types
+    from collections import abc
+
+    def sites(prog: str, value: str, extra: str = "") -> int:
+        return _sites(cycle=prog.replace("{H}", value), extra=_REACHED + extra)
+
+    def judge(label: str, programs: dict, extra: str = "", least: int = 1) -> None:
+        blind = [k for k, prog in programs.items() if sites(prog, HUB, extra) != 1]
+        R.check(f"hub_solve_writes ways in: every {label} over a hub reads 1", len(programs) >= least and not blind,
+                f"{len(blind)} of {len(programs)}: {blind[:8]}")
+        false = [k for k, prog in programs.items() if sites(prog, "object()", extra) != 0]
+        R.check(f"hub_solve_writes ways in null: no {label} over a plain object reads a site", not false,
+                f"{len(false)} of {len(programs)}: {false[:8]}")
+
+    kinds = {n for n, c in vars(ast).items() if isinstance(c, type) and c.__base__ is ast.expr
+             and n not in ("Num", "Str", "Bytes", "NameConstant", "Ellipsis")}
+    R.check("hub_solve_writes ways in: every ast.expr class is a callee or never a callable", kinds <= set(_CALLEES),
+            f"{sorted(kinds - set(_CALLEES))}")
+    R.check("hub_solve_writes ways in: ast.Call passes by its two fields and by nothing else",
+            set(ast.Call._fields) - {"func"} == {p.split(",")[0] for p in _PASSED}, f"{ast.Call._fields}")
+    R.check("hub_solve_writes ways in: every parameter kind has a signature",
+            {k.name for k in inspect._ParameterKind} == set(_KINDS), f"{list(inspect._ParameterKind)}")
+    picked = "\n\nasync def _picked():\n    return _bump\n"
+    judge("callee by argument form", {(c, p): f + how for c, f in _CALLEES.items() if f for p, how in _PASSED.items()},
+          picked, 36)
+    bound, hub = {}, object()
+    for kind, sig in _KINDS.items():
+        body = {"VAR_POSITIONAL": "cfg[0].x = 1", "VAR_KEYWORD": 'cfg["cfg"].x = 1'}.get(kind, "cfg.x = 1")
+        for default in ("", "=None") if not kind.startswith("VAR") else ("",):
+            here = sig.replace("cfg", f"cfg{default}")
+            names: dict = {}
+            exec(f"def f({here}): return cfg", names)  # noqa: S102 -- whether Python itself accepts the pair
+            for passed, how in _PASSED.items():
+                try:
+                    eval("f" + how.replace("{H}", "hub"), {**names, "hub": hub})  # noqa: S307
+                except TypeError:
+                    continue
+                bound[kind, default, passed] = f"def _i({here}):\n    {body}\n_i{how}"
+    judge("parameter kind by argument form Python accepts", bound, least=16)
+
+    callers = {}
+    for (mod, called), (names, var, kw) in stdlib_callers().items():
+        takes = next(n for n in names if n in _TAKES)
+        ways = [(n, _CONVEYS[n]) for n in names if n in _CONVEYS]
+        ways += [("*" + var, _CONVEYS.get("*" + var, "{H}"))] if var else []
+        for name, value in ways:
+            if called.startswith("starmap"):
+                value = "[({H},)]"
+            before = names[:names.index(name)] if name in names else names[:names.index(takes) + 1]
+            if takes in before:
+                given = ["_bump" if n == takes else "None" for n in before] + [value]
+                callers[mod, called, name, "positional"] = f"x.{called}({', '.join(given)})"
+            if name in names:
+                callers[mod, called, name, "keyword"] = f"x.{called}({takes}=_bump, {name}={value})"
+        if kw:
+            callers[mod, called, "**" + kw, "keyword"] = f"x.{called}({takes}=_bump, cfg={{H}})"
+    judge("standard library caller by parameter it takes the arguments in", callers, least=80)
+
+    asked = {n for t in [*vars(builtins).values(), *(getattr(abc, n) for n in abc.__all__), *vars(types).values()]
+             if isinstance(t, type) for n in dir(t) if n.startswith("__") and callable(getattr(t, n, None))}
+    asked |= {"__matmul__", "__rmatmul__", "__imatmul__", "__post_init__", "__init_subclass__", "__missing__"}
+    ops = {"Add": "add", "Sub": "sub", "Mult": "mul", "MatMult": "matmul", "Div": "truediv", "Mod": "mod", "Pow": "pow",
+           "LShift": "lshift", "RShift": "rshift", "BitOr": "or", "BitXor": "xor", "BitAnd": "and", "FloorDiv": "floordiv"}
+    R.check("hub_solve_writes ways in: every binary operator is planted",
+            {c.__name__ for c in ast.operator.__subclasses__()} == set(ops), f"{ast.operator.__subclasses__()}")
+    planted = {"__setitem__": "o[1] = {H}", "__getitem__": "o[{H}]", "__delitem__": "del o[{H}]", "__contains__": "{H} in o",
+               "__divmod__": "divmod(o, {H})", "__rdivmod__": "divmod({H}, o)", "__setattr__": "o.q = {H}",
+               "__init_subclass__": "class _Q(_Asked, cfg={H}):\n    pass", "__class_getitem__": "_Asked[{H}]",
+               "__instancecheck__": "isinstance({H}, o)", "__subclasscheck__": "issubclass({H}, o)", "__new__": "_Asked({H})",
+               "__set__": "_Owner().d = {H}", "__missing__": "o[{H}]"}
+    for cls, name in ops.items():
+        sign = ast.unparse(ast.BinOp(ast.Name("a"), getattr(ast, cls)(), ast.Name("b")))[2:-2]
+        planted |= {f"__{name}__": f"o {sign} {{H}}", f"__r{name}__": f"{{H}} {sign} o", f"__i{name}__": f"o {sign}= {{H}}"}
+    for name, sign in (("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">=")):
+        planted[f"__{name}__"] = f"o {sign} {{H}}"
+    methods = "".join(f"    def {n}(self, *cfgs, cfg=None):\n        for c in (*cfgs, cfg):\n            c.x = 1\n\n"
+                      for n in sorted(planted))
+    proto = f"\n\nclass _Asked:\n{methods}\n\nclass _Owner:\n    d = _Asked()\n"
+    read = {n: got for n, prog in planted.items() if (got := sites(f"o = _Asked()\n{prog}", HUB, proto))}
+    R.check("hub_solve_writes ways in: no special method Python calls by syntax is followed, as ABOUT.md says",
+            not read, f"{read}")
+    never = {"__init__": "a constructor row", "__call__": "a callable object row", "__post_init__": "its own row"} | dict.fromkeys(
+        ("__abs__", "__bool__", "__del__", "__dir__", "__float__", "__hash__", "__index__", "__int__", "__invert__", "__iter__",
+         "__len__", "__neg__", "__next__", "__pos__", "__repr__", "__str__", "__bytes__", "__ceil__", "__floor__", "__trunc__",
+         "__complex__", "__enter__", "__await__", "__aiter__", "__anext__", "__aenter__", "__length_hint__", "__reversed__",
+         "__sizeof__", "__getnewargs__", "__getstate__", "__reduce__", "__subclasses__", "__basicsize__", "__copy__",
+         "__deepcopy__", "__typing_unpacked_tuple_args__", "__annotate__"), "takes no value of the program") | dict.fromkeys(
+        ("__class__", "__base__", "__subclasshook__", "__set_name__", "__delete__", "__get__", "__exit__", "__aexit__",
+         "__format__", "__getattribute__", "__delattr__", "__getformat__", "__reduce_ex__", "__setstate__", "__replace__", "__round__",
+         "__mro_entries__", "__prepare__", "__buffer__", "__release_buffer__", "__alloc__", "__typing_subst__",
+         "__typing_prepare_subst__", "__loader__", "__origin__"), "handed a type, a name, an exception or its own state")
+    R.check("hub_solve_writes ways in: every special method is planted, or handed nothing a program holds",
+            len(asked) > 60 and asked <= set(planted) | set(never), f"{sorted(asked - set(planted) - set(never))}")
 
 
 def payload_corpus() -> None:
@@ -1564,6 +1747,7 @@ def main() -> int:
     hub_corpus()
     hub_r12_precision()
     hub_reaches()
+    hub_ways_in()
     payload_corpus()
     override_corpus()
     boundary_corpus()

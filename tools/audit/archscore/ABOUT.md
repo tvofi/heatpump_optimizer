@@ -315,13 +315,29 @@ What stays open, by category:
   argument of a call. So does an equal name read elsewhere in the package. C7 does not count an import, a `def`, a
   class, a `__dunder` name, or an attribute set on a class or function from outside its body.
 
-Every way a hub reaches a parameter, by who binds the parameter: the call that names the callable, a caller outside
-the package (`common._ZIPPED`, `_SPLATTED` and `_DRAWN` say how each draws the arguments; any other hands on what
-follows the callable), an adapter that builds another callable, or Python's own protocols. `reads` is what one hub
-write behind it adds to `hub_solve_writes`: 1 is followed, 0 is residue. The program planted for each row is
-`tests/arch_score.py`'s `_REACHES`, whose `hub_reaches` refuses a table here that differs. A parameter
-or field annotated a number still holds the hub it is handed, because the coordinator's hub attributes are typed
-`Any` and no type checker refuses the call. Such a parameter drops what reaches no hub: following every other value the solve passes down moved no reading on the tree
+A parameter is bound when a function is called, so the ways a hub reaches one divide by who makes the call. Each
+part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a form its enumeration does not know:
+
+- **The package calls.** Followed for every expression class of Python's grammar that evaluates to a package
+  callable, by every way `ast.Call` passes an argument, into every parameter kind. Residue: a callable the engine
+  has no value for, which is a name looked up at runtime (`globals()["f"]`) and a class held as a value
+  (`type(obj).method`, `obj.__class__`, a class in a variable or an argument).
+- **Code outside the package calls** what it is handed. Followed when the callable and the hub are arguments of one
+  call, for every function of the standard library's source that takes a callable and what to call it with.
+  `common.Engine._handed` knows no parameter by name: it hands on what follows the callable and every keyword, as
+  they are and as their items; `common._ZIPPED` and `_DRAWN` name the callers that hand on items alone. Residue: a
+  callable inside an argument (`run([(f, hub)])`), or one the caller got in another call (a dispatcher signal, a
+  registry), and a callable that code outside the package built or replaced (`cmp_to_key`, `methodcaller`,
+  `HassJob`, `f.__get__(obj)`, a decorator's result).
+- **Python calls** a special method, a descriptor or a property for a piece of syntax. All residue but
+  `__init__` for a construction and `__call__` for a call.
+
+A value sent into a generator is no parameter, and is not followed either. The table names one program per way;
+a way in none of its rows falls under one of the parts above. `reads` is what one hub write behind the way adds to
+`hub_solve_writes`: 1 is followed, 0 is residue. The programs are `tests/arch_score.py`'s `_REACHES`, whose
+`hub_reaches` refuses a table here that differs. A parameter or field annotated a number still holds the hub it is
+handed, because the coordinator's hub attributes are typed `Any` and no type checker refuses the call. Such a
+parameter drops what reaches no hub: following every other value the solve passes down moved no reading on the tree
 and took over nine times as long.
 
 | way | reads |
@@ -353,6 +369,11 @@ and took over nine times as long.
 | call: callable object | 1 |
 | call: callable object held | 1 |
 | call: `getattr` by name | 1 |
+| call: `__call__` of a function | 1 |
+| call: `__call__` of a bound method | 1 |
+| call: `__func__` of a bound method | 1 |
+| call: function looked up by a name built at runtime | 0 |
+| call: method of a class held as a value | 0 |
 | caller: arguments after the callable | 1 |
 | caller: callable object | 1 |
 | caller: keyword beside the callable | 1 |
@@ -363,6 +384,16 @@ and took over nine times as long.
 | caller: tuple of arguments | 1 |
 | caller: tuple of arguments past a gap | 1 |
 | caller: tuple of arguments, `apply_async` | 1 |
+| caller: tuple of arguments, `Handle` | 1 |
+| caller: `argument=` | 1 |
+| caller: `kwds=` | 1 |
+| caller: `initargs=` | 1 |
+| caller: `func=` and `iterable=` | 1 |
+| caller: `func=` and `iterable=`, splatted | 1 |
+| caller: callable in a `*` splat | 1 |
+| caller: callable in a `**` splat | 1 |
+| caller: callable inside an argument | 0 |
+| caller: callable given in an earlier call | 0 |
 | caller: item, `map` | 1 |
 | caller: item, `imap` | 1 |
 | caller: item, predicate | 1 |
@@ -380,12 +411,16 @@ and took over nine times as long.
 | caller: `partial` | 1 |
 | adapter: comparison, `cmp_to_key` | 0 |
 | adapter: `methodcaller` | 0 |
+| adapter: library wrapper object | 0 |
 | adapter: package decorator | 0 |
 | adapter: class held as a callable | 0 |
 | protocol: `__new__` | 0 |
 | protocol: `__post_init__` | 0 |
 | protocol: item store on a package object | 0 |
 | protocol: operator on a package object | 0 |
+| protocol: subscript key of a package object | 0 |
+| protocol: membership test on a package object | 0 |
+| protocol: class keyword | 0 |
 | protocol: property setter | 0 |
 
 ### What R10-ARCHSCORE-COVERAGE part 4 moved (the card, and literal specs)
