@@ -5,3 +5,4 @@
 1797993594 HB alive
 1797993695 CKPT prepr rc=0; waiting for entities.py and features.py snapshot e5978474d253
 1797994198 HB alive
+1797994404 DONE returned: handoff/r12-seam-blueprints at 43b2927bd2, entities.py green
