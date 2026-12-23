@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""R11-RCA-CLASS-OPEN-AXIS class search: literal collections of shipped-language codes that
+"""Language-subset advisory check (P841): literal collections of shipped-language codes that
 name a strict subset of the shipped catalogues.
 
 Rule: the shipped set is the stems of custom_components/heatpump_optimizer/translations/*.json
 at the given tree; a hit is a bracketed literal ((), [], {}) in a tracked .py/.js/.mjs file under
 tests/, tools/, custom_components/ or www/ whose every element is a quoted shipped code (or
 '<code>.json'), with two or more elements, missing at least one shipped code. Prints
-`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 always.
+`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 always (advisory).
 `--diff BASE...HEAD` reads the tree at HEAD (git show) and reports only lines that diff adds:
-the prepr-shaped arm, silent on literals a branch did not write.
+the prepr arm, silent on literals a branch did not write.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -19,6 +19,8 @@ from hunks import added_lines  # noqa: E402
 args = sys.argv[1:]
 rng = None
 if args[:1] == ["--diff"]:
+    if len(args) < 2 or "..." not in args[1]:
+        sys.exit("REFUSE: --diff expects BASE...HEAD")
     rng, args = args[1], args[2:]
 repo = Path(args[0] if args else ".")
 
@@ -29,7 +31,7 @@ def git(*a):
 
 TR = "custom_components/heatpump_optimizer/translations/"
 if rng:
-    head = rng.split("...")[1]
+    head = rng.split("...", 1)[1] or "HEAD"
     shipped = sorted(Path(f).stem for f in git("ls-tree", "--name-only", f"{head}:{TR}").split() if f.endswith(".json"))
     added = added_lines(git("diff", "-U0", rng))
 else:

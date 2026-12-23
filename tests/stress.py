@@ -28,10 +28,12 @@ Three families of check:
 """
 from __future__ import annotations
 
+import array
 import ast
 import concurrent.futures
 import contextlib
 import copy
+import gc
 import inspect
 import io
 import itertools
@@ -2223,6 +2225,78 @@ INTERN_FILL_SHORT = 1
 #: MiB, CI) and over ten times the same-box spread (2.05-2.07, five probes).
 INTERN_FILL_TOLERANCE_MIB = 0.5
 
+#: B4 of `dev/governance/dimensions/criteria/D9-criteria.md`: retained growth
+#: at most 10 MiB over the 52,560 cycles of a year at the shortest interval,
+#: in bytes per solve (one full solve per cycle, the floor of B1's count).
+#: Production runs every solve in ONE long-lived worker interpreter
+#: (coordinator ``_ensure_worker``). Bytes a solve retains there accumulate
+#: until the worker restarts. A one-solve probe reads a peak and cannot see
+#: them (#4594: a 2 KiB/solve leak left every probe verdict ``pass``).
+RETAIN_BUDGET_B_PER_SOLVE = 10 * 1024 * 1024 / 52560
+#: Untraced solves before the retention arm's trace starts: B4's 200
+#: warm-up cycles, filling the solve's own caches at untraced speed.
+RETAIN_WARMUP_SOLVES = 200
+#: Traced solves discarded before the measured window. Starting the trace
+#: reads as growth: bounded interpreter and library caches turn their
+#: untraced entries over for traced ones. One snapshot diff named scipy's
+#: constraint and line-search arrays, threadpoolctl symbol names and
+#: attribute-name strings. So the slope decays with TRACED solves, not with
+#: solves. On summer/1z/space, three draws each (#4594), the next 60 solves
+#: read 334-427 B/solve after 400 untraced and 10 traced, over B4. They read
+#: 89-131 after 200 untraced and 120 traced, and 42-79 after 180 traced.
+RETAIN_TRACED_WARMUP = 180
+#: The measured window B4 names: 60 solves.
+RETAIN_WINDOW = 60
+#: The arm's in-process positive control: bytes appended to a list per
+#: optimize() call for RETAIN_PERTURB_WINDOW further traced solves, about
+#: ten times B4 -- the leak #4594 showed every one-solve probe passing.
+RETAIN_PERTURB_BYTES = 2048
+RETAIN_PERTURB_WINDOW = 30
+
+
+def retained_slope_b_per_solve(readings) -> float:
+    """Least-squares slope of traced-current readings, bytes per solve.
+
+    One reading per solve, each taken after ``gc.collect()``; a slope, not
+    last-minus-first, so one solve's transient tail does not decide it.
+    """
+    n = len(readings)
+    if n < 2:
+        raise ValueError(f"a slope needs two readings, got {n}")
+    mean_x = (n - 1) / 2.0
+    mean_y = sum(readings) / n
+    num = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(readings))
+    den = sum((x - mean_x) ** 2 for x in range(n))
+    return num / den
+
+
+def retention_over_budget(slope_b_per_solve: float) -> bool:
+    """Whether a retained-growth slope breaks B4 (RETAIN_BUDGET_B_PER_SOLVE).
+
+    The one verdict both retention checks of the memory pass call: the
+    clean window must not break it and the perturbed window must.
+    """
+    return slope_b_per_solve > RETAIN_BUDGET_B_PER_SOLVE
+
+
+def retention_readings(spec: dict, env: dict) -> dict:
+    """One long-lived process's retained growth per solve, and its control.
+
+    Launches ``--memory-retain``: RETAIN_WARMUP_SOLVES untraced and
+    RETAIN_TRACED_WARMUP traced solves of ``spec`` in one interpreter, the
+    way the production worker accumulates them. Returns the traced window's
+    slope (``slope_b``). Also returns the slope of a further window with
+    RETAIN_PERTURB_BYTES retained per optimize() call
+    (``perturbed_slope_b``), which must read over B4 or the clean slope
+    proves nothing.
+    """
+    out = _run_memory_probe(["--memory-retain", json.dumps(spec)], env)
+    return {
+        "slope_b": float(out["slope_b"]),
+        "perturbed_slope_b": float(out["perturbed_slope_b"]),
+        "optimize_calls": int(out["optimize_calls"]),
+    }
+
 
 def intern_fill_readings(spec: dict, env: dict) -> dict:
     """One scenario's traced peak with the interned table left nearly full.
@@ -2625,8 +2699,9 @@ root, out_path, specs_path = sys.argv[1:4]
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
-import inspect, stress
+import inspect, numpy as np, stress
 from heatpump_optimizer import optimizer as _opt
+from heatpump_optimizer.thermal_model import ThermalModel
 PACKAGE = os.path.dirname(os.path.abspath(_opt.__file__))
 ''' + textwrap.dedent(inspect.getsource(production_calls)) + '''
 rows = {}
@@ -2640,15 +2715,53 @@ for combo in specs:
         rows[label] = {"unbuildable": str(exc)}
         continue
     run, files = production_calls(lambda: stress.build_case(**combo), PACKAGE)
+    warm_model = ThermalModel(run["params"])
+    warm_opt = _opt.HeatPumpOptimizer(warm_model, run["config"])
+    warm_opt._prev_shipped_plan = np.asarray(
+        run["result"].power_schedule, dtype=float
+    ).copy()
+    warm_work = stress.SolverWork()
+
+    def _run_warm():
+        with warm_work:
+            return warm_opt.optimize(inputs=stress.solve_inputs(
+                initial_state=run["initial"],
+                prices=run["prices"],
+                outdoor_temps=run["outdoor"],
+                wind_speeds=run["wind"],
+                precipitation=run["rain"],
+                solar_radiation=run["solar"],
+                start_time=stress.START,
+                pv_surplus=run["surplus"],
+                space_pins=run["space_pins"],
+                power_caps_extra=run["power_caps_extra"],
+            ))
+
+    warm_result, warm_files = production_calls(_run_warm, PACKAGE)
     rows[label] = {
         "calls": files,
         "evals": int(run["solver_evals"]),
         "simulate": int(run.get("solver_simulate_steps") or 0),
         "objective": float(run["result"].objective_value),
+        "warm": {
+            "calls": warm_files,
+            "evals": int(warm_work.evaluations),
+            "simulate": int(warm_work.simulate_steps),
+            "objective": float(warm_result.objective_value),
+        },
     }
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
+
+
+def project_warm_calls(rows: dict[str, dict]) -> dict[str, dict]:
+    """Project warm captures per label, preserving ``unbuildable`` entries."""
+    return {
+        label: ({"unbuildable": r["unbuildable"]} if "unbuildable" in r
+                else r.get("warm", {}))
+        for label, r in rows.items()
+    }
 
 
 def calls_over_verdict(
@@ -3392,11 +3505,73 @@ def _memory_baseline_main(argv: list[str]) -> int:
     return 0
 
 
+def _traced_current_per_solve(spec: dict, discard: int, keep: int) -> list[int]:
+    """Traced current after each of ``discard + keep`` solves, last ``keep``.
+
+    Stored in a preallocated C array, so recording a reading allocates no
+    traced Python object and the record is not read as retained growth.
+    """
+    readings = array.array("q", [0] * keep)
+    for i in range(discard + keep):
+        build_case(**spec)
+        gc.collect()
+        if i >= discard:
+            readings[i - discard] = tracemalloc.get_traced_memory()[0]
+    return list(readings)
+
+
+def _memory_retain_main(argv: list[str]) -> int:
+    """`--memory-retain <json>`: one process's retained bytes per solve.
+
+    See retention_readings, its parent-side launcher. The untraced warm-up
+    runs first, then the trace starts, so the slope is of bytes retained
+    across solves in a process that has already run hundreds -- the
+    production worker's state -- not of first-call setup.
+    """
+    spec = json.loads(argv[argv.index("--memory-retain") + 1])
+    real = optimizer_module.HeatPumpOptimizer.optimize
+    calls = [0]
+    held: list[bytes] = []
+    perturb = [False]
+
+    def counted(self, *args, **kwargs):
+        calls[0] += 1
+        if perturb[0]:
+            held.append(bytes(RETAIN_PERTURB_BYTES))
+        return real(self, *args, **kwargs)
+
+    optimizer_module.HeatPumpOptimizer.optimize = counted
+    try:
+        for _ in range(RETAIN_WARMUP_SOLVES):
+            build_case(**spec)
+        gc.collect()
+        tracemalloc.start()
+        try:
+            clean = _traced_current_per_solve(
+                spec, RETAIN_TRACED_WARMUP, RETAIN_WINDOW)
+            perturb[0] = True
+            perturbed = _traced_current_per_solve(
+                spec, 0, RETAIN_PERTURB_WINDOW)
+        finally:
+            tracemalloc.stop()
+    finally:
+        optimizer_module.HeatPumpOptimizer.optimize = real
+    print(json.dumps({
+        "slope_b": round(retained_slope_b_per_solve(clean), 1),
+        "perturbed_slope_b": round(retained_slope_b_per_solve(perturbed), 1),
+        "optimize_calls": calls[0],
+    }))
+    return 0
+
+
 if "--memory-probe" in sys.argv:
     sys.exit(_memory_probe_main(sys.argv))
 
 if "--memory-baseline" in sys.argv:
     sys.exit(_memory_baseline_main(sys.argv))
+
+if "--memory-retain" in sys.argv:
+    sys.exit(_memory_retain_main(sys.argv))
 
 
 def sweep_combinations() -> list[dict]:
@@ -3700,6 +3875,33 @@ if __name__ == "__main__":
         "capture that counted nothing is unmetered",
         (_cd["covered"], _cd["only_here"], _cd["unmetered"]) == (["a"], ["b"], ["c"]),
         repr(_cd),
+    )
+    _w_here = {
+        "a": {**_row, "warm": {**_row, "calls": {k: v * 2 for k, v in _files.items()}, "evals": 20}},
+        "b": {**_row, "warm": _row},
+        "c": {**_row},
+    }
+    _w_base = {
+        "a": {**_row, "warm": _row},
+        "b": {"unbuildable": "x"},
+        "c": {**_row, "warm": _row},
+    }
+    _wp_here, _wp_base = project_warm_calls(_w_here), project_warm_calls(_w_base)
+    _wcd = calls_drift(_wp_here, _wp_base)
+    _w_in = {lb: r["warm"] for lb, r in _w_here.items() if "warm" in r}
+    _wwd = work_drift_compare(
+        {lb: r["evals"] for lb, r in _w_in.items()},
+        {lb: r["simulate"] for lb, r in _w_in.items()},
+        {lb: r["objective"] for lb, r in _w_in.items()},
+        {},
+        _wp_base,
+    )
+    R.check(
+        "warm production calls: unbuildable routes to only_here and work_drift_compare catches 2x warm evals",
+        (_wcd["covered"], _wcd["only_here"], _wcd["unmetered"], _wcd["over"]) == (["a"], ["b"], ["c"], [])
+        and _wwd.only_here == ["b"]
+        and len(_wwd.over) == 1 and _wwd.over[0].startswith("a "),
+        f"cd={_wcd!r} wd_over={_wwd.over!r} wd_only={_wwd.only_here!r}",
     )
     _pop = calls_population(sweep_combinations(), load_budget_table())
     _fam = {case_key({**{k: v for k, v in c.items() if k != "label"}, "season": "x"})
@@ -5323,6 +5525,56 @@ if __name__ == "__main__":
                 len(_cd["covered"]) >= _calls_floor,
                 f"{len(_cd['covered'])} covered; re-planned: {', '.join(_cd['replanned'])}",
             )
+            # Warm-start captures (#4593): calls_drift divides out eval growth,
+            # so work_drift_compare judges warm evals/simulate separately.
+            _warm_here = project_warm_calls(_calls_here)
+            _warm_base = project_warm_calls(_calls_base)
+            _wcd = calls_drift(_warm_here, _warm_base)
+            print(
+                f"  warm production calls: {len(_wcd['covered'])} of "
+                f"{len(_calls_pop)} family members judged; re-planned: "
+                f"{_wcd['replanned']}; new on this branch: {_wcd['only_here']}"
+            )
+            R.check(
+                "the warm production-call meter counted every scenario on both trees",
+                not _wcd["unmetered"],
+                f"unmetered: {', '.join(_wcd['unmetered'])}",
+            )
+            R.check(
+                "no warm scenario's production calls grew past what its work counts vouch for",
+                not _wcd["over"],
+                "; ".join(_wcd["over"]),
+            )
+            R.check(
+                f"the warm production-call check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wcd["covered"]) >= _calls_floor,
+                f"{len(_wcd['covered'])} covered; re-planned: {', '.join(_wcd['replanned'])}",
+            )
+            _warm_rows = {lb: r["warm"] for lb, r in _calls_here.items() if "warm" in r}
+            _wd_warm = work_drift_compare(
+                {lb: r["evals"] for lb, r in _warm_rows.items()},
+                {lb: r["simulate"] for lb, r in _warm_rows.items()},
+                {lb: r["objective"] for lb, r in _warm_rows.items()},
+                {},
+                _warm_base,
+            )
+            R.check(
+                "no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.over,
+                "; ".join(_wd_warm.over),
+            )
+            R.check(
+                "no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.sim_over,
+                "; ".join(_wd_warm.sim_over),
+            )
+            R.check(
+                f"the warm solver-work check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wd_warm.covered) >= _calls_floor,
+                f"{len(_wd_warm.covered)} covered; re-planned: {', '.join(_wd_warm.replanned)}",
+            )
         # Two different failures wear this check's name, and telling a
         # reader they made a behaviour change when the baseline simply
         # never arrived would send them looking in the wrong place.
@@ -5492,8 +5744,31 @@ if __name__ == "__main__":
         except RuntimeError as err:
             return err
 
+    # The retention arm (#4594): the one-solve probes read a peak in a
+    # fresh process, while production solves in one long-lived worker, so
+    # bytes a solve retains reach no probe. One long-lived probe on the
+    # cheapest recorded row (the fill check's rule below) judges the
+    # retained slope against B4; submitted first, it overlaps the pool.
+    retain_label = None
+    if not record_mode and mem_labels:
+        retain_label = min(
+            mem_labels,
+            key=lambda lb: float(budget_table[lb].get("ratio", 0.0)),
+        )
+
+    def _retain_or_error(label: str) -> dict | RuntimeError:
+        try:
+            return retention_readings(combos_by_label[label], probe_env)
+        except RuntimeError as err:
+            return err
+
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as _pool:
+        _retain_future = (
+            _pool.submit(_retain_or_error, retain_label)
+            if retain_label is not None else None
+        )
         _probes = list(_pool.map(_probe_or_error, mem_labels))
+        _retain = _retain_future.result() if _retain_future else None
     for label, probe in zip(mem_labels, _probes):
         if isinstance(probe, RuntimeError):
             R.check(f"the memory probe for {label} ran", False, str(probe)[-200:])
@@ -5613,6 +5888,43 @@ if __name__ == "__main__":
             f"{fill_label}: filled {fill['filled_mb']:.2f} MiB vs clean "
             f"{clean_traced:.2f} MiB (tolerance {INTERN_FILL_TOLERANCE_MIB} "
             f"MiB) -- see intern_fill_readings",
+        )
+    if isinstance(_retain, RuntimeError):
+        R.check(f"the retention probe for {retain_label} ran", False,
+                str(_retain)[-200:])
+    elif _retain is not None:
+        print(
+            f"  retained growth ({retain_label}, one process, after "
+            f"{RETAIN_WARMUP_SOLVES} untraced + {RETAIN_TRACED_WARMUP} traced "
+            f"solves): {_retain['slope_b']:.1f} B/solve over {RETAIN_WINDOW} "
+            f"solves; {_retain['perturbed_slope_b']:.1f} B/solve with "
+            f"{RETAIN_PERTURB_BYTES} B retained per optimize(); B4 "
+            f"{RETAIN_BUDGET_B_PER_SOLVE:.1f} B/solve; "
+            f"{_retain['optimize_calls']} optimize() calls"
+        )
+        R.check(
+            "the retention arm's perturbation lands: "
+            f"{RETAIN_PERTURB_BYTES} B retained per solve reads over B4",
+            retention_over_budget(_retain["perturbed_slope_b"]),
+            f"{retain_label}: perturbed slope "
+            f"{_retain['perturbed_slope_b']:.1f} B/solve -- the retention "
+            f"check below is vacuous",
+        )
+        R.check(
+            "the retention arm solved in one process: every warm-up, window "
+            "and perturbed solve reached optimize()",
+            _retain["optimize_calls"] == RETAIN_WARMUP_SOLVES
+            + RETAIN_TRACED_WARMUP + RETAIN_WINDOW + RETAIN_PERTURB_WINDOW,
+            f"{retain_label}: {_retain['optimize_calls']} optimize() calls",
+        )
+        R.check(
+            "a long-lived process retains no more per solve than B4 "
+            "(10 MiB over a year of 10-minute cycles)",
+            not retention_over_budget(_retain["slope_b"]),
+            f"{retain_label}: {_retain['slope_b']:.1f} B/solve vs "
+            f"{RETAIN_BUDGET_B_PER_SOLVE:.1f} -- a solve keeps bytes alive "
+            f"in the worker interpreter (snapshot-diff the window with "
+            f"tracemalloc to find the owner)",
         )
     rss_growth_mb = rss_mb() - rss_before_mb
     print(
