@@ -2,3 +2,4 @@
 1798068304 HB alive
 1798068557 CKPT merged head d0ad2466 (main 0bd38e01); test scripts started sequentially snapshot 7a16e5b7be70
 1798068564 INBOX acked through 1
+1798068703 DONE ciproxy 4897: 2 pass, 6 not run (homeassistant unavailable); VERDICT NOT RUN published
