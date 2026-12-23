@@ -19,6 +19,12 @@ No production Python files were edited (`custom_components/` is untouched), so `
 
 ## Head
 
+`43b2927bd2d6e715a05211fda53596559c99c8cf` is the measured code head. It adds one commit to `b49ec7e46e57ee66934f531773fc1bb387e54b25`: one line of `tests/entities.py`, so the `#4428` selector census iterates `integration.PLATFORM_LIST` instead of `const.PLATFORMS`. Measured at 2026-12-23T02:34Z with `origin/main` at `c2f41ca8ac`. The figures below this section that name another head were taken at that head and were not re-taken, except those under `## Red checks`.
+
+`b49ec7e46e57ee66934f531773fc1bb387e54b25` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4847.md`. The authored code head is `6826d78110c81f7308c605da6511089b8976361c`.
+
+`fc4752cdfc4dec577ec1131d70ac08d92ae05689` merges origin/main `7aaeca63f4` into the authored code head `6826d78110c81f7308c605da6511089b8976361c` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
 `6826d78110c81f7308c605da6511089b8976361c`
 
 Measured against `origin/main` `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` at `2026-12-21T18:24:13Z`. Commits: `b3be224bf2` (failing tests first), `95a38c2baf` (fixes), `b5f7ff328c` (split one receipt comment sentence under the 40-word comment ratchet), `6826d78110` (`tests/closures.json` entry for `tests/manual_plan.py`).
@@ -95,8 +101,14 @@ Scoped gate (`python3 tests/closure.py select --diff 8178ae9f363ace2c6a66a59ee23
 
 ## Red checks
 
+- `tests / fast (3.14, 2/4)` at `b49ec7e46e57ee66934f531773fc1bb387e54b25` (job 158210730552): `tests/entities.py` raised `AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS'` in this PR's new `#4428` census, and `gate` failed with it. Fixed at the head above.
+  - Cause: the branch was cut from `8178ae9f`, where `const.PLATFORMS` existed. Main removed it in `0fb23b7499` (#4674). The merge `fc4752cdfc` had no textual conflict, so the new reader kept a name main no longer has. `integration.PLATFORM_LIST` is the list the integration forwards to Home Assistant and the one the file's other platform censuses iterate. Restoring the constant was not taken: `tests/entities.py` asserts it stays absent.
+  - Cheaper detector: state (d), a precondition changed under a sound process. The cheapest detector found is `tests/entities.py` itself on the merged tree, which is the check that went red; no countermeasure is built here.
+  - Mutation: with that one line reverted, the census's section and the sections it depends on exit 1 with the same `AttributeError`. With `integration: heatpump_optimizer` dropped from `charge_ev_from_grid_headroom.yaml` (M10), they exit 1 with `1 of 1213 ENTITY CHECKS FAILED`, naming `headroom_sensor`. Null control: unmutated, with `jinja2` installed, `ALL 1215 ENTITY CHECKS PASSED` (31 of 70 sections; the two extra checks are the `jinja2` render checks).
+  - Re-run at the head above, all exit 0: `tests/entities.py` in full (`ALL 3256 ENTITY CHECKS PASSED`), `tests/case_select.py run tests/features.py --sample` (`ALL 6488 FEATURE CHECKS PASSED`), `tests/harness_headers.py` (`ALL 112 HARNESS HEADER CHECKS PASSED`, so the red in the next entry did not recur), and `class_ratchet.py`, `manual_plan.py`, `doc_claims.py`, `md_tables.mjs`, `plan_view.py`, `card.mjs`, `wood_advisor.py`, `layout.py`, `structure.py`, `closure.py selftest` and `env_drift.py --claims-only origin/main`. `prepr.sh` ran with `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`: `rc=0`.
+  - The other shards of that run at `b49ec7e46e`: 1/4 and 4/4 passed. 3/4, `closures` and `coverage` were cancelled before they finished, so they have no verdict.
 - `tests/harness_headers.py`: `1 of 112 HARNESS HEADER CHECKS FAILED` — `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py` (`cpu=258.8s against 240s (50% of its 480s bound)`) under shared host load average 5.13–6.44; this diff touches no harness or production Python file, and no cheaper detector exists for a CPU-bound timing threshold.
-- `tests/entities.py` and `tests/features.py`: both hit the 600 s shell command timeout under shared host load. In `tests/entities.py`, all six blueprint checks printed `ok` before the timeout; in `tests/features.py`, the standalone UX-4 slice checks (`events/keys`, `inputs`) returned `True`. Full runs are left to CI.
+- `tests/entities.py` and `tests/features.py`: both hit the 600 s shell command timeout under shared host load. In `tests/entities.py`, all six blueprint checks printed `ok` before the timeout; in `tests/features.py`, the standalone UX-4 slice checks (`events/keys`, `inputs`) returned `True`. That entry describes `6826d78110`; the full re-run above supersedes it.
 
 ## Forward-carry
 
@@ -110,3 +122,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
