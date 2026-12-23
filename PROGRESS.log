@@ -1,3 +1,4 @@
 1797985360 INIT r12-pins-4809-11of12
 1797985382 HB alive
 1797985385 CKPT pin shard 11of12 launched, pid 1104, log at pin.log snapshot 02aea8cf9c0f
+1797985476 CKPT pin shard 11of12 running; the MUTATION TABLE REFUSED line is the CI drive's header, not a shard failure snapshot bbdfda2384a0
