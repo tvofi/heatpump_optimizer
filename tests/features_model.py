@@ -1683,8 +1683,8 @@ _TR_DRIVERS = {
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
-    ("valve_store", "combi_floor_draw_kw"): (
-        lambda r: _tr_vs.combi_floor_draw_kw(_tr_combi[r], 45.0, 0.0, 100.0, 0.25), "more"),
+    ("valve_store", "combi_net_floored_kw"): (
+        lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
         lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
                                             -5.0, 0.1, None, 0.25)[1], "less"),
@@ -1863,7 +1863,7 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_space_net_kw"),
-    ("valve_store", "combi_floor_draw_kw"),
+    ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
     ("thermal_model", "ThermalModel._simulate_step_two_zone"),
@@ -1911,7 +1911,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("valve_store", "combi_floor_draw_kw")} == _TR_FOLLOWS,
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
               ({}, _TR_PLANTS["two zones, valve, combi"])]

@@ -44,16 +44,14 @@ def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
     return upper * area_ratio + lower * (1.0 - area_ratio)
 
 
-def combi_floor_draw_kw(
-    store: DhwStore, temp: float, charge_kw: float, draw_kw: float, dt_hours: float,
-) -> float:
-    """The part of ``draw_kw`` a combi store at ``temp`` can give over
-    ``dt_hours``: its charge less its standing loss, plus the heat it holds
-    above ``store_step``'s cold-water floor (#4649)."""
-    floor = min(store.inlet_c, store.ambient_c)
-    held = max(0.0, temp - floor) * store.capacity_kwh_per_c / max(dt_hours, 1e-6)
+def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
+    """A combi store's net hot-water flux ``net_kw`` at ``temp``, the draw in
+    it held to what the store has over ``dt_hours`` above ``store_step``'s
+    cold-water floor (#4649): its own float where that floor is not reached.
+    Elementwise for the batch twin."""
+    held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c
     loss = store.ua_kw_per_c * (temp - store.ambient_c)
-    return float(min(draw_kw, max(0.0, charge_kw - loss + held)))
+    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))
 
 
 def dhw_coil_debit(

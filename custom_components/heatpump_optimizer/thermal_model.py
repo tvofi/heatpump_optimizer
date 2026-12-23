@@ -45,7 +45,7 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_floor_draw_kw, dhw_coil_debit,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
     direct_excess_kw, direct_limits, floor_weighted_room, lift_delivery, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
     two_zone_uas, valve_flow_set,
@@ -2214,12 +2214,11 @@ def combi_dhw_net_kw(
 ) -> float:
     """The hot-water side's net flux into a combi store at ``temp``, kW: the
     pump's DHW charge at its COP less the draw debited at the tap
-    (``store_step``'s two terms), the draw bounded by what the store can give
-    over ``dt_hours`` (``combi_floor_draw_kw``). What the space step sees as
-    ``buffer_exo_kw``."""
+    (``store_step``'s two terms), held to what the store has over ``dt_hours``
+    (``combi_net_floored_kw``). What the space step sees as ``buffer_exo_kw``."""
     charge = dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity, level_kw)
     draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
-    return charge - combi_floor_draw_kw(store, temp, charge, draw, dt_hours)
+    return float(combi_net_floored_kw(store, temp, charge - draw, dt_hours))
 
 
 def dhw_charge_kw(
@@ -4046,7 +4045,7 @@ class ThermalModel:
         humidity: float | None = None,
         hour_of_day: float | None = None,
         measured_heat_kw: float | None = None,
-        buffer_exo_kw: float | Callable[..., float] = 0.0,
+        buffer_exo_kw: float = 0.0,
         source: SourceStep | None = None,
         house_heat_kw: float | None = None,
         room_heat_kw: tuple[float, float] | None = None,
@@ -4072,9 +4071,8 @@ class ThermalModel:
         negative, of an unknown unit or no warmer than the return, and only
         the two interval learners, which replay one elapsed step, ever have
         one to pass. ``buffer_exo_kw`` is ``WeatherSeries.buffer_exo_kw``'s
-        step, which joins the tank's input behind the valve, or a flux of the
-        tank's temperature and the sub-step's length, read at each: a combi's
-        taps draw on the store its emitters do (#4649). ``source`` is
+        step, which joins the tank's input behind the valve; a net draw is
+        held at each sub-step to what the emitters left in the store (#4649). ``source`` is
         ``WeatherSeries.second_source``'s step (``valve_store.SourceStep``):
         a priced source in series on a valve's flow, its heat booked on
         ``_step_source_kw``; ``None`` or no capacity is the step without one.
@@ -4106,10 +4104,9 @@ class ThermalModel:
         # sub-step (the per-step call count is stress.py's production-call
         # channel, which a helper called twice per step tripped).
         n_sub, u_first, u_second = self._substeps_and_loss(wind_speed, precipitation, dt_hours)
-        # Likewise every sub-step re-enters with the same outdoor, solar and
-        # humidity, so a single zone's constants are computed once and handed
-        # down: recomputing them per sub-step priced the sysid rollout out of
-        # its own harness budget (#1723).
+        # Likewise a single zone's outdoor, solar and humidity constants:
+        # recomputing them per sub-step priced the sysid rollout out of its
+        # own harness budget (#1723).
         step: Callable[..., ThermalState]
         if self.params.two_zone_enabled:
             step = partial(self._simulate_step_two_zone, _loss=(u_first, u_second))
@@ -4120,7 +4117,8 @@ class ThermalModel:
         refused = wood_refused = source_kw = 0.0
         dt = dt_hours / n_sub
         for _ in range(n_sub):
-            exo_kw = buffer_exo_kw(state.buffer_tank_temperature, dt_hours=dt) if callable(buffer_exo_kw) else buffer_exo_kw
+            exo_kw = buffer_exo_kw if buffer_exo_kw >= 0.0 else float(
+                combi_net_floored_kw(self.params.dhw_store, state.buffer_tank_temperature, buffer_exo_kw, dt))
             state = step(
                 state, electrical_power, outdoor_temp, wind_speed, precipitation, solar_radiation, dt,
                 external_heat_kw, humidity=humidity, hour_of_day=hour_of_day, valve_target=valve_target,
@@ -4496,6 +4494,7 @@ class ThermalModel:
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
         emitter_ua, direct_ceiling = direct_limits(p)
+        store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:
             design_power = p.max_electrical_power * p.cop_nominal_floored
@@ -4549,6 +4548,7 @@ class ThermalModel:
                 flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second, room_i)
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
+                exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)
                 if p.two_zone_enabled:
                     u_upper, u_lower = u_first, u_second
                     q_buf_loss = buffer_loss_kw(p, T_buf)
@@ -4558,7 +4558,7 @@ class ThermalModel:
                     pump_heat_i = delivered_heat_kw(p, self._batch_cop(out_i, hum_i, T_buf, throttled), power_i, factor=pl_i)
                     thermal_power = pump_heat_i + (0.0 if two_tank else ext)
                     if throttled and exo_i:
-                        thermal_power = thermal_power + exo_i
+                        thermal_power = thermal_power + exo_sub
                     if src_i is not None:
                         q_rad, q_floor, src_rad, src_floor = two_zone_lift(
                             p, (T_upper, T_slab, T_buf), flow_set, thermal_power,
@@ -4630,7 +4630,7 @@ class ThermalModel:
                         # the store itself (#2500), the growth the
                         # production-call channel exempts.
                         q_slab, dT_sub, refused_sub, source_sub = single_valve_rates(
-                            p, T_buf, T_slab, thermal_power + exo_i, out_i,
+                            p, T_buf, T_slab, thermal_power + exo_sub, out_i,
                             u_first, vt, dt, src_i, room_heat_kw=room_i,
                         )
                         refused_acc = refused_acc + refused_sub
@@ -4738,9 +4738,9 @@ class ThermalModel:
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
             draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
-            exo_i = 0.0 if store is None else partial(
-                combi_dhw_net_kw, self, store, dhw_power_kw=dw_i, draw_nominal_kw=draw_i,
-                outdoor_temp=outdoor_temps[i], humidity=hum_i, level_kw=sp_i + dw_i)
+            exo_i = 0.0 if store is None else combi_dhw_net_kw(
+                self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
+                dt_hours=dt_hours, level_kw=sp_i + dw_i)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
