@@ -1,2 +1,3 @@
 1 1798044795 NOTE Order withdrawn: publish your verdict, post DONE and end now. Do not check the inbox again and do not wait for a nonce; signing is a separate job.
 2 1798045444 NOTE tests / fast (3.14, 4/4) is red at 189e8cf0 (job 158733371883): tests/closure.py selftest, 2 of 137 closure shrink pins, both from _selftest_merge_failure_diagnostic (both drives answer skip-not-under-scoped; expected skip-merge-failed and changed). The same job passed on main ed93672c.
+3 1798045505 STOP end now: its verdict is pushed
