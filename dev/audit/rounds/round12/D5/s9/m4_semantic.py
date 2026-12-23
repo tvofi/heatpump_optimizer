@@ -4,9 +4,10 @@
 Metric: per file, units whose stated claim the code contradicts; each claim unit carries code anchors
 ("has"/"absent") executed against the tree with comments and docstrings removed.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py [--ledger OUT] [ROWS.jsonl...]
-Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce. Exact counts; any Linux machine.
+Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce, Linux x86_64, 4 CPUs. Expected: see REPORT.md; exact.
 Key of the count: anchors found in the code tokens, never in a comment. A false row's anchors show the
 code that contradicts the unit, so correcting either the unit's text or that code moves the count.
+adjudicated.json holds the units the seat's second reading moved from false/stale to unverifiable, with why.
 Row: {"u": unit id, "kind": claim|no-claim, "checks": [{"file","has"|"absent","at":[a,b]?}], "verdict", "truth", "crit"}
 """
 import os
@@ -71,6 +72,10 @@ def main():
                     r = json.loads(l); rows[r["u"]] = r
                 except (ValueError, KeyError) as e:
                     print(f"BAD {p}:{n} {e}")
+    moved = json.loads((HERE / "adjudicated.json").read_text()) if (HERE / "adjudicated.json").exists() else {}
+    for uid, why in moved.items():
+        if uid in rows:
+            rows[uid].update(verdict="unverifiable", truth=why)
     need = {l.rstrip("\n").split("\t")[0] for l in open(a.units)} if a.units else None
     out, bad = ["\t".join(T.HEADER)], 0
     for f in FILES:
@@ -96,12 +101,15 @@ def main():
             out.append("\t".join(" ".join(str(x).split()) or "" for x in
                 [uid, line, "claim", cmd, f"{sum(x is True for x in res)}/{len(res)} anchors hold", v,
                  r.get("truth") or ("" if v == "true" else "no executed check settles it")]))
+        print(f"RESULT contradicted[{f}]={n['false'] + n['stale']} units")
         for k, x in n.items():
             print(f"RESULT {k}[{f}]={x} units")
     if a.ledger:
         Path(a.ledger).write_text("\n".join(out) + "\n")
     print(f"RESULT thread_factor={(time.process_time()-c0)/max(time.thread_time()-t0,1e-9):.3f}")
     print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+    with open("/proc/vmstat") as h:
+        print(f"RESULT swapins={sum(int(l.split()[1]) for l in h if l.startswith('pswpin'))} count (since boot)")
     return 1 if bad else 0
 
 

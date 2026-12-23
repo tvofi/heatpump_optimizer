@@ -1,0 +1,1197 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "exposure": "Comments in the four files cite issue numbers and finding ids of earlier rounds. The task text listed the items the round before left. No register, issue, pull request or other seat's return was read.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s9 --repo <clone> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The enumerator prints no document row for this seat. Every item handed over from the round before names a file, or a document, outside this round's four files, or a group that reaches past them; round 12's scope ruling leaves those out, so each is not_reached."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s9 --repo <clone> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "The enumerator prints no heading or link row for this seat."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s9 --repo <clone> --ref 3b7bae2f984dbdc4b29666e326816db30af4c2ce | awk -F'\\t' '$3==\"document\"{print $1}' | xargs -r python3 tools/audit/text_ledger.py units --dim D6",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "No document is in the seat's cells, so there is no document unit. Docstrings that explain a mechanism are rowed under D5.M4. Every item handed over from the round before names a file, or a document, outside this round's four files, or a group that reaches past them; round 12's scope ruling leaves those out, so each is not_reached."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 tests/entities.py tests/nightly_ha.py tests/plant_cells.py tests/plants.py",
+   "universe": 2299,
+   "examined": 2216,
+   "not_reached": [
+    "tests/entities.py#b4e8009571",
+    "tests/entities.py#99941fb293",
+    "tests/entities.py#d7935a2b5e",
+    "tests/entities.py#84edf6e61b",
+    "tests/entities.py#139379083d",
+    "tests/entities.py#5a904615b2",
+    "tests/entities.py#d4af5ef6e4",
+    "tests/entities.py#ec366e4184",
+    "tests/entities.py#c3848e2b35",
+    "tests/entities.py#180b7f95c8",
+    "tests/entities.py#50a9067587",
+    "tests/entities.py#4629d3b888",
+    "tests/entities.py#71728988b7",
+    "tests/entities.py#67ec8f330c",
+    "tests/entities.py#2418547eed",
+    "tests/entities.py#a8d47421ec",
+    "tests/entities.py#30a390d551",
+    "tests/entities.py#ab30825dc6",
+    "tests/entities.py#c0c79c4bd6",
+    "tests/entities.py#2d49de243e",
+    "tests/entities.py#3ef24bf919",
+    "tests/entities.py#523ab78477",
+    "tests/entities.py#2143c22d56",
+    "tests/entities.py#5d99e50323",
+    "tests/entities.py#dd87e2993c",
+    "tests/entities.py#338d445a5a",
+    "tests/entities.py#1f723ac25b",
+    "tests/entities.py#66413f41ca",
+    "tests/entities.py#16a1915a8e",
+    "tests/entities.py#cd60b1385f",
+    "tests/entities.py#ff9612ec2f",
+    "tests/entities.py#a46a235e49",
+    "tests/entities.py#b6346892e6",
+    "tests/entities.py#2df9096879",
+    "tests/entities.py#afdd7aa4d2",
+    "tests/entities.py#41bf3b02e1",
+    "tests/entities.py#a29b51fe7c",
+    "tests/entities.py#f3242ac2f2",
+    "tests/entities.py#1a0b532c02",
+    "tests/entities.py#426de9387b",
+    "tests/entities.py#75b12309e5",
+    "tests/entities.py#4624844364",
+    "tests/entities.py#e15b250ae1",
+    "tests/entities.py#0904461c93",
+    "tests/entities.py#87850f0251",
+    "tests/entities.py#fccb557790",
+    "tests/entities.py#ff9a9d2829",
+    "tests/entities.py#790b4dc214",
+    "tests/entities.py#a9711cb173",
+    "tests/entities.py#0d1fcaee2d",
+    "tests/entities.py#91fae023f9",
+    "tests/entities.py#8314eefd82",
+    "tests/entities.py#4dcf507326",
+    "tests/entities.py#b676a35d78",
+    "tests/entities.py#8460e64f4d",
+    "tests/entities.py#7ffe225e66",
+    "tests/entities.py#31b9ee1e45",
+    "tests/entities.py#189c395039",
+    "tests/entities.py#660d44a418",
+    "tests/entities.py#94fec788cb",
+    "tests/entities.py#f0626b97b2",
+    "tests/entities.py#36c98e8f59",
+    "tests/entities.py#900e64cabe",
+    "tests/entities.py#d7e36f4e97",
+    "tests/entities.py#d6f680f94e",
+    "tests/entities.py#e56d81b03d",
+    "tests/entities.py#85628b3543",
+    "tests/entities.py#615b7c0f17",
+    "tests/entities.py#2ac2b9565f",
+    "tests/entities.py#2118a6e53d",
+    "tests/entities.py#5fb17dd99a",
+    "tests/entities.py#ed4a120c67",
+    "tests/entities.py#825dfe9b09",
+    "tests/nightly_ha.py#4b4d26d887",
+    "tests/nightly_ha.py#e778ca42dd",
+    "tests/nightly_ha.py#fd46b6ca85",
+    "tests/nightly_ha.py#ff3ba17f75",
+    "tests/nightly_ha.py#1e6f154eeb",
+    "tests/nightly_ha.py#3be6cb2544",
+    "tests/nightly_ha.py#b81dc2dd29",
+    "tests/nightly_ha.py#49345b83b8",
+    "tests/nightly_ha.py#9af6d44cbb",
+    "tests/plants.py#91bd5aea46"
+   ],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ledger.tsv, m4_semantic.py and m4_battery.py; text_ledger.py check --plant gives unrowed=0 orphan=0 malformed=0 plant_refused=1. C209 is done for tests/entities.py and tests/nightly_ha.py and stays not_reached for the other files it names. Every item handed over from the round before names a file, or a document, outside this round's four files, or a group that reaches past them; round 12's scope ruling leaves those out, so each is not_reached."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M1",
+   "what": "Handed-over items C1 and C202 concern docs/, outside this round's four files."
+  },
+  {
+   "step": "D5.M3",
+   "what": "Handed-over items C2, C3, C201, C205, C208 and C210 concern documents or modules outside this round's four files, or groups that reach past them."
+  },
+  {
+   "step": "D5.M4",
+   "what": "83 units (not_reached) are rowed unverifiable: they rest on history, a runtime measurement, an outside fact, or a wording no executed check settles."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C1 was executed as one to three code anchors a unit, chosen by reading the code; a true row says those anchors hold, not that every sentence of a long unit was executed. The suites themselves were not run."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C5's undefined-term half was not judged, and issue numbers were not resolved, since the seat has no GitHub access. C3 and C4 were judged by reading only, with no executed criterion."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Every other handed-over D5.M4 item is outside this round's four files; C209 is done for tests/entities.py and tests/nightly_ha.py only."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s9-01",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "143 comment units in tests/entities.py contradict the code they sit on",
+   "severity": "low",
+   "claim": "In tests/entities.py 143 of 2058 comment units state something the code contradicts; 16 units cite a path or name the baseline does not hold, and 162 units have a sentence over 40 words.",
+   "mechanism": "Checks were moved, inverted or widened and the comment above them was not. Examples: line 39107 says the disposition refusal can set the record job's status, and the check under it requires continue-on-error: true; line 23788 cites a pin on SEAT_AUTHOR_TOKEN that no code in the file carries; lines 20404, 20493 and 25810 name docs/HANDOVER.md where the check reads dev/programme/HANDOVER.md; line 6261 gives the Home Assistant floor as 2025.2.0 where hacs.json declares 2025.6.0; line 45477 gives six sites a shard and at most ten where the code has 5 and 12.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 143,
+    "unit": "comment units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/entities.py:_handovers",
+   "perturbation": {
+    "change": "In the comment at line 20404 replace docs/HANDOVER.md with dev/programme/HANDOVER.md: the unit's id changes, so its stale row no longer matches a unit; m4_battery.py's c2_gone falls from 16 to 15 with it",
+    "expected_direction": "down",
+    "observed_value": 142
+   },
+   "metric_definition": "Units text_ledger.py lists for the file whose claim the file's code contradicts, by anchors run on comment-stripped code",
+   "phenomenon_property": "Every comment and docstring in the file is true of the code it sits on, and every path and name it cites exists (D5-criteria C1, C2).",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py --ledger ledger.tsv; the false and stale rows are the seams",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 0,
+    "note": "tests/plant_cells.py under the same check: 0 contradicted of 3 units"
+   },
+   "reproduction_steps": [
+    "Run the command from the export root",
+    "Read ledger.tsv: each false or stale row names the unit, its line, the anchors run and what the code does"
+   ],
+   "proposed_fix_scope": "Correct or delete each false or stale unit the ledger names, and repoint the missing paths; no assertion changes.",
+   "files": [
+    "tests/entities.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  },
+  {
+   "id": "D5-s9-02",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "4 comment units in tests/nightly_ha.py contradict the code they sit on",
+   "severity": "low",
+   "claim": "In tests/nightly_ha.py 4 of 156 comment units state something the code contradicts; 7 units have a sentence over 40 words.",
+   "mechanism": "The module docstring says the lane is nightly only, though tests.yml also runs it for pull requests; line 158 says /opt/hpo holds only the driver and the seed, though the roster, ha_contract.py and hastub/ are copied there; option_resubmit's docstring says four pages save nothing, though it returns {} for five; line 3298 cites _publish_ecl110, which no production module defines.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 4,
+    "unit": "comment units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/nightly_ha.py:option_resubmit",
+   "perturbation": {
+    "change": "Replace 'Four pages save nothing' with 'Five pages save nothing' in option_resubmit's docstring and _publish_ecl110 with the publishing function's name at line 3298",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "Units text_ledger.py lists for the file whose claim the file's code contradicts, by anchors run on comment-stripped code",
+   "phenomenon_property": "Every comment and docstring in the file is true of the code it sits on, and every path and name it cites exists (D5-criteria C1, C2).",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py --ledger ledger.tsv; the false and stale rows are the seams",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 0,
+    "note": "tests/plant_cells.py under the same check: 0 contradicted of 3 units"
+   },
+   "reproduction_steps": [
+    "Run the command from the export root",
+    "Read ledger.tsv: each false or stale row names the unit, its line, the anchors run and what the code does"
+   ],
+   "proposed_fix_scope": "Correct the four units.",
+   "files": [
+    "tests/nightly_ha.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  },
+  {
+   "id": "D5-s9-03",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "2 comment units in tests/plants.py contradict the code they sit on",
+   "severity": "low",
+   "claim": "In tests/plants.py 2 of 82 comment units state something the code contradicts; 2 units have a sentence over 40 words.",
+   "mechanism": "Line 399 points at 'every order and whole-step case above', but those cases are in tests/features.py; line 987 says the winter_cold profile spans -17 to -3 degC, while tests/profiles.py builds it as -12 with a 4 degree swing.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 2,
+    "unit": "comment units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/plants.py:_DS_LEG",
+   "perturbation": {
+    "change": "In the docstring at line 987 write the profile's own span, -16 to -8 degC",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "Units text_ledger.py lists for the file whose claim the file's code contradicts, by anchors run on comment-stripped code",
+   "phenomenon_property": "Every comment and docstring in the file is true of the code it sits on, and every path and name it cites exists (D5-criteria C1, C2).",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py --ledger ledger.tsv; the false and stale rows are the seams",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+    "value": 0,
+    "note": "tests/plant_cells.py under the same check: 0 contradicted of 3 units"
+   },
+   "reproduction_steps": [
+    "Run the command from the export root",
+    "Read ledger.tsv: each false or stale row names the unit, its line, the anchors run and what the code does"
+   ],
+   "proposed_fix_scope": "Correct the two units.",
+   "files": [
+    "tests/plants.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "No comment unit of tests/plant_cells.py is contradicted, cites a missing name or has a sentence over 40 words",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_battery.py --repo <clone>",
+   "value": "0 of 3 units"
+  },
+  {
+   "claim": "The units rowed true hold on their anchors",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+   "value": "1945 units true, 0 failed anchors"
+  },
+  {
+   "claim": "Restatement (C3) and history over reason (C4) are rare: read over all 2299 units, not executed",
+   "command": "grep -hcE '\"c3\": true|\"c4\": true' dev/audit/rounds/round12/D5/s9/rows/*.jsonl",
+   "value": "9 units flagged C3 and 1 flagged C4, all short labels or helper docstrings; not raised"
+  },
+  {
+   "claim": "Units first read as false and withdrawn on a second reading",
+   "command": "cat dev/audit/rounds/round12/D5/s9/adjudicated.json",
+   "value": "43 units moved to unverifiable"
+  },
+  {
+   "claim": "Most names no code holds belong to other projects, to scratch files a check writes, or to quoted history",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_battery.py --repo <clone>",
+   "value": "78 units flagged, 17 left after reading each"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+  "dev/audit/rounds/round12/D5/s9/m4_battery.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D3-s3",
+   "file": "tests/entities.py",
+   "symbol": "_PRW_D5",
+   "what": "The null control says it undoes both the push-only if: and the base restore of codeql.yml's D-5 step. Its first replace matches nothing, because that if: line continues with && steps.standin.outputs.ok != 'true', so only the restore is undone."
+  },
+  {
+   "owner_seat": "D3-s3",
+   "file": "tests/entities.py",
+   "symbol": "_ss_findings",
+   "what": "The comment at line 12254 says a new simulate_plan number field must be dispositioned by name. The function takes the else branch for an unmapped, non-exempt field and reports nothing."
+  },
+  {
+   "owner_seat": "D3-s3",
+   "file": "tests/entities.py",
+   "symbol": "_optimizer_src",
+   "what": "The comment at line 46309 says renaming either symbol re-breaks the check. The optimizer half is a substring test that a comment in optimizer.py satisfies."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/topology.py",
+   "symbol": "rank_sensor_advisor",
+   "what": "Its docstring says the gap ranking prices what the configured sensors' absence costs; rank_sensor_gaps gives a configured slot 0.0 and prices the unconfigured ones."
+  }
+ ]
+}

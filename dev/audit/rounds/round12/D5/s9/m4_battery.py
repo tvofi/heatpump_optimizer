@@ -3,8 +3,8 @@
 
 Metric: per file, C2 = units naming a path or code identifier that no tracked file (path) or no
 code token or string (identifier) of the baseline holds; C5 = units with a sentence over 40 words.
-Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_battery.py [--repo R] [--ref X] [--tsv OUT]
-Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce. Exact counts; any Linux machine.
+Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_battery.py --repo <a clone holding the baseline> [--ref X] [--tsv OUT]
+Baseline: 3b7bae2f984dbdc4b29666e326816db30af4c2ce, Linux x86_64, 4 CPUs. Expected: see REPORT.md; exact.
 Key of the count: the unit text the ledger parses from the tree and the names the tree defines.
 """
 import os
@@ -15,7 +15,7 @@ sys.path.insert(0, "tools/audit")
 import text_ledger as T
 
 FILES = ["tests/entities.py", "tests/nightly_ha.py", "tests/plant_cells.py", "tests/plants.py"]
-SPLIT = re.compile(r"(?<=[.!?:;])\s+(?=[A-Z0-9`*(\"'])|\n\s*\n|\n#?\s*(?=[-*] |\d+[.)] )")
+SPLIT = re.compile(r"(?<=[.!?:;])[)\"'`]*\s+|\n\s*\n|\n#?\s*(?=[-*] |\d+[.)] )")
 PATH = re.compile(r"(?<![\w/])((?:[\w.-]+/)+[\w.-]+\.(?:py|js|mjs|sh|md|mdc|json|yml|yaml|txt|toml)|[\w-]+\.(?:py|js|mjs|sh|yml|yaml))(?![\w])")
 IDENT = re.compile(r"(?<![\w/.-])(_?[a-z][a-z0-9]*(?:_[a-z0-9]+)+|_?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+|[a-z]+(?:[A-Z][a-z0-9]+)+)(?![\w-])")
 
@@ -34,7 +34,7 @@ integration_frame _PREVIOUSLY_REPORTED format_stack ignore_cleanup_errors""".spl
 OTHER_PATH = re.compile(r"^(file|other|X|x|a|b|gone|p\d+|pv|door|bimp|bfrom|bbytes|rebound|derived|prose|warn|report|handler)\.py$"
                         r"|^tests/(other|a|b|x|p\d+|pv)\.py$|^docs/arch\.md$|^(climate|sensor)/(const|__init__)\.py$"
                         r"|^icons\.py$|^script/hassfest/|^helpers/|^min\.js$|^tools/audit/README\.md$|^configuration\.yaml$"
-                        r"|^tests/mutation_ledger/killed_by/sensor\.py$|^\./\.github/")
+                        r"|^tools/gen_device_fixtures\.py$|^tests/mutation_ledger/killed_by/sensor\.py$|^\./\.github/")
 
 
 def gone(c2):
@@ -53,6 +53,8 @@ def git(repo, *a):
 def tree(repo, ref):
     """(tracked paths, basenames, every word of code and strings; Python comments removed)."""
     paths = git(repo, "ls-tree", "-r", "--name-only", ref).split("\n")
+    if len(paths) < 100:
+        sys.exit("--repo must name a clone that holds --ref: the tracked paths are read from it")
     words = set(dir(builtins)) | set(keyword.kwlist)
     for p in paths:
         if not re.search(r"\.(py|js|mjs|sh|json|ya?ml|toml|txt|html)$", p) or p.startswith("dev/audit/rounds/"):
@@ -108,6 +110,8 @@ def main():
                 h.write(f"{u[0]}\t{u[1]}\t{n}\t{','.join(c2)}\n")
     print(f"RESULT thread_factor={(time.process_time()-c0)/max(time.thread_time()-w0,1e-9):.3f}")
     print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+    with open("/proc/vmstat") as h:
+        print(f"RESULT swapins={sum(int(l.split()[1]) for l in h if l.startswith('pswpin'))} count (since boot)")
 
 
 if __name__ == "__main__":
