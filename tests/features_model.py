@@ -6245,6 +6245,23 @@ R.check(
     f"q_hold={_r12_qh}",
 )
 
+# Physics metamorphic and dimensional-invariant oracles (B3.3), isolated in a
+# subprocess like dst_checks.py so unittest.mock perturbations stay local.
+import subprocess as _pm_subprocess  # noqa: E402
+
+_pm_proc = _pm_subprocess.run(
+    [sys.executable, "tests/physics_metamorphic.py"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+print(_pm_proc.stdout, end="")
+R.check(
+    "physics metamorphic oracles subprocess passed (B3.3)",
+    _pm_proc.returncode == 0,
+    (_pm_proc.stdout + _pm_proc.stderr)[-400:],
+)
+
 # ---------------------------------------------------------------------------
 # R12-SEAM-plant-laws: preset upper slab mass, energy conservation, bounds,
 # resistive floor after derate, combined leg level, shared laws and copies.
@@ -6431,6 +6448,47 @@ for _tz_on in (False, True):
 
 # A step so long, or a store so light, that the conductance alone would pass
 # the ceiling is held to what the store can take in it.
+# A trajectory takes the limits once and skips the law where they certify the
+# heat: bit for bit the walk that asks it at every step, and no call at all on a
+# house that never nears the ceiling. Two-zone runs cover each circuit alone.
+for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, True), (True, 1.0, True), (False, 0.5, False), (True, 0.3, False)):
+    _ct_m = _hm_tm.ThermalModel(replace(
+        _hm_tm.ThermalParameters.from_config({"mixing_valve_mode": "none", "heat_pump_max_power": 12.0, "flow_heat_c": 55.0}),
+        two_zone_enabled=_tz_on, radiator_power_fraction=_rad, slab_thermal_mass=1.0, upper_floor_thermal_mass=0.8))
+    _ct_t = 50.0 if _hot else 21.0
+    _ct_s = _hm_tm.ThermalState(
+        room_temperature=_ct_t, slab_temperature=_ct_t, upper_floor_temperature=_ct_t, lower_floor_temperature=_ct_t,
+        outdoor_temperature=5.0)
+    _ct_w = _hm_tm.WeatherSeries(outdoor_temps=np.linspace(-5.0, 20.0, 24))
+    _ct_p = np.random.default_rng(4859).uniform(0.0, 12.0 if _hot else 0.5, (5, 24))
+    _ct_calls: list[int] = []
+
+    def _ct_law(*a: object, _law: object = _hm_tm.direct_excess_kw, _seen: list[int] = _ct_calls) -> object:
+        _seen.append(1)
+        return _law(*a)  # type: ignore[operator]
+
+    def _ct_uncertified(p: object, dt: float, _take: object = _hm_tm.direct_limits) -> tuple[float, float, float]:
+        return (*_take(p, dt)[:2], 0.0)  # type: ignore[operator]
+
+    def _ct_walk(m: object = _ct_m, s0: object = _ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
+        rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]  # type: ignore[attr-defined]
+        bat = m.simulate_trajectory_batch(s0, p, w, dt_hours=0.25)  # type: ignore[attr-defined]
+        return [np.array([r[k] for r in rows]) for k in range(6)] + [
+            bat[k] for k in ("room", "slab", "upper", "lower", "buffer", "refused")]
+
+    with mock.patch.object(_hm_tm, "direct_excess_kw", _ct_law):
+        _ct_gated = _ct_walk()
+        _ct_n = len(_ct_calls)
+        with mock.patch.object(_hm_tm, "direct_limits", _ct_uncertified):
+            _ct_full = _ct_walk()
+    R.check(
+        f"the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone={_tz_on}, rad={_rad}, hot={_hot})",
+        all(np.array_equal(a, b) for a, b in zip(_ct_gated, _ct_full, strict=True))
+        and all(np.array_equal(a, b) for a, b in zip(_ct_gated[:6], _ct_gated[6:], strict=True))
+        and len(_ct_calls) >= 2 * _ct_n and (float(_ct_gated[5].max()) > 0.0) is _hot and (_ct_n > 0 if _hot else _tz_on or _ct_n == 5 * 24),
+        repr((_ct_n, len(_ct_calls), float(_ct_gated[5].max()))),
+    )
+
 R.check(
     "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
     _hm_tm.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
@@ -6843,23 +6901,6 @@ R.check(
     and _hm_tm.flow_setpoint_for_level(0.05, 0.0, 0.1, 55.0, 35.0) == 55.0
     and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0
     and _pl_opt._capped_value(50.0, {}, "buffer") == 50.0,
-)
-
-# Physics metamorphic and dimensional-invariant oracles (B3.3), isolated in a
-# subprocess like dst_checks.py so unittest.mock perturbations stay local.
-import subprocess as _pm_subprocess  # noqa: E402
-
-_pm_proc = _pm_subprocess.run(
-    [sys.executable, "tests/physics_metamorphic.py"],
-    capture_output=True,
-    text=True,
-    check=False,
-)
-print(_pm_proc.stdout, end="")
-R.check(
-    "physics metamorphic oracles subprocess passed (B3.3)",
-    _pm_proc.returncode == 0,
-    (_pm_proc.stdout + _pm_proc.stderr)[-400:],
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
