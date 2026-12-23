@@ -617,6 +617,9 @@
   "N-untracked-task": {
    "enumerator": "tools/audit/classes/n_untracked_task.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
