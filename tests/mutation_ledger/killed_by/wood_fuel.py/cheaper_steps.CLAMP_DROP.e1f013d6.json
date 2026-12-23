@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:cheaper_steps CLAMP_DROP e1f013d6",
+  "killed_by": "tests/features.py",
+  "old": "    n = min(len(prices), len(cops), len(runs))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`n = (len(prices))`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}
