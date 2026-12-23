@@ -20248,7 +20248,7 @@ function processCaption(part) {
   return "";
 }
 
-/** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one. */
+/** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one, or no word says truly why it is missing. */
 function processCopTile(flows, read, out) {
   const direct = processPositive(read.num("heat_pump_cop_entity"));
   if (direct !== null) return { value: direct.toFixed(1), caption: L("process.label_measured") };
@@ -20258,10 +20258,10 @@ function processCopTile(flows, read, out) {
   if (power !== null && heat !== null && known) return { value: (heat / power).toFixed(1), caption: L("process.label_calculated") };
   const why = ["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent) ? "process.no_reading"
     : flows.run.cooling ? "process.cooling"
-      : flows.run.hp === false ? "process.idle" : "process.no_heat";
+      : heat !== null ? null : flows.run.hp === false ? "process.idle" : out.kw !== null ? "process.no_heat" : null;
   // Without a COP sensor or both power readings there is no COP to miss.
   const expected = read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known));
-  return expected ? { value: "—", caption: L(why) } : null;
+  return expected && why ? { value: "—", caption: L(why) } : null;
 }
 
 /** Top KPI strip: Outdoor, Heat output, COP now, Stored, Hot water, Indoor. */
