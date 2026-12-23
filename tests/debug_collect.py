@@ -3351,9 +3351,11 @@ from heatpump_optimizer import coordinator as _ifc_cm  # noqa: E402
 from heatpump_optimizer import open_meteo as _ifc_om  # noqa: E402
 
 _ifc_solved: list = []
+_ifc_taken: list = []  # (optimizer, inputs) as each cycle submitted them
 
 
 async def _ifc_solve_stub(hass, optimizer, inputs):
+    _ifc_taken.append((optimizer, inputs))
     if not _ifc_solved:
         _ifc_solved.append(_ifc_cm.optimize_in_process(optimizer, inputs))
     return _ifc_solved[0]
@@ -3377,7 +3379,7 @@ class _IfcMeteo:
         return self.snow
 
 
-def _ifc_cycle(*, register=True, prices=True, weather=True, extra=None, meteo=None):
+def _ifc_cycle(*, register=True, prices=True, weather=True, extra=None, meteo=None, price_base=1.0):
     """One real async_run_optimization; returns (status, rows, meta, horizon, raised)."""
     dt_util.freeze(T0 + timedelta(hours=12))
     real_solve = _ifc_cm._await_optimize
@@ -3387,7 +3389,7 @@ def _ifc_cycle(*, register=True, prices=True, weather=True, extra=None, meteo=No
         c = _IfcCoord(FakeHass(), FakeEntry(data={
             _ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
             _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor", **(extra or {})}))
-        c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0 + 0.1 * (h % 4)}
+        c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": price_base + 0.1 * (h % 4)}
                      for h in range(48)] if prices else []
         c._weather_forecast = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": -2.0,
                                 "wind_speed": 3.0, "precipitation": 2.0, "humidity": 70.0,
@@ -3448,6 +3450,42 @@ R.check(
     _ifc_st is None and len(_ifc_rows) == 1
     and _ifc_rows[0].get("weather_fabricated") is True and _ifc_rows[0]["price_source"] == "entity",
     str((_ifc_st, [{k: v for k, v in r.items() if k != "cols"} for r in _ifc_rows])),
+)
+
+# The issued row is exogenous: no plant setup may move it. The submitted model must
+# show each shape, or equal rows prove nothing.
+_ifc_store = {_ifc_const.CONF_MIXING_VALVE_MODE: "manual", _ifc_const.CONF_BUFFER_TANK_VOLUME: 750.0}
+_ifc_dhw = {_ifc_const.CONF_DHW_ENABLED: True}
+# name: (config, (dhw, two zones, combi tank, buffer store, second source))
+_ifc_setups = {
+    "no DHW": ({_ifc_const.CONF_DHW_ENABLED: False}, (False, False, False, False, False)),
+    "one zone": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "off"}, (True, False, False, False, False)),
+    "several zones": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "on"}, (True, True, False, False, False)),
+    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+                   (True, False, True, True, False)),
+    "separate tanks": ({**_ifc_dhw, **_ifc_store}, (True, False, False, True, False)),
+    "hybrid": ({**_ifc_store, _ifc_const.CONF_HYBRID_SOURCE_ENABLED: True,
+                _ifc_const.CONF_HYBRID_SOURCE_COST: 0.5}, (False, False, False, True, True)),
+}
+_ifc_seen: dict = {}
+for _ifc_name, (_ifc_extra, _ifc_want) in [*_ifc_setups.items(), ("price moved", _ifc_setups["no DHW"])]:
+    _ifc_taken.clear()
+    _ifc_st, _ifc_rows, _ifc_meta, _ifc_hz, _ifc_fail = _ifc_cycle(
+        extra=_ifc_extra, price_base=2.0 if _ifc_name == "price moved" else 1.0)
+    _ifc_opt, _ifc_in = _ifc_taken[0]
+    _ifc_p = _ifc_opt.model.params
+    _ifc_seen[_ifc_name] = (
+        _ifc_st, _ifc_fail, _ifc_rows,
+        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.combi_tank_active, _ifc_p.buffer_is_store,
+         _ifc_in.forecast.second_source is not None) == _ifc_want)
+_ifc_base_rows = _ifc_seen["no DHW"][2]
+R.check(
+    "the issued row is the same on every plant setup, and a changed price gives a different row",
+    all(st is None and fail == 0 and len(rows) == 1 and shaped for st, fail, rows, shaped in _ifc_seen.values())
+    and all(_ifc_seen[name][2] == _ifc_base_rows for name in _ifc_setups)
+    and _ifc_seen["price moved"][2] != _ifc_base_rows,
+    str({name: (st, fail, len(rows), shaped, rows == _ifc_base_rows)
+         for name, (st, fail, rows, shaped) in _ifc_seen.items()}),
 )
 
 # Horizon padding, the shared empty array, and a short forecast
