@@ -8392,6 +8392,29 @@
    "objects": false,
    "git": []
   },
+  "mutant-router": {
+   "run_sha": "0f72b3a32b79bc4887c1ea699c3210fc821972043d5ce333d93ee4d520ec3657",
+   "files": [
+    "tests/closures.json",
+    "tests/mutation_table.py",
+    "tools/audit/seat/mutant_router.py",
+    "tools/audit/seat/survivor_list.py"
+   ],
+   "probes": [
+    ".",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "obligations-ledger": {
    "run_sha": "eefbac7949accaf538b201aac6c234820c587f6842cf136cd59d51e031e6e9de",
    "files": [
