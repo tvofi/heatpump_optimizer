@@ -5,3 +5,4 @@
 1797986543 HB carries D1-s2-03/04/11/77/78: ids only on origin, no finding text found; they will be named as Carry in the body unless a NOTE names the ref with their text
 1797987004 HB alive
 1797987304 CKPT setup matrix and solve-path meter tests added; both mutants killed snapshot 568e3a10b294
+1797987515 CKPT Question: tests/class_ratchet.py N-stale-step-actuation reads 31 against 30 (#3764). New row is _freq_view, a publication that writes nothing: the enumerator joins calls by bare name (InputReader.read -> log_held -> logger.error = sysid.error -> ... -> write_setpoint). Raise the count to 31, or authorise receiver-aware names in n_stale_step_actuation.py? Moving _freq_view to freq_control.py would clear it but breaks archscore planted fixtures B7/G3 (no scorer edit). Neither done; handing off with it named under Red checks. snapshot be5387036b25
