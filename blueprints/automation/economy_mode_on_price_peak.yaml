@@ -21,7 +21,9 @@ blueprint:
       default: sensor.heat_pump_optimizer_cost_current_electricity_price
       selector:
         entity:
-          domain: sensor
+          filter:
+            integration: heatpump_optimizer
+            domain: sensor
     price_high:
       name: Expensive above
       description: >-
