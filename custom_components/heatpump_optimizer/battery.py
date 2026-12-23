@@ -389,5 +389,5 @@ def build(
         components=components,
         charge_power_kw=params.max_electrical_power,
         cop=cop,
-        charge_heat_per_cop_kw=heat_per_cop_kw(params, params.max_electrical_power),
+        charge_heat_per_cop_kw=heat_per_cop_kw(params, params.max_electrical_power, max(cop, 0.1)),
     )

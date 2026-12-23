@@ -59,6 +59,7 @@ from .thermal_model import (
     dhw_heat_kw,
     dhw_power_kw,
 )
+from .valve_store import dhw_coil_debit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -460,7 +461,7 @@ class DhwPlanner:
         # The reference house has no wood side, so no refill coil: whatever the
         # coil saves counts in the saving (owner ruling, 2026-11-04).
         baseline_dhw = np.full(
-            n_steps, dhw_power_kw(p, dhw_setpoint, (p.dhw_draw_power + standby_loss) / cop_dhw))
+            n_steps, dhw_power_kw(p, dhw_setpoint, (p.dhw_draw_power + standby_loss) / cop_dhw, cop_dhw))
         # All three figures are piecewise in the PV surplus, like the objective.
         # The baseline house would self-consume the same sun, so pricing only
         # the optimized plan that way would manufacture fictitious savings.
@@ -859,8 +860,11 @@ class DhwPlanner:
         self,
         raw_draw_rates: np.ndarray,
         wood_temps: np.ndarray | None,
+        dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning. Caller keeps the raw array for physics."""
+        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
+        The relief is held to what the wood tank has, as ``apply_dhw_coil`` holds
+        it, at the most a tap asks (a draw scale of 1)."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params
@@ -871,9 +875,8 @@ class DhwPlanner:
         inlet = p.dhw_inlet_reference
         for i, rate in enumerate(raw_draw_rates):
             idx = i if i <= last else last
-            out[i], _ = dhw_coil_draw_reduction(
-                float(rate), float(wt[idx]), setpoint, inlet_temp=inlet,
-            )
+            left, coil = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)
+            out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
 
     def _dhw_window_floors(
@@ -919,7 +922,7 @@ class DhwPlanner:
         raw_draw_rates = self.model.dhw_draw_rates(hours_mod)
         # Planners may see the coil; physics must not — simulate_trajectory_with_dhw
         # applies dhw_coil_draw_reduction itself (#400).
-        draw_rates = self._dhw_planner_draws(raw_draw_rates, wood_temps)
+        draw_rates = self._dhw_planner_draws(raw_draw_rates, wood_temps, dt)
 
         floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
         ready_temps = np.zeros(n_steps)
@@ -1512,7 +1515,7 @@ class DhwPlanner:
                 return best
             energy = np.asarray(solution[:n_steps], dtype=float)
             best = np.clip(
-                dhw_power_kw(params, cop_temps, energy / (cop * dt)), 0.0, p_dhw_max
+                dhw_power_kw(params, cop_temps, energy / (cop * dt), cop), 0.0, p_dhw_max
             )
 
             # Refine the COP estimate against the tank temperatures this plan
@@ -1741,7 +1744,7 @@ class DhwPlanner:
                     0.5,
                 )
                 needed = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6))
+                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6), cop_j)
                 # The room bound is sized against the HIGHEST COP that could
                 # apply at this step, not the marginal one used to size the
                 # need: the simulation delivers `compute_cop_dhw` thermal kWh
@@ -1754,7 +1757,7 @@ class DhwPlanner:
                         float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
                 )
                 room_kw = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / max(dt * cop_room, 1e-6))
+                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / max(dt * cop_room, 1e-6), cop_room)
                 add = min(
                     float(np.clip(needed, min_run_power, headroom[j_local])),
                     room_kw,
@@ -1880,7 +1883,7 @@ class DhwPlanner:
             q_loss = ua * (temp - store.ambient_c)
             headroom_c = float(ceiling[i]) - temp
             exo_i = _exo_at(exo_kw, i)
-            allowed = dhw_power_kw(params, temp, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop)
+            allowed = dhw_power_kw(params, temp, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop, cop)
             plan[i] = float(np.clip(plan[i], 0.0, max(0.0, allowed)))
 
             # Stepped through the same simulation the planners use, so the
@@ -2165,7 +2168,7 @@ class DhwPlanner:
                 )
                 if take <= 1e-6:
                     continue
-                plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt))
+                plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt), cop)
                 # Never plan a run below the pump's practical minimum: a
                 # fraction of a kW cannot be delivered by an on/off DHW valve.
                 if 0.0 < plan[j] < min_run_power:

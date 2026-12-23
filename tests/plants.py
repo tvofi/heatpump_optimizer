@@ -1092,8 +1092,8 @@ def _wf_red_spy(*a, **k):
     return out
 
 
-def _wf_pd_spy(self, raw, wood):
-    out = _wf_real_pd(self, raw, wood)
+def _wf_pd_spy(self, raw, wood, dt):
+    out = _wf_real_pd(self, raw, wood, dt)
     _wf_pd.append(np.array(out, dtype=float, copy=True))
     return out
 

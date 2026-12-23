@@ -2556,7 +2556,7 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     return 1.0 - params.cop_partload_derate * x
 
 
-def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any) -> Any:
+def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any, cop: Any = None) -> Any:
     """Heat per unit of COP at ``electrical_power`` kW: the draw itself while
     the derate is 0, else the draw times its part-load factor.
 
@@ -2565,10 +2565,14 @@ def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any) -> Any:
     schedule and multiplies by each step's COP, instead of re-deriving it in
     every sub-step: that per-sub-step call was stress.py's production-call
     channel firing at 1.051x-1.064x. Elementwise, like ``partload_factor``,
-    so a schedule's rows and a scalar step get the same IEEE product."""
-    if params.cop_partload_derate:
-        return electrical_power * partload_factor(params, electrical_power)
-    return electrical_power
+    so a schedule's rows and a scalar step get the same IEEE product.
+
+    ``cop`` floors it as :func:`delivered_heat_kw` is floored: the draw's heat
+    is never under the draw itself where the COP is 1 or more (#4651)."""
+    if not params.cop_partload_derate:
+        return electrical_power
+    factor = partload_factor(params, electrical_power)
+    return electrical_power * (factor if cop is None else cop_law.derated_cop(cop, factor) / cop)
 
 
 def pump_heat_now_kw(
@@ -2580,13 +2584,11 @@ def pump_heat_now_kw(
         return measured_kw
     if power_kw is None:
         return None
-    return float(model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity)
-                 * heat_per_cop_kw(model.params, power_kw))
+    cop = model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity)
+    return float(delivered_heat_kw(model.params, cop, power_kw))
 
 
-def power_for_heat_per_cop_kw(
-    params: ThermalParameters, heat_per_cop: Any, hours: float = 1.0
-) -> Any:
+def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hours: float = 1.0, cop: Any = None) -> Any:
     """The inverse of :func:`heat_per_cop_kw`: the electrical kW whose heat per
     unit of COP is ``heat_per_cop`` -- ``heat / cop`` in, the draw out.
 
@@ -2602,7 +2604,8 @@ def power_for_heat_per_cop_kw(
     ``hours`` reads ``heat_per_cop`` as an energy over that many hours of
     steady draw and returns the electrical kWh: the band scales with it, so a
     day's total converts without a division and multiplication that would
-    leave the zero-derate answer an ulp off ``heat / cop``."""
+    leave the zero-derate answer an ulp off ``heat / cop``. ``cop`` floors the
+    law as the forward's does: the draw is never more than the heat itself."""
     d = params.cop_partload_derate
     band = (params.max_electrical_power - params.min_electrical_power) * hours
     if not d or band <= 0.0:
@@ -2615,10 +2618,14 @@ def power_for_heat_per_cop_kw(
     on_band = 2.0 * h / (b + np.sqrt(np.maximum(b * b - 4.0 * a * h, 0.0)))
     held = h / (1.0 - d)
     power = np.where(h <= p_min, h, np.where(held >= p_max, held, on_band))
-    return float(power) if np.ndim(heat_per_cop) == 0 else power
+    if cop is not None:
+        power = np.where(np.asarray(cop) >= 1.0, np.minimum(power, h * cop), power)
+    return float(power) if np.ndim(power) == 0 else power
 
 
-def refill_power_kwh(params: ThermalParameters, heat_per_cop_kwh: float, hours: float) -> float:
+def refill_power_kwh(
+    params: ThermalParameters, heat_per_cop_kwh: float, hours: float, heat_kwh: float | None = None,
+) -> float:
     """The electrical kWh that buys back ``heat_per_cop_kwh`` (heat over COP)
     as a steady draw over ``hours``: :func:`power_for_heat_per_cop_kw` at that
     rate, so a refill above the modulation floor pays its part-load derate.
@@ -2626,15 +2633,14 @@ def refill_power_kwh(params: ThermalParameters, heat_per_cop_kwh: float, hours: 
     Sign-symmetric: a surplus is credited at the law a deficit is charged at.
     The input itself, bit for bit, while the derate is 0 or ``hours`` is not
     positive: the inverse passes ``abs`` through unchanged there (its own
-    ``band <= 0`` guard) and ``copysign`` restores the sign."""
-    return math.copysign(
-        power_for_heat_per_cop_kw(params, abs(heat_per_cop_kwh), hours=hours),
-        heat_per_cop_kwh,
-    )
+    ``band <= 0`` guard) and ``copysign`` restores the sign. ``heat_kwh`` is
+    the heat itself, over stores of several COPs: their mean floors the law."""
+    cop = abs(heat_kwh / heat_per_cop_kwh) if heat_kwh and heat_per_cop_kwh else None
+    return math.copysign(power_for_heat_per_cop_kw(params, abs(heat_per_cop_kwh), hours, cop), heat_per_cop_kwh)
 
 
 def added_power_for_heat_per_cop_kw(
-    params: ThermalParameters, power_kw: Any, heat_per_cop: Any
+    params: ThermalParameters, power_kw: Any, heat_per_cop: Any, cop: Any = None,
 ) -> Any:
     """The draw to add to ``power_kw`` so its heat per unit of COP grows by
     ``heat_per_cop`` (negative: falls by it): a top-up, or a cut, of a step
@@ -2646,7 +2652,7 @@ def added_power_for_heat_per_cop_kw(
     if not params.cop_partload_derate:
         return heat_per_cop
     return power_for_heat_per_cop_kw(
-        params, heat_per_cop_kw(params, power_kw) + heat_per_cop) - power_kw
+        params, heat_per_cop_kw(params, power_kw, cop) + heat_per_cop, cop=cop) - power_kw
 
 
 def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
@@ -2660,10 +2666,10 @@ def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
-def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any) -> Any:
+def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop: Any = None) -> Any:
     """:func:`heat_per_cop_kw` of a hot-water draw into a tank at ``temp``,
     under the taper."""
-    per_cop, cap = heat_per_cop_kw(params, power_kw), dhw_cap_per_cop_kw(params, temp)
+    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp)
     return per_cop if cap is None else np.minimum(per_cop, cap)
 
 
@@ -2677,20 +2683,20 @@ def dhw_heat_kw(
     return heat if cap is None else np.minimum(heat, cop * cap)
 
 
-def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any) -> Any:
+def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: Any = None) -> Any:
     """The inverse: the draw for a heat per unit of COP at ``temp``; asking past
     the taper buys only the taper, so no plan books a charge that ends short.
     The top-up from zero power: ``heat_per_cop_kw`` of 0 is 0."""
-    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop)
+    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop)
 
 
-def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any) -> Any:
+def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any, cop: Any = None) -> Any:
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
     cap = dhw_cap_per_cop_kw(params, temp)
     if cap is not None:
-        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw), 0.0))
-    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop)
+        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0))
+    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)
 
 
 def delivered_heat_kw(
@@ -2719,8 +2725,7 @@ def power_for_heat_kw(params: ThermalParameters, cop: float, heat: float, hours:
     that delivers ``heat``, never more than the resistive heat itself where
     ``cop`` is 1 or more. ``hours`` is :func:`power_for_heat_per_cop_kw`'s:
     kWh in, kWh out."""
-    power = float(power_for_heat_per_cop_kw(params, heat / cop, hours))
-    return min(power, float(heat)) if cop >= 1.0 else power
+    return float(power_for_heat_per_cop_kw(params, heat / cop, hours, cop))
 
 
 def _step_pump_heat(
@@ -3181,6 +3186,9 @@ class WeatherSeries:
     #: part of the plant every simulation of the plan sees.
     second_source: SecondSource | None = None
     room_heat_kw: np.ndarray | None = None
+    #: The hot-water plan's draw beside the space schedule, kW: with it the
+    #: compressor's level, which sets the part-load factor (#4656).
+    dhw_power_kw: np.ndarray | None = None
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -3973,9 +3981,7 @@ class ThermalModel:
                 thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
                 wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
             )
-            dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(
-                dt_hours, 1e-6
-            )
+            dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)
             if dT_wood > dT_wood_cap:
                 self._step_wood_refused = (dT_wood - dT_wood_cap) * C_w
                 dT_wood = dT_wood_cap
@@ -4244,13 +4250,9 @@ class ThermalModel:
                 # The same conductances and C_buf fallback the throttled
                 # branch of `_simulate_step_two_zone` builds, so the count
                 # matches the stiffness the step actually integrates.
-                design_power = p.max_electrical_power * p.cop_nominal_floored
-                design_dt = p.emitter_design_delta_t_floored
-                ua_rad = p.radiator_power_fraction * design_power / design_dt
-                ua_floor = (
-                    (1.0 - p.radiator_power_fraction) * design_power / design_dt
-                )
-                buf_row = design_power / design_dt / buffer_capacity(p)
+                ua = valve_ua(p)
+                ua_rad, ua_floor = p.radiator_power_fraction * ua, (1.0 - p.radiator_power_fraction) * ua
+                buf_row = ua / buffer_capacity(p)
             worst = max(
                 (u_upper + p.inter_zone_transfer + ua_rad)
                 / p.upper_floor_thermal_mass,
@@ -4330,6 +4332,7 @@ class ThermalModel:
         external_heat_kw = weather.external_heat_kw
         buffer_exo = weather.buffer_exo_kw
         room_kw = weather.room_heat_kw
+        level = power_schedule if weather.dhw_power_kw is None else power_schedule + weather.dhw_power_kw
         n_steps = len(power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
@@ -4354,7 +4357,7 @@ class ThermalModel:
                 humidity=float(humidity[i]) if humidity is not None else None,
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 buffer_exo_kw=0.0 if buffer_exo is None else float(buffer_exo[i]),
-                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
+                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])), level_kw=level[i],
             )
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
@@ -4453,7 +4456,8 @@ class ThermalModel:
         """
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)
-        pl_matrix = partload_factor(p, power_arr) if p.cop_partload_derate else None
+        level = power_arr if weather.dhw_power_kw is None else power_arr + weather.dhw_power_kw
+        pl_matrix = partload_factor(p, level) if p.cop_partload_derate else None
         outdoor_temps = weather.outdoor_temps
         wind_speeds = weather.wind_speeds
         precipitation = weather.precipitation
@@ -4706,7 +4710,7 @@ class ThermalModel:
         """
         # astuple: the arrays by reference, in the record's field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, _, room_kw) = astuple(weather)
+         humidity, external_heat_kw, _, _, room_kw, _) = astuple(weather)
         n_steps = len(space_power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)

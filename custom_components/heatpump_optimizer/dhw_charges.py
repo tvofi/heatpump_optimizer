@@ -184,8 +184,9 @@ class _StoreProgram:
         room = self.ceilings[k] - _STORE_MARGIN_K - self.ctx.coast(self.draws, k, temp)
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
-        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1])
-        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full), fills
+        cop = np.interp(temp, self.knots, self.cop[:, k])
+        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop)
+        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each

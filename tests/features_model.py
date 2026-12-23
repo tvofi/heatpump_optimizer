@@ -6255,6 +6255,7 @@ from heatpump_optimizer import (  # noqa: E402
     button as _pl_btn,
     coordinator as _pl_coord,
     cop_law as _pl_cop,
+    dhw_planner as _pl_dp,
     entity as _pl_ent,
     optimizer as _pl_opt,
     presets as _pl_pre,
@@ -6527,6 +6528,200 @@ R.check(
     and abs(_s7_sid.samples[-1].power_kw - _s7_sid_want) < 1e-12,
     repr((_s7_rise, _s7_rise_want, _s7_w, _s7_w_want, _s7_sid.samples[-1].power_kw, _s7_sid_want)),
 )
+
+# The experiment converts through the record it is handed: what settles, steps,
+# sizes and probes is the heat the draw delivers, and the replay of a booking
+# is the draw that ran, on a valve too. Derate 0 is the bare product.
+def _s7_run(derate, kind=None):
+    """(derate) -> booked settle and step heat, the sizer's answer and the top heat it and a probe were sized on."""
+    p = replace(_s7_p, cop_partload_derate=derate)
+    house, seen = _pl_sid.HousePlant.of_params(p), []
+    exp = _pl_sid.SystemIdentification()
+    exp.phase, exp.phase_started, exp._baseline_temp, exp._step_power, exp._step_hours = (
+        _pl_sid.PHASE_STEP, _s7_now, 21.0, 3.5, 2.0)
+    exp.step(_s7_now, 21.0, -10.0, None, np.zeros(8), 0, 4.0, cop=3.0, house=house)
+    real, held = _pl_sid._predict_step_excursion_plant, _pl_sid.probe_step_hours
+    _pl_sid._predict_step_excursion_plant = lambda plant, base, out, q, *a, **k: (seen.append(q), (0.0 if q <= 6.0 else 99.0,) * 2)[1]
+    _pl_sid.probe_step_hours = lambda house, two, base, out, top, cfg: seen.append(top)
+    try:
+        sized = exp._size_step_power(4.0, 3.0, 21.0, -10.0, house)
+        top = seen[0]
+        exp.kind = _pl_sid.KIND_PROBE
+        _pl_sid._begin_bounded(exp, _s7_now, -10.0, 4.0, 3.0, house, np.zeros(8))
+    finally:
+        _pl_sid._predict_step_excursion_plant, _pl_sid.probe_step_hours = real, held
+    return p, exp.samples[-1].power_kw, sized, top, seen[-1]
+
+
+_s7_bad = []
+for _d in (0.0, 0.2):
+    _p, _step_kw, _sized, _top, _probe_top = _s7_run(_d)
+    _law = lambda kw, _p=_p: float(_hm_tm.delivered_heat_kw(_p, 3.0, kw))
+    if not (abs(_step_kw - _law(3.5)) < 1e-12 and _top == _probe_top == _law(4.0)
+            and 5.98 < _law(_sized) <= 6.0 + 1e-9 and (_d > 0.0 or (_step_kw, _top) == (10.5, 12.0))):
+        _s7_bad.append((_d, _step_kw, _sized, _top, _probe_top))
+R.check("sysid books the step, sizes it and tops a probe at the heat the draw delivers, derate 0 the bare product",
+        not _s7_bad, repr(_s7_bad))
+
+_rt_bad = []
+for _d in (0.0, 0.2, 0.3):
+    for _valve in ("manual", "none"):
+        _p = _hm_tm.ThermalParameters.from_config({"mixing_valve_mode": _valve, "heat_pump_max_power": 4.0,
+                                                   "heat_pump_min_power": 1.0, "heat_pump_cop_partload_derate": _d})
+        _m, _seen = _hm_tm.ThermalModel(_p), []
+        _m.simulate_step = lambda st, electrical_power, **k: _seen.append(electrical_power) or st
+        for _kw in (1.0, 2.0, 3.5, 4.0):
+            _q = _pl_sid.HousePlant.of_params(_p).delivered_heat(_m.compute_cop(0.0), _kw)
+            _pl_sid._valve_drive(_m, _hm_tm.ThermalState(), _q, 0.0, 0.25)
+            if abs(_seen[-1] - (_kw if _valve == "manual" else 0.0)) > 1e-9:
+                _rt_bad.append((_d, _valve, _kw, _seen[-1]))
+R.check("a booked draw replays as itself behind a valve at derate 0, 0.2 and 0.3; unvalved the heat goes in as heat",
+        not _rt_bad, repr(_rt_bad))
+
+# #4651's inverses: each returns the draw its own forward delivers the heat at,
+# taper and top-up included, over COPs that floor and COPs that do not.
+_iv2_bad = []
+for _c in (0.9, 1.0, 1.05, 1.2, 3.0):
+    for _base in (0.0, 1.5, 3.5):
+        for _add in (0.4, 1.3):
+            for _cap in (None, 60.0):
+                _p = replace(_iv_p, pump_max_outlet_c=_cap, charge_offset_dhw_k=8.0)
+                _fwd = lambda kw, _p=_p, _c=_c: float(_hm_tm.dhw_heat_kw(_p, _c, 50.0, kw))
+                _up = float(_hm_tm.dhw_added_power_kw(_p, 50.0, _base, _add / _c, _c))
+                if abs(_fwd(_base + _up) - _fwd(_base) - _add) > 1e-9:
+                    _iv2_bad.append(("dhw_added", _c, _base, _add, _cap, _up))
+                _sp = float(_hm_tm.added_power_for_heat_per_cop_kw(_iv_p, _base, _add / _c, _c))
+                _f = lambda kw, _c=_c: float(_hm_tm.delivered_heat_kw(_iv_p, _c, kw))
+                if abs(_f(_base + _sp) - _f(_base) - _add) > 1e-9:
+                    _iv2_bad.append(("added", _c, _base, _add, _sp))
+        if _base and abs(float(_hm_tm.dhw_power_kw(_iv_p, 50.0, _hm_tm.dhw_heat_kw(_iv_p, _c, 50.0, _base) / _c, _c)) - _base) > 1e-9:
+            _iv2_bad.append(("dhw_power", _c, _base))
+R.check("the hot-water and top-up inverses undo the floored forward law, with and without the outlet's taper",
+        not _iv2_bad, repr(_iv2_bad[:4]))
+R.check(
+    "refill_power_kwh never asks more electricity than the heat it buys, either sign; a warm refill and no heat read as before",
+    abs(_hm_tm.refill_power_kwh(_iv_p, 28.0, 6.0, 29.4) - 29.4) < 1e-9
+    and abs(_hm_tm.refill_power_kwh(_iv_p, -28.0, 6.0, -29.4) + 29.4) < 1e-9
+    and _hm_tm.refill_power_kwh(_iv_p, 28.0, 6.0) > 29.4
+    and _hm_tm.refill_power_kwh(_iv_p, 28.0, 6.0, 84.0) == _hm_tm.refill_power_kwh(_iv_p, 28.0, 6.0)
+    and _hm_tm.refill_power_kwh(_iv_p, 0.0, 6.0, 0.0) == 0.0,
+    repr(_hm_tm.refill_power_kwh(_iv_p, 28.0, 6.0)),
+)
+_pn_m = _hm_tm.ThermalModel(_iv_p)
+_pn_m.compute_cop = lambda *a, **k: 1.05
+R.check("the pump's heat now is the delivered heat: floored at the draw",
+        _hm_tm.pump_heat_now_kw(_pn_m, None, -25.0, 5.0) == 5.0 and _hm_tm.pump_heat_now_kw(_pn_m, 2.0, -25.0, 5.0) == 2.0)
+
+# The census: every production call of an inverse hands over the COP that
+# floors it (refill_power_kwh its heat). A call without one is the class.
+_IV_ARGS = {"power_for_heat_per_cop_kw": (4, "cop"), "added_power_for_heat_per_cop_kw": (4, "cop"),
+            "dhw_added_power_kw": (5, "cop"), "dhw_power_kw": (4, "cop"), "refill_power_kwh": (4, "heat_kwh"),
+            "power_for_heat_kw": (2, "cop")}
+
+
+def _iv_calls(tree):
+    for node in ast.walk(tree):
+        name = getattr(getattr(node, "func", None), "id", getattr(getattr(node, "func", None), "attr", None))
+        if isinstance(node, ast.Call) and name in _IV_ARGS:
+            n, kw = _IV_ARGS[name]
+            yield name, node.lineno, len(node.args) >= n or any(k.arg == kw for k in node.keywords)
+
+
+_iv_all = [(f.stem, *c) for f in sorted(_TR_PKG.glob("*.py")) for c in _iv_calls(ast.parse(f.read_text()))]
+R.check("every production call of a power inverse carries the COP that floors it",
+        len(_iv_all) >= 15 and {c[1] for c in _iv_all} == set(_IV_ARGS) and all(c[3] for c in _iv_all)
+        and [c[2] for c in _iv_calls(ast.parse("dhw_power_kw(p, t, h)"))] == [False],
+        repr([c for c in _iv_all if not c[3]] or len(_iv_all)))
+
+# #4648 on the planner's side: it credits the coil only the relief the walk gives.
+_cr_bad = []
+for _vol in (50.0, 500.0):
+    _cr_p = replace(_cl_p_small, wood_tank_volume=_vol)
+    _cr_m = _hm_tm.ThermalModel(_cr_p)
+    _cr_pl = SimpleNamespace(model=_cr_m)
+    for _wood in (9.0, 12.0, 30.0, 60.0):
+        for _rate in (0.0, 5.0, 25.0):
+            _st = _hm_tm.ThermalState(wood_tank_temperature=_wood)
+            _walk = _cr_m.apply_dhw_coil(_st, _rate, 60.0, 0.25)
+            _plan = float(_pl_dp.DhwPlanner._dhw_planner_draws(_cr_pl, np.array([_rate]), np.array([_wood]), 0.25)[0])
+            if _plan != _walk:
+                _cr_bad.append((_vol, _wood, _rate, _plan, _walk))
+R.check("the planner's coil credit is the walk's own, a wood tank too small to give it included", not _cr_bad, repr(_cr_bad))
+
+# #4656 on the solver's side: the hot-water draw beside the schedule sets the
+# level in the scalar walk and the batch to the bit; no derate reads nothing.
+_lv_bad = []
+for _tz_on in (False, True):
+    for _d in (0.0, 0.2):
+        _lv_m = _hm_tm.ThermalModel(replace(_pf_p, two_zone_enabled=_tz_on, cop_partload_derate=_d))
+        _lv_sp, _lv_dw = np.array([1.4, 0.0, 2.0, 1.0]), np.array([3.0, 3.0, 0.0, 1.0])
+        _lv_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(4))
+        _lv_wd = replace(_lv_w, dhw_power_kw=_lv_dw)
+        _alone = _lv_m.simulate_trajectory(_pf_st0, _lv_sp, _lv_w)[1]
+        _beside = _lv_m.simulate_trajectory(_pf_st0, _lv_sp, _lv_wd)[1]
+        _batch = _lv_m.simulate_trajectory_batch(_pf_st0, np.stack([_lv_sp, _lv_sp]), _lv_wd)["slab"]
+        _walk = _lv_m.simulate_trajectory_with_dhw(_pf_st0, _lv_sp, _lv_dw, _lv_w, dhw_draw_rates=np.zeros(4))[1]
+        if not (np.array_equal(_beside, _batch[0]) and np.array_equal(_beside, _batch[1]) and np.array_equal(_beside, _walk)
+                and (np.array_equal(_beside, _alone) if _d == 0.0 else _beside[1] < _alone[1])):
+            _lv_bad.append((_tz_on, _d))
+R.check("the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit", not _lv_bad, repr(_lv_bad))
+_lv_ws = _pl_opt._with_buffer_exo(_lv_w, None, _lv_dw)
+R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
+        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_w, None) is _lv_w)
+
+# #4769's sweep: every plant shape at full power for two warm days and at a
+# 60 kW tap, each store against its own ceiling and floor; every COP reader
+# against Carnot. The cells are counted, so a shape that drops out is seen.
+_sw_over, _sw_cells = [], 0
+for _tz_on in (False, True):
+    for _valve in ("none", "manual"):
+        for _dhw in ("none", "separate", "combi"):
+            for _flow in (35.0, 55.0):
+                if _dhw == "combi" and _valve == "none":
+                    continue  # a combi store is the tank behind a valve; from_config refuses the pair
+                _p = _hm_tm.ThermalParameters.from_config({
+                    "two_zone_enabled": _tz_on, "mixing_valve_mode": _valve, "flow_heat_c": _flow, "heat_pump_max_power": 9.0,
+                    "buffer_tank_volume": 300.0, "buffer_max_temperature": 65.0, "dhw_enabled": _dhw != "none",
+                    "dhw_combi_tank_enabled": _dhw == "combi", "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0})
+                _m, _n = _hm_tm.ThermalModel(_p), 192
+                _st = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0,
+                                          lower_floor_temperature=21.0, buffer_tank_temperature=30.0, dhw_temperature=30.0)
+                _w = _hm_tm.WeatherSeries(outdoor_temps=np.full(_n, 18.0))
+                _on, _off = np.full(_n, 9.0), np.zeros(_n)
+                _hot = _m.simulate_trajectory_with_dhw(_st, _on, _on if _dhw != "none" else _off, _w, dhw_draw_rates=_off)
+                _tap = _m.simulate_trajectory_with_dhw(_st, _off, _off, _w, dhw_draw_rates=np.full(_n, 60.0))
+                _flowcap = _flow if _valve == "none" else _p.buffer_max_temp
+                for _k, _name, _hi, _lo in ((0, "room", _flowcap, None), (1, "slab", _flowcap, None), (2, "upper", _flowcap, None),
+                                            (3, "lower", _flowcap, None), (5, "buffer", _p.buffer_max_temp if _valve != "none" else None, 10.0),
+                                            (4, "dhw", {"none": None, "combi": _p.buffer_max_temp,
+                                                                "separate": _p.dhw_store.rating_max_temp}[_dhw], 10.0)):
+                    for _run, _bound, _sign in ((_hot, _hi, 1.0), (_tap, _lo, -1.0)):
+                        if _bound is not None:
+                            _sw_cells += 1
+                            if float(np.max(_sign * (_run[_k] - _bound))) > 1e-9:
+                                _sw_over.append((_tz_on, _valve, _dhw, _flow, _name, _bound, float(np.max(_sign * _run[_k]))))
+R.check("4769 sweep: no modelled store passes its own ceiling at full power or its floor at the tap, over every plant shape",
+        not _sw_over and _sw_cells == 144, repr((_sw_cells, _sw_over[:6])))
+_sw_wm = _hm_tm.ThermalModel(replace(_cl_p_big, two_zone_enabled=True))
+_sw_wood = _sw_wm.simulate_trajectory_with_dhw(
+    _hm_tm.ThermalState(wood_tank_temperature=60.0), np.zeros(96), np.zeros(96),
+    _hm_tm.WeatherSeries(outdoor_temps=np.zeros(96), external_heat_kw=np.r_[np.full(48, 40.0), np.zeros(48)]),
+    dhw_draw_rates=np.r_[np.zeros(48), np.full(48, 60.0)])[6]
+_sw_cop, _sw_n = [], 0
+for _cfg in ({}, {"heat_pump_cop_map": "-7 2 7\n35 2.8 3.6 4.4\n55 1.9 2.4 2.9\n"}, {"heat_pump_supply_temp_entity": "sensor.s"}):
+    _cm = _hm_tm.ThermalModel(_hm_tm.ThermalParameters.from_config(_cfg))
+    for _o in np.arange(-25.0, 21.0, 5.0):
+        for _kind, _temps in (("space", (None,)), ("buffer", (35.0, 45.0, 55.0, 65.0)), ("dhw", (35.0, 45.0, 55.0, 65.0))):
+            for _t in _temps:
+                _supply = _cm.params.cop_flow_reference_temp if _t is None else _t
+                _c = _cm.compute_cop(_o) if _t is None else _cm.marginal_cop(_o, _kind, _t)
+                _sw_n += 1
+                if not 0.0 < float(_c) <= _pl_cop.carnot_cop(_supply, _o):
+                    _sw_cop.append((_cfg, _o, _kind, _t, float(_c), _pl_cop.carnot_cop(_supply, _o)))
+R.check("4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and every COP reader at or under Carnot over -25..20 C",
+        float(np.max(_sw_wood)) == 95.0 and float(np.min(_sw_wood)) >= _cl_p_big.dhw_inlet_reference - 1e-9
+        and not _sw_cop and _sw_n == 270,
+        repr((float(np.max(_sw_wood)), float(np.min(_sw_wood)), _sw_n, _sw_cop[:5])))
 
 # #4549 (D14-k1-5): one owner per whole-body copy.
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
