@@ -1,8 +1,9 @@
 1797985122 INIT r12-pins-4808-7of12
-1797985380 HB alive
-1797985380 CKPT pin shard 7/12 launched on 4808 head 00390b6d; running snapshot b7a9d50f6c01
-1797985450 CKPT pin shard 7/12 launched; loop live snapshot cb97d52ef72d
-1797986065 HB alive
-1797986070 INBOX acked through 1
-1797986673 HB alive
-1797987277 HB alive
+1797985142 INIT r12-pins-4808-7of12
+1797985349 CKPT pin shard 7of12 launched (pid 2352) snapshot 5f916a957f22
+1797985360 HB alive
+1797985963 HB alive
+1797985968 INBOX acked through 1
+1797986571 HB alive
+1797987172 HB alive
+1797987776 HB alive
