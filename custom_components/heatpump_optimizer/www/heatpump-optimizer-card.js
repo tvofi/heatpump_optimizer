@@ -19079,7 +19079,7 @@ function processOutput(plant, flows, read) {
   const q = processKw(read, "heat_pump_thermal_power_entity");
   if (q !== null) return { kw: cooling ? Math.abs(q) : q, label: "measured" };
   const hp = processPart(plant, "heat_pump");
-  const seg = hp && flows.segments.find((s) => s.from === `${hp.id}.out`);
+  const seg = hp && findSeg(flows.segments, `${hp.id}.out`);
   const est = plant.estimate || {};
   // The emitters' design drop stands in for unread probes when heating only.
   const lift = processLift(read, cooling) ?? (cooling ? null : est.emitter_design_delta_t_k);
@@ -19221,7 +19221,7 @@ function processRunState(plant, read, opts) {
 function processValveShare(plant, net, read, sol) {
   const valve = processPart(plant, "mixing_valve");
   if (!valve) return [];
-  const out = net.segments.find((s) => s.from === `${valve.id}.ab`);
+  const out = findSeg(net.segments, `${valve.id}.ab`);
   const v = out ? sol.flows[out.id] : null;
   const tv = read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity");
   const tr = read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity");
@@ -20371,8 +20371,7 @@ function processSwitchHtml(mode) {
 /** Show the scroll hint above the drawing only while the drawing is wider than its canvas. */
 function fitProcessHint(root) {
   const canvas = root.querySelector(".pv-canvas");
-  const hint = root.querySelector(".pv-scroll-hint");
-  if (canvas && hint) hint.hidden = !(canvas.scrollWidth > canvas.clientWidth + 1);
+  if (canvas) root.querySelector(".pv-scroll-hint").hidden = !(canvas.scrollWidth > canvas.clientWidth + 1);
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
