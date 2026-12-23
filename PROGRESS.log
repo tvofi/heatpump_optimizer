@@ -1,3 +1,4 @@
 1798033958 INIT r12-ciproxy-4830-efb26448-r2
 1798033969 CKPT run.sh and self-test replay started on merged tree snapshot 009385322aad
 1798034652 CKPT heartbeat: run.sh still running; self-test replay in progress snapshot 59187216e1ef
+1798035667 CKPT heartbeat: run.sh still running snapshot d1751e3445cd
