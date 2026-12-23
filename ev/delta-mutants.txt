@@ -1,0 +1,551 @@
+6ca319baea0f518493b35bff689ccec5170bcead
+## MUTANTS (PYTHONDONTWRITEBYTECODE=1, no __pycache__)
+=== CONTROL | None | `` -> `` | N-record-before-send N-order-coupling N-restore-race N-unbudgeted-background
+rc=0 
+RESULT classes=4 controls_run=4 void=2 failed=0
+=== a1 count rc check | tools/audit/classes/ratchet.py | `if rc != 0:` -> `if False:` | N-record-before-send
+rc=1 
+FAIL exit: the tree run exiting 3 read as a pass
+=== a2 self_test null rc | tools/audit/classes/ratchet.py | `if rc != 0:` -> `if False:` | N-record-before-send
+rc=1 
+FAIL exit: the null run exiting 3 read as a pass
+=== a2b self_test null value | tools/audit/classes/ratchet.py | `elif got_null != 0:` -> `elif False:` | N-record-before-send
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== a3 self_test perturb rc | tools/audit/classes/ratchet.py | `if rc != 0:` -> `if False:` | N-record-before-send
+rc=1 
+FAIL exit: the perturb run exiting 3 read as a pass
+=== a3b self_test perturb value | tools/audit/classes/ratchet.py | `elif got is None or got != want:` -> `elif False:` | N-record-before-send
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== a4 refusals rc arm | tools/audit/classes/ratchet.py | `if rc == 0 or r["says"] not in out:` -> `if r["says"] not in out:` | N-record-before-send
+rc=1 
+FAIL exit: the refuse run exiting 0 read as a failure
+=== a4b refusals says arm | tools/audit/classes/ratchet.py | `if rc == 0 or r["says"] not in out:` -> `if rc == 0:` | N-record-before-send N-step-grid
+rc=0 SURVIVED
+RESULT classes=2 controls_run=2 void=2 failed=0
+=== a4c refusals whole check | tools/audit/classes/ratchet.py | `if rc == 0 or r["says"] not in out:` -> `if False:` | N-record-before-send
+rc=1 
+FAIL exit: the refuse run exiting 0 read as a failure
+=== CONTROL-slow | None | `` -> `` | N-step-grid N-leaf-imports-solver
+rc=0 
+RESULT classes=2 controls_run=1 void=2 failed=0
+=== a5 step_grid returncode guard | tools/audit/classes/n_step_grid.py | `if res.returncode != 0:` -> `if False:` | N-step-grid
+rc=1 
+FAIL N-step-grid: broken input --broken exit --no-card exited 0 without 'exit status 3'
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== a6 step_grid missing-file guard | tools/audit/classes/n_step_grid.py | `if not os.path.isfile(STEP_GRID):` -> `if False:` | N-step-grid
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== a7 leaf import_errors exit | tools/audit/classes/n_leaf_imports_solver.py | `if errors:` -> `if False:` | N-leaf-imports-solver
+rc=1 
+FAIL N-leaf-imports-solver: broken input --broken exited 0 without 'FAIL import_errors=1: store'
+RESULT classes=1 controls_run=0 void=2 failed=1
+=== a5+a6 both step_grid guards | tools/audit/classes/n_step_grid.py | `BOTH` -> `` | N-step-grid
+rc=1 
+FAIL N-step-grid: broken input --broken missing --no-card exited 0 without 'exit status 2'
+FAIL N-step-grid: broken input --broken exit --no-card exited 0 without 'exit status 3'
+RESULT classes=1 controls_run=1 void=2 failed=2
+=== a7b leaf exit only (message kept) | tools/audit/classes/n_leaf_imports_solver.py | `raise SystemExit(1)` -> `return 0` | N-leaf-imports-solver
+rc=1 
+FAIL N-leaf-imports-solver: broken input --broken exited 0 without 'FAIL import_errors=1: store'
+RESULT classes=1 controls_run=0 void=2 failed=1
+=== a8b gate drops control tally | tests/class_ratchet.py | `bad += bool(fails)` -> `pass` | N-record-before-send
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== a8c gate drops exit_controls | tests/class_ratchet.py | `judge_controls() + exit_controls()` -> `judge_controls()` | N-record-before-send
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== b1 unload-order off | tools/audit/classes/n_order_coupling.py | `seams += _scan_unload_order(rel, item.name, item)` -> `pass` | N-order-coupling
+rc=1 
+FAIL N-order-coupling: perturbation --perturb unload-order read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b1b unload-order method arm off | tools/audit/classes/n_order_coupling.py | `seams += _scan_unload_order(rel, q, m)` -> `pass` | N-order-coupling
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== b2 cancel-no-await off | tools/audit/classes/n_order_coupling.py | `seams += _scan_cancel_no_await(rel, item.name, item)` -> `pass` | N-order-coupling
+rc=1 
+FAIL N-order-coupling: perturbation --perturb cancel-no-await read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-order-coupling: perturbation --perturb await-before-cancel read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b2b cancel-no-await method arm off | tools/audit/classes/n_order_coupling.py | `seams += _scan_cancel_no_await(rel, q, m)` -> `pass` | N-order-coupling
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== a8 gate drops refusal tally | tests/class_ratchet.py | `bad += len(fails)` -> `pass` | N-step-grid
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== b3 eager-task off | tools/audit/classes/n_order_coupling.py | `seams += _scan_eager_task_register(rel, tree)` -> `pass` | N-order-coupling
+rc=1 
+FAIL N-order-coupling: perturbation --perturb eager-task-register read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-order-coupling: perturbation --perturb eager-task-namesake read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b2c cancel order test off | tools/audit/classes/n_order_coupling.py | `if awaited.get(var, 0) < n.lineno:` -> `if var not in awaited:` | N-order-coupling
+rc=1 
+FAIL N-order-coupling: perturbation --perturb await-before-cancel read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b4 mutate-before-send off | tools/audit/classes/n_record_before_send.py | `if a in guard_attrs or any(s > st.lineno for s in gated_send_lines):` -> `if False:` | N-record-before-send
+rc=1 
+FAIL N-record-before-send: perturbation --perturb mutate-before-send-guard read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-record-before-send: perturbation --perturb mutate-before-send-gated read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b4b guard arm off | tools/audit/classes/n_record_before_send.py | `if a in guard_attrs or any(` -> `if any(` | N-record-before-send
+rc=1 
+FAIL N-record-before-send: perturbation --perturb mutate-before-send-guard read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b3b eager namesakes overwrite | tools/audit/classes/n_order_coupling.py | `finally_pops.setdefault(n.name, set()).update(popped)` -> `finally_pops[n.name] = popped` | N-order-coupling
+rc=1 
+FAIL N-order-coupling: perturbation --perturb eager-task-namesake read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b4c gated arm off | tools/audit/classes/n_record_before_send.py | `if a in guard_attrs or any(s > st.lineno for s in gated_send_lines):` -> `if a in guard_attrs:` | N-record-before-send
+rc=1 
+FAIL N-record-before-send: perturbation --perturb mutate-before-send-gated read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b5 load-no-release-guard off | tools/audit/classes/n_restore_race.py | `if effects and not checked:` -> `if False:` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb load-no-release-guard-assign read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-restore-race: perturbation --perturb load-no-release-guard-callback read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-restore-race: perturbation --perturb guard-after-effect read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b5b callback arm off | tools/audit/classes/n_restore_race.py | `_call_name(n) == "on_ledger_loaded")]` -> `False)]` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb load-no-release-guard-callback read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b5c guard position ignored | tools/audit/classes/n_restore_race.py | `first_load < n.lineno <= min(effects, default=0)` -> `first_load < n.lineno` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb guard-after-effect read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b6 unlocked-load-assign off | tools/audit/classes/n_restore_race.py | `if any(_assigns_attr(n) for n in ast.walk(fn)):` -> `if False:` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb unlocked-load-assign read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-restore-race: perturbation --perturb note-lock-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b6b lock anywhere exempts | tools/audit/classes/n_restore_race.py | `all(n.lineno <= ln <= (n.end_lineno or 0) for ln in lines)` -> `True` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb tidy-lock-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-restore-race: perturbation --perturb note-lock-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b7 load-then-cleanup-save off | tools/audit/classes/n_restore_race.py | `and l_tgt == s_tgt and not` -> `and False and not` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb load-then-cleanup-save read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+FAIL N-restore-race: perturbation --perturb tidy-lock-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b8 unbudgeted: any async with exempts | tools/audit/classes/n_unbudgeted_background.py | `and any(c is dispatch for c in ast.walk(n))` -> `` | N-unbudgeted-background
+rc=1 
+FAIL N-unbudgeted-background: perturbation --perturb guard-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b8b unbudgeted: late admission exempts | tools/audit/classes/n_unbudgeted_background.py | `== "admit_background" and n.lineno < dispatch.lineno` -> `== "admit_background"` | N-unbudgeted-background
+rc=1 
+FAIL N-unbudgeted-background: perturbation --perturb guard-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== b8c unbudgeted: late flag If exempts | tools/audit/classes/n_unbudgeted_background.py | `isinstance(n, ast.If) and n.lineno < dispatch.lineno and` -> `isinstance(n, ast.If) and` | N-unbudgeted-background
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+=== b9 cached: any lookup exempts | tools/audit/classes/n_restore_race.py | `if looked_up and any(isinstance(t, ast.Name) and t.id == target.id for t in n.targets):` -> `if looked_up:` | N-restore-race
+rc=1 
+FAIL N-restore-race: perturbation --perturb lookup-elsewhere read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== c1 write_seams same-name collapse | tools/audit/classes/n_step_grid.py | `for fn in every:` -> `for fn in {f.name: f for f in every}.values():` | N-step-grid
+rc=1 
+FAIL N-step-grid: perturbation --perturb-dup --no-card read 1, not 2 -- the harness does not move under its own perturbation (void, judge.md step 2)
+RESULT classes=1 controls_run=1 void=2 failed=1
+=== c1b callee lookup keeps last namesake | tools/audit/classes/n_step_grid.py | `funcs.setdefault(f.name, []).append(f)` -> `funcs[f.name] = [f]` | N-step-grid
+rc=0 SURVIVED
+RESULT classes=1 controls_run=1 void=2 failed=0
+DONE
+## FIXTURES old=f446f342 new=HEAD
+RR1 per-call store parked on an attribute each call: old=1 new=0  WIDENED | new: RESULT seams=0
+RR2 fresh local store each call, also written to an attribute: old=1 new=0  WIDENED | new: RESULT seams=0
+RR3 annotated local: old=0 new=0   | new: RESULT seams=0
+RR4 inline construct-and-use: old=0 new=0   | new: RESULT seams=0
+RR5 lookup of something else into same name: old=0 new=0   | new: RESULT seams=0
+RR6 async with timeout, not a lock (cleanup save): old=0 new=0   | new: RESULT seams=0
+RR7 load/annassign effect without guard: old=0 new=0   | new: RESULT seams=0
+RR8 subscript/update effect without guard: old=0 new=0   | new: RESULT seams=0
+RR9 async_load_* public name: old=0 new=0   | new: RESULT seams=0
+RR10 guard between two loads only: old=0 new=0   | new: RESULT seams=0
+RR11 inner store class returned in two functions: old=0 new=0   | new: RESULT seams=0
+RR12 effect on load line (single statement): old=0 new=0   | new: RESULT seams=0
+RR13 multi-line single-statement effect: old=0 new=0   | new: RESULT seams=0
+RR14 note effect on the awaiting line: old=0 new=0   | new: RESULT seams=0
+OC1 attribute task cancel: old=0 new=0   | new: RESULT seams=0
+OC2 loop cancel then unrelated await with same name: old=1 new=1   | new: SEAM m.py:5 C.async_shutdown cancel-no-await t.cancel() / RESULT seams=1
+OC3 await of passing name: old=0 new=0   | new: RESULT seams=0
+OC4 cancel in unload: old=0 new=0   | new: RESULT seams=0
+OC5 return in else/with inside try after overwrite: old=0 new=0   | new: RESULT seams=0
+OC6 try: saved within, plain return at top: old=0 new=0   | new: RESULT seams=0
+OC7 nested if early return in try: old=0 new=0   | new: RESULT seams=0
+OC8 kept saved in try, early return in try: old=1 new=1   | new: SEAM m.py:5 f unrestored-save self._s (early return :6) / RESULT seams=1
+OC9 inline eager task: old=0 new=0   | new: RESULT seams=0
+OC10 HomeAssistant signature (coro first): old=0 new=0   | new: RESULT seams=0
+OC11 save under a neutral name: old=0 new=0   | new: RESULT seams=0
+RB1 mutate inside try: old=0 new=0   | new: RESULT seams=0
+RB2 mutate inside lock: old=0 new=0   | new: RESULT seams=0
+RB3 inverted guard: old=0 new=0   | new: RESULT seams=0
+RB4 mutate before second send: old=0 new=0   | new: RESULT seams=0
+RB5 _ = await save_held: old=0 new=0   | new: RESULT seams=0
+RB6 annassign record: old=0 new=0   | new: RESULT seams=0
+UB1 flag If without exit: old=0 new=0   | new: RESULT seams=0
+UB2 discarded admission: old=0 new=0   | new: RESULT seams=0
+UB3 unrelated async with: old=0 new=0   | new: RESULT seams=0
+UB4 second unguarded dispatch in a function already counted: old=1 new=1   | new: SEAM m.py:4 C.f unbudgeted _await_process / RESULT seams=1
+UB5 unrelated flag: old=0 new=0   | new: RESULT seams=0
+UB6 _running_since (old substring exempted): old=0 new=1   | new: SEAM m.py:6 C.f unbudgeted _await_optimize / RESULT seams=1
+UB7 admission in an unrelated branch: old=0 new=0   | new: RESULT seams=0
+## fixture sources
+F=[
+# restore race
+('n_restore_race','RR1 per-call store parked on an attribute each call','''
+def _store(coord):
+    coord.tmp_store = QuarantiningStore(coord.hass, 1, "k")
+    return coord.tmp_store
+'''),
+('n_restore_race','RR2 fresh local store each call, also written to an attribute','''
+def _store(coord):
+    s = QuarantiningStore(coord.hass, 1, "k")
+    coord.last_store = s
+    return s
+'''),
+('n_restore_race','RR3 annotated local','''
+def _store(coord):
+    s: QuarantiningStore = QuarantiningStore(coord.hass, 1, "k")
+    return s
+'''),
+('n_restore_race','RR4 inline construct-and-use','''
+async def persist(coord, data):
+    await QuarantiningStore(coord.hass, 1, "k").async_save(data)
+'''),
+('n_restore_race','RR5 lookup of something else into same name','''
+def _store(coord, options):
+    s = options["key"]
+    s = QuarantiningStore(coord.hass, 1, s)
+    return s
+'''),
+('n_restore_race','RR6 async with timeout, not a lock (cleanup save)','''
+async def tidy(self):
+    async with asyncio.timeout(5):
+        raw = await self._store.async_load()
+        await self._store.async_save(raw)
+'''),
+('n_restore_race','RR7 load/annassign effect without guard','''
+class C:
+    async def _async_load_x(self):
+        raw = await self._store.async_load()
+        self._x: dict = raw
+'''),
+('n_restore_race','RR8 subscript/update effect without guard','''
+class C:
+    async def _async_load_x(self):
+        raw = await self._store.async_load()
+        self._x["a"] = raw
+        self._y.update(raw)
+'''),
+('n_restore_race','RR9 async_load_* public name','''
+class C:
+    async def async_load_x(self):
+        raw = await self._store.async_load()
+        self._x = raw
+'''),
+('n_restore_race','RR10 guard between two loads only','''
+class C:
+    async def _async_load_x(self):
+        a = await self._s1.async_load()
+        if self._entry_released:
+            return
+        b = await self._s2.async_load()
+        self._x = (a, b)
+'''),
+('n_restore_race','RR11 inner store class returned in two functions','''
+def a(c):
+    s = _C.get(c)
+    s = QuarantiningStore(c.hass, 1, "k")
+    return s
+'''),
+('n_restore_race','RR12 effect on load line (single statement)','''
+class C:
+    async def _async_load_x(self):
+        self._x = await self._store.async_load()
+'''),
+('n_restore_race','RR13 multi-line single-statement effect','''
+class C:
+    async def _async_load_x(self):
+        self._x = decode(
+            await self._store.async_load())
+'''),
+('n_restore_race','RR14 note effect on the awaiting line','''
+async def async_note_x(rec):
+    rec.data = await rec._load()
+'''),
+# order coupling
+('n_order_coupling','OC1 attribute task cancel','''
+class C:
+    async def async_shutdown(self):
+        self._task.cancel()
+'''),
+('n_order_coupling','OC2 loop cancel then unrelated await with same name','''
+class C:
+    async def async_shutdown(self):
+        for t in self._tasks:
+            t.cancel()
+        await notify(len(self._tasks))
+'''),
+('n_order_coupling','OC3 await of passing name','''
+class C:
+    async def async_shutdown(self):
+        task = self._task
+        task.cancel()
+        await log(task)
+'''),
+('n_order_coupling','OC4 cancel in unload','''
+async def async_unload_entry(c):
+    task = c.task
+    task.cancel()
+'''),
+('n_order_coupling','OC5 return in else/with inside try after overwrite','''
+def f(self, x):
+    kept = self._s
+    try:
+        self._s = x
+        with ctx():
+            if x:
+                return 0
+        self._s = kept
+    except Exception:
+        self._s = kept
+'''),
+('n_order_coupling','OC6 try: saved within, plain return at top','''
+def f(self, x):
+    kept = self._s
+    try:
+        self._s = x
+        return run(x)
+    except Exception:
+        self._s = kept
+'''),
+('n_order_coupling','OC7 nested if early return in try','''
+def f(self, x):
+    kept = self._s
+    try:
+        self._s = x
+        if x:
+            if x > 2:
+                return 0
+        self._s = kept
+    except Exception:
+        self._s = kept
+'''),
+('n_order_coupling','OC8 kept saved in try, early return in try','''
+def f(self, x):
+    try:
+        kept = self._s
+        self._s = x
+        if x:
+            return 0
+        self._s = kept
+    except ValueError:
+        self._s = kept
+'''),
+('n_order_coupling','OC9 inline eager task','''
+_T = {}
+async def job(k):
+    try:
+        await w()
+    finally:
+        _T.pop(k, None)
+def start(h, k):
+    _T[k] = h.async_create_background_task(h, job(k), "j")
+'''),
+('n_order_coupling','OC10 HomeAssistant signature (coro first)','''
+_T = {}
+async def job(k):
+    try:
+        await w()
+    finally:
+        _T.pop(k, None)
+def start(h, k):
+    t = h.async_create_background_task(job(k), "j")
+    _T[k] = t
+'''),
+('n_order_coupling','OC11 save under a neutral name','''
+def f(self, x):
+    prev = self._s
+    self._s = x
+    if x:
+        return 0
+    self._s = prev
+'''),
+# record before send
+('n_record_before_send','RB1 mutate inside try','''
+class C:
+    async def f(self, v):
+        if self._sent == v:
+            return
+        try:
+            self._sent = v
+            await self.client.publish(v)
+        except Exception:
+            log()
+'''),
+('n_record_before_send','RB2 mutate inside lock','''
+class C:
+    async def f(self, v):
+        async with self._lock:
+            if self._sent == v:
+                return
+            self._sent = v
+            await self.client.publish(v)
+'''),
+('n_record_before_send','RB3 inverted guard','''
+class C:
+    async def f(self, v):
+        if self._sent != v:
+            self._sent = v
+            await self.client.publish(v)
+'''),
+('n_record_before_send','RB4 mutate before second send','''
+class C:
+    async def f(self, v):
+        if self._sent == v:
+            return
+        await self.a.publish(v)
+        self._sent = v
+        await self.b.publish(v)
+'''),
+('n_record_before_send','RB5 _ = await save_held','''
+async def p(c, d, now):
+    ok = await save_held(c, "k", d)
+    c.t = now
+'''),
+('n_record_before_send','RB6 annassign record','''
+class C:
+    async def f(self, v):
+        if self._sent == v:
+            return
+        self._sent: int = v
+        await self.client.publish(v)
+'''),
+# unbudgeted
+('n_unbudgeted_background','UB1 flag If without exit','''
+class C:
+    async def f(self):
+        if self._solve_running:
+            log("busy")
+        return await _await_process(self.hass, w)
+'''),
+('n_unbudgeted_background','UB2 discarded admission','''
+class C:
+    async def f(self):
+        solve_gate.admit_background(g)
+        return await _await_process(self.hass, w)
+'''),
+('n_unbudgeted_background','UB3 unrelated async with','''
+class C:
+    async def f(self):
+        async with asyncio.timeout(60):
+            return await _await_process(self.hass, w)
+'''),
+('n_unbudgeted_background','UB4 second unguarded dispatch in a function already counted','''
+class C:
+    async def f(self):
+        await _await_process(self.hass, w)
+        await _await_process(self.hass, w2)
+'''),
+('n_unbudgeted_background','UB5 unrelated flag','''
+class C:
+    async def f(self):
+        if self._pump_running:
+            x = 1
+        return await _await_optimize(self.hass, w)
+'''),
+('n_unbudgeted_background','UB6 _running_since (old substring exempted)','''
+class C:
+    async def f(self):
+        if self._running_since:
+            return
+        return await _await_optimize(self.hass, w)
+'''),
+('n_unbudgeted_background','UB7 admission in an unrelated branch','''
+class C:
+    async def f(self, bg):
+        if bg:
+            if not admit_background(g):
+                return
+        else:
+            pass
+        return await _await_optimize(self.hass, w)
+'''),
+]
+## IN-TREE: debugger._store parked on an attribute
+old enumerator:
+RESULT seams=16
+head enumerator:
+RESULT seams=16
+ok   N-restore-race: seams=16 below its recorded 17: re-record count=16 in class_ratchet.json
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc 0
+## TREE COUNTS
+n_order_coupling
+SEAM __init__.py:429 async_unload_entry unload-order async_flush before async_shutdown:435
+SEAM coordinator.py:6499 HeatPumpOptimizerCoordinator.async_shutdown cancel-no-await refresh.cancel()
+SEAM optimizer.py:4374 HeatPumpOptimizer._co_optimize unrestored-save self._dhw_requirement (except :4375)
+SEAM optimizer.py:4374 HeatPumpOptimizer._co_optimize unrestored-save self._space_avail (except :4375)
+SEAM scenario_offer.py:650 schedule_backfill eager-task-register _BACKFILL_TASKS after async_backfill_entry
+RESULT seams=5
+n_record_before_send
+SEAM boost.py:899 persist_room_source discarded-save-held before :900
+SEAM coordinator.py:5921 HeatPumpOptimizerCoordinator._check_pump_mode_expired mutate-before-send self._pump_mode_expired_notice (send :5924)
+SEAM coordinator.py:7497 HeatPumpOptimizerCoordinator.async_publish_ecl110_command mutate-before-send self._ecl110_current_displace (send :7499)
+RESULT seams=3
+n_restore_race
+SEAM arbiter_record.py:163 store_of per-call-store QuarantiningStore
+SEAM away.py:440 _away_store per-call-store QuarantiningStore
+SEAM boost.py:715 _store per-call-store QuarantiningStore
+SEAM boost.py:850 _hybrid_store per-call-store QuarantiningStore
+SEAM boost.py:874 _room_source_store per-call-store QuarantiningStore
+SEAM coordinator.py:4631 HeatPumpOptimizerCoordinator._async_load_thermal_learning load-no-release-guard
+SEAM coordinator.py:8097 HeatPumpOptimizerCoordinator._async_load_ledger load-no-release-guard
+SEAM coordinator.py:8149 HeatPumpOptimizerCoordinator._async_load_accuracy load-no-release-guard
+SEAM coordinator.py:8186 HeatPumpOptimizerCoordinator._async_load_energy_totals load-no-release-guard
+SEAM coordinator.py:8251 HeatPumpOptimizerCoordinator._async_load_manual_plan load-no-release-guard
+SEAM coordinator.py:8268 HeatPumpOptimizerCoordinator._async_load_manual_plan load-then-cleanup-save self._manual_plan_store.async_save
+SEAM coordinator.py:9492 HeatPumpOptimizerCoordinator._async_load_snapshots load-no-release-guard
+SEAM debugger.py:135 _store per-call-store QuarantiningStore
+SEAM off_restore.py:210 _store per-call-store QuarantiningStore
+SEAM room_record.py:84 async_note_cycle unlocked-load-assign
+SEAM scenario_offer.py:51 offer_store per-call-store QuarantiningStore
+SEAM slab_keep.py:64 SlabKeep.store per-call-store QuarantiningStore
+RESULT seams=17
+n_unbudgeted_background
+SEAM coordinator.py:10386 HeatPumpOptimizerCoordinator.async_diagnose_interval unbudgeted _await_process
+RESULT seams=1
+## CONFIG
+origin/main [('N-order-coupling', None, 5), ('N-record-before-send', None, 3), ('N-restore-race', None, 17), ('N-staleness', 25, 18), ('N-step-grid', 3, 1), ('N-swallowed-failure', 56, 54), ('N-unbudgeted-background', None, 1), ('N-uncleared-issue', 11, 10), ('P11', 23, 19)] dropped set()
+c6dc0116eab5 [('N-order-coupling', None, 5), ('N-record-before-send', None, 3), ('N-restore-race', None, 17), ('N-staleness', 25, 18), ('N-step-grid', 3, 1), ('N-swallowed-failure', 56, 54), ('N-unbudgeted-background', None, 1), ('N-uncleared-issue', 11, 10), ('P11', 23, 19)] dropped set()
+f446f34269da [('P11', 2, 19)] dropped set()
+BC /N-order-coupling/barrier | None => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_order_coupling.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (5 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation mo
+BC /N-order-coupling/detector | None => PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py
+BC /N-order-coupling/residual | <absent> => 5 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close
+BC /N-order-coupling/status | open => barriered
+BC /N-order-coupling/trigger/barriered_any | False => True
+BC /N-record-before-send | <absent> => {'kind': 'production', 'mechanism': 'Internal state, dedup flag, or saved timestamp is mutated before a fallible send, publish, delete, or save_held call confirms success, suppressing retry or leaving recorded state disagreeing with what was sent', 'rounds': [12], 'instances': ['R12 D1-s2-75', 'R12 D1-s3-80', 'R12 D16-s1-04'], '
+BC /N-restore-race/barrier | None => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_restore_race.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (17 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation mov
+BC /N-restore-race/detector | None => PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py
+BC /N-restore-race/residual | <absent> => 17 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close
+BC /N-restore-race/status | open => barriered
+BC /N-restore-race/trigger/barriered_any | False => True
+BC /N-staleness/barrier | tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and eac => tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason', driven over every INPUT_MAX_AGE_MINUTES key by the census below it (landed 9c988fc58 in d0
+BC /N-staleness/residual | 25 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3774) => 18 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3774)
+BC /N-step-grid/barrier | tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_step_grid.py lists every seam of the class's round-11 shapes and its seams_total= count may not rise above the record i => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_step_grid.py --no-card lists every seam of the class and its seams_total= count may not rise above the record in dev/audit/config/class_ratchet.json (1 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted pert
+BC /N-step-grid/residual | 3 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3783) => 1 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3783)
+BC /N-swallowed-failure/barrier | tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_swallowed_failure.py lists every seam of the class's round-11 shapes and its seams_not_carried_not_narrow_parse= count  => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_swallowed_failure.py lists every seam of the class and its seams_not_carried_not_narrow_parse= count may not rise above the record in dev/audit/config/class_ratchet.json (54 at c6dc0116ea); a drop asks for a re-record. Its null control reads 
+BC /N-swallowed-failure/residual | 56 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3784) => 54 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3784)
+BC /N-unbudgeted-background/barrier | None => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_unbudgeted_background.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (1 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturba
+BC /N-unbudgeted-background/detector | None => PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py
+BC /N-unbudgeted-background/residual | <absent> => 1 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close
+BC /N-unbudgeted-background/status | open => barriered
+BC /N-unbudgeted-background/trigger/barriered_any | False => True
+BC /N-uncleared-issue/barrier | tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_uncleared_issue.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record i => tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_uncleared_issue.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (10 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation 
+BC /N-uncleared-issue/residual | 11 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3796) => 10 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3796)
+BC /P11/barrier | tests/ha_contract.py on the PR gate (F10.1, #1649): a contract that reached none of its asserts fails; every expect=both contract of a symbol a test hook feeds (HOOKS: dt_util.freeze) re-runs in each  => tests/ha_contract.py on the PR gate (F10.1, #1649): a contract that reached none of its asserts fails; every expect=both contract of a symbol a test hook feeds (HOOKS: dt_util.freeze) re-runs in each hook state; every parameter a stub accepts and never reads must be declared in DROPPED. Reaches the vacuous-contract, hook and dro
+BC /P11/residual | 23 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3800) => 19 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3800)
+issue0 0 0
+N-staleness has features.py True True old False verbatim prefix True

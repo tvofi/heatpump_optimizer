@@ -1,0 +1,7 @@
+head 6ca319baea0f518493b35bff689ccec5170bcead. Read from source by a delegated reader, per site of the body's table:
+circulation.command guard line 61; _command_frequency guard 10562-10563; pump_arbiter._write guard 1635: hold.
+FrequencyWatchdog.command: no availability guard inside; sole production caller coordinator 10581 (guarded 10562-10563).
+ValveTarget.command: none inside; sole production caller coordinator 7577 (delivers_to first).
+early_cutoff.on_room_event: write is line 345, last statement; no availability guard (switch_supply pump_arbiter 2003-2014 has none).
+arm, detach, assistant_setup_ai_task, assistant, _fetch_weather_forecast, UnflaggedCharge.step, _ended, find_step.step: no device write.
+Not read: _submit_assistant_review, settings_index._settings, _valve_write_problem body.

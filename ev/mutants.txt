@@ -1,0 +1,24 @@
+head 6ca319baea0f518493b35bff689ccec5170bcead
+CONTROL  rc=0 null-control-unmutated [P11] no edit
+    
+KILLED   rc=1 p11-lambda-unread [P11] applied
+    FAIL P11: perturbation --perturb lambda read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+    FAIL P11: perturbation --perturb callback-parameter read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+    FAIL P11: perturbation --perturb sync-field read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+KILLED   rc=1 p11-untyped-nothing [P11] applied
+    FAIL P11: perturbation --perturb held-object read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+KILLED   rc=1 p11-outside-callee-off [P11] applied
+    FAIL P11: perturbation --perturb outside-callee read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+KILLED   rc=1 p11-unfollowed-off [P11] applied
+    FAIL P11: perturbation --perturb unfollowed read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+SURVIVED rc=0 p11-guard-any-if [P11] applied
+    
+KILLED   rc=1 p11-first-write-only [P11] applied
+    FAIL P11: perturbation --perturb second-write read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+KILLED   rc=1 p11-readonly-off [P11] applied
+    FAIL P11: null control read 1, not 0
+KILLED   rc=1 p11-early-exit-any [P11] applied
+    FAIL P11: perturbation --perturb guard-inverted read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+    FAIL P11: perturbation --perturb second-write read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
+KILLED   rc=1 ratchet-delivers-prod-guard [P11] replaced 'not delivers_to(self.hass.states.get(entity_id))'
+    FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one

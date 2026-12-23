@@ -1,0 +1,273 @@
+########## TREE base
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py 
+===== TREE: base (c6dc0116ea)
+FALSE_UNSNAPPED custom_components/heatpump_optimizer/coordinator.py:10583 _command_frequency
+FALSE_UNSNAPPED custom_components/heatpump_optimizer/inputs.py:844 write_setpoint
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=3 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=2 sites
+RESULT perturb_write_rc=1 exit
+RESULT perturb_write_assert=1 flag
+RESULT perturb_freq_rc=1 exit
+RESULT perturb_freq_assert=1 flag
+RESULT missing_step_grid_rc=0 exit
+RESULT missing_step_grid_seams_selectors=0 sites
+RESULT dup_method_dropped=1 sites
+RESULT thread_factor=1.000
+RESULT load1=3.85
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py --null
+===== TREE: base (c6dc0116ea)
+RESULT seams_writes=0 sites
+RESULT write_sites=1 sites
+RESULT false_unsnapped_writes=0 sites
+RESULT thread_factor=0.999
+RESULT load1=3.85
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py --perturb
+===== TREE: base (c6dc0116ea)
+FALSE_UNSNAPPED custom_components/heatpump_optimizer/coordinator.py:10583 _command_frequency
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=2 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=1 sites
+RESULT thread_factor=1.000
+RESULT load1=4.02
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py 
+===== TREE: base (c6dc0116ea)
+PHANTOM_NO_CLEAR $ISSUE_EXTERNAL_OFFER -> scenario_external_offer raises=['scenario_offer.py:271:async_maybe_offer_external_integration'] clears=['repairs.py:98:_apply_connect', 'repairs.py:138:async_step_confirm']
+RESULT seams=11 seams
+RESULT phantom_no_clear_seams=1 seams
+RESULT thread_factor=1.000
+RESULT load1=4.63
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py --null
+===== TREE: base (c6dc0116ea)
+RESULT seams=0 seams
+RESULT phantom_no_clear_seams=0 seams
+RESULT thread_factor=0.999
+RESULT load1=4.63
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py --perturb
+===== TREE: base (c6dc0116ea)
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.99
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py 
+===== TREE: base (c6dc0116ea)
+FALSE_FLAG circulation.py::command write@66 record@71 (pre-write delivers_to)
+FALSE_FLAG coordinator.py::HeatPumpOptimizerCoordinator._command_frequency write@10581 record@10590 (pre-write delivers_to)
+FALSE_FLAG pump_arbiter.py::_write write@1645 record@1653 (pre-write delivers_to)
+RESULT post_write_log_escape=1 flag
+RESULT seams=24 seams
+RESULT flagged=23 seams
+RESULT flagged_with_delivers_to=3 seams
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py --null
+===== TREE: base (c6dc0116ea)
+RESULT seams=1 seams
+RESULT flagged=0 seams
+RESULT flagged_with_delivers_to=0 seams
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py --perturb
+===== TREE: base (c6dc0116ea)
+RESULT post_write_log_escape=1 flag
+RESULT seams=24 seams
+RESULT flagged=20 seams
+RESULT flagged_with_delivers_to=0 seams
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py 
+===== TREE: base (c6dc0116ea)
+UNRUN N-finally-return (tools/audit/classes/n_finally_return.py)
+UNRUN N-leaf-imports-solver (tools/audit/classes/n_leaf_imports_solver.py)
+UNRUN P2 (tools/audit/classes/p2_fact_twice.py)
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=3 classes
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py --null
+===== TREE: base (c6dc0116ea)
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py --perturb
+===== TREE: base (c6dc0116ea)
+RESULT classes_total=14 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+DONE
+########## TREE head
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py 
+===== TREE: head (6ca319baea)
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=1 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=0 sites
+RESULT perturb_write_rc=0 exit
+RESULT perturb_write_assert=0 flag
+RESULT perturb_freq_rc=0 exit
+RESULT perturb_freq_assert=0 flag
+RESULT missing_step_grid_rc=1 exit
+RESULT missing_step_grid_seams_selectors=-1 sites
+RESULT dup_method_dropped=0 sites
+RESULT thread_factor=1.000
+RESULT load1=4.02
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py --null
+===== TREE: head (6ca319baea)
+RESULT seams_writes=0 sites
+RESULT write_sites=1 sites
+RESULT false_unsnapped_writes=0 sites
+RESULT thread_factor=1.001
+RESULT load1=4.02
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_step_grid_drift.py --perturb
+===== TREE: head (6ca319baea)
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1647 _write
+RESULT seams_writes=1 sites
+RESULT write_sites=10 sites
+RESULT false_unsnapped_writes=0 sites
+RESULT thread_factor=1.000
+RESULT load1=4.34
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py 
+===== TREE: head (6ca319baea)
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.90
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py --null
+===== TREE: head (6ca319baea)
+RESULT seams=0 seams
+RESULT phantom_no_clear_seams=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.90
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/n_uncleared_issue_annassign.py --perturb
+===== TREE: head (6ca319baea)
+RESULT seams=10 seams
+RESULT phantom_no_clear_seams=0 seams
+RESULT thread_factor=1.000
+RESULT load1=5.07
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py 
+===== TREE: head (6ca319baea)
+RESULT post_write_log_escape=0 flag
+RESULT seams=23 seams
+RESULT flagged=19 seams
+RESULT flagged_with_delivers_to=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.98
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py --null
+===== TREE: head (6ca319baea)
+RESULT seams=1 seams
+RESULT flagged=0 seams
+RESULT flagged_with_delivers_to=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.98
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/p11_write_record_audit.py --perturb
+===== TREE: head (6ca319baea)
+RESULT post_write_log_escape=0 flag
+RESULT seams=23 seams
+RESULT flagged=19 seams
+RESULT flagged_with_delivers_to=0 seams
+RESULT thread_factor=1.000
+RESULT load1=4.99
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py 
+===== TREE: head (6ca319baea)
+UNRUN N-finally-return (tools/audit/classes/n_finally_return.py)
+UNRUN N-leaf-imports-solver (tools/audit/classes/n_leaf_imports_solver.py)
+UNRUN P2 (tools/audit/classes/p2_fact_twice.py)
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=3 classes
+RESULT thread_factor=1.000
+RESULT load1=4.99
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py --null
+===== TREE: head (6ca319baea)
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+RESULT thread_factor=1.000
+RESULT load1=4.99
+RESULT swapins=0
+===== RC: 0
+
+===== CMD: PYTHONPATH=tests/hastub python3 /root/w/prev/ev/finder/ratchet_selftest_wiring.py --perturb
+===== TREE: head (6ca319baea)
+RESULT classes_total=18 classes
+RESULT gate_self_test_false=3 classes
+RESULT unrun_control_classes=0 classes
+RESULT thread_factor=1.000
+RESULT load1=4.99
+RESULT swapins=0
+===== RC: 0
+
+DONE

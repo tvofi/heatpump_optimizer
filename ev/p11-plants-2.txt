@@ -1,0 +1,6 @@
+head 6ca319baea0f518493b35bff689ccec5170bcead; record-before / setattr plants are probes outside the stated SEAM
+none                               rc=0 flagged=19 want=19 ok 
+enclosing-if-inverted              rc=0 flagged=20 want=20 ok 
+else-of-available                  rc=0 flagged=20 want=20 ok 
+enclosing-if-right                 rc=0 flagged=19 want=19 ok 
+and-inverted                       rc=0 flagged=20 want=20 ok 
