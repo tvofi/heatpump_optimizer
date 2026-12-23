@@ -1,0 +1,452 @@
+MUTANT tools/pr/ci_predict.py:1635 LINE_REVERT  "step-replay", "selftest-scope")
+MUTANT tools/audit/seat/review_packet.py:803 CONST_SWAP  OPEN_CLASS_DIGEST_MAX_BYTES = 1201
+MUTANT tools/audit/seat/review_packet.py:809 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:810 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:810 CONST_SWAP  sys.path.insert(1, pr_dir)
+MUTANT tools/audit/seat/review_packet.py:812 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:816 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:817 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:817 CONST_SWAP  return False
+MUTANT tools/audit/seat/review_packet.py:818 CONST_SWAP  r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=False, text=True)
+MUTANT tools/audit/seat/review_packet.py:819 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:819 CONST_SWAP  return r.returncode == 1 and r.stdout.strip() == head
+MUTANT tools/audit/seat/review_packet.py:825 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:826 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:829 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:831 CONST_SWAP  a = subprocess.run(["git", "archive", head], cwd=root, capture_output=False, check=True)
+MUTANT tools/audit/seat/review_packet.py:832 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:832 CONST_SWAP  subprocess.run(["tar", "-x", "-C", str(tree)], input=a.stdout, check=False)
+MUTANT tools/audit/seat/review_packet.py:835 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:841 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:841 CMP_BOUND  if len(raw) < max_bytes:
+MUTANT tools/audit/seat/review_packet.py:842 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:843 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:843 CMP_BOUND  if max_bytes < 0:
+MUTANT tools/audit/seat/review_packet.py:843 CONST_SWAP  if max_bytes <= 1:
+MUTANT tools/audit/seat/review_packet.py:844 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:845 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:855 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:856 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:860 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:862 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:864 CONST_SWAP  total = int(entry.get("total") or 1)
+MUTANT tools/audit/seat/review_packet.py:865 CONST_SWAP  mx = int(entry.get("max_per_round") or 1)
+MUTANT tools/audit/seat/review_packet.py:869 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:870 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:871 CONST_SWAP  top = rows[:9]
+MUTANT tools/audit/seat/review_packet.py:872 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:873 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:879 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:879 CMP_BOUND  if len(header.encode("utf-8")) > max_bytes:
+MUTANT tools/audit/seat/review_packet.py:880 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:882 CONST_SWAP  used = len(lines[1].encode("utf-8"))
+MUTANT tools/audit/seat/review_packet.py:886 CONST_SWAP  budget_rem = max_bytes - used - 2  # +1 for joining newline
+MUTANT tools/audit/seat/review_packet.py:887 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:887 CMP_BOUND  if budget_rem < len(prefix.encode("utf-8")):
+MUTANT tools/audit/seat/review_packet.py:889 CONST_SWAP  desc_budget = min(73, budget_rem - len(prefix.encode("utf-8")))
+MUTANT tools/audit/seat/review_packet.py:891 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:891 CMP_BOUND  if len(desc.encode("utf-8")) >= desc_budget:
+MUTANT tools/audit/seat/review_packet.py:892 CMP_BOUND  desc = _trim_utf8(desc, max(0, desc_budget - 3)) + ("..." if desc_budget > 3 else "")
+MUTANT tools/audit/seat/review_packet.py:892 CONST_SWAP  desc = _trim_utf8(desc, max(1, desc_budget - 3)) + ("..." if desc_budget >= 3 else "")
+MUTANT tools/audit/seat/review_packet.py:894 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:895 CONST_SWAP  used += 2 + len(line.encode("utf-8"))
+MUTANT tools/audit/seat/review_packet.py:896 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:901 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:902 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:904 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:906 CONST_SWAP  cwd=root, capture_output=False, text=True)
+MUTANT tools/audit/seat/review_packet.py:907 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:907 CONST_SWAP  if r.returncode == 1:
+MUTANT tools/audit/seat/review_packet.py:911 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:913 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:914 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:918 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:919 GUARD_OFF  if False:
+MUTANT tools/audit/seat/review_packet.py:920 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:921 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2034 CMP_BOUND  "advisory shadow-pilot" in d_hit and len(d_hit.encode("utf-8")) < OPEN_CLASS_DIGEST_MAX_BYTES
+MUTANT tools/audit/seat/review_packet.py:2035 CONST_SWAP  and len([ln for ln in d_hit.splitlines() if ln.startswith("- ")]) == 9
+MUTANT tools/audit/seat/review_packet.py:2036 CONST_SWAP  and d_hit.splitlines()[3].startswith("- N-unreleased-hold*")
+MUTANT tools/audit/seat/review_packet.py:2039 CMP_BOUND  "advisory shadow-pilot" in d_miss and len(d_miss.encode("utf-8")) < OPEN_CLASS_DIGEST_MAX_BYTES
+MUTANT tools/audit/seat/review_packet.py:2040 CONST_SWAP  and len([ln for ln in d_miss.splitlines() if ln.startswith("- ")]) == 9
+MUTANT tools/audit/seat/review_packet.py:2041 CONST_SWAP  and d_miss.splitlines()[3].startswith("- P8 "))
+MUTANT tools/audit/seat/review_packet.py:2043 CONST_SWAP  f"N-big-{i}": {"kind": "production", "status": "open", "total": 21 - i, "max_per_round": 5,
+MUTANT tools/audit/seat/review_packet.py:2044 CONST_SWAP  "mechanism": "\u00e9" * 401 + " " + "x" * 200}
+MUTANT tools/audit/seat/review_packet.py:2045 CONST_SWAP  for i in range(11)
+MUTANT tools/audit/seat/review_packet.py:2047 CONST_SWAP  d_huge = open_class_digest({f"custom_components/heatpump_optimizer/f{i}.py" for i in range(21)}, huge_bc)
+MUTANT tools/audit/seat/review_packet.py:2049 CMP_BOUND  "advisory shadow-pilot" in d_huge and len(d_huge.encode("utf-8")) < OPEN_CLASS_DIGEST_MAX_BYTES
+MUTANT tools/audit/seat/review_packet.py:2058 CONST_SWAP  "open_class_digest": d_hit})[3])
+MUTANT tools/audit/seat/review_packet.py:2097 CONST_SWAP  roster_carry_reader=lambda t, r: (lambda sha: True, lambda sha: 1))
+MUTANT tools/audit/seat/review_packet.py:2103 CONST_SWAP  bf = tempfile.NamedTemporaryFile("w", suffix=".md", delete=True)
+MUTANT tools/audit/seat/review_packet.py:2104 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2105 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2107 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2112 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2114 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2116 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2117 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2118 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2126 RETURN_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2126 CONST_SWAP  return subprocess.run(["git", *a], cwd=t, env=denv, capture_output=False, text=True, check=True).stdout.strip()
+MUTANT tools/audit/seat/review_packet.py:2130 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2130 CONST_SWAP  dst.parent.mkdir(parents=False, exist_ok=True)
+MUTANT tools/audit/seat/review_packet.py:2131 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2132 CONST_SWAP  (t / "dev/audit/config").mkdir(parents=False)
+MUTANT tools/audit/seat/review_packet.py:2138 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2138 CONST_SWAP  coord.parent.mkdir(parents=False)
+MUTANT tools/audit/seat/review_packet.py:2139 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2140 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2141 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2142 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2145 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2148 CONST_SWAP  rc1 == 1 and "class-ratchet" not in e1
+MUTANT tools/audit/seat/review_packet.py:2152 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2153 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2154 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2155 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2156 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2157 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2163 CONST_SWAP  rc2 == 1 and "class-ratchet" not in e2
+MUTANT tools/audit/seat/review_packet.py:2165 CMP_BOUND  and "advisory shadow-pilot" in oc2 and len(oc2.encode("utf-8")) < OPEN_CLASS_DIGEST_MAX_BYTES)
+MUTANT tools/audit/seat/review_packet.py:2167 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2168 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2169 CONST_SWAP  pos_bc = {**real_bc, "N-fixture-only": {"kind": "production", "status": "open", "total": 100,
+MUTANT tools/audit/seat/review_packet.py:2170 CONST_SWAP  "max_per_round": 100, "mechanism": "only on pos head"}}
+MUTANT tools/audit/seat/review_packet.py:2172 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2177 CONST_SWAP  rc3 == 2 and "REFUSE class-ratchet: N-dropped-refresh: open=1 above recorded 0" in e3
+MUTANT tools/audit/seat/review_packet.py:2180 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2181 CONST_SWAP  drop_cfg = {"classes": {"N-dropped-refresh": {**real_cr["N-dropped-refresh"], "count": 2}}}
+MUTANT tools/audit/seat/review_packet.py:2183 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2184 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2189 CONST_SWAP  rc4 == 1 and "ADVISORY class-ratchet: N-dropped-refresh: open=0 below recorded 1" in e4
+MUTANT tools/audit/seat/review_packet.py:2193 CALL_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:802 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:803 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:808 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:818 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:824 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:828 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:831 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:834 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:840 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:854 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:857 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:858 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:864 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:865 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:866 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:867 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:868 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:871 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:874 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:881 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:882 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:884 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:885 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:886 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:889 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:890 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:892 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:893 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:895 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:903 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:905 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:908 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:910 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:912 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:916 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:932 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:994 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1066 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1067 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1068 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1135 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1136 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:1137 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2028 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2029 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2031 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2032 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2033 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2038 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2042 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2047 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2048 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2051 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2053 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2059 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2070 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2071 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2072 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2082 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2087 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2091 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2092 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2094 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2095 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2098 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2099 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2100 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2101 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2102 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2103 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2108 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2110 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2113 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2121 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2123 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2129 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2132 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2133 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2134 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2135 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2136 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2137 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2143 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2144 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2146 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2147 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2158 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2159 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2160 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2161 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2162 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2169 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2171 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2173 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2174 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2175 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2176 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2181 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2182 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2185 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2186 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2187 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2188 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2194 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2195 STMT_DEL  pass
+MUTANT tools/audit/seat/review_packet.py:2196 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1484 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1486 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1487 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1487 CONST_SWAP  return True
+MUTANT tools/pr/ci_predict.py:1488 CONST_SWAP  seg, sep, rest = path[len(head) + 2:].partition("/")
+MUTANT tools/pr/ci_predict.py:1489 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1490 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1491 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1492 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1493 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1494 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1496 CONST_SWAP  and "/" not in path[len(_CLASS_PKG) + 2:])
+MUTANT tools/pr/ci_predict.py:1497 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1498 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1499 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1500 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1500 CONST_SWAP  return path.startswith(spec[:-2])
+MUTANT tools/pr/ci_predict.py:1501 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1506 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1507 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1512 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1513 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1516 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1518 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1522 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1523 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1524 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1531 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1532 CONST_SWAP  cand = Path(__file__).resolve().parents[3] / _RATCHET_HELPER
+MUTANT tools/pr/ci_predict.py:1534 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1537 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1538 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1546 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1549 CONST_SWAP  cwd=root, env=env, capture_output=False, text=True, timeout=timeout_s)
+MUTANT tools/pr/ci_predict.py:1550 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1552 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1552 CONST_SWAP  return f"timed out after {timeout_s}s", -125
+MUTANT tools/pr/ci_predict.py:1558 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1559 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1562 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1566 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1568 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1569 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1574 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1576 GUARD_OFF  elif False:
+MUTANT tools/pr/ci_predict.py:1577 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1577 CONST_SWAP  return cid, None, 1, -1, f"enumerator {entry['enumerator']} is missing"
+MUTANT tools/pr/ci_predict.py:1582 CONST_SWAP  n_seams = len(re.findall(seam_rx, out, re.M)) if seam_rx else (got or 1)
+MUTANT tools/pr/ci_predict.py:1583 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1586 CONST_SWAP  workers = max(2, min(4, len(selected)))
+MUTANT tools/pr/ci_predict.py:1587 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1587 CONST_SWAP  if workers == 2:
+MUTANT tools/pr/ci_predict.py:1588 CONST_SWAP  results = [one(selected[1])]
+MUTANT tools/pr/ci_predict.py:1597 CONST_SWAP  key, rec, issue = entry["key"], entry["count"], entry.get("issue", 1)
+MUTANT tools/pr/ci_predict.py:1598 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1599 CONST_SWAP  why = out.strip() if rc == -2 else (
+MUTANT tools/pr/ci_predict.py:1600 CONST_SWAP  f"timed out" if rc == -125 else f"enumerator printed no {key}= line (silent enumerator, rc={rc})")
+MUTANT tools/pr/ci_predict.py:1601 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1602 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1603 GUARD_OFF  elif False:
+MUTANT tools/pr/ci_predict.py:1603 CMP_BOUND  elif got >= rec:
+MUTANT tools/pr/ci_predict.py:1606 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1607 GUARD_OFF  elif False:
+MUTANT tools/pr/ci_predict.py:1610 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1611 GUARD_OFF  elif False:
+MUTANT tools/pr/ci_predict.py:1611 CMP_BOUND  elif got <= rec:
+MUTANT tools/pr/ci_predict.py:1612 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1613 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1615 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:1616 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1623 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:1625 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1792 GUARD_OFF  if False:
+MUTANT tools/pr/ci_predict.py:2134 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2134 CONST_SWAP  sys.path.insert(1, str(root / "tests"))
+MUTANT tools/pr/ci_predict.py:2136 CONST_SWAP  bad = 1
+MUTANT tools/pr/ci_predict.py:2145 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2200 CONST_SWAP  "N-finally-return": {**real_classes["N-finally-return"], "count": 1},
+MUTANT tools/pr/ci_predict.py:2208 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:2208 CONST_SWAP  return subprocess.run(["git", *a], cwd=r, env=env, capture_output=False, text=True, check=True).stdout.strip()
+MUTANT tools/pr/ci_predict.py:2214 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2214 CONST_SWAP  dst.parent.mkdir(parents=False, exist_ok=True)
+MUTANT tools/pr/ci_predict.py:2215 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2216 CONST_SWAP  (r / "dev/audit/config").mkdir(parents=False)
+MUTANT tools/pr/ci_predict.py:2224 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2224 CONST_SWAP  coord.parent.mkdir(parents=False)
+MUTANT tools/pr/ci_predict.py:2227 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2228 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2229 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2232 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2236 CONST_SWAP  rc1 == 1 and p1 == [] and n1 == [], str((rc1, p1, n1)))
+MUTANT tools/pr/ci_predict.py:2239 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2240 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2241 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2243 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2244 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2248 CONST_SWAP  rc2 == 1 and p2 == [] and n2 == [], str((rc2, p2, n2)))
+MUTANT tools/pr/ci_predict.py:2250 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2251 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2252 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2256 CONST_SWAP  rc3 == 2 and any(j == "fast" and l.startswith("CLASS RATCHET N-dropped-refresh: open=1 above recorded 0")
+MUTANT tools/pr/ci_predict.py:2263 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2265 CONST_SWAP  "N-dropped-refresh": {**fixture_cfg["classes"]["N-dropped-refresh"], "count": 2}}}
+MUTANT tools/pr/ci_predict.py:2267 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2268 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2272 CONST_SWAP  rc4 == 1 and p4 == [] and any("CLASS RATCHET DROP N-dropped-refresh: open=0 below recorded 1" in x for x in n4),
+MUTANT tools/pr/ci_predict.py:2277 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2292 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2293 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2295 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2296 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2297 CALL_DEL  pass
+MUTANT tools/pr/ci_predict.py:2300 CONST_SWAP  rc_d == 2 and any(j == "fast" and "N-dropped-refresh: open=1 above recorded 0" in l for j, l in p_d),
+MUTANT tools/pr/ci_predict.py:2305 CONST_SWAP  runner=lambda _r, cid, _e: ("no key here\n", 1) if cid == "N-dropped-refresh" else ("RESULT seams=0\n", 0))
+MUTANT tools/pr/ci_predict.py:2312 CONST_SWAP  len(unr) == 2 and "CLASS RATCHET UNREADABLE" in unr[0][1], str(unr))
+MUTANT tools/pr/ci_predict.py:2313 RETURN_DEL  pass
+MUTANT tools/pr/ci_predict.py:1452 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1453 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1454 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1463 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1485 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1488 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1495 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1508 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1509 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1511 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1515 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1520 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1530 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1532 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1533 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1535 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1536 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1543 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1548 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1557 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1561 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1563 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1565 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1567 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1570 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1573 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1575 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1579 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1580 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1581 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1582 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1586 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1588 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1591 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1592 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1593 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1594 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1596 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1597 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1599 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1604 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1608 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1622 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1624 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1633 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1680 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1681 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1684 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:1793 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2141 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2143 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2144 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2146 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2148 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2151 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2156 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2158 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2160 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2162 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2164 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2167 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2169 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2170 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2174 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2177 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2192 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2197 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2204 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2205 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2213 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2216 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2217 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2218 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2219 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2220 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2221 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2222 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2223 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2230 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2231 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2233 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2234 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2235 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2242 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2245 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2246 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2247 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2253 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2254 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2255 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2258 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2264 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2266 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2269 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2270 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2271 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2278 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2279 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2286 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2294 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2298 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2299 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2304 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2306 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2309 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2310 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2311 STMT_DEL  pass
+MUTANT tools/pr/ci_predict.py:2350 STMT_DEL  pass
