@@ -16,3 +16,4 @@
 1798035305 HB alive
 1798035430 CKPT gate green, last pre-PR run snapshot b749868552a9
 1798035909 HB alive
+1798035967 DONE returned: handoff/r12-fix-4854 dc5608aab3, body 98fcfd4eb8; harness_headers and stress left to CI
