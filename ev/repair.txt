@@ -1,0 +1,6 @@
+repair sketch:
+seams=26
+attr_setattr           listed ['learn', 'planted']
+class_attr             listed ['planted']
+dataclass_field        listed ['planted']
+object_setattr         listed ['planted']
