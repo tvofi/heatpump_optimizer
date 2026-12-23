@@ -1,5 +1,5 @@
 {
- "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
+ "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief, plus the seats a step needs where a seat stopped short of a universe it was handed whole (card E12-COVERAGE, accepted 2026-12-20): that step's universe at the cut over the count one seat examined, so a step's seats partition its rows by file; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
  "_pkg": "custom_components/heatpump_optimizer",
  "_coverage_excluded": {
   "_rule": "Tracked paths no dimension measures, each with its reason; check_scopes.py refuses a path in no universe and not here, an entry here that also names a covered path, and an entry that names nothing.",
@@ -192,7 +192,16 @@
      ],
      "steps": [
       "M3",
-      "M4",
+      "M4"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "**"
+     ],
+     "steps": [
       "M5"
      ]
     }
@@ -252,10 +261,27 @@
      "files": "rest",
      "steps": [
       "M1",
+      "M5"
+     ]
+    },
+    {
+     "files": "rest",
+     "steps": [
       "M2",
       "M3",
-      "M4",
-      "M5"
+      "M4"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/{plan_,power_,prefill_,presets,price_tiles,process_plant,pump_,pv,quick_,quiet_,repairs,replay_,room,runn,runs,scenario_,set,silent_,slab_,slot_,solve_gate,supply_,valve_,wear,whatif,wood_}*.py"
+     ],
+     "steps": [
+      "M2",
+      "M3",
+      "M4"
      ]
     }
    ]
@@ -745,8 +771,7 @@
       "**"
      ],
      "steps": [
-      "M1",
-      "M7"
+      "M1"
      ]
     }
    ],
@@ -771,6 +796,16 @@
       "M5",
       "M6",
       "M8"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "**"
+     ],
+     "steps": [
+      "M7"
      ]
     }
    ]
@@ -972,7 +1007,7 @@
    "dev/governance/**",
    "dev/README.md",
    "dev/programme/{HANDOVER.md,plan-*.md,carries/**,rosters/**}",
-   "tests/{closure,entities,structure,env_drift,gate_lock,layout,ci_ratchet,coverage_ratchet,typing_ruler,mutation_table,harness_headers,delivery_status}.py",
+   "tests/*.{py,mjs}",
    "tests/{derive_closures,run}.sh",
    "tests/*.json",
    "tests/requirements-*.txt",
@@ -1014,8 +1049,51 @@
    ],
    "s3": [
     {
+     "files": "rest",
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s4": [
+    {
      "files": [
-      "**"
+      "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s5": [
+    {
+     "files": [
+      "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s6": [
+    {
+     "files": [
+      "tools/{policy,plan}/**"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s7": [
+    {
+     "files": [
+      ".github/**",
+      "tools/{pr,ci}/**"
      ],
      "steps": [
       "M4",
