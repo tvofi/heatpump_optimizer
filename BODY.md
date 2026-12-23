@@ -1,17 +1,55 @@
-Implements the four owner-authorized CI critical-path speedups (`A5` + `B5`, 2026-12-22) without weakening any required gate (`gate` remains required and unscoped on full `main` pushes), plus two repairs (`r2`) for the cloud `prepr` receipt (`handoff/prepr-r12-owner-ci-fastpath-v2` @ `90c41ad2f6ab:RECEIPT.md`):
+Implements four CI critical-path speedups (`A5` + `B5`) without weakening any required gate (`gate` remains required and unscoped on full `main` pushes), plus two repairs (`r2`) for the cloud `prepr` receipt (`handoff/prepr-r12-owner-ci-fastpath-v2` @ `90c41ad2f6ab:RECEIPT.md`):
+
+**Authorisation.** The code and this body cite an owner authorisation of 2026-12-22 for these changes. `dev/programme/RULINGS.md` does not record it, so nothing in the tree verifies it. tvofi's review of the code-owned paths settles it.
 
 1. `.github/workflows/ci.yml`: restores `CI-main` coalescing on `push` attempt 1 with `cancel-in-progress: false` (owner 2026-12-22, revisiting the 2026-11-25 retirement of CI-5), leaving `CI-pr-<number>` (non-bot `synchronize` attempt 1, `cancel-in-progress: true`) and `CI-<run_id>` (every other run and re-run) unchanged. Updates only exact pin assertions in `tests/entities.py` (`_ci_umbrella_defects`, `_CI_PLANTS`, `_CC_COALESCED`, and adjacent comments).
 2. `.github/workflows/merge-main.yml` and `tools/pr/merge_main_bot.py`: requires `mergeable_state == "dirty"` when present alongside `mergeable is False`, skips refreshing heads whose `head_sha` already has a green (`completed`/`success`) or active (non-`action_required`) `ci.yml` run (`skip-already-green` / `skip-ci-active`, fail-closed `skip-ci-unread` on refresh), and adds the `existing-ci` step before dispatch so token-push dispatches never duplicate an existing green/active run at the same SHA (fail-open to dispatch on API errors).
 3. `.github/workflows/tests.yml`: keeps incremental PR `tests / closures` recording through `closure-scope` (`--scripts-from`, full derivation on non-light `main` pushes), and adds fail-closed guards in `Re-record the closures` refusing non-Linux hosts (`uname -s != "Linux"`) and empty `SCOPE_SCRIPTS` when `SCOPE_CASE == "scoped"`.
 4. `.github/workflows/governance.yml` and `tools/ci/prelude.py`: scopes PR and light-push `instrument-self-tests` strictly to diffs touching `tools/` or `tests/` (`SELFTEST_PREFIXES`; empty/unread fails closed), skips runner allocation when `inputs.selftests == 'none'`, and preserves `schedule` and non-light `main` push runs.
 5. `tools/pr/prepr.sh` (`r2`): bounds `summary_end`'s `elapsed` self-test check between `1000` and `$SECONDS` read immediately after `summary_end` (`AFTER`), eliminating scheduling-pause flakes (`1002s` on a heavily loaded runner) while still rejecting constants and absent values.
-6. `tests/entities.py` (`r2`): rewords `_PT_EXEMPT["tools/audit/seat/gh_read_run.py"]` prose from `in --self-test` to `in its self-test` so `ci_predict.self_test_hosts` stops falsely matching `tools/ci/prelude.py` (11 lines above), `tools/ci/codescan_wait.py` (6 lines above), and `tools/audit/seat/gh_read_run.py` (2 lines above) within `SELF_TEST_WINDOW = 12`. Leaves `tests/closures.json` untouched because `tests/entities.py` never runs `prelude.py --self-test` or reads `tools/ci/fixtures/gate_requeued_needs_runs.json`.
+6. `tests/entities.py` (`r2`): rewords `_PT_EXEMPT["tools/audit/seat/gh_read_run.py"]` prose from `in --self-test` to `in its self-test` so `ci_predict.self_test_hosts` stops falsely matching `tools/ci/prelude.py` (11 lines above), `tools/ci/codescan_wait.py` (6 lines above), and `tools/audit/seat/gh_read_run.py` (2 lines above) within `SELF_TEST_WINDOW = 12`. It adds no closure entry for those three: `tests/entities.py` never runs `prelude.py --self-test` or reads `tools/ci/fixtures/gate_requeued_needs_runs.json`.
+
+## Review round 1, answered
+
+Verdict at `c0ebda6cf2b19dc5016d13ac779af1e4b72ac6e5`, one line per point:
+
+- Block 1, the two `tests.yml` guards: `tests/entities.py` `_rerec_drive` runs the step's own `run:` with `uname`, `git`, `cat` and `derive_closures.sh` stubbed; `_REREC_ROWS` wants a non-zero exit and no recording, each guard on its own rows, and a null control removes each exit in turn.
+- Block 2, `merge_main_bot.py existing-ci`: `_mm_joined` runs the existing-ci step's own `run:` with `gh` stubbed, then the dispatch step over the file it wrote (heads with an active, a green, no and an unreadable CI run; token push and PAT push), with a null control.
+- Block 3, `prelude.selftests_touched`: two mixed rows in `prelude.py --self-test`, `const.py` with `tools/ci/gate.py` and with `tests/entities.py`, both wanting `picked`.
+- Note stale-comment: corrected in `main-cancel.yml`'s header, the `merge_main_bot.py` docstring (also its `mergeable_state` condition) and `merge-main.yml`'s header.
+- Note ruling-unrecorded: answered under **Authorisation** above.
+- Not asked to be pinned (`bad_chunk_none`, `exhausted_pages`, `gv_drop_schedule`): left as the verdict disposes them; all three still survive.
+
+Sibling sweep, each command run at the head:
+
+- Guard pinned by text only: `git diff $(git merge-base origin/main HEAD)...HEAD -- tests/entities.py | grep -nE '^\+.*( not)? in (step|str\(steps|str\(st)'` returns three lines: a step lookup by name in `_mm_joined`, and two `_mm_defects` lines (the existing-ci call, `ci-present.txt` in the dispatch step). Both of those behaviours are now also executed by `_mm_joined`. The `_rerec_guards_ok` substring check is gone.
+- `any`/`all` predicate in the production diff: `git diff $(git merge-base origin/main HEAD)...HEAD -- tools/ | grep -nE '^\+.*\b(any|all)\('` returns `selftests_touched` alone, pinned by the mixed rows.
+- Stale text: `git grep -nE 'starts at once|a group per run|CI-main|green (or|/) ?active|green/active' -- .github tools tests/entities.py dev/governance` leaves no line saying main runs start at once (its two `tools/plan/replan.py` hits are about plan admission). It led to one further defect, corrected here: `ci.yml`'s concurrency comment had lost the end of a sentence, and said a started main run is never cancelled, which `main-cancel.yml` can do.
 
 ## Head
+
+`9a162b35c3a31171b549bd19ca9e380639dc48ec` adds the round-1 repair to `c0ebda6cf2b19dc5016d13ac779af1e4b72ac6e5` in three commits; production code is unchanged, only comments, a docstring, checks and one `inert_reads` entry.
+
+`c0ebda6cf2b19dc5016d13ac779af1e4b72ac6e5` merges the authored code head `b4c58a628015ff0d02da0424656a8888e6e7c16d`.
+
+`b4c58a628015ff0d02da0424656a8888e6e7c16d` adds one commit to `a3b383331e990c0180d983c1add763fb1c45916a`: it splits one comment sentence in `tests/entities.py` and changes no code.
+
+`a3b383331e990c0180d983c1add763fb1c45916a` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4841.md`. The authored code head is `07bdeae73564bb72ccc0a3b89619cdeac27eb25a`.
+
+`c6b3a78f4c86afc3e51ae79bfaabb62ca315c3a5` merges origin/main `7aaeca63f4` into the authored code head `07bdeae73564bb72ccc0a3b89619cdeac27eb25a` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
 
 `07bdeae73564bb72ccc0a3b89619cdeac27eb25a` (repairs `3b5ab7087bc4896aefd09a93d06d491a83ddd6df`, based on `d7de0b05fb22349f9b7c58a4119450266cc92116`). Clean merge tree against `origin/main` (`c6dc0116eab5`, tree `0708d381f528941ddc4f4e63a8d848cb93456972`) and `962631f3ecf2` (tree `88744b939c59a7af643b9d526931d0de38b7d983`).
 
 ## Mutation proof
+
+Round 1, at `9a162b35c3a3`: the reviewer's own specs (`ev/harness/` on `probe/rev-4841-fd77d2a8`) through `python3 -I tools/audit/seat/mutant_run.py --copy-tree --spec <spec>`, the command being both tools' `--self-test` and the reviewer's `lazy.py` with the three new check labels added to its selection:
+
+- `prelude`: 9 of 9 killed, `sel_any_to_all` now among them.
+- `merge_main_bot`: 15 of 17 killed, `cli_out_empty` now among them; `bad_chunk_none` and `exhausted_pages` survive.
+- Workflow specs: 17 of 18 killed, with `mm_out_other_file`, `mm_pat_guard_inverted`, `ts_linux_exit0`, `ts_linux_exit_deleted`, `ts_empty_exit0` and `ts_empty_exit_deleted` now among them; `gv_drop_schedule` survives.
+- `SURVIVED NULL` in all five runs, and four comment-only or docstring-only edits (`tests.yml`, `merge-main.yml`, `merge_main_bot.py`, `prelude.py`) survive, so the checks do not key on comments.
+
+Earlier rounds:
 
 Python branch proofs (`python3 -I tools/audit/seat/mutant_run.py --spec <spec> --cmd "bash -c 'python3 -I tools/ci/prelude.py --self-test && python3 -I tools/pr/merge_main_bot.py --self-test'" --copy-tree`, baseline 6.4s, from `3b5ab7087bc4`):
 
@@ -56,6 +94,8 @@ Workflow pin mutations (executed against `tests/entities.py` predicates, from `3
 
 ## Null control
 
+Round 1: at `c0ebda6cf2b1` the verdict's eight named mutants survive every check (the reviewer's `ev/mut_*.txt`). The in-tree null controls are listed under "Review round 1, answered".
+
 Before applying workflow or production edits (`3b5ab7087bc4`):
 
 - `python3 -I tools/ci/prelude.py --self-test`: exit 1 (`179 checks, 8 failed` on `README.md`, `docs`, `product`, `record row`, `product + record row`, `prefix boundary`, `CI-2`, and record-only light push).
@@ -71,6 +111,20 @@ Before applying `r2` fixes (at `3b5ab7087bc4`):
 - `ci_predict.self_test_hosts` on `tools/ci/prelude.py`, `tools/ci/codescan_wait.py`, and `tools/audit/seat/gh_read_run.py`: all returned `['tests/entities.py']` because line 34938 contained `in --self-test` within 12 lines; `ci_predict.self_test_reads` on `tools/ci/prelude.py` reproduced the exact receipt refusal: `[('closures', "SELF-TEST READS UNDER-SCOPED tests/entities.py: tools/ci/fixtures/gate_requeued_needs_runs.json (its run of tools/ci/prelude.py's self-test, recorded by closure._exec_record)")]`.
 
 ## Figures
+
+At `9a162b35c3a3`:
+
+- `python3 -I tools/ci/prelude.py --self-test`: `prelude self-test: 181 checks, 0 failed`.
+- `python3 -I tools/pr/merge_main_bot.py --self-test`: `merge_main_bot self-test: 103 checks, 0 failed`.
+- `python3 -I tools/ci/gate.py --self-test`: `gate self-test: 180 checks, 0 failed`.
+- `python3 -I tools/ci/selftest_scope.py --self-test`: `selftest_scope self-test: 185 checks, 0 failed`.
+- `python3 -I tools/pr/cancel_superseded.py --self-test`: `cancel_superseded self-test: 88 checks, 0 failed`.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`; no budget is raised.
+- `python3 tests/comment_ratchet.py --base origin/main`: `long_units_base=2250 long_units_head=2250`, `comment_ratchet: OK`.
+- `python3 tools/pr/ci_predict.py`: no closures, fast, governance or instrument red predicted. It does not see a child process's file read, so the selected checks were run under `strace -f`: one tracked file was read and not recorded, `tools/pr/merge_main_bot.py`, which is INERT and is now in `tests/closures.json` `inert_reads` for `tests/entities.py`.
+- `git merge-tree --write-tree origin/main HEAD` with origin/main at `733cc7fc7f6e`: exit 0.
+- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh <body>`: rc 0, scoped by owner ruling, its code and closures steps skipped, so it wrote no receipt.
+- The new and changed `tests/entities.py` checks were run through `lazy.py` (11 selected, 0 failed), not through a full `tests/entities.py` run.
 
 At `07bdeae73564` (`r2` checks):
 
@@ -105,6 +159,8 @@ Carried unchanged from `3b5ab7087bc4`:
 
 ## Red checks
 
+`tests / fast (3.14, 3/4)` (and `gate`, which aggregates it) at `a3b383331e99`: the `doc_claims` comment ratchet, one added comment sentence in `tests/entities.py` over 40 words. Fixed at `b4c58a628015`, where `tests/comment_ratchet.py --base origin/main` prints `long_units_base=2250 long_units_head=2250` and `comment_ratchet: OK`. Cheaper detector: that same ratchet run before the handoff; it needs no recording and runs in minutes.
+
 Cloud `prepr` receipt `handoff/prepr-r12-owner-ci-fastpath-v2` @ `90c41ad2f6ab:RECEIPT.md` against `3b5ab7087bc4896aefd09a93d06d491a83ddd6df` (`PRE-PR: 3b5ab7087bc4896aefd09a93d06d491a83ddd6df 00000000000000000002000010000000000 elapsed=6021s`):
 
 - `self-test` (`1769s`, `607 passed, 1 failed`): `and the result line carries the run's elapsed read from the clock: SECONDS set to 1000 before summary_end prints 1000 or 1001, so a constant fails (got 1, wanted 0)`. Cause: `tools/pr/prepr.sh:4465` accepted only `1000|1001`, which fails when a loaded runner pauses >=2 wall-clock seconds between `SECONDS=1000` and `summary_end`. Fixed at `07bdeae73564` by capturing `SECONDS` immediately after `summary_end` and asserting `1000 <= t <= after`.
@@ -124,3 +180,5 @@ Cloud `prepr` receipt `handoff/prepr-r12-owner-ci-fastpath-v2` @ `90c41ad2f6ab:R
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`
+
+
