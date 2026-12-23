@@ -1,0 +1,6 @@
+structure rc=0 STRUCTURE RATCHET PASSED
+  ok   class_excess_loc 16361 <= 16361
+  ok   max_class_loc 7422 <= 7422
+  ok   module_excess_loc 21504 <= 21504
+
+[exited with code 0]
