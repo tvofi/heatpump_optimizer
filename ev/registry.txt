@@ -1,0 +1,6 @@
+node field_coverage.mjs --only registry, the program's copy against the tree it grades
+copy                 tree               result
+main d92805c8        main d92805c8      declared_none=40 dead=0 refused=0  rc 0
+this PR's            main d92805c8      declared_none=40 dead=0 refused=0  rc 0
+main d92805c8        #4885 5cbf1d0e     DEAD `pinned tests/structure.py` is no longer in the derived set; dead=1  rc 1
+this PR's            #4885 5cbf1d0e     pending, awaits its check in the derived set; dead=0  rc 0
