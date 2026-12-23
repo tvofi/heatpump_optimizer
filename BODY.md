@@ -11,8 +11,8 @@ Routes persisted/external instant decoding, naive-to-aware timestamp comparison,
 
 Merged main after #4811: `wood_fuel.py` takes main's `_slot_liters_and_hours` for slot validity and keeps this branch's comparison of each step with the slot's ends as UTC instants. tests/features_inputs.py (174 checks), tests/wood_advisor.py (28) and tests/structure.py pass on the merged tree.
 
-Round 5 (`b88aef437c`) changes tests and the mutation ledger only; no production line differs from the prior PR head `0fb93c2a50`.
-- It carries the boundary and overflow checks of `handoff/r12-seam-kernel-time-r5` (`866a4838ce`) in `tests/guard_pins.py`, `tests/manual_plan.py`, `tests/wood_advisor.py` and `tests/features_actuation.py`. `tests/features.py` is untouched.
+Round 5 (`8d80f934c2`) changes tests and the mutation ledger only; no production line differs from the prior PR head `0fb93c2a50`.
+- It carries the boundary and overflow checks of `handoff/r12-seam-kernel-time-r5` (`866a4838ce`) in `tests/guard_pins.py`, `tests/manual_plan.py`, `tests/wood_advisor.py`. r5's notifier check runs in `tests/features_surface.py`, not `tests/features_actuation.py`: there it changed the home of that script's last span and failed the `tests/features.py` freeze in `tests/entities.py`. `tests/features.py` is untouched.
 - That handoff never reached this PR. No comment, verdict or commit message refuses it. It was a sibling cut from `fc3039a744` that still had the two `tests/features.py` regressions the round-2 review blocked (`_stored_isoformat` making naive stamps UTC-aware, `stored_instant` losing a naive object's identity); the PR took the repair from another sibling, `eacd060f7d`.
 - Left out: its production edit `fix(wood_fuel): drop redundant end_u guard`, because main's `_slot_liters_and_hours` now decides slot validity and that guard no longer exists; its merge of main; and 11 ledger rows whose line is gone from the tree (`plan_step.covering_index` 6, `wood_fuel.wood_slots_to_kw` 2, `wood_fuel._wood_slots_error` 2, `coordinator._stored_isoformat` 1, re-pinned at its new text).
 
@@ -31,7 +31,7 @@ Round 2 (`63d094e35e`) repaired all five `class-open` DST wall-clock arithmetic 
 
 ## Head
 
-`b88aef437ce25fe36d8239f67872622179d58fcd` descends from the prior PR head `0fb93c2a50652ffdb0c7982e35027870ee5cd3d0`; ratchet base `a1e6856484a1f321dfe4ee552ffcc39f7f9c72d3`.
+`8d80f934c2c18fba4e898d506181a96727ffca4f` descends from the prior PR head `0fb93c2a50652ffdb0c7982e35027870ee5cd3d0`; ratchet base `a1e6856484a1f321dfe4ee552ffcc39f7f9c72d3`.
 
 `0fb93c2a50652ffdb0c7982e35027870ee5cd3d0` merges the authored code head `261c6c8fb8382936658c1e30c68c66509854cfd6` and then merges origin/main `a1e6856484` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
 
@@ -49,7 +49,7 @@ Round 2 (`63d094e35e`) repaired all five `class-open` DST wall-clock arithmetic 
 
 ## Mutation proof
 
-Round 5, `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4 --scripts tests/guard_pins.py,tests/manual_plan.py,tests/wood_advisor.py,tests/features_actuation.py,tests/debug_collect.py,tests/assistant.py,tests/open_meteo.py`, run on the tree holding the carried tests: `PIN KILLED: 81 pinned, 0 left unpinned`. Its null control (a comment-only mutant) survived every driver, and each driver's baseline was green.
+Round 5, `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4 --scripts tests/guard_pins.py,tests/manual_plan.py,tests/wood_advisor.py,tests/features_actuation.py,tests/debug_collect.py,tests/assistant.py,tests/open_meteo.py`, run on the tree holding the carried tests: `PIN KILLED: 81 pinned, 0 left unpinned`. The two `notifier.floor_return_silence` sites were driven again after their check moved, with `--scripts tests/features_surface.py`: `PIN KILLED: 2 pinned, 0 left unpinned`; no other pinned line's killer changed. Its null control (a comment-only mutant) survived every driver, and each driver's baseline was green.
 
 Round 4, `HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py` as the check:
 - `mutant_run.py --probe --diff 00390b6dae559d86c272ce0455fce7ca3bcee0be...HEAD --spec` with two hand mutants: `eager-series-conversion` (`covering_index` converts the whole series again, this round's fix reverted) and `range-check-max-exclusive` (`<= _UTC_MAX` to `<`):
@@ -122,12 +122,13 @@ Round 5, all with `PYTHONPATH=tests/hastub`:
 - `python3 tests/guard_pins.py`: `ALL 635 GUARD PIN CHECKS PASSED`
 - `python3 tests/manual_plan.py`: `ALL 160 manual plan checks PASSED`
 - `python3 tests/wood_advisor.py`: `ALL 32 wood-advisor checks PASSED`
-- `python3 tests/features_actuation.py`: `ALL 208 FEATURE CHECKS (ACTUATION SEAM) PASSED`
+- `python3 tests/features_surface.py`: `ALL 846 FEATURE CHECKS (surface) PASSED`
+- `python3 tests/features_actuation.py` (unchanged from the prior PR head): `ALL 207 FEATURE CHECKS (ACTUATION SEAM) PASSED`
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`
 - `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`
 - `python3 tests/class_ratchet.py`: `RESULT classes=14 controls_run=11 void=2 failed=0`
 - `python3 tests/doc_claims.py`: `ALL 476 checks PASSED`
-- `python3 tests/entities.py`: no verdict. It was stopped after 1500 s in its `R11 N-confounded-learner barrier` section, with no summary line; left to CI.
+- `python3 tests/entities.py`: `ALL 3256 ENTITY CHECKS PASSED` at the prior PR head, 1553 s here; the run at this head is in progress.
 Verification & ratchets of rounds 1 and 2:
 - `python3 tools/audit/archscore/score.py --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: `Architecture score: dS +0.0006 IMPROVES` (`coord_footprint 2520 -> 2519`)
 - `PYTHONPATH=tests/hastub python3 tests/structure.py --record`: `class_excess_loc 16437 -> 16436`, `max_class_loc 7443 -> 7440`, `module_excess_loc 21584 -> 21575`, `seam_cut_total 416 -> 412`
