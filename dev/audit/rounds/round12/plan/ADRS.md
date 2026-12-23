@@ -682,7 +682,10 @@ withdrawn at the re-cut.
 - Consequences:
   - `R12-NZONE-PHYSICS` waits on `R12-NZONE-SCHEMA`, `R12-SEAM-plant-shape`, and
     `R12-SEAM-plant-laws`; `R12-NZONE-SOLVER` waits on `R12-NZONE-PHYSICS`,
-    `R12-SEAM-solver-objective`, `R12-SEAM-money-settlement`, and `R12-SEAM-modes`.
+    `R12-SEAM-solver-objective`, `R12-SEAM-money-settlement`, and `R12-SEAM-modes`. The last two
+    are prerequisites, not file order: this group lifts `_settlement_schedule` and the comfort
+    floors to `[B, K, n]`, so the settlement rule (ADR-R12-006) and each mode's floor
+    (ADR-R12-007) must be the corrected ones before they are vectorized, or both are ported twice.
   - Neither `R12-NZONE-PHYSICS` nor `R12-NZONE-SOLVER` touches `coordinator.py`.
 - Scenarios: S-D0-a, S-D2-a, S-D9-a, S-D12-a.
 
@@ -845,7 +848,7 @@ withdrawn at the re-cut.
 - Decision: the coordinator owns one task registry per entry; every entry-scoped spawn goes through it; unload runs cancel, await, then flush, then release of this entry's keys only. The designer (designer.md) cuts the module boundary; this ADR fixes the ordering contract.
 - Alternatives: per-call-site fixes (refused: the class re-enters at the next spawn, as N-untracked-task did after round 11); moving lifecycle into `__init__.py` (refused: the coordinator already owns `_background_tasks`, a second owner is a two-owner seam).
 - Consequences: `coordinator.py` is touched first in the A6 order; this group claims no separate dS. The `shared_inplace_writes` 1 to 0 (+5.44) prediction is attributed to `D7-s2-07` in `R12-SEAM-cycle` (consistent with `PLAN.json["moves"]`).
-- Scenarios: robustness (unload under a slow load; reload while a solve runs), maintainability (a new background job cannot be spawned untracked: the N-untracked-task enumerator refuses it).
+- Scenarios: robustness (unload under a slow load; reload while a solve runs), maintainability (a new background job cannot be spawned untracked: the N-untracked-task enumerator of ADR-R12-045 refuses it, and this group waits on the group that lands it).
 
 ## ADR-R12-039: barrier before ratchet for the four owed classes (R12-INSTR-CLASS-BARRIERS)
 
@@ -853,6 +856,7 @@ withdrawn at the re-cut.
 - Decision: first make every class enumerator fail closed with a known-bad control; then land one enumerator per owed class, its count recorded in `class_ratchet.json` at the baseline, so each member group's merge ratchets it down. The barrier is the countermeasure `defect-root-cause.md` takes for these classes; no separate RCA is owed.
 - Alternatives: an RCA per class (refused by the mandate: no barrier, no RCA); fixing members first (refused: nothing would stop the next instance).
 - Consequences: R12-SEAM-cycle-lifecycle, R12-SEAM-actuation-step, R12-SEAM-store (`D1-s2-74`, `N-restore-race`), R12-SEAM-solver-objective (`D7-s2-06`, `N-order-coupling`), and R12-SEAM-cycle (`D7-s2-07`, `N-order-coupling`) all wait on this group, and each carries its owed class in `PLAN.json["objective"]["groups"][g]["classes"]`.
+- Consequences for the class this group does not carry: N-untracked-task is registered by R12-INSTR-UNTRACKED-TASK (ADR-R12-045), after this group, so the open pull request #4839 does not grow.
 - Scenarios: governance (a class with a barrier cannot grow silently), test-suite (an enumerator that cannot run fails the gate).
 
 ## ADR-R12-040: PureInputBoundary with typed unit and finite codecs (R12-MOVE-M1-INPUT-BOUNDARY, backbone M1)
@@ -860,7 +864,7 @@ withdrawn at the re-cut.
 - Context: P1 carries 16 round-12 instances across the input boundary, the store and the plant; each guard is local, so each new reader re-implements bool rejection, finiteness and overflow handling.
 - Decision: one boundary module decodes every raw value through a codec returning a finite typed value or a refusal; readers take decoded values only. Designer cuts the codec set; the fixer migrates the carried sites.
 - Alternatives: one more guard per site (the status quo that produced 16 instances); a validation decorator (refused: hides the refusal path from the coverage the mutation gate reads).
-- Consequences: waits on the open inputs-guards and kernel-time pull requests; predicted dS **+1.04** from `private_cross_module` 7 to 4 (+0.68) and the joint `params_over_10` share 8 to 6 (+0.36; M2 takes 6 to 5 for +0.22). `untyped_payload_keys` already reads 0 at fork `3b7bae2f98`, so no drop is claimed on it. `duplication_copies` and `literal_clone_copies` belong to M3/M4, not M1.
+- Consequences: waits on the open inputs-guards and kernel-time pull requests. Predicted dS **0**. The seven private crossings the scorer counts are `price_model._raw_value` (read by coordinator) and `manual_plan._pin_is_free`, `thermal_model._mean_humidity` and `thermal_model._step_humidity` (each read by dhw_planner and optimizer); the eight functions over ten parameters are in comfort_band, coordinator, optimizer, thermal_model (three), topology and valve_store. None is in this group's files, so Revision 12's 7 to 4 and 8 to 6 (+1.04) are withdrawn. The move is kept for its P1 and P7 findings. `untyped_payload_keys` already reads 0 at fork `3b7bae2f98`.
 - Scenarios: robustness (a corrupt stored string never becomes True or NaN), generality (a new unit enters through one codec).
 
 ## ADR-R12-041: SolvePipeline and HubWriteBuffer out of coordinator.py (R12-MOVE-M2-SOLVE-PIPELINE, backbone M2)
@@ -868,15 +872,16 @@ withdrawn at the re-cut.
 - Context: post-solve awaits cross a step boundary without re-cutting the action (D16-s2-01); the fuse guard in the record path has no test (D3-s1-02); the data dict duplicates the horizon across four keys (D9-s2-01). `coord_footprint` reads 2515 and `coordinator_multiassigned_attrs` 99 at the fork.
 - Decision: one SolvePipeline object owns cut, solve, record and publish for a step; one HubWriteBuffer is the only writer of hub state after a solve. XL, designer owed.
 - Alternatives: splitting coordinator.py by line count (refused: moving a count is metric-gamed by architect-planner.md step 6).
-- Consequences: the last coordinator.py holder before R12-NZONE-CYCLE-SURFACE; it must keep the approved actuation-release and inputs-freshness contracts. Predicted dS **+1.12** from `coord_footprint` 2515 to 1900 (+0.40), `coordinator_multiassigned_attrs` 99 to 70 (+0.49), and the joint `params_over_10` share 6 to 5 (+0.22; M1 takes 8 to 6 for +0.36). `hub_solve_writes` and `coordinator_private_reach` already read 0 at fork `3b7bae2f98`, so no drop is claimed on them.
+- Consequences: the last `coordinator.py` holder on R12-NZONE-CYCLE-SURFACE's own path; R12-NZONE-LEARNER, R12-SEAM-actuation-lifecycle and R12-MOVE-M3-DUPLICATION may hold the file between them (PLAN.md revision 13, hot-file order). It must keep the approved actuation-release and inputs-freshness contracts. It aims to lower `coord_footprint` (2515 at the fork), `coordinator_multiassigned_attrs` (99) and the one function over ten parameters in its file (`coordinator._replay_step`). No dS is counted: there is no prototype, and the design's prototype sets the figure. Revision 12's +1.12 is withdrawn. `hub_solve_writes` and `coordinator_private_reach` already read 0 at fork `3b7bae2f98`.
 - Scenarios: actuation correctness (a write never uses a stale step), maintainability (a new published field is written once).
 
-## ADR-R12-042: one table per fact across modules (R12-MOVE-M3-DUPLICATION, backbone M3)
+## ADR-R12-042: one owner per measured copy, and one table per fact across modules (R12-MOVE-M3-DUPLICATION, backbone M3)
 
-- Context: services.py duplicates config_flow option ranges, 30 of 43 pairs disagreeing (D7-s3-03); thermal_model and the coordinator compute divergent combi predicates (D7-s3-02); the D7 finder measured W-scoped prototypes P1, P3, P4, P5 admissible and P2 inadmissible (D7-s1-07). `duplication_copies` reads 9 at the fork.
-- Decision: one owner per fact (option range table, combi predicate, the four prototype rules); readers import it. P2 is not planned.
-- Alternatives: aligning the copies' values (refused: the copies drift again).
-- Consequences: this move supplies most of the round's predicted dS (see the revision 11 target section).
+- Context: two different things were counted as one through Revision 12. (1) `duplication_copies` reads 9 at the fork, in 7 groups: one in `coordinator.py`, one in `inputs.py`, two in `optimizer.py`, two in `tariff.py`, three in `thermal_model.py`. The pre-round D7 record at 288181b434 (`subseats/a6/coverage.md`) prototyped seven moves, P1 to P7, over five of those groups and two literal classes. (2) services.py duplicates config_flow option ranges, 30 of 43 pairs disagreeing (D7-s3-03), and thermal_model and the coordinator compute divergent combi predicates (D7-s3-02); neither is in any counted group.
+- Decision: land all seven prototypes, P2 included, and the two owner tables of (2) in the same group, with the dS credited to the prototypes only. Measured on main 7aaeca63f4 with `plan/prototypes/measure.py`: P1, P2, P3 and P5 remove one copy each and P4 two (9 to 3, +11.80); P6 removes 12 and P7 3 repeated literals (107 to 92, +0.22). Together **+12.02**, no rise in any scored metric or tripwire.
+- P2: Revisions 11 and 12 called it inadmissible on finding D7-s1-07. The pushed record and the re-measurement both read it admissible, so it is planned. The fixer re-reads each patch at its own base; one that reads inadmissible there is dropped with its reading, and its share of the dS with it.
+- Alternatives: aligning the copies' values (refused: the copies drift again); merging the two optimizer solve paths and the two trajectory preambles, the groups that remain (an XL design each, no prototype: the record found no local edit that removes a rule rather than a count).
+- Consequences: P4 and P5 add helper calls inside hot loops and were never run under the stress lane; the fixer runs it alone before claiming them. The files are services, config_flow, thermal_model, coordinator, inputs, optimizer, tariff, valve_store and wood_fuel. This move supplies most of the round's counted dS, so the spread condition stays unmet (owner ruling, option (c)).
 - Scenarios: maintainability (one edit per rule), correctness (services and flows refuse the same values).
 
 ## ADR-R12-043: declarative options_schema (R12-MOVE-M4-OPTIONS-SCHEMA, stretch M4)
@@ -892,5 +897,21 @@ withdrawn at the re-cut.
 - Context: the card reads 100 repeated code blocks (`card_clone_copies`) and 67 repeated rules (`card_rule_copies`) at the fork; each repeat is a place a fix lands once and is missed elsewhere, the pattern the round-12 card findings show.
 - Decision: each repeated block and rule gets one owner the card imports; the module layout is the designer's. Owner ruling 2026-12-22 pulls it into round 12 because the projection finishes it about ten days sooner with the round closure unchanged.
 - Alternatives: keep it in round 13 (later by about ten days, same work); a line-count split (refused: moves no repeat, metric-gamed by step 6).
-- Consequences: card.js order is R12-OWNER-PROCESS-FLOW-OVERHAUL > R12-SEAM-card-visual-F > R12-MOVE-M5-CARD-SPLIT > R12-NZONE-CARD-DOCS; this ADR backs the rank-1 R12-NZONE-CARD-DOCS waiting on this rank-2 group. Predicted dS **+0.73** from `card_clone_copies` 100 to 60 at weight 1.0 (`card_rule_copies` is unweighted); even `card_clone_copies` 100 to 0 yields +6.66 and leaves `duplication_copies` at 15.51 / 30.10 = 51.5% (> 40%), so the spread outcome is unchanged.
+- Consequences: card.js order is R12-OWNER-PROCESS-FLOW-OVERHAUL > R12-SEAM-card-visual-F > R12-MOVE-M5-CARD-SPLIT > R12-NZONE-CARD-DOCS; this ADR backs the rank-1 R12-NZONE-CARD-DOCS waiting on this rank-2 group. It waits on both card groups because its clone census is only stable once they have merged. No dS is counted: Revision 12's `card_clone_copies` 100 to 60 (+0.73) had no prototype, and the design's prototype sets the figure.
 - Scenarios: maintainability (a card fix lands once), UI/UX (theme and token rules hold in every view).
+
+## ADR-R12-045: register N-untracked-task and ratchet it before its members are fixed (approved shape: R12-INSTR-UNTRACKED-TASK)
+
+- Context: the round's one critical finding (D1-s1-71) and D1-s1-05 are of a class `bugclasses.json` does not hold, and no enumerator lists its instances. ADR-R12-038 rested on one. The nearest class, N-unbudgeted-background, asks whether background work is admitted, not whether unload can end it.
+- Decision: one small group registers the class, lands `tools/audit/classes/n_untracked_task.py` (fail-closed, with a null and a planted control) and holds its count in `class_ratchet.json`. R12-SEAM-cycle-lifecycle waits on it, so that merge has to bring the count down.
+- Alternatives: adding it to #4839 (refused: that pull request is on the critical path and under review); landing it inside R12-SEAM-cycle-lifecycle (refused: the fix would write the measure it is judged by); no enumerator (refused: the class came back after round 11).
+- Consequences: the group waits on R12-INSTR-CLASS-BARRIERS, whose fail-closed contract and ratchet rows it extends. The wait costs the designer of R12-SEAM-cycle-lifecycle nothing, since the design starts at once. It is a rank-2 group that rank-1 groups wait on; this ADR backs those edges.
+- Scenarios: robustness (unload under a slow load), governance (a class with a barrier cannot grow silently).
+
+## ADR-R12-046: late findings enter through one placement step, and text follows them (approved shape: R12-FINDERS-LATE, R12-P3-REPLAN)
+
+- Context: 20 finder seats (D5, D6, D11, D13) were left out at the finder cutoff. The owner ordered on 2026-12-23 that they finish and that their findings be fixed in round 12, while the fix phase is already running.
+- Decision: the seats are one group. After verify and judge, R12-P3-REPLAN places every accepted finding in the live group owning its seam, or in a new round-12 group when that group is handed off. Each R12-TEXT-* and R12-CLASS-CLOSE-* group waits on R12-P3-REPLAN and on every group it adds. The round closes only after those fixes merge.
+- Alternatives: holding the fix phase for the late seats (refused: no fix depends on them); adding late findings to diffs under review (refused: a reviewed diff would grow); round 13 (refused: nothing is deferred).
+- Consequences: the text groups gain an edge that costs nothing today, since they already wait for the zone chain. Rank-1 text and closure groups wait on rank-2 finder and harness groups; this ADR backs those edges. The projected effect on the closure is in PLAN.md revision 13.
+- Scenarios: test-suite and governance (a finding of any seat is fixed in its own round), documentation (text is verified after the behaviour it describes).

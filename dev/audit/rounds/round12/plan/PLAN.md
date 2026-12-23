@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-Status: **post-baseline revision 11** (section "Revision 11" at the end; earlier text is revision 7 and before). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
+Status: **post-baseline revision 13** (section "Revision 13" at the end states the plan as it stands; where an earlier section gives another number, date, order or edge, revision 13 is right). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
 round-end triage and round 11's roster, which is read only. The plan is **re-cut after the baseline (the post-baseline revision)**
@@ -33,6 +33,27 @@ Files in this directory:
   `tests/closure.py`'s INERT list, as for round 11's file.
 - `recount.py`: the completeness check; exit 1 when a round-12 open issue sits in no group
   or in more than one.
+
+## For tvofi
+
+The programme target's floor is dS +22.7. Counting only what a pushed prototype or built branch
+reads, this plan reaches **+17.66**, which is 5.04 short. Revision 12's +24.17 counted four moves that
+no prototype supports, and one copy too many in a fifth. No finding or feature depends on the answer.
+
+1. **Record the miss and start.** The number stands at +17.66. It can still rise when the designs of
+   M2, M4 and M5 read their own prototypes. Revision 12 hoped for about +1.8 there, so the floor stays missed.
+2. **Start as in 1, and add one design-first group on module boundaries (recommended).** After the built cycle
+   change, six private names are still read across modules, and two modules meant to be free of Home Assistant reach it through an
+   import. Removing all of them is worth at most +4.39 (2.81 and 1.58). The design has to
+   give each rule an owner; renaming a private name to a public one is refused. Its prototype sets the
+   figure. In the projection an L-sized group here leaves the closure date unchanged. With the
+   most both sources can give, the total is about +23.9, so the floor is within reach but not promised.
+3. **Merge the two solve paths in the optimizer and the two trajectory walks in the plant model.** These
+   are the largest copies left: each one removed is worth between +3.7 and +5.2. Both are XL designs on the code the zone
+   groups build on, and no prototype exists. This is the option most likely to move the closure date.
+
+The recommendation is option 2 because it is real ownership work at sites already listed, it costs one
+design and one group, and it holds nothing else up. Work can start now under any of the three.
 
 ## Where every number comes from
 
@@ -1743,7 +1764,7 @@ Why-missed, barriered classes with new instances (each recorded on the member gr
 
 Serialized, one active fixer per file, queue order main-red, critical path and critical/high, production, machinery:
 
-- `coordinator.py` (20 open holders): R12-SEAM-cycle-lifecycle (critical) > R12-SEAM-actuation-release > R12-SEAM-actuation-step > R12-SEAM-learners-admission > R12-SEAM-entry-config > R12-SEAM-money-tariff (open PR) > R12-SEAM-plant-laws > R12-SEAM-money-settlement > R12-SEAM-cycle > R12-SEAM-modes > R12-SEAM-inputs-freshness > R12-MOVE-M2-SOLVE-PIPELINE > R12-NZONE-LEARNER > R12-SEAM-entity-metadata > R12-SEAM-services-repairs > R12-SEAM-actuation-lifecycle > R12-MOVE-M3-DUPLICATION > R12-NZONE-CYCLE-SURFACE > R12-SEAM-learners-dhw > R12-TEXT-comments-production. (`R12-TEXT-comments-tooling` lists `tests/entities.py` only in `hot_files`, so it is excluded; `R12-MOVE-M3-DUPLICATION` precedes `R12-NZONE-CYCLE-SURFACE` under the A6 lock without an explicit `after` edge.) The projection starts R12-SEAM-cycle-lifecycle after the barrier group and its design; the order above is the dispatch order, and the orchestrator records a deviation if the projection's start order is taken instead.
+- **Superseded by revision 13** ("Hot-file order"). `coordinator.py` (20 open holders): R12-SEAM-cycle-lifecycle (critical) > R12-SEAM-actuation-release > R12-SEAM-actuation-step > R12-SEAM-learners-admission > R12-SEAM-entry-config > R12-SEAM-money-tariff (open PR) > R12-SEAM-plant-laws > R12-SEAM-money-settlement > R12-SEAM-cycle > R12-SEAM-modes > R12-SEAM-inputs-freshness > R12-MOVE-M2-SOLVE-PIPELINE > R12-NZONE-LEARNER > R12-SEAM-entity-metadata > R12-SEAM-services-repairs > R12-SEAM-actuation-lifecycle > R12-MOVE-M3-DUPLICATION > R12-NZONE-CYCLE-SURFACE > R12-SEAM-learners-dhw > R12-TEXT-comments-production. (`R12-TEXT-comments-tooling` lists `tests/entities.py` only in `hot_files`, so it is excluded; `R12-MOVE-M3-DUPLICATION` precedes `R12-NZONE-CYCLE-SURFACE` under the A6 lock without an explicit `after` edge.) The projection starts R12-SEAM-cycle-lifecycle after the barrier group and its design; the order above is the dispatch order, and the orchestrator records a deviation if the projection's start order is taken instead.
 - `tests/entities.py` (9): R12-SEAM-test-barriers > R12-SEAM-test-gates (open PR) > R12-SEAM-learners-admission > R12-SEAM-config-flow-input > R12-ARCHSCORE-COUNTERS > R12-SEAM-modes > R12-SEAM-entity-metadata > R12-SEAM-learners-dhw > R12-TEXT-comments-tooling; the owner-ci-fastpath and shard-entities tracks take their mandate slots between merges.
 - `tests/structure_budgets.json`: no open group lists it; a group that must re-record it takes the A6 lock.
 - `bus.sh` (5): R12-DESIGN-REVIEW-READINESS > R12-GOV-metrics > R12-GOV-selftest-seat > R12-GOV-ci-hazards > R12-INSTR-OWED-LINES.
@@ -1752,9 +1773,13 @@ Edges added: R12-NZONE-CYCLE-SURFACE after R12-SEAM-actuation-release (approved 
 
 ### Critical path and time (step 8)
 
+**Superseded by revision 13**: every figure in this section is revision 11's.
+
 `replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z` (`PROJECTION-r11.json`): critical path **297.91 h**, wall **313.47 h**, closure **2027-01-05T01:28Z**, 81 batches, 20 stamps; chain R12-SEAM-kernel-time > R12-SEAM-store > R12-NZONE-SCHEMA > R12-NZONE-PHYSICS > R12-NZONE-SOLVER > R12-NZONE-CYCLE-SURFACE > R12-NZONE-CARD-DOCS > R12-TEXT-product-strings > R12-CLASS-CLOSE-GOV (depth 9, unchanged from revision 7), binding link R12-SEAM-entity-metadata into R12-NZONE-CYCLE-SURFACE, slack 13.55 h. The objective check's projection A, at its own pinned caps, reads critical path 297.91 h, wall 408.5 h, closure 2027-01-09T00:30Z, floor cost 0.0 h. Against revision 7's 306.98 h the path is 9 h shorter; the round's wall grows with 55 more findings routed.
 
 ### The programme target (step 6) — does not fit; options
+
+**Superseded by revision 13**: the counts for M1, M2, M3, M4 and M5 below had no prototype behind them, or not the one named.
 
 Fork vector at `3b7bae2f98` (`vector.py`, all 17 `SCORE_METRICS`): `duplication_copies` 9, `shared_inplace_writes` 1, `coord_footprint` 2515, `coordinator_multiassigned_attrs` 99, `params_over_10` 8, `private_cross_module` 7, `literal_clone_copies` 107, `card_clone_copies` 100; `hub_solve_writes`, `untyped_payload_keys`, `coordinator_private_reach`, `family_splits` read 0; plus the 5 floor-weight metrics (weight 1.0 each) `card_dead_definitions`, `dead_members`, `import_cycle_modules`, `layer_violations`, `public_unused`. Summed weight 44.18 (44.1841 across all 17 metrics).
 
@@ -1805,6 +1830,8 @@ All 12 new groups (the 11 Revision 11 groups plus `R12-MOVE-M5-CARD-SPLIT`, popu
 
 ### B3 — Reconciliation of `PLAN.json["moves"]`, `ADRS.md`, and `PLAN.md`
 
+**Superseded by revision 13** ("Predicted dS").
+
 Every entry in `PLAN.json["moves"]` now carries a numeric `dS` (no stale `null` or `"pending-baseline"` prose), zero-at-fork metrics (`untyped_payload_keys`, `hub_solve_writes`, `coordinator_private_reach`, `family_splits`) are marked `"0-at-fork"` instead of claiming drops, and `PLAN.json["moves"]`, `ADR-R12-038`, `ADR-R12-040`, `ADR-R12-041`, `ADR-R12-044`, and `PLAN.md` agree verbatim (including `architect_note` text on M1 and M2):
 
 | group | ADR | active scored terms at fork `3b7bae2f98` | predicted `dS` |
@@ -1844,5 +1871,207 @@ Verified directly against `origin/main` at `c902924d13` (`v11.0.4`) and `962631f
 
 ### Refreshed projections and objective check (Revision 12)
 
+**Superseded by revision 13** ("Time").
+
 - **`replan.py` (`PROJECTION-r11.json`, cap 3, start `2026-12-23T00:00:00Z`)**: closure **`2027-01-05T01:28:00Z`** (unchanged), wall **`313.47 h`** (unchanged), CI **`12037.5 min`**, **86** batches, **21** stamps, critical path **`308.1 h`** (+10.19 h from Revision 11's `297.91 h` after adding `R12-INSTR-CLASS-BARRIERS` ahead of `R12-SEAM-store`), slack **`3.37 h`**, binding chain `R12-SEAM-entity-metadata -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV`.
 - **`plan_audit.py objective-check --write` (`PROJECTION.json`, `OBJECTIVE-CHECK.txt`, tested on a local commit over `origin/main @ 962631f3ec`)**: **`OBJECTIVE PASS`**, projection A critical path **308.1 h**, wall **408.5 h**, closure **`2027-01-09T00:30:00Z`**, lead time p50/p90 **102.7/340.35 h**, floor cost **0.0 h** (dropped 22).
+
+## Revision 13 (2026-12-23): the seven blocking items of the review at 56aaa3b951
+
+This answers `Plan review: revise 56aaa3b951` (`probe/plan-r12-56aaa3b9` at f8488390f9). Origin was read against
+main c2f41ca8ac. The roster is `r11/wave-r12-groups.json`: 113 groups, 102 open, 11 done. Six are
+new: R12-INSTR-UNTRACKED-TASK, R12-FINDERS-LATE and four follow-ons.
+
+### Item 1. Delivery state
+
+`resume` is set from origin for every group below. Group names drop `R12-`.
+
+**Merged, now done:** 0018-TRIM-DEFINITIONS #4826; DESIGN-REVIEW-READINESS #4822, #4824; EVAL-CONVERGENCE-FIELDS #4836; INSTR-OWED-LINES #4829; INSTR-PREPR-SIMPLIFY #4825; SEAM-test-gates #4817. Process Flow pull requests 1 and 2 (#4821, #4828) are merged; pull request 3 remains.
+
+**The rule for carries of a built group.** They join when the head needs a fixer before it can open
+(it conflicts with main, or a refresh is running) or when the group waits on an unmerged group anyway. They go to a
+follow-on when the head merges clean or its pull request is open, so a reviewable diff never grows.
+Most of the built heads predate the round-12 register.
+
+| group | state | where | round-12 carries |
+|---|---|---|---|
+| CI-STRESS-SCOPE | open | #4850 (draft), 65fedb677d | - |
+| INSTR-CLASS-BARRIERS | open | #4839 (draft), 992ff1e995 | - |
+| INSTR-REF-PRIVACY-ATTRIB | open | #4834 (draft), 42d95295b4 | - |
+| RATCHET-LOCAL-ROWS | open | #4849 (draft), d064bb503b | - |
+| SEAM-blueprints | open | #4847 (draft), b49ec7e46e | - |
+| SEAM-entity-metadata | open | #4851, 2fbfddc8b9 | - |
+| SEAM-inputs-guards | open | #4811, 0bcedc3920 | - |
+| SEAM-kernel-time | open | #4808, 00390b6dae | - |
+| SEAM-learners-admission | open | #4843 (draft), 8f4b36f271 | follow-on: R12-SEAM-learners-admission-F |
+| SEAM-learners-dhw | open | #4845 (draft), 9a8f81897d | - |
+| SEAM-money-scenario-hybrid | open | #4842 (draft), d78ba59519 | follow-on: R12-SEAM-money-scenario-hybrid-F |
+| SEAM-money-tariff | open | #4809, 097cb2dfce | - |
+| SEAM-plant-laws | design | `design/R12-SEAM-plant-laws` f5c324a327, `revise` | - |
+| OWNER-PROCESS-FLOW-OVERHAUL | building | claim/q12/fix-r12-owner-process-flow-overhaul-p3-c1 | stay: pull request 3 |
+| SEAM-solver-objective | building | claim/q12/fix-r12-seam-solver-objective-c1 | stay: approved design a89032dab0, first build running |
+| ARCHSCORE-COUNTERS | built | `handoff/r12-archscore-counters-r2` f560a2d129, merges clean | - |
+| CLASS-R11-RESIDUE | built | `handoff/r12-class-r11-residue` 248b722325, merges clean | - |
+| D6-UNIT-ROWS | built | `handoff/r12-d6-unit-rows` 90b7607d2c, merges clean | - |
+| EVAL-CLOUD-TRANSCRIPTS | built | `handoff/r12-eval-cloud-transcripts` 346cf7c945, merges clean | - |
+| EVAL-D12 | built | `handoff/r12-eval-d12` 29fbd4b007, merges clean | - |
+| EVAL-D16 | built | `handoff/r12-eval-d16` 14446d22df, merges clean | join: one record line, before it opens |
+| EVAL-DX0-READ | built | `handoff/r12-eval-dx0-read` 3e0f1714d5, merges clean | - |
+| EVAL-R-WORKFLOWS | built | `handoff/r12-eval-r-workflows` 9ada18ba15, merges clean | - |
+| EVAL-REGRET-INSTALLS | built | `handoff/r12-eval-regret-installs` cd15c0da8c, merges clean | follow-on: R12-EVAL-REGRET-INSTALLS-F |
+| EVAL-ROUND-METRICS | built | `handoff/r12-eval-round-metrics` 03efb54c71, merges clean | - |
+| GOV-identity-exemption | built | `handoff/r12-gov-identity-exemption` 2523c9d491, merges clean | - |
+| GOV-merge-integrity | built | `handoff/r12-gov-merge-integrity` 4c25f7eebf, merges clean | - |
+| GOV-policy-dedup | built | `handoff/r12-gov-policy-dedup` 6d3bbb1beb, merges conflict | - |
+| GOV-record-contracts | built | `handoff/r12-gov-record-contracts` 91948937b7, merges clean | - |
+| GOV-supply-chain | built | `handoff/r12-gov-supply-chain` 7cdda14559, merges clean | moved to R12-GOV-ci-hazards, unbuilt at the same seam |
+| HARN-D14-GH | built | `handoff/r12-harn-d14-gh` 8930832a1d, merges clean | - |
+| HARN-D15-INPUTS | built | `handoff/r12-harn-d15-inputs` 62f5f4dddd, merges clean | - |
+| HARN-D2-M5 | built | `handoff/r12-harn-d2-m5` a3eadba0e6, merges clean | - |
+| HARN-D6-M2 | built | `handoff/r12-harn-d6-m2` 5d6a13a1c9, merges clean | - |
+| OBJECTIVE-THRESHOLDS | built | `handoff/r12-objective-thresholds` 1b5f7b0415, merges clean | - |
+| SEAM-actuation-release | built | `handoff/r12-seam-actuation-release` 5dc17b4524, merges conflict, refresh running | join: conflicts, refresh running |
+| SEAM-cycle | built | `handoff/r12-seam-cycle` 72719b2e17, merges clean | join: the group waits on #4839 in any case; D7-s2-07 is already in the built diff |
+| SEAM-entry-config | built | `handoff/r12-seam-entry-config-r2` d45e14d0c0, merges conflict, refresh running | join: conflicts, refresh running |
+| SEAM-inputs-freshness | built | `handoff/r12-seam-inputs-freshness` 691d0a8b3f, merges conflict, refresh running | join: the head conflicts with main and its refresh is running |
+| SEAM-modes | built | `handoff/r12-seam-modes` 3fee5a2791, merges conflict, refresh running | - |
+| SEAM-plant-shape | built | `handoff/r12-seam-plant-shape` d02b4b2208, merges clean | follow-on: R12-SEAM-plant-shape-F |
+| SEAM-services-repairs | built | `handoff/r12-seam-services-repairs` 690bb5d00b, merges clean, refresh running | join: refresh running |
+| SEAM-structure-counters | built | `handoff/r12-seam-structure-counters-r2` babd894a71, merges conflict, refresh running | join: conflicts, refresh running |
+| SEAM-test-barriers | built | `handoff/r12-seam-test-barriers` 390acbc438, merges conflict | join: the head conflicts with main, so it needs a fixer before it can open |
+| TRIAGE-FRICTION | built | `handoff/r12-triage-friction` 6d9c9e7151, merges clean | - |
+
+"Built" means a pushed diff not on main; none was reviewed here. That is 12 groups with an open pull request
+and 30 built without one.
+Follow-ons wait on their parent, and R12-NZONE-PHYSICS and R12-NZONE-LEARNER wait on the plant-shape and
+learners-admission follow-ons as they did on the parents. A built group's `files` now include the
+production files its diff touches, which adds `coordinator.py` holders that revision 12 missed (R12-SEAM-kernel-time among them).
+
+**R12-SEAM-plant-laws** is back at design: round 1 of its review returned `revise` (`design-verdict/R12-SEAM-plant-laws`
+d04809952c). Its files and hot list are widened to what the review found. The space-solve batch and the
+inverse floors stay in it. Edges checked: R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-feedback and R12-NZONE-PHYSICS already wait on
+it. R12-MOVE-M3-DUPLICATION now does too, because prototype P5 extracts the two laws this design owns.
+R12-TEXT-product-strings reaches it through the zone groups. It shares `optimizer.py` and `thermal_model.py`
+with R12-SEAM-solver-objective, which is hot-file order and gets no edge.
+
+### Item 2. R12-MOVE-M3-DUPLICATION
+
+Restated from measured prototypes: **`duplication_copies` 9 to 3, not 9 to 2.** The seven pushed patches were re-run one by one on main 7aaeca63f4. All apply; P1 needed the context of one hunk moved, with no changed line different. P1, P2, P3 and P5 remove one copy each, P4 removes two, P6 and P7 remove 12 and 3 repeated literals. Together they read +12.02 (+11.80 and +0.22). **P2 is planned.** No evidence for calling it inadmissible was found: alone on main it moves `duplication_copies` 9 to 8 and raises nothing, as the pushed record says.
+
+`inputs.py`, `optimizer.py`, `tariff.py`, `valve_store.py` and `wood_fuel.py` are in its files. D7-s3-02 and D7-s3-03 stay as
+correctness fixes and claim no dS. ADR-R12-042 is rewritten to match.
+
+### Item 3. R12-MOVE-M1-INPUT-BOUNDARY
+
+Its dS is 0 in `PLAN.json`, here and in ADR-R12-040. `layering.measure` lists the seven private crossings at the fork and
+`footprint.params_over_10_sites` the eight wide functions; none is in M1's files. M1 stays for its findings.
+
+### Item 4. Predicted dS
+
+| group | counted terms | dS | evidence |
+|---|---|---|---|
+| MOVE-M3-DUPLICATION | `duplication_copies` 9 to 3 (+11.80), `literal_clone_copies` 107 to 92 (+0.22) | **+12.02** | `prototypes/`, seven patches and `measure.py` |
+| SEAM-cycle | `shared_inplace_writes` 1 to 0 (+5.44), `private_cross_module` 7 to 6 (+0.19) | **+5.64** | `handoff/r12-seam-cycle` 72719b2e17 |
+| MOVE-M1, M2, M4, M5 | none | 0 | no prototype |
+| **Total** | | **+17.66** | floor +22.7, short by 5.04 |
+
+M2 (+0.89 in revision 12, less its share of `params_over_10`), M4 (+0.16) and M5 (+0.73) are design aims. Each design owes a
+prototype, and the total is restated when one reads. The spread condition stays unmet: `duplication_copies` alone is
+67% of the total against a cap of 40%, which the owner's option (c) already covers. The floor is the open question, in
+"For tvofi". The fork's holdout reading is now committed as `holdouts/fork.json`.
+
+### Item 5. Class-close and text edges
+
+- The closures of P8 (#4753) and N-duplicated-rule (#4734, #3787) move to R12-CLASS-CLOSE-GOV. Their last members finish in the text
+  groups, which it already waits on, so the move costs no time. Making R12-CLASS-CLOSE-PRODUCT wait on the same text groups would hold
+  eleven unrelated classes open for the four that finish last.
+- `after` is now derived from the triage: a closure group waits on every group holding a kept member of a class it closes. Added to
+  R12-CLASS-CLOSE-PRODUCT: MOVE-M1-INPUT-BOUNDARY, MOVE-M3-DUPLICATION, MOVE-M4-OPTIONS-SCHEMA, SEAM-card-visual-F, SEAM-climate-state, SEAM-cycle-lifecycle, SEAM-learners-admission-F, SEAM-learners-sysid-F, SEAM-money-scenario-hybrid-F, SEAM-money-tariff-F, SEAM-plant-shape-F. Added to R12-CLASS-CLOSE-GOV: INSTR-CLASS-BARRIERS, MOVE-M2-SOLVE-PIPELINE, MOVE-M3-DUPLICATION, SEAM-card-data, SEAM-config-flow-input, SEAM-entry-config, SEAM-money-scenario-hybrid-F, SEAM-solver-objective, SEAM-test-gates-F.
+  GOV-supply-chain, which the review named for I3 and I5, gets no edge: its two members of those classes moved to GOV-ci-hazards, which R12-CLASS-CLOSE-GOV waits on.
+- R12-TEXT-product-strings and R12-TEXT-docs-setup wait on R12-MOVE-M4-OPTIONS-SCHEMA.
+- Dropped as file order only: R12-OWNER-PROCESS-FLOW-OVERHAUL before R12-SEAM-card-visual-F, and R12-SEAM-entity-metadata and
+  R12-SEAM-services-repairs before R12-NZONE-CYCLE-SURFACE. R12-MOVE-M5-CARD-SPLIT now waits on the overhaul directly, since its clone
+  census is stable only after it. Kept with a reason in ADR-R12-033: R12-SEAM-modes and R12-SEAM-money-settlement before R12-NZONE-SOLVER.
+
+### Item 6. N-untracked-task
+
+R12-INSTR-UNTRACKED-TASK (S, ADR-R12-045) registers the class and lands its enumerator and ratchet row. It waits on R12-INSTR-CLASS-BARRIERS, and
+R12-SEAM-cycle-lifecycle waits on it. #4839 does not grow. The lifecycle designer starts now.
+
+Why the barriered classes came back (each member group's fixer extends the barrier to the shape named, or says why not):
+
+- **N-confounded-learner (7):** the barrier is a census of learners that read a whole-meter value. An estimate confounded by another
+  covariate, or at a producer outside that closure, is not on its list.
+- **N-shared-config (4):** the barrier refuses writes into the solve's hubs. A read of live state, or a shared object that is not a hub, passes it.
+- **N-future-instant (2):** the barrier bounds instants that go through the quarantining store loader. An instant that reaches a consumer
+  another way is not bounded.
+- **N-no-expiry (2):** the barrier covers "entry covering now" lookups. A last value kept in an attribute is not such a lookup.
+
+These four are read from each class's `barrier` text in `bugclasses.json`, not from a root-cause record; the member fixer confirms or corrects its line.
+
+No new barrier for **N-unreleased-hold** (3) or **N-unbounded-retention** (3), recorded as a decision. The three holds are all in
+R12-SEAM-actuation-release, whose approved design gives every hold one release owner. The three retention findings sit in R12-MOVE-M2 and
+R12-SEAM-cycle-lifecycle, whose decisions give the state one owner. Each group's test drives the exit that leaked. A further instance of either
+class after those merges is the trigger for an enumerator.
+
+### Item 7. Objective terms
+
+| term | round 11 | predicted | basis |
+|---|---|---|---|
+| regret | 0.0384 | hold | round 11 reads 0.0384 with 2se 0.0432 over 40 cells: the value sits inside its own noise, so the solver groups (R12-SEAM-solver-objective, R12-SEAM-solver-dhw-legs) cannot move it readably on this grid |
+| generality | 3 of 27719 | up | round 11 examined 3 of 27719 cells; R12-EVAL-D12 makes the D12 report carry the ledger product_reads.py generality reads, and three groups (R12-SEAM-plant-shape-F, R12-SEAM-climate-state, R12-SEAM-services-repairs) add topology cells |
+| unexamined | 175 of 181 | hold | round 11 reads 175 of 181; round 12's baseline 3b7bae2f98 precedes nearly every production merge of the round, and no group adds a later finder baseline, so the share stays near 1 |
+| first_pass | 0.5155 | up | round 11 reads 0.5155; R12-DESIGN-REVIEW-READINESS (#4822, #4824) is merged, so a head reaches its reviewer only after the head-ready, carry and CI-proxy checks whose misses made up part of round 11's revise rounds |
+| lead_time | p50 69.4 h, p90 199.9 h | up | round 11 reads p50 69.4 h and p90 199.9 h from roster entry to merge; the pinned projection reads p50 58.88 h and p90 214.28 h from 2026-12-23, and the pre-finder groups were on the live roster by 2026-12-21, so entry to merge is over a day longer than that: predicted worse, not better |
+| closure_slip | 1.20 | down | round 11 slipped 1.20 days per day after its register; revisions 11, 12 and 13 of this plan, all after the round-12 register, read the cap-3 closure at 2027-01-05, 2027-01-05 and 2027-01-04 |
+
+The other seven have no round-11 value, so the check allows only `undecided`. Each now names the builder card round 11's `OBJECTIVE.json` names.
+
+### Late findings: the 20 finder seats that were left out
+
+The owner ordered on 2026-12-23 that D5 s4 to s10, D6 s4 to s11, D11 s2 and s3 and D13 s1 to s3 finish and that their findings be fixed in round 12
+(ADR-R12-046).
+
+1. R12-FINDERS-LATE holds the seats. Their findings are verified and judged like any other.
+2. R12-P3-REPLAN places each accepted one in the live group that owns its seam. If that group is handed off, it goes to a new round-12 group.
+3. Every R12-TEXT-* group and both closure groups wait on R12-P3-REPLAN and on each group it adds. The round closes only after those fixes merge.
+
+**Schedule effect: 0 to about 19 hours on the closure.** No finding count is assumed. The low end is the projection with the seats priced at 15.8 h (round 11's
+estimate for the longest seat) and every finding placed in a live group. It stays 0 with one L group per dimension added, even if all four run one
+after another. The high end is five L groups strictly in sequence, which closes at 2027-01-05T00:45Z. The slack comes from the text groups, which wait
+for the zone chain until 2027-01-01.
+
+### Leftovers from round 11's closeout group
+
+Carries 16 and 20 item 5 go to R12-TEXT-dev-docs, 20 item 6 to R12-EVAL-D16 and 24 to R12-GOV-metrics, each in its own words with its control. The
+card-record half of 20 item 6 is already answered on main. Carry 41 (#3747, class I4) is confirmed in R12-CLASS-CLOSE-GOV's issues. Its own sweep script is on no ref, so
+the class closes by ADR-R12-029's rule for a class with no enumerator. Carries 31 and 40 are still open in that group and were not part of this hand-over.
+
+### Time
+
+- **The round is held to the cap-3 projection: closure 2027-01-04T05:19Z.** `replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z` (`PROJECTION-r11.json`): critical path
+  291.34 h, wall 293.32 h, 70 batches, 22 stamps, slack -0.02 h. Revision 12 read 2027-01-05T01:28Z and 308.1 h.
+- **Critical chain:** SEAM-kernel-time > SEAM-store > NZONE-SCHEMA > NZONE-PHYSICS > NZONE-SOLVER > NZONE-CYCLE-SURFACE > NZONE-CARD-DOCS > TEXT-comments-production > CLASS-CLOSE-GOV (depth 9).
+- The objective check projects at its own pinned caps: closure 2027-01-04T15:15Z, critical path 291.34 h, production finish p50 58.88 h and p90 214.28 h after the start, floor cost
+  0.0 h on the critical path. That date is the check's, not the round's.
+
+### Hot-file order: `coordinator.py`
+
+24 open holders. The first 13 are built or under review, so their order is the merge order; each later one re-carries main. The rest is dispatch order under the A6 lock.
+
+SEAM-kernel-time > SEAM-money-tariff > SEAM-learners-admission > SEAM-learners-dhw > SEAM-entry-config > SEAM-actuation-release > SEAM-plant-shape > SEAM-cycle > SEAM-modes > SEAM-inputs-freshness > SEAM-services-repairs > SEAM-entity-metadata > EVAL-REGRET-INSTALLS > SEAM-plant-laws > SEAM-cycle-lifecycle > SEAM-money-settlement > SEAM-actuation-step > SEAM-learners-admission-F > MOVE-M3-DUPLICATION > SEAM-actuation-lifecycle > NZONE-LEARNER > MOVE-M2-SOLVE-PIPELINE > NZONE-CYCLE-SURFACE > TEXT-comments-production
+
+- R12-SEAM-kernel-time is first: it heads the critical chain. R12-SEAM-entry-config follows the open pull requests because R12-NZONE-SCHEMA waits on it.
+- R12-SEAM-cycle stands on its built head. It merges as soon as #4839 has (projected 12-23 15:15Z), before R12-SEAM-cycle-lifecycle instead of after it.
+- R12-SEAM-cycle-lifecycle holds the round's critical finding, so it goes ahead of every unbuilt holder. The projection starts it on 12-25 12:04Z, behind groups it ranks by path length;
+  taking it first is the deviation the orchestrator records.
+- `card.js`: Process Flow pull request 3 > SEAM-card-visual-F > MOVE-M5 > NZONE-CARD-DOCS. `bugclasses.json` and `class_ratchet.json`: INSTR-CLASS-BARRIERS > INSTR-UNTRACKED-TASK > EVAL-RULE-YIELD and GOV-scan-coverage.
+
+### Outside the roster
+
+The owner-track pull requests #4830, #4831, #4835, #4840 and #4841 are open, and #4838 has merged. None has a roster group or claims a finding of this register. They merge in the slots between
+groups on `tests/entities.py`, under review like any other. The 20 live D5 ids that no text group's note named are now in that group's carries and brief, with the comment half of D5-s3-04.
+
+### Checks
+
+`plan_audit.py objective-check --write` over a local commit of this directory on main c2f41ca8ac: **OBJECTIVE PASS**, 102 open groups ranked, output in `OBJECTIVE-CHECK.txt`. The completeness reading of the register is unchanged: every id in one group or disposed with a reason.

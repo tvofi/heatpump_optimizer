@@ -1,13 +1,10 @@
 {
  "round": 12,
- "status": "post-baseline revision 12 (plan review revise fixes + M5 + D5 delta-judge fold-in)",
+ "status": "post-baseline revision 13 (plan-review revise fixes at 56aaa3b951: delivery state, M1 and M3 counts, floor, class-close edges, N-untracked-task barrier, objective terms)",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
    "coordinator.py"
-  ],
-  "R12-SEAM-plant-laws": [
-   "optimizer.py"
   ],
   "R12-SEAM-plant-shape": [
    "config_flow.py",
@@ -5827,9 +5824,9 @@
    "severity": "high",
    "class": "P8",
    "verdict": "keep",
-   "into": "R12-SEAM-money-scenario-hybrid",
+   "into": "R12-SEAM-money-scenario-hybrid-F",
    "round": 12,
-   "reason": "owning seam: money",
+   "reason": "revision 13: follow-on, R12-SEAM-money-scenario-hybrid opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -5879,9 +5876,9 @@
    "severity": "high",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -5892,9 +5889,9 @@
    "severity": "high",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -5905,9 +5902,9 @@
    "severity": "high",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -5918,9 +5915,9 @@
    "severity": "high",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6022,9 +6019,9 @@
    "severity": "high",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6074,9 +6071,9 @@
    "severity": "medium",
    "class": "N-inverted-aggregate",
    "verdict": "keep",
-   "into": "R12-EVAL-REGRET-INSTALLS",
+   "into": "R12-EVAL-REGRET-INSTALLS-F",
    "round": 12,
-   "reason": "owning seam: entity and service surface",
+   "reason": "revision 13: follow-on, R12-EVAL-REGRET-INSTALLS opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6295,9 +6292,9 @@
    "severity": "medium",
    "class": "P1",
    "verdict": "keep",
-   "into": "R12-SEAM-money-scenario-hybrid",
+   "into": "R12-SEAM-money-scenario-hybrid-F",
    "round": 12,
-   "reason": "owning seam: money",
+   "reason": "revision 13: follow-on, R12-SEAM-money-scenario-hybrid opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6360,9 +6357,9 @@
    "severity": "medium",
    "class": "N-missing-unit-scale",
    "verdict": "keep",
-   "into": "R12-SEAM-money-scenario-hybrid",
+   "into": "R12-SEAM-money-scenario-hybrid-F",
    "round": 12,
-   "reason": "owning seam: money",
+   "reason": "revision 13: follow-on, R12-SEAM-money-scenario-hybrid opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6438,9 +6435,9 @@
    "severity": "medium",
    "class": "N-partial-window-extrapolation",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6490,9 +6487,9 @@
    "severity": "medium",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6568,9 +6565,9 @@
    "severity": "medium",
    "class": "N-wrong-law",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6594,9 +6591,9 @@
    "severity": "medium",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6607,9 +6604,9 @@
    "severity": "medium",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6815,9 +6812,9 @@
    "severity": "medium",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6828,9 +6825,9 @@
    "severity": "medium",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -6841,9 +6838,9 @@
    "severity": "medium",
    "class": "N-confounded-learner",
    "verdict": "keep",
-   "into": "R12-SEAM-learners-admission",
+   "into": "R12-SEAM-learners-admission-F",
    "round": 12,
-   "reason": "owning seam: learners",
+   "reason": "revision 13: follow-on, R12-SEAM-learners-admission opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -7309,9 +7306,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-GOV-supply-chain",
+   "into": "R12-GOV-ci-hazards",
    "round": 12,
-   "reason": "owning seam: governance instruments",
+   "reason": "revision 13: R12-GOV-supply-chain opens as built; R12-GOV-ci-hazards is unbuilt at the same seam",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -7348,9 +7345,9 @@
    "severity": "low",
    "class": "I3",
    "verdict": "keep",
-   "into": "R12-GOV-supply-chain",
+   "into": "R12-GOV-ci-hazards",
    "round": 12,
-   "reason": "owning seam: governance instruments",
+   "reason": "revision 13: R12-GOV-supply-chain opens as built; R12-GOV-ci-hazards is unbuilt at the same seam",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -7504,9 +7501,9 @@
    "severity": "low",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -7517,9 +7514,9 @@
    "severity": "low",
    "class": "P2",
    "verdict": "keep",
-   "into": "R12-SEAM-plant-shape",
+   "into": "R12-SEAM-plant-shape-F",
    "round": 12,
-   "reason": "owning seam: plant model",
+   "reason": "revision 13: follow-on, R12-SEAM-plant-shape opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -7699,9 +7696,9 @@
    "severity": "low",
    "class": "N-structure-blind",
    "verdict": "keep",
-   "into": "R12-SEAM-money-scenario-hybrid",
+   "into": "R12-SEAM-money-scenario-hybrid-F",
    "round": 12,
-   "reason": "owning seam: money",
+   "reason": "revision 13: follow-on, R12-SEAM-money-scenario-hybrid opens as built",
    "condition": "round-12 register survivor (revision 11)"
   },
   {
@@ -8594,9 +8591,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-CLASS-CLOSE-PRODUCT"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
+   "reason": "revision 13: the last members finish in the text groups, which only this closure group already waits on"
   },
   {
    "issue": 4752,
@@ -8920,9 +8917,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-CLASS-CLOSE-PRODUCT"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "revision 5: members span 9 groups; the closure group runs after all of them (ADR-R12-029)"
+   "reason": "revision 13: the last members finish in the text groups, which only this closure group already waits on"
   },
   {
    "issue": 4733,
@@ -9318,7 +9315,7 @@
     "R12-SEAM-kernel-time",
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam. Also carries D5-s3-09 (flow_lift.py restore slice-before-validate) alongside D7-s3-04.",
+   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam. Also carries D5-s3-09 (flow_lift.py restore slice-before-validate) alongside D7-s3-04. Revision 13: carries D5-s3-09 from the round-12 D5 register.",
    "adr": "ADR-R12-003",
    "design_owed": false,
    "prework": {
@@ -9368,10 +9365,19 @@
     "thermal_model.py",
     "tests/features_model.py",
     "tests/mutation_table.py",
-    "wood_fuel.py"
+    "wood_fuel.py",
+    "valve_store.py",
+    "heat_price.py",
+    "optimizer.py",
+    "dhw_planner.py",
+    "dhw_charges.py",
+    "entity.py",
+    "button.py",
+    "strings.json",
+    "translations"
    ],
    "after": [],
-   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 13: files widened to what its design review found the design needs (design-verdict/R12-SEAM-plant-laws d04809952c, `revise` on f5c324a327). The space-solve batch of #4656 and the inverse floors of #4651 (dhw_power_kw, dhw_added_power_kw and the other inverses the review names) stay in this group, not in R12-SEAM-solver-dhw-legs.",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -9385,13 +9391,7 @@
     "D17-k1-A1",
     "D2-k3-15",
     "D3-k1-5",
-    "D12-k1-1",
-    "D2-s1-02",
-    "D2-s2-03",
-    "D2-s2-04",
-    "D2-s1-03",
-    "D17-s1-03",
-    "D2-s1-04"
+    "D12-k1-1"
    ],
    "issues": [
     4588,
@@ -9430,16 +9430,7 @@
     "D17-k1-E3",
     "D3-k2-3",
     "D3-k2-5",
-    "D3-k2-7",
-    "D2-s2-02",
-    "D7-s2-03",
-    "D14-s3-11",
-    "D17-s1-02",
-    "D2-s3-03",
-    "D2-s3-04",
-    "D7-s2-02",
-    "D7-s2-04",
-    "D7-s2-05"
+    "D3-k2-7"
    ],
    "issues": [
     4444,
@@ -9621,11 +9612,7 @@
     "D7-k3-2",
     "D7-k3-1",
     "D7-k3-13",
-    "D7-k3-10",
-    "D17-s2-01",
-    "D1-s3-75",
-    "D12-s1-03",
-    "D7-s3-06"
+    "D7-k3-10"
    ],
    "issues": [
     4702,
@@ -10304,51 +10291,6 @@
    "prework": {}
   },
   {
-   "group": "R12-SEAM-test-gates",
-   "findings": [
-    "D9-k3-1",
-    "D9-k3-2",
-    "D9-k3-4",
-    "D9-k3-5",
-    "D14-k3-1",
-    "D14-k3-2",
-    "D14-k2-D1",
-    "D14-k2-D2",
-    "D14-k1-12"
-   ],
-   "issues": [
-    4591,
-    4592,
-    4593,
-    4594,
-    4583,
-    4584,
-    4573,
-    4574,
-    4555
-   ],
-   "merged": {},
-   "severity": "medium",
-   "size": "L",
-   "seam": "test suite",
-   "hot_files": [
-    "tests/stress.py",
-    "sensor.py",
-    "tests/closure.py",
-    "tests/doc_claims.py",
-    "tests/mutation_table.py",
-    "__init__.py",
-    "tests/entities.py"
-   ],
-   "after": [],
-   "architect_note": "Each gate lane sees what it claims: cycle_lane's retained-bytes floor and loop_calls cover the whole cycle, the stress gate meters the warm-start path and a long-lived worker's retained growth per solve, replay judges state_class and temperature_delta units, closure.strace keeps node children, mutation_table gains an added-handler operator, and the claimnotes driver accepts a pre-stamp branch. Prework: prework/r12/4594 READY is the start; hot-file order with R12-CI-STRESS-SCOPE (tests/stress.py). 9 issues (0 merged in), 9 finding ids, size L; class tags I1, I2, N-stamp-claim-conflict, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
-   "adr": null,
-   "design_owed": true,
-   "prework": {
-    "4594": "READY"
-   }
-  },
-  {
    "group": "R12-SEAM-structure-counters",
    "findings": [
     "D7-k1-1",
@@ -10602,7 +10544,9 @@
     "D14-k2-E3",
     "D14-k2-E2",
     "D14-k1-7",
-    "D14-k2-D3"
+    "D14-k2-D3",
+    "D10-s1-05",
+    "D10-s3-01"
    ],
    "issues": [
     4551,
@@ -10774,9 +10718,7 @@
    "findings": [
     "D11-k2-1",
     "D11-k2-3",
-    "D11-k2-8",
-    "D10-s1-05",
-    "D10-s3-01"
+    "D11-k2-8"
    ],
    "issues": [
     4608,
@@ -10864,9 +10806,11 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-card-data",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS"
+    "R12-NZONE-CARD-DOCS",
+    "R12-P3-REPLAN",
+    "R12-MOVE-M4-OPTIONS-SCHEMA"
    ],
-   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam.",
+   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -10942,9 +10886,11 @@
     "R12-SEAM-config-validation",
     "R12-SEAM-money-settlement",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS"
+    "R12-NZONE-CARD-DOCS",
+    "R12-P3-REPLAN",
+    "R12-MOVE-M4-OPTIONS-SCHEMA"
    ],
-   "architect_note": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues (1 merged in), 22 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues (1 merged in), 22 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11012,9 +10958,11 @@
     "R12-SEAM-money-tariff",
     "R12-SEAM-card-visual",
     "R12-SEAM-blueprints",
-    "R12-NZONE-CARD-DOCS"
+    "R12-NZONE-CARD-DOCS",
+    "R12-P3-REPLAN",
+    "R12-SEAM-plant-shape-F"
    ],
-   "architect_note": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11127,9 +11075,10 @@
     "R12-SEAM-money-tariff",
     "R12-SEAM-card-visual",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS"
+    "R12-NZONE-CARD-DOCS",
+    "R12-P3-REPLAN"
    ],
-   "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues (1 merged in), 65 finding ids, size M; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam.",
+   "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues (1 merged in), 65 finding ids, size M; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11365,7 +11314,9 @@
     "tests/entities.py",
     "tests/harness_headers.py"
    ],
-   "after": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
    "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 13 issues (2 merged in), 188 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-018",
    "design_owed": false,
@@ -11440,7 +11391,8 @@
    ],
    "after": [
     "R12-GOV-policy-dedup",
-    "R12-GOV-record-contracts"
+    "R12-GOV-record-contracts",
+    "R12-P3-REPLAN"
    ],
    "architect_note": "Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests/README.md, the seat instrument pages, the strict-typing row, and the two release-note bodies that miscount merges (bodies only; headings are stamp.py's). Policy files merge on the owner's approving review. 10 issues (0 merged in), 30 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-018",
@@ -11528,24 +11480,6 @@
    "prework": {}
   },
   {
-   "group": "R12-INSTR-PREPR-SIMPLIFY",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tools/pr/prepr.sh",
-    "tools/audit/seat/cloud_relay.sh"
-   ],
-   "after": [],
-   "architect_note": "The scoped prepr is the default for openers, updaters and the relay; a full run takes an explicit opt-in naming its reason; a check_scopes arm runs only when the diff touches a D5 or D6 ledger file; update_pr.sh's author check (P811) is decided here (triage P806). Source: dev/programme/triage/r11-roundend.md P806 (+P811, P822 carry 3, P839, P840, P841). gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
-   "adr": "ADR-R12-022",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
    "group": "R12-CI-STRESS-SCOPE",
    "findings": [],
    "issues": [],
@@ -11577,42 +11511,6 @@
    "architect_note": "For a ratchet row absent from the merge base, pass iff measure(HEAD) - measure(merge base) is within the allowed delta; control: #3735's run pair reads red under the absolute rule and green under the delta. It changes what CLAUDE.md rule 2 reads, so it merges only on the owner's approving review (triage P808). Source: dev/programme/triage/r11-roundend.md P808 (+R11-RATCHET-NEW-ROW-OWN-PR by P826). gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
    "adr": "ADR-R12-022",
    "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-INSTR-OWED-LINES",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tools/audit/seat/bus.sh",
-    "tools/audit/seat/postmerge.py"
-   ],
-   "after": [],
-   "architect_note": "DESIGNER OWED on a revise verdict with no newer designer dispatch (verdict file read case-insensitively), a postmerge step marking each non-required red OWNED, INHERITED or OWED, and a PR-UNOWNED board line; each arm with a self-test row and an unreadable arm (triage P809). Source: dev/programme/triage/r11-roundend.md P809 (+P846). gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
-   "adr": "ADR-R12-022",
-   "design_owed": false,
-   "prework": {}
-  },
-  {
-   "group": "R12-DESIGN-REVIEW-READINESS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "L",
-   "seam": "governance instruments",
-   "hot_files": [
-    "tools/audit/seat/bus.sh",
-    "tools/audit/seat/merge_train.py"
-   ],
-   "after": [],
-   "architect_note": "A design group (designer.md): one readiness verdict read by the review gate and the train, the CI sources it accepts (GitHub checks, a ciproxy result at the exact head) and the bot commits a result survives; its inputs (block share, head-to-reviewer median) are re-measured at round 12's start (triage P810). Source: dev/programme/triage/r11-roundend.md P810 (+P833 to P838, P847). gates_finders false (owner ruling 2026-12-19 ~14:45Z).",
-   "adr": "ADR-R12-022",
-   "design_owed": true,
    "prework": {}
   },
   {
@@ -11690,26 +11588,6 @@
    "gates_finders": true
   },
   {
-   "group": "R12-0018-TRIM-DEFINITIONS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
-   "adr": "ADR-R12-024",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-TRIM-COVERAGE",
-    "E12-TRIM-INTAKE-ATTRIBUTION"
-   ],
-   "gates_finders": false
-  },
-  {
    "group": "R12-EVAL-COVERAGE-READ",
    "findings": [],
    "issues": [],
@@ -11746,25 +11624,6 @@
    "prework": {},
    "cards": [
     "E12-ROUND-METRICS"
-   ],
-   "gates_finders": false
-  },
-  {
-   "group": "R12-EVAL-CONVERGENCE-FIELDS",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "M",
-   "seam": "governance text",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
-   "adr": "ADR-R12-025",
-   "design_owed": false,
-   "prework": {},
-   "cards": [
-    "E12-N-CONVERGENCE-FIELDS"
    ],
    "gates_finders": false
   },
@@ -11810,9 +11669,7 @@
   },
   {
    "group": "R12-EVAL-REGRET-INSTALLS",
-   "findings": [
-    "D0-s3-04"
-   ],
+   "findings": [],
    "issues": [],
    "merged": {},
    "severity": "medium",
@@ -12093,9 +11950,7 @@
     3757,
     3762,
     3784,
-    3787,
     4732,
-    4734,
     4736,
     4742,
     4743,
@@ -12104,7 +11959,6 @@
     4749,
     4750,
     4751,
-    4753,
     4755,
     4772
    ],
@@ -12148,9 +12002,21 @@
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-publish",
     "R12-SEAM-store",
-    "R12-SEAM-test-barriers"
+    "R12-SEAM-test-barriers",
+    "R12-P3-REPLAN",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-card-visual-F",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-cycle-lifecycle",
+    "R12-SEAM-learners-admission-F",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-plant-shape-F"
    ],
-   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead.",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -12165,13 +12031,16 @@
     3756,
     3777,
     3778,
+    3787,
     4730,
     4731,
     4733,
+    4734,
     4735,
     4737,
     4738,
     4739,
+    4753,
     4759
    ],
    "merged": {},
@@ -12212,9 +12081,19 @@
     "R12-TEXT-dev-docs",
     "R12-TEXT-docs-mechanics",
     "R12-TEXT-docs-setup",
-    "R12-TEXT-product-strings"
+    "R12-TEXT-product-strings",
+    "R12-P3-REPLAN",
+    "R12-INSTR-CLASS-BARRIERS",
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SEAM-card-data",
+    "R12-SEAM-config-flow-input",
+    "R12-SEAM-entry-config",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-test-gates-F"
    ],
-   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -12285,9 +12164,10 @@
     "R12-CATCHUP-D15-M9",
     "R12-CATCHUP-D2-M5",
     "R12-CATCHUP-D6-M2",
-    "R12-INSTR-D5-SEAT-CONTINGENT"
+    "R12-INSTR-D5-SEAT-CONTINGENT",
+    "R12-FINDERS-LATE"
    ],
-   "architect_note": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review before the fix phase. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 11: this plan revision is the P3 replan over the 161-survivor register.",
+   "architect_note": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review before the fix phase. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body. Revision 11: this plan revision is the P3 replan over the 161-survivor register. Revision 13: also waits on R12-FINDERS-LATE and places its judged findings by ADR-R12-046; each group it adds goes into the after list of every R12-TEXT-* group and of both R12-CLASS-CLOSE-* groups.",
    "adr": "ADR-R12-030",
    "design_owed": false,
    "prework": null
@@ -12352,7 +12232,8 @@
    "after": [
     "R12-NZONE-SCHEMA",
     "R12-SEAM-learners-sysid",
-    "R12-SEAM-learners-admission"
+    "R12-SEAM-learners-admission",
+    "R12-SEAM-learners-admission-F"
    ],
    "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-learning module under custom_components/heatpump_optimizer/ (under 700 LOC) fitting per-group UA ratios and thermal and solar response from room_history.py ring history, gated on identifiability_report (pairwise collinearity |r| < 0.9 and excitation t >= 3.0) and learning_freeze (learning_freeze.py). Keep inter_zone_transfer strictly topology-derived from declared adjacency and area shares and never fitted online, preventing cross-conductance drift when Round 13 Stage B reaches per-room granularity. Generalize fabric_learning.py re-anchoring and sysid.py multi-zone refusal and arming predicates to K groups, and retire _async_learn_lower_floor_loss out of coordinator.py so coordinator.py LOC and coord_footprint move strictly down with zero tests/structure_budgets.json raises.",
    "adr": "ADR-R12-034",
@@ -12378,7 +12259,8 @@
    "after": [
     "R12-NZONE-SCHEMA",
     "R12-SEAM-plant-shape",
-    "R12-SEAM-plant-laws"
+    "R12-SEAM-plant-laws",
+    "R12-SEAM-plant-shape-F"
    ],
    "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
    "adr": "ADR-R12-033",
@@ -12436,8 +12318,6 @@
     "R12-SEAM-solver-publish",
     "R12-SEAM-inputs-freshness",
     "R12-SEAM-cycle",
-    "R12-SEAM-entity-metadata",
-    "R12-SEAM-services-repairs",
     "R12-SEAM-actuation-release",
     "R12-MOVE-M2-SOLVE-PIPELINE"
    ],
@@ -12560,7 +12440,8 @@
     "room_record.py"
    ],
    "after": [
-    "R12-INSTR-CLASS-BARRIERS"
+    "R12-INSTR-CLASS-BARRIERS",
+    "R12-INSTR-UNTRACKED-TASK"
    ],
    "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: first in the A6 order.",
    "adr": "ADR-R12-038",
@@ -12651,7 +12532,7 @@
     "R12-SEAM-inputs-guards",
     "R12-SEAM-kernel-time"
    ],
-   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicted scored metrics: private_cross_module (7 to 4) and params_over_10 share (8 to 6); untyped_payload_keys already reads 0 at fork 3b7bae2f98. Design owed (L), after the inputs-guards and kernel-time PRs merge.",
+   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicts no scored change: none of the seven private cross-module names and none of the eight functions over ten parameters is in this group's files (ADR-R12-040). Design owed (L), after the inputs-guards and kernel-time PRs merge.",
    "adr": "ADR-R12-040",
    "design_owed": true,
    "prework": {}
@@ -12680,7 +12561,7 @@
     "R12-SEAM-actuation-step",
     "R12-SEAM-solver-publish"
    ],
-   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Predicted scored metrics: coord_footprint (2515 to 1900), coordinator_multiassigned_attrs (99 to 70), and params_over_10 share (6 to 5); hub_solve_writes and coordinator_private_reach already read 0 at fork 3b7bae2f98. XL, design owed; last coordinator.py holder in the A6 order before R12-NZONE-CYCLE-SURFACE.",
+   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Aims to lower coord_footprint (2515 at the fork) and coordinator_multiassigned_attrs (99); no figure is counted until the design's own prototype reads one (ADR-R12-041). XL, design owed.",
    "adr": "ADR-R12-041",
    "design_owed": true,
    "prework": {}
@@ -12701,13 +12582,21 @@
     "services.py",
     "config_flow.py",
     "thermal_model.py",
-    "coordinator.py"
+    "coordinator.py",
+    "inputs.py",
+    "optimizer.py",
+    "tariff.py",
+    "valve_store.py",
+    "wood_fuel.py",
+    "seam_map.json",
+    "features_model.py"
    ],
    "after": [
     "R12-SEAM-services-repairs",
-    "R12-SEAM-config-validation"
+    "R12-SEAM-config-validation",
+    "R12-SEAM-plant-laws"
    ],
-   "architect_note": "Backbone M3: cross-module duplication_copies: one option_range table read by services and the flows, one combi predicate read by thermal_model and the coordinator, and the W-scoped prototypes P1, P3, P4, P5 the D7 finder measured admissible (the naive P2 is not planned: inadmissible). ADR-R12-042 is the approved shape.",
+   "architect_note": "Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape.",
    "adr": "ADR-R12-042",
    "design_owed": false,
    "prework": {}
@@ -12754,9 +12643,7 @@
    "hot_files": [
     "heatpump-optimizer-card.js"
    ],
-   "after": [
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL"
-   ],
+   "after": [],
    "architect_note": "Follow-on to the merged R12-SEAM-card-visual: the round-12 card findings outside the Process view (history-view overlap, Setup hover contrast, editor validation, diagram font tokens). Hot file card.js: after the Process Flow overhaul PRs.",
    "adr": null,
    "design_owed": false,
@@ -12853,12 +12740,163 @@
     "heatpump-optimizer-card.js"
    ],
    "after": [
-    "R12-SEAM-card-visual-F"
+    "R12-SEAM-card-visual-F",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL"
    ],
    "architect_note": "Backbone M5, pulled from the round-13 staging by owner ruling 2026-12-22 (it pulls M5 about ten days sooner and leaves the round closure unchanged in the projection): the card's repeated code blocks and rules move to one owner each, in modules the card imports. A split that only moves lines is not this move (architect-planner.md step 6); the predicted change comes only from removed copies (card_clone_copies, card_rule_copies). L, design owed, after the Process Flow overhaul and R12-SEAM-card-visual-F on card.js, before R12-NZONE-CARD-DOCS.",
    "adr": "ADR-R12-044",
    "design_owed": true,
    "prework": {}
+  },
+  {
+   "group": "R12-SEAM-learners-admission-F",
+   "findings": [
+    "D2-s2-02",
+    "D7-s2-03",
+    "D14-s3-11",
+    "D17-s1-02",
+    "D2-s3-03",
+    "D2-s3-04",
+    "D7-s2-02",
+    "D7-s2-04",
+    "D7-s2-05"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "high",
+   "size": "M",
+   "seam": "learners",
+   "hot_files": [
+    "accuracy.py",
+    "learning_freeze.py",
+    "comfort_learning.py",
+    "coordinator.py",
+    "features_model.py"
+   ],
+   "after": [
+    "R12-SEAM-learners-admission"
+   ],
+   "architect_note": "The confounded-learner and partial-window findings at the admission seam: every estimate is admitted by the one predicate the parent lands.",
+   "adr": "ADR-R12-005",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-money-scenario-hybrid-F",
+   "findings": [
+    "D17-s2-01",
+    "D1-s3-75",
+    "D12-s1-03",
+    "D7-s3-06"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "high",
+   "size": "M",
+   "seam": "money",
+   "hot_files": [
+    "scenario_offer.py",
+    "scenario_savings.py",
+    "hybrid_source.py",
+    "heat_price.py"
+   ],
+   "after": [
+    "R12-SEAM-money-scenario-hybrid"
+   ],
+   "architect_note": "The unit-scale, unguarded-value and structure findings on the scenario and hybrid modules, read from the owners the parent routes to.",
+   "adr": "ADR-R12-006",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-plant-shape-F",
+   "findings": [
+    "D2-s1-02",
+    "D2-s2-03",
+    "D2-s2-04",
+    "D2-s1-03",
+    "D17-s1-03",
+    "D2-s1-04"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "high",
+   "size": "M",
+   "seam": "plant model",
+   "hot_files": [
+    "thermal_model.py",
+    "topology.py",
+    "dhw_schedule.py",
+    "plant_cells.py",
+    "features.py"
+   ],
+   "after": [
+    "R12-SEAM-plant-shape"
+   ],
+   "architect_note": "The topology-conditional plant findings and the law finding, each with a tests/plant_cells.py cell per setup that differs.",
+   "adr": "ADR-R12-004",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-EVAL-REGRET-INSTALLS-F",
+   "findings": [
+    "D0-s3-04"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "entity and service surface",
+   "hot_files": [
+    "diagnostics.py"
+   ],
+   "after": [
+    "R12-EVAL-REGRET-INSTALLS"
+   ],
+   "architect_note": "The one inverted-aggregate finding routed to the bundle seam; the built bundle change opens without it.",
+   "adr": null,
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-INSTR-UNTRACKED-TASK",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "high",
+   "size": "S",
+   "seam": "governance instruments",
+   "hot_files": [
+    "",
+    "bugclasses.json",
+    "class_ratchet.json",
+    "closures.json"
+   ],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
+   "architect_note": "Registers N-untracked-task (D1-s1-71 critical, D1-s1-05) and lands its enumerator and ratchet row, before R12-SEAM-cycle-lifecycle fixes the members. Waits on R12-INSTR-CLASS-BARRIERS for the fail-closed enumerator contract and the ratchet it extends.",
+   "adr": "ADR-R12-045",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-FINDERS-LATE",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "The 20 finder seats left out at the cutoff finish inside round 12 (owner order 2026-12-23): D5 s4 to s10, D6 s4 to s11, D11 s2 and s3, D13 s1 to s3. Their findings enter through the catch-up batch of audit-find.js, are verified and judged, and are placed by R12-P3-REPLAN (ADR-R12-046). Finder seats, not a pull request: priced from the round-11 seat estimate, the seats running in parallel, by the longest of them (D11-s2 and D11-s3, 15.8 h).",
+   "adr": "ADR-R12-046",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 234
   }
  ],
  "moves": [
@@ -13077,11 +13115,12 @@
    "adr": "ADR-R12-007",
    "metrics": {
     "shared_inplace_writes": "down (1->0, D7-s2-07)",
+    "private_cross_module": "down (7->6)",
     "hub_solve_writes": "0-at-fork"
    },
-   "dS": 5.44,
-   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: shared_inplace_writes 1->0 (+5.44, D7-s2-07, matching ADR-R12-038); hub_solve_writes reads 0 at fork",
-   "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
+   "dS": 5.64,
+   "dS_status": "measured on the built head handoff/r12-seam-cycle 72719b2e17 against its merge base 241d4b36b1: shared_inplace_writes 1->0 (+5.4429, D7-s2-07) and private_cross_module 7->6 (+0.1926, the price rows read the ingress record, #4687)",
+   "command": "python3 tools/audit/archscore/score.py --diff <merge base> 72719b2e17"
   },
   {
    "group": "R12-SEAM-config-flow-input",
@@ -13159,50 +13198,48 @@
    "group": "R12-MOVE-M1-INPUT-BOUNDARY",
    "adr": "ADR-R12-040",
    "metrics": {
-    "private_cross_module": "down (7->4)",
-    "params_over_10": "down (8->6, joint with M2)",
     "untyped_payload_keys": "0-at-fork",
     "dup_pairs": "down (non-scored)"
    },
-   "dS": 1.04,
-   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: private_cross_module 7->4 (+0.68) + params_over_10 8->6 (+0.36) = +1.04; untyped_payload_keys reads 0 at fork",
+   "dS": 0.0,
+   "dS_status": "no scored change claimed: `layering.measure` lists the seven private crossings in coordinator, dhw_planner and optimizer, and `params_over_10_sites` the eight functions in comfort_band, coordinator, optimizer, thermal_model, topology and valve_store; none is in this group's files",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M2-SOLVE-PIPELINE",
    "adr": "ADR-R12-041",
    "metrics": {
-    "coord_footprint": "down (2515->1900)",
-    "coordinator_multiassigned_attrs": "down (99->70)",
-    "params_over_10": "down (6->5, joint with M1)",
+    "coord_footprint": "down (from 2515; not counted)",
+    "coordinator_multiassigned_attrs": "down (from 99; not counted)",
+    "params_over_10": "down (coordinator._replay_step; not counted)",
     "hub_solve_writes": "0-at-fork",
     "coordinator_private_reach": "0-at-fork"
    },
-   "dS": 1.12,
-   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: coord_footprint 2515->1900 (+0.40) + coordinator_multiassigned_attrs 99->70 (+0.49) + params_over_10 6->5 (+0.22) = +1.12; hub_solve_writes and coordinator_private_reach read 0 at fork",
+   "dS": 0.0,
+   "dS_status": "design owed and no prototype: revision 12's 2515->1900 and 99->70 (+0.89) are design aims, counted only when the design's prototype reads them",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M3-DUPLICATION",
    "adr": "ADR-R12-042",
    "metrics": {
-    "duplication_copies": "down (9->2)",
-    "literal_clone_copies": "down (107->95, joint with M4)",
+    "duplication_copies": "down (9->3)",
+    "literal_clone_copies": "down (107->92)",
     "dup_pairs": "down (non-scored)"
    },
-   "dS": 15.68,
-   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: duplication_copies 9->2 (+15.51) + literal_clone_copies 107->95 (+0.17) = +15.68; D7 finder W-scoped prototypes P1, P3, P4, P5",
-   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+   "dS": 12.0176,
+   "dS_status": "measured: the seven pushed prototypes m7_p1 to m7_p7 (r12pre/find/D7-k1 288181b434, copied to plan/prototypes/, P1 with the context of one hunk re-cut) applied to main 7aaeca63f4 at frozen weights: duplication_copies 9->3 (+11.8019), literal_clone_copies 107->92 (+0.2157)",
+   "command": "python3 dev/audit/rounds/round12/plan/prototypes/measure.py <tree> dev/audit/rounds/round12/plan/prototypes/m7_p*.patch"
   },
   {
    "group": "R12-MOVE-M4-OPTIONS-SCHEMA",
    "adr": "ADR-R12-043",
    "metrics": {
-    "literal_clone_copies": "down (95->85, joint with M3)",
+    "literal_clone_copies": "down (not counted)",
     "dup_pairs": "down (non-scored)"
    },
-   "dS": 0.16,
-   "dS_status": "stretch; predicted from fork 3b7bae2f98 at frozen weights: literal_clone_copies 95->85 (+0.16)",
+   "dS": 0.0,
+   "dS_status": "stretch, design owed and no prototype: revision 12's 95->85 (+0.16) is not counted",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
@@ -13217,16 +13254,32 @@
    "group": "R12-MOVE-M5-CARD-SPLIT",
    "adr": "ADR-R12-044",
    "metrics": {
-    "card_clone_copies": "down (100->60)",
+    "card_clone_copies": "down (from 100; not counted)",
     "card_rule_copies": "down (unweighted)"
    },
-   "dS": 0.73,
-   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: card_clone_copies 100->60 (+0.73; card_rule_copies is unweighted; 100->0 would be +6.66 and still leave duplication_copies at 51.5% > 40%)",
+   "dS": 0.0,
+   "dS_status": "design owed and no prototype: revision 12's 100->60 (+0.73) is a design aim, counted only when the design's prototype reads it",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-INSTR-UNTRACKED-TASK",
+   "adr": "ADR-R12-045",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "barrier; no scored metric",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-FINDERS-LATE",
+   "adr": "ADR-R12-046",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "finder pass; no scored metric",
+   "command": "none: no pull request"
   }
  ],
- "projected_dS": 24.17,
- "projected_dS_status": "predicted from the fork vector at 3b7bae2f98 with score.delta at frozen weights (sum of moves = +24.17); admissible; fails the 40% spread rule (duplication_copies +15.51 = 64.2% of +24.17); owner ruled option (c) on 2026-12-22; see PLAN.md revision 12",
+ "projected_dS": 17.66,
+ "projected_dS_status": "counted only where a pushed prototype or handoff reads it: M3 +12.0176 and R12-SEAM-cycle +5.64; below the +22.7 floor by 5.04; options in PLAN.md 'For tvofi'",
  "critical_chain": [
   "R12-SEAM-kernel-time",
   "R12-SEAM-store",
@@ -13235,7 +13288,7 @@
   "R12-NZONE-SOLVER",
   "R12-NZONE-CYCLE-SURFACE",
   "R12-NZONE-CARD-DOCS",
-  "R12-TEXT-product-strings",
+  "R12-TEXT-comments-production",
   "R12-CLASS-CLOSE-GOV"
  ],
  "depth": 9,
@@ -13250,62 +13303,62 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "ad5438b7944c60bf0e48f6db0f36363375320a11",
+   "roster_blob": "9a4a86d8f4e246323753aaea9a7f956235fd9845",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
   "terms": {
    "regret": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "hold",
+    "basis": "round 11 reads 0.0384 with 2se 0.0432 over 40 cells: the value sits inside its own noise, so the solver groups (R12-SEAM-solver-objective, R12-SEAM-solver-dhw-legs) cannot move it readably on this grid"
    },
    "operation": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-D16 (R12-EVAL-D16)"
    },
    "generality": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "up",
+    "basis": "round 11 examined 3 of 27719 cells; R12-EVAL-D12 makes the D12 report carry the ledger product_reads.py generality reads, and three groups (R12-SEAM-plant-shape-F, R12-SEAM-climate-state, R12-SEAM-services-repairs) add topology cells"
    },
    "unowned": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-N-CONVERGENCE-FIELDS (R12-EVAL-CONVERGENCE-FIELDS, #4836)"
    },
    "escapes": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-N-CONVERGENCE-FIELDS (R12-EVAL-CONVERGENCE-FIELDS, #4836)"
    },
    "injected": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-N-CONVERGENCE-FIELDS (R12-EVAL-CONVERGENCE-FIELDS, #4836)"
    },
    "product_green": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-ROUND-METRICS (R12-EVAL-ROUND-METRICS)"
    },
    "coverage": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-N-COVERAGE-READ (R12-EVAL-COVERAGE-READ)"
    },
    "unexamined": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "hold",
+    "basis": "round 11 reads 175 of 181; round 12's baseline 3b7bae2f98 precedes nearly every production merge of the round, and no group adds a later finder baseline, so the share stays near 1"
    },
    "first_pass": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "up",
+    "basis": "round 11 reads 0.5155; R12-DESIGN-REVIEW-READINESS (#4822, #4824) is merged, so a head reaches its reviewer only after the head-ready, carry and CI-proxy checks whose misses made up part of round 11's revise rounds"
    },
    "lead_time": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "up",
+    "basis": "round 11 reads p50 69.4 h and p90 199.9 h from roster entry to merge; the pinned projection reads p50 58.88 h and p90 214.28 h from 2026-12-23, and the pre-finder groups were on the live roster by 2026-12-21, so entry to merge is over a day longer than that: predicted worse, not better"
    },
    "closure_slip": {
-    "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "direction": "down",
+    "basis": "round 11 slipped 1.20 days per day after its register; revisions 11, 12 and 13 of this plan, all after the round-12 register, read the cap-3 closure at 2027-01-05, 2027-01-05 and 2027-01-04"
    },
    "tokens_per_change": {
     "direction": "undecided",
-    "builder": "R11-CLOSEOUT-CLEANUP (round 11's dev/audit/yardstick/round11/OBJECTIVE.json, written at the round-11 stamp; absent at b29766d502)"
+    "builder": "card:E12-N-CLOUD-TRANSCRIPTS (R12-EVAL-CLOUD-TRANSCRIPTS)"
    }
   },
   "groups": {
@@ -13440,13 +13493,7 @@
      "D17-k1-A1",
      "D2-k3-15",
      "D3-k1-5",
-     "D12-k1-1",
-     "D2-s1-02",
-     "D2-s2-03",
-     "D2-s2-04",
-     "D2-s1-03",
-     "D17-s1-03",
-     "D2-s1-04"
+     "D12-k1-1"
     ],
     "classes": [
      "I1",
@@ -13464,16 +13511,7 @@
      "D17-k1-E3",
      "D3-k2-3",
      "D3-k2-5",
-     "D3-k2-7",
-     "D2-s2-02",
-     "D7-s2-03",
-     "D14-s3-11",
-     "D17-s1-02",
-     "D2-s3-03",
-     "D2-s3-04",
-     "D7-s2-02",
-     "D7-s2-04",
-     "D7-s2-05"
+     "D3-k2-7"
     ],
     "classes": [
      "I1",
@@ -13547,11 +13585,7 @@
      "D7-k3-2",
      "D7-k3-1",
      "D7-k3-13",
-     "D7-k3-10",
-     "D17-s2-01",
-     "D1-s3-75",
-     "D12-s1-03",
-     "D7-s3-06"
+     "D7-k3-10"
     ],
     "classes": [
      "I1",
@@ -13844,25 +13878,6 @@
     ],
     "rank": 1
    },
-   "R12-SEAM-test-gates": {
-    "removes": [
-     "D9-k3-1",
-     "D9-k3-2",
-     "D9-k3-4",
-     "D9-k3-5",
-     "D14-k3-1",
-     "D14-k3-2",
-     "D14-k2-D1",
-     "D14-k2-D2",
-     "D14-k1-12"
-    ],
-    "classes": [
-     "I1",
-     "I2",
-     "N-stamp-claim-conflict"
-    ],
-    "rank": 1
-   },
    "R12-SEAM-structure-counters": {
     "removes": [
      "D7-k1-1",
@@ -13988,7 +14003,9 @@
      "D14-k2-E3",
      "D14-k2-E2",
      "D14-k1-7",
-     "D14-k2-D3"
+     "D14-k2-D3",
+     "D10-s1-05",
+     "D10-s3-01"
     ],
     "classes": [
      "I4",
@@ -14066,9 +14083,7 @@
     "removes": [
      "D11-k2-1",
      "D11-k2-3",
-     "D11-k2-8",
-     "D10-s1-05",
-     "D10-s3-01"
+     "D11-k2-8"
     ],
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
@@ -14530,23 +14545,11 @@
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-INSTR-PREPR-SIMPLIFY": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
    "R12-CI-STRESS-SCOPE": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
    "R12-RATCHET-LOCAL-ROWS": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-INSTR-OWED-LINES": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
-   "R12-DESIGN-REVIEW-READINESS": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
@@ -14572,13 +14575,6 @@
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-0018-TRIM-DEFINITIONS": {
-    "cards": [
-     "E12-TRIM-COVERAGE",
-     "E12-TRIM-INTAKE-ATTRIBUTION"
-    ],
-    "rank": 1
-   },
    "R12-EVAL-COVERAGE-READ": {
     "cards": [
      "E12-N-COVERAGE-READ"
@@ -14588,12 +14584,6 @@
    "R12-EVAL-ROUND-METRICS": {
     "cards": [
      "E12-ROUND-METRICS"
-    ],
-    "rank": 1
-   },
-   "R12-EVAL-CONVERGENCE-FIELDS": {
-    "cards": [
-     "E12-N-CONVERGENCE-FIELDS"
     ],
     "rank": 1
    },
@@ -14617,9 +14607,7 @@
      "E12-N-REGRET-INSTALLS"
     ],
     "rank": 1,
-    "removes": [
-     "D0-s3-04"
-    ]
+    "removes": []
    },
    "R12-EVAL-R-WORKFLOWS": {
     "cards": [
@@ -14905,11 +14893,134 @@
    "R12-MOVE-M5-CARD-SPLIT": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-SEAM-learners-admission-F": {
+    "removes": [
+     "D2-s2-02",
+     "D7-s2-03",
+     "D14-s3-11",
+     "D17-s1-02",
+     "D2-s3-03",
+     "D2-s3-04",
+     "D7-s2-02",
+     "D7-s2-04",
+     "D7-s2-05"
+    ],
+    "rank": 1
+   },
+   "R12-SEAM-money-scenario-hybrid-F": {
+    "removes": [
+     "D17-s2-01",
+     "D1-s3-75",
+     "D12-s1-03",
+     "D7-s3-06"
+    ],
+    "rank": 1
+   },
+   "R12-SEAM-plant-shape-F": {
+    "removes": [
+     "D2-s1-02",
+     "D2-s2-03",
+     "D2-s2-04",
+     "D2-s1-03",
+     "D17-s1-03",
+     "D2-s1-04"
+    ],
+    "rank": 1
+   },
+   "R12-EVAL-REGRET-INSTALLS-F": {
+    "removes": [
+     "D0-s3-04"
+    ],
+    "rank": 1
+   },
+   "R12-INSTR-UNTRACKED-TASK": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-FINDERS-LATE": {
+    "rank": 2,
+    "examined_by": "a finder pass itself: its findings are verified and judged before R12-P3-REPLAN places them"
    }
   },
   "edges": [
    {
     "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-NZONE-CARD-DOCS",
     "adr": "ADR-R12-035"
    },
@@ -14944,6 +15055,86 @@
     "adr": "ADR-R12-032"
    },
    {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
     "from": "R12-CLASS-CLOSE-PRODUCT",
     "to": "R12-NZONE-CARD-DOCS",
     "adr": "ADR-R12-035"
@@ -14979,144 +15170,14 @@
     "adr": "ADR-R12-032"
    },
    {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CARD-DOCS",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CONFIG-FLOW",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-CYCLE-SURFACE",
-    "adr": "ADR-R12-035"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-LEARNER",
-    "adr": "ADR-R12-034"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-PHYSICS",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-SCHEMA",
-    "adr": "ADR-R12-032"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-NZONE-SOLVER",
-    "adr": "ADR-R12-032"
+    "from": "R12-MOVE-M2-SOLVE-PIPELINE",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
    },
    {
     "from": "R12-MOVE-M4-OPTIONS-SCHEMA",
@@ -15129,19 +15190,79 @@
     "adr": "ADR-R12-043"
    },
    {
-    "from": "R12-NZONE-CARD-DOCS",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
+    "from": "R12-SEAM-cycle-lifecycle",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
    },
    {
-    "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
    },
    {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-MOVE-M5-CARD-SPLIT",
-    "adr": "ADR-R12-044"
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
    },
    {
     "from": "R12-TEXT-comments-production",
@@ -15149,9 +15270,369 @@
     "adr": "ADR-R12-044"
    },
    {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
     "from": "R12-TEXT-docs-mechanics",
     "to": "R12-MOVE-M5-CARD-SPLIT",
     "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
    },
    {
     "from": "R12-TEXT-docs-setup",
@@ -15159,14 +15640,164 @@
     "adr": "ADR-R12-044"
    },
    {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
+   },
+   {
     "from": "R12-TEXT-product-strings",
     "to": "R12-MOVE-M5-CARD-SPLIT",
     "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-035"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-034"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-032"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-046"
    }
   ],
   "dispositions": {}
  },
- "revision": 12,
+ "revision": 13,
  "finder_phase": {
   "replan_group": "R12-P3-REPLAN",
   "reserve": {
