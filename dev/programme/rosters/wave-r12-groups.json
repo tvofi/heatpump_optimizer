@@ -465,10 +465,11 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "9b1737721e70e5b8b0a98a4bd69ba80608e42673",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4897
    },
    "prework": {
     "4480": "no STATUS line",
