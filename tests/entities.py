@@ -4538,8 +4538,6 @@ def _p2_registry(sources):
                      "validates ISO syntax and returns the original text unchanged",
                  "replay_doc.py::_pv_time":
                      "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
-                 "store.py::_bound_instants":
-                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
              }),
         # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
         # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
@@ -48689,6 +48687,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
+        # #4483: one line per load, named by what it scrubbed or refused; #4482: the
+        # rows a landed first read dropped, which no later cycle reads again.
+        ("store.py", "_scrubbed"): 2, ("room_record.py", "async_note_cycle"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,

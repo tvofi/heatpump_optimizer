@@ -48,7 +48,7 @@ from .defrost import DERATE_MAX, DERATE_MIN, STORE_VERSION
 from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNNING_FLOOR_KW
 from .price_tiles import TILE_NAMES
 from .const import HISTORY_LENGTH
-from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
+from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR, stored_instant
 from .duty_ledger import VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
@@ -203,9 +203,8 @@ def _bound_leaf(value: Any, domain: Domain, bound: datetime, naive_zone: tzinfo 
         return _bound_epoch(value, domain, bound)
     if not (isinstance(value, str) and len(value) >= 16 and value[10:11] in ("T", " ")):
         return value
-    try:
-        when = datetime.fromisoformat(value)
-    except ValueError:
+    when = stored_instant(value, None)
+    if when is None:
         return value
     naive = when.tzinfo is None
     when = when.replace(tzinfo=naive_zone or bound.tzinfo) if naive else when
