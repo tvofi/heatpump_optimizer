@@ -637,10 +637,9 @@ _CALLABLE = ("fn", "def", "part")
 #: The most positional arguments a ``partial`` of a ``partial`` is followed through.
 MAX_BOUND = 8
 #: How a function outside the package draws the arguments of a callable it is handed, by its last name; any
-#: other passes on what follows the callable. The i-th argument is an item of the i-th iterable ...
+#: other passes on what it is given beside the callable (``Engine._handed``). The i-th argument is an item of
+#: the i-th iterable ...
 _ZIPPED = frozenset({"map", "map_async", "imap", "imap_unordered"})
-#: ... the arguments are the items of a sequence it is handed ...
-_SPLATTED = frozenset({"starmap", "starmap_async", "apply", "apply_async", "Thread", "Timer", "Process", "start_new_thread"})
 #: ... or each of the first N is an item of any argument, or that argument itself. A ``key=`` is one of N = 1.
 _DRAWN = {"filter": 1, "filterfalse": 1, "takewhile": 1, "dropwhile": 1, "groupby": 1, "nsmallest": 1, "nlargest": 1,
           "reduce": 2, "accumulate": 2}
@@ -1138,6 +1137,8 @@ class Engine:
 
     def step_all(self, role: tuple, attr: str) -> list[tuple]:
         """What reading ``attr`` off ``role`` gives: its value, and the method it names, uncalled."""
+        if role[0] in _CALLABLE and attr in ("__call__", "__func__"):
+            return [("fn", role[1], None) if attr == "__func__" and role[0] == "fn" else role]
         key = self._role_class(role)
         q = self.pkg.member(key, attr) if self.indirect and key in self.pkg.classes else None
         method = [("fn", q, role if self.pkg.funcs[q].kind == "method" else None)] \
@@ -1483,33 +1484,39 @@ class Engine:
 
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, int, list, list]]:
         """``(callable role, bound positionals, args, keywords)`` for each package callable handed to a call
-        outside the package, with the arguments it will be called with: what follows it
-        (``async_add_executor_job(f, *a)``, ``partial(f, *a)``), the ``args=`` / ``kwargs=`` beside it
-        (``Thread(target=f, args=(x,))``), or what the caller draws from its own arguments (``_ZIPPED``,
-        ``_SPLATTED``, ``_DRAWN``)."""
+        outside the package, as an argument or in a splatted one, with the arguments it will be called with. No
+        parameter of the caller is known by name: it hands on what follows the callable and every keyword, each
+        as it is (``async_add_executor_job(f, *a)``) and, where it is a container, as its items
+        (``Timer(1, f, (x,))``, ``apply_async(f, kwds={"cfg": x})``). A caller in ``_ZIPPED`` or ``_DRAWN``
+        hands on items alone."""
         name = (dotted(call.func, self._imports(mod)) or getattr(call.func, "attr", "")).split(".")[-1]
-        named = {k.arg: k.value for k in call.keywords if k.arg}
-        kws = [ast.keyword(arg=None, value=named["kwargs"])] if "kwargs" in named else call.keywords
         receiver = [call.func.value] if isinstance(call.func, ast.Attribute) else []
+
+        def bare(x: ast.AST) -> ast.AST:
+            return x.value if isinstance(x, (ast.keyword, ast.Starred)) else x
+
+        def item(x: ast.AST) -> ast.AST:
+            return ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load())
+
         out = []
-        for at, v in [*enumerate(call.args), *named.items()]:
-            for role, off in self._callable_roles(v, env, mod, cls):
-                rest = call.args[at + 1:] if isinstance(at, int) else []
-                if n := 1 if at == "key" else _DRAWN.get(name):
+        for at, given in enumerate([*call.args, *call.keywords]):
+            splat = isinstance(given, ast.Starred) or getattr(given, "arg", "") is None  # it holds the arguments too
+            after = call.args[at + (not splat):]
+            others = [k for k in call.keywords if k is not given or splat]
+            callee = item(bare(given)) if splat else bare(given)
+            for role, off in self._callable_roles(callee, env, mod, cls):
+                if n := 1 if getattr(given, "arg", None) == "key" else _DRAWN.get(name):
                     drawn = frozenset().union(*(self._drawn(x, env, mod, cls)
-                                                for x in (*receiver, *call.args, *named.values())))
+                                                for x in (*receiver, *call.args, *map(bare, call.keywords))))
                     if n == 2:  # a fold: the first is also what the last call returned
-                        drawn |= self.ev(ast.Call(func=v, args=[KnownRoles(drawn)] * n, keywords=[]), env, mod, cls)
+                        drawn |= self.ev(ast.Call(func=callee, args=[KnownRoles(drawn)] * n, keywords=[]), env, mod, cls)
                     out.append((role, off, [KnownRoles(drawn)] * n, []))
-                    continue
-                if "args" in named:
-                    rest = [ast.Starred(value=named["args"], ctx=ast.Load())]
-                elif name in _SPLATTED:
-                    rest = [ast.Starred(value=ast.List(elts=[ast.Starred(value=x, ctx=ast.Load()) for x in rest],
-                                                       ctx=ast.Load()), ctx=ast.Load())]
                 elif name in _ZIPPED:
-                    rest = [ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()) for x in rest]
-                out.append((role, off, rest, kws))
+                    out.append((role, off, [item(bare(x)) for x in (*after, *others)], []))
+                else:
+                    out.append((role, off, after, others))
+                    spread = [ast.Starred(value=bare(x), ctx=ast.Load()) for x in (*after, *others)]
+                    out.append((role, off, [ast.Starred(value=ast.List(elts=spread, ctx=ast.Load()), ctx=ast.Load())], []))
         return out
 
     def _propagate(self, roots):
