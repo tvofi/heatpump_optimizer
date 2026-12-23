@@ -155,6 +155,26 @@ R.check(
     "a guard that skipped every hour would hide the real comparison",
 )
 
+# A tie is not cheaper: 0.75 / 3.0 is exactly 0.25, both representable, so the
+# strict bound decides it. The step a hair above the tie is the control.
+from heatpump_optimizer.wood_fuel import cheaper_steps
+
+_tie = cheaper_steps(0.25, [0.75, 0.7500001], [3.0, 3.0], [True, True])
+R.check(
+    "wood at exactly the pump's heat cost is not cheaper, just below it is",
+    _tie == [False, True],
+    repr(_tie),
+)
+_short = [
+    cheaper_steps(0.25, [3.0] * p, [3.0] * k, [True] * r)
+    for p, k, r in ((1, 2, 2), (2, 1, 2), (2, 2, 1))
+]
+R.check(
+    "the steps end with the shortest of prices, COPs and schedule",
+    _short == [[True]] * 3,
+    repr(_short),
+)
+
 R.section("Today's cheaper windows and the lighting window")
 
 # Driven through the production view builder. A ready config at 1275 SEK/m3
