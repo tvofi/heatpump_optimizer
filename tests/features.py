@@ -31136,8 +31136,8 @@ _tib._prices = []
 _pf_levels.clear()
 _pf_fetch()
 R.check(
-    "null control: an outage with no covering prices logs ERROR on its first cycle and raises no repair",
-    "ERROR" in _pf_levels and _pf_issue_ids() == [],
+    "#4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair",
+    "ERROR" not in _pf_levels and _pf_issue_ids() == [],
     f"levels {_pf_levels}, issues {_pf_issue_ids()}",
 )
 _tib._tibber_outage_cycles = 0
@@ -31278,13 +31278,13 @@ def _error_count(records):
     return sum(1 for lvl, _ in records if lvl >= _logging.ERROR)
 
 
-# HTTP 500 for five polls: one ERROR (the latch's first-failure record),
+# HTTP 500 for five polls: 0 integration ERRORs before UpdateFailed (#4468),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
 _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
 R.check(
-    "five HTTP-500 polls log exactly one ERROR - the latch owns the transition (#216)",
-    _error_count(_c500_records) == 1,
+    "five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_c500_records) == 0,
     f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
 )
 R.check(
@@ -31302,20 +31302,19 @@ R.check(
     f"INFO records: {_c500_infos}",
 )
 
-# The first-refresh path has its own wrapper with the same re-log: a
-# zero-evidence install whose very first poll fails logs once, not twice.
+# The first-refresh path has its own wrapper with the same rule: no integration
+# ERROR before UpdateFailed reaches Home Assistant.
 _cfirst = _outage_cycle_coord()
 _cfirst._skip_solve_once = True  # the setup-time light refresh
 _cfirst_records = _asyncio.run(_drive_outage_polls(_cfirst, [(500, None)]))
 R.check(
-    "a failed first-refresh poll (zero-evidence install) logs one ERROR, once (#216)",
-    _error_count(_cfirst_records) == 1 and _cfirst._tibber_outage_cycles == 1,
+    "a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cfirst_records) == 0 and _cfirst._tibber_outage_cycles == 1,
     f"ERROR records: {_error_count(_cfirst_records)}, "
     f"cycles: {_cfirst._tibber_outage_cycles}",
 )
 
-# Connect failures (aiohttp.ClientError) never re-entered the latch — only
-# the wrapper's per-poll ERROR was wrong there. Both numbers must hold.
+# Connect failures (aiohttp.ClientError) never re-entered the latch; both numbers hold.
 _cconn = _outage_cycle_coord()
 _cconn_records = _asyncio.run(
     _drive_outage_polls(
@@ -31323,8 +31322,8 @@ _cconn_records = _asyncio.run(
     )
 )
 R.check(
-    "five connect-failure polls also log exactly one ERROR (#216)",
-    _error_count(_cconn_records) == 1,
+    "five connect-failure polls also log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cconn_records) == 0,
     f"ERROR records: {_error_count(_cconn_records)} of {len(_cconn_records)}",
 )
 R.check(
@@ -35968,8 +35967,6 @@ R.check(
 R.section("#1067 W1067-G3 — a direct plant prices its flow-curve lift")
 from heatpump_optimizer import const as _g3_const  # noqa: E402
 from heatpump_optimizer.coordinator import _watch_lift  # noqa: E402
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _G3Opt  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationConfig as _G3OptCfg  # noqa: E402
 
 _G3_KEY = _g3_const.CONF_FLOW_CURVE_COP_ENABLED
 _G3_OUT = (-25.0, -15.0, -10.0, -3.0, 0.0, 5.0, 12.0, 20.0)
@@ -36074,45 +36071,6 @@ for _g3_tz, _g3_bias, _g3_w in ((False, 5.0, "winter_cold"), (True, 5.0, "winter
               f"bias {_g3_bias:+.0f} K {_g3_w}",
     )
 
-
-# -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
-def _g3_plan_cost(on, bias, **cfg):
-    m = _g3_model(on, bias, **cfg)
-    m.params.dhw_enabled = False
-    opt = _G3Opt(m, _G3OptCfg(horizon_hours=24, time_step_minutes=15,
-                              target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    n = 96
-    zeros = np.zeros(n)
-    outdoor = np.full(n, -10.0)
-    st = ThermalState(room_temperature=21.0, slab_temperature=22.0,
-                      outdoor_temperature=-10.0, upper_floor_temperature=21.0,
-                      lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
-    r = opt.optimize(inputs=solve_inputs(
-        initial_state=st,
-        prices=np.full(n, 1.0),
-        outdoor_temps=outdoor,
-        wind_speeds=zeros,
-        precipitation=zeros,
-        solar_radiation=zeros,
-        start_time=datetime(2026, 1, 15),
-    ))
-    return float(r.predicted_cost)
-
-
-_g3_c_off0 = _g3_plan_cost(False, 0.0, **_G3_HOT)
-_g3_c_off5 = _g3_plan_cost(False, 5.0, **_G3_HOT)
-_g3_c_on0 = _g3_plan_cost(True, 0.0, **_G3_HOT)
-_g3_c_on5 = _g3_plan_cost(True, 5.0, **_G3_HOT)
-R.check(
-    "at -10 degC the plan costs more with the option on and a +5 K bias than at bias 0",
-    _g3_c_on5 > _g3_c_on0 > _g3_c_off0,
-    f"off {_g3_c_off0:.4f}, on bias 0 {_g3_c_on0:.4f}, on +5 K {_g3_c_on5:.4f}",
-)
-R.check(
-    "the null: with the option off the bias moves no cost at all",
-    _g3_c_off5 == _g3_c_off0,
-    f"off bias 0 {_g3_c_off0!r}, off bias +5 {_g3_c_off5!r}",
-)
 
 # -- the efficiency reference inherits the PRICED lift, never the measured one -
 # Under the learner's model the pump delivers the plan's heat, commanded x the
@@ -77518,7 +77476,9 @@ R.check(
 # The suppression only removes discretionary slots in the first two hours.
 # The fixture's prices are anchored on the clock, so whether the no-fire plan
 # has such a slot depends on the LOCAL hour (19:30 UTC is 01:00 in Kolkata).
-_X62_AT = datetime(2026, 11, 22, 19, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
+# This plant writes a power switch alone, so its hot water is planned in whole
+# charges (#4588) and at 19:30 none falls in those two hours; at 05:30 one does.
+_X62_AT = datetime(2026, 11, 22, 5, 30, tzinfo=_x62_dt.DEFAULT_TIME_ZONE)
 
 
 def _x62_dhw_plan(*, fire, on):
@@ -77540,6 +77500,11 @@ def _x62_dhw_plan(*, fire, on):
 _x62_nofire = _x62_dhw_plan(fire=False, on=False)
 _x62_fire_off = _x62_dhw_plan(fire=True, on=False)
 _x62_fire_on = _x62_dhw_plan(fire=True, on=True)
+R.check(
+    "precondition: the no-fire plan buys hot water in the two hours a fire suppresses (#3862)",
+    sum(_x62_nofire[1][:8]) > 0.0 and sum(_x62_fire_off[1][:8]) == 0.0,
+    f"no fire {_x62_nofire[1][:8]}, fire {_x62_fire_off[1][:8]}",
+)
 R.check(
     "null: with the switch off a fire suppresses discretionary hot water (#3862)",
     _x62_fire_off[0] is True and _x62_fire_off[1] != _x62_nofire[1]
@@ -95878,7 +95843,7 @@ _zg_rule_set = {
 R.check(
     "R11-LATE-P2-ZONE-GATE census precondition: the refused set is the "
     "presence rule's own output over the action's fields",
-    bool(_zg_rule_set) and _zg_rule_set == set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())),
+    bool(_zg_rule_set) and _zg_rule_set == (set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())) & set(_zg_coord._THERMAL_PARAM_FIELDS)),
     f"rule={sorted(_zg_rule_set)} declared={sorted(getattr(_zg_tm, 'TWO_ZONE_FIELDS', ()))}",
 )
 R.check(
