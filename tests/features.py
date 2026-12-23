@@ -12208,12 +12208,12 @@ _ct_terms_st = (
     (_ct_stored(_ct_two), _ct_stored(_ct_p), _ct_stored(_ct_off), _ct_stored(_ct_two_off))
     if _ct_two is not None else None)
 R.check(
-    "combi settlement: two-zone counts the store once, as the buffer; single-zone "
-    "counts it as the DHW term at the store's capacity; off, the separate tank's",
-    _ct_terms_st is not None and _ct_terms_st[0] == 0.0 and _ct_terms_st[2] > 0.0
-    and _ct_terms_st[3] == _ct_terms_st[2]
-    and abs(_ct_terms_st[1] * _ct_off.dhw_tank_thermal_mass
-            - _ct_terms_st[2] * _ct_s.capacity_kwh_per_c) < 1e-12,
+    "combi settlement: two-zone and single-zone valved combi count the store once, "
+    "as the buffer (DHW term 0.0); off, the separate tank's",
+    _ct_terms_st is not None
+    and _ct_terms_st[0] == 0.0
+    and _ct_terms_st[1] == 0.0
+    and _ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2],
     f"the DHW term (two-zone combi, combi, off, two-zone off): {_ct_terms_st}",
 )
 
@@ -23822,8 +23822,8 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    "np.minimum(caps, env_caps)"
-    in inspect.getsource(_Coord._solve_record),
+    all(s in inspect.getsource(_Coord._solve_record) for s in ("quiet_windows.tighten_caps(", "self._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
 # --- #36 the solar aperture -------------------------------------------------------
@@ -47341,7 +47341,7 @@ async def _g525_ticks(shutdown):
 # ``_integ`` reaches -- planting the child on the other one measures a
 # shutdown that has nothing to shut down, and reads as a pass.
 _g525_worker_mod = _g511_harness_coord
-assert _g525_worker_mod is _integ._lazy("coordinator")
+assert _g525_worker_mod is _g525_importlib.import_module(".coordinator", _integ.__package__)
 
 
 def _g525_measure(shutdown):
@@ -53042,14 +53042,13 @@ class _T2Store:
     """A thermal-learning store standing in for one JSON file on disk."""
 
     def __init__(self, payload):
-        self.payload = payload
-        self.saved = []
-
+        self.payload, self.saved = payload, []
     async def async_load(self):
         return self.payload
-
     async def async_save(self, data):
         self.saved.append(data)
+    async def async_wait_for_read(self) -> None:
+        """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
 def _t2_load(payload, **config):
@@ -55040,7 +55039,7 @@ class _T3SavingStore:
         """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
-class _T3FullStore:
+class _T3FullStore(_T3SavingStore):
     """A store whose write fails, as a full or read-only disk does."""
 
     async def async_save(self, data):
@@ -56775,6 +56774,8 @@ class _T4FullStore:
 
     async def async_save(self, data):
         raise RuntimeError("no space left on device")
+    async def async_wait_for_read(self) -> None:
+        """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
 _t4_sv = _t4_coord()
@@ -57628,7 +57629,6 @@ def _t6_drive(coord, method, *args, **kwargs):
 _T6_PROPERTY_PAIRS = (
     ("mode", "_mode", "boost"),
     ("prices", "_prices", [{"total": 9.99}]),
-    ("dhw_temperature", "_dhw_temperature", 53.75),
     # The read-only views the entity platforms read (R9-EG-B2, #1739).
     ("thermal_params", "_thermal_params", "sentinel-params"),
     ("thermal_model", "_thermal_model", "sentinel-model"),
@@ -57639,7 +57639,7 @@ _t6_prop_moved = _t6_coord()
 for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
     setattr(_t6_prop_moved, _t6_attr, _t6_value)
 R.check(
-    "six published properties and views each read the attribute they front, not a neighbour",
+    "five published properties and views each read the attribute they front, not a neighbour",
     all(
         getattr(_t6_prop_moved, name) == value
         and getattr(_t6_prop_start, name) != value
@@ -73734,16 +73734,16 @@ def _z1524_learned(declared, free_kw, hours=range(24)):
 def _z1524_run(
     name, two_zone, true_ua=1.0, true_mass=1.0, valve=None, valve_target=0.0,
     true_gains=0.0, true_slab_mass=1.0, true_slab_transfer=1.0, drift=0.0,
-    cadence=0.25, learned=False,
+    cadence=0.25, learned=False, cop_ratio=1.0, outdoor_bias=0.0,
 ):
     """One experiment night on the declared preset; (decision, peak, fit reason).
 
     ``true_ua`` and ``true_mass`` scale the PLANT's heat loss and zone masses
     away from the declared house, which the experiment still arms on. R9-P5:
     ``true_gains`` adds free heat (kW) the declaration does not carry,
-    ``true_slab_*`` scale the slab the experiment is told about, and ``drift``
-    ramps the room reading (K/h) while the house does not move. The plant is
-    a continuous house (R9 N-fit-integrator): one-minute steps between
+    ``true_slab_*`` scale the slab the experiment is told about, ``drift``
+    ramps the room reading (K/h), ``cop_ratio`` scales COP and ``outdoor_bias``
+    shifts outdoor_temp (#4564). The plant is a continuous house (R9 N-fit-integrator): one-minute steps between
     readings taken every ``cadence`` hours, never the fit's own Euler map.
     ``learned`` (#1655) arms on the declaration carrying the free-heat
     profile the learner measured on this plant's nights; the plant itself
@@ -73769,8 +73769,10 @@ def _z1524_run(
             internal_gains=declared.internal_gains + true_gains,
             slab_thermal_mass=declared.slab_thermal_mass * true_slab_mass,
             slab_heat_transfer=declared.slab_heat_transfer * true_slab_transfer,
+            cop_scale=declared.cop_scale * cop_ratio,
         )
     )
+    told_cop = ThermalModel(declared).compute_cop(0.0)
     cop = plant.compute_cop(0.0)
     base_ua = (
         declared.upper_floor_heat_loss + declared.lower_floor_heat_loss
@@ -73802,9 +73804,9 @@ def _z1524_run(
         )
         peak = max(peak, abs(reading - base))
         override = sid.step(
-            now=when, room_temp=reading, outdoor_temp=0.0, price=0.1,
+            now=when, room_temp=reading, outdoor_temp=0.0 + outdoor_bias, price=0.1,
             price_horizon=np.full(48, 1.0), learner_samples=0,
-            max_power_kw=declared.max_electrical_power, cop=cop,
+            max_power_kw=declared.max_electrical_power, cop=told_cop,
             plan_power_kw=hold,
             house=HousePlant(
                 ua=declared.heat_loss_coefficient
@@ -74748,38 +74750,33 @@ R.check(
 # alone heavy_old adopted 12 % low at +0.8 kW, outside the bar.
 import inspect as _r9p5_inspect  # noqa: E402
 
-_r9p5_band = round(
-    _SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3
-)
+_r9p5_band = round(_SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3)
+_r9p5_cop_band = round(_SysIdModule._Z_975 * _SysIdModule.COP_PRIOR_LOG_SD, 4)
+_r9p5_out_band = round(_SysIdModule._Z_975 * _SysIdModule.OUTDOOR_BIAS_PRIOR_SD_K, 4)
 _R9P5_AXES = {
-    "house_ua": ("true_ua", (1.15,)),
-    "house_capacity": ("true_mass", (1.5,)),
+    "house_ua": ("true_ua", (1.15,)), "house_capacity": ("true_mass", (1.5,)),
     "house_gains": ("true_gains", (-_r9p5_band, _r9p5_band, 0.4, 0.8)),
-    "house_slab_mass": ("true_slab_mass", (0.5, 2.0)),
-    "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
+    "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
+    "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
+    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)),
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
-# The fit estimates UA and the zone mass (they only seed it); the rest it is
-# told, and each names the width the adoption interval prices it with.
+# Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
+_R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
+# The fit estimates UA and the zone mass (they only seed it); each told quantity names its width.
 _R9P5_ROLES = {
-    "house_ua": None,
-    "house_capacity": None,
-    "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
-    "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD",
-    "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
+    "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
+    "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
+    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K",
 }
-_r9p5_told = {
-    f"house_{k}"
-    for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters
-}
+_r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
+    set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
 _r9p5_kw = set(_r9p5_inspect.signature(_z1524_run).parameters)
 R.check(
-    "R9-P5: every declared quantity the experiment is handed has a role in "
-    "the adoption gate and a bias axis in the adoption sweep",
+    "R9-P5: every declared quantity the experiment is handed (including step keywords cop and outdoor_temp) "
+    "has a role in the adoption gate and a bias axis in the adoption sweep",
     _r9p5_told == set(_R9P5_AXES) == set(_R9P5_ROLES)
-    and all(
-        getattr(_SysIdModule, w, 0.0) > 0.0 for w in _R9P5_ROLES.values() if w
-    )
+    and all(getattr(_SysIdModule, w, 0.0) > 0.0 for w in _R9P5_ROLES.values() if w)
     and {a for a, _ in _R9P5_AXES.values()} | set(_R9P5_MEASURED) <= _r9p5_kw
     and all(m for _, m in [*_R9P5_AXES.values(), *_R9P5_MEASURED.items()]),
     f"handed {sorted(_r9p5_told)}, axes {sorted(_R9P5_AXES)}, widths "
@@ -76565,20 +76562,20 @@ _r9egb1_cv = {
     "fuse only": _r9egb1_caps_rig(fuse=True, curve=False),
     "envelope only": _r9egb1_caps_rig(fuse=False, curve=True),
 }
+_r9egb1_cv_off = _r9egb1_caps_rig(fuse=False, curve=False)
 R.check(
     "#1736 the learned capacity envelope composes into the record's fuse "
     "caps through the same channel -- min(fuse, envelope), never the fuse "
     "caps alone with the envelope dropped",
     all(v is not None and len(v) == len(_r9egb1_cv["fuse only"])
-        and float(np.min(np.abs(v))) > 0.0
-        for v in _r9egb1_cv.values())
-    and np.allclose(_r9egb1_cv["fuse+envelope"],
-                    np.minimum(_r9egb1_cv["fuse only"],
-                               _r9egb1_cv["envelope only"]))
+        and float(np.min(np.abs(v))) > 0.0 for v in _r9egb1_cv.values())
+    and _r9egb1_cv_off is None
+    and np.allclose(_r9egb1_cv["fuse+envelope"], np.minimum(_r9egb1_cv["fuse only"], _r9egb1_cv["envelope only"]))
     and not np.allclose(_r9egb1_cv["fuse+envelope"], _r9egb1_cv["fuse only"]),
     f"fuse+envelope {None if _r9egb1_cv['fuse+envelope'] is None else list(np.round(_r9egb1_cv['fuse+envelope'][:3], 3))}"
     f" vs fuse only {None if _r9egb1_cv['fuse only'] is None else list(np.round(_r9egb1_cv['fuse only'][:3], 3))}"
-    f", envelope only {None if _r9egb1_cv['envelope only'] is None else list(np.round(_r9egb1_cv['envelope only'][:3], 3))}",
+    f", envelope only {None if _r9egb1_cv['envelope only'] is None else list(np.round(_r9egb1_cv['envelope only'][:3], 3))}"
+    f", off {_r9egb1_cv_off is None}",
 )
 
 # R9-EG-A2 (#1874): the helpers the one-copy consolidation introduced, held to the contract each
@@ -104307,11 +104304,11 @@ class _RhOwner:
     def __init__(self, entry_id):
         self.hass = FakeHass({})
         self.entry = type("E", (), {"entry_id": entry_id})()
-
-
+async def _rh_off_loop(history): return _rr.identifiability_report(history)
 async def _rh_cycles(owner, n, readings, first=0):
     for k in range(first, first + n):
         await _rr.async_note_cycle(owner, _RH_T0 + _rh_td(minutes=30 * k), readings, _rh_house())
+    await _rr.async_refresh_report(owner, _rh_off_loop)
 
 
 _rh_storage._DISK.clear()
@@ -104714,11 +104711,13 @@ _rh_full_owner = _RhOwner("rh_full")
 _rh_aio.run(_rh_cycles(_rh_full_owner, 1, [_RhReading("sensor.a", 20.0)]))
 _rh_full_rec = _rr.record_of(_rh_full_owner)
 _rh_full_rec.history, _rh_full_rec.period = _rh.loaded(_rh.stored(_rh_h15)), None
+_rh_aio.run(_rr.async_refresh_report(_rh_full_owner, _rh_off_loop))
 _rh_full_1 = _rr.report_of(_rh_full_owner)
 _rh_full_last = _rh_full_rec.history.times[-1] - _RH_M0
 for _rh_m in (30, 60):
     _rh_aio.run(_rr.async_note_cycle(_rh_full_owner, _RH_T0 + _rh_td(minutes=_rh_full_last + _rh_m),
                                      [_RhReading("sensor.a", 20.0)], _rh_house()))
+_rh_aio.run(_rr.async_refresh_report(_rh_full_owner, _rh_off_loop))
 _rh_full_2 = _rr.report_of(_rh_full_owner)
 R.check(
     "a full ring's report is re-read when a row replaces its oldest: the row count stays HISTORY_LENGTH and "

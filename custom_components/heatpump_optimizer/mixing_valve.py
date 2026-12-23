@@ -76,6 +76,11 @@ def is_throttling(mode: str | None) -> bool:
     return (mode or MODE_NONE) in THROTTLING_MODES
 
 
+def buffer_modelled(two_zone: bool, mode: str | None) -> bool:
+    """Whether the thermal model advances the buffer tank (two-zone or valved single-zone)."""
+    return bool(two_zone) or is_throttling(mode)
+
+
 def flow_setpoint(
     *,
     target_temp: float,
