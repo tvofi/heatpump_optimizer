@@ -3,3 +3,4 @@
 1798045461 HB alive
 1798045461 CKPT STEP merge-driver rc=0; STEP import rc=0; part d gate shard 4/6 started snapshot 61fbae31e6a7
 1798045805 CKPT part d gate shard 4/6 still running; waiting snapshot dd80ce450567
+1798046560 DONE part d PASS: gate shard 4/6 rc=0, result pushed
