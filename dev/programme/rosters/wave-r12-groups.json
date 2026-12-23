@@ -4760,7 +4760,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "2523c9d4910e7b40fbf7237fba1e9966f389f03f",
+    "commit": "6935c27c56848c2847e141cb51701b1b6e69d9bf",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -9068,7 +9068,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "27a0780521b69252894898ab5947a920cd4231b9",
+    "commit": "722c2052bedc97ebde6c001a329f87ef1b0fd74e",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-climate-state-c1 305eb0a704",
     "next_step": "dispatch fixer.md",
     "pr": 4880,
