@@ -2275,7 +2275,9 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     clamp band; both plan sensors publish this one cached answer, where each
     used to re-simulate it on the loop at every state write. An advisory:
     a failed ranking leaves the attribute out and never fails the cycle.
+    The floor-breach notices are read off this same payload, as the sensors' are.
     """
+    issues.note_plan_breaches(coordinator.hass, coordinator.entry, data.get("predictive_info"))
     hp_kw = [  # the numbers only, holes dropped (#1226)
         float(v) for v in data.get("heat_pump_power_series") or ()
         if isinstance(v, (int, float))

@@ -22,7 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record, solve_gate
+from . import duty_ledger, duty_switch, hybrid_source, narrative, plan_breach, pump_arbiter, room_history, room_record, solve_gate
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
@@ -1642,6 +1642,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
+            **(plan_breach.read(data.get("predictive_info"), self._plan_kind) or {}),
             "forecast": plan.get("forecast", []),
             "slots": slots,
             "slot_count": len(slots),
