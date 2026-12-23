@@ -1,0 +1,293 @@
+52de3ad3d3	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0	Default threshold 2.0; frost_hold gate keeps pump on below it	true	-
+459bfc163b	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True	Default is on	true	-
+006b1f63ff	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if duty != "space" or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):	Loop needs option, power sensor, water unit and duty control	true	-
+a7022c7e2b	claim	custom_components/heatpump_optimizer/pump_arbiter.py	return rec.w_c - math.copysign(FEEDBACK_RATE_K_PER_MIN * minutes, error)	Moves against draw error; 10 % deadband; 5 min start hold	true	-
+75a56ac792	claim	custom_components/heatpump_optimizer/pump_arbiter.py	flow_setpoint_for_level(m.level_kw, m.low_kw, m.high_kw, m.heat_c, m.floor_c),	Open-loop target is mapped from planned level, floor to ceiling	false	Off writes inlet plus minimum lift only at the modulation floor; higher planned power writes higher, up to the ceiling (English too)
+024d4eb791	claim	-	-	Controller hysteresis, polling timeout and register behaviour are external product facts	unverifiable	Depends on the external controller and its integration; no code here decides it
+5a43f19a28.21	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, _STORED,	Optional field with no default	true	-
+f18f585080	claim	custom_components/heatpump_optimizer/pump_arbiter.py	return (low, high)	Sensor value is read as the lower limit	true	-
+f821884c79	claim	custom_components/heatpump_optimizer/pump_arbiter.py	lows = [inlet - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]]	Low limit bounds the loop target from below	true	-
+451e3959fd	claim	custom_components/heatpump_optimizer/pump_arbiter.py	limit = _setpoint_limits_c(inp)[0]	Frost hold set-point also reads the low limit, independent of the feedback option	false	Also used by the frost hold (raises its set-point), and a low >= high pair discards the high sensor too (English too)
+5a43f19a28.22	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, _STORED,	Optional field with no default	true	-
+f62b3a2755	claim	custom_components/heatpump_optimizer/pump_arbiter.py	_setpoint_limits_c(inp)[1],	Sensor value is used as the high limit	true	-
+9b08adf75b	claim	custom_components/heatpump_optimizer/pump_arbiter.py	heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)	Heating, boost and loop writes capped at the limit	true	-
+380fcee719	claim	custom_components/heatpump_optimizer/flow_limit.py	return HighLimit(min(kept) if kept else None, tuple(dropped))	Lower of sensor and typed value applies	true	-
+5a43f19a28.23	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_SPACE_SETPOINT_HIGH_LIMIT_C, _STORED,	Optional field with no default	true	-
+ca92257f18	claim	custom_components/heatpump_optimizer/flow_limit.py	return value if value is not None and FLOW_LIMIT_C_MIN <= value <= FLOW_HEAT_C_MAX else None	Typed limit in 30-70 used as cap	true	-
+ee63498488	claim	custom_components/heatpump_optimizer/pump_arbiter.py	heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)	Boost ceiling is also capped	true	-
+aa19e9fd8d	claim	custom_components/heatpump_optimizer/flow_limit.py	return HighLimit(min(kept) if kept else None, tuple(dropped))	Minimum of kept sources	true	-
+3202d0d34c	claim	custom_components/heatpump_optimizer/flow_limit.py	return HighLimit(min(kept) if kept else None, tuple(dropped))	None means only the entity maximum bounds the write	true	-
+9acdd6e8e9	no-claim	-	-	-	-	-
+eb50d74882	no-claim	-	-	-	-	-
+0a4171b127	no-claim	-	-	-	-	-
+d8226c79b3	no-claim	-	-	-	-	-
+3afd184a20	no-claim	-	-	-	-	-
+710e204db4	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_END_HOUR_WEEKEND,	Field is a clock hour	true	-
+e1cf83e4d5	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR_WEEKEND,	Field is a clock hour	true	-
+d93bf1423a	claim	custom_components/heatpump_optimizer/optimizer.py	if start <= hour < end:	Day value applies between day start and end hours	true	-
+4fde915f51	claim	custom_components/heatpump_optimizer/optimizer.py	return (day if o_day is None else o_day, night if o_night is None else o_night,	Unset weekend value falls back to everyday value	true	-
+9f78cc2ffb	claim	custom_components/heatpump_optimizer/optimizer.py	self.comfort_temp_day_weekend, self.comfort_temp_night_weekend,	Weekend night value used on weekdays >= 5	true	-
+052e4e4eda	claim	custom_components/heatpump_optimizer/optimizer.py	return (day if o_day is None else o_day, night if o_night is None else o_night,	Unset weekend night falls back to everyday night	true	-
+09c2c55b89	claim	custom_components/heatpump_optimizer/optimizer.py	self.day_start_hour_weekend, self.day_end_hour_weekend)	Weekend day end hour switches to night	true	-
+2c326b5bdd	claim	custom_components/heatpump_optimizer/optimizer.py	self.day_start_hour_weekend, self.day_end_hour_weekend)	Weekend day start hour switches to day	true	-
+fb83cd1f8f	no-claim	-	-	-	-	-
+5b02b54996	no-claim	-	-	-	-	-
+ecf0d2bffd	no-claim	-	-	-	-	-
+0beb3e1b77	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_HOLIDAY_DAY_END_HOUR,	Field is a clock hour	true	-
+c7a7438359	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_HOLIDAY_DAY_START_HOUR,	Field is a clock hour	true	-
+2c7fdb42ba	claim	custom_components/heatpump_optimizer/optimizer.py	if when is not None and when.date() in self.holiday_dates:	Holiday profile applies on holiday calendar dates	true	-
+6b5e9343f8	claim	custom_components/heatpump_optimizer/away.py	**dict.fromkeys(config, target),	Away target replaces all comfort fields, holiday included	true	-
+cf4ea3f686	claim	custom_components/heatpump_optimizer/optimizer.py	return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night	Holiday night value on holiday dates	true	-
+c0f58475f4	claim	custom_components/heatpump_optimizer/optimizer.py	self.holiday_day_start_hour, self.holiday_day_end_hour)	Holiday day end hour	true	-
+5dcff72560	claim	custom_components/heatpump_optimizer/optimizer.py	self.holiday_day_start_hour, self.holiday_day_end_hour)	Holiday day start hour	true	-
+6fed810e6b	no-claim	-	-	-	-	-
+a45217f157	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_INDOOR_HUMIDITY_ENTITY, _STORED,	Optional humidity entity	true	-
+ca2d5f505b	claim	custom_components/heatpump_optimizer/thermal_model.py	return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi	Floor keeps worst surface under mold RH	true	-
+52ec6dd060	no-claim	-	-	-	-	-
+fc25ea4e3c	no-claim	-	-	-	-	-
+880e3d2d9c	no-claim	-	-	-	-	-
+eb1093a825	claim	custom_components/heatpump_optimizer/coordinator.py	if rh is None or room is None or not np.isfinite(room):	No humidity reading returns no floor	true	-
+c79481edd5	claim	custom_components/heatpump_optimizer/const.py	MOLD_SURFACE_RH_LIMIT: Final = 0.8	80 % surface humidity limit	true	-
+c4d84dd815	claim	custom_components/heatpump_optimizer/thermal_model.py	return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi	Room floor from indoor RH and outdoor forecast	true	-
+f71dc9a541	claim	custom_components/heatpump_optimizer/coordinator.py	return np.asarray(np.minimum(floors, cap))	Floor capped at configured target; needs humidity	true	-
+4f1613da72	claim	custom_components/heatpump_optimizer/binary_sensor.py	return bool(shortfall is not None and shortfall >= self._margin_c())	On when shortfall reaches the margin	true	-
+1bbd3b0501	claim	custom_components/heatpump_optimizer/binary_sensor.py	"space_blocked": bool(	Sensor covers free cooling while space heating blocked	true	-
+c18e6273d9	claim	custom_components/heatpump_optimizer/thermal_model.py	return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi	Inverse of surface = out + fRsi x (room - out)	true	-
+4ec3dbe461	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_THERMAL_BRIDGE_FRSI: Final = 0.75	Default and direction match code; building-code attribution is external	unverifiable	Default 0.75 and lower=more cautious hold; the Swedish building-code source cannot be checked in code
+0647d8dbfa	no-claim	-	-	-	-	-
+fcf035990a	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water", CONF_HOLIDAY_DHW_WINDOWS,	Holiday window text field	true	-
+8b51d0bc39	claim	custom_components/heatpump_optimizer/dhw_schedule.py	def day_overrides_enabled(config: Mapping[str, Any]) -> bool:	Toggle enables per-weekday fields	true	-
+c92a2dec19	claim	custom_components/heatpump_optimizer/thermal_model.py	return parse_windows(spec)	Holiday windows use the same parser	true	-
+6f26032230	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if holiday and holiday_windows is not None:	Holiday windows replace default on holiday dates	true	-
+5f1629b286	claim	custom_components/heatpump_optimizer/thermal_model.py	if not spec:	Empty returns None, ordinary schedule stays	true	-
+c279cdee44	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Set weekday field wins over holiday and default	true	-
+7e7c5d1496	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if holiday and holiday_windows is not None:	Without override: holiday else ordinary	true	-
+e6c76257ac	claim	custom_components/heatpump_optimizer/dhw_schedule.py	return holiday_windows	Order: override, holiday, ordinary	true	-
+9892f1b8df	no-claim	-	-	-	-	-
+29ec96f680	no-claim	-	-	-	-	-
+bd25ffe4fb	no-claim	-	-	-	-	-
+458e71f30e	no-claim	-	-	-	-	-
+73fcf712cb	no-claim	-	-	-	-	-
+88469d23ee	no-claim	-	-	-	-	-
+4b5ac3c414	no-claim	-	-	-	-	-
+f5e464e82c	no-claim	-	-	-	-	-
+89818b2dff	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+f8abc6358c	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.1	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+69cd0a2955	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.2	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+8f3b4ffad5	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.3	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+f01b3e778a	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.4	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+390edff170	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.5	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+444e187bd9	claim	custom_components/heatpump_optimizer/dhw_schedule.py	days.append(parse_windows(spec))	Weekday field is a window list for that day	true	-
+b0bb0c6b08.6	claim	custom_components/heatpump_optimizer/dhw_schedule.py	if override is not None:	Empty override falls to holiday then ordinary	true	-
+a0f9ff7392	no-claim	-	-	-	-	-
+2983bf512b	no-claim	-	-	-	-	-
+5a43f19a28.27	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_DHW_SETPOINT_ENTITY, _STORED,	Optional entity field	true	-
+7070e4edf0	no-claim	-	-	-	-	-
+fe760649aa	claim	custom_components/heatpump_optimizer/setpoint_check.py	return floor if disinfection is None else max(floor, float(disinfection))	Repair offers Fix when pump set-point below max(minimum, disinfection)	true	-
+ff1225865e	no-claim	-	-	-	-	-
+de66b3f534	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE,	Page holds valve, buffer and wood tank settings	true	-
+48b86cfdfc	claim	custom_components/heatpump_optimizer/mixing_valve.py	MODE_NONE = "none"	None is the default mode and models no valve	true	-
+5e9f149e1e	claim	custom_components/heatpump_optimizer/config_flow.py	errors[CONF_MIXING_VALVE_WRITE_TARGET_KIND] = "flow_target_needs_two_zone"	Only flow write target requires two-zone	true	-
+51cdc005c6	no-claim	-	-	-	-	-
+45e962ebac	claim	custom_components/heatpump_optimizer/config_flow.py	errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"	Refused with a throttling valve	true	-
+f5e3781fbf	claim	custom_components/heatpump_optimizer/coordinator.py	target = params.mixing_valve_target or params.comfort_ceiling	Value is a room temperature target	true	-
+5ccabf7c06	claim	custom_components/heatpump_optimizer/coordinator.py	_publish_params(self, mixing_valve_target=float(valve_value))	Entity reading becomes the valve target	true	-
+81669ba274	claim	custom_components/heatpump_optimizer/coordinator.py	entity_id = ctx._config.mixing_valve_write_entity	Entity receives the written target	true	-
+0f1cd68562	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_FLOW_CURVE_COP_ENABLED: Final = False	Default off	true	-
+438d98bee3	claim	custom_components/heatpump_optimizer/config_flow.py	elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):	Only for plants without a throttling valve	true	-
+406648ead1	claim	custom_components/heatpump_optimizer/thermal_model.py	return min(curve + p.flow_curve_bias, FLOW_SUPPLY_MAX_C)	Supply is model curve plus learned bias	true	-
+a860136a15	claim	custom_components/heatpump_optimizer/coordinator.py	if dhw_curve or not ctx._thermal_params.flow_curve_cop:	Space samples normalised; skipped when supply unread	true	-
+3626238423	claim	custom_components/heatpump_optimizer/flow_lift.py	FLOW_SUPPLY_MAX_C = 75.0	Bias clamp 15 K below, up to 75 C supply	true	-
+911feda69a	claim	custom_components/heatpump_optimizer/config_flow.py	errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"	Refused with a mixing valve	true	-
+264f077d1e	claim	custom_components/heatpump_optimizer/mixing_valve.py	MODE_MANUAL = "manual"	Manual mode uses the entered target	true	-
+a1800ae882	claim	custom_components/heatpump_optimizer/setup_slots.py	key != CONF_MIXING_VALVE_WRITE_ENTITY	Only smart write mode writes; read mode only reads	true	-
+db3c9e6dfa	claim	custom_components/heatpump_optimizer/coordinator.py	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	Writes only in commanded mode	true	-
+246f661d71	claim	custom_components/heatpump_optimizer/coordinator.py	target = self._thermal_model.flow_target_for_indoor(target, outdoor)	Target is indoor air temperature, converted if flow	true	-
+15e7dc2b4a	claim	custom_components/heatpump_optimizer/optimizer.py	default_target = params.mixing_valve_target or params.comfort_ceiling	0 falls back to comfort ceiling	true	-
+5a43f19a28.28	claim	custom_components/heatpump_optimizer/config_flow.py	CONF_MIXING_VALVE_TARGET_ENTITY, _STORED,	Optional entity field	true	-
+ffc0c9f533	claim	custom_components/heatpump_optimizer/coordinator.py	_publish_params(self, mixing_valve_target=float(valve_value))	Sensor value overrides the fixed target	true	-
+205f8c6dab	claim	custom_components/heatpump_optimizer/setup_slots.py	("number", "input_number", "climate"), None),	Write entity accepts number or climate; without one nothing is written	true	-
+bb67145b1f	claim	custom_components/heatpump_optimizer/mixing_valve.py	if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:	Unchanged target is not rewritten	true	-
+2d3bd83dea	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND: Final = "indoor"	Indoor is default	true	-
+7043096bde	claim	custom_components/heatpump_optimizer/coordinator.py	target = self._thermal_model.flow_target_for_indoor(target, outdoor)	Flow kind converts via the valve curve	true	-
+8979e181fe	claim	custom_components/heatpump_optimizer/coordinator.py	if kind == mixing_valve.WRITE_TARGET_FLOW:	Indoor kind writes the room target unconverted	true	-
+f82fe30e30	no-claim	-	-	-	-	-
+65ccb0e44d	claim	custom_components/heatpump_optimizer/thermal_model.py	dT_cap = max(0.0, p.buffer_max_temp - T_buf) / max(dt_hours, 1e-6)	Charging capped at buffer maximum	true	-
+3358bfb156	no-claim	-	-	-	-	-
+8a29431c55	no-claim	-	-	-	-	-
+0ae3967b51	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED,	Optional temperature sensor	true	-
+28d3f08a3e	claim	custom_components/heatpump_optimizer/thermal_model.py	q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)	All tanks lose heat to the tank room temperature	true	-
+534cdf18d9	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_TANK_ROOM_TEMP: Final = DHW_COOLING_REFERENCE_AMBIENT_TEMP	Default is the 20 C reference room	true	-
+cca5e9d51f	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED,	Sensor of buffer ambient air	true	-
+e86bc2152d	claim	custom_components/heatpump_optimizer/thermal_model.py	return self.tank_room_temp if self.buffer_room_current is None else self.buffer_room_current	Live probe else tank room number	true	-
+32a7651150	claim	custom_components/heatpump_optimizer/thermal_model.py	q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)	Wood and hot water keep the number	true	-
+12ff8fb392	no-claim	-	-	-	-	-
+39dac26b77	claim	custom_components/heatpump_optimizer/thermal_model.py	self.dhw_combi_tank_enabled and self.dhw_enabled	Combi makes buffer the hot water store	true	-
+f54b6b4c2f	no-claim	-	-	-	-	-
+06b0c7f4d9	no-claim	-	-	-	-	-
+5fe44951d6	no-claim	-	-	-	-	-
+d08b09c7fd	claim	custom_components/heatpump_optimizer/thermal_model.py	or self.dhw_combi_legionella_force	Force runs the cycle anyway	true	-
+e32ed70d1d	claim	custom_components/heatpump_optimizer/thermal_model.py	self.dhw_combi_tank_enabled and self.dhw_enabled	One store serves space and hot water	true	-
+a598f9d9d4	claim	custom_components/heatpump_optimizer/thermal_model.py	and self.buffer_is_store and not self.dhw_coil_active	Needs throttling valve, >=100 L, hot water, no coil	true	-
+cecf0ce26a	claim	custom_components/heatpump_optimizer/thermal_model.py	return self.buffer_tank_volume + self.combi_potable_volume_l	Buffer size is heating water; potable added separately	true	-
+ea2d46f373	claim	-	-	ErP standing-loss test conditions are external; no code reads S	unverifiable	External datasheet standard; note the page has no buffer cooling-rate field (only the set_thermal_parameters service, in C/h)
+cdf2efe42a	claim	custom_components/heatpump_optimizer/coordinator.py	level = combi_tank_seed(buffer, dhw, result, now)	One probe level is used for the whole store	true	-
+051fe90da8	claim	custom_components/heatpump_optimizer/thermal_model.py	self.dhw_combi_tank_enabled and self.dhw_enabled	Combi is one node; otherwise two tanks	true	-
+cb46b889c8	claim	custom_components/heatpump_optimizer/config_flow.py	cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness	Changed type fills both numbers on save; custom fills none	true	-
+4d406b824d	claim	custom_components/heatpump_optimizer/const.py	"internal_coil": CombiTankPreset(0.85, 30.0),	Internal coil preset, litres editable to 40	true	-
+437f00d43f	claim	custom_components/heatpump_optimizer/config_flow.py	_number(0.1, 1.0, 0.01), group="combi", suggest=True),	Range 0.1-1 of exchanger effectiveness	true	-
+9f49254c26	claim	custom_components/heatpump_optimizer/const.py	"external_station": CombiTankPreset(0.75, 0.0),	Presets 0.85, 0.95, 0.75	true	-
+adf69a6ea8	claim	-	-	Heat-exchanger physics and manufacturer advice	unverifiable	External product facts; no code decides them
+8501ea54a8	claim	custom_components/heatpump_optimizer/translations/da.json	"Temperatur på koldtvandsindløb"	Named page and field path match Danish names	true	-
+0b1075d99f	claim	custom_components/heatpump_optimizer/thermal_model.py	return self.buffer_tank_volume + self.combi_potable_volume_l	Potable litres are water standing in the tank	true	-
+0bd54b8caf	claim	custom_components/heatpump_optimizer/const.py	"external_station": CombiTankPreset(0.75, 0.0),	Station preset is 0 L	true	-
+3d4c1b3bd6	claim	custom_components/heatpump_optimizer/thermal_model.py	or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L	At or under 3 L cycle off unless forced	true	-
+83ee3ebf73	no-claim	-	-	-	-	-
+9b1f7df6f1	claim	custom_components/heatpump_optimizer/thermal_model.py	def dhw_coil_active(self) -> bool:	Coil preheats refill water from wood tank	true	-
+d34f844bb9	claim	custom_components/heatpump_optimizer/external_heat.py	remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)	Minutes of fade after release	true	-
+2d3fe798aa	claim	custom_components/heatpump_optimizer/external_heat.py	if not cfg.enabled:	Toggle enables the detector	true	-
+d384844a6b	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_EXTERNAL_HEAT_ENTITY, _STORED,	Optional sensor	true	-
+7f842c5393	claim	custom_components/heatpump_optimizer/external_heat.py	if refused or rate is None or rate < cfg.min_rise_c_per_h:	Rise below threshold is not evidence	true	-
+0ea9c4d982	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED,	Optional outlet temperature entity	true	-
+74301b9132	no-claim	-	-	-	-	-
+cd60c851e8	claim	custom_components/heatpump_optimizer/wood_fuel.py	return max(first_start - timedelta(minutes=lead_minutes), now), first_start	Lighting window opens lead minutes before	true	-
+4aa7783b73	no-claim	-	-	-	-	-
+88efe1744a	no-claim	-	-	-	-	-
+2e5519e45f	no-claim	-	-	-	-	-
+23b3a333c2	no-claim	-	-	-	-	-
+b285aad878	claim	custom_components/heatpump_optimizer/thermal_model.py	def dhw_coil_active(self) -> bool:	Refill water preheated by the wood tank	true	-
+5c4f209344	claim	custom_components/heatpump_optimizer/thermal_model.py	def dhw_coil_active(self) -> bool:	Requires option, hot water and two-tank model	true	-
+7d49089ce8	claim	custom_components/heatpump_optimizer/external_heat.py	remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)	Confidence fades over decay minutes	true	-
+fa953bc6ef	claim	custom_components/heatpump_optimizer/external_heat.py	return self.state.active or self.state.fading	Longer fade suppresses longer	true	-
+d5406f9aae	claim	custom_components/heatpump_optimizer/external_heat.py	f"{name} rising {rate:.1f} °C/h with the compressor off"	Tank rise with compressor off is evidence	true	-
+cb7afeca12	claim	custom_components/heatpump_optimizer/dhw_planner.py	schedule = np.where(mask, 0.0, schedule)	Covered planned hot-water slots are zeroed	true	-
+3393225c6d	no-claim	-	-	-	-	-
+c542df4846	claim	custom_components/heatpump_optimizer/external_heat.py	self._deactivate(obs.now, source="entity")	Entity overrides inference both ways	true	-
+5d0e07e411	claim	custom_components/heatpump_optimizer/coordinator.py	CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=UNBOUNDED	Switch states read without age limit	true	-
+18e531c570	claim	custom_components/heatpump_optimizer/const.py	INPUT_MAX_AGE_MINUTES[CONF_EXTERNAL_HEAT_ENTITY] = 60.0	Numeric probe expires after 60 min	true	-
+0400c04d90	claim	custom_components/heatpump_optimizer/external_heat.py	if refused or rate is None or rate < cfg.min_rise_c_per_h:	Higher threshold triggers less often	true	-
+6935276255	claim	custom_components/heatpump_optimizer/dhw_planner.py	covered = free_temps[1:] >= requirement - 0.5	False fire skips charging; miss costs one charge	true	-
+797e0ac52e	claim	custom_components/heatpump_optimizer/external_heat.py	fraction = (obs.outlet_temp - obs.hp_tank_temp) / denom	Outlet temperature of the blend	true	-
+755467c8d7	claim	custom_components/heatpump_optimizer/external_heat.py	state.free_heat_kw = state.displacement * max(	Displacement share scales free heat	true	-
+6656713d65	claim	custom_components/heatpump_optimizer/coordinator.py	_seed_store(buffer, result, "buffer_temp_trajectory", now),	Single-tank HP side is buffer probe; combi may use DHW probe	true	-
+a157ac877b	claim	custom_components/heatpump_optimizer/wood_fuel.py	return WOOD_KWH_M3[wood_type][packing] * float(efficiency) / 100.0	Percent of wood energy	true	-
+c440fd70e7	claim	custom_components/heatpump_optimizer/wood_fuel.py	return max(first_start - timedelta(minutes=lead_minutes), now), first_start	Lead minutes before the cheaper window	true	-
+ad2ec8e6c1	claim	custom_components/heatpump_optimizer/wood_fuel.py	view["lighting_start"] = iso(light_start)	Lighting window published for wood-cheaper view	true	-
+8a00ca3c56	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_WOOD_PACKING, DEFAULT_WOOD_PACKING,	Wood fields gated on wood_furnace_on; values not cleared	true	-
+30397b62d7	claim	custom_components/heatpump_optimizer/wood_fuel.py	return wood_furnace_inferred(config)	Volume alone is not among inferred keys	true	-
+9509a8d476	claim	custom_components/heatpump_optimizer/wood_fuel.py	"birch": {"packed": 1900.0, "loose": 1140.0},	Loose/packed energy is 0.60	true	-
+11ff9a6d57	claim	custom_components/heatpump_optimizer/wood_fuel.py	return float(price_sek_m3) / useful	Price per cubic metre	true	-
+ca57d96a5f	claim	custom_components/heatpump_optimizer/wood_fuel.py	return price > 0.0 and 10.0 <= eff <= 95.0	No price means not ready, sensor unavailable	true	-
+a61367bca0	claim	custom_components/heatpump_optimizer/external_heat.py	* self.config.wood_tank_volume_l	Volume bounds stored wood energy	true	-
+c37d87e61a	no-claim	-	-	-	-	-
+0ea0483e27	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_WOOD_TYPE: Final = "mixed"	Default mixed	true	-
+387db2d4a2	no-claim	-	-	-	-	-
+2b7fd4d3e5	claim	custom_components/heatpump_optimizer/hybrid_source.py	def configured(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:	Toggle enables priced second source	true	-
+faaad175b5	no-claim	-	-	-	-	-
+9e50ef0e8a	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED,	Optional entity	true	-
+19a49a745d	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED,	Optional entity	true	-
+bf7cbb5250	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, 0.0,	Field in kW, max output	true	-
+afbee82f4a	claim	custom_components/heatpump_optimizer/hybrid_source.py	return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,	Hold temperature of source	true	-
+d546d66105	no-claim	-	-	-	-	-
+ad79f00e3a	claim	custom_components/heatpump_optimizer/hybrid_source.py	"hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),	Flag marks source as hot-water maker	true	-
+79649cac4c	claim	custom_components/heatpump_optimizer/hybrid_source.py	TOPOLOGY_NO_VALVE: "hybrid_needs_valve",	Series lift modelled for single-tank valve layout	true	-
+4e50371b94	claim	custom_components/heatpump_optimizer/hybrid_source.py	"source_cost": np.full(n_steps, cost)}, reading	Solver gets source cost; nothing commands the source	true	-
+522ca66dfb	claim	custom_components/heatpump_optimizer/hybrid_source.py	return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	Refused without valve, two tanks or wood	true	-
+72f1aca55e	claim	custom_components/heatpump_optimizer/config_flow.py	when=hy.configured, group="hybrid"),	Other fields appear once enabled is saved	true	-
+b051399656	claim	custom_components/heatpump_optimizer/hybrid_source.py	config.get(CONF_HYBRID_SOURCE_COST)))	Number is price per kWh heat	true	-
+3a34129316	claim	custom_components/heatpump_optimizer/hybrid_source.py	costs = (_finite(v) for v in (reading.value if reading is not None and reading.ok else None,	Number used when entity absent or stale	true	-
+fceb6b8351	claim	custom_components/heatpump_optimizer/hybrid_source.py	return next((cost for cost in costs if cost is not None and cost >= 0.0), None)	Fresh entity value comes first	true	-
+f821afab94	claim	custom_components/heatpump_optimizer/hybrid_source.py	return None if state else REASON_OFF	Off means not available; on means enabled	true	-
+3d21c71941	claim	custom_components/heatpump_optimizer/hybrid_source.py	if not mapped:	Unmapped is available; unknown or stale is not	true	-
+6d885e5c2f	claim	custom_components/heatpump_optimizer/hybrid_source.py	return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,	0 capacity is unlimited	true	-
+a99e14fb0a	claim	custom_components/heatpump_optimizer/hybrid_source.py	return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,	Hold temperature passed to kernel	true	-
+dd65f52a0c	claim	custom_components/heatpump_optimizer/hybrid_source.py	return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,	0 gives no hold, tops to curve	true	-
+5474cdead3	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0	5 K floor default, radiators about 10	true	-
+2ef755484a	claim	custom_components/heatpump_optimizer/hybrid_source.py	"hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),	Applies while source available	true	-
+fce56bb49e	no-claim	-	-	-	-	-
+2335517eb6	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_SPACE_PUMP_ENTITY, _STORED,	Optional switch	true	-
+e33c03638e	claim	custom_components/heatpump_optimizer/circulation.py	SPACE = "circulation_space"	Switch drives space circulation pump	true	-
+a7cf9e11e6	claim	custom_components/heatpump_optimizer/pump_schedule.py	return False, "provably idle and warm; trimming pump losses"	Off only if no heat, above 0 C, above floor margin	true	-
+05c7ab46c2	no-claim	-	-	-	-	-
+db39c93223	no-claim	-	-	-	-	-
+2ddfc92c27	no-claim	-	-	-	-	-
+53221d3456	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_A_SURFACE_ENTITY, _STORED,	Optional entity field	true	-
+29b6cbdf29	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_A_POWER_ENTITY, _STORED,	Optional entity field	true	-
+6f7d9e6cda	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_A_FLAG_ENTITY, _STORED,	Optional entity field	true	-
+0904b66272	no-claim	-	-	-	-	-
+93759c806c	no-claim	-	-	-	-	-
+0ae8f0ef1a	no-claim	-	-	-	-	-
+c5bb944bcd	no-claim	-	-	-	-	-
+44ffbd50a0	no-claim	-	-	-	-	-
+f5ed4bfe6c	no-claim	-	-	-	-	-
+1af198087d	no-claim	-	-	-	-	-
+b3d537cfc5	no-claim	-	-	-	-	-
+29248dbc02	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_B_SURFACE_ENTITY, _STORED,	Optional entity field	true	-
+0e5b6d7bb4	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_B_POWER_ENTITY, _STORED,	Optional entity field	true	-
+c93472ed63	claim	custom_components/heatpump_optimizer/config_flow.py	_F("building", CONF_ROOM_SOURCE_B_FLAG_ENTITY, _STORED,	Optional entity field	true	-
+6c9c2618a5	no-claim	-	-	-	-	-
+2b1b10febd	no-claim	-	-	-	-	-
+e4cd02f73c	no-claim	-	-	-	-	-
+c3f5b4493f	no-claim	-	-	-	-	-
+7258e1450a	no-claim	-	-	-	-	-
+e9e89ddb09	no-claim	-	-	-	-	-
+e2b0f14524	claim	custom_components/heatpump_optimizer/room_source.py	"air-to-air": _instant(factor=3.0, rated_kw=2.0),	Kinds are room-air heaters modelled outside water circuit	true	-
+1018f787b6	claim	custom_components/heatpump_optimizer/room_source.py	errors[keys["kind"]] = "room_source_needs_input"	Needs a probe or flag	true	-
+379ab42bfc	claim	custom_components/heatpump_optimizer/room_source.py	if not two_zone or zone == ROOM_SOURCE_ZONE_BOTH:	Zone weights only in two-zone	true	-
+28c0c3fa29	claim	custom_components/heatpump_optimizer/room_source.py	surface_entity=surf if preset.stored else None,	Surface probe used for stored kinds	true	-
+1d44f97c69	claim	custom_components/heatpump_optimizer/room_source.py	power_entity=pwr if not preset.stored else None,	Power meter used for instant kinds	true	-
+6021f910ac	claim	custom_components/heatpump_optimizer/room_source.py	if not flg.flag:	Flag marks firing or running	true	-
+c81d218646	claim	custom_components/heatpump_optimizer/room_source.py	surface_stored = spec.surface_coeff * excess * tau	Coefficient times excess over room is kW	true	-
+519b636703	claim	custom_components/heatpump_optimizer/config_flow.py	preset = rs.preset_defaults(kind if isinstance(kind, str) else None)	Kind preset fills the value on save	true	-
+2944d4b5a6	claim	custom_components/heatpump_optimizer/room_source.py	"surface_coeff": p.surface_coeff, "firing_kwh": p.firing_kwh,	Preset fills this field; Danish drops that sentence	false	English also says the value is pre-filled from the chosen kind; Danish omits it
+615304c115	claim	custom_components/heatpump_optimizer/room_source.py	"burn_hours": p.burn_hours, "decay_hours": p.tau_h, "rated_kw": p.rated_kw,	Preset fills this field; Danish drops that sentence	false	English also says the value is pre-filled from the chosen kind; Danish omits it
+093c129416	claim	custom_components/heatpump_optimizer/room_source.py	"burn_hours": p.burn_hours, "decay_hours": p.tau_h, "rated_kw": p.rated_kw,	Preset fills this field; Danish drops that sentence	false	English also says the value is pre-filled from the chosen kind; Danish omits it
+abdc8233eb	claim	custom_components/heatpump_optimizer/room_source.py	release = max(0.0, float(pwr.value)) * spec.factor	Factor multiplies measured power	true	-
+ae18183584	claim	custom_components/heatpump_optimizer/room_source.py	step_cap = max(st.release_kw, spec.rated_kw)	Cap is max of current release and rated, so it never limits stored release	false	Rated kW is used for flag-only instant sources; it never bounds stored peaks (cap is max(release, rated)) (English too)
+614f4ae57a	claim	custom_components/heatpump_optimizer/room_source.py	for s in ROOM_SOURCE_SLOTS:	Slot b is configured independently	true	-
+02ef759228	claim	custom_components/heatpump_optimizer/room_source.py	if zone == "upper":	Zone selects two-zone weights	true	-
+78060b8298	claim	custom_components/heatpump_optimizer/room_source.py	surface_entity=surf if preset.stored else None,	Surface probe for slot	true	-
+5c00808c29	claim	custom_components/heatpump_optimizer/room_source.py	power_entity=pwr if not preset.stored else None,	Power meter for slot	true	-
+f029d67770	claim	custom_components/heatpump_optimizer/room_source.py	if not flg.flag:	Flag is firing or running	true	-
+5b4512f1f9	claim	custom_components/heatpump_optimizer/room_source.py	surface_stored = spec.surface_coeff * excess * tau	kW per degree	true	-
+fb9af3671a	claim	custom_components/heatpump_optimizer/room_source.py	charge_kw = spec.firing_kwh / spec.burn_hours	kWh per firing	true	-
+a09f09aa27	claim	custom_components/heatpump_optimizer/room_source.py	burn_left = max(0.0, spec.burn_hours - t0_h)	Burn duration in hours	true	-
+f75e3f69c3	claim	custom_components/heatpump_optimizer/room_source.py	tau = max(spec.decay_hours, 1e-3)	Decay time constant in hours	true	-
+b7bd8abdf2	claim	custom_components/heatpump_optimizer/room_source.py	release = max(0.0, float(pwr.value)) * spec.factor	Electric to thermal multiplier	true	-
+5cfd26a914	claim	custom_components/heatpump_optimizer/room_source.py	release = spec.rated_kw if (flg is not None and flg.flag) else 0.0	Rated thermal kW	true	-
+57b60a91f4	no-claim	-	-	-	-	-
+fafa6e1c7b	claim	custom_components/heatpump_optimizer/config_flow.py	_F("tuning", CONF_COMFORT_WEIGHT,	Higher comfort weight holds temperature tighter	true	-
+72d648dcac	claim	custom_components/heatpump_optimizer/config_flow.py	_F("tuning", CONF_COMFORT_WEIGHT,	Lower weight favours savings	true	-
+d6d12909b0	no-claim	-	-	-	-	-
+b3161482c0	no-claim	-	-	-	-	-
+f29d46435a	no-claim	-	-	-	-	-
+95f6db751a	no-claim	-	-	-	-	-
+37c3efd051	claim	custom_components/heatpump_optimizer/coordinator.py	cost = max(cost, self._wear_price())	Wear price floors the cycling cost	true	-
+e9f4f8fb90	claim	custom_components/heatpump_optimizer/optimizer.py	return self.cycling_cost	Cycling cost prices each planned start	true	-
+d8453d86ef	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "compressor_starts", "compressor_starts"	Default 0; starts sensor disabled by default, name matches	true	-
+c4b2a6f1ab	claim	custom_components/heatpump_optimizer/config_flow.py	_F("tuning", CONF_COMPRESSOR_RATED_STARTS,	Rated number of starts	true	-
+35b0298b5b	claim	custom_components/heatpump_optimizer/wear.py	def wear_price_per_start(replacement_cost: float, rated_starts: int) -> float:	Cost divided by rated starts	true	-
+c428e2c07b	claim	custom_components/heatpump_optimizer/config_flow.py	_F("tuning", CONF_COMPRESSOR_REPLACEMENT_COST,	Replacement cost amount	true	-
+cb2df00aeb	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_COMPRESSOR_REPLACEMENT_COST: Final = 0.0	Price per start is cost/rated; 0 gives no money	true	-
+f21852c71f	claim	custom_components/heatpump_optimizer/coordinator.py	cost = max(cost, self._wear_price())	Autotune applies wear price as floor	true	-
+2ba5259f22	claim	custom_components/heatpump_optimizer/coordinator.py	if _ctx_of(self)._config.wear_autotune_enabled:	Only this insight feature alters solver input	true	-
+95b5ebc8e9	no-claim	-	-	-	-	-
+c88bbf53bf	claim	custom_components/heatpump_optimizer/coordinator.py	if not ctx._config.confidence_margins_enabled:	Toggle enables margins	true	-
+eae02f3d1c	claim	custom_components/heatpump_optimizer/optimizer.py	risk = self.config.price_risk_lambda * _padded_nonneg(price_sigma, n_steps)	Premium on guessed prices	true	-
+1395c2890a	claim	custom_components/heatpump_optimizer/coordinator.py	functools.partial(self._maybe_refresh_price_tile, record),	Tiles refreshed after scheduled solve	true	-
+1785a24507	claim	custom_components/heatpump_optimizer/accuracy.py	def sigma(self, lead_hours: float) -> float:	Error expectation learned per lead	true	-
+6e4fa8afb5	claim	custom_components/heatpump_optimizer/coordinator.py	damp = 1.0 - self._accuracy.trust()	Margin is expected error times (1 - trust), capped 0.8	false	Floor rises by the expected error scaled by distrust (zero when error is small, half with no record), not exactly the error (English too)
+10519f3a4f	claim	custom_components/heatpump_optimizer/price_model.py	prices.append(max(0.0, model.predict(when, level)))	Guessed steps from learned shape	true	-
+b8fb8b7a40	claim	custom_components/heatpump_optimizer/optimizer.py	risk = self.config.price_risk_lambda * _padded_nonneg(price_sigma, n_steps)	Premium proportional to learned sigma	true	-
+875f4d4c99	claim	custom_components/heatpump_optimizer/optimizer.py	if price_sigma is not None and self.config.price_risk_lambda > 0.0:	0 adds nothing	true	-
+86f807d29d	claim	custom_components/heatpump_optimizer/price_tiles.py	if 0.0 <= (now - turn.steady_taken).total_seconds() < STEADY_REFRESH_HOURS * 3600.0:	Cap tile turn solves nothing within 6 h; not one tile per optimization	stale	Power-cap tile is refreshed at most every 6 hours; its other turns refresh no tile (English too)
+ae0c0eca9f	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_PRICE_TILES_ENABLED: Final = False	Off by default; 1 or 3 extra solves	true	-
+9cd7906f5e	claim	custom_components/heatpump_optimizer/heat_curve.py	return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)	Sinks: MQTT topics or curve entity, offset or persistent kind	true	-
+fd368f8223	claim	custom_components/heatpump_optimizer/heat_curve.py	if config.heat_curve_displace_entity and not mode_off:	Entity written after topics in the same publish	true	-
+33e0a9d335	no-claim	-	-	-	-	-

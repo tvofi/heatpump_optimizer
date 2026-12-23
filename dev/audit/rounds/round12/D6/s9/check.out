@@ -1,0 +1,11 @@
+RESULT units=3456
+RESULT rows=3456
+RESULT claims=2572
+RESULT false=68
+RESULT stale=19
+RESULT true=2393
+RESULT unverifiable=92
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in custom_components/heatpump_optimizer/translations/da.json

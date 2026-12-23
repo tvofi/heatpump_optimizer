@@ -1,0 +1,4 @@
+RESULT da.json_wrong_facts=57 count
+RESULT da.json_wrong_units=77 count
+RESULT index.html_wrong_facts=9 count
+RESULT index.html_wrong_units=10 count

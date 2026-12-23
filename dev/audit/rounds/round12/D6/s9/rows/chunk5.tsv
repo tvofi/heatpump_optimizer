@@ -1,0 +1,231 @@
+53b4f58a28	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if mode == DUTY_OFF:	Off releases listeners and returns before any write	true	-
+d29ae05f4d	claim	custom_components/heatpump_optimizer/arbiter_record.py	return 24 * 60 // PLAN_STEP_MINUTES	Observe keeps one day of ledger steps; writes need control	true	-
+b2b7d04043	claim	custom_components/heatpump_optimizer/coordinator.py	def _cycle_on(self) -> bool:	Supply switch written from plan regardless of duty mode	true	-
+4cdb4e2a91	claim	custom_components/heatpump_optimizer/pump_arbiter.py	def desired(coord: Any, inp: ArbiterInputs, duty: str | None	Mode and set-point rows per duty match the description	true	-
+cbd8821d25	claim	custom_components/heatpump_optimizer/pump_arbiter.py	return DHW_GATE_C if tank is None else min(DHW_GATE_C, tank + hysteresis)	Tank gate is capped by tank temperature plus hysteresis	stale	Hot-water gate is min(30, tank temperature + hysteresis), so a tank below 30 °C gets a lower set-point than 30
+eba0d2cb06	claim	custom_components/heatpump_optimizer/pump_arbiter.py	return None if _below_plan(inp, inp.plan, now) else duty	90/30 minute lease, lifted only when room is below plan	true	-
+1179359414	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if held.active(boost.CHANNEL_SPACE, now) or held.active(boost.CHANNEL_DHW, now):	A live boost makes the silent target off, also inside a window	stale	A boost (or global boost mode) switches it off even inside a silent window
+0ed2166c43	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if duty == "idle" or cooling_mode(inp):	Idle steps and cooling write no mode, so a changed mode stays	false	A manual mode change on an idle step (or in cooling mode) is not written back; hold() only drops the record
+539dffe5a5	claim	custom_components/heatpump_optimizer/pump_arbiter.py	RETRY_MINUTES = 5.0	Unheld write raises a repair and retries every 5 minutes	true	-
+c5b3b4287e	claim	custom_components/heatpump_optimizer/duty_legs.py	sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW)	Short heating run between hot-water runs is served as hot water	true	-
+abdbe4619c	claim	custom_components/heatpump_optimizer/const.py	CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"	Pump protection behaviour is hardware, not decided by code	unverifiable	Whether a switch trips a pump protection is an external hardware fact
+6788f8e976	claim	custom_components/heatpump_optimizer/duty_legs.py	if not (heat_min > 0 or dhw_min > 0):	Zero minimum disables the rule	true	-
+2b2b2a7229	claim	custom_components/heatpump_optimizer/duty_legs.py	longer = dhw_leg + (dhw_min - dhw_run)	Short hot-water run is lengthened to the minimum	true	-
+6788f8e976.1	claim	custom_components/heatpump_optimizer/duty_legs.py	if not (heat_min > 0 or dhw_min > 0):	Zero minimum disables the rule	true	-
+5a43f19a28.33	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))	Optional stored hysteresis row	true	-
+0f22c48540	claim	custom_components/heatpump_optimizer/inputs.py	return delta_k if 0.0 <= delta_k <= TEMPERATURE_DELTA_MAX_K else None	K or scaled °F, accepted 0 to 20 K	true	-
+0f0486ddef	claim	custom_components/heatpump_optimizer/thermal_model.py	return lift if hysteresis is None else max(lift, hysteresis)	Floor lift is never below the read hysteresis	true	-
+c6a2342e74	claim	custom_components/heatpump_optimizer/inputs.py	def read_temperature_delta_k(hass: Any, entity_id: str | None) -> float | None:	Luxtronik register behaviour is an external product fact	unverifiable	What a Luxtronik input 10107 publishes is not decided by the tree
+55ebdc1d97	claim	custom_components/heatpump_optimizer/thermal_model.py	return lift if hysteresis is None else max(lift, hysteresis)	No reading leaves the configured lift	true	-
+5a43f19a28.34	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))	Optional stored hysteresis row	true	-
+a8b83b570f	claim	custom_components/heatpump_optimizer/thermal_model.py	return target - hysteresis	Charge starts only below target minus hysteresis	true	-
+935a3bc767	claim	custom_components/heatpump_optimizer/dhw_start.py	if temps_of(plan)[i] >= start_below[i]:	Unstartable charges dropped; running charge kept; ledger verdict not-startable	true	-
+a741763d19	claim	custom_components/heatpump_optimizer/setpoint_check.py	bool(params.dhw_enabled) and start is not None and floor > start,	Minimum above start temperature raises an issue	true	-
+9ad0b73689	claim	custom_components/heatpump_optimizer/thermal_model.py	if target is None or hysteresis is None or hysteresis <= 0.0:	No or zero hysteresis means every charge starts	true	-
+5a43f19a28.36	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_FAULT_ENTITY, _STORED	Optional stored entity row	true	-
+e8e115d6e7.2	claim	custom_components/heatpump_optimizer/pump_signals.py	elif fault is True:	Fault flag on is read as the pump fault	true	-
+b3dbb12df8.2	claim	custom_components/heatpump_optimizer/learning_freeze.py	if facts.signals is not None:	Fault freeze reason blocks learner samples	true	-
+f89c68331b.2	claim	custom_components/heatpump_optimizer/fault_log.py	return (source, f"0x{int(number):04X}")	Flag slot records spans; positive integers kept as hex	true	-
+5a43f19a28.37	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED	Optional stored entity row	true	-
+d058b23a5c	claim	custom_components/heatpump_optimizer/const.py	FAULT_TEXT_ENTITIES_MAX: Final = 4	Up to four text entities, comma lists of codes	true	-
+f9cf74fb86	claim	custom_components/heatpump_optimizer/fault_log.py	EPISODES_MAX = 200	200 closed rows kept and shown in diagnostics	true	-
+c7859d18a3	claim	custom_components/heatpump_optimizer/fault_log.py	if state is not None and state.strip().casefold() not in HEALTHY	Any non-healthy text is recorded as code	true	-
+459bfc163b.1	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_FAULT_HOLD: Final = True	Default is on	true	-
+46d4c838ae	claim	custom_components/heatpump_optimizer/fault_hold.py	FAULT_HOLD_AFTER = timedelta(minutes=10)	Ten-minute latch gates mode, set-point, frequency, curve; OFF blocked	true	-
+443bc3c6ef	claim	custom_components/heatpump_optimizer/fault_hold.py	return _move(latch, hass, latch.since is not None and now - latch.since >= FAULT_HOLD_AFTER)	Shorter faults never hold	true	-
+abb5540036	claim	custom_components/heatpump_optimizer/fault_hold.py	if off or not cfg.fault_hold or not cfg.heat_pump_fault_entity:	Any on reading holds; option off disables	true	-
+5a43f19a28.38	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED	Optional stored entity row	true	-
+865c4542ad	claim	custom_components/heatpump_optimizer/pump_signals.py	backup_reading = reader.read_bool(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY)	Flag read as backup heater running	true	-
+f52cd2f43c	claim	custom_components/heatpump_optimizer/coordinator.py	or coord._pump_signals.electric_heat.compressor_draw_distorted	COP learning blocked while a resistive heater is on	true	-
+0f97262383	claim	custom_components/heatpump_optimizer/coordinator.py	or self._pump_signals.electric_heat.resistive_heat	With a power entity the interval space power is None, so house learners skip	false	With a power entity, house heat-loss learners skip intervals while the backup heater or booster is on (no interval; only a heat-meter span still learns)
+25e885af99	claim	custom_components/heatpump_optimizer/pump_signals.py	return self.backup_heater is True or self.dhw_booster is True	Without a meter only the flag can reveal the element	true	-
+5a43f19a28.39	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED	Optional stored entity row	true	-
+aee4fbce42	claim	custom_components/heatpump_optimizer/pump_mode.py	("idle", ("idle", "no_request", "standby")),	Duty words heating, hot_water, defrost, idle/no_request	true	-
+f951225b29	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED	Slot optional; no reading when unset	true	-
+46a7e50ba5	claim	custom_components/heatpump_optimizer/duty_switch.py	if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:	Observed hot-water leg kept for the minimum, released when sensor leaves	true	-
+5a43f19a28.40	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED	Optional stored entity row	true	-
+abccf9a5ed	claim	custom_components/heatpump_optimizer/pump_signals.py	booster_reading = reader.read_bool(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY)	Flag read as tank element running	true	-
+106adaba53	claim	custom_components/heatpump_optimizer/coordinator.py	if self._pump_signals.electric_heat.dhw_booster_started:	Each rising edge books an immersion event; three raise readiness if enabled	true	-
+5a43f19a28.41	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED	Optional stored entity row	true	-
+0bf0934ca2	claim	custom_components/heatpump_optimizer/pump_signals.py	return self.resistive_heat or self.capacity_limited is True	Flag marks reduced-speed operation	true	-
+5d9689311c	claim	custom_components/heatpump_optimizer/pump_signals.py	return self.resistive_heat or self.capacity_limited is True	Distorted draw blocks COP and capacity learning	true	-
+29930655a3	claim	custom_components/heatpump_optimizer/coordinator.py	or self._pump_signals.electric_heat.resistive_heat	Only resistive heat drops the meter figure; capacity-limited keeps it	true	-
+5a43f19a28.42	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED	Optional stored entity row	true	-
+d2557eab8f	claim	custom_components/heatpump_optimizer/flow_lift.py	def observe(self, measured_supply: float, curve_supply: float) -> None:	Supply sensor is the outlet water temperature	true	-
+aa5a6961c7	claim	custom_components/heatpump_optimizer/flow_lift.py	def observe(self, measured_supply: float, curve_supply: float) -> None:	Learns supply minus curve bias	true	-
+fedf15a108	claim	custom_components/heatpump_optimizer/thermal_model.py	"flow_curve_cop": enabled and not cop_flow_carnot,	Curve bias prices COP only with the option on	true	-
+50b1c497bc	claim	custom_components/heatpump_optimizer/thermal_model.py	values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(	Configuring the supply sensor also sets charging offsets that price COP	stale	With the option off, the supply sensor still changes plans: charging offsets (5/10 K prior, then learned) price tank/buffer COP
+86b15359b9	claim	custom_components/heatpump_optimizer/thermal_model.py	"flow_curve_cop": enabled and not cop_flow_carnot,	Lift pricing is only for plants without a valve/tank	true	-
+5a43f19a28.43	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED	Optional stored entity row	true	-
+c66e1e0c28	claim	custom_components/heatpump_optimizer/flow_anchor.py	CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,	Read as the pump return water	true	-
+f350bd9b59	claim	custom_components/heatpump_optimizer/flow_anchor.py	CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,	Pump return is its own slot, separate from floor return	true	-
+bc15c3fe84	claim	custom_components/heatpump_optimizer/flow_anchor.py	CONF_FLOOR_RETURN_TEMP_ENTITY,	Separate floor return slot may take the same sensor	true	-
+e6132cf7c3	claim	custom_components/heatpump_optimizer/coordinator.py	"slab_temperature": CONF_FLOOR_RETURN_TEMP_ENTITY,	Slab estimate is integrated from the floor return reading	true	-
+5f8a9fb241	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_TANK_VOLUME,	Page holds tank, inlet and learning fields	true	-
+0ba4d1aee6	no-claim	-	-	-	-	-
+2876332436	no-claim	-	-	-	-	-
+2e2e597409	claim	custom_components/heatpump_optimizer/const.py	DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0	Reference 45 °C tank in 20 °C room	true	-
+89c3c518b4	claim	custom_components/heatpump_optimizer/dhw_learning.py	self.rate: float = float(params().dhw_cooling_rate)	Configured rate seeds a learner that refines it	true	-
+07d314faaf	claim	custom_components/heatpump_optimizer/dhw_learning.py	self._publish(dhw_cooling_rate=self.rate)	Learned rate feeds planning of stored heat	true	-
+d3a696e949.3	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_TANK_VOLUME,	Volume field unit is L	true	-
+b4e579633e	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_TANK_VOLUME,	Volume sets tank capacity used by planner	true	-
+ce5992e2bf	no-claim	-	-	-	-	-
+5fff5167af	claim	custom_components/heatpump_optimizer/coordinator.py	out["shower_minutes"] = round(litres / flow, 1)	Flow only converts litres to shower minutes	true	-
+65cafb1abf	no-claim	-	-	-	-	-
+24ecc49540	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_INLET_ENTITY,	Optional temperature sensor slot	true	-
+56524e22c2	no-claim	-	-	-	-	-
+d579081203	no-claim	-	-	-	-	-
+d25780d82a	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_INLET_ENTITY,	Temperature sensor selector	true	-
+e930af15c3	claim	custom_components/heatpump_optimizer/coordinator.py	return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,	Live reading wins over seasonal model	true	-
+c031663a62	claim	custom_components/heatpump_optimizer/thermal_model.py	phase = 2.0 * np.pi * (float(day_of_year) - 60.0) / 365.0	Cosine minimum at day 60, maximum half a year later	true	-
+cbcf5949f3	claim	custom_components/heatpump_optimizer/thermal_model.py	if swing <= 0.0:	Zero amplitude returns the constant mean	true	-
+dd733176d0	claim	custom_components/heatpump_optimizer/thermal_model.py	return float(self.dhw_inlet_temp - swing * np.cos(phase))	Field is the annual mean inlet temperature	true	-
+5ee26ba044	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_DHW_INLET_TEMP: Final = 10.0	Default 10 °C	true	-
+3b11c69bef	no-claim	-	-	-	-	-
+688999cb8d	no-claim	-	-	-	-	-
+eb40166a46	claim	custom_components/heatpump_optimizer/thermal_model.py	recovery = float(np.clip(self.greywater_recovery, 0.0, 0.9))	Fraction of drain heat recovered reduces draw heat	true	-
+cf3ebd368a	claim	custom_components/heatpump_optimizer/thermal_model.py	recovery = float(np.clip(self.greywater_recovery, 0.0, 0.9))	Zero recovery has no effect	true	-
+237ffaa57f	no-claim	-	-	-	-	-
+44a01f9671	no-claim	-	-	-	-	-
+8b36a25e7a	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY,	Optional switch slot	true	-
+8f4a9ea5cf	claim	custom_components/heatpump_optimizer/dhw_planner.py	params.dhw_elastic_legionella_enabled	Toggle enables cheap early cycle	true	-
+2803426693	claim	custom_components/heatpump_optimizer/legionella.py	if EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled:	Toggle for hold-verified credit from any source	true	-
+62ec2e8932	no-claim	-	-	-	-	-
+69fd4a7bf8	claim	custom_components/heatpump_optimizer/coordinator.py	if params.dhw_enabled and params.dhw_windows_active and ctx._config.dhw_quantile_targets_enabled:	Toggle enables learned heavy-day targets	true	-
+dc733fd1ed	claim	custom_components/heatpump_optimizer/disinfection.py	if entity_id is None or self.mode != FREQ_MODE_CONTROL:	Observe never turns the switch on	true	-
+ed763c1531	claim	custom_components/heatpump_optimizer/disinfection.py	if dhw_blocked:	Control turns on/off with cycle, refused when mode makes no hot water	true	-
+33c337655f	claim	custom_components/heatpump_optimizer/disinfection.py	claimed = entity_id not in self.owned	Only switches it turned on are recorded and turned off	true	-
+11135f656a	claim	custom_components/heatpump_optimizer/disinfection.py	return self.entity_id is not None and self.mode == FREQ_MODE_CONTROL	Control needs a configured switch	true	-
+e272cc84c6	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean'])	Switch or input_boolean selector	true	-
+5f1046ec4f	claim	custom_components/heatpump_optimizer/coordinator.py	**self._legionella.disinfect.view(),	View goes into coordinator data; no entity attribute lists it	false	No sensor attribute exposes the switch state: the dhw_disinfection_switch block is in coordinator data only (diagnostics), not in hot water sensor attributes
+e81219918a	claim	custom_components/heatpump_optimizer/dhw_planner.py	known_mask = _drop_off_steps(known_mask, off)	Elastic cycle runs early only when price beats expected daily minimum	true	-
+0c7049cccd	claim	custom_components/heatpump_optimizer/dhw_planner.py	if deadline_step < n_steps:	Deadline branch places the cycle regardless of price	true	-
+a1eb3d8ccd	claim	custom_components/heatpump_optimizer/legionella.py	elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:	Any tank reading at temperature credits, source-independent	true	-
+247b0b0ddf	claim	custom_components/heatpump_optimizer/const.py	DHW_LEGIONELLA_HOLD_MINUTES: Final = 20.0	Off instant; on needs 20 minutes hold	true	-
+8f4a80847c	claim	custom_components/heatpump_optimizer/dhw_planner.py	>= float(params.dhw_legionella_min_interval_days) * 24.0	Early branch gated by minimum interval	true	-
+7a51385ff6	claim	custom_components/heatpump_optimizer/dhw_planner.py	params.dhw_elastic_legionella_enabled	Interval only read in the elastic branch	true	-
+7d5fede0dc	claim	custom_components/heatpump_optimizer/dhw_planner.py	draw_energy = (1.0 - w) * draw_energy + w * max(	p90 per window replaces mean draw, ramped by evidence	true	-
+0110ce3b34	claim	custom_components/heatpump_optimizer/const.py	DHW_QUANTILE_MIN_EVENTS: Final = 8	Full weight after 8 occurrences; needs configured windows	true	-
+5966cf821d	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED	Page schedules the VVC pump	true	-
+0a8d787e14	claim	custom_components/heatpump_optimizer/config_flow.py	_F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED	Optional pump slot	true	-
+30e79c3d2b	claim	custom_components/heatpump_optimizer/pump_schedule.py	if lead_h > 0.0 and until is not None and 0.0 < until <= lead_h:	Pump starts lead minutes before window	true	-
+5c41fff5b0	claim	custom_components/heatpump_optimizer/coordinator.py	await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)	Commands the configured VVC entity	true	-
+d9a6ec0007	claim	custom_components/heatpump_optimizer/pump_schedule.py	return False, "outside every demand window"	On only inside windows or lead time	true	-
+7fd7cadfa7	claim	custom_components/heatpump_optimizer/coordinator.py	scheduled = params.dhw_enabled and params.dhw_windows_active	No schedule means always on	true	-
+54333a3312	claim	custom_components/heatpump_optimizer/pump_schedule.py	return True, f"window opens within {int(lead_minutes)} min; pre-heating the loop"	Lead preheats the loop	true	-
+8721b438a5	claim	custom_components/heatpump_optimizer/config_flow.py	_F("grid_connection", CONF_SILENT_MODE_WINDOWS,	Page holds fuse, guards and silent windows	true	-
+8ec7857883	no-claim	-	-	-	-	-
+467c5dbb47	no-claim	-	-	-	-	-
+ee089a6c5c	claim	custom_components/heatpump_optimizer/coordinator.py	if ctx._config.fuse_guard_enabled and (fuse_kw := self._fuse_kw()) is not None else None,	Fuse guard caps plan power	true	-
+d8b722bf62	no-claim	-	-	-	-	-
+361cdc8354	no-claim	-	-	-	-	-
+ac9c0ddfd9	claim	custom_components/heatpump_optimizer/entry_config.py	return amps * max(1, int(self.main_fuse_phases)) * 230.0 / 1000.0	Value is amperes	true	-
+be6e3f18ba	claim	custom_components/heatpump_optimizer/entry_config.py	return self.fuse_kw_at(amps) if amps > 0 else None	Zero means no fuse; headroom then uses tariff threshold or unavailable	true	-
+1ff9fa8be8	claim	custom_components/heatpump_optimizer/const.py	CONF_MAIN_FUSE_PHASES	House wiring statistics are external	unverifiable	Share of 3-phase Swedish houses cannot be decided from code
+f5651eaa54	claim	custom_components/heatpump_optimizer/coordinator.py	np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)	Cap is fuse minus baseline load	true	-
+dcc5f09b27	claim	custom_components/heatpump_optimizer/optimizer.py	result.predictive_info["power_cap_breach_c"] = round(breach, 3)	Breach is computed but no sensor publishes it	false	No sensor shows the comfort shortfall from a fuse cap; only fully capped idle steps get reason idle_fuse
+b93732d14f	claim	custom_components/heatpump_optimizer/coordinator.py	peak_guard_active=self._peak_guard.suppressing	Hot-water hold only enters the next solve; no solve on the event	false	Only the heat-curve nudge acts at once; electric hot water is held only at the next scheduled solve (30 min default), possibly after the window
+2d69818bd5	claim	custom_components/heatpump_optimizer/power_guard.py	return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)	Field shown only with a lever	true	-
+7c5c9b2eda	claim	custom_components/heatpump_optimizer/power_guard.py	if floor_hold:	Cold tank or floor breach releases; needs meter listener	true	-
+fe22d2ca4c	claim	custom_components/heatpump_optimizer/power_guard.py	and projection_kw > threshold_kw - margin_kw	Acts margin below threshold	true	-
+478be3727f	claim	custom_components/heatpump_optimizer/power_guard.py	and projection_kw > threshold_kw - margin_kw	Larger margin crosses more often	true	-
+ac23af05d5	claim	custom_components/heatpump_optimizer/config_flow.py	_F("grid_connection", CONF_SILENT_MODE_WINDOWS,	Text field in window grammar	true	-
+1a07110511	claim	custom_components/heatpump_optimizer/coordinator.py	quiet = quiet_windows.compose_with_silent(	Silent windows cap plan only when configured	true	-
+fd754945ef	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_SILENT_MODE_WINDOWS	Empty default plans without it	true	-
+1e6731b527	no-claim	-	-	-	-	-
+36ff259ac6	claim	custom_components/heatpump_optimizer/config_flow.py	_F("grid_fees", CONF_CONTRACT_FIXED_PRICE,	Page holds fee rules and fixed contract price	true	-
+ced077b497	claim	custom_components/heatpump_optimizer/config_flow.py	cleaned.update(applied)	Selected product overwrites fee and tariff keys	true	-
+99173afd3b	no-claim	-	-	-	-	-
+c2eaf0650b	no-claim	-	-	-	-	-
+1bbb0fd524	no-claim	-	-	-	-	-
+88bb90b82e	claim	custom_components/heatpump_optimizer/config_flow.py	_F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor')),	Optional sensor slot	true	-
+0da6c3e2f5	no-claim	-	-	-	-	-
+d0f70495d7	claim	custom_components/heatpump_optimizer/grid_fee.py	SWEDEN_CATALOG: dict[str, dict[str, Any]] = {	Catalog rows are Swedish and dated	true	-
+b9e96ccc6f	claim	custom_components/heatpump_optimizer/config_flow.py	applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))	Catalog is re-applied on every save while product stays selected	false	Writes and enables as described, but edits are not kept: every later save of this page with the product still selected overwrites the fee rules and tariff fields
+3cad52ccd2	claim	custom_components/heatpump_optimizer/grid_fee.py	row = SWEDEN_CATALOG.get(str(product_id))	No end-date check when applying	true	-
+9347d1c1aa	claim	custom_components/heatpump_optimizer/grid_fee.py	_LOGGER.warning("Unknown DSO catalog product %s; not writing", product_id)	Unknown product returns None	true	-
+3f87754b1a	claim	custom_components/heatpump_optimizer/grid_fee.py	return self.fixed + sum(	Fee is a per-kWh amount	true	-
+99d1398e24	claim	custom_components/heatpump_optimizer/coordinator.py	return schedule.fee_vector(step_starts, entity_value)	Fee is added to price; Tibber content is external	unverifiable	Whether Tibber or a given price sensor includes the grid fee is external; code adds the fee on top
+edb2da81e3	claim	custom_components/heatpump_optimizer/grid_fee.py	if self.mode == MODE_ENTITY:	Rules mode uses rules, entity mode follows entity	true	-
+241a89e9cc	claim	custom_components/heatpump_optimizer/grid_fee.py	return self.fixed + float(value)	Fixed added to entity value and rules	true	-
+c8c2665b4d	claim	custom_components/heatpump_optimizer/grid_fee.py	if mode != MODE_NONE:	Fixed read only when mode is not none	true	-
+6bf1bd3d47	no-claim	-	-	-	-	-
+9efa8e63fc	claim	custom_components/heatpump_optimizer/grid_fee.py	for line in re.split(r"(?<!\d),|,(?!\d)", raw):	Newline or comma separates rules	true	-
+22c82bceb1	claim	custom_components/heatpump_optimizer/grid_fee.py	body, sep, rate_token = line.rpartition("=")	Example parses as month, day, time = rate	true	-
+c9cc5e4e44	claim	custom_components/heatpump_optimizer/grid_fee.py	rule.rate for rule in self.rules if rule.applies(when)	Optional parts; applicable rules summed	true	-
+820ae68fc2	claim	custom_components/heatpump_optimizer/grid_fee.py	rate = float(rate_token.strip().replace(",", "."))	Decimal comma not split	true	-
+eb8bc5457b	claim	custom_components/heatpump_optimizer/grid_fee.py	def current_fee(self, when: datetime, entity_value: float | None = None) -> float:	Sensor value taken as currency per kWh	true	-
+9a74820164	claim	custom_components/heatpump_optimizer/grid_fee.py	return np.full(n, self.current_fee(step_starts[0], entity_value))	Current value held over every step	true	-
+b245e6021e	claim	custom_components/heatpump_optimizer/coordinator.py	fixed_cost = kwh * fixed_price	Price per kWh	true	-
+0b852e468f	claim	custom_components/heatpump_optimizer/coordinator.py	costs["fixed"] = fixed_cost	Month kWh priced at fixed price	true	-
+bc6c42d216	claim	custom_components/heatpump_optimizer/coordinator.py	if kwh > 0 and fixed_price > 0:	Zero omits the column	true	-
+11437f55b8	no-claim	-	-	-	-	-
+cccffbc34e	no-claim	-	-	-	-	-
+567810256c	claim	custom_components/heatpump_optimizer/coordinator.py	relax = self._vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled	Toggle eases floor while window detected	true	-
+26ff6fa72b	claim	custom_components/heatpump_optimizer/coordinator.py	if not getattr(self, "_ctx", self)._config.outage_recovery_enabled:	Toggle for staggered recovery	true	-
+9de2b52525	claim	custom_components/heatpump_optimizer/coordinator.py	if ctx._config.precip_type_enabled and np.any(snow_array > 0.0):	Toggle splits snow from rain	true	-
+efa26c6244	claim	custom_components/heatpump_optimizer/coordinator.py	solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]	Solar damped after heavy snow	true	-
+98beba7698	claim	custom_components/heatpump_optimizer/coordinator.py	vent_changed = span_heat_kw is None and self._vent_cusum.update(now, float(residual), (	Detector runs and freezes regardless of relax toggle	true	-
+ca79e34e00	claim	custom_components/heatpump_optimizer/away.py	config["min_temp"] = max(ECONOMY_ABSOLUTE_FLOOR, config["min_temp"] - by)	1 °C widening, floored at 15 °C	true	-
+1b24e7bb35	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_OPEN_WINDOW_RELAX_ENABLED: Final = False	Default off	true	-
+f265f8c8d3	claim	custom_components/heatpump_optimizer/const.py	OUTAGE_GAP_MINUTES: Final = 90.0	Neighbourhood restart behaviour is external	unverifiable	Real-world grid behaviour after an outage cannot be decided from code
+058e42fc4e	claim	custom_components/heatpump_optimizer/coordinator.py	if self._outage_recovery_active(now) and not np.isfinite(threshold):	Threshold drops to zero only when no peak reference exists	false	Capacity charge is priced from the first kW only when no billed peak exists yet; with recorded peaks the threshold is unchanged
+06025b479d	claim	custom_components/heatpump_optimizer/coordinator.py	precip_array = precip_array * _liquid_fraction(	Envelope heat-loss physics is external	unverifiable	Building physics claim; code only removes snow from precipitation
+b865d3d5f8	claim	custom_components/heatpump_optimizer/coordinator.py	precip_array = precip_array * _liquid_fraction(	Without toggle all precipitation counts as rain	true	-
+eeb9a20eb2	claim	custom_components/heatpump_optimizer/coordinator.py	snow = self._open_meteo.snowfall_for(step_start, step)	Snowfall only from Open-Meteo	true	-
+93730b729b	claim	custom_components/heatpump_optimizer/const.py	SNOW_ROOF_DAMPING: Final = 0.5	Half solar for SNOW_ROOF_DAYS = 2	true	-
+251d4ed7f1	claim	custom_components/heatpump_optimizer/coordinator.py	SNOW_ROOF_DAYS * 86400.0	Fixed factor and hold period	true	-
+bd6ce85c86	no-claim	-	-	-	-	-
+4bb6f13ad1	claim	custom_components/heatpump_optimizer/coordinator.py	if not ctx._config.capacity_curve_enabled:	Toggle caps plan to learned envelope	true	-
+6079eb00aa	claim	custom_components/heatpump_optimizer/coordinator.py	displace_value = displace_value + self._curve_learner.bias	Learned bias corrects curve displace	true	-
+77ceaead46	claim	custom_components/heatpump_optimizer/coordinator.py	joint_enabled=ctx._config.internal_gains_learning_enabled and self._learning_frozen(	Learns hourly internal gains profile	true	-
+16c5a51a74	claim	custom_components/heatpump_optimizer/coordinator.py	if not ctx._config.solar_aperture_learning_enabled:	Learns solar gain scale	true	-
+0a5f277ded	claim	custom_components/heatpump_optimizer/coordinator.py	p_max = float(ctx._thermal_params.max_electrical_power)	Nameplate provenance is external	unverifiable	How a nameplate maximum is measured is a product fact
+5bb84ad92a	claim	custom_components/heatpump_optimizer/coordinator.py	entry = self._capacity_envelope.setdefault(bucket, [thermal_kw, 0])	Delivered heat per outdoor bucket caps the plan	true	-
+d141a46204	claim	custom_components/heatpump_optimizer/const.py	CAPACITY_FLOOR_FRACTION: Final = 0.6	Cap floored at 60 percent	true	-
+c526bcad17	claim	custom_components/heatpump_optimizer/curve_learning.py	BIAS_MAX = 0.0	How installers set curves is external	unverifiable	Claim about installers, not decidable from code
+a3f3233388	claim	custom_components/heatpump_optimizer/curve_learning.py	STEP_K = 0.2	0.2 K per 3 comfortable days, at most 0.6 in 7 days; miss resets	true	-
+00f1def738	claim	custom_components/heatpump_optimizer/curve_learning.py	self.bias = float(np.clip(self.bias - step, BIAS_MIN, BIAS_MAX))	Bias clamped to -4..0	true	-
+b3748f137a	claim	custom_components/heatpump_optimizer/const.py	CONF_INTERNAL_GAINS_LEARNING_ENABLED	Household heat rhythm is physics	unverifiable	Physical statement about people and appliances
+4014a7c590	claim	custom_components/heatpump_optimizer/fabric_learning.py	g = folded[hour] + INTERNAL_GAINS_ALPHA * y	Hourly profile from dark intervals, tethered to configured value	true	-
+12da9d1e22	claim	custom_components/heatpump_optimizer/coordinator.py	x = self._thermal_model.compute_solar_gain(irradiance)	Solar gain comes from configured window values	true	-
+7375b24fe4	claim	custom_components/heatpump_optimizer/const.py	SOLAR_APERTURE_MIN: Final = 0.3	Lower clip is 0.3, not one third	false	Scale is clipped to 0.3 to 2.0 times; lower bound is three tenths, below a third
+82dfe15a04	no-claim	-	-	-	-	-
+595f48b675	claim	custom_components/heatpump_optimizer/coordinator.py	if not getattr(self, "_ctx", self)._config.immersion_feedback_enabled:	Toggle for immersion feedback	true	-
+dc088100de	claim	custom_components/heatpump_optimizer/coordinator.py	return 2.0 if recent >= 3 else 0.0	Repeated events signal late heating	true	-
+84b68f8857	claim	custom_components/heatpump_optimizer/coordinator.py	return 2.0 if recent >= 3 else 0.0	Margin raised after three events; separate ledger line	true	-
+61d8993711	claim	custom_components/heatpump_optimizer/config_flow.py	_F("thermal_model_zones", CONF_SOLAR_ORIENTATION_FACTOR,	Page holds split, transfer and orientation; placeholder filled	true	-
+a73df648c5	no-claim	-	-	-	-	-
+9814e0df71	claim	custom_components/heatpump_optimizer/thermal_model.py	if two_zone_mode == const.TWO_ZONE_MODE_OFF:	Off forces single, on forces two-zone	true	-
+e1b4a16eb7	claim	custom_components/heatpump_optimizer/thermal_model.py	return any(key in config for key in TWO_ZONE_FIELDS)	Auto: any stored zone key turns two-zone on	true	-
+922d593256	no-claim	-	-	-	-	-
+5dc6076648	no-claim	-	-	-	-	-
+78e3db2b8c	claim	custom_components/heatpump_optimizer/modbus_prefill.py	def candidates(prefix: str) -> dict[str, ResolvedRole]:	GCHV prefix or device tables and names	true	-
+c20e170f12	claim	custom_components/heatpump_optimizer/modbus_prefill.py	found = {**_hot_water(snap), **_plant(snap, current)}	Suggests hot water, night windows, power, unit, empty slots	true	-
+64588a97b0	claim	custom_components/heatpump_optimizer/config_flow.py	if value not in (None, "")	Blank fields are not saved	true	-
+1810944354	claim	custom_components/heatpump_optimizer/modbus_prefill.py	for slot in _NAMED:	Only pump registers and sensors are inferred	true	-
+2518cbc5da.1	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"found": str(len(snap)),	Placeholder counts entities read	true	-
+5d5be3d757.1	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"backup_heater_type": "–" if heater is None else str(heater),	Code only displays register; meaning of 7 is external	unverifiable	Register 601 value semantics are a product fact
+ede1fd1c12.1	claim	custom_components/heatpump_optimizer/device_prefill.py	if source.get(role) == name_match.SOURCE	Lists roles matched by name	true	-
+6d347679f3.1	claim	custom_components/heatpump_optimizer/config_flow.py	sourced = device_prefill.disclaimer(	Lists table sources	true	-
+08ccac8162	claim	custom_components/heatpump_optimizer/config_flow.py	def _prefill_device_schema() -> dict[Any, Any]:	Device pick is optional	true	-
+7690e72bf3	no-claim	-	-	-	-	-
+99f700945e	claim	custom_components/heatpump_optimizer/config_flow.py	if _prefill_offer_stored(self.hass) and prefill_offer.offered(	Toggle offers page at setup	true	-
+f8da4bc19c	claim	custom_components/heatpump_optimizer/config_flow.py	resolution = device_prefill.resolve_with_fallback(records)	Device route replaces prefix resolver	true	-
+fd6b2a85d3	claim	custom_components/heatpump_optimizer/config_flow.py	resolved = modbus_prefill.candidates(prefix)	Empty device uses prefix	true	-
+aabdbed0af	claim	custom_components/heatpump_optimizer/config_flow.py	resolved = resolution.roles	Roles from definitions or names	true	-
+f41dd0cb8d	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"	Prefix builds sensor.hp_ ids	true	-
+bfad295716	claim	custom_components/heatpump_optimizer/config_flow.py	self._prefill = (prefix if snap else None, tuple(suggested), notes)	Prefix saved only when entities found	true	-
+465e67646f	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"sensor.{p}_outdoor_air_temperature",	Named package sensor, suggested only if slot empty	true	-
+498e4cf296	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"sensor.{p}_dhw_tank_temperature",	Named package sensor, suggested only if slot empty	true	-
+78147c9192	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"sensor.{p}_leaving_water_temperature_t1",	Named package sensor, suggested only if slot empty	true	-
+4207a898b5	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"sensor.{p}_entering_water_temperature_tw_in",	Named package sensor, suggested only if slot empty	true	-
+eee663aed3	claim	custom_components/heatpump_optimizer/modbus_prefill.py	"binary_sensor.{p}_night_mode_frequency_reduction_active"	Named package sensor, suggested only if slot empty	true	-
+9b80521d3d	claim	custom_components/heatpump_optimizer/config_flow.py	if _prefill_offer_stored(self.hass) and prefill_offer.offered(	Offered only when a device qualifies	true	-
+93e81f5fea	claim	custom_components/heatpump_optimizer/const.py	DEFAULT_PREFILL_OFFER: Final = False	Default off; stored option	true	-
+e992175d4d	claim	custom_components/heatpump_optimizer/coordinator.py	async def async_factory_reset(coord: Any, scope: str) -> bool:	Resets settings and/or learners	true	-
+368fa4cbd9	claim	custom_components/heatpump_optimizer/entry_config.py	return placed({**data_side, **options_side})	Non-kept keys dropped so defaults apply	true	-
+1abdb1f059	claim	custom_components/heatpump_optimizer/entry_config.py	if name.startswith("CONF_") and isinstance(key, str) and key.endswith("_entity")	Keeps *_entity keys; heat_pump_fault_text_entities is not listed	false	Not all assigned entities are kept: the Fault text entities (heat_pump_fault_text_entities) are dropped by a settings reset
+c9623f593f	claim	custom_components/heatpump_optimizer/coordinator.py	coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),	Snapshot taken before changes	true	-
+f862c15d74	claim	custom_components/heatpump_optimizer/snapshots.py	if self.snapshots and "before_reset" in self.snapshots[-1]:	Undo point used while newest; next snapshot after 7 days	true	-
+aaa39c44d2	claim	custom_components/heatpump_optimizer/coordinator.py	await hass.config_entries.async_setup(entry.entry_id)	Entry set up again after writing	true	-

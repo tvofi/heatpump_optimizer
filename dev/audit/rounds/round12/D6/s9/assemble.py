@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fold the per-chunk verdict rows into LEDGER.tsv (header unit line kind command result verdict truth)
 and re-execute every claim's anchor: the literal must sit on one line of the named baseline file.
-Command (export root): python3 dev/audit/rounds/round12/D6/s9/assemble.py ROWDIR DUPJSON OVERRIDES"""
+Command (export root): python3 dev/audit/rounds/round12/D6/s9/assemble.py dev/audit/rounds/round12/D6/s9/rows dev/audit/rounds/round12/D6/s9/rows/dup.json dev/audit/rounds/round12/D6/s9/rulings.tsv"""
 import csv, json, sys, glob
 from pathlib import Path
 sys.path.insert(0, "tools/audit"); sys.path.insert(0, str(Path(__file__).parent))

@@ -1,0 +1,301 @@
+b8c33aa66e	claim	custom_components/heatpump_optimizer/legionella.py	self.raise_unreachable_issue(float(peak), target)	Raised when the commanded cycle peaks more than 1 K below target.	true	-
+60c45404f6	claim	custom_components/heatpump_optimizer/legionella.py	placeholders={"reached": f"{peak:.1f}", "target": f"{target:.0f}"},	reached is the boost peak, target the disinfection temperature.	true	-
+c5b1c8fcd3	claim	custom_components/heatpump_optimizer/legionella.py	self.raise_unreachable_issue(float(peak), target)	Heat pump capability and immersion-heater advice.	unverifiable	Physical hardware capability; no code decides it.
+932ff948a8	claim	custom_components/heatpump_optimizer/legionella.py	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h	Retry is 24 h after an attempt when a probe exists.	true	-
+cf77e9c4fe	claim	custom_components/heatpump_optimizer/legionella.py	self.clear_unreachable_issue()	A credited cycle clears the notice.	true	-
+1166a14298	claim	custom_components/heatpump_optimizer/legionella.py	if write is not None and write.written_c < target - margin and write.written_c < write.above_c <= (	Raised when the stepped write falls short of the credit threshold.	true	-
+d31e7ebbb2	claim	custom_components/heatpump_optimizer/thermal_model.py	return cast(float, grid.bounded(float(value), hi=limit))	Write is put on the entity step and never above the cycle temperature.	true	-
+400028fbc0	claim	custom_components/heatpump_optimizer/legionella.py	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h	Retry is 24 h only with a tank probe; else the whole interval.	false	Notice is raised regardless of probe; without a tank sensor the retry waits the full disinfection interval, not about a day.
+49584bae60	claim	custom_components/heatpump_optimizer/legionella.py	replace(params, dhw_legionella_temp=write.above_c).dhw_hard_max_temp	Raised only when the next step up is writable, so no hardware limit.	true	-
+7dd30466ff	claim	custom_components/heatpump_optimizer/legionella.py	"above": f"{above:g}",	above/below are the target rounded up and down on the step.	true	-
+1a10f259de	claim	custom_components/heatpump_optimizer/legionella.py	clear_issue(self.hass, "dhw_legionella_off_step")	Cleared once the stepped write reaches the credit threshold.	true	-
+56b72bd674	claim	custom_components/heatpump_optimizer/legionella.py	self.raise_unverified_issue(target)	Raised when a commanded cycle ends with no probe configured.	true	-
+3f84f2768c	claim	custom_components/heatpump_optimizer/legionella.py	if not self._has_probe():	No configured tank sensor leads to the unverified notice.	true	-
+0fcaf73ece	claim	custom_components/heatpump_optimizer/legionella.py	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h	With no probe the attempt spaces the next by the whole interval.	true	-
+49c22fbcb9	claim	custom_components/heatpump_optimizer/legionella.py	self.clear_unverified_issue()	Observer credit clears it; quoted entity label matches da.json.	true	-
+70f23abf4d	claim	custom_components/heatpump_optimizer/legionella.py	and legionella > setpoint	Raised when disinfection temperature exceeds the everyday set-point.	true	-
+f3565c2289	claim	custom_components/heatpump_optimizer/legionella.py	"legionella_temp": f"{legionella:.0f}",	Placeholders are disinfection temperature and charge set-point.	true	-
+9488eea621	claim	custom_components/heatpump_optimizer/thermal_model.py	return min(70.0, self.dhw_setpoint)	Everyday plan ceiling is the set-point; only cycle steps go above.	true	-
+c198dd3423	claim	custom_components/heatpump_optimizer/legionella.py	"dhw_legionella_above_setpoint",	Informational notice about the cycle day.	true	-
+128b5638e6	no-claim	-	-	-	-	-
+bd7d0d9edb	claim	custom_components/heatpump_optimizer/coordinator.py	if declared is None or declared == resolve_currency(hass):	Raised when feed currency differs from HA currency.	true	-
+59873bb499	claim	custom_components/heatpump_optimizer/coordinator.py	"entity": str(price_feed(config)),	Placeholders are feed entity, feed currency and HA currency.	true	-
+b4f9fbd2e2	claim	custom_components/heatpump_optimizer/currency.py	return feed_currency(hass, feed) or adopted or resolve_currency(hass)	Figures use the feed currency first.	true	-
+e952449569	claim	custom_components/heatpump_optimizer/config_flow.py	currency = figure_currency(hass, price_feed(current))	Money fields are labelled with figure_currency, the feed currency first.	false	Options-dialog money fields are labelled in the feed currency ({feed}), not Home Assistant's {configured}. English wrong too.
+90a45c7558	claim	custom_components/heatpump_optimizer/coordinator.py	ir.async_delete_issue(hass, DOMAIN, "price_currency")	Price audit runs each fetch and deletes on agreement.	true	-
+8a15a20589	claim	custom_components/heatpump_optimizer/coordinator.py	self.currency = figure_currency(hass, price_feed(config))	Currency is adopted at setup; a reload re-reads it.	true	-
+234b8438fe	claim	custom_components/heatpump_optimizer/coordinator.py	translation_key="price_unit_unrecognised",	Raised when a price entity unit cannot be parsed.	true	-
+28026551f2	claim	custom_components/heatpump_optimizer/coordinator.py	translation_placeholders={"entity": str(entity_id), "unit": str(unit)},	Placeholders are entity and its unit.	true	-
+a6e2114987	claim	custom_components/heatpump_optimizer/inputs.py	if money.lower() in PRICE_MINOR_UNITS:	Major or hundredth per kWh/MWh/Wh; otherwise raw value kept.	true	-
+036446d22b	claim	custom_components/heatpump_optimizer/inputs.py	return value * per_kwh if major else None	Unparsed unit keeps raw number, read as major per kWh.	true	-
+6f9b22fbce	claim	custom_components/heatpump_optimizer/coordinator.py	if state is None or normalize_price_per_kwh(1.0, unit) is not None:	Audit each fetch deletes the issue once the unit parses.	true	-
+c6cba91ae6	claim	custom_components/heatpump_optimizer/grid_fee.py	return IMPLAUSIBLE_FEE_SEK_PER_KWH * money_scale(currency)	Raised when a fee exceeds 10 (scaled by currency).	true	-
+9f6ee1b41b	claim	custom_components/heatpump_optimizer/coordinator.py	"rate": f"{worst:.2f}", "source": source, "currency": currency})	Placeholders are rate, currency and source.	true	-
+cfc6bb5fbc	claim	custom_components/heatpump_optimizer/currency.py	"IDR": 2000, "INR": 10, "ISK": 20, "JPY": 20, "KRW": 200,	Bound scales by currency (HUF 50, JPY 20), but the text does not.	false	For HUF, JPY, KRW etc. fees are many whole units per kWh, not a few tenths; the code itself scales the bound. English too.
+8ed0dd379b	claim	custom_components/heatpump_optimizer/coordinator.py	notices.report(self.hass, "grid_fee_magnitude", worst if worst > fee_bound(currency) else None, {	Warn-only; the fee vector is not altered.	true	-
+13b0016ebf	claim	custom_components/heatpump_optimizer/coordinator.py	worst, source = grid_fee_max_abs_component(schedule, entity_value)	Re-judged each cycle; page name matches da.json.	true	-
+6cd6e8980d	claim	custom_components/heatpump_optimizer/coordinator.py	notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {	Raised when the lowest fee component is below zero.	true	-
+9f6ee1b41b.1	claim	custom_components/heatpump_optimizer/coordinator.py	"rate": f"{lowest:.2f}", "source": sign_source, "currency": currency})	Placeholders are rate, currency and source.	true	-
+b91e264cfe	claim	custom_components/heatpump_optimizer/coordinator.py	lowest, sign_source = grid_fee_min_component(schedule, entity_value)	Negative component is kept in pricing, so those hours are credited.	true	-
+8ed0dd379b.1	claim	custom_components/heatpump_optimizer/coordinator.py	notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {	Warn-only; value unchanged.	true	-
+13b0016ebf.1	claim	custom_components/heatpump_optimizer/coordinator.py	lowest, sign_source = grid_fee_min_component(schedule, entity_value)	Re-judged each cycle; page name matches da.json.	true	-
+11132c771e	claim	custom_components/heatpump_optimizer/slab_seed.py	return return_c - room_c > SLAB_SEED_MAX_ABOVE_ROOM_K	Raised when return is over 12 K above room.	true	-
+9dbb722a39	claim	custom_components/heatpump_optimizer/slab_seed.py	"bound": f"{SLAB_SEED_MAX_ABOVE_ROOM_K:g}",	Placeholders are entity, reading, room and bound.	true	-
+7c07bd4ba6	claim	custom_components/heatpump_optimizer/slab_seed.py	SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0	Refusal threshold reflects loop water a few K above room.	true	-
+b9113eeed7	claim	custom_components/heatpump_optimizer/slab_seed.py	model.update_slab_from_return_temp(state, return_c)	The field seeds the slab estimate.	true	-
+089f8cdfb0	claim	custom_components/heatpump_optimizer/slab_seed.py	return value is not None and refusal(value, room_c, signals, stopped) is None	Refused reading does not seed; model estimate is kept.	true	-
+5cb45b6e76	claim	custom_components/heatpump_optimizer/slab_seed.py	high = value is not None and above_room(value, room_c)	Notice clears when level is plausible or reading absent.	true	-
+57344e57c9	claim	custom_components/heatpump_optimizer/coordinator.py	and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:	Raised for two zones with no lower-floor sensor.	true	-
+15120d8634	claim	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	"series.lower_floor_modelled": "Underetage (modelleret)",	Danish chart trace is named differently.	false	The Danish card calls the trace "Underetage (modelleret)", not "Nederste etage (modelleret)".
+181c044912	claim	custom_components/heatpump_optimizer/slab_seed.py	model.update_slab_from_return_temp(state, return_c)	Floor-return drives only the slab estimate, not lower-zone temperature.	true	-
+7b4f03d6dd	claim	custom_components/heatpump_optimizer/coordinator.py	state.lower_floor_temperature = state.room_temperature	Unmeasured zone takes the room sensor, never a downstairs reading.	true	-
+f2406f9666	claim	custom_components/heatpump_optimizer/config_flow.py	_F("entities", CONF_LOWER_FLOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_LOWER_FLOOR_TEMP_	The sensor field is on the Sensors and entities page, not zone options.	false	It is assigned under "Sensorer og entiteter"; the two-zone model page (Model med to zoner) has no such field. English too.
+575e53b0a5	claim	custom_components/heatpump_optimizer/mixing_valve.py	return target > comfort_ceiling	Raised when valve target exceeds comfort ceiling.	true	-
+1d94785d41	claim	custom_components/heatpump_optimizer/mixing_valve.py	{"target": f"{target:g}", "ceiling": f"{ceiling:g}"} if high else None)	Placeholders are target and ceiling.	true	-
+47b0410d21	claim	custom_components/heatpump_optimizer/optimizer.py	default_target = params.mixing_valve_target or params.comfort_ceiling	Target is used as a room temperature.	true	-
+2f2184a672	claim	custom_components/heatpump_optimizer/mixing_valve.py	notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,	Notice only; target unchanged.	true	-
+5308ab823d	claim	custom_components/heatpump_optimizer/optimizer.py	default_target = params.mixing_valve_target or params.comfort_ceiling	Zero means the comfort ceiling; cleared next cycle.	true	-
+ce6c2e8ca8	claim	custom_components/heatpump_optimizer/comfort_band.py	if minimum > target:	Raised on stored comfort contradictions.	true	-
+7a03d9c9c8	claim	custom_components/heatpump_optimizer/coordinator.py	comfort_band.variant_key(found, "comfort_band_contradiction"))	Base key is superseded by a variant; contradiction is what triggers.	true	-
+a193a2834f	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Stored values are only reported; the solve keeps running with priced bounds.	true	-
+6a06fefbfc	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+08985c7d67.1	claim	custom_components/heatpump_optimizer/comfort_band.py	"min_above_target",	Variant for minimum above target.	true	-
+56f1046c72.6	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.1	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.1	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Stored values are only reported; the solve keeps running with priced bounds.	true	-
+6a06fefbfc.1	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.1	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+29410a720c.1	claim	custom_components/heatpump_optimizer/comfort_band.py	"max_below_target",	Variant for maximum below target.	true	-
+56f1046c72.7	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.2	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.2	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Stored values are only reported; the solve keeps running with priced bounds.	true	-
+6a06fefbfc.2	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.2	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+dca34ca518.1	claim	custom_components/heatpump_optimizer/comfort_band.py	"night_above_day",	Variant for night above day.	true	-
+56f1046c72.8	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.3	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.3	claim	custom_components/heatpump_optimizer/comfort_band.py	if night > day:	Night above day need not breach the min-max band.	false	Night above day is only an ordering contradiction; both may lie inside the band, so there is no permanent band violation. English too.
+6a06fefbfc.3	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.3	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+d2b797cc1b.1	claim	custom_components/heatpump_optimizer/comfort_band.py	if start >= end:	Variant for empty day window.	true	-
+56f1046c72.9	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.4	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.4	claim	custom_components/heatpump_optimizer/comfort_band.py	if start >= end:	Empty day window breaches no band.	false	Empty day window leaves the house on night temperature all day; it is not a violation of any band. English too.
+6a06fefbfc.4	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.4	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+b15f70925d.1	claim	custom_components/heatpump_optimizer/comfort_band.py	if day < minimum or day > maximum:	Day value outside band.	true	-
+56f1046c72.10	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.5	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.5	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Stored values are only reported; the solve keeps running with priced bounds.	true	-
+6a06fefbfc.5	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.5	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+9bb11cbc81.1	claim	custom_components/heatpump_optimizer/comfort_band.py	if night_below_band or night > maximum:	Night value outside band.	true	-
+56f1046c72.11	claim	custom_components/heatpump_optimizer/comfort_band.py	return {**found[0].numbers, "count": str(len(found))} if found else None	count is the number of findings.	true	-
+a193a2834f.6	claim	custom_components/heatpump_optimizer/climate.py	self._attr_max_temp = config.max_temperature	Current slider stops at max; earlier releases are not in code.	unverifiable	Historical behaviour of releases before 5.1.7; current code cannot decide it.
+f18c8fc686.6	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Stored values are only reported; the solve keeps running with priced bounds.	true	-
+6a06fefbfc.6	claim	custom_components/heatpump_optimizer/coordinator.py	found = comfort_band.violations({}, ctx._config)	Report only; no value is rewritten.	true	-
+ccde32ccb8.6	claim	custom_components/heatpump_optimizer/config_flow.py	_F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedul	All these settings are on the comfort page; clears once consistent.	true	-
+e90483d8ec	claim	custom_components/heatpump_optimizer/setpoint_check.py	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	Raised when pump set-point is below the configured floor.	true	-
+1782e2577e	no-claim	-	-	-	-	-
+fe83d53aa4	claim	custom_components/heatpump_optimizer/setpoint_check.py	data = {"entity_id": entity_id, "target": floor, "value": value}	Title shows the floor the fix writes.	true	-
+47f32db9d5	claim	custom_components/heatpump_optimizer/setpoint_check.py	"target": f"{floor:.0f}",	Entity set-point is below the floor shown.	true	-
+007f26ad06	claim	custom_components/heatpump_optimizer/setpoint_check.py	return floor if disinfection is None else max(floor, float(disinfection))	Writes the higher of minimum and disinfection temperature, rounded up.	true	-
+ea6e9b1164	claim	custom_components/heatpump_optimizer/setpoint_check.py	readable = read_setpoint(hass, entity_id) is not None	Raised when the space set-point entity is unreadable.	true	-
+68f2f54767	claim	custom_components/heatpump_optimizer/setpoint_check.py	not readable,	Raised only when unreadable.	true	-
+1ca8ad7515	claim	custom_components/heatpump_optimizer/setpoint_check.py	placeholders={"entity": entity_id},	Only readability is reported; no value is compared.	true	-
+288b20eae8	no-claim	-	-	-	-	-
+cd2e68070e	claim	custom_components/heatpump_optimizer/setpoint_check.py	readable = read_setpoint(hass, entity_id) is not None	Re-evaluated each cycle and cleared when readable.	true	-
+b990ed0125	claim	custom_components/heatpump_optimizer/fault_hold.py	if value is not False or not consult(entry, inp):	Only actuation is held; planning continues.	false	Planning is not paused: the solver keeps planning, only writes to the pump stop. English title too.
+dee2dfe08e	claim	custom_components/heatpump_optimizer/fault_hold.py	issues.set_issue(hass, ISSUE, True, placeholders={"entity": str(latch.entity), "since": since})	Placeholders are the fault entity and since-time.	true	-
+3285fbbaf9	claim	custom_components/heatpump_optimizer/fault_hold.py	if value is not False or not consult(entry, inp):	OFF is suppressed and writers stop until the alarm reads off.	true	-
+44bd7b5e4e	no-claim	-	-	-	-	-
+d9c14c0838	claim	custom_components/heatpump_optimizer/supply_hold.py	wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN	A hand-switched-off pump is not turned on again before a 10-minute pause.	false	Turning it on again waits at least MIN_PAUSE (10 min) and otherwise the next step or cycle (default 30 min), not within a minute. English too.
+5140bf320d	claim	custom_components/heatpump_optimizer/supply_hold.py	elif mode is not None and asks_heat and not held.cooling_asked:	Raised when mode is cooling while heat is asked.	true	-
+23658caecc	claim	custom_components/heatpump_optimizer/pump_mode.py	cooling=True,	Cooling modes raise it when plan or boost asks heat.	true	-
+e210083c19	claim	custom_components/heatpump_optimizer/supply_hold.py	if note_cooling(held, inp, signals, on) is None and (on or not (signals.space_blocked and signals.dhw_blocked)):	Cooling returns None: no switch, mode or set-point writes.	true	-
+db7aa2e14b	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")	Advice plus claim about how pumps end up in cooling.	unverifiable	Effect of power cuts, reconnects and fault resets is pump hardware behaviour.
+e335e12ae2	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.clear_issue(inp.hass, ISSUE_COOLING)	Cleared when the mode stops reading cooling.	true	-
+821005a49e	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")	Variant keyed by the cooling-and-hot-water mode.	true	-
+e210083c19.1	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if cooling_mode(inp):  # hands off, the silent switch included	No mode or set-point is written in cooling.	true	-
+db7aa2e14b.1	claim	custom_components/heatpump_optimizer/supply_hold.py	if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:	Advice plus claim about how pumps end up in cooling.	unverifiable	Effect of power cuts, reconnects and fault resets is pump hardware behaviour.
+e335e12ae2.1	claim	custom_components/heatpump_optimizer/supply_hold.py	if mode is None and held.cooling_asked:	Cleared when the mode stops reading cooling.	true	-
+1212299613	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")	Raised when still cooling after the return write.	true	-
+0277a25806	claim	custom_components/heatpump_optimizer/supply_hold.py	if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:	Writes heating only with no-cooling-circuit set.	true	-
+524a1344d7	claim	custom_components/heatpump_optimizer/supply_hold.py	or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):	5 minutes is only a minimum spacing; writes happen at cycle or retry tick.	false	Rewrite every 5 min needs a power switch and a pending heat request; otherwise only once per optimization interval (default 30 min). English too.
+cd57d11c5d	no-claim	-	-	-	-	-
+e335e12ae2.2	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.clear_issue(inp.hass, ISSUE_RETURN)	Cleared when the cooling episode ends.	true	-
+6ed023ea0d	claim	custom_components/heatpump_optimizer/supply_hold.py	issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")	Variant keyed by the cooling-and-hot-water mode.	true	-
+524a1344d7.1	claim	custom_components/heatpump_optimizer/supply_hold.py	or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):	5 minutes is only a minimum spacing; writes happen at cycle or retry tick.	false	Rewrite every 5 min needs a power switch and a pending heat request; otherwise only once per optimization interval (default 30 min). English too.
+cd57d11c5d.1	no-claim	-	-	-	-	-
+e335e12ae2.3	claim	custom_components/heatpump_optimizer/supply_hold.py	held.cooling_returned, held.return_unheld = None, False	Cleared when the cooling episode ends.	true	-
+61bec0d5f8	claim	custom_components/heatpump_optimizer/pump_arbiter.py	if held.misses[slot] > 1:	Raised when a rewrite also fails to hold.	true	-
+65df7bdec4	claim	custom_components/heatpump_optimizer/pump_arbiter.py	_not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)	Written, rewritten, still different; placeholders match.	true	-
+e16f2cdfc9	claim	custom_components/heatpump_optimizer/pump_arbiter.py	RETRY_MINUTES = 5.0	Retried every 5 minutes; cleared when the reading matches.	true	-
+65bea6a1f6	claim	custom_components/heatpump_optimizer/pump_arbiter.py	return inp.mode != MODE_OFF and duty_mode(inp.config) == DUTY_CONTROL	Optimizer off stops the arbiter writing.	true	-
+e98e585af0	no-claim	-	-	-	-	-
+d2ed7a7265	claim	custom_components/heatpump_optimizer/store.py	translation_key=key,	Raised when stored data version cannot be read.	true	-
+796dcad385	claim	custom_components/heatpump_optimizer/store.py	f"{self._major}", stored=str(old_major_version), reads=str(self._major))	Placeholders are store, stored version and read version.	true	-
+ef0973a890	claim	custom_components/heatpump_optimizer/store.py	raise NotImplementedError	No migration; the loader starts afresh.	true	-
+1d9c9ab32e	claim	custom_components/heatpump_optimizer/store.py	if old_major_version != self._major:	Any major mismatch raises it.	true	-
+f7960033e7	claim	custom_components/heatpump_optimizer/store.py	raise NotImplementedError	Load failure is handled; the integration continues with defaults.	true	-
+b3d324753e	claim	custom_components/heatpump_optimizer/store.py	if self._store_key in _NEWER_ON_DISK:  # kept for the release that wrote it	Newer documents are not saved over.	true	-
+07fbf9f9cc	claim	custom_components/heatpump_optimizer/store.py	"store_version_newer", "it was saved by a newer release than this one"	Raised on a newer release document.	true	-
+ef0973a890.1	claim	custom_components/heatpump_optimizer/store.py	except _DOWNGRADE:	No migration; loader starts afresh.	true	-
+1d9c9ab32e.1	claim	custom_components/heatpump_optimizer/store.py	_NEWER_ON_DISK.add(self._store_key)	Downgrade is one cause.	true	-
+f7960033e7.1	claim	custom_components/heatpump_optimizer/store.py	_NEWER_ON_DISK.discard(self._store_key)	The integration keeps running with defaults.	true	-
+b3d324753e.1	claim	custom_components/heatpump_optimizer/store.py	_LOGGER.debug("%s: a newer release's document is kept; not saved", self._store_key)	Newer document is kept; save skipped.	true	-
+493b7e8c66	claim	custom_components/heatpump_optimizer/setpoint_check.py	silent_unenforceable(config, hass.states.get),	Raised when silent rows cannot be held.	true	-
+5082b1b64a	claim	custom_components/heatpump_optimizer/quiet_windows.py	return not (gchv_schedule_ready(config, get_state) and gchv_fits_pump(spec))	No usable switch and schedule cannot take the rows.	true	-
+53bf993f2c	claim	custom_components/heatpump_optimizer/quiet_windows.py	config, get_state, start_time, silent_spec	Unholdable silent rows are dropped from the plan.	true	-
+ed575d43a7	claim	custom_components/heatpump_optimizer/quiet_windows.py	if silent_control_usable(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)):	A switch in that slot resolves it.	true	-
+bd51360303	claim	custom_components/heatpump_optimizer/setpoint_check.py	bool(params.dhw_enabled) and start is not None and floor > start,	Raised when minimum exceeds the start temperature.	true	-
+5c94476b8d	claim	custom_components/heatpump_optimizer/thermal_model.py	return target - hysteresis	start is target minus hysteresis.	true	-
+1d255e6b0c	claim	custom_components/heatpump_optimizer/setpoint_check.py	start = dhw_start_below_c(target, hysteresis)	Plan places no charge the pump would not start.	true	-
+fb2016143e	claim	custom_components/heatpump_optimizer/setpoint_check.py	bool(params.dhw_enabled) and start is not None and floor > start,	Each remedy removes floor > start.	true	-
+8003cbd1c9	claim	custom_components/heatpump_optimizer/scenario_offer.py	if not await _external_installed(hass):	Offered when the external integration is installed.	true	-
+5b6f32a50f	no-claim	-	-	-	-	-
+ab95596fdc	no-claim	-	-	-	-	-
+5dd64cece4	claim	custom_components/heatpump_optimizer/scenario_offer.py	translation_key=ISSUE_EXTERNAL_OFFER,	Issue raised after detection.	true	-
+cd361e8cf6	claim	custom_components/heatpump_optimizer/repairs.py	description_placeholders={"currency": feed_cur},	Currency is the feed currency; connect or decline offered.	true	-
+6c94476426	no-claim	-	-	-	-	-
+3729979651	claim	custom_components/heatpump_optimizer/repairs.py	await scenario_offer.async_mark_declined(self.hass, connect=True)	Connect enables savings; decline is persisted.	true	-
+9ffd13d769	claim	custom_components/heatpump_optimizer/scenario_offer.py	return {c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}	Entity must be a price sensor of that platform.	true	-
+c0d50d2ac5	claim	custom_components/heatpump_optimizer/scenario_savings.py	p_h = raw_p * float(cfg.scenario_currency_factor) * float(ctx.vat) + float(ctx.surcharge)	Scenario price is multiplied into feed currency.	true	-
+793b38c6f4	claim	custom_components/heatpump_optimizer/scenario_savings.py	scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]	Example conversion, localized from SEK to DKK.	true	-
+46ee2e2862	no-claim	-	-	-	-	-
+58cc4b25d3	claim	custom_components/heatpump_optimizer/scenario_offer.py	if ent_cur is not None and ent_cur != feed_currency and abs(currency_factor - 1.0) < 1e-12:	Error only when currencies differ and factor is 1.	true	-
+0d2f937091	claim	custom_components/heatpump_optimizer/repairs.py	if factor is None or not (0.001 <= factor <= 1000.0):	Range matches.	true	-
+f46e7640bf	claim	custom_components/heatpump_optimizer/climate.py	_attr_translation_key = "heat_pump_optimizer"	Climate entity name.	true	-
+c614ba7c45	claim	custom_components/heatpump_optimizer/climate.py	PRESET_AUTO = "auto"	Preset state.	true	-
+ba9491bd03	claim	custom_components/heatpump_optimizer/climate.py	PRESET_ECONOMY = "economy"	Preset state.	true	-
+373c2381c8	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "buffer_tank_temp", "buffer_tank_temperature_model"	Entity translation key; unit and meaning match the name.	true	-
+9e590dac51	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "frequency_advisor", "compressor_frequency_advisor"	Entity translation key; unit and meaning match the name.	true	-
+1daf0e6385	claim	custom_components/heatpump_optimizer/sensor.py	_payload_path = ("insight", "compressor_starts", "lifetime")	Entity translation key; unit and meaning match the name.	true	-
+557f1d2817	claim	custom_components/heatpump_optimizer/sensor.py	super().__init__(coordinator, entry, "baseline_cost", "cost_baseline")	Entity translation key; unit and meaning match the name.	true	-
+c8fefc3ca0	claim	custom_components/heatpump_optimizer/sensor.py	coordinator, entry, "contract_comparison", "cost_contract_comparison"	Entity translation key; unit and meaning match the name.	true	-
+dcf39209f0	claim	custom_components/heatpump_optimizer/sensor.py	super().__init__(coordinator, entry, "current_price", "cost_current_electricity_price")	Entity translation key; unit and meaning match the name.	true	-
+b5d354efd8	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "monthly_peak", "cost_monthly_peak_power"	Entity translation key; unit and meaning match the name.	true	-
+7741d90613	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "power_headroom", "cost_power_headroom"	Entity translation key; unit and meaning match the name.	true	-
+02f1a31c00	claim	custom_components/heatpump_optimizer/sensor.py	super().__init__(coordinator, entry, "predicted_cost", "cost_predicted")	Entity translation key; unit and meaning match the name.	true	-
+eac6a3f261	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "total_cost", "cost_total_heating"	Entity translation key; unit and meaning match the name.	true	-
+2491ab7fa3	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_cost_total", "dhw_cost"	Accumulating DHW cost sensor.	true	-
+8b9bd0d93d	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_energy", "dhw_energy"	Entity translation key; unit and meaning match the name.	true	-
+7c12dda56d	claim	custom_components/heatpump_optimizer/optimizer.py	horizon_hours: float = 24.0	DHW cost summed over the 24 h plan horizon.	true	-
+dba667b23d	claim	custom_components/heatpump_optimizer/optimizer.py	horizon_hours: float = 24.0	Plan sensor covers the 24 h horizon.	true	-
+a5941e7041	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"	Entity translation key; unit and meaning match the name.	true	-
+af06127c5a	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_heavy_day", "dhw_heavy_day_demand"	Entity translation key; unit and meaning match the name.	true	-
+0d5305c86b	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_mixed_water", "dhw_mixed_water"	Entity translation key; unit and meaning match the name.	true	-
+6283a197e9	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "dhw_setpoint_advisor", "dhw_setpoint_advisor"	Entity translation key; unit and meaning match the name.	true	-
+007634572e	claim	custom_components/heatpump_optimizer/sensor.py	_reading_key = "dhw_temperature"	Entity translation key; unit and meaning match the name.	true	-
+942cb8aca9	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "duty_step", "duty_step"	Entity translation key; unit and meaning match the name.	true	-
+b194891120	claim	custom_components/heatpump_optimizer/duty_ledger.py	return "delivered"	Verdict state.	true	-
+d4cbb176f4	claim	custom_components/heatpump_optimizer/duty_ledger.py	return "no-rise"	Hot-water step without tank rise.	true	-
+3fad8bf8d8	claim	custom_components/heatpump_optimizer/duty_ledger.py	return f"{actual}-instead"	space-instead verdict.	true	-
+bb6acb1683	claim	custom_components/heatpump_optimizer/duty_ledger.py	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	dhw-instead verdict.	true	-
+b636ee4d81	claim	custom_components/heatpump_optimizer/duty_ledger.py	VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",	idle-instead verdict.	true	-
+5d26cff423	claim	custom_components/heatpump_optimizer/duty_ledger.py	if planned == "dhw" and actual == "idle" and _not_startable(row):	Tank at or above pump start temperature.	true	-
+3663578c41	claim	custom_components/heatpump_optimizer/duty_ledger.py	"device-fault", "frost-hold", "incomplete", "unknown", "baseline")	Verdict in the enum.	true	-
+cd1bec1cb4	claim	custom_components/heatpump_optimizer/duty_ledger.py	"device-fault", "frost-hold", "incomplete", "unknown", "baseline")	Verdict in the enum.	true	-
+a4b2605c33	claim	custom_components/heatpump_optimizer/duty_ledger.py	"device-fault", "frost-hold", "incomplete", "unknown", "baseline")	Verdict in the enum.	true	-
+6aa3703a0d	claim	custom_components/heatpump_optimizer/duty_ledger.py	"device-fault", "frost-hold", "incomplete", "unknown", "baseline")	Verdict in the enum.	true	-
+db1c784524	claim	custom_components/heatpump_optimizer/duty_ledger.py	"device-fault", "frost-hold", "incomplete", "unknown", "baseline")	Verdict in the enum.	true	-
+ca3dc046a1	claim	custom_components/heatpump_optimizer/sensor.py	"ecl110_displace": action.get("displace_value"),	Entity translation key; unit and meaning match the name.	true	-
+5c258e6a81	claim	custom_components/heatpump_optimizer/sensor.py	_payload_path = ("ecl110_effective_displace",)	Entity translation key; unit and meaning match the name.	true	-
+7e9e54ad11	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "floor_return_temp", "floor_heating_return_temperature"	Entity translation key; unit and meaning match the name.	true	-
+5272420caa	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "heat_pump_action", "heat_pump_action"	Entity translation key; unit and meaning match the name.	true	-
+f5a4b02f0c	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+8e498d6435	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+6e7c568d10	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+5b05a0abce	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+73a30ff2a1	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+56c03672c6	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+e988cdb92c	claim	custom_components/heatpump_optimizer/const.py	"boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",	Action state in the enum; label matches.	true	-
+9c84dd2dde	claim	custom_components/heatpump_optimizer/const.py	"system_identification", "unknown",	Action state in the enum; label matches.	true	-
+98d559d182	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "room_average_temp", "room_average_temperature"	Entity translation key; unit and meaning match the name.	true	-
+85dabb6ed4	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "room_separability", "room_separability"	Entity translation key; unit and meaning match the name.	true	-
+309e52a109	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "room_spread", "room_temperature_spread"	Entity translation key; unit and meaning match the name.	true	-
+b322653130	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "indoor_temp", "indoor_temperature_optimizer"	Entity translation key; unit and meaning match the name.	true	-
+a11fc12b9a	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "last_optimization", "last_optimization"	Entity translation key; unit and meaning match the name.	true	-
+2e53e3c3a9	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "comfort_weight", "learning_comfort_weight"	Entity translation key; unit and meaning match the name.	true	-
+c2e1fba95b	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "current_cop", "learning_estimated_cop"	Entity translation key; unit and meaning match the name.	true	-
+0a3a7e744f	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "observed_cop", "learning_observed_cop"	Entity translation key; unit and meaning match the name.	true	-
+5d358a84cf	claim	custom_components/heatpump_optimizer/sensor.py	_reading_key = "lower_floor_temperature"	Entity translation key; unit and meaning match the name.	true	-
+33d2fbe069	claim	custom_components/heatpump_optimizer/sensor.py	_payload_path = ("measured_power",)	Entity translation key; unit and meaning match the name.	true	-
+6e86a74a8b	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "next_optimization", "next_optimization"	Entity translation key; unit and meaning match the name.	true	-
+584533204d	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "current_setpoint", "optimal_setpoint"	Entity translation key; unit and meaning match the name.	true	-
+c71e852bc8	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "mode", "optimization_mode"	Entity translation key; unit and meaning match the name.	true	-
+a1575870bc	claim	custom_components/heatpump_optimizer/const.py	OPTIMIZATION_MODE_STATES: Final = (*OPERATION_MODES, "unknown")	Mode state.	true	-
+a736d4f12f	claim	custom_components/heatpump_optimizer/const.py	OPTIMIZATION_MODE_STATES: Final = (*OPERATION_MODES, "unknown")	Boost mode state.	true	-
+52285dbf1f	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "schedule", "optimization_schedule"	Entity translation key; unit and meaning match the name.	true	-
+2d78e84f04	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "schedule_steps", "optimization_schedule_steps"	Entity translation key; unit and meaning match the name.	true	-
+db08b784ff	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "optimization_status", "optimization_status"	Entity translation key; unit and meaning match the name.	true	-
+6e2ca88f82	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "outdoor_temp", "outdoor_temperature_optimizer"	Entity translation key; unit and meaning match the name.	true	-
+64ed1ce865	claim	custom_components/heatpump_optimizer/sensor.py	super().__init__(coordinator, entry, "monthly_savings", "plan_monthly_savings")	Entity translation key; unit and meaning match the name.	true	-
+ca689bafab	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "plan_narrative", "plan_narrative"	Entity translation key; unit and meaning match the name.	true	-
+e4a52c78e0	claim	custom_components/heatpump_optimizer/payload.py	REASON_CHEAP_PRICE = "cheap_price"	Narrative reason state.	true	-
+3cd9bb08f8	claim	custom_components/heatpump_optimizer/payload.py	REASON_COMFORT_FLOOR = "comfort_floor"	Narrative reason state.	true	-
+9a4f2f09d2	claim	custom_components/heatpump_optimizer/payload.py	REASON_DHW_PREHEAT = "dhw_preheat"	Narrative reason state.	true	-
+6f27714c98	claim	custom_components/heatpump_optimizer/payload.py	REASON_DHW_READY = "dhw_ready"	Narrative reason state.	true	-
+f4351db272	claim	custom_components/heatpump_optimizer/payload.py	REASON_DHW_WINDOW = "dhw_window"	Narrative reason state.	true	-
+121a5e4532	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_COASTING = "idle_coasting"	Narrative reason state.	true	-
+a8cc7d9adc	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_CAPACITY = "idle_capacity"	Narrative reason state.	true	-
+16ad38dd2a	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_DEARER = "idle_dearer"	Narrative reason state.	true	-
+b59ffc90fd	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_FUSE = "idle_fuse"	Narrative reason state.	true	-
+bbde7ae9c2	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_OTHER = "idle_other_channel"	Narrative reason state.	true	-
+f5c89e6fee	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_SILENT_MODE = "idle_silent_mode"	Narrative reason state.	true	-
+fa57bd8f5a	claim	custom_components/heatpump_optimizer/payload.py	REASON_IDLE_SOLAR = "idle_solar"	Narrative reason state.	true	-
+d39bb74a45	claim	custom_components/heatpump_optimizer/payload.py	REASON_LEGIONELLA = "legionella"	Narrative reason state.	true	-
+5462324764	claim	custom_components/heatpump_optimizer/payload.py	REASON_MANUAL = "manual_plan"	Narrative reason state.	true	-
+2e50d27099	claim	custom_components/heatpump_optimizer/payload.py	REASON_PREHEAT_WEATHER = "preheat_weather"	Narrative reason state.	true	-
+a280fb8828	claim	custom_components/heatpump_optimizer/payload.py	REASON_PUMP_MODE = "pump_mode"	Narrative reason state.	true	-
+7961267b2b	claim	custom_components/heatpump_optimizer/comfort_floor.py	def mark_room_floor(	"floor" is the minimum temperature raised for a room, not the physical floor.	false	It raises the lower temperature limit (minimumsgrænsen), not the physical floor (gulvet).
+3a3b8a26e9	claim	custom_components/heatpump_optimizer/payload.py	REASON_SCHEDULED = "scheduled"	Narrative reason state.	true	-
+c8d069af52	claim	custom_components/heatpump_optimizer/payload.py	REASON_SOLAR_SURPLUS = "solar_surplus"	Narrative reason state.	true	-
+0f3ab594cb	claim	custom_components/heatpump_optimizer/payload.py	REASON_TERMINAL_VALUE = "terminal_value"	Narrative reason state.	true	-
+fc8f229f4a	claim	custom_components/heatpump_optimizer/payload.py	REASON_UNTAGGED = "untagged"	Narrative reason state.	true	-
+239f184508	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "optimization_score", "plan_optimization_score"	Entity translation key; unit and meaning match the name.	true	-
+db4387f116	claim	custom_components/heatpump_optimizer/sensor.py	super().__init__(coordinator, entry, "predicted_savings", "plan_predicted_savings")	Entity translation key; unit and meaning match the name.	true	-
+80f94153e0	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "savings_percentage", "plan_savings_percentage"	Entity translation key; unit and meaning match the name.	true	-
+8cd6fc8076	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "prediction_accuracy", "prediction_accuracy"	Entity translation key; unit and meaning match the name.	true	-
+d8e8166c3c	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "predictive_insight", "predictive_optimization_insight"	Entity translation key; unit and meaning match the name.	true	-
+671a3e0620	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "current_power", "recommended_power"	Entity translation key; unit and meaning match the name.	true	-
+2fcdc633bf	claim	custom_components/heatpump_optimizer/sensor.py	coordinator, entry, "sensor_gap_advisor", "sensor_gap_advisor"	Entity translation key; unit and meaning match the name.	true	-
+732f29e20e	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "slab_temp", "slab_temperature_estimated"	Entity translation key; unit and meaning match the name.	true	-
+3af5587ac5	claim	custom_components/heatpump_optimizer/sensor.py	"solar_heat_gain_kw": round(data.get("solar_heat_gain", 0.0) or 0.0, 3),	Entity translation key; unit and meaning match the name.	true	-
+cdc39cc4bb	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "solar_irradiance", "solar_irradiance"	Entity translation key; unit and meaning match the name.	true	-
+51e5e9aacc	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "pv_surplus", "solar_surplus_forecast"	Entity translation key; unit and meaning match the name.	true	-
+99bc494124	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "space_cost", "space_heating_cost"	Entity translation key; unit and meaning match the name.	true	-
+c191a14273	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "space_energy", "space_heating_energy"	Entity translation key; unit and meaning match the name.	true	-
+2c4e74ad66	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "space_heating_plan", "plan_space_heating"	Entity translation key; unit and meaning match the name.	true	-
+517fdf4252	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "thermal_battery", "thermal_battery_charge"	Entity translation key; unit and meaning match the name.	true	-
+68fc6eeec9	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "thermal_battery_energy", "thermal_battery_energy"	Entity translation key; unit and meaning match the name.	true	-
+bd71dcf15e	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "total_energy", "total_energy"	Entity translation key; unit and meaning match the name.	true	-
+6bdbf3eee0	claim	custom_components/heatpump_optimizer/sensor.py	_reading_key = "upper_floor_temperature"	Entity translation key; unit and meaning match the name.	true	-
+a3dfe4ae5b	claim	custom_components/heatpump_optimizer/sensor.py	_payload_path = ("valve_target_recommendation", "target")	Entity translation key; unit and meaning match the name.	true	-
+72c68bed7e	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "wood_burn_advisor", "wood_burn_advisor"	Entity translation key; unit and meaning match the name.	true	-
+5739ca045b	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "model_restart_advisor", "model_restart_advisor"	Entity translation key; unit and meaning match the name.	true	-
+cd841275f3	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "model_status", "learning_model_status"	Entity translation key; unit and meaning match the name.	true	-
+af3c2cfb68	claim	custom_components/heatpump_optimizer/sensor.py	return "learned" if data.get("house_heat_loss_learned") else "learning"	Learning state.	true	-
+f0db290317	claim	custom_components/heatpump_optimizer/sensor.py	MODEL_STATUS_STATES = ("learning", "learned", "attention")	Learned state.	true	-
+52870cab66	claim	custom_components/heatpump_optimizer/sensor.py	if _mapping(data.get("cop_health")).get("alarm"):	Attention on COP alarm.	true	-
+02654f93a1	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "not_below_configured", learned)	Attribute naming max-power source.	true	-
+a5fae937c0	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "plan_writes_power")	Configured source.	true	-
+a7f42a53d9	claim	custom_components/heatpump_optimizer/draw_range.py	return band(learned, "ceiling_probe", "measured_below_configured", learned)	Probe source.	true	-
+5d9151e17b	claim	custom_components/heatpump_optimizer/draw_range.py	def band(top: float, source: str, reason: str, learned: float | None = None) -> SolveBand:	Reason attribute.	true	-
+a4815304a4	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "plan_writes_power")	Plan writes power itself.	true	-
+fccbf62410	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "lapsed" if samples >= CEILING_MIN_SAMPLES else "awaiting_probe")	Too few samples.	true	-
+d55bf6aee8	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "lapsed" if samples >= CEILING_MIN_SAMPLES else "awaiting_probe")	Enough samples but no current measurement.	true	-
+c8ba8a794e	claim	custom_components/heatpump_optimizer/draw_range.py	return band(cfg_max, "configured", "not_below_configured", learned)	Learned not below configured.	true	-
+ece4ef06f4	claim	custom_components/heatpump_optimizer/draw_range.py	return band(learned, "ceiling_probe", "measured_below_configured", learned)	Learned below configured.	true	-
+65e77a0a37	claim	custom_components/heatpump_optimizer/draw_range.py	"min_source": "metered" if reason == "measured" else "configured", "min_reason": reason,	Min source attribute.	true	-
+3b6f1eaca7	claim	custom_components/heatpump_optimizer/draw_range.py	"min_source": "metered" if reason == "measured" else "configured", "min_reason": reason,	Configured source.	true	-
+97d9f318cd	claim	custom_components/heatpump_optimizer/draw_range.py	floor = bottom["learned_min_kw"] if bottom["min_source"] == "metered" else None	Metered source.	true	-
+0e905517e2	claim	custom_components/heatpump_optimizer/draw_range.py	"min_source": "metered" if reason == "measured" else "configured", "min_reason": reason,	Min reason attribute.	true	-
+2c51ce1bda	claim	custom_components/heatpump_optimizer/draw_range.py	reason = "awaiting" if low is None else "unexceeded"	Too few metered runs.	true	-
+2435bab30a	claim	custom_components/heatpump_optimizer/draw_range.py	reason = "awaiting" if low is None else "unexceeded"	Metered minimum not clearly above.	true	-
+06c62ac2c4	claim	custom_components/heatpump_optimizer/draw_range.py	reason = "measured" if applies_floor else "cycled"	Cycled when floor not applied.	true	-
+f05eb705f3	claim	custom_components/heatpump_optimizer/draw_range.py	reason = "measured" if applies_floor else "cycled"	Measured floor applied.	true	-
+08243b9fa9	claim	custom_components/heatpump_optimizer/sensor.py	_key, _attr_translation_key = "indoor_temp_predicted", "indoor_temperature_predicted"	Entity translation key; unit and meaning match the name.	true	-
+75f20b1689	claim	custom_components/heatpump_optimizer/sensor.py	_attr_options, _key, _attr_translation_key = list(hybrid_source.STATES), "hybrid_source", "hybrid_source"	Entity translation key; unit and meaning match the name.	true	-
