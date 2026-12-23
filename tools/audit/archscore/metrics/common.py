@@ -71,6 +71,9 @@ MUTATING_FUNCTIONS = {
     "bisect.insort": "append", "bisect.insort_left": "append", "bisect.insort_right": "append",
     "random.shuffle": "sort",
 }
+#: Annotations of values with no package state behind them: numbers, strings, dates, arrays.
+SCALARS = frozenset({"float", "int", "bool", "str", "None", "datetime", "date", "time", "timedelta",
+                     "np.ndarray", "numpy.ndarray", "np.floating"})
 _INPLACE_DUNDERS = {"__ior__": "update", "__iadd__": "extend"}
 
 # Names Home Assistant reaches by convention (tests/structure.py's lists).
@@ -127,6 +130,11 @@ class Fn:
 
 
 _WALK: dict[int, tuple[ast.AST, list]] = {}
+
+
+def is_scalar(ann: ast.AST | None) -> bool:
+    """``ann`` admits only ``SCALARS``. It is a claim, not a proof: what it is handed may still be a hub."""
+    return ann is not None and set(ast.unparse(ann).strip("'\"").split(" | ")) <= SCALARS
 
 
 def walk(node: ast.AST) -> list:
@@ -651,6 +659,13 @@ def _contained(r: tuple) -> bool:
     return r[0] != "obj" or r[2] is not None or (len(r[1]) == 1 and r[1][0] in HUBS)
 
 
+def _reaches_hub(r: tuple) -> bool:
+    """``r`` is a hub or the coordinator, or a container or a built object that holds one."""
+    if r[0] in ("elem", "inst"):
+        return any(map(_reaches_hub, [r[1]] if r[0] == "elem" else [x for _attr, x in r[2]]))
+    return r == COORD or (r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS)
+
+
 def boxed(roles) -> frozenset:
     """The roles of a container holding ``roles``. A container of containers holds what they hold: the depth
     is not kept, so ``items`` gives both the item and a container of it."""
@@ -716,6 +731,7 @@ class Engine:
             if n is not fn.node and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))}
         self._ext: dict[str, dict[str, str]] = {}
         self._names: dict[int, frozenset] = {}
+        self._scalar_params: dict[int, set[str]] = {}
         self._scope_memo: dict[int, tuple[list, list]] = {}
         self._env_memo: dict[tuple, dict] = {}
         self._module_values: dict[tuple[str, str], frozenset] = {}
@@ -845,9 +861,18 @@ class Engine:
 
     def _bound(self, node: ast.AST, off: int, args: list, kws: list, env: dict, mod: str, cls,
                bare: bool = False) -> dict[str, frozenset]:
+        """What a call binds each parameter to. One annotated a number keeps what reaches a hub and drops the
+        rest: what the engine takes for an object there is a number the solve passes down."""
         out: dict[str, frozenset] = {}
+        if id(node) not in self._scalar_params:
+            a = node.args
+            self._scalar_params[id(node)] = {p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs)
+                                             if is_scalar(p.annotation)}
         for p, r in self._arg_roles(*self._signature(node, off), args, kws, env, mod, cls, bare):
-            out[p] = out.get(p, EMPTY) | r
+            if p in self._scalar_params[id(node)]:
+                r = frozenset(filter(_reaches_hub, r))
+            if r:
+                out[p] = out.get(p, EMPTY) | r
         return out
 
     def _reader_roles(self, e: ast.AST, env: dict) -> frozenset:
@@ -1452,7 +1477,7 @@ class Engine:
     def _drawn(self, x: ast.AST, env: dict, mod: str, cls) -> frozenset:
         """``x`` and an item of it. A hub itself is no container, so it has no item."""
         roles = self.ev(x, env, mod, cls)
-        if any(r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS for r in roles):
+        if any(r[0] == "obj" and _reaches_hub(r) for r in roles):
             return roles
         return roles | self.ev(ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()), env, mod, cls)
 

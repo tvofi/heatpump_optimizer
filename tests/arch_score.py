@@ -1113,6 +1113,22 @@ def _num(cfg: float):
     cfg.x = 1
 
 
+def _num_of(cfg: float):
+    cfg[0].x = 1
+
+
+def _num_in(cfg: float):
+    cfg.apply()
+
+
+def _num_on(cfg: float):
+    cfg._opt_config.x = 1
+
+
+def _num_by(fn: float, cfg):
+    fn(cfg)
+
+
 def _maybe_num(cfg: "float | None"):
     cfg.x = 1
 
@@ -1215,6 +1231,10 @@ _REACHES = {
     "call: keyword-only default": (1, "def _i(*, cfg={H}):\n    cfg.x = 1\n_i()"),
     "call: parameter annotated a number": (1, "_num({H})"),
     "call: parameter annotated an optional number": (1, "_maybe_num({H})"),
+    "call: untyped value read off a hub, parameter annotated a number": (0, "_num({H}.x)"),
+    "call: container of hubs, parameter annotated a number": (1, "_num_of([{H}])"),
+    "call: object holding a hub, parameter annotated a number": (1, "_num_in(_Holder({H}))"),
+    "call: through a callable whose parameter is annotated a number": (0, "_num_by(_bump, {H})"),
     "call: field annotated a number": (1, "_Numbered({H}).go()"),
     "call: dataclass field annotated a number": (1, "_Data(None, {H}).n.x = 1"),
     "call: coroutine": (1, "asyncio.create_task(_awaited({H}))"),
@@ -1327,6 +1347,7 @@ def hub_reaches() -> None:
         ("a caller reached through a call is read by its method", "self.hass.pool().map_async(_bump, [{H}])", 1),
         ("a fold's initial value may be a package object", "functools.reduce(lambda h, n: h.apply(), [1], _Holder({H}))", 1),
         ("a walk down a hub's own chain ends", "def _down(cfg):\n    cfg.x = 1\n    _down(cfg.x)\n_down({H})", 1),
+        ("the coordinator in a parameter annotated a number", "_num_on(self)", 1),
         ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
         ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.x, None)", 1),
     ]

@@ -320,9 +320,11 @@ Every way a hub reaches a parameter, by who binds the parameter: the call that n
 the package (`common._ZIPPED`, `_SPLATTED` and `_DRAWN` say how each draws the arguments; any other hands on what
 follows the callable), an adapter that builds another callable, or Python's own protocols. `reads` is what one hub
 write behind it adds to `hub_solve_writes`: 1 is followed, 0 is residue. The program planted for each row is
-`tests/arch_score.py`'s `_REACHES`, whose `hub_reaches` refuses a table here that differs. An annotation decides
-nothing: a parameter or field annotated a number still holds the hub it is handed, because the coordinator's hub
-attributes are typed `Any` and no type checker refuses the call.
+`tests/arch_score.py`'s `_REACHES`, whose `hub_reaches` refuses a table here that differs. A parameter
+or field annotated a number still holds the hub it is handed, because the coordinator's hub attributes are typed
+`Any` and no type checker refuses the call. Such a parameter
+drops what reaches no hub: following every other value the solve passes down moved no reading on the tree and took
+over nine times as long.
 
 | way | reads |
 |---|---|
@@ -338,6 +340,10 @@ attributes are typed `Any` and no type checker refuses the call.
 | call: keyword-only default | 1 |
 | call: parameter annotated a number | 1 |
 | call: parameter annotated an optional number | 1 |
+| call: untyped value read off a hub, parameter annotated a number | 0 |
+| call: container of hubs, parameter annotated a number | 1 |
+| call: object holding a hub, parameter annotated a number | 1 |
+| call: through a callable whose parameter is annotated a number | 0 |
 | call: field annotated a number | 1 |
 | call: dataclass field annotated a number | 1 |
 | call: coroutine | 1 |
