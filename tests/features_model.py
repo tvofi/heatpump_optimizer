@@ -6249,20 +6249,17 @@ R.check(
 # R12-SEAM-plant-laws: preset upper slab mass, energy conservation, bounds,
 # resistive floor after derate, combined leg level, shared laws and copies.
 # ---------------------------------------------------------------------------
+R.section("R12-SEAM-plant-laws")
 from heatpump_optimizer import (  # noqa: E402
     battery as _pl_bat,
-    binary_sensor as _pl_bs,
-    button as _pl_btn,
     coordinator as _pl_coord,
     cop_law as _pl_cop,
     dhw_charges as _pl_dc,
     dhw_planner as _pl_dp,
-    entity as _pl_ent,
     optimizer as _pl_opt,
     presets as _pl_pre,
     scenario_savings as _pl_sav,
     sysid as _pl_sid,
-    valve_store as _pl_vs,
 )
 from datetime import datetime as _pl_dt, timezone as _pl_tz  # noqa: E402
 
@@ -6306,10 +6303,10 @@ R.check(
 
 R.check(
     "dhw_coil_debit: a tank at or under inlet gives nothing, a tap that takes no share leaves it whole, and no debit books no excess",
-    _pl_vs.dhw_coil_debit(9.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (9.0, 4.0)
-    and _pl_vs.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.0, 0.25) == (30.0, 0.0)
-    and _pl_vs.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (29.0, 0.0)
-    and _pl_vs.dhw_coil_debit(11.0, 10.0, 0.5, 8.0, 0.5, 0.25) == (10.0, 4.0),
+    _hm_tm.dhw_coil_debit(9.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (9.0, 4.0)
+    and _hm_tm.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.0, 0.25) == (30.0, 0.0)
+    and _hm_tm.dhw_coil_debit(30.0, 10.0, 0.5, 4.0, 0.5, 0.25) == (29.0, 0.0)
+    and _hm_tm.dhw_coil_debit(11.0, 10.0, 0.5, 8.0, 0.5, 0.25) == (10.0, 4.0),
 )
 
 # #4649 (D2-k1-3): combi store draw is bounded above min(inlet, ambient).
@@ -6345,7 +6342,7 @@ _cb_warm = _NS_P6(inlet_c=10.0, ambient_c=8.0, capacity_kwh_per_c=1.0, ua_kw_per
 R.check(
     "combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it "
     "no more, in a room under inlet the standing loss is not refilled, and a zero-length step is finite",
-    [round(float(_pl_vs.combi_net_floored_kw(s, t, q, h)), 9) for s, t, q, h in (
+    [round(float(_hm_tm.combi_net_floored_kw(s, t, q, h)), 9) for s, t, q, h in (
         (_cb_s1, 20.0, -5.0, 0.25), (_cb_s1, 20.0, 3.0, 0.25), (_cb_s1, 11.0, -9.0, 0.25), (_cb_s1, 10.0, -9.0, 0.25),
         (_cb_s1, 9.0, -9.0, 0.25), (_cb_warm, 8.1, -9.0, 100.0), (_cb_s1, 10.0, -9.0, 0.0))]
     == [-5.0, 3.0, -4.4, -0.5, -0.6, 0.0, -0.5],
@@ -6436,13 +6433,13 @@ for _tz_on in (False, True):
 # the ceiling is held to what the store can take in it.
 R.check(
     "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
-    _pl_vs.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
-    and _pl_vs.direct_excess_kw(5.0, 55.0, 1.0, 55.0, 4.0, 0.25) == 5.0
-    and _pl_vs.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
-    and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
-    and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
-    and _pl_vs.direct_excess_kw(5.0, 54.0, 1.0, 55.0, 4.0, 0.0) == 4.0
-    and np.array_equal(_pl_vs.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
+    _hm_tm.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
+    and _hm_tm.direct_excess_kw(5.0, 55.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _hm_tm.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _hm_tm.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
+    and _hm_tm.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
+    and _hm_tm.direct_excess_kw(5.0, 54.0, 1.0, 55.0, 4.0, 0.0) == 4.0
+    and np.array_equal(_hm_tm.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
 )
 
 # The inverse returns the draw the forward law delivers the heat at, floored
@@ -6500,9 +6497,9 @@ R.check(
 # #4693 (D7-k1-39): shared valve_store helpers match scalar step and batch twin.
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(
-    "valve_store.buffer_loss_kw and floor_weighted_room compute the shared laws",
-    _pl_vs.buffer_loss_kw(_vs_p, 50.0) == _vs_p.buffer_tank_heat_loss_coefficient * (50.0 - _vs_p.buffer_room_temp)
-    and _pl_vs.floor_weighted_room(22.0, 20.0, 0.35) == 22.0 * 0.35 + 20.0 * 0.65,
+    "buffer_loss_kw and floor_weighted_room compute the shared laws",
+    _hm_tm.buffer_loss_kw(_vs_p, 50.0) == _vs_p.buffer_tank_heat_loss_coefficient * (50.0 - _vs_p.buffer_room_temp)
+    and _hm_tm.floor_weighted_room(22.0, 20.0, 0.35) == 22.0 * 0.35 + 20.0 * 0.65,
 )
 
 # #4706 (D7-k3-11): coordinator._max_pump_rise, scenario_savings._thermostat_weight,
@@ -6808,7 +6805,7 @@ R.check("a wood tank's batch track is the scalar walk's",
             outdoor_temps=np.zeros(6), external_heat_kw=np.full(6, 5.0)))[6],
             _sw_wm.simulate_trajectory_batch(_wt_st, np.ones((1, 6)), _wt_w)["wood"][0]))
 R.check("the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more",
-        round(float(_pl_vs.combi_net_floored_kw(_cb_warm, 11.0, -99.0, 0.25)), 9) == round(0.3 - 12.0, 9))
+        round(float(_hm_tm.combi_net_floored_kw(_cb_warm, 11.0, -99.0, 0.25)), 9) == round(0.3 - 12.0, 9))
 _fs = _hm_tm.flow_setpoint_for_level
 R.check("flow_setpoint_for_level: idle, a missing or non-finite figure and a thin band hold the ceiling; between them it slides; "
         "a floor above the ceiling never lifts it",
@@ -6839,13 +6836,11 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])
 R.check(
-    "battery._soc, KeyedEntity, and optimizer._capped_value each own one shared rule",
+    "battery._soc and optimizer._capped_value each own one shared rule",
     _sc_c.soc == _pl_bat._soc(_sc_c.stored_kwh, _sc_c.usable_capacity_kwh) == 0.5
     and _sc_vb.soc == 0.5
     and _pl_bat._soc(1.0, 0.0) == _pl_bat._soc(1.0, 1e-9) == 0.0 and _pl_bat._soc(3.0, 2.0) == 1.0
     and _hm_tm.flow_setpoint_for_level(0.05, 0.0, 0.1, 55.0, 35.0) == 55.0
-    and issubclass(_pl_bs._OptimizerBinarySensorBase, _pl_ent.KeyedEntity)
-    and issubclass(_pl_btn._OptimizerButtonBase, _pl_ent.KeyedEntity)
     and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0
     and _pl_opt._capped_value(50.0, {}, "buffer") == 50.0,
 )
