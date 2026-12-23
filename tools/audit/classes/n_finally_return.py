@@ -17,6 +17,9 @@ Expected:  RESULT seams_baseline=0; RESULT refind_prefix_957f4a1ed7=1 when a .gi
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
 Hooked symbol: tests/nightly_ha.py:_async_check_a4 (the R9 D7-s3-51 seam), driven
            with an in-flight CancelledError; and every finally body the walks read.
+Elsewhere: the card. tests/entities.py, whose closure holds it already, reads it
+           with this module's `js_seams`; reading it here would make the class
+           ratchet run on every card change (#1218's closure pin refuses that).
 Not read:  JavaScript under dev/, docs/ and tools/audit/, which no lane runs; a
            statement ended by a line break alone after a loop with no braces.
 """
@@ -73,8 +76,8 @@ CLEAN = ("def f(lock, items):\n    try:\n        return work()\n    finally:\n  
          "        for i in items:\n            if i:\n                break\n")
 
 
-# JavaScript the repository runs. The rest is write-once evidence or a figure's source.
-JS_TREES = ("custom_components", "tests", "tools", ".claude", ".github", ":!tools/audit")
+# JavaScript the repository runs, but the card (below). The rest is write-once evidence or a figure's source.
+JS_TREES = ("tests", "tools", ".claude", ".github", ":!tools/audit")
 JS_TOKEN = re.compile(r"""\s+|//[^\n]*|/\*.*?\*/|(?P<text>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")"""
                       r"""|(?P<word>[A-Za-z_$][\w$]*)|(?P<number>\d[\w.]*)|(?P<mark>=>|.)""", re.S)
 JS_REGEX = re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/\w*")

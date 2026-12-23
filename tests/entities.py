@@ -51411,6 +51411,22 @@ R.check(
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
 )
 
+# The class ratchet reads every other script the repository runs; see the enumerator's docstring.
+R.section("R12 N-finally-return: no jump leaves a finally block of the card (#4550)")
+sys.path.insert(0, str(_FFZ_ROOT / "tools" / "audit" / "classes"))
+import n_finally_return as _nfr  # noqa: E402
+
+_nfr_card = (_FFZ_ROOT / "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js").read_text(encoding="utf-8")
+_nfr_blocks = re.findall(r"\}\s*finally\s*\{", _nfr_card)
+_nfr_live = _nfr.js_seams(_nfr_card, "card")
+_nfr_planted = [
+    len(_nfr.js_seams(_nfr_card.replace(b, b + " if (0) return;"), "card")) for b in sorted(set(_nfr_blocks))]
+R.check(
+    "every finally block of the card ends by itself, and a return planted in each is found",
+    _nfr_blocks and not _nfr_live and sum(_nfr_planted) == len(_nfr_blocks),
+    f"blocks={len(_nfr_blocks)} live={_nfr_live} planted={_nfr_planted}",
+)
+
 R.section("R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent")
 from heatpump_optimizer import pump_signals as _r12ds_ps  # noqa: E402
 from homeassistant.components.climate import ClimateEntityFeature as _r12ds_cef  # noqa: E402
