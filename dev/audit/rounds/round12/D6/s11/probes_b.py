@@ -892,7 +892,7 @@ def price_tiles_set():
 @probe
 def price_tiles_every_solve():
     specs = [("target_minus_1", {"a": 1}), ("target_plus_1", {"a": 2}), ("power_cap_75", {"power_cap_kw": 3.0})]
-    turn = price_tiles.rotation(NS.__new__(type("O", (), {})))
+    turn = price_tiles.Rotation()
     t = datetime(2026, 1, 1, tzinfo=timezone.utc)
     got = [price_tiles.take(turn, specs, t + timedelta(minutes=30 * i)) for i in range(6)]
     none = sum(g is None for g in got)

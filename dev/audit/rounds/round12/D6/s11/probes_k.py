@@ -3,7 +3,7 @@
 Command (from the export root):
   PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s11/probes_k.py
 Expected: one PROBE line per claim; FAILS for window_restart, defrost_bucket, pair_warning, row_repair,
-receipt_totals; HOLDS otherwise; 0 errored. Baseline: 3b7bae2f. Machine: 4-CPU Linux container.
+receipt_totals, off_domain_message; HOLDS otherwise; 0 errored. Baseline: 3b7bae2f. Machine: 4-CPU Linux container.
 The seed stores and loader wiring are the definitions of tests/finite_boundary.py, taken by AST
 (its checks are not run).
 """
@@ -94,7 +94,7 @@ BAD = ("x", "NaN")
 def duty_switch_whole():
     res = []
     for leaf in ("k", "stopped", "off_s", "first_day", "censored"):
-        for v in BAD:
+        for v in (BAD if leaf != "first_day" else ("x", "2026-13-45")):
             p = ["directions", "space_dhw", leaf] + ([0] if leaf == "off_s" else [])
             if leaf == "off_s":
                 p = ["directions", "dhw_space", leaf, 0]
@@ -467,8 +467,11 @@ def _window_emptied(key):
 
 @probe
 def charge_window():
+    from heatpump_optimizer.flow_lift import FlowCurveBias
     res = [_window_emptied("charge_space"), _window_emptied("charge_dhw")]
-    return all(res), f"window emptied (empty window reads the prior): {res}"
+    got = FlowCurveBias().charge_fields((3.25, 4.75))
+    prior = got["charge_offset_space_k"] == 3.25 and got["charge_offset_dhw_k"] == 4.75
+    return all(res) and prior, f"window emptied: {res}; empty window reads the prior={prior}"
 
 
 @probe
@@ -594,10 +597,10 @@ def version_messages():
     st_._VERSIONS.clear()
     ok_old = out["older"][1] == ["k_probe_older: it was saved at version 1 and this release reads 2; no migration reads it, so its loader starts afresh"]
     ok_new = any("saved by a newer release than this one" in m for m in out["newer"][1])
-    return ok_old and ok_new and out["older"][0] is not None, f"{out['older']} {out['newer']}"
+    afresh, seen = loader_starts_afresh()
+    return ok_old and ok_new and out["older"][0] is not None and afresh, f"{out['older']} {out['newer']}; {seen}"
 
 
-@probe
 def loader_starts_afresh():
     st_ = G()["_storage"]
     escaped = []

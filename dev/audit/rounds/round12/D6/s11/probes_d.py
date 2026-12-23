@@ -555,7 +555,8 @@ def quantile_targets():
                                        wind_speeds=np.zeros(N), precipitation=np.zeros(N), solar_radiation=np.zeros(N), start_time=START))
     a, b = float(base.dhw_temp_trajectory[68]), float(r.dhw_temp_trajectory[68])
     gate = "params.dhw_windows_active and ctx._config.dhw_quantile_targets_enabled" in src and "quantile(label, 0.9)" in src
-    return b > a + 0.5 and gate and const.DHW_QUANTILE_MIN_EVENTS == 8, f"window-start temp mean={a:.1f} heavy-day={b:.1f}; needs windows gate={gate}; full weight after 8 events"
+    sensor = "if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(" in src
+    return b > a + 0.5 and gate and sensor and const.DHW_QUANTILE_MIN_EVENTS == 8, f"window-start temp mean={a:.1f} heavy-day={b:.1f}; needs windows gate={gate}, tank reading gate={sensor}; full weight after 8 events"
 
 
 @probe
@@ -734,7 +735,6 @@ def away_legionella_interval():
     st = _resolve(None)
     p = ThermalParameters.from_config(WIN)
     _, dhw = away.solve_bands(OptimizationConfig(), p, st)
-    r = run(dict(WIN, dhw_min_temperature=dhw["dhw_min_temp"]) if False else WIN, dhw=45.0, since=24 * 7)
     s = inspect.getsource(away.solve_bands)
     return set(dhw) == {"dhw_min_temp", "dhw_idle_min_temp"} and "legionella" not in s, f"away overrides only {dhw}; source: no legionella field touched"
 

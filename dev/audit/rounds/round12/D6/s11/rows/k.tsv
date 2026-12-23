@@ -1,0 +1,63 @@
+60810e2ef1	claim	version_messages	true	-
+c5c0f2b901	claim	duty_switch_whole	true	-
+8c9084340b	claim	approach_whole	true	-
+9d5a4acfbd	claim	row_repair	false	For quarter_factors (same reason) the load repair renormalises only the bad cell's 4-factor hour, not the 96-cell row (custom_components/heatpump_optimizer/price_model.py:398-412). An unreadable (not merely out-of-range) cell is not clipped at all: both rows restart flat (custom_components/heatpump_optimizer/price_model.py:117-122).
+3448f2a5a9	claim	pair_warning	false	days/quarter_days (_stored_counts) restart the pair silently, no warning is logged (custom_components/heatpump_optimizer/price_model.py:125-132); only residual_var via _stored_rows warns.
+8fc3d07e81	claim	profile_norm	true	-
+20400971c8	claim	cusum_refit	true	-
+7c335e7865	claim	restated	true	-
+4c563aa2a9	claim	written_pair	true	-
+4460a9c86d	claim	ledger_line	true	-
+f1a8972839	claim	ledger_mean	true	-
+c08d0d8671	claim	receipt_totals	false	An unreadable total_sek does not drop the receipt: it is dropped alone and restated from the lines; only month, lines, reasons, total_kwh, reasons_reconcile drop it (custom_components/heatpump_optimizer/ledger.py:798,801-811).
+51a25b2ee9	claim	comparison_drop	true	-
+ee82b3bfce	claim	book_pair	true	-
+88104b128a	claim	advice_drop	true	-
+e19c52cdb7	claim	tile_day	true	-
+47dd6c23b7	claim	draw_key	true	-
+bb42438a76	claim	draw_row	true	-
+e211838aac	claim	lead_promise	true	-
+d30575a167	claim	defrost_bucket	false	A bad cell restarts only its half of the bucket: factors/counts restart factors+counts and keep duty grids; duty/duty_counts restart duty+duty_counts+duty_events and keep the factor (custom_components/heatpump_optimizer/defrost.py:543-590).
+0fb7777ff5	claim	window_restart	false	Only the unreadable cell's sub-group restarts: sum+samples, or wsum+weight, or factor alone; the other accumulators and window_key are kept (custom_components/heatpump_optimizer/tariff.py:457-488). The whole window restarts only for an out-of-domain (negative / factor>1) value (tariff.py:489-515).
+54f3c086b9	claim	estimator_restart	true	-
+f78f978b91	claim	peaks_zip	true	-
+3c36cf81c6	claim	bucket_pair	true	-
+2130f11c08	claim	unmeasured_keys	true	-
+9f7f28e757	claim	measured_reading	true	-
+5875865ddb	claim	flow_state	true	-
+ec43a0e1d6	claim	cycle_row	true	-
+8597f2864f	claim	snapshot_row	true	-
+6859f5d0d6	claim	manual_whole	true	-
+6d637f5b2c	claim	armed_pair	true	-
+471885d4a8	claim	charge_window	true	-
+23c860a92f	claim	bound_message	true	-
+bfdfdcd242	claim	sample_stamp	true	-
+81e90fe2e3	claim	idle_median	true	-
+fb1cd9db37	claim	approach_config	true	-
+3ca071692d	claim	off_domain_message	false	%d counts paths, not fields: one undeclared field is listed for key and value and reported as 2 (custom_components/heatpump_optimizer/store.py:863-874, 941).
+3e5e60efec	claim	version_messages	true	-
+c1d071fad3	claim	house_anchor	true	-
+8f410b88af	claim	lower_anchor	true	-
+fdeab179e3	claim	basis_void	true	-
+a7e7b1f295	claim	zone_entities	true	-
+1b40aef6de	claim	gains_hour	true	-
+ff6ad1d110	claim	coupling_window	true	-
+f4a12e9444	claim	closed_rank	true	-
+d6b09bc1c4	claim	configured_weight_options	true	-
+1232617f82	claim	estimator_restart	true	-
+ac05bc674b	claim	day_keys_book	true	-
+4a7504008a	claim	draws_multiset	true	-
+b2afd2bab6	claim	legionella_attempt	true	-
+acfd6794fd	claim	room_times	true	-
+b49123db02	claim	fault_fields	true	-
+9f2e42feb8	claim	load_failed_message	true	-
+4439025c05	claim	persist_failed_message	true	-
+26900d2713	claim	newer_not_saved	true	-
+60dbe8a41f	claim	seen_days_set	true	-
+f4354481f3	claim	history_row	true	-
+17c3a7aa42	claim	room_rooms	true	-
+fa29b17f24	claim	room_house	true	-
+e8e8571693	claim	version_messages	true	-
+2065202849	claim	room_source_stamp	true	-
+d5dac11c45	no-claim	-	-	-
+2eb4528f09	claim	room_load_message	true	-

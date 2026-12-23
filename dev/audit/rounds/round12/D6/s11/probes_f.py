@@ -661,16 +661,8 @@ def sim_fields():
 @probe
 def day_night():
     cfg = O.OptimizationConfig(comfort_temp_day=22.0, comfort_temp_night=18.0, day_start_hour=7, day_end_hour=22)
-    name = [n for n, f in vars(O.OptimizationConfig).items() if callable(f) and "day_start_hour, self.day_end_hour" in src(f)]
-    f = getattr(cfg, name[0])
-    args = inspect.signature(f).parameters
-    got = {h: f(*([h] if len(args) == 1 else [h, False])) for h in (6, 7, 21, 22)}
-    return _day_ok(got), f"{name[0]}{inspect.signature(f)} at hours 6,7,21,22: {got}"
-
-
-def _day_ok(got):
-    v = list(got.values())
-    return v[0] != v[1] and v[1] == v[2] and v[3] == v[0]
+    got = {h: cfg.get_comfort_temp(h) for h in (6, 7, 21, 22)}
+    return got == {6: 18.0, 7: 22.0, 21: 22.0, 22: 18.0}, f"comfort temp by hour, day 7-22: {got}"
 
 
 @probe
@@ -924,6 +916,26 @@ def restore_choice():
 
 
 @probe
+def restore_all_learners():
+    from heatpump_optimizer import duty_switch
+    hass, es = setup(1, real=True)
+    c = es[0].runtime_data
+    c.async_request_refresh = _noop
+    rec = duty_switch.record_for(c)
+    drifted = duty_switch.DutySwitchLearner()
+    pay = c._learner_snapshot_payloads()
+    c._snapshot_ring.take(datetime(2026, 1, 1, tzinfo=timezone.utc), pay, {"temperature_bias": 0.0}, True)
+    marker = object()
+    rec.learner = drifted; drifted.directions[next(iter(drifted.directions))] = marker
+    c._snapshot_store.async_wait_for_read = _noop
+    ok = run(c.async_restore_learned_snapshot())
+    kept = rec.learner is drifted and marker in rec.learner.directions.values()
+    in_snap = [k for k in pay if "duty" in k]
+    return ok and not kept and bool(in_snap), (f"restore returned {ok}; DutySwitchLearner (feeds the plan via duty_switch.planner_fields) is in the "
+                                               f"snapshot payloads: {bool(in_snap)}; left as it was after restore: {kept}")
+
+
+@probe
 def restore_auto():
     s = src(snapshots.SnapshotRing)
     c = src(CO)
@@ -1119,9 +1131,8 @@ def export_readonly():
 
 @probe
 def redacted():
-    s = src(assistant)
     f = src(assistant_flow.build_entry_brief)
-    return "redact" in (s + f).lower(), f"source: redact used in brief building ({(s+f).lower().count('redact')} mentions)"
+    return "diagnostics.redacted_published_sections(hass, entry" in f, "source: the brief is built from diagnostics.redacted_published_sections"
 
 
 @probe
@@ -1172,6 +1183,27 @@ def suggest_parse():
 def suggest_ai():
     h = src(S.handle_suggest_settings)
     return "async_answer_from_ai_task(hass, entity, prompt" in h, "source: AI Task entity is asked with the prompt"
+
+
+@probe
+def entry_restrict():
+    class R(FakeCoordinator):
+        async def async_reset_heat_loss_learners(self, learners=()): self.did = True
+        async def async_restore_learned_snapshot(self): return True
+    hass, es = setup(2, coord=lambda: R(_config={}))
+    a, _ = call(hass, "reset_heat_loss_learners", {"entry_id": "e1"})
+    b, _ = call(hass, "restore_learned_snapshot", {"entry_id": "e1"})
+    old = _brief_patch()
+    parse = assistant.parse_tuning_answer
+    class Par:
+        error = None; refused = []; unchanged = []; accepted = []
+    assistant.parse_tuning_answer = lambda *x: Par()
+    try:
+        c, err = call(hass, "suggest_settings", {"answer": "{}", "entry_id": "e1"})
+    finally:
+        assistant.parse_tuning_answer = parse; _unpatch(old)
+    got = (a["reset"], b["restored"], c and c["entry_id"])
+    return got == (["e1"], ["e1"], "e1"), f"(reset, restored, suggest entry) = {got}"
 
 
 if __name__ == "__main__":

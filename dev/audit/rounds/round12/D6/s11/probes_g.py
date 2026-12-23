@@ -147,8 +147,6 @@ def cop_clears_on_recovery():
     s = src(C)
     i = s.find('async_delete_issue(self.hass, DOMAIN, "cop_degradation")')
     ok = "if self._cop_health_cusum.tripped:\n                    self._raise_cop_issue" in s and i > 0
-    from heatpump_optimizer import drift
-    cus = type(NS()) and None
     return ok, "source: delete when the CUSUM changes to untripped; baseline frozen while tripped"
 
 
@@ -590,11 +588,12 @@ def unverified_reset():
 @probe
 def unverified_label():
     lab = NB["options"]["step"]["entities"]["sections"]["plant"]["data"]["dhw_temp_entity"]
-    return lab == "Temperatursensor for varmtvannsberederen", lab
-
-
-class Grid:
-    pass
+    h = FakeHass()
+    g = old_guard(h, 20, config={c.CONF_DHW_TEMP_ENTITY: "sensor.t"})
+    g.store.async_wait_for_read = lambda: asyncio.sleep(0)
+    g.raise_unverified_issue(60.0)
+    run(g.async_track(61.0))
+    return lab == "Temperatursensor for varmtvannsberederen" and not iss(h), f"{lab}; cleared by a reading at temperature"
 
 
 def off_step_world(temp):
@@ -791,6 +790,13 @@ def valve_notice():
 
 
 @probe
+def valve_reads_room():
+    kw = dict(outdoor_temp=-5.0, heat_loss_coefficient=0.2, emitter_ua=0.5)
+    room, typed = mixing_valve.flow_setpoint(target_temp=21.0, **kw), mixing_valve.flow_setpoint(target_temp=35.0, **kw)
+    return typed - room > 14 and "mixing_valve.flow_setpoint" in src(ThermalModel), f"target 21 -> flow {room:.1f}; 35 typed -> {typed:.1f} (house held toward 35)"
+
+
+@probe
 def band_text():
     found = comfort_band.violations({}, {"target_temperature": 25.0, "max_temperature": 23.0})
     h = FakeHass()
@@ -887,10 +893,6 @@ def fault_manual_off_within_minute():
     return bool(writes), f"3 one-minute ticks after a manual off: supply writes={writes}; arbiter pass returns on a pump read off: {'_pump_off' in src_a}"
 
 
-class Held(NS):
-    pass
-
-
 def cool_inp(h, extra=None, mode="auto"):
     cfg = {c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m"}
     cfg.update(extra or {})
@@ -920,7 +922,6 @@ def cooling_hands_off():
     h = cool_world()
     held = pa.ArbiterState()
     got = [run(sh.supply_write(FakeEntry(), held, cool_inp(h), v, SIG)) for v in (True, False)]
-    cmd = pa.desired(None, cool_inp(h), "space", dt_util.now()) if False else None
     s = src(pa.desired)
     return got == [None, None] and "return PumpCommand(None, None, None)" in s and "if cooling_mode(inp):" in s, f"supply writes {got}; source: desired() commands nothing"
 
@@ -958,9 +959,15 @@ def cooling_kept():
         run(sh.return_heating(e, held, inp, now))
         run(sh.return_heating(e, held, inp, now + timedelta(minutes=6)))
         tk = iss(h)["pump_mode_cooling_kept"]["translation_key"]
+        h2 = cool_world("Cooling + DHW")
+        held2 = pa.ArbiterState()
+        inp2 = cool_inp(h2, {"no_cooling_circuit": True})
+        run(sh.return_heating(e, held2, inp2, now))
+        run(sh.return_heating(e, held2, inp2, now + timedelta(minutes=6)))
+        tk2 = iss(h2)["pump_mode_cooling_kept"]["translation_key"]
     finally:
         sh.pump_mode.write_mode = old
-    return len(wrote) >= 1 and tk == "pump_mode_cooling_kept_cool", f"wrote {wrote}, then {tk}"
+    return len(wrote) >= 1 and (tk, tk2) == ("pump_mode_cooling_kept_cool", "pump_mode_cooling_kept_cooldhw"), f"wrote {wrote}, then {tk}, {tk2}"
 
 
 @probe
@@ -989,10 +996,6 @@ def write_ignored():
     v = iss(h)["pump_write_ignored"]["translation_placeholders"]
     lab = NB["entity"]["switch"]["optimizer_active"]["name"]
     return ok and set(v) == {"entity", "observed", "value"} and lab == "Optimalisering aktiv", f"second miss raises {v}; retry 5 min; clears when held; label {lab}"
-
-
-class Raw:
-    pass
 
 
 def surfaced(old):
@@ -1035,8 +1038,8 @@ def scenario_detected():
     h = FakeHass()
     h.config.components.add("nuclear_whatif")
     ok = run(scenario_offer._external_installed(h))
-    old = scenario_offer.EXTERNAL_INTEGRATION_DOMAIN
-    return ok and old in h.config.components or ok, f"offer requires installed domain {old}: {ok}"
+    absent = run(scenario_offer._external_installed(FakeHass()))
+    return ok and not absent, f"installed={ok}, not installed={absent}"
 
 
 @probe

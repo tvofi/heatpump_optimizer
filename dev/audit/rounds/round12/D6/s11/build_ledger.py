@@ -17,6 +17,20 @@ FILES = open(D + "files.txt").read().split()
 PY = {"k": ("store.py", "room_record.py"), "l": ("services.py", "sysid.py", "quiet_windows.py", "thermal_model.py"), "t": ("topology.py", "setup_slots.py")}
 
 
+#: False in the setup wizard, whose pre-fill has no Modbus-package route; true on the options page that has one.
+WIZARD_ONLY = ("wizard_dhw_setpoint_register", "wizard_dhw_min_register", "wizard_legionella_register", "wizard_capacity_register", "package_compressor_sensor")
+
+
+def key_paths(f):
+    """The JSON path of every unit, in the enumerator's order."""
+    def walk(v, p):
+        if isinstance(v, dict):
+            for k, x in v.items(): yield from walk(x, f"{p}.{k}" if p else k)
+        elif isinstance(v, str):
+            for _ in L.sentences(v): yield p
+    return walk(__import__("json").load(open(f)), "")
+
+
 def main():
     if "--claims" in sys.argv:
         for r in open(D + "LEDGER.tsv").read().splitlines()[1:]:
@@ -44,13 +58,16 @@ def main():
     out, count, missing = [HEAD], collections.Counter(), []
     for f in FILES:
         name = f.split("/")[-1]
+        paths = iter(key_paths(f)) if name == "nb.json" else None
         for u, line, kind, text in L.units_of(f, open(f).read(), "D6"):
+            where = next(paths) if paths else ""
             h = u.split("#")[1].split(".")[0]
             if kind == "file":
                 out.append(f"{u}\t{line}\tno-claim\t-\tthe file holds no user-facing string\t-\t-\n"); count["no-claim"] += 1; continue
             own = {g: r for g, r in rows.get(h, {}).items() if (name in PY[g] if g in PY else name == "nb.json")}
             if not own:
                 missing.append((u, text[:80])); continue
+            if "z" in own: own = {"z": own["z"]}
             rank = {"false": 0, "stale": 1, "unverifiable": 2, "true": 3, "-": 4}
             g, (k, probe, v, truth) = min(own.items(), key=lambda x: rank.get(x[1][2], 5))
             if k == "no-claim":
@@ -65,6 +82,10 @@ def main():
                 if (word == "HOLDS") != (v == "true") and v in ("true", "false", "stale") or word in ("MISSING", "ERROR"):
                     if v != "unverifiable": notes.append((g, h, probe, v, word))
                     if word in ("MISSING", "ERROR"): v, truth = "unverifiable", f"probe {word.lower()}"
+            if probe in WIZARD_ONLY and v == "false" and not where.startswith("config."):
+                probe, v = "package_registers_scaled", "true"
+                word, obs = seen.get((g, probe), ("MISSING", ""))
+                cmd, res = f"PYTHONPATH=tests/hastub python3 {D}probes_{g}.py {probe}", f"{word} {obs}"[:300]
             truth = "-" if v == "true" else (truth if truth not in ("", "-") else "see REPORT.md")
             out.append("\t".join((u, str(line), "claim", cmd, " ".join(res.split()) or "-", v, " ".join(truth.split()))) + "\n"); count[v] += 1
     open(D + "LEDGER.tsv", "w").writelines(out)

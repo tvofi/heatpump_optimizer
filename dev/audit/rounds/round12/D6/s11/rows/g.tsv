@@ -1,0 +1,198 @@
+de79593196	no-claim	-	-	-
+c3247b5d42	claim	price_classes	true	-
+baf2e748ce	claim	price_bridged	true	-
+3f7acb3c8d	claim	price_runs_out	true	-
+5bc30bf267	claim	price_notice_clears_after_reload	false	The notice is not non-conditionally cleared by a successful fetch: coordinator.py:6799-6804 clears it only when this instance's outage counter is >0; after an entry reload (options save, reauth) the new coordinator has 0 and nothing clears it on unload, so it stays until Home Assistant restarts
+b541c6923a	claim	price_classes	true	-
+0fc4fab92f	claim	price_classes	true	-
+7d7ee41ae8	claim	price_classes	true	-
+e9e439b1f0	claim	price_classes	true	-
+50a8e23e06	claim	price_classes	true	-
+466726fe7d	claim	price_classes	true	-
+25fd345c85	claim	price_classes	true	-
+1a64a08e28	no-claim	-	-	-
+5e6ead24e0	claim	cop_figures	true	-
+81a8e29571	claim	-	unverifiable	diagnostic advice about causes of compressor faults; no code decides it
+2f9baf7f0a	claim	cop_clears_on_recovery	true	-
+c9c0e3bbfe	no-claim	-	-	-
+2998697b77	claim	accuracy_days	true	-
+594d33dd01	no-claim	-	-	-
+60366edba4	claim	rollback_best	true	-
+25e02622d5	claim	refit_advice	true	-
+878aa2dbf3	claim	refit_needs_accept	true	-
+2240db18fb	no-claim	-	-	-
+2fffb6f8ac	claim	rollback_best	true	-
+9a7bcfd0c1	claim	rollback_best	true	-
+8e6e943e80	claim	-	unverifiable	forecast of how the learners behave after a real change; no probe decides it
+7f298939ac	claim	refit_advice	true	-
+43da960e3b	no-claim	-	-	-
+840e672ee9	claim	freq_fallback	true	-
+41f01d84d9	claim	-	unverifiable	claim about usual hardware causes
+fd95783a8b	claim	freq_rearm	true	-
+207589b01a	no-claim	-	-	-
+4282cf3278	claim	solve_count	false	At the third failure the integration can still be acting on the plan: it is let go only past max(3 x interval, 90 min) (coordinator.py:804-818, 682); with a 15-min interval the plan is 45 min old when the notice appears, so 'until recently acted on' is wrong then
+45376fedaf	claim	solve_let_go	true	-
+24950421a3	claim	solve_suspects	false	A lost price or weather connection does not count as a failed optimization: a price loss fails the update or returns 'no_prices' before counting (coordinator.py:6282-6285), and weather failure is swallowed (coordinator.py:6829ff); only an exception in the solve counts (coordinator.py:6404)
+a0347b5fb2	claim	solve_clears	true	-
+6aea77046b	no-claim	-	-	-
+a3a9d4adf0	claim	worker_inprocess	true	-
+939d7e5d12	claim	worker_each_time	false	Only the first 3 consecutive cycles solve in process (WORKER_FALLBACK_CAP=3, coordinator.py:828); after that no solve runs and the last plan is kept (coordinator.py:2407-2412)
+65f0c0da52	claim	worker_inprocess	true	-
+998fc9ec95	no-claim	-	-	-
+b58f1d5385	claim	worker_clears	true	-
+0bc45646da	no-claim	-	-	-
+d9935b5ff5	claim	floor_silent	true	-
+533ecf8b32	claim	floor_carried	true	-
+123a439a62	no-claim	-	-	-
+30ff9a1b0f	claim	floor_silent_clears	true	-
+c98073c1ef	no-claim	-	-	-
+15e3c8b117	claim	mode_hours	true	-
+3ac991503d	claim	mode_held_then_released	true	-
+317fb4f7ae	claim	mode_held_then_released	true	-
+6169f24150	claim	mode_held_then_released	true	-
+f14f20996f	no-claim	-	-	-
+1cb89d7158	claim	mode_notice_clears_after_reload	false	The delete is gated on an in-memory flag (coordinator.py:5919-5927); after an entry reload (e.g. any options save, or clearing the slot as the text advises) the flag is False and the notice stays until Home Assistant restarts
+ddbaf3dc28	claim	mode_held_then_released	true	-
+31b8e44826	claim	mode_held_then_released	true	-
+df639c0b39	claim	mode_held_then_released	true	-
+126fa95192	claim	mode_held_then_released	true	-
+746f06514f	claim	-	unverifiable	the 'Unknown' variant cannot be raised: expiry needs a last recognised mode (coordinator.py:5946, pump_signals.py:558)
+27233457d1	no-claim	-	-	-
+8a403f8543	claim	switch_lost	true	-
+77a1274810	no-claim	-	-	-
+74467c66f4	claim	switch_already_on	true	-
+5469e16d8e	no-claim	-	-	-
+bf74db0de7	claim	switch_refused_call	false	The notice is also raised when Home Assistant accepts the call but the switch does not read back the commanded state or times out (disinfection.py:_write), not only when HA refuses it
+573a57bbce	claim	switch_retried_every_update	false	An ON write is attempted at most twice per boost (ON_ATTEMPTS_PER_BOOST=2, disinfection.py turn_on), not on every update; also after an entry reload the notice is not cleared by a successful write (legionella.py:556-565 gated on write_failed_notice=False)
+25c6951d40	no-claim	-	-	-
+9be246f3f7	no-claim	-	-	-
+53831dbe45	claim	switch_reverted_twice	true	-
+59835a215a	claim	-	unverifiable	claim about what many pump models accept
+f662b9194a	claim	switch_next_cycle	true	-
+699e7007ee	no-claim	-	-	-
+a4cc16a443	claim	blocked_days	false	overdue_days is int(-due//24)+1 (legionella.py check_mode_block): a cycle due 1 h ago reads '1 day(s) ago' and 25 h ago reads '2 days ago'
+31e733919c	claim	blocked_raise	true	-
+cc37511405	claim	blocked_raise	true	-
+dc1e8d1085	no-claim	-	-	-
+607e520f7f	claim	blocked_clears_when_turned_off	false	The clear is gated on an in-memory value (legionella.py check_mode_block: returns when None==None); after a reload, e.g. turning the cycle off as the text advises, the notice stays until Home Assistant restarts
+b1566cb786	no-claim	-	-	-
+18544b8ae0	claim	overdue_raise	true	-
+cf705d17c8	claim	retry_a_day	true	-
+4ef3959a21	claim	no_reading_no_credit	true	-
+97cf83ceee	claim	overdue_clears_on_credit	true	-
+0646f4b6cd	no-claim	-	-	-
+15d5c4169f	claim	unreachable_text	true	-
+6cd1009f4c	claim	-	unverifiable	general claim about heat-pump capability
+7f67bb49b2	claim	retry_a_day	true	-
+ab48351a5c	claim	overdue_clears_on_credit	true	-
+73b2b42a19	no-claim	-	-	-
+57e6d4284e	claim	off_step_values	true	-
+0fdb0bef70	claim	off_step_not_credited	true	-
+d4402c054a	claim	-	unverifiable	hardware diagnosis (nothing wrong with pump or tank) no probe can decide
+d20679ce06	claim	off_step_values	true	-
+7a1a788423	claim	off_step_clears_after_reload	false	OffStepNotice clears only if this instance raised it (legionella.py:105-113: signature None==None returns); changing the setting on the options page reloads the entry, so the notice stays until Home Assistant restarts
+03580db158	no-claim	-	-	-
+42d629f90e	claim	unverified_reset	true	-
+742880a31a	claim	unverified_reset	true	-
+cfbec25150	claim	unverified_label	true	-
+2c1b5f9a64	no-claim	-	-	-
+872b8d4c98	claim	above_setpoint	true	-
+57dcaaec1a	claim	above_setpoint	true	-
+072cc45ef0	claim	above_setpoint	true	-
+c553193193	no-claim	-	-	-
+db15dbd82f	claim	currency_text	true	-
+dcabcaf880	claim	currency_text	true	-
+973e283bd6	claim	currency_labels	false	The options money fields are labelled with the FEED currency, not Home Assistant's: config_flow.py:525-532 and currency.py:77-86 (figure_currency)
+39b56db650	claim	currency_clears	true	-
+60c333b836	claim	currency_reload_names	true	-
+b892421811	no-claim	-	-	-
+4a8233d3fd	claim	unit_grammar	true	-
+b5bc5f09fe	claim	unit_grammar	true	-
+555bf4f532	claim	unit_grammar	true	-
+4b838e7364	claim	unit_clears	true	-
+f95ae8d6ef	no-claim	-	-	-
+b3732a2ebd	claim	fee_values	true	-
+1986a3f8fa	claim	-	unverifiable	claim about typical transfer-fee levels and the likely cause
+363f959bc4	claim	fee_values	true	-
+73b4b390d3	claim	fee_clears	true	-
+072d34c7ff	no-claim	-	-	-
+d5310d6772	claim	fee_values	true	-
+7a8d98b800	no-claim	-	-	-
+61565709f6	claim	implausible	true	-
+022a82cd5e	claim	-	unverifiable	physical rule of thumb and likely cause
+1279b4cbd1	claim	implausible_slab	true	-
+eaae2e5454	claim	implausible	true	-
+8c45112173	claim	implausible	true	-
+eba55307e2	no-claim	-	-	-
+0b975aca29	claim	lower_seed	true	-
+f3b44010d6	claim	lower_seed	true	-
+164399521f	claim	lower_assign_page	false	The lower-floor thermometer is assigned on 'Sensorer og entiteter' (section plant), not under the zone options ('Tosonemodell' has no such field): config_flow.py:1598 vs 1793-1802
+114fbb9bfb	no-claim	-	-	-
+9c6a9cbe4b	claim	valve_notice	true	-
+f4d95d1cce	claim	valve_reads_room	true	-
+0766e1d43c	claim	valve_notice	true	-
+14fadaa32b	claim	valve_notice	true	-
+7c066cb4bb	no-claim	-	-	-
+19e7ee0ce0	claim	band_text	true	-
+b9fb97dd84	claim	-	unverifiable	history of releases up to 5.1.7; not decidable on this tree
+9beb21af87	claim	-	unverifiable	'permanent slight violation of a band it can never satisfy' is shared by all variants (incl. night above day); no probe drove the solver
+bc0e9a0c8f	claim	band_text	true	-
+8bc14f5956	claim	band_text	true	-
+a0e078877d	no-claim	-	-	-
+0812f783b8	no-claim	-	-	-
+3d9ef98c6b	no-claim	-	-	-
+fbf1ae9ea4	claim	dhw_setpoint_text	true	-
+2b2c746cc3	claim	dhw_setpoint_writes_at_least	false	Fix can write LESS than the stated target: the value is bounded by the entity maximum and the tank hard maximum (setpoint_check.py:185-198); entity max 55 with 60 configured writes 55
+8cbfbc27aa	no-claim	-	-	-
+6e82b3e17f	claim	space_unreadable	true	-
+df3f55c864	claim	space_unreadable	true	-
+f0c195a492	no-claim	-	-	-
+2486fd508d	claim	space_unreadable	true	-
+28b5ef7727	no-claim	-	-	-
+0577b079ce	claim	fault_text	true	-
+6659d16c45	claim	fault_text	true	-
+4ac6cbad08	no-claim	-	-	-
+945841988c	claim	fault_manual_off_within_minute	false	Nothing re-switches a manual off within a minute: the minute tick writes the supply only for a held or cooling-refused write (pump_arbiter.py:2158-2172) and the arbiter pass returns when the pump reads off (:1900); it is rewritten at the next cycle (default 30 min)
+d6b297d930	no-claim	-	-	-
+3fdc3ace0d	claim	cooling_asks	true	-
+d073101265	claim	cooling_hands_off	true	-
+72deb557a5	claim	-	unverifiable	'a power cut, reconnect or fault reset can leave the pump in cooling' is pump-hardware behaviour
+b39b73d214	claim	cooling_clears_after_reload	false	Clearing is gated on in-memory held.cooling_asked / return_unheld (supply_hold.py:270-273, 326-329); after an entry reload the fresh state never clears, so the notice stays after the mode leaves cooling until Home Assistant restarts
+a5cfca7adb	claim	cooling_asks	true	-
+dab607684e	no-claim	-	-	-
+fd02e22564	claim	cooling_kept	true	-
+8a1b66fb65	claim	cooling_rewrite_every_5_min	false	The write is at MOST once per 5 min (supply_hold.py:318-319), and is attempted only from the cycle or a gate write: with no power switch configured it is re-written only once per optimization cycle (default 30 min)
+aa414b8939	no-claim	-	-	-
+7166f8d1e8	claim	cooling_kept	true	-
+298dd12876	no-claim	-	-	-
+e6fddc73a0	claim	write_ignored	true	-
+d91292ca19	claim	write_ignored	true	-
+6869330eed	no-claim	-	-	-
+faeaa96245	no-claim	-	-	-
+72b435a0ad	no-claim	-	-	-
+532c2342ce	claim	store_version	true	-
+1a74b06d3d	claim	store_version	true	-
+2bbeeb005f	claim	store_version	true	-
+ead8c26baf	claim	store_version	true	-
+f8964ca939	claim	store_newer_not_overwritten	true	-
+f5ff30eab3	claim	store_newer_not_overwritten	true	-
+6d75053c3c	no-claim	-	-	-
+738f9d4c70	claim	quiet	true	-
+739a14e850	claim	quiet	true	-
+1363d64cc5	no-claim	-	-	-
+e296566917	no-claim	-	-	-
+5faccbf35d	claim	dhw_start_text	true	-
+04b4f37cff	claim	dhw_start_plan	true	-
+75b585a830	claim	dhw_start_text	true	-
+07c38d98d8	no-claim	-	-	-
+b807e961b6	no-claim	-	-	-
+922cf5122d	no-claim	-	-	-
+7d82ab32ea	claim	scenario_detected	true	-
+cbbb8b6f67	claim	scenario_flow	true	-
+5b93f138ce	claim	scenario_decline_permanent	true	-
+9ffd13d769	claim	scenario_selector	true	-
+42ade75431	claim	scenario_multiplier	true	-
+cf9d023ae1	no-claim	-	-	-
+984a9638cb	no-claim	-	-	-
+190f2dabcc	claim	scenario_errors	true	-
+d068997706	claim	scenario_errors	true	-
