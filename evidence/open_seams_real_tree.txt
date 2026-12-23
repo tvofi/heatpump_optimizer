@@ -1,0 +1,45 @@
+== rv_boundary
+RESULT unused_boundary_imports [baseline] = 0
+RESULT unused_boundary_imports [control_unread_import] = 1
+RESULT unused_boundary_imports [tuple_bound_unread] = 0
+RESULT unused_boundary_imports [tuple_discarded] = 0
+rc=0
+== rv_c7
+RESULT unread_private_globals [baseline] = 0
+RESULT unread_private_globals [control_tuple] = 1
+RESULT unread_private_globals [tuple_target] = 0
+RESULT unread_private_globals [walrus] = 0
+RESULT unread_private_globals [self_rebind] = 0
+rc=0
+== rv_event
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_by_reference] = 1
+RESULT hub_solve_writes [bound_wrapper_object] = 0
+rc=0
+== rv_hub_dict_items_enumerate
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [dict_items] = 0
+RESULT hub_solve_writes [enumerate] = 0
+rc=0
+== rv_hub_list_append_dict_store
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [list_append] = 0
+RESULT hub_solve_writes [dict_store] = 0
+rc=0
+== rv_hub_nested_def_calls_helper_control_direct
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_direct] = 1
+RESULT hub_solve_writes [nested_def_calls_helper] = 0
+rc=0
+== rv_override
+RESULT family_orphan_overrides [baseline] = 0
+RESULT family_orphan_overrides [control_literal_entry] = 2
+RESULT family_orphan_overrides [tuple_target] = 0
+RESULT family_orphan_overrides [operator_setitem] = 0
+rc=0
+== rv_payload
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_return_d] = 1
+RESULT untyped_payload_keys [for_bound] = 0
+RESULT untyped_payload_keys [dict_comprehension] = 0
+rc=0
