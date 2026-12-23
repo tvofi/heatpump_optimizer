@@ -250,7 +250,8 @@ _PLUMBING_ANSWERS = {**valve_store.PLUMBING_ANSWERS, **process_plant.DHW_ANSWERS
 _PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in _PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
-        vol.Required("layout"): vol.In(
+        # Omitted keeps the stored choice, as the card's tank bar does (#4453).
+        vol.Optional("layout"): vol.In(
             sorted(k for k, v in topology.LAYOUTS.items() if v.selectable)
         ),
         vol.Optional("positions"): vol.Schema(
@@ -1124,6 +1125,27 @@ def _refuse_plumbing(layout: str, answers: Mapping[str, Any], config: Mapping[st
             translation_domain=DOMAIN, translation_key="apply_topology_exchanger_tank")
 
 
+def _layout_in_force(layout: str | None, config: Mapping[str, Any]) -> str:
+    """The layout ``config`` runs: the one named, refused when it cannot honor it, else the model's own."""
+    p = ThermalParameters.from_config(dict(config))
+    if layout is None:
+        return p.topology_layout
+    if topology_layout_valid(
+        layout,
+        two_zone=p.two_zone_enabled,
+        throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
+        wood_probe=p.wood_tank_configured,
+    ):
+        return layout
+    drawn = topology.LAYOUTS[layout]
+    raise ServiceValidationError(
+        f"This system cannot use the {drawn.label} layout: it needs {drawn.requirement}",
+        translation_domain=DOMAIN,
+        translation_key="apply_topology_unsupported",
+        translation_placeholders={"layout": drawn.label, "requirement": drawn.requirement},
+    )
+
+
 async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Store the layout the card's editor snapped to (v3.16.0).
 
@@ -1134,8 +1156,11 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
     a wood probe, a valved layout needs a valve — so that is checked
     per entry here, and the rejection names the requirement so the
     editor can show it verbatim.
+
+    A call that names no layout leaves the stored choice alone: the model
+    falls back while a tank it needs is off, and returns to it afterwards.
     """
-    key = call.data["layout"]
+    layout = call.data.get("layout")
     positions = call.data.get("positions")
     target_entry = call.data.get("entry_id")
 
@@ -1150,45 +1175,26 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
         )
         if field in call.data
     }
+    written = {**({CONF_TOPOLOGY_LAYOUT: layout} if layout else {}), **plumbing, **toggles}
+    if not written and positions is None:
+        return {"layout": None, "reason": "nothing to apply"}
     for entry in targets:
         merged = {**entry.data, **entry.options, **toggles}
-        _refuse_plumbing(key, plumbing, merged, call.data.get("dhw"))
-        p = ThermalParameters.from_config(merged)
-        if not topology_layout_valid(
-            key,
-            two_zone=p.two_zone_enabled,
-            throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
-            wood_probe=p.wood_tank_configured,
-        ):
-            raise ServiceValidationError(
-                f"This system cannot use the "
-                f"{topology.LAYOUTS[key].label} layout: it needs "
-                f"{topology.LAYOUTS[key].requirement}",
-                translation_domain=DOMAIN,
-                translation_key="apply_topology_unsupported",
-                translation_placeholders={
-                    "layout": topology.LAYOUTS[key].label,
-                    "requirement": topology.LAYOUTS[key].requirement,
-                },
-            )
+        _refuse_plumbing(_layout_in_force(layout, merged), plumbing, merged, call.data.get("dhw"))
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing, **toggles}
+        options = {**dict(entry.options), **written}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]
                 for place, (x, y) in positions.items()
             }
-        if toggles.get(CONF_DHW_ENABLED) and options.get(CONF_DHW_TANK_VOLUME) is None:
-            merged = {**entry.data, **options}
-            if merged.get(CONF_DHW_TANK_VOLUME) is None:
-                options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
+        if toggles.get(CONF_DHW_ENABLED) and {**entry.data, **options}.get(CONF_DHW_TANK_VOLUME) is None:
+            options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
         hass.config_entries.async_update_entry(entry, options=options)
 
-    _LOGGER.info(
-        "Topology layout %s stored on %d entry(ies)", key, len(targets)
-    )
-    return {"layout": key}
+    _LOGGER.info("Topology %s stored on %d entry(ies)", written, len(targets))
+    return {"layout": layout}
 
 async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Persist a schedule the user built in the what-if simulator.

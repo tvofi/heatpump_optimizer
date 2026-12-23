@@ -3423,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Hydraulisk udformning",
-          "description": "Layoutets katalognøgle - for eksempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Layoutets katalognøgle - for eksempel two_tank_4way eller valve_upper_direct_slab. Udelad for at beholde det gemte layout."
         },
         "positions": {
           "name": "Placering af felter",

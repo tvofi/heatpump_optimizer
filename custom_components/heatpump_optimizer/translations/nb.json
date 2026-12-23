@@ -3423,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Oppsett",
-          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab. Utelat for å beholde det lagrede oppsettet."
         },
         "positions": {
           "name": "Posisjoner for bokser",
