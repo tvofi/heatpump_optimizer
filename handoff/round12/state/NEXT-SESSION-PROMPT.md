@@ -51,7 +51,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-HARN-D6-M2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-HARN-D14-GH (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CLASS-R11-RESIDUE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-TRIAGE-FRICTION (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-TRIAGE-FRICTION (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-PROCESS-FLOW-OVERHAUL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch

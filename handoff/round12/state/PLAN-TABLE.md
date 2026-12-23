@@ -228,7 +228,7 @@ gantt
 | R12-CLASS-CLOSE-PRODUCT | CORE | 7 | not-started | #3744, #3748, #3757, #3762, #3784, #3787, #4732, #4734, #4736, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4753, #4755, #4767, #4772 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-CLOSE-GOV | IN | 8 | not-started | #3746, #3747, #3755, #3756, #3777, #3778, #4730, #4731, #4733, #4735, #4737, #4738, #4739, #4759 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-R11-RESIDUE | IN | 1 | in-progress | #3761, #3766, #3770, #3771, #3783, #3788, #3792, #3794, #3796, #3800 | opus/opus | - | Revision 5. |  |
-| R12-TRIAGE-FRICTION | IN | 1 | in-progress | #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961 | opus/opus | - | Revision 5. |  |
+| R12-TRIAGE-FRICTION | IN | 1 | carries-open | #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961 | opus/opus | - | Revision 5. |  |
 | R12-P3-REPLAN | F | 3 | not-started | - | opus/opus | - | Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. |  |
 | R12-RESERVE-01 | CORE | 4 | not-started | - | opus/opus | - | Revision 5 reserve, XL: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-RESERVE-02 | CORE | 4 | not-started | - | opus/opus | - | Revision 5 reserve, XL: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
