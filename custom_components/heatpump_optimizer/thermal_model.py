@@ -189,9 +189,7 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
     )
     return {
         "flow_curve_cop": enabled and not cop_flow_carnot,
-        "flow_curve_indoor_target": finite_float(
-            config.get(const.CONF_TARGET_TEMP), const.DEFAULT_TARGET_TEMP
-        ),
+        "flow_curve_indoor_target": EntryConfig.from_mapping(config).target_temperature,
     }
 
 @dataclass
@@ -1034,10 +1032,9 @@ class ThermalParameters:
             "combi_potable_volume_l": "COMBI_POTABLE_VOLUME_L",
         }
 
+        parsed = EntryConfig.from_mapping(config)
         values = {
-            name: config.get(
-                getattr(const, f"CONF_{key}"), getattr(const, f"DEFAULT_{key}")
-            )
+            name: getattr(parsed, getattr(const, f"CONF_{key}"))
             for name, key in table.items()
         }
 
@@ -1061,8 +1058,8 @@ class ThermalParameters:
         fields that need validating against a set of legal values, deriving
         from another field, or defaulting on *absence* rather than on value.
         """
-        values = cls._tabled_values(config)
-
+        parsed = EntryConfig.from_mapping(config)
+        values = cls._tabled_values(parsed)
 
         # The buffer cooling rate has no single right default: it depends on the
         # tank's size. Leave it unset when the user has not configured one, so
@@ -1079,22 +1076,15 @@ class ThermalParameters:
         values["mixing_valve_mode"] = (
             mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
         )
-        values["mixing_valve_target"] = (
-            finite_float(config.get(const.CONF_MIXING_VALVE_TARGET))
-            or const.DEFAULT_MIXING_VALVE_TARGET
-        )
-        values["buffer_max_temp"] = finite_float(
-            config.get(const.CONF_BUFFER_MAX_TEMP), const.DEFAULT_BUFFER_MAX_TEMP
-        )
-        values["comfort_ceiling"] = finite_float(
-            config.get(const.CONF_MAX_TEMP), const.DEFAULT_MAX_TEMP
-        )
+        values["mixing_valve_target"] = parsed.mixing_valve_target
+        values["buffer_max_temp"] = parsed.buffer_max_temperature
+        values["comfort_ceiling"] = parsed.max_temperature
         # The COP penalty only means anything when a valve can actually charge
         # the tank, so it follows the mode rather than being separately switched.
         values["cop_flow_carnot"] = mixing_valve.is_throttling(
             values["mixing_valve_mode"]
         )
-        values.update(_flow_curve_values(config, values["cop_flow_carnot"]))
+        values.update(_flow_curve_values(parsed, values["cop_flow_carnot"]))
         values["cop_map"] = cop_law.map_from_config(
             config.get(const.CONF_COP_MAP, const.DEFAULT_COP_MAP),
             config.get(const.CONF_COP_MAP_INCLUDES_DEFROST, const.DEFAULT_COP_MAP_INCLUDES_DEFROST))
@@ -1109,8 +1099,7 @@ class ThermalParameters:
             values["wood_tank_volume"] = 0.0
             values["dhw_wood_coil_enabled"] = False
         else:
-            values["wood_tank_volume"] = (
-                finite_float(config.get(const.CONF_WOOD_TANK_VOLUME)) or const.DEFAULT_WOOD_TANK_VOLUME)
+            values["wood_tank_volume"] = parsed.wood_tank_volume
             values["dhw_wood_coil_enabled"] = bool(config.get(
                 const.CONF_DHW_WOOD_COIL_ENABLED, const.DEFAULT_DHW_WOOD_COIL_ENABLED))
         # The stored layout choice (v3.16.0). An unknown string is dropped
@@ -1134,7 +1123,7 @@ class ThermalParameters:
         values["two_zone_enabled"] = two_zone_from_config(config)
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
-        values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
+        values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
         values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
             bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
             bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])

@@ -34,7 +34,6 @@ from .accuracy import utc_elapsed_seconds
 from .drift import stored_instant
 from .entry_config import EntryConfig
 from .inputs import parse_bool
-from .const import finite_float
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -43,11 +42,9 @@ if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
 
 from .const import (
-    CONF_AWAY_DHW_MIN_TEMP,
     CONF_AWAY_ENABLED,
     CONF_AWAY_PRESENCE_ENTITY,
     CONF_AWAY_RETURN_ENTITY,
-    CONF_AWAY_TEMPERATURE,
     DEFAULT_AWAY_DHW_MIN_TEMP,
     DEFAULT_AWAY_ENABLED,
     DEFAULT_AWAY_TEMPERATURE,
@@ -324,14 +321,11 @@ def empty_override() -> dict[str, Any]:
 
 
 def config_from_mapping(config: Mapping[str, Any]) -> AwayConfig:
+    parsed = EntryConfig.from_mapping(config)
     return AwayConfig(
         presence_entity=config.get(CONF_AWAY_PRESENCE_ENTITY),
-        away_temperature=finite_float(
-            config.get(CONF_AWAY_TEMPERATURE), DEFAULT_AWAY_TEMPERATURE
-        ),
-        away_dhw_min_temperature=finite_float(
-            config.get(CONF_AWAY_DHW_MIN_TEMP), DEFAULT_AWAY_DHW_MIN_TEMP
-        ),
+        away_temperature=parsed.away_temperature,
+        away_dhw_min_temperature=parsed.away_dhw_min_temperature,
     )
 
 
