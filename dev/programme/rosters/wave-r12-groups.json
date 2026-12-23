@@ -9047,7 +9047,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "03d67b1989bca95a09cb018e8ae6ad550bb2914e",
+    "commit": "e3bcf5b88e1f5cb568eb32442d4b3f0de27f677b",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-plan-breach-surface-c1 1f98d4285a",
     "next_step": "dispatch fixer.md; merge after #4851 and #4860",
     "pr": 4879,
