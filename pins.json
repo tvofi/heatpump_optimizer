@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND 40b25938": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    night_low = floored and night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`night_low = floored and night <= minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=15. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fixed_mode_action GUARD_OFF c5de11bb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if self._mode != MODE_OFF and (override := self._manual_override) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:apply_fixed_pin GUARD_OFF e783aafa": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if pins.dhw == PIN_OFF:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback_on BOOLOP d33d208f": {
+    "killed_by": "tests/features.py",
+    "old": "    if duty != \"space\" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if duty != \"space\" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback or cfg.heat_pump_power_entity):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=6."
+  }
+}
