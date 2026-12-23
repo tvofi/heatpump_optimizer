@@ -3,3 +3,4 @@
 1798060826 CKPT prior harness re-run at both ends; model tests running snapshot e9e1be3bf81b
 1798061039 CKPT mutants and companion checks snapshot 7e493e45e41e
 1798061541 CKPT verdict drafted, entities finishing snapshot 25d360aba208
+1798061955 DONE verdict blocked, published at probe/pre-4843-6f765279
