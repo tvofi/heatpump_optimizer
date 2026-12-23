@@ -7283,14 +7283,14 @@ def _mpo_row_cost(cop_end, cop_buffer, refill=None):
 
 def _mpo_1a5e5be6():
     """_terminal_row_cost: under a part-load refill, a zero house COP beside a working buffer COP prices finitely (1a5e5be6)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(0.0, 2.0, refill))
             and _mpo_row_cost(0.0, 2.0, refill) > _mpo_row_cost(1.0, 2.0, refill))
 
 
 def _mpo_a8295e2d():
     """_terminal_row_cost: under a part-load refill, a zero buffer COP beside a working house COP prices finitely (a8295e2d)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(2.0, 0.0, refill))
             and _mpo_row_cost(2.0, 0.0, refill) > _mpo_row_cost(2.0, 1.0, refill))
 
