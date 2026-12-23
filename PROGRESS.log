@@ -8,3 +8,4 @@
 1798068588 HB alive
 1798069055 CKPT merge built on db887235, waiting for its handoff ref snapshot 6ef42dfbbdde
 1798069259 HB alive
+1798069462 CKPT all six scoped scripts plus structure green on the merge over db887235; only handoff/r12-merge-4870 is missing snapshot ebc91ed2f564
