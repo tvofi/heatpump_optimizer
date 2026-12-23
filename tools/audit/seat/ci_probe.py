@@ -400,6 +400,7 @@ class Fake:
 
     def __init__(self, remaining=5000, limit=5000, login=OWNER, rc=0, run=None):
         self.run = {"head_branch": "ci-probe/u3", "head_repository": {"full_name": REPO}} if run is None else run
+        self.reads = []
         self.calls, self.remaining, self.limit, self.login, self.rc = [], remaining, limit, login, rc
 
     def __call__(self, method, path, fields=None):
@@ -408,6 +409,7 @@ class Fake:
         if path == "/user":
             return 0, json.dumps({"login": self.login})
         if method == "GET" and "/actions/runs/" in path:
+            self.reads.append(path)
             return 0, json.dumps(self.run)
         self.calls.append((method, path, fields))
         return self.rc, "" if self.rc == 0 else "boom"
@@ -482,6 +484,9 @@ def self_test() -> int:
             ck(f"cancel refuses {what}, and posts nothing", refused(p.do_cancel, "12") and not f.calls)
         p, f = mk()
         ck("null: a ci-probe/ run is cancelled", refused(p.do_cancel, "12") is None and len(f.calls) == 1)
+
+        p, f = mk(Fake(remaining=999, limit=5000))
+        ck("cancel below 20 % rate limit refuses before it reads the run", refused(p.do_cancel, "12") and not f.reads + f.calls)
 
         # review runs as the owner only
         p, f = mk(Fake(login="hpo-author"))
