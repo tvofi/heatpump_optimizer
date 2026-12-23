@@ -2955,7 +2955,8 @@
     "commit": "20a66ae2683813fb571ad333fa5a5243ad09ba1c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4885
    },
    "prework": {
     "4645": "READY",
@@ -3349,7 +3350,8 @@
     "commit": "94646949ab49d53b37d2c9dd752f63d9ce4f0bc1",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4887
    },
    "gates_finders": false
   },
@@ -3524,7 +3526,8 @@
     "commit": "905ed93361c1a299dc153e1d5ccf18f99447e008",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4888
    },
    "gates_finders": false
   },
@@ -3620,7 +3623,8 @@
     "commit": "2f184224c4e1f39c8da17cb3e13f1b8dd1be2b80",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4889
    },
    "gates_finders": false
   },
@@ -3675,7 +3679,8 @@
     "commit": "ec43ace2da037b5023fcce82a8ddd1fffd70389c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4890
    },
    "gates_finders": false
   },
@@ -4763,7 +4768,8 @@
     "commit": "6935c27c56848c2847e141cb51701b1b6e69d9bf",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "pr": 4891
    }
   },
   {
@@ -5546,10 +5552,11 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "346cf7c945f18b616640b1615ed4c3e7e0bdb0b1",
+    "commit": "65bbd929daa9a909bde0a3d0540126850a9e1f7e",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
+    "pr": 4892
    }
   },
   {
@@ -5864,7 +5871,8 @@
     "commit": "aea9c5549a56811615a936bce65be300f09cb12a",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
+    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
+    "pr": 4881
    }
   },
   {
@@ -5911,7 +5919,8 @@
     "commit": "3e44afd799e948c29efa20a7ebd4e6bf3b013cea",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
+    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
+    "pr": 4882
    }
   },
   {
@@ -5956,7 +5965,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "e5c4b698388835c8d61dc94f3823ba46e92f1ef6",
+    "commit": "0dd25df493cfeddc77f0f9a4dae345c644d02ff3",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
@@ -6009,7 +6018,8 @@
     "commit": "6af6a86f5ed09186d52fa1d949eabdca273768b5",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
+    "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
+    "pr": 4883
    }
   },
   {
@@ -6686,7 +6696,8 @@
     "commit": "ab2570b5d14d0e76701ec6b04f3f8a1792284975",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass"
+    "note": "revision 4: catch-up finder pass",
+    "pr": 4884
    }
   },
   {
