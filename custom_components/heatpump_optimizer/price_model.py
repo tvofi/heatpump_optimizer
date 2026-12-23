@@ -920,6 +920,7 @@ def apply_price_adjustments(
     currency: Any = None,
     *,
     owner: Any = None,
+    latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]]:
     factor = float(vat) if np.isfinite(vat) else 1.0
     extra = float(surcharge) if np.isfinite(surcharge) else 0.0
@@ -932,7 +933,7 @@ def apply_price_adjustments(
         if not np.isfinite(total):
             continue
         out.append({**entry, "total": total})
-    return _keep_plausible_rows(out, price_bound(currency), owner=owner)
+    return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
 
 
 def prices_from_entity_attributes(
@@ -942,6 +943,7 @@ def prices_from_entity_attributes(
     currency: Any = None,
     *,
     owner: Any = None,
+    latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]] | PriceFailure:
     """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
 
@@ -969,7 +971,8 @@ def prices_from_entity_attributes(
                 {"total": value * scale, "starts_at": start, "level": "NORMAL"}
             )
     adjusted = apply_price_adjustments(
-        rows, vat, surcharge, declared_currency(unit, attrs) or currency, owner=owner
+        rows, vat, surcharge, declared_currency(unit, attrs) or currency,
+        owner=owner, latch_key=latch_key,
     )
     if not adjusted:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)

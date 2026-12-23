@@ -5679,7 +5679,7 @@ def _r11_scen_surface_accounting() -> None:
         _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
         _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.0,
     })
-    _p_ext, _st_ext = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _ext_state, 1.25, 0.10, _now)
+    _p_ext, _st_ext = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _ext_state, 1.25, 0.10, _now, owner=None)
     R.check(
         "R11-SCEN-1: external 15-min EUR/MWh normalizes first, applies currency_factor before VAT+surcharge",
         _st_ext == "ok" and _p_ext is not None and abs(_p_ext - (0.05 * 11.0 * 1.25 + 0.10)) < 1e-6,
@@ -5692,7 +5692,7 @@ def _r11_scen_surface_accounting() -> None:
         _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
         _c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
     })
-    _p_mm, _st_mm = _ss.resolve_live_price(_cfg_mismatch, "SEK", 1.2, _ext_state, 1.25, 0.0, _now)
+    _p_mm, _st_mm = _ss.resolve_live_price(_cfg_mismatch, "SEK", 1.2, _ext_state, 1.25, 0.0, _now, owner=None)
     R.check(
         "R11-SCEN-2: currency mismatch with currency_factor=1.0 returns currency_mismatch and None",
         _p_mm is None and _st_mm == "currency_mismatch",
@@ -5700,7 +5700,7 @@ def _r11_scen_surface_accounting() -> None:
     )
 
     _actual_state = FakeState("50.0", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": False, "today": _rows_15m})
-    _p_na, _st_na = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _actual_state, 1.0, 0.0, _now)
+    _p_na, _st_na = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _actual_state, 1.0, 0.0, _now, owner=None)
     R.check(
         "R11-SCEN-3: actual (hypothetical=False) external entity is rejected at runtime as entity_unavailable",
         _p_na is None and _st_na == "entity_unavailable",
@@ -6265,6 +6265,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         "SEK",
         1.0,
         _dt(2026, 12, 1, 12, 0, tzinfo=_tz.utc),
+        owner=None,
     )
 
     R.check(
@@ -6432,7 +6433,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _sel_tpl_ent = _so.entity_selector(_h_fl, {_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE})
     _err_off_val = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: False}, {})
     _err_ext_ok = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw_eur", _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.4}, {})
-    _pend_field = _so.pending_scenario_field(_h_fl, _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25}), 2.0, _ts_now)
+    _pend_field = _so.pending_scenario_field(_h_fl, _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25}), 2.0, _ts_now, owner=None)
 
     _cf_flow = _cf.HeatPumpOptimizerConfigFlow()
     _cf_flow.hass = _h_fl
@@ -6512,7 +6513,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _get_orig = _h_fl.states.get
     _h_fl.states.get = lambda eid, *a: (_reads_dis.append(eid), _get_orig(eid, *a))[1]
     try:
-        _pend_dis = _so.pending_scenario_field(_h_fl, _cfg_dis_ext, 2.0, _ts_now)
+        _pend_dis = _so.pending_scenario_field(_h_fl, _cfg_dis_ext, 2.0, _ts_now, owner=None)
     finally:
         del _h_fl.states.get
     _h_dis = FakeHass()
@@ -6549,17 +6550,17 @@ def _r11_scen_coverage_and_mutants() -> None:
     _led_ss = _led.MonthlyLedger()
     _ss.clear_scenario_month(_led_ss, "1999-01")
 
-    _live_off = _ss.resolve_live_price(_cfg_off, "SEK", 1.0, None, 1.0, 0.0, _ts_now)
-    _live_sc_none = _ss.resolve_live_price(_cfg_scl, "SEK", None, None, 1.0, 0.0, _ts_now)
-    _live_sc_val = _ss.resolve_live_price(_cfg_scl, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
+    _live_off = _ss.resolve_live_price(_cfg_off, "SEK", 1.0, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_sc_none = _ss.resolve_live_price(_cfg_scl, "SEK", None, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_sc_val = _ss.resolve_live_price(_cfg_scl, "SEK", 2.0, None, 1.0, 0.0, _ts_now, owner=None)
     _live_tpl_ent = _ss._resolve_template_price(_cfg_ent, 2.0)
-    _live_none_st = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
-    _live_unavail = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("unavailable", attributes={}), 1.0, 0.0, _ts_now)
-    _live_empty_attr = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={}), 1.0, 0.0, _ts_now)
-    _live_bad_rows = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"bad": 1}]}), 1.0, 0.0, _ts_now)
-    _live_bad_fac = _ss.resolve_live_price(_cfg_badf, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2026-12-10T12:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
-    _live_bad_ts = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "not-iso", "value": 1.0}]}), 1.0, 0.0, _ts_now)
-    _live_oob = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2020-01-01T00:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
+    _live_none_st = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, None, 1.0, 0.0, _ts_now, owner=None)
+    _live_unavail = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("unavailable", attributes={}), 1.0, 0.0, _ts_now, owner=None)
+    _live_empty_attr = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_rows = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"bad": 1}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_fac = _ss.resolve_live_price(_cfg_badf, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2026-12-10T12:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_bad_ts = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "not-iso", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
+    _live_oob = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2020-01-01T00:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now, owner=None)
 
     # prepare_open_month + book_interval guards
     _led_open = _led.MonthlyLedger()
@@ -7530,6 +7531,81 @@ R.check(
     "R12-SEAM-kernel-time notifier floor_return_silence boundary",
     _kt_n_at is not None and _kt_n_in is None,
     f"at={_kt_n_at!r} in={_kt_n_in!r}",
+)
+
+R.section("#4502: a refused scenario price row warns once while it lasts, not once per read")
+import logging as _spl_logging  # noqa: E402
+from heatpump_optimizer import log_latch as _spl_ll  # noqa: E402
+from heatpump_optimizer import scenario_offer as _spl_so  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _spl_EC  # noqa: E402
+from heatpump_optimizer.ledger import MonthlyLedger as _spl_ML  # noqa: E402
+
+_SPL_T0 = datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc)
+
+
+class _SplOwner:
+    """A weak-referenceable stand-in for the coordinator, which owns the latch."""
+
+
+class _SplCap(_spl_logging.Handler):
+    def __init__(self):
+        super().__init__(_spl_logging.INFO)
+        self.levels = []
+
+    def emit(self, record):
+        self.levels.append(record.levelname)
+
+
+def _spl_cycles(rows, factor=1.0, main_feed_held=False):
+    """Per cycle, the records the two scenario reads of one update write. ``rows`` holds each
+    cycle's hour-20 value; the current price is always the plausible 1.0 row's."""
+    hass, owner, cap, out, prices = FakeHass(), _SplOwner(), _SplCap(), [], []
+    cfg = _spl_EC.from_mapping({
+        "scenario_savings_enabled": True, "scenario_source": "external_integration",
+        "scenario_entity": "sensor.scenario", "scenario_currency_factor": factor,
+    })
+    if main_feed_held:
+        _spl_ll.log_held(owner, "implausible_price_rows", True, "main feed")
+    logger, level = _spl_ll._LOGGER, _spl_ll._LOGGER.level
+    logger.addHandler(cap)
+    logger.setLevel(_spl_logging.INFO)
+    try:
+        for i, value in enumerate(rows):
+            now = _SPL_T0 + timedelta(minutes=30 * i)
+            hass.states.set("sensor.scenario", FakeState("1", attributes={
+                "unit_of_measurement": "SEK/kWh",
+                "raw_today": [{"start": (_SPL_T0 + timedelta(hours=h)).isoformat(),
+                               "value": value if h == 20 else 1.0} for h in range(24)],
+            }))
+            cap.levels = []
+            prices.append(_spl_so.pending_scenario_field(hass, cfg, 1.0, now, owner=owner)["scenario_price"])
+            _spl_so.grid_view_bundle(hass, cfg, _spl_ML(), 1.0, now, owner=owner)
+            out.append(cap.levels)
+    finally:
+        logger.removeHandler(cap)
+        logger.setLevel(level)
+    return out, prices, "implausible_price_rows" in _spl_ll._HELD_CONDITIONS.get(owner, {})
+
+
+_SPL_SPELL = [["WARNING"], [], [], ["INFO"], [], ["WARNING"], []]
+# 5000 is refused as published; 900 only after the factor 10; 5000 at factor 0.001 would be plausible once converted.
+_spl_got = {
+    name: _spl_cycles([bad] * 3 + [1.0] * 2 + [bad] * 2, factor)
+    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0), ("published only", 5000.0, 0.001))
+}
+_spl_clean = _spl_cycles([1.0] * 7)
+_spl_main = _spl_cycles([1.0, 5000.0, 1.0], main_feed_held=True)
+R.check(
+    "a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)",
+    all(levels == _SPL_SPELL and prices == [factor] * 7
+        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0, 0.001))),
+    f"{_spl_got}",
+)
+R.check(
+    "null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch",
+    _spl_clean[0] == [[]] * 7 and _spl_main[2]
+    and _spl_main[0] == [[], ["WARNING"], ["INFO"]],
+    f"clean={_spl_clean} main={_spl_main}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -3753,6 +3753,7 @@ _ss4502_vnd = _ss_4502._resolve_entity_price(
     vat=1.0,
     surcharge=0.0,
     now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
 )
 _ss4502_unitless = _ss_4502._resolve_entity_price(
     _ss4502_cfg,
@@ -3763,6 +3764,7 @@ _ss4502_unitless = _ss_4502._resolve_entity_price(
     vat=1.0,
     surcharge=0.0,
     now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
 )
 _ss4502_bad = _ss_4502._resolve_entity_price(
     _ss4502_cfg,
@@ -3774,6 +3776,7 @@ _ss4502_bad = _ss_4502._resolve_entity_price(
     vat=1.0,
     surcharge=0.0,
     now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
 )
 R.check(
     "scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)",

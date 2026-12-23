@@ -47627,7 +47627,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
-    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
+    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now(), owner=self)": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
@@ -48926,6 +48926,118 @@ R.check(
     and not {("levels.py", "at_debug"), ("levels.py", "at_info"),
              ("levels.py", "at_kw_debug")} & set(_r10_log_verdict(_r10_log_planted)),
     f"mismatch {_r10_log_verdict(_r10_log_found)}; read {sum(_r10_log_found.values())} sites",
+)
+def _r12_latch_owners(sources):
+    """The barrier above trusts ``log_held``, which latches only with an owner: without one it
+    logs every call. A carrier is ``log_held``, ``async_call_held`` or a function handing them its
+    own parameter as the owner, where that parameter is named ``owner`` or defaults to ``None``.
+    Returns the carriers, each call to one as (module, function, carrier, owner expression), with
+    ``<missing>`` where none is passed, and each carrier read other than to call it."""
+    trees = {name: ast.parse(source) for name, source in sources.items()}
+    fns = [(name, fn) for name, tree in trees.items() for fn in ast.walk(tree)
+           if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    carriers = {"log_held": ("owner", 0), "async_call_held": ("owner", 0)}
+
+    def callee(call):
+        return getattr(call.func, "id", getattr(call.func, "attr", None))
+
+    def owner_of(call):
+        param, position = carriers[callee(call)]
+        for keyword in call.keywords:
+            if keyword.arg == param:
+                return keyword.value
+        if position is not None and len(call.args) > position:
+            return call.args[position]
+        return None
+
+    def params(fn):
+        positional = fn.args.posonlyargs + fn.args.args
+        bound = 1 if positional and positional[0].arg in ("self", "cls") else 0
+        first_default = len(positional) - len(fn.args.defaults)
+        for i, arg in enumerate(positional):
+            yield arg.arg, i - bound, fn.args.defaults[i - first_default] if i >= first_default else None
+        for arg, default in zip(fn.args.kwonlyargs, fn.args.kw_defaults):
+            yield arg.arg, None, default
+
+    grown = True
+    while grown:
+        grown = False
+        for _name, fn in fns:
+            if fn.name in carriers:
+                continue
+            handed = {o.id for n in ast.walk(fn) if isinstance(n, ast.Call) and callee(n) in carriers
+                      and isinstance(o := owner_of(n), ast.Name)}
+            for param, position, default in params(fn):
+                if param in handed and (param == "owner" or (
+                        isinstance(default, ast.Constant) and default.value is None)):
+                    carriers[fn.name] = (param, position)
+                    grown = True
+    calls, reads = [], []
+
+    def walk(name, node, fn):
+        for child in ast.iter_child_nodes(node):
+            inner = child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            if isinstance(child, ast.Call) and callee(child) in carriers:
+                owner = owner_of(child)
+                calls.append((name, inner, callee(child), "<missing>" if owner is None else ast.unparse(owner)))
+            walk(name, child, inner)
+
+    for name, tree in trees.items():
+        walk(name, tree, "<module>")
+        called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+        reads += [(name, ast.unparse(n)) for n in ast.walk(tree)
+                  if isinstance(n, (ast.Name, ast.Attribute)) and id(n) not in called
+                  and getattr(n, "id", getattr(n, "attr", None)) in carriers]
+    return carriers, calls, reads
+
+
+#: The owners a latch may be handed: each outlives the update cycle.
+_R12_LATCH_OWNERS = {
+    # the coordinator, its config entry and hass; ``owner`` is a relay's own parameter
+    "self", "coord", "owner", "entry", "self.entry", "coord.entry", "hass", "self.hass", "inp.hass",
+    # set in ``__init__`` before any cycle; the default serves only a test double built without one
+    "getattr(self, 'entry', None)",
+    # a store ``save_held`` writes, built with the record or coordinator that holds it, never None
+    "store", "self.store", "self._store", "rec.store", "held.store", "self._thermal_learning_store",
+    "self._ledger_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
+    "self._snapshot_store", "self.profile_store", "self.draws_store",
+}
+
+
+def _r12_owner_verdict(census):
+    _carriers, calls, reads = census
+    return [c for c in calls if c[3] not in _R12_LATCH_OWNERS] + reads
+
+
+_r12_owners = _r12_latch_owners(_r10_sources)
+_r12_owners_planted = _r12_latch_owners({"planted.py": (
+    "def rows(r, *, owner=None):\n    log_held(owner, 'k', bool(r), 'x')\n"
+    "def relay(r, owner):\n    rows(r, owner=owner)\n"
+    "def by_entry(r, entry=None):\n    log_held(entry, 'k', bool(r), 'x')\n"
+    "def bare(r):\n    rows(r)\n"
+    "def none(r):\n    log_held(None, 'k', bool(r), 'x')\n"
+    "def positional(r):\n    relay(r, None)\n"
+    "def defaulted(r):\n    by_entry(r)\n"
+    "def maybe(self, r):\n    rows(r, owner=self if r else None)\n"
+    "def fresh(r):\n    rows(r, owner=object())\n"
+    "def handed(r):\n    return map(rows, r)\n"
+    "def held(self, r):\n    rows(r, owner=self)\n    relay(r, self)\n    by_entry(r, self)\n"
+)})
+R.check(
+    "R12 N-log-flood barrier owners: every latched log call in the package, through any function relaying "
+    "its owner, names an owner that outlives the cycle",
+    not _r12_owner_verdict(_r12_owners)
+    # non-vacuity: the relays are found by the rule, the scenario path's among them
+    and {"_keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
+         "_entity_price_check", "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
+         "pending_scenario_field", "grid_view_bundle", "pull_prices", "save_held"} <= set(_r12_owners[0])
+    # null control: held() names its owner at every relay; each other planted caller is refused
+    # and every allowed owner is in use, so the list holds no spare spelling
+    and _R12_LATCH_OWNERS == {c[3] for c in _r12_owners[1]}
+    and [c[1] for c in _r12_owner_verdict(_r12_owners_planted)]
+    == ["bare", "none", "positional", "defaulted", "maybe", "fresh", "rows"],
+    f"refused {_r12_owner_verdict(_r12_owners)}; carriers {sorted(_r12_owners[0])}; "
+    f"planted {_r12_owner_verdict(_r12_owners_planted)}",
 )
 R.check(
     "R11 N-log-flood barrier reach: every package logger is a module-level "
