@@ -1,0 +1,9 @@
+
+=== architecture score calibration (R9-EG-A1) ===
+stdlib_callers 84
+json functions listed: []
+('json/__init__.py', 'dumps') False
+('json/__init__.py', 'dump') False
+('urllib/parse.py', 'urlencode') False
+('shutil.py', 'copytree') False
+('shutil.py', 'move') False

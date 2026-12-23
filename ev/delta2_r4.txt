@@ -1,0 +1,58 @@
+== old
+control | 1
+bool or None | 1
+pool.apply kwds= | 0
+pool.apply_async args,kwds= | 0
+pool.apply_async () kwds pos | 1
+f.__call__ | 0
+bound m.__call__ | 0
+obj.__call__ | 1
+type(o).m | 0
+m.__func__ | 0
+vars()[name] | 0
+partial kw | 1
+operator.call | 1
+HassJob | 0
+hass.add_job | 1
+dispatcher | 0
+gen send | 0
+obj[HUB] | 0
+HUB in obj | 0
+init_subclass | 0
+pool.map func= | 0
+starmap func= iterable= | 0
+reduce func kw | 1
+map strict | 1
+submit fn kw | 1
+to_thread kw | 1
+ternary callable | 1
+dict get callable | 1
+== head
+control | 1
+bool or None | 1
+pool.apply kwds= | 1
+pool.apply_async args,kwds= | 1
+pool.apply_async () kwds pos | 1
+f.__call__ | 1
+bound m.__call__ | 1
+obj.__call__ | 1
+type(o).m | 0
+m.__func__ | 1
+vars()[name] | 0
+partial kw | 1
+operator.call | 1
+HassJob | 0
+hass.add_job | 1
+dispatcher | 0
+gen send | 0
+obj[HUB] | 0
+HUB in obj | 0
+init_subclass | 0
+pool.map func= | 1
+starmap func= iterable= | 1
+reduce func kw | 1
+map strict | 1
+submit fn kw | 1
+to_thread kw | 1
+ternary callable | 1
+dict get callable | 1

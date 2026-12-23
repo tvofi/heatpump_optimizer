@@ -1,0 +1,9 @@
+ALL 275 ARCHITECTURE SCORE CHECKS PASSED
+rc=0 15s
+ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED
+ALL 476 checks PASSED
+STRUCTURE RATCHET PASSED
+Architecture score: dS +0.0000 NULL
+rc=0 107s
+CI PREDICT: no closures, fast, governance or instrument red predicted against c2f41ca8ac4e (a data-file read is not seen)
+rc=0 29s
