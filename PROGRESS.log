@@ -5,3 +5,4 @@
 1798032195 HB alive
 1798032795 HB alive
 1798033221 CKPT pin run PIN-DONE; ledger pushed to handoff-wip/r12-pins-4851-1of1 (6d80b9f) snapshot 7db245dfb712
+1798033224 DONE pins-4851 shard 1of1 measured and pushed; survivors reported, not triaged
