@@ -18,3 +18,4 @@
 1798030756 CKPT 4871 verdict drafted, last mutants running snapshot 3405a194a30b
 1798030799 CKPT verdict 4871 pushed: merge 7f5b19fa snapshot dbcd38cc6f49
 1798030814 HB 4857 4842 4871 verdicts pushed; 4853 skipped as told (at 92f5094d its _held_for blocker still reproduced); waiting for NONCE
+1798030958 HB alive
