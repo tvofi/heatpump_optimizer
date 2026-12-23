@@ -32,7 +32,7 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
-from .entry_config import EntryConfig, number_repairs, placed, repaired_numbers
+from .entry_config import EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers
 
 # Bound here, not loaded lazily. Home Assistant 2026 evaluates
 # ``async_setup_entry``'s annotations with ``get_type_hints``, which looks
@@ -198,16 +198,22 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         )
         effective = {**entry.data, **entry.options}
         repairs = number_repairs(effective)
+        choices = choice_repairs(effective)
         if repairs:
             _LOGGER.warning(
                 "Stored options that are not numbers: %s; numeric text is stored as its number, "
                 "None is dropped and anything else is stored as its default",
                 ", ".join(sorted(repairs)),
             )
-        # 7.2 stores each key in its one place. Placing only moves keys, and
+        if choices:
+            _LOGGER.warning(
+                "Stored choice options that are not text: %s; None is dropped and anything else is stored as its default",
+                ", ".join(sorted(choices)),
+            )
+        # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, repairs))
+        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
         hass.config_entries.async_update_entry(
             entry,
             data=data,
