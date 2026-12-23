@@ -636,20 +636,6 @@ EMPTY: frozenset = frozenset()
 _CALLABLE = ("fn", "def", "part")
 #: The most positional arguments a ``partial`` of a ``partial`` is followed through.
 MAX_BOUND = 8
-#: How a function outside the package draws the arguments of a callable it is handed, by its last name; any
-#: other passes on what it is given beside the callable (``Engine._handed``). The i-th argument is an item of
-#: the i-th iterable ...
-_ZIPPED = frozenset({"map", "map_async", "imap", "imap_unordered"})
-#: ... or each of the first N is an item of any argument, or that argument itself. A ``key=`` is one of N = 1.
-_DRAWN = {"filter": 1, "filterfalse": 1, "takewhile": 1, "dropwhile": 1, "groupby": 1, "nsmallest": 1, "nlargest": 1,
-          "reduce": 2, "accumulate": 2}
-
-
-class KnownRoles(ast.expr):
-    """An expression whose roles are known: an argument a caller outside the package draws from its own."""
-
-    def __init__(self, roles: frozenset):
-        self.roles = roles
 
 
 def _contained(r: tuple) -> bool:
@@ -663,6 +649,10 @@ def _reaches_hub(r: tuple) -> bool:
     if r[0] in ("elem", "inst"):
         return any(map(_reaches_hub, [r[1]] if r[0] == "elem" else [x for _attr, x in r[2]]))
     return r == COORD or (r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS)
+
+
+def POOLED(r):
+    return r[0] == "obj" and _reaches_hub(r)
 
 
 def boxed(roles) -> frozenset:
@@ -728,6 +718,14 @@ class Engine:
         self.defs: dict[int, tuple[ast.AST, Fn]] = {
             id(n): (n, fn) for fn in pkg.funcs.values() for n in walk(fn.node)
             if n is not fn.node and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))}
+        #: name -> the callables of that name; and the special methods, which Python calls and no code names.
+        self._by_name: dict[str, list[tuple]] = {}
+        for i, (n, _fn) in self.defs.items():
+            self._by_name.setdefault(getattr(n, "name", "<lambda>"), []).append(("def", i))
+        for q, fn in pkg.funcs.items():
+            self._by_name.setdefault(fn.name, []).append(("fn", q, None))
+        self._special = [r for name, rs in self._by_name.items() if name.startswith("__") and name.endswith("__")
+                         for r in rs if r[0] == "fn" and pkg.funcs[r[1]].cls != pkg.coord_key]
         self._ext: dict[str, dict[str, str]] = {}
         self._names: dict[int, frozenset] = {}
         self._scalar_params: dict[int, set[str]] = {}
@@ -1152,8 +1150,6 @@ class Engine:
         return ([s] if s else []) + method
 
     def ev(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> frozenset:
-        if isinstance(e, KnownRoles):
-            return e.roles
         if isinstance(e, ast.Name):
             r = env.get(e.id, EMPTY)
             if not r and self.seed_params and e.id in COORD_NAMES:
@@ -1475,49 +1471,16 @@ class Engine:
             self._prop_all = res
         return res
 
-    def _drawn(self, x: ast.AST, env: dict, mod: str, cls) -> frozenset:
-        """``x`` and an item of it. A hub itself is no container, so it has no item."""
-        roles = self.ev(x, env, mod, cls)
-        if any(r[0] == "obj" and _reaches_hub(r) for r in roles):
-            return roles
-        return roles | self.ev(ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load()), env, mod, cls)
-
-    def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, int, list, list]]:
-        """``(callable role, bound positionals, args, keywords)`` for each package callable handed to a call
-        outside the package, as an argument or in a splatted one, with the arguments it will be called with. No
-        parameter of the caller is known by name: it hands on what follows the callable and every keyword, each
-        as it is (``async_add_executor_job(f, *a)``) and, where it is a container, as its items
-        (``Timer(1, f, (x,))``, ``apply_async(f, kwds={"cfg": x})``). A caller in ``_ZIPPED`` or ``_DRAWN``
-        hands on items alone."""
-        name = (dotted(call.func, self._imports(mod)) or getattr(call.func, "attr", "")).split(".")[-1]
-        receiver = [call.func.value] if isinstance(call.func, ast.Attribute) else []
-
-        def bare(x: ast.AST) -> ast.AST:
-            return x.value if isinstance(x, ast.keyword) else x
-
-        def item(x: ast.AST) -> ast.AST:
-            return ast.Subscript(value=x, slice=ast.Constant(value=0), ctx=ast.Load())
-
-        out = []
-        for at, given in enumerate([*call.args, *call.keywords]):
-            splat = isinstance(given, ast.Starred) or getattr(given, "arg", "") is None  # it holds the arguments too
-            after = call.args[at + (not splat):]
-            others = [k for k in call.keywords if k is not given or splat]
-            callee = item(bare(given)) if splat else bare(given)
-            for role, off in self._callable_roles(callee, env, mod, cls):
-                if n := 1 if getattr(given, "arg", None) == "key" else _DRAWN.get(name):
-                    drawn = frozenset().union(*(self._drawn(x, env, mod, cls)
-                                                for x in (*receiver, *call.args, *map(bare, call.keywords))))
-                    if n == 2:  # a fold: the first is also what the last call returned
-                        drawn |= self.ev(ast.Call(func=callee, args=[KnownRoles(drawn)] * n, keywords=[]), env, mod, cls)
-                    out.append((role, off, [KnownRoles(drawn)] * n, []))
-                elif name in _ZIPPED:
-                    out.append((role, off, [item(bare(x)) for x in (*after, *others)], []))
-                else:
-                    out.append((role, off, after, others))
-                    spread = [ast.Starred(value=bare(x), ctx=ast.Load()) for x in (*after, *others)]
-                    out.append((role, off, [ast.Starred(value=ast.List(elts=spread, ctx=ast.Load()), ctx=ast.Load())], []))
-        return out
+    def _loose(self, fn: Fn, n: ast.AST, env: dict) -> list[tuple]:
+        """The callables ``n`` lets go of: what a name, an attribute, a lambda or a string spells anywhere but as
+        the callee of a call the engine resolves. One it has no value for is every method of that name."""
+        if isinstance(n, ast.Constant):
+            return self._by_name.get(n.value, []) if isinstance(n.value, str) else []
+        if not isinstance(n, (ast.Name, ast.Attribute, ast.Lambda)):
+            return []
+        known = [r for r, _off in self._callable_roles(n, env, fn.mod, fn.cls)] if isinstance(
+            getattr(n, "ctx", ast.Load()), ast.Load) else []
+        return known or (self._by_name.get(n.attr, []) if isinstance(n, ast.Attribute) else [])
 
     def _propagate(self, roots):
         pkg = self.pkg
@@ -1552,30 +1515,61 @@ class Engine:
             if changed:
                 work[cq] = None
 
+        loose: dict[tuple, None] = {}
+        pool: set = set()
+
+        def hand(role) -> None:
+            """Bind every parameter of the loose callable ``role`` to every hub in the pool."""
+            if role[0] == "def":
+                (node, owner), tag = self.defs[role[1]], f"{role[1]}:"
+                cq, off = owner.qual, 0
+                if cq not in penv:
+                    return
+            else:
+                cq, tag = role[1], ""
+                node, off = pkg.funcs[cq].node, pkg.funcs[cq].kind in ("method", "classmethod")
+            changed = cq not in penv
+            new = penv.setdefault(cq, self.seed_env(pkg.funcs[cq])) if changed else penv[cq]
+            if role[0] == "fn" and role[2] and off and pkg.funcs[cq].params:
+                changed |= self._grow(new, pkg.funcs[cq].params[0], frozenset({role[2]}))
+            names, vararg, kwarg = self._signature(node, off)
+            for p in (*names, vararg, kwarg):
+                if p:
+                    changed |= self._grow(new, tag + p, frozenset(pool) | boxed(pool))
+            if changed:
+                work[cq] = None
+
+        if self.indirect:
+            loose = dict.fromkeys(self._special)
         guard = 0
         while work and guard < 200000:
             guard += 1
             q, _ = work.popitem()
             fn = pkg.funcs[q]
             called_funcs = set()
+            had = len(loose), len(pool)
             for n, env in self.scoped(fn, self._local_env(fn.node, penv[q], fn.cls, fn.mod)):
                 if isinstance(n, ast.Call):
-                    called_funcs.add(id(n.func))
                     cs = self.callees(fn, n, env)
                     for cq, selfroles, off in cs:
                         reach(("fn", cq, selfroles), off, n.args, n.keywords, env, fn)
                     local = [(r, off) for r, off in self._callable_roles(n.func, env, fn.mod, fn.cls) if r[0] == "def"]
                     for role, off in local:
                         reach(role, off, n.args, n.keywords, env, fn)
-                    for role, off, args, kws in () if cs or local else self._handed(n, env, fn.mod, fn.cls):
-                        if role[0] == "fn":
-                            k = pkg.funcs[role[1]].kind
-                            off += k == "classmethod" or (k == "method" and role[2] is not None)
-                            role = ("fn", role[1], frozenset({role[2]}) if role[2] else None)
-                        reach(role, off, args, kws, env, fn)
-                elif id(n) not in called_funcs and isinstance(n, (ast.Attribute, ast.Name)):
+                    if cs or local or not self.indirect:
+                        called_funcs.add(id(n.func))
+                if id(n) in called_funcs:
+                    continue
+                if isinstance(n, (ast.Attribute, ast.Name)):
                     for cq, selfroles in self.references(fn, n, env):
                         reach(("fn", cq, selfroles), 0, [], [], env, fn)
+                if self.indirect:
+                    loose.update(dict.fromkeys(self._loose(fn, n, env)))
+                    if isinstance(n, (ast.Attribute, ast.Name, ast.Call)) and isinstance(getattr(n, "ctx", ast.Load()), ast.Load):
+                        pool.update(filter(POOLED, self.ev(n, env, fn.mod, fn.cls)))
+            if (len(loose), len(pool)) != had:
+                for role in loose:
+                    hand(role)
         return penv, set(penv)
 
     # -- write sites -------------------------------------------------------------
@@ -1613,6 +1607,9 @@ class Engine:
                 if kind in ("item", "mutate") and r[0] == "obj" and (typed := self._typed(r)) \
                         and "__setitem__" not in (pkg.attrs_of(typed) or ("__setitem__",)):
                     continue  # an object of a class that is no container has no item to store
+                if kind == "attr" and r[0] == "obj" and (typed := self._typed(r)) and field_ != "<dynamic>" \
+                        and field_ not in (pkg.attrs_of(typed) or (field_,)):
+                    continue  # nor one of a class without the attribute that attribute
                 if r == COORD and kind == "attr":
                     out.append(dict(kind="rebind", path=(field_,), field=field_, line=node.lineno, via=via, own=own))
                 elif r[0] == "obj":
