@@ -805,6 +805,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "expires_at": _AT._replace(whole=_COMMAND), "created_at": _AT0,
     },
     "snapshots": {
+        # A factory reset's undo point holds whole documents (coordinator._FACTORY_VOID's stores).
+        **{f"snapshots/#/before_reset/stores/{name}": name for name in (
+            "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch")},
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,
         "snapshots/#/alarmed_at_capture": _FLAG,
         "snapshots/#/unhealthy_input": Domain("text", null=True),
@@ -921,11 +924,6 @@ def _unflag_numbers(value: Any, node: Mapping[str, Any]) -> Any:
     return None if numeric and isinstance(value, bool) else value
 
 
-def _reads_bounded(node: Mapping[str, Any]) -> bool:
-    """Whether a field under trie ``node`` declares ``ahead_told``."""
-    return any(d.ahead_told if isinstance(d, Domain) else _reads_bounded(d) for d in node.values())
-
-
 def _scalar_domain(node: dict[str, Any]) -> Domain | None:
     """The domain when this node declares one value, not a container of them.
 
@@ -1006,6 +1004,12 @@ def off_domain(key: str, payload: Any) -> list[str]:
     ]
 
 
+def _saved_back(key: str, payload: Any, bounded: Sequence[str]) -> bool:
+    """Whether a load of the store keyed ``key`` may save ``payload``, none of its ``bounded`` paths ``ahead_told``."""
+    told = {"/".join(map(str, p)) for p, _k, d, _v in stored_fields(store_name(key) or "", payload) if d and d.ahead_told}
+    return told.isdisjoint(bounded)
+
+
 def quarantines(payload: Any) -> bool:
     """Whether the next load would scrub a poisoned leaf of ``payload`` (``_sanitize``)."""
     return bool(_sanitize(payload) != payload)
@@ -1041,6 +1045,20 @@ async def load_mapping(store: Any, what: str) -> dict[str, Any] | None:
         return None
     return raw if isinstance(raw, dict) else None
 
+
+
+async def peek(store: Any) -> Any:
+    """``store``'s document for a caller that does not install it as the store's state.
+
+    Where the owner's own read failed, its memory still holds defaults, so a
+    save stays blocked after this read lands (#4496).
+    """
+    key = getattr(store, "_store_key", None)
+    unread = key in _UNREAD
+    data = await store.async_load()
+    if unread:
+        _UNREAD.add(key)
+    return data
 
 
 async def save_held(owner: Any, what: str, save: Callable[[], Awaitable[object]]) -> bool:
@@ -1116,17 +1134,17 @@ class QuarantiningStore(Store[_StorePayload]):
         task = asyncio.current_task()
         self._readers = self._readers | {task}
         _NEWER_ON_DISK.discard(self._store_key)
-        _UNREAD.discard(self._store_key)
         try:
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
             data = self._scrubbed(await super().async_load(), node, where)
+            _UNREAD.discard(self._store_key)
             if self._lead is not None:
                 bound = dt_util.as_utc(dt_util.now()) + self._lead
                 hits: list[str] = []
                 self.bounded = hits
                 data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
-                if hits and not _reads_bounded(node):
+                if hits and _saved_back(where, data, hits):
                     # Saved as bounded, so no later boot bounds it afresh and re-opens
                     # its window (#4481). A reader's save does not wait on its own load.
                     await save_held(self._issue_hass, f"the bounded {where}", lambda: self.async_save(data))
@@ -1138,6 +1156,7 @@ class QuarantiningStore(Store[_StorePayload]):
             self._surface_version("store_version_newer", "it was saved by a newer release than this one")
             raise
         except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+            _UNREAD.discard(self._store_key)
             raise
         except Exception as err:
             _UNREAD.add(self._store_key)
@@ -1221,13 +1240,19 @@ class QuarantiningStore(Store[_StorePayload]):
         self._digest = None
         if asyncio.current_task() not in self._readers:
             await self.async_wait_for_read()
-        if self._store_key in _NEWER_ON_DISK:  # kept for the release that wrote it
-            _LOGGER.debug("%s: a newer release's document is kept; not saved", self._store_key)
-            return
-        if self._store_key in _UNREAD:  # kept until a read lands
-            _LOGGER.debug("%s: the last read failed; the stored document is kept", self._store_key)
+        if self._kept():
+            _LOGGER.debug("%s: a newer release's or an unread document is kept; not saved", self._store_key)
             return
         await super().async_save(data)
+
+    def _kept(self) -> bool:
+        """Whether the document on disk is one no save may replace: a newer release's, or one not read."""
+        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD
+
+    async def async_replace(self, data: Any) -> None:
+        """Save ``data`` over a document no read landed on: a user's reset or undo, whole and deliberate."""
+        _UNREAD.discard(self._store_key)
+        await self.async_save(data)
 
     async def async_save_if_changed(self, data: Any) -> None:
         """``async_save``, unless this store last accepted exactly ``data``.
@@ -1242,7 +1267,7 @@ class QuarantiningStore(Store[_StorePayload]):
         if digest == self._digest:
             return
         await self.async_save(data)
-        self._digest = digest
+        self._digest = None if self._kept() else digest
 
     async def async_wait_for_read(self) -> None:
         """Return once the read in flight, if any, has landed.

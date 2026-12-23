@@ -3115,6 +3115,110 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _kept_document_arm(by_name) -> None:
+    """Who may lift the block a failed read sets on a store's document (#4496).
+
+    Only a read its owner installs, or a user's reset or undo. Driven on the
+    production routes: the fuse advisor's own read of the ledger, the factory
+    reset's read and rewrite of the learned stores, and a cancelled retry.
+    """
+    from types import SimpleNamespace
+    from heatpump_optimizer import coordinator as cm
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    real = _BaseStore.async_load
+    failing: set[str] = set()
+
+    async def _faulty(self):
+        if self._key in failing:
+            raise HomeAssistantError("Input/output error")
+        return await real(self)
+
+    async def _hang(self):
+        await asyncio.sleep(3600)
+
+    def _unread(name):
+        """A coordinator whose loader of ``name`` hit a failed read; the fault has cleared since."""
+        key, healthy = by_name[name]
+        _storage._DISK.clear()
+        _storage._DISK[key] = json.dumps(healthy)
+        coord = _build_coord()
+        coord.entry.runtime_data = coord
+        failing.add(key)
+        asyncio.run(LOADERS[name](coord))
+        failing.clear()
+        return coord, key, json.dumps(healthy)
+
+    got = {}
+    _BaseStore.async_load = _faulty
+    try:
+        coord, key, stored = _unread("ledger")
+        asyncio.run(cm._stored_fuse_advisor(coord._ledger_store))
+        asyncio.run(coord._async_save_ledger())
+        got["the fuse advisor's read, then the ledger's save"] = _storage._DISK[key] == stored
+
+        coord, key, stored = _unread("accuracy")
+        docs = asyncio.run(cm._async_store_documents(coord))
+        again = asyncio.run(cm._async_store_documents(coord))
+        got["the reset reads the stored document, twice"] = (
+            docs["accuracy"] == again["accuracy"] == json.loads(stored) and _storage._DISK[key] == stored)
+
+        async def _yes(*_a, **_k):
+            return True
+
+        async def _written():
+            return {"accuracy": {"mode": "auto"}}
+
+        coord.hass.config_entries = SimpleNamespace(async_unload=_yes, async_setup=_yes)
+        asyncio.run(cm._async_rewrite_entry(coord, _written, None))
+        got["the reset's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
+
+        coord, key, stored = _unread("accuracy")
+        store = coord._accuracy_store
+        asyncio.run(store.async_save_if_changed({"a": 1}))
+        blocked = _storage._DISK[key] == stored
+        asyncio.run(store.async_load())
+        asyncio.run(store.async_save_if_changed({"a": 1}))
+        got["a payload a blocked save refused is written once a read lands"] = (
+            blocked and _storage._DISK[key] == json.dumps({"a": 1}))
+
+        coord, key, stored = _unread("accuracy")
+        store = coord._accuracy_store
+
+        async def _cancelled():
+            _BaseStore.async_load = _hang
+            task = asyncio.create_task(store.async_load())
+            await asyncio.sleep(0)
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            _BaseStore.async_load = _faulty
+            await store.async_save({"a": 1})
+
+        asyncio.run(_cancelled())
+        got["a cancelled retry leaves the document kept"] = _storage._DISK[key] == stored
+    finally:
+        _BaseStore.async_load = real
+        _storage._DISK.clear()
+        _store._UNREAD.clear()
+    R.check("after a failed read only the owner's own landed read, or a user's reset, may replace the stored document (#4496)",
+            all(got.values()) and len(got) == 5, str({k: v for k, v in got.items() if not v}))
+
+    # A healthy undo point holds a promise due later: its document's own lead applies there too.
+    key = by_name["snapshots"][0]
+    now = _dt_util.now()
+    due = (now + _dt.timedelta(hours=6)).isoformat()
+    ring = {"snapshots": [{"taken_at": now.isoformat(), "healthy": True, "learners": {}, "before_reset": {
+        "stores": {"accuracy": {"accuracy": {"lead_pending": [[due, 12, 21.0]]}}}}}]}
+    _storage._DISK[key] = json.dumps(ring)
+    asyncio.run(LOADERS["snapshots"](_build_coord()))
+    declared = {p.rpartition("/")[2] for p in _store.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
+    R.check("a healthy undo point is not rewritten, and every store a reset keeps in one is declared (#4481)",
+            _storage._DISK[key] == json.dumps(ring) and declared == {name for name, _ in cm._FACTORY_VOID},
+            f"{_storage._DISK[key][:200]} {sorted(declared)}")
+    _storage._DISK.clear()
+
+
 def _boundary_notes_arm(by_name) -> None:
     """What the load rewrites: epoch stamps bounded, the bound saved back, each scrub logged once.
 
@@ -3219,8 +3323,10 @@ def _boundary_notes_arm(by_name) -> None:
                 unsaved += [f"{name}:{p}" for p in _late(name, disk)]
             iso = _with_instants(healthy, far, _dt.timezone.utc)
             if name not in LEAD_OPT_OUTS:
+                if name == "pump_duty":  # a closed row, which the healthy seed has none of
+                    iso["log"] = [{"start": far.isoformat(), "verdict": "ok"}]
                 got, disk = _run(name, key, iso)
-                if any(getattr(d, "ahead_told", False) for d in _store.DOMAINS[name].values()):
+                if any(d is not None and d.ahead_told for _p, _k, d, _v in _store.stored_fields(name, iso)):
                     told.append(name)
                     if disk != iso:
                         unsaved.append(f"{name}: told, yet saved over")
@@ -4063,6 +4169,7 @@ def _main() -> int:
     _version_arm(by_name)
     _unread_arm(by_name)
     _boundary_notes_arm(by_name)
+    _kept_document_arm(by_name)
     return R.close("FINITE BOUNDARY CHECKS")
 
 
