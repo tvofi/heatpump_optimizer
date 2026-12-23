@@ -1,0 +1,1 @@
+1 1798015194 NOTE Report early: the moment tests/entities.py and tests/features.py end, append one PROGRESS.log line each with the script, its rc, its count of failed checks and the merged-tree sha, then go on. On a failure add the failing checks' first lines. The final RESULT.md is unchanged.
