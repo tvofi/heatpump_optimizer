@@ -7238,7 +7238,8 @@ R.section("The climate entity shows the running state (R12-SEAM-climate-state)")
 import itertools as _cs_itertools  # noqa: E402
 
 from homeassistant.util import dt as _cs_dt  # noqa: E402
-from heatpump_optimizer import boost as _cs_boost, climate as _cs_climate, sensor as _cs_sensor  # noqa: E402
+from heatpump_optimizer import boost as _cs_boost, climate as _cs_climate, entity as _cs_entity  # noqa: E402
+from heatpump_optimizer import sensor as _cs_sensor  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationResult as _CsResult  # noqa: E402
 
 _CS_BASE = {"tibber_token": "x", "weather_entity": "weather.home",
@@ -7345,8 +7346,10 @@ R.check(
     (_cs_swap["action"], _cs_swap["mode"]) == ("heating", "hot_water"), f"{_cs_swap['action']} {_cs_swap['mode']}")
 _cs_partial = _cs_show(_cs_coord(_CS_DHW), {})
 R.check(
-    "an action naming no mode shows unknown on both entities, and is idle",
-    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", "unknown"),
+    "an action naming no mode shows unknown on both entities, and is idle with no hot water running",
+    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", "unknown")
+    and _cs_partial["attrs"]["dhw_heating_active"] is False
+    and (_cs_entity.action_heating(None), _cs_entity.action_mode(None)) == (False, None),
     f"{_cs_partial['action']} {_cs_partial['mode']} {_cs_partial['sensor'].native_value}")
 
 # D8-s1-03: the unsolved half takes hot water's flag from the running action.
@@ -7364,8 +7367,10 @@ R.check(
 
 # D8-s1-05: both entities show the payload's displacement, its fallback included.
 _cs_disp_bad = []
-for _cs_wired, _cs_value in _cs_itertools.product((True, False), (None, 0.0, 2.5, -4.0)):
-    _cs_c = _cs_coord({"ecl110_command_topic": "ecl/cmd"} if _cs_wired else {})
+for _cs_wired, _cs_value in _cs_itertools.product(
+        ("ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "heat_curve_displace_entity", None),
+        (None, 0.0, 2.5, -4.0)):
+    _cs_c = _cs_coord({_cs_wired: "number.curve"} if _cs_wired else {})
     _cs_c._ecl110_current_displace = 3.5 if _cs_wired else 0.0
     _cs_act = {k: v for k, v in _cs_idle.items() if k != "displace_value"}
     if _cs_value is not None:

@@ -525,12 +525,11 @@ def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> fl
     none. With no heat-curve output configured nothing is in force, and the
     fallback is only its initial zero, so nothing is shown.
     """
-    if "displace_value" in (data.get("current_action") or {}) or any(
+    known = "displace_value" in (data.get("current_action") or {}) or any(
         config.get(slot) for slot in ECL110_TOPIC_SLOTS
-    ):
-        value: float | None = data.get("ecl110_displace")
-        return value
-    return None
+    )
+    value: float | None = data.get("ecl110_displace") if known else None
+    return value
 
 
 def dhw_setpoint(data: Mapping[str, Any]) -> float | None:
