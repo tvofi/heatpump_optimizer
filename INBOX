@@ -1,1 +1,2 @@
 1 1798012853 NOTE Run tests/entities.py at this head even if the scoped list leaves it out (it has not completed anywhere), and record 'entities rc=<n>' in RESULT.md; it counts in the VERDICT.
+2 1798023569 STOP END NOW: your result is on origin. Cancel every monitor and background command, send no more heartbeats, and end your session.
