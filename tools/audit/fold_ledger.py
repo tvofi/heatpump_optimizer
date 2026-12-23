@@ -87,8 +87,10 @@ grammar and each of its readers stay as they are.
   - Any other instance's date is the committer time of the first first-parent commit
     of REF whose ledger adds the instance string, read from one `git log -p`
     walk that follows the ledger's own renames. A `non_round_instances` row
-    is dated by the commit its leading SHA names; one naming none is
-    `undated`, counted and never dropped.
+    is dated by what it leads with: a pull request's first-parent merge
+    (`#N`, by that merge's subject), a release tag or a SHA. One leading with
+    anything else, an issue number included, is `undated`, counted and never
+    dropped.
     That is when the ledger RECORDED the instance, an upper bound too. So
     `after` can count a defect older than its rule, and `before` never counts
     one the rule failed to bar.
@@ -139,6 +141,9 @@ BLOCK_BEGIN = "// FINDING-SCHEMA:BEGIN"
 BLOCK_END = "// FINDING-SCHEMA:END"
 RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+LEADING_PR = re.compile(r"^#(\d+)\b")
+LEADING_TAG = re.compile(r"^(v\d+\.\d+\.\d+)(?![\w.])")
+MERGED_PR = re.compile(r"^Merge pull request #(\d+) from |\(#(\d+)\)$")
 LEADING_SHA = re.compile(r"^([0-9a-f]{7,40})\b")
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
 BASELINES = "_round_baselines"
@@ -233,7 +238,7 @@ def rule_records(root, led):
         if r in linked and r in reasons:
             out.append(f"UNLINKED-RULE: {r} has a reason in {UNLINKED} and class {', '.join(linked[r])} names it")
         elif r not in linked and not str(reasons.get(r) or "").strip():
-            out.append(f"UNLINKED-RULE: no class's rules names {r}, and {UNLINKED} gives no reason")
+            out.append(f"UNLINKED-RULE: {r} is named by no class's rules, and {UNLINKED} gives no reason")
     out += [f"MISSING-PATH: {UNLINKED} cites {r}, which is not at {root}" for r in reasons if not os.path.exists(os.path.join(root, r))]
     held = {f"R{r}" for e in classes(led).values() for r in derive(e)["rounds"]}
     out += [f"BAD-BASELINE: {BASELINES}.{k} is {v!r}: a round holding an instance, and the full SHA it was judged at"
@@ -441,6 +446,30 @@ def baseline_dates(root, ref, led):
     return out
 
 
+def merged_prs(root, ref):
+    """{pull request number: committer time} of each first-parent merge or squash of ref, by its subject."""
+    out = {}
+    for line in _git(root, "log", "--first-parent", "--format=%ct %s", ref).splitlines():
+        stamp, _, subject = line.partition(" ")
+        m = MERGED_PR.search(subject)
+        if m:
+            out[m.group(1) or m.group(2)] = int(stamp)
+    return out
+
+
+def row_date(root, row, prs):
+    """A non_round_instances row's date: the merge of the pull request, the release or the commit it leads with, else None."""
+    m = LEADING_PR.match(row)
+    if m:
+        return prs.get(m.group(1))
+    tag, sha = LEADING_TAG.match(row), LEADING_SHA.match(row)
+    if not (tag or sha):
+        return None
+    name = f"refs/tags/{tag.group(1)}" if tag else sha.group(1)
+    stamp = _git(root, "show", "-s", "--format=%ct", f"{name}^{{commit}}", check=False)
+    return int(stamp) if stamp else None
+
+
 def rule_date(root, ref, path):
     """(committer time, path) of the rule's first add under `--follow` (a rename or a copy is traced
     to its source); (None, path) when ref never added it."""
@@ -461,15 +490,13 @@ def rule_yield(root, ref="HEAD", instances=False):
     led = json.loads(_git(root, "show", f"{ref}:{LEDGER}"))
     added = instance_dates(root, ref)
     judged_at = baseline_dates(root, ref, led)
+    prs = merged_prs(root, ref)
     by_baseline = 0
     dated = {}
     for cid, e in classes(led).items():
         dated[cid] = [(s, judged_at.get(s.split(" ")[0], added.get(s))) for s in e.get("instances", [])]
         by_baseline += sum(s.split(" ")[0] in judged_at for s in e.get("instances", []))
-        for s in e.get("non_round_instances", []):
-            m = LEADING_SHA.match(s)
-            stamp = _git(root, "show", "-s", "--format=%ct", f"{m.group(1)}^{{commit}}", check=False) if m else None
-            dated[cid].append((s, int(stamp) if stamp else None))
+        dated[cid] += [(s, row_date(root, s, prs)) for s in e.get("non_round_instances", [])]
     if instances:
         for cid, rows in dated.items():
             for s, t in rows:
@@ -935,11 +962,13 @@ def self_test():
 def _self_test_yield(expect):
     """`yield` over a planted history: the dates it derives, each row, and its null controls."""
     import contextlib
+    import datetime
     import io
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tests"))
     from throwaway_git import throwaway_git_clone, throwaway_git_init
     body = lambda word: "".join(f"{word} line {i}\n" for i in range(40))
     day = lambda n: f"2026-01-{n:02d}T00:00:00Z"
+    stamp = lambda n: int(datetime.datetime(2026, 1, n, tzinfo=datetime.timezone.utc).timestamp())
     with tempfile.TemporaryDirectory() as t:
         env = throwaway_git_init(t, "-q", "-b", "main")
 
@@ -994,9 +1023,10 @@ def _self_test_yield(expect):
         commit("X-2", day(6))
         # day 7: a rule linked to a class whose only instance is older than it.
         put(f"{R}/quiet.md", body("quiet"))
+        g("tag", "v1.0.0", side)
         ledger(LEDGER, C=_entry(["R9 X-1", "R9 X-2", "R5 X-3"], non_round_instances=[f"{side[:9]} a red", "#12 no sha", "deadbeef0 gone"], **links),
                Q=_entry(["R9 Q-1"], rules=[f"{R}/quiet.md"]))
-        commit("quiet", day(7))
+        commit("quiet names #3 and (#4) inside (#7)", day(7))
 
         def run(*argv, root=t):
             buf = io.StringIO()
@@ -1045,6 +1075,13 @@ def _self_test_yield(expect):
             rc, out = run(root=c)
             expect("yield on a shallow clone refuses, never a date read off a truncated history",
                    "shallow" in str(rc) and "RULE" not in out)
+        src = merged_prs(t, "HEAD")
+        expect("yield: a non-round row is dated by the pull request or the release tag it leads with, never by an issue number, "
+               "a number inside a subject, a longer number or a tag the repository lacks",
+               [row_date(t, x, src) == want for x, want in (
+                   ("#1 a red", stamp(3)), ("#7: a squash", stamp(7)), ("v1.0.0 bug 2", stamp(2)), (f"{side[:9]} a red", stamp(2)),
+                   ("#3 x", None), ("#4 x", None), ("#12 x", None), ("#77 x", None), ("v1.0.1 x", None), ("v1.0.0.1 x", None),
+                   ("see #1", None), ("H1 x", None), ("", None))] == [True] * 13)
         # day 8: round 5's baseline is day 1's commit, round 9 declares none.
         d1 = g("rev-list", "--max-parents=0", "HEAD")
         led = json.load(open(os.path.join(t, LEDGER)))
