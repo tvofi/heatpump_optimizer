@@ -1,0 +1,3 @@
+ten priced days: RESULT memo_check calls=84 hits=28 bad=0 exo_dicts=0
+clamped: RESULT memo_check calls=87 hits=28 bad=0 exo_dicts=0
+features_plan: RESULT memo_check calls=467 hits=73 bad=0 exo_dicts=0

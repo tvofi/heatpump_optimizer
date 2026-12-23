@@ -1,0 +1,12 @@
+== below
+phase 28 J=12.404132 cost=4.107 deferred=4.085 savings=13.928 max {'room_temp_trajectory': 21.122, 'slab_temp_trajectory': 23.317, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.546, 'lower_temp_trajectory': 21.0}
+phase 30 J=11.846876 cost=3.782 deferred=3.810 savings=13.146 max {'room_temp_trajectory': 21.21, 'slab_temp_trajectory': 23.523, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.77, 'lower_temp_trajectory': 21.0}
+phase 32 J=11.244882 cost=3.862 deferred=3.922 savings=11.679 max {'room_temp_trajectory': 21.133, 'slab_temp_trajectory': 23.361, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.626, 'lower_temp_trajectory': 21.0}
+== head
+phase 28 J=12.292873 cost=3.921 deferred=3.959 savings=14.240 max {'room_temp_trajectory': 21.186, 'slab_temp_trajectory': 23.452, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.726, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 12.404132
+phase 30 J=11.814904 cost=3.990 deferred=4.013 savings=12.735 max {'room_temp_trajectory': 21.14, 'slab_temp_trajectory': 23.416, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.673, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 11.846876
+phase 32 J=11.241060 cost=3.825 deferred=3.961 savings=11.677 max {'room_temp_trajectory': 21.11, 'slab_temp_trajectory': 23.376, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.599, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 11.244882
+== below, scoring the head's plan
+phase 28 J=12.404132 cost=4.107 deferred=4.085 savings=13.928 max {'room_temp_trajectory': 21.122, 'slab_temp_trajectory': 23.317, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.546, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 12.292873
+phase 30 J=11.846876 cost=3.782 deferred=3.810 savings=13.146 max {'room_temp_trajectory': 21.21, 'slab_temp_trajectory': 23.523, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.77, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 11.814904
+phase 32 J=11.244882 cost=3.862 deferred=3.922 savings=11.679 max {'room_temp_trajectory': 21.133, 'slab_temp_trajectory': 23.361, 'buffer_temp_trajectory': 40.0, 'upper_temp_trajectory': 21.626, 'lower_temp_trajectory': 21.0} | other tree's plan under this objective 11.241060

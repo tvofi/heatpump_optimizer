@@ -1,0 +1,14 @@
+RESULT ceiling_over_null_flat_cw1=0.000 K
+RESULT ceiling_over_null_flat_cw5=0.000 K
+RESULT ceiling_over_neg0.5_cw1=0.000 K
+RESULT ceiling_over_neg0.5_cw5=0.000 K
+RESULT ceiling_over_neg2_cw1=0.125 K
+RESULT ceiling_over_neg2_cw5=0.000 K
+RESULT ceiling_over_neg5_cw1=0.285 K
+RESULT ceiling_over_neg5_cw5=0.044 K
+RESULT ceiling_over_cells_breaching=2/6 count
+RESULT ceiling_over_range=0.000..0.285 K
+RESULT ceiling_over_max_drop_best=0.125 K
+RESULT symmetric_patch=0
+RESULT thread_factor=1.000
+RESULT load1=7.15

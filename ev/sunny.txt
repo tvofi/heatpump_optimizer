@@ -1,0 +1,50 @@
+== below
+two=0 out=12.0 solar=  0.0 flat  cost=   1.499 kwh=  1.499 room 20.18..21.00 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=  0.0 peaky cost=   0.492 kwh=  2.134 room 20.31..21.00 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=500.0 flat  cost=   0.000 kwh=  0.000 room 20.65..21.52 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=500.0 peaky cost=   0.000 kwh=  0.000 room 20.65..21.52 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=900.0 flat  cost=   0.000 kwh=  0.000 room 20.66..22.45 over=  1.699 Kh under=0.000
+two=0 out=12.0 solar=900.0 peaky cost=   0.000 kwh=  0.000 room 20.66..22.45 over=  1.699 Kh under=0.000
+two=0 out= 4.0 solar=  0.0 flat  cost=  10.299 kwh= 10.299 room 19.96..21.00 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=  0.0 peaky cost=   2.888 kwh= 12.834 room 20.32..21.00 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=500.0 flat  cost=   4.831 kwh=  4.831 room 19.84..21.09 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=500.0 peaky cost=   1.554 kwh=  7.406 room 20.26..21.03 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=900.0 flat  cost=   0.584 kwh=  0.584 room 19.79..21.27 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=900.0 peaky cost=   0.606 kwh=  2.970 room 20.03..21.33 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=  0.0 flat  cost=   2.095 kwh=  2.095 room 20.22..21.00 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=  0.0 peaky cost=   0.620 kwh=  2.519 room 20.33..21.00 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=500.0 flat  cost=   0.000 kwh=  0.000 room 20.51..21.49 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=500.0 peaky cost=   0.000 kwh=  0.000 room 20.51..21.49 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=900.0 flat  cost=   0.000 kwh=  0.000 room 20.52..22.45 over=  1.611 Kh under=0.000
+two=1 out=12.0 solar=900.0 peaky cost=   0.000 kwh=  0.000 room 20.52..22.45 over=  1.611 Kh under=0.000
+two=1 out= 4.0 solar=  0.0 flat  cost=  11.574 kwh= 11.574 room 19.90..21.00 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=  0.0 peaky cost=   3.782 kwh= 13.057 room 20.01..21.21 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=500.0 flat  cost=   6.322 kwh=  6.322 room 19.88..21.03 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=500.0 peaky cost=   1.713 kwh=  7.233 room 20.08..21.31 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=900.0 flat  cost=   2.128 kwh=  2.128 room 19.85..21.44 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=900.0 peaky cost=   0.696 kwh=  3.134 room 20.00..21.50 over=  0.000 Kh under=0.000
+== head
+two=0 out=12.0 solar=  0.0 flat  cost=   1.502 kwh=  1.502 room 20.18..21.00 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=  0.0 peaky cost=   0.492 kwh=  2.134 room 20.31..21.00 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=500.0 flat  cost=   0.000 kwh=  0.000 room 20.65..21.52 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=500.0 peaky cost=   0.000 kwh=  0.000 room 20.65..21.52 over=  0.000 Kh under=0.000
+two=0 out=12.0 solar=900.0 flat  cost=   0.000 kwh=  0.000 room 20.66..22.45 over=  1.699 Kh under=0.000
+two=0 out=12.0 solar=900.0 peaky cost=   0.000 kwh=  0.000 room 20.66..22.45 over=  1.699 Kh under=0.000
+two=0 out= 4.0 solar=  0.0 flat  cost=  10.284 kwh= 10.284 room 19.96..21.00 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=  0.0 peaky cost=   2.889 kwh= 12.835 room 20.32..21.00 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=500.0 flat  cost=   4.828 kwh=  4.828 room 19.84..21.09 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=500.0 peaky cost=   1.557 kwh=  7.416 room 20.26..21.03 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=900.0 flat  cost=   0.587 kwh=  0.587 room 19.79..21.27 over=  0.000 Kh under=0.000
+two=0 out= 4.0 solar=900.0 peaky cost=   0.615 kwh=  3.013 room 20.03..21.33 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=  0.0 flat  cost=   2.095 kwh=  2.095 room 20.22..21.00 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=  0.0 peaky cost=   0.619 kwh=  2.518 room 20.33..21.00 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=500.0 flat  cost=   0.000 kwh=  0.000 room 20.51..21.49 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=500.0 peaky cost=   0.000 kwh=  0.000 room 20.51..21.49 over=  0.000 Kh under=0.000
+two=1 out=12.0 solar=900.0 flat  cost=   0.000 kwh=  0.000 room 20.52..22.45 over=  1.611 Kh under=0.000
+two=1 out=12.0 solar=900.0 peaky cost=   0.000 kwh=  0.000 room 20.52..22.45 over=  1.611 Kh under=0.000
+two=1 out= 4.0 solar=  0.0 flat  cost=  11.581 kwh= 11.581 room 19.90..21.00 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=  0.0 peaky cost=   3.990 kwh= 12.561 room 20.03..21.14 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=500.0 flat  cost=   6.316 kwh=  6.316 room 19.88..21.03 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=500.0 peaky cost=   1.713 kwh=  7.228 room 20.07..21.31 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=900.0 flat  cost=   2.131 kwh=  2.131 room 19.83..21.44 over=  0.000 Kh under=0.000
+two=1 out= 4.0 solar=900.0 peaky cost=   0.695 kwh=  3.137 room 20.00..21.50 over=  0.000 Kh under=0.000

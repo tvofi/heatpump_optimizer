@@ -1,0 +1,20 @@
+RESULT shipped_one_winter_typical_winter_cold=69.479645 objective
+  one_winter_typical_winter_cold: 1 multi-start call(s), obj 69.479645, re-polish +0.0000 %, ladder +0.0000 %
+RESULT gap_one_winter_typical_winter_cold=0.0000 %
+RESULT shipped_two_winter_typical_winter_cold=87.503144 objective
+  two_winter_typical_winter_cold: 1 multi-start call(s), obj 87.503144, re-polish +0.0000 %, ladder +0.0000 %
+RESULT gap_two_winter_typical_winter_cold=0.0000 %
+RESULT shipped_one_shoulder_winter_cold=54.897796 objective
+  one_shoulder_winter_cold: 2 multi-start call(s), obj 54.897796, re-polish +0.0000 %, ladder +0.0000 %
+RESULT gap_one_shoulder_winter_cold=0.0000 %
+RESULT shipped_one_summer_negative_shoulder=1.224878 objective
+  one_summer_negative_shoulder: 1 multi-start call(s), obj 1.224878, re-polish +2.5814 %, ladder +0.4027 %
+RESULT gap_one_summer_negative_shoulder=2.5814 %
+RESULT shipped_one_winter_narrow_shoulder=19.037633 objective
+  one_winter_narrow_shoulder: 1 multi-start call(s), obj 19.037633, re-polish +0.0000 %, ladder +0.0000 %
+RESULT gap_one_winter_narrow_shoulder=0.0000 %
+RESULT cells_over_bar=1 of 5
+RESULT gap_range=0.0000..2.5814 %; max with the top cell dropped 0.0000 %
+RESULT thread_factor=0.979
+RESULT load1=6.42
+RESULT swapins=0

@@ -1,0 +1,14 @@
+[1] 263 GUARD_OFF: KILLED by plan_r12.py: FAIL R12 #4590: a priced duty switch's arms never run the same descent twice  [8 descents, 5 distinct]
+[0] 258 GUARD_OFF: KILLED by plan_r12.py: FAIL R12 #4590: a priced duty switch's arms never run the same descent twice  [8 descents, 5 distinct]
+[3] 365 RETURN_DEL: KILLED by plan_r12.py: TypeError: Value after * must be an iterable, not NoneType
+[2] 265 RETURN_DEL: KILLED by plan_r12.py: FAIL R12 #4590: the plan is the one the repeated descents ship, to the bit  [6 descents without the memo, 5 with]
+[5] 400 RETURN_DEL: KILLED by plan_r12.py: TypeError: object of type 'NoneType' has no len()
+[6] 258 BOOLOP: KILLED by plan_r12.py: FAIL R12 #4590: a priced duty switch's arms never run the same descent twice  [0 descents, 0 distinct]
+[4] 397 GUARD_OFF: KILLED by plan_r12.py: FAIL R12 #4690: the shipped and the received draw each come with their hot water added; null: without hot water both are the space draw itse
+[8] 5310 RETURN_DEL: KILLED by guard_pins.py: FAIL R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds
+[9] 5615 CLAMP_DROP: KILLED by features_model.py: FAIL flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes  [sav=-39.99275 sav%=-100.000 acct_diff=0.00e+00]
+[7] 397 BOOLOP: survives plan_r12.py, guard_pins.py, features_model.py, block_duty.py
+[10] 3886 CLAMP_DROP: KILLED by plan_r12.py: AttributeError: 'int' object has no attribute 'shape'
+[11] 3886 CLAMP_DROP: KILLED by plan_r12.py: AttributeError: 'int' object has no attribute 'shape'
+done
+features_plan.py on [7]: [7] 397 BOOLOP: KILLED by features_plan.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
