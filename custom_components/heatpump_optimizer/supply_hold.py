@@ -43,9 +43,9 @@ running reads as a run that started then and is held on for at most
 :data:`MIN_PAUSE`. A write that leaves the state keeps the stamp. A stamp missing or ahead of the clock is an unknown age and
 holds nothing (#775: unknowable, never 0).
 
-**Running and stopped** are read as ``pump_arbiter._pump_off`` reads them:
-``off`` is stopped, any other readable state is running, so a ``climate`` or
-``input_boolean`` target (``on_off_service``) is held like a switch.
+**Running and stopped** are ``pump_arbiter.supply_on``'s reading, so a
+``climate`` in any mode but ``off`` and an ``input_boolean`` target
+(``on_off_service``) are held like a switch.
 
 **Only a delay.** The gate never makes a write. It returns ``None`` for one it
 holds and sets :attr:`ArbiterState.supply_held`, and ``pump_arbiter.
@@ -78,10 +78,9 @@ from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
-from .inputs import parse_bool
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
-                           step_supply, supply_switch)
+                           step_supply, supply_on, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN
 
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
@@ -149,18 +148,10 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
     ``None`` where the write changes nothing, the switch is unreadable or its
     stamp is missing or ahead of ``now``.
     """
-    switch = supply_switch(inp)
-    state = getattr(switch, "state", None)
-    parsed = None if state is None else parse_bool(state)
-    if parsed is None or parsed is value:
+    reads_on = supply_on(inp)
+    if reads_on is None or reads_on is value:
         return None
-    return switch_age(switch, now)
-
-
-def switch_reads_on(inp: ArbiterInputs) -> bool | None:
-    """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
-    state = getattr(supply_switch(inp), "state", None)
-    return None if state is None else parse_bool(state)
+    return switch_age(supply_switch(inp), now)
 
 
 def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:
@@ -168,7 +159,7 @@ def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None)
     held = boost.held_for(coord)
     marked = held.cool_off
     out = boost.supply_link(held, value, cooling=cooling_mode(inp, signals) is not None,
-                            switch_on=switch_reads_on(inp), now=dt_util.now())
+                            switch_on=supply_on(inp), now=dt_util.now())
     if held.cool_off != marked:
         boost.persist_soon(coord)
     return out

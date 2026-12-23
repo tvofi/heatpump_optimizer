@@ -151,6 +151,58 @@ def _link(coord, switch: str | None, value=None):
     return supply_hold.block_link(coord, coord.arbiter_inputs(), None, value)
 
 
+#: Per domain the supply switch slot accepts: state -> (on, off or unread; whether the early cut-off may cut it).
+#: A climate's words are Home Assistant's ``HVACMode`` members and one no release has.
+_FLAG_STATES = {"on": (True, True), "off": (False, False)}
+_UNREAD = {s: (None, False) for s in ("unknown", "unavailable", "", "none")}
+_SUPPLY_STATES = {
+    "switch": {**_FLAG_STATES, **_UNREAD},
+    "input_boolean": {**_FLAG_STATES, **_UNREAD},
+    "climate": {**{m: (True, m == "heat") for m in ("heat", "cool", "auto", "heat_cool", "dry", "fan_only", "eco")},
+                "off": (False, False), **_UNREAD},
+}
+
+
+def _supply_switch_census() -> tuple[list, int]:
+    """Drive each reader of the supply switch over ``_SUPPLY_STATES``, each state in four spellings.
+
+    The switch has held its state two minutes, inside both minimums. Returns
+    the disagreements and the number of states driven; a domain the slot
+    gains without a row here raises.
+    """
+    from heatpump_optimizer import early_cutoff, frost_hold, setup_slots, supply_hold  # noqa: PLC0415
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    wrong, driven = [], 0
+    for domain in setup_slots.ASSIGNABLE_KEYS["heat_pump_switch_entity"]:
+        for word, (on, cut) in _SUPPLY_STATES[domain].items():
+            for state in (word, word.upper(), word.title(), f" {word} "):
+                entity = f"{domain}.hp"
+
+                def snap(age):
+                    hass = FakeHass({entity: FakeState(state, last_updated=now - age)})
+                    return replace(_snap(config={"heat_pump_switch_entity": entity, "frost_hold": True}),
+                                   hass=hass, outdoor_c=-10.0)
+                inp, old = snap(timedelta(minutes=2)), snap(H)
+                quiet = SimpleNamespace(active=lambda *_a: False, full_block=lambda *_a: False)
+                block = _panel_coord(config={"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": entity},
+                                     states={"select.mode": FakeState("cool"), entity: FakeState(state)})
+                _press_all(block)
+                _applied(block)
+                supply_hold.block_link(block, block.arbiter_inputs(), None, None)
+                held = {v: supply_hold.hold_supply(arb.ArbiterState(), lambda: inp, quiet, v, now) for v in (True, False)}
+                aged = supply_hold.hold_supply(arb.ArbiterState(), lambda: old, quiet, False, now)
+                cutoff = early_cutoff.CutoffState(cycle_end=now + H)
+                got = (arb.supply_on(inp), held[False], held[True], aged, boost_mod.held_for(block).cool_off, arb._pump_off(inp, arb.ArbiterState()),
+                       frost_hold.gate(arb.ArbiterState(), lambda: inp, False, now),
+                       early_cutoff._cycle_guard(old, cutoff, now))
+                want = (on, None if on else False, None if on is False else True, False, on is True, on is False,
+                        True if on is False else None, None if cut else "switch_not_on")
+                driven += 1
+                if got != want:
+                    wrong.append((entity, state, got, want))
+    return wrong, driven
+
+
 def _heat_block_panel() -> None:
     now = boost_mod.dt_util.now
     # Evidence 3: the DHW arm of a six-hour general block.
@@ -269,10 +321,9 @@ def _heat_block_panel() -> None:
     _applied(cool)
     ch = boost_mod.held_for(cool)
     inp = cool.arbiter_inputs()
-    from heatpump_optimizer import supply_hold  # noqa: PLC0415
     cooling = arb.cooling_mode(inp) is not None
     check("precondition: the select reads cooling and the switch reads on",
-          lambda: cooling and supply_hold.switch_reads_on(inp) is True)
+          lambda: cooling and arb.supply_on(inp) is True)
     from heatpump_optimizer.inputs import parse_bool as _bd_parse_bool  # noqa: PLC0415
     _bd_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable"]
     def _bd_flags_agree():
@@ -281,15 +332,19 @@ def _heat_block_panel() -> None:
                                states={"switch.hp": FakeState(p), "switch.silent": FakeState(p)})
             i_p = c_p.arbiter_inputs()
             want = _bd_parse_bool(p)
-            if supply_hold.switch_reads_on(i_p) != want:
+            if arb.supply_on(i_p) != want:
                 return False
             if arb._observed(i_p, "silent") != want:
                 return False
             if arb._pump_off(i_p, arb.state_for(c_p)) != (want is False):
                 return False
         return True
-    check("supply_hold.switch_reads_on, pump_arbiter._observed[silent] and _pump_off agree with inputs.parse_bool (#4704)",
+    check("pump_arbiter.supply_on, _observed[silent] and _pump_off agree with inputs.parse_bool (#4704)",
           _bd_flags_agree)
+    wrong, driven = _supply_switch_census()
+    check("every reader of the supply switch agrees on every state of every domain the slot accepts: the minimum run and "
+          "pause, the block's mark, the set-point pause, the frost hold; the cut-off cuts heat only (#4704)",
+          lambda: wrong == [] and driven >= 96)
     out = _link(cool, None)
     check("a full block over cooling writes the supply OFF, marks it and persists the mark",
           lambda: out is False and ch.cool_off is True and len(cool.persists) >= 1)
@@ -336,6 +391,7 @@ def _heat_block_panel() -> None:
     from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
     from heatpump_optimizer import frost_hold  # noqa: PLC0415
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._write_supply)
+    from heatpump_optimizer import supply_hold  # noqa: PLC0415
     chain = inspect.getsource(supply_hold.gated)
     chain = chain[chain.index("gates:"):]
     check("the block link sits after supply_write and inside hold_supply, the frost gate and the fault gate",

@@ -400,7 +400,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 
 | Sensors & heat pump | What lives there |
 |---|---|
-| Sensors and entities | Price source, weather, room and tank sensors, the on/off switch |
+| Sensors and entities | Room and tank sensors, the on/off switch |
 | Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
 | Heat pump telemetry | Mode, defrost, online, fault |
 

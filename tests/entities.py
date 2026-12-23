@@ -4020,6 +4020,25 @@ _p2_match_unit_scale = _p2_match_node(
 _p2_match_unit_scale.live = True
 
 
+def _p2_match_switch_slot(n, parents):
+    """The supply switch's state object or its configured entity: every reading of the switch starts at one."""
+    return (isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", None)) == "supply_switch"
+            or _p2_conf_read(n) == "CONF_HEAT_PUMP_SWITCH_ENTITY")
+
+
+def _p2_match_option_reparse(n, parents):
+    """A stored option ``EntryConfig`` parses, given a value by a second rule (#4710): a number coerced
+    from the raw mapping, or ``read or default`` used as a value. A truth test (``bool(read)``, a condition) is
+    not one: the parse keeps the truth of a flag and of an entity slot (the check after the scan)."""
+    if not (isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and n.args
+            and _p2_conf_read(n) in set(_P2_TYPED_READS.values())):
+        return False
+    par = parents.get(n)
+    if isinstance(par, ast.BoolOp) and isinstance(par.op, ast.Or):
+        return par.values[-1] is not n and not _p2_decides(par, parents)
+    return isinstance(par, ast.Call) and getattr(par.func, "id", None) in ("float", "int", "finite_float")
+
+
 def _p2_registry(sources):
     """owners: ``file.py::Qual.name`` where the shape may live. dispositions:
     sites the shape returns that are not the fact's decision, with why."""
@@ -4582,6 +4601,31 @@ def _p2_registry(sources):
         # tables through inputs.normalize_*, never an inline unit branch.
         dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
              match=_p2_match_unit_scale, owners=[], dispositions={}),
+        dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             dispositions={
+                 **{site: "asks whether a switch is configured, not what it reads" for site in (
+                     "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
+                     "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
+                 **{site: "names the entity a write goes to" for site in (
+                     "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
+                     "pump_arbiter.py::_supply_restorer")},
+                 "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
+                 "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+             }),
+        dict(fact="option_reparse", finding="D7-k3-M8-D",
+             match=_p2_match_option_reparse, owners=[], dispositions={
+                 **{site: "parses what a form or a service call submitted, before it is stored" for site in (
+                     "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
+                     "presets.py::preset_from_config", "quick_setup.py::derive", "services.py::_refuse_quiet",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
+                 "quick_setup.py::stored_answers":
+                     "asks whether a volume was ever recorded: absent or unreadable is no answer, where the parse is its default",
+                 "wood_fuel.py::_wood_override_fuel":
+                     "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
+             }),
     ]
 
 
@@ -4785,6 +4829,14 @@ for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
         f"OWNER-MISSING {_p2_missing} STALE-DISPOSITION {_p2_stale} DEAD-RULE {_p2_dead} "
         f"(hits={len(_p2_hits)})",
     )
+_p2_truth_moved = [
+    (f.name, v) for f in (fields(_EntryConfig) if _EntryConfig is not None else ())
+    if getattr(f.metadata.get("parse"), "__name__", "") in ("_flag", "_entity")
+    for v in (None, "", 0, 1, True, False, "sensor.a", "off", [], ["sensor.a"])
+    if bool(getattr(_EntryConfig.from_mapping({f.name: v}), f.name)) is not bool(v)
+]
+R.check("P2 owners: a truth test on a stored flag or entity slot answers what EntryConfig's parse does (#4710)",
+        not _p2_truth_moved, f"{_p2_truth_moved[:6]}")
 _p2_census_gone = sorted(
     fact for fact, (path, text) in _P2_CENSUSES.items()
     if text not in (ROOT.parent.parent / path).read_text()
@@ -4825,6 +4877,12 @@ _P2_PLANTS["slot_floor_rule"] = (
     "\n\ndef _p2_plant(now):\n"
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
+)
+_P2_PLANTS["supply_switch_reading"] = (
+    "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
+)
+_P2_PLANTS["option_reparse"] = (
+    "\n\ndef _p2_plant(config):\n    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or 500.0\n"
 )
 _P2_PLANTS["entity_write_domain"] = (
     "\n\nasync def _p2_plant(hass):\n"
