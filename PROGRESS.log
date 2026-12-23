@@ -10,3 +10,4 @@
 1798054584 CKPT merged main after #4831 landed; re-running checks snapshot 49677327d5f8
 1798054729 HB alive
 1798055256 HB entities re-run on the merged head
+1798055505 HB entities finishing, body ready
