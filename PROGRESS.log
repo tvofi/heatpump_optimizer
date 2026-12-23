@@ -19,3 +19,4 @@
 1798023884 CKPT all scoped scripts green at 057b0fd6a536 except entities (rerun, my time limit cut it), features_plan, harness_headers and stress, still running snapshot 51b084eb63ac
 1798024502 HB alive
 1798025106 HB alive
+1798025501 CKPT waiting on entities and stress; harness_headers missed one CPU-time bound under load, retimed after them snapshot d0590476581a
