@@ -31135,8 +31135,8 @@ _tib._prices = []
 _pf_levels.clear()
 _pf_fetch()
 R.check(
-    "null control: an outage with no covering prices logs ERROR on its first cycle and raises no repair",
-    "ERROR" in _pf_levels and _pf_issue_ids() == [],
+    "#4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair",
+    "ERROR" not in _pf_levels and _pf_issue_ids() == [],
     f"levels {_pf_levels}, issues {_pf_issue_ids()}",
 )
 _tib._tibber_outage_cycles = 0
@@ -31277,13 +31277,13 @@ def _error_count(records):
     return sum(1 for lvl, _ in records if lvl >= _logging.ERROR)
 
 
-# HTTP 500 for five polls: one ERROR (the latch's first-failure record),
+# HTTP 500 for five polls: 0 integration ERRORs before UpdateFailed (#4468),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
 _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
 R.check(
-    "five HTTP-500 polls log exactly one ERROR - the latch owns the transition (#216)",
-    _error_count(_c500_records) == 1,
+    "five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_c500_records) == 0,
     f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
 )
 R.check(
@@ -31301,20 +31301,19 @@ R.check(
     f"INFO records: {_c500_infos}",
 )
 
-# The first-refresh path has its own wrapper with the same re-log: a
-# zero-evidence install whose very first poll fails logs once, not twice.
+# The first-refresh path has its own wrapper with the same rule: no integration
+# ERROR before UpdateFailed reaches Home Assistant.
 _cfirst = _outage_cycle_coord()
 _cfirst._skip_solve_once = True  # the setup-time light refresh
 _cfirst_records = _asyncio.run(_drive_outage_polls(_cfirst, [(500, None)]))
 R.check(
-    "a failed first-refresh poll (zero-evidence install) logs one ERROR, once (#216)",
-    _error_count(_cfirst_records) == 1 and _cfirst._tibber_outage_cycles == 1,
+    "a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cfirst_records) == 0 and _cfirst._tibber_outage_cycles == 1,
     f"ERROR records: {_error_count(_cfirst_records)}, "
     f"cycles: {_cfirst._tibber_outage_cycles}",
 )
 
-# Connect failures (aiohttp.ClientError) never re-entered the latch — only
-# the wrapper's per-poll ERROR was wrong there. Both numbers must hold.
+# Connect failures (aiohttp.ClientError) never re-entered the latch; both numbers hold.
 _cconn = _outage_cycle_coord()
 _cconn_records = _asyncio.run(
     _drive_outage_polls(
@@ -31322,8 +31321,8 @@ _cconn_records = _asyncio.run(
     )
 )
 R.check(
-    "five connect-failure polls also log exactly one ERROR (#216)",
-    _error_count(_cconn_records) == 1,
+    "five connect-failure polls also log 0 ERROR before UpdateFailed (#216, #4468)",
+    _error_count(_cconn_records) == 0,
     f"ERROR records: {_error_count(_cconn_records)} of {len(_cconn_records)}",
 )
 R.check(
