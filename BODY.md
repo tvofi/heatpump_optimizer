@@ -7,7 +7,9 @@ Fixes the seven `R12-SEAM-cycle` (`ADR-R12-007`) issues and class roll-up `R12-N
 - Closes #4687 (`D7-k1-33`): `coordinator.py` drops its private import of `price_model._raw_value` and reads `finite_float(entry.get("total"))` in `_known_prices_for`.
 - Closes #4688 (`D7-k1-34`): `async_shutdown` drops the trailing `self._background_tasks.clear()` so tasks still running past the wait cap remain tracked until their `_spawn` done callbacks remove them.
 - Closes #4696 (`D7-k2-1`): `_update_current_state` awaits `slab_keep.async_first_seed` before reading `_ctx_of(self)` to publish, and publishes `state` before awaiting `slab_keep.async_note_cycle`.
-- Closes #4761. Both `R12-N-shared-config` members are fixed in this PR (`#4479` and `#4565`). No `class_ratchet.json` enumerator exists for `N-shared-config`; the cited sweep is `tests/entities.py`'s extended `_hub_handoffs` check (`_HUB_NAMES` including `_thermal_model` and `_sysid`, 0 live hand-offs at head) and `tests/arch_score_head.py`'s `hub_solve_writes` check (`ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`).
+- Refs #4761
+  Stays open: D10-s2-02 is in R12-SEAM-services-repairs-F and D1-s1-73 is in R12-SEAM-cycle-lifecycle.
+  Both `R12-N-shared-config` members are fixed in this PR (`#4479` and `#4565`). No `class_ratchet.json` enumerator exists for `N-shared-config`; the cited sweep is `tests/entities.py`'s extended `_hub_handoffs` check (`_HUB_NAMES` including `_thermal_model` and `_sysid`, 0 live hand-offs at head) and `tests/arch_score_head.py`'s `hub_solve_writes` check (`ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`).
 
 Six stale mutation-ledger pins under `tests/mutation_ledger/killed_by/coordinator.py/` whose target lines were replaced (`_mold_floor_series.GUARD_OFF.ea91c15c`, `_whatif_solve.GUARD_OFF.0816b83e`, `async_run_optimization.{CMP_BOUND,GUARD_OFF}.a306f8ef`, `async_simulate.{CMP_BOUND,GUARD_OFF}.91e008d2`) are deleted so `mutation-autofix` pins the new lines cleanly.
 
@@ -20,7 +22,9 @@ Six stale mutation-ledger pins under `tests/mutation_ledger/killed_by/coordinato
 
 ## Head
 
-72719b2e171ab3184e3cc68d7b398dae9b5d0a27
+`cc8ba42974d37350f631664f8fba934a4fb4aa5d`: `origin/main` `352b31b694` merged into `72719b2e171ab3184e3cc68d7b398dae9b5d0a27` with the merge drivers; no conflict was resolved by hand. `tests/features_model.py` and `tests/structure.py` pass on the merged tree, and no budget row is above main's. `tests/entities.py` was not completed on the merged tree here: it is proven by the stand-in at this head, which runs it.
+
+Before that merge: 72719b2e171ab3184e3cc68d7b398dae9b5d0a27
 
 Measured against merge base `241d4b36b1f5226c8b6927e47252ba45f3f5770a` (`origin/main`, `v11.0.2`), `2026-12-22T10:36Z`. Merge commit `72719b2e17` merges `origin/main` into `27846be06a`, resolving three conflicts in `coordinator.py` (`_hybrid_replayed`, `_replay_interval`, `_whatif_solve`) to preserve `async_call_held` and `power_caps_reasons=_quiet.cap_reasons` alongside `copy.deepcopy(coord._thermal_model)` and `snap.*`.
 
