@@ -1,0 +1,3 @@
+head rc=0 RESULT stamp_self_test=pass 
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant: fallback removed rc=1 RESULT stamp_self_test=fail   FAIL release publish: a failed first read is read again, then published|
