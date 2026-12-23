@@ -1,0 +1,2 @@
+codeql scope for python: skip
+codeql_scope: python: stand-in is analysis 2471822573 at main's newest (6502411cdb45)

@@ -1,0 +1,11 @@
+  legs: {"actions":"skip","javascript-typescript":"skip","python":"skip"}
+##[group]Run echo "codeql scope for python: ${WORD:-analyze (no decision)}"
+  WORD: skip
+codeql scope for python: skip
+codeql_scope: python: stand-in is analysis 2472253949 at the base commit
+  sarif_file: stand-in.sarif
+Post-processing sarif files: ["stand-in.sarif"]
+Adding fingerprints to SARIF file. See https://docs.github.com/en/code-security/reference/code-scanning/sarif-support-for-code-scanning#data-for-preventing-duplicated-alerts for more information.
+##[warning]Calculated fingerprint of 87a31bd1e6e4da67:1 for file tests/entities.py line 14955, but found existing inconsistent fingerprint value ca0f1154adcf8678:1
+Successfully uploaded results
+Analysis upload status is complete.

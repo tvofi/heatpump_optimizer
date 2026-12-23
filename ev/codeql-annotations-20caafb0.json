@@ -1,0 +1,1 @@
+{"end_column":23,"message":"Using jinja2 templates with autoescape=False can potentially allow XSS attacks.","path":"tests/entities.py","start_column":15,"start_line":14955}
