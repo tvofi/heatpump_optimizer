@@ -1,0 +1,8 @@
+tests/structure_budgets.json: merge base, branch 98ddf60e, main ed93672c, result 84c8c3bf
+class_excess_loc       16363 16363 16362 16362
+max_class_loc           7425  7418  7422  7415
+module_excess_loc      21513 21501 21504 21492
+seam_cut_total           416   416   412   412
+dead_class_constants       -     4     -     4  (new counter)
+dead_nested_functions      -     0     -     0  (new counter)
+inherited_excess_loc       -   889     -   889  (new counter)
