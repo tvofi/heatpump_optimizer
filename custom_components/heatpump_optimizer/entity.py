@@ -522,8 +522,8 @@ def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> fl
     """The heat-curve displacement every entity shows: the payload's own.
 
     The payload falls back to the displacement in force where the action names
-    none. With no heat-curve output configured nothing is in force, and the
-    fallback is only its initial zero, so nothing is shown.
+    none. With no heat-curve output configured no displacement leaves
+    the integration, so the fallback is in force nowhere and is not shown.
     """
     known = "displace_value" in (data.get("current_action") or {}) or any(
         config.get(slot) for slot in ECL110_TOPIC_SLOTS
