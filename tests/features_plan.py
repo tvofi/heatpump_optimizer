@@ -2854,7 +2854,7 @@ _SA_ROWS = [
     ("hot-water solve", _SA_TP(dhw_enabled=True, **_SA_MOD), {}),
     ("combi hot-water store", _SA_TP(
         dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
+        mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
     ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
     ("two zones behind a mixing valve", _SA_TP(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
@@ -3565,6 +3565,7 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
     """The scan's house at -2 degC: the optimizer and its published result."""
     params = _sco_om.ThermalParameters()
     params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
+    params.valve_write_configured = valve == "smart_write"
     params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
     cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
@@ -3721,7 +3722,7 @@ def _sco_cb_branched(self, h, planner):
 
 _sco_cb_params = _sco_om.ThermalParameters(
     dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
-    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0,
+    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0,
     min_electrical_power=1.5, max_electrical_power=5.5)
 _sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
@@ -6694,7 +6695,7 @@ def _bp_solve(plant, priced=True):
 # the published plan is the one least under it. The fixture must separate the two (a precondition it
 # asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
 _bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
 _bp_least = min((short for _, short in _bp_c1), default=None)
@@ -6716,7 +6717,7 @@ for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
     ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
-    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}),
+    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}),
 ):
     _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
     _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
@@ -6953,7 +6954,7 @@ R.check(
 # fixed target breached 0.11 K beyond it under Haswell and held under SkylakeX. So at -5 C, where both walks
 # hold, the fixed target's walk is charged one step 1 K beyond it. Priced, the dearer hold candidate that holds
 # ships; null: unpriced, the fixed target does.
-_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
+_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_h1 = _bp_rank(_bp_sw, -5.0, True, fixed_gap_k=1.0)[1]
 _bp_h0 = _bp_rank(_bp_sw, -5.0, True, priced=False, fixed_gap_k=1.0)[1]
 R.check(
@@ -8249,6 +8250,48 @@ R.check(
     _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
     f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
 )
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4590): a branched first solve runs each descent once
+# ===========================================================================
+R.section("R12 #4590: one descent per distinct input in a branched first solve")
+
+
+def _r12_descents(first=True, pair=_SCO_PAIR):
+    """Every multi-start of one hot-water solve as (key, repeated), and the solve's result."""
+    seen, real = [], _sco_om._multi_start_minimize
+
+    def spy(objective, starts, bounds, args=(), **kw):
+        fun = objective.func if isinstance(objective, _sco_om.partial) else objective
+        words = dict(objective.keywords) if isinstance(objective, _sco_om.partial) else {}
+        key = (getattr(fun, "__qualname__", ""), words.get("descent"),
+               tuple(None if words.get(k) is None else np.asarray(words[k]).tobytes() for k in ("avail", "buffer_exo_kw")),
+               tuple(bounds), tuple(np.asarray(a).tobytes() for a in args), tuple(x.tobytes() for x in starts))
+        seen.append(key)
+        return real(objective, starts, bounds, args=args, **kw)
+
+    with _sa_mk.patch.object(_sco_om, "_multi_start_minimize", spy):
+        _, res = _sco_solve(pair=pair)
+    return seen, res
+
+
+_r12_seen, _r12_res = _r12_descents()
+_r12_seen0, _ = _r12_descents(pair=(0.0, 0.0))
+R.check(
+    "R12 #4590: a priced duty switch's arms never run the same descent twice",
+    len(_r12_seen) > 1 and len(set(_r12_seen)) == len(_r12_seen),
+    f"{len(_r12_seen)} descents, {len(set(_r12_seen))} distinct",
+)
+R.check("R12 #4590 null: with no stop priced nothing branches and nothing repeats",
+        len(set(_r12_seen0)) == len(_r12_seen0) >= 1, f"{len(_r12_seen0)} descents")
+if hasattr(_sco_om, "_descend"):
+    with _sa_mk.patch.object(_sco_om, "_descend", lambda *a, _r=_sco_om._descend: _r(*a[:5], None)):
+        _r12_nomemo, _r12_res0 = _r12_descents()
+    R.check("R12 #4590: the plan is the one the repeated descents ship, to the bit",
+            np.array_equal(_r12_res0.power_schedule, _r12_res.power_schedule)
+            and _r12_res0.objective_value == _r12_res.objective_value and _r12_res0.dhw_power_schedule == _r12_res.dhw_power_schedule
+            and len(_r12_nomemo) > len(_r12_seen),
+            f"{len(_r12_nomemo)} descents without the memo, {len(_r12_seen)} with")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
