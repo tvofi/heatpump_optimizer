@@ -140,6 +140,10 @@ NOT_A_TEST = {
     # The comment ratchet (R11-SEAM-comments-tests): an arm of doc_claims.py,
     # which imports and runs it. Measured through doc_claims.py's closure.
     "comment_ratchet.py",
+    # Physics metamorphic oracles (B3.3): run in a subprocess by
+    # features_model.py (like dst_checks.py), kept NOT_A_TEST so
+    # script_runs_per_push stays flat. Measured through features_model.py.
+    "physics_metamorphic.py",
     # The lane-skip decision instrument (R9-CI-SKIP): it reads this table to
     # decide whether `fast`/`coverage`/`browser` may report `skipped`, so it
     # is driven by the workflow's decision steps, never by the suite. NOT
