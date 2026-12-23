@@ -1,2 +1,3 @@
 1 1798004814 NOTE Main moved and your head conflicts with it. If pin.log reads PIN-FAIL merge conflict: git fetch origin b5ed5ef1fc29e534cfcaffcfc39699a14e91847d && git show b5ed5ef1fc29e534cfcaffcfc39699a14e91847d:pin_shard.sh > $HOME/pin_shard.sh and run it again exactly as before (run it from the repository checkout); delete your earlier FAIL ref first if the push is refused. A run already past the merge step is fine: leave it.
 2 1798019704 STOP STOP: your shard's result is published. End your session now.
+3 1798023595 STOP END NOW: your result is on origin. Cancel every monitor and background command, send no more heartbeats, and end your session.
