@@ -7,5 +7,6 @@ Order M P P M M P. Each row from run log. shoulder = shoulder/tariff+pv+cycle; p
 | 1 | M | 2026-12-23T07:44:53Z | 0 | 126.0 | 1.9 | 67.95 | 9887 | 31.2 | 316.5 | none | 4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 0.39 0.22 0.09 |
 | 2 | P | 2026-12-23T07:59:03Z | 1 | 134.1 | 1.9 | 71.88 | 10925 | 32.4 | 337.1 | none | 4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 2.20 2.86 1.71 |
 | 3 | P | 2026-12-23T08:17:02Z | 1 | 142.1 | 2.0 | 72.19 | not printed | - | - | none | 4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 2.57 3.36 2.64 |
+| 4 | M | 2026-12-23T08:34:27Z | 1 | 149.2 | 2.0 | 73.81 | 13905 | 31.7 | 438.6 | none | 4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 2.34 3.23 2.85 |
 
 Pair ratio P-M (sweep, solver CPU s, shoulder CPU ms) computed for complete pairs only.
