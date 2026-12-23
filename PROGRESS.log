@@ -1,3 +1,4 @@
 1798034932 INIT r12-ciproxy-4867-ea1c5325
 1798034936 HB alive
 1798034941 CKPT gate, static checks and self-test replay started at HEAD ea1c5325 snapshot 82f32a0cb431
+1798035236 DONE VERDICT FAIL (incomplete): gate and self-test replay did not finish at ea1c5325; RESULT.md pushed to ciproxy/4867-ea1c5325
