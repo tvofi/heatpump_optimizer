@@ -3712,7 +3712,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Deferred: MQTT may not be up yet, and the stores are on disk.
         # Tracked (D1-02): an untracked task still runs against whatever
         # hass becomes after unload; tracking costs one set entry.
-        self.tasks.spawn(self._async_setup_ecl110_state_subscription())
+        self.tasks.spawn(self._async_setup_ecl110_state_subscription(), stop=True)
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
         for load in (
             self._dhw_learner.async_load_profile,
@@ -3728,9 +3728,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._async_setup_defrost_watch,
             self._async_load_manual_plan,
         ):
-            self.tasks.spawn(load())
+            self._spawn(load())
         boost.spawn_restore_session(
-            self, self.tasks.spawn, self._adopt_away_override, config, self._entity_state
+            self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self.tasks.spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
@@ -3767,8 +3767,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 unsub()
 
     def _spawn(self, coro: Any) -> Any:
-        """Start a store write: awaited at the unload, never cancelled (:mod:`entry_tasks`)."""
-        return self.tasks.spawn(coro, save=True)
+        """Start a store load or save, awaited at the unload (:mod:`entry_tasks`)."""
+        return self.tasks.spawn(coro)
 
     def _init_insurance(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """The learners' insurance and the drift detectors (v4.0.0 T4a).
@@ -8104,8 +8104,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ledger, so the wear lines they book are not overwritten (part D).
         """
         stored = await load_mapping(self._ledger_store, "ledger")  # a failed read is None
-        if self._entry_released:
-            return
         try:
             if stored is None:
                 return
@@ -8127,7 +8125,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            if not self._entry_released:  # the runtime table names the entry, so a late load finds its successor's
+                scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -8599,7 +8598,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if changed:
             ctx.publish(self, peak_guard_active=self._peak_guard.suppressing)
-            self.tasks.spawn(self._async_peak_guard_transition())
+            self.tasks.spawn(self._async_peak_guard_transition(), stop=True)
     def _guard_floor_hold(self) -> bool:
         """Whether a hard floor outranks suppression right now.
 

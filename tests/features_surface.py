@@ -6527,11 +6527,11 @@ def _r11_scen_coverage_and_mutants() -> None:
     _e_dis = FakeEntry(entry_id="e_dis", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
     _e_dis.async_on_unload = _unload_dis.append
     _e_dis.async_create_background_task = lambda _h, coro, name="": (_spawn_dis.append(name), coro.close())[1]
-    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res, **_k: res, lambda: None)
     _rt_dis = dict(_h_dis.data.get(_so._RUNTIME_KEY, {}))
     _unload_n_dis = len(_unload_dis)
     # A runtime left registered under an enabled config must not start a backfill for an entry now disabled.
-    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res, **_k: res, lambda: None)
     _led_dis = _led.MonthlyLedger()
     _led_dis.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
     _led_dis_before = _json.dumps(_led_dis.months, sort_keys=True, default=str)

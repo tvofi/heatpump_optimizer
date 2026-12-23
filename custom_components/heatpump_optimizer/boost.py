@@ -1046,7 +1046,7 @@ def _floor_snap(coord: Any) -> Any:
 
 
 def _schedule_persist(coord: Any) -> None:
-    coord.tasks.spawn(persist(coord), save=True)
+    coord.tasks.spawn(persist(coord))
 
 
 def _due_inside_horizon(coord: Any) -> bool:

@@ -31434,7 +31434,7 @@ async def _bg_drive() -> None:
     _bg_task = _bg._spawn(_bg_save())
     R.check(
         "a spawned task is tracked until it lands",
-        _bg_task in _bg._background_tasks and not _bg_task.done(),
+        _bg_task in _bg.tasks._store and not _bg_task.done(),
         "the tracker never saw the task",
     )
     await _bg.async_shutdown()
@@ -31443,8 +31443,8 @@ async def _bg_drive() -> None:
 _asyncio.run(_bg_drive())
 R.check(
     "shutdown lets a pending background save finish",
-    _bg_done["n"] == 1 and not _bg._background_tasks,
-    f"saves done: {_bg_done['n']}, still tracked: {len(_bg._background_tasks)}",
+    _bg_done["n"] == 1 and not _bg.tasks._store,
+    f"saves done: {_bg_done['n']}, still tracked: {len(_bg.tasks._store)}",
 )
 
 # A save that changes nothing must not reload. The options flow rewrites the
@@ -52457,7 +52457,7 @@ async def _f14_race(marker, writer):
             getattr(coord, writer)())
         await _asyncio.sleep(0)  # the writer reaches its read-wait, or saves
         gate.set()
-        await _asyncio.wait({save, *coord._background_tasks}, timeout=5)
+        await _asyncio.wait({save, *coord.tasks._store}, timeout=5)
         raced = _f14_markers(coord)[marker]
     finally:
         _f14_storage.Store.async_load = orig_load
@@ -52465,7 +52465,7 @@ async def _f14_race(marker, writer):
     # the disk the racing writer left behind.
     third = HeatPumpOptimizerCoordinator(
         _RC2Hass(), FakeEntry(data=dict(_T1_DATA), entry_id=entry_id))
-    await _asyncio.wait(set(third._background_tasks), timeout=5)
+    await _asyncio.wait(set(third.tasks._store), timeout=5)
     for key in [k for k in _f14_storage._DISK if entry_id in k]:
         del _f14_storage._DISK[key]
     return raced, save.exception(), _f14_markers(third)[marker], want[marker]

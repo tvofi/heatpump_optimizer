@@ -345,7 +345,8 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    (wiring.spawn or inp.hass.async_create_task)(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"))
+    off = switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff")
+    wiring.spawn(off, stop=True) if wiring.spawn is not None else inp.hass.async_create_task(off)
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:

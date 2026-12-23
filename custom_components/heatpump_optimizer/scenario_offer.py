@@ -281,7 +281,7 @@ async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
 def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, spawn: Callable[..., Any]) -> None:
     """Check for optional external scenario source once HA is running."""
     if getattr(hass, "is_running", True):
-        spawn(async_maybe_offer_external_integration(hass))
+        spawn(async_maybe_offer_external_integration(hass), stop=True)
         return
 
     unsub: Callable[[], None] | None = None
@@ -290,7 +290,7 @@ def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     def _on_started(_event: Any) -> None:
         nonlocal unsub
         unsub = None
-        spawn(async_maybe_offer_external_integration(hass))
+        spawn(async_maybe_offer_external_integration(hass), stop=True)
 
     @callback
     def _cancel_started() -> None:
@@ -629,7 +629,7 @@ def schedule_backfill(
         async_backfill_entry(
             hass=hass, entry=entry, ledger=ledger, ctx=ctx, utc_now=utc_now, on_save=on_save, on_refresh=on_refresh,
         ),
-        background=f"heatpump_optimizer_scenario_backfill_{getattr(entry, 'entry_id', 'default')}",
+        stop=True, background=f"heatpump_optimizer_scenario_backfill_{getattr(entry, 'entry_id', 'default')}",
     )
 
 
@@ -650,7 +650,7 @@ def register_backfill_runtime(
     bucket[eid] = {
         "opt_config": opt_config,
         "thermal_model": thermal_model,
-        "on_refresh": lambda: spawn_fn(refresh_fn()),
+        "on_refresh": lambda: spawn_fn(refresh_fn(), stop=True),
         "spawn": spawn_fn,
     }
     on_unload = getattr(entry, "async_on_unload", None)

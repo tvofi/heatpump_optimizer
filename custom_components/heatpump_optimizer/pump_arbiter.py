@@ -2325,7 +2325,7 @@ def _listen(coord: Any) -> None:
 
     @callback
     def _changed(_event: Any) -> None:
-        coord.tasks.spawn(apply(coord))
+        coord.tasks.spawn(apply(coord), stop=True)
 
     held.unsubs.append(async_track_time_interval(hass, _tick, _TICK))
     entities = [e for e in _entities(inp.config).values() if e]

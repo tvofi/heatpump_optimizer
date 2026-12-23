@@ -275,13 +275,13 @@ def _request_save(rec: _Record) -> None:
         return
     wait = 0.0 if rec.saved_at is None else rec.saved_at + SAVE_MIN_S - time.monotonic()
     if wait <= 0:
-        rec.spawn(_save(rec), save=True)
+        rec.spawn(_save(rec))
         return
 
     @callback
     def _due(_now: Any) -> None:
         rec.timer = None
-        rec.spawn(_save(rec), save=True)
+        rec.spawn(_save(rec))
 
     rec.timer = async_call_later(rec.hass, wait, _due)
 
@@ -326,7 +326,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     def _ended() -> None:
         """A setup that fails after this one runs only these callbacks, never the unload."""
         if _release(rec):
-            rec.ending = rec.spawn(_save(rec), save=True)
+            rec.ending = rec.spawn(_save(rec))
 
     entry.async_on_unload(_ended)
 

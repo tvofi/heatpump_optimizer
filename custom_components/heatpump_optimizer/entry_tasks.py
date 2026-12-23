@@ -23,29 +23,31 @@ _ABANDONED: WeakSet[asyncio.Future[Any]] = WeakSet()
 
 
 class EntryTasks:
-    """The tasks of one run of one entry: ``saves`` are awaited at the end, the rest cancelled."""
+    """The tasks of one run of one entry: at its end store work is awaited, ``stop`` work cancelled."""
 
     def __init__(self, hass: Any, entry: Any) -> None:
         self._hass, self._entry = hass, entry
-        self._work: set[Any] = set()
-        self._saves: set[Any] = set()
+        self._stop: set[Any] = set()
+        self._store: set[Any] = set()
         self.refused = False
         self._ended = False
 
-    def spawn(self, coro: Coroutine[Any, Any, Any], *, save: bool = False, background: str = "") -> Any:
+    def spawn(self, coro: Coroutine[Any, Any, Any], *, stop: bool = False, background: str = "") -> Any:
         """Start and track ``coro``; None, and it never runs, once the entry lets go.
 
-        ``save``: a store write, awaited and never cancelled, and taken until the
-        end's wait is over. ``background`` names work start-up does not wait for.
+        Store work, a load or a save, is awaited, and taken until the end's wait is
+        over: a save waits for its store's read, and a read cancelled under it
+        would let it write fresh defaults over the record. ``stop``: anything
+        else, cancelled. ``background`` names work start-up does not wait for.
         """
-        if self._ended or (self.refused and not save):
+        if self._ended or (self.refused and stop):
             coro.close()
             return None
         task = (self._hass.async_create_background_task(coro, background) if background
                 else self._hass.async_create_task(coro))
         if task is None:  # the bare test stub closes the coroutine
             return None
-        kept = self._saves if save else self._work
+        kept = self._stop if stop else self._store
         kept.add(task)
         task.add_done_callback(kept.discard)
         return task
@@ -56,11 +58,11 @@ class EntryTasks:
             coro.close()
             return
         task = asyncio.current_task()
-        self._work.add(task)
+        self._stop.add(task)
         try:
             await coro
         finally:
-            self._work.discard(task)
+            self._stop.discard(task)
 
     async def end(self, landed: Awaitable[Any], refresh: asyncio.Task[Any] | None = None) -> None:
         """Refuse new work, let armed writes land, cancel the rest and await it, bounded.
@@ -74,14 +76,18 @@ class EntryTasks:
         if self._ended:  # Home Assistant runs the coordinator's shutdown again as an unload callback
             return
         me = asyncio.current_task()
-        for task in (stop := {t for t in (*self._work, refresh) if t is not None and t is not me and not t.done()}):
+        for task in (stop := {t for t in (*self._stop, refresh) if t is not None and t is not me and not t.done()}):
             task.cancel()
         deadline = asyncio.get_running_loop().time() + END_WAIT_S
-        while left := {t for t in stop | self._saves if t is not me and not t.done()}:
+        while left := {t for t in stop | self._store if t is not me and not t.done()}:
             if (left_s := deadline - asyncio.get_running_loop().time()) <= 0:
                 break
             await asyncio.wait(left, timeout=left_s)
         self._ended = True
+        for task in left:  # a read and the save waiting for it, in one sweep: neither goes on alone
+            task.cancel()
+        if left:
+            _, left = await asyncio.wait(left, timeout=1.0)
         if left:
             _LOGGER.warning("%d task(s) did not end within %g s of the unload: %s",
                             len(left), END_WAIT_S, _names(left))

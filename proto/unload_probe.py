@@ -76,7 +76,7 @@ def mutate():
         real = entry_tasks.EntryTasks.end
 
         async def end(self, landed, refresh=None):
-            for t in (*self._work, refresh):
+            for t in (*self._stop, refresh):
                 if t is not None:
                     t.cancel()
             await real(self, landed, refresh)
@@ -137,7 +137,7 @@ async def endless():
                 await asyncio.sleep(3600)
             except asyncio.CancelledError:
                 pass
-    coord._spawn(wedge())
+    coord.tasks.spawn(wedge())
     real_shut = coord.async_shutdown
 
     async def shut(*a):
@@ -325,7 +325,41 @@ async def failed():
     print(f"RESULT failed_supply_not_armed={int(pump_arbiter.SUPPLY not in held.armed)}")
 
 
+async def load_save():
+    """An unload while the ledger is being read and a save waits for that read: the stored ledger survives."""
+    import homeassistant.helpers.storage as st
+    key = "heatpump_optimizer_test_entry_ledger"
+    hass, entry, inst = await loaded()
+    entry.runtime_data._operation_score = 77.0
+    entry.runtime_data._schedule_ledger_save()
+    await rl.drain(5)
+    await rl.unload_instance(hass, entry, inst)
+    before = str(st._DISK.get(key)).count("77")
+    gate = asyncio.Event()
+    base = type(entry_store(hass)).__mro__[1]
+    under = base.async_load
+
+    async def slow_read(self, *a, **k):
+        if key in (getattr(self, "key", ""), getattr(self, "_key", ""), getattr(self, "_store_key", "")):
+            await gate.wait()
+        return await under(self, *a, **k)
+    base.async_load = slow_read
+    inst = await rl.setup_instance(hass, entry, 2)
+    entry.runtime_data._schedule_ledger_save()
+    asyncio.get_running_loop().call_later(1.0, gate.set)
+    await rl.unload_instance(hass, entry, inst)
+    await asyncio.sleep(1.2)
+    print("DETAIL stored before", before, "score after", "77" in str(st._DISK.get(key)))
+    print(f"RESULT load_save_ledger_lost={int(before > 0 and '77' not in str(st._DISK.get(key)))}")
+
+
+def entry_store(hass):
+    from heatpump_optimizer import store
+    return store.QuarantiningStore(hass, 1, "probe")
+
+
 ARMS = {
+    "load_save": load_save,
     "steady": steady, "failed": failed,
     "null": null, "own_reload": own_reload,
     "save_held": lambda: cut("loop", 0.05, settle=0),
