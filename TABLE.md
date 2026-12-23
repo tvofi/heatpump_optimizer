@@ -12,3 +12,5 @@ r3-P|P|2026-12-23T11:01:25Z|rc=0|solver_cpu_s=77.1|ref_cpu_s=1.2|sweep_ratio=65.
 2026-12-23T11:01:25Z  
 r4-M|M|2026-12-23T11:10:24Z|rc=0|solver_cpu_s=78.8|ref_cpu_s=1.2|sweep_ratio=65.33|worst=shoulder/tariff+pv+cycle|shoulder_ms=6685|shoulder_ref_ms=22.6|shoulder_ratio=296.3|ref_median_ms=22.3|FAIL_lines=0|ALL 133 STRESS CHECKS PASSED|nproc=4|cpu=Intel(R) Xeon(R) Processor @ 2.30GHz|load_before=2.87 2.95 2.24
 2026-12-23T11:10:24Z  
+r5-M|M|2026-12-23T11:19:30Z|rc=0|solver_cpu_s=77.6|ref_cpu_s=1.2|sweep_ratio=65.71|worst=shoulder/tariff+pv+cycle|shoulder_ms=6316|shoulder_ref_ms=21.7|shoulder_ratio=290.9|ref_median_ms=21.8|FAIL_lines=0|ALL 133 STRESS CHECKS PASSED|nproc=4|cpu=Intel(R) Xeon(R) Processor @ 2.30GHz|load_before=2.83 2.93 2.43
+2026-12-23T11:19:30Z  
