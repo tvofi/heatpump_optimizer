@@ -1,0 +1,9 @@
+seams=30
+CONTROL N-stale-step-actuation null --null: seams=1 rc=0 (want 0)
+CONTROL N-stale-step-actuation perturb --perturb direct: seams=2 rc=0 (want 2)
+CONTROL N-stale-step-actuation perturb --perturb getter: seams=2 rc=0 (want 2)
+CONTROL N-stale-step-actuation perturb --perturb helper: seams=2 rc=0 (want 2)
+CONTROL N-stale-step-actuation perturb --perturb undecided: seams=2 rc=0 (want 2)
+FAIL N-stale-step-actuation: null control read 1, not 0
+RESULT controls_classes=1 failed=1
+rc=1

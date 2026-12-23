@@ -1,0 +1,22 @@
+--- head/tools/audit/classes/n_stale_step_actuation.py
++++ fixed/n_stale_step_actuation.py
+@@ -123,6 +123,8 @@
+                     sub = None if base is None else f"{base}.{a.name}".lstrip(".")
+                     bound = (EXTERNAL,) if base is None else ("mod", sub) if sub in self.mods else ("name", base, a.name)
+                     out.setdefault(a.asname or a.name, set()).add(bound)
++            elif isinstance(node, ast.Call) and _name(node.func) in ('setattr', '__setattr__') and len(node.args) == 3 and isinstance(node.args[1], ast.Constant):
++                self.foreign.add(node.args[1].value)
+             elif isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                 if not (isinstance(node.value, ast.Name) and node.value.id == "self"):
+                     self.foreign.add(node.attr)  # set from outside its class: its type is open
+@@ -244,7 +246,9 @@
+ 
+     def attr_classes(self, key, attr):
+         """The package classes ``self.<attr>`` holds, ``None`` unless every assignment decides one."""
+-        if attr in self.foreign:
++        if attr in self.foreign or any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id == attr
++                for c in {c for k in (key, *self.heirs(key)) for c in self.family(k)} for b in self.classes[c]['node'].body
++                if isinstance(b, (ast.Assign, ast.AnnAssign)) for n in ast.walk(b)):
+             return None
+         found = set()
+         for c in {c for k in (key, *self.heirs(key)) for c in self.family(k)}:
