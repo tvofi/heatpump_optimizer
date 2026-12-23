@@ -439,6 +439,8 @@ def run_self_test() -> int:
                 }), ""
             if "ls-remote" in argv and "refs/heads/verdict/4271" in argv:
                 return (0, f"{'b'*40}\trefs/heads/verdict/4271\n", "") if state["has_verdict"] else (0, "", "")
+            if "fetch" in argv and any("refs/heads/main" in a for a in argv):
+                return (1, "", "simulated fetch failure") if "fetch_main" in fail else (0, "", "")
             if "fetch" in argv:
                 if "fetch_verdict" in fail and "refs/heads/verdict/4271" in argv:
                     return 1, "", "simulated fetch failure"
@@ -621,6 +623,20 @@ def run_self_test() -> int:
                 world(files=[{"filename": "CLAUDE.md"}],
                       reviews=[{"user": {"login": "tvofi", "id": 5, "type": "User"}, "state": "APPROVED", "commit_id": head}]),
                 "code-owned")
+        # GitHub counts an approving review only from an account with write access; the repository is public.
+        for assoc in ("NONE", "FIRST_TIME_CONTRIBUTOR", "CONTRIBUTOR"):
+            refuses(f"approval by an outsider (author_association {assoc})",
+                    world(reviews=[{"user": human, "author_association": assoc, "state": "APPROVED", "commit_id": head}]),
+                    "no approving review")
+        for label, over in (("login", {"login": "hpo-approver"}), ("id", {"id": 5}), ("type", {"type": "User"})):
+            refuses(f"approval by an approver-App impostor ({label})",
+                    world(reviews=[{"user": {**approver, **over}, "state": "APPROVED", "commit_id": head}]), "no approving review")
+        refuses("approval with no user (a deleted account)",
+                world(reviews=[{"user": None, "state": "APPROVED", "commit_id": head}]), "no approving review")
+        refuses("an outsider's change request (stricter than GitHub, by choice)",
+                world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                               {"user": human, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED by outsider")
+        refuses("unfetchable main", world(fail={"fetch_main"}), "could not fetch main")
         refuses("unreadable PR files", world(fail={"files"}), "could not read files")
         refuses("PR files at GitHub's 3000 cap",
                 world(files=[{"filename": f"f{i}.py"} for i in range(3000)]), "cap")
@@ -650,6 +666,13 @@ def run_self_test() -> int:
             "via=agy-cloud-admin-merge" in (state_dir / "seat-ledger.md").read_text()
             and "refs/heads/probe/ci-4271-cccccccc" in (state_dir / "seat-ledger.md").read_text())
 
+        cmds3 = [" ".join(a) for a, _ in st3["calls"]]
+        fetched = [i for i, c in enumerate(cmds3) if "+refs/heads/main:refs/remotes/origin/main" in c]
+        readers = [i for i, c in enumerate(cmds3) if "origin/main:" in c and "fetch" not in c
+                   or "review_carry.py" in c or "merge_train.py" in c]
+        chk("main is fetched into origin/main before any reader of origin/main",
+            len(fetched) == 1 and len(readers) >= 2 and fetched[0] < min(readers), f"(fetched={fetched} readers={readers})")
+
         st_co = world(files=[{"filename": "CLAUDE.md"}, {"filename": "dev/governance/roles/COMMON.md"}],
                       reviews=[{"user": owner, "state": "APPROVED", "commit_id": head}])
         chk("code-owned path with the owner's approval at the head merges", drive(st_co)[1] is None and st_co["merges"] == 1)
@@ -660,6 +683,10 @@ def run_self_test() -> int:
         chk("a later COMMENTED review leaves an approval standing", drive(st_cmt)[1] is None and st_cmt["merges"] == 1)
         st_pg = world(reviews=[{"user": human, "state": "COMMENTED", "commit_id": head}] * 100
                       + [{"user": approver, "state": "APPROVED", "commit_id": head}])
+        st_out = world(reviews=[{"user": human, "state": "APPROVED", "commit_id": head},
+                                {"user": owner, "state": "APPROVED", "commit_id": head}])
+        s_out, e_out = drive(st_out)
+        chk("the summary names counted approvals only", e_out is None and s_out["approvals_at_head"] == ["tvofi"], str(s_out or e_out))
         chk("multi-page reviews read past page 1", drive(st_pg)[1] is None and st_pg["merges"] == 1)
 
         # 4. Merge failure path: finally STILL restores active
