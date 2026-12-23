@@ -1,0 +1,301 @@
+== part a
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=a
+run.sh HPO_FAST_SHARD=1/6 ./tests/run.sh rc=0 seconds=789
+  MODE: FULL -- every test script runs, nothing is scoped out (reason: .github/workflows/nightly.yml changes the gate itself)
+  SHARD: 1/6 -- SHARD 1/6: 1 TEST SCRIPT(S) PASSED HERE; ALL TEST SCRIPTS PASSED
+structure.py rc=0 seconds=39
+policy_lint.mjs rc=0 seconds=71
+brief_lint.mjs rc=0 seconds=146
+closure.py no-copies rc=0 seconds=15
+VERDICT: PASS
+
+No FAIL lines and no nonzero rc. Stress: ALL 136 STRESS CHECKS PASSED.
+== part b
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=b
+cloud-setup --check rc=0 seconds=3
+run.sh HPO_FAST_SHARD=2/6 (tests/entities.py alone) rc=0 seconds=1391
+MODE: FULL -- every test script runs, nothing is scoped out.
+SHARD: 2/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+VERDICT: PASS (every rc is 0; tests/entities.py ok 1389s; the runner's own summary reads ALL TEST SCRIPTS PASSED)
+
+UNRECONCILED, for the orchestrator: the run log body also contains FAIL lines and 14 Tracebacks that this seat did not classify. Log lines 1276-1501: 14 Tracebacks ending "AttributeError: 'FakeCoordinator' object has no attribute 'entry'". Lines 2203-2593: FAIL lines from checks a3-a13 and hb:positive_control, which may be expected negative controls, unconfirmed. Lines 2947-2954: stamp read retries (HTTP 502/500/503), unclassified. Line 2199 was omitted by the log as over-long. The rc=0 is what this part reports; judge the FAIL and Traceback lines before relying on the PASS.
+
+Commands run in the worktree at the batch head with PYTHONPATH=tests/hastub. The env_drift merge driver was already installed. The import check passed. An earlier launch of the shard was refused because the plan variable was unset. It was re-run with the full brief environment, and only that run counts.
+
+== part c
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=c
+run.sh shard 3/6 (HPO_FAST_SHARD=3/6 ./tests/run.sh) rc=0 seconds=1245
+STEP run.sh-shard3 rc=0 1245s
+MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: .github/workflows/nightly.yml changes the gate itself, so every closure is suspect
+SHARD: 3/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+Note: GATE_SCOPE=auto was exported; the run printed MODE: FULL, which is the mode as the gate itself printed it. Shard 3/6 was run as printed.
+Note: the log's "failed"/"Traceback" lines are expected negative-test output from passing test cases; the run's exit code is 0.
+VERDICT: PASS
+METER started=2026-12-23T17:57:28Z finished=2026-12-23T18:25:06Z wall_s=1658 logs_bytes=737841 model=withheld-per-policy
+
+== part d
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=d
+run.sh-shard4 rc=0 seconds=910
+  MODE: FULL -- every test script runs, nothing is scoped out. (reason printed: .github/workflows/nightly.yml changes the gate itself)
+  SHARD: 4/6 -- 10 test scripts assigned here, all passed: features_plan, features_cycle, features_dhw, block_duty, structure, typing_ruler, manual_plan, open_meteo, edge, frontend
+env_drift.py --install-merge-driver rc=0 (reported MERGE-CLAIM: already-installed; rc read from the pipeline's tail)
+PYTHONPATH=tests/hastub python3 -c 'import numpy, homeassistant' rc=0
+VERDICT: PASS
+
+Notes:
+- Run was FULL-mode because the gate treats the nightly.yml change as suspect; the shard ran its fixed plan (HPO_FAST_PLAN) unchanged.
+- The Traceback in the log is the intentional #4360 listener-raise control inside features_plan.py; the check passed.
+== part h
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=h
+run.sh HPO_FAST_SHARD=6/6 rc=0 seconds=825
+MODE: FULL -- every test script runs, nothing is scoped out.
+SHARD: 6/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+SHARD 6/6: 18 TEST SCRIPT(S) PASSED HERE; the other shards' jobs report theirs
+ALL TEST SCRIPTS PASSED
+STEP run.sh-6/6 rc=0 825s
+Note: tests/stress.py and tests/harness_headers.py were skipped by run.sh in this shard by design (shards 1/6 and 5/6 run them).
+VERDICT: PASS
+
+TOKENS input_tokens=50 output_tokens=21280 cache_creation_input_tokens=310204 cache_read_input_tokens=1752912 turns=25
+== part g
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=g
+setup: merge-driver rc=0 seconds=unmeasured; import-check (numpy, homeassistant with hastub) rc=0 seconds=unmeasured; cloud-setup --check rc=0 seconds=unmeasured
+run.sh HPO_FAST_SHARD=5/6 ./tests/run.sh rc=1 seconds=1966
+  MODE: FULL -- every test script runs, nothing is scoped out. Reason printed by the gate: .github/workflows/nightly.yml changes the gate itself. (The brief expected SCOPED; this is what the gate printed, not a choice of mine.)
+  SHARD: 5/6 -- the scripts tools/ci/shards.py assigned this job
+doc_claims.py alone, merged tree (run in the worktree) rc=1 seconds=350
+doc_claims.py alone, plain BASE checkout rc=0 seconds=353
+post-run structure.py, policy_lint, brief_lint, closure.py no-copies: not run (the brief orders them after part a only)
+
+VERDICT: FAIL
+
+Red only on the batch, not on BASE. The failing check is the comment ratchet (no tests/ or production comment or docstring gains a sentence over 40 words) in tests/harness_headers.py: long units 5 -> 6, the new sentence beginning "Frozen baseline files that predated this check are grandfathered per exact defect ...".
+The file points at pull request #4888 (head 6a84ab4c086b27b247b1b349f9a4fa874d9abb3e): commit 91948937 (fix(r12-gov-record-contracts)) adds that sentence and is on that branch's line. This attribution is by branch lineage in git log; I did not check the PR's own diff.
+The harness-time-bound rule did not apply: no harness_headers 240 s bound failed in this shard (its 117 header checks all passed).
+
+FAIL lines of the shard log:
+24:  [19:02:14] FAILED python3 tests/doc_claims.py (410s)
+218:  ok   a build that dies without a FAIL line is red, naming its exit
+717:  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/harness_headers.py: long units 5 -> 6; new: "Frozen baseline files that predated this check are grandfathered per exact defect ..."]
+805:1 of 478 checks FAILED
+806:>>> FAILED: python3 tests/doc_claims.py
+2902:  FAIL a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]
+2903:  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13327B]
+2904:  FAIL a16:debug_inline  [TypeError('not serializable')]
+2905:  FAIL a16:debug_capped  [bundle 269020B against the 40000B cap; the download -1B]
+2907:  FAIL a16:debug_inline  [the download 13327B against the 100B cap; 1 row(s) inline]
+2908:  FAIL a16:debug_capped  [bundle 269020B against the 100B cap; the download 1294B]
+2911:  FAIL a16:debug_capped  [bundle 269020B against the 40000B cap; the download 1271B]
+3658:  ok   the gate turns that refusal into a named FAIL and rc 1, not a traceback
+4180:1 TEST SCRIPT(S) FAILED
+
+FAIL lines of the merged-tree doc_claims.py rerun:
+67:  ok   a build that dies without a FAIL line is red, naming its exit
+566:  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/harness_headers.py: long units 5 -> 6; new: "Frozen baseline files that predated this check are grandfathered per exact defect ..."]
+654:1 of 478 checks FAILED
+
+== docclaims
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+
+## Diff
+```
+diff --git a/tests/harness_headers.py b/tests/harness_headers.py
+index f90ec48eee..ba50c9d1d3 100644
+--- a/tests/harness_headers.py
++++ b/tests/harness_headers.py
+@@ -474,7 +474,7 @@ def inline_scan() -> int:
+ # pins to "1" via setdefault before any numeric or production import, and every
+ # script measuring CPU time or memory emits RESULT lines including thread_factor.
+ # Frozen baseline files that predated this check are grandfathered per exact
+-# defect key in LEGACY_CONTRACT_EXEMPT; fixing or removing a file without
++# defect key in LEGACY_CONTRACT_EXEMPT. Fixing or removing a file without
+ # dropping its entry fails (stale exemption refusal), and no new file or new
+ # defect class on an old file is exempted.
+ THREAD_PINS = (
+```
+
+## Command
+`PYTHONPATH=tests/hastub python3 tests/doc_claims.py > dc.log 2>&1; echo rc=$?`
+
+rc=rc=0
+
+## Summary line
+ALL 478 checks PASSED
+
+## FAIL lines
+None. The only lines containing the word FAIL are "ok" checks whose descriptions mention "no FAIL line".
+
+VERDICT: PASS
+
+== parts e and i
+batch=a19c1343a92f5416c3eb996dfde7bcd195866e54
+tree=1df804a14ead519c980b682f5b19a7bbc0945816
+base=e62f56bbf76f39a2da9adcb5ec0b825167a74618
+part=e (also pushed unchanged as part i)
+sweep=parts e and i run as one sweep: all 135 selected steps, odd numbers belong to e, even to i
+selected by tools/ci/selftest_scope.py select --base BASE --head BATCH: MODE: FULL, 135 of 135 gated steps
+policy-lint-mutants rc=0 seconds=210 number=1(e)
+fragment-check rc=0 seconds=0 number=2(i)
+lane-skip-decision rc=0 seconds=0 number=3(e)
+probe-bridge rc=0 seconds=0 number=4(i)
+plan-public rc=0 seconds=1 number=5(e)
+outside-intake rc=0 seconds=10 number=6(i)
+bottleneck-alert rc=0 seconds=0 number=7(e)
+scorecard rc=0 seconds=3 number=8(i)
+toolchain rc=0 seconds=1 number=9(e)
+replay_draws rc=0 seconds=0 number=10(i)
+round-metrics rc=0 seconds=60 number=11(e)
+token-ledger rc=0 seconds=2 number=12(i)
+session-yield rc=0 seconds=3 number=13(e)
+plant-recall rc=0 seconds=3 number=14(i)
+finder-overlap rc=0 seconds=2 number=15(e)
+owner-only-launcher rc=0 seconds=74 number=16(i)
+corpus-mirror rc=0 seconds=103 number=17(e)
+leak-detectors rc=0 seconds=1 number=18(i)
+owner-only-channel rc=0 seconds=95 number=19(e)
+loop-ledger rc=0 seconds=31 number=20(i)
+field-coverage rc=0 seconds=18 number=21(e)
+day-chart rc=0 seconds=0 number=22(i)
+comment-poster rc=0 seconds=0 number=23(e)
+record-predicate-sweep rc=0 seconds=0 number=24(i)
+push-script-decisions rc=0 seconds=2 number=25(e)
+app-push rc=0 seconds=52 number=26(i)
+app-approval rc=0 seconds=42 number=27(e)
+merge-main-bot rc=0 seconds=0 number=28(i)
+superseded-run-canceller rc=0 seconds=1 number=29(e)
+figure-block rc=0 seconds=0 number=30(i)
+dependabot-merge-decision rc=0 seconds=0 number=31(e)
+dependency-graph-census rc=0 seconds=0 number=32(i)
+app-verdict-poster rc=0 seconds=4 number=33(e)
+verdict-bus rc=0 seconds=152 number=34(i)
+budget-raise-gate rc=0 seconds=4 number=35(e)
+machinery-ratchet rc=0 seconds=8 number=36(i)
+codeql-leg-scope rc=0 seconds=0 number=37(e)
+merge-fast-path rc=0 seconds=0 number=38(i)
+p3-move-ledger-and rc=0 seconds=0 number=39(e)
+temp-or-machine-path rc=0 seconds=0 number=40(i)
+bare-array-expansion rc=0 seconds=1 number=41(e)
+push-names-the-host rc=0 seconds=16 number=42(i)
+sweep-template rc=0 seconds=0 number=43(e)
+orchestrator-tick rc=0 seconds=5 number=44(i)
+selftest-wiring rc=0 seconds=0 number=45(e)
+review-strength-enumerator rc=0 seconds=6 number=46(i)
+critical-path-and-flow rc=0 seconds=1 number=47(e)
+body-patch rc=0 seconds=35 number=48(i)
+regret-oracle rc=0 seconds=43 number=49(e)
+self-tests-outside-seat rc=0 seconds=507 number=50(i)
+ci-watcher rc=0 seconds=2 number=51(e)
+cloud-dispatcher rc=0 seconds=13 number=52(i)
+cloud-relay rc=0 seconds=212 number=53(e)
+obligations-ledger rc=0 seconds=3 number=54(i)
+post-merge-record-line rc=0 seconds=0 number=55(e)
+post-merge-bookkeeping rc=0 seconds=4 number=56(i)
+roster-queue-runner rc=0 seconds=2 number=57(e)
+owed-line-reader rc=0 seconds=0 number=58(i)
+topic-grammar rc=0 seconds=0 number=59(e)
+detached-launcher rc=0 seconds=0 number=60(i)
+delivery-row-writer rc=0 seconds=0 number=61(e)
+failure-log-reader rc=0 seconds=0 number=62(i)
+features-block rc=0 seconds=0 number=63(e)
+mutant-driver rc=0 seconds=33 number=64(i)
+handoff-push rc=0 seconds=2 number=65(e)
+handover-prompt rc=0 seconds=0 number=66(i)
+pr-merger rc=0 seconds=23 number=67(e)
+moved-path-reader rc=0 seconds=0 number=68(i)
+plan-table rc=0 seconds=0 number=69(e)
+gantt-drift rc=0 seconds=0 number=70(i)
+plan-page rc=0 seconds=0 number=71(e)
+dispatch-cap rc=0 seconds=0 number=72(i)
+ci-priority rc=0 seconds=0 number=73(e)
+open-driver rc=0 seconds=1 number=74(i)
+seat-gen rc=0 seconds=6 number=75(e)
+proof-watcher rc=0 seconds=0 number=76(i)
+ref-pruner rc=0 seconds=1 number=77(e)
+round-closeout rc=0 seconds=1 number=78(i)
+programme-pulse rc=0 seconds=1 number=79(e)
+record-row-generator rc=0 seconds=0 number=80(i)
+gh-read-run rc=0 seconds=0 number=81(e)
+resume-renderer rc=0 seconds=0 number=82(i)
+review-packet rc=0 seconds=4 number=83(e)
+review-carry rc=0 seconds=4 number=84(i)
+roster-editor rc=0 seconds=22 number=85(e)
+roster-ops-mutation-harness rc=0 seconds=3 number=86(i)
+stamp-round-close-mutation rc=0 seconds=0 number=87(e)
+ledger-mutation-harness rc=0 seconds=1 number=88(i)
+mandate-guard-mutation-harness rc=0 seconds=0 number=89(e)
+roster-library rc=0 seconds=3 number=90(i)
+roster-sync-reconciler rc=0 seconds=1 number=91(e)
+twin-run-reader rc=0 seconds=0 number=92(i)
+seat-venv-recipe rc=0 seconds=0 number=93(e)
+gh-call-log-shim rc=0 seconds=7 number=94(i)
+cloud-setup-profile rc=0 seconds=0 number=95(e)
+state-doc-writer rc=0 seconds=11 number=96(i)
+outside-contract rc=0 seconds=6 number=97(e)
+tick-loop rc=0 seconds=114 number=98(i)
+heartbeat-andon rc=0 seconds=1 number=99(e)
+beat-job-rows rc=0 seconds=67 number=100(i)
+selftest-absorb rc=0 seconds=3 number=101(e)
+hooks-setup rc=0 seconds=152 number=102(i)
+offline-spy rc=0 seconds=0 number=103(e)
+agy-local-ports rc=0 seconds=2 number=104(i)
+throwaway-git-helper rc=0 seconds=0 number=105(e)
+merge-train rc=0 seconds=86 number=106(i)
+head-readiness rc=0 seconds=0 number=107(e)
+carry-check-and-the rc=0 seconds=0 number=108(i)
+train-launcher rc=0 seconds=36 number=109(e)
+figure-check rc=0 seconds=0 number=110(i)
+figure-census rc=0 seconds=0 number=111(e)
+pin-rule rc=0 seconds=0 number=112(i)
+github-rest-client rc=0 seconds=0 number=113(e)
+ci-prelude rc=0 seconds=0 number=114(i)
+ci-shards rc=0 seconds=0 number=115(e)
+gate-predicate rc=0 seconds=0 number=116(i)
+gate-sweep rc=0 seconds=0 number=117(e)
+code-scanning-alert-lister rc=0 seconds=0 number=118(i)
+ruleset-cut-over-instrument rc=0 seconds=0 number=119(e)
+sweep-driver rc=0 seconds=0 number=120(i)
+gantt-and-verdict-audit rc=0 seconds=26 number=121(e)
+survivor-list rc=0 seconds=0 number=122(i)
+mutant-router rc=0 seconds=0 number=123(e)
+ci-probe-instrument rc=0 seconds=2 number=124(i)
+code-scanning-wait rc=0 seconds=0 number=125(e)
+ci-predictor rc=1 seconds=122 number=126(i)
+local-alert-lister rc=0 seconds=0 number=127(e)
+alert-lister-mutants rc=0 seconds=0 number=128(i)
+prepr rc=2 seconds=0 number=129(e)
+open-pr rc=0 seconds=0 number=130(i)
+pr-args rc=0 seconds=0 number=131(e)
+beatd rc=0 seconds=0 number=132(i)
+update-pr rc=0 seconds=0 number=133(e)
+selftest-scope rc=0 seconds=14 number=134(i)
+selftest-scope-mutants rc=0 seconds=40 number=135(e)
+scope rc=0 seconds=0
+launch rc=0 seconds=0
+unread rc=0 seconds=0
+
+Deviations from the brief's replay, all recorded here: (1) the sweep was stopped once by the background time limit after step 97 and resumed from the recorded rows; no step ran twice. (2) app-approval and verdict-bus ran after unread, last, with nothing beside them. (3) PREPR_SKIP_CODE=1 and PREPR_SKIP_CLOSURES=1 were exported only for steps that run prepr.sh, open_pr.sh, update_pr.sh or handoff_push.sh, after an unset at the start, per the owner ruling. (4) setup-python (step 53), strace, drift and the artifact uploads did not run: SELFTEST_TRACE was empty, so no trace was taken, and python 3.14 was on PATH. (5) GATE_SCOPE=auto was set with GATE_SCOPE_BASE=BASE.
+
+VERDICT: FAIL
+Two steps are red. (a) ci-predictor rc=1 is red on BASE too (alone, batch rc=1, base rc=1, same 4 FAIL lines): a failure the batch did not cause, counted as failed. (b) prepr rc=2 is red only on the batch: its self-test gives 627 passed, 1 failed on the batch and 628 passed, 0 failed on BASE (alone, batch rc=2, base rc=0). The failing arm is inline_walk_line's null control (tools/pr/prepr.sh:3923). Its scratch tree copies only tests/harness_headers.py from the batch, and that file is new in the batch (+598 lines). Its blob b36292610a7c is identical at heads 4878, 4890, 4891, 4893, 4894 and 4895; head 4888 carries a different blob (f90ec48eeeb1). So the batch copy is one of those six, but which pull request added it is not shown, so no single PR is named.
+
+Not a CPU-bound case: the harness-time-bound rule does not apply, because no harness timed out.
+
