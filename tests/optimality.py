@@ -736,8 +736,8 @@ def _cert_bar(name: str) -> float:
 #: OpenBLAS's Haswell, SkylakeX and Nehalem kernels.
 _CERT_CLAIMS = {
     "one|shoulder|winter_cold":
-        "production stops at ftol=1e-6 short of its own fixed point; closing "
-        "needs a tighter stop rule, refused on money (#1293).",
+        "a start of the anchor ladder reaches a cheaper plan than production's "
+        "set; the ladder, refused on cost (#1294).",
     "dhw|one|summer_negative|shoulder":
         "production stops short of its own fixed point on a plan worth about "
         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
