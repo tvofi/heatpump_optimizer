@@ -1,0 +1,8 @@
+# ciproxy-4809-bcd41aa8 result
+
+VERDICT: RUNNING gate
+
+head=bcd41aa8cd51c762ee9186345243b0b6ed4bdaed
+main=01d958b473771bc7fcf0bca8e6923c10240f7927
+tree=497d5519ab7ce3f9c6525f8b32e9c4c6a5d8d37d
+merged=57c2dd3d0757ea14b35f311d3a7c1a91cd39af7d
