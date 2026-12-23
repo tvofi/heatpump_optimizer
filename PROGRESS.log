@@ -3,3 +3,4 @@
 1797985845 CKPT merged origin/main, suites running snapshot 8c34e9d3b9ff
 1797985988 CKPT merge committed, structure ratchet green, cycle suite green snapshot 56c5ac3d0ed6
 1797986312 CKPT QUESTION: carries D1-s3-73 D16-s3-05 D1-s2-08 D1-s3-78 D16-s3-03 D16-s3-04 have no claim text on origin, only severity/class in REGISTER-r12.json; name the ref holding them, else the body lists them unbuilt snapshot ca08a40a5fae
+1797986370 CKPT hand-back once-per-cycle check added, survivor killed snapshot ee3d1871bd72
