@@ -8,3 +8,4 @@
 1798068062 HB alive
 1798068198 CKPT per-call rule reads 0 on the tree at 10 CPU s; running hub tests snapshot efcb988a7fa3
 1798068667 HB alive
+1798068894 CKPT tests and ABOUT written; verifying snapshot cccccd8a30b3
