@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Outdoor temperatures in the map must be between -40 and 40 °C.",
       "cop_map_supply_range": "Supply temperatures in the map must be between 20 and 80 °C.",
       "cop_map_cop_range": "COP values in the map must be between 1.0 and 10.0.",
+      "cop_map_above_carnot": "A COP value in the map exceeds the Carnot limit for its supply and outdoor temperatures.",
       "grid_fee_rules_negative": "A fee rule has a negative rate. A transfer fee is a charge, so every rate must be zero or above — a minus sign here would make the plan treat those hours as subsidised.",
       "grid_fee_rules_implausible": "A fee rule has a rate above {fee_bound} {currency}/kWh. Transfer fees run a few tenths per kWh, so a value this size is almost always öre or cents typed where whole {currency} were meant — 25 instead of 0.25.",
       "invalid_peak_months": "Those months could not be read. Use ranges like \"Nov-Mar\" or single months like \"Jul\".",

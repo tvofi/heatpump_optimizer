@@ -695,12 +695,12 @@ def _count(derate, space, dhw=0.0, **kw):
 
 
 _N = len(_STAMPS)
-_wood_counts = [_count(0.1, 3.0), _count(0.1, 1.0, 2.0), _count(0.0, 3.0)]
+_wood_counts = [_count(0.1, 3.0), _count(0.1, 1.0, 2.0), _count(0.1, 1.0, 0.0), _count(0.0, 3.0)]
 R.check(
-    "the wood advisor prices pump heat at the derated COP of the plan's space "
-    "draw: every step at 3 kW of space heat reads wood-cheaper, none at the "
-    "1 kW floor with 2 kW of hot water beside it, none at derate 0",
-    _wood_counts == [_N, 0, 0],
+    "the wood advisor prices pump heat at the derated COP of the step's compressor "
+    "level: 3 kW space and 1+2 kW two-leg steps read wood-cheaper, 1 kW alone and "
+    "derate 0 do not",
+    _wood_counts == [_N, _N, 0, 0],
     repr(_wood_counts),
 )
 # Edges of the draw read. 2.5 kW derates to 0.925 (1.027, cheaper), so each
@@ -744,6 +744,21 @@ R.check(
     "COP of 3: light at 3.3 SEK/kWh, no advice at 2.7",
     _no_out == ["light", None],
     repr(_no_out),
+)
+
+from heatpump_optimizer import wood_fuel as _wf_mod
+
+_na_a, _na_b = _wf_mod._no_advice(), _wf_mod._no_advice()
+_na_exits = [
+    _wf_mod.night_advice(now=_STAMPS[0], prices=[], timestamps=[], cops=[], wood_sek=1.0, tank_soc=0.2),
+    _wf_mod.night_advice(now=_STAMPS[0], prices=[1.0], timestamps=[_STAMPS[0]], cops=[3.0], wood_sek=0.0, tank_soc=0.2),
+    _wf_mod.night_advice(now=_STAMPS[0], prices=[1.0], timestamps=[_STAMPS[0]], cops=[3.0], wood_sek=1.0, tank_soc=0.5),
+]
+R.check(
+    "wood_fuel._no_advice returns a fresh no-advice record at each exit",
+    _na_a == _na_b and _na_a is not _na_b and all(r == _na_a for r in _na_exits)
+    and len({id(r) for r in _na_exits}) == 3,
+    repr((_na_a, _na_exits)),
 )
 
 # Boundary checks for R12-SEAM-kernel-time predicates in wood_fuel.py.

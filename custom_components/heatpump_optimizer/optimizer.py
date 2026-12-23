@@ -113,11 +113,11 @@ from .thermal_model import (
     project_planned_levels,
     project_space_against,
     weather_or_calm,
-    power_for_heat_per_cop_kw,
+    power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
 from .valve_store import (
-    SecondSource, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
+    SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
 )
 from .tariff import (
@@ -1169,7 +1169,7 @@ def _pump_unreachable(
     ``max_electrical_power``, where the step clips."""
     cop = _reference_cop(model, held, outdoor, humidity)
     p = model.params
-    return bool(power_for_heat_per_cop_kw(p, made_kw / cop) > p.max_electrical_power)
+    return bool(power_for_heat_kw(p, cop, made_kw) > p.max_electrical_power)
 
 
 def _held_unreachable(
@@ -1340,9 +1340,7 @@ def _thermostat_demand(
             model, state, need, outdoor_temp, wind_speed, precipitation, dt
         )
     if p.two_zone_enabled:
-        need += p.buffer_tank_heat_loss_coefficient * max(
-            0.0, state.buffer_tank_temperature - p.buffer_room_temp
-        )
+        need += max(0.0, buffer_loss_kw(p, state.buffer_tank_temperature))
     return need
 
 
@@ -1967,9 +1965,13 @@ def _multi_start_minimize(
 PRICE_MEAN_GUESS_EPS = 1e-3
 
 
-def _with_buffer_exo(weather: WeatherSeries, buffer_exo_kw: np.ndarray | None) -> WeatherSeries:
-    """``weather`` carrying a combi store's hot-water flux, or as it is when there is none."""
-    return weather if buffer_exo_kw is None else replace(weather, buffer_exo_kw=buffer_exo_kw)
+def _with_buffer_exo(
+    weather: WeatherSeries, buffer_exo_kw: np.ndarray | None, dhw_power_kw: np.ndarray | None = None,
+) -> WeatherSeries:
+    """``weather`` carrying the hot-water plan's draw and a combi store's flux, or as it is with neither."""
+    if buffer_exo_kw is None and dhw_power_kw is None:
+        return weather
+    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw)
 
 
 def _combi_dhw_exo(
@@ -1987,7 +1989,7 @@ def _combi_dhw_exo(
         outdoor_temps=h.outdoor_temps, draw_rates=draw_rates, dt_hours=h.dt,
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
-    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity)
+    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
@@ -2031,7 +2033,7 @@ def _combi_flux_exchange(
         dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior)
         buffer_temps = model.simulate_trajectory(
             initial_state=h.initial_state, power_schedule=space_power,
-            weather=_with_buffer_exo(weather, dhw_exo), dt_hours=h.dt,
+            weather=_with_buffer_exo(weather, dhw_exo, schedule), dt_hours=h.dt,
             valve_targets=h.valve_targets, step_hours=h.step_hours)[4]
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
@@ -2345,6 +2347,12 @@ def _price_ranked_start(
         schedule[idx] = take
         remaining -= take * dt
     return schedule
+
+
+def _capped_value(value: float, caps: Mapping[str, float], cap_key: str) -> float:
+    """``value`` capped at ``caps[cap_key]`` when that store carries a cap."""
+    cap = caps.get(cap_key)
+    return min(value, cap) if cap is not None else value
 
 
 def _savings_percentage(savings: float, baseline_cost: float) -> float:
@@ -3606,7 +3614,7 @@ def _refill_price(prices: np.ndarray) -> float:
 
 def _refill_law(
     params: ThermalParameters, n_steps: int, dt_hours: float
-) -> Callable[[float], float] | None:
+) -> Callable[[float, float], float] | None:
     """The part-load law both ends of the stored-heat settlement buy heat back
     at (``_terminal_cost`` in the objective, ``_deferred_energy_cost`` in the
     savings), or ``None`` with no derate.
@@ -3619,16 +3627,16 @@ def _refill_law(
     if not params.cop_partload_derate:
         return None
     hours = _REFILL_PRICE_QUANTILE * n_steps * dt_hours
-    return lambda heat_per_cop: refill_power_kwh(params, heat_per_cop, hours)
+    return lambda heat_per_cop, heat: refill_power_kwh(params, heat_per_cop, hours, heat)
 
 
 def _bought_back(
-    params: ThermalParameters, heat_per_cop: float, n_steps: int, dt_hours: float
+    params: ThermalParameters, heat_per_cop: float, heat: float, n_steps: int, dt_hours: float
 ) -> float:
-    """``heat_per_cop`` (heat over COP, kWh) as the electrical kWh
+    """``heat`` kWh, ``heat_per_cop`` of it over COP, as the electrical kWh
     ``_refill_law`` buys it back at; itself with no derate."""
     law = _refill_law(params, n_steps, dt_hours)
-    return heat_per_cop if law is None else law(heat_per_cop)
+    return heat_per_cop if law is None else law(heat_per_cop, heat)
 
 
 def _source_capped(
@@ -3647,7 +3655,7 @@ def _terminal_row_cost(
     cop_end: float,
     cop_buffer: float,
     stores: tuple[tuple[float, str, float, float], ...],
-    refill: Callable[[float], float] | None = None,
+    refill: Callable[[float, float], float] | None = None,
 ) -> tuple[Callable[[Iterable[float]], float], tuple[tuple[float, str, float], ...]]:
     """The terminal cost of ONE plan, from its end-of-horizon temperatures.
 
@@ -3695,18 +3703,11 @@ def _terminal_row_cost(
                     buffer_deficit += term
                 else:
                     deficit += term
-            if refill is not None:
-                return refill_price * refill(
-                    deficit / max(cop_end, 1e-6)
-                    + buffer_deficit / max(cop_buffer, 1e-6)
-                )
-            return refill_price * (
-                deficit / max(cop_end, 1e-6)
-                + buffer_deficit / max(cop_buffer, 1e-6)
-            )
+            bought = deficit / max(cop_end, 1e-6) + buffer_deficit / max(cop_buffer, 1e-6)
+            return refill_price * (bought if refill is None else refill(bought, deficit + buffer_deficit))
         deficit = sum(term_values)
         if refill is not None:
-            return refill_price * refill(deficit / max(cop_end, 1e-6))
+            return refill_price * refill(deficit / max(cop_end, 1e-6), deficit)
         return refill_price * deficit / max(cop_end, 1e-6)
 
     return row_cost, terms
@@ -4351,7 +4352,7 @@ class HeatPumpOptimizer:
             if wood_temps is not None:
                 hours = np.asarray(h.step_hours, dtype=float) % 24.0
                 raw = self.model.dhw_draw_rates(hours)
-                credited = planner._dhw_planner_draws(raw, wood_temps)
+                credited = planner._dhw_planner_draws(raw, wood_temps, h.dt)
                 coil_replan = not np.allclose(credited, raw, atol=1e-9)
             if draw_rates is not None and self.model.params.dhw_store.combi:
                 # A feasibility repair, not a scored candidate (its docstring).
@@ -5400,12 +5401,10 @@ class HeatPumpOptimizer:
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
         schedule = np.asarray(result.power_schedule, dtype=float)
+        # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
+        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state,
-            power_schedule=schedule,
-            weather=weather,
-            dt_hours=dt,
-            valve_targets=valve_targets,
+            initial_state=initial_state, power_schedule=schedule, weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
             # The refusal check must simulate the same physics the
             # objective did — with #53's profile active, flat internal
             # gains would judge the caps on a trajectory the solve does
@@ -5427,7 +5426,7 @@ class HeatPumpOptimizer:
                 humidity=_step_humidity(humidity, int(i)),
             )
             allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
-                self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6))
+                self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6), max(cop_i, 1e-6), float(dhw[i]))
             # Slightly under, or float noise re-trips the same step and burns
             # a repair round confirming it.
             new_cap = max(0.0, allowed) * 0.999
@@ -5622,11 +5621,11 @@ class HeatPumpOptimizer:
         energy_cost_of = self._energy_cost_fn(prices, dt)
         start_cost, switch_cost = _start_cost_fn(self, h.compressor_running), _switch_cost_fn(self)
 
-        def _space_traj(power_schedule: np.ndarray, buffer_exo_kw: Any = None) -> Any:
+        def _space_traj(power_schedule: np.ndarray, buffer_exo_kw: Any = None, dhw_kw: Any = None) -> Any:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
                 power_schedule=power_schedule,
-                weather=_with_buffer_exo(weather, buffer_exo_kw),
+                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_kw),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5643,7 +5642,7 @@ class HeatPumpOptimizer:
             space_power, dhw_plan_power, heat_power = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
-                _space_traj(heat_power, buffer_exo_kw)
+                _space_traj(heat_power, buffer_exo_kw, dhw_plan_power)
             )
 
             # The compressor is one machine: the grid sees the *combined*
@@ -5711,7 +5710,7 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_buffer_exo(weather, buffer_exo_kw),
+                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_plan_power),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -6087,7 +6086,7 @@ class HeatPumpOptimizer:
                 kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
-                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
+                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
@@ -6316,14 +6315,13 @@ class HeatPumpOptimizer:
         # standing demand at the comfort target, the same steady-state frame
         # as the settlement caps themselves.
         q_house = _deduct_room_heat(u_house * (target - out_mean) - p.internal_gains, room_heat_kw)
-        ua_tank = p.buffer_tank_heat_loss_coefficient
 
         def net(temp: float) -> float:
             cop = self.model.marginal_cop(
                 out_mean, "buffer", store_temp=temp, humidity=humidity
             )
             heat: float = delivered_heat_kw(p, cop, p.max_electrical_power)
-            return heat - q_house - ua_tank * max(0.0, temp - p.buffer_room_temp)
+            return heat - q_house - max(0.0, float(buffer_loss_kw(p, temp)))
 
         if net(hi) > 0.0:
             return hi
@@ -6395,10 +6393,6 @@ class HeatPumpOptimizer:
         p = self.model.params
         caps = caps or {}
 
-        def _capped(value: float, cap_key: str) -> float:
-            cap = caps.get(cap_key)
-            return min(value, cap) if cap is not None else value
-
         # (store, mass, COP-read temperature, reference end, plan end); a combi
         # store already counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float | None, float, float]] = []
@@ -6416,9 +6410,9 @@ class HeatPumpOptimizer:
                 out_mean, store, store_temp=cop_temp, humidity=hum_mean,
             ), 1e-3)
             if cop_store != cop:
-                gap = mass * (_capped(ref_end, store) - _capped(plan_end, store))
+                gap = mass * (_capped_value(ref_end, caps, store) - _capped_value(plan_end, caps, store))
                 electrical += gap / cop_store - gap / cop
-        cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
+        cost = float(_bought_back(p, electrical, stored_gap, len(prices), self.config.dt_hours) * refill_price)
         if include_dhw and source_price is not None:
             # ``source_price`` heats space, never the tank: it caps the house's share alone (#4001).
             house = [self._deferred_energy_cost(baseline_end, optimized_end, prices, outdoor_temps, caps=caps,
@@ -6530,7 +6524,7 @@ class HeatPumpOptimizer:
             # No clamp to the pump's minimum (below it a pump cycles; a step's energy
             # is its average power): a clamp burnt min_electrical_power * 24 h per day
             # on a house needing no heat. No clip at 0: demand floors at 0 above.
-            power = min(power_for_heat_per_cop_kw(p, required_thermal / cop), p.max_electrical_power)
+            power = min(power_for_heat_kw(p, cop, required_thermal), p.max_electrical_power)
             baseline_power[i] = power
 
             state = self.model.simulate_step(
@@ -6617,33 +6611,25 @@ class HeatPumpOptimizer:
         p = self.model.params
         caps = caps or {}
 
-        def _t(value: float, cap_key: str) -> float:
-            cap = caps.get(cap_key)
-            return min(value, cap) if cap is not None else value
-
         if p.two_zone_enabled:
             stored = (
-                p.slab_thermal_mass * _t(state.slab_temperature, "slab")
-                + p.upper_floor_thermal_mass
-                * _t(state.upper_floor_temperature, "room")
-                + p.lower_floor_thermal_mass
-                * _t(state.lower_floor_temperature, "room")
+                p.slab_thermal_mass * _capped_value(state.slab_temperature, caps, "slab")
+                + p.upper_floor_thermal_mass * _capped_value(state.upper_floor_temperature, caps, "room")
+                + p.lower_floor_thermal_mass * _capped_value(state.lower_floor_temperature, caps, "room")
             )
             if p.two_tank_modelled and state.wood_tank_temperature is not None:
                 # Symmetric with the buffer: heat still in the wood tank at
                 # the horizon end is heat the next window does not buy.
-                stored += p.wood_tank_thermal_mass * _t(
-                    state.wood_tank_temperature, "wood"
-                )
+                stored += p.wood_tank_thermal_mass * _capped_value(state.wood_tank_temperature, caps, "wood")
         else:
             stored = (
-                p.slab_thermal_mass * _t(state.slab_temperature, "slab")
-                + p.room_thermal_mass * _t(state.room_temperature, "room")
+                p.slab_thermal_mass * _capped_value(state.slab_temperature, caps, "slab")
+                + p.room_thermal_mass * _capped_value(state.room_temperature, caps, "room")
             )
         if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
-            stored += p.buffer_tank_thermal_mass * _t(state.buffer_tank_temperature, "buffer")
+            stored += p.buffer_tank_thermal_mass * _capped_value(state.buffer_tank_temperature, caps, "buffer")
         if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
-            stored += p.dhw_store.capacity_kwh_per_c * _t(state.dhw_temperature, "dhw")
+            stored += p.dhw_store.capacity_kwh_per_c * _capped_value(state.dhw_temperature, caps, "dhw")
         return float(stored)
 
     def _replay_end_state(
