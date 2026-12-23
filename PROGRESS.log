@@ -4,3 +4,5 @@
 1797997470 CKPT pin shard 1of4 launched (pid 970), heartbeat and pin.log monitors armed snapshot 2e8f2d5115a6
 1797998069 HB alive
 1797998672 HB alive
+1797999275 HB alive
+1797999275 CKPT pin shard 1of4 still running (mutation pid 2938); heartbeat and pin watch re-armed after expiry snapshot e26bce67da33
