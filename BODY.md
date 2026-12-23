@@ -96,7 +96,8 @@ Finders' harnesses, main then this branch:
 ## Red checks
 
 - `tests / mutation`: red until the sites under `## Unpinned sites` are pinned. `python3 tools/pr/ci_predict.py --base origin/main` names them before the push.
-- Not finished on this head when it was handed off: `tests/stress.py`, `tests/harness_headers.py`, `tests/features_plan.py`, `tests/optimality.py`, `tests/arch_score.py` and `tests/arch_score_head.py`. CI is their first result here. Every other script the scoped gate names passed on this head; `tests/golden.py` is replaced by `tests/env_drift.py --all` under the drift gate.
+- `tests/stress.py`: 1 of 133 checks failed where it was run, the sweep's total solver cost against its 68.54x budget. Unmodified main fails the same check on the same machine: main read 70.73x and 73.91x, this head 72.17x, 73.42x and 71.06x, in alternating runs under the gate lease. The ranges overlap, so no cost is attributed to this branch; CI's machine is the judge of the budget.
+- Every other script the scoped gate names passed on this head; `tests/golden.py` is replaced by `tests/env_drift.py --all` under the drift gate.
 
 Prepr receipt, run scoped: `PRE-PR: 3d77c9a95c4cab7de27cfc1c57b94225b8c2205a 000000000000000000 rc=0 elapsed=333s`
 
