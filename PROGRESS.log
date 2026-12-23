@@ -9,3 +9,4 @@
 1798061187 HB alive
 1798061791 HB alive
 1798062083 CKPT all scoped scripts green but arch_score, proof pending snapshot d3b694fa55cb
+1798062861 DONE handoff/r12-fix-4872 1cf7c1bace, handoff-body 872a27f122: one missing pin applied, main d92805c868 merged, 0 unpinned sites, every scoped script rc=0
