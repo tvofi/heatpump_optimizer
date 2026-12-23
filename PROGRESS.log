@@ -1,2 +1,3 @@
 1798013380 INIT r12-pins-4872-1of3
 1798013465 HB alive
+1798013467 CKPT pin shard 4872/1of3 launched detached; waiting on unshallow fetch and mutation run snapshot a03fb8fb098a
