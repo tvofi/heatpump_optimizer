@@ -2473,7 +2473,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Den lærte modellen ble gjenopprettet fra et øyeblikksbilde",
-      "description": "Optimalisererens prediksjoner drev ut av båndet i flere dager mens alle inndata så friske ut, så den lærte modellen ble automatisk rullet tilbake til det siste kjente gode ukentlige øyeblikksbildet. Ingenting kreves av deg; dette varselet er her for at endringen skal være synlig. Hvis driften var ekte — nye radiatorer, endret isolasjon — vil lærerne bare lære på nytt fra det gjenopprettede punktet. Hvis prediksjonene fortsatt er feil, tilbyr Modellomstartsrådgiver en ny tilpasning av skalaen for husets varmetap etter tre rolige dager med data, med en usikkerhet på omtrent ±7-10 %; ingenting brukes før du godtar den."
+      "description": "Optimalisererens prediksjoner drev ut av båndet i flere dager mens alle inndata så friske ut, så den lærte modellen ble automatisk rullet tilbake til det siste kjente gode ukentlige øyeblikksbildet. Kontroller at sensorene leser fornuftig, og bekreft at ingenting i huset eller varmesystemet har endret seg. Hvis driften var ekte — nye radiatorer, endret isolasjon — vil lærerne bare lære på nytt fra det gjenopprettede punktet. Hvis prediksjonene fortsatt er feil, bør du se gjennom Modellomstartsrådgiver, som tilbyr en ny tilpasning av skalaen for husets varmetap etter tre rolige dager med data, med en usikkerhet på omtrent ±7-10 %; ingenting brukes før du godtar den."
     },
     "freq_watchdog": {
       "title": "Frekvensstyringen er stoppet",
@@ -3471,7 +3471,7 @@
       "fields": {
         "layout": {
           "name": "Oppsett",
-          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab. Utelat for å beholde det lagrede oppsettet."
         },
         "positions": {
           "name": "Posisjoner for bokser",

@@ -2473,7 +2473,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Learned model was restored from a snapshot",
-      "description": "The optimizer's predictions drifted out of band for several days while all inputs looked healthy, so the learned model was automatically rolled back to the most recent known-good weekly snapshot. Nothing is required from you; this notice is here so the change is visible. If the drift was real — new radiators, changed insulation — the learners will simply relearn from the restored point. If predictions stay off, the Model Restart Advisor offers a refit of the house heat-loss scale after three settled days of evidence, with its uncertainty of about ±7-10 %; nothing is applied until you accept it."
+      "description": "The optimizer's predictions drifted out of band for several days while all inputs looked healthy, so the learned model was automatically rolled back to the most recent known-good weekly snapshot. Check that sensors read sensibly and confirm nothing about the house or heating system changed. If the drift was real — new radiators, changed insulation — the learners will simply relearn from the restored point. If predictions stay off, review the Model Restart Advisor, which offers a refit of the house heat-loss scale after three settled days of evidence, with its uncertainty of about ±7-10 %; nothing is applied until you accept it."
     },
     "freq_watchdog": {
       "title": "Frequency control stood down",
@@ -3471,7 +3471,7 @@
       "fields": {
         "layout": {
           "name": "Layout",
-          "description": "The catalog key of the layout - for example two_tank_4way or valve_upper_direct_slab."
+          "description": "The catalog key of the layout - for example two_tank_4way or valve_upper_direct_slab. Omit to keep the stored layout."
         },
         "positions": {
           "name": "Box positions",

@@ -843,7 +843,7 @@ def _cr_retry_run():
     global _cr_up
     _cr_update_run()
     first = _cr_up
-    _cr_aio.run(first.async_shutdown())  # a failed setup shuts its coordinator down, forgetting hass's latches
+    _cr_aio.run(first.async_shutdown())
     _cr_up = Coord(first.hass, first.entry)
     for _name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
                   "_async_learn_price_shape"):
@@ -870,18 +870,84 @@ def _cr_recover_run():
 
 _cr_rec_log = _cr_logged(_cr_recover_run)
 R.check(
-    "D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup "
-    "retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and "
-    "every retry), each a translated UpdateFailed; the "
-    "refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: "
-    "the transition is still reported)",
+    "D1-s3-06 / #4468: an unexpected failure logs its traceback at DEBUG and emits no WARNING/ERROR "
+    "before raising translated UpdateFailed (Home Assistant logs the failure once and recovery once)",
     _cr_up_outcomes[:4] == ["update_failed"] * 4
-    and _cr_up_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 1
-    and len(_cr_up_log.above_debug()) == 1
+    and len(_cr_up_log.above_debug()) == 0
+    and _cr_up_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 4
     and isinstance(_cr_up_outcomes[4], dict) and _cr_up_outcomes[4].get("recovered") is True
-    and _cr_rec_log.count("INFO", "Resolved: update failed") == 1
-    and _cr_rec_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down") == 1,
+    and len(_cr_rec_log.above_debug()) == 0
+    and _cr_rec_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 3,
     f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
+)
+
+
+class _CrHaLog(_cr_logging.Handler):
+    """The integration's and Home Assistant's own records above DEBUG, by level."""
+
+    def __init__(self):
+        super().__init__(_cr_logging.INFO)
+        self.levels = []
+
+    def emit(self, record):
+        self.levels.append(record.levelname)
+
+
+def _cr_refresh_levels(coord, fail, recover):
+    """The levels logged by two failed ``async_refresh`` calls, then by the one that succeeds."""
+    for name in ("_fetch_weather_forecast", "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _cr_noop)
+    coord._build_data_dict = lambda: {"recovered": True}
+    log, package = _CrHaLog(), _cr_logging.getLogger("heatpump_optimizer")
+    before = package.level
+    package.addHandler(log)
+    package.setLevel(_cr_logging.INFO)
+    try:
+        fail()
+        for _ in range(2):
+            coord._skip_solve_once = True
+            _cr_aio.run(coord.async_refresh())
+        loss, log.levels = log.levels, []
+        recover()
+        coord._skip_solve_once = True
+        _cr_aio.run(coord.async_refresh())
+        return loss, log.levels, coord.last_update_success
+    finally:
+        package.removeHandler(log)
+        package.setLevel(before)
+
+
+_cr_bus = _cr_coord()
+_cr_bus._fetch_tibber_prices = _cr_noop
+_cr_price = Coord(FakeHass(), _CrEntry(data={**_CR_CFG, **_FL_LC_DATA}))
+_cr_price._update_current_state = _cr_noop
+_cr_refreshed = {
+    "unexpected": _cr_refresh_levels(
+        _cr_bus, lambda: setattr(_cr_bus, "_update_current_state", _cr_broken),
+        lambda: setattr(_cr_bus, "_update_current_state", _cr_noop)),
+    "price": _cr_refresh_levels(
+        _cr_price, lambda: None, lambda: _fl_seed_prices(_cr_price.hass)),
+}
+# The recovered source fails again while its last prices still cover now.
+def _cr_price_repairs():
+    return [issue[1] for issue in _cr_price.hass.issues if issue[1] == "price_feed_stale"]
+
+
+_cr_standing = []
+_cr_bridged = _cr_refresh_levels(
+    _cr_price, lambda: _cr_price.hass.states.set("sensor.prices", FakeState("unavailable")),
+    lambda: (_cr_standing.extend(_cr_price_repairs()), _fl_seed_prices(_cr_price.hass)))
+R.check(
+    "#4468: an outage the published prices bridge never fails the refresh, so the integration itself "
+    "logs one WARNING and one recovery INFO, and the repair it raised is gone with the outage",
+    _cr_bridged == (["WARNING"], ["INFO"], True)
+    and _cr_standing == ["price_feed_stale"] and _cr_price_repairs() == [],
+    f"{_cr_bridged!r} standing={_cr_standing} after={_cr_price_repairs()}",
+)
+R.check(
+    "#4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to "
+    "a price source with nothing published, log one ERROR, and the recovery one INFO",
+    all(got == (["ERROR"], ["INFO"], True) for got in _cr_refreshed.values()), f"{_cr_refreshed!r}",
 )
 
 # -- D1-s3-07: a broad handler that swallows leaves a record ------------------
@@ -3937,6 +4003,19 @@ async def _tk_worker_down():
 
 _tk_coord = _tk_entry.runtime_data
 _tk_coord.async_diagnose_interval = _tk_worker_down
+_tk_dg_logs = []
+
+
+class _TkDgCap(_cr_logging.Handler):
+    def emit(self, record):
+        _tk_dg_logs.append((record.levelname, record.getMessage()))
+
+
+_tk_dg_cap = _TkDgCap()
+_tk_dg_logger = _cr_logging.getLogger("heatpump_optimizer")
+_tk_dg_lvl = _tk_dg_logger.level
+_tk_dg_logger.addHandler(_tk_dg_cap)
+_tk_dg_logger.setLevel(_cr_logging.DEBUG)
 try:
     _fl_aio.run(_tk_hass.services.async_call(
         "heatpump_optimizer", "diagnose_interval", {}, blocking=True, return_response=True))
@@ -3945,6 +4024,8 @@ except Exception as _tk_err:  # noqa: BLE001 - the refusal IS the measurement
     _tk_action = _tk_err
 finally:
     del _tk_coord.async_diagnose_interval
+    _tk_dg_logger.removeHandler(_tk_dg_cap)
+    _tk_dg_logger.setLevel(_tk_dg_lvl)
 R.check(
     "the diagnose_interval action refuses a worker failure as diagnose_interval_failed "
     "with no worker text in its placeholders or its English fallback (#3798)",
@@ -3954,6 +4035,213 @@ R.check(
     and "tk-planted" not in str(_tk_action),
     f"raised {type(_tk_action).__name__}: key={getattr(_tk_action, 'translation_key', None)!r} "
     f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
+)
+R.check(
+    "#4467: handle_diagnose_interval raises without logging WARNING/ERROR first "
+    "(cause chained, worker text kept at DEBUG)",
+    isinstance(_tk_action, _AdHomeAssistantError)
+    and isinstance(_tk_action.__cause__, _TkWorkerDown)
+    and not [r for r in _tk_dg_logs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
+    and any(r[0] == "DEBUG" and "tk-planted" in r[1] for r in _tk_dg_logs),
+    f"logs={_tk_dg_logs!r} cause={getattr(_tk_action, '__cause__', None)!r}",
+)
+
+# -- #4470: a repair asks for something -----------------------------------------
+_s4470_text = _fl_json.loads((_CR_PKG / "strings.json").read_text(encoding="utf-8"))[
+    "issues"]["accuracy_drift_rolled_back"]["description"]
+R.check(
+    "#4470: the accuracy_drift_rolled_back repair says what to check instead of that nothing is required",
+    "Nothing is required" not in _s4470_text and "Check that sensors read sensibly" in _s4470_text,
+    f"{_s4470_text!r}",
+)
+
+# -- #4453: apply_topology validates layout after its own dhw/wood toggles -----
+_t4453_base = {
+    **_FL_LC_DATA,
+    "two_zone_mode": "on",
+    "lower_floor_temp_entity": "sensor.lower",
+    "mixing_valve_mode": "manual",
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+_t4453_cases = [
+    (False, {"layout": "two_tank_4way", "wood": True}, True),
+    (True, {"layout": "valve_upper_direct_slab", "wood": False}, True),
+    (True, {"layout": "two_tank_4way", "wood": False}, False),
+    (False, {"layout": "two_tank_4way"}, False),  # null control: wood omitted stays off
+]
+_t4453_got = []
+_t4453_saved_le = _cr_svc._loaded_entries
+try:
+    for _t_wood, _t_call, _t_want in _t4453_cases:
+        _t_entry = _CrEntry(data={**_t4453_base, "wood_furnace_enabled": _t_wood}, options={})
+        _t_written = []
+        _t_hass = _CrNS(config_entries=_CrNS(
+            async_update_entry=lambda entry, options, _w=_t_written: _w.append(dict(options))))
+        _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_t_entry: [_e]
+        try:
+            _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+            _t_ok = True
+        except _CrSVE as _t_err:
+            _t_ok = False if _t_err.translation_key == "apply_topology_unsupported" else "wrong_key"
+        _t4453_got.append((_t_wood, _t_call, _t_ok))
+finally:
+    _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: apply_topology validates layout against data | options | this call's toggles "
+    "(and refuses when wood stays off)",
+    _t4453_got == [(w, c, want) for w, c, want in _t4453_cases],
+    f"got={_t4453_got!r}",
+)
+
+# The card's tank bar names no layout: each toggle keeps the stored choice, so
+# switching a tank off and on again returns every setup to where it started.
+_t4453_two_tank = {**_t4453_base, "wood_furnace_enabled": True}
+_t4453_setups = {
+    "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
+    "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
+    "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+                   "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
+    "separate tanks, layout derived": _t4453_two_tank,
+    "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
+    "hybrid": {**_t4453_two_tank, "hybrid_source_enabled": True, "topology_layout": "single_tank_valve"},
+}
+
+
+def _t4453_bar(data, field):
+    """The model's layout before, and after the bar's ``field`` goes the other way and back;
+    beside the stored layout keys the two calls left in the options."""
+    entry = _CrEntry(data=data, options={})
+    hass = _CrNS(config_entries=_CrNS(
+        async_update_entry=lambda e, options: setattr(e, "options", dict(options))))
+    seen = [_cr_svc.ThermalParameters.from_config(dict(data))]
+    on = seen[0].dhw_enabled if field == "dhw" else data.get("wood_furnace_enabled", True)
+    _cr_svc._loaded_entries = lambda hass, target_entry=None: [entry]
+    try:
+        for value in (not on, on):
+            call = _cr_svc.SERVICE_SCHEMA_APPLY_TOPOLOGY({field: value})
+            _cr_aio.run(_cr_svc.handle_apply_topology(hass, _CrNS(data=call)))
+            seen.append(_cr_svc.ThermalParameters.from_config({**data, **entry.options}))
+    except (_cr_svc.vol.Invalid, _CrSVE, KeyError) as err:
+        return f"refused: {type(err).__name__} {err}"
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+    return seen[0].topology_layout, seen[-1].topology_layout, entry.options.get("topology_layout")
+
+
+_t4453_trips = {(name, field): _t4453_bar(data, field)
+                for name, data in _t4453_setups.items() for field in ("dhw", "wood")}
+R.check(
+    "#4453: a tank toggle naming no layout is accepted on every supported setup, writes no layout, "
+    "and off-and-on again returns the layout the setup started from",
+    all(isinstance(t, tuple) and t[0] == t[1] and t[2] is None for t in _t4453_trips.values()),
+    f"{_t4453_trips!r}",
+)
+R.check(
+    "#4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)",
+    len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4
+    and [n for n, d in _t4453_setups.items()
+         if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ["combi tank"],
+    f"{_t4453_trips!r}",
+)
+# A plumbing answer with no layout named is judged on the layout the toggles leave.
+_t4453_plumb = []
+for _t_data, _t_call in (
+    (_t4453_two_tank, {"tank_coupling": "joined"}),
+    (_t4453_two_tank, {"tank_coupling": "joined", "wood": False}),
+    (_t4453_two_tank, {}),
+):
+    _t_wrote = []
+    _t_hass = _CrNS(config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
+    _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_CrEntry(data=_t_data, options={}): [_e]
+    try:
+        _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+        _t4453_plumb.append(len(_t_wrote))
+    except (_CrSVE, KeyError) as _t_err:
+        _t4453_plumb.append(getattr(_t_err, "translation_key", type(_t_err).__name__))
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: with no layout named, a plumbing answer is accepted on the two-tank layout in force, "
+    "refused once the same call's toggle leaves it, and a call naming nothing writes nothing",
+    _t4453_plumb == [1, "apply_topology_plumbing_layout", 0],
+    f"{_t4453_plumb!r}",
+)
+
+# -- #4694: services.py uses _float_range and shared hour/fraction validators --
+_s4694_tree = _cr_ast.parse((_CR_PKG / "services.py").read_text(encoding="utf-8"))
+_s4694_inline = [
+    n.lineno
+    for n in _cr_ast.walk(_s4694_tree)
+    if isinstance(n, _cr_ast.Call)
+    and isinstance(n.func, _cr_ast.Attribute)
+    and n.func.attr == "All"
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Coerce"
+        and any(isinstance(ca, _cr_ast.Name) and ca.id == "float" for ca in a.args)
+        for a in n.args
+    )
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Range"
+        for a in n.args
+    )
+]
+# Only the single definition inside _float_range may spell vol.All(vol.Coerce(float), vol.Range(...)).
+_s4694_sim = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SIMULATE_PLAN.schema.items()}
+_s4694_sch = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE.schema.items()}
+_s4694_th = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema.items()}
+R.check(
+    "#4694: services.py defines vol.All(vol.Coerce(float), vol.Range(...)) once in _float_range "
+    "and shares one validator per hour and silent-fraction setting across schemas",
+    len(_s4694_inline) == 1
+    and _s4694_sim["day_start_hour"] is _s4694_sch["day_start_hour"]
+    and _s4694_sim["day_end_hour"] is _s4694_sch["day_end_hour"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_sch["silent_mode_power_fraction"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_th["silent_mode_power_fraction"],
+    f"inline={_s4694_inline}",
+)
+
+
+def _s4694_ends(schema, field, low, high, step):
+    """Whether ``field`` takes both ends of its range and refuses ``step`` beyond each."""
+    took = []
+    for value in (low, high, low - step, high + step):
+        try:
+            schema({field: value})
+            took.append(True)
+        except _cr_svc.vol.Invalid:
+            took.append(False)
+    return took == [True, True, False, False]
+
+
+_s4694_thermal = _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS
+_s4694_schedule = _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE
+_s4694_ranges = [
+    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 0, 24, 1),
+    (_s4694_schedule, "silent_mode_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "radiator_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "solar_heat_gain_coefficient", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "heat_pump_cop_nominal", 1.0, 8.0, 0.1),
+    (_s4694_thermal, "dhw_min_temperature", 10, 70, 0.5),
+    (_s4694_thermal, "dhw_idle_min_temperature", 5, 60, 0.5),
+    (_s4694_thermal, "dhw_legionella_temperature", 55, 70, 0.5),
+    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 2.0, 0.01),
+    (_s4694_thermal, "ecl110_displace_min", -30, 0, 0.5),
+    (_s4694_thermal, "ecl110_displace_max", 0, 30, 0.5),
+]
+_s4694_moved = [field for schema, field, *ends in _s4694_ranges if not _s4694_ends(schema, field, *ends)]
+_s4694_valve = {_k: _v for _k, _v in _cr_svc.SERVICE_SCHEMA_ASSIGN_ENTITY.schema.items()
+                if _k == "manual_setpoint"}
+if not _s4694_ends(_cr_svc.vol.Schema(_s4694_valve), "manual_setpoint", 0, 30, 0.5):
+    _s4694_moved.append("manual_setpoint")
+R.check(
+    "#4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each",
+    _s4694_moved == [], f"moved={_s4694_moved}",
 )
 
 import json as _tk_json  # noqa: E402
