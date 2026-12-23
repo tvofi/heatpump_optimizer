@@ -2109,6 +2109,8 @@ class SupplyWiring:
     inputs: Callable[[], ArbiterInputs]
     boosts: Any
     write: Callable[[bool], Awaitable[None]]
+    #: The entry's :meth:`~.entry_tasks.EntryTasks.run`, which an unload awaits.
+    run: Callable[[Any], Awaitable[None]]
     #: Cut the action again for the step covering now, its boost overlay
     #: re-applied; called only where :func:`step_gate` holds.
     recut: Callable[[], None] = lambda: None
@@ -2130,7 +2132,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
     inp, held.wiring = wiring.inputs(), wiring
 
     async def _tick(_now: Any = None) -> None:
-        await supply_tick(held, wiring)
+        await wiring.run(supply_tick(held, wiring))
 
     held.supply_unsub = async_track_time_interval(inp.hass, _tick, _TICK)
 
@@ -2319,11 +2321,11 @@ def _listen(coord: Any) -> None:
     inp = coord.arbiter_inputs()
 
     async def _tick(_now: Any = None) -> None:
-        await apply(coord)
+        await coord.tasks.run(apply(coord))
 
     @callback
     def _changed(_event: Any) -> None:
-        hass.async_create_task(apply(coord))
+        coord.tasks.spawn(apply(coord))
 
     held.unsubs.append(async_track_time_interval(hass, _tick, _TICK))
     entities = [e for e in _entities(inp.config).values() if e]

@@ -65,7 +65,8 @@ async def _load(rec: _Record) -> None:
     except Exception as err:  # noqa: BLE001 - an unreadable record starts empty
         _LOGGER.debug("Could not load the room history: %s", err)
         raw = None
-    rec.history, rec.loaded = loaded(raw), True
+    if not rec.loaded:  # an overlapping read landed first and may hold a newer row
+        rec.history, rec.loaded = loaded(raw), True
 
 
 async def _persist(rec: _Record) -> None:

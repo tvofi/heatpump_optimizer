@@ -45,7 +45,7 @@ def commanded(entry: Any) -> dict[str, bool]:
 
 async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     await hass.services.async_call(
-        "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}
+        "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}, blocking=True,
     )
 
 

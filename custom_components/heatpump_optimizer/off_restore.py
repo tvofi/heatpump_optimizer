@@ -80,6 +80,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 
+from . import entry_tasks
 from .const import DOMAIN, MODE_OFF
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
@@ -207,6 +208,8 @@ class _Held:
     busy: set[str] = field(default_factory=set)
     #: Key -> one event per write in flight on it (:func:`writing`), set as it ends.
     writing: dict[str, set[asyncio.Event]] = field(default_factory=dict)
+    #: From an unload to the next setup: no consumer arms (:func:`async_close`).
+    closing: bool = False
     #: Keys an unload deferred (:func:`async_unload`), persisted as ``deferred``.
     deferred: set[str] = field(default_factory=set)
     #: The deferral's timer cancel, its config and the runtime the unload let go of.
@@ -296,6 +299,14 @@ async def _landed(held: _Held, key: str) -> None:
         await next(iter(marks)).wait()
 
 
+async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """An unload's first step: arm nothing more, then wait until no write is in flight."""
+    held = await _armed_record(hass, entry)
+    held.closing = True
+    while held.writing:
+        await _landed(held, next(iter(held.writing)))
+
+
 async def async_arm(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, key: str,
     *, baseline_c: float | None = None,
@@ -317,7 +328,7 @@ async def async_arm(
     if restorer is None and key not in _RELEASES:
         return False  # unregistered or unconfigured: no record is made for it
     held = await _armed_record(hass, entry)
-    if key in held.busy:
+    if held.closing or key in held.busy or entry_tasks.abandoned():
         return False
     if restorer is not None:
         return await _arm_restorer(hass, entry, held, key, restorer, baseline_c)
@@ -475,12 +486,12 @@ async def async_unload(
 
     A deferred key stays armed and is named in the persisted record; a timer
     hands it back after :data:`UNLOAD_GRACE_S` unless a setup takes it first.
-    Called twice by one unload, the deferral is armed once.
+    Called once, after :meth:`~.entry_tasks.EntryTasks.end`: nothing can arm behind it.
     """
     held = await _armed_record(hass, entry)
     defer = set() if final else {k for k in _KEEPS if k in held.armed}
     await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
-    if defer and held.grace is None:
+    if defer:
         async def _due(_now: Any) -> None:
             await async_expire(hass, entry)
         held.grace = (async_call_later(hass, UNLOAD_GRACE_S, _due), config, getattr(entry, "runtime_data", None))
@@ -520,6 +531,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     have; the deferral read from the store covers a Home Assistant stop inside the window.
     """
     keys, _grace = await _end_grace(hass, entry)
+    (await _armed_record(hass, entry)).closing = False
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
     if back:
         await async_restore(hass, entry, config, "unload", only=back)

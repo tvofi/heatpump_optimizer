@@ -67,14 +67,30 @@ def log_held(
     return True
 
 
-def forget_held(owner: Any) -> None:
-    """Drop every condition held for ``owner``, so each warns afresh.
+def forget_entry(hass: Any, entry: Any) -> None:
+    """Drop the conditions held on ``hass`` that are the leaving ``entry``'s, so a reload warns afresh.
 
-    For an owner that outlives its entry: ``hass`` keys the pump arbiter's and
-    the input reader's conditions, so an entry unload forgets them and the
-    reloaded entry reports a persisting condition again.
+    ``hass`` outlives its entries and holds the pump arbiter's and the input
+    reader's conditions for all of them. A key is this entry's when it names
+    it, or an entity no other loaded entry's config does; with no other entry
+    loaded every key is.
     """
-    _HELD_CONDITIONS.pop(owner, None)
+    held = _HELD_CONDITIONS.get(hass)
+    if not held:
+        return
+    domain = getattr(entry, "domain", None)
+    others = [e for e in getattr(getattr(hass, "config_entries", None), "async_entries", lambda _d: [])(domain)
+              if e is not entry and getattr(e, "runtime_data", None) is not None]
+    mine = _entity_ids(entry) - set().union(*map(_entity_ids, others))
+    for key in [k for k in held if not others or entry.entry_id in k or any(e in k for e in mine)]:
+        del held[key]
+
+
+def _entity_ids(entry: Any) -> set[str]:
+    """Every configured value of ``entry`` shaped as an entity id."""
+    values = {**(entry.data or {}), **(entry.options or {})}.values()
+    flat = [x for v in values for x in (v if isinstance(v, (list, tuple)) else (v,))]
+    return {x for x in flat if isinstance(x, str) and "." in x and " " not in x}
 
 
 async def async_call_held(
