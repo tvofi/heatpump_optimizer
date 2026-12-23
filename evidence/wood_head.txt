@@ -1,0 +1,14 @@
+# plan present: True
+# perturb=False arm=null: ('finite', 0, {'simulated_cost': 42.5, 'cost_delta': 27.61, 'wood_sek': 40.0})
+# perturb=False arm=price_nan: ('error:wood_fuel_not_ready', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=price_inf: ('error:wood_fuel_not_ready', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=liters_nan: ('error:invalid_wood_slots', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=start_floor: ('error:invalid_wood_slots', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+RESULT nonfinite_answers=0 arms
+RESULT raised=0 arms
+RESULT wood_nan_steps=0 steps
+RESULT null_arm_nonfinite=0 arms
+RESULT thread_factor=1.000
+RESULT load1=4.12
+RESULT swapins=0
+rc=0

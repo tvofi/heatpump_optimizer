@@ -1,0 +1,9 @@
+  unit=MWh: measured_energy=None
+  unit=kWh: measured_energy=1e+306
+RESULT nonfinite_published=0 fields
+RESULT control_nonfinite_published=0 fields
+RESULT perturbed=0
+RESULT thread_factor=1.000
+RESULT load1=4.12
+RESULT swapins=0
+rc=0
