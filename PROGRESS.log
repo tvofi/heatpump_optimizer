@@ -10,3 +10,4 @@
 1797996406 HB alive
 1797996422 CKPT roster diff read; replan reproduced with and without the untracked-task edge snapshot 3787093de126
 1797996466 CKPT objective check PASS; follow-ons, closers and PR bodies audited snapshot 562a781693f7
+1797996548 CKPT stale-step counts measured; edge cost next snapshot 9f542f984ad8
