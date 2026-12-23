@@ -10,3 +10,4 @@
 1797988380 HB alive
 1797988980 HB alive
 1797988985 INBOX acked through 2
+1797988999 CKPT STOP received (CMD 2): shard 2352 and mutation 2495 stopped, no pins pushed snapshot ce5ea2235962
