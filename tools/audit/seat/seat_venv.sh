@@ -119,7 +119,7 @@ self_test() (
   # control would depend on the box the self-test runs on (#2039).
   run_shim() { # shim-path; remaining args to the interpreter
     s=$1; shift
-    HOME=$W/fakehome HPO_STATE_DIR=$W env -u HPO_TYPING_PYTHON "$s" "$@"
+    HOME=$W/fakehome HPO_STATE_DIR=$W env -u HPO_TYPING_PYTHON "$s" "$@"  # home-ok: the shim under test, on fixture roots
   }
   probe='import os; print(os.environ["HPO_TYPING_PYTHON"] if "HPO_TYPING_PYTHON" in os.environ else "UNSET")'
   ha=$W/venv-ha/bin/python
@@ -127,9 +127,9 @@ self_test() (
     name=${s##*/}
     out=$(run_shim "$s" -c "$probe")
     eq "$name exports HPO_TYPING_PYTHON when venv-ha exists and the variable is unset" "$out" "$ha"
-    out=$(HOME=$W/fakehome HPO_STATE_DIR=$W HPO_TYPING_PYTHON=/already "$s" -c "$probe")
+    out=$(HOME=$W/fakehome HPO_STATE_DIR=$W HPO_TYPING_PYTHON=/already "$s" -c "$probe")  # home-ok: the shim under test, on fixture roots
     eq "$name does not override a value the seat set" "$out" "/already"
-    out=$(HOME=$W/fakehome HPO_STATE_DIR=$W HPO_TYPING_PYTHON= "$s" -c "$probe")
+    out=$(HOME=$W/fakehome HPO_STATE_DIR=$W HPO_TYPING_PYTHON= "$s" -c "$probe")  # home-ok: the shim under test, on fixture roots
     eq "$name does not override an empty value the seat set" "$out" ""
   done
   rm -f "$W/venv-ha/bin/python"
@@ -153,17 +153,17 @@ self_test() (
   chmod 755 "$W/fakehome/.local/state/hpo/venv-ci/bin/python3"
   for s in "$ROOT/tools/audit/seat/shims/seat-python" "$ROOT/tools/audit/seat/shims/seat-python3"; do
     name=${s##*/}
-    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(1)')
+    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(1)')  # home-ok: the shim under test, on fixture roots
     eq "$name reaches the default root's venv-ci when the seat's state holds none" "$got" "DEFAULT-ROOT-VENV-CI"
   done
   rm -rf "$W/fakehome/.local/state/hpo/venv-ci"
   for s in "$ROOT/tools/audit/seat/shims/seat-python" "$ROOT/tools/audit/seat/shims/seat-python3"; do
     name=${s##*/}
-    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(1)' 2>&1)
+    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(1)' 2>&1)  # home-ok: the shim under test, on fixture roots
     rc=$?
     [ "$rc" != 0 ] && printf '%s' "$got" | grep -qF 'tools/audit/seat/seat_venv.sh'
     expect "$name refuses naming the build command when no root holds a pinned interpreter" $?
-    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(2)' 2>&1)
+    got=$(HOME=$W/fakehome HPO_STATE_DIR=$W/seat "$s" -c 'print(2)' 2>&1)  # home-ok: the shim under test, on fixture roots
     case $got in
       2) bad "$name never falls through to an unpinned interpreter (null control)" ;;
       *) ok "$name never falls through to an unpinned interpreter (null control)" ;;

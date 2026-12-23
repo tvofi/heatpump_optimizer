@@ -76,7 +76,9 @@ if [ "${1:-}" = "--self-test" ]; then
   done
   # PC-1113-17: a refused body that names this host (ref_privacy body-lines) keeps nothing on origin, and says so locally.
   # The host is a fixture account, not a public one; the null control is the same body under another non-public host.
-  hostrun() { ( export HOME="/srv/$1" USER="$1" LOGNAME="$1"; run "$2" ); }
+  # A seat python3 shim resolves its venv under $HOME: the real interpreter's dir goes first.
+  pfp=$(dirname "$(python3 -I -c 'import sys; print(sys.executable)')"):$PATH
+  hostrun() { ( export HOME="/srv/$1" USER="$1" LOGNAME="$1" PATH="$pfp"; run "$2" ); }
   printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"
   drop; : > "$W/flags/lint"; hostrun hpofixa t; rc=$?
   st "$rc$(grep -c '^body_push: REFUSED BODY-LINT$' "$W/out")" 11 "PRIVACY: a lint-refused body naming this host still refuses, exit 1"
@@ -92,7 +94,7 @@ if [ "${1:-}" = "--self-test" ]; then
   printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"
   printf '%s\n' "$BODYTXT" > "$W/body.md"; printf 'see /srv/hpofixa/notes\n' > "$W/note.md"
   drop; : > "$W/flags/lint"
-  ( export HOME=/srv/hpofixa USER=hpofixa LOGNAME=hpofixa; cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" \
+  ( export HOME=/srv/hpofixa USER=hpofixa LOGNAME=hpofixa PATH="$pfp"; cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" \
       HPO_HANDOFF_LANDED="$W/landed" bash "$W/t/audit/seat/body_push.sh" t "$W/body.md" "$W/note.md" > "$W/out" 2>&1 ); rc=$?
   st "$rc$(keepsha)" 1none "PRIVACY: a RESUME note naming this host keeps nothing either"
   printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"

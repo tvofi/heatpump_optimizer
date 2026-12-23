@@ -103,11 +103,14 @@
 #   (c) the body file, before the note, is the live body modulo trailing
 #       newlines -- so the only body change is the note this script writes.
 # Anything else runs prepr exactly as without the flag, so the flag carries no
-# fix-branch change and no body edit past prepr. One `app_push: RECARRY:`
-# line names the path taken and why. The verdict judges one HEAD sha, which
-# the push must still be. The branch's own diff and body passed
-# prepr and review, main's commits passed on main, and CI's pr-contract and
-# suite run at the new head before the train merges.
+# fix-branch change and no body edit past prepr. A skip is still graded on the
+# merged tree before anything is minted (#4553: clean parts can merge red): the
+# tree's `tests/structure.py` runs, and its `prepr.sh --self-test` when its
+# `prepr.sh --selftest-owed` says the `<p2>...<head>` paths owe it.
+# A failing grade refuses; an undecidable one (no such mode, unreadable diff)
+# runs prepr. One `app_push: RECARRY:` line names the path taken and why. The
+# verdict judges one HEAD sha, which the push must still be. CI's pr-contract
+# and suite run at the new head before the train merges.
 #
 # --row-only is update_pr.sh's push of a pull request's own delivery row onto
 # its live head (R10-ROW-ONLY-UPDATE: on a loaded box the full prepr held a
@@ -247,6 +250,47 @@ j = b.find("\n\n", i) if i >= 0 else -1
 sys.exit(not (j > i and prefix(live, b[i:j]).rstrip("\n") == b.rstrip("\n")))' "$body" "$(dirname -- "$0")" 2>/dev/null \
     || { _rv_no "the body file is not the live pull-request body under one new \`## Head\` note"; return 1; }
   _rv_no "HEAD ${RV_HEAD:0:8} is the live head ${live:0:8} plus one commit adding or editing only $row, one open row for #$num, and the body is the live one under one new \`## Head\` note"
+}
+
+# Which grade a skipped recarry's merged tree owes (the header's --recarry).
+# prepr.sh owns the rule. Its dispatch line is looked for first: a prepr.sh
+# without the mode would take the flag for a body and run whole. The answer line
+# is required with the rc, since a crash also exits 1.
+merged_grade_kind() { # worktree p2 head -> any of `structure self-test`, or none; rc 2 and the reason: undecidable
+  local wt=$1 paths out ratchet=""
+  grep -q '^if \[ "${1:-}" = "--selftest-owed" \]; then$' "$wt/tools/pr/prepr.sh" 2>/dev/null \
+    || { echo "the worktree's prepr.sh has no --selftest-owed mode"; return 2; }
+  paths=$(mktemp "${TMPDIR:-/tmp}/app_push-paths.XXXXXXXX") || { echo "no temporary file"; return 2; }
+  git -C "$wt" diff --no-renames --name-only "$2...$3" > "$paths" 2>/dev/null \
+    || { rm -f "$paths"; echo "the diff $2...$3 could not be read"; return 2; }
+  out=$(cd "$wt" && bash tools/pr/prepr.sh --selftest-owed "$paths" 2>/dev/null)
+  out="$?:$out"; rm -f "$paths"
+  [ ! -f "$wt/tests/structure.py" ] || ratchet=structure
+  case $out in
+    '0:selftest-owed: yes') echo "${ratchet:+$ratchet }self-test" ;;
+    '1:selftest-owed: no') echo "${ratchet:-none}" ;;
+    *) echo "prepr.sh --selftest-owed did not answer"; return 2 ;;
+  esac
+}
+
+# Run that grade in the worktree; dies on a failure, keeping the log. Its lines
+# are reworded where remerge_main.sh or merge_train.py key on the word.
+merged_grade() { # worktree self-test|structure|none
+  local wt=$1 log rc=0 cmd
+  case $2 in
+    self-test) cmd=(bash tools/pr/prepr.sh --self-test) ;;
+    structure) cmd=(python3 tests/structure.py) ;;
+    *) return 0 ;;
+  esac
+  log=$(mktemp "${TMPDIR:-/tmp}/app_push-grade.XXXXXXXX") || die "--recarry: no log file for the merged tree's grade; nothing was minted or pushed"
+  # Asynchronous, as prepr below, so a stop signal interrupts the `wait`.
+  ( cd "$wt" && ${cmd[@]+"${cmd[@]}"} ) > "$log" 2>&1 &
+  wait $! || rc=$?
+  [ "$rc" != 0 ] || { rm -f "$log"; return 0; }
+  { grep '^ *FAIL ' "$log" || tail -5 "$log"; } \
+    | sed 's/PUSHED/pushed/g; s/MERGE CONFLICT/merge conflict/g; s/REMERGE FAILED/remerge failed/g; s/RECARRY:/recarry:/g'
+  printf 'app_push: full log: %s\n' "$log"
+  die "--recarry: the merged tree failed ${cmd[*]} (rc=$rc), so NOTHING was minted, pushed or posted"
 }
 
 # What --row-only runs in prepr's place: two of the body checks pr-contract runs,
@@ -456,12 +500,21 @@ push_and_open() {
 
   # --recarry: the verdict reads the live head and body from that listing,
   # then the note is written in both paths, naming the head the verdict judged.
-  # Only the skip path's note says the merge took no resolution: on the other,
-  # the verdict has just found it is not that merge, and prepr checks the head.
+  # A clean merge's note says it took no resolution: on the other, the verdict has
+  # just found it is not that merge (no RV_P2), and prepr checks the head.
+  local grade=""
   local skip=0 RV_HEAD="" RV_P2="" RV_WHY="" RV_TITLE="" flag=recarry
   if [ "$recarry" = 1 ]; then
     recarry_verdict "$wt" "$listing" "$body" >/dev/null && skip=1
-    if [ "$skip" = 1 ]; then echo "app_push: RECARRY: prepr SKIPPED: $RV_WHY"; else echo "app_push: RECARRY: prepr RUNS: $RV_WHY"; fi
+    if [ "$skip" = 0 ]; then
+      echo "app_push: RECARRY: prepr RUNS: $RV_WHY"
+    elif grade=$(merged_grade_kind "$wt" "$RV_P2" "$RV_HEAD"); then
+      echo "app_push: RECARRY: prepr SKIPPED: $RV_WHY; merged tree graded by: $grade"
+    else
+      skip=0
+      echo "app_push: RECARRY: prepr RUNS: the merged tree's grade is undecidable ($grade)"
+      grade=""
+    fi
     [ -n "$RV_HEAD" ] || die "--recarry: HEAD in $wt does not read back"
     # The note goes under the `## Head` HEADING pr-contract reads, never the
     # first substring `## Head`: prose quoting it took both of #2400's notes.
@@ -496,6 +549,7 @@ push_and_open() {
   local prepr prepr_pid="" prepr_rc=0
   prepr="$(cd "$(dirname -- "$0")" && pwd)/prepr.sh"
   [ -f "$prepr" ] || die "no prepr.sh beside this script at $prepr"
+  local g; for g in $grade; do merged_grade "$wt" "$g"; done # words: cheapest first
   if [ "$bonly" = 0 ] && [ "$skip" = 0 ]; then
     ( cd "$wt" && PREPR_CALLER=app_push:$flag PREPR_RECEIPT_ROW=$row bash "$prepr" "$body" "$@" ) & prepr_pid=$!
     wait "$prepr_pid" || prepr_rc=$?
@@ -668,7 +722,8 @@ case "$*" in
   *"diff --no-renames --name-status "*) cat "$STUB/namestatus" ;;
   *"show "*":dev/programme/delivery/"*) cat "$STUB/row" ;;
   *"merge-base origin/main HEAD") echo 8888888888888888888888888888888888888888 ;;
-  *"diff --no-renames --name-only"*) [[ $* == *--diff-filter=a* ]] || echo dev/programme/delivery/7.md ;;
+  *"diff --no-renames --name-only"*) [ -f "$STUB/diff-fails" ] && exit 128
+    [[ $* == *--diff-filter=a* ]] || echo dev/programme/delivery/7.md ;;
   *"rev-parse HEAD")    # head-moves: the first read (the verdict's) is head.sha, every later one OTHER
     if [ -f "$STUB/head-moves" ] && [ -f "$STUB/head-read" ]; then printf '%s\n' "$OTHER_SHA_STUB"
     else : > "$STUB/head-read"; cat "$STUB/../head.sha"; fi ;;
@@ -987,6 +1042,26 @@ print(json.dumps([{"number": 7, "head": {"sha": sys.argv[1]}, "body": open(sys.a
 noted() { grep -c "^\`$SHA\` merges main \`6666666\` into the previous head: an automatic merge" "$W/$1/live-body" 2>/dev/null; }
 runs_noted() { # the RUNS note: no "no resolution" claim, and the verdict's reason
   grep -c "^\`$SHA\` is the orchestrator's recarry of main into the previous head\. It is not a clean merge of the live head and main ($2.*), so prepr checked this head\.$" "$W/$1/live-body" 2>/dev/null; }
+# The merged tree's own graders, in the worktree: a prepr.sh with the
+# --selftest-owed mode and a structure ratchet, each answering from a marker.
+mkdir -p "$W/tool-wt/tools/pr" "$W/tool-wt/tests" "$W/old-wt/tools/pr"
+cat > "$W/tool-wt/tools/pr/prepr.sh" <<'STUB'
+#!/bin/bash
+printf 'wt-prepr %s\n' "$1" >> "$STUB/log"
+if [ "${1:-}" = "--selftest-owed" ]; then
+  [ -f "$STUB/owed-crash" ] && exit 1
+  [ -f "$STUB/owed" ] && { echo "selftest-owed: yes"; exit 0; }; echo "selftest-owed: no"; exit 1
+fi
+[ -f "$STUB/selftest-fails" ] && { echo "  FAIL a row the merged tree fails, PUSHED in its name"; exit 1; }
+exit 0
+STUB
+printf '#!/bin/bash\nprintf "old-prepr %%s\\n" "$*" >> "$STUB/log"\n' > "$W/old-wt/tools/pr/prepr.sh"
+cat > "$W/tool-wt/tests/structure.py" <<'STUB'
+import os, sys
+open(os.environ["STUB"] + "/log", "a").write("structure\n")
+if os.path.exists(os.environ["STUB"] + "/structure-fails"):
+    print("  FAIL seam_cut_total 2 <= 1"); sys.exit(1)
+STUB
 recase rok; : > "$W/rok/prepr-fails"
 run rok --recarry o/r "$W/tool-wt" "$BR" "$W/rok/body.md"; st $? 0 "--recarry: a clean 2-parent merge of the live head and main, live body: pushed (prepr-fails set, so a prepr call would refuse it)"
 st "$(calls rok prepr)" 0 "and prepr was skipped"
@@ -995,6 +1070,34 @@ st "$(noted rok)" 1 "the PATCHed body names the new head, and main by parent 2's
 st "$(python3 -c 'import sys; a, b = (open(f).read() for f in sys.argv[1:]); print(a.replace(a[a.index("`"):a.index("unchanged.") + 12], "", 1) == b)' "$W/rok/live-body" "$W/body.md")" True "and nothing else in it moved: less the note, it is the live body"
 st "$(grep -c '^curl PATCH repos/o/r/pulls/7$' "$W/rok/log")" 1 "and the open pull request is re-bodied, not duplicated"
 st "$(settles rok)$(cat "$W/rok/get-n" 2>/dev/null)" 01 "(null control: a --recarry whose head is already current confirms on the FIRST read and prints no settle)"
+graded() { grep -c "^app_push: RECARRY: prepr SKIPPED: .*; merged tree graded by: $2\$" "$W/$1/out"; }
+ran() { echo "$(calls "$1" 'wt-prepr --self-test')$(calls "$1" structure)$(calls "$1" 'prepr ')"; }
+recarry_in() { run "$1" --recarry o/r "${2:-$W/tool-wt}" "$BR" "$W/$1/body.md"; }
+untouched() { echo "$(grep -c '^git .*push' "$W/$1/log")$(calls "$1" curl)$(calls "$1" openssl)"; }
+recase mowed; : > "$W/mowed/owed"; : > "$W/mowed/prepr-fails"
+recarry_in mowed; st $? 0 "--recarry, the diff owes the self-test and it passes on the merged tree: pushed"
+st "$(ran mowed)$(graded mowed 'structure self-test')$(leftover mowed)" 11010 "... the worktree's prepr --self-test and structure ran once each, full prepr not, the one line names the grade, no log left"
+recase mred; : > "$W/mred/owed"; : > "$W/mred/selftest-fails"
+recarry_in mred; st $? 1 "--recarry REFUSES: the owed self-test fails on the merged tree"
+st "$(untouched mred)" 000 "... and nothing was minted or pushed"
+st "$(grep -c '^  FAIL a row the merged tree fails, pushed in its name$' "$W/mred/out")$(grep -c PUSHED "$W/mred/out" "$W/mred/err" | grep -c ':0$')" 12 "... naming the failing arm, reworded so no caller reads it as a push"
+st "$(grep -c FAIL "$(sed -n 's/^app_push: full log: //p' "$W/mred/out")")$(grep -c '^app_push: REFUSE: --recarry: the merged tree failed bash tools/pr/prepr.sh --self-test' "$W/mred/err")" 11 "... and the kept log and the command"
+recase mnot; : > "$W/mnot/prepr-fails"
+recarry_in mnot; st $? 0 "--recarry, the diff owes no self-test: pushed (null control)"
+st "$(ran mnot)$(graded mnot structure)" 0101 "... without the self-test, with the structure ratchet run on the merged tree"
+recase mstruct; : > "$W/mstruct/structure-fails"
+recarry_in mstruct; st $? 1 "--recarry REFUSES: the structure ratchet fails on the merged tree"
+recase mboth; : > "$W/mboth/owed"; : > "$W/mboth/structure-fails"
+recarry_in mboth; st $?$(calls mboth 'wt-prepr --self-test')$(untouched mboth) 10000 "--recarry REFUSES on the ratchet when the self-test is owed too, before running it"
+st "$(untouched mstruct)$(grep -c '^  FAIL seam_cut_total' "$W/mstruct/out")" 0001 "... nothing minted or pushed, the failing metric named"
+undecidable() { # name [wt] -- the grade cannot be decided: the ordinary full prepr runs
+  recarry_in "$1" "${2:-}"; st $? 0 "--recarry ($1): an undecidable grade falls to the full prepr, which passes"
+  st "$(ran "$1")$(grep -c "^app_push: RECARRY: prepr RUNS: the merged tree's grade is undecidable" "$W/$1/out")$(noted "$1")" 00111 "... prepr ran once, the line says why, and the note still reads as the clean merge it is"
+}
+recase mold; undecidable mold "$W/old-wt"
+st "$(calls mold old-prepr)" 0 "... and a prepr.sh without the mode was never invoked for it"
+recase mdiff; : > "$W/mdiff/diff-fails"; undecidable mdiff
+recase mcrash; : > "$W/mcrash/owed-crash"; undecidable mcrash
 refused() { # name want-reason -- each refusal arm runs prepr once, exactly as without the flag
   run "$1" --recarry o/r "$W/tool-wt" "$BR" "$W/$1/body.md"; st $? 0 "--recarry REFUSES the skip ($1): prepr runs and passes, so it pushes"
   st "$(calls "$1" prepr)$(grep -c "^app_push: RECARRY: prepr RUNS: $2" "$W/$1/out")$(runs_noted "$1" "$2")$(noted "$1")" 1110 "... prepr ran once, the one line names why ($2), and the note names the head without claiming no resolution"

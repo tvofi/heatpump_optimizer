@@ -4,8 +4,9 @@
 # It pushes with `app_push.sh --recarry`, which prefixes the body's `## Head`
 # with the note naming the new head (an automatic merge by the orchestrator, no
 # resolution, the reviewed code unchanged) and skips prepr only on a clean
-# 2-parent merge of the live head and main under the live body; its header
-# states the rule. <body> must be the live body: the train writes it from the
+# 2-parent merge of the live head and main under the live body, grading the
+# merged tree first (a failing grade is REMERGE FAILED at push); its header
+# states the rules. <body> must be the live body: the train writes it from the
 # API. Set REMERGE_WHY to add the occasion to the note in one clause (for
 # example "GitHub reported a claim-file conflict it cannot resolve without the
 # claimnotes driver"); the default states none. merge_train.py calls this.
