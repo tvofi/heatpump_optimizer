@@ -21,11 +21,13 @@ marginal: REJECT; unmeasured: DEFER, never ACCEPT. Blocking no production merge:
 LOG, bar the exemption in `dev/audit/README.md`. An exemption ACCEPT (over 20%
 on a `ratchet-budgets.md` measure) says so; its PR records it.
 
-**Machinery.** A planned group, non-production CI lane or seat needs a measured
->=10% gain; repair outside `custom_components/` meets both (>20% to add).
-Exempt: red required check on `main`, blocked production PR, root-cause
-countermeasure, closeout, owner directive (2026-11-13, P2), and
-`tools/audit/seat/scorecard.py`, R11-PRE-ROUND-METRICS, R11-PRE-TOKEN-LEDGER.
+**Machinery.** A planned machinery group, or a non-production CI lane or seat,
+stays only on a measured gain of at least 10% on them. Repair of such code
+(outside `custom_components/`) meets both (over 20% to add) at any severity; a
+red required check on `main`, a blocked production pull request, a root-cause
+countermeasure, closeout or an owner directive skips them (tvofi, 2026-11-13,
+card P2). `tools/audit/seat/scorecard.py`, `R11-PRE-ROUND-METRICS` and
+`R11-PRE-TOKEN-LEDGER` are exempt from the 20% bar only.
 
 **Verdicts:** ACCEPT names a destination (a next-round roster group and carry,
 or new group, brief); DEFER, what would change it or the owning group; REJECT,
