@@ -1,0 +1,21 @@
+S0 leak named             (1, ['ORIGIN-LEAK refs/heads/w 49dd932b host-path c 1'])
+S1 amended on top of leak (0, []) leak still reachable: True
+S1 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/w 717a5330 host-path c 1'])
+S2 moved back to the leak (0, [])
+S2 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/v f70cac44 host-path c 1'])
+C utf-16 file                        {('home-directory', 'u16'): 1, ('account-name', 'u16'): 1, ('host-path', 'u16'): 1}
+C binary with NUL                    Unread git grep
+C CRLF                               {('home-directory', 'cr'): 1, ('account-name', 'cr'): 1, ('host-path', 'cr'): 1}
+C url-encoded                        {('home-directory', 'url'): 1, ('account-name', 'url'): 1, ('host-path', 'url'): 1}
+C public home beside a host path     {('host-path', 'two'): 1}
+C null clean                         {}
+C symlink target                     {('home-directory', 'ln'): 1, ('account-name', 'ln'): 1, ('host-path', 'ln'): 1}
+M main-held CRLF line, file edited   {('home-directory', 'crlf'): 1, ('account-name', 'crlf'): 1, ('host-path', 'crlf'): 1}
+W second listed word, push over first {}  fresh file: {('listed-word', 'n'): 2}
+H clean, by remote name                        sent
+H clean, by URL                                sent
+H leak, by remote name                         refused
+H leak, by URL                                 refused
+H leak, from a subdirectory                    refused
+H leak, from a worktree without the guard      sent
+H leak a stale tracking ref of a rebuilt branch holds sent

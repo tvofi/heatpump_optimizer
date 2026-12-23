@@ -1,0 +1,16 @@
+PASSES  cg-null: content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+KILLED  cg-deleted-branch-vouches: ["hook: what only a branch deleted on the remote still tracks: 'sent', expected 'refused'"]
+KILLED  cg-messages-unread: ["hook: a commit message: 'sent', expected 'refused'", 'hook: the same branch without it: "behind its remote\\nhint: counterpart. If you want to integrate the remote change', "hook: a tag's own message: 'sent', expected 'refused'"]
+KILLED  cg-old-lines-kept: ["hook: an edit beside an old line of the same file: 'refused', expected 'sent'", "hook: the same branch without it: 'refused', expected 'sent'", "hook: a clean tag: 'refused', expected 'sent'"]
+KILLED  cg-hook-exits-0: ["hook: a line the push adds: 'sent', expected 'refused'", "hook: a line a later commit takes out: 'sent', expected 'refused'", 'hook: a commit message: "behind its remote\\nhint: counterpart. If you want to integrate the remote changes, use \'gi']
+KILLED  cg-tooldir-exempt-gone: ["a tool directory under ~ names nobody and passes: {'local-tool-path'}, expected set()"]
+PASSES  cg-word-exemption-removed (mine): content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+PASSES  cg-word-exemption-always (mine): content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+PASSES  cg-url-remote/have dropped (mine): content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+KILLED  cg-gzip-unread (mine): ['gzip refused: False, expected True']
+PASSES  cg-paths-unread (mine): content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+PASSES  cg-withheld-path-echoed (mine): content_guard: REFUSE: pre-push exists and is not ours; nothing is installed
+PASSES  os-null: origin_scan: REFUSE: accept names a ref that stands as a finding, and why
+KILLED  os-old-finding-not-carried: ["work on top of the leak does not clear it: (0, []), expected (1, ['ORIGIN-LEAK refs/heads/handoff-wip/leak e3eb8ff7", '... until the ref moves: 0, expected 1']
+KILLED  os-silent-remote-clean: ["a remote that does not answer is not a clean pass: (0, 'ORIGIN-UNREAD'), expected (2, 'ORIGIN-UNREAD')"]
+KILLED  os-ancestor-test-dropped (mine): ["a rebuilt branch clears it: (1, ['ORIGIN-LEAK refs/heads/handoff-wip/leak ec6c383e host-path c 1']), expected (0, [", "a pass out of budget judges nothing and says nothing yet: (1, ['ORIGIN-LEAK refs/heads/handoff-wip/leak ec6c383e ho", "... and the next pass has them: {'refs/heads/late', 'refs/heads/handoff-wip/leak', 'refs/heads/z'}, expected {'refs"]
