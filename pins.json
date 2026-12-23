@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._tibber_fetch_recovered GUARD_OFF 88e2adb1": {
+    "killed_by": "tests/features.py",
+    "old": "        if cycles:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:_finite GUARD_OFF de958194": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if isinstance(value, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:_layout_in_force GUARD_OFF c093954c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if layout is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_apply_topology GUARD_OFF 0592c16e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not written and positions is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}
