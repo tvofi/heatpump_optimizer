@@ -3,3 +3,4 @@
 1798066891 CKPT claimed; read engine, verdict, body; design: decide at the write, not the route snapshot 27e2299cf1dd
 1798067119 CKPT design: open-function/pool rule replaces _handed; prototyping snapshot 27a50aa45137
 1798067395 CKPT prototype reads 9 on the tree; making the two exact forms exact snapshot 6de115d80bd7
+1798067458 HB alive
