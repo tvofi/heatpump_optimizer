@@ -12,9 +12,9 @@ commands and rc:
 - tests/plan_view.py: rc=0
 - tests/frontend.py: rc=0
 - tests/card.mjs: rc=0
-- tests/setup_qa_render.mjs: NOT RUN
+- tests/setup_qa_render.mjs: rc=0
 - tests/card_drift.mjs: NOT RUN
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/card.mjs rc=0
+VERDICT: RUNNING tests/setup_qa_render.mjs rc=0
