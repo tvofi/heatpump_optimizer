@@ -1,0 +1,14 @@
+INFO v11.0.5 zip (0, []) tar (1, ['tvofi/heatpump_optimizer v11.0.5 source tree (git archive tar)'])
+INFO v11.0.4 zip (0, []) tar (1, ['tvofi/heatpump_optimizer v11.0.4 source tree (git archive tar)'])
+INFO v11.0.3 zip (0, []) tar (1, ['tvofi/heatpump_optimizer v11.0.3 source tree (git archive tar)'])
+INFO v11.0.2 zip (0, []) tar (1, ['tvofi/heatpump_optimizer v11.0.2 source tree (git archive tar)'])
+INFO v11.0.1 zip (0, []) tar (1, ['tvofi/heatpump_optimizer v11.0.1 source tree (git archive tar)'])
+RESULT zip_attested=0/5 tar_attested=5/5 null=0
+INFO ruleset main-protect active []
+INFO ruleset main-protect-checks active [('pull_request', True), ('required_status_checks', None)]
+INFO ruleset release-tags-protect active []
+INFO ruleset toolchain-stable-ff-only active []
+INFO ruleset toolchain-stable-push-restrict active []
+RESULT merges_after_baseline=29 no_green_gate=5 [4834, 4839, 4860, 4847, 4811]
+RESULT no_verdict_comment_at_head=5 [(4837, ' pull request #4837 from tvofi/record/autofix'), (4827, 'uest #4827 from tvofi/handoff/selftest-absorb'), (4817, 'uest #4817 from tvofi/fix/r12-seam-test-gates'), (4818, 'uest #4818 from tvofi/handoff/selftest-absorb'), (4823, ' pull request #4823 from tvofi/record/autofix')]
+RESULT api_calls=76
