@@ -222,6 +222,10 @@
    "issue": 2231,
    "enumerator": "tools/audit/classes/n_registry_leak.py",
    "args": [],
+   "reads": [
+    "pkg_py_r",
+    "tools/audit/classes/pkg_types.py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -760,6 +764,9 @@
    "issue": 3749,
    "enumerator": "tools/audit/classes/n_unreleased_hold.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -1086,6 +1093,10 @@
    "issue": 3786,
    "enumerator": "tools/audit/classes/p7_dst_compare.py",
    "args": [],
+   "reads": [
+    "pkg_py_r",
+    "tools/audit/classes/pkg_types.py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
