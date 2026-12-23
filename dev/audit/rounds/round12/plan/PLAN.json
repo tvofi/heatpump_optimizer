@@ -2029,9 +2029,9 @@
    "severity": "high",
    "class": "N-restore-race",
    "verdict": "keep",
-   "into": "R12-SEAM-actuation-lifecycle",
+   "into": "R12-SEAM-cycle-lifecycle",
    "round": 12,
-   "reason": "actuation seam",
+   "reason": "the ordered unload of the approved lifecycle design; moved from R12-SEAM-actuation-lifecycle",
    "condition": "re-verified at the R12 baseline by R12V-D1-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -2043,9 +2043,9 @@
    "severity": "medium",
    "class": "N-registry-leak",
    "verdict": "keep",
-   "into": "R12-SEAM-actuation-lifecycle",
+   "into": "R12-SEAM-cycle-lifecycle",
    "round": 12,
-   "reason": "actuation seam",
+   "reason": "the ordered unload of the approved lifecycle design; moved from R12-SEAM-actuation-lifecycle",
    "condition": "re-verified at the R12 baseline by R12V-D10-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -8332,6 +8332,315 @@
    "verdict": "keep",
    "into": "R12-SEAM-actuation-release",
    "reason": "late finding, verified high; the defect of #4399, whose fix is in #4854"
+  },
+  {
+   "ids": [
+    "D11-s3-01"
+   ],
+   "dimension": "D11",
+   "severity": "medium",
+   "class": "I1",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D11-s3-03"
+   ],
+   "dimension": "D11",
+   "severity": "medium",
+   "class": "I1",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s1-01"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-silent-zero",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s1-04"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s2-01"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "N-gate-yield",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s2-04"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "N-vocabulary-drift",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s3-01"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "N-silent-zero",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "ids": [
+    "D13-s3-05"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-structure-blind",
+   "verdict": "defer",
+   "into": null,
+   "round": 12,
+   "card": null,
+   "reason": "round-end proposal (PROPOSALS-LATE.md): tooling, governance or process finding that no planned group covers; instrument freeze relayed by the orchestrator, inbox note 1 of 2026-12-23; owner confirmation pending"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-01"
+   ],
+   "dimension": "D11",
+   "severity": "critical",
+   "class": "I3",
+   "verdict": "merge",
+   "into": "R12-GOV-merge-integrity",
+   "round": 12,
+   "reason": "duplicate of #4645 (R12-GOV-merge-integrity), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-02"
+   ],
+   "dimension": "D11",
+   "severity": "high",
+   "class": "I3",
+   "verdict": "merge",
+   "into": "R12-GOV-merge-integrity",
+   "round": 12,
+   "reason": "duplicate of #4596 (R12-GOV-merge-integrity), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-03"
+   ],
+   "dimension": "D11",
+   "severity": "low",
+   "class": "N-structure-blind",
+   "verdict": "merge",
+   "into": "R12-GOV-supply-chain",
+   "round": 12,
+   "reason": "duplicate of #4610 (R12-GOV-supply-chain), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-04"
+   ],
+   "dimension": "D11",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "merge",
+   "into": "R12-GOV-policy-dedup",
+   "round": 12,
+   "reason": "duplicate of #4599 (R12-GOV-policy-dedup) and #4602 (R12-GOV-policy-dedup), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-05"
+   ],
+   "dimension": "D11",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "merge",
+   "into": "R12-GOV-record-contracts",
+   "round": 12,
+   "reason": "duplicate of #4606 (R12-GOV-record-contracts), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-06"
+   ],
+   "dimension": "D11",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "merge",
+   "into": "R12-GOV-policy-dedup",
+   "round": 12,
+   "reason": "duplicate of #4603 (R12-GOV-policy-dedup), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s2-07"
+   ],
+   "dimension": "D11",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "merge",
+   "into": "R12-GOV-policy-dedup",
+   "round": 12,
+   "reason": "duplicate of #4602 (R12-GOV-policy-dedup) and #4607 (R12-TEXT-dev-docs), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D11-s3-02"
+   ],
+   "dimension": "D11",
+   "severity": "medium",
+   "class": "I3",
+   "verdict": "merge",
+   "into": "R12-GOV-selftest-seat",
+   "round": 12,
+   "reason": "duplicate of #4630 (R12-GOV-selftest-seat), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s1-02"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "I4",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4509 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s1-03"
+   ],
+   "dimension": "D13",
+   "severity": "low",
+   "class": "N-structure-blind",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4510 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s2-02"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-vocabulary-drift",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4511 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s2-03"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-move-stale-path",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4512 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s3-02"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-structure-blind",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4515 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s3-03"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-vocabulary-drift",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4516 (R12-GOV-metrics) and #4514 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "issue": null,
+   "ids": [
+    "D13-s3-04"
+   ],
+   "dimension": "D13",
+   "severity": "medium",
+   "class": "N-structure-blind",
+   "verdict": "merge",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "duplicate of #4515 (R12-GOV-metrics), judge 058b103409"
+  },
+  {
+   "ids": [
+    "D13-s3-06"
+   ],
+   "dimension": "D13",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "refuted by the judge at 058b103409"
   }
  ],
  "rollups": [
@@ -8489,7 +8798,7 @@
    "into": [
     "R12-GOV-metrics"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "members #4507 and #4508 are in this group; the late member D14-s2-01 is in R12-INSTR-CLASS-BARRIERS, which this group waits on, so its merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4761,
@@ -9843,14 +10152,10 @@
   {
    "group": "R12-SEAM-actuation-lifecycle",
    "findings": [
-    "D1-k1-1",
-    "D10-k1-4",
     "D10-k2-2",
     "D1-k2-6"
    ],
    "issues": [
-    4478,
-    4462,
     4464,
     4485
    ],
@@ -9871,14 +10176,13 @@
    ],
    "after": [
     "R12-SEAM-actuation-release",
-    "R12-INSTR-CLASS-BARRIERS"
+    "R12-INSTR-CLASS-BARRIERS",
+    "R12-SEAM-cycle-lifecycle"
    ],
-   "architect_note": "Unload is the lifecycle's last write: the supply restore waits for every armed write in flight, an unloaded entry's coordinator is released by the arbiter, the dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. Prework: prework/r12/4478 and 4462 READY are the start; prework/r12/4464 (no STATUS line) is re-verified before use. 4 issues (0 merged in), 4 finding ids, size M; class tags N-log-flood, N-registry-leak, N-restore-race, N-uncleared-issue. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. Prework: prework/r12/4464 (no STATUS line) is re-verified before use. 2 issues (0 merged in), 2 finding ids, size M; class tags N-log-flood, N-uncleared-issue. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Plan move of 2026-12-23: #4478 and #4462 are in R12-SEAM-cycle-lifecycle, and this group merges after it.",
    "adr": "ADR-R12-008",
    "design_owed": false,
    "prework": {
-    "4478": "READY",
-    "4462": "READY",
     "4464": "no STATUS line"
    }
   },
@@ -12436,9 +12740,14 @@
     "D1-s1-04",
     "D14-s1-02",
     "D14-s1-03",
-    "D9-s2-03"
+    "D9-s2-03",
+    "D1-k1-1",
+    "D10-k1-4"
    ],
-   "issues": [],
+   "issues": [
+    4478,
+    4462
+   ],
    "merged": {},
    "severity": "critical",
    "size": "L",
@@ -12453,12 +12762,17 @@
    ],
    "after": [
     "R12-INSTR-CLASS-BARRIERS",
-    "R12-INSTR-UNTRACKED-TASK"
+    "R12-INSTR-UNTRACKED-TASK",
+    "R12-SEAM-actuation-release",
+    "R12-SEAM-cycle"
    ],
-   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: ahead of every unbuilt holder in the A6 order (PLAN.md revision 14). Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. Dispatch the fixer when R12-INSTR-CLASS-BARRIERS (#4839) has merged and the design is approved; only the merge waits for R12-INSTR-UNTRACKED-TASK, as for #4843, although the roster can only write that as an `after` edge. Before the merge, take main with the enumerator in it: the count must fall, D1-s1-71 and D1-s1-05 must be on its list before the fix and off it after, and the body gives both readings. If either was not on the list, that is a gap in the enumerator to report, not a pass.",
+   "architect_note": "The cycle owns the entry lifecycle: every entry-scoped task is spawned through one tracked registry the coordinator cancels and awaits at unload before stores flush; every load takes the store's in-flight barrier; unload releases only its own entry's process-global keys. Carries the round's critical finding (entry-scoped tasks surviving unload) and the owed N-restore-race, N-order-coupling and N-unbudgeted-background instances at this seam. L, design owed (designer.md) before the fixer. Hot file coordinator.py: ahead of every unbuilt holder in the A6 order (PLAN.md revision 14). Revision 14: R12-INSTR-UNTRACKED-TASK lands the N-untracked-task enumerator and its class_ratchet.json row first. Dispatch the fixer when R12-INSTR-CLASS-BARRIERS (#4839) has merged and the design is approved; only the merge waits for R12-INSTR-UNTRACKED-TASK, as for #4843, although the roster can only write that as an `after` edge. Before the merge, take main with the enumerator in it: the count must fall, D1-s1-71 and D1-s1-05 must be on its list before the fix and off it after, and the body gives both readings. If either was not on the list, that is a gap in the enumerator to report, not a pass. Plan move of 2026-12-23: this group owns #4478 (D1-k1-1) and #4462 (D10-k1-4) with their prework, prework/r12/4478 and prework/r12/4462 (both READY). It merges after R12-SEAM-actuation-release (#4854) and R12-SEAM-cycle (#4872), and R12-SEAM-actuation-lifecycle merges after it. Unload waits for every armed write with no time bound, except the disinfection write, which stops being awaited after 10 s; a slower switch can still land after the unload.",
    "adr": "ADR-R12-038",
    "design_owed": true,
-   "prework": {}
+   "prework": {
+    "4478": "READY",
+    "4462": "READY"
+   }
   },
   {
    "group": "R12-SEAM-climate-state",
@@ -13515,7 +13829,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "1f5a6dbd412ed0f042cf48b68591600f578c6453",
+   "roster_blob": "a9d715dca271256a88fbbe0d4a2a9308fd7f57e5",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -13882,15 +14196,11 @@
    },
    "R12-SEAM-actuation-lifecycle": {
     "removes": [
-     "D1-k1-1",
-     "D10-k1-4",
      "D10-k2-2",
      "D1-k2-6"
     ],
     "classes": [
      "N-log-flood",
-     "N-registry-leak",
-     "N-restore-race",
      "N-uncleared-issue"
     ],
     "rank": 1
@@ -14961,9 +15271,15 @@
      "D1-s1-04",
      "D14-s1-02",
      "D14-s1-03",
-     "D9-s2-03"
+     "D9-s2-03",
+     "D1-k1-1",
+     "D10-k1-4"
     ],
-    "rank": 1
+    "rank": 1,
+    "classes": [
+     "N-registry-leak",
+     "N-restore-race"
+    ]
    },
    "R12-INSTR-CLASS-BARRIERS": {
     "removes": [
@@ -15452,6 +15768,11 @@
     "from": "R12-MOVE-M4-OPTIONS-SCHEMA",
     "to": "R12-NZONE-SCHEMA",
     "adr": "ADR-R12-043"
+   },
+   {
+    "from": "R12-SEAM-actuation-lifecycle",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-045"
    },
    {
     "from": "R12-SEAM-cycle-lifecycle",

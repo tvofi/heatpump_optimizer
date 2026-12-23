@@ -2245,7 +2245,8 @@ stated above does not include it. Where it differs from the text above, this ent
 - **R12-SEAM-store starts before R12-SEAM-kernel-time has merged.** The plan has it start after that merge. It is built stacked on #4808's reviewed head cfd6c77f instead, and still merges after it. Reason: the group is on
   the critical chain, and tvofi ruled on 2026-12-23: "Critical path, outside and owner groups are never on hold, they go above the cap".
 - **R12-SEAM-cycle-lifecycle owns #4478 and #4462.** Both move from R12-SEAM-actuation-lifecycle, which keeps #4464 and #4485 and merges after R12-SEAM-cycle-lifecycle. Reason: both issues are fixed in the ordered unload
-  that R12-SEAM-cycle-lifecycle builds, and two groups would otherwise change it. ADR-R12-008 stands as written: unload restores only after each armed write has landed or failed, with no time bound. The new edge and the two
+  that R12-SEAM-cycle-lifecycle builds, and two groups would otherwise change it. ADR-R12-008 stands as written: unload restores only after each armed write has landed or failed, with no time bound, except the
+  disinfection write, which stops being awaited after 10 s, so a slower switch can still land after the unload. The new edge and the two
   moved issues are owed in the roster file at the next plan move. The diagnose change of D14-s1-03 is not built by this group's design and is an open carry.
 - **The open pull requests are drained by combined tests and administrator merges.** The plan lands pull requests by the merge train. On tvofi's order of 2026-12-23 09:21Z, up to ten pull requests are stacked and tested in
   the cloud as one tree, and a pull request may be merged by an administrator with the ruleset disabled for that merge. Reason: 42 pull requests were open against a soft cap of 20. An independent review verdict still
@@ -2257,3 +2258,43 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 
 - **R12-TRIAGE-FRICTION is done and its eight open friction issues (#3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961) belong to R12-GOV-metrics.** The group's pull request #4884 merged as 9f0a815d and left it owning eight open
   issues, each still owing a measurement or a close. By the owner's rule a done group is not left carries-open. R12-GOV-metrics, not yet handed off, owns the figures those issues are measured by. What each still owes is one carry on that group.
+
+### Plan move, 2026-12-23: the late D11 and D13 findings, and four review notes
+
+Start: `plan/r12` 608deecda6 and the judge's ref `handoff/audit-r12-judge-d11-d13-late` 058b103409. Where this entry differs from the text above, this entry is right.
+
+**The 24 late findings.** Eight stand (5 verified, 3 weakened), 15 are duplicates and one is refuted.
+
+- The eight have rows in `REGISTER-r12.json`, which now holds 896.
+- All eight concern tooling, governance or process. None is production code, and no planned group covers one. They are round-end proposals, grouped by seam in `PROPOSALS-LATE.md`: D11-s3-01, D11-s3-03, D13-s1-01, D13-s1-04,
+  D13-s2-01, D13-s2-04, D13-s3-01 and D13-s3-05. No group, edge or date comes from them.
+- The 15 duplicates are triaged as `merge` into the group that owns the open issue, and D13-s3-06 as `refuse`. The judge's additions to those issues are in its SUMMARY.md and are not posted on the issues.
+
+**The review notes** of `probe/plan-r12-e2440c62` f1d7a6d83b that this move owed:
+
+| note | change |
+|---|---|
+| 2 | D1-k1-1 (#4478) and D10-k1-4 (#4462) are in R12-SEAM-cycle-lifecycle with their prework, class keys and triage rows. That group merges after R12-SEAM-actuation-release (#4854) and R12-SEAM-cycle (#4872) |
+| 3 | ADR-R12-008 and the deviation above name the exception: the disinfection write stops being awaited after 10 s, and a slower switch can still land after the unload |
+| 5 | ADR-R12-011's heading names R12-SEAM-plan-breach-surface |
+| 6 | the PLAN.json reason for #4762 names D14-s2-01 in R12-INSTR-CLASS-BARRIERS |
+
+**Deviations from the earlier plan, each with its reason**
+
+1. **The eight findings are deferred to the round-end triage, not placed in groups.** ADR-R12-046 says the late findings are fixed in round 12 and that nothing is deferred. Reason: the orchestrator's inbox note 1 of 2026-12-23
+   relays an owner order, an instrument freeze for round 12, under which tooling, governance and process findings that no planned group covers become proposals. **Pending owner confirmation:** that order was not found on origin
+   (`RULINGS.md` on main, or #3394's comments). If it is not confirmed, ADR-R12-046 stands and each proposal names the group it would go to.
+2. **The judge's carries are not followed.** It names a group for each of the eight. Reason: deviation 1. Two of those targets were also closed to new work: R12-DESIGN-REVIEW-READINESS is done, and R12-GOV-policy-dedup is under review as #4889.
+3. **#4478, #4462 and their findings change group** (recorded on 2026-12-23, now in the roster). Reason: the approved design 3dfeec0688 fixes both in its ordered unload.
+4. **R12-SEAM-cycle-lifecycle gains two `after` edges and R12-SEAM-actuation-lifecycle gains one**, on R12-SEAM-cycle-lifecycle. Reason: the same design's merge order.
+5. **One edge entry in the objective block:** R12-SEAM-actuation-lifecycle to R12-INSTR-UNTRACKED-TASK, backed by ADR-R12-045. Reason: the first edge in 4 makes that wait indirect, and the check wants the ADR named.
+
+**Time.** Unchanged. `replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z`: closure 2027-01-04T05:19Z, critical path 291.34 h, 73 batches, 24 stamps, the same critical chain. No group's start or finish moves.
+R12-SEAM-cycle-lifecycle still starts 12-25 03:51Z and R12-SEAM-actuation-lifecycle 12-29 18:40Z.
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 1f27f2b044: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. **That PASS does not cover deviation 1.** The check refuses a verified `bug`
+finding that is deferred with no card, but it reads a triage row's `id`, and this plan's rows carry `ids`, so it never sees them. Four of the eight are such bugs:
+D11-s3-03, D13-s1-01, D13-s2-01 and D13-s3-05. No card exists for them; one is owed with the confirmation in deviation 1. No suite, `prepr` or mutation run was made, and the finders' harnesses were not run again.
+
+**Still owed, not changed here.** The roster still lists the eight friction issues under R12-TRIAGE-FRICTION, although the entry above gives them to R12-GOV-metrics. The `resume` of R12-SEAM-cycle-lifecycle still says `design`, although its
+design is approved. Delivery states are not refreshed.

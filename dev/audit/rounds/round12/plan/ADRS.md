@@ -134,6 +134,8 @@ withdrawn at the re-cut.
   Refused: that return value is #4400's defect.
 - Consequences: a write to an unavailable entity stays owed and is retried, so the log
   shows it once (#4499). Unload can take as long as the slowest armed write.
+  One exception: the disinfection write stops being awaited after 10 s, and a slower
+  switch can still land after the unload.
 - Scenarios: S-D16-b, S-D1-b.
 
 ## ADR-R12-009: test-oracle data lives in the tests (approved shape: R12-SEAM-dead-state)
@@ -164,7 +166,7 @@ withdrawn at the re-cut.
   source.
 - Scenarios: S-D4-b, S-D10-b.
 
-## ADR-R12-011: entity metadata states the entity; a handler logs or raises, never both (approved shape: R12-SEAM-entity-metadata, -services-repairs, -blueprints)
+## ADR-R12-011: entity metadata states the entity; a handler logs or raises, never both (approved shape: R12-SEAM-entity-metadata, -services-repairs, -blueprints, -plan-breach-surface)
 
 - Context: ENUM options include the reserved `unknown` (#4363). Device class and category
   are missing (#4471, #4473). Display names repeat (#4364, #4365). Handlers log and then
