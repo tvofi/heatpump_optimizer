@@ -1,3 +1,0 @@
-thread_factor=1 (pinned)
-RESULT away293 away.py:293 GUARD_OFF base=1.0 mutant=24.0 differs=1
-rc=0
