@@ -25783,19 +25783,60 @@ R.check(
 )
 # Owner 2026-12-22: closures recording must stay Linux-only (never partial
 # Darwin traces) and fail closed if `scoped` ever carries an empty script list.
-def _rerec_guards_ok(step: str) -> bool:
-    return ('[ "$(uname -s)" != "Linux" ]' in step
-            and 'if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then' in step
-            and 'exit 1' in step)
+def _rerec_drive(text: str, host: str, case: str, scripts: str) -> "tuple[bool, list[str]]":
+    """(whether tests.yml's re-record step failed, the names of the programs it reached past its
+    guards): its own `run:` under the runner's shell, `uname`, `git` and derive_closures.sh stubbed."""
+    run = next(str(st["run"]) for st in _yaml.safe_load(text)["jobs"]["closures"]["steps"]
+               if st.get("name") == "Re-record the closures")
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "tests").mkdir()
+        for name, body in (("uname", 'echo "$HOST"'), ("git", 'echo git >> "$REACHED"; echo abc'),
+                           ("cat", 'echo cat >> "$REACHED"'),
+                           ("tests/derive_closures.sh", 'echo derive >> "$REACHED"')):
+            Path(d, name).write_text(f"#!/bin/sh\n{body}\n")
+            Path(d, name).chmod(0o755)
+        p = _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, REACHED=f"{d}/reached", HOST=host,
+                                               SCOPE_CASE=case, SCOPE_SCRIPTS=scripts))
+        reached = Path(d, "reached").read_text().split() if Path(d, "reached").exists() else []
+    return p.returncode != 0, reached
 
 
+# Each guard alone: the host rows carry a script list, the empty-list rows a Linux host.
+_REREC_ROWS = {
+    "non-Linux, scoped": (("Darwin", "scoped", "tests/x.py"), (True, [])),
+    "non-Linux, full": (("Darwin", "full", ""), (True, [])),
+    "Linux, scoped, empty": (("Linux", "scoped", ""), (True, ["git"])),
+    "Linux, scoped, blank": (("Linux", "scoped", " \n\t"), (True, ["git"])),
+    "Linux, scoped, one script": (("Linux", "scoped", "tests/x.py"), (False, ["git", "cat", "derive"])),
+    "Linux, full": (("Linux", "full", ""), (False, ["git", "derive"])),
+}
+
+
+def _rerec_wrong(text: str) -> "list[str]":
+    """The rows of `_REREC_ROWS` the step in ``text`` answers differently."""
+    return [k for k, (given, want) in _REREC_ROWS.items() if _rerec_drive(text, *given) != want]
+
+
+_REREC_WRONG = _rerec_wrong(_TESTS_YML)
 R.check(
     "closures recording refuses non-Linux hosts and empty scoped script lists",
-    len(_rerec_step) == 1
-    and _rerec_guards_ok(_rerec_step[0])
-    and not _rerec_guards_ok(_rerec_step[0].replace('[ "$(uname -s)" != "Linux" ]', 'false', 1))
-    and not _rerec_guards_ok(_rerec_step[0].replace('SCOPE_SCRIPTS//[[:space:]]/', 'UNUSED', 1)),
-    "Re-record the closures must refuse non-Linux recordings and vacuous empty scoped lists",
+    _REREC_WRONG == [],
+    f"the re-record step must exit non-zero before it records anything; wrong rows: {_REREC_WRONG}",
+)
+_REREC_HOST_EXIT = 'refusing $(uname -s)"\n            exit 1\n'
+_REREC_LIST_EXIT = 'refusing vacuous derivation"\n              exit 1\n'
+_REREC_NULL = {
+    f"{which} {how}": (_rerec_wrong(_TESTS_YML.replace(old, old.replace(*edit), 1)), rows)
+    for which, old, rows in (
+        ("host exit", _REREC_HOST_EXIT, ["non-Linux, scoped", "non-Linux, full"]),
+        ("empty-list exit", _REREC_LIST_EXIT, ["Linux, scoped, empty", "Linux, scoped, blank"]))
+    for how, edit in (("0", ("exit 1", "exit 0")), ("deleted", ("exit 1", ":")))
+}
+R.check(
+    "and losing either guard's exit fails that guard's own rows and no other (null control)",
+    all(got == rows for got, rows in _REREC_NULL.values()),
+    f"(wrong rows, wanted wrong rows): {_REREC_NULL}",
 )
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
@@ -37385,6 +37426,36 @@ def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false",
     return [ln.split("--ref ")[1].split()[0] for ln in log.splitlines()]
 
 
+def _mm_joined(text: str, used_pat: str = "false") -> "tuple[bool, list[str]]":
+    """(whether the existing-ci step read any CI run, the heads the dispatch step then
+    dispatched): both steps' own `run:` in order over one RUNNER_TEMP, so the file the first
+    writes is the one the second reads. The gh stand-in answers a run listing by its head:
+    aaa has an active run, ccc a green one, bbb none, and ddd's listing fails."""
+    doc = _yaml.safe_load(text) or {}
+    steps = [st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []]
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "gh").write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$*" >> "$GH_LOG"\n'
+            'run() { printf \'{"workflow_runs":[{"head_sha":"%s","status":"%s","conclusion":%s}]}\' "$@"; }\n'
+            'case "$*" in\n'
+            "*head_sha=aaa*) run aaa in_progress null ;;\n"
+            "*head_sha=ccc*) run ccc completed '\"success\"' ;;\n"
+            "*head_sha=ddd*) exit 1 ;;\n"
+            "api*) printf '{\"workflow_runs\":[]}' ;;\n"
+            "esac\n")
+        Path(d, "gh").chmod(0o755)
+        Path(d, "pushed.txt").write_text("".join(
+            f"fix/{c} {c * 3} {n} main\n" for n, c in enumerate("abcd", 1)))
+        for name in ("Skip dispatch where", "Dispatch the checks"):
+            step = next(st for st in steps if str(st.get("name", "")).startswith(name))
+            _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=60,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", REPO="o/r",
+                                               GITHUB_STEP_SUMMARY=f"{d}/s", USED_PAT=used_pat, DRY_RUN="false"))
+        log = Path(d, "gh.log").read_text().splitlines() if Path(d, "gh.log").exists() else []
+    return (any(ln.startswith("api ") for ln in log),
+            [ln.split("--ref ")[1].split()[0] for ln in log if "--ref " in ln])
+
+
 _MM_TEXT = _MM_PATH.read_text()
 _MM_DEFECTS = _mm_defects(_MM_TEXT)
 R.check(
@@ -37410,6 +37481,26 @@ R.check(
     and _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt"', "false", 1),
                        "", present="fix/b bbb\n") == ["fix/a", "fix/b"],
     "the harness cannot tell the skip from its absence",
+)
+_MM_JOINED = (_mm_joined(_MM_TEXT), _mm_joined(_MM_TEXT, "true"))
+R.check(
+    "CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active "
+    "CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub",
+    _MM_JOINED == ((True, ["fix/b", "fix/d"]), (False, [])),
+    f"(read a listing, dispatched) after a token push, after a PAT push: {_MM_JOINED}",
+)
+_MM_UNJOINED = {
+    "written to another file": _MM_TEXT.replace('--out "$RUNNER_TEMP/ci-present.txt"',
+                                                '--out "$RUNNER_TEMP/elsewhere.txt"', 1),
+    "PAT guard inverted": _MM_TEXT.replace(
+        'if [ "$DRY_RUN" != "true" ] && [ "$USED_PAT" = "true" ]; then\n            exit 0',
+        'if [ "$USED_PAT" != "true" ]; then\n            exit 0', 1),
+}
+_MM_UNJOINED_GOT = {k: _mm_joined(v)[1] for k, v in _MM_UNJOINED.items()}
+R.check(
+    "and an existing-ci step that writes another file, or exits on a token push, dispatches every head (null control)",
+    all(v == ["fix/a", "fix/b", "fix/c", "fix/d"] for v in _MM_UNJOINED_GOT.values()),
+    f"dispatched: {_MM_UNJOINED_GOT}",
 )
 _MM_NULL = {
     "dispatch before approve": _MM_TEXT.replace("      - name: Dispatch the checks", "      - name: Late dispatch", 1)
