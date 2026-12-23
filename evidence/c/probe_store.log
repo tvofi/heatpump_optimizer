@@ -1,0 +1,21 @@
+== head
+['delivered', 'unknown', 'delivered'] -> ['delivered', 'unmeasured', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'bogus', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+== reverted
+['delivered', 'unknown', 'delivered'] -> ['delivered', 'unmeasured', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'bogus', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+== base
+['delivered', 'unknown', 'delivered'] -> ['delivered', 'unknown', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'bogus', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}
+['delivered', 'delivered'] -> ['delivered', 'delivered'] disk keys ['heatpump_optimizer_dl_pump_duty']
+  store attrs {'bounded': '[]'}

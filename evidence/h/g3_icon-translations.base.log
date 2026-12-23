@@ -1,0 +1,30 @@
+D10 icon-translations (gold), every entity at max config.
+
+Metric: violations = sum over the 91 entities of: no icons.json entity.<platform>.<key>
+entry with a mdi: default; a class in the integration's own MRO defining `icon` or
+`_attr_icon`, or a non-None _attr_icon on the instance; a state-icon key on an ENUM
+sensor that is not one of its options, or a state-icon key on a non-ENUM sensor; a
+climate preset_mode state-icon key that is not a preset the entity offers.
+Key: the entity's translation_key/options/preset_modes delivered by async_setup_entry.
+Also prints enum options with no state icon (informational: the rule does not require one).
+Second metric: stateful_dc_frozen = binary sensors whose device class carries a state-dependent
+icon in Home Assistant core (binary_sensor/icons.json: heat thermometer/fire, problem
+check-circle/alert-circle, window window-closed/window-open, ...) and whose icons.json entry gives
+a default with no `state` section, so the icon shown is the same in both states (the rule's info
+box: a device-class icon in the same context should not be overwritten).
+--perturb-states: give each such entry a state.off icon in memory -> stateful_dc_frozen 0.
+Command: cd <repo> && PYTHONPATH=tests/hastub python3 /tmp/claude-0/out/harnesses/g3_icon-translations.py [--perturb]
+Expected at baseline: entities=91, violations=0, stateful_dc_frozen=4.
+--perturb (liveness, in memory): drop icons.json sensor.plan_narrative and pin
+  SwitchEntity _attr_icon on AwaySwitch -> violations 2.
+Instrumented: every platform's async_setup_entry; switch.AwaySwitch.
+baseline=20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674
+RESULT entities=91
+  binary sensors freezing a state-dependent device-class icon: ['input_problem[problem->mdi:alert-decagram-outline]', 'external_heat_source[heat->mdi:fire]', 'open_window_detected[window->mdi:window-open-variant]', 'mold_floor_breach[problem->mdi:water-alert]']
+RESULT stateful_dc_frozen=4
+  info learning_model_status: 3/3 options without a state icon
+  info duty_step: 11/11 options without a state icon
+  info hybrid_source: 10/10 options without a state icon
+RESULT violations=0
+RESULT thread_factor=1.000
+RESULT load1=0.95
