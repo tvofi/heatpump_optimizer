@@ -1,0 +1,54 @@
+old-card-5f34c4dd35: ok=54 red=17 rc=0
+    FAIL  process view width: in six languages no title, status, tap label or valve mode passes the drawing's edge
+    FAIL  process view (a) golden: the owner cell's view in both themes
+    FAIL  process view cooling: over the 15 words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does
+    FAIL  process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread
+    FAIL  process view cooling: with no cooling circuit drawn the status still says so
+    FAIL  process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop
+    FAIL  process view cooling: no COP is calculated from cooling
+    FAIL  process view words: every flow label the solver writes is a word in a
+control: ok=71 red=0 rc=0
+
+mode-never-read: ok=66 red=5 rc=0
+    FAIL  process view cooling: over the 15 words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does
+    FAIL  process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread
+    FAIL  process view cooling: with no cooling circuit drawn the status still says so
+    FAIL  process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop
+    FAIL  process view cooling: no COP is calculated from cooling
+
+tap-width-dropped: ok=70 red=1 rc=0
+    FAIL  process view width: in six languages no title, status, tap label or valve mode passes the drawing's edge
+
+silent-as-empty: ok=70 red=1 rc=0
+    FAIL  process view silent sensors: every tile whose sensor is assigned and reads nothing stays and says no reading; an empty slot says not configured
+
+cabinet-electric: ok=69 red=2 rc=0
+    FAIL  process view (a) golden: the owner cell's view in both themes
+    FAIL  process view heat pump: the figure on it is the Heat output tile's, and its electricity is named
+
+cop-while-cooling: ok=70 red=1 rc=0
+    FAIL  process view cooling: no COP is calculated from cooling
+
+gauge-top: ok=70 red=1 rc=0
+    FAIL  process view vessels: the gauge shows the mean of the tank's two sensors
+
+cop-any-heat: ok=70 red=1 rc=0
+    FAIL  process view COP: none is calculated from heat at or below zero
+
+danish-set: ok=70 red=1 rc=0
+    FAIL  process view words: every flow label the solver writes is a word in all six languages, and no program key is drawn
+
+valve-mode-room: ok=70 red=1 rc=0
+    FAIL  process view width: in six languages no title, status, tap label or valve mode passes the drawing's edge
+
+dhw-guard-dropped: ok=71 red=0 rc=0
+
+signed-meter-flow: ok=71 red=0 rc=0
+
+signed-meter-run: ok=71 red=0 rc=0
+
+still-outline: ok=69 red=2 rc=0
+    FAIL  process view (a) golden: the owner cell's view in both themes
+    FAIL  process view pipes: a standing pipe has a thin outline in the equipment colour, a running one its casing
+
+rc=0 382s

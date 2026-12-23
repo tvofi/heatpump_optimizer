@@ -1,0 +1,13 @@
+ heatpump-optimizer-card  v11.0.4 
+defined elements: heatpump-optimizer-card, heatpump-optimizer-card-editor
+customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true}]
+GRID cells=1440
+GRID COP says 'no heat right now' with the pump's state unknown: 4
+   e.g. {"heat_pump_cop_entity":"0"} -> heat[— not configured] cop[— no heat right now]
+   e.g. {"heat_pump_cop_entity":"0","heat_pump_switch_entity":"on","heat_pump_mode_entity":"heat"} -> heat[— not configured] cop[— no heat right now]
+GRID COP says 'no heat right now' beside a positive Heat output: 40
+   e.g. {"heat_pump_cop_entity":"0","flow_meter_entity":"14.5"} -> heat[15.1 kW calculated] cop[— no heat right now]
+   e.g. {"heat_pump_power_entity":"2.1","heat_pump_cop_entity":"0","heat_pump_switch_entity":"on","heat_pump_mode_entity":"heat"} -> heat[7.4 kW assumed] cop[— no heat right now]
+GRID COP says idle beside a positive Heat output: 18
+   e.g. {"heat_pump_thermal_power_entity":"7.4","heat_pump_cop_entity":"0","heat_pump_switch_entity":"off"} -> heat[7.4 kW measured] cop[— idle]
+   e.g. {"heat_pump_power_entity":"0","heat_pump_thermal_power_entity":"7.4","heat_pump_cop_entity":"0","heat_pump_switch_entity":"off","flow_meter_entity":"14.5","heat_pump_mode_entity":"cool"} -> heat[7.4 kW measured] cop[— idle]

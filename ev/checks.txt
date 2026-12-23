@@ -1,0 +1,44 @@
+sweep-self	completed	skipped
+CodeQL	completed	failure
+tests / replay	completed	skipped
+tests / nightly-ha	completed	skipped
+tests / fast (3.14, 3/4)	in_progress	null
+tests / fast (3.14, 2/4)	in_progress	null
+tests / fast (3.14, 4/4)	completed	success
+tests / fast (3.14, 1/4)	completed	success
+tests / closures	in_progress	null
+tests / arch-instrument	completed	success
+tests / typing	completed	success
+tests / browser	completed	success
+tests / coverage	in_progress	null
+pr-contract	completed	skipped
+gate	completed	failure
+kernel-points	completed	skipped
+governance / record	completed	skipped
+tests / closure-scope	completed	success
+codeql / Analyze (python)	completed	success
+arch-score / arch-score	completed	success
+codeql / Analyze (actions)	completed	success
+tests / mutation	in_progress	null
+governance / env-matrix	completed	success
+codeql / Analyze (javascript-typescript)	completed	success
+tests / briefs	completed	success
+tests / nightly-status	completed	success
+validate / validate-hacs	completed	success
+budget-raise-gate / budget-raise-gate	completed	success
+hassfest / hassfest	completed	success
+governance / policy-docs	completed	success
+governance / wave-script	completed	success
+governance / instrument-self-tests	completed	success
+hassfest	completed	skipped
+tests	completed	skipped
+codeql	completed	skipped
+kernel-points	completed	skipped
+governance	completed	skipped
+validate	completed	skipped
+budget-raise-gate / budget-raise-gate	completed	success
+arch-score / arch-score	completed	success
+cancel-superseded	completed	success
+prelude	completed	success
+cancel-superseded	completed	success
+prelude	completed	success

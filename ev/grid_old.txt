@@ -1,0 +1,5 @@
+ heatpump-optimizer-card  v11.0.4 
+defined elements: heatpump-optimizer-card, heatpump-optimizer-card-editor
+customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true}]
+GRID cells=1440
+GRID no contradiction

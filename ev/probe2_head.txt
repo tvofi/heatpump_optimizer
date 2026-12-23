@@ -1,0 +1,68 @@
+ heatpump-optimizer-card  v11.0.4 
+defined elements: heatpump-optimizer-card, heatpump-optimizer-card-editor
+customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true}]
+PROBE heat, COP sensor 0, no power entity
+   pump: Heat pump / running / 7.4 kW
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=7.4 kW measured; COP now=— no heat right now; Hot water=— not configured; Indoor=— not configured
+   raw keys: 0
+PROBE cool
+   pump: Heat pump / cooling / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; COP now=— cooling; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE heat
+   pump: Heat pump / running / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=7.4 kW measured; COP now=3.5 calculated; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE cool+dhw mode, charging DHW
+   pump: Heat pump / charging hot water / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling / idle
+   tiles: Outdoor=— not configured; Heat output=7.4 kW measured; COP now=3.5 calculated; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE cool+dhw mode, cooling
+   pump: Heat pump / cooling / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; COP now=— cooling; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE cool, stopped
+   pump: Heat pump / idle / 0.0 kW / electric 0.0 kW
+   cooling box: Cooling / idle
+   tiles: Outdoor=— not configured; Heat output=0.0 kW measured; COP now=— idle; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE cool, signed meter only
+   pump: Heat pump / cooling / 7.4 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; Hot water=— not configured; Indoor=— not configured
+   raw keys: 0
+PROBE cool, COP sensor 4.1
+   pump: Heat pump / cooling / 7.4 kW / COP 4.1 / electric 2.1 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; COP now=4.1 measured; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE defrost -3.2
+   pump: Heat pump / running / -3.2 kW / electric 2.1 kW / Defrost
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=-3.2 kW measured; COP now=— no heat right now; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   raw keys: 0
+PROBE electric only
+   pump: Heat pump / running / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=7.4 kW assumed; Hot water=— not configured; Indoor=— not configured
+   raw keys: 0
+PROBE COP sensor 0, heat 7.4, no electric
+   pump: Heat pump / running / 7.4 kW
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=7.4 kW measured; COP now=— no heat right now; Hot water=— not configured; Indoor=— not configured
+   raw keys: 0
+PROBE all silent
+   pump: Heat pump / unknown / —
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=— no reading; COP now=— no reading; Stored=— no reading; Hot water=— no reading; Indoor=— not configured
+   raw keys: 0
+PROBE none assigned
+   pump: Heat pump / unknown / —
+   cooling box: Cooling
+   tiles: Outdoor=— not configured; Heat output=— not configured; Hot water=— not configured; Indoor=— not configured
+   raw keys: 0

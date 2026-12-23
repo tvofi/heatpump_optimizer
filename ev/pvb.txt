@@ -1,0 +1,10 @@
+  ok    R12 process view browser: every rendered SVG shape and text lies within viewBox
+  ok    R12 process view browser: zero overlapping SVG text labels across matrix
+  ok    R12 process view browser: no label crosses the outline of a vessel, a room, the house or a machine
+  ok    R12 process view browser: every tile holds its words, in every language and width
+  ok    R12 process view browser: the scroll hint stands above the drawing exactly when the drawing scrolls
+  ok    R12 process view browser: desktop (1280x800) fits dialog with zero horizontal scroll
+  ok    R12 process view browser: tablet & mobile keep vbW within caps and effective font >= 9 px
+
+ALL BROWSER CHECKS PASSED
+rc=0 107s

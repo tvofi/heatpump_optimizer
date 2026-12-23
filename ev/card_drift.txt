@@ -1,0 +1,2 @@
+card_drift: 49 state(s) moved and claimed, 1 identical
+rc=0 441s

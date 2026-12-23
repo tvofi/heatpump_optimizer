@@ -1,0 +1,9 @@
+mutant_run: per-mutant timeout 282s = max(60, 3 x max(tests/features_surface.py recorded 47s, this host's baseline 94.0s))
+PROOF custom_components/heatpump_optimizer/process_plant.py:166 STMT_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+mutant_run: per-mutant timeout 243s = max(60, 3 x max(tests/features_surface.py recorded 47s, this host's baseline 81.1s))
+PROOF custom_components/heatpump_optimizer/process_plant.py:167 CALL_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+mutant_run: per-mutant timeout 263s = max(60, 3 x max(tests/features_surface.py recorded 47s, this host's baseline 87.6s))
+PROOF custom_components/heatpump_optimizer/process_plant.py:21 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+mutant_run: per-mutant timeout 246s = max(60, 3 x max(tests/features_surface.py recorded 47s, this host's baseline 82.1s))
+PROOF custom_components/heatpump_optimizer/pump_mode.py:227 RETURN_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+rc=0 1014s

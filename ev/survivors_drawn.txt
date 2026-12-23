@@ -1,0 +1,48 @@
+## dhw-guard-dropped: drawn differently in "cool+dhw mode, charging DHW"
+head:
+cool+dhw mode, charging DHW
+   pump: Heat pump / charging hot water / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling / idle
+   tiles: Outdoor=— not configured; Heat output=7.4 kW measured; COP now=3.5 calculated; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 32.2 L/min (0.54 kg/s) calculated Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s
+   raw keys: 0
+mutant:
+cool+dhw mode, charging DHW
+   pump: Heat pump / charging hot water / 7.4 kW / electric 2.1 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; COP now=— cooling; Stored=0.0 kWh Buffer tank; Hot water=48 °C; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 21.5 L/min (0.36 kg/s) calculated Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s
+   raw keys: 0
+
+## signed-meter-run: drawn differently in "cool, signed meter only"
+head:
+cool, signed meter only
+   pump: Heat pump / cooling / 7.4 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; Hot water=— not configured; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 7.1 L/min (0.12 kg/s) calculated Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s 
+   raw keys: 0
+mutant:
+cool, signed meter only
+   pump: Heat pump / idle / -7.4 kW
+   cooling box: Cooling / idle
+   tiles: Outdoor=— not configured; Heat output=-7.4 kW measured; Hot water=— not configured; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 0.0 L/min (0.00 kg/s) set Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s 
+   raw keys: 0
+
+## signed-meter-flow: drawn differently in "cool, signed meter only"
+head:
+cool, signed meter only
+   pump: Heat pump / cooling / 7.4 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; Hot water=— not configured; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 7.1 L/min (0.12 kg/s) calculated Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s 
+   raw keys: 0
+mutant:
+cool, signed meter only
+   pump: Heat pump / cooling / 7.4 kW
+   cooling box: Cooling / running [on]
+   tiles: Outdoor=— not configured; Cooling output=7.4 kW measured; Hot water=— not configured; Indoor=— not configured
+   flow: class="pv-balance-strip" role="region" aria-label="Mass balance"> Heat pump 16.7 L/min (0.28 kg/s) assumed Space 16.7 L/min (0.28 kg/s) assumed Δ = 0.00 kg/s 
+   raw keys: 0
+
