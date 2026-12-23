@@ -70,6 +70,22 @@ def clear_issue(hass: Any, issue_id: str) -> None:
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
 
 
+def note_plan_breaches(hass: Any, entry: Any, data: Any) -> None:
+    """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
+
+    ``data`` is the published payload, the plan sensors' own source;
+    ``None`` clears both (the entry unloads). The ids carry the entry,
+    so one entry's recovered plan never clears another's notice.
+    """
+    for kind, issue in plan_breach.ISSUES.items():
+        breach = plan_breach.breach_of((data or {}).get("predictive_info"), kind)
+        key = plan_breach.notice(breach, kind)
+        set_issue(
+            hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
+            placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
+        )
+
+
 def note_price_outage(
     hass: Any, reason: str, cycles: int, exc_info: bool, covering: list[float] | bool,
     stale: tuple[str, dict[str, str]] | None = None,
@@ -95,19 +111,3 @@ def note_price_outage(
         key, placeholders = stale or ("price_feed_stale", {"error": reason})
         set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key)
     return bridged
-
-
-def note_plan_breaches(hass: Any, entry: Any, info: Any) -> None:
-    """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
-
-    ``info`` is the published ``predictive_info``, the plan sensors' own
-    source; ``None`` clears both (the entry unloads). The ids carry the entry,
-    so one entry's recovered plan never clears another's notice.
-    """
-    for kind, issue in plan_breach.ISSUES.items():
-        breach = plan_breach.breach_of(info, kind)
-        key = plan_breach.notice(breach, kind)
-        set_issue(
-            hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
-            placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
-        )
