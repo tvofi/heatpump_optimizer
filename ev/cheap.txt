@@ -1,0 +1,5 @@
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+RESULT throwaway rc=0
+A	dev/programme/delivery/4849.md
+M	tests/closures.json
+M	tests/structure.py

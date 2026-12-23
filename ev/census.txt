@@ -1,0 +1,2 @@
+RESULT refused d25e5333d781 ["recorded_at c8eb0f66dac1 is not main's 6eb056e08b7d or a descendant of it"]
+RESULT 298 commits, 194 move recorded_at, 1 refused

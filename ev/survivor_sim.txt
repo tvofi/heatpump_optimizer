@@ -1,0 +1,15 @@
+RESULT head
+RESULT   stacked raise, PR head | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [PR-local row: main at merge base fdf45d5e526d; the table says 190]']
+RESULT   stacked raise, main after landing | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at f26e385bcdac, not re-recorded since; the table says 190]']
+RESULT   base merged main, growth 40 | rc 1 ['FAIL module_excess_loc 190 > 150 (+40)']
+RESULT   base merged main, no growth | rc 0 ['ok   module_excess_loc 150 <= 150']
+RESULT branch settled on base
+RESULT   stacked raise, PR head | rc 0 ['ok   module_excess_loc 190 <= 190']
+RESULT   stacked raise, main after landing | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 4c3beaec6a2c, not re-recorded since; the table says 190]']
+RESULT   base merged main, growth 40 | rc 1 ['FAIL structure_budgets.json: recorded_at 18034d290d7a would unsettle module_excess_loc', 'FAIL module_excess_loc 190 > 150 (+40)']
+RESULT   base merged main, no growth | rc 1 ['FAIL structure_budgets.json: recorded_at 18034d290d7a would unsettle module_excess_loc', 'ok   module_excess_loc 150 <= 150']
+RESULT main settled on base
+RESULT   stacked raise, PR head | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [PR-local row: main at merge base 481f2c127d65; the table says 190]']
+RESULT   stacked raise, main after landing | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 50d59a9373ab, not re-recorded since; the table says 190]']
+RESULT   base merged main, growth 40 | rc 1 ['FAIL module_excess_loc 190 > 150 (+40)']
+RESULT   base merged main, no growth | rc 0 ['ok   module_excess_loc 150 <= 150']
