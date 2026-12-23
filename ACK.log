@@ -1,0 +1,2 @@
+ack 1 1798051120 STOP Orchestrator: the readings published so far are enough. Publish what you have measured (no new run), post DONE and end the session now, the slot is needed.
+ack 2 1798051120 STOP information only, slots are needed: push what you have, post DONE, end
