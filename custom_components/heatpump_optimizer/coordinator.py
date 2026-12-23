@@ -1664,7 +1664,7 @@ _EMPTY_FLOAT.setflags(write=False)
 
 
 def _unpack_priced(priced: tuple[np.ndarray, ...]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    return (*priced[:3], priced[3] if len(priced) > 3 else _EMPTY_FLOAT)
+    return priced[0], priced[1], priced[2], priced[3] if len(priced) > 3 else _EMPTY_FLOAT
 
 
 def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:

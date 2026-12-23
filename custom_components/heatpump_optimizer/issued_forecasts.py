@@ -13,7 +13,7 @@ import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from numbers import Real
-from typing import Any
+from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
 
 SECTION_KEY = "issued_forecasts"
@@ -61,7 +61,7 @@ def listener_for(coordinator: Any) -> Callable[..., None] | None:
     return _LISTENERS.get(coordinator)
 
 
-def _is_real_int(value: Any) -> bool:
+def _is_real_int(value: Any) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
@@ -223,8 +223,8 @@ def encode_horizon(
         "precipitation": horizon.raw_precipitation if len(horizon.raw_precipitation) else gap,
         "solar_radiation": horizon.raw_solar_radiation if len(horizon.raw_solar_radiation) else gap,
         "humidity": horizon.humidity if len(horizon.humidity) else gap,
-        "grid_fee": horizon.grid_fee if len(horizon.grid_fee) else None,
-        "snowfall": horizon.snowfall if len(horizon.snowfall) else None,
+        "grid_fee": horizon.grid_fee,
+        "snowfall": horizon.snowfall,
     }
     stale = weather_stale_h if _is_nonneg_finite(weather_stale_h) else None
     return encode_row(
