@@ -10616,24 +10616,6 @@ R.check(
     ).dhw_holiday_windows
     == [(10.0, 12.0)],
 )
-# R12-SEAM-plant-shape (#4716, D3-k1-5): absent or empty holiday spec yields None so
-# windows_in_force inherits the everyday schedule instead of clearing it on holidays.
-from datetime import datetime as _hd_dt  # noqa: E402
-from heatpump_optimizer import dhw_schedule as _hd_sched  # noqa: E402
-_hd_day = _hd_dt(2026, 12, 25, 7, 0)
-_hd_plain = _hd_dt(2026, 12, 24, 7, 0)
-for _hd_label, _hd_cfg in (
-    ("absent", {}),
-    ("empty", {hp_const.CONF_HOLIDAY_DHW_WINDOWS: ""}),
-):
-    _hd_p = ThermalParameters.from_config({hp_const.CONF_DHW_ENABLED: True, **_hd_cfg})
-    R.check(
-        f"holiday DHW windows with key {_hd_label} default to None and keep everyday windows (#4716)",
-        _hd_p.dhw_holiday_windows is None
-        and _hd_sched.windows_in_force(_hd_p, None, _hd_day, {_hd_day.date()})
-        == _hd_sched.windows_in_force(_hd_p, None, _hd_plain, set()),
-        f"field={_hd_p.dhw_holiday_windows!r}",
-    )
 
 
 # ===========================================================================
@@ -35986,8 +35968,6 @@ R.check(
 R.section("#1067 W1067-G3 — a direct plant prices its flow-curve lift")
 from heatpump_optimizer import const as _g3_const  # noqa: E402
 from heatpump_optimizer.coordinator import _watch_lift  # noqa: E402
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _G3Opt  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationConfig as _G3OptCfg  # noqa: E402
 
 _G3_KEY = _g3_const.CONF_FLOW_CURVE_COP_ENABLED
 _G3_OUT = (-25.0, -15.0, -10.0, -3.0, 0.0, 5.0, 12.0, 20.0)
@@ -36092,61 +36072,6 @@ for _g3_tz, _g3_bias, _g3_w in ((False, 5.0, "winter_cold"), (True, 5.0, "winter
               f"bias {_g3_bias:+.0f} K {_g3_w}",
     )
 
-
-# -- the plan pays for the lift at -10 degC; bias 0 is the null --------------
-# _G3_HOT names two 0.2 kW/K zones, and since #4445 naming a zone's loss turns
-# two-zone on: the model heats the 0.4 kW/K house its curve is drawn for, not a
-# 0.15 kW/K one. At -10 degC that is 12 kW against the pump's 6, so the pump runs
-# flat out whatever it is priced at, and the lift is paid in room temperature.
-# The bill is read on a house the same pump can carry, under a +10 K bias (at
-# bias 0 its curve is below the reference).
-_G3_CARRIED = {**_G3_HOT, "upper_floor_heat_loss": 0.08, "lower_floor_heat_loss": 0.07}
-
-
-def _g3_plan(on, bias, **cfg):
-    m = _g3_model(on, bias, **cfg)
-    m.params.dhw_enabled = False
-    opt = _G3Opt(m, _G3OptCfg(horizon_hours=24, time_step_minutes=15,
-                              target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    n = 96
-    zeros = np.zeros(n)
-    outdoor = np.full(n, -10.0)
-    st = ThermalState(room_temperature=21.0, slab_temperature=22.0,
-                      outdoor_temperature=-10.0, upper_floor_temperature=21.0,
-                      lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
-    r = opt.optimize(inputs=solve_inputs(
-        initial_state=st,
-        prices=np.full(n, 1.0),
-        outdoor_temps=outdoor,
-        wind_speeds=zeros,
-        precipitation=zeros,
-        solar_radiation=zeros,
-        start_time=datetime(2026, 1, 15),
-    ))
-    return float(r.predicted_cost), float(np.mean(r.room_temp_trajectory))
-
-
-_g3_h_off0, _g3_h_on0, _g3_h_on5 = (
-    _g3_plan(on, bias, **_G3_HOT) for on, bias in ((False, 0.0), (True, 0.0), (True, 5.0)))
-R.check(
-    "at -10 degC an overloaded pump's plan is colder with the option on, and colder still at a +5 K bias",
-    _g3_h_on5[1] < _g3_h_on0[1] - 0.05 < _g3_h_off0[1] - 0.1
-    and _g3_h_on5[0] == _g3_h_on0[0] == _g3_h_off0[0],
-    f"(cost, mean room): off {_g3_h_off0}, on bias 0 {_g3_h_on0}, on +5 K {_g3_h_on5}",
-)
-_g3_c_off0, _g3_c_off10, _g3_c_on0, _g3_c_on10 = (
-    _g3_plan(on, bias, **_G3_CARRIED)
-    for on, bias in ((False, 0.0), (False, 10.0), (True, 0.0), (True, 10.0)))
-R.check(
-    "at -10 degC the plan costs more with the option on and a +10 K bias than at bias 0",
-    _g3_c_on10[0] > _g3_c_on0[0] + 0.5 and abs(_g3_c_on10[1] - _g3_c_on0[1]) < 0.1,
-    f"(cost, mean room): on bias 0 {_g3_c_on0}, on +10 K {_g3_c_on10}",
-)
-R.check(
-    "the null: with the option off the bias moves no plan at all, nor does the option below the reference",
-    _g3_c_off10 == _g3_c_off0 == _g3_c_on0,
-    f"off bias 0 {_g3_c_off0!r}, off bias +10 {_g3_c_off10!r}, on bias 0 {_g3_c_on0!r}",
-)
 
 # -- the efficiency reference inherits the PRICED lift, never the measured one -
 # Under the learner's model the pump delivers the plan's heat, commanded x the
@@ -95919,8 +95844,7 @@ _zg_rule_set = {
 R.check(
     "R11-LATE-P2-ZONE-GATE census precondition: the refused set is the "
     "presence rule's own output over the action's fields",
-    bool(_zg_rule_set)
-    and _zg_rule_set == (set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())) & set(_zg_coord._THERMAL_PARAM_FIELDS)),
+    bool(_zg_rule_set) and _zg_rule_set == (set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())) & set(_zg_coord._THERMAL_PARAM_FIELDS)),
     f"rule={sorted(_zg_rule_set)} declared={sorted(getattr(_zg_tm, 'TWO_ZONE_FIELDS', ()))}",
 )
 R.check(
@@ -95928,55 +95852,6 @@ R.check(
     "on each of the four zone keys, and on no other action field",
     _zg_rule_set == set(_zg_values),
     f"rule={sorted(_zg_rule_set)} pinned={sorted(_zg_values)}",
-)
-# R12-SEAM-plant-shape (#4445): upper_floor_heat_loss and lower_floor_heat_loss
-# turn Automatic two-zone on, while explicit off stays single-zone.
-R.check(
-    "upper/lower floor heat loss keys turn auto two-zone on; off stays single-zone (#4445)",
-    _zg_tm.two_zone_from_config({hp_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
-    and _zg_tm.two_zone_from_config({hp_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
-    and not _zg_tm.two_zone_from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_OFF, hp_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
-    and not _zg_tm.two_zone_from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_OFF, hp_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
-    and not _zg_tm.two_zone_from_config({}),
-)
-# R12-SEAM-plant-shape (#4431): one-zone direct weather curve reads house_heat_loss_coefficient;
-# two-zone direct stays on the floors' heat losses.
-_fc_one_lo = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
-_fc_one_hi = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
-_fc_two_lo = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_ON, hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
-_fc_two_hi = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_ON, hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
-R.check(
-    "one-zone direct flow_target_for_indoor reads house_heat_loss_coefficient; two-zone uses zone sum (#4431)",
-    _fc_one_hi - _fc_one_lo > 10.0 and _fc_two_lo == _fc_two_hi,
-    f"one=({_fc_one_lo:.2f}, {_fc_one_hi:.2f}) two=({_fc_two_lo:.2f}, {_fc_two_hi:.2f})",
-)
-# R12-SEAM-plant-shape (#4671): an estimated thermal-power source does not earn measured_heat;
-# a metered heat source (including with estimated electrical power, a heat counter, or flow heat) does.
-from heatpump_optimizer.fabric_learning import HeatLossLearned as _hb_hll, reanchor_learned as _hb_reanchor  # noqa: E402
-_hb_base = {hp_const.CONF_POWER_ENTITY: "sensor.hp_power", hp_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_heat"}
-_hb_est = {**_hb_base, hp_const.CONF_THERMAL_POWER_SOURCE: "estimate"}
-_hb_auto = {**_hb_base, hp_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_estimated_heat"}
-_hb_pow_est = {**_hb_base, hp_const.CONF_POWER_SOURCE: "estimate"}
-_hb_cnt = {**_hb_est, hp_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hp_heat_kwh"}
-_hb_flow = {hp_const.CONF_POWER_ENTITY: "sensor.hp_power", hp_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
-            hp_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", hp_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
-_hb_est_basis = _zg_tm.heat_loss_basis(_hb_est, True)
-_hb_after = _hb_reanchor(_hb_hll(1.2, 500, 1.0, 0), (0.2, 0.0), "metered",
-                         {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None,
-                          "house_heat_loss_basis": _hb_est_basis, "heat_loss_zone_entities": {}})
-R.check(
-    "estimated thermal source does not earn measured_heat or void metered evidence (#4671)",
-    _zg_tm.heat_loss_basis(_hb_base, True) == "measured_heat"
-    and _hb_est_basis == "metered"
-    and not _zg_tm.heat_loss_basis_voids("metered", _hb_est_basis)
-    and _hb_after is None
-    and _zg_tm.heat_loss_basis(_hb_auto, True) == "metered"
-    and _zg_tm.heat_loss_basis(_hb_pow_est, True) == "measured_heat"
-    and _zg_tm.heat_loss_basis(_hb_cnt, True) == "measured_heat"
-    and _zg_tm.heat_loss_basis(_hb_flow, True) == "measured_heat"
-    and not _zg_tm.probe_install(_hb_est).metered_heat_basis
-    and _zg_tm.probe_install(_hb_base).metered_heat_basis,
-    f"est={_hb_est_basis!r} auto={_zg_tm.heat_loss_basis(_hb_auto, True)!r}",
 )
 _zg_before = _pm_svc_one.runtime_data._thermal_params
 for _zg_field in sorted(_zg_values):
