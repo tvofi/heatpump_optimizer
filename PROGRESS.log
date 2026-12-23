@@ -1,2 +1,3 @@
 1798026107 INIT r12-pre-4846
 1798026131 HB alive
+1798026349 CKPT row re-derivation, guard mutants, claims done; env_drift --all running snapshot 3a1faaa23982
