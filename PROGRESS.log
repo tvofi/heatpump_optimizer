@@ -6,3 +6,4 @@
 1798005831 INBOX acked through 2
 1798006434 HB alive
 1798006500 CKPT report returned; REST calls so far: two complete window reads of about 2,800 each plus three stopped partial reads, at most about 10,600 (the shared counter's whole rise while this seat ran); none since the quota note, none further needed snapshot bbab0e164446
+1798006504 DONE returned handoff/audit-r12-find-d13-s1, 4 findings, nothing unfinished private=0
