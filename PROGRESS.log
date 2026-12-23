@@ -17,3 +17,4 @@
 1798041672 HB verdict pushed, waiting for NONCE
 1798042267 HB verdict pushed, waiting for NONCE
 1798042869 INBOX acked through 1
+1798042872 DONE blocked verdict at probe/pre-harn-d15-inputs-69d561b4 (0e935c8d); no NONCE arrived in 2 h, unsigned
