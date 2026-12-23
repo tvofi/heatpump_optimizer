@@ -85,6 +85,7 @@ import yaml  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
+    PLATFORM_LIST,
     binary_sensor,
     button,
     climate,
@@ -707,6 +708,12 @@ def run_self_test() -> int:
 
     snap = build_snapshot("dhw", data_keys=["dhw_next_window_in_hours"], entity_keys=["target_temperature"])
     check("snapshot dhw returns data and entities", snap["data_key_count"] > 0 and snap["entity_total"] > 0, repr(snap))
+
+    # The integration's own platform list, so a platform missing from PLATFORMS is named.
+    counts = build_snapshot("all_features")["entity_counts"]
+    want = {str(getattr(p, "value", p)) for p in PLATFORM_LIST}
+    check("snapshot collects entities from every platform the integration sets up",
+          set(counts) == want and all(counts.values()), f"{counts} want={sorted(want)}")
 
     svcs = inspect_or_call_services()
     check("services lists registered handlers", svcs["count"] > 0 and "set_mode" in svcs["services"], repr(svcs["count"]))
