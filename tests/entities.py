@@ -17775,9 +17775,10 @@ R.check(
 )
 
 # #4484 (D1-k2-5): non-string (list/dict) choice options survive migration and must not raise.
+from heatpump_optimizer.entry_config import _OneOf as _MigOneOf  # noqa: E402
 _mig_choice_keys = [
     f.name for f in _mig_fields(_MigEC)
-    if f.metadata and getattr(f.metadata["parse"], "_is_choice", False)
+    if f.metadata and isinstance(f.metadata["parse"], _MigOneOf)
 ]
 _mig_choice_entry = FakeEntry(data={}, options={"pump_duty_mode": ["x", 1], "scenario_source": {"d": 1}, "room_source_a_kind": "garbage"})
 _mig_choice_ok, _mig_choice_logs = _mig_warnings(_mig_choice_entry)

@@ -112,11 +112,13 @@ def _leg_minutes(value: Any, default: float) -> float:
     return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default
 
 
-def _one_of(allowed: Container[str]) -> Parse:
-    def parse(value: Any, default: Any) -> Any:
-        return value if isinstance(value, str) and value in allowed else default
-    parse._is_choice = True  # type: ignore[attr-defined]
-    return parse
+@dataclass(frozen=True)
+class _OneOf:
+    """The parse of a choice: one of ``allowed``, else the default."""
+    allowed: Container[str]
+
+    def __call__(self, value: Any, default: Any) -> Any:
+        return value if isinstance(value, str) and value in self.allowed else default
 
 
 def _key(default: Any, parse: Parse) -> Any:
@@ -129,11 +131,11 @@ def _entity_slot() -> Any:
 
 
 def _rs_kind_slot() -> Any:
-    return _key(const.ROOM_SOURCE_KIND_NONE, _one_of(frozenset(const.ROOM_SOURCE_KINDS)))
+    return _key(const.ROOM_SOURCE_KIND_NONE, _OneOf(frozenset(const.ROOM_SOURCE_KINDS)))
 
 
 def _rs_zone_slot() -> Any:
-    return _key(const.ROOM_SOURCE_ZONE_BOTH, _one_of(frozenset(const.ROOM_SOURCE_ZONES)))
+    return _key(const.ROOM_SOURCE_ZONE_BOTH, _OneOf(frozenset(const.ROOM_SOURCE_ZONES)))
 
 
 @dataclass(frozen=True, eq=False)
@@ -380,31 +382,31 @@ class EntryConfig(Mapping[str, Any]):
     ecl110_displace_set_topic: str = _key("", _text)
     ecl110_state_topic: str = _key("", _text)
     dhw_disinfection_mode: str = _key(
-        const.DEFAULT_DHW_DISINFECTION_MODE, _one_of(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
+        const.DEFAULT_DHW_DISINFECTION_MODE, _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
     freq_control_mode: str = _key(const.DEFAULT_FREQ_CONTROL_MODE, _text)
     mixing_valve_write_target_kind: str = _key(
-        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _one_of(mixing_valve.WRITE_TARGET_KINDS))
+        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
     # A kind this version does not know falls back to offset.
     heat_curve_target_kind: str = _key(
-        const.DEFAULT_HEAT_CURVE_TARGET_KIND, _one_of(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
+        const.DEFAULT_HEAT_CURVE_TARGET_KIND, _OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
     peak_tariff_hours: str = _key(const.DEFAULT_PEAK_TARIFF_HOURS, _text)
     peak_tariff_months: str = _key(const.DEFAULT_PEAK_TARIFF_MONTHS, _text)
     price_source: str = _key(const.DEFAULT_PRICE_SOURCE, _text)
     quiet_off_windows: str = _key("", _spec)
     quiet_silent_windows: str = _key("", _spec)
-    pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
+    pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _OneOf(frozenset(const.PUMP_DUTY_MODES)))
     mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
-    space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _one_of(frozenset(const.SPACE_SETPOINT_UNITS)))
+    space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _OneOf(frozenset(const.SPACE_SETPOINT_UNITS)))
     room_source_a_kind: str = _rs_kind_slot()
     room_source_a_zone: str = _rs_zone_slot()
     room_source_b_kind: str = _rs_kind_slot()
     room_source_b_zone: str = _rs_zone_slot()
-    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
-    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
+    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _OneOf(frozenset(const.SCENARIO_SOURCES)))
+    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _OneOf(frozenset(const.SCENARIO_TEMPLATES)))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
@@ -481,10 +483,10 @@ def number_repairs(stored: Mapping[str, Any]) -> dict[str, float | int | None]:
 def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
     """Each choice key ``stored`` holds a non-string for: None drops None, else its default."""
     return {
-        f.name: None if value is None else f.default
+        f.name: None if value is None else f.metadata["parse"](value, f.default)
         for f in fields(EntryConfig)
         if f.metadata
-        and getattr(f.metadata["parse"], "_is_choice", False)
+        and isinstance(f.metadata["parse"], _OneOf)
         and f.name in stored
         and not isinstance(value := stored[f.name], str)
     }
