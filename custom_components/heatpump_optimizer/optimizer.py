@@ -364,9 +364,11 @@ def _setback_mask(config: OptimizationConfig, step_hours: np.ndarray, times: lis
     return mask if mask.any() else None
 
 
-def _at_exo(exo: np.ndarray | None, *objectives: Callable[..., Any]) -> tuple[Callable[..., Any], ...]:
-    """The objectives beside a combi store's exogenous flux; as they stand without one."""
-    return objectives if exo is None else tuple(partial(f, buffer_exo_kw=exo) for f in objectives)
+def _at_exo(
+    exo: np.ndarray | None, scalar: Callable[..., float], batch: Callable[..., np.ndarray],
+) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
+    """An objective and its twin beside a combi store's exogenous flux; as they stand without one."""
+    return (scalar, batch) if exo is None else (partial(scalar, buffer_exo_kw=exo), partial(batch, buffer_exo_kw=exo))
 
 
 def _plus_term(total: Any, term: Any) -> Any:
@@ -3900,7 +3902,7 @@ class HeatPumpOptimizer:
             return np.maximum(0, temp_min_bounds - temps), np.maximum(0, temps - temp_max_bounds)
 
         def deviation(temps: np.ndarray) -> np.ndarray:
-            dev = temps - comfort_targets
+            dev: np.ndarray = temps - comfort_targets
             return dev if setback_mask is None else np.where(setback_mask, np.minimum(dev, 0.0), dev)
 
         if self.model.params.two_zone_enabled:
@@ -3948,7 +3950,7 @@ class HeatPumpOptimizer:
         level_cost: np.ndarray,
         energy_cost_of: Callable[[np.ndarray], Any],
         terminal_cost_batch: Callable[[dict[str, np.ndarray]], np.ndarray],
-        comfort: tuple[np.ndarray | None, ...],
+        comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
