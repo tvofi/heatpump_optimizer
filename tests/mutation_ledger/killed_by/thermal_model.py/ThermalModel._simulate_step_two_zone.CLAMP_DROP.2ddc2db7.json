@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CLAMP_DROP 2ddc2db7",
+  "killed_by": "tests/features_model.py",
+  "old": "            dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dT_wood_cap = (0.0) / max(dt_hours, 1e-6)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=7. Each of the 2 sites under this anchor was killed."
+}
