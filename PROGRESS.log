@@ -24,3 +24,4 @@
 1797996855 CKPT head frozen but for the final suite run; body lints snapshot c5af31109a94
 1797997015 HB alive
 1797997619 HB alive
+1797998152 CKPT #4451 as designed breaks the holiday setback (tests/entities.py: 18 C saved, 19.52 planned). Taking #4451 out for a design revision; #4450, #4586, #4690, #4570, #4713, #4590 part 1 stay snapshot 4fff950fc1fe
