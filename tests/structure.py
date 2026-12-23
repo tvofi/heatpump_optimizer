@@ -3416,18 +3416,18 @@ def recorded_at_unreachable(recorded: str) -> str | None:
     return None  # no upstream to compare against; nothing to assert
 
 
+def _git_out(*args: str) -> str | None:
+    """``git <args>`` stdout in ``REPO_ROOT``, or None when git exits non-zero."""
+    run = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True)
+    return run.stdout if run.returncode == 0 else None
+
+
 def resolve_commit(rev: str) -> tuple[str | None, str | None]:
     """Resolve ``rev`` to a 40-char commit SHA, or return ``(None, reason)``."""
-    if not rev or rev == "unknown" or rev.startswith("-"):
-        return None, f"invalid revision {rev!r}"
-    check = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    resolved = check.stdout.strip()
-    if check.returncode != 0 or not resolved:
+    sha = _git_out("rev-parse", "--verify", "--quiet", "--end-of-options", f"{rev}^{{commit}}")
+    if not sha:
         return None, f"revision {rev[:12]!r} could not be resolved"
-    return resolved, None
+    return sha.strip(), None
 
 
 def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
@@ -3446,7 +3446,7 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
          "custom_components/heatpump_optimizer", "tests/seam_map.json"],
         cwd=REPO_ROOT, capture_output=True,
     )
-    if archive.returncode != 0 or not archive.stdout:
+    if archive.returncode != 0:
         return None, f"git archive failed for {resolved[:12]}"
     saved = (REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE)
     try:
@@ -3455,8 +3455,6 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
             with tarfile.open(fileobj=io.BytesIO(archive.stdout), mode="r:") as tf:
                 tf.extractall(path=tmp_path, filter="data")
             pkg = tmp_path / "custom_components" / "heatpump_optimizer"
-            if not pkg.is_dir():
-                return None, f"package directory absent at {resolved[:12]}"
             REPO_ROOT = tmp_path
             PACKAGE_DIR = pkg
             SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"
@@ -3467,12 +3465,6 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
     finally:
         _flow_static.cache_clear()
         REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE = saved
-
-
-def _git_out(*args: str) -> str | None:
-    """``git <args>`` stdout in ``REPO_ROOT``, or None when git exits non-zero."""
-    run = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True)
-    return run.stdout if run.returncode == 0 else None
 
 
 def budget_table_at(rev: str) -> tuple[dict | None, str | None]:
@@ -3489,11 +3481,8 @@ def budget_table_at(rev: str) -> tuple[dict | None, str | None]:
         return None, f"could not inspect {rel} at {sha[:12]}"
     if not listed.strip():
         return None, None
-    shown = _git_out("show", f"{sha}:{rel}")
-    if shown is None:
-        return None, f"could not read {rel} at {sha[:12]}"
     try:
-        table = json.loads(shown)
+        table = json.loads(_git_out("show", f"{sha}:{rel}") or "")
     except ValueError as exc:
         return None, f"{rel} at {sha[:12]} is invalid JSON: {exc}"
     if not isinstance(table, dict):
@@ -3507,11 +3496,8 @@ def landing_commit(key: str, upstream: str) -> tuple[str | None, str | None]:
     ``(None, None)`` when that line does not carry the row at its tip.
     """
     rel = BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
-    listed = _git_out("rev-list", "--first-parent", upstream, "--", rel)
-    if listed is None:
-        return None, f"git rev-list --first-parent {upstream} failed"
     landed = None
-    for sha in listed.split():
+    for sha in (_git_out("rev-list", "--first-parent", upstream, "--", rel) or "").split():
         table, err = budget_table_at(sha)
         if err is not None:
             return None, err
@@ -4794,6 +4780,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
     saved = {name: g[name] for name in names}
     driver = saved["REPO_ROOT"] / "tools" / "merge" / "ledger_merge.py"
     key = "module_excess_loc"
+    offer = "\n      python3 tests/structure.py --record\n"
     checks: list[tuple[str, bool]] = []
 
     with tempfile.TemporaryDirectory(prefix="hpo-struct-rows-") as tmp:
@@ -4879,6 +4866,11 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("a PR-local row nobody moved passes",
                            quiet[0] == 0 and f"ok   {key} 150 <= 150 [PR-local row" in quiet[1]))
 
+            table(no_such_metric=1)
+            checks.append(("a PR-local row nothing measures fails by name",
+                           "FAIL no_such_metric: in the budget table but never measured" in judge()[1]))
+            table(no_such_metric=None)
+
             def moved(name: str, first_move: int, then: int | None = None) -> None:
                 """Main moves the measure, re-records its own table, and the branch merges it."""
                 fresh(name)
@@ -4932,6 +4924,12 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             (g["REPO_ROOT"] / "README").write_text("unrelated\n")
             commit()
             checks.append(("landing: an unrelated PR on that main is green", judge()[0] == 0))
+            other = next(k for k, v in sorted(table().items()) if k != key and v == 0)
+            table(**{other: 1})
+            rc, out = judge()
+            checks.append(("landing: a gain beside the landed row is offered --record",
+                           rc == 2 and offer in out))
+            table(**{other: 0})
             size("pr_side.py", 51)
             commit()
             rc, out = judge()
@@ -4948,6 +4946,35 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             rc, out = judge()
             checks.append(("landing: a settled row is absolute again",
                            rc == 0 and f"ok   {key} 150 <= 150\n" in out))
+
+            # Main's table is touched, or broken and repaired, before anyone re-records.
+            moved("touched", 140)
+            landed = land()
+            size("main_side.py", 145)
+            commit()
+            table(**{other: 1})
+            main_is(commit())
+            rc, out = judge()
+            checks.append(("touched: the landing is where the row came in, not the last edit",
+                           rc == 1 and f"FAIL {key} 195 > 190 (+5) [landed at {landed[:12]}" in out))
+            fresh("broken")
+            main_is(row)
+            text = g["BUDGET_FILE"].read_text()
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            g["BUDGET_FILE"].write_text(text)
+            main_is(commit())
+            rc, out = judge()
+            checks.append(("broken: a landing that cannot be traced fails the row",
+                           rc == 1 and f"FAIL {key}: " in out and "is invalid JSON" in out))
+            fresh("retired")
+            table(**{key: None})
+            main_is(commit())
+            table(**{key: 150}, recorded_at=row)
+            size("pr_side.py", 60)
+            commit()
+            checks.append(("retired: a row main dropped and a branch re-adds is PR-local",
+                           f"FAIL {key} 160 > 150 (+10) [PR-local row" in judge()[1]))
 
             # A gain main made, and one the pull request made, both land green.
             moved("gains", 60)
@@ -4993,7 +5020,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             rc, out = judge()
             checks.append(("a PR-local breach withholds the --record offer from a gain beside it",
                            rc == 1 and f"gain {other}" in out
-                           and "\n      python3 tests/structure.py --record\n" not in out))
+                           and offer not in out))
             fresh("absolute")
             down = next(k for k, v in sorted(table().items()) if k != key and v and k != "recorded_at")
             table(**{other: 1, down: table()[down] - 1})
@@ -5001,12 +5028,12 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             rc, out = judge()
             checks.append(("an absolute breach withholds the --record offer too",
                            rc == 1 and f"FAIL {down}" in out and f"gain {other}" in out
-                           and "\n      python3 tests/structure.py --record\n" not in out))
+                           and offer not in out))
             table(**{down: table()[down] + 1})
             commit()
             rc, out = judge()
             checks.append(("a gain beside a passing PR-local row still exits 2 with the offer",
-                           rc == 2 and "\n      python3 tests/structure.py --record\n" in out))
+                           rc == 2 and offer in out))
 
             fresh("refs")
             git("update-ref", "refs/heads/main", row)
@@ -5045,6 +5072,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
                 g["BUDGET_FILE"].write_text(text)
                 main_is(commit())
                 g["BUDGET_FILE"].write_text((root / "tests" / "structure_budgets.json").read_text())
+                table(recorded_at=first)
                 commit()
                 rc, out = judge()
                 checks.append((f"a base table that is {name} fails",
@@ -5068,6 +5096,16 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
                            "FAIL structure_budgets.json: git merge-base HEAD origin/main failed" in judge()[1]))
             checks.append(("measuring a revision puts the live tree's paths back",
                            g["REPO_ROOT"] == Path(tmp) / "unrelated history"))
+            real, g["_git_out"] = _git_out, lambda *a: None if a[0] == "ls-tree" else real(*a)
+            try:
+                unlisted = budget_table_at("HEAD")
+            finally:
+                g["_git_out"] = real
+            checks.append(("a table git cannot list is an error, not an absent table",
+                           unlisted[0] is None and "could not inspect" in (unlisted[1] or "")))
+            g["BUDGET_FILE"] = Path(tmp) / "elsewhere.json"
+            checks.append(("a table outside the repository has no unsettled rows",
+                           unsettled_caps({key: 1, "recorded_at": row}) == RowCaps({}, {}, set(), {})))
             for bad in ("", "unknown", "-bad", "deadbeef"):
                 checks.append((f"resolve_commit refuses {bad!r}", resolve_commit(bad)[0] is None))
             git("rm", "-q", "-r", "custom_components")
