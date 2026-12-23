@@ -1,3 +1,4 @@
 1798019871 INIT r12-pre-4842
 1798019898 HB alive
 1798020107 CKPT delta read, finder harnesses run, mutants running snapshot d2922baeb960
+1798020467 CKPT mutants done, all as claimed; env_drift running snapshot 4d7f5aae3e3e
