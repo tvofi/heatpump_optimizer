@@ -1,2 +1,3 @@
 1797999735 INIT r12-ciproxy-4840-2200b5f6
 1797999950 HB alive
+1798000070 CKPT quick checks rc 0; gate FULL and selftests running; closures job queued after them snapshot 0168d8d83020
