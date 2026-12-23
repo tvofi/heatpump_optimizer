@@ -7516,6 +7516,21 @@ R.check(
     f"en={_rss_en} sv={_rss_sv}",
 )
 
+R.section("notifier.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)")
+from heatpump_optimizer import notifier as _kt_not_mod  # noqa: E402
+_kt_n_t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc)
+_kt_n_probs = [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}]
+_, _kt_n_at = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES),
+)
+_, _kt_n_in = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES, seconds=-1),
+)
+R.check(
+    "R12-SEAM-kernel-time notifier floor_return_silence boundary",
+    _kt_n_at is not None and _kt_n_in is None,
+    f"at={_kt_n_at!r} in={_kt_n_in!r}",
+)
 
 R.section("D6-s6-01: a plan that must go under a floor says so on its sensor and in one notice per entry")
 
@@ -7630,6 +7645,25 @@ R.check(
     _pb_rec == ({"floor_breach_c": 0.0, "floor_breach_causes": []}, {}, {}), f"{_pb_rec}",
 )
 
+# The last solve's figures outlive it: a mode that does not solve must publish none of them, on either surface.
+from heatpump_optimizer import const as _pb_const  # noqa: E402
+
+_pb_m = _pb_coord({**_PB_FUSE, "dhw_enabled": True})
+_pb_m_seen = {}
+for _pb_mode in _pb_const.OPERATION_MODES:
+    _pb_m._mode = "auto"
+    _pb_m_before = _pb_cycle(_pb_m)
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        asyncio.run(_pb_m.async_set_mode(_pb_mode, refresh=False))
+    _pb_m_seen[_pb_mode] = (len(_pb_m_before[2]), [bool(x) for x in _pb_cycle(_pb_m)],
+                            "power_cap_breach_c" in _pb_m.data["predictive_info"])
+R.check(
+    "a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them",
+    _pb_m_seen == {m: (2, [m in ("auto", "economy")] * 3, True) for m in ("auto", "comfort", "economy", "off", "boost")},
+    f"mode: (notices before, [room figure, tank figure, notices] after, last solve still held) {_pb_m_seen}",
+)
+
 R.section("D6-s6-01: which limit a floor breach is put down to")
 
 import json as _fb_json  # noqa: E402
@@ -7688,12 +7722,18 @@ _fb_kept = _fb_run(None, tank=[0.4] * 4, info={"mode_blocked_dhw": True, "dhw_fl
 R.check("a figure the solve already published is not written twice", _fb_kept["dhw_floor_breach_c"] == 0.4
         and _fb_kept["dhw_floor_breach_causes"] == ["pump_mode"], f"{_fb_kept}")
 
+
+def _fb_read(info, kind="space", mode="auto"):
+    return _fb.breach_of({"mode": mode, "predictive_info": info}, kind)
+
+
 R.check(
     "a figure that is absent, or no number, is no breach; the hot-water one is not the room's",
-    _fb.breach_of(None, "space") is None and _fb.breach_of({}, "space") is None
-    and _fb.breach_of({"power_cap_breach_c": "2"}, "space") is None and _fb.breach_of({"power_cap_breach_c": True}, "space") is None
-    and _fb.breach_of({"power_cap_breach_c": 2.0}, "dhw") is None
-    and _fb.breach_of({"power_cap_breach_c": 2.004}, "space") == {"floor_breach_c": 2.0, "floor_breach_causes": []},
+    _fb.breach_of(None, "space") is None and _fb_read(None) is None and _fb_read({}) is None
+    and _fb_read({"power_cap_breach_c": "2"}) is None and _fb_read({"power_cap_breach_c": True}) is None
+    and _fb_read({"power_cap_breach_c": 2.0}, "dhw") is None
+    and _fb_read({"power_cap_breach_c": 2.0}, mode=None) is None
+    and _fb_read({"power_cap_breach_c": 2.004}) == {"floor_breach_c": 2.0, "floor_breach_causes": []},
 )
 _fb_text = [_fb.notice({"floor_breach_c": c, "floor_breach_causes": w}, "space") for c, w in (
     (0.5, ["idle_fuse"]), (0.51, ["idle_fuse"]), (0.51, []), (0.51, ["idle_fuse", "quiet_off"]))]

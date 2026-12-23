@@ -2120,6 +2120,55 @@ def test_notify_blueprint_once_per_override(R: Results) -> None:
     )
 
 
+def test_kernel_time_overflow_guards(R: Results) -> None:
+    """Kill mutation survivors in R12-SEAM-kernel-time manual_plan guards."""
+    from heatpump_optimizer.manual_plan import (
+        MANUAL_PLAN_WINDOW_HOURS,
+        _coerce_awareness,
+        _parse_dt,
+    )
+
+    edge_lo = "0001-01-01T00:00:00+05:00"
+    edge_hi = "9999-12-31T23:00:00-05:00"
+    ref = _TEST_CLOCK
+
+    def _err(fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except ManualPlanError as exc:
+            return exc
+        return None
+
+    e_coerce = _err(_coerce_awareness, datetime.fromisoformat(edge_lo), ref)
+    e_type = _err(_parse_dt, 123, ref)
+    e_from = _err(ManualOverride.from_dict, {"expires_at": edge_lo})
+    e_exp = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=None,
+        expires_at=datetime.fromisoformat(edge_hi),
+        now=ref,
+    )
+    far_start = ref + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS + 1)
+    far_end = far_start + timedelta(hours=1)
+    e_cap = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=[{"start": far_start.isoformat(), "end": far_end.isoformat()}],
+        expires_at=ref + timedelta(hours=2),
+        now=ref,
+    )
+    R.check(
+        "overflow and beyond-window manual_plan guards raise ManualPlanError",
+        (e_coerce is not None and e_coerce.reason == "invalid_datetime")
+        and (e_type is not None and e_type.reason == "invalid_datetime" and "expected an ISO 8601 datetime" in str(e_type))
+        and (e_from is not None and e_from.reason == "invalid_datetime")
+        and (e_exp is not None and e_exp.reason == "invalid_expires_at")
+        and (e_cap is not None and e_cap.reason == "slot_beyond_window"),
+        f"coerce={e_coerce!r} type={e_type!r} from={e_from!r} exp={e_exp!r} cap={e_cap!r}",
+    )
+
+
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
     try:
@@ -2150,6 +2199,7 @@ def _run() -> int:
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
     test_reads_publish_before_slow_solve(R)
+    test_kernel_time_overflow_guards(R)
     return R.close("manual plan checks")
 
 
