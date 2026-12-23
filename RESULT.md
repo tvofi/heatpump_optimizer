@@ -16,6 +16,9 @@ remote:      https://github.com/tvofi/heatpump_optimizer/pull/new/ciproxy/main-4
 remote: 
 published 140b73b1d80853af0c32c04e5046513ce2fca905: VERDICT: RUNNING head-run1
 EXIT before final publish; finished:; not run: run1 run2 run3
+published bf0b1bd5841beb224df002d9fff77f14ed19aa31: main-47d1ccda-g: stress.py partial result
+run1 (head) rc=143
+stage base-run2 start 2026-12-23T23:42:26Z
 
 ## FAIL lines
 (none)
@@ -36,4 +39,4 @@ EXIT before final publish; finished:; not run: run1 run2 run3
   solver-work baseline: 54 scenarios from 957fc661c1dac3969162e424fc1157738c600bd5 (957fc661c1da), captured in 141 s on this machine
   calibration overhead: 2.3 s of wall clock for 61 samples
 
-VERDICT: FAIL (incomplete: finished:not run: run1 run2 run3)
+VERDICT: RUNNING base-run2
