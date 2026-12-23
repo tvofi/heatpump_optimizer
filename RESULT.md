@@ -32,4 +32,4 @@ FAIL tests/features_actuation.py rc=1
 FAIL tests/features_cycle.py rc=1
 FAIL tests/features_dhw.py rc=1
 FAIL tests/entities.py rc=1
-VERDICT: RUNNING quarter1 tests/entities.py
+VERDICT: FAIL
