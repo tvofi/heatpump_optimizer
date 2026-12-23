@@ -8,3 +8,4 @@
 1798045260 HB alive
 1798045864 HB alive
 1798046101 INBOX acked through 1
+1798046127 CKPT merged 0e78eaec; shard 5 of run 51327287482 recorded nothing (skip-measure-failed), so 8 sites are driven here, not 2 snapshot cf93c544cdc6
