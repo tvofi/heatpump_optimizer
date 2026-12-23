@@ -1,9 +1,8 @@
 """Compact codec and strict validator for ``hpo-debug/3`` issued forecasts.
 
-Pure stdlib module with no Home Assistant, coordinator, ``const`` or numpy
-imports so ``debugger.py``, ``tools/replay/debug_ingest.py``,
-``tools/replay/dbg_bundle_gen.py`` and ``tools/audit/regret_oracle.py`` share
-one encoder, one validator and one timestamp rule. The coordinator hands each
+No Home Assistant, coordinator or ``const`` import, so ``debugger.py``,
+``tools/replay/debug_ingest.py``, ``tools/replay/dbg_bundle_gen.py`` and
+``tools/audit/regret_oracle.py`` share one encoder, one validator and one timestamp rule. The coordinator hands each
 committed solve's horizon to whatever ``listen`` registered for it, so it names
 no observer.
 """
@@ -15,6 +14,8 @@ from datetime import datetime
 from numbers import Real
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
+
+from .drift import stored_instant
 
 SECTION_KEY = "issued_forecasts"
 SECTION_VERSION = 1
@@ -84,10 +85,10 @@ def _check_aware_dt(t: Any) -> datetime:
 
 
 def _parse_aware_iso(raw: Any) -> datetime:
-    if not isinstance(raw, str) or not raw.strip():
-        raise ValueError("issued forecast timestamp must be a non-empty string")
-    when = _require_aware(datetime.fromisoformat(raw.strip()))
-    if not _MIN_YEAR <= when.year <= _MAX_YEAR:
+    when = stored_instant(raw, naive_zone=None) if isinstance(raw, str) else None
+    if when is None:
+        raise ValueError(f"unreadable issued forecast timestamp: {raw!r}")
+    if not _MIN_YEAR <= _require_aware(when).year <= _MAX_YEAR:
         raise ValueError(f"issued forecast timestamp out of range: {raw!r}")
     return when
 
