@@ -327,7 +327,7 @@ from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import feed_currency, figure_currency, resolve_currency
-from .drift import utc_instant, utc_shift
+from .drift import utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -9647,7 +9647,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not self._weather_forecast:
             return None
-        now = utc_instant(dt_util.now())  # once: a row's difference below is between instants
+        now = dt_util.as_utc(dt_util.now())  # once: a row's difference below is between instants
         best: tuple[float, Any] | None = None
         for entry in self._weather_forecast:
             raw = entry.get("humidity")
