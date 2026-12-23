@@ -920,14 +920,17 @@ def normalize_price_per_kwh(value: float, unit: Any) -> float | None:
 
 def price_per_kwh(raw: Any, unit: Any) -> float | None:
     """A raw price in major currency per kWh, or ``None`` if not a finite
-    number. An unparseable unit keeps the raw number, as every install read
-    it before; the coordinator's ``price_unit_unrecognised`` notice names it.
+    number before or after unit conversion. An unparseable unit keeps the raw
+    number, as every install read it before; the coordinator's
+    ``price_unit_unrecognised`` notice names it.
     """
     value = finite_float(raw)
     if value is None:
         return None
     converted = normalize_price_per_kwh(value, unit)
-    return value if converted is None else converted
+    if converted is None:
+        return value
+    return converted if math.isfinite(converted) else None
 
 
 def _value_in_model_units(
@@ -950,15 +953,16 @@ def _value_in_model_units(
     # state as a non-finite float -- a "nan" indoor temperature published
     # a failed plan with NaN savings while the cycle reported success.
     # Raising here lands in `read`'s existing not_numeric handler: refused
-    # exactly like a word. The guard sits BEFORE the conversion returns
-    # below because no unit conversion can make a non-finite input
-    # finite: NaN °F converts to NaN °C either way.
+    # exactly like a word. Check both before conversion (no conversion turns
+    # NaN into a number) and after (#4501: 1e306 MWh overflows to inf kWh).
     if not math.isfinite(value):
         raise ValueError(f"non-finite state {value!r}")
     converted = normalize_temperature_c(value, unit)
     if converted is None:
         converted = normalize_energy_kwh(value, unit)
     if converted is not None:
+        if not math.isfinite(converted):
+            raise ValueError(f"non-finite converted state {converted!r}")
         return converted
     if unit is not None and str(unit).strip() not in POWER_UNIT_TO_KW:
         _LOGGER.debug(
@@ -1079,6 +1083,19 @@ def parse_bool(raw: Any, *, strict: bool = False) -> bool | None:
     # no reading, not a fault or a defrost.
     number = finite_float(token)
     return None if number is None else number != 0.0
+
+
+def reads_on(raw: Any, entity_id: str | None) -> bool | None:
+    """Whether an on/off target's state is on: ``None`` where it says neither.
+
+    A ``climate`` state is its HVAC mode: ``off`` is off and every other mode
+    is on, whichever it is, as ``climate.turn_off`` ends any of them. Any
+    other domain's state is a flag (:func:`parse_bool`).
+    """
+    token = str(raw).strip().lower()
+    if token in _INVALID_STATES:
+        return None
+    return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
 
 
 def entry_reader(
@@ -1245,9 +1262,9 @@ class InputReader:
         ``key`` is the configuration key, which also selects the age limit.
         Temperature and energy values are converted to the model's units (#961).
         """
-        reading, state = self._begin(key, max_age_minutes, entity_id)
+        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
         if state is None:
-            return self.health.record(reading)
+            return reading
 
         try:
             raw_state: Any = getattr(state, "state", None)
@@ -1299,9 +1316,9 @@ class InputReader:
         cannot mistake an unrecognised word for a meaningful one. Staleness
         outranks it: an old unrecognised value is stale first.
         """
-        reading, state = self._begin(key, max_age_minutes, entity_id)
+        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
         if state is None:
-            return self.health.record(reading)
+            return reading
 
         reading.text = str(getattr(state, "state", "")).strip()
         self._age_gate(reading, state)
@@ -1362,9 +1379,9 @@ class InputReader:
             return reading
         state = self.hass.states.get(reading.entity_id)
         converted = normalize_power_kw(reading.value, state_unit(state))
-        if converted is None:
+        if converted is None or not math.isfinite(converted):
             reading.value = None
-            _set_problem(reading, "unknown_unit")
+            _set_problem(reading, "unknown_unit" if converted is None else "not_numeric")
             return reading
         reading.value = converted
         return reading
@@ -1388,9 +1405,10 @@ class InputReader:
             return reading
         state = self.hass.states.get(reading.entity_id)
         converted = normalize_flow_kg_s(reading.value, state_unit(state))
-        if converted is None or converted < 0.0:
+        if converted is None or not math.isfinite(converted) or converted < 0.0:
             reading.value = None
-            _set_problem(reading, "unknown_unit" if converted is None else "implausible")
+            problem = "unknown_unit" if converted is None else "not_numeric" if not math.isfinite(converted) else "implausible"
+            _set_problem(reading, problem)
             return reading
         reading.value = converted
         if min_kg_s is not None and converted < min_kg_s:
@@ -1401,6 +1419,25 @@ class InputReader:
 #: The key a room reading carries: it names no configuration slot and no
 #: table entry, because a room never enters ``InputHealth`` (#3616).
 ROOM_READING_KEY = "room_temperature"
+
+
+def _begin_recorded(
+    reader: InputReader,
+    key: str,
+    max_age_minutes: float | _Unbounded | None,
+    entity_id: str | None,
+) -> tuple[InputReading, Any]:
+    """``reader._begin`` for a read that lands in ``InputHealth``.
+
+    A read refused before its content is looked at is recorded here, so
+    ``state is None`` means the caller returns ``reading`` as it stands; the
+    readers that never record (:func:`read_room`, :func:`read_entity_state`)
+    take ``_begin`` itself.
+    """
+    reading, state = reader._begin(key, max_age_minutes, entity_id)
+    if state is None:
+        reader.health.record(reading)
+    return reading, state
 
 
 def read_room(reader: InputReader, entity_id: str) -> RoomReading:
