@@ -9,3 +9,4 @@
 4. The body states the deviation from P845's binding: its control "a planted 10% slowdown reads fail" is not met, because two of three runs at this head
    read 5 to 7% with no product change in the diff. Do not claim a 10% detection.
 5. P807(a) and P807(b) stay as they are.
+6 1798030791 NOTE A third false red of the fixed SWEEP_BUDGET_RATIO: seat fix-4867-vis read 69.6x of 68.5x on #4867's old head as well as its new one, so not from its change. Add it to the controls that must pass; its log is comms topic r12-fix-4867-vis.
