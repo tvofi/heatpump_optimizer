@@ -77846,7 +77846,7 @@ R.check(
     _PP_FLOW_DEFAULT == _pa.FLOW_HEAT_C,
 )
 _pp_fb = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -77866,7 +77866,7 @@ R.check(
     f"{_pp_fb}",
 )
 _pp_low = _pa._flow_target(
-    _PaNS(
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -78118,7 +78118,7 @@ def _sp_write(kw, slots, stale=(), extra=None):
             last_reported=minutes_ago(24 * 60) if key in stale else None,
         )
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config,
             hass=FakeHass(states),
             # The state's own fields are the 40 degC default and no return:
@@ -78331,7 +78331,7 @@ R.check(
 
 def _rt_baseline(unit, curve, heat=48.0):
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config={_PP_FLOW_KEY: heat, "space_setpoint_entity": "number.flow", _WL_UNIT_KEY: unit},
             hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
             state=_PaNS(outdoor_temperature=-5.0, return_temperature=35.0,
@@ -82687,7 +82687,7 @@ def _bst_write(kw, tank, entity_min=20, duty="space", ceiling=None):
     else:
         config.pop(_BST_TANK)
     return _bst_pa._flow_target(
-        _BstNS(
+        _BstNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_BstNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -83228,7 +83228,7 @@ def _wrr_write(unit, duty, inlet, extra=None, curve=None):
         config[_SP_PUMP_RETURN] = "sensor.wrr_return"
         states["sensor.wrr_return"] = FakeState(str(inlet), unit="°C")
     return _pa._flow_target(
-        _PaNS(
+        _PaNS(mode="auto",
             config=config, hass=FakeHass(states),
             state=_PaNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
@@ -104847,7 +104847,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
             states[config[key]] = FakeState(str(value), unit="°C")
     if unit is not None:
         config["space_setpoint_unit"] = unit
-    return _sk_ns(
+    return _sk_ns(mode="auto",
         config=config, hass=FakeHass(states),
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
