@@ -707,7 +707,7 @@ class Engine:
     def __init__(self, pkg: Pkg, *, seed_params: bool = True, indirect: bool = False):
         self.pkg = pkg
         self.seed_params = seed_params
-        self.indirect = indirect and FOLLOW_RETURNS
+        self.indirect = False  # the derived tables below read what the constructors name, in either reach
         self.coord_attr_types = pkg.attr_types(pkg.coord_key) if pkg.coord_key in pkg.classes else {}
         #: The class of a hub the coordinator inherits as a descriptor, read where it is annotated. It says
         #: only what a role on the hub cannot be; the hub's own methods (its lazy caches) stay unfollowed.
@@ -737,6 +737,7 @@ class Engine:
             for k, v in self._derive_rebinds().items():
                 self.alias.setdefault(k, v)
         self.slots = self._derive_coord_slots()
+        self.indirect = indirect and FOLLOW_RETURNS
         # what the derivations above read without the tables they were building
         self._env_memo.clear()
         self._returns_memo.clear()
