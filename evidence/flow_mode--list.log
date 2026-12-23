@@ -1,3 +1,0 @@
-PROBES: clear_required_price_entity, comfort_weight_default, gate_visibility, menu_pages, option_rows, prefill_placeholders, strings_step_parity, validation_errors
-INITIAL_STEPS: user, user_sensors, device_prefill, finish_setup, quick_setup, temperature, building, building_describe, building_extras, thermal, zones, dhw, weather_sensitivity, setup_overview, reauth_confirm
-OPTION_STEPS: away, building, building_preset, comfort, entities, entities_metering, entities_pump, grid, grid_connection, grid_fees, heat_curve, hot_water, hot_water_pumps, hot_water_tank, learning, learning_features, modbus_prefill, rooms, scenario_savings, solar_pv, thermal_model, thermal_model_zones, tuning
