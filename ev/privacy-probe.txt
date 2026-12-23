@@ -1,0 +1,6 @@
+ACCEPTED session column is a bare web-session id (planted)
+   key = <the planted bare id>
+ACCEPTED storage key from a bare web-session id (planted)
+ACCEPTED uuid session id
+refused  seat column holding a host path -- invalid or host-path value in column seat
+ACCEPTED seat column holding an @ address

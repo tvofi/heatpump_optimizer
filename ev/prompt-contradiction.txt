@@ -1,0 +1,6 @@
+signature (role: 'str', repo: 'str', pr: 'str', head: 'str', topic: 'str', nonce: 'str', brief: 'str', design: 'str' = '', reviewed_head: 'str' = '', verdict: 'tuple' = ()) -> 'str'
+reviewer: told to publish to cloud-telemetry=True; also told: ['push nothing else', 'Never write to any branch except your return refs.']
+fixer: told to publish to cloud-telemetry=True; also told: ['Never write to any branch except your return refs and refs/heads/handoff-wip/t-1 and refs/heads/handoff-wip/t-1-body.']
+probe: told to publish to cloud-telemetry=True; also told: ['Never write to any branch except your return refs.']
+designer: told to publish to cloud-telemetry=True; also told: ['Never write to any branch except your return refs.']
+design-reviewer: told to publish to cloud-telemetry=True; also told: ['Never write to any branch except your return refs.']
