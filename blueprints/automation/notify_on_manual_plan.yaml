@@ -1,7 +1,9 @@
 blueprint:
   name: Heat Pump Optimizer - notify when a manual plan takes over
   description: >-
-    Raise a notification while an apply_manual_plan override is active.
+    Raise a notification when an apply_manual_plan override takes effect,
+    once per override: a replacing override notifies again, a solve that
+    changes the released slots does not.
     The optimizer's plan sensors carry a manual_override attribute with
     the expiry time while the override is in force; the attribute is
     null otherwise. The pins constrain timing only: safety still
@@ -24,7 +26,9 @@ blueprint:
       default: sensor.heat_pump_optimizer_plan_space_heating
       selector:
         entity:
-          domain: sensor
+          filter:
+            integration: heatpump_optimizer
+            domain: sensor
     notification_title:
       name: Notification title
       description: The title of the notification.
@@ -39,6 +43,12 @@ trigger:
     attribute: manual_override
 condition:
   - "{{ trigger.to_state.attributes.get('manual_override') is not none }}"
+  # The attribute also changes at every solve that releases a slot; a new
+  # expiry is a new override, so only that notifies again.
+  - >-
+    {{ trigger.from_state is none
+    or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')
+    != trigger.to_state.attributes.manual_override.expires_at }}
 action:
   - service: notify.persistent_notification
     data:
