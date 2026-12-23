@@ -8,3 +8,4 @@
 1798004899 CKPT pin shard 4of11 (pid 1573) past merge step, alive; NOTE b5ed5ef1 re-run applies only on PIN-FAIL merge conflict, not applicable snapshot 465ba2ca1a4c
 1798005493 HB alive
 1798006096 HB alive
+1798006690 DONE pins-4857 4of11 PIN-DONE at refs/heads/pins/4857-07d9785d/4of11 0b71c306
