@@ -17209,6 +17209,16 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       && least.wood_tank.w === 72 && most.wood_tank.w > equal.wood_tank.w, `${sizeOf(least.wood_tank)} ${sizeOf(most.wood_tank)}`);
     const { topo } = boxesOf("two tank + tanks 750/750/300 L");
     const litres = [...pvView(topo, {}, {}).matchAll(/pv-litres"[^>]*>([^<]*)</g)].map((m) => m[1]).sort().join();
+    // An external station holds no water of its own: the smallest size, and no litres.
+    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.variant === "external_station")).setup_topology;
+    const at = (v) => {
+      const plant = { ...station.plant, parts: station.plant.parts.map((p) => (p.id === "dhw_tank" ? { ...p, volume_l: v } : p)) };
+      const svg = pvView({ ...station, plant }, {}, {});
+      const part = svg.slice(svg.indexOf('data-part="dhw_tank"')).split("</g>")[0];
+      return [pvGeom(plant, pvNet(plant)).boxes.dhw_tank.w, /pv-litres/.test(part), /NaN/.test(svg)].join();
+    };
+    check("process view vessels: an exchanger with no volume of its own draws at the smallest size without litres, and an unknown volume never breaks the drawing",
+      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false"), [at(0), at(30), at("x")].join(" | "));
     check("process view vessels: each tank carries its litres", litres === "300 L,750 L,750 L", litres);
   }
   // The house circulation pump (tvofi's v11.0.3 review): with nothing watching it, it is taken as running; a watched one keeps its reading.
@@ -17221,6 +17231,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       ["watched, reads nothing", { space_circulation_pump_entity: "unavailable" }, false, null],
       ["metered at rest", { house_flow_meter_entity: "0" }, false, "measured"],
       ["metered", { house_flow_meter_entity: "10" }, true, "measured"],
+      ["metered, reads nothing", { house_flow_meter_entity: "unavailable" }, false, null],
     ];
     const bad = [];
     for (const c of pvCells) {

@@ -1033,11 +1033,13 @@ form the legend adds "typical plumbing (not configured)".
 Every tank is drawn at one scale from its configured volume, printed at its
 foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
 Below 200 L and above 1000 L the drawing stops at the smallest and largest
-readable size. The column inside a tank is a gauge of its top temperature.
+readable size. An external hot-water station stores nothing, so it has no
+litres. The column inside a tank is a gauge of its top temperature.
 
 A house circulation pump with no sensor of its own (neither a pump entity nor a
 house flow meter) is taken as always on: it draws as running and its flow is
-marked `assumed`. A pump you monitor keeps the state its entity reports.
+marked `assumed`. A pump you monitor keeps its reading: the flow meter's where
+there is one, else the state its entity reports.
 
 Pipes are drawn as thin solid cased lines coloured by the temperature their
 sensor reads (neutral grey without one), with rounded elbows, tee dots at

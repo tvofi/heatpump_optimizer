@@ -1125,7 +1125,7 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M09", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_exchanger: "jacket" }, ["S1", "S2", "S4"]],
     ["M10", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1", "S4"]],
     ["M11a", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "tank_in_tank" }, ["S1"]],
-    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station" }, ["S1"]],
+    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station", combi_potable_volume_l: 0.0 }, ["S1"]],
     ["M11c", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "custom" }, ["S1"]],
     ["M12", { ...B2T }, ["S1", "S3"]],
     ["M13", { ...B2T, tank_coupling: "separate", pump_inlet: "joining_pipe" }, ["S1", "S2"]],

@@ -18270,11 +18270,11 @@ const PROCESS_GRID = {
 // to scale and a smaller or larger tank stops at the readable bound.
 const PROCESS_VESSEL = { litres: 750, w: 14, aspect: 1.1, min: 9, max: 15.4 };
 
-/** A vessel's `{ w, h }` in slots from its configured volume, whole pixels. */
+/** A vessel's `{ w, h }` in slots from its configured volume, whole pixels; an unknown volume draws as `litres`. */
 function processVesselSize(litres) {
   const V = PROCESS_VESSEL;
   const px = (slots) => Math.round(slots * PROCESS_GRID.slot) / PROCESS_GRID.slot;
-  const w = Math.min(V.max, Math.max(V.min, V.w * Math.cbrt((litres || V.litres) / V.litres)));
+  const w = Math.min(V.max, Math.max(V.min, V.w * Math.cbrt((Number.isFinite(litres) ? litres : V.litres) / V.litres)));
   return { w: px(w), h: px(w * V.aspect) };
 }
 
@@ -18422,7 +18422,7 @@ function ptDist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
 /** Format an `[x, y]` pair for SVG path `d` attributes. */
 function fmtPt(p) { return `${p[0]} ${p[1]}`; }
 
-/** Padded SVG `<rect>` around box `b` (shared by laddomat frame and heat-pump active ring). */
+/** Padded SVG `<rect>` around box `b` (the charging pump's laddomat frame). */
 function pvPadRect(cls, b, pad, rx, dash = "") {
   return `<rect class="${cls}" x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" rx="${rx}"${dash ? ` stroke-dasharray="${dash}"` : ""} />`;
 }
@@ -19127,7 +19127,7 @@ function processRunState(plant, read, opts) {
   else if (pump !== null) house = pump;
   // Nothing watches the pump: it is taken as running. A watched one that reads
   // nothing now is judged by the supply temperature instead.
-  else if (!read.present("space_circulation_pump_entity")) house = true;
+  else if (!["space_circulation_pump_entity", "house_flow_meter_entity"].some(read.present)) house = true;
   else if (sup !== null && indoor !== null) house = sup > indoor + 1;
   const dhwTemp = read.temp("dhw_temp_entity");
   const supply = read.temp("heat_pump_supply_temp_entity");
@@ -19921,7 +19921,7 @@ function processHeatPumpSvg(b, st) {
     + `<path class="pv-divide" d="M${b.x + b.w * 0.4} ${b.y + 12} V${b.y + b.h - 12}" />`;
 }
 
-/** House zone with slab beam, emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
+/** House zone as a room: emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
 function processZoneSvg(b, p, st) {
   const paint = st.top === null ? "" : ` style="stroke:${st.ramp(st.top)}" data-ramp="${st.top}"`;
   const room = `<rect class="pv-room" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" />`;
@@ -20019,7 +20019,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
       // Readings hang from the dome; the litres stand on the vessel's floor.
       const room = b.h - G.domeR * 2 - G.capH - (processTankHasCoil(p) ? G.capH : 0);
       reading = readings.map((t, i) => processHero(mx - G.inset, b.y + G.domeR + (room * (i + 0.5)) / readings.length, processTempText(t))).join("");
-      if (p.volume_l) {
+      if (p.volume_l > 0) {
         reading += `<text class="pv-cap pv-litres" x="${mx - G.inset}" y="${b.y + b.h - G.domeR - G.capH * 0.5 + 2}" text-anchor="middle" dominant-baseline="central">${Math.round(p.volume_l)} L</text>`;
       }
     } else if (p.kind === "heat_pump") {
@@ -20054,7 +20054,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${service}${taps}${cold}</svg>`;
 }
 
-/** Inline telemetry chips for valves, heat pump (Hz/kW/COP/alerts), and DHW alerts. */
+/** Inline telemetry chips for valves, heat pump (Hz/COP/alerts), and DHW alerts. */
 function processPartBadges(p, b, read, topo) {
   const out = [];
   if (p.kind === "mixing_valve" && topo && topo.valve_mode) {
@@ -20189,7 +20189,7 @@ function processTilesHtml(plant, flows, read, opts = {}) {
 function processStored(plant, read) {
   const tr = read.temp("house_return_temp_entity");
   const est = plant.estimate || {};
-  const stores = plant.parts.filter((p) => ["buffer", "wood_tank"].includes(p.kind) && p.volume_l).map((p) => {
+  const stores = plant.parts.filter((p) => ["buffer", "wood_tank"].includes(p.kind) && p.volume_l > 0).map((p) => {
     const [top, bottom] = PROCESS_READINGS[p.kind].map((key) => (key ? read.temp(key) : null));
     return { v: p.volume_l, t: top === null ? null : (top + (bottom ?? top)) * 0.5, name: L(`process.part.${p.kind}`) };
   });
