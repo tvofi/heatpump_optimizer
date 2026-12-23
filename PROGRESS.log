@@ -17,3 +17,4 @@
 1797995289 HB alive
 1797995660 CKPT gate rc=1: harness_headers CPU cost only; comparing with main snapshot 9b0c3a6227c8
 1797995893 HB alive
+1797995901 DONE FAIL pushed to ciproxy/4845-9a8f8189: harness_headers CPU cost only
