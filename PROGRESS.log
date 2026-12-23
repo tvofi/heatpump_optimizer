@@ -17,3 +17,4 @@
 1798050463 HB alive
 1798051068 HB alive
 1798051074 INBOX acked through 1
+1798051096 CKPT STOP received: orchestrator reports the final result is already pushed; stopping without pushing a second result snapshot 653262521aa8
