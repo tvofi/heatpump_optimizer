@@ -1,2 +1,3 @@
 1798008631 INIT r12-eval-coverage
 1798008655 HB alive
+1798008859 CKPT plan and card read; design: split shared steps over added seats, plus the co-owned carry in audit-find.js snapshot eda8eb283365
