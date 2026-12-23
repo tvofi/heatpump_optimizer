@@ -1,0 +1,100 @@
+[
+ {
+  "id": "D6-s6-01",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "high",
+  "finder_number": 0,
+  "my_number": 0,
+  "metric_definition": "cells of a sweep (house load 3, 6, 8, 9.5, 10.9 kW by -15 and -5 C outside, 16 A x 3, flat price) where the live plan breaches the comfort floor by more than 0.5 C and any published leaf (key or value of 84 entities, notices) names a breach, shortfall or unreachable floor or carries its number",
+  "method": "own harness s6lead/v_fuse.py, one real coordinator cycle per cell with the guard on and off; 4 of 10 cells breach (0.53, 2.92, 5.50, 2.97 C), 0 of 4 are named",
+  "rerun": {
+   "command": "fuse_breach_surface.py",
+   "result": "0 of 84 entities, 0 notices, 0 events; breach 5.333 C; thread_factor 1.0; load1 0.44",
+   "perturbation_result": "--publish: 0 -> 1 as stated"
+  },
+  "attacks": [
+   {
+    "attack": "null control",
+    "outcome": "guard off: planned minimum 19.37 / 19.42 C in every cell of my sweep, so the cap causes the breach"
+   },
+   {
+    "attack": "detector blind",
+    "outcome": "--plant adds the shortfall to one entity: 4 of 4 cells detected"
+   },
+   {
+    "attack": "grid artefact",
+    "outcome": "dropping the finder's extreme 10.9 kW load leaves 2 breaching cells at -15 C (0.53 and 2.92 C), none named; at -5 C only 10.9 kW breaches"
+   },
+   {
+    "attack": "the shortfall is visible elsewhere",
+    "outcome": "partly: the space heating plan's forecast room series falls to 13.0 C, as a bare number; idle_fuse appears only when the house alone fills the fuse. The fuse advisor's comfort_shortfall_c is about a hypothetical smaller fuse, not the live plan"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "yes: ordinary options and a whole cycle. It needs a house load near the fuse, projected over the horizon, so it is rare and often clears at the next solve"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "both harnesses give the same numbers at d61fb33c",
+  "kind": "both",
+  "behaviour_rows": [
+   "fuse_guard_enabled"
+  ],
+  "owner_module": "optimizer.py computes power_cap_breach_c; sensor.py and issues.py do not publish it",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-02",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "high",
+  "finder_number": 3,
+  "my_number": 3,
+  "metric_definition": "heat-curve output kinds (offset entity, persistent entity, ECL110 topic) whose last value sent is still non-neutral at 240 min, after whole coordinator cycles with a failing solver took the plan past its stale limit",
+  "method": "own harness s6lead/v_stale.py: one good cycle writes +3 K, then 8 cycles 30 min apart with the solve raising; reads every write sent",
+  "rerun": {
+   "command": "stale_plan_curve.py",
+   "result": "3 of 3; Off control 0; thread_factor 1.0; load1 0.44",
+   "perturbation_result": "--stale: 3 -> 0 as stated"
+  },
+  "attacks": [
+   {
+    "attack": "the finder drove only off_restore.async_cycle",
+    "outcome": "whole cycles agree: 3 of 3 left at +3 K (offset 3.0, persistent 23.0 against a 20.0 baseline, ECL110 3.0); no write after 90 min"
+   },
+   {
+    "attack": "null control",
+    "outcome": "mode Off restores all three at the next cycle (0 of 3 displaced); a working solver keeps the plan fresh"
+   },
+   {
+    "attack": "perturbation through whole cycles",
+    "outcome": "both consumers registered stale=True: all three written back at 120 min, 0 of 3 displaced"
+   },
+   {
+    "attack": "other outputs do it too",
+    "outcome": "no: supply set-point, compressor frequency, valve target and space circulation register stale=True; the heat curve is the exception"
+   },
+   {
+    "attack": "severity",
+    "outcome": "kept high: up to the 3 K default band (20 K on ECL110) stays on the curve, either way, for as long as solving fails, and the notice says the opposite"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "3 of 3 at d61fb33c; heat_curve.py, off_restore.py and coordinator.py are byte-identical to the baseline",
+  "kind": "both",
+  "behaviour_rows": [
+   "solve_failures"
+  ],
+  "owner_module": "heat_curve.py (register_consumer without stale=True)",
+  "duplicate_of": null
+ }
+]

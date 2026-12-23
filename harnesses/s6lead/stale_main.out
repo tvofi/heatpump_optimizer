@@ -1,0 +1,13 @@
+stale offset      writes [(0, 3.0)] | stale True age 240.0 | last 3.0 neutral 0.0 []
+stale persistent  writes [(0, 23.0)] | stale True age 240.0 | last 23.0 neutral 20.0 []
+stale ecl110      writes [(0, 3.0), (30, 3.0), (60, 3.0), (90, 3.0)] | stale True age 240.0 | last 3.0 neutral 0.0 []
+fresh offset      writes [(0, 3.0)] | stale False age 0.0 | last 3.0 neutral 0.0 []
+fresh persistent  writes [(0, 23.0)] | stale False age 0.0 | last 23.0 neutral 20.0 []
+fresh ecl110      writes [(0, 3.0), (30, 3.0), (60, 3.0), (90, 3.0), (120, 3.0), (150, 3.0), (180, 3.0), (210, 3.0), (240, 3.0)] | stale False age 0.0 | last 3.0 neutral 0.0 []
+off   offset      writes [(0, 3.0), (30, 0.0)] | stale True age 240.0 | last 0.0 neutral 0.0 []
+off   persistent  writes [(0, 23.0), (30, 20.0)] | stale True age 240.0 | last 20.0 neutral 20.0 []
+off   ecl110      writes [(0, 3.0), (30, 0.0)] | stale True age 240.0 | last 0.0 neutral 0.0 []
+RESULT displaced_at_end_stale=3 of 3 (errors 0)
+RESULT displaced_at_end_fresh=3 of 3 (errors 0)
+RESULT displaced_at_end_off=0 of 3 (errors 0)
+RESULT load1 7.8447265625

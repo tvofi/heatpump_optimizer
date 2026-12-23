@@ -1,0 +1,111 @@
+# D6 round 12, seats s4 to s11: verification
+
+Baseline 3b7bae2f, re-checked at main d61fb33c. 2 of 99 findings voted: {'verify': 2}.
+
+Checkpoint: work in progress.
+
+## Votes
+
+Sentences: how many of the grouped sentences are indeed false.
+
+| finding | vote | severity | sentences | at main | kind | duplicate of | title |
+|---|---|---|---|---|---|---|---|
+| D6-s4-01 | pending | | | | | | 107 card texts state something the code or the options page contradicts |
+| D6-s5-01 | pending | | | | | | .claude/skills/steward/SKILL.md: 10 sentences the tree contradicts |
+| D6-s5-02 | pending | | | | | | .claude/workflows/web-fragments.md: 2 sentences the tree contradicts |
+| D6-s5-03 | pending | | | | | | CLAUDE.md: 6 sentences the tree contradicts |
+| D6-s5-04 | pending | | | | | | dev/README.md: 8 sentences the tree contradicts |
+| D6-s5-05 | pending | | | | | | dev/audit/README.md: 13 sentences the tree contradicts |
+| D6-s5-06 | pending | | | | | | dev/governance/rules/brief-citations.md: 7 sentences the tree contradicts |
+| D6-s5-07 | pending | | | | | | dev/governance/rules/ci-autofix.md: 3 sentences the tree contradicts |
+| D6-s5-08 | pending | | | | | | dev/governance/rules/claim-files.md: 1 sentence the tree contradicts |
+| D6-s5-09 | pending | | | | | | dev/governance/rules/defect-root-cause.md: 2 sentences the tree contradicts |
+| D6-s5-10 | pending | | | | | | dev/governance/rules/gate-scoping.md: 2 sentences the tree contradicts |
+| D6-s5-11 | pending | | | | | | dev/governance/rules/ratchet-budgets.md: 1 sentence the tree contradicts |
+| D6-s5-12 | pending | | | | | | dev/programme/HANDOVER.md: 54 sentences the tree contradicts |
+| D6-s5-13 | pending | | | | | | dev/programme/RULINGS.md: 1 sentence the tree contradicts |
+| D6-s5-14 | pending | | | | | | tests/README.md: 16 sentences the tree contradicts |
+| D6-s5-15 | pending | | | | | | tools/audit/archscore/ABOUT.md: 9 sentences the tree contradicts |
+| D6-s5-16 | pending | | | | | | tools/audit/seat/INSTRUMENTS.md: 5 sentences the tree contradicts |
+| D6-s5-17 | pending | | | | | | tools/audit/seat/instruments/app_push.sh.md: 1 sentence the tree contradicts |
+| D6-s5-18 | pending | | | | | | tools/audit/seat/instruments/beat_jobs.py.md: 2 sentences the tree contradicts |
+| D6-s5-19 | pending | | | | | | tools/audit/seat/instruments/body_push.sh.md: 2 sentences the tree contradicts |
+| D6-s5-20 | pending | | | | | | tools/audit/seat/instruments/bus.sh.md: 4 sentences the tree contradicts |
+| D6-s5-21 | pending | | | | | | tools/audit/seat/instruments/ci_probe.py.md: 1 sentence the tree contradicts |
+| D6-s5-22 | pending | | | | | | tools/audit/seat/instruments/cloud_dispatch.py.md: 2 sentences the tree contradicts |
+| D6-s5-23 | pending | | | | | | tools/audit/seat/instruments/cloud_relay.sh.md: 9 sentences the tree contradicts |
+| D6-s5-24 | pending | | | | | | tools/audit/seat/instruments/delivery_row.sh.md: 1 sentence the tree contradicts |
+| D6-s5-25 | pending | | | | | | tools/audit/seat/instruments/head_ready.py.md: 1 sentence the tree contradicts |
+| D6-s5-26 | pending | | | | | | tools/audit/seat/instruments/hooks_setup.py.md: 1 sentence the tree contradicts |
+| D6-s5-27 | pending | | | | | | tools/audit/seat/instruments/merge_train.py.md: 9 sentences the tree contradicts |
+| D6-s5-28 | pending | | | | | | tools/audit/seat/instruments/mutant_run.py.md: 1 sentence the tree contradicts |
+| D6-s5-29 | pending | | | | | | tools/audit/seat/instruments/orchestrator_tick.py.md: 1 sentence the tree contradicts |
+| D6-s5-30 | pending | | | | | | tools/audit/seat/instruments/owner_only.py.md: 1 sentence the tree contradicts |
+| D6-s5-31 | pending | | | | | | tools/audit/seat/instruments/plan_page.py.md: 2 sentences the tree contradicts |
+| D6-s5-32 | pending | | | | | | tools/audit/seat/instruments/probe_bridge.py.md: 1 sentence the tree contradicts |
+| D6-s5-33 | pending | | | | | | tools/audit/seat/instruments/regret_oracle.py.md: 1 sentence the tree contradicts |
+| D6-s5-34 | pending | | | | | | tools/audit/seat/instruments/review_carry.py.md: 1 sentence the tree contradicts |
+| D6-s5-35 | pending | | | | | | tools/audit/seat/instruments/review_packet.py.md: 1 sentence the tree contradicts |
+| D6-s5-36 | pending | | | | | | tools/audit/seat/instruments/roster_lib.py.md: 2 sentences the tree contradicts |
+| D6-s5-37 | pending | | | | | | tools/audit/seat/instruments/scorecard.py.md: 1 sentence the tree contradicts |
+| D6-s5-38 | pending | | | | | | tools/audit/seat/instruments/toolchain.py.md: 1 sentence the tree contradicts |
+| D6-s5-39 | pending | | | | | | tools/audit/seat/sweep_template.md: 6 sentences the tree contradicts |
+| D6-s6-01 | verify | high | 1 of 1 | yes | both |  | Fuse guard plans the house below its comfort floor and no entity says so, though the text promises it |
+| D6-s6-02 | verify | high | 1 of 1 | yes | both |  | A stale plan leaves the heat curve displaced; the text says the pump is back on its own curve |
+| D6-s6-03 | pending | | | | | | Repair notices that say they clear by themselves stay after the reload that fixing the cause needs |
+| D6-s6-04 | pending | | | | | | Assigning the supply temperature sensor changes the hot-water plan; the text says it only records |
+| D6-s6-05 | pending | | | | | | Plan narrative names solar cover and coming cold the plan does not contain |
+| D6-s6-06 | pending | | | | | | Texts give steps that turn a feature on, or a rule syntax, that the code then refuses |
+| D6-s6-07 | pending | | | | | | The hot-water set-point repair says it writes 60 °C and writes the entity maximum, then clears |
+| D6-s6-08 | pending | | | | | | Texts state one-minute and five-minute retries that follow the 30-minute cycle on many installs |
+| D6-s6-09 | pending | | | | | | Duty Off and Observe texts say the mode is never written; it is with No cooling circuit on |
+| D6-s6-10 | pending | | | | | | German texts send the user to controls and sensors under names no label has |
+| D6-s6-11 | pending | | | | | | Narrative renders the comfort floor as the physical floor in Swedish, Norwegian, Danish and Finnish |
+| D6-s6-12 | pending | | | | | | The disinfection switch state the text places on the hot-water sensor is on no entity |
+| D6-s6-13 | pending | | | | | | Other German UI sentences the code refutes (ledger) |
+| D6-s6-14 | pending | | | | | | Log, error and settings strings that state a cause or consequence the code path does not have |
+| D6-s7-01 | pending | | | | | | D0.md: 1 claim the tree contradicts |
+| D6-s7-02 | pending | | | | | | D1.md: 1 claim the tree contradicts |
+| D6-s7-03 | pending | | | | | | D11.md: 1 claim the tree contradicts |
+| D6-s7-04 | pending | | | | | | D12.md: 2 claims the tree contradicts |
+| D6-s7-05 | pending | | | | | | D13.md: 5 claims the tree contradicts |
+| D6-s7-06 | pending | | | | | | D14.md: 1 claim the tree contradicts |
+| D6-s7-07 | pending | | | | | | D15.md: 1 claim the tree contradicts |
+| D6-s7-08 | pending | | | | | | D17.md: 1 claim the tree contradicts |
+| D6-s7-09 | pending | | | | | | D2.md: 1 claim the tree contradicts |
+| D6-s7-10 | pending | | | | | | D3.md: 2 claims the tree contradicts |
+| D6-s7-11 | pending | | | | | | D4.md: 1 claim the tree contradicts |
+| D6-s7-12 | pending | | | | | | D5.md: 2 claims the tree contradicts |
+| D6-s7-13 | pending | | | | | | D6.md: 1 claim the tree contradicts |
+| D6-s7-14 | pending | | | | | | D7.md: 3 claims the tree contradicts |
+| D6-s7-15 | pending | | | | | | D8.md: 1 claim the tree contradicts |
+| D6-s7-16 | pending | | | | | | D9.md: 2 claims the tree contradicts |
+| D6-s7-17 | pending | | | | | | D10-criteria.md: 1 claim the tree contradicts |
+| D6-s7-18 | pending | | | | | | COMMON.md: 5 claims the tree contradicts |
+| D6-s7-19 | pending | | | | | | designer.md: 1 claim the tree contradicts |
+| D6-s7-20 | pending | | | | | | fix-review.md: 1 claim the tree contradicts |
+| D6-s7-21 | pending | | | | | | fixer.md: 4 claims the tree contradicts |
+| D6-s7-22 | pending | | | | | | orchestrator.md: 9 claims the tree contradicts |
+| D6-s7-23 | pending | | | | | | standing.md: 1 claim the tree contradicts |
+| D6-s7-24 | pending | | | | | | plan-2026-09-open-issues.md: 12 claims the tree contradicts |
+| D6-s7-25 | pending | | | | | | CONTRIBUTING.md: 2 claims the tree contradicts |
+| D6-s8-01 | pending | | | | | | sv.json: 46 distinct sentences say something the code does not do |
+| D6-s8-02 | pending | | | | | | RELEASE_NOTES.md: wrong merge counts, one PR in the wrong release, false change notes |
+| D6-s8-03 | pending | | | | | | Fee rules typed one per line, as the help says, are refused when a line starts with an hour |
+| D6-s9-01 | pending | | | | | | da.json: 57 stated facts contradict the code, 21 of them shown by driving production |
+| D6-s9-02 | pending | | | | | | docs/index.html: 9 stated facts contradict the code, 6 of them shown by driving production |
+| D6-s10-01 | pending | | | | | | fi.json carries 67 texts that production contradicts or that lost facts the English states |
+| D6-s11-01 | pending | | | | | | Five repair notices that say they clear by themselves stay up after the entry reloads |
+| D6-s11-02 | pending | | | | | | A one-zone plant's weather curve is computed from the 'only for two-zone systems' floor losses |
+| D6-s11-03 | pending | | | | | | Two transfer-fee rules on two lines are refused when the second starts with its hours |
+| D6-s11-04 | pending | | | | | | The layout refusals put English label and requirement text into the Norwegian message |
+| D6-s11-05 | pending | | | | | | Pump duty control Off and Observe 'never write' the operating mode, but it is rewritten |
+| D6-s11-06 | pending | | | | | | Hot-water windows can be saved over a stored off window that the text says cannot overlap |
+| D6-s11-07 | pending | | | | | | The silent-mode texts state a ceiling the plan does not use |
+| D6-s11-08 | pending | | | | | | Six setup-wizard field texts describe a Modbus register route the wizard does not have |
+| D6-s11-09 | pending | | | | | | Five service refusals name a cause that did not occur |
+| D6-s11-10 | pending | | | | | | System-identification texts misstate hold cause, level length, levels held and probe hours |
+| D6-s11-11 | pending | | | | | | An unreadable hot-water window warns of 'always-available hot water' while limited windows are planned |
+| D6-s11-12 | pending | | | | | | Six stored-field reasons in store.py describe a repair the loader does not make |
+| D6-s11-13 | pending | | | | | | The setup overview heads a combi install's hot water 'Hot water tank' |
+| D6-s11-14 | pending | | | | | | Fifty-four further statements in nb.json do not hold when the code is driven |

@@ -1,0 +1,2205 @@
+1	af4d620a4a	true	note_price_outage: RAW failure raises price_feed_stale with {error}
+1	f0a179d214	true	Coordinator._tibber_fetch_failed: bridged by published prices, no UpdateFailed
+1	ab3d8941c5	true	_tibber_fetch_failed with no covering price raises UpdateFailed
+1	836bc487ce	false	coordinator._tibber_fetch_recovered clears only if _tibber_outage_cycles>0; after an entry reload (e.g. new price entity/token) a successful fetch leaves the notice (coordinator.py:6798)
+1	07eaecbbef	true	pull_prices: NO_TOKEN
+1	17cf249a88	true	pull_prices: HTTP_STATUS 503
+1	fdf61b4b1f	true	pull_prices: NO_PRICES
+1	576e18249f	true	prices_from_tibber_payload: NO_HOMES
+1	4c978cf14a	true	price_model.fetch_error: NETWORK
+1	1f22678399	true	pull_prices: ENTITY_EMPTY
+1	cd0ef73493	true	pull_prices: ENTITY_NO_SERIES
+1	b497930cd7	true	Coordinator._raise_cop_issue: 20 %, 300 kWh*2.0*0.2=120 per month
+1	57ec08ee0d	true	SRC: cop_degradation deleted when the CUSUM releases
+1	e52aeda76b	true	snapshots.BIAS_TRIP_DAYS=5 days raises accuracy_drift
+1	0b82aa962a	true	service label and SnapshotRing.best_restore
+1	37e37f2507	true	REFIT_SETTLED_DAYS=3, REFIT_BAND_PERCENT=10, sensor/tab labels, card adopt+restore
+1	1506120850	true	SRC: restart_advice applies nothing
+1	75f3311e84	true	SRC: restored learners are saved and keep learning from that point
+1	7868bb6a88	true	_async_watch_learning_drift: healthy drift rolls back
+1	b4fdeaff65	true	notice not fixable; rollback already applied
+1	f79afb3206	true	REFIT_SETTLED_DAYS=3, band 10, recommend-only refit
+1	4e250e4041	true	_observe_frequency: 3 strikes, mode falls to observe, _command_frequency writes nothing
+1	9b5789f30e	true	_observe_frequency: observe mode clears latch and notice
+1	fee013550d	false	_note_solve_failure raises at 3rd failure; at 15-min interval that is 45 min, below plan_stale limit 90, so the plan is still actuated, not 'until recently' (coordinator.py:673, :808)
+1	e4efbf4695	true	plan_stale_limit_minutes=max(3*interval,90); _apply_action hands back
+1	4b91eaa6f7	true	SRC: solve_failures deleted on a successful solve
+1	f3edd0f03c	true	_note_worker_fallback/_clear_worker_fallback
+1	6915e05172	true	placeholder cause = 'RuntimeError: nope'
+1	21e01865e0	true	_clear_worker_fallback deletes the notice
+1	61ebc80b1b	true	FloorReturnWatch: none at 59 min, raised at 61, minutes=60
+1	e1f3e6694e	true	slab_seed.seed with no reading leaves slab to the model
+1	7c32e12937	true	FloorReturnWatch clears on a usable reading
+1	5ecd4a137e	true	MODE_LAST_GOOD_MAX_AGE_MINUTES=180 -> hours 3
+1	ca88c292cd	true	_check_pump_mode_expired variant cool
+1	7062cc4e77	true	variant heat
+1	7d7ae39dc5	true	variant dhw
+1	97073a6139	true	variant cooldhw
+1	f9ee16cbd3	true	variant heatdhw
+1	4c448b9365	true	variant unknown
+1	27d48c123a	true	pump_signals expiry -> FULL_CAPABILITY
+1	8f1e71cdd0	true	FULL_CAPABILITY: heat and hot water
+1	ba5858b938	true	_check_pump_mode_expired deletes when not expired (same instance)
+1	c754828a5a	true	DisinfectionSwitch.release: dropped at 30 min, not 29; notice raised
+1	224b3a550c	true	turn_on claims no already-on switch; field on hot_water_tank page
+1	fd37e63c65	true	_drive_switch: raising call raises write_failed
+1	fa157cfb46	false	ON writes are capped at ON_ATTEMPTS_PER_BOOST=2 per boost: 6 updates give 2 calls, not 6 (disinfection.py turn_on)
+1	3bf38282f4	true	one revert: no notice; second: dhw_disinfection_reverted
+1	f086181430	true	end_boost resets attempts
+1	b8844531f9	true	check_mode_block: overdue_days=started days
+1	c7d62f7e2f	true	SRC: dhw_blocked releases DHW pins; notice writes nothing
+1	4ade4c19e6	true	SRC: no DHW planned while blocked
+1	3c4c2fbce1	true	interval 7; check_mode_block(False) clears
+1	5eec38c4bd	true	check_overdue: days=10, interval 7
+1	9bec1f95c9	true	hours_since: due 24 h after a short attempt
+1	ea3ad57b84	true	no reading: no completion, notice stays
+1	32ea28ec8d	true	async_track at 60 clears overdue
+1	340739b84c	true	async_track_cycle: reached 52.0 target 60
+1	fce6177aaa	true	due again after 24 h
+1	09a622d8ed	true	async_track at target clears
+1	44ea71e4c9	true	OffStepNotice: 63 on step 5 writes 60
+1	ae9f34b2b1	true	written 60 < target-1.0
+1	2b2258d0c9	true	65 and 60 raise no notice
+1	b0eefd9bcc	false	OffStepNotice.check returns early when signature==None on a new instance (legionella.py:109); after the options save reloads the entry the notice is not cleared
+1	b5a37ea67b	true	no probe: dhw_legionella_unverified target 60
+1	b0ae2c8fdd	true	hours_since ~0 after unverified attempt; last_cycle unchanged
+1	3fd01187ea	true	async_track clears; sensor label matches
+1	929199f47e	true	check_ceiling 60 over 52
+1	b61bad303e	true	dhw_step_target_c: cycle 60, else 52
+1	51607e5e7d	true	notice raised from configuration; levers are those settings
+1	c3aeaae9d8	true	setpoint_check._dhw raises when pump below 60
+1	dac4364af3	false	Fix writes the floor bounded by the entity max: max 55, target 60 -> writes 55 (setpoint_check.py:186, repairs.py)
+1	91d88df913	true	setpoint_check._space
+1	4814217b6c	true	no notice for any readable value
+1	7b547ad755	true	_space clears on readable
+1	6c5759de52	true	fault_hold placeholders entity/since
+1	4878828532	true	fault_hold.gate leaves OFF; arbiter _fault_stands; clears on off
+1	5a027e5294	false	user-off switch with plan ON: the 1-min tick writes only on a changed or held command, arbiter.apply skips an off pump; next ON is the cycle (default 30 min) (pump_arbiter.py:2160)
+1	1b67535916	true	note_cooling raises only when asked for heat
+1	e9776a0441	true	supply_write returns None both ways; desired writes nothing (user full block not tested here)
+1	c3ecaaaf7c	true	note_cooling clears on heating mode (same instance)
+1	d802853d4c	true	variant cooldhw
+1	c8f395cd74	true	return_heating writes, then kept notice
+1	56d7a4ffce	true	RETRY_MINUTES=5: no write at 4 min, write at 5
+1	6df208f74b	true	variant cooldhw
+1	1227374823	true	_not_held after second miss
+1	93fa84b48e	false	quotes 'Optimerare aktiv'; the switch is labelled 'Optimeraren aktiv' (entity.switch.optimizer_active.name)
+1	57ec6c020a	false	quotes 'Optimerare aktiv'; the switch is labelled 'Optimeraren aktiv'
+1	f55f4a75cd	true	QuarantiningStore v1 on disk, reads 2
+1	4cd6b18f2b	true	newer document raises store_version*
+1	6ca1bff1fc	true	load_mapping returns nothing: starts from defaults
+1	a75873eef3	true	both version directions raise
+1	d989477a02	true	loader survives and saves afresh
+1	f08b9e35e4	true	newer document not overwritten by save
+1	52f5cf96bd	true	setpoint_check._quiet
+1	d8989f565b	true	quiet_windows.compose: no caps without a holding control
+1	4f4dc72d1a	true	a switch entity clears it
+1	fff6930fe0	true	_dhw_start: 50-5=45, floor 48
+1	82f29c4dee	true	SRC: DhwPlanner runs dhw_start.place_startable on dhw_start_temps
+1	ddd14753b4	true	floor<=start or smaller hysteresis clears
+1	6797349872	true	offer raised only when installed
+1	35977fc234	true	decline clears; currency placeholder is the feed's
+1	cb26f43892	true	declined flag stops further offers
+1	a0bc177104	true	entity selector filtered to the external integration
+1	db75b2b722	true	SRC: price * factor
+1	bdf172bd28	true	SRC: factor from scenario currency to feed
+1	5376a645e3	true	validate_entity_selection
+1	c950155339	true	_apply_connect bounds 0.001..1000
+1	c59524f18c	true	_audit_price_units placeholders
+1	2db1d0fb7c	true	coordinator adopts the feed currency
+1	760fffc3bd	false	options money fields are labelled in the feed currency (EUR/kWh on a SEK instance), currency.figure_currency (currency.py:77), not {configured}
+1	6686550d2b	true	either remedy clears
+1	60c3f4de49	true	price_unit_unrecognised placeholders
+1	67964d25b2	true	normalize_price_per_kwh grammar; unknown keeps raw
+1	46921974f0	true	raw number used as price per kWh
+1	54288328c6	true	clears on readable unit
+1	455814d34a	true	_audit_grid_fee 25 SEK
+1	d0a2213991	true	fee series keeps 25.0
+1	9648e9caf3	true	page title matches; clears next cycle
+1	6bfeae7828	true	grid_fee_sign placeholders
+1	04d67f445f	true	negative fee enters the price series
+1	43fc121d6e	true	SLAB_SEED_MAX_ABOVE_ROOM_K=12
+1	e47e195baa	true	slab_seed.judge refuses the reading
+1	0503eff3e7	true	judge clears; field on the sensor page
+1	ef5fe0e84a	true	_audit_lower_floor_sensor; card trace label
+1	dfc0d1dac1	false	the field 'Givare för temperaturen på nedre plan' is on the options page 'Givare och entiteter' (page 'entities'), not under any zone page (config_flow.py:1598)
+1	ff44e1e309	true	audit_target 30 > 23
+1	52142dc63f	true	flow_setpoint treats target as room temperature
+1	2bafbb92fd	true	audit_target writes nothing
+1	f2d08ba8ac	true	0 raises none and uses comfort ceiling
+1	cb6d22da5c	true	_audit_comfort_band
+1	7a96c844cc	true	notice only; nothing stops the plan
+1	f27edfcf8b	true	config left unchanged
+1	1f2c4fb215	true	fields on the comfort page; clears when consistent
+1	ba5fd17c1f	unverifiable	hardware causes of lost efficiency
+1	3baeaa56cb	unverifiable	hardware causes of a diverging frequency register
+1	7ac2fb63c1	unverifiable	'usual suspects' is experience, not behaviour
+1	893cc62026	unverifiable	GIL responsiveness felt in Home Assistant
+1	b2d25fe543	unverifiable	behaviour of external heat pumps
+1	2ac48011dd	unverifiable	hardware capability of external heat pumps
+1	7c36ce8be3	unverifiable	claims the pump and tank are healthy; code only shows the cause is the step rounding
+1	62986c684e	unverifiable	physical claim about which sensor was wired
+1	2ac1898236	unverifiable	historical effect of a hot reading on a plan
+1	680088af58	unverifiable	3-9 K return lift is a physical figure
+1	774b26f80a	unverifiable	drift of a modelled zone over a cold spell
+1	54c0f532ec	unverifiable	behaviour of releases before 5.1.7
+1	102c2cfced	no-claim	instruction
+1	b0cf60260b	no-claim	instruction
+1	a80883e6fa	no-claim	instruction
+1	91c383b281	no-claim	instruction
+1	74e769938a	no-claim	instruction
+1	dc7d0e991e	no-claim	instruction
+1	655f05bb87	no-claim	instruction
+1	5a4ae7f07e	no-claim	heading
+1	39fbba1228	no-claim	instruction
+1	c0faf593c1	no-claim	instruction
+1	586d69a3d6	no-claim	instruction (hardware aside)
+1	d2b2cd9ae0	no-claim	instruction
+1	a2ac38946f	no-claim	instruction
+1	9c012f00ad	no-claim	heading
+1	fd59b9fe0f	no-claim	instruction
+1	a33b2bda99	no-claim	instruction
+2	205e34d0fb	true	config_flow.async_step_user/validate_tibber_token: 401 -> invalid_tibber_token
+2	4282315e3e	true	validate_tibber_token: connect error -> cannot_connect
+2	f80532a726	true	dhw_schedule.spec_problem via hot_water step
+2	f613f36083	true	parse_windows reads the two-range comma example
+2	59e98950ee	true	spec_problem: 14 min refused, 15 accepted
+2	a9f3374413	true	time_step_minutes=15; binding_windows opens 06:05 at 06:00
+2	205da7cbfe	true	grid_connection step: 14 min -> silent_mode_window_too_short
+2	b91994dfeb	true	silent_mode.compose: 06:01-06:10 caps no step
+2	58844a82df	true	_silent_schedule_errors: 1.0 refused, 0.99 not; compose caps nothing at 1.0
+2	6bc3e9e981	true	silent_mode.no_level_left: on_off only, 0.6x5=3.0 < 3.5 (below 0.6, reachable only by service, the ceiling is floored at 0.6 x max)
+2	edd1285dee	true	_dhw_min_too_close: setpoint-5 allowed, above refused
+2	c23ba90d2f	true	comfort_band.errors
+2	7ebd1706fc	true	comfort_band.errors
+2	2e421a6a33	true	comfort_band.errors
+2	bf9d15ecaf	false	comfort_band.violations refuses start>=end, so start==end (6/6) gets 'ends before it starts'; EN says 'at or before'
+2	177970f27b	true	comfort_band.violations day/night outside band
+2	88b05d4bec	true	_power_errors
+2	3c3c726efe	false	assistant_flow._recheck_kept_errors: 1.3 within 0-10 (off step 0.5) returns stored_value_out_of_range
+2	6d0ecb4c45	false	same path: nothing widened and the review page does not save (assistant_flow._recheck_kept_errors)
+2	9943afc180	true	async_step_user
+2	de7168e1a9	true	async_step_user
+2	ca52df2ede	true	_plumbing_errors on one zone; selector labels match; flow_target_for_indoor
+2	b6a00393f0	true	async_step_device_prefill, unreadable device
+2	f9a4815794	false	async_step_device_prefill: mapped device with values but no suggestion (or below qualifies()) gets prefill_device_unreadable
+2	cd5f03751d	true	empty device -> finish_setup; menu label and prefix row
+2	bdcd328a24	true	_written_entity_collision, five keys
+2	45517e6e29	true	scenario_offer.validate_entity_selection
+2	9629a8705d	true	validate_entity_selection external, hypothetical False
+2	7581a313d4	true	EUR vs SEK factor 1.0 refused, 11 accepted
+2	1c90d0c84b	true	scenario_offer._finite_field
+2	aae493600f	false	async_step_assistant_setup: well-formed hpo-suggest/1 reply with only refused keys gets assistant_bad_format
+2	dc416119e6	true	empty reply -> finish_setup
+2	c300addd4a	true	parse_setup_answer: 13 refused, 12 ok
+2	cc241acb04	false	async_answer_from_ai_task: vol.Invalid with a capable entity present -> 'unavailable'
+2	7c33bc92ac	true	AI_TASK_TIMEOUT_SECONDS=60; failure -> failed
+2	e4a19a9202	true	async_step_user_sensors duplicate -> already_configured
+2	463734ca49	true	async_step_reauth_confirm reloads with new token
+2	7e3142f565	true	_async_save_reconfigure reloads
+2	7063f5e696	true	services._loaded_entries
+2	0e289969d6	true	services._loaded_entries
+2	6860e3ad69	true	services._loaded_entries
+2	903739a1c5	true	_refuse_presence_without_tank
+2	76fd2caab3	true	handle_set_thermal_params: ceiling 45 at setpoint 50
+2	5c98f8be44	true	_refuse_house_fields_on_two_zones
+2	3afd90ce9b	true	schema keys, thermal_model_zones heat-loss rows, menu label
+2	c07f83e01d	true	_refuse_zone_fields_on_one_zone
+2	b20576dc0b	true	schema keys; two_zone_mode on thermal_model_zones page
+2	8dcbb9c35b	true	handle_assign_entity refuses a missing id; 'enhet' for entity is terminology
+2	dfe2fe5cbe	true	handle_assign_entity refuses a wrong-domain id; '-enhet' is terminology
+2	6d5638b054	true	_refuse_plumbing/dhw_answers_refused
+2	76442f45a2	true	_refuse_plumbing: two_tank_4way only
+2	21e6cedb05	true	handle_apply_topology
+2	5b1bb244f4	true	parse_windows reason invalid_time
+2	1b7a4176c4	true	parse_windows: minute>=60
+2	d69ca3de5e	true	24:30/25:00 refused, 24:00 accepted
+2	b4bb788fcc	true	parse_windows
+2	d3511d557f	true	parse_windows
+2	64dda720ed	true	parse_windows
+2	38b8a3ee75	true	comfort_band.violations
+2	20d643b8e8	true	comfort_band.numbers count
+2	0a1d72a33b	true	comfort_band.violations
+2	cabcad8ff3	true	comfort_band.violations
+2	df638c0097	true	comfort_band.violations
+2	00b7b0df19	true	comfort_band variant day
+2	e119f637bb	true	comfort_band variant night
+2	3a87af186d	true	handle_apply_manual_plan
+2	4ce3bd8c17	true	handle_set_away
+2	102c55ec86	true	_boost_minutes: 15..480
+2	34fbf4b3e8	true	_refuse_block_shape
+2	f83c68ed75	true	_refuse_block_shape; BOOST_HOURS=2
+2	28ad6355be	true	handle_set_boost
+2	5264e4529d	true	manual_plan.build_override
+2	c24c98e9ac	true	build_override
+2	b3d0026194	true	build_override
+2	81434d64a8	true	build_override
+2	e4b1e330dd	true	build_override
+2	464d7a923d	true	build_override
+2	a9dce0f812	true	MANUAL_PLAN_WINDOW_HOURS=20
+2	9aace0b78b	true	SRC: len(prices)<4; price failure -> run_optimization_no_prices
+2	c7356593aa	true	handle_factory_reset with unload refused: settings same, one snapshot
+2	e67aaaebb9	false	async_optimize_now: tibber_auth_failed (refused token) maps to solve_failed -> 'the solver failed' although nothing was solved
+2	2396146955	true	async_simulate no_plan
+2	a4ed78aade	true	SRC: <4 in async_simulate; refusal key
+2	af26beb6f4	true	wood_fuel._wood_slots_error
+2	506b566f3f	true	_wood_override_fuel: efficiency 10..95, price>0
+2	22c43e7b84	true	handle_diagnose_interval
+2	b372b6d123	true	button press; option label on learning page
+2	9955f3885e	true	sysid.arm_refusal running
+2	a4049a288e	true	armable sweep without probe install
+2	519eecd55f	true	armable: too few sweep levels
+2	4a2d26d114	true	slab_mode_identifiability
+2	1a55221e7d	true	arm_refusal fallback
+2	7c0d86feb3	true	armable converged, no probe
+2	531b276ccf	true	armable fit_recent, no probe
+2	704508f5b9	true	armable converged + probe recent
+2	9db274ab59	true	armable fit+probe recent
+2	891efcaa63	true	_simulate_refused fallback
+2	15c7aa5c25	false	handle_restore_snapshot: factory-reset undo point exists but unload refused -> restore_learned_snapshot_no_snapshot ('no snapshot qualifies')
+2	f522a5f04e	true	REFIT_SETTLED_DAYS=3; restart_advice offers no refit without ring.alarmed
+2	9dba667942	true	_await_optimize timeout
+2	81195f5902	true	_await_optimize fallback cap
+2	508a32d1b3	true	_raise_update_failed via _fail_update_held
+2	60d6b12b5f	true	pull_prices 401 -> reauth flow started
+2	20b3498b7b	true	RAW PriceFailure -> tibber_fetch_failed{error}
+2	1a93b2f6bc	true	pull_prices NO_TOKEN
+2	197e5d8122	true	pull_prices 500
+2	07020d7c92	true	pull_prices NO_PRICES
+2	553017c733	true	pull_prices NO_HOMES
+2	a58aa8e9e1	true	fetch_error NETWORK
+2	1100006ab2	true	pull_prices ENTITY_EMPTY
+2	6048c96497	true	pull_prices ENTITY_NO_SERIES
+2	7b02927d79	true	debugger.async_command stop
+2	52aab9b943	true	_refuse_quiet
+2	01e6db5ff6	true	_refuse_quiet
+2	dc69e7744d	true	_assistant_target_entry
+2	e85c154c92	true	_entry_brief
+2	6f404bea53	true	handle_suggest_settings
+2	ccad7b9e32	true	_metering_errors
+2	20302152d9	true	_metering_errors: sensor alone only in observe
+2	ca09d38cac	true	flow_meter.needs_probes
+2	59d604fc28	true	probe rows are on entities_pump
+2	1457719d09	true	flow_meter.cop_entity_needs_power
+2	c630fa4725	true	house_meter_refusal
+2	4cc6499b12	true	house_meter_refusal direct slab
+2	6c39ac9bdb	true	_disinfection_errors
+2	1bcec2ed1b	true	switch row above mode row; observe label
+2	9d3b0d8fa5	true	grid_fee.spec_problem
+2	288a73fda9	true	parse_rules example with Swedish days
+2	4ed2b52476	true	cop_law.map_errors
+2	f943dbd603	true	parse_map separators
+2	2312e8cbd1	true	map_errors ragged
+2	542cf75e7b	true	2..16 points on both axes
+2	59e989eaa6	true	strictly increasing
+2	b6fec1e677	true	-40..40
+2	80a6a366f4	true	20..80
+2	37ff995f6c	true	1..10
+2	cc6e9cd02f	true	spec_problem negative
+2	ecd3ec6425	true	negative refused, zero allowed (spec_problem)
+2	ebc15a5deb	true	spec_problem above fee_bound
+2	deb56ea416	true	_peak_tariff_errors months
+2	e1770647a5	true	valid_months_spec
+2	61c570200d	true	_peak_tariff_errors hours
+2	0f650d5761	true	is_valid_spec
+2	4a7d7f82bb	true	_partload_errors
+2	f77a1d83d7	true	partload_derate_limit 0.444 and 0.167
+2	b2123aa8a9	true	_plumbing_errors throttling valve
+2	f63f1bdec7	true	refused behind a throttling valve
+2	07469b42e0	true	label 'Ingen shuntventil' accepts
+2	858297d570	true	day_spec_problem
+2	234aff0da9	true	main field accepts selectors and is above day fields
+2	906ef47e96	true	ThermalParameters.combi_tank_active: valve, >=100 L, DHW, no coil
+2	3eddae33cc	true	_heat_curve_errors
+2	b6fdfc05ca	true	_heat_curve_errors persistent
+2	6fca0768f6	true	_heat_curve_errors persistent
+2	5b6bd3e826	true	32 ok, 33 refused
+2	178e883e15	true	4 ok, 5 refused
+2	814b77a399	true	hybrid_source.refusal
+2	c91f08c6fd	true	hybrid_source.refusal
+2	fbc61bce09	true	hybrid_source.refusal
+2	4ab1371133	true	hybrid_source.refusal
+2	81ee7b1fcd	true	hybrid_source.refusal
+2	17acbf0b9c	true	room_source.refusal
+2	65b8f7a7ee	true	room_source.refusal shared
+2	ab5e67f1be	true	find_setting step
+2	5a4c30d47f	true	pv_forecast.save_errors: 8 ok, 9 refused
+2	f29f75130d	true	save_errors; PV_FORECAST_SPELLING names
+2	3b7fc0672d	true	state-only sensor refused
+2	c7729de85e	false	pv_forecast._unit_scale: Wh/kWh/MWh only for forecast_kind=period; a sample series in Wh gets pv_forecast_no_unit (narrow path)
+2	6910c09c61	true	forecast_unit / unit_of_measurement honoured
+2	d6a715ae6a	true	assistant_source
+2	5173b026a4	true	async_factory_reset True
+2	f6c82eb4eb	true	unload then setup
+2	3d05192e7e	true	undo_target is the reset point; service name
+2	07697048a9	true	async_step_factory_reset without runtime_data
+2	7f95b3c6c7	true	unload refused: settings unchanged (an undo snapshot is still saved)
+2	8d9c4c6c53	no-claim	instruction
+2	4eb82b8087	no-claim	instruction
+2	2ea3cfa562	no-claim	instruction
+2	42f5eecb62	no-claim	instruction
+2	944d02b3b3	no-claim	instruction
+2	01978cbf0e	no-claim	instruction
+2	7f16a72454	no-claim	instruction
+2	4c0b6f053c	no-claim	instruction
+2	ef7bd04bdd	no-claim	instruction
+2	706c6c1e14	no-claim	instruction
+2	14d8c5407f	no-claim	instruction
+2	398a8a8642	no-claim	instruction
+2	9cec79f368	no-claim	instruction
+2	5a9fefd97c	no-claim	instruction
+2	855811d58a	no-claim	instruction
+2	0eb4317a16	no-claim	instruction
+2	c89453db0d	no-claim	instruction
+2	1286345ad9	no-claim	instruction
+2	c9a9680d93	no-claim	instruction
+2	3a480cb2cf	no-claim	instruction
+2	10c4205bd0	no-claim	instruction
+2	87e19f5bef	no-claim	instruction
+3	386f209d4e	true	SRC: optimizer.HeatPumpOptimizer.__init__ requires a thermal_model
+3	8e7bdcb7a8	true	presets.derive keys all editable on thermal_model/thermal_model_zones pages
+3	bf3c645ca7	true	_questionnaire_fields: 6 questions, none in kWh
+3	04b6a3221f	true	ThermalModel.effective_heat_loss_coefficient applies learned house_heat_loss_scale on derived value
+3	a5dce8d08e	true	presets.derive: masonry > concrete > timber crawlspace thermal mass
+3	3db18f046e	true	presets.derive: loss falls monotonically with construction era (quality wording not checkable)
+3	fb2c74a5bc	true	presets.derive foundation: more loss; basement more mass
+3	080a161ab2	true	presets.derive: doubling area doubles every mass/loss/transfer
+3	552dc89a0d	true	presets.response_hours: radiators 0.3 h, floor 4 h
+3	827b4516b2	true	presets.derive two-zone: upper emitter sets upper mass and radiator fraction
+3	2d085cf679	true	presets.derive single zone ignores upper emitter
+3	aab73040b6	true	presets.derive slab_thermal_mass and response hours, floor vs radiators
+3	1bc6161011	true	config_flow._NAMEPLATE_DEFAULTS has 3 fields
+3	9c9aac5134	true	derived keys all present on options pages
+3	7f5613f7d4	true	ThermalParameters.max_electrical_power = heat_pump_max_power
+3	0f348eb783	true	optimizer power_schedule never exceeds heat_pump_max_power
+3	15bd56afe3	true	thermal_model.project_planned_levels: no planned level between 0 and min power
+3	61fa3c4322	true	effective_heat_loss_coefficient rises with wind and rain
+3	e1b74d9e2c	true	higher wind_sensitivity gives larger predicted loss (pre-heat driver)
+3	a53e88d012	true	linear +sensitivity (fraction) per m/s
+3	2a1b1e992a	true	raising sensitivity raises predicted windy-day loss
+3	64fa77f562	true	rain multiplier applies only when raining
+3	5dd24b2c5c	true	multiplier 1.0: rain changes nothing
+3	c67341b69a	true	quick_setup -> device_prefill; empty submit -> finish_setup
+3	f6ba0ac58d	true	quick_setup.derive: an unanswered question starts from the default
+3	8bb58de8c0	true	quick_setup.derive two_zone_mode on/off
+3	ec75d2c9e4	true	quick_setup two-zone: floor lower, radiator upper split
+3	9711887195	true	quick_setup yes writes >= BUFFER_STORE_MIN_VOLUME
+3	8ed7c5dbe3	true	500 L written; DEFAULT_BUFFER_TANK_VOLUME 35 L, not a store
+3	6bd280241e	true	buffer_is_store needs throttling valve
+3	7337769007	true	SHIPPED_ANSWERS dhw_tank True
+3	3db9089ada	true	wood_furnace_enabled written; wood rows appear
+3	0da3bbb6fc	true	topology_layout needs a throttling valve; _external_heat_config needs the detection switch
+3	718aa37934	true	wood_tank_volume separate from buffer_tank_volume
+3	c5cf60edd9	true	_quick_setup_schema probe fields follow the question
+3	23e7c9cc91	true	thermal_model.topology_layout: two-tank needs probe and throttling valve (and two zones)
+3	d60e196a4b	true	wood_mean_temperature; energy above buffer + 2.0 °C
+3	4d0f4975ab	true	top-only mean = top - 5
+3	b65782368a	true	wood_mean_temperature: top alone yes, bottom alone None
+3	8621d66603	true	wood_mean_temperature: top alone yes, bottom alone None
+3	c8f15e070b	true	selector: sensor, device_class humidity
+3	f6e1a35468	true	_mold_floor_series None without humidity entity
+3	56623bec80	true	MOLD_SURFACE_RH_LIMIT 0.8 inverted by mold_safe_room_floor
+3	34ddce6529	true	_mold_floor_series rises with colder/damper; raised_floor applies it
+3	9338356ab8	true	floor capped at target_temperature; humidity row below switch
+3	9df60f5a0c	true	MoldFloorBreachBinarySensor.is_on vs margin; entity name matches
+3	7c92621d33	true	pump_mode DHW: space_heat False
+3	f10b227495	true	surface = out + fRsi*(room-out) at the floor
+3	3f8e32bde0	true	_comfort_pair weekend day
+3	0f51d010cd	true	weekend day default = weekday day
+3	d3fc050c62	true	_comfort_pair weekend night
+3	474881b55d	true	weekend night default = weekday night
+3	c64ec6da62	true	day_end_hour_weekend switches to night
+3	d656d3e360	true	day_start_hour_weekend switches to day
+3	4393697977	true	holiday_comfort_day on holiday dates
+3	76cb55a4fd	true	away._setback_fields overrides holiday temps
+3	32c9eab6da	true	holiday night temperature
+3	17d4f5afca	true	holiday_day_end_hour
+3	c57c969834	true	holiday_day_start_hour
+3	988fcd4f4c	true	default mode none; label matches; no throttling
+3	ed870ba21c	true	_plumbing_errors: flow write target needs two zones; valve works single zone
+3	52706f28c0	true	DEFAULT_FLOW_CURVE_COP_ENABLED False
+3	dde182dc78	true	flow_curve_cop only without valve
+3	50a8f5be88	true	curve_flow_temp = curve + bias, lowers COP
+3	fbcb7caef3	true	coordinator._watch_lift: normalised; None when supply stale; DHW still judged
+3	fab484bb72	true	bias >= -15 K, supply <= 75
+3	3a2049375d	true	_plumbing_errors refuses with valve
+3	19843e4168	true	label and manual target row
+3	c9588c5500	true	smart_read: no write in _command_valve_target
+3	84a8a0fab8	true	smart_write writes target via write entity
+3	7e2e159015	true	target is room temperature; flow derived from it
+3	b05bcc46db	true	target 0 -> comfort_ceiling (max_temp)
+3	659e63b0e4	true	SRC: coordinator publishes read target over fixed value
+3	8e453c687d	true	SRC: write entity domains number/climate; no entity no write
+3	635b097831	true	mixing_valve.ValveTarget.command dedupes
+3	c6ca309792	true	default write kind indoor
+3	2ba5ed84f3	true	flow kind writes flow_target_for_indoor
+3	62d5b9ba60	true	indoor kind writes a room-level value (23 default), not a flow temp
+3	92af9f2d36	true	simulate_step and solve keep buffer <= buffer_max_temp
+3	5f7db59291	true	DHW, buffer and wood tank losses follow tank_room_temperature
+3	af8f11cff5	true	DEFAULT_TANK_ROOM_TEMP 20
+3	ccb6e4a562	true	selector: temperature sensor
+3	14d60dacd9	true	_live_sensor_fields buffer_room_current; unavailable/stale -> number
+3	e0473b6900	true	simulate_step: DHW/wood unaffected by buffer room probe
+3	12bf929e86	true	combi_tank_active: valve, >=100 L, DHW on, no coil
+3	eb2b7b84fe	true	buffer_store_volume = buffer volume + potable
+3	11db00e900	true	65 - 20 = 45 K arithmetic only
+3	55bb4fdc31	true	coordinator.tank_levels combi: one probe is the store level
+3	22676cd0a7	true	_combi_preset_fill on changed type; Egen keeps
+3	6b1519a12b	true	internal coil with 40 L kept
+3	88122b1308	true	selector 0.1-1; DhwStore.tap_temp_for_store formula
+3	02041dc5ec	true	COMBI_TANK_PRESETS 0.85/0.95/0.75
+3	7f973297b3	true	page title and field label match
+3	cb94228f4d	true	external_station potable 0
+3	2607f6ab84	true	legionella_cycle_active limit 3 L, force
+3	f5fa67e54f	true	dhw_coil_draw_reduction preheats refill
+3	7b2e95c9db	true	dhw_coil_active needs two_tank_modelled
+3	ac1a677a8d	true	ExternalHeatDetector._decay
+3	de5611dc53	true	longer decay keeps suppressing
+3	04d0e59044	true	detector: tank rise with compressor idle
+3	c8761590a7	true	SRC: dhw_planner zeroes near-term DHW steps under external_heat_active (only while coasting covers need)
+3	a3c8392f36	true	override beats inference both ways
+3	900e0d944e	true	_external_heat_override: helper trusted after 14 days
+3	d9a516b277	true	flue probe stale after 60 min
+3	f59f63a5c5	true	higher min rise ignores slow rise
+3	3a030ef929	true	outlet/tank mix fraction gives partial displacement
+3	6b7257aa8d	true	tank_levels: buffer probe else none unless combi
+3	512c77517e	true	useful_kwh_m3 efficiency/100
+3	43287883a2	true	wood_fuel.lighting_window
+3	25f012cc7c	true	lighting window on WoodCheaper sensor
+3	41f0e832a3	true	wood rows hidden when off; values kept
+3	9fcc5af434	true	wood_furnace_inferred ignores volume
+3	9da302b0e5	true	options packed/loose (note: 'Tvad' is a typo for travad, same in selector label)
+3	c7b492c923	true	WOOD_KWH_M3 loose/packed 0.60
+3	b05d238bcc	true	wood_sek_per_kwh price per m3
+3	1bd5c3e481	true	no price -> wood_fuel_ready False -> sensor unavailable
+3	3c5868f38d	true	DEFAULT_WOOD_TYPE mixed
+3	ab0096644c	true	tank energy bounds forecast_free_heat
+3	b0c99ccc72	true	valve_store.series_lift: source covers the rest after the store
+3	8130ebbb52	true	solve: cheap source takes over pump, dear source leaves it; hybrid_source calls no service
+3	bfa05f69af	true	hybrid_source.refusal: needs valve, no wood
+3	9d70af9cbd	true	hybrid rows gated on stored enabled
+3	c8d975121a	true	fuel_cost = cost x delivered kWh
+3	eb817ce14e	true	_read_inputs falls back when unset/stale
+3	fbf12803a2	true	fresh entity wins
+3	df00dfc7ca	true	availability_reason: on available, off not
+3	5714dd24a6	true	unset available; unavailable/unknown not
+3	678c978302	true	_available_step 0 -> inf
+3	0d76acc49a	true	_available_step hold_temp_c
+3	6445f8d606	true	hold 0: source only tops up to curve
+3	4a3fab0217	true	pump_schedule.space_pump_should_run rails
+3	d9f0f04e61	true	room_source.refusal needs probe or flag
+3	bcda647903	true	_zone_weights
+3	5bc07e1c57	true	surface row for stored kinds
+3	d33d79c6a2	true	power row for instant kinds
+3	b401d687c4	true	flag domains
+3	8adddbd494	true	release = coeff x excess
+3	9f356b1660	true	_room_source_preset_fill on save
+3	738a624339	true	integrated charge = firing_kwh
+3	58f8fd499c	true	charge spread over burn_hours
+3	60ac175341	true	exp(-t/tau)
+3	4a76dbcb30	true	release = power x factor
+3	18408e2c9c	false	FALSE: rated_kw is used for flag-only instant sources but never caps stored output (room_source.slot_forecast step_cap=max(release, rated), line 649; _step_stored ignores it)
+3	9afc15a860	true	slot b independent of a
+3	ce3d699ef5	true	slot b zone
+3	fb3520396c	true	slot b surface probe
+3	b061fd543a	true	slot b power meter
+3	9b5ab441d8	true	slot b flag
+3	81dd297277	true	slot b surface_coeff read
+3	587cbcd87b	true	slot b firing_kwh read
+3	1bce9cd142	true	slot b burn_hours read
+3	97d7313e61	true	slot b decay_hours read
+3	0f56ecd33b	true	slot b factor read
+3	7a35a84257	true	slot b rated_kw read
+3	79adb981de	true	displace +/-; MQTT, number offset, persistent kind
+3	c4e6face5d	true	heat_curve.publish: both arms
+3	bd52f22ee6	true	offset published to set topic
+3	c8a536eb25	true	nothing published without topics
+3	9737c9d9ae	true	legacy topic gets JSON
+3	2a1b48dce7	true	SRC: state topic subscribed
+3	906ae54577	true	retain flag passed
+3	8dd803bee4	true	displace clipped to min
+3	7dcf7d6aa3	true	displace clipped to max
+3	ad8c849685	true	ecl110_pid_tau_hours
+3	2966885f86	true	_power_to_displace_schedule smooths with tau
+3	4db34b4838	true	entity arm writes number.set_value
+3	d4cf9a7706	true	off_restore.async_unload writes 0 (restart forgetting and Luxtronik are hardware)
+3	e9c7ed7e95	true	off_restore.async_unload writes back the pre-write reading
+3	6af6b4faec	true	offset needs temperature unit and range containing 0
+3	c81f1bf0db	true	persistent_target baseline+delta, daily write cap (controller wear is hardware)
+3	cd54074f56	true	offset_target band
+3	50e0c79cf9	true	persistent_target band
+3	1ff5957d3c	true	_write_persistent_target keeps one for restore
+3	0fcea2b256	true	budget 0/1 writes nothing; 20x365 > 7000
+3	c84a93bb66	true	min dwell enforced
+3	174256c178	true	questionnaire -> presets.derive
+3	ffad802140	true	learned scale corrects derived loss
+3	006ccb4d79	true	off: nothing derived; page title matches
+3	5595ebc2b3	true	_preset_save overwrites derived keys
+3	d28a4676e5	true	options quick_setup: untouched writes nothing, change re-derives
+3	78b7ee8af3	true	no prefill step; page title matches
+3	be93d1e484	unverifiable	definition of COP on a data sheet; physics definition, not a code behaviour
+3	93bc793d9c	unverifiable	typical COP ranges of real heat pumps
+3	fd729c07ae	unverifiable	attribution of 0.75 to Swedish building regulations is external (code default is 0.75; lower is a stricter guard)
+3	c75eef64c2	unverifiable	station hardware behaviour and manufacturer recommendation
+3	e0fb2deabc	unverifiable	typical inner-tank volumes of real hardware (100-250 L)
+3	5656899b81	unverifiable	local legionella guidance
+3	b477c853d0	unverifiable	relative real-world cost of a wrong detection
+3	562946c7a2	unverifiable	typical design spreads of real floor/radiator circuits
+3	a72b5621d6	unverifiable	advice on MQTT QoS for users (shipped default is 1)
+3	aa023f8e13	unverifiable	external SG-Ready and Luxtronik figures behind the estimate
+3	ac0705f4ac	unverifiable	external Daikin quota (12x365 < 7000 holds arithmetically)
+3	47215c74d0	unverifiable	forum estimate of radiator response times
+3	3734943439	no-claim	instruction
+3	193233308e	no-claim	greeting
+3	e1d6819b9d	no-claim	definition of the question
+3	8c492e8c0c	no-claim	definition of the question
+3	30a09302b5	no-claim	cross-reference
+3	370010d014	no-claim	heading
+3	901ef50829	no-claim	definition of the field
+3	335163342f	no-claim	recommendation
+3	0c1b4a01d0	no-claim	instruction
+3	78423dd63e	no-claim	instruction
+3	ddb2b4ad91	no-claim	instruction
+3	60310adede	no-claim	instruction
+3	477cddb5a2	no-claim	label
+3	76302bc3a1	no-claim	instruction
+3	d0ea8be582	no-claim	label
+3	279154df51	no-claim	definition
+4	12f3d61fb1	true	_page_rows('entities'): switch + space set-point are the only written entity slots
+4	6fa414297e	true	config_flow._clear_absent stores None for emptied pickers
+4	7deafbae39	true	only weather_entity required; _entities_errors demands token or price entity
+4	804dbe9c64	true	no other required row on the three entity pages (optionality only)
+4	d92fd15dea	true	SRC: _save_or_menu async_update_entry; after_save chooses menu/close
+4	1d6958453e	true	price_model.prices_from_entity_state: 2.0*1.25+0.5
+4	2f7ac9f815	true	value*vat+surcharge
+4	c35cd98ccb	true	vat 1.0 with default surcharge 0 leaves 2.0
+4	f31a531871	true	selector domains number/input_number/climate
+4	ba9cb03860	true	pump_arbiter.apply writes 21.0; Off restores the 19 read before
+4	0174871d15	true	off/observe: no service calls; setpoint_check raises on unreadable
+4	10767fd944	true	_space_target indoor writes planned room 21.0
+4	0cb2d0f462	true	_flow_target writes water temperature 55 at full level
+4	1b6029888f	true	gate 25->20, hold 35->30, curve 45->40, heating ceiling unmoved
+4	b15576d523	true	indoor unit writes the ~21 C room target to the entity (conditional rationale)
+4	125e83aa49	true	default stays indoor; modbus_prefill.infer r4109=0 suggests flow
+4	37f5a4695e	true	apply writes room 21 (indoor) / water 55 (flow, return)
+4	093323e6cd	true	FLOW_INLET_KEYS order, return skips valve outlet, min level = 30+5 (gate+lift if inlet below gate)
+4	9f29cad95b	true	_flow_target: ceiling 45 written at top, never exceeded in plan
+4	8c09ab99cf	true	flow_heat_c min 30; gate 25 flow / 20 return
+4	4fc5ac7f46	true	_boost_ceiling_c: entity max 63/70 written; ceiling!=55 caps; max 80 not used
+4	35325745d8	true	DEFAULT_FROST_HOLD True; inactive with no switch
+4	a6920690e7	true	frost_hold.gate/outdoor_reading; clears at below+1 K
+4	e5c14cc81a	true	desired(frost) writes entity min 25; learners frozen (not when meter idle)
+4	185b8d88e5	true	frost_hold False lets OFF pass
+4	23630e2ab1	true	default 2.0, strict below
+4	f733aca734	true	DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK True
+4	b5a78f5cec	true	_feedback_on needs option, power entity, water unit; observe writes nothing
+4	ffa813c6d7	true	_feedback: 5 min hold, down when over, up when under, 10% deadband
+4	5526601769	false	FALSE: feedback off writes the level map (inlet+lift=35 only at minimum; 55 at full level), pump_arbiter._flow_target
+4	40106ae90f	false	FALSE: start hold writes the open-loop base 35 below a low limit of 45 (pump_arbiter._feedback returns base)
+4	8cf29e78cf	false	FALSE: frost hold _hold_floor_c raises to the low sensor (40, not 25) with the loop off
+4	cdfd70e817	true	high sensor 40 caps heating, boost and loop
+4	4dbe8c11f8	true	lower of sensor/typed applies; nothing set -> 55
+4	bad358f183	true	typed 45 caps writes
+4	668ccdbd53	true	typed 45 caps heating and boost
+4	b4b57e8f2a	true	min of sensor and typed
+4	e404b92062	true	no limit: boost writes entity max 63
+4	d5352e9c88	true	page rows include power, solar, compressor frequency
+4	ad39165c3a	true	energy selector
+4	28af555b6a	true	heat_energy.span_heat: heat and electric deltas over one span
+4	f0aa91c672	true	probe_install: energy counter alone reads no COP/heat
+4	d7ab0fdb4a	true	span_heat heat_kw from counter delta
+4	0a3e3d299b	true	read_heat_output_kw None with counter; span about an hour (close_after_h)
+4	e800a4c0a2	true	cop_measured with counter+energy; SRC: span feeds house learner
+4	ebaa498e93	false	FALSE: the actual-duty entity also splits the hour (heat_energy.observed_duty served first), with no mode entity or a combined mode
+4	a55e844a71	true	power selector
+4	e2e6c59aba	true	_interval_space_power returns commanded 2.0 with no power entity
+4	510142693b	false	FALSE: power meter alone gives accuracy.cop_observability == not measurable (needs metered heat)
+4	0e21507713	true	read_power_kw W and kW
+4	46480e28fd	true	read_power_kw W and kW
+4	9f98e31ff3	true	cop_measured; SRC: capacity envelope takes heat_kw
+4	7843a69c15	true	thermal entity answers alone over flow meter
+4	be840d1a9f	true	meter_source auto/meter/estimate
+4	65b75d749b	true	estimate trains (False) but not measured; metered heat/power True
+4	b073194b1f	true	thermal_model._estimated
+4	4fbfa171fa	true	meter_source options
+4	83f4f9359a	true	estimated thermal: cop_sample False
+4	ee5d8e7c77	true	probe_install precedence counter > thermal > flow
+4	778c76bff6	true	cop_measured(dhw) False by default (no COP sensor)
+4	4eb5e9d0bd	true	sensor selector
+4	3b5cb6f80c	true	SRC+read_cop: sensor answers alone, 0.5..10
+4	a0322a90c7	true	flow_meter.cop_entity_needs_power
+4	210b8a39e6	true	cop source selector
+4	002210a96c	true	estimated COP trains, not measured
+4	485ed8a22c	true	cop_sees_dhw flag
+4	6266bdca8e	true	unset follows heat_meter_sees_dhw
+4	36820b9d58	true	power selector for whole house
+4	fa6f669b3a	true	SRC: peak reads house_power_entity else heat pump power
+4	d0823366d5	true	observe default; no write surface until control
+4	bae0408428	true	number echo never diverges (the 'many registers' prevalence not checked)
+4	c88fa6cfe3	true	sensor alone observes; control refused without number
+4	dbc5f250e0	true	FLOW_UNIT_TO_KG_S L/min,L/s,m3/h,kg/s; needs_probes
+4	ac0abb2176	true	metered_run: space-side meter unseen on DHW
+4	524b4fee53	true	counter/thermal outrank flow meter
+4	245c79086a	true	read_house_heat_kw; SRC: replay uses house_heat_kw
+4	aaeafbc77c	true	house_meter_refusal
+4	e3ef0d4f15	true	house_probe_suggestions / house_meter_page
+4	14c6fb3cf3	true	SRC: _command_frequency returns unless control
+4	bedf7336e7	true	300 s limit, clip, number.set_value, 3 strikes (SRC+watchdog)
+4	faccc8b817	true	_metering_errors
+4	bdd5652c6d	true	resolve_reading falls back to options range
+4	89f6c44aca	true	FrequencyMap deciles across range
+4	7fdff58282	true	entity max wins
+4	69ea59243e	true	return_heating writes Heating(+DHW), 5 min spacing
+4	3c953f5e0e	true	Off, fault hold, sensor slot: no write
+4	99650e39b1	true	option off: no write; repair raised when heat is asked
+4	631385cb8b	false	FALSE: with no_cooling_circuit on, supply_hold.return_heating writes Heating to the mode select while duty control is Off
+4	295f96ed74	false	FALSE: same, supply_hold.return_heating writes the mode in Observe; ledger part ok
+4	4da3d70289	true	write_supply turns the switch off in all three duty modes
+4	b3cf48af65	false	FALSE: with learned hot-water->heating stop duty_switch.served_leg serves heating FIRST on a both step (duty_legs.leg_rule)
+4	6ddd97ceb7	false	FALSE: tank 20 C: hot-water set-point lowered to 20, not 30 (pump_arbiter._dhw_gate_c = min(30, tank+hysteresis))
+4	713f1309fc	true	_leased: 90 / 30 min below -10, unless room at plan
+4	6fe2886eba	true	_silent_target on inside, off outside (a live boost releases it)
+4	4ea799204b	false	FALSE: a hand-set Cooling mode is left alone (pump_arbiter.desired returns no writes in cooling mode)
+4	bb7e852fb1	true	hold/_not_held: repair + 5 min retry
+4	d95eeceb41	true	duty_legs: short heating between hot water served as hot water
+4	0f0d3723ab	true	minimum 0 keeps the split
+4	89fbc8e1d0	true	short hot-water leg lengthened to 10
+4	d18b4eeae3	true	read_temperature_delta_k K/C/F, 0..20
+4	98393e8f51	true	start_flow_min_lift_k = max(lift, hysteresis)
+4	e9dc3cc65c	true	configured lift when unread
+4	e92507691f	true	same reader for dhw hysteresis
+4	723a1835d3	true	dhw_start.startable_steps; duty_ledger not-startable
+4	2faaf149a8	true	setpoint_check._dhw_start raises dhw_minimum_above_start
+4	4981ed1ad6	true	dhw_start_below_c None for 0/unread
+4	1a6a70b382	true	max 4; OK healthy; comma list (external entity names not verified)
+4	cf3a507bff	true	EPISODES_MAX 200; diagnostics fault_log
+4	2a4e479187	true	fault_log.code_text / HEALTHY
+4	d99440d055	true	10 min latch, repair, clears; SRC: frequency and heat curve consult it
+4	a07e234dff	true	9 min: no hold
+4	a5df982c48	true	any on flag holds; option off disables
+4	5d7d270d82	true	_cop_fold_blocked with backup heater
+4	f23dafe09c	false	FALSE: with a power meter, _interval_space_power returns None while backup heater on, so the house heat-loss learner gets no interval
+4	70979c8c34	true	immersion_over(None) is False: without a meter only the flag marks the element
+4	6189874258	true	_cop_fold_blocked with capacity_limited
+4	1b98eec269	true	measured power still used while limited
+4	406a77d2c2	true	booster edge books event; 3 in 14 d with option -> margin 2.0
+4	0ccbb3f9ce	true	pump_mode.served_duty words
+4	2c7b9ebccb	true	duty_switch._kept_leg observed dhw kept for 10 min
+4	546400e151	true	FlowCurveBias.observe learns supply - curve
+4	ab99aecad9	true	bias does not move COP with price-lift off
+4	ae21c317eb	true	bias priced only with flow_curve_cop; label matches
+4	5abcbda626	true	SRC: device_prefill sources + name fallback, modbus candidates
+4	f563f40083	true	modbus_prefill.infer; blank fields dropped (SRC)
+4	04438980bf	true	SRC: picked device replaces prefix
+4	d782d5b103	true	SRC: no device -> prefix
+4	1c238468ef	true	candidates('hp')
+4	35780309d9	true	SRC: saved only if snapshot non-empty
+4	8e9b5d60e4	true	infer: only when empty
+4	fc2a920db0	true	infer: only when empty
+4	4d93946b9a	true	infer
+4	19a29d7ac1	true	infer
+4	2a4fbed556	true	infer
+4	17c0b39c65	true	_prefill_offer_stored (read from existing entries) and prefill_offer.qualifies
+4	970ef46358	true	default off, read from entry options
+4	2b9c6d5f0f	unverifiable	behaviour of an earlier release, not in this tree
+4	385b65d8d8	unverifiable	advice on what suits a controller or install; no code decides it
+4	f5681887aa	unverifiable	advice on what suits a controller or install; no code decides it
+4	0d48c1953c	unverifiable	advice on what suits a controller or install; no code decides it
+4	4f7b374000	unverifiable	advice on what suits a controller or install; no code decides it
+4	cd3579376e	unverifiable	physical freezing risk
+4	ba8aab9128	unverifiable	external hardware/integration behaviour, not decided by this code
+4	f6cea32346	unverifiable	external hardware/integration behaviour, not decided by this code (Luxtronik entity name and input 10104)
+4	5a757a943b	unverifiable	external hardware/integration behaviour, not decided by this code (Luxtronik entity name and input 10103)
+4	09766f5f60	unverifiable	external hardware/integration behaviour, not decided by this code
+4	301406f997	unverifiable	external hardware/integration behaviour, not decided by this code
+4	97bd76b876	unverifiable	external hardware/integration behaviour, not decided by this code
+4	2ea0cc8fc0	unverifiable	advice on what suits a controller or install; no code decides it
+4	dba528d34e	unverifiable	hydraulic fact about the install
+4	0474fef726	unverifiable	hydraulic fact about the install
+4	50bde7b0fc	unverifiable	scope phrase: infer also suggests mixing_valve_write_target_kind (a heating-system page field) from register 4109; whether that is reading 'about the heating system' is a judgement
+4	b7fbd67a75	unverifiable	roles come from definitions/names, but suggested values are read from the unit's entity states; 'not from a reading of your unit' is ambiguous
+4	6bad4cf052	no-claim	instruction
+4	befeab8438	no-claim	field description of what the chosen entity should be
+4	a21ed39086	no-claim	field description of what the chosen entity should be
+4	167da93d06	no-claim	field description (with an outside naming remark)
+4	40455dcff7	no-claim	field description of what the chosen entity should be
+4	f347997f01	no-claim	instruction
+4	b63f463957	no-claim	field description of what the chosen entity should be
+4	3cef99dc45	no-claim	field description of what the chosen entity should be
+4	6e41a8e1e3	no-claim	field description of what the chosen entity should be
+4	6c31c798e1	no-claim	heading
+4	7dde368d13	no-claim	heading
+4	ba99395f7c	no-claim	instruction
+4	4ab0fc8607	no-claim	instruction
+4	047281fdf2	no-claim	field description of what the chosen entity should be
+4	687a2f5a95	no-claim	field description of what the chosen entity should be
+4	c988fd3382	no-claim	instruction
+5	110c846a30	true	config_flow._user_credentials_fields: price_source + required weather_entity
+5	0278afdcdc	true	async_step_user: tibber_token_required only for tibber source
+5	e176cb7185	true	user submit leads to user_sensors, all Optional
+5	49fccaa4b2	true	SRC: validate_tibber_token sends the token; price_model reads Tibber priceInfo total
+5	8b54cfcb8e	true	reconfigure pre-fills the stored token as suggested value
+5	133a7e0542	true	entity source passes with no token
+5	66ea5feeee	true	SRC: coordinator reads temperature/wind_speed/precipitation of the weather forecast
+5	969f09643a	true	OptimizationConfig.horizon_hours=24, 96 steps, weather_entity Required
+5	0e88f8bdec	true	Authorization: Bearer <token>
+5	f6c66180f9	true	prices_from_entity_attributes reads raw_today/raw_tomorrow
+5	181177c71e	true	price_entity_required
+5	d4dd7b133f	true	raw_today/raw_tomorrow parsed
+5	0a813a24b4	true	scenario_savings_enabled default False -> scenario_savings step
+5	cdd5dbdce9	true	optional step scenario_savings
+5	c4fb88a1f6	true	SRC: scenario_savings.book_interval books the counterfactual
+5	996aba943f	true	SCENARIO_SOURCES=template|external_integration
+5	aa32df9961	true	resolve_live_price returns energy price before grid fee
+5	1d94f41257	true	flat template returns 0.7 for any spot; unit /kWh
+5	d503a7f4df	true	scaled: 1.5*2=3.0
+5	ff4fa5bfae	true	scaled: 1.5*2+0.25=3.25
+5	11eb20f46d	true	quarter-hour entity resolves for price_entity template and external source
+5	21ed30e2a5	true	factor 11 multiplies; default 1.0
+5	0be126b8de	true	SRC: climate target reads/sets coordinator.target_temperature
+5	d66a6a1528	true	get_comfort_temp ignores target_temp: day 21 / night 19.5
+5	5f26590f9e	true	comfort_band: min_above_target / max_below_target
+5	4d55190e7b	true	solve cost lower with min 17 than min 20.5
+5	e78fb9c4b8	true	get_temp_bounds: day 19.0, night 18.5
+5	35985f3af4	true	solve_bands: -1.5 economy, -1.0 open window (gated), floor 15
+5	f06ed20df9	true	wider gap gives cheaper plan
+5	f124881504	true	overshoot above max penalised only above 23; plan stays under
+5	5314644b16	false	FALSE: _comfort_terms_batch prices overshoot 5*x^2 only, undershoot 10*x^2 + 2*x (_COMFORT_FLOOR_L1): at 0.05 K max is ~10x weaker than min, at 1 K 25 vs 60
+5	3fe0f22152	true	comfort target independent of max; flat prices stay <= 21.5
+5	43cd2b3f4a	true	zero pump power and sun still exceeds 23
+5	6218baf155	true	comfort_temp_day in day hours
+5	d4d7e39d2c	true	comfort_temp_night outside day hours
+5	5ab656be5e	true	day_start_hour switches to day temp
+5	d4f46de57f	true	day_end_hour switches to night temp
+5	d9c109a630	true	presets._STRUCTURE_MASS fast per m2
+5	3a8178f5bd	true	derive floor: house mass = fast only, heavy in slab
+5	59bf81c0b6	true	derive radiators single zone: house mass includes slow mass
+5	2233daf11a	true	higher coefficient cools faster
+5	a2c68502d5	true	0.25*20=5 kW
+5	c82222f0bb	true	slab store heats slower when larger; radiator loop far smaller
+5	d7c3474939	true	derive 100 m2: radiators ~0.2, floor ~10 kWh/C
+5	ce6de5e158	true	higher slab_heat_transfer warms room faster
+5	c73bf1b6b7	true	lower transfer is sluggish
+5	36268bf979	true	derive 100 m2 transfer ~0.2 vs ~1, radiator time constant shorter
+5	de33a2b1ec	true	SRC: coordinator update_interval = optimization_interval
+5	3278c13dfa	true	SRC: shorter interval solves more often
+5	6dd7871c3b	true	solve price_weight 1 vs 0.2: cheaper, larger temperature std
+5	26554d6394	true	pull cost is (dev/band)^2, band=target-min
+5	f326be0640	true	zones page carries two-zone and solar fields
+5	170e1d56ad	true	untouched zones page stays single zone
+5	f574a0080d	true	single zone ignores zone parameters
+5	cb6a59342a	true	larger upper mass cools slower
+5	39d663c193	true	upper mass far below slab; reacts faster
+5	15b35b340e	true	lower mass effect
+5	f66aaff241	true	upper loss coefficient
+5	deaa6934dc	true	lower loss coefficient
+5	1e37303511	true	inter_zone_heat_transfer moves heat
+5	5317a6f679	true	higher value warms the other floor more
+5	8e3fdd766f	true	radiator_power_fraction no effect in single zone
+5	8f85b94619	true	0 -> slab, 1 -> upper radiators
+5	e7902f9412	true	upper-zone gain at 0.4 is 40 % of the gain at 1.0
+5	5122836718	true	derive splits by upper_area_ratio
+5	d4dde184b8	true	0.5 = equal floors (default)
+5	d3a696e949	true	unit L
+5	c34b9cc501	true	buffer simulated between pump and circuits
+5	e4ad044415	true	buffer_is_store: throttling valve and volume>=100; valve on options building page
+5	e18c65e576	true	solar gain scales with window_area
+5	29356c6b1d	true	window area drives solar gain
+5	cf481d6637	true	solar_orientation_factor scales gain
+5	fe7326ca90	true	lower factor less sun
+5	a3b3ad0948	true	higher SHGC more gain
+5	5d70267197	true	two_zone_mode on
+5	31f7f8b296	true	mode off overrides zone keys
+5	d26c6616b5	true	floors 45 in windows / 20 outside; solve charges at below-average price
+5	ec31231b8a	true	outside windows floor 20; tank cools
+5	116bcd778a	true	schedule on: floor only in windows
+5	4683c6b796	true	parse_weekly_windows both examples
+5	bf5484b6f3	true	no selector -> all days
+5	a94fb1e815	true	windows example accepted
+5	37985582d2	true	window floor = dhw_min_temperature
+5	b43135c5ae	true	idle floor = dhw_idle_min_temperature
+5	8f476db70e	true	lower idle floor, less required
+5	26059400c4	true	default 20 = store ambient 20
+5	8a90a20630	true	ready temps clipped to [min, setpoint]
+5	8b4c08a6cd	true	ready 45..55 by draw; label matches
+5	9aa714d9f9	true	cycle reaches 60 > setpoint 55
+5	2f7d292bb6	true	capacity scales with volume
+5	354147066d	true	unit L/day
+5	1bf9c8e505	true	more litres -> higher ready temp
+5	b53409bcad	true	UA defined at 45 C tank / 20 C room
+5	db5c440e23	true	SRC: coordinator learns dhw dynamics
+5	347ef6f731	true	lower cooling keeps more heat over 6 h
+5	4b8b77a03d	true	due cycle reaches 60
+5	42ef8b1583	true	65 setting reached
+5	4a2c2739eb	true	3 days due, 14 days not at 60 h
+5	dfdfc84329	true	SRC: _place_legionella_step cheapest before deadline
+5	a7b685eed6	true	dhw_enabled plans charging
+5	18b77dc05a	false	FALSE (garbled): the string contains CJK characters 真的 in place of 'verkligen'; the gating fact itself holds (dhw_enabled_from_config)
+5	18a5a66d24	true	401/403 -> async_start_reauth
+5	fdda83ff9e	true	reauth_confirm writes new token
+5	21280e4411	true	every user_sensors marker Optional
+5	2c7a32f1d7	true	solve runs with no sensors
+5	f279d7e5bd	true	house_level uses indoor reading
+5	bfaf51a0d3	true	no reading -> model's planned/held value
+5	622eacad2a	true	SRC: _write_supply writes heat_pump_switch_entity
+5	51f5f05095	true	SRC: state.solar_radiation = sensor value
+5	0bbd8694a7	true	SRC: sensor feeds current state
+5	baaeed8e47	true	_weather_series horizon ignores the sensor value when a forecast exists (without any weather forecast it falls back to it flat)
+5	54a2a028c4	true	SOLAR_SOURCES weather|open_meteo
+5	a8ca22a3b5	true	SRC: api.open-meteo.com with no API key
+5	e7921a293c	true	solar_location coordinate
+5	3ced8b1104	true	_default_location = HA home
+5	277a5676bf	true	SRC: solar_location read only for Open-Meteo
+5	05ed2ec369	true	SRC: floor_return seeds the slab
+5	8487de4e21	true	SRC: slab_seed.seed
+5	5e87d8fa7f	true	a warm reading seeds the slab estimate high
+5	85015c2cac	true	judge refuses >12 K above room and raises floor_return_implausible
+5	2122bcc879	true	SRC: lower_floor reading used
+5	63513e6620	true	SRC: falls back to room temperature
+5	c2217675cb	true	SRC: dhw reading is tank temp
+5	c81c2ec406	true	SRC: observed tank temp at target resets last_cycle
+5	b00e462b03	true	SRC: buffer reading drives _async_learn_buffer_cooling
+5	ab943cfd4c	true	free heat 0 without hp_tank_temp; combi takes dhw probe
+5	37d3adb779	true	SRC: pump_arbiter writes only on control; label matches
+5	d6b79163ae	true	pump_signals: cool/dhw block space, heat blocks dhw
+5	59cb2f2bf6	true	without the entity nothing is blocked (see mode_empty)
+5	cac9205630	true	no entity: nothing blocked
+5	0c73a0d2c8	true	online off -> offline freeze
+5	c8b573058b	true	fault on -> FREEZE_FAULT
+5	0cc4fb1c0f	true	fault_log records start/end and numeric code in hex
+5	9909213923	true	fault_hold holds after 10 min, default on
+5	3236724fd8	true	create_entry only after setup_overview submit
+5	c2de96528e	true	finish_now creates entry; settings exist on options pages
+5	0b28fae4d0	true	setup_overview shows describe_setup
+5	0a2d5098aa	true	summary differs with a filled slot
+5	44ea56e054	true	device_prefill.resolve maps four roles from one device
+5	6d51bd3a27	true	preview suggests, writes nothing until second submit
+5	547cd79c98	true	empty pick -> finish_setup
+5	2389098d17	true	notes found = number read
+5	0125e88ad5	true	name_matched placeholder lists name-matched roles
+5	691c1bef56	true	matched_sources lists table platform
+5	b553603eb6	true	device selector prefill_device
+5	44f4997cab	true	tables map by unique id
+5	c8c276f97e	true	r404*0.1 -> dhw_setpoint
+5	c905e68ead	true	r406*0.1 -> dhw_min_temperature
+5	71b8a7c6e1	true	r712/r713 hour*256+min only while r711 non-zero
+5	a77e7d6731	true	saved dhw_windows enables dhw
+5	90561e8232	true	r405*0.1
+5	c722f66d53	true	7//days of r714
+5	2ef88d7d89	true	r518/r519
+5	f15c3dd344	true	cap = 0.8*6 kW inside window
+5	a9fbc2a462	true	fraction 1.0 caps nothing
+5	a26ffab8a9	true	SRC: slider min = CAPACITY_FLOOR_FRACTION used by capacity limit
+5	d2e11e9705	true	12/4 = 3.0
+5	a847335508	true	r4109=0 -> flow
+5	ab7be07634	true	suggested only with two zones
+5	10acee6bed	true	suggested only when empty
+5	be4c2faf89	true	suggested only when empty
+5	f20dd54ea6	true	suggested only when empty
+5	4dee945f2e	true	suggested only when empty
+5	6cd5e2f0f0	true	suggested only when empty
+5	2d5abaee77	true	suggested only when empty
+5	9532490a2d	true	GCHV _alarm and Tuya fault
+5	5efae0161e	true	SRC: freeze on fault; duty_switch excludes faulted measurement
+5	3b9dd604e4	true	fault_description suggested while empty
+5	6a65626004	true	codes, start, end stored
+5	743874021d	true	answer only pre-fills quick_setup; _data unchanged
+5	045965fd44	true	prompt independent of entry data; temperature keys refused
+5	b2b7304f04	true	answer pre-fills quick_setup with a 12-item cap; its title 'Snabb installation' is the same name as the compound
+5	a0a4470bd6	true	empty -> finish_setup
+5	d3ae4cef82	true	parse_setup_answer refuses temperatures
+5	6ff2954d92	true	notes appended to prompt (sanitized, capped 200 chars)
+5	e9ce0d2b42	true	notes not in flow data
+5	e8cce9d165	unverifiable	sleep-quality claim
+5	b126bac6bd	unverifiable	doubtful: representativeness of the defaults for a typical Scandinavian slab house; note default slab mass 5.0 kWh/C vs derive() ~10 for a heated slab of 100 m2
+5	c87ea1ea61	unverifiable	doubtful: winter solve holds the floor at real prices and x3 (min margin >= 0 K), dips 0.06 K at x10, 0.17 K at x30, 0.31 K at x100; whether that is 'holds above at prices two orders of magnitude up' depends on tolerance
+5	1c7644ccb2	unverifiable	external website developer.tibber.com
+5	57cdda120b	unverifiable	'most effective knob' is a superlative over every setting
+5	fde05222a0	unverifiable	qualitative behaviour thresholds (free / noticeably closer / almost a thermostat)
+5	0b7e3c0ce7	unverifiable	external fact about triple glazing (code default is 0.7, commented double-glazed)
+5	84570d6b5f	unverifiable	doubtful: single 24 h solves show schedule-off using 10-35% more kWh but costing LESS than schedule-on under winter and summer price curves (more only on flat prices); long-run closed loop not driven
+5	2b961fa427	unverifiable	comfort claim about a shower
+5	0ebf970ae0	unverifiable	local hygiene guidance
+5	e84cbd5963	unverifiable	local hygiene guidance
+5	14faa02f85	unverifiable	accuracy of a physical outdoor sensor
+5	96a03769be	unverifiable	how often third-party weather integrations publish irradiance
+5	4fcf32eca9	unverifiable	what a given pump's mode selector offers
+5	7893f4d8d7	unverifiable	pump hardware defrost behaviour
+5	c7c30d4cfa	unverifiable	physics of defrost energy
+5	53501a0b75	unverifiable	polling cadence of third-party integrations
+5	3b9bc3c6c1	unverifiable	third-party cloud integration behaviour
+5	3134098679	unverifiable	that no other signal can reveal it
+5	58adffe51c	unverifiable	third-party LAN integration behaviour
+5	b634286ad1	unverifiable	what the pump's own alarm entity means
+5	6120eb37d5	unverifiable	meaning of the pump's register 601 value 7
+5	aa083d8318	unverifiable	what the GCHV alarm registers report
+5	857c79f8e9	unverifiable	provider retention is external (the send itself is exercised; notes are capped at 200 chars and stripped of markdown/URLs)
+5	4dd840f6ff	no-claim	heading
+5	b8db7adf64	no-claim	disclaimer
+5	600313cd22	no-claim	instruction
+5	837b08ed8d	no-claim	instruction
+5	11dd51085e	no-claim	instruction
+5	aa84a74337	no-claim	recommendation
+5	a2c30c332d	no-claim	heading
+5	7f4efa2178	no-claim	heading
+5	4caafc7b5a	no-claim	heading
+5	8a134f9a1e	no-claim	heading
+5	61126cd21d	no-claim	instruction
+5	83d3e6173f	no-claim	caveat
+5	d2699f0a78	no-claim	caveat
+5	7980af2060	no-claim	instruction
+6	ea3c9a1143	true	handle_run_optimization: no_prices / solve_failed refusals
+6	9fd36ac3b4	true	handle_set_away on/off, set and clear return_time; card calls set_away
+6	2d6287fbfc	true	SERVICE_SCHEMA_SET_AWAY refuses {}
+6	352e4215d0	true	async_set_away(active=False) drops return time
+6	034fe563f3	true	handle_set_away active
+6	6b1cb90525	true	return_time only keeps active True and False
+6	02c298d64f	true	ISO accepted, '' clears
+6	b31b7fa16c	true	active only keeps stored time
+6	641256dc51	true	time stored, active stays False
+6	053737735e	true	handle_set_boost start/extend/stop, space and dhw
+6	9b66a1b91b	true	no length = 120 min, BoostDhwSwitch also 120
+6	93a962f61c	true	BoostState.extend capped at 480 min from start; 481 refused
+6	4af87500a9	true	boost.CHANNELS dhw/space
+6	970573f652	true	channel all only with block; blocks dhw+space
+6	cad68e1a03	true	entry_id boosts only that entry
+6	b348d046d7	true	omitted entry_id boosts both entries
+6	ffbec32461	true	active default True, False cancels
+6	0fed231035	true	active False drops running boost
+6	82fe266d9c	true	15..480 min from now
+6	71540a126b	true	second press restarts from now
+6	38406e8e20	true	vol.Exclusive duration/extend
+6	99290b591d	true	boost.overlay zeroes blocked duties (safety floors can hold a block off)
+6	63d80ed639	true	single 120 min; all with duration/extend blocks dhw+space, supply OFF in cooling
+6	e7aceabba4	true	active false clears blocks
+6	ea8888d473	true	extend keeps start; off channel starts that length; 15..480
+6	67071a3c1c	true	vol.Exclusive duration/extend
+6	5494450c4c	true	handle_set_mode -> coordinator mode
+6	df865c7a15	true	OPERATION_MODES; fixed-mode rows; economy widening 1.5 K, floor 15; off mode_change restores
+6	9f69d7de44	true	set_thermal_parameters publishes params
+6	433f52300b	true	parameters change the simulated house
+6	2f99a812f1	true	schema keys one/two zone, dhw, wind/rain
+6	53070ab85e	true	admin handler registration
+6	ae23797910	true	ThermalModel house mass
+6	97a16250e1	true	higher mass cools slower
+6	538723ae3a	true	presets.derive timber 0.020 kWh/°C per m2; heavy floor in slab_thermal_mass
+6	74dfcfcbd2	true	heat loss coefficient drives cooling
+6	e1506144ef	true	lower loss cools slower
+6	e163cc1212	true	presets radiator store < 1/5 of floor slab
+6	e4b24c05a8	true	slab_heat_transfer published to params
+6	7717f4f9c7	true	presets 0.002/0.010 = 1/5
+6	b1be199cb2	true	compute_cop(7) == cop_nominal
+6	06ac4860dc	true	upper mass published and slows upper cooling
+6	9dee2a9ce8	true	lower mass published and slows lower cooling
+6	caecde393f	true	inter_zone_transfer closes floor gap
+6	1688e77f3c	true	higher transfer couples floors more (open plan)
+6	bac1f941b8	true	frac 1 heats upper only
+6	65c428b065	true	0 = slab only, 1 = upper/radiators only
+6	dda95c6780	true	compute_solar_gain linear in window_area
+6	7acf3757f1	true	gain linear in SHGC
+6	85dfc8bc54	true	dhw_store capacity = litres*4.186/3600
+6	2db2e8a1be	true	dhw_setpoint is charge ceiling
+6	b76aeeb9fc	true	_dhw_window_floors: min inside windows, idle outside
+6	80242a3d77	true	dhw_draw_rates proportional to daily litres
+6	9d5dc29a4d	true	simulate_dhw_step at 45 °C loses rate per hour; reference 45/20
+6	c6345d800c	true	service resets standby learner to given rate
+6	91842f5a70	true	buffer UA*25 K / capacity == rate
+6	39b72941d9	true	with a buffer sensor a quiet fall is learned; the service reseeds the rate and zeroes the count
+6	7355cd12ae	true	planner windows = configured; idle floor outside
+6	898fae0999	true	schedule off: FULL_DAY
+6	fe55579419	true	comma separated 24 h windows
+6	236aa44806	true	22:00-02:00 covers 23 and 01
+6	8850f1f33d	true	'' -> learned windows (schedule on)
+6	532a636544	true	refused windows_* and nothing written
+6	cbb814616f	true	floor outside windows = idle min
+6	f30ebb6ab1	true	_dhw_legionella_due only when enabled
+6	0d68b6da07	true	schema 55..70; hard max capped at 70
+6	5f7f23dcf2	true	cycle placed before the interval deadline
+6	2c8d778320	true	effective_heat_loss_coefficient rises with wind
+6	3c8b239b03	true	1.15 at 1 m/s, 1.30 at 2
+6	2e4300d849	true	wind factor multiplies the loss coefficient
+6	ec01744f66	true	rain factor on loss
+6	aa6804eb0b	true	1.15 at >=2 mm/h, 1.075 at 1, none at 0.1
+6	5500f19472	true	ecl110 pid tau in update_ecl110_displace_state
+6	bb7f4a7836	true	lower tau reacts faster
+6	083970a875	true	command clipped at displace_min
+6	df626e4e99	true	command clipped at displace_max
+6	619ac81d7d	true	weekly grammar parsed as DHW windows
+6	3736e16d4a	false	FALSE part: measured_ceiling_kw uses the power entity's LIVE reading (any time, silent mode or not) as the ceiling, not a measured silent-mode ceiling; rest (control gating, fraction fallback) holds
+6	d3ab53e3ac	true	'' stored, rows gone
+6	9bd1a98972	true	coordinator solve: zero space and dhw power inside off window
+6	6b9c72a817	true	example parses and is accepted
+6	c580f3f74f	error	ServiceValidationError: Overlapping quiet windows: off window 13:00-19:00 overlaps the hot-water window 17:00-22:00 on Monday
+6	aa586c3347	true	overlap refused
+6	6e509a7882	true	'' removes off rows
+6	afa69514d3	false	FALSE part: fraction floor 0.6 holds, but the replacing 'measured silent-mode ceiling' is the power entity's live reading (quiet_windows.measured_ceiling_kw)
+6	40b84ad7b7	true	silent_cap_kw returns None at 1.0 (no power entity)
+6	efbf488f52	true	entry_id restricts
+6	8853f19f69	true	live plan/options untouched
+6	f601d58ddf	true	cost_delta against live plan
+6	af7b59ee95	true	second call returns previous answer; card calls simulate_plan
+6	9f255aa92c	true	no plan / <4 prices / bad windows raise
+6	1349bfbe1f	true	scratch_copies target_temp
+6	c1b585969e	true	scratch_copies min_temp
+6	b4f4bda898	true	scratch_copies max_temp
+6	bc1beecae0	true	comfort_weight changes simulated cost
+6	10188a59dc	true	get_comfort_temp day
+6	77b76f8392	true	get_comfort_temp night
+6	dd129c2278	true	scratch dhw_setpoint
+6	6d60e2ba98	true	scratch dhw_min_temp
+6	b7bb903063	true	day temp from day_start_hour
+6	b2776af39a	true	night from day_end_hour
+6	0a8496fcd1	true	example parses
+6	6bed9bafac	true	'' -> learned, or full day when schedule off
+6	79c6f5ae55	true	wood_slots start/end/liters -> kW
+6	17106a43a5	true	entry data/options unchanged
+6	7f5cd1f553	true	birch/pine/mixed change energy
+6	923e7dde70	true	packed/loose
+6	3fd1556c1d	true	price*litres/1000
+6	f4f2d19b9b	true	energy linear in percent
+6	40a3894ba9	true	1.0 caps nothing; absent keeps stored fraction
+6	ccfb93e13c	true	handle_assign_entity set/clear
+6	1bb070af3c	true	card calls assign_entity; writes entry.options
+6	5f2e1aa70a	true	async_update_options reloads on changed config
+6	ff8640cda8	true	key from ASSIGNABLE_KEYS
+6	1d0c9f1cb0	true	entity stored
+6	9e858922d0	true	'' stores None
+6	61a6028131	true	missing / wrong domain refused
+6	f839604184	true	omitted entry_id writes all
+6	433dc6ba0d	true	manual target stored and commanded when no target sensor is assigned
+6	b229f3458a	true	_command_valve_target with target 0 writes comfort_ceiling (= max_temp)
+6	c8bcab3068	true	ignored for other keys
+6	51bf322abc	true	layout and positions stored
+6	453b0cb3c5	true	catalog only; wood probe / valve needed
+6	a900adadec	true	both keys selectable
+6	a81aa23c6d	true	positions schema {place: [x,y]}
+6	244e469b7c	true	ThermalParameters ignores positions
+6	51c75a7b4f	true	dhw flag -> planned/modelled/setup
+6	2ff2d346e3	true	default volume only when none
+6	471fc3cf63	true	omitted leaves tank keys
+6	c7d46452bd	true	SRC: (detector part) wood flag gates external heat detector and setup drawing
+6	a7e910b7ff	true	separate/joined
+6	4fdeccb21d	true	buffer_bottom/joining_pipe
+6	8ebfa2b4c4	true	coil/jacket
+6	45553955a2	true	refused without separate tank
+6	719395810f	true	omitted keeps stored
+6	a4151a269a	true	options written
+6	9ca4da9b9c	true	apply writes; simulate does not
+6	2c698756c1	true	example stored
+6	259d809ab0	true	'' -> learned, or full day when schedule off
+6	e931831324	true	comfort_temp_day
+6	23f972491e	true	dhw_min_temp floor in windows
+6	cef5cfcc44	true	must be <= setpoint-5
+6	f70140057a	true	entry_id restricts
+6	7d910863f8	true	omitted writes all
+6	0c1adebcfc	true	1.0 replaces stored; absent keeps
+6	1bb3825459	true	dhw_setpoint
+6	78a443a197	true	written to options
+6	1bb40a87e8	true	target_temperature written to options
+6	59f58545d4	true	20 h override pins steps; off outside slots
+6	373143fb7c	true	pins fixed until expiry
+6	61a4f807f0	true	cold room, cold tank and due legionella release the off pins
+6	7410046b27	true	space slot list ISO
+6	c76ebaa108	true	[] forces off; omitted automatic
+6	979b535220	true	dhw slot list ISO
+6	c9e3a71859	true	[] forces off; omitted automatic
+6	af718bd680	true	pins free past expires_at
+6	2af90c5b77	true	default now+20 h, restarted each apply
+6	b24fe10371	true	20 < horizon 24
+6	b0470a9091	true	entry_id restricts
+6	665b760461	true	omitted -> all
+6	685d0158c5	true	override removed
+6	0bfe2cd4dc	true	entry_id restricts
+6	2c4ea79657	true	omitted -> all
+6	b8d0df3410	false	newest healthy in-band weekly snapshot holds, but NOT every learner: the duty-switch restart learner (coordinator._learner_snapshot_payloads lacks it) is not rolled back
+6	a8f554cd1e	true	SRC: auto rollback only when drift inputs were healthy
+6	f05ab35dc0	true	restored state live, ring kept
+6	51c40683c0	true	no snapshot raises
+6	e6b3302f91	true	refit adopts scale; alarm and 3 settled days required
+6	0437e58209	true	undo point restored while newest snapshot
+6	aa21a17999	true	default snapshot; refit option
+6	0ff126a13c	true	scale and ratio -> 1.0
+6	00b963dda8	true	comfort weight, dhw, cop, defrost unchanged
+6	53fca53ef9	true	handler requests refresh
+6	8ad1473f44	true	report has 'unexplained'
+6	37052370ad	true	diagnosis.attribute swaps power/outdoor/solar
+6	329f3e556a	true	per input attribution
+6	3b3450c653	false	sv entity.sensor.prediction_accuracy.name is 'Prognosnoggrannhet', not 'Prognosträffsäkerhet'
+6	70992996d0	true	entry_id restricts
+6	320baa7ac3	true	omitted -> all
+6	7913959828	true	start/stop/status; 7-day span; diagnostics carries it
+6	6f070eec0f	true	start sets option / restarts finished; stop; status rows+bytes
+6	c5aed060d5	true	status returned
+6	ea07ec7dd9	true	DEBUG_ACTIONS
+6	8f639896cf	true	entry_id restricts
+6	84ec64d652	true	omitted -> all
+6	46c7bd3d5d	true	scopes settings/learners/both
+6	24147ce668	true	FACTORY_KEPT entities, topology, price source, fuse
+6	b0737303c8	true	undo point; restore service undoes until next snapshot
+6	cd22eb364c	true	unload + setup
+6	539fa66c93	true	entry_id required
+6	1dcdf5f2bb	true	brief+prompt, token absent, no writes
+6	5b906d99bc	true	admin
+6	2b14cc484d	true	entry_id restricts
+6	a6c6251e9a	true	optional with one entry, required with two
+6	ade15b4a4c	true	parse against catalog, no writes (plant guard inside parse_tuning_answer)
+6	ad242fcbba	true	stage=True stages; 5 min
+6	5fcda40046	true	entry_id restricts
+6	54db3ce1af	true	13 items refused
+6	4aa9a9d820	true	exactly one source
+6	c2ff3eebfc	true	ai_task_entity asked instead
+6	9d20b47018	true	staged proposal 5 min
+6	6a7abae2be	true	mode field sets coordinator mode
+6	9c841a0bb3	true	entry_id restricts restore
+6	2c1902f505	true	omitted -> every entry
+6	b847239ee7	true	omitted entry_id resets every entry
+6	25baf4a309	true	learners: scale, ratio or both
+6	a19a67dd53	true	empty learners -> both
+6	9ff0daa799	true	run_optimization produces a new plan
+6	d1928650f2	unverifiable	'billigaste' summarises a cost-plus-comfort optimum; no executed reading decides whether it means cheapest within comfort or cheapest outright (fetch, 24 h, actuate, publish hold)
+6	86ba16bc51	unverifiable	typical SHGC values of real glazing: physical-world claim, no code decides it
+6	0420420974	no-claim	instruction (when to use the service)
+6	da30dd29ef	no-claim	instruction (when to use the service)
+7	9ed14b134e	true	_OPTION_PAGES menus and settings_index.index cover every registry page
+7	f22169a3ec	true	overview menu entries
+7	04a687e3fc	true	comfort menu entries
+7	2ce17c27e3	true	tank and VVC pages
+7	0c880bd79a	true	savings menu entries
+7	a1944911e0	true	grid menu entries
+7	f38c956573	true	building menu entries
+7	a0f1854e23	true	thermal menu entries
+7	d848c5567d	true	sensor menu entries
+7	e63914080b	true	learning menu entries
+7	1078a7d409	true	find_step: dropdown with custom_value
+7	3cdc1a2f0d	true	find_step result menu names matches and opens page
+7	e4dcebf881	true	settings_index.matches: label, description, key
+7	9a38d7220b	true	find_step empty submit -> init
+7	8242d4b533	true	settings_index.render: one line per field under page heading
+7	5108b910ec	true	settings_index.index uses diagnostics.redacted; token and person absent
+7	02617d4da8	true	text_step saves nothing
+7	25cb1349e6	true	_hot_water_errors and from_config parse holiday windows alike
+7	d78d89fdc9	true	windows_in_force on holiday dates
+7	62d9501ff2	true	windows_in_force with no holiday windows
+7	283080f43e	true	windows_for_day: day override wins
+7	29810016a1	true	parse_day_overrides off
+7	c28b157496	true	windows_for_day order
+7	4f840502a4	true	monday field
+7	21bbcf5140	true	empty day inherits holiday then ordinary
+7	a93d4545dd	true	tuesday field
+7	0e6ff5bfdb	true	wednesday field
+7	7d539b6b01	true	thursday field
+7	88ea1bed41	true	friday field
+7	3c0eb22184	true	saturday field
+7	2a58e00dc9	true	sunday field
+7	9e900ea3c8	true	selector domains number/input_number/climate/water_heater
+7	36f6d412da	true	setpoint_check._dhw: issue with fix value 60 at 50, none at 65
+7	a04ce83046	true	optimize(): higher comfort_weight holds temperature tighter
+7	2560d24128	true	optimize(): lower comfort_weight allows more variation
+7	cb4bd0a56a	true	optimize(): start_price 10 gives fewer starts than 0
+7	d4ecff1461	true	StartsSensor disabled by default, name Kompressorstarter
+7	f3a1a26288	true	compressor_rated_starts divides replacement cost
+7	49fe69213d	true	wear.wear_price_per_start
+7	1d6ff1dbd6	true	compressor_replacement_cost feeds _wear_price
+7	e702dcb2ed	true	_wear_price = cost/rated, 0 at 0
+7	a41edd3dbf	true	_effective_cycling_cost floors at wear price
+7	a3c0c1fb37	false	coordinator._confidence_margins = min(sigma*(1-trust), 0.8): sigma 0.6, trust 0.5 gives 0.3, not 'exactly the expected error' (coordinator.py ~8880)
+7	8057f04ac8	true	extend_price_series shape beyond known
+7	338f5f87bf	true	SRC: price_risk_lambda*price_sigma added on guessed steps
+7	54caca6630	true	SRC: lambda 0 adds nothing (branch guarded by >0)
+7	e3397f1b39	true	price_tiles.specs -1/+1/75% rotating, 30-day horizon
+7	781bbcdf49	true	SRC: default off; cap tile steady=True runs two extra solves
+7	cf86689c4c	true	empty thermal_model submit stores nothing, stays single zone
+7	e998baba65	true	zone save turns two-zone on under auto; on/off force
+7	9bfe20b9fd	true	pump_max_outlet_c
+7	f1a032a396	true	dhw_heat_kw tapers to 0 at max outlet; unset = none
+7	f7603923ee	true	declared_modulation from the select
+7	653a9c102f	true	optimize() on/off: combined space+DHW draw is 0 or within [min,max]
+7	74411dbe0d	true	levels_clamped False when modulating
+7	2a404a8a8d	true	levels_clamped: switch+setpoint, no frequency => on/off
+7	e56e6b09c0	true	partload_factor(max)=0.9 at 0.1
+7	1ba09e8c4f	true	derate applies from config alone
+7	941dda2850	true	partload_derate_limit=band/(band+max); above is refused
+7	dc2b0412fc	true	compute_cop uses the map
+7	e0cd613fa7	true	parse_map first line = outdoor
+7	861f3d4a96	true	parse_map rows supply then COPs
+7	95110d289c	true	space/tab/semicolon
+7	5f9a26c5b9	true	parse_map('') is None
+7	294a792ba4	true	cop_law.scale_key drops scale on new fingerprint
+7	76e09cd2f3	true	cop_law.priced ignores derate
+7	398f6cb840	true	cop_law.priced applies derate
+7	e10caf30c0	true	SRC: default on; fold uses power/heat meter/COP sensor
+7	8fa83d73eb	true	stored scale not loaded and nothing folded when off
+7	601eae6332	true	_capacity_tariff marginal price only when enabled
+7	e98536523a	true	Nov-Mar parses
+7	dfb23261ca	true	empty months = all
+7	ec2b768872	true	sample_factor 0 outside months
+7	1bba560c7d	true	07:00-19:00 parses
+7	22451214da	true	empty hours = 1.0
+7	9b1f9b3cbf	true	off-peak factor outside hours
+7	c4e6035054	true	weekend at off-peak factor
+7	79eb8330d0	true	factor 1.0 treats all alike
+7	c8514ea458	true	0.5 night rate (catalog row), 0 free
+7	1295646aab	true	PeakTracker distinct vs any-day billing
+7	c97953550f	true	pv.blended_block_prices: surplus at export price
+7	f50dca2187	true	forecast_production_kw: one efficiency factor
+7	f97955062c	true	_pv_export_price reads the field
+7	5005c43315	true	_pv_export_price prefers entity
+7	00971c50ce	true	production 0 when disabled; surplus priced at export
+7	bd22a8a8c4	true	pv_peak_kw caps production
+7	33ff9144e4	true	production proportional to peak
+7	05445bf9b1	true	_apply_meter_step0 capped step 0 only
+7	46427d2872	true	save_errors: 8 max; PV_FORECAST_SPELLING names
+7	8de663d106	true	merge_forecast covered steps; 1440 min stale
+7	94f243ac16	true	SRC: solar_radiation passed to solve is not the PV sensor forecast
+7	1234c2d795	true	away.resolve: comfort restored ahead of return (target lifted, solver picks hours)
+7	135a289b33	true	away selector domains
+7	92f360d525	true	override_active beats presence; card Plan-page toggle
+7	a8632d18a5	true	not_home still away without override
+7	4a3adb1348	true	solve_bands leaves legionella interval
+7	cbdd47fc32	true	solve_bands holds away temperature
+7	1253fa58af	true	holiday_dates + comfort/DHW holiday profile
+7	d2c374c880	true	only watchdog and price prior default on
+7	5e59a507db	true	SRC: watchdog off accepts 10 h old value; learning state persisted
+7	f887174f9d	true	SRC: stale reading not ok; learners check _learning_frozen
+7	8454820e0f	true	max_age_for scales limit
+7	3c67e2f24e	true	ComfortLearner nudges weight in small steps
+7	f69eb1a6ce	true	ComfortWeightSensor and reset button
+7	73b179c102	true	arm via buttons; night, cheap, mild gates; 5 sweep fractions
+7	5e34d1a5ee	true	SRC: step bounded to 0.8 degC excursion
+7	39bcfdcbd3	true	SRC: abort on excursion in settle and after
+7	56ec90f191	true	extend_price_series shape and known mask
+7	a66d8e6102	true	prior off repeats last price
+7	cea84ae8af	true	SRC: 7 days, daily snapshot, 1-min trace of configured entities
+7	4614ff8605	true	trace_columns keyed by config key; text only for switch/select domains
+7	06239d8de3	true	SRC: self tests budget 15 min, no service calls
+7	53136d8542	true	SRC: bundle carries week and self_tests
+7	c40fe9dfdf	true	SRC: option off removes store
+7	7cc9182c80	true	selector climate+sensor multiple
+7	7122a5f81c	true	rooms.summarize
+7	2f5f1b7514	true	rooms.resolve lift, gated by option
+7	41a3571179	true	_room_list_errors: 32
+7	8f26ed96ac	true	read_rooms drops unavailable/stale/implausible without health problem
+7	e5ceedde62	true	rooms.resolve/floor_limits: cap 1, under target, ramp
+7	c0e94bfc1b	true	off/cool ignored
+7	86dc1df450	false	rooms.resolve gate 'holiday' means a holiday-calendar date (lov), not a Swedish helgdag: 25 Dec with no calendar still lifts (rooms.py:322-332)
+7	06affb3891	true	SRC: RoomSpreadSensor lift attribute
+7	b47550e229	false	shower flow only feeds shower minutes, but the Swedish UI names that sensor 'Varmvatten blandat', not 'DHW Mixed Water'
+7	8d346347e3	true	temperature selector
+7	f3ecb8f71f	true	SRC: probe reading overrides seasonal model
+7	e0fb59e723	true	seasonal_inlet_temp min late Feb, max late Aug
+7	1d2d7115fc	true	amplitude 0 constant
+7	924390c675	true	annual mean
+7	e1a716e9ce	true	greywater_recovery field
+7	2cb8958368	true	default 0
+7	9e1f168c41	true	DisinfectionSwitch observe: no write (steady observe mode)
+7	48b09e5361	true	turn_on/off with boost; blocked mode no write
+7	0457b72637	true	already-on switch never claimed
+7	0760f77038	true	owned switch turned off at cycle end
+7	84f557291a	true	disinfection_control_needs_entity
+7	45ab5f0f69	true	switch/input_boolean selector
+7	f38cfbdd18	false	DisinfectionSwitch.view() reaches coordinator.data (coordinator.py:7738) but no sensor attribute carries its state: sensor.py never reads dhw_disinfection_switch (DHWTemperatureSensor.extra_state_attributes, sensor.py:1278-1301)
+7	3d39cdc020	false	_dhw_legionella_due: runs any time after min interval; interval 14 d, default min 5 d => 9 days early (dhw_planner.py:614-619). True only at defaults 7/5
+7	92e13694c6	true	deadline places cycle irrespective of elastic
+7	ede15ed460	true	LegionellaGuard.async_track credits in both modes
+7	de7877fcdf	true	instant when off; 20 min hold when on
+7	616bcfac6b	true	earliest after min interval days
+7	d5522d44bb	true	min interval never delays deadline
+7	aaf39baa4d	true	SRC: per-window p90 energy
+7	70c714c01b	true	SRC: needs windows and draw evidence, tank probe
+7	ef8c87d940	true	vvc switch selector
+7	03cd87bda3	true	vvc_should_run window + lead
+7	c4113c5cfd	true	SRC: hot water off/no windows -> required
+7	6a749ff3a3	true	lead before window
+7	11c6f15af6	true	amperes field
+7	036d6dfd8b	true	_fuse_kw None at 0; headroom unavailable without tariff
+7	653fd12115	true	SRC: fuse guard caps from fuse less house load
+7	0d67bf9132	true	SRC: power_cap_breach_c published
+7	7eadca4cf2	true	GuardState engages; DHW hold and curve surfaces
+7	f454cd7328	true	has_lever gates the row
+7	b423c98a3e	true	floor_hold wins; needs meter
+7	18a99996a0	true	margin below threshold
+7	064ceb764e	true	larger margin engages earlier
+7	26baad9576	true	silent_mode.compose caps 22-06
+7	82f8cd1866	true	no windows: no cap
+7	e6b8ef8e4b	true	cleared field stored as ''
+7	dd24709f38	true	fee added per kWh to price
+7	304f954fd0	true	Tidsregler / Sensor
+7	8ab9afc2fd	true	fixed added on rules and entity
+7	992d756347	true	ignored with none
+7	b069742773	false	parse_rules turns newlines into commas and reads digit,digit as a decimal comma (grid_fee.py:255-258): two lines '= 0.1' / '06:00-22:00 = 0.2' are refused (invalid_grid_fee_rules)
+7	725e261213	true	optional parts, additive
+7	4f500f32b1	true	decimal comma
+7	e576f0b7f1	true	entity mode
+7	61b0df4e65	true	held on every step
+7	ef58842fd1	true	SRC: column left out at 0
+7	090cd8ef0b	true	SWEDEN_CATALOG dated rows
+7	51af458a38	true	grid_fees save applies product
+7	1f3645c5ad	true	ellevio still applies after 2026-05-31
+7	8238d14b1b	true	unknown product writes nothing
+7	42eda2ef1c	true	SRC: detector freeze not gated by option
+7	ab73cd3984	true	_floor_widening + solve_bands: 1 degC, floor 15
+7	45e8aa5958	true	default off
+7	c813169c21	false	coordinator._solve_hubs sets threshold 0 only when no peak is recorded yet (np.isfinite test, coordinator.py:6138); with 6 kW peaks the tariff is NOT taken seriously from the first kW
+7	6b0ed40419	true	rain raises loss; snow removed from wet share
+7	2fc84d4961	true	SRC: snow counted as rain without option
+7	982ea20221	true	SRC: snowfall only from Open-Meteo
+7	0466a40b3e	true	_update_snow_memory 2 days, damping 0.5
+7	b01de71cbb	true	factor and holding period
+7	27464df577	true	_capacity_caps from envelope per outdoor bucket
+7	b0fb513f76	true	floor 0.6 nameplate
+7	6e4c2427f9	true	CurveLearner: <=0.6 K in any 7 days, reset on miss
+7	0abd9b9dee	true	bias clamped to [-4,0]
+7	58800674ea	true	fold_internal_gains clipped to factor of configured; dark hours
+7	50249f5785	true	SRC: scale in [0.3, 2.0] ~ a third to double
+7	78fdb57a3b	true	_immersion_dhw_margin 2 K after 3 events; ledger line
+7	342b14b145	true	zones page fields
+7	9ae888a31b	true	two_zone_from_config off/on
+7	9b22144b09	true	auto: any zone key
+7	fbd29d6603	false	factory_settings keeps ecl110_mqtt_qos/retain (and other _WIRING keys), which are settings on these pages (entry_config.py:515-536)
+7	0eea3d6e0b	true	factory_settings keeps wiring; _FACTORY_VOID drops learners
+7	d22f15fba5	true	SRC: take() before rewrite
+7	71699bae4d	true	undo_target until next weekly snapshot; wiring kept as now
+7	dafd076e20	true	SRC: unload, write, setup
+7	60f1c5cff5	true	scope options
+7	9890e8b25e	true	unticked returns to menu, nothing changed
+7	62d76b469b	true	assistant answer yields a review form, nothing saved
+7	1d15a56fe4	true	export page makes no service call; brief has no entity ids
+7	dd1f8abc4b	true	parse_tuning_answer max 12, format hpo-suggest/1
+7	0dab039f34	true	AI Task call from the page
+7	10a590cd59	true	instructions equal shown prompt, to chosen entity
+7	6bf98e2dcb	true	assistant_source refuses both
+7	9e4d10844e	unverifiable	durations and range hold, but 'pauses hot water' has an exception: a sweep pass serves DHW when the tank is below the pump start temperature (pump_arbiter._experiment_duty, _sweep_tank_cold)
+7	b1ec1161e5	unverifiable	claim about most Swedish tariffs (external)
+7	ec40f0594c	unverifiable	claim about most grid tariffs (external)
+7	e7fe6ccbc6	unverifiable	claim about newer grid tariffs (external)
+7	c29657c3cc	unverifiable	claim about Swedish tariffs (external)
+7	350cbd7102	unverifiable	claim about most Swedish tariffs (external)
+7	2619b7c210	unverifiable	claim about many grid companies and a price-dependent outcome
+7	96f4b57457	unverifiable	'0.8 is typical' is an external statistic (default is 0.8)
+7	a2af5aa8c0	unverifiable	claim about Swedish houses (external)
+7	2845dce763	unverifiable	what Tibber's price or a third-party sensor includes (external)
+7	5a843c253d	unverifiable	default is 10 C, but whether it suits most homes is external
+7	046039ce9d	unverifiable	0 = no effect is in code; typical unit losses 0.05-0.15 are external
+7	1d4810f462	unverifiable	heat-exchanger physics, no code decides it
+7	e3b1c02e77	unverifiable	economic advice that depends on the user's prices
+7	baec0c4692	unverifiable	ambiguous 'extra kWh of heat': code prices a drawn kWh of electricity at export price
+7	55a50bd1b1	unverifiable	superlative about savings from a week away
+7	9dbe581505	unverifiable	judgement that the temperature protects house and pipes
+7	9eda245538	unverifiable	slogan: the watchdog protects everything else
+7	459dcc325d	unverifiable	hardware behaviour of a dead battery
+7	bb98d9c3c5	unverifiable	interpretive statement of what an override means
+7	2b85328b00	unverifiable	when day-ahead prices are published (external)
+7	c0c30e3d43	unverifiable	narrative about power restoration and neighbourhood load
+7	4ddc4c0030	unverifiable	claim about installers (external)
+7	dc2a01c964	unverifiable	nameplate being a laboratory figure (external)
+7	2bd1488ef4	unverifiable	household heat rhythm (physical claim)
+7	19b7f2110d	unverifiable	statement about how reliable configured values are
+7	36b8c2569c	unverifiable	physical interpretation of immersion use
+7	0b9f5a2b2e	unverifiable	advice to read the grid invoice
+7	275428deaf	unverifiable	'only insight feature that changes plans' depends on an undefined feature grouping
+7	4f5caa8663	unverifiable	explanatory statement about twelve-hour forecasts
+7	3ba2ba0edc	unverifiable	describes a hypothetical contract price entry
+7	b2bac80e17	unverifiable	sensor is named 'Kostnad avtalsjämförelse' (text says 'Avtalsjämförelse'); monthly counterfactual content not driven
+7	d018547f47	unverifiable	'otherwise only asked at setup' is loose: max outlet, COP map etc. are never asked at setup
+7	614ff02725	no-claim	instruction
+7	c4aadc077b	no-claim	instruction
+7	6adcfb3434	no-claim	heading
+7	ed3362033e	no-claim	heading
+7	997504d8fb	no-claim	heading
+7	37b0879a0f	no-claim	field label
+7	b347bfcc15	no-claim	instruction
+7	b66e2ea46f	no-claim	page heading
+7	d3da5aac66	no-claim	page heading
+7	8f23294cfc	no-claim	page heading
+7	4a7044d645	no-claim	instruction
+7	3889a89e47	no-claim	instruction
+7	ddd5f0f550	no-claim	instruction/heading
+7	d9dac2c6d3	no-claim	page heading
+7	5fa376bc58	no-claim	instruction
+9	9d92e382b5	true	SRC: the flow creates the entry with the typed name as title
+9	42da1e6c02	true	SRC: entity.py device name
+9	3512e1dcca	true	config_flow._OPTION_FIELDS heat_pump_max_power: unit kW
+9	0d409c3fcf	true	config_flow._OPTION_FIELDS heat_pump_min_power: unit kW
+9	273b4f3623	true	config_flow._OPTION_FIELDS house_thermal_mass: unit kWh/°C
+9	6f157254ba	true	config_flow._OPTION_FIELDS house_heat_loss_coefficient: unit kW/°C
+9	a6775d6c4a	true	config_flow._OPTION_FIELDS slab_thermal_mass: unit kWh/°C
+9	79effd9b1b	true	config_flow._OPTION_FIELDS slab_heat_transfer: unit kW/°C
+9	e3c9a1c700	true	config_flow._OPTION_FIELDS upper_floor_thermal_mass: unit kWh/°C
+9	293ac8ad58	true	config_flow._OPTION_FIELDS lower_floor_thermal_mass: unit kWh/°C
+9	6200b50cc5	true	config_flow._OPTION_FIELDS upper_floor_heat_loss: unit kW/°C
+9	6aab85fd4e	true	config_flow._OPTION_FIELDS lower_floor_heat_loss: unit kW/°C
+9	a2cd0ec88f	true	config_flow._OPTION_FIELDS inter_zone_heat_transfer: unit kW/°C
+9	88df72dad6	true	selector max 1.0; the factor scales solar gain linearly
+9	4134f48943	true	config_flow._OPTION_FIELDS wood_tank_top_entity: required is False
+9	5a49ef74f3	true	config_flow._OPTION_FIELDS wood_tank_bottom_entity: required is False
+9	0b9d58dded	true	config_flow._OPTION_FIELDS space_setpoint_entity: required is False
+9	d78bba7022	true	config_flow._OPTION_FIELDS flow_min_lift_k: unit K
+9	dfa1efc3ac	true	config_flow._OPTION_FIELDS flow_heat_c: unit °C
+9	edd85be902	true	config_flow._OPTION_FIELDS frost_hold_below_c: unit °C
+9	a11eecc4b7	true	config_flow._OPTION_FIELDS space_setpoint_low_limit_entity: required is False
+9	2653f928ea	true	config_flow._OPTION_FIELDS space_setpoint_high_limit_entity: required is False
+9	ec8d0e1490	true	config_flow._OPTION_FIELDS space_setpoint_high_limit_c: unit °C
+9	2e887b77ff	true	config_flow._OPTION_FIELDS indoor_humidity_entity: required is False
+9	84cb52cb13	true	config_flow._OPTION_FIELDS dhw_setpoint_entity: required is False
+9	db0c606511	true	config_flow._OPTION_FIELDS buffer_room_temp_entity: required is False
+9	b152b07df4	true	config_flow._OPTION_FIELDS external_heat_entity: required is False
+9	8cd4863401	true	config_flow._OPTION_FIELDS valve_outlet_temp_entity: required is False
+9	56940cf0e9	true	config_flow._OPTION_FIELDS hybrid_source_cost_entity: required is False
+9	dc70e22f8f	true	config_flow._OPTION_FIELDS hybrid_source_availability_entity: required is False
+9	8113763f83	true	config_flow._OPTION_FIELDS space_circulation_pump_entity: required is False
+9	3bd7db6145	true	config_flow._OPTION_FIELDS room_source_a_surface_entity: required is False
+9	2db8480299	true	config_flow._OPTION_FIELDS room_source_a_power_entity: required is False
+9	d7215f6ed6	true	config_flow._OPTION_FIELDS room_source_a_flag_entity: required is False
+9	6672c5aaa4	true	config_flow._OPTION_FIELDS room_source_b_surface_entity: required is False
+9	c322e01003	true	config_flow._OPTION_FIELDS room_source_b_power_entity: required is False
+9	53cff27535	true	config_flow._OPTION_FIELDS room_source_b_flag_entity: required is False
+9	4b02af50ad	true	config_flow._OPTION_FIELDS heat_pump_max_outlet_temp: unit °C
+9	5d1906641f	true	config_flow._OPTION_FIELDS pv_export_price_entity: required is False
+9	d10aaafdd1	true	config_flow._OPTION_FIELDS pv_production_entity: required is False
+9	32943c4719	true	config_flow._OPTION_FIELDS pv_forecast_entities: required is False
+9	181f55f122	true	config_flow._OPTION_FIELDS away_presence_entity: required is False
+9	bcc74ae406	true	config_flow._OPTION_FIELDS holiday_calendar_entity: required is False
+9	5c5b807300	true	config_flow._OPTION_FIELDS heat_pump_energy_entity: required is False
+9	4fcbf9e8fc	true	config_flow._OPTION_FIELDS heat_pump_heat_energy_entity: required is False
+9	cceecd337e	true	config_flow._OPTION_FIELDS heat_pump_power_entity: required is False
+9	699b37e3f6	true	config_flow._OPTION_FIELDS heat_pump_thermal_power_entity: required is False
+9	ffd0c13617	true	config_flow._OPTION_FIELDS heat_pump_cop_entity: required is False
+9	97f529a562	true	config_flow._OPTION_FIELDS house_power_entity: required is False
+9	6914f9f4ba	true	config_flow._OPTION_FIELDS flow_meter_entity: required is False
+9	102557135b	true	config_flow._OPTION_FIELDS house_flow_meter_entity: required is False
+9	73510f0ee6	true	config_flow._OPTION_FIELDS house_supply_temp_entity: required is False
+9	6f973a3387	true	config_flow._OPTION_FIELDS house_return_temp_entity: required is False
+9	9f8ab64c5e	true	config_flow._OPTION_FIELDS mode_leg_heat_min_minutes: unit min
+9	0fa8ea3391	true	config_flow._OPTION_FIELDS mode_leg_dhw_min_minutes: unit min
+9	70eb7dbb26	true	config_flow._OPTION_FIELDS space_hysteresis_entity: required is False
+9	fe65a73766	true	config_flow._OPTION_FIELDS dhw_hysteresis_entity: required is False
+9	c416fa877b	true	config_flow._OPTION_FIELDS dhw_inlet_entity: required is False
+9	e77fadac37	true	config_flow._OPTION_FIELDS dhw_disinfection_switch_entity: required is False
+9	e74da94e47	true	config_flow._OPTION_FIELDS vvc_pump_entity: required is False
+9	b302f310b1	true	config_flow._OPTION_FIELDS grid_fee_entity: required is False
+9	04f374be2c	false	wood_fuel packing 'packed' is stacked wood ('travad'); 'tvad' means washed
+9	9b70dd2f2d	true	idle_codes tags a room above the minimum temperature; 'golvet' is that limit
+9	acff954e66	true	comfort_floor.mark_room_floor labels the step where the lifted lower limit holds
+9	f8ef14ab78	true	ValveTargetRecommendationSensor publishes the valve setting as a °C target
+9	5bdc5dd904	unverifiable	wording: 'värmebäraren' names what the heat is delivered through (water and steel on radiators, the slab on floor heating, as the field description says); no code decides the word
+9	dd5ec910cb	unverifiable	wording: 'värmebäraren' names what the heat is delivered through (water and steel on radiators, the slab on floor heating, as the field description says); no code decides the word
+9	1049d21e9a	no-claim	a name, no fact stated
+9	e885ed3d48	no-claim	a name, no fact stated
+9	b99612e2ed	no-claim	a name, no fact stated
+9	4b2b824be8	no-claim	a name, no fact stated
+9	e5eaf1efd0	no-claim	a name, no fact stated
+9	1dc7877c4e	no-claim	a name, no fact stated
+9	8b72c19524	no-claim	a name, no fact stated
+9	b936aafcfb	no-claim	a name, no fact stated
+9	bbb76e1f8d	no-claim	a name, no fact stated
+9	8fcc484f29	no-claim	a name, no fact stated
+9	869cbdb513	no-claim	a name, no fact stated
+9	330713281b	no-claim	a name, no fact stated
+9	45fc0e6099	no-claim	a name, no fact stated
+9	a96ad1e048	no-claim	a name, no fact stated
+9	6c9f1b4c97	no-claim	a name, no fact stated
+9	9d69de3d8d	no-claim	a name, no fact stated
+9	34be89b40b	no-claim	a name, no fact stated
+9	c1cbcfd780	no-claim	a name, no fact stated
+9	462790887b	no-claim	a name, no fact stated
+9	b76c0f4ee1	no-claim	a name, no fact stated
+9	4f022de1de	no-claim	a name, no fact stated
+9	b54b952433	no-claim	a name, no fact stated
+9	8287aefd08	no-claim	a name, no fact stated
+9	e16547e708	no-claim	a name, no fact stated
+9	237c20c7f5	no-claim	a name, no fact stated
+9	dd26f890c2	no-claim	a name, no fact stated
+9	57edac842a	no-claim	a name, no fact stated
+9	c346afcc93	no-claim	a name, no fact stated
+9	57fce1a9bd	no-claim	a name, no fact stated
+9	d0ff627745	no-claim	a name, no fact stated
+9	29e7c83723	no-claim	a name, no fact stated
+9	19b64abe63	no-claim	a name, no fact stated
+9	30a8883cd5	no-claim	a name, no fact stated
+9	c806b8cbe6	no-claim	a name, no fact stated
+9	1b0a849845	no-claim	a name, no fact stated
+9	4010b9d5bd	no-claim	a name, no fact stated
+9	e564c3f20a	no-claim	a name, no fact stated
+9	1326843eab	no-claim	a name, no fact stated
+9	8c50476920	no-claim	a name, no fact stated
+9	73f4bfc0bc	no-claim	a name, no fact stated
+9	c0f31813ea	no-claim	a name, no fact stated
+9	55ac77ee6c	no-claim	a name, no fact stated
+9	853089f35c	no-claim	a name, no fact stated
+9	ec91db367a	no-claim	a name, no fact stated
+9	2a8563fc8b	no-claim	a name, no fact stated
+9	364ab71459	no-claim	a name, no fact stated
+9	53a9ddd96b	no-claim	a name, no fact stated
+9	06d90669de	no-claim	a name, no fact stated
+9	585c836f81	no-claim	a name, no fact stated
+9	b074d8c292	no-claim	a name, no fact stated
+9	8dbfb18f49	no-claim	a name, no fact stated
+9	bc263bf438	no-claim	a name, no fact stated
+9	f8f960fe74	no-claim	a name, no fact stated
+9	9a18edfcd5	no-claim	a name, no fact stated
+9	e828d2690f	no-claim	a name, no fact stated
+9	0f0cc5b243	no-claim	a name, no fact stated
+9	5a2def9c9b	no-claim	a name, no fact stated
+9	f43b062220	no-claim	a name, no fact stated
+9	14de4f735b	no-claim	a name, no fact stated
+9	2a377e1902	no-claim	a name, no fact stated
+9	c44a3374d4	no-claim	a name, no fact stated
+9	95e4434466	no-claim	a name, no fact stated
+9	7f5f773d0d	no-claim	a name, no fact stated
+9	258515d6c2	no-claim	a name, no fact stated
+9	160df260dc	no-claim	a name, no fact stated
+9	ce6214b26e	no-claim	a name, no fact stated
+9	de3aeed040	no-claim	a name, no fact stated
+9	301c53d5c8	no-claim	a name, no fact stated
+9	2a94b6c6f0	no-claim	a name, no fact stated
+9	614e12bd33	no-claim	a name, no fact stated
+9	5a56f932f7	no-claim	a name, no fact stated
+9	14767fddff	no-claim	a name, no fact stated
+9	f3db872b91	no-claim	a name, no fact stated
+9	9d33dde23b	no-claim	a name, no fact stated
+9	389eadb2a7	no-claim	a name, no fact stated
+9	cb5d0f5d5a	no-claim	a name, no fact stated
+9	f029c19f51	no-claim	a name, no fact stated
+9	9799322e11	no-claim	a name, no fact stated
+9	19783ef6ac	no-claim	a name, no fact stated
+9	88358ac955	no-claim	a name, no fact stated
+9	a48377fd23	no-claim	a name, no fact stated
+9	0fd07001a2	no-claim	a name, no fact stated
+9	720bcf72b6	no-claim	a name, no fact stated
+9	cbf038c8ad	no-claim	a name, no fact stated
+9	88756ea9ca	no-claim	a name, no fact stated
+9	7b03d7da75	no-claim	a name, no fact stated
+9	dc744bbda6	no-claim	a name, no fact stated
+9	90113aa532	no-claim	a name, no fact stated
+9	528ba9720f	no-claim	a name, no fact stated
+9	5eecdc4934	no-claim	a name, no fact stated
+9	3ac089dcd4	no-claim	a name, no fact stated
+9	24fa5e156f	no-claim	a name, no fact stated
+9	eacbd200c9	no-claim	a name, no fact stated
+9	d7bf94d3c7	no-claim	a name, no fact stated
+9	daa997008c	no-claim	a name, no fact stated
+9	2dbcbd9584	no-claim	a name, no fact stated
+9	55952bd601	no-claim	a name, no fact stated
+9	bd5380fc5b	no-claim	a name, no fact stated
+9	76efffdd44	no-claim	a name, no fact stated
+9	d040c65a4c	no-claim	a name, no fact stated
+9	bf88cf2a80	no-claim	a name, no fact stated
+9	2446ee994b	no-claim	a name, no fact stated
+9	02d56ab740	no-claim	a name, no fact stated
+9	278c7dd585	no-claim	a name, no fact stated
+9	45c8ebc3eb	no-claim	a name, no fact stated
+9	ba2fee112b	no-claim	a name, no fact stated
+9	7fce15611d	no-claim	a name, no fact stated
+9	5417a49dfb	no-claim	a name, no fact stated
+9	ee568ad815	no-claim	a name, no fact stated
+9	f7c60a7d9e	no-claim	a name, no fact stated
+9	6ceebba679	no-claim	a name, no fact stated
+9	2eecb27bc2	no-claim	a name, no fact stated
+9	1a0a4ba3cc	no-claim	a name, no fact stated
+9	54bb369d06	no-claim	a name, no fact stated
+9	ebb6fb1988	no-claim	a name, no fact stated
+9	b7a83b114e	no-claim	a name, no fact stated
+9	290e1b9580	no-claim	a name, no fact stated
+9	ab15c56481	no-claim	a name, no fact stated
+9	9483650f6e	no-claim	a name, no fact stated
+9	32f148281a	no-claim	a name, no fact stated
+9	c9014cb8e1	no-claim	a name, no fact stated
+9	083ae9652c	no-claim	a name, no fact stated
+9	2f2dca4f32	no-claim	a name, no fact stated
+9	9f0798fded	no-claim	a name, no fact stated
+9	3a72ffedbd	no-claim	a name, no fact stated
+9	8fc4cf0b2e	no-claim	a name, no fact stated
+9	6eb34e0773	no-claim	a name, no fact stated
+9	cff32a8c6f	no-claim	a name, no fact stated
+9	bf162a3e1d	no-claim	a name, no fact stated
+9	d154716531	no-claim	a name, no fact stated
+9	be20bdedd2	no-claim	a name, no fact stated
+9	8a70411b1f	no-claim	a name, no fact stated
+9	6226090740	no-claim	a name, no fact stated
+9	9d5a9003fa	no-claim	a name, no fact stated
+9	f53e8889ee	no-claim	a name, no fact stated
+9	be1c118da4	no-claim	a name, no fact stated
+9	778d5cef09	no-claim	a name, no fact stated
+9	a221dfec18	no-claim	a name, no fact stated
+9	3cf744392c	no-claim	a name, no fact stated
+9	c2e483fb86	no-claim	a name, no fact stated
+9	a6ed2e6adf	no-claim	a name, no fact stated
+9	e8ed444960	no-claim	a name, no fact stated
+9	004df6344f	no-claim	a name, no fact stated
+9	c001c85797	no-claim	a name, no fact stated
+9	b22e087929	no-claim	a name, no fact stated
+9	79323f0c7c	no-claim	a name, no fact stated
+9	247633cda9	no-claim	a name, no fact stated
+9	f806142481	no-claim	a name, no fact stated
+9	cda7d047de	no-claim	a name, no fact stated
+9	a11f0e68f8	no-claim	a name, no fact stated
+9	d9b658ce7b	no-claim	a name, no fact stated
+9	6e617de445	no-claim	a name, no fact stated
+9	4cb1272fff	no-claim	a name, no fact stated
+9	e0721f77b2	no-claim	a name, no fact stated
+9	f3ed833aab	no-claim	a name, no fact stated
+9	bf87636faa	no-claim	a name, no fact stated
+9	06fd168183	no-claim	a name, no fact stated
+9	821d4cc580	no-claim	a name, no fact stated
+9	4a85901415	no-claim	a name, no fact stated
+9	4f29f2320c	no-claim	a name, no fact stated
+9	8d30b721f1	no-claim	a name, no fact stated
+9	f63360ec8d	no-claim	a name, no fact stated
+9	d11bf52789	no-claim	a name, no fact stated
+9	d995e2aee9	no-claim	a name, no fact stated
+9	f44ec3203e	no-claim	a name, no fact stated
+9	58c7ba0707	no-claim	a name, no fact stated
+9	230c42cc6d	no-claim	a name, no fact stated
+9	268b48f510	no-claim	a name, no fact stated
+9	7556a7f3b5	no-claim	a name, no fact stated
+9	bebd438506	no-claim	a name, no fact stated
+9	047db8ff4b	no-claim	a name, no fact stated
+9	c8c0e3500c	no-claim	a name, no fact stated
+9	799e3de2cd	no-claim	a name, no fact stated
+9	fb170e96e1	no-claim	a name, no fact stated
+9	458e71f30e	no-claim	a name, no fact stated
+9	73fcf712cb	no-claim	a name, no fact stated
+9	88469d23ee	no-claim	a name, no fact stated
+9	e8e1ab0e55	no-claim	a name, no fact stated
+9	ead0fd423e	no-claim	a name, no fact stated
+9	a0f9ff7392	no-claim	a name, no fact stated
+9	ff1225865e	no-claim	a name, no fact stated
+9	8b8caf8bcb	no-claim	a name, no fact stated
+9	9f923d783d	no-claim	a name, no fact stated
+9	962d6ccb2f	no-claim	a name, no fact stated
+9	3366ded234	no-claim	a name, no fact stated
+9	96bb494103	no-claim	a name, no fact stated
+9	574cd7b27c	no-claim	a name, no fact stated
+9	e4a1b12b83	no-claim	a name, no fact stated
+9	7e34dcd7d8	no-claim	a name, no fact stated
+9	ca201b05d8	no-claim	a name, no fact stated
+9	500ab89bc4	no-claim	a name, no fact stated
+9	8a3c58abea	no-claim	a name, no fact stated
+9	8dfb7ed606	no-claim	a name, no fact stated
+9	3af2085478	no-claim	a name, no fact stated
+9	17d2033985	no-claim	a name, no fact stated
+9	ba7017c6c0	no-claim	a name, no fact stated
+9	43322be8db	no-claim	a name, no fact stated
+9	be1f9ce473	no-claim	a name, no fact stated
+9	0400675456	no-claim	a name, no fact stated
+9	ddd3306760	no-claim	a name, no fact stated
+9	192bde2c1b	no-claim	a name, no fact stated
+9	5202b14c1a	no-claim	a name, no fact stated
+9	f77f452c33	no-claim	a name, no fact stated
+9	48a40c2df3	no-claim	a name, no fact stated
+9	8c09b6572e	no-claim	a name, no fact stated
+9	7440aa14d1	no-claim	a name, no fact stated
+9	c7b07f4745	no-claim	a name, no fact stated
+9	401a3cec45	no-claim	a name, no fact stated
+9	7dc60b2bbe	no-claim	a name, no fact stated
+9	fa61afe64a	no-claim	a name, no fact stated
+9	4c3cdf4f7f	no-claim	a name, no fact stated
+9	d2486d675a	no-claim	a name, no fact stated
+9	a786ec4c7c	no-claim	a name, no fact stated
+9	f6aab85bd8	no-claim	a name, no fact stated
+9	f060a2ccce	no-claim	a name, no fact stated
+9	5676714a0e	no-claim	a name, no fact stated
+9	83d2322f2d	no-claim	a name, no fact stated
+9	81d56c694b	no-claim	a name, no fact stated
+9	122d0cbff4	no-claim	a name, no fact stated
+9	5012357621	no-claim	a name, no fact stated
+9	59f9d49840	no-claim	a name, no fact stated
+9	7687995a13	no-claim	a name, no fact stated
+9	4c56508163	no-claim	a name, no fact stated
+9	07e31697e8	no-claim	a name, no fact stated
+9	dc02c1be8d	no-claim	a name, no fact stated
+9	453999a8af	no-claim	a name, no fact stated
+9	8a707fd2b4	no-claim	a name, no fact stated
+9	3a8284f9d6	no-claim	a name, no fact stated
+9	e945e5f31b	no-claim	a name, no fact stated
+9	2c50b81aa2	no-claim	a name, no fact stated
+9	45af3110ea	no-claim	a name, no fact stated
+9	91bc07b8d0	no-claim	a name, no fact stated
+9	8978284444	no-claim	a name, no fact stated
+9	d40349ec80	no-claim	a name, no fact stated
+9	bc9a89e6c7	no-claim	a name, no fact stated
+9	395f8c2a42	no-claim	a name, no fact stated
+9	21d804e0de	no-claim	a name, no fact stated
+9	33840587c3	no-claim	a name, no fact stated
+9	2ef260ec3d	no-claim	a name, no fact stated
+9	3c9658ea64	no-claim	a name, no fact stated
+9	b491786b63	no-claim	a name, no fact stated
+9	521485a4fd	no-claim	a name, no fact stated
+9	efb65a0aa5	no-claim	a name, no fact stated
+9	e46a5c1509	no-claim	a name, no fact stated
+9	4502967be2	no-claim	a name, no fact stated
+9	4abf469f1b	no-claim	a name, no fact stated
+9	095c5e5dfb	no-claim	a name, no fact stated
+9	dca089dd8c	no-claim	a name, no fact stated
+9	b3a5f94c37	no-claim	a name, no fact stated
+9	6b164e203b	no-claim	a name, no fact stated
+9	2df0a60f9b	no-claim	a name, no fact stated
+9	026d5b1dd6	no-claim	a name, no fact stated
+9	faec9a5a44	no-claim	a name, no fact stated
+9	e20d2e8589	no-claim	a name, no fact stated
+9	4e00d4a39f	no-claim	a name, no fact stated
+9	71b3fbcaa0	no-claim	a name, no fact stated
+9	842c4c6f8b	no-claim	a name, no fact stated
+9	061925b0de	no-claim	a name, no fact stated
+9	f3400d62f3	no-claim	a name, no fact stated
+9	4fb29ee7f5	no-claim	a name, no fact stated
+9	e9e1b77bcb	no-claim	a name, no fact stated
+9	01bcb73609	no-claim	a name, no fact stated
+9	04c3de946d	no-claim	a name, no fact stated
+9	60b12e1e54	no-claim	a name, no fact stated
+9	98f33690e4	no-claim	a name, no fact stated
+9	bf4db4bf7a	no-claim	a name, no fact stated
+9	185f3a9534	no-claim	a name, no fact stated
+9	f10af722bc	no-claim	a name, no fact stated
+9	dec5b78a78	no-claim	a name, no fact stated
+9	3bbbbdf133	no-claim	a name, no fact stated
+9	3d646aea9a	no-claim	a name, no fact stated
+9	0737627663	no-claim	a name, no fact stated
+9	be691d0702	no-claim	a name, no fact stated
+9	c2c96c580a	no-claim	a name, no fact stated
+9	6defc24a0b	no-claim	a name, no fact stated
+9	5464f5641c	no-claim	a name, no fact stated
+9	c0f5b30fd4	no-claim	a name, no fact stated
+9	de0e0b6983	no-claim	a name, no fact stated
+9	e6bb4191b7	no-claim	a name, no fact stated
+9	30f8286bbe	no-claim	a name, no fact stated
+9	2357bf309c	no-claim	a name, no fact stated
+9	85ae68155b	no-claim	a name, no fact stated
+9	cf1a1f181f	no-claim	a name, no fact stated
+9	8a56f62a00	no-claim	a name, no fact stated
+9	47405b5dbc	no-claim	a name, no fact stated
+9	e2de832229	no-claim	a name, no fact stated
+9	61202059fe	no-claim	a name, no fact stated
+9	656a35494a	no-claim	a name, no fact stated
+9	e474dcf08f	no-claim	a name, no fact stated
+9	56df4d7143	no-claim	a name, no fact stated
+9	4cdc1e8f58	no-claim	a name, no fact stated
+9	9e25bc2e4c	no-claim	a name, no fact stated
+9	5d5bb54bf0	no-claim	a name, no fact stated
+9	dce486bf27	no-claim	a name, no fact stated
+9	1a04ae7e6d	no-claim	a name, no fact stated
+9	379f399ec0	no-claim	a name, no fact stated
+9	06b6ce2353	no-claim	a name, no fact stated
+9	5654bbe1bf	no-claim	a name, no fact stated
+9	8b5ef854bc	no-claim	a name, no fact stated
+9	9b8ba0c373	no-claim	a name, no fact stated
+9	b73c58e78e	no-claim	a name, no fact stated
+9	9d4698ffd0	no-claim	a name, no fact stated
+9	0ba4d1aee6	no-claim	a name, no fact stated
+9	50ff2fe2a4	no-claim	a name, no fact stated
+9	a977d257b3	no-claim	a name, no fact stated
+9	501a3c1659	no-claim	a name, no fact stated
+9	2f272d3858	no-claim	a name, no fact stated
+9	70fe660bda	no-claim	a name, no fact stated
+9	a39a2f2173	no-claim	a name, no fact stated
+9	237ffaa57f	no-claim	a name, no fact stated
+9	ed7f036837	no-claim	a name, no fact stated
+9	7fde599d23	no-claim	a name, no fact stated
+9	bfccef2bc4	no-claim	a name, no fact stated
+9	9bb707cac7	no-claim	a name, no fact stated
+9	97e074c208	no-claim	a name, no fact stated
+9	7eca63102a	no-claim	a name, no fact stated
+9	22227905be	no-claim	a name, no fact stated
+9	467c5dbb47	no-claim	a name, no fact stated
+9	4fbf058aa7	no-claim	a name, no fact stated
+9	5a3f4d90d3	no-claim	a name, no fact stated
+9	333129adb7	no-claim	a name, no fact stated
+9	f7a2ca65fb	no-claim	a name, no fact stated
+9	73713adc7a	no-claim	a name, no fact stated
+9	cb06e50cf6	no-claim	a name, no fact stated
+9	8108823b50	no-claim	a name, no fact stated
+9	ecc87c80dc	no-claim	a name, no fact stated
+9	4b4d57f43f	no-claim	a name, no fact stated
+9	e43706ba7c	no-claim	a name, no fact stated
+9	6f5097ab0f	no-claim	a name, no fact stated
+9	0cc2382ce4	no-claim	a name, no fact stated
+9	ce6c08141d	no-claim	a name, no fact stated
+9	5a791459ad	no-claim	a name, no fact stated
+9	7c18ce4d7f	no-claim	a name, no fact stated
+9	33528a088f	no-claim	a name, no fact stated
+9	ad88aa1644	no-claim	a name, no fact stated
+9	c88f2788a8	no-claim	a name, no fact stated
+9	85e7bad863	no-claim	a name, no fact stated
+9	c394dfaa6a	no-claim	a name, no fact stated
+9	702d1eb03a	no-claim	a name, no fact stated
+9	d3d0a9fff8	no-claim	a name, no fact stated
+9	005b6bb827	no-claim	a name, no fact stated
+9	34fce2a79d	no-claim	a name, no fact stated
+9	c811755fab	no-claim	a name, no fact stated
+9	a3707435fd	no-claim	a name, no fact stated
+9	101a9731c6	no-claim	a name, no fact stated
+9	783f77e39b	no-claim	a name, no fact stated
+9	cc21f5b239	no-claim	a name, no fact stated
+9	12d6303f4c	no-claim	a name, no fact stated
+9	0febd22f38	no-claim	a name, no fact stated
+9	f0f720b2b4	no-claim	a name, no fact stated
+9	06f1f4df59	no-claim	a name, no fact stated
+9	7263af62d9	no-claim	a name, no fact stated
+9	0829bcb47e	no-claim	a name, no fact stated
+9	3dd9cb0054	no-claim	a name, no fact stated
+9	1f0b34f3c8	no-claim	a name, no fact stated
+9	34bf2051dc	no-claim	a name, no fact stated
+9	ce411d0f03	no-claim	a name, no fact stated
+9	b8441eb6ed	no-claim	a name, no fact stated
+9	161ccf79ab	no-claim	a name, no fact stated
+9	82cff57615	no-claim	a name, no fact stated
+9	b88fbfd962	no-claim	a name, no fact stated
+9	e90cd77742	no-claim	a name, no fact stated
+9	2b94d0afb5	no-claim	a name, no fact stated
+9	93c29b118c	no-claim	a name, no fact stated
+9	0b7a81a5bf	no-claim	a name, no fact stated
+9	b85d17174f	no-claim	a name, no fact stated
+9	2a72dbcdbb	no-claim	a name, no fact stated
+9	b775a1ab8c	no-claim	a name, no fact stated
+9	8cdaaef105	no-claim	a name, no fact stated
+9	ce99b03c5c	no-claim	a name, no fact stated
+9	1ca03e0a84	no-claim	a name, no fact stated
+9	6195a346f8	no-claim	a name, no fact stated
+9	4e4f185846	no-claim	a name, no fact stated
+9	6b87e98ed0	no-claim	a name, no fact stated
+9	7ef0d6b998	no-claim	a name, no fact stated
+9	9101fc1744	no-claim	a name, no fact stated
+9	837540ad9f	no-claim	a name, no fact stated
+9	9a1bd39c6c	no-claim	a name, no fact stated
+9	f3429cda21	no-claim	a name, no fact stated
+9	0dc74ac3ad	no-claim	a name, no fact stated
+9	c54a11506a	no-claim	a name, no fact stated
+9	a20244cf0b	no-claim	a name, no fact stated
+9	7ce9e7bfd6	no-claim	a name, no fact stated
+9	c1ce66064d	no-claim	a name, no fact stated
+9	05b96864fb	no-claim	a name, no fact stated
+9	c562f7b572	no-claim	a name, no fact stated
+9	c548fc5615	no-claim	a name, no fact stated
+9	2e2dc12234	no-claim	a name, no fact stated
+9	cf6a9bf43e	no-claim	a name, no fact stated
+9	9db1bad550	no-claim	a name, no fact stated
+9	25edd02709	no-claim	a name, no fact stated
+9	e8517c74b1	no-claim	a name, no fact stated
+9	59133dd13b	no-claim	a name, no fact stated
+9	f3db8bcb0a	no-claim	a name, no fact stated
+9	cf3c1192b3	no-claim	a name, no fact stated
+9	c40ac4836d	no-claim	a name, no fact stated
+9	1799648e1a	no-claim	a name, no fact stated
+9	31a3beb739	no-claim	a name, no fact stated
+9	70114bbce3	no-claim	a name, no fact stated
+9	4834c5c9eb	no-claim	a name, no fact stated
+9	c2b251d44c	no-claim	a name, no fact stated
+9	666cbb1a38	no-claim	a name, no fact stated
+9	999205064a	no-claim	a name, no fact stated
+9	8e3f52528d	no-claim	a name, no fact stated
+9	225a28529c	no-claim	a name, no fact stated
+9	00d755e568	no-claim	a name, no fact stated
+9	71f73bdff0	no-claim	a name, no fact stated
+9	5e1defb4c1	no-claim	a name, no fact stated
+9	4ff978c6d9	no-claim	a name, no fact stated
+9	7a5768bd63	no-claim	a name, no fact stated
+9	dcb1592914	no-claim	a name, no fact stated
+9	ba03eea133	no-claim	a name, no fact stated
+9	3e118c1fd5	no-claim	a name, no fact stated
+9	b306b0462f	no-claim	a name, no fact stated
+9	974601e5f1	no-claim	a name, no fact stated
+9	aecf536345	no-claim	a name, no fact stated
+9	453ea3c853	no-claim	a name, no fact stated
+9	f77ed196eb	no-claim	a name, no fact stated
+9	3d0a37542e	no-claim	a name, no fact stated
+9	32fe7dd29d	no-claim	a name, no fact stated
+9	fcd9730cf3	no-claim	a name, no fact stated
+9	63bc52f0ef	no-claim	a name, no fact stated
+9	a49c4e475e	no-claim	a name, no fact stated
+9	379ba3bff9	no-claim	a name, no fact stated
+9	0fee4e794e	no-claim	a name, no fact stated
+9	f89712bf22	no-claim	a name, no fact stated
+9	4c6f104d9e	no-claim	a name, no fact stated
+9	4875c0a0db	no-claim	a name, no fact stated
+9	940f25a676	no-claim	a name, no fact stated
+9	8410afbd7a	no-claim	a name, no fact stated
+9	144c8d0d31	no-claim	a name, no fact stated
+9	907e8b6bd6	no-claim	a name, no fact stated
+9	48757aad5e	no-claim	a name, no fact stated
+9	8184860529	no-claim	a name, no fact stated
+9	8607da532a	no-claim	a name, no fact stated
+9	65a27a6c08	no-claim	a name, no fact stated
+9	d3747fe540	no-claim	a name, no fact stated
+9	29c4f48723	no-claim	a name, no fact stated
+9	4c802bbbcb	no-claim	a name, no fact stated
+9	2bdf953f3c	no-claim	a name, no fact stated
+9	d9a021febd	no-claim	a name, no fact stated
+9	16fdd26247	no-claim	a name, no fact stated
+9	cec01ba6fc	no-claim	a name, no fact stated
+9	1121c1f9a7	no-claim	a name, no fact stated
+9	a4879c2bff	no-claim	a name, no fact stated
+9	3a50e500e5	no-claim	a name, no fact stated
+9	0ffed84178	no-claim	a name, no fact stated
+9	6a06d2b567	no-claim	a name, no fact stated
+9	9aa2a1a5fa	no-claim	a name, no fact stated
+9	058a3ae060	no-claim	a name, no fact stated
+9	a8cd3ea6bf	no-claim	a name, no fact stated
+9	eee9bcd9c4	no-claim	a name, no fact stated
+9	7a84edc74c	no-claim	a name, no fact stated
+9	77dbbe0a1d	no-claim	a name, no fact stated
+9	2651e1b14c	no-claim	a name, no fact stated
+9	fbb03fa50d	no-claim	a name, no fact stated
+9	b448d987d5	no-claim	a name, no fact stated
+9	cafb01a6c3	no-claim	a name, no fact stated
+9	9a60ca912e	no-claim	a name, no fact stated
+9	7f46bbd386	no-claim	a name, no fact stated
+9	97367e9956	no-claim	a name, no fact stated
+9	9dd9769d92	no-claim	a name, no fact stated
+9	a1575870bc	no-claim	a name, no fact stated
+9	8240fbccf9	no-claim	a name, no fact stated
+9	fa8f1c4ffe	no-claim	a name, no fact stated
+9	ec80e08c5b	no-claim	a name, no fact stated
+9	7159a4c7a8	no-claim	a name, no fact stated
+9	d14a10477b	no-claim	a name, no fact stated
+9	92339d0847	no-claim	a name, no fact stated
+9	3ede6ac12c	no-claim	a name, no fact stated
+9	c067dd738b	no-claim	a name, no fact stated
+9	5ba1308c3f	no-claim	a name, no fact stated
+9	9f4a6a75d6	no-claim	a name, no fact stated
+9	6e130ed4c1	no-claim	a name, no fact stated
+9	b48f8b764b	no-claim	a name, no fact stated
+9	de3109116b	no-claim	a name, no fact stated
+9	2447432cf8	no-claim	a name, no fact stated
+9	77c344dcbd	no-claim	a name, no fact stated
+9	cc61130efc	no-claim	a name, no fact stated
+9	3a6b45883d	no-claim	a name, no fact stated
+9	2a0fe9e69f	no-claim	a name, no fact stated
+9	0edbcafcb0	no-claim	a name, no fact stated
+9	e3dc897943	no-claim	a name, no fact stated
+9	a1c5095f19	no-claim	a name, no fact stated
+9	0d0b1f6c65	no-claim	a name, no fact stated
+9	19f086aef4	no-claim	a name, no fact stated
+9	29ff73a56f	no-claim	a name, no fact stated
+9	c5c4e52409	no-claim	a name, no fact stated
+9	1889b2dc1c	no-claim	a name, no fact stated
+9	5c3ced1854	no-claim	a name, no fact stated
+9	f4599a7723	no-claim	a name, no fact stated
+9	87da24494b	no-claim	a name, no fact stated
+9	3991e3f282	no-claim	a name, no fact stated
+9	4df3efaf02	no-claim	a name, no fact stated
+9	6e7907b620	no-claim	a name, no fact stated
+9	96993a1596	no-claim	a name, no fact stated
+9	8a335004c8	no-claim	a name, no fact stated
+9	c1c62ae0b8	no-claim	a name, no fact stated
+9	af3f48ea16	no-claim	a name, no fact stated
+9	2a2b74d1f4	no-claim	a name, no fact stated
+9	8e498d6435	no-claim	a name, no fact stated
+9	ccb996c38c	no-claim	a name, no fact stated
+9	1d452c1b08	no-claim	a name, no fact stated
+9	595548f435	no-claim	a name, no fact stated
+9	38277e3823	no-claim	a name, no fact stated
+9	8e3cc4d209	no-claim	a name, no fact stated
+9	d244c8a130	no-claim	a name, no fact stated
+9	d217db63a0	no-claim	a name, no fact stated
+9	3a41bb0c87	no-claim	a name, no fact stated
+9	532d120436	no-claim	a name, no fact stated
+9	69a3573cca	no-claim	a name, no fact stated
+9	b6df4ff734	no-claim	a name, no fact stated
+9	4631150655	no-claim	a name, no fact stated
+9	af241d244f	no-claim	a name, no fact stated
+9	5967955eed	no-claim	a name, no fact stated
+9	35f08ee3e4	no-claim	a name, no fact stated
+9	836da0c648	no-claim	a name, no fact stated
+9	deb022ef83	no-claim	a name, no fact stated
+9	b5e32ec4e5	no-claim	a name, no fact stated
+9	663d7b8fb3	no-claim	a name, no fact stated
+9	3f19051c22	no-claim	a name, no fact stated
+9	2ae626447a	no-claim	a name, no fact stated
+9	812e26abbf	no-claim	a name, no fact stated
+9	697613a9e5	no-claim	a name, no fact stated
+9	db08b784ff	no-claim	a name, no fact stated
+9	c02f30b1d5	no-claim	a name, no fact stated
+9	a0f5097a65	no-claim	a name, no fact stated
+9	7bde4eed7e	no-claim	a name, no fact stated
+9	b3bae18f1c	no-claim	a name, no fact stated
+9	52fb9715e9	no-claim	a name, no fact stated
+9	e2fb946cb5	no-claim	a name, no fact stated
+9	a3b5d4e2eb	no-claim	a name, no fact stated
+9	a5e2ddeb2b	no-claim	a name, no fact stated
+9	3925df08fa	no-claim	a name, no fact stated
+9	35815298a4	no-claim	a name, no fact stated
+9	11ef1c6ef7	no-claim	a name, no fact stated
+9	83d3cddc4c	no-claim	a name, no fact stated
+9	3db32dbc40	no-claim	a name, no fact stated
+9	7aeff0837f	no-claim	a name, no fact stated
+9	6a8af0dfa3	no-claim	a name, no fact stated
+9	7cbe2754bd	no-claim	a name, no fact stated
+9	12add6e41c	no-claim	a name, no fact stated
+9	a076eb230d	no-claim	a name, no fact stated
+9	c22bbc0a36	no-claim	a name, no fact stated
+9	3a1c42f049	no-claim	a name, no fact stated
+9	02a012ec09	no-claim	a name, no fact stated
+9	353ac5dde9	no-claim	a name, no fact stated
+9	0ab3d95948	no-claim	a name, no fact stated
+9	96b9d04a53	no-claim	a name, no fact stated
+9	b16675c88d	no-claim	a name, no fact stated
+9	a31643dd90	no-claim	a name, no fact stated
+9	f28c465bac	no-claim	a name, no fact stated
+9	9ba36d4ecb	no-claim	a name, no fact stated
+9	69dead0540	no-claim	a name, no fact stated
+9	bedee01280	no-claim	a name, no fact stated
+9	a73a9b03ed	no-claim	a name, no fact stated
+9	3cebaf70e9	no-claim	a name, no fact stated
+9	6a17923072	no-claim	a name, no fact stated
+9	e6eeb3c52e	no-claim	a name, no fact stated
+9	30609b5f05	no-claim	a name, no fact stated
+9	fc0ae87fcf	no-claim	a name, no fact stated
+9	ece5dba664	no-claim	a name, no fact stated
+9	4551cc6b85	no-claim	a name, no fact stated
+9	7741c52cdf	no-claim	a name, no fact stated
+9	16cdc80f00	no-claim	a name, no fact stated
+9	ae7a167f9b	no-claim	a name, no fact stated
+9	295e878b00	no-claim	a name, no fact stated
+9	930f1f3418	no-claim	a name, no fact stated
+9	8985de5a7e	no-claim	a name, no fact stated
+9	8586c9660f	no-claim	a name, no fact stated
+9	c5be14e5c9	no-claim	a name, no fact stated
+9	24ebe62866	no-claim	a name, no fact stated
+9	fecb2255ee	no-claim	a name, no fact stated
+9	34bdef1b12	no-claim	a name, no fact stated
+9	2c32f9b660	no-claim	a name, no fact stated
+9	43f95d933d	no-claim	a name, no fact stated
+9	b4ec6d9ca7	no-claim	a name, no fact stated
+9	cdfeb8e61a	no-claim	a name, no fact stated
+9	a915efe936	no-claim	a name, no fact stated
+9	0df2b4f339	no-claim	a name, no fact stated
+9	edf0135fb1	no-claim	a name, no fact stated
+9	6014ba6df4	no-claim	a name, no fact stated
+9	4509d963da	no-claim	a name, no fact stated
+9	ef1aa4d16d	no-claim	a name, no fact stated
+9	d9d131a4c2	no-claim	a name, no fact stated
+9	fad0513773	no-claim	a name, no fact stated
+9	e015228210	no-claim	a name, no fact stated
+9	c088927413	no-claim	a name, no fact stated
+9	7ea733cc8f	no-claim	a name, no fact stated
+9	9ca342d2c4	no-claim	a name, no fact stated
+9	16a766caf9	no-claim	a name, no fact stated
+9	343dc6e2be	no-claim	a name, no fact stated
+9	00a50e39b9	no-claim	a name, no fact stated
+9	bdf57882c5	no-claim	a name, no fact stated
+9	27743077cc	no-claim	a name, no fact stated
+9	06ed209703	no-claim	a name, no fact stated
+9	9e1eff7a7b	no-claim	a name, no fact stated
+9	3d9109fe22	no-claim	a name, no fact stated
+9	78eb47a02a	no-claim	a name, no fact stated
+9	1fdc85c441	no-claim	a name, no fact stated
+9	1b814ad55c	no-claim	a name, no fact stated
+9	845dff2423	no-claim	a name, no fact stated
+9	08f29e9b2a	no-claim	a name, no fact stated
+9	b880f14394	no-claim	a name, no fact stated
+9	7d4a642bc3	no-claim	a name, no fact stated
+9	2cbc7d66d5	no-claim	a name, no fact stated
+9	69db97a7bb	no-claim	a name, no fact stated
+9	d0e7f0e725	no-claim	a name, no fact stated
+9	3081d8f651	no-claim	a name, no fact stated
+9	fd1695a3a4	no-claim	a name, no fact stated
+9	1f9226811f	no-claim	a name, no fact stated
+9	5a9dd9e83f	no-claim	a name, no fact stated
+9	28ee2ccf6a	no-claim	a name, no fact stated
+9	fae4064470	no-claim	a name, no fact stated
+9	5f271d1dea	no-claim	a name, no fact stated
+9	67779e0377	no-claim	a name, no fact stated
+9	a4342dbfff	no-claim	a name, no fact stated
+9	d524a65937	no-claim	a name, no fact stated
+9	ca239e9436	no-claim	a name, no fact stated
+9	1ede59cdb0	no-claim	a name, no fact stated
+9	5a1047d7b3	no-claim	a name, no fact stated
+9	375a0b3774	no-claim	a name, no fact stated
+9	f7e69496b0	no-claim	a name, no fact stated
+9	d307ca482c	no-claim	a name, no fact stated
+9	09d3959b4e	no-claim	a name, no fact stated
+9	f9c1a08aa9	no-claim	a name, no fact stated
+9	067308ab40	no-claim	a name, no fact stated
+9	065f3726e7	no-claim	a name, no fact stated
+9	cb1c621ee7	no-claim	a name, no fact stated
+9	a48f89bb8e	no-claim	a name, no fact stated
+9	4af3b3c944	no-claim	a name, no fact stated
+9	5950fd2a38	no-claim	a name, no fact stated
+9	2eeec76782	no-claim	a name, no fact stated
+9	eae99a15d7	no-claim	a name, no fact stated
+9	ce75b596e5	no-claim	a name, no fact stated
+9	0caeb46c56	no-claim	a name, no fact stated
+9	58a8e502b2	no-claim	a name, no fact stated
+9	d259d154e7	no-claim	a name, no fact stated
+9	44f23e5d1a	no-claim	a name, no fact stated
+9	5ccfb11288	no-claim	a name, no fact stated
+9	a717f7bee2	no-claim	a name, no fact stated
+9	8e2f3fccb9	no-claim	a name, no fact stated
+9	16785be3d3	no-claim	a name, no fact stated
+9	ba6088a722	no-claim	a name, no fact stated
+9	1ded20b70b	no-claim	a name, no fact stated
+9	e2c1759c66	no-claim	a name, no fact stated
+9	4670717fce	no-claim	a name, no fact stated
+9	a13e74f2ce	no-claim	a name, no fact stated
+9	83f9306472	no-claim	a name, no fact stated
+9	6647fa0ffe	no-claim	a name, no fact stated
+9	2c3e0e06be	no-claim	a name, no fact stated
+9	60026fcb66	no-claim	a name, no fact stated
+9	3596319074	no-claim	a name, no fact stated
+9	696ecb6d59	no-claim	a name, no fact stated
+9	457c8f9f40	no-claim	a name, no fact stated
+9	3803fa5374	no-claim	a name, no fact stated
+9	7defd874f9	no-claim	a name, no fact stated
+9	5d2378c453	no-claim	a name, no fact stated
+9	c1ebc60062	no-claim	a name, no fact stated
+9	f99be63d28	no-claim	a name, no fact stated
+9	c2096f8d9f	no-claim	a name, no fact stated
+9	0893f93fe6	no-claim	a name, no fact stated
+9	97cfe6e485	no-claim	a name, no fact stated
+9	2526fadd78	no-claim	a name, no fact stated
+9	ce7b222a69	no-claim	a name, no fact stated
+9	09c2e82738	no-claim	a name, no fact stated
+9	521cb990ac	no-claim	a name, no fact stated
+9	064f796ebb	no-claim	a name, no fact stated
+9	0b9b35532f	no-claim	a name, no fact stated
+9	9fa9233ebf	no-claim	a name, no fact stated
+9	ef4f1b5d35	no-claim	a name, no fact stated
+9	e2d9756e38	no-claim	a name, no fact stated
+9	fd4dffb2bc	no-claim	a name, no fact stated
+9	8a8902153b	no-claim	a name, no fact stated
+9	e45c6b269a	no-claim	a name, no fact stated
+9	16339774c6	no-claim	a name, no fact stated
+9	37e57448f3	no-claim	a name, no fact stated
+9	6fe0611c2f	no-claim	a name, no fact stated
+9	050ef28c97	no-claim	a name, no fact stated
+9	c17723ffbe	no-claim	a name, no fact stated
+9	8fc95075f5	no-claim	a name, no fact stated
+9	eeb83b812d	no-claim	a name, no fact stated
+9	2530194030	no-claim	a name, no fact stated
+9	3cf31c32fa	no-claim	a name, no fact stated
+9	9f1e98365d	no-claim	a name, no fact stated
+9	d0e2514c5f	no-claim	a name, no fact stated
+9	046e1a6063	no-claim	a name, no fact stated
+9	2b87a2a5c2	no-claim	a name, no fact stated
+9	3d535fcab9	no-claim	a name, no fact stated
+9	c350a5802b	no-claim	a name, no fact stated
+9	ac8b23a3f2	no-claim	a name, no fact stated
+9	9132169f25	no-claim	a name, no fact stated
+9	e3d14672d8	no-claim	a name, no fact stated
+9	682b999373	no-claim	a name, no fact stated
+9	f93881c39d	no-claim	a name, no fact stated
+9	05906f07b6	no-claim	a name, no fact stated
+9	102407074c	no-claim	a name, no fact stated
+9	853db90dc8	no-claim	a name, no fact stated
+9	828f9f516f	no-claim	a name, no fact stated
+9	2381cb57be	no-claim	a name, no fact stated
+9	c2bc6a2c94	no-claim	a name, no fact stated
+9	44e337f0e4	no-claim	a name, no fact stated
+9	e270cc8d38	no-claim	a name, no fact stated
+9	91671e98d6	no-claim	a name, no fact stated
+9	35ed76c88d	no-claim	a name, no fact stated
+9	2e3d9e18df	no-claim	a name, no fact stated
+9	e485e2b49a	no-claim	a name, no fact stated
+9	48c0c10793	no-claim	a name, no fact stated
+9	e0a9e5d32c	no-claim	a name, no fact stated
+9	82c5e0fada	no-claim	a name, no fact stated
+9	94b3cff437	no-claim	a name, no fact stated
+9	d19d37966e	no-claim	a name, no fact stated
+9	58d41e3de2	no-claim	a name, no fact stated
+9	e603ee4fe6	no-claim	a name, no fact stated
+RESULT error=1 count
+RESULT false=46 count
+RESULT no-claim=815 count
+RESULT true=1235 count
+RESULT unverifiable=102 count
+RESULT load1=6.94
