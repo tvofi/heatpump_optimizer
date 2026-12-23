@@ -21,3 +21,4 @@
 1797996545 HB alive
 1797997150 HB alive
 1797997154 INBOX acked through 4
+1797997564 DONE 45/45 scripts recorded; published ciproxy/4839-992ff1e9-r3: FAIL, closure-check rc=1, entities.py entry misses 4 new tools/audit/classes files
