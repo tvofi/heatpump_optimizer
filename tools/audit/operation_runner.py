@@ -411,7 +411,6 @@ class Package:
         self._attr_exprs: dict[tuple[str, str, str], list[tuple[Fn, ast.AST]]] = collections.defaultdict(list)
         self._locals: dict[Fn, dict[str, list[Any]]] = {}
         self._resolved: dict[tuple[Fn, int], Target | None] = {}
-        self._supplied: dict[tuple[Fn, bool | None, int], list[tuple[Fn, dict[str, bool | None]]]] = {}
         for mod, (_rel, tree) in self.trees.items():
             for node, qual in census.scoped(tree):
                 self.children[(mod, qual)].append(node)
@@ -632,9 +631,6 @@ class Package:
         caller's own parameters take what its callers supply. An argument no constant or guard
         decides is None, and so is every one of a call that unpacks its arguments.
         """
-        got = self._supplied.get((fn, stale, depth))
-        if got is not None:
-            return got
         args = self.nodes[fn].args
         pos = [a.arg for a in (*args.posonlyargs, *args.args)]
         if self.enclosing_class(fn) and pos[:1] == ["self"]:
@@ -654,7 +650,6 @@ class Package:
                     continue
                 truths = {name: walk.truth.get(id(e)) if walk else self.truth(caller, e) for name, e in given.items()}
                 out.append((caller, {**fixed, **truths} if readable else {}))
-        self._supplied[(fn, stale, depth)] = out
         return out
 
     def truth(self, fn: Fn, expr: ast.AST) -> bool | None:
@@ -819,8 +814,7 @@ class _FlowWalk:
         if isinstance(node, ast.Await):
             return self.expr(node.value, env)
         if isinstance(node, ast.Lambda):
-            shadowed = {a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg)}
-            self.expr(node.body, {k: v for k, v in env.items() if k not in shadowed})
+            self.expr(node.body, {**env, **dict.fromkeys(a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg))})
             return None
         if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
             env = {**env, **dict.fromkeys(_stored_names(*(g.target for g in node.generators)))}
@@ -1461,7 +1455,7 @@ def _plant_clean_repo(root: Path) -> None:
         "async def async_cycle(hass, entry, config, off, stale, cooling=False):\n"
         "    return 0\n"
         "async def _tick(hass):\n"
-        "    await async_cycle(hass, None, {}, False, False)\n"
+        "    await async_cycle(hass, None, {}, True, True)\n"
     )
     (pkg / "actuator.py").write_text(
         "from . import off_restore\n"
@@ -1791,6 +1785,21 @@ _HANDED: dict[str, str] = {
     "off=False, stale=NO": "",
     "*self.pair": "off stale",
 }
+# A method holding the only ``async_cycle(None, None, {}, NO, NO)``, ``NO`` a False module constant, under what binds ``NO`` nearer.
+_SCOPES: dict[str, str] = {
+    "async def m(self):\n    CYCLE": "",
+    "async def m(self, NO):\n    CYCLE": "off stale",
+    "async def m(self):\n    for NO in self.xs:\n        CYCLE": "off stale",
+    "async def m(self):\n    return [CYCLE for NO in self.xs]": "off stale",
+    "async def m(self):\n    return lambda NO: CYCLE": "off stale",
+    "async def m(self):\n    return lambda other: CYCLE": "",
+    "async def m(self, NO):\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = self.x\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = not const.YES\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = const.YES\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = const.NO\n    async def inner():\n        CYCLE\n    return inner": "",
+    "async def m(self):\n    NO = False\n    def move():\n        nonlocal NO\n        NO = True\n    async def inner():\n        CYCLE\n    return move, inner": "off stale",
+}
 # ``async_mode_change(None, None, {}, <old, new>)`` -> whether it can enter ``MODE_OFF``.
 _CHANGES: dict[str, bool] = {
     "'auto', mode": True,
@@ -1803,6 +1812,9 @@ _CHANGES: dict[str, bool] = {
     "off_restore.MODE_OFF, 'off'": False,
     "new='auto', old=self.x": False,
     "*self.pair": True,
+    "'auto', MODE|MODE = 'boost'": False,
+    "'auto', MODE|MODE = 'off'": True,
+    "'auto', MODE|MODE = mode": True,
 }
 
 
@@ -1888,21 +1900,27 @@ def self_test() -> tuple[int, list[str]]:
             given, *before = text.split("|")
             body = "".join(f"        {line}\n" for line in before) + f"        await off_restore.async_cycle(None, None, {{}}, {given})\n"
             arm(f"async_cycle({text}) releases {kept or 'nothing'}", gaps(imports, ("coordinator.py", _CYCLE_CALL, body), files=names), without(kept))
-        helper = "    async def helper(self, off, stale=False):\n        await off_restore.async_cycle(None, None, {}, off, stale)\n"
+        helper = "    async def helper(self, off, stale=NO):\n        await off_restore.async_cycle(None, None, {}, off, stale)\n"
         for text, kept in _HANDED.items():
             arm(f"async_cycle behind helper({text}) releases {kept or 'nothing'}",
                 gaps(imports, ("coordinator.py", _CYCLE_CALL, f"        await self.helper({text})\n"), ("coordinator.py", "    async def _apply_action", helper + "    async def _apply_action"), files=names), without(kept))
         guarded = helper.replace("        await", "        if stale:\n            await")
         arm("a cycle its caller's own argument rules out releases nothing", gaps(
-            ("coordinator.py", _CYCLE_CALL, "        await self.helper(self.off)\n"), ("coordinator.py", "    async def _apply_action", guarded + "    async def _apply_action")), without(""))
+            ("coordinator.py", _CYCLE_CALL, "        await self.helper(self.off)\n"), imports, ("coordinator.py", "    async def _apply_action", guarded + "    async def _apply_action"), files=names), without(""))
+        for text, kept in _SCOPES.items():
+            method = "".join(f"    {line}\n" for line in text.replace("CYCLE", "await off_restore.async_cycle(None, None, {}, NO, NO)").split("\n"))
+            arm(f"async_cycle in {text!r} releases {kept or 'nothing'}",
+                gaps(imports, ("coordinator.py", _CYCLE_CALL, ""), ("coordinator.py", "    async def _apply_action", method + "    async def _apply_action"), files=names), without(kept))
         cooling = "    async def cool(self):\n        await off_restore.async_cycle(None, None, {}, off=False, stale=False, cooling=True)\n"
         beside = ("coordinator.py", "    async def _apply_action", cooling + "    async def _apply_action")
         arm("null: a cooling cycle beside the real one changes nothing", gaps(beside), set())
         arm("planted: the cooling cycle is the only one left", gaps(beside, ("coordinator.py", _CYCLE_CALL, "")), without(""))
         arm("a constantly off cycle restores a stale=False key too", gaps(_FLIP, ("coordinator.py", _CYCLE_CALL, _CYCLE_CALL.replace("self.off", "True"))), set())
         for text, enters in _CHANGES.items():
+            given, *before = text.split("|")
             arm(f"async_mode_change({text}) {'can' if enters else 'cannot'} enter off",
-                gaps(("coordinator.py", "async_mode_change(None, None, {}, 'auto', mode)", f"async_mode_change(None, None, {{}}, {text})")),
+                gaps(("coordinator.py", "        await off_restore.async_mode_change(None, None, {}, 'auto', mode)\n",
+                      "".join(f"        {line}\n" for line in before) + f"        await off_restore.async_mode_change(None, None, {{}}, {given})\n")),
                 set() if enters else {("missing_mode_off_release", "write_demo")})
         arm("planted: no async_mode_change", gaps(("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass")),
             {("missing_mode_off_release", "write_demo")})
