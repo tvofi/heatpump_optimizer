@@ -80,6 +80,43 @@ R.check(
     and json.loads(debugger._dumps({1})) == [1]
     and json.loads(debugger._dumps(Path("x"))) == "x",
 )
+
+
+def _reject_nonfinite(tok):
+    raise ValueError(f"non-finite token {tok}")
+
+
+_nf_raw = debugger._dumps({
+    "peak_threshold_kw": float("inf"),
+    "free_headroom_threshold_kw": float("-inf"),
+    "bad_nan": float("nan"),
+    "nested": [1.5, float("inf"), {"x": float("-inf")}],
+    "ok": 2.0,
+})
+try:
+    _nf_loaded = json.loads(_nf_raw, parse_constant=_reject_nonfinite)
+except ValueError as _nf_err:
+    _nf_loaded = str(_nf_err)
+_nf_parsed_old = debugger._parsed(
+    '{"peak_threshold_kw": Infinity, "free_headroom_threshold_kw": -Infinity, "x": NaN, "ok": 2.0}'
+)
+R.check(
+    "#4466: debugger._dumps and _parsed map non-finite floats to None so strict JSON accepts them",
+    _nf_loaded == {
+        "peak_threshold_kw": None,
+        "free_headroom_threshold_kw": None,
+        "bad_nan": None,
+        "nested": [1.5, None, {"x": None}],
+        "ok": 2.0,
+    }
+    and _nf_parsed_old == {
+        "peak_threshold_kw": None,
+        "free_headroom_threshold_kw": None,
+        "x": None,
+        "ok": 2.0,
+    },
+    f"raw={_nf_raw!r} loaded={_nf_loaded!r} parsed_old={_nf_parsed_old!r}",
+)
 bare = debugger.cycle_row(_coord(), {"mode": "auto"}, T0, None)
 R.check(
     "a cycle row omits fields the cycle did not carry",
