@@ -5,3 +5,4 @@
 1797985494 CKPT runner core rewritten; probes P0-P5,P7-P9 pass snapshot 5d47607999b5
 1797985613 HB alive
 1797985621 CKPT self-test written, seed re-derived snapshot b30774ae86c0
+1797985814 CKPT mutation sweep running snapshot 917ddaed28f0
