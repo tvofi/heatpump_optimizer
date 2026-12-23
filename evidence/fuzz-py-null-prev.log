@@ -1,0 +1,2 @@
+RESULT fuzz seed=5 N=5251 slow(>=250ms)=69 worst=[(1389.0, 'Co-Authored-By:', '%'), (1382.1, 'Co-Authored-By:noreply@', ']'), (1273.1, 'Co-Authored-By:1+claude[bot]', '[')]
+rc=0 wall=50s cmd: python3 fuzz.py <scratch>/prev/tools/audit/seat/ref_privacy.py 5

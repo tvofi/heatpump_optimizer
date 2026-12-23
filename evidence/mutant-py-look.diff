@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/ref_privacy.py b/tools/audit/seat/ref_privacy.py
+index 8e331c2b14..5a3b2666bd 100644
+--- a/tools/audit/seat/ref_privacy.py
++++ b/tools/audit/seat/ref_privacy.py
+@@ -319,7 +319,7 @@ _TOOL_BOT_NAME = (
+ #: The lookbehind names the local part's own characters, so a run is entered once,
+ #: at its start; _TOOL_EMAIL's narrower one leaves `%`, `[` and `]` runs quadratic.
+ _TOOL_EMAIL_AGENT_DOMAIN = (
+-    r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
++    r"[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
+     r"(?:aider\.chat|cline\.bot|roocode\.com|opencode\.ai|ampcode\.com|devin\.ai|sweep\.dev)"
+ )
+ _TOOL_EMAIL_VENDOR = (

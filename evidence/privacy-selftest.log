@@ -54,7 +54,10 @@
   ok   widened session-trailer matches tool session trailers and ignores generic Session:
   ok   widened generated-footer matches AI tool footers and ignores repo scripts (null control)
   ok   a trailer split across CR never borrows a tool email from the next line
-  ok   co-author-trailer stays linear on 20000 whitespace chars after colon (no ReDoS)
+  ok   the probe's walk reaches every repeated class and refuses syntax it does not read (policy_lint.mjs pins the same)
+  ok   every attribution class is probed for backtracking, one lead per repeated class
+  ok   attribution stays linear on 40000 characters of every repeated class (no ReDoS)
+  ok   the backtracking probe names a planted quadratic pattern (null control)
   ok   the guard refuses a Cursor co-author trailer and session link in a message and body (P805)
   ok   the host identity reads a home and a hostname, and judges no public account
   ok   --commits judges the local commit only, not the one origin holds
@@ -152,5 +155,5 @@
   ok   URL-encoded local-tool-path filters through CLASSES cleanly
   ok   3-char account names match MIN_NAME while 2-char names stay excluded (null control)
   ok   legitimate in-repo .agents and .claude tracked paths and placeholders pass (null control)
-ref_privacy self-test: 154 checks, 0 failed
-rc=0 secs=4 cmd: python3 -I tools/audit/seat/ref_privacy.py --self-test
+ref_privacy self-test: 157 checks, 0 failed
+rc=0 wall=14s cmd: python3 -I tools/audit/seat/ref_privacy.py --self-test
