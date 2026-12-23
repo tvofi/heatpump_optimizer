@@ -1,0 +1,12 @@
+$ node tools/policy/policy_lint.mjs --budgets
+corpus:        ~71480 tokens, cap 71488 +band 500 = 71988
+role fixer     ~6233 tokens, cap 5852 +band 500 = 6352
+role record    ~7202 tokens, cap 7405 +band 500 = 7905
+role policy    ~9953 tokens, cap 9958 +band 500 = 10458
+
+The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+exit=0
+$ node tools/policy/rules_sync.mjs --check
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+exit=0
