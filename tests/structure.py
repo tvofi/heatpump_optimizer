@@ -3896,6 +3896,23 @@ def dead_class_constants(trees: list[tuple[Path, ast.Module]], pkg: Package,
     return dead_cc
 
 
+# Decorators that hand back the function and keep no other reference to it. Any
+# other one may register it (``@reg.add``), which is a use.
+MARKING_DECORATORS = frozenset({
+    "asynccontextmanager", "cache", "callback", "contextmanager", "lru_cache",
+    "singledispatch", "wraps",
+})
+
+
+def _may_register(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Whether a decorator of ``fn`` may keep it for a later call."""
+    for deco in fn.decorator_list:
+        f = deco.func if isinstance(deco, ast.Call) else deco
+        if (f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")) not in MARKING_DECORATORS:
+            return True
+    return False
+
+
 def live_census(
     trees: list[tuple[Path, ast.Module]],
     pkg: Package,
@@ -3913,6 +3930,15 @@ def live_census(
     """Unified reachability fixpoint over top-level defs, nested defs, class
     members, and class constants (D7-k1-1, D7-k3-4, D7-k1-7, D7-k1-9, D7-k1-11,
     D7-k1-12).
+
+    ``local`` maps each name an enclosing function or class body binds to the
+    graph nodes a load of it reaches: every same-named nested def, since the
+    branch that ran is unknown, and in a class body the constants and
+    functions bound above the load. A method does not see its class's names.
+
+    Limits: a nested def or class name reached only by a string
+    (``locals()["n"]``) reads dead; a decorated module-level function or
+    method is live only through a load.
 
     Returns ``(dead_symbols, dead_methods, name_kept, dead_class_consts, dead_nested)``.
     """
@@ -4017,7 +4043,7 @@ def live_census(
             roots.add(("cconst", mod, cname, aname))
 
     def emit_ann_strings(node: ast.AST | None, mod: str, unit: tuple,
-                         inner: frozenset[str], nested_here: dict[str, int]) -> None:
+                         inner: frozenset[str], local: dict[str, tuple[tuple, ...]]) -> None:
         if node is None:
             return
         for sub in ast.walk(node):
@@ -4028,23 +4054,29 @@ def live_census(
                     continue
                 for nm in ast.walk(parsed):
                     if isinstance(nm, ast.Name) and nm.id not in inner:
-                        if nm.id in nested_here:
-                            edges.append((unit, ("nested", nested_here[nm.id]), True))
+                        if nm.id in local:
+                            edges.extend((unit, dst, True) for dst in local[nm.id])
                         elif (r := resolve_top(mod, nm.id)) is not None:
                             edges.append((unit, ("top", r[0], r[1]), True))
 
-    def direct_nested_map(stmts: list[ast.stmt]) -> dict[str, int]:
-        out: dict[str, int] = {}
-        stack: list[ast.AST] = list(stmts)
+    def closure_names(names: dict[str, tuple[tuple, ...]]) -> dict[str, tuple[tuple, ...]]:
+        """``names`` as an inner scope sees them: a class body's own names stop at the class."""
+        return {k: v for k, v in names.items() if v[0][0] == "nested"}
+
+    def body_names(fn: ast.FunctionDef | ast.AsyncFunctionDef, outer: dict[str, tuple[tuple, ...]],
+                   locals_: set[str], globs: set[str]) -> dict[str, tuple[tuple, ...]]:
+        """``local`` inside ``fn``: ``outer`` less what ``fn`` rebinds, plus its own nested defs."""
+        out: dict[str, tuple[tuple, ...]] = {}
+        stack: list[ast.AST] = list(fn.body)
         while stack:
             cur = stack.pop()
             if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                out[cur.name] = id(cur)
+                out[cur.name] = (*out.get(cur.name, ()), ("nested", id(cur)))
                 continue
             if isinstance(cur, (ast.ClassDef, ast.Lambda)):
                 continue
             stack.extend(ast.iter_child_nodes(cur))
-        return out
+        return {**{k: v for k, v in closure_names(outer).items() if k not in locals_ and k not in globs}, **out}
 
     for mod, (path, tree) in mods.items():
         rel = str(path.relative_to(REPO_ROOT))
@@ -4090,7 +4122,7 @@ def live_census(
 
         def walk(node: ast.AST, unit: tuple, cls: str | None, self_name: str | None,
                  fid: int | None, inner: frozenset[str], btyped: frozenset[str],
-                 nested_here: dict[str, int], in_fn: bool) -> None:
+                 local: dict[str, tuple[tuple, ...]], in_fn: bool) -> None:
             if isinstance(node, ast.If) and _is_type_checking_if(node):
                 # TYPE_CHECKING imports/annotations still justify type names used at module level?
                 # No: only runtime loads count as live edges (consistent with import_cycle_modules).
@@ -4102,34 +4134,42 @@ def live_census(
                 # Decorators/bases evaluate in the enclosing unit (or root for flow classes).
                 for deco in node.decorator_list + node.bases:
                     walk(deco, unit if not _is_flow_class(node) else ("root", mod),
-                         cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                         cls, self_name, fid, inner, btyped, local, in_fn)
                     emit_ann_strings(deco, mod, unit if not _is_flow_class(node) else ("root", mod),
-                                     inner, nested_here)
+                                     inner, local)
+                body = closure_names(local)
                 for item in node.body:
                     if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                         m_unit = ("member", mod, node.name, item.name)
                         params = fn_params(item)
                         sn = params[0] if params and not _is_static(item) else None
+                        # ``@p.setter`` on ``p`` is no use of ``p``.
+                        seen = {k: v for k, v in body.items() if k != item.name}
                         for deco in item.decorator_list:
-                            walk(deco, c_unit, node.name, sn, fid, inner, btyped, {}, False)
+                            walk(deco, c_unit, node.name, sn, fid, inner, btyped, seen, False)
                         for d in (*item.args.defaults, *(x for x in item.args.kw_defaults if x is not None)):
-                            walk(d, c_unit, node.name, sn, fid, inner, btyped, {}, False)
+                            walk(d, c_unit, node.name, sn, fid, inner, btyped, body, False)
                         for p in (*item.args.posonlyargs, *item.args.args, *item.args.kwonlyargs,
                                   item.args.vararg, item.args.kwarg):
                             if p is not None and p.annotation is not None:
-                                walk(p.annotation, c_unit, node.name, sn, fid, inner, btyped, {}, False)
-                                emit_ann_strings(p.annotation, mod, c_unit, inner, {})
+                                walk(p.annotation, c_unit, node.name, sn, fid, inner, btyped, body, False)
+                                emit_ann_strings(p.annotation, mod, c_unit, inner, body)
                         if item.returns is not None:
-                            walk(item.returns, c_unit, node.name, sn, fid, inner, btyped, {}, False)
-                            emit_ann_strings(item.returns, mod, c_unit, inner, {})
+                            walk(item.returns, c_unit, node.name, sn, fid, inner, btyped, body, False)
+                            emit_ann_strings(item.returns, mod, c_unit, inner, body)
                         locals_, globs, bt = _scope_bindings(item)
                         ni = (inner - globs) | locals_
                         nb = (btyped - locals_ - globs) | bt
-                        child_nested = direct_nested_map(item.body)
+                        in_method = body_names(item, local, locals_, globs)
                         for stmt in item.body:
-                            walk(stmt, m_unit, node.name, sn, id(item), ni, nb, child_nested, True)
+                            walk(stmt, m_unit, node.name, sn, id(item), ni, nb, in_method, True)
+                        body[item.name] = (m_unit,)
                     else:
-                        walk(item, c_unit, node.name, None, fid, inner, btyped, {}, False)
+                        walk(item, c_unit, node.name, None, fid, inner, btyped, body, False)
+                        bound = item.targets if isinstance(item, ast.Assign) else \
+                            [item.target] if isinstance(item, ast.AnnAssign) and item.value else []
+                        for name in (x for t in bound for x in _iter_target_names(t)):
+                            body[name] = (("cconst", mod, node.name, name),)
                 return
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 is_top = id(node) in top_def_nodes
@@ -4141,6 +4181,8 @@ def live_census(
                 elif in_fn:
                     f_unit = ("nested", id(node))
                     nested_defs[id(node)] = (rel, node.lineno, node.name)
+                    if _may_register(node):
+                        edges.append((unit, f_unit, True))
                 elif node.name in HA_CONVENTION_NAMES and mod in ha_loaded:
                     f_unit = ("root", mod)
                 elif node.name.startswith("__") and node.name.endswith("__"):
@@ -4149,56 +4191,52 @@ def live_census(
                     f_unit = unit
                 enc_unit = unit if not is_top else f_unit
                 for deco in node.decorator_list:
-                    walk(deco, enc_unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                    walk(deco, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
                 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
-                    walk(d, enc_unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                    walk(d, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
                 for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
                           node.args.vararg, node.args.kwarg):
                     if p is not None and p.annotation is not None:
-                        walk(p.annotation, enc_unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
-                        emit_ann_strings(p.annotation, mod, enc_unit, inner, nested_here)
+                        walk(p.annotation, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                        emit_ann_strings(p.annotation, mod, enc_unit, inner, local)
                 if node.returns is not None:
-                    walk(node.returns, enc_unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
-                    emit_ann_strings(node.returns, mod, enc_unit, inner, nested_here)
+                    walk(node.returns, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+                    emit_ann_strings(node.returns, mod, enc_unit, inner, local)
                 locals_, globs, bt = _scope_bindings(node)
                 ni = (inner - globs) | locals_
                 nb = (btyped - locals_ - globs) | bt
-                own_nested = direct_nested_map(node.body)
-                child_nested = {
-                    **{k: v for k, v in nested_here.items() if k not in locals_ and k not in globs},
-                    **own_nested,
-                }
+                in_body = body_names(node, local, locals_, globs)
                 next_fid = id(node) if id(node) in pkg.units else fid
                 for stmt in node.body:
-                    walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, child_nested, True)
+                    walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, in_body, True)
                 return
             if isinstance(node, ast.Lambda):
                 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
-                    walk(d, unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                    walk(d, unit, cls, self_name, fid, inner, btyped, local, in_fn)
                 locals_, globs, bt = _scope_bindings(node)
-                lambda_nested = {k: v for k, v in nested_here.items() if k not in locals_}
+                lambda_local = {k: v for k, v in closure_names(local).items() if k not in locals_}
                 walk(node.body, unit, cls, self_name, fid,
-                     (inner - globs) | locals_, (btyped - locals_ - globs) | bt, lambda_nested, True)
+                     (inner - globs) | locals_, (btyped - locals_ - globs) | bt, lambda_local, True)
                 return
             if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
                 ci, cb = set(inner), set(btyped)
                 for gen in node.generators:
-                    walk(gen.iter, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), nested_here, in_fn)
+                    walk(gen.iter, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
                     tgts = set(_iter_target_names(gen.target))
                     ci |= tgts
                     cb -= tgts
                     for cond in gen.ifs:
-                        walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), nested_here, in_fn)
+                        walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
                 for fn_ in ("elt", "key", "value"):
                     val = getattr(node, fn_, None)
                     if val is not None:
-                        walk(val, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), nested_here, in_fn)
+                        walk(val, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
                 return
             if isinstance(node, ast.AnnAssign):
-                emit_ann_strings(node.annotation, mod, unit, inner, nested_here)
+                emit_ann_strings(node.annotation, mod, unit, inner, local)
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                if node.id in nested_here:
-                    edges.append((unit, ("nested", nested_here[node.id]), True))
+                if node.id in local:
+                    edges.extend((unit, dst, True) for dst in local[node.id])
                 elif node.id not in inner:
                     r = resolve_top(mod, node.id)
                     if r is not None:
@@ -4208,14 +4246,14 @@ def live_census(
                 return
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
                 emit_attr(node.value, node.attr, unit, cls, self_name, fid, inner, btyped)
-                walk(node.value, unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                walk(node.value, unit, cls, self_name, fid, inner, btyped, local, in_fn)
                 return
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                     and node.func.id in ("getattr", "hasattr") and len(node.args) >= 2 \
                     and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
                 emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped)
             for ch in ast.iter_child_nodes(node):
-                walk(ch, unit, cls, self_name, fid, inner, btyped, nested_here, in_fn)
+                walk(ch, unit, cls, self_name, fid, inner, btyped, local, in_fn)
 
         for stmt in tree.body:
             walk(stmt, ("root", mod), None, None, None, frozenset(), frozenset(), {}, False)
@@ -5899,6 +5937,51 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         except Exception:
             checks.append((msg, False))
 
+    def census(**mods: str) -> tuple[set[str], ...]:
+        """The names in each of ``live_census``'s five lists: what ``measure()`` prints."""
+        trees = [(PACKAGE_DIR / f"{m}.py", ast.parse(s)) for m, s in mods.items()]
+        pkg = Package(trees)
+        return tuple({row[2] for row in rows} for rows in live_census(
+            trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"})))
+
+    # The budget rows come from ``live_census``, which holds its own copy of the
+    # rules the checks below drive through ``is_dead_symbol``,
+    # ``bound_references`` and ``dead_members``; these drive the measured path.
+    def check_census_ha_modules() -> bool:
+        setup = "def async_setup_entry(): pass\n"
+        return census(helper=setup, sensor="X = 1\n")[0] == {"async_setup_entry", "X"} \
+            and census(sensor=setup)[0] == set()
+
+    def check_census_scopes() -> bool:
+        dead = census(sensor=(
+            "def by_param(): pass\n"
+            "def by_local(): pass\n"
+            "def by_target(): pass\n"
+            "def loaded(): pass\n"
+            "def async_setup_entry(by_param, xs):\n"
+            "    by_local = 1\n"
+            "    return by_param, by_local, loaded(), [by_target for by_target in xs]\n"))[0]
+        return dead == {"by_param", "by_local", "by_target"}
+
+    def check_census_receivers() -> bool:
+        _syms, dead, kept, _cc, _nested = census(sensor=(
+            "import numpy as np\n"
+            "class T:\n"
+            "    def clip(self): pass\n"
+            "    def strip(self): pass\n"
+            "    def title(self): pass\n"
+            "    def get(self): pass\n"
+            "    def fetch(self): pass\n"
+            "def async_setup_entry(x, s: str):\n"
+            "    T()\n"
+            "    return np.clip(1), 'a'.strip(), s.title(), x.get(), x.fetch()\n"))
+        return dead == {"clip", "strip", "title"} and kept == {"get"}
+
+    run_ok("D7-k1-1: live_census roots a convention name only in an HA-loaded module", check_census_ha_modules)
+    run_ok("D7-k1-2: live_census reads no module symbol through a parameter, local or target", check_census_scopes)
+    run_ok("D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names stay name-kept",
+           check_census_receivers)
+
     # -- D7-k1-1: module-keyed HA_CONVENTION_NAMES & family-keyed HA methods
     def check_ha_scoped_symbols() -> bool:
         rel_const = str((PACKAGE_DIR / "const.py").relative_to(REPO_ROOT))
@@ -6112,6 +6195,61 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
 
     run_ok("D7-k1-12: uncalled nested defs are dead and keep no member live", check_nested_defs)
 
+    def check_nested_live_uses() -> bool:
+        head = "def async_setup_entry(x, reg):\n"
+        n = "    def n(): return 1\n"
+        live = {
+            "a nested class's method": n + "    class K:\n        def __call__(self): return n()\n    return K()\n",
+            "a nested class's body": n + "    class K:\n        v = n()\n    return K\n",
+            "a method default": n + "    class K:\n        def __call__(self, v=n): return v\n    return K()\n",
+            "a def in a nested class's method":
+                n + "    class K:\n        def __call__(self):\n            def m(): return n()\n"
+                    "            return m()\n    return K()\n",
+            "either branch of an if":
+                "    if x:\n        def n(): return 1\n    else:\n        def n(): return 2\n    return n()\n",
+            "try and except":
+                "    try:\n        def n(): return 1\n    except ValueError:\n        def n(): return 2\n    return n()\n",
+            "a registering decorator": "    @reg.add\n" + n,
+            "a registering decorator call": "    @reg.on('x')\n" + n,
+            "one registering decorator of two": "    @callback\n    @reg.add\n" + n,
+        }
+        dead = {
+            "no load": n,
+            "itself": "    def n(): return n()\n",
+            "a method's own local": n + "    class K:\n        def __call__(self, n): return n\n    return K()\n",
+            "a marking decorator": "    @callback\n" + n,
+            "a marking decorator call": "    @functools.lru_cache(maxsize=1)\n" + n,
+        }
+        return all("n" not in census(sensor=head + body)[4] for body in live.values()) \
+            and all("n" in census(sensor=head + body)[4] for body in dead.values())
+
+    def check_class_body_loads() -> bool:
+        _syms, dead_m, _kept, dead_cc, _nested = census(sensor=(
+            "_OUTER = 1\n"
+            "class K:\n"
+            "    _OUTER = _OUTER\n"
+            "    _A = 1\n"
+            "    _B = _A + 1\n"
+            "    _C = 3\n"
+            "    def _get(self): return self._B\n"
+            "    def _unread(self): return _C\n"
+            "    @property\n"
+            "    def p(self): return 1\n"
+            "    @p.setter\n"
+            "    def p(self, v): pass\n"
+            "    q = property(_get)\n"
+            "    _D = 4\n"
+            "    _E = 5\n"
+            "    r = lambda self: _D\n"
+            "    class Inner:\n"
+            "        def __call__(self): return _E\n"
+            "def async_setup_entry(): return K().q, K().r\n"))
+        return _syms == set() and dead_cc == {"_OUTER", "_C", "_D", "_E"} and dead_m == {"_unread", "p"}
+
+    run_ok("D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator",
+           check_nested_live_uses)
+    run_ok("D7-k3-4: a class body's own loads keep its constants and members live", check_class_body_loads)
+
     # -- D7-k1-4 & D14-k2-D5: absolute self-imports, importlib/_lazy, from . import non-module
     def check_import_edges() -> bool:
         a = "from .b import g\ndef f(): return g()\n"
@@ -6171,9 +6309,14 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             "from typing import cast\n"
             "from .coordinator import HeatPumpOptimizerCoordinator\n"
             "from .ent import MyEnt\n"
-            "def _read(c):\n    return c._prices\n"
-            "def via_partial(coordinator: HeatPumpOptimizerCoordinator):\n    return partial(_read, coordinator)\n"
-            "def via_exec(hass, coordinator: HeatPumpOptimizerCoordinator):\n    return hass.async_add_executor_job(_read, coordinator)\n"
+            "def _read_partial(c):\n    return c._prices\n"
+            "def _read_exec(c):\n    return c._prices\n"
+            "def _read_import_exec(c):\n    return c._prices\n"
+            "def _read_unpassed(c):\n    return c._prices\n"
+            "def via_partial(coordinator: HeatPumpOptimizerCoordinator):\n    return partial(_read_partial, coordinator)\n"
+            "def via_exec(hass, coordinator: HeatPumpOptimizerCoordinator):\n    return hass.async_add_executor_job(_read_exec, coordinator)\n"
+            "def via_import_exec(hass, coordinator: HeatPumpOptimizerCoordinator):\n"
+            "    return hass.async_add_import_executor_job(_read_import_exec, coordinator)\n"
             "def via_ann(d):\n    c: HeatPumpOptimizerCoordinator = d['x']\n    return c._prices\n"
             "def via_cast(d):\n    c = cast('HeatPumpOptimizerCoordinator', d['x'])\n    return c._prices\n"
             "def via_tuple(entry):\n    c, _o = entry.runtime_data, entry.options\n    return c._prices\n"
@@ -6191,7 +6334,10 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         roles = CoordinatorRoles(pkg)
         sites = {(fn, mem, kind) for _r, _l, mem, kind, fn in private_reach_sites(roles)}
         return (
-            ("_read", "_prices", "read") in sites
+            ("_read_partial", "_prices", "read") in sites
+            and ("_read_exec", "_prices", "read") in sites
+            and ("_read_import_exec", "_prices", "read") in sites
+            and ("_read_unpassed", "_prices", "read") not in sites
             and ("via_ann", "_prices", "read") in sites
             and ("via_cast", "_prices", "read") in sites
             and ("via_tuple", "_prices", "read") in sites
@@ -6301,6 +6447,10 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         return (
             const_names_read(ast.parse("from custom_components.heatpump_optimizer.const import A, B\n"), pub) == {"A", "B"}
             and const_names_read(ast.parse("import custom_components.heatpump_optimizer.const as c\nX = c.A\n"), pub) == {"A"}
+            and const_names_read(ast.parse(
+                "import custom_components.heatpump_optimizer.const\n"
+                "X = custom_components.heatpump_optimizer.const.A\n"
+                "Y = custom_components.heatpump_optimizer.other.B\n"), pub) == {"A"}
             and const_names_read(ast.parse("from custom_components.heatpump_optimizer import const as c\nX = c.B\n"), pub) == {"B"}
             and const_names_read(ast.parse("from .const import *\nX = A\n"), pub) == {"A"}
             and const_names_read(ast.parse("from other.custom_components.heatpump_optimizer.const import A\n"), pub) == set()
@@ -6325,7 +6475,13 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             (PACKAGE_DIR / "p.py", ast.parse(plain)),
             (PACKAGE_DIR / "a.py", ast.parse(annot)),
         ])
-        return len(clones) == 1 and len(clones[0]) == 2
+        # A bare annotation between the two statements: kept, it splits the window.
+        split = annot.replace("    return", "    r: float\n    return")
+        parted = duplicate_clones([
+            (PACKAGE_DIR / "p.py", ast.parse(plain)),
+            (PACKAGE_DIR / "s.py", ast.parse(split)),
+        ])
+        return len(clones) == 1 and len(clones[0]) == 2 and len(parted) == 1 and len(parted[0]) == 2
 
     run_ok("D7-k1-31: duplicate_clones treats AnnAssign identically to Assign", check_ann_assign_clone)
 
