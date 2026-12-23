@@ -544,6 +544,149 @@
    "gate_self_test": true,
    "count": 10
   },
+  "N-untracked-task": {
+   "enumerator": "tools/audit/classes/n_untracked_task.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "hass-task"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "hass-background-task"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "asyncio-create-task"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "ensure-future"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "loop-create-task"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "threadsafe"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "local-alias"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "import-alias"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "partial"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "lambda"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "handed-on"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "getattr"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "entry-namesake"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "pop-without-cancel"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "drain-elsewhere"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "kept-unread"
+     ],
+     "base": "null"
+    }
+   ],
+   "refuse": [
+    {
+     "args": [
+      "--pkg",
+      "custom_components/no_such_package"
+     ],
+     "says": "missing package directory"
+    },
+    {
+     "args": [
+      "--pkg",
+      "custom_components/heatpump_optimizer/translations"
+     ],
+     "says": "empty package directory"
+    }
+   ],
+   "gate_self_test": true,
+   "count": 8
+  },
   "P1": {
    "issue": 3757,
    "enumerator": "tools/audit/classes/p1_nonfinite_input.py",
