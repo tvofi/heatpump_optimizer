@@ -4685,6 +4685,7 @@ class ThermalModel:
         valve_targets: np.ndarray | None = None,
         coil_wood_read: np.ndarray | None = None,
         end_state: list[ThermalState] | None = None,
+        dhw_alone: bool = False,
     ) -> Tracks:
         """Simulate full trajectory with coordinated space + DHW heating.
 
@@ -4698,6 +4699,7 @@ class ThermalModel:
             end_state: Optional list; the trajectory's final state (every
                 store, the coil's wood debit included) is appended to it,
                 so a settle-up reads the end the published arrays end on.
+            dhw_alone: Derate the hot-water leg at its own draw, as it was planned.
 
         Returns:
             Tuple of (room_temps, slab_temps, upper_temps, lower_temps, dhw_temps,
@@ -4733,21 +4735,23 @@ class ThermalModel:
         # Combi: one node. The hot-water side's net flux joins the space
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
+        ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
 
         for i in range(n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
             draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
+            level = sp_i + dw_i
+            dhw_level = dw_i if dhw_alone else level
             exo_i = 0.0 if store is None else combi_dhw_net_kw(
                 self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
-                dt_hours=dt_hours, level_kw=sp_i + dw_i)
+                dt_hours=dt_hours, level_kw=dhw_level)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
-                float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
-                float(valve_targets[i]) if valve_targets is not None else None,
+                ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, buffer_exo_kw=exo_i, source=lift[i],
                 room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
-                level_kw=sp_i + dw_i, limits=limits)
+                level_kw=level, limits=limits)
             source_kw[i] = self._step_source_kw
 
             if coil and state.wood_tank_temperature is not None:
@@ -4756,9 +4760,7 @@ class ThermalModel:
                 # draw scale (`apply_dhw_coil`).
                 if coil_wood_read is not None:
                     coil_wood_read[i] = state.wood_tank_temperature
-                draw_i = self.apply_dhw_coil(
-                    state, draw_i, state.dhw_temperature, dt_hours
-                )
+                draw_i = self.apply_dhw_coil(state, draw_i, state.dhw_temperature, dt_hours)
 
             if store is not None:
                 new_dhw = state.buffer_tank_temperature
@@ -4766,9 +4768,7 @@ class ThermalModel:
                 # DHW simulation (runs in parallel with space heating)
                 new_dhw = self.simulate_dhw_step(
                     dhw_temp=state.dhw_temperature,
-                    dhw_power_thermal=dhw_charge_kw(
-                        self, state.dhw_temperature, dw_i,
-                        outdoor_temps[i], hum_i, sp_i + dw_i),
+                    dhw_power_thermal=dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level),
                     hour_of_day=float(hours[i]),
                     dt_hours=dt_hours,
                     draw_power=draw_i,

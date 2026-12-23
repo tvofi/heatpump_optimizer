@@ -7490,6 +7490,43 @@ R.check("a fixed-speed pump's solve at a derate descends and costs what it costs
         repr({k: [(s[0], s[2]) for s in v] for k, v in _fs_solves.items()}))
 
 
+# Hot water is planned at its own draw, so a step it shares with space heat
+# leaves the tank short of the plan. That shortfall is published, but it must
+# not rank the arms: priced at the hot-water slack it outbid a whole day's
+# comfort, and the all-off arm shipped a house with no space heat.
+from profiles import house as _rk_house, prices as _rk_prices  # noqa: E402
+
+_rk_got = {}
+for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none", 2.0)):
+    _rk_m = _hm_tm.ThermalModel(_hm_tm.ThermalParameters.from_config(
+        _rk_house(heat_pump_cop_partload_derate=_d, mixing_valve_mode=_valve)))
+    _rk_arms: list[object] = []
+
+    def _rk_lowest(opt: object, through: object, branch: bool, _real: object = _pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
+        def kept(arm: str, first: object) -> object:
+            _seen.append(through(arm, first))  # type: ignore[operator]
+            return _seen[-1]
+        return _real(opt, kept, branch)  # type: ignore[operator]
+
+    with mock.patch.object(_pl_opt, "_lowest_arm", _rk_lowest):
+        _rk_r = _pl_opt.HeatPumpOptimizer(_rk_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
+            initial_state=_hm_tm.ThermalState(room_temperature=20.5, buffer_tank_temperature=35.0, dhw_temperature=50.0),
+            prices=np.asarray(_rk_prices("winter_typical", _lx_start), dtype=float)[:96], outdoor_temps=np.full(96, _out), start_time=_lx_start))
+    _rk_off, _rk_both = _rk_arms[:2]
+    _rk_w = _hm_tm.WeatherSeries(outdoor_temps=np.full(96, _out))
+    _rk_tank = _rk_m.simulate_trajectory_with_dhw(
+        _hm_tm.ThermalState(room_temperature=20.5, buffer_tank_temperature=35.0, dhw_temperature=50.0), np.asarray(_rk_both.heat),
+        np.asarray(_rk_both.dhw), _rk_w, step_hours=np.arange(96) / 4.0)[4]
+    _rk_got[_d, _valve] = (
+        float(np.sum(_rk_r.power_schedule)) / 4.0 > 5.0,
+        bool(np.any((np.asarray(_rk_both.space) > 1e-6) & (np.asarray(_rk_both.dhw) > 1e-6))),
+        _rk_both.objective_value < _rk_off.objective_value,
+        _rk_both.dhw_breach_cost == _rk_off.dhw_breach_cost,
+        np.array_equal(_rk_both.walk[4], _rk_tank))
+R.check("a house with hot water and a derate is heated: the arms rank at the hot water as planned, the published tank reads both legs",
+        all(all(v) for v in _rk_got.values()), repr(_rk_got))
+
+
 # #4438: _resolve_away sizes recovery to the comfort in force at the return
 # instant (weekend, holiday, weekday, day/night), never the comfort at now.
 def _md_recovery_target(ret_dt, *, holiday_on=False, override=False):

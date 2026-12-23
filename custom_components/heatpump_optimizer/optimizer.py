@@ -5990,13 +5990,13 @@ class HeatPumpOptimizer:
                 return None
             space, dhw, heat, status = published
             end: list[ThermalState] = []
-            walk = self.model.simulate_trajectory_with_dhw(
-                initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
-                weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
-                dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
-            )
-            # The achieved objective, ranking valve schedules and descent arms (combi: at the published
-            # walk's flux); the walk's priced hot-water shortfall ranks beside it (_better_objective).
+            walk_of = partial(
+                self.model.simulate_trajectory_with_dhw, initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
+                weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets)
+            walk = walk_of(end_state=end)
+            # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
+            # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
+            tank = walk_of(dhw_alone=True)[4] if self.model.params.cop_partload_derate else walk[4]
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self),
@@ -6006,7 +6006,7 @@ class HeatPumpOptimizer:
                                          level_kw=heat + dhw)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
+                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
@@ -6076,10 +6076,7 @@ class HeatPumpOptimizer:
             dhw_floors=dhw_floor_temps,
             source_kw=source_kw,
             predictive_info={
-                "dhw_peak_usage_hours": [
-                    int(step_hours[idx]) % 24
-                    for idx in np.where(high_usage_mask)[0][:24].tolist()
-                ],
+                "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
                 "dhw_preheat_lead_hours": round(dhw_plan.max_lead_hours, 2),
                 "dhw_min_temperature": float(dhw_min_temp),
                 "dhw_target_temperature": float(dhw_setpoint),
