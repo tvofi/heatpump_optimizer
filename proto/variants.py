@@ -87,6 +87,7 @@ def install(name, om, stress):
             if same(float(objective(res.x, *args)), res.x, memo):
                 return res
             _count("latched"); state.update(held=True, memo={})
+            memo = {}   # never the free half-price values
         if id(batch_objective) in laws:
             state["x0"] = np.array(x0, float)
             if state.get("held"):
