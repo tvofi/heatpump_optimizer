@@ -100,16 +100,19 @@ def verdict_allowlist(approve_script: Path) -> "tuple[set[str], int] | None":
     return set(authors.group(1).split()), int(vid.group(1))
 
 
+def is_approver_app(user: "dict | None", allow: "tuple[set[str], int]") -> bool:
+    """app_approve.sh's identity filter: login in the allowlist, type `Bot` and the allowlisted id."""
+    user = user or {}
+    return user.get("login") in allow[0] and user.get("type") == "Bot" and user.get("id") == allow[1]
+
+
 def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict | None":
     """The approver App's NEWEST comment whose first line starts `Fix review:`
     (any case), or None: app_approve.sh's own filter -- login in the allowlist,
     user type `Bot` AND the allowlisted user id -- so an outsider's later line
     neither approves nor displaces one. Newest by (created_at, id)."""
-    authors, vid = allow
     vs = [c for c in comments
-          if (c.get("user") or {}).get("login") in authors
-          and (c.get("user") or {}).get("type") == "Bot"
-          and (c.get("user") or {}).get("id") == vid
+          if is_approver_app(c.get("user"), allow)
           and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
     return max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0)) if vs else None
 

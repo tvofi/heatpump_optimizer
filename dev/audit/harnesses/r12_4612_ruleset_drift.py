@@ -8,6 +8,9 @@ the tree's own `liveRequiredContexts()` and `requiredContextsDrift()` from
 
 Metrics:
   RESULT baseline_drift=<n>
+  RESULT baseline_drift_hidden=<n>   every ruleset served without `bypass_actors` (a non-admin token)
+  RESULT baseline_drift_admin=<n>    every ruleset lacking it served with its recorded one, else a synthetic one; owed equal to
+                                     the hidden view's while the record declares those fields unrecorded
   RESULT detected_22628467_change=<0|1>
   RESULT detected_23937752_change=<0|1>
   RESULT detected_28726563_change=<0|1>
@@ -128,6 +131,22 @@ def main() -> int:
 
         base = run_arm("baseline")
         b = base["drift"]
+        recorded = json.loads((tree / "tools/policy/fixtures/required-contexts.json").read_text(encoding="utf-8")).get("ruleset_objects") or {}
+
+        def view(admin: bool):
+            def mutate(d: Path) -> None:
+                for p in d.glob("ruleset_*.json"):
+                    o = json.loads(p.read_text(encoding="utf-8"))
+                    if not admin:
+                        o.pop("bypass_actors", None)
+                    elif "bypass_actors" not in o:
+                        rec = recorded.get(str(o["id"]), {})
+                        o["bypass_actors"] = rec.get("bypass_actors", [{"actor_id": 1, "actor_type": "Integration", "bypass_mode": "always"}])
+                    p.write_text(json.dumps(o), encoding="utf-8")
+            return mutate
+
+        hidden = run_arm("view_hidden", view(False))["drift"]
+        admin = run_arm("view_admin", view(True))["drift"]
         a_226 = run_arm("drop_nff_22628467", lambda d: edit(d, 22628467, lambda o: o.__setitem__("rules", [r for r in o["rules"] if r["type"] != "non_fast_forward"])))
         a_239 = run_arm("disable_23937752", lambda d: edit(d, 23937752, lambda o: o.__setitem__("enforcement", "disabled")))
         a_287a = run_arm("disable_28726563", lambda d: edit(d, 28726563, lambda o: o.__setitem__("enforcement", "disabled")))
@@ -145,6 +164,8 @@ def main() -> int:
             "recorded_deleted": int(a_del["drift"] > b),
         }
         print(f"RESULT baseline_drift={b}")
+        print(f"RESULT baseline_drift_hidden={hidden}")
+        print(f"RESULT baseline_drift_admin={admin}")
         for k, v in det.items():
             print(f"RESULT detected_{k}={v}")
         print(f"RESULT null_detected_23698884_change={int(a_null['drift'] > b)}")

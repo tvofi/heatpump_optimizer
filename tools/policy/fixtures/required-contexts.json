@@ -200,5 +200,11 @@
       ]
     }
   },
-  "_ruleset_objects": "Each ruleset object as the API returns it, less RULESET_VOLATILE (counts.mjs). 23698884 recorded by hand from GET repos/tvofi/heatpump_optimizer/rulesets/23698884 on 2026-09-27; bypass_actors re-recorded 2026-10-02 when tvofi added the hpo-ledger App (5094721, decision 0011 amendment, R9-F10.5) ahead of the deploy key. 22628467, 23937752, 28726563, and 28726572 recorded from the 2026-12-19 non-admin API capture (origin/r12pre/find/D11-k2); bypass_actors omitted rather than guessed because that token could not read it (fill from an admin read)."
+  "ruleset_unrecorded": {
+    "22628467": ["bypass_actors"],
+    "23937752": ["bypass_actors"],
+    "28726563": ["bypass_actors"],
+    "28726572": ["bypass_actors"]
+  },
+  "_ruleset_objects": "Each ruleset object as the API returns it, less RULESET_VOLATILE (counts.mjs). 23698884 recorded by hand from GET repos/tvofi/heatpump_optimizer/rulesets/23698884 on 2026-09-27; bypass_actors re-recorded 2026-10-02 when tvofi added the hpo-ledger App (5094721, decision 0011 amendment, R9-F10.5) ahead of the deploy key. 22628467, 23937752, 28726563, and 28726572 recorded from the 2026-12-19 non-admin API capture (origin/r12pre/find/D11-k2); bypass_actors omitted rather than guessed because that token could not read it, and declared in ruleset_unrecorded, which every run prints as UNCHECKED; to check it, record the field from an admin read and drop its declaration (GitHub shows the field to admins only, and this file is public)."
 }

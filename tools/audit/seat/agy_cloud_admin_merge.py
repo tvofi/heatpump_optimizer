@@ -80,14 +80,28 @@ def default_run(argv: list[str], cwd: Path | None = None, stdin: str | None = No
     return p.returncode, p.stdout, p.stderr
 
 
+def fetch_main(repo_dir: Path, run_fn: Callable = default_run) -> None:
+    """Move origin/main to GitHub's tip, or refuse: the carry, classify and CODEOWNERS readers
+    all judge against origin/main, and a stale one hides an owner main has since named."""
+    rc, _, err = run_fn(["git", "-C", str(repo_dir), "fetch", "-q", "--no-tags", "origin",
+                         "+refs/heads/main:refs/remotes/origin/main"])
+    if rc != 0:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not fetch main: {err.strip()}")
+
+
+def approver_allowlist(repo_dir: Path) -> "tuple[set[str], int]":
+    allow = _pw_mod.verdict_allowlist(repo_dir / "tools" / "pr" / "app_approve.sh")
+    if allow is None:
+        raise SystemExit("agy_cloud_admin_merge: REFUSE could not read the approver App allowlist off tools/pr/app_approve.sh (fail closed)")
+    return allow
+
+
 def verify_app_verdict(repo_dir: Path, repo: str, pr: int, reviewed: str, run_fn: Callable = default_run) -> None:
     """Refuse unless the approver App's NEWEST `Fix review:` comment on <pr> is
     `Fix review: merge <reviewed>`. The verdict ref's commit metadata authenticates
     nobody (#4596); the App's comment is the record of a seat other than the author.
     Identity, filter and grammar are app_approve.sh's, read through proof_watch."""
-    allow = _pw_mod.verdict_allowlist(repo_dir / "tools" / "pr" / "app_approve.sh")
-    if allow is None:
-        raise SystemExit("agy_cloud_admin_merge: REFUSE could not read the approver App allowlist off tools/pr/app_approve.sh (fail closed)")
+    allow = approver_allowlist(repo_dir)
     rc, raw, err = run_fn(["gh", "api", "--paginate", f"repos/{repo}/issues/{pr}/comments?per_page={PAGE}"])
     if rc != 0:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read the comments on #{pr}: {err.strip()}")
@@ -148,10 +162,15 @@ def _pages(repo: str, path: str, what: str, run_fn: Callable) -> list[dict]:
 
 def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callable = default_run) -> dict:
     """The ruleset's review rules, read from GitHub, because disabling the ruleset lifts them too
-    (D11-k2-7). Refuses unless some reviewer's latest decisive review is APPROVED at `head`, none
-    is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
+    (D11-k2-7). Refuses unless the latest decisive review of the pinned owner or the approver App is
+    APPROVED at `head`, no reviewer's is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
     origin/main -- an approval at `head` is by the owner's pinned identity. GitHub refuses an
-    author's approval of their own PR, so the author needs no exclusion here."""
+    author's approval of their own PR, so the author needs no exclusion here.
+    GitHub counts an approval only from an account with write access, and anyone may review a public
+    repository: the two pinned identities are the only ones counted. An outsider's change request
+    still refuses, which is stricter than GitHub. Not enforced: the ruleset's
+    `require_extra_approval_for_unattributed_changes`."""
+    allow = approver_allowlist(repo_dir)
     latest: dict = {}
     for r in _pages(repo, f"pulls/{pr}/reviews", f"reviews of #{pr}", run_fn):
         if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
@@ -160,9 +179,10 @@ def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callabl
     changes = sorted(str(k[0]) for k, r in latest.items() if r.get("state") == "CHANGES_REQUESTED")
     if changes:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has a latest review CHANGES_REQUESTED by {', '.join(changes)}")
-    at_head = [r for r in latest.values() if r.get("state") == "APPROVED" and (r.get("commit_id") or "").lower() == head]
+    at_head = [r for r in latest.values() if r.get("state") == "APPROVED" and (r.get("commit_id") or "").lower() == head
+               and (_IS_OWNER(r.get("user")) or _pw_mod.is_approver_app(r.get("user"), allow))]
     if not at_head:
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review at {head[:8]}")
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review by the owner or the approver App at {head[:8]}")
     files = _pages(repo, f"pulls/{pr}/files", f"files of #{pr}", run_fn)
     if len(files) >= FILES_API_CAP:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read files of #{pr}: {len(files)} is GitHub's cap, not a complete list")
@@ -249,6 +269,7 @@ def run_admin_merge(
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
     # 2. Verify verdict, App comment, CI readiness, and ruleset review rules BEFORE touching any ruleset
+    fetch_main(repo_dir, run_fn=run_fn)
     reviewed_head = verify_verdict(repo_dir, repo, pr, head, run_fn=run_fn)
     verdict = classify_ciproxy_merge(repo_dir, repo, pr, head, run_fn=run_fn)
     reviews = check_reviews(repo, pr, head, repo_dir, run_fn=run_fn)
@@ -621,7 +642,8 @@ def run_self_test() -> int:
                                {"user": owner, "state": "APPROVED", "commit_id": "e" * 40}]), "code-owned")
         refuses("code-owned path approved by an impostor login",
                 world(files=[{"filename": "CLAUDE.md"}],
-                      reviews=[{"user": {"login": "tvofi", "id": 5, "type": "User"}, "state": "APPROVED", "commit_id": head}]),
+                      reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                               {"user": {**owner, "id": 5}, "state": "APPROVED", "commit_id": head}]),
                 "code-owned")
         # GitHub counts an approving review only from an account with write access; the repository is public.
         for assoc in ("NONE", "FIRST_TIME_CONTRIBUTOR", "CONTRIBUTOR"):
