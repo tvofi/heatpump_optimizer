@@ -28,15 +28,10 @@ import numpy as np
 from . import heat_price
 from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
-    CONF_HYBRID_SOURCE_CAPACITY_KW,
-    CONF_HYBRID_SOURCE_COST,
     CONF_HYBRID_SOURCE_COST_ENTITY,
-    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
     CONF_HYBRID_SOURCE_ENABLED,
-    CONF_HYBRID_SOURCE_HOLD_TEMP,
     CONF_HYBRID_SOURCE_OWNS_DHW,
     CONF_TOPOLOGY_LAYOUT,
-    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
     HYBRID_SOURCE,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SLAB_SHUNT,
@@ -44,6 +39,7 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     finite_float,
 )
+from .entry_config import EntryConfig
 from .inputs import UNBOUNDED
 from .payload import HybridSource, HybridSourceView, SpaceForecastStep
 from .thermal_model import ThermalParameters, partload_factor
@@ -196,18 +192,19 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
 
 def setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
     """The configured mode as ``topology.describe_setup`` publishes it, under ``label``."""
+    cfg = EntryConfig.from_mapping(config)
     refuse = refusal(config)
     return {
         "label": label,
         "modelled": refuse is None,
         "refusal": refuse,
         "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
-        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
+        "cost": cfg.hybrid_source_cost,
         "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
         "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
-        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
-        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
-        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+        "capacity_kw": cfg.hybrid_source_capacity_kw,
+        "hold_temp_c": cfg.hybrid_source_hold_temp,
+        "design_spread_k": cfg.hybrid_source_design_spread,
     }
 
 
@@ -220,8 +217,8 @@ def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
 def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None:
     """D6: the cost entity's value while fresh, else the entered number; ``None`` with neither
     (the mode is inert for that solve). A value below zero is no price."""
-    costs = (finite_float(v) for v in (reading.value if reading is not None and reading.ok else None,
-                                       config.get(CONF_HYBRID_SOURCE_COST)))
+    costs = (finite_float(reading.value) if reading is not None and reading.ok else None,
+             EntryConfig.from_mapping(config).hybrid_source_cost)
     return next((cost for cost in costs if cost is not None and cost >= 0.0), None)
 
 
@@ -243,10 +240,10 @@ def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any]
 
 
 def _available_step(config: Mapping[str, Any]) -> SourceStep:
-    capacity, hold = (finite_float(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
-                                                                            CONF_HYBRID_SOURCE_HOLD_TEMP))
+    cfg = EntryConfig.from_mapping(config)
+    capacity, hold = cfg.hybrid_source_capacity_kw, cfg.hybrid_source_hold_temp
     return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
-                      float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
+                      cfg.hybrid_source_design_spread)
 
 
 def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | None]:
@@ -520,7 +517,7 @@ def step_price_field(
     """Optional ``heat_source_price`` step field for coordinator plan views."""
     if not configured(config):
         return {}
-    p = comparison_cost(config, flags, reader_fn(hass, config, now=now_fn()), cooling=cooling)
+    p = comparison_cost(config, flags, reader_fn(hass, config, now=now_fn), cooling=cooling)
     return {"heat_source_price": p} if p is not None else {}
 
 

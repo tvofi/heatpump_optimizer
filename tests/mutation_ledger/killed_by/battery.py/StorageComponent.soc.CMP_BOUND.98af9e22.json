@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/battery.py:StorageComponent.soc CMP_BOUND 98af9e22",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if usable <= 1e-9:",
+  "reason": "R11-MUTPIN-battery: `mutant_run.py --spec` CMP_BOUND (`if usable < 1e-9:`) at battery.py:67 KILLED by tests/features_plan.py (section `R11-MUTPIN-battery`) and SURVIVED by the same script at the merge base 3f27f27d60; NULL mutant SURVIVED at both ends."
+}

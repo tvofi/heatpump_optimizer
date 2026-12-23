@@ -850,19 +850,13 @@
             "name": "Konto och väder",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller liknande)",
-              "price_source": "Elpriskälla",
               "price_surcharge": "Påslag per kWh",
-              "price_vat": "Momsfaktor",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Väderprognos"
+              "price_vat": "Momsfaktor"
             },
             "data_description": {
               "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
-              "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
               "price_surcharge": "Läggs på efter moms, i samma valuta som priserna.",
-              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda.",
-              "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
-              "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos."
+              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda."
             }
           },
           "indoor": {
@@ -2173,7 +2167,6 @@
       "cop_map_outdoor_range": "Utetemperaturer i kartan måste ligga mellan -40 och 40 °C.",
       "cop_map_supply_range": "Framledningstemperaturer i kartan måste ligga mellan 20 och 80 °C.",
       "cop_map_cop_range": "COP-värden i kartan måste ligga mellan 1,0 och 10,0.",
-      "cop_map_above_carnot": "Ett COP-värde i kartan överskrider Carnot-gränsen för sin framlednings- och utetemperatur.",
       "grid_fee_rules_negative": "En avgiftsregel har en negativ avgift. En överföringsavgift är en kostnad, så varje avgift måste vara noll eller högre – ett minustecken här får planen att behandla de timmarna som subventionerade.",
       "grid_fee_rules_implausible": "En avgiftsregel har en avgift över {fee_bound} {currency}/kWh. Överföringsavgifter ligger på några tiondelar per kWh, så ett så stort värde är nästan alltid öre inskrivet där hela {currency} avsågs – 25 i stället för 0,25.",
       "invalid_peak_months": "Månaderna kunde inte läsas. Använd intervall som \"Nov-Mar\" eller enstaka månader som \"Jul\".",

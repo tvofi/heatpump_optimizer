@@ -77,12 +77,6 @@ coord_minimal  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lowe
 coord_pv_forecast_sensor  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
 coord_two_zone  # #4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
 direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 5 -> 1, deferred_energy_cost 32.650816 -> 73.118862 (818 leaves)
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -883,10 +877,8 @@ valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
 # Direction: sensors.heat_pump_action.native_value "unknown" -> null;
 # sensors.predictive_insight.native_value "no forecast" -> "no_forecast".
 
-# R12-SEAM-solver-objective (#4450): the ceiling is priced like the floor, and
-# the hot-water solve races the reference's 0.35x start in one zone too.
-# Measured by env_drift.py --all against the merge base, main -> branch; with
-# the ceiling's price put back, each named fixture reads main's plan. These
-# move under OpenBLAS's Haswell and SkylakeX kernels alike. capacity_tariff and
-# valve_storage_small_tank move under SkylakeX and Nehalem and not under
-# Haswell, so neither is named here; no coordinator capture moves.
+# R12-SEAM-entry-config (#4505): price_source, tibber_token and weather_entity
+# leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+# entities page, bare and seeded, the seeded weather_entity, and their entries in
+# find_setting's option list. Every other fixture is byte-identical to main.
+config_flow  # #4505: price_source, tibber_token and weather_entity leave the options page

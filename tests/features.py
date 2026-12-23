@@ -13304,10 +13304,10 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -15128,15 +15128,15 @@ _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these.
 _FR_LISTED = {
-    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source",
-    "two_zone_mode", "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled",
-    "wood_furnace_enabled", "dhw_wood_coil_enabled", "mixing_valve_mode",
-    "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
-    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic",
-    "ecl110_state_topic", "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind",
-    "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
-    # #3616: an entity list, kept as wiring; its name ends in _entities, not _entity.
-    "room_temperature_entities", "pv_forecast_entities",
+    # The two _entities lists end in no _entity (#3616); room-source kinds and the combi tank are plant (#4443).
+    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source", "two_zone_mode",
+    "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled", "wood_furnace_enabled", "dhw_wood_coil_enabled",
+    "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
+    "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic",
+    "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes",
+    "main_fuse_phases", "room_temperature_entities", "pv_forecast_entities", "room_source_a_kind",
+    "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
+    "dhw_combi_tank_type", "buffer_tank_volume",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -38819,7 +38819,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 )
 
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
-_wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0  # the tank _wf_wood reads
+_wf_params.dhw_enabled = True
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
 _wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),
@@ -72150,8 +72150,8 @@ R.check(
 # zone's floor back at half the single-zone price. Each zone's linear floor
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
-# floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
-# the averaged (half) price. The ceiling is priced as the floor is (#4450).
+# floor, in the scalar and the batch twin. Null arms: the quadratic part and
+# the overshoot keep the averaged (half) price.
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72193,12 +72193,13 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
-_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
+_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
+_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
 R.check(
-    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
-    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
-    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
+    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
+    "single-zone overshoot -- only the floor's linear price changed",
+    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
+    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -74715,7 +74716,7 @@ _R9P5_AXES = {
     "house_gains": ("true_gains", (-_r9p5_band, _r9p5_band, 0.4, 0.8)),
     "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
     "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
-    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)), "house_pump": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)),)),
+    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)),
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
@@ -74724,7 +74725,7 @@ _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "le
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
+    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K",
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -97869,7 +97870,7 @@ R.check(
     _dsp_om._switch_cost_fn(_dsp_opt((0.0, 0.0), cyc=2.0))(*_dsp_term_pair) is None
     and _dsp_om._switch_cost_fn(_dsp_opt((0.8, 0.0), cyc=0.0))(*_dsp_term_pair) is None
     and _dsp_term(_dsp_term_pair[0], None) is None
-    and _dsp_om._plus_term(1.25, None) == 1.25,
+    and _dsp_om._with_switch_cost(1.25, None) == 1.25,
 )
 R.check(
     "a non-finite, negative, over-one or misshapen learned pair reads as zero",

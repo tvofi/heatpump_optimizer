@@ -197,7 +197,7 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, read_dhw_running, read_setpoint, reads_back, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -1521,11 +1521,7 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        if raw == "on":
-            return True
-        if raw == "off":
-            return False
-        return None
+        return None if raw is None else parse_bool(raw)
     return read_setpoint(inp.hass, entity)
 
 
@@ -2220,6 +2216,16 @@ def supply_switch(inp: ArbiterInputs) -> Any:
     return inp.hass.states.get(entity) if entity else None
 
 
+def supply_on(inp: ArbiterInputs) -> bool | None:
+    """The configured power switch's reading: on, off, or ``None`` unreadable or unconfigured.
+
+    The one reading of the slot, over each domain it accepts
+    (``setup_slots.ASSIGNABLE_KEYS``): :func:`inputs.reads_on`.
+    """
+    entity = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
+    return reads_on(getattr(supply_switch(inp), "state", None), entity)
+
+
 def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     """Whether the configured power switch reads off.
 
@@ -2229,7 +2235,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     never adopted as a person's edit: the space reading before the next
     write is forgotten here (:func:`_edited`).
     """
-    off = getattr(supply_switch(inp), "state", None) == "off"
+    off = supply_on(inp) is False
     held.space_before = None if off else held.space_before
     return off
 

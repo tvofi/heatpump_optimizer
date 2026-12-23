@@ -384,9 +384,8 @@ from .thermal_model import (
     plan_step_runs,
     planned_draw_runs,
     flow_setpoint_driven, probe_install,
-    delivered_heat_kw,
     partload_factor,
-    power_for_heat_kw,
+    power_for_heat_per_cop_kw,
     pump_heat_now_kw,
 )
 from .dhw_schedule import (
@@ -2799,6 +2798,12 @@ def _ctx_of(coord: Any) -> CoordinatorContext:
     return ctx
 
 
+def _live_reader(coord: Any) -> InputReader:
+    """``coord``'s one entity reader: its entry's staleness options on Home Assistant's UTC clock."""
+    ctx = _ctx_of(coord)
+    return entry_reader(coord.hass, ctx._config, now=dt_util.utcnow)
+
+
 #: Service parameter name -> thermal parameter attribute: a plain assignment
 #: in the call's one snapshot. A consequence beyond it is the call's own.
 _THERMAL_PARAM_FIELDS = {
@@ -4544,7 +4549,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * 24.0
             )
             cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
-            cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
+            cost_day = mean_price * power_for_heat_per_cop_kw(
+                params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
             # its usable band at all?
             usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
@@ -5146,7 +5152,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cop = self._thermal_model.compute_cop(
             ctx._current_state.outdoor_temperature
         )
-        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
+        thermal_kw = params.max_electrical_power * max(cop, 1.0)
         if tank == "dhw":
             capacity = params.dhw_store.capacity_kwh_per_c
         else:
@@ -5246,7 +5252,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The wood-furnace sensors go through the stale-aware reader: a
         # stalled hot probe would look like an indefinite free fire, which is
         # the expensive failure direction, so staleness maps to absence.
-        reader = entry_reader(self.hass, ctx._config, now=dt_util.utcnow)
+        reader = _live_reader(self)
         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
@@ -6218,8 +6224,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             REASON_IDLE_CAPACITY,
         )
         source, reading = hybrid_source.forecast(
-            ctx._config, hybrid_source.flags_of(self), entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
-            n, cooling=bool(self._pump_signals.mode.cooling))
+            ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(self._pump_signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(
             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
@@ -6532,7 +6537,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         that are then persisted.
         """
         ctx = getattr(self, "_ctx", self)
-        reader = entry_reader(self.hass, ctx._config, now=dt_util.utcnow)
+        reader = _live_reader(self)
         self.currency = figure_currency(self.hass, price_feed(ctx._config), self.currency)
         # Read onto a copy, published whole before the first reader below;
         # ``prior`` is the state the interval started from (the slab seed).
@@ -8016,7 +8021,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, data),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
-                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
                 thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
         }
         # The date the lifetime accumulators started: a number that answers
@@ -8878,10 +8883,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # A frozen sensor holds a raised mold floor forever; with no live
         # reading the floor vanishes instead — the fail-safe direction the
         # inputs module prescribes for every optional sensor.
-        reading = entry_reader(
-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
-        ).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id)
-        value = reading.value if reading.ok else None
+        value = _live_reader(self).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id).ok_value
         return value if value is not None and 0.0 < value <= 100.0 else None
 
     def _mold_floor_series(
@@ -9062,7 +9064,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
             cop_i = max(model.compute_cop(float(outdoor), humidity=hum), 1e-6)
-            cap_i = float(np.clip(power_for_heat_kw(model.params, cop_i, float(entry[0])), floor, p_max))
+            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
         return caps if bool(np.any(caps < p_max)) else None
@@ -9501,8 +9503,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None
         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
         # no measurement of step 0, whatever value it last held.
-        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
-            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
+        return _live_reader(self).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
 
     def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
                      midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
@@ -9515,7 +9516,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if config.forecast_entities:
             from . import pv_forecast
             user_kw, covered, reason = pv_forecast.read_forecast(
-                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                getattr(self, "entry", None), lambda: _live_reader(self),
                 config.forecast_entities, midnight, n_steps, step_offset)
         else:
             user_kw, covered, reason = None, None, None
@@ -9831,8 +9832,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
             **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
-            **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self),
-                entry_reader(self.hass, ctx._config, now=dt_util.utcnow), cooling=bool(self._pump_signals.mode.cooling)),
+            **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self), _live_reader(self), cooling=bool(self._pump_signals.mode.cooling)),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10972,7 +10972,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if wood_err:
             raise whatif.Refused(wood_err)
-        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(ctx.hass, ctx._config, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
+        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), _live_reader(self), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
             **duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,

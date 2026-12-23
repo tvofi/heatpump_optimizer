@@ -34,13 +34,6 @@ from .payload import Battery, BatteryComponent
 from .thermal_model import heat_per_cop_kw
 
 
-def _soc(stored_kwh: float, usable_capacity_kwh: float) -> float:
-    """State of charge, 0-1, against the usable span."""
-    if usable_capacity_kwh <= 1e-9:
-        return 0.0
-    return min(1.0, stored_kwh / usable_capacity_kwh)
-
-
 @dataclass
 class StorageComponent:
     """One thermal store, expressed in battery terms."""
@@ -70,7 +63,10 @@ class StorageComponent:
     @property
     def soc(self) -> float:
         """State of charge, 0-1, against the usable span."""
-        return _soc(self.stored_kwh, self.usable_capacity_kwh)
+        usable = self.usable_capacity_kwh
+        if usable <= 1e-9:
+            return 0.0
+        return min(1.0, self.stored_kwh / usable)
 
     @property
     def standing_loss_kw(self) -> float:
@@ -112,7 +108,10 @@ class VirtualBattery:
 
     @property
     def soc(self) -> float:
-        return _soc(self.stored_kwh, self.usable_capacity_kwh)
+        usable = self.usable_capacity_kwh
+        if usable <= 1e-9:
+            return 0.0
+        return min(1.0, self.stored_kwh / usable)
 
     @property
     def charge_rate_kw(self) -> float:
@@ -389,5 +388,5 @@ def build(
         components=components,
         charge_power_kw=params.max_electrical_power,
         cop=cop,
-        charge_heat_per_cop_kw=heat_per_cop_kw(params, params.max_electrical_power, max(cop, 0.1)),
+        charge_heat_per_cop_kw=heat_per_cop_kw(params, params.max_electrical_power),
     )

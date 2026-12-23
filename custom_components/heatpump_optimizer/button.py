@@ -39,7 +39,7 @@ from .coordinator import (
     ProcessWorkerUnavailable,
 )
 from .solve_gate import async_optimize_now
-from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
+from .entity import HeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,10 +72,21 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class _OptimizerButtonBase(KeyedHeatPumpOptimizerEntity, ButtonEntity):
+class _OptimizerButtonBase(HeatPumpOptimizerEntity, ButtonEntity):
     """Shared plumbing so the buttons land on the existing device."""
 
     _platform_domain = "button"
+
+    def __init__(
+        self,
+        coordinator: HeatPumpOptimizerCoordinator,
+        entry: HeatPumpOptimizerConfigEntry,
+        key: str,
+        translation_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self._key = key
+        self._pin_identity(entry, key, translation_key)
 
 
 class ForceOptimizationButton(_OptimizerButtonBase):
