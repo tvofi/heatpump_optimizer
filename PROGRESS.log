@@ -3,3 +3,4 @@
 1798044977 CKPT delta mutants 11 of 12 killed; entities and env_drift running snapshot 3a64dd06f260
 1798044983 INBOX acked through 1
 1798045280 DONE DONE merge 9d6a1e5c on probe/pre-4850-9d6a1e5c
+1798045305 DONE DONE merge 9d6a1e5c on probe/pre-4850-9d6a1e5c-r2 (replaces probe/pre-4850-9d6a1e5c: corrects the entities line)
