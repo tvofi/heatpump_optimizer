@@ -14999,7 +14999,7 @@ if _BpEnv is not None:
                 return default
             raise ValueError(f"round got invalid input {value!r} but no default was specified")
 
-    _bp_env = _BpEnv()
+    _bp_env = _BpEnv(autoescape=True)  # Home Assistant does not escape; same text here, no value holds & < > or a quote
     _bp_env.filters["round"] = _bp_round
 
     def _bp_receipt_render(cfg):
