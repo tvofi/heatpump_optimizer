@@ -850,19 +850,13 @@
             "name": "Konto og vejr",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller lignende)",
-              "price_source": "Priskilde for el",
               "price_surcharge": "Tillæg pr. kWh",
-              "price_vat": "Momsfaktor",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Vejrprognose"
+              "price_vat": "Momsfaktor"
             },
             "data_description": {
               "price_entity": "Nødvendig, når priskilden er en entitet. Typiske attributter er raw_today og raw_tomorrow.",
-              "price_source": "Tibber bruger dit API-token. Entitet læser en prissensor i Home Assistant, f.eks. Nord Pool.",
               "price_surcharge": "Lægges til efter moms, i samme valuta som priserne.",
-              "price_vat": "Anvendes som værdi × moms + tillæg. 1,0 lader sensorens værdier være uændrede.",
-              "tibber_token": "Bruges til at læse dine timepriser på el. Opret et på developer.tibber.com. Lad det stå, som det er, medmindre det er ændret. Ikke nødvendigt, når priskilden er en entitet.",
-              "weather_entity": "Her kommer prognosen for udetemperatur, vind og regn fra. Optimeringen planlægger 24 timer frem, så en prognose er nødvendig."
+              "price_vat": "Anvendes som værdi × moms + tillæg. 1,0 lader sensorens værdier være uændrede."
             }
           },
           "indoor": {
@@ -3511,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Anvend manuel plan",
-      "description": "Fastlæg præcis, hvornår rumopvarmning og varmt vand kører i de næste 20 timer. I modsætning til apply_schedule, som kun flytter den ramme, optimeringen bliver ved med at beslutte inden for, fastlægger dette de faktiske kørselsslots, indtil tilsidesættelsen udløber. Sikkerhed vinder stadig: hvis tanken falder under sit minimum, en legionella-cyklus forfalder, eller huset falder under sin komfortbund, frigives det fastlåste slukkede slot, og systemet kører alligevel.",
+      "description": "Fastlæg præcis, hvornår rumopvarmning og varmt vand kører i de næste 20 timer. I modsætning til apply_schedule, som kun flytter den ramme, optimeringen bliver ved med at beslutte inden for, fastlægger dette de faktiske kørselsslots, indtil tilsidesættelsen udløber. Sikkerhed vinder stadig: hvis tanken falder under sit minimum, en legionella-cyklus forfalder, eller huset falder under sin komfortbund, frigives det fastlåste slukkede slot, og systemet kører alligevel. I komfort- og boosttilstand holder fastlåsningerne stadig pumpen slukket, medmindre en sikkerhedsbund frigiver trinnet; i slukket tilstand er optimeringen deaktiveret og rapporterer ingen aktiv tilsidesættelse.",
       "fields": {
         "space_slots": {
           "name": "Slots til rumopvarmning",

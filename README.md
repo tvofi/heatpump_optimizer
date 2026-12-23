@@ -936,6 +936,11 @@ override expires" — so `dhw_slots: []` switches hot water off for the whole
 pinned window. The pins constrain *timing only*: tank minimums, the legionella
 clock and the house comfort floor still override them, and any slot that had to
 be released is reported in the `manual_override` attribute of the plan sensors.
+In `comfort` and `boost` modes the pins still hold the pump off unless a safety
+floor releases the step; `off` leaves the optimizer disabled and reports no
+active override.
+In those two modes a pin is read at each optimization cycle, so a slot that starts
+or ends between two cycles takes effect at the next one.
 
 ### Blueprints
 

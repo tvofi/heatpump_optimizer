@@ -850,19 +850,13 @@
             "name": "Account and weather",
             "data": {
               "price_entity": "Price sensor (Nord Pool or similar)",
-              "price_source": "Electricity price source",
               "price_surcharge": "Surcharge per kWh",
-              "price_vat": "VAT multiplier",
-              "tibber_token": "Tibber API token",
-              "weather_entity": "Weather forecast"
+              "price_vat": "VAT multiplier"
             },
             "data_description": {
               "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
-              "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
               "price_surcharge": "Added after VAT, in the same currency as the prices.",
-              "price_vat": "Applied as value × VAT + surcharge. 1.0 leaves the sensor values unchanged.",
-              "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed. Not required when the price source is an entity.",
-              "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required."
+              "price_vat": "Applied as value × VAT + surcharge. 1.0 leaves the sensor values unchanged."
             }
           },
           "indoor": {
@@ -3511,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Apply Manual Plan",
-      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway.",
+      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway. In comfort and boost modes the pins still hold the pump off unless a safety floor releases the step; off leaves the optimizer disabled and reports no active override.",
       "fields": {
         "space_slots": {
           "name": "Space heating slots",

@@ -876,3 +876,9 @@ direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baselin
 # six coordinator captures; every numeric and plan leaf is byte-identical.
 # Direction: sensors.heat_pump_action.native_value "unknown" -> null;
 # sensors.predictive_insight.native_value "no forecast" -> "no_forecast".
+
+# R12-SEAM-entry-config (#4505): price_source, tibber_token and weather_entity
+# leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+# entities page, bare and seeded, the seeded weather_entity, and their entries in
+# find_setting's option list. Every other fixture is byte-identical to main.
+config_flow  # #4505: price_source, tibber_token and weather_entity leave the options page
