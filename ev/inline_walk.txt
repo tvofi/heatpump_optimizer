@@ -1,0 +1,5 @@
+== main d92805c8, scratch tree: rc 0, FAIL lines 0, stale 0
+== main d92805c8, real tree: rc 0, FAIL lines 0, stale 0
+== #4888 d9816a94, scratch tree: rc 1, FAIL lines 1, stale 1
+FAIL harness contract: dev/audit/harnesses/boost_freeze_fold_walk.py: stale exemption (file missing); dev/audit/harnesses/boost_press_tail_walk.py: stale exemption (file missing); dev/audit/harnesses/ceiling_probe.py: stale exemption (file missing); dev/audit/
+== #4888 d9816a94, real tree: rc 0, FAIL lines 0, stale 0
