@@ -20,6 +20,15 @@ Push the head to `refs/heads/handoff/r12-fix-seam-store` and the body with `tool
 handoff push, and unset both before any self-test. No structure budget is raised; VERSION, manifest, release notes and claim files stay byte-identical. Then post DONE and end your session.
 
 
+## Scope, read by the coordinator 19:01Z (this wins over anything above it)
+
+Only this blocker: `store.peek` samples `unread` while the owner's own read is still in flight; if that read fails, the block is lifted and the next save
+overwrites the month. Plus the arm in `tests/finite_boundary.py` with two reads of one key at once, failing first. `ev/peek_race_coord.py` (on
+probe/pre-seam-store-caae4689, 9c865203) is the reviewer's measure: the late arm must keep the month; the early and ok arms are unchanged. Waiting for the
+read in flight is one way; you choose. No other scope.
+Base: handoff-wip/r12-seam-store-on-w1b if that seat has handed it off, else caae4689662dfa20871d07952f6189991513ec95 (do not wait for it); say which in DONE.
+
+
 A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
