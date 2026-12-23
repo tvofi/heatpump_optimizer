@@ -1,0 +1,42 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2922 RETURN_DEL: return _entity_price(entry_reader(hass, EntryConfig.from_mapping(config)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2927 BOOLOP: return None if schedule.mode == MODE_ENTITY and entity_value is None els
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2927 RETURN_DEL: return None if schedule.mode == MODE_ENTITY and entity_value is None els
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2932 RETURN_DEL: return None if not reading.ok or reading.value is None else price_per_kw
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2988 GUARD_OFF: if not entity_id:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2992 RETURN_DEL: return reading.value if reading.ok else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:3175 RETURN_DEL: return [r for r in rows if r["temperature"] is not None]
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5213 GUARD_OFF: if not reading.ok or reading.text is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6583 GUARD_OFF: if solar.problem != "not_configured" or om is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6585 BOOLOP: if irradiance is None and om is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6585 GUARD_OFF: if irradiance is None and om is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6668 GUARD_OFF: if GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7347 RETURN_DEL: return None if spot is None or (fee := self._current_grid_fee(dt_util.no
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10093 BOOLOP: if np.isfinite(fee) and fee != 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10093 GUARD_OFF: if np.isfinite(fee) and fee != 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/freq_control.py:120 GUARD_OFF: if num_state is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/freq_control.py:132 RETURN_DEL: return (reading.value if reading.ok else None, hz_min, hz_max, source)
+    ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1150 RETURN_DEL: return None if age is None else age.total_seconds() / 60.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1223 BOOLOP: self.enabled and future,
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:383 RETURN_DEL: return r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=power_id, sign
+    ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:304 GUARD_OFF: if fee is None:
+MUTATION TABLE REFUSED -- 675 unpinned site(s) against 654 at the ratchet base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, 21 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:155 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:164 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:437 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/away.py:40 GUARD_OFF: if TYPE_CHECKING:
+    custom_components/heatpump_optimizer/away.py:62 CONST: RECOVERY_MARGIN_HOURS = 1.0
+    custom_components/heatpump_optimizer/away.py:65 CONST: MAX_RECOVERY_HOURS = 24.0
