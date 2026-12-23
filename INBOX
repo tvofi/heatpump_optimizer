@@ -1,0 +1,1 @@
+1 1798017787 NOTE Run every tests/*.py with PYTHONPATH=tests/hastub, as tests/run.sh does: without it entities.py fails on 'No module named homeassistant', which is the box, not the pull request.
