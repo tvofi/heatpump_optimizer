@@ -3,3 +3,4 @@
 1798055441 HB alive
 1798055464 CKPT finders' harnesses read; re-runs in progress snapshot 169f2b1d1998
 1798055863 CKPT all 14 re-run and measured my own way; live samples 20/20 and 20/20; writing votes snapshot f240655fa2eb
+1798056018 DONE returned: handoff/audit-r12-verify-d13-late-r2 at a709023a6b; 14 votes: 11 verify, 3 weaken, 0 refute
