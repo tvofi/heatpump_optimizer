@@ -6,3 +6,4 @@
 1797989346 INIT r12-design-reviewer-r12-seam-plant-laws
 1797989358 HB alive
 1797989400 CKPT note delta read; checking points against tree snapshot 1c367b0c9ac9
+1797989490 CKPT sibling sweep and plan facts in; reading integrators snapshot 609b7c326fbf
