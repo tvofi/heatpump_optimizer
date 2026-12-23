@@ -128,7 +128,7 @@ Round 5, all with `PYTHONPATH=tests/hastub`:
 - `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`
 - `python3 tests/class_ratchet.py`: `RESULT classes=14 controls_run=11 void=2 failed=0`
 - `python3 tests/doc_claims.py`: `ALL 476 checks PASSED`
-- `python3 tests/entities.py`: `ALL 3256 ENTITY CHECKS PASSED` at the prior PR head, 1553 s here; the run at this head is in progress.
+- `python3 tests/entities.py`: `ALL 3256 ENTITY CHECKS PASSED` at this head and at the prior PR head
 Verification & ratchets of rounds 1 and 2:
 - `python3 tools/audit/archscore/score.py --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: `Architecture score: dS +0.0006 IMPROVES` (`coord_footprint 2520 -> 2519`)
 - `PYTHONPATH=tests/hastub python3 tests/structure.py --record`: `class_excess_loc 16437 -> 16436`, `max_class_loc 7443 -> 7440`, `module_excess_loc 21584 -> 21575`, `seam_cut_total 416 -> 412`
