@@ -6053,7 +6053,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._apply_action()
         held = pump_arbiter.state_for(self)
         async with held.tail_lock:
-            held.step_pending = await self._async_step_tail()
+            await held.run_tail(self._async_step_tail)
 
     async def async_apply_held(self) -> None:
         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""

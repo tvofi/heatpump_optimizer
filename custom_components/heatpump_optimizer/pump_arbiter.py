@@ -161,7 +161,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, log_latch, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -1649,9 +1649,9 @@ async def _write(
                 domain, service[0], {"entity_id": entity, **service[1]}, blocking=True,
             )
     except Exception as err:  # noqa: BLE001 - retried on the next tick
-        log_latch.log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
         return False
-    log_latch.log_held(coord.entry, key, False)
+    log_held(coord.entry, key, False)
     held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
@@ -2008,12 +2008,12 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: 
     try:
         if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
             await _send_supply(hass, entity_id, on)
-            log_latch.log_held(entry, key, False)
+            log_held(entry, key, False)
             coord = getattr(entry, "runtime_data", None)
             if coord is not None:
                 duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
-        log_latch.log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
+        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
@@ -2170,15 +2170,15 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
 
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
-    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's
-    action and run the tail; stamp the step either way. False where the gate
-    (a mode, a stale plan, an experiment, a released entry) refused: Off and a
-    stale plan are the release's (D16-s2-01, D16-s2-02)."""
+    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's action and run the tail;
+    stamp the step either way. False where the gate (a mode, a stale plan, an experiment, a released
+    entry) refused: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     run = wiring.tail if not inp.entry_released and step_gate(inp, now) else None
     if run is not None and held.step_cut != step:
         wiring.recut()
-    held.step_cut, held.step_pending = step, bool(run is not None and await run(**tail))
+    held.step_cut = step
+    await held.run_tail(run, **tail)
     return run is not None
 
 
