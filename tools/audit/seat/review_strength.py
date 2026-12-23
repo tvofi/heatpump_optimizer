@@ -163,8 +163,34 @@ def refs(repo: Path, pattern: str) -> list[str]:
     return git(repo, "for-each-ref", "--format=%(refname)", pattern).split()
 
 
-def load(repo: Path, remote: str, real: frozenset = REAL_CATCH) -> tuple[list[dict], list[str]]:
+_ALIAS_CACHE: dict[str, str] | None = None
+
+
+def verdict_aliases() -> dict[str, str]:
+    """Read canonical VERDICT_ALIASES solely through policy_lint.mjs --verdict-aliases (no ALIASES_RE)."""
+    global _ALIAS_CACHE
+    if _ALIAS_CACHE is not None:
+        return dict(_ALIAS_CACHE)
+    proc = subprocess.run(
+        ["node", str(ROOT / "tools/policy/policy_lint.mjs"), "--verdict-aliases"],
+        capture_output=True, text=True,
+    )
+    if proc.returncode != 0:
+        raise SystemExit(f"review_strength: policy_lint --verdict-aliases failed (rc {proc.returncode}): {(proc.stderr or proc.stdout).strip()[:200]}")
+    try:
+        data = json.loads(proc.stdout)
+    except ValueError as exc:
+        raise SystemExit(f"review_strength: invalid JSON from policy_lint --verdict-aliases: {exc}") from exc
+    if not isinstance(data, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in data.items()):
+        raise SystemExit("review_strength: policy_lint --verdict-aliases did not return a string map")
+    _ALIAS_CACHE = dict(data)
+    return dict(_ALIAS_CACHE)
+
+
+def load(repo: Path, remote: str, real: frozenset = REAL_CATCH,
+         aliases: dict[str, str] | None = None) -> tuple[list[dict], list[str]]:
     """Every verdict on the bus, oldest first, and the outside-grammar subjects."""
+    alias_map = verdict_aliases() if aliases is None else aliases
     probes = set()
     for r in refs(repo, f"refs/remotes/{remote}/probe/") + refs(repo, "refs/tags/archive/probe/"):
         m = PROBE_RE.search(r)
@@ -194,8 +220,11 @@ def load(repo: Path, remote: str, real: frozenset = REAL_CATCH) -> tuple[list[di
             nonce = n[1] if n else ""
             rid = confirmed.get(sha, "")
             cloud = (int(m[1]), nonce[:8]) in probes or rid.startswith("cloud") or rid.endswith("-cloud")
+            raw_cls = m[4] or ""
+            cls = alias_map.get(raw_cls, raw_cls) if m[2] == "blocked" and raw_cls else raw_cls
             out.append(dict(pr=int(m[1]), t=when(t), kind=m[2], head=m[3],
-                            cls=m[4] or "", real=m[2] == "blocked" and m[4] in real,
+                            raw_cls=raw_cls, cls=cls,
+                            real=m[2] == "blocked" and (raw_cls in real or cls in real),
                             reviewer="cloud" if cloud else "local", model=models.get(sha, "")))
     out.sort(key=lambda v: v["t"])
     merged = set()
@@ -539,7 +568,7 @@ def self_test() -> int:
         # PR 4: a subject shaped outside the grammar, and the same commit reachable from two refs.
         s4 = verdict(rv(4), f"verdict: #4 Fix review: PASS\tmerge {H}", N[7], "2026-10-02T02:00:00Z")
         g("update-ref", rv(44), s4)
-        vlist, outside = load(R, "origin")
+        vlist, outside = load(R, "origin", aliases={})
         a, b, c = when("2026-10-01T00:00Z"), when("2026-10-02T00:00Z"), when("2026-10-03T00:00Z")
         e = tally(vlist, a, b, lambda v: "all")["all"]
         check("window E: 2 PRs, 5 verdicts, 1 real, 1 bookkeeping",
@@ -566,10 +595,10 @@ def self_test() -> int:
               x["local+after-a-merge-verdict"]["verdicts"] == 1 and "cloud+no-merge-yet" in x)
         # Perturbation: re-shape PR 2's block out of the grammar -> one fewer bookkeeping block.
         verdict(rv(2), f"verdict: #2 Fix review: blocked {H} carry-missing no colon", N[8], "2026-10-01T06:00:00Z")
-        e2 = tally(load(R, "origin")[0], a, b, lambda v: "all")["all"]
+        e2 = tally(load(R, "origin", aliases={})[0], a, b, lambda v: "all")["all"]
         check("a class word without its colon is a block of class '' (bookkeeping), not real",
               (e2["book"], e2["real"]) == (2, 1))
-        ex = tally(load(R, "origin", REAL_CATCH | {"carry-missing"})[0], a, b, lambda v: "all")["all"]
+        ex = tally(load(R, "origin", REAL_CATCH | {"carry-missing"}, aliases={})[0], a, b, lambda v: "all")["all"]
         check("--real-extra moves a word from bookkeeping to real, and only that word",
               (ex["real"], ex["book"]) == (2, 1))
         check("window: [from, until) excludes a verdict at until (PR 2's block at 04:00)",
@@ -662,7 +691,7 @@ def self_test() -> int:
         m8 = mk(f"{m7} {y1}", {"docs/y1.md": lines(1)}, "Merge branch\t'y1'", "2026-10-05T07:30:00Z")
         m9 = mk(m8, {"docs/z.md": lines(1)}, "Merge pull request #12 from tvofi/fix/one-parent", "2026-10-05T08:00:00Z")
         g("update-ref", "refs/heads/main", m9)
-        fv = load(R, "origin")[0]
+        fv = load(R, "origin", aliases={})[0]
         check("bus-confirmed *-cloud id marks the verdict cloud",
               [v["reviewer"] for v in fv if v["pr"] == 7] == ["cloud"])
         check("as of: --tree resolves to its first-parent commit (m1), never side-branch c2 dated nearer T",
@@ -756,7 +785,7 @@ def self_test() -> int:
         check("real: a class word on a MERGE verdict is never a real block (11)", vv[(11, "merge")]["real"] is False)
         check("a verdict commit without VERDICT.md is still read (14, no nonce)", (14, "merge") in vv)
         check("a review-ref commit that is no verdict and a non-return probe ref leave the outside row alone",
-              len(load(R, "origin")[1]) == 1)
+              len(load(R, "origin", aliases={})[1]) == 1)
         check("window: [from, until) includes a verdict exactly at from (3's block at 10-02T01)",
               tally(vlist, when("2026-10-02T01:00Z"), c, lambda v: "all")["all"]["real"] == 1)
         tz = os.environ.get("TZ")
@@ -915,14 +944,14 @@ def _self_test_clause(R: Path, d: str, mk, verdict, check) -> None:
 def _self_test_vocabulary(R: Path, g, verdict, check) -> None:
     """The archived bus (prune_refs.py's tags) and the vocabulary read from the wave script."""
     H = "b" * 40
-    n = len(load(R, "origin")[0])
+    n = len(load(R, "origin", aliases={})[0])
     s40 = verdict("refs/tags/archive/review/40", f"verdict: #40 Fix review: blocked {H} defect: x",
                   "40" * 16, "2026-08-01T00:00:00Z")
     vs = g("commit-tree", g("write-tree"), "-m", f"verdict: #40\n\nbus-confirmed: cloud-40 (review/40 at {s40})")
     g("update-ref", "refs/tags/archive/verdict/40", vs)
-    got = [v for v in load(R, "origin")[0] if v["pr"] == 40]
+    got = [v for v in load(R, "origin", aliases={})[0] if v["pr"] == 40]
     check("a review ref archived as archive/review/<pr> is still read, once",
-          len(got) == 1 and len(load(R, "origin")[0]) == n + 1)
+          len(got) == 1 and len(load(R, "origin", aliases={})[0]) == n + 1)
     check("its archive/verdict/<pr> copy's cloud id still marks it cloud", got[0]["reviewer"] == "cloud")
     # Decoys before the literal, each read by a looser extractor: another *_CLASSES list, the name in a
     # comment and after a non-`const` word; inside it, a comment's apostrophe, a word opening with a
@@ -944,7 +973,7 @@ def _self_test_vocabulary(R: Path, g, verdict, check) -> None:
     s43 = verdict("refs/remotes/origin/review/43", f"verdict: #43 Fix review: merge {H}", "43" * 16, "2026-08-01T00:00:00Z")
     g("update-ref", "refs/tags/archive/other/43",
       g("commit-tree", g("write-tree"), "-m", f"verdict: #43\n\nbus-confirmed: cloud-43 (review/43 at {s43})"))
-    got = {v["pr"]: v for v in load(R, "origin")[0]}
+    got = {v["pr"]: v for v in load(R, "origin", aliases={})[0]}
     check("a verdict commit under another archive family (archive/handoff/) is not read", 41 not in got and s41)
     check("a bus-confirmed copy under another archive family (archive/other/) marks nothing cloud",
           got[43]["reviewer"] == "local")
@@ -1052,7 +1081,7 @@ def _self_test_seams(R: Path, g, mk, verdict, lines, m1: str, RP: str, r2: str, 
                                              grp("R1-555", "g5")]))},
             "roster: digit groups", "2026-10-05T13:00:00Z")
     g("update-ref", "refs/remotes/origin/roster", r3)
-    vl, outside = load(R, "origin")
+    vl, outside = load(R, "origin", aliases={})
     with contextlib.redirect_stdout(io.StringIO()):
         f = pr_facts(R, "main", f"refs/remotes/origin/roster:{RP}", vl, when("2026-10-06T00:00Z"))
     kind = {v["pr"]: v["reviewer"] for v in vl if v["pr"] in (16, 17, 18, 22, 23) and v["kind"] == "merge"}
@@ -1290,8 +1319,16 @@ def _self_test_guardrail(R: Path, verdict, check) -> None:
     for i, w in enumerate([*words, "carry-missing", "typo-word", "zz-word"]):
         verdict(f"refs/remotes/origin/review/{200 + i}", f"verdict: #{200 + i} Fix review: blocked {H} {w}: x",
                 f"{200 + i:08x}" + "c" * 24, f"2026-11-01T00:{i:02d}:00Z")
-    bus = load(R, "origin", REAL_CATCH | REAL_EXTRA)[0]
-    real = {v["cls"]: v["real"] for v in bus if v["pr"] >= 200}
+    # Carry dr-13: explicit aliases= keeps temp-repo tests decoupled from ROOT's wave script;
+    # dr-7: REAL_EXTRA keeps 'tests-red' and _self_test_guardrail keys on raw_cls so it does not KeyError.
+    bus = load(R, "origin", REAL_CATCH | REAL_EXTRA, aliases={"tests-red": "ci-red", "merge-conflict": "conflict"})[0]
+    real = {v["raw_cls"]: v["real"] for v in bus if v["pr"] >= 200}
+    check("dr-7/dr-13: tests-red folds cls to ci-red while raw_cls stays tests-red and real stays True",
+          any(v["raw_cls"] == "tests-red" and v["cls"] == "ci-red" and v["real"] for v in bus if v["pr"] >= 200))
+    check("policy_lint --verdict-aliases emits all 13 canonical keys including required-red",
+          len(verdict_aliases()) == 13 and verdict_aliases().get("required-red") == "ci-red"
+          and verdict_aliases().get("tests-red") == "ci-red"
+          and verdict_aliases().get("merge-conflict") == "conflict")
     check("load reads every guardrail word real, a taught bookkeeping word and an untaught one not",
           all(real[w] for w in words) and not any(real[w] for w in ("carry-missing", "typo-word", "zz-word")))
     t0 = when("2026-12-01T00:00Z")
