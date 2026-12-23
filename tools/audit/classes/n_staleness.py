@@ -41,8 +41,13 @@ QUIET = {
     "CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY": INF,
     "CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY": 120.0,
     "CONF_HEAT_PUMP_RETURN_TEMP_ENTITY": 120.0, "CONF_FLOW_METER_ENTITY": INF,
+    "CONF_HOUSE_FLOW_METER_ENTITY": INF, "CONF_HOUSE_SUPPLY_TEMP_ENTITY": INF,
+    "CONF_HOUSE_RETURN_TEMP_ENTITY": INF, "CONF_HYBRID_SOURCE_COST_ENTITY": INF,
+    "CONF_COP_ENTITY": INF, "CONF_BUFFER_ROOM_TEMP_ENTITY": 360.0,
+    "CONF_HEAT_PUMP_DUTY_ENTITY": INF,
     "CONF_ROOM_SOURCE_A_POWER_ENTITY": INF, "CONF_ROOM_SOURCE_B_POWER_ENTITY": INF,
     "CONF_ROOM_SOURCE_A_SURFACE_ENTITY": 360.0, "CONF_ROOM_SOURCE_B_SURFACE_ENTITY": 360.0,
+    "CONF_PV_FORECAST_ENTITIES": 1440.0,
     "CONF_DHW_INLET_ENTITY": INF,
     "CONF_COMPRESSOR_FREQ_ENTITY": INF,
     "CONF_PV_EXPORT_PRICE_ENTITY": INF, "CONF_GRID_FEE_ENTITY": INF,
@@ -92,7 +97,8 @@ def judge(seams):
 
 def real():
     from heatpump_optimizer import const
-    names = {getattr(const, n): n for n in dir(const) if n.startswith("CONF_") and n.endswith("_ENTITY")}
+    names = {getattr(const, n): n for n in dir(const)
+             if n.startswith("CONF_") and (n.endswith("_ENTITY") or n.endswith("_ENTITIES"))}
     pkg = pathlib.Path(const.__file__).parent
     return table_seams(const.INPUT_ON_CHANGE_MAX_AGE_MINUTES, names) + constant_seams(pkg), names, const
 
