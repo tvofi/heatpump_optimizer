@@ -6,3 +6,4 @@
 1798066564 HB alive
 1798066698 CKPT NEW: fixed-speed pump with derate breaks the solve, 27 to 9416 objective snapshot 2db524c58172
 1798067168 HB alive
+1798067247 DONE blocked: fixed-speed pump with derate fails every solve; verdict on probe/pre-4859-0cfc99a3
