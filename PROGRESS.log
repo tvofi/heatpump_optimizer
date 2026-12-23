@@ -7,3 +7,4 @@
 1798045030 INBOX acked through 1
 1798045292 CKPT verdict published: merge snapshot 51eef07cf1ff
 1798045432 CKPT NOTE 1 in hand: sampling the 41 P1 seams by execution snapshot 692eaa749776
+1798045497 DONE published probe/pre-4878-5bcf50b6 at 9362589b: merge; P1 raise ruled on; no nonce awaited
