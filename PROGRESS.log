@@ -2,4 +2,17 @@
 1797985220 HB alive
 1797985824 HB alive
 1797986428 HB alive
-1797994675 DONE ciproxy PR 4839 at 992ff1e9: PASS result pushed to ciproxy/4839-992ff1e9-r2; canonical ref already held a FAIL from another seat, not overwritten
+1797990175 INIT r12-ciproxy-4839-992ff1e9
+1797990370 HB alive
+1797990448 CKPT merged tree a97340ec built at main c2f41ca8; quick checks rc 0; closures(FULL) and selftests(FULL) running, gate queued snapshot b149013549c4
+1797990974 HB alive
+1797991578 HB alive
+1797992128 HB alive
+1797992128 CKPT GitHub tests/closures cancelled at its 100 min cap; own recording 4/45, selftests 53/135, no failure so far snapshot 1cebbafb3c94
+1797992133 INBOX acked through 1
+1797992739 HB alive
+1797993344 HB alive
+1797994185 HB alive
+1797994637 CKPT gate rc 0, selftests 0 failed, app-approval alone rc 0; closures 45/45 recorded, check rc 1 on entities.py inert reads only, suspected racy index of my fresh worktree; re-recording entities.py twice on a settled index (worktree and plain clone) snapshot b3ce02dd4511
+1797994789 HB alive
+1797995394 HB alive
