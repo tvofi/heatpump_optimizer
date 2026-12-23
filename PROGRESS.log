@@ -25,3 +25,4 @@
 1798026520 HB alive
 1798027124 HB alive
 1798027727 HB alive
+1798028109 CKPT timing harness passes alone (224 s of 240 s; 255 s at the old head); stress alone still running, then handoff snapshot 6949d33c8e3f
