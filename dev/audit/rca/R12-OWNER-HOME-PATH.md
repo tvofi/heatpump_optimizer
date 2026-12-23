@@ -45,6 +45,11 @@ CI job added. Pays at the first occurrence.
    `cloud_dispatch.py`): such a ref only grows, so judged over main it would
    refuse every later push for a line none of them can take back. That line is
    the scan's to report.
+   Each of the five leases its push on the tip it was judged over
+   (`--force-with-lease=<ref>:<tip>`, an empty tip for a new ref): a plain push
+   onto a ref deleted since would make it again, with every line the deletion
+   took back. `roster_edit.py` and `roster_sync.py` drop the tracking ref of a
+   branch origin no longer has, so no edit is built on it.
 2. `content_guard.py --install` writes git's pre-push hook; the session-start
    hook runs it in each clone, as it does the merge drivers. A push typed by
    hand, in a cloud seat too, is read. Tags are read like branches: a clone
