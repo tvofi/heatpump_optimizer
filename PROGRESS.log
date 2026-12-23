@@ -4,3 +4,4 @@
 1798067895 CKPT class enumerated: one site, partload_factor's empty band snapshot 9b28293d30b0
 1798068203 CKPT fix committed, main merged snapshot cdecc34d68d9
 1798068426 HB alive
+1798068578 CKPT second regression found: unvalved+dhw 2-3 kW derate 0.2 ships 0 kWh; diagnosing snapshot 3439aa7e2283
