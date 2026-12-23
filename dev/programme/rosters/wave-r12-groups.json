@@ -4058,7 +4058,9 @@
    ],
    "brief": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "From #4851's review verdicts (probe/rev-4851-573e5d85 and earlier; R12-SEAM-entity-metadata, merged): docs/configuration.md still names the pump duty verdict *unknown* in three places, which #4851 renamed to `unmeasured` (sensor label \"Unmeasured\"). They are the pump duty control passages that list the verdicts *unknown* or *baseline*, that say what an unmetered hot-water step reads, and that say a hot-water step on which the pump ran closes *unknown* or *no-rise*. Change those three; the *unknown* beside *unavailable* later in the same file is Home Assistant's own state and stays. Re-read them at your own base."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -6401,6 +6403,7 @@
     4732,
     4734,
     4736,
+    4740,
     4742,
     4743,
     4745,
@@ -6491,7 +6494,8 @@
    "gates_finders": false,
    "carry": [
     "From #4878 (class ratchet enumerators), the stated blind spots of N-registry-leak and N-unreleased-hold, recorded against #2231 (closed) and #3749. tools/audit/classes/n_registry_leak.py rule 3 does not enumerate: a value held through a call or a container whose type the package does not say (Any with no typed write), a key reached through hass or a third-party object, a registry that is not a module-level name, and a field only some unloads reset. tools/audit/classes/n_unreleased_hold.py decides wiring statically: a write site counts as wired through a package caller within 2 hops or a module-level register call, and exits are matched by the off_restore function names, so a wired name is not proof the release runs for that actuator. Control: each enumerator's --null (seams=0) and --perturb (seams=1).",
-    "From the #4878 review, three gaps in the class-ratchet enumerators beyond their docstrings. tools/audit/classes/pkg_types.py: _anno does not resolve an annotation written module.Class (78 in the package read as unknown). tools/audit/classes/n_registry_leak.py: a pin stored through held.field += [..], held.field[k] = .., registry.update({..}), setattr(held, ..) or a lambda default argument is not seen. tools/audit/classes/p7_dst_compare.py: 50 calls (min, max, sorted, sort) of unknown type are skipped without an UNTYPED line, although the docstring says they print."
+    "From the #4878 review, three gaps in the class-ratchet enumerators beyond their docstrings. tools/audit/classes/pkg_types.py: _anno does not resolve an annotation written module.Class (78 in the package read as unknown). tools/audit/classes/n_registry_leak.py: a pin stored through held.field += [..], held.field[k] = .., registry.update({..}), setattr(held, ..) or a lambda default argument is not seen. tools/audit/classes/p7_dst_compare.py: 50 calls (min, max, sorted, sort) of unknown type are skipped without an UNTYPED line, although the docstring says they print.",
+    "From #4851 (R12-SEAM-entity-metadata, merged; it says Refs #4740, not Closes): class roll-up #4740 (R12-N-entity-metadata) is wired here. Its six members, #4363, #4366, #4471, #4472, #4473 and #4474, are closed by #4851. The class has no enumerator; #4851's body cites an executable sweep with a planted null control in tests/entities.py. Close #4740 on the member fixes and that sweep, re-run at your base (ADR-R12-029)."
    ],
    "wave": 12,
    "resume": {
