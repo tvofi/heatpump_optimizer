@@ -15,3 +15,4 @@
 1797988519 CKPT carries landed in-tree (#4478, #4765); body drafted; waiting for features/features_plan/entities snapshot d7fcfc8ebe7f
 1797988566 HB alive
 1797989050 HB alive
+1797989296 CKPT body passes body-check; carries named in body, final suites running snapshot 8fbb3c2b8156
