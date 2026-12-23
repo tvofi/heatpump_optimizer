@@ -1,0 +1,19 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 1.4s))
+SURVIVED NULL
+KILLED mstate_off
+KILLED mstate_required
+KILLED unread_off
+KILLED green_off
+KILLED active_off
+KILLED sha_filter_off
+KILLED any_completed_green
+KILLED page_one_only
+KILLED heads_drop_active
+KILLED heads_drop_green
+KILLED heads_unread
+KILLED wire_mstate
+KILLED wire_ci
+SURVIVED bad_chunk_none
+KILLED except_none_state
+SURVIVED exhausted_pages
+SURVIVED cli_out_empty
