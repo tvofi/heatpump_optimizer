@@ -1,1 +1,2 @@
 1 1798017551 NOTE The mutation step re-checks this PR's mutation pins at this head (47 new anchors, the last one pump_arbiter.py:_planned_duty GUARD_OFF, its own pin-only commit); record the step's table line and any survivor.
+2 1798033512 STOP your result is on its ref or its head is superseded; end the session
