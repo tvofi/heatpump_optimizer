@@ -25,3 +25,4 @@
 1798042940 CKPT 4859 returned: blocked, probe/pre-4859-216040cb snapshot 1c6730995644
 1798043536 HB alive
 1798044038 CKPT 4854 returned: blocked, probe/pre-4854-a1f7a189; waiting for nonces snapshot 4281c17ed37a
+1798044043 INBOX acked through 2
