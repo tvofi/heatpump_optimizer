@@ -1,0 +1,11 @@
+RESULT null_keys=0
+RESULT plan_keys_hl060=7 battery,current_action,deferred_energy_cost,predicted_savings,savings_percentage,schedule,space_plan
+RESULT heat_loss_coefficient_param=0.6
+RESULT valve_branch_delta=34.14 K (null control: valve branch, one zone)
+RESULT curve_delta=13.88 K
+RESULT curve_hl015=25.63 C
+RESULT curve_hl060=39.51 C
+RESULT thread_factor=1.000
+RESULT load1=0.90
+RESULT swapins=0
+rc=0
