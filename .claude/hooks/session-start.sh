@@ -102,6 +102,9 @@ report() {
   if [ -z "$(git config --get merge.ledgermerge.driver 2>/dev/null)" ]; then
     python3 tools/merge/ledger_merge.py --install >/dev/null 2>&1
   fi
+  # The pre-push hook: a push typed by hand, in a cloud seat or here, is read before it leaves
+  # (tools/audit/seat/content_guard.py). Per-clone like the drivers, so no clone has it until this runs.
+  [ ! -f tools/audit/seat/content_guard.py ] || python3 -I tools/audit/seat/content_guard.py --install >/dev/null 2>&1
   base=$(git merge-base origin/main HEAD 2>/dev/null)
   behind=$(git rev-list --count HEAD..origin/main 2>/dev/null)
   merges=$(git rev-list --count --first-parent HEAD..origin/main 2>/dev/null)
@@ -202,6 +205,11 @@ if [ "${1:-}" = "--self-test" ]; then
     pass=$((pass+1)); printf '  ok   %s\n' "the claimnotes merge driver is configured after a run"
   else
     fail=$((fail+1)); printf '  FAIL %s\n' "the claimnotes merge driver is configured after a run"
+  fi
+  if grep -q 'content_guard.py --install' "$(git rev-parse --git-path hooks/pre-push)" 2>/dev/null; then
+    pass=$((pass+1)); printf '  ok   %s\n' "the pre-push content guard is installed after a run"
+  else
+    fail=$((fail+1)); printf '  FAIL %s\n' "the pre-push content guard is installed after a run"
   fi
   # THE ROLE PACK (tools/policy/role_pack.py). Unset, the hook prints exactly
   # what it printed before the pack existed: the same run with the variable

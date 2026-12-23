@@ -865,6 +865,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I tools/audit/seat/ref_privacy.py --self-test
+          python3 -I tools/audit/seat/content_guard.py --self-test
+          python3 -I tools/audit/seat/origin_scan.py --self-test
           python3 -I tools/audit/seat/ref_privacy.py --check
 
       # The orchestrator sweep's renderer and its policy re-read predicate.
