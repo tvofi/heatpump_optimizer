@@ -579,6 +579,9 @@ for f in tests/*.py tests/*.mjs; do
     # a mutated copy of the tree. Wiring either in would make the suite run
     # itself, which is the closure.py argument four entries up.
     coverage_ratchet.py|mutation_table.py) continue ;;
+    # On-demand all-pairs generality matrix runner (R12-OWNER-GENERALITY-MATRIX):
+    # invoked directly for decision 0018 witness ledgers and --self-test.
+    generality_matrix.py) continue ;;
   esac
   if ! grep -Eq '^[[:space:]]*run(_always)? .*tests/'"$base"'( |$)' tests/run.sh; then
     echo "UNWIRED TEST: tests/$base is not referenced by tests/run.sh"
@@ -892,7 +895,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.
