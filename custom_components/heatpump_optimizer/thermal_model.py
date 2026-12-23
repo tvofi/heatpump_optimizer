@@ -1680,14 +1680,14 @@ def learner_room_unread(config: Any, rooms_whole: bool | None = None) -> str | N
 def learner_unmetered(config: Any) -> str | None:
     """The house-learner freeze, or ``None`` when learning stands.
 
-    No measured power, and the probe says the write surface cannot
-    duty-cycle. A frequency install still learns from the commanded figure
-    (the compressor can realize it); a compressor declared modulating
-    keeps today's learner. Ranked with the boost freeze, after ventilation.
+    No measured power, and a surface that cannot duty-cycle, bar a power switch
+    alone: its plan is clamped (#4588), and it learns from that plan as before.
+    A frequency install or one declared modulating learns from the commanded figure.
     """
     cfg = config or {}
     cap = probe_install(cfg)
-    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle():
+    switch_alone = cap.writes == {"switch"} and not cap.on_off
+    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone:
         return None
     return UNMETERED_POWER_FREEZE
 
