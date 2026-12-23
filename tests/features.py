@@ -62742,8 +62742,8 @@ class _G5Capture(_g5_logging.Handler):
 
 
 def _g5_captured(run):
-    """Run ``run()`` and return the disinfection module's WARNING records."""
-    logger = _g5_logging.getLogger(_g5_dis.__name__)
+    """Run ``run()`` and return the integration's WARNING records (log_latch holds a failed write's)."""
+    logger = _g5_logging.getLogger(_g5_dis.__package__)
     capture = _G5Capture()
     logger.addHandler(capture)
     try:
@@ -63040,13 +63040,13 @@ _g5_rel(_g5_sw, {_G5_SWITCH: (None, "unavailable")})
 _g5_rel_unread = (list(_g5_svc.calls), list(_g5_sw.owned))
 _g5_rel(_g5_sw, {_G5_SWITCH: (True, None)})
 _g5_rel_on = (list(_g5_svc.calls), list(_g5_sw.owned))
+_g5_sw.owned = [_G5_SWITCH]  # owned again, and found off by someone else's hand
 _g5_rel(_g5_sw, {_G5_SWITCH: (False, None)})
 _g5_rel_off = (list(_g5_svc.calls), list(_g5_sw.owned))
 R.check(
-    "release of the configured owned switch: unavailable waits, on writes OFF, "
-    "off ends ownership without a write",
+    "release of the configured owned switch: unavailable waits, on writes OFF and ends it, off ends it unwritten",
     _g5_rel_unread == ([], [_G5_SWITCH])
-    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [_G5_SWITCH])
+    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [])
     and _g5_rel_off == (_g5_rel_on[0], []),
     f"unread={_g5_rel_unread} on={_g5_rel_on} off={_g5_rel_off}",
 )
