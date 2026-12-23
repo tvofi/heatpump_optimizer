@@ -1,0 +1,358 @@
+[
+ {
+  "pr": 3944,
+  "at": "2026-11-29T01:27:10Z",
+  "head": "df3dbd867c142d727d11c8eb9681ff67ea4a6d9e",
+  "leaves": {
+   "tests / fast (3.14, 1/4)": [
+    [
+     "2026-11-28T17:14:24Z",
+     "failure"
+    ],
+    [
+     "2026-11-28T17:14:24Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T01:12:18Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked df3dbd867c142d727d11c8eb9681ff67ea4a6d9e ci-red: required gate red at this head, inherited from base a59a1b0 (tests/features.py over its freeze budget in fast 1/4); diff clean, merges cleanly with main, which fixes it"
+ },
+ {
+  "pr": 3941,
+  "at": "2026-11-29T01:26:14Z",
+  "head": "bae5435043852d56f3827acadaa8afdb4604d182",
+  "leaves": {
+   "tests / fast (3.14, 1/4)": [
+    [
+     "2026-11-28T20:18:26Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T01:11:48Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked bae5435043852d56f3827acadaa8afdb4604d182 ci-red: required gate is red at this head on tests / fast (3.14, 1/4), inherited from main b0a4ae22 (features.py freeze), not this diff"
+ },
+ {
+  "pr": 3945,
+  "at": "2026-11-28T19:14:43Z",
+  "head": "92e3712af8e5ca935f5a404539c402b403fe7aa9",
+  "leaves": {
+   "tests / fast (3.14, 1/4)": [
+    [
+     "2026-11-28T18:30:26Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 92e3712af8e5ca935f5a404539c402b403fe7aa9 ci-red: required gate red at this head; the only failing checks are main's tests/features.py freeze, not this diff"
+ },
+ {
+  "pr": 3950,
+  "at": "2026-11-28T20:58:12Z",
+  "head": "02f40172573b0af653be63e46aaf26b2f8c8c943",
+  "leaves": {
+   "tests / fast (3.14, 1/4)": [
+    [
+     "2026-11-28T20:14:29Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 02f40172573b0af653be63e46aaf26b2f8c8c943 ci-red: gate red on tests / fast (3.14, 1/4), the tests/features.py freeze, which main b0a4ae22 carries itself; code review found no block"
+ },
+ {
+  "pr": 3947,
+  "at": "2026-11-29T21:25:03Z",
+  "head": "0ca241ced89172ebcc63c8bd5a617029537236d7",
+  "leaves": {
+   "tests / fast (3.14, 2/4)": [
+    [
+     "2026-11-29T19:59:57Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T19:59:57Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T19:59:57Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 0ca241ced89172ebcc63c8bd5a617029537236d7 ci-red: required gate is red at this head on tests / fast (3.14, 2/4), a tests/entities.py U5 run_part check that is red identically on main at 14c2dbc9fb and 1d9255838f; the delta's code and tests are sound"
+ },
+ {
+  "pr": 3805,
+  "at": "2026-11-28T23:49:05Z",
+  "head": "d5b7cd56dab2a1c4b98a49a8d5b0c75660da6479",
+  "leaves": {
+   "tests / fast (3.14, 1/4)": [
+    [
+     "2026-11-28T22:11:51Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked d5b7cd56dab2a1c4b98a49a8d5b0c75660da6479 test-red: tests/entities.py fails 5 checks at this head because tests/features.py, frozen on main, carries the new span \"R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store\" and 106387 lines against the manifest's 104695; the section must move to its seam script"
+ },
+ {
+  "pr": 3845,
+  "at": "2026-11-30T04:22:33Z",
+  "head": "2eaf6b1d29e78a09118e710fff7a426402b79907",
+  "leaves": {
+   "tests / fast (3.14, 2/4)": [
+    [
+     "2026-11-30T01:55:39Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 2eaf6b1d29e78a09118e710fff7a426402b79907 ci-red: gate red on tests / fast (3.14, 2/4), tests/entities.py U5 run_part check fails under the inherited HPO_FAST_SHARD; a main-side harness defect, not this diff"
+ },
+ {
+  "pr": 3990,
+  "at": "2026-12-01T02:09:49Z",
+  "head": "d323840a5435da8b5f8906f0143b99ac1831fcea",
+  "leaves": {
+   "tests / closures": [
+    [
+     "2026-12-01T01:53:05Z",
+     "failure"
+    ],
+    [
+     "2026-12-01T01:53:05Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked d323840a5435da8b5f8906f0143b99ac1831fcea ci-red: gate red at the head on tests / closures (closure.py no-copies), inherited from main 19a1d2835fed, plus pr-contract"
+ },
+ {
+  "pr": 3930,
+  "at": "2026-11-29T22:07:15Z",
+  "head": "0108abf7f765306bc26ac53988927c15fc253f0a",
+  "leaves": {
+   "tests / fast (3.14, 2/4)": [
+    [
+     "2026-11-29T19:55:45Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T19:55:45Z",
+     "failure"
+    ],
+    [
+     "2026-11-29T19:55:45Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 0108abf7f765306bc26ac53988927c15fc253f0a required-red: tests / fast (3.14, 2/4) is red at this head on the U5 run_part harness's inherited HPO_FAST_SHARD, a main-borne defect that main fails too; the delta's code, moved tests and closure re-record review clean"
+ },
+ {
+  "pr": 3995,
+  "at": "2026-12-01T03:07:31Z",
+  "head": "4f7c5d8afde51050d0bf0f4fa0c7bc7b9c184855",
+  "leaves": {
+   "tests / closures": [
+    [
+     "2026-12-01T02:41:07Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 4f7c5d8afde51050d0bf0f4fa0c7bc7b9c184855 ci-red: required tests / closures, gate and pr-contract red at this head; closures red is closure.py no-copies on tests/ha_contract.py _release, inherited from main 19a1d2835f"
+ },
+ {
+  "pr": 4067,
+  "at": "2026-12-10T01:52:02Z",
+  "head": "efbbad0e09f5efc9de6729406cc9a43186d079c2",
+  "leaves": {
+   "tests / fast (3.14, 4/4)": [
+    [
+     "2026-12-10T01:22:21Z",
+     "failure"
+    ]
+   ],
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:28:33Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked efbbad0e09f5efc9de6729406cc9a43186d079c2 ci-red: tests / fast (3.14, 4/4) and governance / instrument-self-tests are red at the head, and both reproduce identically at origin/main 44bcd60824; the PR's own delta is clean"
+ },
+ {
+  "pr": 4217,
+  "at": "2026-12-10T02:51:51Z",
+  "head": "565086d6329810d92f5a98017cc145d00aa6947b",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:49:50Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T01:49:50Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 565086d6329810d92f5a98017cc145d00aa6947b introduced-red: governance / instrument-self-tests steps 25 and 57 red at the head, classify --pr INTRODUCED"
+ },
+ {
+  "pr": 4218,
+  "at": "2026-12-10T06:19:41Z",
+  "head": "a7cb46718445811653e2df7201429b69b8e66339",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T04:22:45Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T04:28:40Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked a7cb46718445811653e2df7201429b69b8e66339 ci-red-inherited: instrument-self-tests steps 25 and 57 red at this head and at its merge base 44bcd60824, green at main d30c3c1c4c; merge origin/main, the code delta passes"
+ },
+ {
+  "pr": 4215,
+  "at": "2026-12-10T02:03:06Z",
+  "head": "bbd1ee3853fdee97a16e74608bd367b28a86ad59",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:34:15Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T01:34:15Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked bbd1ee3853fdee97a16e74608bd367b28a86ad59 introduced-red: governance / instrument-self-tests steps self-tests-outside-seat (check_scopes D1/D2 owned twice) and owner-only-channel (SCOPES null) are red at this head; both fail identically at merge base 44bcd608, so the red is main's and the code review found nothing blocking"
+ },
+ {
+  "pr": 4213,
+  "at": "2026-12-10T01:59:32Z",
+  "head": "262a3d3e7b820dcf59fbd301b08d8be9b510f390",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:17:34Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T01:17:34Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 262a3d3e7b820dcf59fbd301b08d8be9b510f390 ci-red: classify RED, governance / instrument-self-tests introduced 2 (owner-only canary; self-tests outside tools/audit/seat/), reproduced at the merge base"
+ },
+ {
+  "pr": 4213,
+  "at": "2026-12-10T06:49:44Z",
+  "head": "262a3d3e7b820dcf59fbd301b08d8be9b510f390",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:17:34Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T01:17:34Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T05:19:27Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 262a3d3e7b820dcf59fbd301b08d8be9b510f390 ci-red: governance / instrument-self-tests red at the head (2 steps), inherited from base 44bcd60824 and fixed on main by c1a4f2e18e; re-run on current main owed"
+ },
+ {
+  "pr": 4208,
+  "at": "2026-12-10T01:54:22Z",
+  "head": "9747a35c79ff02f4a9c93103f249ebd6fa27bd4b",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T01:16:58Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T01:16:58Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 9747a35c79ff02f4a9c93103f249ebd6fa27bd4b ci-red: merge_train.py classify reads RED at this head on two instrument-self-tests steps it marks INTRODUCED, both of which reproduce identically at the merge base 84b68dc994, so main must be repaired first, not the diff"
+ },
+ {
+  "pr": 4211,
+  "at": "2026-12-10T01:56:23Z",
+  "head": "421a03bccb685180780c86040ea3c579371af271",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T00:53:59Z",
+     "failure"
+    ],
+    [
+     "2026-12-10T00:53:59Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked 421a03bccb685180780c86040ea3c579371af271 ci-red: classify RED, 2 INTRODUCED governance / instrument-self-tests steps (25, 57); both fail identically on main 44bcd608, the review of the diff is otherwise clean"
+ },
+ {
+  "pr": 4148,
+  "at": "2026-12-10T01:52:40Z",
+  "head": "e5de5d12c3283141fcb76b7f41ee3cbf0a1ba87d",
+  "leaves": {
+   "tests / fast (3.14, 4/4)": [
+    [
+     "2026-12-10T00:02:36Z",
+     "failure"
+    ]
+   ],
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-09T23:59:32Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked e5de5d12c3283141fcb76b7f41ee3cbf0a1ba87d inherited-red: classify --pr reads RED with two INTRODUCED governance / instrument-self-tests steps (owner_only_channel.py SCOPES null; check_scopes.py --self-test D1/D2), both red identically at the merge base 2c2d7a2dc3 and at origin/main 44bcd60824; the PR's own diff is unchanged from the merge-verdicted e9128ab0 and clean on every check of its own"
+ },
+ {
+  "pr": 4154,
+  "at": "2026-12-10T04:32:42Z",
+  "head": "a2453ea7bdbba914d4f27fb772c869ece7d13eaa",
+  "leaves": {
+   "governance / instrument-self-tests": [
+    [
+     "2026-12-10T04:10:10Z",
+     "failure"
+    ]
+   ]
+  },
+  "first_line": "Fix review: blocked a2453ea7bdbba914d4f27fb772c869ece7d13eaa red-head: governance / instrument-self-tests steps 25 and 57 red at the head and classify reads RED INTRODUCED; both reproduce unchanged on main's tree, so the cause is main's and not this diff's"
+ }
+]

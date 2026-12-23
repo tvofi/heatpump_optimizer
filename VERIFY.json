@@ -1,0 +1,687 @@
+{
+ "dimension": "D13",
+ "round": 12,
+ "seats": {
+  "s1": "2b6bc9edf6179a16f399f91b9437bf2f40808977",
+  "s2": "1c24cdd62fc34d1548990ffe6032f3cb29b60ef9",
+  "s3": "dce878ca1cc83552195510870e029650dc989dd5"
+ },
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+ "verifier_job": "verify-r12-d13-late-r2",
+ "earlier_seat": "The first seat left no handoff, probe or comms ref; all 14 votes are new.",
+ "live_check": {
+  "calls": 133,
+  "verdict_lines": "20 of 20 PRs equal",
+  "check_runs": "20 of 20 merge commits equal",
+  "inherited_blocks": "20 of 20 verdicts read"
+ },
+ "duplicates_between_seats": "None. s1-02, s1-03 and s2-02 share statsHistogram; s3-01 to s3-04 share dora_keys.py; each perturbation leaves the others' number alone by what it changes (read, not executed).",
+ "votes": [
+  {
+   "id": "D13-s1-01",
+   "seat": "s1",
+   "title": "flow_metrics counts almost every re-review of a merged pull request as unchanged code",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "An instrument that cannot compute its own metric; it overstates by a factor of 8.8.",
+   "finder_number": 158,
+   "my_number": "158 printed against 18 true (163 against 18 before the window cut)",
+   "metric_definition": "consecutive verdict pairs on one merged PR, the earlier one `merge`, that compare equal; the same head, or an identical branch diff from the merge base",
+   "population_vs_finder": "Same 166 pairs. The finder's 158 is through measure(), whose window drops 5 pairs on #3451 and #3521 judged before 2026-11-15T05:22:47Z; mine counts all.",
+   "method": "harnesses/v_s101.py: own git diff hash, no production code",
+   "rerun": {
+    "command": "python3 dev/audit/rounds/round12/D13/s1/rereview.py <repo>",
+    "reproduced": true,
+    "result": 158,
+    "perturbation": "diff each head against the first parent of its pull request's merge commit instead of the branch tip (--perturb)",
+    "perturbation_result": 18,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "empty patches",
+     "outcome": "147 of the 147 equal different-head pairs compare two empty diffs"
+    },
+    {
+     "attack": "the refuting case: the counter run while the PR is open (main as of the later verdict)",
+     "outcome": "2 of 147 equal, total 18: the counter is right live and wrong only on merged heads. Its use is a past window, so it is always run in the wrong state."
+    },
+    {
+     "attack": "missing objects",
+     "outcome": "3 of 150 pairs unresolved in both readings; cannot close a gap of 140"
+    },
+    {
+     "attack": "workaround",
+     "outcome": "--tree at an older commit also cuts merges(), so none"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "flow_metrics.py unchanged since the baseline"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/audit/seat/flow_metrics.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s1-02",
+   "seat": "s1",
+   "title": "23 merges that quote their verdict below the first line are counted as carrying none, unreported",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "70% of the merges the instrument shows as code merged without a verdict do quote one.",
+   "finder_number": 23,
+   "my_number": "23 of 118 (23 of the 33 uncovered code merges)",
+   "metric_definition": "merged PRs with no first-line verdict whose comments or reviews hold `Fix review: merge|blocked <40 hex>` on a later line",
+   "population_vs_finder": "The 670 PRs re-derived from merge subjects in git: the same set as the API's. Same lane rule.",
+   "method": "harnesses/v_s1cov.py; 20 random PRs re-read live: verdict lines equal in 20 of 20",
+   "rerun": {
+    "command": "python3 dev/audit/rounds/round12/D13/s1/coverage.py",
+    "reproduced": true,
+    "result": 23,
+    "perturbation": "move each quoted verdict to its comment's first line (--perturb)",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "is the quoted verdict for the merged head?",
+     "outcome": "20 of 23; #4247, #4253 and #4319 quote a verdict at another head"
+    },
+    {
+     "attack": "who posted it",
+     "outcome": "the owner account on all 23, 22 of them in a review; no reviewer verdict stands on the PR"
+    },
+    {
+     "attack": "is another durable record held?",
+     "outcome": "no verdict ref for any of the 23 remains on the bus or in its archive tags"
+    },
+    {
+     "attack": "is the uncovered count itself wrong?",
+     "outcome": "No: 118 is right under D13 step 2's first-line definition. The defect is that the line `outside the grammar` prints 0, so 23 quoted verdicts and 10 merges quoting none read alike."
+    }
+   ],
+   "corrections": [
+    "`quote their verdict` holds for 20; 3 quote a verdict of an earlier head."
+   ],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "statsHistogram, and its first-line split, is unchanged; the only edits to policy_lint.mjs are elsewhere"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/policy/policy_lint.mjs",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s1-03",
+   "seat": "s1",
+   "title": "The coverage-by-class line puts 66% of merges in one untyped class",
+   "vote": "weaken",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "Low stays, but the claim should rest on the four mixed classes, above all `ci`, and not on 443.",
+   "finder_number": 443,
+   "my_number": "443 untyped of 670, but all 443 are in one lane; the class that mixes an exempt lane with code is `ci`, 40 absorb and 23 other",
+   "metric_definition": "merged PRs per title type, split by lane (branch and author)",
+   "population_vs_finder": "Same 670 PRs and lane rule.",
+   "method": "harnesses/v_s1cov.py",
+   "rerun": {
+    "command": "node dev/audit/rounds/round12/D13/s1/yield.mjs",
+    "reproduced": true,
+    "result": 443,
+    "perturbation": "give each title without a conventional type one (--perturb type)",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "does `(untyped)` hide an exempt lane?",
+     "outcome": "No: 443 of 443 are `other`, 0 record, absorb or dependabot. The headline number does not show the harm stated."
+    },
+    {
+     "attack": "where lanes do mix",
+     "outcome": "ci 40 absorb + 23 other; record 56 + 3; build 9 dependabot + 1; roster 1 record + 4"
+    },
+    {
+     "attack": "perturbation",
+     "outcome": "it retitles every PR, so 0 follows by construction; weak evidence"
+    }
+   ],
+   "corrections": [
+    "Restate: four title classes hold more than one lane."
+   ],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "prClass and its comment are unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/policy/policy_lint.mjs",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s1-04",
+   "seat": "s1",
+   "title": "85 automated-lane merges carry no verdict and no rule text exempts them",
+   "vote": "verify",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "Wording gap with a control in place.",
+   "finder_number": 85,
+   "my_number": "85 (record 51 of 60, absorb 31 of 40, dependabot 3 of 9)",
+   "metric_definition": "merged PRs of the three automated lanes with no first-line verdict",
+   "population_vs_finder": "Same.",
+   "method": "harnesses/v_s1cov.py, and a search of the governance roles, rules, decisions and RULINGS.md at main",
+   "rerun": {
+    "command": "node dev/audit/rounds/round12/D13/s1/yield.mjs",
+    "reproduced": true,
+    "result": 85,
+    "perturbation": "post one verdict comment on one uncovered absorb merge (--perturb answer)",
+    "perturbation_result": 84,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "did they merge unreviewed?",
+     "outcome": "No: all 85 carry an approving review, 84 from the approver App and 1 from the owner account only. The gap is in the text, not in the control."
+    },
+    {
+     "attack": "is there a rule after all?",
+     "outcome": "None exempts them. RULINGS.md says a merge verdict precedes every merge and keeps record reviews (2026-10-28), and fix-review.md gives the absorb PR a verdict form. The RULINGS.md sentence stands in its ruling on hotfixes. Decision 0009 has a reviewer seat approve record PRs, which says who approves, not that a verdict may be left out."
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "fix-review.md, delivery-status-tracking.md and RULINGS.md carry no such rule at main"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "dev/governance/roles/fix-review.md",
+   "policy_file_change": true,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s2-01",
+   "seat": "s2",
+   "title": "20 of 115 red-check blocks were spent on a red main already carried",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "Bounded cost: one extra review round each.",
+   "finder_number": 20,
+   "my_number": "19 of 115 by cause, 0.165 [0.108, 0.244]; 20 of 115, 0.174 [0.115, 0.253], by check and step",
+   "metric_definition": "blocks with a red-check class whose every failing leaf check, on the same failed steps, was also failing on main's latest completed run at the verdict's time; `by cause` also requires that the verdict's own text does not name a red of the PR's",
+   "population_vs_finder": "Same 421 blocks on merged PRs. A null step list counts as not inherited here (the finder counts it as inherited); no case turned on it. PRs closed unmerged are in neither.",
+   "method": "harnesses/v_s201.py on the capture; harnesses/v_live.py read all 20 verdicts and their heads' runs live",
+   "rerun": {
+    "command": "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py",
+    "reproduced": true,
+    "result": 20,
+    "perturbation": "--perturb main-green: every main check run reads success, so class_red returns introduced",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "one step, two causes",
+     "outcome": "#3805 fails the same step with a span the PR itself added: its own red. 19 remain, and each verdict's own text traces the red to main or the merge base. At two of them (#4218, #4213's second) main's newer tip already passed, so merging main in was the remedy."
+    },
+    {
+     "attack": "green again at the head before the verdict",
+     "outcome": "in none of the 20"
+    },
+    {
+     "attack": "blocked anyway by a body check",
+     "outcome": "6 of the 20 heads also failed pr-contract (#3990, #3995) or budget-raise-gate (#3805, #3930, #4067, #4154)"
+    },
+    {
+     "attack": "the same delay without the inherited red",
+     "outcome": "Median time to the next verdict 5.49 h, against 6.32 h (n=51) for the PR's own red: no added delay shown. The train and merge rows refuse an inherited red as well, so the cost is a review round, not merge time."
+    },
+    {
+     "attack": "rounds truly lost",
+     "outcome": "14 of 20 were followed directly by `merge`; 19 of 1116 verdicts is 1.7% of the review rounds"
+    },
+    {
+     "attack": "null control",
+     "outcome": "other classes 9 of 306, 0.029"
+    }
+   ],
+   "corrections": [
+    "Number 19, not 20.",
+    "No delay is shown, only rounds."
+   ],
+   "still_at_main": {
+    "answer": "partly",
+    "why": "The row `inherited-named` now waives a named inherited red at review and verdict. In all 10 cases of 2026-12-10 `classify --pr` called main's red INTRODUCED, which that waiver does not cover, and main still sets that class for instrument-self-tests. Since the baseline, 23 blocks were posted: 3 with a red-check class, none of them for a red of main's, and 5 merge verdicts hold the word `inherited`."
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "gate",
+   "owner_module": "tools/audit/seat/head_ready.py; tools/audit/seat/merge_train.py (introduced)",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s2-02",
+   "seat": "s2",
+   "title": "VERDICT_CLASSES has no word for a code defect, so those blocks land on `other`",
+   "vote": "weaken",
+   "severity": "low",
+   "finder_severity": "medium",
+   "severity_note": "No merge, gate or count goes wrong; a reader must sort 44 rows by hand. CLAUDE.md does not list this file as policy, but the taught list binds reviewers, so the owner may treat an edit as one.",
+   "finder_number": 72,
+   "my_number": "72 of 421, 0.171 [0.138, 0.210], in 44 words; 25 say the code is wrong, 17 on a strict reading",
+   "metric_definition": "blocked verdicts whose class word is in neither VERDICT_CLASSES nor VERDICT_ALIASES; strict = code-defect, defect, bug, regression, fix-incomplete, fix-refuted, functionality-lost",
+   "population_vs_finder": "Same 421. I parsed both lists from the source at origin/main, one class longer than the baseline's.",
+   "method": "harnesses/v_s2key.mjs (untaught count), harnesses/v_s201.py (word list), harnesses/v_post.py (after the baseline)",
+   "rerun": {
+    "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+    "reproduced": true,
+    "result": 72,
+    "perturbation": "--perturb teach: `code-defect` joins VERDICT_CLASSES in memory",
+    "perturbation_result": 64,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "is a block lost?",
+     "outcome": "No: statsHistogram prints every word on its own row, so the total and any bucketing stay computable. Only parseVerdict folds to `other`, which reaches the wave's return and roster note."
+    },
+    {
+     "attack": "are there near words?",
+     "outcome": "13 of the 72 (mutation-survivor 8, mutation-survivors 3, mutant-survives 2) are plain synonyms of mutation-vacuous: an alias matter, not a missing class"
+    },
+    {
+     "attack": "perturbation",
+     "outcome": "teaching one word moves 72 to 64, as many as its uses"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "Only class-ratchet-red was added. After the baseline 5 of 23 blocks use an untaught word (code-defect, logic-bug, fail-open, correctness, stress-unmeasured), 4 of them about code."
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": ".claude/workflows/web-fix-wave.js",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s2-03",
+   "seat": "s2",
+   "title": "The bare-role guard of the friction keyer covers 7 of 18 role contracts",
+   "vote": "verify",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "Few entries; the check admits what it says it refuses.",
+   "finder_number": 11,
+   "my_number": "11 of 18 role contracts; also 4 of 19 dimension briefs (D15, D16, D17, DX0)",
+   "metric_definition": "basenames under the contract directories that production frictionResolves accepts bare",
+   "population_vs_finder": "All 18 roles, and in addition the 19 briefs and 10 rules.",
+   "method": "harnesses/v_s2key.mjs, run at origin/main",
+   "rerun": {
+    "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "reproduced": true,
+    "result": 11,
+    "perturbation": "--perturb roles: BRIEF_FILE also matches dev/governance/roles/ and dev/governance/dimensions/, edited in memory",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "control",
+     "outcome": "with `.md` all 18, 19 and 10 resolve; bare rule names all 10, as intended"
+    },
+    {
+     "attack": "consequence",
+     "outcome": "4 entries on 3 PRs in the window (finder's count), so small"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "measured at origin/main: 11 and 4; BRIEF_FILE still names the old directory"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "gate",
+   "owner_module": "tools/policy/policy_lint.mjs",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s2-04",
+   "seat": "s2",
+   "title": "`--budgets` prints rules at the generated path, so canonical ids name no file",
+   "vote": "verify",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "A brief's counting rule and a printout disagree.",
+   "finder_number": 16,
+   "my_number": "16 of 62, 0.258 [0.166, 0.379]",
+   "metric_definition": "friction entries merged after 2026-12-18T08:09:06Z whose id starts dev/governance/rules/ and is not a path `--budgets` prints",
+   "population_vs_finder": "Same 62 entries; exact path comparison instead of the finder's suffix match.",
+   "method": "harnesses/v_s2key.mjs at origin/main",
+   "rerun": {
+    "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "reproduced": true,
+    "result": 16,
+    "perturbation": "--perturb canonical: the rule paths `--budgets` prints read dev/governance/rules/",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "does production misfile them?",
+     "outcome": "No: all 62 resolve in frictionResolves. Only the hand count of D13 step 6 misses them."
+    },
+    {
+     "attack": "spread",
+     "outcome": "gate-scoping 10, ci-autofix 3, defect-root-cause 2, ratchet-budgets 1; all 16 such entries of the window fall after the cut"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "measured at origin/main: 16; `--budgets` prints .claude/rules/"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/policy/policy_lint.mjs",
+   "policy_file_change": "only if D13.md step 6 is changed instead of `--budgets`",
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-01",
+   "seat": "s3",
+   "title": "dora_keys.py reaches none of its default window's merges and prints a change-failure rate of 0.0",
+   "vote": "weaken",
+   "severity": "low",
+   "finder_severity": "medium",
+   "severity_note": "A stale default whose zero population is printed beside the rate.",
+   "finder_number": 0,
+   "my_number": "0 of 119 merges",
+   "metric_definition": "PRs of the default window, from merge subjects in git, among the 1200 highest merged PR numbers",
+   "population_vs_finder": "119 pull requests; the finder's 128 counts first-parent commits, 9 of which are not PR merges.",
+   "method": "harnesses/v_s301.py, git only",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_reach.py",
+    "reproduced": true,
+    "result": 0,
+    "perturbation": "--after 500: only 500 first-parent commits behind the window",
+    "perturbation_result": 128,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "is it silent?",
+     "outcome": "Not quite: it prints `0 window merges` and `RESULT d13_window_merges=0` directly above the 0.0 rates. `with no failure reported` holds, `reads as a value` only for a reader of the rate alone."
+    },
+    {
+     "attack": "is the window one a round uses?",
+     "outcome": "No: v6.6.0..e336cc2c53 is the round 4 default. A round sets D13_SINCE and D13_HEAD; this round's 670 merges fit in 1200."
+    },
+    {
+     "attack": "does the cap still bite?",
+     "outcome": "a window of more than 1200 merges, or one that far back, is cut without a word"
+    }
+   ],
+   "corrections": [
+    "0 of 119 merges, not 0 of 128."
+   ],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "unchanged; 2307 PRs merged since that window at main"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/audit/round4/D11/d11lib.py; dev/audit/rounds/round4/D11/dora_keys.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-02",
+   "seat": "s3",
+   "title": "302 of 497 merges have no gate verdict on main, and the rate counts them as passes",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "The merge-keyed rate has no unread count and its denominator is mostly unread.",
+   "finder_number": 0.608,
+   "my_number": "302 of 497, 0.608 [0.564, 0.650]",
+   "metric_definition": "merges whose latest `gate` run at the merge commit is cancelled or absent, over all merges",
+   "population_vs_finder": "497 PRs in the same 28 days, derived from the raw capture by my own reader.",
+   "method": "harnesses/v_s3.py; 20 random merge commits re-read live: every check run and conclusion equal in 20 of 20",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "reproduced": true,
+    "result": 0.608,
+    "perturbation": "--conclude: every cancelled gate run is delivered as failure",
+    "perturbation_result": 0.026,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "did an earlier attempt conclude?",
+     "outcome": "at 5 of the 302 only; 297 never concluded in any attempt"
+    },
+    {
+     "attack": "is the content never judged?",
+     "outcome": "No: for all 302 a later main commit has a concluded gate, median 3 commits and 3.16 h later. The gap is per merge, not on main."
+    },
+    {
+     "attack": "at the PR head",
+     "outcome": "gate success 403, failure 55, cancelled 39: most were judged before the merge"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "dora_keys.py unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "dev/audit/rounds/round4/D11/dora_keys.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-03",
+   "seat": "s3",
+   "title": "The exclusion list's one entry clears no merge; an unlisted nightly reader is most of the head-keyed rate",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "The head-keyed rate is 3.6 times what the changes themselves cause.",
+   "finder_number": 0.797,
+   "my_number": "record clears 0 of 497; nightly-status alone reds 285 of 396 failing heads; head-keyed 0.797 to 0.223",
+   "metric_definition": "merges with a latest-run failure at the PR head, before and after one name is withheld",
+   "population_vs_finder": "Same 497, own reader.",
+   "method": "harnesses/v_s3.py",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "reproduced": true,
+    "result": 0.797,
+    "perturbation": "--exclude 'tests / nightly-status'",
+    "perturbation_result": 0.223,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "does `record` fail under any spelling?",
+     "outcome": "at 0 merge commits (`governance / record` 458, `record` 3) and at 1 other main commit"
+    },
+    {
+     "attack": "is one bad week behind it?",
+     "outcome": "No: nightly-status is red at 0.37 to 1.0 of heads in every 4-day block of the window"
+    },
+    {
+     "attack": "is it the PR's failure?",
+     "outcome": "No: it never fails at a merge commit and reads the last nightly run"
+    },
+    {
+     "attack": "the list's own words",
+     "outcome": "its note calls nightly-status `a real gate red` on 7 of 67; it is outside the gate and red at 365 of 497 now"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "cfr_exclusions.json, dora_keys.py and nightly_status.py unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "dev/governance/config/cfr_exclusions.json",
+   "policy_file_change": "yes, if the list or its note changes, since the list is the owner's",
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-04",
+   "seat": "s3",
+   "title": "The merge-keyed rate charges merges for scheduled runs that landed on main's tip",
+   "vote": "verify",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "0.05 of a rate.",
+   "finder_number": 24,
+   "my_number": "24 of 497; rate 0.276 to 0.227",
+   "metric_definition": "merges whose every failing name at the merge commit is a name never seen at any PR commit in the capture",
+   "population_vs_finder": "Same 497. My tip set comes from the data; the finder's is a typed list. Both give the same 24.",
+   "method": "harnesses/v_s3.py",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m4_dora.py",
+    "reproduced": true,
+    "result": 24,
+    "perturbation": "--drop-tip: runs of schedule, tag and workflow_run jobs are withheld",
+    "perturbation_result": 0,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "is the typed list a choice that makes the number?",
+     "outcome": "No: two derivations agree"
+    },
+    {
+     "attack": "which jobs",
+     "outcome": "slow 4 alone, selftest-absorb 4 alone, the rest nightly, ledger, pages and check runs"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "dora_keys.py unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "dev/audit/rounds/round4/D11/dora_keys.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-05",
+   "seat": "s3",
+   "title": "governance_cost.py reads under a fifth of the CI seconds a merge spends",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "Seconds a merge, D13 step 5's figure, are understated 2.6 to 5.4 times.",
+   "finder_number": 0.184,
+   "my_number": "0.184 (10767 of 58494 s a merge, n=179); at the merged head alone 0.386 (14565 of 37699 s, n=497)",
+   "metric_definition": "CI job seconds in the default listing of the final head over (a) all heads, all attempts, plus main's seconds a merge; (b) all attempts at the same head",
+   "population_vs_finder": "Same 179 fully read merges for (a), all 497 for (b).",
+   "method": "harnesses/v_s3.py: own duration and listing rules",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "reproduced": true,
+    "result": 0.184,
+    "perturbation": "--attempts all: check_runs serves every attempt (filter=all)",
+    "perturbation_result": 0.494,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "is (a) the instrument's metric?",
+     "outcome": "No: its header says `at the merged head`. (b) is its own metric, and there it still misses 61% of the seconds, because the listing drops earlier attempts."
+    },
+    {
+     "attack": "sample bias",
+     "outcome": "the 179 have 3.0 commits a PR against 14.2 over all 497, so 0.184 is, if anything, too high"
+    },
+    {
+     "attack": "does the governance share mislead?",
+     "outcome": "little: 0.294 as read, 0.261 over the full bill on the same merges. The absolute seconds are wrong, the ratio is close."
+    },
+    {
+     "attack": "sweep",
+     "outcome": "0 runs at PR heads, 11113 on main, skipped ones included (the finder counts 10540 that ran)"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "governance_cost.py and d11lib.py unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/audit/round4/D11/d11lib.py; tools/audit/round4/D11/governance_cost.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  },
+  {
+   "id": "D13-s3-06",
+   "seat": "s3",
+   "title": "The governance job set omits arch-score, so its seconds count as gate cost",
+   "vote": "verify",
+   "severity": "low",
+   "finder_severity": "low",
+   "severity_note": "0.019 of a share, on a classification that is open to argument.",
+   "finder_number": 0.23,
+   "my_number": "0.230 to 0.249; arch-score 281 s a merge",
+   "metric_definition": "seconds of jobs in GOV over all seconds, default listing of the final head, 497 merges",
+   "population_vs_finder": "Same.",
+   "method": "harnesses/v_s3.py",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D13/s3/m5_ci_cost.py",
+    "reproduced": true,
+    "result": 0.23,
+    "perturbation": "--add arch-score",
+    "perturbation_result": 0.249,
+    "note": "count or API-reported duration; contention does not reach it; thread_factor 1.0"
+   },
+   "attacks": [
+    {
+     "attack": "does GOV break its own rule?",
+     "outcome": "No: the comment over GOV names the workflow files it is derived from and arch-score.yml is not one. The rule is what lacks it."
+    },
+    {
+     "attack": "is arch-score governance?",
+     "outcome": "A judgement: it is one of the jobs `gate` needs and grades code structure. Counted as governance, the share moves by 0.019; with nightly-status and ci-ratchet too it is 0.250."
+    },
+    {
+     "attack": "perturbation",
+     "outcome": "it adds the name, so the direction follows by construction"
+    }
+   ],
+   "corrections": [],
+   "still_at_main": {
+    "answer": "yes",
+    "why": "GOV and arch-score.yml unchanged"
+   },
+   "main_sha": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+   "kind": "process",
+   "owner_module": "tools/audit/round4/D11/governance_cost.py",
+   "policy_file_change": false,
+   "duplicate_of": null
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+roles 18 bare accepted 11 architect-planner design-review designer evaluator plan-review proposal-triage standing-dispatch standing-merge standing-roster standing-tick standing | refused COMMON fix-review fixer judge orchestrator root-cause verifier
+  with .md accepted 18
+dimensions 19 bare accepted 4 D15 D16 D17 DX0 | refused D0 D1 D10 D11 D12 D13 D14 D2 D3 D4 D5 D6 D7 D8 D9
+  with .md accepted 19
+rules 10 bare accepted 10 brief-citations ci-autofix claim-files comment-readback defect-root-cause delivery-status-tracking finding-propagation gate-scoping ratchet-budgets writing-for-agents | refused 
+  with .md accepted 10
+budget paths 58 rules printed as [
+  '.claude/rules/defect-root-cause.md',
+  '.claude/rules/ratchet-budgets.md',
+  '.claude/rules/finding-propagation.md'
+]
+{
+  all: 432,
+  canonAll: 16,
+  late: 62,
+  res: 62,
+  canon: 16,
+  ids: {
+    'dev/governance/rules/ci-autofix.md': 3,
+    'dev/governance/rules/gate-scoping.md': 10,
+    'dev/governance/rules/ratchet-budgets.md': 1,
+    'dev/governance/rules/defect-root-cause.md': 2
+  }
+}
+sample entry {"line":"- prepr-ci-predict: unenforced: -","id":"prepr-ci-predict","event":"unenforced","evidence":"-"}
+taught 29 aliases 13 blocked 421 untaught 72 words 44

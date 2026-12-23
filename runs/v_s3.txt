@@ -1,0 +1,23 @@
+commits 581 merges 497 distinct 497
+gate@merge Counter({'cancelled': 289, 'success': 144, 'failure': 51, 'absent': 13}) unconcluded 0.608
+gate@head Counter({'success': 403, 'failure': 55, 'cancelled': 39})
+gate any attempt Counter({'never': 297, 'ever concluded': 200})
+unconcluded 302 later descendant concluded 302 median commits 3.0 median h 3.16
+record fails merge 0 names Counter({'governance / record': 458, 'record': 3}) Counter({'success': 408, 'cancelled': 53})
+record latest failing on any main commit 1 any attempt 1
+head any 396 0.797 w/o nightly 0.223 only nightly 285 nightly red 365 nightly present 496
+merge any 137 0.276 nightly@merge 0 names [('gate', 51), ('tests / ci-ratchet', 30), ('governance / instrument-self-tests', 18), ('slow', 16), ('tests / fast (3.14, 4/4)', 14), ('tests / fast (3.14, 2/4)', 12), ('tests / fast (3.14, 1/4)', 9), ('tests / fast (3.14, 3/4)', 9), ('nightly-ha (stable)', 9), ('codeql / Analyze (python)', 8), ('selftest-absorb', 7), ('tests / closures', 7), ('pages-build', 6), ('mutation-nightly', 5)]
+head names [('tests / nightly-status', 365), ('gate', 55), ('tests / replay', 25), ('tests / nightly-ha (stable)', 16), ('pr-contract / pr-contract', 15), ('tests / closures', 14), ('governance / instrument-self-tests', 9), ('tests / nightly-ha (2025.2.0)', 9), ('tests / fast (3.14, 1/4)', 8), ('tests / nightly-ha (floor)', 8)]
+nightly-red by 4-day block {0: 0.89, 1: 0.59, 2: 0.86, 3: 0.64, 4: 0.37, 5: 1.0, 6: 0.97, 7: 1.0}
+fail names never seen at a PR commit Counter({'slow': 16, 'nightly-ha (stable)': 9, 'selftest-absorb': 7, 'pages-build': 6, 'mutation-nightly': 5, 'mutation-ledger-push': 5, 'mutation-ledger-plan': 4, 'mutation-ledger (2)': 4, 'mutation-ledger (1)': 4, 'mutation-ledger (3)': 4, 'mutation-ledger (4)': 4, 'nightly-ha (floor)': 4, 'nightly-ha (2025.2.0)': 4, 'check': 3, 'record-autofix': 1, 'instrument-self-tests': 1, 'Dependabot': 1, 'sweep': 1, 'pages-deploy': 1})
+charged only by them 24
+charged only by sched/tag/wfrun list 24 rate without 0.227
+Counter({('slow',): 4, ('selftest-absorb',): 4, ('mutation-ledger-push', 'nightly-ha (floor)', 'nightly-ha (stable)'): 2, ('check',): 2, ('nightly-ha (stable)', 'slow'): 2, ('pages-build',): 2, ('mutation-ledger-plan', 'mutation-nightly', 'nightly-ha (floor)'): 1, ('nightly-ha (floor)', 'nightly-ha (stable)'): 1, ('mutation-ledger-push',): 1, ('mutation-ledger-plan', 'mutation-ledger-push', 'slow'): 1, ('mutation-ledger-push', 'slow'): 1, ('mutation-nightly',): 1, ('record-autofix',): 1, ('mutation-ledger (1)', 'mutation-ledger (2)', 'mutation-ledger (3)', 'mutation-ledger (4)', 'mutation-nightly', 'nightly-ha (2025.2.0)', 'nightly-ha (stable)', 'slow'): 1})
+full 179 missing 318 main s/merge 22785 5349 gov
+per merge: instrument 10767 final all attempts 28911 all heads 35709 heads+main 58494 share 0.184 share vs heads only 0.302 share vs final all attempts 0.372
+gov instrument 3168 all heads 9896 main 5349
+commits/PR full 3.0335195530726256 all 14.183098591549296
+GOV share 0.23 with arch-score 0.249 arch-score s/merge 281 with nightly-status, ci-ratchet too 0.25
+all 497 final: listing 14565 all attempts 37699
+sweep at heads 0 on main 11113
+top jobs s/merge [('closures', 2609), ('fast', 2440), ('coverage', 1944), ('instrument-self-tests', 1817), ('mutation', 972), ('arch-instrument', 707), ('env-matrix', 614), ('mutation-pins', 475), ('replay', 373), ('policy-docs', 300), ('arch-score', 281), ('gate', 268)]

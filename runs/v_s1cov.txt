@@ -1,0 +1,11 @@
+commits 772 git_prs 670 api_prs 670 git_only [] api_only 0 []
+uncovered 118 Counter({'record': 51, 'other': 33, 'absorb': 31, 'dependabot': 3}) of Counter({'other': 561, 'record': 60, 'absorb': 40, 'dependabot': 9})
+embedded 23 {('other', 'merge verdict at merged head'): 20, ('other', 'not at merged head'): 3}
+by poster Counter({"[('review', 'tvofi')]": 21, "[('issue comment', 'tvofi'), ('review', 'tvofi')]": 1, "[('issue comment', 'tvofi')]": 1})
+dates [('2026-12-02', 1), ('2026-12-12', 4), ('2026-12-17', 6), ('2026-12-18', 7), ('2026-12-19', 2), ('2026-12-21', 3)]
+[4006, 4247, 4248, 4253, 4257, 4298, 4319, 4321, 4325, 4326, 4328, 4329, 4334, 4338, 4340, 4343, 4345, 4350, 4352, 4354, 4787, 4790, 4812]
+types [('(untyped)', 443), ('ci', 63), ('record', 59), ('fix', 13), ('build', 10), ('audit', 9), ('hotfix', 8), ('tests', 8), ('rca', 7), ('policy', 5), ('roster', 5), ('test', 5)]
+untyped by lane Counter({'other': 443}) untyped uncovered other 23
+untyped title heads [('R11', 312), ('R10', 11), ('audit', 10), ('Pin', 4), ('Honest', 3), ('AI', 3), ('replay', 3), ('corpus_mirror', 2)]
+uncovered other, none quoted [('3618', 'R11-PRE-BRIEFS-TEXT: r11 pre briefs text', '2026-11-15'), ('3836', 'roster: land the round-11 roster from handoff/audit-r10-rost', '2026-11-21'), ('3926', 'ci: #3885 L4: record branches idle the row-blind lanes', '2026-11-27'), ('4182', "audit: re-cut D5 seat s6 so main's instrument-self-tests pas", '2026-12-07'), ('4250', 'Check the typing pin against the latest stable Home Assistan', '2026-12-12'), ('4260', 'Owner-only probe: exempt the local session-messaging token b', '2026-12-12'), ('4264', 'Round-11 evaluation revision 7: grade the objects added sinc', '2026-12-13'), ('4268', "Hotfix: rename debug_collect's kept off production's slab_se", '2026-12-13'), ('4784', 'docs: R11-DOCS-TRUTH-DELTA part 2, docs sentences of the sta', '2026-12-21'), ('4801', 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (o', '2026-12-22')]
+substitute approvals {('dependabot', 'APPROVED:hpo-approver[bot]'): 3, ('record', 'APPROVED:hpo-approver[bot]'): 50, ('absorb', 'APPROVED:hpo-approver[bot]'): 30, ('absorb', 'APPROVED:hpo-approver[bot]|APPROVED:tvofi|DISMISSED:hpo-approver[bot]'): 1, ('record', 'APPROVED:tvofi'): 1}
