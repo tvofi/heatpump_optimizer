@@ -22,3 +22,4 @@
 1798042461 HB alive
 1798043066 HB alive
 1798043071 INBOX acked through 2
+1798043087 DONE merge verdict at probe/pre-harn-d2-m5-a3eadba0; PR 4882 head 3e44afd7 checked: CARRY, only main merge plus delivery row, harness 10/10 there; no nonce received, STOP obeyed
