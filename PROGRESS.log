@@ -1,3 +1,4 @@
 1798066556 INIT r12-merge-4879
 1798066577 CKPT conflict resolved, union read back snapshot 80c3ee6a021f
 1798066606 HB alive
+1798067194 CKPT merge 21b15ccd committed; scoped gate and surface suite running snapshot 7e9c19709fd6
