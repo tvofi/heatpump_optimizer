@@ -2,3 +2,4 @@
 1798004028 INBOX acked through 1
 1798004057 HB alive
 1798004103 CKPT tests carried and green; pin run starting snapshot fc46ffa11fe3
+1798004287 CKPT r5 history traced; pin run in progress snapshot 28cb7729fe79
