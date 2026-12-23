@@ -8,3 +8,4 @@
 1798035385 HB alive
 1798035989 HB alive
 1798038837 CKPT gate run.sh still on entities.py since 14:29; replay blocked behind done-gate snapshot b40b98662e06
+1798043789 DONE VERDICT FAIL pushed to ciproxy/4841-a6a0a90d (class_ratchet N-swallowed-failure 56>54; stress CPU budget 394x>387x)
