@@ -17,6 +17,8 @@ Replaces the round 6 text. Every figure below is taken at the head named in `## 
 
 ## Head
 
+`5a7fd4e22427956b6a614df0ef65f7a1a32e993c` merges origin/main `957fc661c1` (after `114a0cb4`) into `bcd41aa8cd51c762ee9186345243b0b6ed4bdaed`, which merges `batch/r12-w2b` `a19c1343a9` into `2ac6510a6fa4ad7638102fa55eebd1ab5d1e1192`. The figures below were taken at the earlier heads named here.
+
 `2ac6510a6fa4ad7638102fa55eebd1ab5d1e1192`
 
 ## Review answers
