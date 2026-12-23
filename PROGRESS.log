@@ -1,3 +1,4 @@
 1798054438 INIT r12-fix-4885-r3
 1798054455 HB alive
 1798054627 CKPT read verdict and code; design set snapshot 0f57e4216a65
+1798054742 CKPT fix and harness committed locally snapshot be0e53d3168b
