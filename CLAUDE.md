@@ -189,9 +189,8 @@ a disposition, and is read by later seats as established fact — it propagates
 further than a wrong pull request, because nothing gates it.
 
 **A recurring error is not a third issue.** At roughly the third instance it is
-`dev/governance/roles/root-cause.md`: a named cause and process state, a cost test
-with numbers, and a countermeasure *or a recorded decision not to build one*,
-which an audit class cannot record alone (`defect-root-cause.md`).
+`dev/governance/roles/root-cause.md`'s (with `defect-root-cause.md` for audit
+classes).
 
 **Out of scope is not a licence to file.** A real finding you must not touch
 goes to that stage's own brief, by `finding-propagation.md`; an issue is not
