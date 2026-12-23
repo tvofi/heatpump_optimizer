@@ -1,2 +1,3 @@
 1798048311 INIT r12-ciproxy-batch-w2a-i
 1798048326 HB alive
+1798048401 CKPT part i replay started: scope+launch rc=0, 136 selected, my half running snapshot 4b5e8541dd66
