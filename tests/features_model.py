@@ -6760,7 +6760,7 @@ def _sr_coord(enabled):
 def _sr_restored(raw):
     c = _sr_coord(True)
     c._sysid.restore_state(raw, now=_sr_now, config=c._ctx._config, plant=c._ctx._thermal_params,
-                           learner_samples=0, draw=c._accuracy.draw)
+                           draw=c._accuracy.draw)
     return c._sysid.state_dict()
 
 
@@ -6776,6 +6776,82 @@ R.check(
     "an armed sysid record re-arms and keeps its stored last attempt, not the restart's instant (#4456)",
     (_sr_rearmed["phase"], _sr_rearmed["last_attempt"]) == ("armed", _sr_at["last_attempt"]),
     f"rearmed={_sr_rearmed!r}",
+)
+# The armed kind is the press's decision and the store returns it (#4456). It
+# rested on the house learner's sample count, which another store loads, so a
+# restart that decided it again answered by load order. Both stores are read by
+# their real loaders, started as setup starts them, one held back until the
+# other has finished. Each record is one the learner's count now decides
+# otherwise. Null: an empty record arms nothing in either order.
+async def _sr_ordered(kind, last):
+    _sr_storage._DISK.clear()
+    _sr_storage._VERSIONS.clear()
+    hass = FakeHass()
+    entry = FakeEntry(entry_id="sr_order", data={
+        _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _sr_const.CONF_SYSID_ENABLED: True, _sr_const.CONF_DHW_TANK_VOLUME: 180.0,
+        _sr_const.CONF_PUMP_DUTY_MODE: "control", _sr_const.CONF_SPACE_SETPOINT_UNIT: "flow",
+        _sr_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow", _sr_const.CONF_POWER_ENTITY: "sensor.p"})
+    with mock.patch.object(_hd_dt, "now", lambda *a, **k: _sr_now):
+        c1 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        c1._apply_house_heat_loss_scale(1.3)
+        c1._house_heat_loss_samples = 10 * c1._sysid.config.converged_samples
+        if kind is not None:
+            c1._sysid.phase, c1._sysid.kind, c1._sysid.probe_missed = _sr_sysid.PHASE_ARMED, kind, True
+        await c1._async_save_thermal_learning()
+        await c1._async_save_accuracy()
+        c2 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        first_done, read = asyncio.Event(), _sr_storage.Store.async_load
+        held = {"thermal": c2._thermal_learning_store, "accuracy": c2._accuracy_store}[last]
+
+        async def _late(store):
+            if store is held:
+                await first_done.wait()
+            return await read(store)
+
+        async def _release():
+            for _tick in range(20):
+                await asyncio.sleep(0)
+            seen.append(c2._house_heat_loss_samples)
+            first_done.set()
+
+        seen = []
+        with mock.patch.object(_sr_storage.Store, "async_load", _late):
+            await asyncio.gather(c2._async_load_thermal_learning(), c2._async_load_accuracy(), _release())
+        return (c2._sysid.active, c2._sysid.kind, c2._sysid._slab_prior), seen[0], c2._house_heat_loss_samples
+
+
+_sr_orders = {(k, last): asyncio.run(_sr_ordered(k, last))
+              for k in (_sr_sysid.KIND_PROBE, _sr_sysid.KIND_FIT, _sr_sysid.KIND_SWEEP, None) for last in ("thermal", "accuracy")}
+R.check(
+    "an armed experiment restarts as the kind it was armed as, whichever store loads last (#4456)",
+    all(got[:2] == ((True, k) if k else (False, _sr_sysid.KIND_FIT)) for (k, _last), (got, _s, _n) in _sr_orders.items())
+    and all((s == 0) == (last == "thermal") and n > 0 for (_k, last), (_g, s, n) in _sr_orders.items()),
+    f"{_sr_orders!r}",
+)
+_sr_priors = [_sr_orders[_sr_sysid.KIND_FIT, last][0][2] for last in ("thermal", "accuracy")]
+_sr_declared = _sr_coord(True)._ctx._thermal_params
+R.check(
+    "a restored fit is seeded from the learned heat loss, whichever store loads last (#4456)",
+    _sr_priors[0] == _sr_priors[1] and _sr_priors[0] is not None
+    and abs(_sr_priors[0][0] / _sr_declared.heat_loss_coefficient - 1.3) < 1e-9,
+    f"priors={_sr_priors!r} declared={_sr_declared.heat_loss_coefficient!r}",
+)
+
+
+# A record the install can no longer run stays idle and says why; it is not
+# turned into another kind, and an unreadable kind is not guessed (#4456).
+def _sr_unrunnable(kind):
+    c = _sr_coord(True)
+    c._sysid.restore_state({"phase": "armed", "kind": kind}, now=_sr_now, config=c._ctx._config,
+                           plant=c._ctx._thermal_params, draw=c._accuracy.draw)
+    return c._sysid.active, getattr(c._sysid.result.reason, "key", None)
+
+
+_sr_lost = [_sr_unrunnable(k) for k in (_sr_sysid.KIND_PROBE, _sr_sysid.KIND_SWEEP, "bogus", _sr_sysid.KIND_FIT)]
+R.check(
+    "a restored probe or sweep with no flow control left, or an unknown kind, stays idle; a fit re-arms (#4456)",
+    _sr_lost == [(False, "cannot_arm"), (False, "sweep_no_flow"), (False, None), (True, None)], f"{_sr_lost!r}",
 )
 _sr_answers = [asyncio.run(_sr_cm.async_arm_sysid(_sr_coord(on))) for on in (False, True)]
 R.check(
