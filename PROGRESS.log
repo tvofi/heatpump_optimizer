@@ -21,3 +21,4 @@
 1798025422 CKPT stress.py red on its CPU budget at the new head; control at the merge commit running snapshot fb839de914e0
 1798026504 HB alive
 1798027108 HB alive
+1798027613 CKPT stress red on CPU budget on this box at the merge too; measuring the changed functions' share and the entities null control snapshot 66ee3a144db7
