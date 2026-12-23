@@ -1,3 +1,4 @@
 1798026154 INIT r12-fix-4853-r1
 1798026233 CKPT read verdict, contract, live body; checked out 92f5094d snapshot 60605e092ebe
 1798026249 HB alive
+1798026514 CKPT one supply-switch reading and option reads routed; writing checks snapshot 1fa9f1afaab6
