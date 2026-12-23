@@ -1,0 +1,16 @@
+/root/bare/bin/python3
+## N-leaf-imports-solver rc 0 got 0 recorded 0 dep None | ModuleNotFound lines 0
+RESULT modules=129 modules
+RESULT clean=0 modules
+RESULT solver_side=0 modules
+RESULT via_coordinator=0 modules
+RESULT import_errors=129 modules __init__ accuracy approach arbiter_record assistant assistant_flow away batchmath battery binary_sensor boost button circulation climate comfort_band comfort_floor comfort_learning config_flow const coordinator cop_law currency curve_learning datetime debugger defrost device_prefill dhw_approach dhw_charges dhw_draws dhw_learning dhw_planner dhw_schedule dhw_start diagnosis diagnostics disinfection draw_range drift driving_grade duty_ledger duty_legs duty_switch early_cutoff entity entry_config external_heat fabric_learning fault_hold fault_log flow
+## N-step-grid rc 0 got 3 recorded 3 dep None | ModuleNotFound lines 0
+RESULT seams_selectors=0 sites
+RESULT seams_card=0 inputs
+RESULT seams_writes=3 call sites
+RESULT write_sites=10 async_call sites
+RESULT seams_total=3
+## N-staleness rc 1 got None recorded 25 dep voluptuous | ModuleNotFound lines 1
+
+['ok N-leaf-imports-solver: leaf_seams=0 (recorded 0)', 'ok N-step-grid: seams_total=3 (recorded 3)']

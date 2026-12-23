@@ -153,10 +153,15 @@
   ok   open_class_digest: unmatched custom_components module falls back to top-8 by total/max/id
   ok   open_class_digest: huge multibyte entries still strictly <= 1200 UTF-8 bytes and valid UTF-8
   ok   build: non-cc clean packet omits advisory shadow-pilot; cc packet includes digest and summary deterministically
-  ok   gather wires class_ratchet_at and open_class_digest_at
+  ok   gather splats class_facts and writes neither of its keys itself
+  ok   open_class_digest: every cap from 1 to 699 bytes holds, and one long enough drops whole rows
+  ok   open_class_digest: a touched __init__.py is no seam hit
   ok   handoff null control 1 (non-prod diff) skips class_ratchet even when tree holds a seam
   ok   handoff null control 2 (clean prod diff) passes with summary and advisory shadow-pilot <=1200B
   ok   handoff positive control (planted +1 seam) refuses class-ratchet
   ok   handoff drop control prints ADVISORY class-ratchet and exits 0
+  ok   handoff under a python3 without voluptuous prints ADVISORY class-ratchet and exits 0
   ok   gather helpers archive target head when HEAD != --head
-review_packet self-test: 161 checks, 0 failed
+  ok   class_facts carries the summary and the digest of the named head
+review_packet self-test: 165 checks, 0 failed
+rc=0

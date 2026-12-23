@@ -1,9 +1,9 @@
-NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61fb33c08b266c1ac2491076769d8ee5d32e895; roster read at origin/main
-NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61fb33c08b266c1ac2491076769d8ee5d32e895; roster read at origin/main
+NOTE stale tree: efb26448b4d2bd5c1014af05bff99dddcd98371f lacks origin/main 6502411cdb458605dea7a4404789603bb46815ff; roster read at origin/main
+NOTE stale tree: efb26448b4d2bd5c1014af05bff99dddcd98371f lacks origin/main 6502411cdb458605dea7a4404789603bb46815ff; roster read at origin/main
   ok   a carry to a live group of the roster is predicted green
-NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61fb33c08b266c1ac2491076769d8ee5d32e895; roster read at origin/main
+NOTE stale tree: efb26448b4d2bd5c1014af05bff99dddcd98371f lacks origin/main 6502411cdb458605dea7a4404789603bb46815ff; roster read at origin/main
   ok   a carry to a group the roster lacks is predicted red
-NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61fb33c08b266c1ac2491076769d8ee5d32e895; roster read at origin/main
+NOTE stale tree: efb26448b4d2bd5c1014af05bff99dddcd98371f lacks origin/main 6502411cdb458605dea7a4404789603bb46815ff; roster read at origin/main
   ok   a finding with no carry at all is predicted red
   ok   a file re-added at a path whose move landed is predicted red (rc 1)
   ok   the re-added path under a second commit is predicted red (rc 1)
@@ -103,8 +103,8 @@ NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61f
   ok   selftest-scope: a precheck that could not run is a red, never a pass
   ok   selftest-scope: an indented line under an rc that is neither 0, 1 nor 3 is no refusal: the run is unreadable
   ok   selftest-scope: --only selftest-scope is an arm predict accepts (an unknown name is refused)
-  ok   gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay and selftest-scope
-  ok   gated arms: a default call runs every ungated arm and none of the four named gated ones
+  ok   gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay, selftest-scope and class-ratchet
+  ok   gated arms: a default call runs every ungated arm and none of the five named gated ones
   ok   gated arms: null: --record-self-tests runs every arm, in order
   ok   gated arms: --only selftest-scope runs that arm alone
   ok   clone's round ref is the stale local branch before the fetch (tracking=True)
@@ -115,7 +115,7 @@ NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61f
   ok   the seat's round ref is stale before the refresh
   ok   refresh_round_rosters moves it to origin's branch and returns no note
   ok   an unreachable origin leaves the ref, raises nothing and notes ROSTER UNFETCHED with git's reason (null control)
-NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61fb33c08b266c1ac2491076769d8ee5d32e895; roster read at origin/main
+NOTE stale tree: efb26448b4d2bd5c1014af05bff99dddcd98371f lacks origin/main 6502411cdb458605dea7a4404789603bb46815ff; roster read at origin/main
   ok   predict with a body refreshes the round rosters and notes a failed refresh
   ok   predict without a body fetches nothing (null control)
   ok   with the stacked base named main, the stack's own merge is on the walk (fail-before)
@@ -144,7 +144,16 @@ NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61f
   ok   the --single repair line sums the scripts' per-script recordings (42 s), not a legacy table's
   ok   null control: a script with no recording adds 0 s
   ok   class-ratchet: every class in class_ratchet.json has a CLASS_READS entry
-  ok   class-ratchet: class-ratchet is in ARMS and not GATED_ARMS
+  ok   class-ratchet: class-ratchet runs under --record-self-tests and by name, never on a default call
+  ok   class-ratchet: select: the config selects every ratcheted class
+  ok   class-ratchet: select: a tests/hastub module selects the three classes that import the package, and N-finally-return
+  ok   class-ratchet: select: a translation selects only N-leaf-imports-solver
+  ok   class-ratchet: select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure
+  ok   class-ratchet: select: manifest.json selects the three classes that find the tree by it
+  ok   class-ratchet: select: a nested package .py selects the recursive classes and no top-level-only one
+  ok   class-ratchet: domain: every tracked file the 11 quick enumerators open selects its class
+  ok   class-ratchet: domain null: a read outside every scope, and a class the hook read nothing for, are named
+  ok   class-ratchet: domain: the hook follows a child process given a PYTHONPATH of its own
   ok   class-ratchet: select: empty and non-py docs diffs select no class
   ok   class-ratchet: select: www JS is skipped under --no-card and selected without it
   ok   class-ratchet: select: tools/other.py selects only N-finally-return
@@ -162,6 +171,15 @@ NOTE stale tree: e7631e9abd6111489b7ffb28b6cbf780dff93cce lacks origin/main d61f
   ok   class-ratchet: drop control emits advisory note and keeps rc=0
   ok   class-ratchet: pure deletion of a production file is selected by predict() (not dropped by tracked filter)
   ok   class-ratchet: silent enumerator predicts refusal
+  ok   class-ratchet: a seam line the count does not hold predicts refusal
+  ok   class-ratchet: a timed-out enumerator is silent, never a count
+  ok   class-ratchet: a timed-out enumerator predicts refusal
+  ok   class-ratchet: an enumerator failing on `import voluptuous` is a note
+  ok   class-ratchet: an enumerator failing on `import heatpump_optimizer.gone` is a refusal
+  ok   class-ratchet: a missing enumerator is named missing
+  ok   class-ratchet: a diff deleting the config predicts refusal; a tree without one, untouched, does not
+  ok   class-ratchet: a config-only diff recording a count below the tree predicts refusal
   ok   class-ratchet: unreadable class_ratchet.json predicts refusal
   ok   every JOB value is a name gate.REQUIRED owes
 ci_predict self-test: 0 failed
+rc=0

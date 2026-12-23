@@ -1,4 +1,0 @@
-SEAM N-finally-return dev/archive/handoff/r9-f2-solver-4/mutation_proof.py:224:return
-FAIL N-finally-return: seams=1 above its recorded 0 (#3788): a new seam of the class; close it, or name why it is not one
-RESULT classes=1 controls_run=0 void=2 failed=1
-gate rc 1
