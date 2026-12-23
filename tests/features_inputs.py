@@ -4260,4 +4260,62 @@ R.check("a settings reset keeps every supported setup's zones, tanks, combi stor
         not _reset_moved, str(_reset_moved))
 
 
+def _option_readers_disagree():
+    """Every reader that hands on a parsed option, driven against ``EntryConfig`` on one stored value.
+
+    The thermal table's rows are read from its own source, so a new row is driven unasked.
+    """
+    import inspect  # noqa: PLC0415
+    import re  # noqa: PLC0415
+    from heatpump_optimizer import modbus_prefill, presets, process_plant, quick_setup, quiet_windows, topology  # noqa: PLC0415
+    c, ec, tp = _br_const, _br_ec.EntryConfig, _BrTP
+    declared = {f.name for f in _br_ec.fields(ec) if f.metadata}
+    rows = re.findall(r'^ +"(\w+)": "([A-Z0-9_]+)",$', inspect.getsource(tp._tabled_values), re.M)
+    readers = [(getattr(c, f"CONF_{k}"), lambda cfg, f=name: tp._tabled_values(cfg)[f]) for name, k in rows]
+    wood = {c.CONF_WOOD_FURNACE_ENABLED: True}
+    readers += [
+        (c.CONF_TARGET_TEMP, lambda cfg: tp.from_config(cfg).flow_curve_indoor_target),
+        (c.CONF_MIXING_VALVE_TARGET, lambda cfg: tp.from_config(cfg).mixing_valve_target),
+        (c.CONF_MIXING_VALVE_TARGET, lambda cfg: topology._slot_extras(c.CONF_MIXING_VALVE_TARGET_ENTITY, cfg)["manual_setpoint"]),
+        (c.CONF_BUFFER_MAX_TEMP, lambda cfg: tp.from_config(cfg).buffer_max_temp),
+        (c.CONF_MAX_TEMP, lambda cfg: tp.from_config(cfg).comfort_ceiling),
+        (c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP, lambda cfg: tp.from_config(cfg).pump_max_outlet_c),
+        (c.CONF_WOOD_TANK_VOLUME, lambda cfg: tp.from_config({**cfg, **wood}).wood_tank_volume),
+        (c.CONF_WOOD_TANK_VOLUME, lambda cfg: topology.describe_setup({**cfg, **wood})["wood"]["volume_l"]),
+        (c.CONF_AWAY_TEMPERATURE, lambda cfg: _nh_away.config_from_mapping(cfg).away_temperature),
+        (c.CONF_AWAY_DHW_MIN_TEMP, lambda cfg: _nh_away.config_from_mapping(cfg).away_dhw_min_temperature),
+        (c.CONF_HEAT_PUMP_COP_NOMINAL, lambda cfg: round(
+            7.0 / modbus_prefill._plant({"unit_capacity": ("", "7.0", 1.0)}, cfg)[c.CONF_HEAT_PUMP_MAX_POWER], 1)),
+    ]
+    out = []
+    for key, read in readers:
+        for value in (None, 0, 0.0, "", "abc", [1], {}, "3.5", 3.5, 50):
+            want = getattr(ec.from_mapping({key: value}), key)
+            if key == c.CONF_HEAT_PUMP_COP_NOMINAL and read is readers[-1][1]:
+                want = round(7.0 / round(7.0 / want, 1), 1)  # through the prefill's own rounding
+            try:
+                got = read({key: value})
+            except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
+                got = repr(err)
+            if got != want:
+                out.append((key, value, got, want))
+    for key, spec in ((c.CONF_QUIET_SILENT_WINDOWS, "quiet_silent_windows_spec"), (c.CONF_QUIET_OFF_WINDOWS, "quiet_off_windows_spec")):
+        for value in (None, "", 0, "22:00-06:00"):
+            view = quiet_windows.configured_specs({key: value}, lambda _e: None)
+            if view[spec] != getattr(ec.from_mapping({key: value}), key):
+                out.append((key, value, view))
+    undeclared = sorted({key for key, _read in readers} - declared)
+    return out, undeclared, len(rows)
+
+
+_or_wrong, _or_undeclared, _or_rows = _option_readers_disagree()
+R.check("every reader of a parsed number reads what EntryConfig reads, a stored zero, None, text and list included (#4710)",
+        not _or_wrong and not _or_undeclared and _or_rows >= 40, f"{_or_wrong[:6]} {_or_undeclared} rows={_or_rows}")
+R.check("a stored wood tank volume or nominal COP of 0 is its default, and a volume of 50 l itself (#4710)",
+        (_br_ec.EntryConfig.from_mapping({_br_const.CONF_WOOD_TANK_VOLUME: 0}).wood_tank_volume,
+         _br_ec.EntryConfig.from_mapping({_br_const.CONF_HEAT_PUMP_COP_NOMINAL: 0}).heat_pump_cop_nominal,
+         _br_ec.EntryConfig.from_mapping({_br_const.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
+        == (_br_const.DEFAULT_WOOD_TANK_VOLUME, _br_const.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
+
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

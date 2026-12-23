@@ -239,8 +239,8 @@ def validate_scenario_input(
     if not bool(merged.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):
         return {}
     errors: dict[str, str] = {}
-    source = str(merged.get(c.CONF_SCENARIO_SOURCE) or c.DEFAULT_SCENARIO_SOURCE)
-    template = str(merged.get(c.CONF_SCENARIO_TEMPLATE) or c.DEFAULT_SCENARIO_TEMPLATE)
+    parsed = EntryConfig.from_mapping(merged)
+    source, template = parsed.scenario_source, parsed.scenario_template
     if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SCENARIO_TEMPLATE_FLAT:
         _finite_field(errors, merged, c.CONF_SCENARIO_FLAT_PRICE, min_val=0.0)
         return errors
