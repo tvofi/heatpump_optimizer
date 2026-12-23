@@ -71,7 +71,7 @@ def main():
                     r = json.loads(l); rows[r["u"]] = r
                 except (ValueError, KeyError) as e:
                     print(f"BAD {p}:{n} {e}")
-    need = {l.split("\t")[0] for l in open(a.units)} if a.units else None
+    need = {l.rstrip("\n").split("\t")[0] for l in open(a.units)} if a.units else None
     out, bad = ["\t".join(T.HEADER)], 0
     for f in FILES:
         n = dict.fromkeys(("claim", "true", "false", "stale", "unverifiable", "no-claim", "unrowed", "failed"), 0)
