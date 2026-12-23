@@ -8278,6 +8278,13 @@ _FB_ROWS = {
     "a cap that bound only after the worst step": (dict(kw=[0, 0, 0, 1], caps=[3.0, 3, 3, 1]), None),
     "a cap that bound only at the breach's first step": (dict(kw=[0, 1, 0, 0], caps=[3.0, 1, 3, 3]), ["idle_fuse"]),
     "a cap that bound only at the worst step": (dict(kw=[0, 0, 1, 0], caps=[3.0, 3, 1, 3]), ["idle_fuse"]),
+    "a cap at what an on/off pump runs at lets it start": (dict(caps=[1.5] * 4, floor=1.5), None),
+    "a small cap the plan runs at": (dict(kw=[0, 0.5, 0.5, 0], caps=[0.5] * 4), ["idle_fuse"]),
+    "a small cap the plan stays under": (dict(kw=[0, 0.1, 0.1, 0], caps=[0.5] * 4), None),
+    "a cap 0.02 kW above the plan is run at": (dict(kw=[0, 0.98, 0.98, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap 0.03 kW above the plan is not": (dict(kw=[0, 0.97, 0.97, 0], caps=[1.0] * 4), None),
+    "a cap 0.02 kW under nameplate is nameplate": (dict(kw=[0, 2.98, 2.98, 0], caps=[3.0 - 0.02] * 4), None),
+    "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
     "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
     "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
     "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
@@ -8289,6 +8296,8 @@ for _fb_name, (_fb_kw, _fb_want) in _FB_ROWS.items():
     R.check(f"the cause of a breach: {_fb_name}", _fb_got.get("power_cap_breach_causes") == _fb_want, f"{_fb_got}")
 _fb_none = _fb_run([-1.0, 0.0, -0.2, 0.0], [1] * 4, caps=[1.0] * 4, tank=[-1.0] * 4)
 R.check("null control: a held floor adds nothing under a binding cap", _fb_none == {}, f"{_fb_none}")
+_fb_edge = _fb_run([0.6, 0.0, 0.9, 0.0], [1, 1, 0, 0], caps=[1.0, 1, 3, 3])
+R.check("a room exactly at its floor is not under it: the breach starts after that step", _fb_edge == {}, f"{_fb_edge}")
 _fb_cold = _fb_run([0.8, 0.9, 0.1, 0.0], [1, 0, 0, 0], caps=[1.0, 3, 3, 3])
 R.check("a room under its floor from the first step is judged from the first step",
         _fb_cold.get("power_cap_breach_causes") == ["idle_fuse"], f"{_fb_cold}")

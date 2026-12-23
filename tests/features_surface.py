@@ -7239,7 +7239,8 @@ from unittest import mock as _pb_mock  # noqa: E402
 from harness import FakeEntry as _PbEntry, FakeHass as _PbHass, FakeState as _PbState  # noqa: E402
 from homeassistant.util import dt as _pb_util  # noqa: E402
 
-from heatpump_optimizer import issues as _pb_issues, sensor as _pb_sensor  # noqa: E402
+import heatpump_optimizer as _pb_package  # noqa: E402
+from heatpump_optimizer import sensor as _pb_sensor  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _PbCoordinator  # noqa: E402
 
 _PB_NOW = _pb_dt(2026, 2, 3, 5, 0, tzinfo=_pb_tz.utc)
@@ -7303,10 +7304,13 @@ R.check(
     f"second entry {_pb_two_space}, notices {_pb_both}",
 )
 _pb_cycle(_pb_two, house=10.9)
-_pb_issues.note_plan_breaches(_pb_two.hass, _pb_two.entry, None)
+_pb_raised = _pb_notices(_pb_one.hass)
+_pb_two.entry.runtime_data = _pb_two
+asyncio.run(_pb_package.async_unload_entry(_pb_two.hass, _pb_two.entry))
 R.check(
     "an entry that unloads clears its own notice and no other's",
-    _pb_notices(_pb_one.hass) == _pb_note, f"left {_pb_notices(_pb_one.hass)}",
+    sorted(_pb_raised) == ["plan_below_comfort_floor_one", "plan_below_comfort_floor_two"]
+    and _pb_notices(_pb_one.hass) == _pb_note, f"raised {sorted(_pb_raised)}, left {_pb_notices(_pb_one.hass)}",
 )
 _pb_off_space, _pb_off_dhw, _pb_off_note = _pb_cycle(_pb_coord({**_PB_FUSE, "fuse_guard_enabled": False}))
 R.check(
