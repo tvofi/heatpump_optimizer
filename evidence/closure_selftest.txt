@@ -1,0 +1,5 @@
+rc=0 4s: python3 tests/closure.py selftest
+  ok   check passes once the closure lists it and inert_reads keeps only the INERT file (null control)
+  ok   merge of the same recording writes the excepted file into the closure and only the INERT one under inert_reads
+
+ALL 137 closure shrink pins PASSED
