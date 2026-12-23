@@ -170,9 +170,9 @@ def _slots_to_payload(slots: list[Slot] | None) -> list[dict[str, str]] | None:
 class FixedPins(NamedTuple):
     """Step 0's pins in a mode that skips the solve, as the live floors leave them."""
 
-    space: float | None = None
-    dhw: float | None = None
-    dhw_due: bool = False  # the tank is under its minimum, whatever its pin says
+    space: float | None
+    dhw: float | None
+    dhw_due: bool  # the tank is under its minimum, whatever its pin says
 
 
 @dataclass
@@ -272,8 +272,9 @@ class ManualOverride:
         )
         cold_room = space == PIN_OFF and any(t < space_floor for t in zones)
         cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
-        self.released_space = [{"step": 0, "reason": "safety"}] if cold_room else []
-        self.released_dhw = [{"step": 0, "reason": "safety"}] if cold_tank else []
+        self.released_space, self.released_dhw = (
+            [ReleasedStep(step=0, reason="safety")] if cold else [] for cold in (cold_room, cold_tank)
+        )
         return FixedPins(
             space=None if cold_room else space,
             dhw=None if cold_tank or dhw_below_min is None else dhw,

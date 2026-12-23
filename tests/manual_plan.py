@@ -2117,6 +2117,7 @@ def test_fixed_modes(R: Results) -> None:
                 len(st["released_space"]), len(st["released_dhw"]))
 
     on_now = [_slot(0, 1, base=now)]
+    floor = _coord(MODE_COMFORT)._delivered_floor(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)
     for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
         cells = {
@@ -2132,6 +2133,8 @@ def test_fixed_modes(R: Results) -> None:
                 _served(mode, dhw_slots=[], dhw_enabled=False), (True, True, mode, free, 0, 0)),
             "two zones, upper floor cold": (
                 _served(mode, two_zone=True, upper=18.0, space_slots=[]), (True, True, mode, free, 1, 0)),
+            "room and tank exactly on their floors": (
+                _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
             "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, mode, "idle", 0, 0)),
             "one zone ignores the upper floor": (
                 _served(mode, upper=18.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
