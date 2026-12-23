@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL 6b3eacab": {
+    "killed_by": "tests/features.py",
+    "old": "            return None if parsed is None else not parsed",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_live_reader RETURN_DEL 2ab380a9": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return entry_reader(coord.hass, ctx._config, now=dt_util.utcnow)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:silent_cap_kw CMP_BOUND d1fe6149": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if fraction is None or fraction >= 1.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if fraction is None or fraction > 1.0:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready CMP_BOUND 48a9d7af": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        and 10.0 <= cfg.wood_furnace_efficiency <= 95.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and 10.0 < cfg.wood_furnace_efficiency <= 95.0`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  }
+}
