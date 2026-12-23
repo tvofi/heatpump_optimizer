@@ -23,15 +23,13 @@ its section 6 the round-11 template.
 
 ## Decision
 
-1. **P3 is the architect's plan** from round 11: `architect-planner.md` writes
-   it, `plan-review.md` attacks it, the owner approves it. The orchestrator's
-   P4 executes the approved plan and records each deviation against it
-   (`orchestrator.md` section 2b).
-2. **Move 5, amended**: findings are grouped **by owning seam**, the
-   `bugclasses.json` class id kept as a tag. A class that spans seams is split
-   into one group per seam, and the class's sweep becomes one of the plan's
-   fitness functions. `audit-verify`'s class-grouped draft roster stays its
-   output, as the architect's input, never dispatched as is.
+1. **P3 is the architect's plan** from round 11: `architect-planner.md`,
+   `plan-review.md` and `orchestrator.md` section 2b own the flow, owner
+   approval and deviation recording.
+2. **Move 5, amended**: findings are grouped **by owning seam**, with the
+   `bugclasses.json` class id as a tag (`architect-planner.md` step 4 owns
+   splitting and class-sweep fitness functions). `audit-verify`'s class-grouped
+   draft roster stays its output, as the architect's input, never dispatched as is.
 3. **The programme-level architecture target**: a round's end-to-end
    `score.py --diff` at dS >= +22.7 (a 30% weighted fall over the 17 scored
    metrics at frozen weights: log2(1/0.7) x 44.18), admissible, read with the
@@ -50,12 +48,11 @@ its section 6 the round-11 template.
    the sweep's standing-seat liveness step and `tools/audit/seat/pulse.py`.
    Amended 2026-11-11: the tick and roster seats retired into beat rows (tvofi,
    2026-10-24 card 1); two standing seats remain, under `standing.md`.
-6. **Critical-path groups start regardless of every cap** (tvofi, 2026-10-22,
-   restated: "remember critical path groups starts regardless off the caps
-   when ready"): WIP, drain-first, coordinator K/2 and seat cap alike, and go
-   first in every queue (`orchestrator.md` section 5). Measured that day:
-   R10-SCORES held ready behind the drain cap moved the projected closure from
-   Wed 28 Oct 23:00Z to Fri 30 Oct 03:11Z.
+6. **Critical-path priority** (tvofi, 2026-10-22, restated: "remember critical
+   path groups starts regardless off the caps when ready"): conditions (including
+   the design-verdict precondition) and queue ordering are `orchestrator.md`
+   section 5's. Measured that day: R10-SCORES held ready behind the drain cap
+   moved the projected closure from Wed 28 Oct 23:00Z to Fri 30 Oct 03:11Z.
 7. **The round-11 template** in the plan of record: P1 <= 10 h, P2 <= 10 h,
    **P3 <= 8 h** (was 4: architect plan, plan review, owner approval),
    **P4 <= 56 h** (was 60, the 4 h returned by seam-first edges), P5 <= 6 h,
