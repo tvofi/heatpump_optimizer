@@ -25,7 +25,9 @@ Exit codes:
 
 ``run`` joins functions by resolved ``(module, qualname)`` references (``Package``),
 never by short name. A hold is stale-gated when a stale plan skips every way the
-cycle reaches its writer (``Flow``, ``Package.stale_stopped``). A reference through
+cycle reaches its writer (``Flow``, ``Package.stale_stopped``). A release call counts
+for what its arguments let it release (``Package.supplied``): one no constant or guard
+decides counts as set. A reference through
 an untyped object is not followed: a release seen only that way reads as missing,
 and an arm seen only that way as not stale-gated.
 
@@ -380,6 +382,11 @@ def _stored_names(*nodes: ast.AST) -> set[str]:
     return out - {None}
 
 
+def _rebound(tree: ast.AST) -> set[str]:
+    """Names a function inside ``tree`` declares ``global`` or ``nonlocal``, so no one assignment settles them."""
+    return {name for n in ast.walk(tree) if isinstance(n, (ast.Nonlocal, ast.Global)) for name in n.names}
+
+
 class Package:
     """The parsed package: names resolved to ``(module, qualname)``, and every reference between functions.
 
@@ -397,6 +404,8 @@ class Package:
         self.root = PKG.rsplit("/", 1)[-1]
         self.restore = f"{self.root}.off_restore"
         self.names: dict[str, dict[str, list[Any]]] = {}
+        self.rebound: dict[str, set[str]] = {}
+        self._handed_out: dict[Fn, set[str]] = {}
         self.nodes: dict[Fn, ast.AST] = {}
         self.children: dict[Fn, list[ast.AST]] = collections.defaultdict(list)
         self._attr_exprs: dict[tuple[str, str, str], list[tuple[Fn, ast.AST]]] = collections.defaultdict(list)
@@ -408,6 +417,7 @@ class Package:
                 if isinstance(node, (*_FUNCS, ast.ClassDef)):
                     self.nodes[(mod, node.name if qual == "<module>" else f"{qual}.{node.name}")] = node
             self.names[mod] = self._bindings((mod, "<module>"))
+            self.rebound[mod] = _rebound(tree)
         for fn in list(self.nodes):
             cls = self.enclosing_class(fn)
             if cls:
@@ -467,6 +477,17 @@ class Package:
             if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and id(n) not in assigned:
                 out[n.id].append(("unknown",))
         return dict(out)
+
+    def _scope(self, fn: Fn) -> dict[str, list[Any]]:
+        if fn not in self._locals:
+            self._locals[fn] = self._bindings(fn)
+        return self._locals[fn]
+
+    def untracked(self, fn: Fn) -> set[str]:
+        """Names of function ``fn`` that a ``global`` or ``nonlocal`` in it lets another function rebind."""
+        if fn not in self._handed_out:
+            self._handed_out[fn] = _rebound(self.nodes[fn])
+        return self._handed_out[fn]
 
     def enclosing_class(self, fn: Fn) -> Fn | None:
         parent = (fn[0], fn[1].rpartition(".")[0])
@@ -535,9 +556,7 @@ class Package:
             scope = qual
             while scope and scope != "<module>":
                 if isinstance(self.nodes.get((mod, scope)), _FUNCS):
-                    if (mod, scope) not in self._locals:
-                        self._locals[(mod, scope)] = self._bindings((mod, scope))
-                    binds = self._locals[(mod, scope)].get(expr.id)
+                    binds = self._scope((mod, scope)).get(expr.id)
                     if binds:
                         return self._one((mod, scope), binds)
                 scope = scope.rpartition(".")[0]
@@ -582,13 +601,60 @@ class Package:
             else:
                 return _UNKNOWN
             binds = self.names.get(mod, {}).get(name, [])
-            if len(binds) != 1 or binds[0][0] not in ("expr", "from"):
+            if len(binds) != 1 or binds[0][0] not in ("expr", "from") or name in self.rebound[mod]:
                 return _UNKNOWN
             if binds[0][0] == "expr":
                 fn, expr = (mod, "<module>"), binds[0][1]
             else:
                 fn, expr = (binds[0][1], "<module>"), ast.Name(id=binds[0][2], ctx=ast.Load())
         return _UNKNOWN
+
+    def constant(self, fn: Fn, expr: ast.AST | None, depth: int = 0) -> Any:
+        """``_const`` as ``fn`` reads it: a local name's one assignment stands before the module's binding."""
+        if isinstance(expr, ast.Name):
+            scope = fn[1]
+            while scope:
+                node = self.nodes.get((fn[0], scope))
+                if isinstance(node, _FUNCS) and expr.id in self.untracked((fn[0], scope)):
+                    return _UNKNOWN
+                binds = self._scope((fn[0], scope)).get(expr.id) if isinstance(node, _FUNCS) else None
+                if binds:
+                    one = depth < 8 and len(binds) == 1 and binds[0][0] == "expr"
+                    return self.constant((fn[0], scope), binds[0][1], depth + 1) if one else _UNKNOWN
+                scope = scope.rpartition(".")[0]
+        return self._const(fn, expr)
+
+    def supplied(self, fn: Fn, stale: bool | None, depth: int = 0) -> list[tuple[Fn, dict[str, bool | None]]]:
+        """Each live call of ``fn``: its caller, and the truth of every argument it leaves ``fn``'s parameters.
+
+        ``stale`` is what ``STALE_PREDICATE`` returns; a call that never runs then is left out. A
+        caller's own parameters take what its callers supply. An argument no constant or guard
+        decides is None, and so is every one of a call that unpacks its arguments.
+        """
+        args = self.nodes[fn].args
+        pos = [a.arg for a in (*args.posonlyargs, *args.args)]
+        if self.enclosing_class(fn) and pos[:1] == ["self"]:
+            pos = pos[1:]
+        defaults = dict(zip(reversed(pos), reversed(args.defaults))) | {a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults) if d}
+        outer = (fn[0], fn[1].rpartition(".")[0] or "<module>")  # a default is read where the function is defined
+        fixed = {name: self.truth(outer, d) for name, d in defaults.items()}
+        out: list[tuple[Fn, dict[str, bool | None]]] = []
+        for caller, call in self.calls[fn]:
+            readable = call is not None and not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg for k in call.keywords)
+            given = dict(zip(pos, call.args)) | {k.arg: k.value for k in call.keywords} if readable else {}
+            inner = isinstance(self.nodes.get(caller), _FUNCS)
+            envs = [env for _fn, env in self.supplied(caller, stale, depth + 1)] if inner and self.calls[caller] and depth < 4 else [{}]
+            for env in envs:
+                walk = self.flows[stale].walk(caller, env) if inner else None
+                if walk and call is not None and id(call.func) in walk.skip:
+                    continue
+                truths = {name: walk.truth.get(id(e)) if walk else self.truth(caller, e) for name, e in given.items()}
+                out.append((caller, {**fixed, **truths} if readable else {}))
+        return out
+
+    def truth(self, fn: Fn, expr: ast.AST) -> bool | None:
+        got = self.constant(fn, expr)
+        return None if got is _UNKNOWN else bool(got)
 
     def argument_values(self, fn: Fn, exprs: list[ast.AST | None], depth: int = 0) -> list[tuple[list[Any], list[tuple[Fn, ast.AST]]]]:
         """Each set of values ``exprs`` take in ``fn``, one per call supplying its parameters, with those calls."""
@@ -598,7 +664,7 @@ class Package:
         params = {*pos, *(a.arg for a in args.kwonlyargs)} if args else set()
         used = [e.id if isinstance(e, ast.Name) and e.id in params else None for e in exprs]
         if not any(used):
-            return [([self._const(fn, e) for e in exprs], [])]
+            return [([self.constant(fn, e) for e in exprs], [])]
         out = []
         defaults = dict(zip(reversed(pos), reversed(args.defaults))) | {a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults) if d}
         offset = 1 if self.enclosing_class(fn) and pos[:1] == ["self"] else 0
@@ -609,11 +675,11 @@ class Package:
             given = dict(zip(pos[offset:], call.args)) | {k.arg: k.value for k in call.keywords} if plain else {}
             for vals, via in self.argument_values(caller, [given.get(u) if u else None for u in used], depth + 1):
                 row = [
-                    self._const(fn, e) if u is None else v if u in given else self._const(fn, defaults.get(u) if plain else None)
+                    self.constant(fn, e) if u is None else v if u in given else self._const(fn, defaults.get(u) if plain else None)
                     for e, u, v in zip(exprs, used, vals)
                 ]
                 out.append((row, [(caller, call.func if call is not None else None), *via]))
-        return out or [([_UNKNOWN if u else self._const(fn, e) for e, u in zip(exprs, used)], [])]
+        return out or [([_UNKNOWN if u else self.constant(fn, e) for e, u in zip(exprs, used)], [])]
 
     # -------------------------------------------------------- reachability
 
@@ -676,13 +742,18 @@ class Flow:
             self._done[fn] = (set(), None)  # a recursive call's result is unknown
             node = self.pkg.nodes.get(fn)
             if isinstance(node, _FUNCS):
-                walk = _FlowWalk(self, fn)
-                nested = [n for n in ast.walk(node) if isinstance(n, (ast.Nonlocal, ast.Global))]
-                walk.untracked = {name for n in nested for name in n.names}
-                if not walk.block(node.body, {}):
-                    walk.returns.add(False)
+                walk = self.walk(fn, {})
                 self._done[fn] = (walk.skip, walk.returns.pop() if len(walk.returns) == 1 else None)
         return self._done[fn]
+
+    def walk(self, fn: Fn, env: dict[str, bool | None]) -> _FlowWalk:
+        """``fn`` walked with its parameters' truths in ``env``."""
+        node = self.pkg.nodes[fn]
+        walk = _FlowWalk(self, fn)
+        walk.untracked = self.pkg.untracked(fn)
+        if not walk.block(node.body, {k: v for k, v in env.items() if k not in walk.untracked}):
+            walk.returns.add(False)
+        return walk
 
     def result(self, fn: Fn) -> bool | None:
         """The truth of what a call to ``fn`` returns, or None."""
@@ -695,6 +766,7 @@ class _FlowWalk:
     def __init__(self, flow: Flow, fn: Fn) -> None:
         self.flow, self.fn = flow, fn
         self.skip: set[int] = set()
+        self.truth: dict[int, bool | None] = {}
         self.returns: set[bool | None] = set()
         self.untracked: set[str] = set()
 
@@ -709,10 +781,14 @@ class _FlowWalk:
         """Walk ``node`` in evaluation order and return its truth, or None."""
         if node is None:
             return None
+        got = self.truth[id(node)] = self._expr(node, env)
+        return got
+
+    def _expr(self, node: ast.AST, env: dict[str, bool | None]) -> bool | None:
         if isinstance(node, ast.Constant):
             return bool(node.value)
         if isinstance(node, ast.Name):
-            return env.get(node.id)
+            return env[node.id] if node.id in env else self.flow.pkg.truth(self.fn, node)
         if isinstance(node, ast.BoolOp):
             stop, seen = isinstance(node.op, ast.Or), []
             for i, value in enumerate(node.values):
@@ -738,11 +814,14 @@ class _FlowWalk:
         if isinstance(node, ast.Await):
             return self.expr(node.value, env)
         if isinstance(node, ast.Lambda):
-            shadowed = {a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg)}
-            self.expr(node.body, {k: v for k, v in env.items() if k not in shadowed})
+            self.expr(node.body, {**env, **dict.fromkeys(a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg))})
             return None
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            env = {**env, **dict.fromkeys(_stored_names(*(g.target for g in node.generators)))}
         for child in ast.iter_child_nodes(node):
             self.expr(child, env)
+        if isinstance(node, ast.Attribute):
+            return self.flow.pkg.truth(self.fn, node)
         if isinstance(node, ast.Call):
             got = self.flow.pkg.resolve(self.fn, node.func)
             return self.flow.result((got[1], got[2])) if got and got[0] == "function" else None
@@ -984,6 +1063,27 @@ def _unload_roots(pkg: Package) -> set[Fn]:
     return {fn for fn in pkg.nodes if fn == (pkg.root, "async_unload_entry") or fn[1].endswith(".async_shutdown")}
 
 
+def _cycles(pkg: Package, stale: bool | None) -> list[tuple[Fn, dict[str, bool | None]]]:
+    """Each live ``async_cycle`` call and the truth of its arguments.
+
+    What a call restores is what they say: ``off`` every key, ``stale`` the ``stale=True`` ones. With
+    both constantly False it restores ``cooling=True`` keys at most, which is no exit ``HoldSpec`` counts.
+    """
+    fn = (pkg.restore, "async_cycle")
+    return [(caller, given) for caller, given in pkg.supplied(fn, stale) if caller[0] != pkg.restore] if fn in pkg.nodes else []
+
+
+def _enters_off(pkg: Package) -> set[Fn]:
+    """Callers whose ``async_mode_change`` can be the change into ``MODE_OFF``, the only one that restores."""
+    off = pkg._const((pkg.restore, "<module>"), ast.Name(id="MODE_OFF", ctx=ast.Load()))
+    out = set()
+    for fn, call in _restore_calls(pkg, "async_mode_change"):
+        if off is _UNKNOWN or any(new in (off, _UNKNOWN) and old != off for (old, new), _via in
+                                  pkg.argument_values(fn, [_argument(call, 3, "old"), _argument(call, 4, "new")])):
+            out.add(fn)
+    return out
+
+
 def discover_holds(repo: Path | str | Package) -> dict[str, Any]:
     """Discover hold registrations, arm sites, release triggers, and self-owned holds."""
     pkg = repo if isinstance(repo, Package) else Package(repo)
@@ -992,17 +1092,19 @@ def discover_holds(repo: Path | str | Package) -> dict[str, Any]:
         "async_unload": pkg.reach([(pkg.root, "async_unload_entry")]),
         "async_expire": pkg.reach([(pkg.root, "async_remove_entry")]),
     }
-    triggers = {
-        name: sorted({f"{fn[0]}::{fn[1]}" for fn, _call in _restore_calls(pkg, name) if name not in rooted or fn in rooted[name]})
-        for name in RELEASE_TRIGGERS
-    }
+    releasing = {name: {fn for fn, _call in _restore_calls(pkg, name)} for name in RELEASE_TRIGGERS}
+    for name, reached in rooted.items():
+        releasing[name] &= reached
+    releasing["async_cycle"] &= {fn for fn, given in _cycles(pkg, None) if given.get("off") is not False}
+    releasing["async_mode_change"] &= _enters_off(pkg)
+    on_stale = [given for fn, given in _cycles(pkg, True) if fn not in stopped]
+    triggers = {name: sorted(f"{fn[0]}::{fn[1]}" for fn in fns) for name, fns in releasing.items()}
     return {
         "registrations": _discover_registrations(pkg),
         "arms": _discover_arms(pkg, stopped),
         "triggers": triggers,
-        "cycles_when_stale": any(
-            fn not in stopped and not pkg.skipped(fn, call.func) for fn, call in _restore_calls(pkg, "async_cycle")
-        ),
+        "cycles_when_stale": any(given.get("stale") is not False for given in on_stale),
+        "restores_all_when_stale": any(given.get("off") is True for given in on_stale),
         "self_owned": _discover_self_owned(pkg),
     }
 
@@ -1096,7 +1198,8 @@ def audit_repo(repo: Path | str) -> dict[str, Any]:
             releases_on_mode_off=has["async_mode_change"], releases_on_unload=has["async_unload"],
             releases_on_remove=has["async_expire"], retries_on_error=has["async_cycle"],
             recovers_post_upgrade=has["async_unload"] and has["async_cycle"],
-            stale_gated=arm.stale_gated, releases_on_stale=bool(reg and reg.stale and holds["cycles_when_stale"]),
+            stale_gated=arm.stale_gated,
+            releases_on_stale=holds["restores_all_when_stale"] or bool(reg and reg.stale and holds["cycles_when_stale"]),
         ))
     for so in holds["self_owned"]:
         cycle, unload = so.has_cycle_release, so.has_unload_release
@@ -1336,6 +1439,7 @@ def _plant_clean_repo(root: Path) -> None:
     (pkg / "const.py").write_text("PUMP_DUTY_MODES = ('off', 'observe', 'control')\n")
     (pkg / "log_latch.py").write_text("def log_held(key):\n    return key\n")
     (pkg / "off_restore.py").write_text(
+        "MODE_OFF = 'off'\n"
         "def register_consumer(key, factory, write=None, *, stale=False, cooling=False):\n"
         "    pass\n"
         "def register_release(key, release, *, keeps=None):\n"
@@ -1348,10 +1452,10 @@ def _plant_clean_repo(root: Path) -> None:
         "    pass\n"
         "async def async_expire(hass, entry):\n"
         "    pass\n"
-        "async def async_cycle(hass, entry, config, off, stale):\n"
+        "async def async_cycle(hass, entry, config, off, stale, cooling=False):\n"
         "    return 0\n"
         "async def _tick(hass):\n"
-        "    await async_cycle(hass, None, {}, False, False)\n"
+        "    await async_cycle(hass, None, {}, True, True)\n"
     )
     (pkg / "actuator.py").write_text(
         "from . import off_restore\n"
@@ -1375,14 +1479,14 @@ def _plant_clean_repo(root: Path) -> None:
         "    async def async_set_mode(self, mode):\n"
         "        await off_restore.async_mode_change(None, None, {}, 'auto', mode)\n"
         "    async def _apply_action(self):\n"
-        "        await off_restore.async_cycle(None, None, {}, False, True)\n"
+        "        await off_restore.async_cycle(None, None, {}, self.off, _plan_let_go(self))\n"
         "        if _space_let_go(self):\n"
         "            return\n"
         "        await actuator.write_demo(None, None, {})\n"
     )
 
 
-_CYCLE_CALL = "        await off_restore.async_cycle(None, None, {}, False, True)\n"
+_CYCLE_CALL = "        await off_restore.async_cycle(None, None, {}, self.off, _plan_let_go(self))\n"
 _GUARD = "        if _space_let_go(self):\n            return\n"
 _WRITE = "        await actuator.write_demo(None, None, {})\n"
 _FLIP = ("actuator.py", "stale=True", "stale=False")
@@ -1635,6 +1739,86 @@ _FLOWS = (
 )
 
 
+# ``async_cycle(None, None, {}, <arguments>)`` in the cycle -> which of the off retry and the stale
+# release it is. ``self.x`` is undecided; ``{pre}`` lines before the call are split off by ``|``.
+_CYCLES: dict[str, str] = {
+    "self.x, self.x": "off stale",
+    "self.x, True": "off stale",
+    "self.x, False": "off",
+    "True, False": "off stale",
+    "False, self.x": "stale",
+    "False, True": "stale",
+    "False, False": "",
+    "False, False, True": "",
+    "off=False, stale=False, cooling=True": "",
+    "stale=self.x, off=False": "stale",
+    "stale=False, off=self.x": "off",
+    "NO, const.NO": "",
+    "const.NO, self.x": "stale",
+    "MOVED, MOVED": "off stale",
+    "MODE, MODE": "off stale",
+    "None, 0": "",
+    "not True, not const.YES": "",
+    "self.x and False, False or NO": "",
+    "self.x or False, self.x and True": "off stale",
+    "False if self.x else NO, self.x if NO else NO": "",
+    "bool(self.x), self.x == 1": "off stale",
+    "*self.pair": "off stale",
+    "False, **self.rest": "off stale",
+    "self.x, _plan_let_go(self)": "off stale",
+    "self.x, not _plan_let_go(self)": "off",
+    "self.x, _space_let_go(self) and not self.x": "off stale",
+    "off, self.x|off = False": "stale",
+    "off, stale|off = stale = False": "",
+    "off, self.x|off = False|if self.x: off = True": "off stale",
+    "NO, self.x|NO = self.x": "off stale",
+    "self.x, (stale := False)": "off",
+    "self.x, stale|stale = not _plan_let_go(self)": "off",
+    "self.x, any(NO for NO in self.xs)": "off stale",
+}
+# The cycle calls ``helper`` with these arguments; ``helper(self, off, stale=False)`` passes both on.
+_HANDED: dict[str, str] = {
+    "self.x, self.x": "off stale",
+    "False, self.x": "stale",
+    "self.x": "off",
+    "False": "",
+    "off=False, stale=NO": "",
+    "*self.pair": "off stale",
+}
+# A method holding the only ``async_cycle(None, None, {}, NO, NO)``, ``NO`` a False module constant, under what binds ``NO`` nearer.
+_SCOPES: dict[str, str] = {
+    "async def m(self):\n    CYCLE": "",
+    "async def m(self, NO):\n    CYCLE": "off stale",
+    "async def m(self):\n    for NO in self.xs:\n        CYCLE": "off stale",
+    "async def m(self):\n    return [CYCLE for NO in self.xs]": "off stale",
+    "async def m(self):\n    NO = const.NO\n    return [CYCLE for NO in self.xs]": "off stale",
+    "async def m(self):\n    return lambda NO: CYCLE": "off stale",
+    "async def m(self):\n    return lambda other: CYCLE": "",
+    "async def m(self, NO):\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = self.x\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = not const.YES\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = const.YES\n    async def inner():\n        CYCLE\n    return inner": "off stale",
+    "async def m(self):\n    NO = const.NO\n    async def inner():\n        CYCLE\n    return inner": "",
+    "async def m(self):\n    NO = False\n    def move():\n        nonlocal NO\n        NO = True\n    async def inner():\n        CYCLE\n    return move, inner": "off stale",
+}
+# ``async_mode_change(None, None, {}, <old, new>)`` -> whether it can enter ``MODE_OFF``.
+_CHANGES: dict[str, bool] = {
+    "'auto', mode": True,
+    "'auto', 'off'": True,
+    "self.x, off_restore.MODE_OFF": True,
+    "new=mode, old=self.x": True,
+    "'auto', 'boost'": False,
+    "self.x, 'auto'": False,
+    "'off', mode": False,
+    "off_restore.MODE_OFF, 'off'": False,
+    "new='auto', old=self.x": False,
+    "*self.pair": True,
+    "'auto', MODE|MODE = 'boost'": False,
+    "'auto', MODE|MODE = 'off'": True,
+    "'auto', MODE|MODE = mode": True,
+}
+
+
 def _refuses(call: Any, *args: Any) -> bool:
     try:
         call(*args)
@@ -1704,6 +1888,45 @@ def self_test() -> tuple[int, list[str]]:
             {("unregistered_hold", "orphan_hold")})
         arm("planted: no async_cycle", gaps(("coordinator.py", _CYCLE_CALL, "")),
             {("error_exit_no_retry", "write_demo"), ("post_upgrade_unreleased", "write_demo"), ("stale_unreleased_hold", "write_demo")})
+        # Each argument that decides what a release call releases.
+        lack = {"off": {("error_exit_no_retry", "write_demo"), ("post_upgrade_unreleased", "write_demo")}, "stale": {("stale_unreleased_hold", "write_demo")}}
+        names = {"const.py": "NO = False\nYES = True\nPUMP_DUTY_MODES = ('off',)\n"}
+        imports = ("coordinator.py", "import off_restore, actuator\n",
+                   "import off_restore, actuator, const\nfrom .const import NO\nMOVED = False\ndef move():\n    global MOVED\n    MOVED = True\nMODE = move()\n")
+
+        def without(kept: str) -> set[tuple[str, str]]:
+            return set().union(*(codes for flag, codes in lack.items() if flag not in kept.split()))
+
+        for text, kept in _CYCLES.items():
+            given, *before = text.split("|")
+            body = "".join(f"        {line}\n" for line in before) + f"        await off_restore.async_cycle(None, None, {{}}, {given})\n"
+            arm(f"async_cycle({text}) releases {kept or 'nothing'}", gaps(imports, ("coordinator.py", _CYCLE_CALL, body), files=names), without(kept))
+        helper = "    async def helper(self, off, stale=NO):\n        await off_restore.async_cycle(None, None, {}, off, stale)\n"
+        for text, kept in _HANDED.items():
+            arm(f"async_cycle behind helper({text}) releases {kept or 'nothing'}",
+                gaps(imports, ("coordinator.py", _CYCLE_CALL, f"        await self.helper({text})\n"), ("coordinator.py", "    async def _apply_action", helper + "    async def _apply_action"), files=names), without(kept))
+        guarded = helper.replace("        await", "        if stale:\n            await")
+        arm("a cycle its caller's own argument rules out releases nothing", gaps(
+            ("coordinator.py", _CYCLE_CALL, "        await self.helper(self.off)\n"), imports, ("coordinator.py", "    async def _apply_action", guarded + "    async def _apply_action"), files=names), without(""))
+        for text, kept in _SCOPES.items():
+            method = "".join(f"    {line}\n" for line in text.replace("CYCLE", "await off_restore.async_cycle(None, None, {}, NO, NO)").split("\n"))
+            arm(f"async_cycle in {text!r} releases {kept or 'nothing'}",
+                gaps(imports, ("coordinator.py", _CYCLE_CALL, ""), ("coordinator.py", "    async def _apply_action", method + "    async def _apply_action"), files=names), without(kept))
+        cooling = "    async def cool(self):\n        await off_restore.async_cycle(None, None, {}, off=False, stale=False, cooling=True)\n"
+        beside = ("coordinator.py", "    async def _apply_action", cooling + "    async def _apply_action")
+        arm("null: a cooling cycle beside the real one changes nothing", gaps(beside), set())
+        arm("planted: the cooling cycle is the only one left", gaps(beside, ("coordinator.py", _CYCLE_CALL, "")), without(""))
+        arm("a constantly off cycle restores a stale=False key too", gaps(_FLIP, ("coordinator.py", _CYCLE_CALL, _CYCLE_CALL.replace("self.off", "True"))), set())
+        for text, enters in _CHANGES.items():
+            given, *before = text.split("|")
+            arm(f"async_mode_change({text}) {'can' if enters else 'cannot'} enter off",
+                gaps(("coordinator.py", "        await off_restore.async_mode_change(None, None, {}, 'auto', mode)\n",
+                      "".join(f"        {line}\n" for line in before) + f"        await off_restore.async_mode_change(None, None, {{}}, {given})\n")),
+                set() if enters else {("missing_mode_off_release", "write_demo")})
+        arm("planted: a mode change off_restore itself makes is no caller's", gaps(
+            ("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass"),
+            ("off_restore.py", "async def _tick(hass):\n", "async def _tick(hass):\n    await async_mode_change(hass, None, {}, 'auto', 'off')\n")),
+            {("missing_mode_off_release", "write_demo")})
         arm("planted: no async_mode_change", gaps(("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass")),
             {("missing_mode_off_release", "write_demo")})
         unload = ("__init__.py", "await off_restore.async_unload(hass, entry, {}, final=False)", "pass")

@@ -9,7 +9,9 @@
   metadata only and never part of cell identity. `run` follows references
   resolved to `(module, qualname)`, reads every key a caller passes to
   `async_arm`, and calls a hold stale-gated when a stale plan skips every way
-  the cycle reaches its writer; a reference through an untyped object is not
+  the cycle reaches its writer. An `async_cycle` is an error retry or a stale
+  release only where its `off` or `stale` can be true, and an
+  `async_mode_change` a release only where it can enter `MODE_OFF`. A reference through an untyped object is not
   followed. Commands: `scan`, `run` (exits 1 on unreleased-hold findings,
   `--report-only` exits 0), `migrate` (`--legacy TSV`, JSON or symbol-keyed
   TSV output), `write-seed`, `verify`, and `schema`. Refusal: exit 2 on
