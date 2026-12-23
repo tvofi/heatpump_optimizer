@@ -103,6 +103,8 @@ The finders' harnesses, unmodified, main -> head:
   - `current_fee(`: the published fee returns `None` first; `fee_vector` stays finite, so the solve's price array holds no NaN: `grep -nE 'current_fee\(' custom_components/heatpump_optimizer/*.py`
 - Ungated meter reads (#4490), one left: the state-change event handler in `coordinator.py`, which is handed the new state itself: `grep -nE '[^_]state_power_kw\(' custom_components/heatpump_optimizer/*.py`
 
+- `PRE-PR: 9a3da4e156a9fd5b7f72aa78a6321610424813f0 0000000000000000000 rc=0`: `tools/pr/prepr.sh <this body>`, scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`), which writes no receipt trailer
+
 ## Architecture score
 
 `Architecture score: dS +0.0000 NULL`. No budget row is raised; `class_excess_loc`, `max_class_loc`, `module_excess_loc` and `seam_cut_total` are lowered.
