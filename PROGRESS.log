@@ -1,3 +1,4 @@
 1797992089 INIT r12-seam-learners-admission
 1797992092 INBOX acked through 1
 1797992097 HB alive
+1797992305 CKPT diagnosed: census entry + 2 class-ratchet seams, all branch-caused snapshot a8d502adce93
