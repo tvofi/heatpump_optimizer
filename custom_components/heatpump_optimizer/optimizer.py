@@ -3652,7 +3652,7 @@ def _terminal_row_cost(
     cop_end: float,
     cop_buffer: float,
     stores: tuple[tuple[float, str, float, float], ...],
-    refill: Callable[[float], float] | None = None,
+    refill: Callable[[float, float], float] | None = None,
 ) -> tuple[Callable[[Iterable[float]], float], tuple[tuple[float, str, float], ...]]:
     """The terminal cost of ONE plan, from its end-of-horizon temperatures.
 
@@ -6318,7 +6318,7 @@ class HeatPumpOptimizer:
                 out_mean, "buffer", store_temp=temp, humidity=humidity
             )
             heat: float = delivered_heat_kw(p, cop, p.max_electrical_power)
-            return heat - q_house - max(0.0, buffer_loss_kw(p, temp))
+            return heat - q_house - max(0.0, float(buffer_loss_kw(p, temp)))
 
         if net(hi) > 0.0:
             return hi

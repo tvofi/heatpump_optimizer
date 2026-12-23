@@ -22,7 +22,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
 
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
