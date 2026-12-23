@@ -6329,6 +6329,25 @@ R.check(
     repr((float(np.min(_cb_out[4])), float(np.min(_cb_out45[4])), _cb_floor, _cb_exo_uncapped, _cb_exo_capped)),
 )
 
+# The bound is taken inside the stability sub-steps, scalar step and batch twin
+# to the bit: a light valved store that subdivides, on a flux the taps ask for.
+for _tz_on in (False, True):
+    _cs_p = replace(_cb_p, two_zone_enabled=_tz_on)
+    _cs_m = _hm_tm.ThermalModel(_cs_p)
+    _cs_st = _hm_tm.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+        buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0)
+    _cs_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(16), buffer_exo_kw=np.full(16, -30.0))
+    _cs_sc = _cs_m.simulate_trajectory(_cs_st, np.zeros(16), _cs_w, dt_hours=0.25)[4]
+    _cs_ba = _cs_m.simulate_trajectory_batch(_cs_st, np.zeros((2, 16)), _cs_w, dt_hours=0.25)["buffer"]
+    R.check(
+        f"a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone={_tz_on})",
+        _cs_m._substeps_and_loss(0.0, 0.0, 0.25)[0] > 1
+        and float(np.min(_cs_sc)) >= _cb_floor - 1e-9 and float(np.min(_cs_sc)) < _cb_floor + 1.0
+        and np.array_equal(_cs_sc, _cs_ba[0]) and np.array_equal(_cs_ba[0], _cs_ba[1]),
+        repr((float(np.min(_cs_sc)), _cb_floor)),
+    )
+
 # #4650 (D2-k1-4): unvalved direct plants respect flow_heat_c in scalar and batch steps.
 for _tz_on in (False, True):
     _dc_p = _hm_tm.ThermalParameters.from_config({
@@ -6358,6 +6377,66 @@ for _tz_on in (False, True):
         repr((float(np.max(_dc_sc[1])), float(np.max(_dc_sc[2])))),
     )
 
+    # What the ceiling refuses is the pump's heat, booked, never deleted: the
+    # step's stores gain exactly the delivered heat less the booked excess. A
+    # stove's heat and a metered figure are not bounded, and a pump whose own
+    # outlet is lower than the configured flow is bounded there.
+    _dc_kw = dict(electrical_power=12.0, outdoor_temp=25.0, dt_hours=0.25)
+    _dc_dead = replace(_dc_p, internal_gains=0.0, heat_loss_coefficient=0.0, upper_floor_heat_loss=0.0,
+                       lower_floor_heat_loss=0.0)
+
+    def _dc_gain(p, st, **kw):
+        """(kWh the house's stores gain in one step, the kWh it books as refused, the pump's kWh)."""
+        m = _hm_tm.ThermalModel(p)
+        new = m.simulate_step(st, **{**_dc_kw, **kw})
+        masses = ((p.slab_thermal_mass, "slab_temperature"),) + (
+            ((p.upper_floor_thermal_mass, "upper_floor_temperature"), (p.lower_floor_thermal_mass, "lower_floor_temperature"))
+            if p.two_zone_enabled else ((p.room_thermal_mass, "room_temperature"),))
+        made = m.compute_cop(25.0) * 12.0 if kw.get("measured_heat_kw") is None else kw["measured_heat_kw"]
+        return (sum(c * (getattr(new, f) - getattr(st, f)) for c, f in masses), m._step_buffer_refused * 0.25, made * 0.25)
+
+    _dc_g, _dc_r, _dc_made = _dc_gain(_dc_dead, _dc_st)
+    _dc_ge = _dc_gain(_dc_dead, _dc_st, external_heat_kw=4.0)[0]
+    _dc_gm, _dc_rm, _dc_mm = _dc_gain(_dc_dead, _dc_st, measured_heat_kw=30.0)
+    _dc_low = _dc_gain(replace(_dc_dead, pump_max_outlet_c=54.0), _dc_st)
+    _dc_hi = _dc_gain(replace(_dc_dead, pump_max_outlet_c=60.0), _dc_st)
+    R.check(
+        f"the ceiling's excess is booked: stores gain the pump's heat less it, a stove's 4 kW whole, a metered 30 kW whole, "
+        f"and the lower of flow and outlet binds (two_zone={_tz_on})",
+        abs(_dc_g - (_dc_made - _dc_r)) < 1e-9 and _dc_r > 0.0
+        and abs(_dc_ge - _dc_g - 1.0) < 1e-9
+        and _dc_rm == 0.0 and abs(_dc_gm - _dc_mm) < 1e-9
+        and _dc_low[1] > _dc_r and _dc_hi[1] == _dc_r
+        and np.array_equal(_dc_sc[5], _dc_ba["refused"][0]) and float(np.max(_dc_sc[5])) > 0.0,
+        repr((_dc_g, _dc_made, _dc_r, _dc_ge, _dc_gm, _dc_rm, _dc_low, _dc_hi)),
+    )
+
+# A step so long, or a store so light, that the conductance alone would pass
+# the ceiling is held to what the store can take in it.
+R.check(
+    "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
+    _pl_vs.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
+    and _pl_vs.direct_excess_kw(5.0, 55.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _pl_vs.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
+    and _pl_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
+    and np.array_equal(_pl_vs.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
+)
+
+# The inverse returns the draw the forward law delivers the heat at, floored
+# regime included: cop 1.05 at derate 0.2 is under 1 above mid-band.
+_iv_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2)
+_iv_bad = [
+    (c, h) for c in (0.9, 1.0, 1.05, 1.2, 2.0, 4.0) for h in (0.5, 1.0, 2.5, 4.9)
+    if abs(float(_hm_tm.delivered_heat_kw(_iv_p, c, _hm_tm.power_for_heat_kw(_iv_p, c, h))) - h) > 1e-9]
+R.check(
+    "power_for_heat_kw inverts delivered_heat_kw over cop 0.9-4, the resistive floor included; at derate 0 it is heat / cop",
+    not _iv_bad and _hm_tm.power_for_heat_kw(_iv_p, 1.05, 4.9) == 4.9
+    and _hm_tm.power_for_heat_kw(replace(_iv_p, cop_partload_derate=0.0), 3.0, 7.0) == 7.0 / 3.0
+    and _hm_tm.power_for_heat_kw(_iv_p, 3.0, 48.0, hours=24.0) == 24.0 * _hm_tm.power_for_heat_kw(_iv_p, 3.0, 2.0),
+    repr(_iv_bad),
+)
+
 # #4651 (D2-k2-1), #4652 (D2-k2-2), and #4656 (D2-k2-6): resistive floor after derate, Carnot bound, combined leg level.
 _pf_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2)
 _pf_p0 = replace(_pf_p, cop_partload_derate=0.0)
@@ -6384,6 +6463,8 @@ R.check(
     and abs(_pf_dw_cops[0] - 2.0 * _pf_want_f) < 1e-12
     and _pf_both[4][1] == _pf_dhw_want
     and _pf_dhw_want < _pf_dhw_solo
+    and _pf_both[1][1] == _pf_m.simulate_step(_pf_st0, 1.4, 0.0, dt_hours=0.25, level_kw=4.4).slab_temperature
+    and _pf_both[1][1] < _pf_m.simulate_step(_pf_st0, 1.4, 0.0, dt_hours=0.25).slab_temperature
     and math.isinf(_pf_carnot_eq),
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
