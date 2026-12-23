@@ -1,0 +1,20 @@
+$ node tools/policy/policy_lint.mjs --budgets
+dev/governance/roles/proposal-triage.md           43   43      616   616 
+dev/governance/roles/verifier.md                  39   39      609   612   key tools/audit/briefs/verifier.md
+dev/governance/roles/standing-merge.md            37   37      506   507 
+dev/governance/roles/standing-dispatch.md         32   39      475   509 
+dev/governance/roles/judge.md                     29   30      467   469   key tools/audit/briefs/judge.md
+dev/governance/roles/evaluator.md                 27   27      361   361 
+dev/governance/roles/plan-review.md               27   27      360   360 
+dev/governance/roles/standing-roster.md            7    7       81    92 
+dev/governance/roles/standing-tick.md              6    6       83    83 
+always-loaded: ~3596 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72238 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6254 tokens, cap 5852 +band 500 = 6352
+role record    ~7223 tokens, cap 7405 +band 500 = 7905
+role policy    ~9974 tokens, cap 9958 +band 500 = 10458
+exit=0
+$ node tools/policy/rules_sync.mjs --check
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+exit=0
