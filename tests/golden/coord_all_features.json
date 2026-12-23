@@ -2252,7 +2252,7 @@
     "price": null,
     "setpoint": null
    },
-   "native_value": "unknown"
+   "native_value": null
   },
   "indoor_temp": {
    "extra_state_attributes": {
@@ -2561,7 +2561,7 @@
     "solar_reduction_factor": null,
     "wind_anticipation_factor": null
    },
-   "native_value": "no forecast"
+   "native_value": "no_forecast"
   },
   "pv_surplus": {
    "extra_state_attributes": {

@@ -1,13 +1,11 @@
 # D10 acceptance criteria: platinum, rule by rule
 
-> Adherence to home assistant integration platinum quality requirements.
-
-— the owner, `D10.md`. The tier is the owner's and `manifest.json` already
-declares it; the register is `quality_scale.yaml` in the integration.
+The owner's brief is quoted in `D10.md`. The tier is the owner's and
+`manifest.json` already declares it; the register is `quality_scale.yaml` in
+the integration.
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);
 binding as the owner's words until the owner rewrites them.
-A finding names the statement it fails.
 
 - **Q1 the register.** Every rule of bronze, silver, gold and platinum on
   Home Assistant's current checklist (`D10.md` step 1) has a row, and every

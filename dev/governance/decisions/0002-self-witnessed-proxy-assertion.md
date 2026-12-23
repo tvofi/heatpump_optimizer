@@ -73,8 +73,7 @@ mutation the author chooses is part of the model under test.
 
 ## The cost test
 
-`cost(countermeasure, recurring) < cost(defect) x P(recurrence)`, wall-clock per
-occurrence.
+Formula and units: `dev/governance/rules/defect-root-cause.md` ("The cost test").
 
     standing cost   ONE ACCEPTANCE PER MUTATION, and the mutation count is the
                     two enumerations added together. That rule is what to carry;

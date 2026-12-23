@@ -569,7 +569,7 @@ R.check(
     _room_by_key["room_average_temperature"].native_value == 19.85
     and _room_by_key["room_temperature_spread"].native_value == 0.7
     and _room_by_key["room_temperature_spread"].native_unit_of_measurement == "K"
-    and getattr(_room_by_key["room_temperature_spread"], "_attr_device_class", None) is None
+    and getattr(_room_by_key["room_temperature_spread"], "_attr_device_class", None) == sensor._TEMPERATURE_DELTA
     and _room_by_key["room_average_temperature"].extra_state_attributes["dropped"] == {"climate.c": "unavailable"}
     and _room_by_key["room_temperature_spread"].extra_state_attributes
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
@@ -4014,6 +4014,30 @@ def _p2_match_water_heat(n, parents):
 
 _p2_match_water_heat.live = True
 
+_p2_match_unit_scale = _p2_match_node(
+    (ast.Compare,), r" (==|in) \(?'(Wh|MWh|°F|degF)'",
+    lambda n: any(isinstance(op, (ast.Eq, ast.In)) for op in n.ops))
+_p2_match_unit_scale.live = True
+
+
+def _p2_match_switch_slot(n, parents):
+    """The supply switch's state object or its configured entity: every reading of the switch starts at one."""
+    return (isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", None)) == "supply_switch"
+            or _p2_conf_read(n) == "CONF_HEAT_PUMP_SWITCH_ENTITY")
+
+
+def _p2_match_option_reparse(n, parents):
+    """A stored option ``EntryConfig`` parses, given a value by a second rule (#4710): a number coerced
+    from the raw mapping, or ``read or default`` used as a value. A truth test (``bool(read)``, a condition) is
+    not one: the parse keeps the truth of a flag and of an entity slot (the check after the scan)."""
+    if not (isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and n.args
+            and _p2_conf_read(n) in set(_P2_TYPED_READS.values())):
+        return False
+    par = parents.get(n)
+    if isinstance(par, ast.BoolOp) and isinstance(par.op, ast.Or):
+        return par.values[-1] is not n and not _p2_decides(par, parents)
+    return isinstance(par, ast.Call) and getattr(par.func, "id", None) in ("float", "int", "finite_float")
+
 
 def _p2_registry(sources):
     """owners: ``file.py::Qual.name`` where the shape may live. dispositions:
@@ -4069,10 +4093,9 @@ def _p2_registry(sources):
                  # F1.2's two reads (its carry-in to this registry):
                  "config_flow.py::HeatPumpOptimizerConfigFlow.async_step_dhw":
                      answer + ": the page suggests the stored answer back",
-                 "config_flow.py::_omit_unstored_defaults":
-                     answer + " and canonical predicate: it asks only whether "
-                     "the explicit answer is stored and takes its verdict from "
-                     "dhw_enabled_from_config",
+                 "thermal_model.py::dhw_windows_save_updates":
+                     "guarded: normalises the flag through dhw_enabled_from_config "
+                     "when an options save supplies non-empty dhw_windows (#4433)",
              }),
         # D1-s3-04: a killed worker's reap. The transport arm waited without a
         # bound, holding the lock every peer's solve waits on, where its
@@ -4566,6 +4589,43 @@ def _p2_registry(sources):
                  "open_meteo.py::_parse_block":
                      "operates on UTC irradiance series timestamps from drift.utc_instant",
              }),
+        # D7-k3-2 (#4701): scenario currency-mismatch rule lives once in
+        # scenario_savings.currency_mismatch; scenario_offer and both
+        # scenario_savings callers delegate to it.
+        dict(fact="scenario_currency_mismatch", finding="D7-k3-2",
+             match=_p2_match_node(
+                 (ast.Compare,), r"!= feed(_currency)?\b",
+                 lambda n: any(isinstance(op, ast.NotEq) for op in n.ops)),
+             owners=["scenario_savings.py::currency_mismatch"], dispositions={}),
+        # D7-k3-7 (#4702): energy/temperature unit conversion reads const's
+        # tables through inputs.normalize_*, never an inline unit branch.
+        dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
+             match=_p2_match_unit_scale, owners=[], dispositions={}),
+        dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             dispositions={
+                 **{site: "asks whether a switch is configured, not what it reads" for site in (
+                     "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
+                     "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
+                 **{site: "names the entity a write goes to" for site in (
+                     "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
+                     "pump_arbiter.py::_supply_restorer")},
+                 "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
+                 "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+             }),
+        dict(fact="option_reparse", finding="D7-k3-M8-D",
+             match=_p2_match_option_reparse, owners=[], dispositions={
+                 **{site: "parses what a form or a service call submitted, before it is stored" for site in (
+                     "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
+                     "presets.py::preset_from_config", "quick_setup.py::derive", "services.py::_refuse_quiet",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
+                     "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
+                 "quick_setup.py::stored_answers":
+                     "asks whether a volume was ever recorded: absent or unreadable is no answer, where the parse is its default",
+                 "wood_fuel.py::_wood_override_fuel":
+                     "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
+             }),
     ]
 
 
@@ -4668,6 +4728,10 @@ _P2_CENSUSES = {
     "store_loader_keeps_writers": (
         "tests/finite_boundary.py",
         "the healthy rich seed round-trips unchanged through every loader and saver"),
+    # R12-SEAM-modes (#4452): every mode skipping the solve honours or hides manual pins.
+    "fixed_mode_manual_pins": (
+        "tests/manual_plan.py",
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed"),
     # R12-SEAM-solver-publish (#4657, #4661): both solve paths book predicted_cost
     # on received draw, and buffer trajectory publication matches stored energy.
     "predicted_cost_received_draw": (
@@ -4765,6 +4829,14 @@ for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
         f"OWNER-MISSING {_p2_missing} STALE-DISPOSITION {_p2_stale} DEAD-RULE {_p2_dead} "
         f"(hits={len(_p2_hits)})",
     )
+_p2_truth_moved = [
+    (f.name, v) for f in (fields(_EntryConfig) if _EntryConfig is not None else ())
+    if getattr(f.metadata.get("parse"), "__name__", "") in ("_flag", "_entity")
+    for v in (None, "", 0, 1, True, False, "sensor.a", "off", [], ["sensor.a"])
+    if bool(getattr(_EntryConfig.from_mapping({f.name: v}), f.name)) is not bool(v)
+]
+R.check("P2 owners: a truth test on a stored flag or entity slot answers what EntryConfig's parse does (#4710)",
+        not _p2_truth_moved, f"{_p2_truth_moved[:6]}")
 _p2_census_gone = sorted(
     fact for fact, (path, text) in _P2_CENSUSES.items()
     if text not in (ROOT.parent.parent / path).read_text()
@@ -4806,6 +4878,12 @@ _P2_PLANTS["slot_floor_rule"] = (
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
 )
+_P2_PLANTS["supply_switch_reading"] = (
+    "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
+)
+_P2_PLANTS["option_reparse"] = (
+    "\n\ndef _p2_plant(config):\n    return finite_float(config.get(CONF_WOOD_TANK_VOLUME)) or 500.0\n"
+)
 _P2_PLANTS["entity_write_domain"] = (
     "\n\nasync def _p2_plant(hass):\n"
     "    await hass.services.async_call(\"switch\", \"turn_on\", {})\n"
@@ -4828,6 +4906,14 @@ _P2_PLANTS["defrost_standoff"] = (
     "    if signals.defrosting:\n"
     "        return 1\n"
     "    return 0\n"
+)
+_P2_PLANTS["scenario_currency_mismatch"] = (
+    "\n\ndef _p2_plant(ent_cur, feed_currency, factor):\n"
+    "    return ent_cur != feed_currency and abs(factor - 1.0) < 1e-12\n"
+)
+_P2_PLANTS["scenario_stat_unit_scale"] = (
+    "\n\ndef _p2_plant(v, u):\n"
+    "    return v * 0.001 if u == 'Wh' else v\n"
 )
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
@@ -10015,28 +10101,40 @@ R.check(
     _adv_ranked["basis"] == "config",
     f"basis={_adv_ranked.get('basis')!r}",
 )
-# The null control the issue demands: on a single-zone house no model term
-# reads the lower-floor sensor's learner lane -- _simulate_step_single never
-# touches lower_floor_loss_ratio -- so its measured spread is EXACTLY zero
-# and it ranks last among the priced rows. The table claims only "this
-# sensor's learner fits this scalar"; the INSTALL, through the model's own
-# simulation, decides the scalar is worth nothing here.
+# R12-SEAM-plant-shape (#4445, #4585): the advisor lists a feature's probe only
+# when the configured plant has that feature. Lower-floor and DHW probes are
+# omitted on one-zone and no-DHW installs (empty-string dhw_temp_entity does not
+# self-enable DHW); buffer_tank_temp_entity stays present because describe_setup
+# models buffer_tank on every plant (topology.py:1063, features_surface.py:4343).
 _adv_one_zone = {
     const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
-    "lower_floor_heat_loss": 0.08,
-    "upper_floor_heat_loss": 0.12,
     "max_electrical_power": 6.0,
-    "dhw_enabled": True,
-    "dhw_tank_volume": 200,
 }
-_adv_one = topology.rank_sensor_advisor(_adv_one_zone) or {}
-_adv_one_priced = [r for r in _adv_one.get("candidates", []) if r.get("priced")]
+_adv_one_keys = [r["key"] for r in (topology.rank_sensor_advisor(_adv_one_zone) or {}).get("candidates", [])]
+_adv_one_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, "dhw_enabled": True, "dhw_tank_volume": 200}) or {}).get("candidates", [])]
+_adv_one_empty_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_DHW_TEMP_ENTITY: ""}) or {}).get("candidates", [])]
+_adv_two_no_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_TWO_ZONE_MODE: "on"}) or {}).get("candidates", [])]
 R.check(
-    "a sensor no model term reads ranks exactly 0.0 and last (null control)",
-    _adv_one_priced
-    and _adv_one_priced[-1]["key"] == const.CONF_LOWER_FLOOR_TEMP_ENTITY
-    and float(_adv_one_priced[-1]["spread_c"]) == 0.0,
-    f"one-zone priced={_adv_one_priced!r}",
+    "advisor lists lower-floor and DHW probes only when their plant feature is on (#4585)",
+    const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_keys
+    and const.CONF_BUFFER_TANK_TEMP_ENTITY in _adv_one_keys
+    and const.CONF_DHW_TEMP_ENTITY in _adv_one_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_empty_dhw_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY in _adv_two_no_dhw_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _adv_two_no_dhw_keys,
+    f"one={_adv_one_keys} dhw={_adv_one_dhw_keys} empty_dhw={_adv_one_empty_dhw_keys} two_no_dhw={_adv_two_no_dhw_keys}",
+)
+R.check(
+    "a plant with every admitted optional slot configured publishes no advisor payload (#4585)",
+    topology.rank_sensor_advisor({
+        **_adv_one_zone,
+        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
+        const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
+    }) is None,
+    "one-zone no-DHW plant should not require lower_floor or dhw slots to return None",
 )
 # Null control: nothing left to suggest -- the attribute is absent, not an
 # empty list, so a fully wired install publishes exactly what it did before
@@ -10566,10 +10664,11 @@ R.check(
     "and the recursive walk still names every entities picker",
     {str(name) for name, _sel in _entities_nested}
     >= {
-        const.CONF_WEATHER_ENTITY,
+        const.CONF_PRICE_ENTITY,
         const.CONF_INDOOR_TEMP_ENTITY,
         const.CONF_HEAT_PUMP_SWITCH_ENTITY,
-    },
+    }
+    and const.CONF_WEATHER_ENTITY not in {str(name) for name, _sel in _entities_nested},
     sorted(str(name) for name, _sel in _entities_nested),
 )
 
@@ -14175,9 +14274,9 @@ _ord_disabled_platform_keys = {
     e._key for e in _ord_entities if not _ord_default_on(e)
 }
 R.check(
-    "the disabled roster is platform-wide: sensors plus the wood pair (#1335)",
-    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper"},
-    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper'}))}",
+    "the disabled roster is platform-wide: sensors, wood_cheaper and debug_finalize (#1335, #4366)",
+    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper", "debug_finalize"},
+    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper', 'debug_finalize'}))}",
 )
 def _ord_state(e):
     # Sensors publish native_value, binary sensors is_on; the climate,
@@ -14342,6 +14441,10 @@ _ungated = sorted(
     if n not in _INPUT_GATE_EXCEPTIONS
     and not isinstance(
         e, (_InputGate, _DHWGate, sensor._MixingValveGate)
+    )
+    and not (
+        isinstance(e, button.DebugFinalizeButton)
+        and isinstance(type(e).__dict__.get("entity_registry_enabled_default"), property)
     )
 )
 R.check(
@@ -14997,7 +15100,7 @@ if _BpEnv is not None:
                 return default
             raise ValueError(f"round got invalid input {value!r} but no default was specified")
 
-    _bp_env = _BpEnv()
+    _bp_env = _BpEnv(autoescape=True)  # Home Assistant does not escape; same text here, no value holds & < > or a quote
     _bp_env.filters["round"] = _bp_round
 
     def _bp_receipt_render(cfg):
@@ -15567,7 +15670,7 @@ R.check(
     "the state summarises the same signals, and says so when there are none "
     "(#246)",
     _pred.native_value == "solar_anticipation"
-    and by_name["Predictive Optimization Insight"].native_value == "no forecast",
+    and by_name["Predictive Optimization Insight"].native_value == "no_forecast",
     f"with a forecast {_pred.native_value!r}, without "
     f"{by_name['Predictive Optimization Insight'].native_value!r}",
 )
@@ -18053,6 +18156,80 @@ R.check(
     f"record={_undo_rec} undone={_undone}",
 )
 
+# #4484 (D1-k2-5): non-string (list/dict) choice options survive migration and must not raise.
+from heatpump_optimizer.entry_config import _OneOf as _MigOneOf  # noqa: E402
+_mig_choice_keys = [
+    f.name for f in _mig_fields(_MigEC)
+    if f.metadata and isinstance(f.metadata["parse"], _MigOneOf)
+]
+_mig_choice_entry = FakeEntry(data={}, options={"pump_duty_mode": ["x", 1], "scenario_source": {"d": 1}, "room_source_a_kind": "garbage"})
+_mig_choice_ok, _mig_choice_logs = _mig_warnings(_mig_choice_entry)
+_mig_choice_parsed = _MigEC.from_mapping({**_mig_choice_entry.data, **_mig_choice_entry.options})
+R.check(
+    "non-string choice options are repaired on migration and never raise TypeError on parse (#4484)",
+    _mig_choice_ok is True
+    and len(_mig_choice_logs) == 1
+    and _mig_choice_entry.options.get("pump_duty_mode") == const.DEFAULT_PUMP_DUTY_MODE
+    and _mig_choice_entry.options.get("scenario_source") == const.DEFAULT_SCENARIO_SOURCE
+    and _mig_choice_entry.options.get("room_source_a_kind") == "garbage"
+    and _mig_choice_parsed.room_source_a_kind == const.ROOM_SOURCE_KIND_NONE
+    and bool(_mig_choice_keys),
+    f"keys={_mig_choice_keys} opts={_mig_choice_entry.options} logs={[r.getMessage() for r in _mig_choice_logs]}",
+)
+
+# #4505 (D10-k1-8): required credentials/source/weather live in entry.data; 7.2 entries migrate them.
+_m72_cred = FakeEntry(
+    data={"name": "Main"},
+    options={
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_TARGET_TEMP: 21.5,
+    },
+)
+_m72_cred.version = const.CONFIG_ENTRY_VERSION
+_m72_cred.minor_version = 2
+_m72_cred_ok = asyncio.run(integration.async_migrate_entry(_mig_hass, _m72_cred))
+R.check(
+    "a 7.2 entry migrates price_source, tibber_token and weather_entity into entry.data (#4505)",
+    _m72_cred_ok is True
+    and _m72_cred.minor_version == const.CONFIG_ENTRY_MINOR_VERSION
+    and _m72_cred.data == {
+        "name": "Main",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+    }
+    and _m72_cred.options == {const.CONF_TARGET_TEMP: 21.5},
+    f"minor={_m72_cred.minor_version} data={_m72_cred.data} options={_m72_cred.options}",
+)
+
+# #4710 (D7-k3-15): pull_prices reads price_vat and price_surcharge through EntryConfig.
+from heatpump_optimizer import price_model as _ec_pm  # noqa: E402
+_pm_seen = []
+_pm_orig = _ec_pm.prices_from_entity_state
+_ec_pm.prices_from_entity_state = lambda st, vat, extra: (_pm_seen.append((vat, extra)) or [])
+try:
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25):
+        asyncio.run(_ec_pm.pull_prices(None, {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.p",
+            const.CONF_PRICE_VAT: _pv,
+            const.CONF_PRICE_SURCHARGE: _pv,
+        }))
+finally:
+    _ec_pm.prices_from_entity_state = _pm_orig
+_pm_want = [
+    (_MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_vat,
+     _MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_surcharge)
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25)
+]
+R.check(
+    "pull_prices agrees with EntryConfig on every price_vat and price_surcharge probe (#4710)",
+    _pm_seen == _pm_want and _pm_want[0][0] == 1.0,
+    f"seen={_pm_seen} want={_pm_want}",
+)
+
 
 # ===========================================================================
 # Service handlers, dispatched through the registry
@@ -20078,35 +20255,88 @@ _gl_ok, _gl_detail = _gl_run_sh_leases_stress()
 R.check("run.sh's lane_stress waits for the lease and its other scripts do not", _gl_ok, _gl_detail)
 
 
-def _gl_stress_off_pull_requests() -> dict[tuple[str, str], tuple[bool, bool]]:
-    """#3885: run.sh's own lane_stress, sourced and driven against the stub
-    tree under each (HPO_CI_EVENT, GATE_SCOPE): (stress.py ran, the SKIP line
-    was printed). Only a pull request under a scoped gate skips it."""
+def _gl_stress_off_pull_requests() -> dict[tuple[str, str, str], tuple[bool, bool]]:
+    """#3885, P807: run.sh's own lane_stress, sourced and driven against a
+    throwaway git repo under each (HPO_CI_EVENT, GATE_SCOPE, diff case):
+    (stress.py ran, the SKIP line was printed). On a pull request under a
+    scoped gate, only a readable diff touching neither tests/stress.py nor
+    tests/stress_budgets.json skips it."""
     text = (_closure.ROOT / "tests/run.sh").read_text()
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|in_scope|run|run_always|leased|skip|lane_stress)\(\) \{.*?^\}\n", text))
+    cases = (
+        ("pull_request", "auto", "readme"),
+        ("pull_request", "auto", "stress"),
+        ("pull_request", "auto", "budgets"),
+        ("pull_request", "auto", "rename"),
+        ("pull_request", "auto", "bad_base"),
+        ("pull_request", "full", "readme"),
+        ("push", "auto", "readme"),
+        ("", "auto", "readme"),
+    )
     out = {}
     with _tempfile.TemporaryDirectory() as tds:
         td = _gl_stub_tree(Path(tds) / "t")
+        (td / "README.md").write_text("base\n")
+        (td / "tests/stress_budgets.json").write_text("{}\n")
+        git_env = throwaway_git_env()
+        throwaway_git_init(td, "-q", "-b", "main")
+        _subprocess.run(["git", "add", "."], cwd=td, env=git_env, check=True)
+        _subprocess.run(["git", "commit", "-qm", "base"], cwd=td, env=git_env, check=True)
+        base_sha = _subprocess.run(["git", "rev-parse", "HEAD"], cwd=td, env=git_env,
+                                   capture_output=True, text=True, check=True).stdout.strip()
         script = td / "drive.sh"
         script.write_text("PYTHON=%s; WORKDIR=$(mktemp -d); SCOPE_RUN=; JOBS=1; LANE=x; step=0\n%s\n\"$@\"\n"
                           % (sys.executable, fns))
         base = {k: v for k, v in _os.environ.items()
-                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE")}
+                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE", "GATE_SCOPE_BASE")}
         base["HPO_GATE_LOCK_DIR"] = str(Path(tds) / "lock")
-        for event, scope in (("pull_request", "auto"), ("pull_request", "full"), ("push", "auto"), ("", "auto")):
+        for event, scope, diff_case in cases:
+            _subprocess.run(["git", "checkout", "-q", "--force", base_sha], cwd=td, env=git_env, check=True)
+            _subprocess.run(["git", "clean", "-fdq", "-e", "drive.sh"], cwd=td, env=git_env, check=True)
+            if diff_case == "readme":
+                (td / "README.md").write_text("edit\n")
+                _subprocess.run(["git", "add", "README.md"], cwd=td, env=git_env, check=True)
+            elif diff_case == "stress":
+                (td / "tests/stress.py").write_text((td / "tests/stress.py").read_text() + "# edit\n")
+                _subprocess.run(["git", "add", "tests/stress.py"], cwd=td, env=git_env, check=True)
+            elif diff_case == "budgets":
+                (td / "tests/stress_budgets.json").write_text('{"x": {}}\n')
+                _subprocess.run(["git", "add", "tests/stress_budgets.json"], cwd=td, env=git_env, check=True)
+            elif diff_case == "rename":
+                _subprocess.run(["git", "mv", "tests/stress_budgets.json", "tests/stress_budgets_old.json"],
+                                cwd=td, env=git_env, check=True)
+            if diff_case in ("readme", "stress", "budgets", "rename"):
+                _subprocess.run(["git", "commit", "-qm", diff_case], cwd=td, env=git_env, check=True)
             (td / "stress.ran").unlink(missing_ok=True)
-            env = {**base, "GATE_SCOPE": scope, **({"HPO_CI_EVENT": event} if event else {})}
+            env = {
+                **base,
+                "GATE_SCOPE": scope,
+                "GATE_SCOPE_BASE": "0" * 40 if diff_case == "bad_base" else base_sha,
+                **({"HPO_CI_EVENT": event} if event else {}),
+            }
             r = _subprocess.run(["bash", str(script), "lane_stress"], cwd=td, env=env, timeout=120,
                                 capture_output=True, text=True)
-            out[(event or "local", scope)] = ((td / "stress.ran").exists(), "SKIP: tests/stress.py" in r.stdout)
+            out[(event or "local", scope, diff_case)] = (
+                (td / "stress.ran").exists(),
+                "SKIP: tests/stress.py" in r.stdout,
+            )
     return out
 
 
 _gl_off = _gl_stress_off_pull_requests()
-R.check("run.sh's lane_stress skips stress.py on a pull request under a scoped gate, and runs it under "
-        "GATE_SCOPE=full, on a push and locally (#3885)",
-        _gl_off == {("pull_request", "auto"): (False, True), ("pull_request", "full"): (True, False),
-                    ("push", "auto"): (True, False), ("local", "auto"): (True, False)}, str(_gl_off))
+R.check("run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff touches "
+        "tests/stress.py or tests/stress_budgets.json (fail-closed on unreadable diff), and runs it under "
+        "GATE_SCOPE=full, on a push and locally (#3885, P807)",
+        _gl_off == {
+            ("pull_request", "auto", "readme"): (False, True),
+            ("pull_request", "auto", "stress"): (True, False),
+            ("pull_request", "auto", "budgets"): (True, False),
+            ("pull_request", "auto", "rename"): (True, False),
+            ("pull_request", "auto", "bad_base"): (True, False),
+            ("pull_request", "full", "readme"): (True, False),
+            ("push", "auto", "readme"): (True, False),
+            ("local", "auto", "readme"): (True, False),
+        }, str(_gl_off))
 
 
 def _gl_run_sh_wait_unrun() -> dict[str, tuple[bool, str]]:
@@ -21998,9 +22228,8 @@ R.check(
     _a5_comfort_err or "accepted",
 )
 _a5_entities_cur = {
-    const.CONF_PRICE_SOURCE: const.DEFAULT_PRICE_SOURCE,
-    const.CONF_TIBBER_TOKEN: "nightly-ha-local",
-    const.CONF_WEATHER_ENTITY: "weather.ci_weather",
+    const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    const.CONF_PRICE_ENTITY: "sensor.ci_price",
 }
 _a5_entities_schema = config_flow._page_schema(
     "entities", _a5_entities_cur, FakeHass()
@@ -22012,11 +22241,12 @@ try:
 except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any raise
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
-    "option_resubmit nests weather_entity under the credentials section",
+    "option_resubmit nests price_entity under the credentials section",
     isinstance(_a5_entities_posted.get("credentials"), dict)
-    and _a5_entities_posted["credentials"].get(const.CONF_WEATHER_ENTITY)
-    == "weather.ci_weather"
-    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted
+    and _a5_entities_posted["credentials"].get(const.CONF_PRICE_ENTITY)
+    == "sensor.ci_price"
+    and const.CONF_PRICE_ENTITY not in _a5_entities_posted
+    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["credentials"]
     and "indoor" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",
@@ -24266,12 +24496,21 @@ R.check(
 # so either grant could write a newer green `gate` at a PR head (#2622's
 # review, carry 8; DESIGN-P2 5 names no need for either). Every workflow
 # declares a top-level `permissions:`, so no job falls back to the
-# repository's default token, which the tree cannot read.
+# repository's default token, which the tree cannot read, and top-level
+# permissions stay empty or read-only so write grants live on individual jobs
+# (Scorecard Token-Permissions, #4608).
 def _forgery_defects(docs: "dict[str, dict]") -> "list[str]":
     out, reporters = [], {}
     for name, doc in docs.items():
         if "permissions" not in doc:
             out.append(f"{name}: no top-level permissions (the default token)")
+        else:
+            top = doc.get("permissions")
+            if not (
+                top in ({}, "read-all")
+                or (isinstance(top, dict) and all(v in ("read", "none") for v in top.values()))
+            ):
+                out.append(f"{name}: top-level permissions must be read-only or {{}} ({top!r})")
         grants = [("top", doc.get("permissions"))]
         for jid, job in (doc.get("jobs") or {}).items():
             job = job or {}
@@ -24311,6 +24550,19 @@ _FORGERY_PLANT_MISSED = sorted(
     if not _forgery_defects({"tests.yml": (
         {k2: v for k2, v in _fg_tests.items() if k2 != "permissions"} if over is None
         else {**_fg_tests, **over})}))
+_FORGERY_TOP_PLANTS = {
+    "top contents write": {"contents": "write"},
+    "top pages write": {"pages": "write"},
+    "top id-token write": {"contents": "read", "id-token": "write"},
+    "top security-events write": {"contents": "read", "security-events": "write"},
+    "top null": None,
+    "top bad case": {"contents": "WRITE"},
+    "top list": ["read"],
+}
+_FORGERY_TOP_MISSED = sorted(
+    k for k, perms in _FORGERY_TOP_PLANTS.items()
+    if not any("top-level permissions must be read-only" in d
+               for d in _forgery_defects({"tests.yml": {**_fg_tests, "permissions": perms}})))
 # ... and over ci.yml itself: a second job that renders `gate`, the `gate` job
 # gone, and a grant on the one job that does report it.
 _fg_ci = _FORGERY_DOCS.get("ci.yml") or {}
@@ -24327,11 +24579,13 @@ _FORGERY_PLANT_MISSED += sorted(
 R.check(
     "forgery: exactly one job, ci.yml's `gate`, can report `gate`; no "
     "workflow grants checks: write or statuses: write; and every workflow "
-    "declares its top-level permissions",
+    "declares read-only or empty top-level permissions",
     bool(_FORGERY_DOCS) and "gate" in _fg_ci_jobs
-    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED,
-    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED}; "
-    "a second producer of `gate` could write a newer green at a PR head",
+    and not _FORGERY_DEFECTS and not _FORGERY_PLANT_MISSED and not _FORGERY_TOP_MISSED,
+    f"defects={_FORGERY_DEFECTS} plants the reader missed={_FORGERY_PLANT_MISSED} "
+    f"top-level plants missed={_FORGERY_TOP_MISSED}; "
+    "a second producer of `gate` could write a newer green at a PR head, "
+    "and a top-level write grant widens every job by default",
 )
 
 # --- the CI umbrella (R10-CI-LAYOUT P2b, unit U0c; DESIGN-P2 2.1-2.3, 4.3) ---
@@ -24348,9 +24602,10 @@ R.check(
 #     for every modelled event (on `merge_group` with `pr=- base=-`, which no
 #     expression can cut from the queue ref), so a past run's kind, PR, base
 #     and `sha=` read back as the prelude derived them;
-#   - one run per concurrency group (rev2, N1), a push to main's included (no
-#     CI-main), but a non-bot `synchronize`'s first attempt (CI-pr-<number>,
-#     #3885 L1, cancelling the PR's older one);
+#   - one run per concurrency group (rev2, N1), except attempt 1 of a push to
+#     main (CI-main, cancel-in-progress false; owner 2026-12-22, revisiting the
+#     2026-11-25 retirement of CI-5) and attempt 1 of a non-bot `synchronize`
+#     (CI-pr-<number>, #3885 L1, cancelling the PR's older one);
 #   - the callers are gate.py's UNITS plus kernel-points, each `uses:` its
 #     own stem (the naming rule), all inside the `# >>> units` block the
 #     coordinator cuts a probe from, each run exactly when the prelude's
@@ -24519,20 +24774,21 @@ def _ci_umbrella_defects(doc: dict, text: str) -> "list[str]":
                 out.append(f"`on:` lists {ev}/{a}, which no model here renders")
     if doc.get("permissions") != {}:
         out.append(f"workflow permissions {doc.get('permissions')!r}")
-    # #3885 L1: a `synchronize` run's first attempt, sent by anyone but github-actions[bot], joins
-    # its pull request's CI-pr-<number> group and cancels the older run there at creation. Every
-    # other run and every re-run keeps its run-id group (N1: a re-run never cancels a pending
-    # run), a push to main's included: no group serialises main push runs (owner 2026-11-25,
-    # retiring CI-5's `CI-main` group); main-cancel.yml cancels the superseded ones. A bot-sent
-    # run never cancels the run doing the other autofix jobs (cancel_superseded.BOT). Rendered per
-    # event, attempt and sender, not matched as text.
+    # #3885 L1 + owner 2026-12-22 (revisiting the 2026-11-25 retirement of CI-5):
+    # - A `synchronize` run's first attempt sent by anyone but github-actions[bot] joins
+    #   CI-pr-<number> and cancels the older run there at creation.
+    # - A push to main's first attempt joins CI-main with cancel-in-progress false so
+    #   pending pushes coalesce onto the newest tip and started runs are never cancelled.
+    # Every other run and every re-run keeps its run-id group (N1). Rendered per event,
+    # attempt and sender, not matched as text.
     cc = doc.get("concurrency") or {}
     for (ev, a), payload in _CI_EVENTS.items():
         for attempt in ("1", "2"):
             for sender in ("hpo-author[bot]", "tvofi", _SELF_ACTOR):
                 ctx = {**_ci_ctx(ev, payload, actor=sender)[0], "github.run_attempt": attempt}
                 pr_group = (ev, a, attempt) == ("pull_request", "synchronize", "1") and sender != _SELF_ACTOR
-                want = "CI-pr-7" if pr_group else "CI-99"
+                main_group = ev == "push" and attempt == "1"
+                want = "CI-main" if main_group else "CI-pr-7" if pr_group else "CI-99"
                 got = _ghx(cc.get("group", ""), ctx)
                 if got != want:
                     out.append(f"concurrency group under {ev}/{a} attempt {attempt} sender {sender} "
@@ -24664,10 +24920,13 @@ _CI_PLANTS = {
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: false", _CI_TEXT, count=1),
     "no PR group": _CI_TEXT.replace(
         "format('CI-pr-{0}', github.event.pull_request.number)", "format('CI-{0}', github.run_id)", 1),
-    "push runs serialised in one main group (CI-5)": _CI_TEXT.replace(
-        "group: ${{ github.event_name == 'pull_request'",
-        "group: ${{ github.event_name == 'push' && github.run_attempt == '1' && 'CI-main'"
-        " || github.event_name == 'pull_request'", 1),
+    "push re-runs in the main group": _CI_TEXT.replace(
+        " && github.run_attempt == '1' && 'CI-main'", " && 'CI-main'", 1),
+    "every push in its own group": _CI_TEXT.replace(
+        " && 'CI-main' ||", " && format('CI-{0}', github.run_id) ||", 1),
+    "the main group cancelling in progress": _CI_TEXT.replace(
+        "cancel-in-progress: ${{ github.event_name == 'pull_request'",
+        "cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request'", 1),
     "a run-id group cancelling in progress": re.sub(
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: true", _CI_TEXT, count=1),
     "gate skippable on merge_group": _CI_TEXT.replace(
@@ -24715,8 +24974,9 @@ _CI_PLANT_MISSED = sorted(k for k, t in _CI_PLANTS.items()
                           if t == _CI_TEXT or not _ci_umbrella_defects(_yaml.safe_load(t) or {}, t))
 R.check(
     "the CI umbrella: DESIGN-P2's triggers with labeled and merge_group, a "
-    "run-name equal to prelude.title, one run per group but a non-bot synchronize's first attempt "
-    "(CI-pr-<number>, cancelling in progress, #3885 L1), a push to main's included (no CI-main), "
+    "run-name equal to prelude.title, one run per group except push attempt 1 "
+    "(CI-main, cancel-in-progress false; owner 2026-12-22, revisiting 2026-11-25 CI-5 retirement) "
+    "and a non-bot synchronize's first attempt (CI-pr-<number>, cancelling in progress, #3885 L1), "
     "every unit called "
     "by its stem exactly when the prelude's workset names it, and a `gate` "
     "no event can skip, judging on the prelude's outputs (U0c)",
@@ -26055,6 +26315,63 @@ R.check(
     "request (R1 #2131), never the serial SUM a --single loop pays and "
     "never a second, dispatch-only derivation path",
 )
+# Owner 2026-12-22: closures recording must stay Linux-only (never partial
+# Darwin traces) and fail closed if `scoped` ever carries an empty script list.
+def _rerec_drive(text: str, host: str, case: str, scripts: str) -> "tuple[bool, list[str]]":
+    """(whether tests.yml's re-record step failed, the names of the programs it reached past its
+    guards): its own `run:` under the runner's shell, `uname`, `git` and derive_closures.sh stubbed."""
+    run = next(str(st["run"]) for st in _yaml.safe_load(text)["jobs"]["closures"]["steps"]
+               if st.get("name") == "Re-record the closures")
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "tests").mkdir()
+        for name, body in (("uname", 'echo "$HOST"'), ("git", 'echo git >> "$REACHED"; echo abc'),
+                           ("cat", 'echo cat >> "$REACHED"'),
+                           ("tests/derive_closures.sh", 'echo derive >> "$REACHED"')):
+            Path(d, name).write_text(f"#!/bin/sh\n{body}\n")
+            Path(d, name).chmod(0o755)
+        p = _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, REACHED=f"{d}/reached", HOST=host,
+                                               SCOPE_CASE=case, SCOPE_SCRIPTS=scripts))
+        reached = Path(d, "reached").read_text().split() if Path(d, "reached").exists() else []
+    return p.returncode != 0, reached
+
+
+# Each guard alone: the host rows carry a script list, the empty-list rows a Linux host.
+_REREC_ROWS = {
+    "non-Linux, scoped": (("Darwin", "scoped", "tests/x.py"), (True, [])),
+    "non-Linux, full": (("Darwin", "full", ""), (True, [])),
+    "Linux, scoped, empty": (("Linux", "scoped", ""), (True, ["git"])),
+    "Linux, scoped, blank": (("Linux", "scoped", " \n\t"), (True, ["git"])),
+    "Linux, scoped, one script": (("Linux", "scoped", "tests/x.py"), (False, ["git", "cat", "derive"])),
+    "Linux, full": (("Linux", "full", ""), (False, ["git", "derive"])),
+}
+
+
+def _rerec_wrong(text: str) -> "list[str]":
+    """The rows of `_REREC_ROWS` the step in ``text`` answers differently."""
+    return [k for k, (given, want) in _REREC_ROWS.items() if _rerec_drive(text, *given) != want]
+
+
+_REREC_WRONG = _rerec_wrong(_TESTS_YML)
+R.check(
+    "closures recording refuses non-Linux hosts and empty scoped script lists",
+    _REREC_WRONG == [],
+    f"the re-record step must exit non-zero before it records anything; wrong rows: {_REREC_WRONG}",
+)
+_REREC_HOST_EXIT = 'refusing $(uname -s)"\n            exit 1\n'
+_REREC_LIST_EXIT = 'refusing vacuous derivation"\n              exit 1\n'
+_REREC_NULL = {
+    f"{which} {how}": (_rerec_wrong(_TESTS_YML.replace(old, old.replace(*edit), 1)), rows)
+    for which, old, rows in (
+        ("host exit", _REREC_HOST_EXIT, ["non-Linux, scoped", "non-Linux, full"]),
+        ("empty-list exit", _REREC_LIST_EXIT, ["Linux, scoped, empty", "Linux, scoped, blank"]))
+    for how, edit in (("0", ("exit 1", "exit 0")), ("deleted", ("exit 1", ":")))
+}
+R.check(
+    "and losing either guard's exit fails that guard's own rows and no other (null control)",
+    all(got == rows for got, rows in _REREC_NULL.values()),
+    f"(wrong rows, wanted wrong rows): {_REREC_NULL}",
+)
 # A floor, not the value: under the longest full re-record projected on
 # 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
 _CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
@@ -26427,6 +26744,17 @@ R.check(
     "codeql.yml has no scope job and no cancel-superseded job (the prelude and ci.yml own them)",
     set(_CODEQL_JOBS) == {"analyze"},
     f"jobs={sorted(_CODEQL_JOBS)}",
+)
+# Token-Permissions (#4608): codeql.yml keeps top-level permissions empty and
+# declares security-events: write on job `analyze` alone.
+_CODEQL_DOC = _yaml.safe_load(_CODEQL_YML) or {}
+_CODEQL_TOP_PERMS = _CODEQL_DOC.get("permissions")
+_CODEQL_ANALYZE_PERMS = (_CODEQL_JOBS.get("analyze") or {}).get("permissions")
+R.check(
+    "codeql.yml grants nothing at top level and scopes security-events: write to job analyze",
+    _CODEQL_TOP_PERMS == {}
+    and _CODEQL_ANALYZE_PERMS == {"contents": "read", "security-events": "write"},
+    f"top={_CODEQL_TOP_PERMS!r}; analyze={_CODEQL_ANALYZE_PERMS!r}",
 )
 # r10-proof-codeql: a train proof (a dispatch on a batch/ ref) may skip a leg,
 # so its prelude decides with main's programs -- restored from the proof's merge
@@ -29986,6 +30314,7 @@ class _GoodToken:
         return "ok"
 
 
+from heatpump_optimizer.entry_config import DATA_ONLY as _CFG_DATA_ONLY  # noqa: E402
 _ra_flow_validate = config_flow.validate_tibber_token
 config_flow.validate_tibber_token = _GoodToken()
 try:
@@ -29999,7 +30328,7 @@ R.check(
     _ra_out.get("reason") == "reauth_successful"
     and _ra_updates
     and {**_ra_updates[0]["data"], **_ra_updates[0].get("options", {})}[_CONF_TOKEN] == "new-token"
-    and set(_ra_updates[0]["data"]) <= {"name"}
+    and set(_ra_updates[0]["data"]) <= _CFG_DATA_ONLY
     and _ra_reloads == ["reauth-1"],
     f"result {_ra_out}, updates {_ra_updates}, reloads {_ra_reloads}",
 )
@@ -30210,7 +30539,7 @@ R.check(
     and _rc_out_same.get("reason") == "reconfigure_successful"
     and _rc_updates
     and {**_rc_updates[-1]["data"], **_rc_updates[-1].get("options", {})}["target_temp"] == 21.5
-    and set(_rc_updates[-1]["data"]) <= {"name"},
+    and set(_rc_updates[-1]["data"]) <= _CFG_DATA_ONLY,
     f"result {_rc_out_same}, updates {[k for k in _rc_updates]}",
 )
 R.check(
@@ -30237,7 +30566,7 @@ R.check(
     bool(_rc_updates)
     and _drive_reconfigure(_rc_cleared).get("reason") == "reconfigure_successful"
     and const.CONF_INDOOR_TEMP_ENTITY not in {**_rc_updates[-1]["data"], **_rc_updates[-1].get("options", {})}
-    and set(_rc_updates[-1]["data"]) <= {"name"},
+    and set(_rc_updates[-1]["data"]) <= _CFG_DATA_ONLY,
     f"cleared slot still in data: "
     f"{({**_rc_updates[-1]['data'], **_rc_updates[-1].get('options', {})}).get(const.CONF_INDOOR_TEMP_ENTITY) if _rc_updates else None!r}",
 )
@@ -30961,6 +31290,15 @@ from heatpump_optimizer import optimizer as optimizer_mod
 # missing from it takes the entity down on a real install -- where nothing in
 # this suite would have seen it, because the stub had no state path at all
 # until #558 gave it one.
+def _predictive_mk(_s):
+    return FakeCoordinator({
+        "no_forecast": {"predictive_info": {}},
+        "solar_anticipation": {"predictive_info": {"solar_reduction_factor": 0.5}},
+        "pre_heating": {"predictive_info": {"pre_heat_urgency": 0.8}},
+        "normal": {"predictive_info": {"solar_reduction_factor": 1.0, "pre_heat_urgency": 0.0}},
+    }.get(_s))
+
+
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
@@ -30979,10 +31317,15 @@ _ENUM_SENSORS = {
             {"insight": {"narrative": {"items": [{"reason": s}]}}}
         ),
     ),
+    "predictive_optimization_insight": (
+        sensor.PredictiveInsightSensor,
+        sensor.PREDICTIVE_INSIGHT_STATES,
+        _predictive_mk,
+    ),
 }
 
 for _key, (_cls, _states, _mk) in _ENUM_SENSORS.items():
-    _e = _cls(_mk("unknown"), ENTRY)
+    _e = _cls(_mk(_states[0]), ENTRY)
     R.check(
         f"{_key} declares the enum device class",
         getattr(_e, "_attr_device_class", None) == "enum",
@@ -31030,10 +31373,21 @@ R.check(
 # NULL CONTROL for the check above. If it cannot fail it pins nothing, and a
 # check that supplies the value it then asserts is this repository's most
 # repeated defect. A state outside the options must raise.
+# PredictiveInsightSensor computes its state from numeric thresholds rather
+# than echoing an input string, so override native_value to exercise HA's check.
 _control_raised = []
 for _key, (_cls, _states, _mk) in _ENUM_SENSORS.items():
+    _probe_cls = (
+        type(
+            "_BadPredictiveInsight",
+            (_cls,),
+            {"native_value": property(lambda _self: "a_state_no_producer_emits")},
+        )
+        if _key == "predictive_optimization_insight"
+        else _cls
+    )
     try:
-        _cls(_mk("a_state_no_producer_emits"), ENTRY).state
+        _probe_cls(_mk("a_state_no_producer_emits"), ENTRY).state
     except ValueError:
         _control_raised.append(_key)
 R.check(
@@ -31049,15 +31403,20 @@ R.check(
     sensor.PlanNarrativeSensor(
         FakeCoordinator({"insight": {"narrative": {"items": []}}}), ENTRY
     ).state
-    is None,
+    is None
+    and sensor.OptimizationModeSensor(FakeCoordinator(None), ENTRY).state is None
+    and sensor.OptimizationModeSensor(FakeCoordinator({}), ENTRY).state is None
+    and sensor.HeatPumpActionSensor(FakeCoordinator(None), ENTRY).state is None
+    and sensor.HeatPumpActionSensor(FakeCoordinator({}), ENTRY).state is None
+    and sensor.PredictiveInsightSensor(FakeCoordinator(None), ENTRY).state is None,
 )
 
 # The option lists stay derived from their producers rather than maintained
 # beside them. Two are checkable against the production constant directly;
 # the narrative's IS the template table, which is also what renders it.
 R.check(
-    "the mode options are OPERATION_MODES plus the no-data fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES) | {"unknown"},
+    "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
+    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
     repr(const.OPTIMIZATION_MODE_STATES),
 )
 
@@ -31109,10 +31468,10 @@ R.check(
     f"uncovered: {sorted(_emitted_modes - set(const.HEAT_PUMP_ACTION_STATES))}",
 )
 # The other direction, so the list cannot quietly grow states nothing emits:
-# only the sensor's own no-data fallback may be there without a producer.
+# no reserved no-data fallback may remain in the option tuple.
 R.check(
-    "and declares nothing beyond them but the no-data fallback",
-    set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes == {"unknown"},
+    "and declares nothing beyond what its producers emit",
+    set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes == set(),
     f"unproduced: {sorted(set(const.HEAT_PUMP_ACTION_STATES) - _emitted_modes)}",
 )
 # Every reason the optimizer can tag a step with needs a narrative sentence,
@@ -31403,9 +31762,9 @@ R.check(
     "; ".join(_state_string_errors[:6]),
 )
 
-# The two string-state sensors that deliberately do NOT get ENUM, pinned with
-# their measurement in the same shape as the bare-device-class pins above,
-# because a future consistency pass that adds ENUM to either takes the entity
+# The string-state sensor that deliberately does NOT get ENUM, pinned with
+# its measurement in the same shape as the bare-device-class pins above,
+# because a future consistency pass that adds ENUM to it takes the entity
 # down on a real install.
 #
 # OptimizationStatusSensor publishes _solver_status's
@@ -31413,13 +31772,10 @@ R.check(
 # SciPy's message and an arbitrary exception string. Neither is enumerable,
 # and _solver_status's own docstring says its suboptimal branch "fires
 # routinely" on a flat price curve, so ENUM here would raise in ordinary
-# operation. PredictiveInsightSensor's "no forecast" carries a SPACE, which
-# RE_TRANSLATION_KEY above refuses, so that state cannot be a translation key
-# at all. Both want a bounded companion sensor and a deprecation -- the
+# operation. It wants a bounded companion sensor and a deprecation -- the
 # reshaped D6 treatment -- never a mutated state.
 for _bare, _why in (
     ("OptimizationStatusSensor", "embeds SciPy and exception text"),
-    ("PredictiveInsightSensor", "emits 'no forecast', which is not a slug"),
 ):
     R.check(
         f"{_bare} stays bare: it {_why}",
@@ -34075,6 +34431,28 @@ R.check(
         "app_comment.sh"),
     "the predicate must read the step's run line, not the file name anywhere",
 )
+# Owner 2026-12-22: instrument-self-tests runs on schedule, on non-light main
+# pushes, and on PRs / light pushes only when machinery is not 'false' and
+# selftests is not 'none' (prelude emits 'none' unless tools/ or tests/ changed).
+_IST_IF = ((_yaml.safe_load(_DS_GOV) or {}).get("jobs") or {}).get("instrument-self-tests", {}).get("if", "")
+_IST_CASES = (
+    ({"github.event_name": "schedule", "inputs.light": "", "inputs.machinery": "", "inputs.selftests": ""}, True),
+    ({"github.event_name": "push", "inputs.light": "false", "inputs.machinery": "true", "inputs.selftests": "all"}, True),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "push", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "none"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "false", "inputs.machinery": "false", "inputs.selftests": "step-a"}, False),
+    ({"github.event_name": "pull_request", "inputs.light": "true", "inputs.machinery": "true", "inputs.selftests": "step-a"}, True),
+)
+_IST_BAD = [(c, _ghx(_IST_IF, c), w) for c, w in _IST_CASES if _ghx(_IST_IF, c) is not w]
+_IST_OLD_BAD = [(c, _ghx("inputs.machinery != 'false'", c), w) for c, w in _IST_CASES
+                if _ghx("inputs.machinery != 'false'", c) is not w]
+R.check(
+    "governance.yml's instrument-self-tests skips on selftests=='none' PRs/light pushes "
+    "and runs on schedule and non-light main pushes (null control: old machinery-only guard fails)",
+    not _IST_BAD and bool(_IST_OLD_BAD),
+    f"mismatches={_IST_BAD} old_mismatches={_IST_OLD_BAD} if={_IST_IF!r}",
+)
 # --- bare array expansion under set -u (R10-FLY-BUS-BASH32, triage P303) -------
 #
 # macOS /bin/bash 3.2 rejects an EMPTY array's `"${a[@]}"` under `set -u`; CI's
@@ -35179,7 +35557,7 @@ _PT_EXEMPT = {
     # field, so what the token can see is the argv's, not the runner's.
     "tools/audit/seat/gh_read_run.py":
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
-        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in its self-test",
 }
 _PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
 
@@ -36533,10 +36911,11 @@ def _cc_pr_event(doc, run_id, sha, *, who="hpo-author[bot]", ev="pull_request"):
 _CC_TWIN_ROUTE = {
                   # The umbrella (U0c): every run in a run-id group (rev2, N1).
                   "ci.yml": "per-run"}
-# No (file, event) pair shares a group across runs: CI-5's push-to-main
-# `CI-main` group is retired (owner 2026-11-25), so every main push run starts
-# at once and main-cancel.yml cancels the superseded ones.
-_CC_COALESCED: "set[tuple[str, str]]" = set()
+# The (file, event) pairs whose first attempts share one group that cancels
+# nothing in progress, so GitHub replaces a pending run with the newest: CI-5's
+# push-to-main coalescing, restored by owner 2026-12-22 (revisiting the
+# 2026-11-25 retirement). A re-run keeps its run-id group (the umbrella check above).
+_CC_COALESCED = {("ci.yml", "push")}
 
 
 def _cc_lists_edited(doc: dict) -> bool:
@@ -36683,8 +37062,8 @@ R.check(
     "a same-SHA twin must survive",
 )
 # #3885: a superseded MAIN push run is cancelled from main-cancel.yml, never from
-# ci.yml: a job of the newer run would need that run to start, and no main push
-# run waits on another (no `CI-main` group since 2026-11-25). The job reads the push's prelude `scope` and hands it
+# ci.yml, whose workflow-level `CI-main` group (restored 2026-12-22) holds a newer
+# pending push until the active one ends. The job reads the push's prelude `scope` and hands it
 # to `cancel_superseded.py main --scope`, which cancels only for `full`, within
 # the three-run bound and while GitHub grants runners (its self-test).
 def _mc_shape(doc: dict) -> bool:
@@ -37579,25 +37958,37 @@ def _mm_defects(text: str) -> "list[str]":
     reads = [r for r in re.findall(r"while read -r ([^;]+); do", runs) if r.split()[0] == "branch"]
     if len(reads) != 2 or any(len(r.split()) != 4 for r in reads):
         out.append(f"pushed.txt readers {reads} do not read four fields")
-    # CI-1: approve first, dispatch after (even past a failed approve), skipping a pushed head whose
-    # CI run was approved; the approve step records only a CI run's approval.
+    # CI-1 + owner 2026-12-22: approve first, then check existing green/active CI runs, then
+    # dispatch (each even past a failed earlier step). Heads already approved, or with a
+    # green/active CI run at the same SHA, are skipped. The approve step records only a CI
+    # run's approval.
     steps = [st for j in jobs.values() for st in j.get("steps") or []]
     names = [str(st.get("name", "")) for st in steps]
     ap = next((i for i, n in enumerate(names) if n.startswith("Approve the runs")), None)
+    ex = next((i for i, n in enumerate(names) if n.startswith("Skip dispatch where")), None)
     dp = next((i for i, n in enumerate(names) if n.startswith("Dispatch the checks")), None)
     if ap is None or dp is None or dp < ap:
         out.append(f"the dispatch step ({dp}) does not follow the approve step ({ap})")
+    elif ex is None or not (ap < ex < dp):
+        out.append(f"the existing-ci step ({ex}) is missing or not between approve ({ap}) and dispatch ({dp})")
+    elif str(steps[ex].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
+        out.append(f"the existing-ci step's if: {steps[ex].get('if')!r}, not !cancelled()")
+    elif "tools/pr/merge_main_bot.py existing-ci" not in str(steps[ex].get("run", "")):
+        out.append("the existing-ci step does not call merge_main_bot.py existing-ci")
     elif str(steps[dp].get("if", "")).replace(" ", "") != "${{!cancelled()}}":
         out.append(f"the dispatch step's if: {steps[dp].get('if')!r}, not !cancelled()")
+    elif 'ci-present.txt' not in str(steps[dp].get("run", "")):
+        out.append("the dispatch step does not skip heads recorded in ci-present.txt")
     elif not re.search(r'approved=\$\(\(approved \+ 1\)\)\n\s*\[ "\$name" != CI \] \|\| '
                        r'echo "\$branch \$sha" >> "\$RUNNER_TEMP/approved\.txt"\n', str(steps[ap].get("run", ""))):
         out.append("the approve step does not record `branch sha` in approved.txt on a CI run's approval")
     return out
 
 
-def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -> "list[str]":
+def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false",
+                   present: "str | None" = None) -> "list[str]":
     """The `--ref` of every `gh workflow run` merge-main's dispatch step makes, its own `run:`
-    executed under bash -e with gh stubbed, over two pushed heads and `approved` (None: no file)."""
+    executed under bash -e with gh stubbed, over two pushed heads, `approved`, and `present`."""
     doc = _yaml.safe_load(text) or {}
     step = next(st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []
                 if str(st.get("name", "")).startswith("Dispatch the checks"))
@@ -37607,11 +37998,43 @@ def _mm_dispatched(text: str, approved: "str | None", used_pat: str = "false") -
         Path(d, "pushed.txt").write_text("fix/a aaa 1 main\nfix/b bbb 2 main\n")
         if approved is not None:
             Path(d, "approved.txt").write_text(approved)
+        if present is not None:
+            Path(d, "ci-present.txt").write_text(present)
         _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=30,
                         env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", GITHUB_STEP_SUMMARY=f"{d}/s",
                                            USED_PAT=used_pat, DRY_RUN="false"))
         log = Path(d, "gh.log").read_text() if Path(d, "gh.log").exists() else ""
     return [ln.split("--ref ")[1].split()[0] for ln in log.splitlines()]
+
+
+def _mm_joined(text: str, used_pat: str = "false") -> "tuple[bool, list[str]]":
+    """(whether the existing-ci step read any CI run, the heads the dispatch step then
+    dispatched): both steps' own `run:` in order over one RUNNER_TEMP, so the file the first
+    writes is the one the second reads. The gh stand-in answers a run listing by its head:
+    aaa has an active run, ccc a green one, bbb none, and ddd's listing fails."""
+    doc = _yaml.safe_load(text) or {}
+    steps = [st for j in (doc.get("jobs") or {}).values() for st in j.get("steps") or []]
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "gh").write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$*" >> "$GH_LOG"\n'
+            'run() { printf \'{"workflow_runs":[{"head_sha":"%s","status":"%s","conclusion":%s}]}\' "$@"; }\n'
+            'case "$*" in\n'
+            "*head_sha=aaa*) run aaa in_progress null ;;\n"
+            "*head_sha=ccc*) run ccc completed '\"success\"' ;;\n"
+            "*head_sha=ddd*) exit 1 ;;\n"
+            "api*) printf '{\"workflow_runs\":[]}' ;;\n"
+            "esac\n")
+        Path(d, "gh").chmod(0o755)
+        Path(d, "pushed.txt").write_text("".join(
+            f"fix/{c} {c * 3} {n} main\n" for n, c in enumerate("abcd", 1)))
+        for name in ("Skip dispatch where", "Dispatch the checks"):
+            step = next(st for st in steps if str(st.get("name", "")).startswith(name))
+            _subprocess.run([*_GHA_RUN, str(step["run"])], capture_output=True, text=True, timeout=60,
+                            env=_stub_path_env(d, RUNNER_TEMP=d, GH_LOG=f"{d}/gh.log", REPO="o/r",
+                                               GITHUB_STEP_SUMMARY=f"{d}/s", USED_PAT=used_pat, DRY_RUN="false"))
+        log = Path(d, "gh.log").read_text().splitlines() if Path(d, "gh.log").exists() else []
+    return (any(ln.startswith("api ") for ln in log),
+            [ln.split("--ref ")[1].split()[0] for ln in log if "--ref " in ln])
 
 
 _MM_TEXT = _MM_PATH.read_text()
@@ -37623,24 +38046,52 @@ R.check(
     f"defects: {_MM_DEFECTS}",
 )
 R.check(
-    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve, every one "
-    "when approved.txt is absent, none after a PAT push",
+    "CI-1: merge-main dispatches only the pushed heads whose CI run it did not approve and that "
+    "have no green/active CI run at the same SHA, every one when approved.txt is absent, none after a PAT push",
     (_mm_dispatched(_MM_TEXT, "fix/a aaa\n"), _mm_dispatched(_MM_TEXT, None), _mm_dispatched(_MM_TEXT, ""),
-     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"))
-    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], []),
-    "an approved head dispatched again is CI-1's duplicate full run; an unapproved one left out runs nothing",
+     _mm_dispatched(_MM_TEXT, "fix/a zzz\n"), _mm_dispatched(_MM_TEXT, None, "true"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b bbb\n"),
+     _mm_dispatched(_MM_TEXT, "", present="fix/b zzz\n"))
+    == (["fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], ["fix/a", "fix/b"], [], ["fix/a"], ["fix/a", "fix/b"]),
+    "an approved or already-green/active head dispatched again is a duplicate CI run; an unapproved one left out runs nothing",
 )
 R.check(
-    "and a dispatch step that ignores approved.txt dispatches the approved head (null control)",
+    "and a dispatch step that ignores approved.txt or ci-present.txt dispatches that head (null control)",
     _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/approved.txt"', "false", 1),
-                   "fix/a aaa\n") == ["fix/a", "fix/b"],
+                   "fix/a aaa\n") == ["fix/a", "fix/b"]
+    and _mm_dispatched(_MM_TEXT.replace('grep -qxF "$branch $sha" "$RUNNER_TEMP/ci-present.txt"', "false", 1),
+                       "", present="fix/b bbb\n") == ["fix/a", "fix/b"],
     "the harness cannot tell the skip from its absence",
+)
+_MM_JOINED = (_mm_joined(_MM_TEXT), _mm_joined(_MM_TEXT, "true"))
+R.check(
+    "CI-1: the existing-ci step's own file makes the dispatch step skip a head with a green or active "
+    "CI run, not one with none or an unread listing; after a PAT push neither step calls GitHub",
+    _MM_JOINED == ((True, ["fix/b", "fix/d"]), (False, [])),
+    f"(read a listing, dispatched) after a token push, after a PAT push: {_MM_JOINED}",
+)
+_MM_UNJOINED = {
+    "written to another file": _MM_TEXT.replace('--out "$RUNNER_TEMP/ci-present.txt"',
+                                                '--out "$RUNNER_TEMP/elsewhere.txt"', 1),
+    "PAT guard inverted": _MM_TEXT.replace(
+        'if [ "$DRY_RUN" != "true" ] && [ "$USED_PAT" = "true" ]; then\n            exit 0',
+        'if [ "$USED_PAT" != "true" ]; then\n            exit 0', 1),
+}
+_MM_UNJOINED_GOT = {k: _mm_joined(v)[1] for k, v in _MM_UNJOINED.items()}
+R.check(
+    "and an existing-ci step that writes another file, or exits on a token push, dispatches every head (null control)",
+    all(v == ["fix/a", "fix/b", "fix/c", "fix/d"] for v in _MM_UNJOINED_GOT.values()),
+    f"dispatched: {_MM_UNJOINED_GOT}",
 )
 _MM_NULL = {
     "dispatch before approve": _MM_TEXT.replace("      - name: Dispatch the checks", "      - name: Late dispatch", 1)
     .replace("      - name: Approve the runs the pushes", "      - name: Dispatch the checks first\n        run: 'true'\n"
              "      - name: Approve the runs the pushes", 1),
-    "dispatch skipped after a failed approve": _MM_TEXT.replace("        if: ${{ !cancelled() }}\n", "", 1),
+    "dispatch skipped after a failed approve": _MM_TEXT.replace(
+        "      - name: Dispatch the checks a token push leaves holding\n        if: ${{ !cancelled() }}\n",
+        "      - name: Dispatch the checks a token push leaves holding\n", 1),
+    "missing existing-ci step": _MM_TEXT.replace("      - name: Skip dispatch where", "      - name: Disabled check", 1),
+    "existing-ci ignores ci-present.txt": _MM_TEXT.replace("ci-present.txt", "ignored-present.txt"),
     "approval recorded for any workflow": _MM_TEXT.replace('[ "$name" != CI ] || echo', 'echo', 1),
     "ref guard": _MM_TEXT.replace("    if: github.ref == 'refs/heads/main'\n", ""),
     "four dispatches": _MM_TEXT.replace(
@@ -39661,31 +40112,48 @@ R.check(
     "replaces, because `gh release create` uses it. Anything beyond these "
     "three is scope this job does not use and should not hold",
 )
-# The subject honesty is the other half of the approval: the attested subject
-# is the tag's tree itself -- a digest recomputable by anyone from the tag --
-# and never a built file. #960 declined option C (build an artefact) because
-# HACS installed from the ref; R10-MARKETPLACE reversed that for the
-# Marketplace's 100 MiB download limit and added `heatpump_optimizer.zip`
-# (pinned below), but the attestation still names the tree, not the asset. The pins are the wiring that makes that claim checkable: the
-# digest step serialises the tag with `git archive`, and the attestation
-# carries that digest under `subject-digest`, pinned by its own SHA.
-_REL_ATTEST_PIN = re.search(
-    r"attest-build-provenance@([0-9a-f]{40})", _REL_JOB)
+# Both the tag's tree and the integration ZIP are attested (#960, #4610 /
+# D11-k2-3, D11-k2-8), and the ZIP's Sigstore bundle ships beside the ZIP as
+# `<asset>.sigstore.json`. Both attestations run before the release is created
+# or published, so a release that cannot be attested is never published.
+_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
+_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
+_REL_STEPS_LIST = _REL_JOBD.get("steps") or []
+_REL_ATTEST_STEPS = [
+    _s or {} for _s in _REL_STEPS_LIST
+    if str((_s or {}).get("uses") or "").startswith("actions/attest-build-provenance@")
+]
+_REL_BY_NAME = {str((_s or {}).get("name")): (_s or {}) for _s in _REL_STEPS_LIST}
+_REL_ATTEST_TREE = _REL_BY_NAME.get("Attest the tag's tree") or {}
+_REL_ATTEST_ZIP = _REL_BY_NAME.get("Attest the integration ZIP") or {}
+_REL_DIGEST_RUN = str((_REL_BY_NAME.get("Digest the tag's tree") or {}).get("run") or "")
+_REL_STAGE_BUNDLE = _REL_BY_NAME.get("Stage the provenance bundle") or {}
+_REL_STAGE_RUN = str(_REL_STAGE_BUNDLE.get("run") or "")
 R.check(
-    "the attested subject is the tag's tree, not an artefact that does not "
-    "exist",
-    _REL_ATTEST_PIN is not None
-    and "subject-digest:" in _REL_JOB
-    and "git archive --format=tar" in _REL_JOB
-    and "subject-path:" not in _REL_JOB,
-    f"attest action pinned={_REL_ATTEST_PIN is not None}, "
-    f"digest carries subject-digest={'subject-digest:' in _REL_JOB}, "
-    f"digest step archives the tag={'git archive --format=tar' in _REL_JOB}, "
-    f"subject-path present={'subject-path:' in _REL_JOB} (must be False); the "
-    "digest step serialises the tag's tree and the attestation carries that "
-    "sha256 -- `subject-path` would bind the statement to a built file, which "
-    "is not what #960 approved: the attestation covers the tree, of which "
-    "the release asset is one subtree",
+    "release.yml attests both the tag's tree and the integration ZIP with SHA-pinned "
+    "actions and stages the ZIP's Sigstore bundle before publishing",
+    _REL_DOC.get("permissions") == {}
+    and len(_REL_ATTEST_STEPS) == 2
+    and all(re.fullmatch(r"actions/attest-build-provenance@[0-9a-f]{40}",
+                         str(_s.get("uses") or "")) for _s in _REL_ATTEST_STEPS)
+    and "git archive --format=tar \"${GITHUB_SHA}\"" in _REL_DIGEST_RUN
+    and "env.TREE_SHA256" in str((_REL_ATTEST_TREE.get("with") or {}).get("subject-digest") or "")
+    and "subject-path" not in (_REL_ATTEST_TREE.get("with") or {})
+    and _REL_ATTEST_ZIP.get("id") == "attest_zip"
+    and (_REL_ATTEST_ZIP.get("with") or {}).get("subject-path")
+    == "${{ runner.temp }}/${{ env.ASSET }}"
+    and (_REL_STAGE_BUNDLE.get("env") or {}).get("BUNDLE_PATH")
+    == "${{ steps.attest_zip.outputs.bundle-path }}"
+    and "${{" not in _REL_STAGE_RUN
+    and "test -s \"${BUNDLE_PATH}\"" in _REL_STAGE_RUN
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_STAGE_RUN,
+    f"top_perms={_REL_DOC.get('permissions')!r}, "
+    f"attest_steps={len(_REL_ATTEST_STEPS)}, "
+    f"uses={[s.get('uses') for s in _REL_ATTEST_STEPS]}, "
+    f"tree_with={_REL_ATTEST_TREE.get('with')!r}, "
+    f"zip_id={_REL_ATTEST_ZIP.get('id')!r}, "
+    f"zip_with={_REL_ATTEST_ZIP.get('with')!r}, "
+    f"stage_env={_REL_STAGE_BUNDLE.get('env')!r}",
 )
 
 # --- the release asset the Marketplace installs (R10-MARKETPLACE) ------------
@@ -39703,9 +40171,9 @@ R.check(
 #     custom_components/ prefix. LICENSE and NOTICE from the repository root
 #     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
 #     `hacs.json` naming another file, and a ZIP without either licence file;
-#   * the release is created as a draft carrying the asset, and published by
-#     a later step that reads the asset back, so a release without its asset
-#     fails the run and is never published.
+#   * the release is created as a draft carrying both the asset and its
+#     Sigstore bundle, and published by a later step that reads both back, so
+#     a release without either fails the run and is never published.
 # Design choice, said out loud (fixer.md step 11): the asset name is stated
 # once in the workflow and once in hacs.json, and this check pins them equal,
 # rather than the workflow reading hacs.json, so that a wrong `filename` is
@@ -39713,13 +40181,11 @@ R.check(
 _HACS_KEYS = {"name", "content_in_root", "zip_release", "filename",
               "hide_default_branch", "country", "homeassistant", "hacs",
               "persistent_directory"}
-_REL_DOC = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
-_REL_JOBD = ((_REL_DOC.get("jobs") or {}).get("release") or {})
 _REL_ASSET = (_REL_JOBD.get("env") or {}).get("ASSET")
 _REL_STEPS = {str((_s or {}).get("name")): _i for _i, _s in
-              enumerate(_REL_JOBD.get("steps") or [])}
+              enumerate(_REL_STEPS_LIST)}
 _REL_RUN = {str((_s or {}).get("name")): str((_s or {}).get("run") or "")
-            for _s in _REL_JOBD.get("steps") or []}
+            for _s in _REL_STEPS_LIST}
 _HACS_DOC = json.loads(Path("hacs.json").read_text())
 
 
@@ -39822,21 +40288,29 @@ R.check(
 )
 _REL_ORDER = [_REL_STEPS.get(_n) for _n in (
     "Build the integration ZIP", "Check the integration ZIP",
-    "Create the GitHub release", "Publish the release once its asset is on it",
-    "Digest the tag's tree")]
+    "Digest the tag's tree", "Attest the tag's tree",
+    "Attest the integration ZIP", "Stage the provenance bundle",
+    "Create the GitHub release", "Publish the release once its asset is on it")]
 _REL_CREATE = _REL_RUN.get("Create the GitHub release", "")
 _REL_PUBLISH = _REL_RUN.get("Publish the release once its asset is on it", "")
 R.check(
-    "the release is a draft carrying the asset until a later step reads the "
-    "asset back and publishes it",
+    "the release attests tree and ZIP before creating a draft carrying both "
+    "the ZIP and its Sigstore bundle, and publishes only once both read back",
     None not in _REL_ORDER and _REL_ORDER == sorted(_REL_ORDER)
-    and "--draft" in _REL_CREATE and "${ASSET}" in _REL_CREATE
+    and "--draft" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}\"" in _REL_CREATE
+    and "\"${RUNNER_TEMP}/${ASSET}.sigstore.json\"" in _REL_CREATE
     and "--draft=false" not in _REL_CREATE
-    and "--json assets" in _REL_PUBLISH and "--draft=false" in _REL_PUBLISH
+    and "--json assets" in _REL_PUBLISH
+    and "\"${ASSET}\"" in _REL_PUBLISH
+    and "\"${ASSET}.sigstore.json\"" in _REL_PUBLISH
+    and "--draft=false" in _REL_PUBLISH
     and _REL_PUBLISH.index("--json assets") < _REL_PUBLISH.index("--draft=false"),
     f"step order {_REL_ORDER}; create has --draft={'--draft' in _REL_CREATE} "
-    f"asset={'${ASSET}' in _REL_CREATE}; publish reads assets="
-    f"{'--json assets' in _REL_PUBLISH} then publishes",
+    f"asset={'${ASSET}' in _REL_CREATE} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_CREATE}; "
+    f"publish reads assets={'--json assets' in _REL_PUBLISH} "
+    f"bundle={'${ASSET}.sigstore.json' in _REL_PUBLISH} then publishes",
 )
 
 # --- the two instruments beside the gate: coverage and mutation (#195) -------
@@ -47625,7 +48099,7 @@ _egb3_resolve = {
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
-    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
 
@@ -47739,8 +48213,9 @@ R.check(
 #   * the trigger is release.yml's own tag trigger plus a dispatch, so the
 #     served page is the release HACS installs (DESIGN-SITE S6), and nothing a
 #     pull request does runs it;
-#   * the grant is exactly the three permissions a Pages deploy needs, so it
-#     cannot grow past the approval in silence (the #960 precedent);
+#   * top-level permissions is empty ({}) and the three permissions a Pages
+#     deploy needs sit on pages-deploy alone, so it cannot grow past the
+#     approval in silence (the #960 precedent, #4608);
 #   * every `uses:` is pinned by commit (#960);
 #   * no job produces a required context: the deploy is not a merge gate;
 #   * the upload and the deploy are gated on the Pages probe, so with Pages
@@ -47877,9 +48352,8 @@ def _pg_defects(text: str) -> "list[str]":
             or on.get("push") != {"tags": rel_tags} or not rel_tags:
         out.append(f"triggers {on!r} are not release.yml's push tags "
                    f"{rel_tags!r} plus workflow_dispatch")
-    if doc.get("permissions") != {"contents": "read", "pages": "write",
-                                  "id-token": "write"}:
-        out.append(f"workflow permissions {doc.get('permissions')!r}")
+    if doc.get("permissions") != {}:
+        out.append(f"workflow permissions {doc.get('permissions')!r}, not {{}}")
     if not (doc.get("concurrency") or {}).get("group"):
         out.append("no concurrency group")
     if (doc.get("concurrency") or {}).get("cancel-in-progress") is not False:
@@ -47937,6 +48411,12 @@ def _pg_defects(text: str) -> "list[str]":
     else:
         # The environment is the one control that limits a deploy to the refs
         # tvofi admits (today `main`, and `v*` once the tag rule is added).
+        want_deploy_perms = {"contents": "read", "pages": "write",
+                             "id-token": "write"}
+        if jobs[deploy[0]].get("permissions") != want_deploy_perms:
+            out.append(f"the deploy job's permissions are "
+                       f"{jobs[deploy[0]].get('permissions')!r}, not "
+                       f"{want_deploy_perms!r}")
         dsteps = jobs[deploy[0]].get("steps") or []
         if len(dsteps) != 1:
             out.append(f"the deploy job runs {len(dsteps)} steps, not only "
@@ -47970,6 +48450,15 @@ R.check(
     "enabled, and stages the published set and never a markdown file",
     not _PG_GOT,
     "; ".join(_PG_GOT[:5]),
+)
+_PG_NULL_TOP = _pg_defects(
+    _PG_WF.read_text().replace("permissions: {}", "permissions:\n  pages: write", 1)
+) if _PG_WF.is_file() else []
+R.check(
+    "and a Pages workflow granting pages: write at top level is refused (null control)",
+    "permissions: {}" in (_PG_WF.read_text() if _PG_WF.is_file() else "")
+    and any("workflow permissions" in d for d in _PG_NULL_TOP),
+    f"top-level write: {_PG_NULL_TOP}",
 )
 # Null controls: the same reader over a staging that copies all of docs/, and
 # over a guard that refuses nothing. Each must be refused, or the check above
@@ -48692,7 +49181,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
+        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -51100,6 +51589,251 @@ R.check(
     "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
     and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
+)
+
+R.section("R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks")
+from heatpump_optimizer import debugger as _r12_dbg  # noqa: E402
+from heatpump_optimizer import duty_ledger as _r12_dl  # noqa: E402
+from heatpump_optimizer import hybrid_source as _r12_hs  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _r12_pa  # noqa: E402
+
+# dr-4: HybridSourceSensor and DutyStepSensor stay outside _ENUM_SENSORS because
+# tests/entities.py enforces stateful sensor icons == set(_ENUM_SENSORS), so pin
+# their translation keys, non-English != English strings, reserved-word absence,
+# and runtime HA ValueError validation directly here.
+def _r12_duty_mk(_s):
+    _c = FakeCoordinator({})
+    _r12_pa.state_for(_c).log.append({"start": "2026-01-10T06:00:00+00:00", "verdict": _s})
+    return _c
+
+
+def _r12_check_extra_enum(_key, _cls, _states, _mk):
+    _errs = []
+    _cls_opts = tuple(getattr(_cls, "_attr_options", ()) or ())
+    if getattr(_cls, "_attr_device_class", None) != "enum" or _cls_opts != tuple(_states):
+        _errs.append(f"{_key}: class enum/options mismatch {_cls_opts!r} != {tuple(_states)!r}")
+    _en_states = (_ENTITY_STRINGS["sensor"].get(_key) or {}).get("state") or {}
+    if set(_en_states) != set(_states):
+        _errs.append(f"{_key}: strings.json states {sorted(set(_en_states) ^ set(_states))}")
+    for _st in _states:
+        if not _RE_TRANSLATION_KEY.match(_st):
+            _errs.append(f"{_key}.{_st}: not a legal translation key")
+        if _st in ("unknown", "unavailable"):
+            _errs.append(f"{_key}.{_st}: reserved state word")
+        try:
+            _got = _cls(_mk(_st), ENTRY).state
+        except ValueError as _err:
+            _errs.append(f"{_key}.{_st}: raised {_err}")
+        else:
+            if _got != _st:
+                _errs.append(f"{_key}.{_st}: rendered as {_got!r}")
+    for _lang, _lang_ents in _tr_entities.items():
+        _tr_states = (_lang_ents["sensor"].get(_key) or {}).get("state") or {}
+        if set(_tr_states) != set(_states):
+            _errs.append(f"{_key}: {_lang}.json states {sorted(set(_tr_states) ^ set(_states))}")
+        for _st in sorted(set(_en_states) & set(_tr_states)):
+            if _tr_states[_st] == _en_states[_st]:
+                _errs.append(f"{_key}.{_st} identical in {_lang}")
+    try:
+        _cls(_mk("a_state_no_producer_emits"), ENTRY).state
+    except ValueError:
+        pass
+    else:
+        _errs.append(f"{_key}: undeclared state did not raise ValueError")
+    return _errs
+
+
+_r12_extra_errs = (
+    _r12_check_extra_enum(
+        "hybrid_source", sensor.HybridSourceSensor, _r12_hs.STATES,
+        lambda _s: FakeCoordinator({"hybrid_source": {"status": _s}}),
+    )
+    + _r12_check_extra_enum("duty_step", sensor.DutyStepSensor, _r12_dl.VERDICTS, _r12_duty_mk)
+)
+_r12_hs_mapped = sensor.HybridSourceSensor(
+    FakeCoordinator({"hybrid_source": {"status": _r12_hs.REASON_UNKNOWN}}), ENTRY
+).state
+R.check(
+    "HybridSourceSensor and DutyStepSensor pass enum, slug, all-language translation, and ValueError checks (dr-4)",
+    not _r12_extra_errs and _r12_hs_mapped == _r12_hs.STATE_AVAILABILITY_UNKNOWN,
+    "; ".join(_r12_extra_errs[:8]) or f"mapped={_r12_hs_mapped!r}",
+)
+_r12_bad_hs = _r12_hs.sensor_value({"hybrid_source": {"status": _r12_hs.REASON_UNKNOWN}})
+R.check(
+    "hybrid_source.REASON_UNKNOWN stays 'unknown' while sensor_value maps it to 'availability_unknown'",
+    _r12_hs.REASON_UNKNOWN == "unknown"
+    and _r12_hs.STATE_AVAILABILITY_UNKNOWN == "availability_unknown"
+    and _r12_hs.STATE_AVAILABILITY_UNKNOWN in _r12_hs.STATES
+    and _r12_hs.REASON_UNKNOWN not in _r12_hs.STATES
+    and _r12_hs.REASON_UNKNOWN in _r12_hs.FREEZE_REASONS
+    and _r12_bad_hs == "availability_unknown",
+    f"mapped={_r12_bad_hs!r}",
+)
+
+
+# #4740 (R12-N-entity-metadata) sweep 1: no entity.*.*.state key in any catalogue or icons.json is reserved.
+def _r12_reserved_state_keys(_cats, _ic_doc):
+    _bad = []
+    for _name, _ents in _cats:
+        for _plat, _items in _ents.items():
+            for _k, _spec in (_items or {}).items():
+                for _sk in (_spec.get("state") or {}):
+                    if _sk in ("unknown", "unavailable"):
+                        _bad.append(f"{_name}:entity.{_plat}.{_k}.state.{_sk}")
+    for _plat, _items in (_ic_doc.get("entity") or {}).items():
+        for _k, _spec in (_items or {}).items():
+            for _sk in (_spec.get("state") or {}):
+                if _sk in ("unknown", "unavailable"):
+                    _bad.append(f"icons.json:entity.{_plat}.{_k}.state.{_sk}")
+    return _bad
+
+
+_r12_all_cats = [("strings.json", _ENTITY_STRINGS)] + [
+    (f"{_lg}.json", _tr_entities[_lg]) for _lg in sorted(_tr_entities)
+]
+_r12_reserved_bad = _r12_reserved_state_keys(_r12_all_cats, _icons)
+_r12_reserved_null = _r12_reserved_state_keys(
+    [("planted", {"sensor": {"probe": {"state": {"unknown": "Unknown"}}}})], {}
+)
+_r12_freeze_kept = _ENTITY_STRINGS["sensor"]["hybrid_source"]["state_attributes"]["freeze_reason"]["state"].get("unknown")
+R.check(
+    "no entity.*.*.state key is 'unknown' or 'unavailable' in any catalogue or icons.json; freeze_reason.unknown kept (#4740, dr-7)",
+    not _r12_reserved_bad and bool(_r12_reserved_null) and bool(_r12_freeze_kept),
+    f"bad={_r12_reserved_bad} null={_r12_reserved_null} freeze={_r12_freeze_kept!r}",
+)
+
+# #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
+_r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
+_r12_all_sensors = {
+    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+}.values()
+
+
+def _r12_temp_class_gaps(_ents):
+    if _r12_temp_dc is None:
+        return []
+    return sorted(
+        type(_e).__name__
+        for _e in _ents
+        if getattr(_e, "_attr_native_unit_of_measurement", None) in ("°C", "°F", "K")
+        and getattr(_e, "_attr_device_class", None) not in (SensorDeviceClass.TEMPERATURE, _r12_temp_dc)
+    )
+
+
+_r12_temp_gaps = _r12_temp_class_gaps(_r12_all_sensors)
+_r12_temp_null = _r12_temp_class_gaps(
+    [type("_BadSpread", (), {"_attr_native_unit_of_measurement": "K", "_attr_device_class": None})()]
+)
+R.check(
+    "every sensor (max-config) with °C/°F/K unit declares TEMPERATURE or TEMPERATURE_DELTA (#4740, #4471)",
+    not _r12_temp_gaps and _r12_temp_null == ["_BadSpread"],
+    f"gaps={_r12_temp_gaps} null={_r12_temp_null}",
+)
+
+# #4740 sweep 3: every binary_sensor with a stateful device class declares a state map in icons.json.
+_R12_STATEFUL_BIN = {
+    "battery", "battery_charging", "carbon_monoxide", "cold", "connectivity", "door", "garage_door",
+    "gas", "heat", "light", "lock", "moisture", "motion", "moving", "occupancy", "opening", "plug",
+    "power", "presence", "problem", "running", "safety", "smoke", "sound", "tamper", "update",
+    "vibration", "window",
+}
+
+
+def _r12_frozen_bins(_ents, _ic_doc):
+    _bs_ic = (_ic_doc.get("entity") or {}).get("binary_sensor") or {}
+    return sorted(
+        _e._attr_translation_key
+        for _e in _ents
+        if getattr(_e, "device_class", None) in _R12_STATEFUL_BIN
+        and not (_bs_ic.get(_e._attr_translation_key) or {}).get("state")
+    )
+
+
+_r12_bins = collect(binary_sensor, coordinator=FakeCoordinator({}))
+_r12_bin_gaps = _r12_frozen_bins(_r12_bins, _icons)
+_r12_bin_null = _r12_frozen_bins(_r12_bins, {"entity": {"binary_sensor": {}}})
+R.check(
+    "every stateful binary_sensor declares a state icon map in icons.json (#4740, #4474)",
+    not _r12_bin_gaps and len(_r12_bin_null) == 4,
+    f"gaps={_r12_bin_gaps} null={_r12_bin_null}",
+)
+
+# #4740 sweep 4 & 6: learner reset/finalize buttons carry entity_category; DebugFinalizeButton default follows collector.
+_r12_btns = collect(button, coordinator=FakeCoordinator({}))
+_r12_btn_re = re.compile(r"^learning_(reset|finalize)_")
+
+
+def _r12_uncat_btns(_ents):
+    return sorted(
+        _e._attr_translation_key
+        for _e in _ents
+        if _r12_btn_re.match(_e._attr_translation_key)
+        and getattr(_e, "entity_category", None) is None
+    )
+
+
+_r12_btn_gaps = _r12_uncat_btns(_r12_btns)
+_r12_btn_null = _r12_uncat_btns(
+    [type("_BadBtn", (), {"_attr_translation_key": "learning_reset_probe", "entity_category": None})()]
+)
+_r12_dbg_coord = FakeCoordinator({})
+_r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
+_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
+try:
+    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+finally:
+    _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
+R.check(
+    "learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)",
+    not _r12_btn_gaps
+    and _r12_btn_null == ["learning_reset_probe"]
+    and _r12_dbg_off is False
+    and _r12_dbg_on is True
+    and button.ResetComfortWeightButton._attr_entity_category == EntityCategory.CONFIG
+    and button.ResetHeatLossButton._attr_entity_category == EntityCategory.CONFIG
+    and button.DebugFinalizeButton._attr_entity_category == EntityCategory.DIAGNOSTIC,
+    f"gaps={_r12_btn_gaps} null={_r12_btn_null} dbg=({_r12_dbg_off}, {_r12_dbg_on})",
+)
+
+
+# #4768 (R12-N12-duplicate-display-name): unique display names across all platforms and catalogues,
+# and entry-title device names (ADR-R12-011).
+def _r12_dup_display_names(_cats):
+    _dups = []
+    for _cname, _ents in _cats:
+        _seen = {}
+        for _plat in ("sensor", "binary_sensor", "button", "switch", "climate", "datetime"):
+            for _k, _spec in (_ents.get(_plat) or {}).items():
+                _nm = (_spec.get("name") or "").casefold()
+                if not _nm:
+                    continue
+                if _nm in _seen:
+                    _dups.append(f"{_cname}:{_seen[_nm]}=={_plat}.{_k}:{_spec['name']!r}")
+                else:
+                    _seen[_nm] = f"{_plat}.{_k}"
+    return _dups
+
+
+_r12_name_dups = _r12_dup_display_names(_r12_all_cats)
+_r12_name_null = _r12_dup_display_names(
+    [("planted", {"sensor": {"hybrid_source": {"name": "Second Heat Source"}},
+                  "switch": {"hybrid_source": {"name": "Second Heat Source"}}})]
+)
+_r12_e1, _r12_e2, _r12_e3, _r12_e4 = (
+    FakeEntry(entry_id="r12_1"),
+    FakeEntry(entry_id="r12_2"),
+    FakeEntry(entry_id="r12_3"),
+    FakeEntry(entry_id="r12_4"),
+)
+_r12_e1.title, _r12_e2.title, _r12_e3.title, _r12_e4.title = "North House", "South House", "North House", ""
+_r12_dn = [HeatPumpOptimizerCoordinator(FakeHass(), _e).device_info.get("name") for _e in (_r12_e1, _r12_e2, _r12_e3, _r12_e4)]
+R.check(
+    "no two entities share a display name in any catalogue, and device_info.name follows entry.title (#4768, #4364, #4365)",
+    not _r12_name_dups
+    and len(_r12_name_null) == 1
+    and _r12_dn == ["North House", "South House", "North House", "Heat Pump Optimizer"],
+    f"dups={_r12_name_dups} null={_r12_name_null} dn={_r12_dn}",
 )
 
 R.section("R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent")

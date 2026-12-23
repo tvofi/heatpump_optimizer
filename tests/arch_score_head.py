@@ -66,10 +66,6 @@ _PRESOLVE = '        getattr(self, "_ctx", self)._opt_config.peak_count = 3\n'
 #: the table shrinks only by a deliberate edit that says the function went
 #: under. Keyed ``module.qualname``, never a line number.
 PARAMS_OVER_10_LEFT = {
-    "comfort_band._pair_violations":
-        "two (key, default) quartets read out of the candidate and current "
-        "option dicts; those dicts are the records, and a schedule record "
-        "would name each key twice",
     "coordinator._replay_step":
         "the process-pool interval worker; pinned positional replay arguments "
         "when no room source is configured keep its scalar/optional signature",
