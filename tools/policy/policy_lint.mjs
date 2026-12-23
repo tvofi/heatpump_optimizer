@@ -4282,6 +4282,16 @@ function assertAcceptance(derived) {
         return 1
       }
     }
+    // The probe's walk, on the fixture ref_privacy.py's self-test pins too.
+    const walked = JSON.stringify(backtrackingCases('^x:[ %]*@'))
+    const leads = [...new Set(backtrackingCases('^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$').map(([lead]) => lead))]
+    const unread = ['a{2}', 'a+?', 'a++', '\\w+', 'a.b', '(a', 'a)'].filter((src) => {
+      try { backtrackingCases(src); return true } catch { return false }
+    })
+    if (walked !== JSON.stringify(['%', ' ', '%a', '%:', '%@', 'x:'].map((unit) => ['x:', unit])) || leads.join() !== 'xb,x,x@' || unread.length) {
+      console.log(`\nFIXTURE VACUOUS: the backtracking walk derived ${walked} on leads ${leads.join()} and read ${unread.join(' ')}`)
+      return 1
+    }
     // In a child, so an expression that never returns is refused rather than hung on. The planted
     // pair is the null control: the two quadratic shapes co-author-trailer has had, each to be named.
     const redosProbe = spawnSync(

@@ -965,6 +965,14 @@ def scrub(text: str, ident: Identity) -> str:
 _PROBE_LEN, _PROBE_CPU_S = 40000, 0.5
 
 
+def _raises(exc, fn, *args) -> bool:
+    try:
+        fn(*args)
+    except exc:
+        return True
+    return False
+
+
 def _slow_cases(patterns) -> tuple[list, dict]:
     """The first case of each (name, compiled pattern) that costs _PROBE_CPU_S of CPU, and the cases run per name."""
     import signal
@@ -1255,6 +1263,11 @@ def self_test() -> int:
        and attribution("body\n\n" + gen_by + "python3 tools/audit/seat/state_docs.py --roster-ref") == [])
     ok("a trailer split across CR never borrows a tool email from the next line",
        attribution(coauth + " Alice <alice@example.com>\rcursoragent@cursor.com") == [])
+    ok("the probe's walk reaches every repeated class and refuses syntax it does not read (policy_lint.mjs pins the same)",
+       _repeated_classes(r"^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$")
+       == ([("xb", "[x-z]"), ("x", "[%_]"), ("x@", "[e%]")], ["[x-z]", "[0-9]", "[%_]", "[e%]"], set("xbcq@"))
+       and backtracking_cases(r"^x:[ %]*@") == [("x:", u) for u in ("%", " ", "%a", "%:", "%@", "x:")]
+       and all(_raises(ValueError, _repeated_classes, bad) for bad in ("a{2}", "a+?", "a++", r"\w+", "a.b", "(a", "a)")))
     slow, probed = _slow_cases(_ATTRIBUTION)
     ok("every attribution class is probed for backtracking, one lead per repeated class",
        set(probed) == {c for c, _p in ATTRIBUTION} and min(probed.values()) > 0, str(probed))
