@@ -2,3 +2,4 @@
 1798043543 HB alive
 1798043570 CKPT pin run launched: shard 1/2 of #4872, 6 of 11 sites snapshot ad644ea95fa2
 1798044147 HB alive
+1798044638 CKPT pin run still alive, waiting on PIN-DONE snapshot 3d39e04a790f
