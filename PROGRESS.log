@@ -18,3 +18,4 @@
 1798056666 CKPT gate green but one env-caused entities check; re-running snapshot 83b96d796acc
 1798056986 HB alive
 1798057762 HB waiting on entities, then push
+1798058199 DONE returned: handoff/r12-fix-4862 87d3f4c5da72, body f90b7e828725
