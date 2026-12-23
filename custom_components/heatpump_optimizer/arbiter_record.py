@@ -165,6 +165,7 @@ def store_of(hass: Any, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
         _STORE_VERSION,
         f"{DOMAIN}_{entry_id}_pump_duty",
         minor_version=_STORE_MINOR_VERSION,
+        write_back=False,  # its loader reads ``bounded``
         naive_zone=dt_util.DEFAULT_TIME_ZONE,  # load's zone
     )
 

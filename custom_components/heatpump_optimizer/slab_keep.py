@@ -61,7 +61,7 @@ class SlabKeep:
 
     def store(self) -> QuarantiningStore[dict[str, Any]]:
         """The record's store (``<entry>_slab_state``, :data:`SLAB_STATE_STORE_VERSION`)."""
-        return QuarantiningStore(self.hass, SLAB_STATE_STORE_VERSION, self.key)
+        return QuarantiningStore(self.hass, SLAB_STATE_STORE_VERSION, self.key, write_back=False)  # ``kept`` reads ``bounded``
 
     async def _persist(self, slab_c: float, at: datetime) -> None:
         store = self.store()

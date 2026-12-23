@@ -4114,6 +4114,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hass,
             ENERGY_STORE_VERSION,
             f"{DOMAIN}_{entry.entry_id}_energy",
+            write_back=False,  # its loader reads ``bounded``
         )
 
         # --- Manual plan override -----------------------------------------

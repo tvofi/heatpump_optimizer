@@ -560,9 +560,16 @@ class DefrostDerate:
             # A v2 store whose measured half is unreadable as a whole. It is
             # not an upgrade, and saying so would misname a corrupt store.
             reset = n_t * n_h
-        else:
+        if "duty_events" in data and events is None:
+            reset += n_t * n_h  # the counts restart; the duty they annotate is kept
+
+        factors = _grid_of("factors", float, math.isfinite)
+        counts = _grid_of("counts", int, _count)
+        # A grid stored but unreadable as a whole is lost, and said so (#4486).
+        reset += n_t * n_h * sum(k in data and g is None for k, g in (("factors", factors), ("counts", counts)))
+        if not any(k in data for k in ("duty", "duty_counts")):
             # v1: no measured evidence to keep; the inferred half below still is.
-            instance.migrated = isinstance(data.get("factors"), list)
+            instance.migrated = factors is not None
             if instance.migrated:
                 _LOGGER.info(
                     "Defrost derate: a pre-v5.3.0 store was upgraded. Its "
@@ -572,8 +579,6 @@ class DefrostDerate:
                     "bucket as it is counted"
                 )
 
-        factors = _grid_of("factors", float, math.isfinite)
-        counts = _grid_of("counts", int, _count)
         if factors is not None:
             for t in range(n_t):
                 for h in range(n_h):
@@ -591,7 +596,7 @@ class DefrostDerate:
         if reset:
             _LOGGER.warning(
                 "Defrost derate: %d stored bucket value(s) were unreadable or "
-                "outside what the learner writes; those buckets restart "
+                "outside what the learner writes; those restart "
                 "unlearned and the rest are kept",
                 reset,
             )

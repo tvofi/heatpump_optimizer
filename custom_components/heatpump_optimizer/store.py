@@ -85,6 +85,13 @@ else:
 #: no store of the key may save over it (#1869).
 _NEWER_ON_DISK: set[str] = set()
 
+#: Store keys whose last load raised: an unreadable file, which Home Assistant
+#: re-raises as ``HomeAssistantError`` (only corrupt JSON is moved aside and
+#: reads as none). The loader starts from its defaults in memory, and a save of
+#: those would replace the intact document, so none lands until a read does
+#: (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
+_UNREAD: set[str] = set()
+
 
 #: No writer stores a number this large (an epoch in ms is 1.8e12), so one that
 #: is -- ``2**64``, ``1e300``, a key of that size -- is a corrupt leaf, and is
@@ -131,6 +138,16 @@ def _sanitize(value: Any) -> Any:
     return None if _poisoned(value) else value
 
 
+def _rewritten(before: Any, after: Any, path: str = "") -> list[str]:
+    """The ``/``-joined path of each leaf or key ``after``, a load's scrub of ``before``, does not carry over."""
+    if isinstance(before, dict) and isinstance(after, dict):
+        return [p for k, v in before.items() for p in (
+            _rewritten(v, after[k], f"{path}/{k}") if k in after else [f"{path}/{k}"])]
+    if isinstance(before, (list, tuple)) and isinstance(after, (list, tuple)):
+        return [p for i, (v, w) in enumerate(zip(before, after)) for p in _rewritten(v, w, f"{path}/{i}")]
+    return [] if after is before or after == before else [path]
+
+
 def _bound_instants(
     value: Any,
     bound: datetime,
@@ -149,7 +166,8 @@ def _bound_instants(
     period, a disinfection timer, one sibling at a time (round 9). Bounded
     here, once, so no loader and no later parse of the string decides it.
     A leaf is an instant when it is a date *and* a time; a date-only day key
-    is not one. A naive leaf is read in ``naive_zone``, the zone its loader
+    is not one. A number is one where ``node`` declares its unit
+    (``_bound_epoch``). A naive leaf is read in ``naive_zone``, the zone its loader
     reads it in, and bounded as a naive wall time there (``None``: the naive
     clock's own wall time). Only a leaf beyond the bound is rewritten, so a
     healthy payload comes back unchanged. ``hits`` collects the ``/``-joined
@@ -160,6 +178,14 @@ def _bound_instants(
     ``bound`` -- wherever it is stored, since an embedded payload's alias
     carries its writer's declaration with it (D1-s2-01).
     """
+    epoch = node.get("")
+    if isinstance(epoch, Domain) and epoch.epoch_s:
+        kept = _bound_epoch(value, epoch, bound)
+        if kept != value:
+            _LOGGER.warning("%s: stored %s is ahead of the clock; read as %s", where, "/".join(map(str, path)), kept)
+            if hits is not None:
+                hits.append("/".join(map(str, path)))
+        return kept
     if isinstance(value, str) and len(value) >= 16 and value[10:11] in ("T", " "):
         try:
             when = datetime.fromisoformat(value)
@@ -192,6 +218,25 @@ def _bound_instants(
     return value
 
 
+def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:
+    """An epoch stamp, or a comma-joined column of them, held to ``bound`` (#4482).
+
+    One ahead reads as the bound, or as ``None`` where its field declares
+    ``ahead_unset``. A cell that is no number is its loader's to refuse.
+    """
+    if isinstance(value, str):
+        held = [str(_bound_epoch(int(cell), domain, bound)) if cell.isdecimal() else cell for cell in value.split(",")]
+        return ",".join(held)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return value
+    limit = bound.timestamp() / domain.epoch_s
+    if value <= limit:
+        return value
+    if domain.ahead_unset:
+        return None
+    return int(limit) if isinstance(value, int) else limit
+
+
 class Domain(NamedTuple):
     """The domain one stored field's own update path writes (card C1).
 
@@ -209,6 +254,13 @@ class Domain(NamedTuple):
     a multiset (a percentile, mean or ranking). A load that drops one bad
     element then keeps its neighbours, though they move. A list its loader
     pairs by index with a sibling list names it: zipped with `<sibling>`.
+    ``required``: the consumer that indexes the field, for one a record must
+    carry: ``admitted`` refuses a record lacking it, or stored as other than
+    the mapping that holds it (#4480).
+    ``epoch_s``: for an instant stored as a number, seconds per unit, so the
+    load bounds it as it does an ISO one. ``ahead_unset``: one ahead of the
+    clock reads as unset, where a consumer takes an age from it: an age from
+    the bound would be 0, and the true one is unknowable.
     """
 
     kind: str
@@ -220,6 +272,9 @@ class Domain(NamedTuple):
     unread: str = ""
     ahead_h: float = 0.0
     order_free: str = ""
+    required: str = ""
+    epoch_s: float = 0.0
+    ahead_unset: bool = False
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:
@@ -284,6 +339,7 @@ _R, _Z, _N = Domain("real"), Domain("real", 0.0), Domain("real", null=True)
 _Z0 = Domain("real", 0.0, null=True)
 _COUNT, _FLAG, _TEXT = Domain("int", 0), Domain("flag"), Domain("text")
 _AT, _AT0 = Domain("instant"), Domain("instant", null=True)
+_EPOCH, _COUNT_AT = Domain("real", epoch_s=1.0), Domain("int", 0, epoch_s=1.0)
 _DAY, _DAY0, _MONTH = Domain("day"), Domain("day", null=True), Domain("month")
 _ABSENT = Domain("choice", null=True)  # ``None`` only: the channel is left automatic
 #: ``DutySwitchLearner.from_record`` reads a record whole or not at all: a
@@ -316,6 +372,8 @@ _COMPARISON = "the contract comparison is one computed result: one unreadable fi
 _BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data zeros"
 _ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
 _TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
+_TILE_READ = "price_tiles._within and published index every day row's day, sum and count"
+_LINE_READ = "ledger.billed_total indexes a receipt line's sek"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -369,11 +427,11 @@ _ACCURACY: dict[str, Domain | str] = {
     # R10-CEILING-PROBE: the experiment's ceiling-commanded draws, each beside
     # its interval's start in epoch seconds, and the overdraws since.
     "draw/ceiling/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
-    "draw/ceiling/#/1": _R._replace(whole=_DRAW_ROW),
+    "draw/ceiling/#/1": _EPOCH._replace(whole=_DRAW_ROW, ahead_unset=True),
     # R10-DRAW-MAP-EVIDENCE part B: a sweep's band-top sample names itself in
     # a third cell (a probe's row keeps two), and the last sweep's record.
     "draw/ceiling/#/2": _TEXT._replace(whole=_DRAW_ROW),
-    "draw/sweep/start_s": _R, "draw/sweep/last_s": _R, "draw/sweep/kwh": _Z,
+    "draw/sweep/start_s": _EPOCH, "draw/sweep/last_s": _EPOCH, "draw/sweep/kwh": _Z,
     "draw/sweep/levels/#/#": _R,
     "draw/overdraws": _COUNT,
     # An unreadable latch reads disengaged (``from_dict``: ``is True``) and
@@ -383,6 +441,7 @@ _ACCURACY: dict[str, Domain | str] = {
     # string per column, empty where one row's only cell is unread; a record
     # without them reads empty (draw_range._stored_map).
     **{f"draw/map_rows/{name}": Domain("text", null=True) for name in MAP_COLUMNS},
+    "draw/map_rows/start_min": Domain("text", null=True, epoch_s=60.0),
     "draw/config/#": Domain("real", whole=_DRAW_KEY),
     # R11-OUTSIDE-HONEST-METERED-FLOOR: the learned floor (absent while
     # unset) and the samples appended since it last moved; a bad cell reads
@@ -394,7 +453,7 @@ _ACCURACY: dict[str, Domain | str] = {
     # clock; a bad cell or key costs only itself (ApproachProfile.from_dict).
     "draw/approach/entry/#/#": _Z, "draw/approach/ramp/#/#": _Z,
     "draw/approach/config/#": Domain("real", whole="the configuration keys the profile: unreadable, its evidence and clock are dropped with it"),
-    "draw/approach/entered_s": _R, "draw/approach/ended_s": _R, "draw/approach/seen_s": _R,
+    **{f"draw/approach/{k}": _EPOCH._replace(ahead_unset=True) for k in ("entered_s", "ended_s", "seen_s")},
     "draw/approach/running": _FLAG,
 }
 
@@ -553,6 +612,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "ledger/months/*/lines/*/kwh": _R._replace(whole=_LINE), "ledger/months/*/lines/*/sek": _R._replace(whole=_LINE),
         "ledger/months/*/meta/~": _TEXT, "ledger/months/*/meta/*/sum": _R._replace(whole=_MEAN),
         "ledger/months/*/meta/*/count": Domain("int", 1, whole=_MEAN),
+        "ledger/months/*/meta/scenario_live_start/sum": _EPOCH._replace(whole=_MEAN),
+        "ledger/months/*/meta/scenario_live_start/count": Domain("int", 1, whole=_MEAN),
         "starts/lifetime": _COUNT, "starts/months/~": _MONTH,
         "starts/months/*": Domain("int", 1), "starts/running": _FLAG,
         # A receipt's reconciling set is one record (ledger.stored_reports);
@@ -561,6 +622,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"month_reports/*/{k}/~": _TEXT for k in ("lines", "reasons")},
         **{f"month_reports/*/{k}/*/{e}": _R._replace(whole=_RECEIPT)
            for k in ("lines", "reasons") for e in ("kwh", "sek")},
+        "month_reports/*/lines/*/sek": _R._replace(whole=_RECEIPT, required=_LINE_READ),
         "month_reports/*/total_kwh": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_sek": Domain("real", unread=_RESTATED),
         "month_reports/*/compressor_starts": _COUNT,
@@ -598,9 +660,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
         "price_tiles/*/overrides/~": _TEXT, "price_tiles/*/overrides/*": _R,
         # A day row is one record; price_tiles.restore drops it alone.
-        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY),
+        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY, required=_TILE_READ),
         "price_tiles/*/min_room_temperature": _N, "price_tiles/*/computed_at": _AT,
     },
     "dhw_profile": {
@@ -711,7 +773,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         }.items()},
     },
     # room_history.py: comma-joined centi-unit columns, one per room and field and
-    # one per house field; ``room_history.loaded`` checks each cell's range and length.
+    # one per house field; ``room_history.loaded`` checks each cell's range and length,
+    # and drops the rows ahead of the clock itself: a row is a cell of every column.
     "room_history": {
         "times": Domain("text", whole="a bad row time empties the ring"),
         "rooms/~": _TEXT,
@@ -724,12 +787,12 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "fault_log": {
         path: domain._replace(whole="fault_log.loaded starts the record afresh on any field outside this")
         for path, domain in {
-            "since_s": _COUNT, "dropped": _COUNT,
+            "since_s": _COUNT_AT, "dropped": _COUNT,
             "source": Domain("choice", null=True, choices=("text", "bitmap", "flag")),
-            "episodes/#/0": _COUNT, "episodes/#/1": _COUNT, "episodes/#/2": Domain("text", null=True),
+            "episodes/#/0": _COUNT_AT, "episodes/#/1": _COUNT_AT, "episodes/#/2": Domain("text", null=True),
             "episodes/#/3": _FLAG,
-            "open": _ABSENT, "open/0": _COUNT, "open/1": Domain("text", null=True),
-            "codes/~": _TEXT, **{f"codes/*/{i}": _COUNT for i in range(3)},
+            "open": _ABSENT, "open/0": _COUNT_AT, "open/1": Domain("text", null=True),
+            "codes/~": _TEXT, "codes/*/0": _COUNT, "codes/*/1": _COUNT, "codes/*/2": _COUNT_AT,
         }.items()
     },
     # A user command, executed as given or not at all: ``ManualOverride.from_dict``
@@ -896,14 +959,32 @@ def _declared(domain: Domain | None, value: Any, key: bool) -> bool:
     return domain is not None and in_domain(domain, value, key)
 
 
+def _incomplete(node: Mapping[str, Any], value: Any) -> bool:
+    """Whether ``value``, walked against trie ``node``, holds a record lacking
+    a field declared ``required``, or a non-mapping where such a record belongs."""
+    needed = {k for k, child in node.items() if isinstance(child, dict)
+              and isinstance(child.get(""), Domain) and child[""].required}
+    if needed and not (isinstance(value, dict) and needed <= value.keys()):
+        return True
+    if isinstance(value, dict):
+        nested = [(_child(node, k, "*"), v) for k, v in value.items()]
+    elif isinstance(value, list):
+        nested = [(_child(node, str(i), "#"), v) for i, v in enumerate(value)]
+    else:
+        nested = []
+    return any(_incomplete(child, v) for child, v in nested)
+
+
 def admitted(name: str, payload: Any) -> bool:
     """Whether every field of ``payload`` -- store ``name``'s payload, or a
-    fragment of it from its root -- is declared and inside its declaration.
+    fragment of it from its root -- is declared and inside its declaration,
+    and every record in it carries each field declared ``required``.
 
     For a loader whose stored record is opaque to it (a presentation dict
     it republishes whole) and that drops the record rather than repair it.
     """
-    return all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+    return (all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+            and not _incomplete(_tries().get(name, {}), payload))
 
 
 def off_domain(key: str, payload: Any) -> list[str]:
@@ -1002,6 +1083,7 @@ class QuarantiningStore(Store[_StorePayload]):
         *args: Any,
         lead: timedelta | None = timedelta(0),
         naive_zone: tzinfo | None = timezone.utc,
+        write_back: bool = True,
         **kwargs: Any,
     ) -> None:
         """``lead``: how far ahead of the clock a stored instant may lie.
@@ -1012,6 +1094,10 @@ class QuarantiningStore(Store[_StorePayload]):
         the zone the store's loader reads a naive instant in, the one it
         passes ``drift.stored_instant`` -- Home Assistant's where the loader
         reads it so, or the bound is off by the zone's offset either way.
+        ``write_back``: whether a document with a bounded instant is saved as
+        bounded, so no later boot bounds it afresh and re-opens its window
+        (#4481). ``False`` only where the loader reads ``bounded`` to tell a
+        stamp whose age is unknowable: saved as bounded, it reads as honest.
         """
         super().__init__(hass, version, key, *args, **kwargs)
         #: Where a version mismatch is surfaced (``_surface_version``).
@@ -1020,6 +1106,7 @@ class QuarantiningStore(Store[_StorePayload]):
         self._store_key = key
         self._lead = lead
         self._naive_zone = naive_zone
+        self._write_back = write_back
         #: Paths of the instants the last load rewrote to the bound.
         self.bounded: list[str] = []
 
@@ -1028,28 +1115,54 @@ class QuarantiningStore(Store[_StorePayload]):
         task = asyncio.current_task()
         self._readers = self._readers | {task}
         _NEWER_ON_DISK.discard(self._store_key)
+        _UNREAD.discard(self._store_key)
         try:
-            try:
-                data = _sanitize(await super().async_load())
-            except _DOWNGRADE:
-                _NEWER_ON_DISK.add(self._store_key)
-                self._surface_version(
-                    "store_version_newer", "it was saved by a newer release than this one"
-                )
-                raise
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
-            data = _unflag_numbers(data, node)
+            data = self._scrubbed(await super().async_load(), node, where)
             if self._lead is not None:
                 bound = dt_util.as_utc(dt_util.now()) + self._lead
                 hits: list[str] = []
                 self.bounded = hits
                 data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
+                if hits and self._write_back:
+                    # This task is a reader, so the save does not wait on its own load.
+                    await save_held(self._issue_hass, f"the bounded {where}", lambda: self.async_save(data))
             _log_off_domain(self, data)
+            log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
             return cast(_StorePayload | None, data)
+        except _DOWNGRADE:
+            _NEWER_ON_DISK.add(self._store_key)
+            self._surface_version("store_version_newer", "it was saved by a newer release than this one")
+            raise
+        except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+            raise
+        except Exception as err:
+            _UNREAD.add(self._store_key)
+            # Latched on hass: a loader that reads again each cycle warns once.
+            log_held(
+                self._issue_hass, f"store_unread_{self._store_key}", True,
+                "%s: could not be read (%s); its loader starts afresh, and nothing is saved over the "
+                "stored file until a restart reads it (delete the file to start over)", self._store_key, err,
+            )
+            raise
         finally:
             self._readers = self._readers - {task}
             reading.set_result(None)
+
+    def _scrubbed(self, raw: Any, node: Mapping[str, Any], where: str) -> Any:
+        """``raw`` without its unreadable leaves; ``None`` for a declared store whose root is no mapping.
+
+        Whatever that rewrites is named in one WARNING a load (#4483).
+        """
+        if node and raw is not None and not isinstance(raw, dict):
+            _LOGGER.warning("%s: the stored document is a %s, not a mapping; read as none", where, type(raw).__name__)
+            return None
+        data = _unflag_numbers(_sanitize(raw), node)
+        lost = _rewritten(raw, data)
+        if lost:
+            _LOGGER.warning("%s: %d stored field(s) unreadable, read as absent: %s", where, len(lost), lost[:5])
+        return data
 
     async def _async_migrate_func(
         self, old_major_version: int, old_minor_version: int, old_data: Any
@@ -1100,13 +1213,17 @@ class QuarantiningStore(Store[_StorePayload]):
         (#1869). A reading task does not wait: Home Assistant saves a
         migration's result from inside the load, and waiting there would wait
         on itself (#1740) -- or on a second load, which Home Assistant parks
-        on the first (#1869).
+        on the first (#1869). Nor a document the last load could not read at
+        all: the loader's defaults are not the state on disk (#4496).
         """
         self._digest = None
         if asyncio.current_task() not in self._readers:
             await self.async_wait_for_read()
         if self._store_key in _NEWER_ON_DISK:  # kept for the release that wrote it
             _LOGGER.debug("%s: a newer release's document is kept; not saved", self._store_key)
+            return
+        if self._store_key in _UNREAD:  # kept until a read lands
+            _LOGGER.debug("%s: the last read failed; the stored document is kept", self._store_key)
             return
         await super().async_save(data)
 

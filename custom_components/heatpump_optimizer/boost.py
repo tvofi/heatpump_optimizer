@@ -773,6 +773,7 @@ async def restore(coord: Any) -> None:
         return
     now = dt_util.now()
     held = held_for(coord)
+    shortened = False
     for channel in CHANNELS:
         payload = raw.get(channel)
         if isinstance(payload, Mapping):
@@ -787,6 +788,7 @@ async def restore(coord: Any) -> None:
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
             length = _restored_length(channel, payload)
             held.restore_boost(channel, parsed, length, now)
+            shortened |= held.until.get(channel) != parsed
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -795,9 +797,14 @@ async def restore(coord: Any) -> None:
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
                 _restore_block(held, channel, parsed_block, block, now)
+                shortened |= held.blocked.get(channel) != parsed_block
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
+    if shortened:
+        # The stored end lies past the window it was pressed for: a later boot
+        # would open that window afresh from the same stamp (#4481).
+        await persist(coord)
 
 
 def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
