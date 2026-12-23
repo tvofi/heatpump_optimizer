@@ -8,6 +8,34 @@ The solver prices `max_temperature` as firmly as the minimum, and plans a valve 
 - **#4590, in part**: a branched first solve keeps each finished descent by everything it reads and never repeats one. The memo replaces `_lowest_arm`'s own cache. The issue stays open: a priced switch still multiplies the solve's work.
 - The hot-water solve races the reference's 0.35x start in one zone too. With the ceiling priced firmly, a one-zone away day shipped above it without.
 
+- **The flat-price tank oracle** (`tests/physics_metamorphic.py`, from #4835) passed unexpectedly here, so it is rewritten on a fixed plan. The defect it names is not repaired: the settlement and the objective still credit tank heat at the COP of the tank's hottest charge, 70 C, and not at the COP it was bought at.
+
+### The flat-price tank oracle
+
+The old check read the plan the solver shipped, and that plan is not a property of the code alone. One box (Xeon at 2.10 GHz, model 207; numpy 2.5.5, scipy-openblas 0.3.34.237.2), nothing else running; main is 733cc7fc7f, #4871 is 574dcc80bc merged with it. Haswell was run five times per tree, alternating, with identical readings; each other setting once.
+
+| OpenBLAS setting | main: saving, tank, objective | #4871 merged with main |
+|---|---|---|
+| Haswell, 4 threads | 1.6533, 26.60 to 48.23 C, 19.6143 | 0.0000, 26.60 to 26.60 C, 21.1272 |
+| Haswell, 1 thread | the same | the same |
+| SkylakeX, 4 threads | 1.6533, 26.60 to 48.24 C, 19.6142 | the same |
+| Nehalem, 4 threads | 0.0000, 26.60 to 26.60 C, 21.1272 | the same |
+
+So main moves with the kernel, and #4871 also moves the check by itself. Main's charging plan takes the room 0.008 K over `max_temperature`. #4450 prices that: the plan's objective goes from 1.5125 below holding to 0.0234 above it. With #4450's two single-zone ceiling terms put back, the solver reads 1.6533 again on Haswell.
+
+That is a side effect. A plan that holds and charges only in the last step still scores 0.7676 below holding on #4871; its solver does not find it. The solver on #4871 does book a flat-price saving elsewhere, for instance 3.1193 with a 500 L tank and 1.1504 with the stock 300 L tank and a 21.5 C ceiling (28 of 36 cells over ceiling 21, 21.5, 22 C, tank 300, 500, 750 L, outdoor 0, 7 C, price 0.5, 1.5).
+
+The check now takes one fixed plan, no solve: hold the house, then full power in the last step. It compares what the charge costs with what the settlement and the objective each credit it. Both controls:
+
+| production code | kernel | settlement | objective | new control check |
+|---|---|---|---|---|
+| main, this head | Haswell, SkylakeX, Nehalem | expected failure (over-credits) | expected failure (over-credits) | passes |
+| this head, both terms priced at the tank's end-temperature COP | Haswell, Nehalem | saving -0.0677: unexpected pass, red | saving -0.1310: unexpected pass, red | passes |
+| this head, settlement alone repaired | Haswell | unexpected pass, red | expected failure | passes |
+| this head, objective alone repaired | Nehalem | expected failure | unexpected pass, red | passes |
+
+Both stay strict and no tolerance is loosened. The control check prices the same charge at the end-temperature COP inside the suite and reads no saving.
+
 Two approved designs were built, measured and left out. Each is carried to a design revision with its reading:
 
 - **#4451**: a pull that is one-sided in setback steps leaves nothing asking the plan to cool. A holiday night saved at 18 C was planned at 19.5 C, against `R11-OWNER-COMFORT-HOLIDAY-BAND` (`tests/entities.py`). #4770 counts it as a member and stays open with it.
@@ -47,9 +75,9 @@ Closes #4766
 
 ## Head
 
-1bf589b0679396a73512ec641b9d7b7303adc92c, against main at c2f41ca8ac4e, 2026-12-23T05:20:38Z.
+1ba301e0407e134b12438e1c8aac7823c6e97ce5, against main at 733cc7fc7f, 2026-12-23T09:12:04Z. The production code is that of 1bf589b0679396a73512ec641b9d7b7303adc92c, where the figures on it were taken (against main at c2f41ca8ac4e); this head adds `tests/physics_metamorphic.py`.
 
-Prepr, scoped (the code and closure steps skipped by ruling): `PRE-PR: 1bf589b0679396a73512ec641b9d7b7303adc92c 000000000000000000 rc=0 elapsed=110s`
+Prepr, scoped (the code and closure steps skipped by ruling): `PRE-PR: 1ba301e0407e134b12438e1c8aac7823c6e97ce5 0000000000000000000 rc=0 elapsed=114s`
 
 ## Mutation proof
 
@@ -72,6 +100,8 @@ With main's production code under this head's tests, the grid-draw, ceiling, val
 - the refused cheaper descent, and its `--null`: `python3 dev/audit/harnesses/duty_switch_seeded_descent.py --days 5`
 - the certificate and the one-zone away day: `python3 tests/optimality.py`
 - the claimed fixtures: `GOLDEN_MODE=drift python3 tests/env_drift.py --all origin/main`
+- the flat-price tank oracle: `PYTHONPATH=tests/hastub:tests python3 tests/physics_metamorphic.py`, under `OPENBLAS_CORETYPE` Haswell, SkylakeX and Nehalem: 31 of 31 on each, on this head and with main's production code; `--verify-perturbations` detects 5 of 5
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py`: 333 of 333 on this head; on 574dcc80bc merged with main 1 of 333 fails, and that one is the summary line of the subprocess whose only failure was the oracle
 - structure totals, all lower or level: `python3 tests/structure.py`
 - Architecture score: dS +1.3570: `python3 tools/audit/archscore/score.py --diff origin/main HEAD`
 
@@ -91,8 +121,8 @@ With main's production code under this head's tests, the grid-draw, ceiling, val
 
 ## Red checks
 
-- `mutation`: predicted, not observed: no commit of this branch has a check run. The diff adds the sites listed above without a pin, and `mutation-autofix` pins them on the first run. The cheaper detector exists and ran: `python3 tools/pr/ci_predict.py` lists each site before the push, in under a minute. No further one is owed.
-- `tests / mutation` at 1bf589b06793: red by construction on the 11 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at 9b6c9be995: 12 added mutants without a pin, on the 11 lines under `## Unpinned sites`. Both shards that would have pinned them (`pins/4871-9b6c9be9/1of2`, `2of2`) stopped as inconclusive: their baseline of `tests/features_model.py` was red on the flat-price tank oracle, with the subprocess summary line as the second failure. That oracle no longer depends on the solver's plan, so the baseline is green here. The 11 sites still need the shards' next run. The cheaper detector ran: `python3 tools/pr/ci_predict.py` lists each site in under a minute. No further one is owed.
+- `tests / briefs` at 9b6c9be995: `carry-4451.json` named a harness without a tag, so `brief_lint` could not resolve it. Repaired at 9813984fa6. The cheaper detector is the same command, `node tools/policy/brief_lint.mjs`, in seconds; none beyond it is proposed.
 
 ## Forward-carry
 
@@ -101,6 +131,8 @@ With main's production code under this head's tests, the grid-draw, ceiling, val
 - The auxiliary price-tile and fuse solves of #4590, and the descents' own cost. Carry: dismissed: lands in this diff as `dev/programme/carries/carry-4590.json`, control and remeasure included
 - D7-s2-06 after the barrier lands, and the four findings without a write-up. Carry: dismissed: the round-12 plan already lists all five as this group's carries, and this body names them as not built
 - Refusing `smart_write` without a write entity in the options flow. Carry: dismissed: the approved design routes it to the round-12 config-validation group, and the hold is no longer planned either way
+
+- The flat-price tank over-credit, held by `R12-NZONE-SOLVER`'s carry in the round-12 roster, which is not on main yet. Its half (a), a check that does not depend on the solver's basin, lands here. Its half (b) loses the question of why the platforms differ: the BLAS kernel decides whether main's descent leaves the holding plan. The product repair stays with that group: `_deferred_energy_cost` and `_terminal_cost` price tank heat at the COP of the charge ceiling. When it lands, both expected failures turn red and are promoted. The carry's sentence that #4871 leaves the oracle unchanged is wrong. The roster entry itself is not edited by this diff. Carry: dismissed: that group's entry in the round-12 roster already holds it, and this body states what changed about it
 
 ## Friction
 
