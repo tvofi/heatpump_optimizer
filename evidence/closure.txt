@@ -1,0 +1,7 @@
+closure: no test file defines a symbol production also defines
+
+ALL 137 closure shrink pins PASSED
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: tests/closure.py changes the gate itself, so every closure is suspect
+orphans []

@@ -1,0 +1,25 @@
+2026-12-23T00:37:17.1589723Z   GH_TOKEN: ***
+2026-12-23T00:37:17.1589848Z   PR: 4835
+2026-12-23T00:37:17.1589955Z   BASE: main
+2026-12-23T00:37:17.1590060Z   KIND: edit
+2026-12-23T00:37:17.1590184Z   WORKSET: arch-score budget-raise-gate
+2026-12-23T00:37:17.1590342Z   FAST_SHARDS: ["1/4","2/4","3/4","4/4"]
+2026-12-23T00:37:17.1590487Z ##[endgroup]
+2026-12-23T00:37:19.7045003Z FAIL run(s) [51208052429] at this head are still being judged; their gate decides
+2026-12-23T00:37:19.7156530Z ##[error]Process completed with exit code 1.
+2026-12-23T00:37:19.7284825Z Post job cleanup.
+2026-12-23T00:37:19.7792311Z [command]/usr/bin/git version
+2026-12-23T00:37:19.7821247Z git version 2.56.1
+2026-12-23T00:37:19.7840622Z Temporarily overriding HOME='/home/runner/work/_temp/b692031f-8f57-41b8-af87-2d32f7b41ad9' before making global git config changes
+2026-12-23T00:37:19.7841376Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T00:37:19.7843721Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-23T00:37:19.7867849Z Removing SSH command configuration
+2026-12-23T00:37:19.7871148Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T00:37:19.7896768Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T00:37:19.8127586Z Removing HTTP extra header
+2026-12-23T00:37:19.8130875Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T00:37:19.8156618Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T00:37:19.8381769Z Removing includeIf entries pointing to credentials config files
+2026-12-23T00:37:19.8385712Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T00:37:19.8441931Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T00:37:19.8764119Z Cleaning up orphan processes

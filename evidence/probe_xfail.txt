@@ -1,0 +1,20 @@
+2z base 16.531525021574957 pred 14.191046511735486 def 4.73569686794312 sav -2.395218358103649
+room_temp_trajectory [21.   21.25 21.12 21.05 21.04 21.01 20.99 20.98 20.96 20.95 20.94 20.93
+ 20.92 20.91 20.9  21.15 21.18]
+slab_temp_trajectory [24.56 24.34 24.13 24.05 24.08 24.06 24.05 24.04 24.04 24.03 24.02 24.02
+ 24.01 24.01 24.   24.45 24.47]
+buffer_temp_trajectory [40.   39.91 39.82 39.74 39.65 39.56 39.47 39.39 39.3  39.22 39.13 39.05
+ 38.96 38.88 38.8  38.71 38.63]
+power_schedule [0.   0.   0.67 1.24 1.08 1.11 1.13 1.15 1.17 1.18 1.19 1.2  1.21 1.22
+ 3.82 1.54]
+eq q 3.7570754716981134 tl 21.745283018867926 ts 24.563089622641513 cop 2.8874999999999997 eq cost 8h 15.613820142122032 Cbuf 0.232
+hold eq power, buf0 40.0 room [21.         21.37264151] slab [24.56308962 24.56308962] up [21. 21.] lo [21.74528302 21.74528302] buf [40.   39.91 38.63]
+hold eq power, buf0 30.0 room [21.         21.37264151] slab [24.56308962 24.56308962] up [21. 21.] lo [21.74528302 21.74528302] buf [30.   29.96 29.31]
+hold eq power, buf0 35.0 room [21.         21.37264151] slab [24.56308962 24.56308962] up [21. 21.] lo [21.74528302 21.74528302] buf [35.   34.93 33.97]
+Traceback (most recent call last):
+  File "~/ev/probe_xfail.py", line 18, in <module>
+    h=O._thermostat_held_state(m,s,w,21.0); print('thermostat held',h)
+  File "~/wt/custom_components/heatpump_optimizer/optimizer.py", line 1078, in _thermostat_held_state
+    assert weather.solar_radiation is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

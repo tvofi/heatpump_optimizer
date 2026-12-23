@@ -1,0 +1,4 @@
+clean []
+calls {(None, 'measured_heat_kw'): 17, (None, 'house_heat_kw'): 27}
+production ignores measured_heat_kw -> SURVIVED
+production ignores house_heat_kw -> ["FAIL booked vs house_heat_kw (metered_step) parity across all supported cells  [bad=[('single_tank_valve/1z_slab/joined=False', 'scaled_0.75', 8.21182"]

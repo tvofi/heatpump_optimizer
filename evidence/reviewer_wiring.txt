@@ -1,0 +1,28 @@
+control | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+wiring | 1 | 2 | ['utc_elapsed_seconds reads true 7200 s across autumn fold and spring gap  [fold_s=7200.0 gap_s=7200.0]', 'physics metamorphic oracles subprocess passed (B3.3)  [utc_elapsed_seconds reads true 7200 s across autum'] | ['1 of 333 FEATURE CHECKS (MODEL SEAM) FAILED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+settle_sign | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+start_gap_dropped | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+refill_cop_plain | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+store_draw_overbooked | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
+solar_x10 | 0 | 0 | [] | ['ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED'] | ilable in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+
