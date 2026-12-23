@@ -43,5 +43,3 @@ Six runs, complete (`ev/stress_table.md`, `ev/stress_RESULT.md`), P measured at 
 `2026-12-23T09:58:39Z rc=3 WAIT 9e37c828db7d75b082ff2140466485b48b840c1c pending: gate red: none`
 
 The `gate` check run 158459283572 reads failure: it belongs to a body-edit run and prints `run(s) [51277956012] at this head are still being judged; their gate decides`. It is not a red on the code. `tests / fast (3.14, 1/4)`, typing, coverage and mutation are success at this head.
-
-Posting note (dispatch seat): the stand-in ciproxy/4808-9e37c828 is PASS at this exact head, and probe/r12-stress-4808 reads HOST for both rows (main itself is over budget on that box).
