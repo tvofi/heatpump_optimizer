@@ -3818,7 +3818,7 @@ class ThermalModel:
         # the COP and costs the plan nothing. The pump's own term is measured
         # where a flow meter read it (#2016) and inferred from the draw and
         # this step's COP everywhere else.
-        pump_heat_kw = delivered_heat_kw(p, cop, electrical_power, level_kw) if measured_heat_kw is None else measured_heat_kw
+        pump_heat_kw = float(delivered_heat_kw(p, cop, electrical_power, level_kw)) if measured_heat_kw is None else measured_heat_kw
 
         u_eff = self.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind_speed, precipitation) if _u_eff is None else _u_eff
         q_slab_to_room = p.slab_heat_transfer * (state.slab_temperature - state.room_temperature)
@@ -3923,7 +3923,7 @@ class ThermalModel:
         # Total heat into the buffer. The pump's own term is measured where a
         # flow meter read it (#2016) and inferred from the draw and this
         # step's COP everywhere else.
-        pump_heat_kw = delivered_heat_kw(p, cop, electrical_power, level_kw) if measured_heat_kw is None else measured_heat_kw
+        pump_heat_kw = float(delivered_heat_kw(p, cop, electrical_power, level_kw)) if measured_heat_kw is None else measured_heat_kw
         thermal_power = pump_heat_kw + (0.0 if two_tank else ext)
         if throttled and buffer_exo_kw:
             thermal_power += buffer_exo_kw
@@ -4471,8 +4471,9 @@ class ThermalModel:
         outdoor_temps = weather.outdoor_temps
         room_kw = weather.room_heat_kw
         n_steps = power_arr.shape[1]
+        buffer_exo = weather.buffer_exo_kw
         wind, rain, solar, ext_kw, exo_kw = (_step_floats(n_steps, x) for x in (
-            weather.wind_speeds, weather.precipitation, weather.solar_radiation, weather.external_heat_kw, weather.buffer_exo_kw))
+            weather.wind_speeds, weather.precipitation, weather.solar_radiation, weather.external_heat_kw, buffer_exo))
         hum, targets = _step_floats(n_steps, weather.humidity, None), _step_floats(n_steps, valve_targets, None)
 
         room = np.zeros((power_arr.shape[0], n_steps + 1))
