@@ -1,0 +1,5 @@
+One solve, tests/physics_metamorphic.py _flat_solve(False, "smart_read", 0.0, 1.5, carnot=True)
+host: macOS arm64, python 3.14.7, numpy 2.5.5, scipy 1.18.1
+base cfd6c77f sav=3.5092728628977393e-13 def=4.946185692647453e-13 buf=26.5982->26.5982 cost=11.900503566902731 base=11.900503566903577 buf-sha=8244aaf53512
+head ba97b02c sav=3.5092728628977393e-13 def=4.946185692647453e-13 buf=26.5982->26.5982 cost=11.900503566902731 base=11.900503566903577 buf-sha=8244aaf53512
+The xfail reproduces when abs(savings) > 0.05.

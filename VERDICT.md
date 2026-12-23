@@ -1,65 +1,58 @@
-Fix review: blocked dd42e81ccac9f774cf0dc654fcc17946874ed425 merge-conflict: tests/features_frozen_budgets.json conflicts with main 0f2e930cbd
+Fix review: merge ba97b02c870c43faed4157113d0d4d571c276afa
 
-bus-nonce: 46d57911065374a8540c29f0335844fb
+bus-nonce: 73390488309c2f5a3ee1afddec627ccf
+pending-ci: gate
 
-First review round, full scope, from a detached worktree at the head. All seven issues are fixed on their own finder's harness, every production site but one behaviour-neutral line is held by a check that goes red without it. The only block is a one-line conflict that main's #4860 introduced during this review. This replaces the `merge` verdict in commit `0200533e70` on this ref, which called the merge clean from a check made before main moved.
+Delta review of fa69ae2fb1992634530fb69c4fd98d22a882fb55..ba97b02c870c43faed4157113d0d4d571c276afa, after the merge verdict at fa69ae2f. The head is live on the pull request.
 
-## Block
+## Does production code change
 
-- `git merge-tree --write-tree origin/main` exits 1 on main `0f2e930cbddc3760ee70303740ea849630bfac27` (#4860, merged 10:20 UTC on 2026-12-23), and GitHub reads the pull request as dirty. The one conflicting path is `tests/features_frozen_budgets.json`, and the one conflicting line is `lines`: 106191 here, 106224 on main.
-- Resolution, tried in a scratch merge and not pushed: `"lines": 106190`, the merged `tests/features.py`'s own count. With it `features_freeze.py --check`, `structure.py` (class_excess_loc 16362, module_excess_loc 21511), `features_inputs.py`, `features_model.py`, `features_surface.py`, `config_flow_steps.py` and `env_drift.py --claims-only` all pass on the merge.
-- No production, test or harness change is asked for. The next round is this resolution and the live checks.
+No. `git diff fa69ae2f ba97b02c -- custom_components` is empty. The delta is one new check in `tests/config_flow_steps.py`, one in `tests/features_model.py`, and 23 added rows under `tests/mutation_ledger/killed_by/`. No row, check or budget is removed or changed.
+
+## Are the pins real
+
+Six mutants of this reviewer's choosing, each applied alone and driven by the check block its row's script holds (`ev/spot.txt`, `ev/slices.py`). Unmutated, the three blocks pass. All six are killed, each by a named check:
+
+| site | mutant | killed in |
+|---|---|---|
+| `thermal_model.py:1458` `fully_metered` | RETURN_DEL | `features.py`, 2 checks |
+| `thermal_model.py:1640` `levels_clamped` | RETURN_DEL | `features.py`, 2 checks |
+| `thermal_model.py:1503` `probe_install` | BOOLOP | `features_model.py`, the new check |
+| `thermal_model.py:1702` `heat_loss_basis` | BOOLOP | `features_model.py` |
+| `thermal_model.py:1388` `metered_heat_basis` | BOOLOP | `features_model.py` |
+| `thermal_model.py:1231` `dhw_windows_save_updates` | GUARD_OFF | `config_flow_steps.py`, the new check |
+
+Both new checks drive the shipped functions and hold rows that answer each way. The other 17 rows were read, not driven.
+
+## Are the merges automatic
+
+- The delta holds one merge, c6e64a89cf39, of the pull request's own pin commit. It equals git's automatic merge.
+- Main is not merged in this delta. A trial merge with main is clean: `tests/features.py` has 106190 lines and the frozen budget records 106190, and the line of each of the 23 rows is still in the merged tree (`ev/merge_main.txt`).
+
+## Cloud tests
+
+- The combined test on da7d20be5edd (it holds fa69ae2f, not this head; the difference is the two new checks and 23 mutation rows, which it did not run) reads **FAIL** on one check: `tests/stress.py`, the whole-sweep ratio, 70.89x and 71.10x against a budget of 68.54x. Its other parts pass (`ev/cloud_result.txt`). `ciproxy/work-count-w1b` reads the same solver work as main in 54 of 54 scenarios; its timing resolves only about 15 %. As relayed by the coordinator: wave 1's product group may land before the speed results, minor regressions go to a follow-up pull request (tvofi, 2026-12-23). The budget check itself stays red on that tree. On the later combined tree a19c1343, which also holds fa69ae2f, `tests/stress.py` passes at 66.16x (`ciproxy/batch-r12-w2b-a19c1343-a`, 5193ff5d).
+- Closures pass on da7d20be5edd: a full derive of 45 scripts, `closure.py check` rc 0, `no-copies` rc 0 (`ev/closures_da7d20be.txt`).
+- `tests/features.py` passes with this head's content: 6487 checks, rc 0, on da7d20be5edd plus this repair's delta (tree 084aaecc6878, `ciproxy/pre-4852-features`). That record calls itself FAIL only because its setup commands' return codes were not captured; the tree matched.
+
+## This head's content in the cloud, tree 084aaecc6878
+
+`ciproxy/pre-4852-rest`, 6d620bcb, PASS: six scripts, each rc 0 (`ev/cloud_rest.txt`). The tree is da7d20be5edd plus this repair's delta.
+
+- `tests/config_flow_steps.py` and `tests/features_model.py`, which hold the two new checks.
+- `tests/entities.py`. Its log has 58 lines that begin with FAIL. This reviewer checked what they are: all carry the labels of `tests/nightly_ha.py`'s own checks, printed by that module's separate recorder while `tests/entities.py` feeds it planted bad data. A failed check of `tests/entities.py` itself is counted and makes the script return 1.
+- `tests/structure.py`, `tests/class_ratchet.py`.
+- `tests/mutation_table.py` against ed93672c: 0 survivors of 8 evaluated. On this head merged with main d92805c8 (tree 025de8c64824) the coordinator's run counts 632 unpinned sites against 632 on main, so this pull request adds none.
+
+The same scripts were also run on a macOS arm64 host (`ev/static_checks.txt`). Two checks fail there and pass in the cloud, both for the host's reason:
+
+- `tests/features_model.py`: a strict xfail of `tests/physics_metamorphic.py`, "flat-price 1z valved (carnot=True)", does not reproduce. This reviewer ran that one solve on that host at the merge base, without this pull request, and at this head: the results are equal to the last bit (`ev/oracle_control.txt`).
+- `tests/entities.py`: the recarry-chain check. `tools/pr/app_approve.sh` line 537 does not parse under macOS's bash 3.2 and does under bash 5 (`ev/bash_parse.txt`). That run was stopped before its end.
+
+GitHub's one concluded red at this head is `gate`: it ran while run 51413120549 was still being judged and names no other fault. The head merges with main a1bc021e without conflict; no run has tested that exact merge.
+
+Not run by this reviewer: any test script in full, the 17 other mutants, the full gate.
 
 ## Findings
 
-- After an upgrade, heat-loss evidence that was fitted on a pump-estimated heat (stored basis `measured_heat`) is kept and read as `metered`: `heat_loss_basis_voids('measured_heat', 'metered')` is False and `reanchor_learned` returns None. Main keeps the same evidence too, as `measured_heat`. Carry: dismissed: no regression against main
-- `module_excess_loc` falls by 2 only because `TWO_ZONE_FIELDS` now holds two keys per line. With one key per line, as on main, `tests/structure.py` reads 21520 against the old budget of 21519 and fails. The pairs group upper with lower and match `FLOW_HEAT_KEYS` in the same file, and the predicate rewrites are real simplifications, so this is a limit of a physical-line metric and not a defect of the change. Carry: dismissed: known property of a physical-line count; the grouping is house style and the production logic is simpler
-- On a plant too small for its house, the plan reports a negative saving at equal cost (probe: cost 72.568, baseline 72.568, saving -30.865). The `direct_flow_carnot` golden now shows it (-58.29) because #4445 turns two-zone on there. Main gives the same three figures once two-zone is set to On, so the reporting is older than this diff. Carry: dismissed: pre-existing on main, unchanged by this diff
-- ADR-R12-004 refuses "flip each flag in the flow that saves it", and #4433 does store `dhw_enabled=True` on a save. The body raises this under Design notes. The decision and the predicate both live in `thermal_model.py` (`dhw_windows_save_updates` asks `dhw_enabled_from_config`) and the flow only merges the answer, so the ADR's reason, a second owner, does not arise. Carry: dismissed: departure raised in the body, one owner kept
-- Unpinned mutant: `coordinator.py` `_async_earn_heat_basis` reading `measured_heat` instead of `metered_heat_basis` survives `tests/features.py`. It is behaviour-neutral: driven on a pump-estimate plant (`ev/probe5.txt`), it re-anchors `metered` to `metered` and writes the store once more, while `heat_loss_basis` still refuses the estimate and the only other reader of `earned` needs a heat counter. The body's reading for this line is an in-memory one, not a check. Carry: dismissed: no learned value or basis depends on it; #4671's behaviour is held by the `heat_loss_basis` mutant
-
-## Evidence
-
-Finder harnesses, run by this reviewer at base `d61fb33c08` and at the head (`ev/D*.txt`):
-
-RESULT D12-k1 advisor.py: phantom_rows 10 -> 0
-RESULT D12-k3 k3_A_switch_submin.py: climate_switch_only_mild 4 (0.835 kWh) -> 0 (0.000 kWh); null_all_features 0 at both ends
-RESULT D17-k1 zone_auto.py: not_turned_on 2 of 5 -> 0 of 5
-RESULT D17-k1 b1_prefill_dhw_windows.py: dhw_planned 0 -> 1, hot_water_page_dhw_planned 0 -> 1
-RESULT D17-k1 flow_curve_one_zone.py: curve_delta 0.00 K -> 13.88 K; valve_branch_delta 34.14 K at both ends
-RESULT D2-k3 power_estimate.py: pump_estimate basis measured_heat -> metered, samples 0 -> 500; metered and power_estimate arms unchanged
-RESULT D3-k1 thermal_model_168_GUARD_OFF.py: flat at both ends by design (a test gap); the mutant reads [] and 30.512 degC. Its companion is mutant m9 below.
-
-Mutants (reviewer-built, `ev/mutants.diff.txt`, `ev/mutants.results.txt`), one worktree each:
-
-- #4588 `can_duty_cycle` back to switch plus set-point: killed by `tests/features_inputs.py`
-- `learner_unmetered` without its switch-alone arm: killed by `tests/features_inputs.py`
-- switch-alone arm lets a declared on/off switch through: killed by `tests/features_inputs.py`
-- #4445 heat-loss keys out of `TWO_ZONE_FIELDS`: killed by `tests/features_model.py`
-- #4431 direct curve back to the zone sum: killed by `tests/features_model.py`
-- #4671 `heat_loss_basis` on `measured_heat`: killed by `tests/features_model.py`
-- #4671 estimate flag ignores a heat counter: killed by `tests/features_model.py`
-- #4716 no-spec guard off: killed by `tests/features_model.py`
-- #4433 Pre-fill does not enable hot water: killed by `tests/config_flow_steps.py`
-- #4433 Hot water page does not enable it: killed by `tests/config_flow_steps.py`
-- #4433 Pre-fill without `explicit`: killed by `tests/config_flow_steps.py`
-- #4433 untouched defaults not dropped: killed by `tests/config_flow_steps.py`
-- #4433 `_omit_unstored_defaults` back to the old presence rule: killed by `tests/config_flow_steps.py`
-- #4585 lower-floor probe ungated: killed by `tests/entities.py`
-- #4585 hot-water probe ungated: killed by `tests/entities.py`
-- #4585 probe counted in its own presence answer: killed by `tests/entities.py`
-
-Other checks at the head:
-
-- Golden drift, `tests/env_drift.py --all`: no unclaimed drift over 57 scenarios, 57 fixtures current. The six `coord_*` fixtures and `direct_flow_carnot` are the seven claims. This box counts 819 moved leaves on `direct_flow_carnot` where the claim says 818.
-- Learner freeze, own 384-cell table: 0 cells differ from main; `levels_clamped` differs on 12, all with a switch and no set-point. The body's 768-cell table has one more axis, which this table does not carry.
-- D12 cells, own table of 360 (control surface, zone, hot water, valve, modulation): the clamp moves only for a switch alone, two-zone only where a floor's loss is saved on Automatic, the one-zone curve only without a valve, and the learner freeze nowhere. On a valved plant the curve moves only where two-zone turned on.
-- #4431 class: a one-zone plan is identical for floor losses 0.08/0.07 and 0.3/0.3, at both ends, so no other one-zone read in the solve uses them. The curve stays under its reference in that probe, so the priced lift itself is shown by flow_curve_one_zone.py above.
-- #4433 class: the options paths that can store `dhw_windows` are the Hot water page and Pre-fill, both covered. The assistant does not offer the key, and `apply_schedule` drops it on an entry without hot water.
-- Passing here: `features_inputs.py`, `features_model.py`, `config_flow_steps.py`, `structure.py`, `class_ratchet.py`, `guard_pins.py`, `features_freeze.py --check`, `env_drift.py --claims-only`.
-- Also run whole here: `entities.py` rc=0 secs=1321, `features.py` rc=0 secs=1446.
-- The head merged cleanly with main `733cc7fc7f` when the review began; see Block for main now. VERSION, manifest and notes heading untouched.
-- Not re-taken: the body's stress ratios, the solver-work comparison over 37 cases, the 24-hour fire table and the architecture score. The arch-score check is green at this head.
-- CI at this head, read 10:21 UTC on 2026-12-23: `classify` still prints WAIT with `gate` pending after about 50 minutes of polling. Green: `tests / fast (3.14, 2/4)`, `tests / fast (3.14, 3/4)`, `tests / browser`, `tests / fast (3.14, 1/4)`, `tests / fast (3.14, 4/4)`, `tests / replay`, `tests / typing`, `tests / coverage`. Still running: `tests / coverage-ratchet`, `tests / lane-proofs`, `tests / graders-head-copy`, `tests / closures`, `tests / mutation-pins (5)`, `tests / mutation-pins (2)`, `tests / mutation-pins (1)`, `tests / mutation-pins (3)`. Failed: `gate`, `tests / mutation`.
-- `tests / mutation` is red at this head on 23 unpinned sites (660 against 637). They are exactly the 23 the body lists under Unpinned sites. `mutation-pins` is recording them now, and its commit would move the head.
-- Cloud seat limits: the review packet refused `head-ready` and `required-red`, because its GraphQL read is not available here and `gate` had failed. The CI state above comes from the REST API and `classify`.
+- Note: host-dependent-xfail: the strict xfail above turns `tests/features_model.py` red on a macOS arm64 host on main's code too. It is not in this pull request's diff. Carry: dismissed: reported to the coordinator for routing
