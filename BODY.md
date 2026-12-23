@@ -1,4 +1,4 @@
-Implements all 9 member issues in `R12-SEAM-actuation-release` (`#4398`, `#4399`, `#4400`, `#4406`, `#4407`, `#4409`, `#4412`, `#4499`, `#4589`) plus roll-ups `#4744` and `#4765` (and tracks R11 roll-up `#3749`, which is listed under R11 issues rather than `fixes[]` on `audit-r11-roster`), integrating the four prework branches (dropping `PREWORK.md`), reconciling the 11 stale `tests/mutation_ledger/killed_by/` pins (`dr-1`), updating `tests/entities.py` (`_R10_LOG_ALLOWED_BY_REASON` `80 -> 72` and `P6_SEED_DEFAULTS_DECLARED`), updating `docs/heat-curve.md` (`#4407` and `dr-8`), and recording four downward `tests/structure_budgets.json` improvements.
+A write counts as landed only once its entity can take it, and every cycle that stops writing hands back what it took over. Implements the nine member issues of `R12-SEAM-actuation-release` on the approved design `design/r12-seam-actuation-release-r2` (`b756ba1997`), merged with `origin/main` `7aaeca63f4`. None of the nine was fixed on main another way: no commit in `89df4c1b29..7aaeca63f4` names one.
 
 Closes #4398
 Closes #4399
@@ -10,159 +10,196 @@ Closes #4412
 Closes #4499
 Closes #4589
 Closes #4744
-Closes #4765
 
-Refs #3749.
+Refs #4765, #3749: not closed here, because three verified findings of their class (`D16-s3-05`, `D16-s3-03`, `D16-s3-04`) are routed to this group and unbuilt (`### Routed here or on, not built`).
 
-### Summary of changes
+### What changes
 
-- **`#4400` (`D16-k3-2`)**: keeps `Restorer.unread_value` and adds `is_entity: bool = True`; `off_restore._land` takes the writer callable and skips non-delivering entity targets (`inputs.delivers_to`) while staying armed and latched; `heat_curve._mqtt_restorer` passes `is_entity=False`; `pump_arbiter._write` splits `not delivers_to(state)` to `return not release`; `tests/features.py` updates 3 stand-ins in place (still 106,226 lines).
-- **`#4406` (`D16-k2-4`)**: adds `HeatCurveState.send_failed` set in `_send` and consumed/cleared in `publish`, returning `sent and not failed` so failed boundary sends stay owed without churning healthy MQTT topics on non-exception declines.
-- **`#4407` (`D16-k3-3`)**: adds `NOT_HELD_RETRY_S = 6 * 3600.0` for offset and persistent W3 latches, restores `misses` (and saves state) on raised persistent `_send`, and updates `docs/heat-curve.md` for both kinds.
-- **`#4399` (`D16-k1-3`, `D16-k3-4`)**: adds `stale=True` to both `heat_curve.CONSUMER` and `heat_curve.MQTT_CONSUMER` `off_restore.register_consumer` calls; reconciles `docs/heat-curve.md` (`dr-8`).
-- **`#4398` (`D16-k1-1`, `D16-k3-1`)**: extracts module-level `coordinator._async_hand_back` (mapped `core` in `tests/seam_map.json`), sets `actuated = True` after `await self._actuate_plan()`, and invokes `_async_hand_back` from `_async_update_data`'s `finally` when `not (actuated or self._entry_released)`.
-- **`#4409` (`D16-k2-5`, `D16-k2-6`)**: assigns `held.step_pending = await self._async_step_tail()` in `_actuate_plan`, returns `True` on `_command_frequency` exception, returns `bool` (`valve.problem is not None`) from `_command_valve_target`, and returns `bool(pending or valve_pending)` from `_async_step_tail`.
-- **`#4412` (`D16-k3-5`)**: sets `self._readings[entity_id] = (want, None)` on landed `DisinfectionSwitch._write` and removes `owned` immediately in `release` when `_write(..., "turn_off")` returns `True`.
-- **`#4499` (`D1-k3-5`)**: routes `heat_curve.publish_ecl110_topics`, `pump_mode.write_mode`, `pump_arbiter.switch_supply`, `pump_arbiter._write`, `DisinfectionSwitch._write`, and `coordinator._command_frequency` failures through `log_latch.log_held` with recovery clears (preserving `ERROR` severity via `exc_info=err` for `dr-4`, clearing on `self.lost` drop for `dr-5`, removing unused `logging`/`_LOGGER` in `pump_mode.py`), and removes the 6 entries (8 sites) from `_R10_LOG_ALLOWED_BY_REASON` (`80 -> 72`, `59` keys, above the `>= 60` floor).
-- **`#4589` (`D12-k2-2`, `D12-k3-3`)**: gates `heat_curve.publish` on `commanded(config)` (and `mode_off` without MQTT topics), sets `climate.py` and `HeatPumpActionSensor` `ecl110_*` values to `None` when unconfigured while preserving attribute keys (`dr-10`), narrows `ECL110DisplaceSensor._input_slots` to the 3 command slots while keeping `ECL110_TOPIC_SLOTS` intact for read-back, guards `update_ecl110_displace_state` with `heat_curve.commanded(ctx._config)`, and declares `ecl110_displace_command` and `ecl110_effective_displace` in `P6_SEED_DEFAULTS_DECLARED`.
-- **`dr-1`**: removes the 11 stale `tests/mutation_ledger/killed_by/` pins whose source lines were replaced by `996bbb31a8` (commit `5dc17b4524`).
+- `#4400`: `off_restore._land` sends nothing to an entity Home Assistant would skip (`inputs.delivers_to`) and leaves the restore armed; `pump_arbiter._write(release=True)` answers False there. `Restorer.is_entity` is False for the MQTT topics, which have no state.
+- `#4406`: `heat_curve.publish` answers False when an arm's send raised, so the displace is owed at the next boundary.
+- `#4407`: the W3 latch resends a refused target every `NOT_HELD_RETRY_S`; a raised call counts no miss.
+- `#4399`: both displace consumers register `stale=True`, so a stale plan hands them back.
+- `#4398`: `_async_hand_back` also runs from `_async_update_data`'s `finally` when the cycle raised before its actuation finished.
+- `#4409`: a failed frequency or valve write sets `step_pending`, so the minute tick retries it.
+- `#4412`: a landed `turn_off` is dropped from `owned` at once.
+- Three checks of `tests/features.py` pinned the old behaviour and are updated in place, at the same line count: a switch still owned after its landed `turn_off` (`#4412`), the warning on the disinfection module's own logger (`#4499`), and a displace read kept by an install with no heat-curve output, which now configures one (`#4589`).
+- `#4499`: the six actuator write failures go through `log_latch.log_held`.
+- `#4589`: with no heat-curve output configured, `publish` sends nothing, the `ecl110_*` attributes read `None` with their keys kept, and `ECL110DisplaceSensor` is unavailable.
+- `#4744`, beyond the design: an entity that goes unavailable while its restore is being saved. Home Assistant drops that call without raising, and the arm booked it as written. `_send` and `_write_persistent_target` read the entity again after the save. `_decide` now answers a bool: its None meant "write", and no caller read its reasons.
 
-### Alternatives considered and why they lost
+### Each supported setup
 
-- Closing eagerly created coroutines in `off_restore._land` (`#4400`): guesses entity-vs-topic from `"."` in name; passing writer callable + `is_entity` avoids both.
-- Tri-state return from `write_displace`/`write_persistent` or reading `heat_curve_write` latch (`#4406`): breaks bool callers or loops MQTT on W1 clears.
-- Re-running `async_publish_current_action` from `step_pending` (`#4409`): spins during fault holds or churns healthy MQTT topics on entity-only raises.
-- Adding `entry` to `publish_ecl110_topics` / `pump_mode.write_mode` (`#4499`): breaks direct callers; `owner=hass` with entity/topic-scoped keys matches `forget_held(self.hass)`.
-- Deleting `ecl110_*` keys from `extra_state_attributes` (`#4589`): breaks public-API pin and golden fixtures; returning `None` preserves both.
+The changed code reads the configured outputs, never the tank layout, so a cell differs only where an output does.
 
-### Notes retained from design `r2`
+| Setup | Behaviour | Pinned by |
+|---|---|---|
+| no DHW | no disinfection switch and no hot-water row to release; the other writers as below | `features_actuation.py`, the unowned-switch null control of `#4412` |
+| one zone | the valve kind `flow` is refused before any write and owes no retry; supply, frequency and displace hand back | `features_actuation.py` `#4409` refusals; `features_cycle.py` `#4398` |
+| several zones | as one zone, and a valve write that fails is retried on the minute tick | `features_actuation.py` `#4409` valve checks |
+| combi tank, separate tanks | same writers and same releases: no changed line reads the layout | not a differing cell |
+| hybrid | the pump's outputs hand back as above; the second source is not commanded by this code | not a differing cell |
+| no heat-curve output, or a state topic alone | nothing published, attributes `None`, displace sensor unavailable, read-back sensor kept | `features_actuation.py` `#4589` checks |
+| offset entity, stored entity, MQTT topics | each handed back on a stale plan, each retried after a failed send | `features_actuation.py` `#4399`; `features_plan.py` `#4406`; `features_model.py` `#4407`, `#4744` |
 
-- `dr-2` (`coordinator.py:7517`): `_ecl110_current_displace` still mutates before `await heat_curve.publish(...)`; `_ecl110_view` preserves golden `0.0`.
-- `dr-3` (`heat_curve.py:233`): `already_sent` residue when one arm took `Y` and the other failed before the plan returned to `X`.
-- `dr-6` (`pump_arbiter.py:1635`, `off_restore.py:414-420`): `ROW` (`_write(release=True)`) and `_restore_key` `done == False` do not call `log_held` when an entity is deleted while armed.
-- `dr-7` (`coordinator.py:7597,10582`): if a failed valve or frequency entity turns unavailable for one tick, `!delivers_to` returns `False` and clears `held.step_pending` until the next boundary.
-- `dr-9` (`R12-SEAM-actuation-lifecycle`, `circulation.py:67-68`, `coordinator.py:4578,7558`, `tests/entities.py`): `circulation.command` bool return, `log_held`, propagation into `step_pending`, and removing `("circulation.py", "command"): 1` from `_R10_LOG_ALLOWED_BY_REASON` remain with `R12-SEAM-actuation-lifecycle`.
-- `dr-11` (`tests/entities.py`): if `r12-seam-test-barriers` merges first, `_R10_LOG_ALLOWED_BY_REASON` moves `80 -> 84 -> 76` (still above the `>= 60` floor).
-- Root cause: `tests/hastub`'s `FakeServices.async_call` delivers to unavailable entities, masking `#4400` in stub runs.
-- Full CI runs remaining for `tests/features_plan.py`, `tests/entities.py`, `tests/doc_claims.py`, `tests/env_drift.py`, and `tests/features.py` (scoped gate reports 40 scripts to run, 4 skipped).
+### Routed here or on, not built
+
+- `circulation.command` still logs each failed write and answers nothing, so `_async_step_tail` cannot retry it: that file belongs to `R12-SEAM-actuation-lifecycle` (approved design, item dr-9). Carry: dismissed: already routed to that group by the approved design; the round-12 roster it stands on is not on a branch this audit reads
+- `D1-s3-73`, `D16-s3-05`, `D1-s2-08`, `D1-s3-78`, `D16-s3-03`, `D16-s3-04`: routed to this group by plan revision 11 and not built. Origin holds their id, class and severity (the round-12 plan's register at `56aaa3b951`) and no claim, evidence or harness, on any `r12`, `r12pre`, `design` or `dispatch` ref; round 11 reuses two of the ids for other findings. Whether each is live at main is therefore unmeasured: they need the finders' reports first. #4765 and #3749 stay open for the three of their class. Carry: dismissed: not dropped, the round-12 plan already lists all six as carries of `R12-SEAM-actuation-release`, and that roster is not on a branch this audit reads
+
+### Alternatives refused
+
+- `#4400`, closing an eagerly built coroutine: it guesses entity against topic from a dot in the name.
+- `#4406`, a three-valued return from the arms: it breaks their bool callers. Reading the failure latch instead republishes healthy topics after W1 clears it.
+- `#4409`, re-running the publish from `step_pending`: it spins every minute under a fault hold.
+- `#4589`, deleting the attribute keys: they are public and templates read them.
+- Recording the two new `P11` seams and the new `N-silent-zero` seam in `class_ratchet.json`: the first two were a real gap, closed above, and the third a None that meant "go".
 
 ## Head
 
-5dc17b452496859193a7abd94a53919f4c7574ec
+eb351f6d7147c211e7b98042bd5fce00a4fb12f6
 
-(Base: `origin/main` merge-base `89df4c1b29d87e25e92ff3b0a435cff51c461535`; code commit `996bbb31a8`, downward structure record `9ae3c34692`, ledger reconciliation `5dc17b4524`.)
+Merged with `origin/main` `7aaeca63f4714c93fc586e68efb0b3bde8ec762a`, 2026-12-23T02:03:59Z.
 
 ## Mutation proof
 
-Tracked `mutant_run.py --probe --diff origin/main...HEAD` proofs at `9ae3c34692` (unchanged production/test code at `5dc17b4524`):
+`tools/audit/seat/mutant_run.py --probe --diff origin/main...HEAD`:
 
 ```text
-PROOF custom_components/heatpump_optimizer/coordinator.py:6063 GUARD_OFF: killed by tests/features_cycle.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/pump_arbiter.py:1648 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/pump_arbiter.py:2012 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pump_arbiter.py:1633 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/pump_mode.py:381 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/disinfection.py:204 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/disinfection.py:218 CALL_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/off_restore.py:356 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
-PROOF custom_components/heatpump_optimizer/pump_arbiter.py:1633 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:385 CONST_SWAP: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:388 CONST_SWAP: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:391 GUARD_OFF: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/heat_curve.py:392 CMP_BOUND: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:394 CMP_BOUND: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:430 GUARD_OFF: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:454 GUARD_OFF: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:629 GUARD_OFF: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:635 GUARD_OFF: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:6059 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:6732 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7546 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7548 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7555 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7568 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7580 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:10578 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:170 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:197 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:194 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/heat_curve.py:326 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/off_restore.py:341 RETURN_DEL: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pump_arbiter.py:1631 GUARD_OFF: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/sensor.py:962 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5986 CONST_SWAP: killed by tests/features_cycle.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:6004 CONST_SWAP: killed by tests/features_cycle.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:6046 GUARD_OFF: killed by tests/features_cycle.py, which the diff changed; green on the head and on an inert edit
 ```
 
-Additional targeted mutant kills in `git archive HEAD` copies (using the matching test blocks extracted from `tests/features_model.py` and `tests/features_plan.py` plus full `tests/features_actuation.py`):
-
-- `heat_curve.py` `_decide` `>= NOT_HELD_RETRY_S` -> `> NOT_HELD_RETRY_S`: `rc=1 fails=1` (`and is resent at exactly NOT_HELD_RETRY_S`).
-- `heat_curve.py` `_write_persistent_target` `< NOT_HELD_RETRY_S` -> `<= NOT_HELD_RETRY_S`: `rc=1 fails=1` (`and at exactly NOT_HELD_RETRY_S the latched 24 is resent`).
-- `heat_curve.py` `_write_persistent_target` drop `state["misses"] = misses`: `rc=1 fails=1` (`two raised service calls count no miss`).
-- `heat_curve.py` `CONSUMER` drop `stale=True`: `rc=1 fails=1` (`stale=([], ['0'])`).
-- `heat_curve.py` `MQTT_CONSUMER` drop `stale=True`: `rc=1 fails=1` (`stale=([0], [])`).
-- `heat_curve.py` `publish` `sent = sent and not failed` -> `sent = True`: `rc=1 fails=1` (boundary retry check).
-- `heat_curve.py` `publish` drop `not commanded(config)`: `rc=1 fails=1` (`#4589` check).
-- `heat_curve.py` `publish_ecl110_topics` owner `hass` -> `None`: `rc=1 fails=1` (`#4499` check).
-- `coordinator.py` `_actuate_plan` drop `held.step_pending =`: `rc=1 fails=1` (`#4409` freq check).
-- `coordinator.py` `_async_step_tail` `pending or valve_pending` -> `pending`: `rc=1 fails=1` (`(False, False)`).
-- `coordinator.py` `_command_frequency` `log_held(...)` -> `_LOGGER.error(...)`: `rc=1 fails=1` (`#4499 dr-4` check).
-- `coordinator.py` `_update_current_state` drop `and heat_curve.commanded(ctx._config)`: `rc=1 fails=1` (`off=3.0 on=3.0`).
-- `climate.py` `has_curve = ...` -> `has_curve = True`: `rc=1 fails=1` (`#4589` check).
-- `sensor.py` `HeatPumpActionSensor` drop `if heat_curve.commanded(...) else None`: `rc=1 fails=1` (`#4589` check).
-- `disinfection.py` `_write` drop `self._readings[entity_id] = (want, None)`: `rc=1 fails=1` (`#4412` check).
-- `disinfection.py` `release` drop `log_held(self, ..., False)` before `self.lost.append(owned)`: `rc=1 fails=1` (`dr-5` check).
+Applied by hand to the same checks, each reds one or more: either displace consumer without `stale=True`; `sent = True` for `sent and not failed`; dropping `not commanded(config)`, or the off-with-no-topic half; the tail's answer discarded in `_actuate_plan`; `valve_pending` dropped; `climate.py` with `has_curve = True`; the action sensor without its gate; the displace sensor on `ECL110_TOPIC_SLOTS`; and, for the boolean operators under `## Unpinned sites`, the operator swapped.
 
 ## Null control
 
-Failing tests run against unmodified `origin/main` `89df4c1b29` before production edits:
+The head's tests over main's production code (`7aaeca63f4`):
 
-- `tests/features_cycle.py`: `2 of 7 FEATURE CHECKS (CYCLE SEAM) FAILED` (`#4398` `D16-k1-1` and `D16-k3-1` left `switch.hp='off', number.freq='45', number.valve='18'`). Fresh-plan and released-entry null controls pass untouched.
-- `tests/features_actuation.py`: `8 of 216 FEATURE CHECKS (ACTUATION SEAM) FAILED` (`#4400` restore/release landed while unavailable; `#4412` sent 2 `turn_off` calls with `owned=['switch.dis']`; `#4499` logged 7 warnings/errors across 6 failing attempts + recurrence, 14 for dual-topic MQTT, 14 for `DisinfectionSwitch._write`). Null controls (available entity, MQTT topic restore, unowned switch, accepting writes) pass.
-- `tests/features_plan.py`: `pw-4406` boundary retry failed (`{None: (['1', '2'], [1, 2]), 'mqtt': (['1'], [1, 2]), 'entity': (['1', '2'], [1])}`). Null controls (no failure, fresh plan, healthy valve/freq step, configured curve) pass.
+- `tests/features_cycle.py`: the read-failure, price-latch and once-per-cycle checks fail, the supply switch, frequency and valve left at off, 45 and 18; it then stops at `_async_hand_back`, which main does not have. The fresh-plan and released-entry controls pass.
+- `tests/features_actuation.py`: 14 of 222 fail. The available-entity, unowned-switch and accepting-write controls pass. One of the 14, the valve write's refusals, fails there only on the answer: main writes the same values and answers None.
+- `tests/features_model.py`: with `NOT_HELD_RETRY_S` supplied, which main does not have, and nothing else changed, 11 of 344 fail, both drop-out checks among them.
+- `tests/features_plan.py`, the `#4406` boundary check: fails, the failed arm's value never resent.
 
 ## Figures
 
-- `tests/features_cycle.py` (`PYTHONPATH=tests/hastub python3 tests/features_cycle.py`): `ALL 7 FEATURE CHECKS (CYCLE SEAM) PASSED` (rc 0).
-- `tests/features_actuation.py` (`PYTHONPATH=tests/hastub python3 tests/features_actuation.py`): `ALL 216 FEATURE CHECKS (ACTUATION SEAM) PASSED` (rc 0).
-- `tests/features_model.py` (`PYTHONPATH=tests/hastub python3 tests/features_model.py`): `ALL 333 FEATURE CHECKS (MODEL SEAM) PASSED` (rc 0).
-- `tests/features_plan.py` targeted `#4406/#4399/#4409/#4589` blocks: `ALL 11 FEATURE CHECKS (PLAN SEAM) PASSED` (rc 0); full `tests/features_plan.py` exceeded the local command timeout and is left to CI's scoped lane.
-- `tests/entities.py` `R10 N-log-flood barrier` check: `total found: 72 total allowed: 72`, `keys found: 59 keys allowed: 59`, `verdict: {}` (moved `80 -> 72`, above the `>= 60` floor). `tests/entities.py` through `P6 S` passed (`no solve seed stays at its constructor default unless declared, and no declaration is stale (P6 S)`). Full `tests/entities.py` exceeded the local 10-minute sandbox limit and is left to CI.
-- `tests/structure.py` (`python3 tests/structure.py --record`): zero regressions, 4 metrics improved (`class_excess_loc 16437 -> 16425`, `in_function_copies 10 -> 9`, `max_class_loc 7443 -> 7426`, `module_excess_loc 21584 -> 21565`).
-- `wc -l`: `sensor.py` `3091` (was `3093`, `-2`), `pump_arbiter.py` `2407` (was `2414`, `-7`), `coordinator.py` `11108` (was `11118`, `-10`), `tests/features.py` `106226` (unchanged).
-- `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines` (rc 0).
-- `python3 -I tools/audit/seat/tmp_paths.py --check`: `0 refused, 0 stale allow entries at HEAD` (rc 0).
-- `python3 -I tools/audit/seat/ref_privacy.py guard --ref handoff/r12-seam-actuation-release --commits HEAD --over 89df4c1b29d87e25e92ff3b0a435cff51c461535`: clean (rc 0).
-- `python3 tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS -0.0063 WORSENS (inadmissible: coord_footprint 2520->2531)`.
-- `tests/golden/`: untouched (0 diff lines); `VERSION`, `manifest.json`, and `RELEASE_NOTES.md`: untouched (0 diff lines).
+- `PYTHONPATH=tests/hastub python3 tests/features_cycle.py`: 9 of 9 pass.
+- `PYTHONPATH=tests/hastub python3 tests/features_actuation.py`: 222 of 222 pass.
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py`: 344 of 344 pass.
+- `PYTHONPATH=tests/hastub python3 tests/features_plan.py`: 365 of 365 pass.
+- `python3 tools/audit/classes/ratchet.py`: every class at its recorded count; `P11` and `N-silent-zero` equal main's.
+- `python3 tests/structure.py`: the ratchet passes, no metric above its record.
+- `python3 dev/audit/harnesses/features_freeze.py --check`: no refusal.
+- `GOLDEN_MODE=drift python3 tests/env_drift.py` and `GOLDEN_MODE=drift python3 tests/golden.py`: no stale fixture, so nothing is claimed.
+- `python3 tests/arch_score.py`, the calibration of the score, was stopped here unfinished and is left to CI.
+- `PYTHONPATH=tests/hastub python3 tests/features.py` at `97a3b842d2`: 6487 of 6488 pass, the displace-lag check failing; the head changes that check's fixture alone, and its block (`tools/audit/seat/features_block.py`) passes there, 4 of 4.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py` at `97a3b842d2`: 3254 of 3254 pass.
+- Receipt of `tools/pr/prepr.sh`, scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`, the code steps read as skipped): `PRE-PR: eb351f6d7147c211e7b98042bd5fce00a4fb12f6 0000000000000000000 rc=0 elapsed=201s`.
+
+The finders' harnesses, main against `7c803c888e`, whose later production commit changes `heat_curve.py`'s drop-out guard and `_decide` alone; the five harnesses that drive that file read the same again at `97a3b842d2`, the last commit before a test-only one. Each is unmodified and run from an export; `$EXPORT` is the ref named, under `r12pre/find/`.
+
+- `#4398` `$EXPORT/harnesses/c_values.py` (`D16-k1`, sha1 `77b6e4ecca3b73d151f8a389c7cac6e57c1a89f6`): `update_fail_stale_baseline_miss` 2 -> 0, `price_raise_stale_baseline_miss` 2 -> 0. `solve_fail_runout_baseline_miss` stays 2: its header calls that synthetic plan unreachable in production.
+- `#4398` `$EXPORT/harnesses/m5a/failed_cycle_no_handback.py` (`D16-k3`, sha1 `46d499d67cf9de80da29a82b90544f22ea179731`): `price_failed_cycle_handbacks` 0 -> 1, `update_failed_cycle_handbacks` 0 -> 1, null 0 at both.
+- `#4399` `$EXPORT/harnesses/b_stale_displace.py` (`D16-k1`, sha1 `23ac8378ff66d4540f0cb4e3488452dd5114e108`): `displaced_after_letgo` 12 -> 0, nulls 0.
+- `#4399`, `#4400`, `#4412` `$EXPORT/harnesses/m6/restore_matrix.py` (`D16-k3`, sha1 `1cda1aa17637acc944e63ec52a28b132363fdcf1`): `heatcurve_unrestored` 3 -> 0, `unavailable_letgo_lost` 3 -> 0, `unavailable_unload_freq_after_off` 45 -> 70 Hz against a baseline of 70, `disinfection_off_writes` 2 -> 1.
+- `#4406`, `#4409` `$EXPORT/dev/audit/rounds/round12pre/D16/k2/m3_retry.py` (`D16-k2`, sha1 `2fab0776426c0a276b710125f590e7374a8cad24`): stale minutes for the displace entity and topic 45 -> 15, for valve and frequency 15 -> 1.
+- `#4409` `$EXPORT/dev/audit/rounds/round12pre/D16/k2/m3_resolve.py` (`D16-k2`, sha1 `211a6351b46316fbcaed326674cd5e65c16539ba`): `freq_stale_minutes` 11 -> 2.
+- `#4407` `$EXPORT/harnesses/m5b/w3_latch.py` (`D16-k3`, sha1 `3e0b51e9968956160b9d99b40a75a58f028dd4aa`): `offset_writes_after_latch` 0 -> 1 and `persistent_writes_after_latch` 0 -> 1, each reading then at its target.
+- `#4499` `$EXPORT/dev/audit/rounds/round12pre/D1/k3/ex3/actuator_write_log_flood.py` (`D1-k3`, sha1 `90e1b494c627aa77263f8f99cda273f12b578cee`): loud records 12 -> 2 (one per topic), 6 -> 1, 6 -> 1, control 0.
+- `#4499` `$EXPORT/dev/audit/rounds/round12pre/D1/k3/ex2/disinfection_warn_flood.py` (`D1-k3`, sha1 `c0679938315a6297bbb86df048dab6ef1a8a500e`): warnings 96 -> 1 raised, 96 -> 1 not read back, null 0.
+- `#4589` `$EXPORT/dev/audit/rounds/round12/D12/k3_B_ecl_attrs.py` (`D12-k3`, sha1 `c8e4896037f46149ad357038970a66b6b87c5649`): `fabricated_fields` 6 -> 0.
+- `#4589` `$EXPORT/m2_setup.py` (`D12-k2`, sha1 `d2375b0d30f939c59486ba73aab0c47849fdca3d`) runs at neither end: it reads a `PLATFORMS` constant main no longer has. The check above replaces it.
 
 ## Architecture score
 
-`Architecture score: dS -0.0063 WORSENS (inadmissible: coord_footprint 2520->2531)`.
+`Architecture score: dS -0.0063 WORSENS (inadmissible: coord_footprint 2515->2526)` (`python3 tools/audit/archscore/score.py --diff origin/main`).
 
-- `coord_footprint` 2520 -> 2531: +11 logic statements required for real new outcomes and latch clears inside `coordinator.py` and `pump_arbiter.py` that cannot be removed without dropping behaviour:
-  - `#4400`: `pump_arbiter._write` branches on `not delivers_to(state)` returning `not release` (same justification as `prework/r12/4400`).
-  - `#4398`: `coordinator._async_hand_back` plus `actuated` tracking and the `_async_update_data` `finally` invocation ensure read-failed cycles and mid-`_overlay_boost` raises hand back stale writes.
-  - `#4409`: `coordinator._actuate_plan` captures `held.step_pending` and `_async_step_tail` captures `valve_pending` so failed frequency/valve writes retry on the 1-minute tick.
-  - `#4499`: `log_held(..., False)` clears latches on recovery in `pump_arbiter._write`, `pump_arbiter.switch_supply`, and `coordinator._command_frequency` as required by `log_latch`.
-  - No `*_budgets.json` metric was raised; four `tests/structure_budgets.json` metrics moved strictly down (`class_excess_loc`, `in_function_copies`, `max_class_loc`, `module_excess_loc`).
+The eleven added statements are the new outcomes themselves: a release to an absent entity answers "still owed", a failed cycle hands back, a failed frequency or valve write is reported to the tick, and each log latch clears on recovery. The three sites sit in `coordinator.py` and `pump_arbiter.py` because those own the actuation and its retry; moving them out would need the owner's state passed back in. No budget is raised: `python3 tests/structure.py` passes with every recorded metric at or below main's.
 
 ## Red checks
 
-- `tests / mutation`: 31 added/edited candidate sites without a ledger disposition yet (listed under `## Unpinned sites` below); `mutation-autofix` pins killed sites once the PR opens (`ci-autofix.md`). All 11 stale pins from `origin/main` were deleted in `5dc17b4524`.
+`tests / mutation`: the sites under `## Unpinned sites` have no ledger row yet, and `mutation-autofix` pins each once the pull request is open. `python3 tools/pr/ci_predict.py --base origin/main --only mutation` is the cheaper detector, it exists, and it answers in about a minute; it found the 15 pins this diff made stale, which are deleted here.
+
+`tests / class_ratchet`: red on this branch's own run before the handoff (`P11` and `N-silent-zero` above their counts), repaired in `f31ab27868`; `python3 tools/audit/classes/ratchet.py` is the cheaper detector, it exists, and it runs in minutes.
+
+`tests / features`: three checks red on this branch's own runs before the handoff, the three named under `### What changes`. `tools/audit/seat/features_block.py` on that block is the cheaper detector, it exists, and it answers in seconds.
+
+`tests / entities`, the `tests/features.py` freeze check: red on this branch's own run before the handoff, a section placed in a seam script that is not its home. Repaired by moving it to `tests/features_actuation.py`, `_rb_coord` shared from `tests/plants.py`. `python3 dev/audit/harnesses/features_freeze.py --check` is the cheaper detector, it exists, and it answers in seconds.
 
 ## Unpinned sites
 
-31 sites added/edited by this diff (each pinned by `mutation-autofix` once the PR opens, or triaged if any survives; targeted proofs are in `## Mutation proof`):
-
-- `custom_components/heatpump_optimizer/coordinator.py:3558 BOOLOP` (pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:3559 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:6063 GUARD_OFF` (proof above; pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:6752 BOOLOP` (hand-killed above; pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:6752 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:7568 RETURN_DEL` (hand-killed above; pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:7579 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:7600 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/coordinator.py:10597 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/disinfection.py:204 GUARD_OFF` (proof above; pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:194 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:344 BOOLOP` (hand-killed above; pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:345 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:391 CMP_BOUND` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:391 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:392 CMP_BOUND` (proof above; pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:427 CMP_BOUND` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:430 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:606 BOOLOP` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:610 BOOLOP` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:610 CMP_BOUND` (hand-killed above; pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:610 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:620 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:627 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/heat_curve.py:631 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/off_restore.py:341 RETURN_DEL` (pin on PR open)
-- `custom_components/heatpump_optimizer/off_restore.py:356 BOOLOP` (pin on PR open)
-- `custom_components/heatpump_optimizer/off_restore.py:356 GUARD_OFF` (proof above; pin on PR open)
-- `custom_components/heatpump_optimizer/pump_arbiter.py:1631 BOOLOP` (pin on PR open)
-- `custom_components/heatpump_optimizer/pump_arbiter.py:1631 GUARD_OFF` (pin on PR open)
-- `custom_components/heatpump_optimizer/pump_arbiter.py:1633 GUARD_OFF` (proof above; pin on PR open)
+- `custom_components/heatpump_optimizer/coordinator.py:10578 RETURN_DEL`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:3554 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:3555 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:6046 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:6732 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:6732 GUARD_OFF`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:7548 RETURN_DEL`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:7559 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:7580 RETURN_DEL`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/disinfection.py:204 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:194 RETURN_DEL`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:344 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:345 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:385 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:388 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:391 CMP_BOUND`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:391 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:392 CMP_BOUND`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:394 CMP_BOUND`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:394 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:427 CMP_BOUND`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:430 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:454 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:612 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:616 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:616 CMP_BOUND`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:616 GUARD_OFF`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:626 RETURN_DEL`: killed by hand, by the budget checks of `tests/features.py` alone; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:629 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:635 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/heat_curve.py:639 RETURN_DEL`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/off_restore.py:341 RETURN_DEL`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/off_restore.py:356 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/off_restore.py:356 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1631 BOOLOP`: killed by hand; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1631 GUARD_OFF`: proof above; pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1633 GUARD_OFF`: proof above; pinned by `mutation-autofix`
 
 ## Forward-carry
 
-n/a: design carries (`dr-2`, `dr-3`, `dr-6`, `dr-7`, `dr-9`, `dr-11`) are already recorded in approved `design/r12-seam-actuation-release-r2` (`b756ba1997`) and summarized under Notes retained from design `r2` above; this diff introduces no new downstream carry.
+n/a: no destination file for this round is on main. The two items under `### Routed here or on, not built` are already listed on their groups in the round-12 plan at `56aaa3b951`.
 
 ## Friction
 
