@@ -7167,6 +7167,1150 @@
    "severity": "medium",
    "dimension": "D13",
    "class": "N-structure-blind"
+  },
+  {
+   "id": "D5-s4-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-04",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D5-s4-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-17",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-18",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s4-20",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  },
+  {
+   "id": "D5-s5-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I1"
+  },
+  {
+   "id": "D5-s5-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-05",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-06",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-14",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s5-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  },
+  {
+   "id": "D5-s6-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D5-s6-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-07",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-08",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s6-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s7-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-05",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-06",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s8-10",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D5",
+   "class": "I4"
+  },
+  {
+   "id": "D5-s9-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s9-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s9-03",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-03",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-05",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-06",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "I5"
+  },
+  {
+   "id": "D5-s10-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D5",
+   "class": "N-comment-style"
+  },
+  {
+   "id": "D6-s4-01",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-03",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-06",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-09",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-12",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-15",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-17",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-18",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-19",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-20",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-21",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-22",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-23",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-24",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-25",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-26",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-27",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-28",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-29",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-30",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-31",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-32",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-34",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-35",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-36",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-37",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-38",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-39",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-uncleared-issue"
+  },
+  {
+   "id": "D6-s6-04",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-05",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-event-misattribution"
+  },
+  {
+   "id": "D6-s6-07",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s6-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-10",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-11",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-12",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-13",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-14",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-04",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-05",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-07",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-10",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-12",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-13",
+   "verdict": "baseline-only",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-16",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-18",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-19",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-20",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-21",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-22",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-23",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-24",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s7-25",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s8-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s8-02",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s9-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s9-02",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s10-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-04",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "N-untranslated-splice"
+  },
+  {
+   "id": "D6-s11-06",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s11-07",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-event-misattribution"
+  },
+  {
+   "id": "D6-s11-08",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-09",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-10",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-11",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-12",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-13",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s11-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
   }
  ]
 }

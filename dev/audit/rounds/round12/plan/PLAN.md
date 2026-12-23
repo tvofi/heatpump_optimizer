@@ -2306,3 +2306,71 @@ No suite, `prepr` or mutation run was made, and the finders' harnesses were not 
 
 **Still owed, not changed here.** The roster still lists the eight friction issues under R12-TRIAGE-FRICTION, although the entry above gives them to R12-GOV-metrics. The `resume` of R12-SEAM-cycle-lifecycle still says `design`, although its
 design is approved. Delivery states are not refreshed. The orchestrator owes the ruling of 21:30Z a line in `RULINGS.md`; it was not looked for on origin after note 2 arrived.
+
+### Plan move, 2026-12-23: the late D5 and D6 findings, the order of every text, and the review notes of b0e6e198
+
+Start: `handoff/audit-r12-plan-late` b0e6e19871 (approved, `probe/plan-r12-b0e6e198` fe3d873824), main 114a0cb4, and the judge's refs `handoff/audit-r12-judge-d5d6-late-a` e673145639, `-b` e141f93324 and `-c` 118d903a56.
+Where this entry differs from the text above, this entry is right. The placement of each text is in `TEXT-PLACEMENT.md`, the table the owner asked for: finding, what it describes, what changes that, where it is placed, after what.
+
+**The late findings.** The three refs judge 163 findings. 139 stand and are each in one group; 17 are duplicates, 6 are already corrected at main and one is void. `REGISTER-r12.json` gains 143 rows, four of them `baseline-only`, and holds 1039.
+
+| owning seam | group | late findings |
+|---|---|---|
+| actions, notices and repairs | R12-SEAM-services-repairs-F (M to L) | D6-s6-03 (m), D6-s6-07 (m), D6-s11-06 (m), D6-s11-04, D6-s11-09 |
+| silent mode and inputs | R12-SEAM-inputs-freshness-F | D5-s4-07 (m), D6-s11-07 (m) |
+| plan reasons and money | R12-SEAM-money-settlement | D6-s6-05 (m) |
+| system identification | R12-SEAM-learners-sysid-F | D6-s11-10 |
+| mutant runner | R12-GOV-selftest-seat | D5-s5-01 (m), D6-s5-28 |
+| ledger tools | R12-GOV-ledger-tools (new, M) | D5-s6-01 (m), D5-s8-10 (m), D5-s6-09 |
+| text | eleven R12-TEXT-* groups, five of them new | 125 |
+
+**The order of the texts (ADR-R12-049)**, against the seven points of the owner's order of 2026-12-23:
+
+1. Every text finding, and every issue the text groups already held, has a row in the table. `Changed by` is read from the roster's file lists, the open pull requests' diffs and three approved design notes.
+2. Changes ahead: a group that has not handed off carries the ids and writes the text with its own diff. Text described by a group under review waits for that group's merge.
+3. Stable: R12-TEXT-tools-stable, 19 findings, no `after`. It is dispatched when the drain leaves room.
+4. Wrong today and able to mislead: R12-TEXT-act-wrong-first, eleven facts, no `after`, ahead of every other text group. The model starts it on 12-24 at 15:13Z because it has no rule for this. Dispatch it now.
+5. R12-TEXT-verify-final runs after every user-facing group and before the last stamp.
+6. The product-strings brief names the rows that a behaviour fix cures, with the group or issue. Those are checked, not re-worded.
+7. The table is `TEXT-PLACEMENT.md`.
+
+Existing issues change group so that each file is edited once: #4533 to R12-TEXT-act-wrong-first, #4527 to R12-TEXT-card, #4384, #4393, #4394 and #4395 to R12-TEXT-comments-tests, #4540 to R12-TEXT-tests-readme.
+
+**Behaviours found behind the texts.** Judge b lists 31. 26 are carries on the group that owns the module, and five are already issues (#4430, #4439, #4440, #4442, #4444). Three name R12-SEAM-modes, which merged as #4857, so they go to the new R12-SEAM-modes-F. Judge c records 33 unjudged leads:
+one is fixed at main, and 32 are carries that the fixer reproduces first. The 17 on checks that cannot go red go to R12-SEAM-test-gates-F.
+
+**The review notes of b0e6e198**
+
+| note | change |
+|---|---|
+| 1 | R12-GOV-inherited-red is narrowed to the `instrument-self-tests` steps. Its brief answers the CI-4 comment: the reading still needs no merge-base job, and it reads the last job on main that concluded |
+| 2 | The eight friction issues are in R12-GOV-metrics, one carry each. R12-TRIAGE-FRICTION is done (#4884) |
+| 3 | The finding and issue counts in the two briefs are right, and in the text briefs too. R12-SEAM-cycle-lifecycle's `resume` says that its design is approved at 85f39dbc53 |
+| 4, 5, 6 | The judge's additions to #4606, #4607 and #4630 are in the briefs of R12-GOV-record-contracts, R12-TEXT-dev-docs and R12-GOV-selftest-seat. Nothing is posted on the issues |
+| 8 | The three paths end in `.md`. Wherever a listed `.js` path exists on main only as `.json`, that is corrected too |
+
+**Deviations, each with its reason**
+
+1. **Eight groups are added.** Five text groups and the final verification follow from the order. R12-GOV-ledger-tools and R12-SEAM-modes-F follow from ADR-R12-046: the groups the judge named are under review (#4887, #4888) or merged (#4857).
+2. **The judge's group is changed for 49 findings.** Three go to R12-GOV-ledger-tools and D6-s5-28 to R12-GOV-selftest-seat; the other 45 move between text groups. The table shows each.
+3. **R12-SEAM-card-visual-F and R12-SEAM-services-repairs-F grow to L**, and R12-TEXT-comments-production from M to L. Reason: respectively 10 behaviours and seven leads, five findings, and 15 findings of many statements each.
+4. **The class-closure groups do not wait for the final verification**, an exception to ADR-R12-046, recorded in ADR-R12-049.
+
+**Time.** `replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z`: closure **2027-01-04T09:39Z**, was 05:19Z; critical path 295.67 h, was 291.34 h; 78 batches and 26 stamps, were 74 and 24. The roster holds 130 groups, 118 open. What moved it, in hours:
+
+- 3.2: the chain now ends in R12-TEXT-verify-final (34.0 h) and not in R12-CLASS-CLOSE-GOV (30.8 h). The owner's order asks for this group.
+- 0.9: R12-TEXT-comments-production is L.
+- 0.3: one more carry on that group.
+
+No group before R12-TEXT-comments-production on the chain moves. Off the chain, R12-SEAM-cycle-lifecycle and R12-MOVE-M2-SOLVE-PIPELINE start 27 h later in the model, and M2 now ends five hours before R12-NZONE-CYCLE-SURFACE starts: that is the edge to watch. R12-TEXT-dev-docs ends on 01-01, five days later, because some of its
+sentences describe the solver. At the objective check's own caps the closure is 2027-01-06T17:19Z, was 15:41Z.
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 114a0cb4: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. Every standing finding is in one group, no finding or issue is in two, and PLAN.json and the roster agree. The final group has every open user-facing group before it.
+No suite, `prepr`, mutation or finder harness was run. This move has no plan review yet.
+
+**For the orchestrator, not changed here**
+
+- To add to the live roster: R12-TEXT-act-wrong-first, R12-TEXT-tools-stable, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-tests-readme, R12-TEXT-verify-final, R12-GOV-ledger-tools, R12-SEAM-modes-F.
+- The delivery states are the earlier ones, so that the two closure dates compare. 24 groups marked open have merged since, among them kernel-time, entry-config, modes, plant-shape and money-scenario-hybrid. The next projection should read them.
+- #4888 is under review and now has one more item in its brief: its fixer takes it or leaves #4606 open.
+- 25 earlier findings of the text groups still have no readable text on origin. Nobody can say what they describe, so they are not placed by the order.

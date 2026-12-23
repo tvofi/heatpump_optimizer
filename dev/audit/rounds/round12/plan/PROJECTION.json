@@ -1,23 +1,20 @@
 {
  "a": {
-  "closure": "2027-01-06T15:41:00Z",
-  "critical_path_hours": 291.34,
+  "closure": "2027-01-06T17:19:00Z",
+  "critical_path_hours": 295.67,
   "lead_time_p50_hours": 56.63,
-  "lead_time_p90_hours": 250.72,
-  "wall_hours": 351.68
+  "lead_time_p90_hours": 279.18,
+  "wall_hours": 353.32
  },
  "b": {
-  "closure": "2027-01-06T15:41:00Z",
-  "critical_path_hours": 291.34,
+  "closure": "2027-01-06T17:19:00Z",
+  "critical_path_hours": 295.67,
   "dropped": [
    "R12-CI-STRESS-SCOPE",
    "R12-GOV-supply-chain",
-   "R12-INSTR-REF-PRIVACY-ATTRIB",
-   "R12-LEDGERED-SURVIVORS",
-   "R12-RATCHET-LOCAL-ROWS",
-   "R12-TRIAGE-FRICTION"
+   "R12-INSTR-REF-PRIVACY-ATTRIB"
   ],
-  "wall_hours": 351.68
+  "wall_hours": 353.32
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -40,6 +37,7 @@
    "R12-GOV-ci-hazards": 0.0,
    "R12-GOV-identity-exemption": 0.0,
    "R12-GOV-inherited-red": 0.0,
+   "R12-GOV-ledger-tools": 0.0,
    "R12-GOV-merge-classes": 0.0,
    "R12-GOV-merge-integrity": 0.0,
    "R12-GOV-metrics": 0.0,
@@ -97,12 +95,18 @@
    "R12-SEAM-structure-counters-F": 0.0,
    "R12-SEAM-test-barriers": 0.0,
    "R12-SEAM-test-gates-F": 0.0,
+   "R12-TEXT-act-wrong-first": 0.0,
+   "R12-TEXT-card": 0.0,
    "R12-TEXT-comments-production": 0.0,
+   "R12-TEXT-comments-tests": 0.0,
    "R12-TEXT-comments-tooling": 0.0,
    "R12-TEXT-dev-docs": 0.0,
    "R12-TEXT-docs-mechanics": 0.0,
    "R12-TEXT-docs-setup": 0.0,
-   "R12-TEXT-product-strings": 0.0
+   "R12-TEXT-product-strings": 0.0,
+   "R12-TEXT-tests-readme": 0.0,
+   "R12-TEXT-tools-stable": 0.0,
+   "R12-TEXT-verify-final": 0.0
   },
   "wall_hours": 0.0
  },
@@ -116,7 +120,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "ea5d8f5e41ca1cd24f1a72ea9368319464c6a39e",
+  "roster_blob": "da51883b8a786ca356ee3721b0598dfcfc0e068d",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-23T00:00:00Z"
  },
@@ -160,6 +164,7 @@
   "R12-SEAM-learners-dhw",
   "R12-SEAM-learners-sysid-F",
   "R12-SEAM-modes",
+  "R12-SEAM-modes-F",
   "R12-SEAM-money-scenario-hybrid",
   "R12-SEAM-money-scenario-hybrid-F",
   "R12-SEAM-money-settlement",
@@ -176,9 +181,12 @@
   "R12-SEAM-store",
   "R12-SEAM-structure-counters",
   "R12-SEAM-test-barriers",
+  "R12-TEXT-act-wrong-first",
+  "R12-TEXT-card",
   "R12-TEXT-comments-production",
   "R12-TEXT-docs-mechanics",
   "R12-TEXT-docs-setup",
-  "R12-TEXT-product-strings"
+  "R12-TEXT-product-strings",
+  "R12-TEXT-verify-final"
  ]
 }

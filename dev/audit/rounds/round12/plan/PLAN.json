@@ -4410,9 +4410,9 @@
    "severity": "medium",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-product-strings",
+   "into": "R12-TEXT-act-wrong-first",
    "round": 12,
-   "reason": "entity and service surface seam",
+   "reason": "entity and service surface seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D6-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -4526,9 +4526,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-product-strings",
+   "into": "R12-TEXT-card",
    "round": 12,
-   "reason": "entity and service surface seam",
+   "reason": "entity and service surface seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D6-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -5284,9 +5284,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-comments-tooling",
+   "into": "R12-TEXT-comments-tests",
    "round": 12,
-   "reason": "outside the package seam",
+   "reason": "outside the package seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -5319,9 +5319,9 @@
    "severity": "low",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-comments-tooling",
+   "into": "R12-TEXT-comments-tests",
    "round": 12,
-   "reason": "outside the package seam",
+   "reason": "outside the package seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -5354,10 +5354,10 @@
    "severity": "low",
    "class": "I5",
    "verdict": "merge",
-   "into": "R12-TEXT-comments-tooling",
+   "into": "R12-TEXT-comments-tests",
    "round": 12,
    "merged_into": 4393,
-   "reason": "same root at one seam as #4393",
+   "reason": "same root at one seam as #4393; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -5379,9 +5379,9 @@
    "severity": "low",
    "class": "N-comment-style",
    "verdict": "keep",
-   "into": "R12-TEXT-comments-tooling",
+   "into": "R12-TEXT-comments-tests",
    "round": 12,
-   "reason": "outside the package seam",
+   "reason": "outside the package seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -5490,9 +5490,9 @@
    "severity": "medium",
    "class": "I5",
    "verdict": "keep",
-   "into": "R12-TEXT-dev-docs",
+   "into": "R12-TEXT-tests-readme",
    "round": 12,
-   "reason": "governance text seam",
+   "reason": "governance text seam; moved 2026-12-23 (ADR-R12-049)",
    "condition": "re-verified at the R12 baseline by R12V-D6-1; NOT-REPRODUCED closes it with the number"
   },
   {
@@ -8641,6 +8641,1914 @@
    "into": null,
    "round": 12,
    "reason": "refuted by the judge at 058b103409"
+  },
+  {
+   "ids": [
+    "D5-s4-01"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-07"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "I4",
+   "verdict": "keep",
+   "into": "R12-SEAM-inputs-freshness-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-09"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-10"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-11"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-12"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-13"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-14"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-15"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-16"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-17"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-18"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-card",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s4-20"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-01"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "I1",
+   "verdict": "keep",
+   "into": "R12-GOV-selftest-seat",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-09"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-11"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-12"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-13"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-14"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s5-15"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-01"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "I4",
+   "verdict": "keep",
+   "into": "R12-GOV-ledger-tools",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s6-09"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-GOV-ledger-tools",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s7-01"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-01"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-09"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s8-10"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "I4",
+   "verdict": "keep",
+   "into": "R12-GOV-ledger-tools",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s9-01"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s9-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s9-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-01"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D5-s10-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-tooling",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-c 118d903a; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s4-01"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-card",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-01"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-02"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-03"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-04"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-05"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-06"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-07"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-08"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-09"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-10"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-12"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-13"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-14"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tests-readme",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-15"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-16"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-17"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-18"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-19"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-20"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-21"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-22"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-23"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-24"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-26"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-27"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-28"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-GOV-selftest-seat",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-29"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-30"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-31"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-34"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-35"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-36"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-37"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-38"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-tools-stable",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s5-39"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-03"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "N-uncleared-issue",
+   "verdict": "keep",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-04"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-05"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "N-event-misattribution",
+   "verdict": "keep",
+   "into": "R12-SEAM-money-settlement",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-07"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "P2",
+   "verdict": "keep",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-08"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-10"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-11"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-12"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-13"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s6-14"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-01"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-02"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-05"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-07"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-10"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-11"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-12"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-14"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-16"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-18"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-19"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-20"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-21"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-22"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-23"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-24"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s7-25"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-setup",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s8-01"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s8-02"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s9-01"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s9-02"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s10-01"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-04"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "N-untranslated-splice",
+   "verdict": "keep",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-06"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "P2",
+   "verdict": "keep",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-07"
+   ],
+   "dimension": "D6",
+   "severity": "medium",
+   "class": "N-event-misattribution",
+   "verdict": "keep",
+   "into": "R12-SEAM-inputs-freshness-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-a e6731456; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-08"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-09"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-10"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-SEAM-learners-sysid-F",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-11"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-12"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-13"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-14"
+   ],
+   "dimension": "D6",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "late finding, handoff/audit-r12-judge-d5d6-late-b e141f933; placed by ADR-R12-049"
+  },
+  {
+   "ids": [
+    "D6-s11-01"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-SEAM-services-repairs-F",
+   "round": 12,
+   "reason": "duplicate of D6-s6-03 (handoff/audit-r12-judge-d5d6-late-a e6731456); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s8-03"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-SEAM-money-tariff",
+   "round": 12,
+   "reason": "duplicate of #4439 (handoff/audit-r12-judge-d5d6-late-a e6731456); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s11-03"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-SEAM-money-tariff",
+   "round": 12,
+   "reason": "duplicate of #4439 (handoff/audit-r12-judge-d5d6-late-a e6731456); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s11-02"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-SEAM-plant-shape",
+   "round": 12,
+   "reason": "duplicate of #4431 (handoff/audit-r12-judge-d5d6-late-a e6731456); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s6-06"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-SEAM-money-tariff",
+   "round": 12,
+   "reason": "duplicate of #4439, #4445, #4433, #4531, #4532 (handoff/audit-r12-judge-d5d6-late-a e6731456); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s5-11"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4539 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s5-33"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4542 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s6-09"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "duplicate of #4533 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s7-06"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4538 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s7-08"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4538 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s7-15"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4538 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s7-17"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-dev-docs",
+   "round": 12,
+   "reason": "duplicate of #4538 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s11-05"
+   ],
+   "dimension": "D6",
+   "verdict": "merge",
+   "into": "R12-TEXT-act-wrong-first",
+   "round": 12,
+   "reason": "duplicate of #4533 (handoff/audit-r12-judge-d5d6-late-b e141f933); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D5-s4-02"
+   ],
+   "dimension": "D5",
+   "verdict": "merge",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "duplicate of #4387 (handoff/audit-r12-judge-d5d6-late-c 118d903a); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D5-s4-08"
+   ],
+   "dimension": "D5",
+   "verdict": "merge",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "duplicate of #4387 (handoff/audit-r12-judge-d5d6-late-c 118d903a); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D5-s7-02"
+   ],
+   "dimension": "D5",
+   "verdict": "merge",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "duplicate of #4393 (handoff/audit-r12-judge-d5d6-late-c 118d903a); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D5-s8-11"
+   ],
+   "dimension": "D5",
+   "verdict": "merge",
+   "into": "R12-TEXT-comments-tests",
+   "round": 12,
+   "reason": "duplicate of #4394, #4397 (handoff/audit-r12-judge-d5d6-late-c 118d903a); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D6-s5-25"
+   ],
+   "dimension": "D6",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-b e141f933): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D6-s5-32"
+   ],
+   "dimension": "D6",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-b e141f933): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D6-s7-04"
+   ],
+   "dimension": "D6",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-b e141f933): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D6-s7-13"
+   ],
+   "dimension": "D6",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-b e141f933): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D5-s5-04"
+   ],
+   "dimension": "D5",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-c 118d903a): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D5-s5-10"
+   ],
+   "dimension": "D5",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "already corrected at main (handoff/audit-r12-judge-d5d6-late-c 118d903a): nothing is left to fix"
+  },
+  {
+   "ids": [
+    "D5-s4-19"
+   ],
+   "dimension": "D5",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "void: its harness does not move as stated under its own perturbation (handoff/audit-r12-judge-d5d6-late-c 118d903a). One unfiled comment, store.py DhwLegionella.async_load, is a carry on R12-TEXT-comments-production"
   }
  ],
  "rollups": [
@@ -9888,7 +11796,8 @@
     "D3-k2-1",
     "D3-k2-6",
     "D14-k1-8",
-    "D14-k1-17"
+    "D14-k1-17",
+    "D6-s6-05"
    ],
    "issues": [
     4664,
@@ -9916,7 +11825,7 @@
    "after": [
     "R12-SEAM-money-tariff"
    ],
-   "architect_note": "The ledger owns settlement, not the coordinator: a settled interval is booked piecewise at its own prices, fee and month, surplus-covered kWh at the export price, plan spend and savings percentage computed once, the scenario meter floor judged on the scenario's lines, the cop_degradation repair projects only with coverage, and every figure_currency call passes the adopted currency. 8 issues (0 merged in), 9 finding ids, size L; class tags I1, N-partial-window-extrapolation, N12-scope-mismatch, P2, P8. Plan: ADR-R12-006 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The ledger owns settlement, not the coordinator: a settled interval is booked piecewise at its own prices, fee and month, surplus-covered kWh at the export price, plan spend and savings percentage computed once, the scenario meter floor judged on the scenario's lines, the cop_degradation repair projects only with coverage, and every figure_currency call passes the adopted currency. 8 issues (0 merged in), 9 finding ids, size L; class tags I1, N-partial-window-extrapolation, N12-scope-mismatch, P2, P8. Plan: ADR-R12-006 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Late findings of 2026-12-23: D6-s6-05.",
    "adr": "ADR-R12-006",
    "design_owed": false,
    "prework": {}
@@ -10715,6 +12624,8 @@
     "tools/audit/seat/ref_privacy.py",
     ".github/workflows/governance.yml",
     "tests/harness_headers.py",
+    "dev/audit/config/scopes.json",
+    "dev/audit/config/bugclasses.json",
     "tools/audit/fold_ledger.py"
    ],
    "after": [],
@@ -10743,7 +12654,9 @@
     "D11-k3-27",
     "D5-k2-28",
     "D11-s3-01",
-    "D11-s3-03"
+    "D11-s3-03",
+    "D5-s5-01",
+    "D6-s5-28"
    ],
    "issues": [
     4621,
@@ -10776,7 +12689,7 @@
     "tools/audit/seat/orchestrator_tick.py"
    ],
    "after": [],
-   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. #4380 is a code defect, not a comment: orchestrator_tick.py parses --grace-hours (line 6094 at b29766d502) and no caller passes args.grace_hours to Tick; the fix wires or removes the flag, with a self-test row, and corrects its stale comments. 14 issues (0 merged in), 14 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. D11-s3-01 (medium, I1; D11/s3/refusal_live.py at 032db8c471): 477 of 1067 refusals under tools/ can be emptied with the tool's own self-test green. That is an upper bound, because the harness has no reachability test; add one first, then one arm for each reachable survivor, ci_priority.py (10 of 13) first, and give the count before and after. The tools the issues above name are part of the same count. D11-s3-03 (medium, I1; D11/s3/step_errexit.py at 032db8c471): no control sees `-e` dropped from the untraced branch of tools/ci/selftest_step.sh, the one pull requests run; one arm in selftest_scope.py runs a failing first command through that branch and expects a non-zero exit.",
+   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. #4380 is a code defect, not a comment: orchestrator_tick.py parses --grace-hours (line 6094 at b29766d502) and no caller passes args.grace_hours to Tick; the fix wires or removes the flag, with a self-test row, and corrects its stale comments. 14 issues (0 merged in), 18 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. D11-s3-01 (medium, I1; D11/s3/refusal_live.py at 032db8c471): 477 of 1067 refusals under tools/ can be emptied with the tool's own self-test green. That is an upper bound, because the harness has no reachability test; add one first, then one arm for each reachable survivor, ci_priority.py (10 of 13) first, and give the count before and after. The tools the issues above name are part of the same count. D11-s3-03 (medium, I1; D11/s3/step_errexit.py at 032db8c471): no control sees `-e` dropped from the untraced branch of tools/ci/selftest_step.sh, the one pull requests run; one arm in selftest_scope.py runs a failing first command through that branch and expects a non-zero exit. Late findings of 2026-12-23: D6-s5-28, D5-s5-01.",
    "adr": "ADR-R12-016",
    "design_owed": false,
    "prework": {}
@@ -10909,7 +12822,15 @@
     4516,
     4517,
     4605,
-    4762
+    4762,
+    3313,
+    3314,
+    3369,
+    3637,
+    3656,
+    3706,
+    3922,
+    3961
    ],
    "merged": {},
    "severity": "medium",
@@ -10925,7 +12846,7 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: waits on R12-INSTR-CLASS-BARRIERS, which holds D14-s2-01 of N-silent-zero, so that #4762 closes after it. The design does not wait. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. The design covers them too. D13-s1-01 (medium, N-silent-zero; D13/s1/rereview.py at 2b6bc9edf6): flow_metrics.pr_patch compares two empty patches once a head has merged, so 158 re-reviews print as unchanged where 18 are; diff against the first parent of the merge commit and refuse an empty patch as an answer. D13-s2-04 (low, N-vocabulary-drift; D13/s2/friction_keys.mjs at 1c24cdd62f): policy_lint --budgets does not print the canonical rule path that 16 of 62 friction entries use. D13-s3-01 (low, N-silent-zero; D13/s3/m4_reach.py at dce878ca1c): with no window given dora_keys reaches 0 of 128 commits and prints 0.0; require a window and say when the page limit cuts. D13-s3-05 (medium, N-structure-blind; D13/s3/m5_ci_cost.py at dce878ca1c): governance_cost drops earlier attempts of a run and reads 0.386 of the seconds at the merged head; the missing run on main is #4517. D13-s1-01 and D13-s3-01 are members of N-silent-zero, so #4762 closes on them too.",
+   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 22 issues (0 merged in), 20 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: waits on R12-INSTR-CLASS-BARRIERS, which holds D14-s2-01 of N-silent-zero, so that #4762 closes after it. The design does not wait. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. The design covers them too. D13-s1-01 (medium, N-silent-zero; D13/s1/rereview.py at 2b6bc9edf6): flow_metrics.pr_patch compares two empty patches once a head has merged, so 158 re-reviews print as unchanged where 18 are; diff against the first parent of the merge commit and refuse an empty patch as an answer. D13-s2-04 (low, N-vocabulary-drift; D13/s2/friction_keys.mjs at 1c24cdd62f): policy_lint --budgets does not print the canonical rule path that 16 of 62 friction entries use. D13-s3-01 (low, N-silent-zero; D13/s3/m4_reach.py at dce878ca1c): with no window given dora_keys reaches 0 of 128 commits and prints 0.0; require a window and say when the page limit cuts. D13-s3-05 (medium, N-structure-blind; D13/s3/m5_ci_cost.py at dce878ca1c): governance_cost drops earlier attempts of a run and reads 0.386 of the seconds at the merged head; the missing run on main is #4517. D13-s1-01 and D13-s3-01 are members of N-silent-zero, so #4762 closes on them too. The eight friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961 are in this group, one carry each; the design covers them.",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -10997,6 +12918,7 @@
    "seam": "governance text",
    "hot_files": [
     "dev/governance/rules/defect-root-cause.md",
+    "dev/governance/dimensions/D9.md",
     "dev/governance/roles/orchestrator.md",
     "dev/governance/decisions/0011-app-authored-identity.md",
     "dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md",
@@ -11046,7 +12968,6 @@
     "D6-k1-23",
     "D6-k2-33",
     "D6-k2-37",
-    "D6-k2-7",
     "D4-k2-A5",
     "D4-k2-B1",
     "D4-k2-B2",
@@ -11057,26 +12978,33 @@
     "D6-k3-6",
     "D6-k3-7",
     "D6-k3-4",
-    "D6-k1-16",
-    "D6-k1-17",
     "D4-s2-03",
     "D4-s2-06",
     "D10-s2-01",
     "D14-s1-04",
-    "D5-s2-04"
+    "D5-s2-04",
+    "D6-s6-10",
+    "D6-s6-11",
+    "D6-s6-13",
+    "D6-s6-14",
+    "D6-s8-01",
+    "D6-s9-01",
+    "D6-s10-01",
+    "D6-s11-11",
+    "D6-s11-12",
+    "D6-s11-13",
+    "D6-s11-14"
    ],
    "issues": [
     4531,
     4532,
-    4533,
     4423,
     4425,
     4547,
     4432,
     4455,
     4545,
-    4544,
-    4527
+    4544
    ],
    "merged": {},
    "severity": "medium",
@@ -11110,9 +13038,19 @@
     "R12-SEAM-entry-config-F",
     "R12-SEAM-plan-breach-surface",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-modes-F"
    ],
-   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
+   "architect_note": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 9 issues, 37 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D4-s2-03, D4-s2-06, D10-s2-01, D14-s1-04 from the round-12 register at this seam. Revision 13: carries D5-s2-04 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11144,7 +13082,8 @@
     "D10-k2-9",
     "D5-s1-03",
     "D5-s1-04",
-    "D5-s1-07"
+    "D5-s1-07",
+    "D6-s7-25"
    ],
    "issues": [
     4376,
@@ -11193,9 +13132,28 @@
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-SEAM-entry-config-F",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-GOV-metrics",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-services-repairs-F",
+    "R12-GOV-selftest-policy",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-modes-F",
+    "R12-GOV-policy-dedup",
+    "R12-GOV-merge-integrity",
+    "R12-GOV-record-contracts"
    ],
-   "architect_note": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues (1 merged in), 22 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register.",
+   "architect_note": "README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). After the config and money behaviour groups, and after round 11's R11-DOCS-TRUTH-DELTA carries if carried. 13 issues, 26 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-03, D5-s1-04, D5-s1-07 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11222,7 +13180,8 @@
     "D5-s1-02",
     "D5-s1-05",
     "D5-s1-06",
-    "D5-s1-08"
+    "D5-s1-08",
+    "D6-s9-02"
    ],
    "issues": [
     4369,
@@ -11269,9 +13228,23 @@
     "R12-SEAM-actuation-release-F",
     "R12-SEAM-inputs-freshness-F",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-modes-F",
+    "R12-GOV-policy-dedup"
    ],
-   "architect_note": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues (0 merged in), 15 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 from the round-12 D5 register.",
+   "architect_note": "docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis; long sentences split; the unreachable ecl110 stub linked or dropped from the count. 13 issues, 21 finding ids, size L; class tags I5, N-comment-style, N-orphan-doc. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 13: carries D5-s1-01, D5-s1-02, D5-s1-05, D5-s1-06, D5-s1-08 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11355,7 +13328,22 @@
     "D5-s3-03",
     "D5-s3-05",
     "D5-s3-07",
-    "D5-s3-10"
+    "D5-s3-10",
+    "D5-s4-01",
+    "D5-s4-03",
+    "D5-s4-04",
+    "D5-s4-05",
+    "D5-s4-06",
+    "D5-s4-09",
+    "D5-s4-10",
+    "D5-s4-11",
+    "D5-s4-12",
+    "D5-s4-13",
+    "D5-s4-14",
+    "D5-s4-15",
+    "D5-s4-16",
+    "D5-s4-17",
+    "D5-s4-20"
    ],
    "issues": [
     4387,
@@ -11367,7 +13355,7 @@
     "4388": "4387"
    },
    "severity": "low",
-   "size": "M",
+   "size": "L",
    "seam": "outside the package",
    "hot_files": [
     "www/heatpump-optimizer-card.js",
@@ -11391,9 +13379,25 @@
     "R12-SEAM-inputs-freshness-F",
     "R12-SEAM-services-repairs-F",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-actuation-feedback",
+    "R12-EVAL-REGRET-INSTALLS-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-modes-F"
    ],
-   "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues (1 merged in), 65 finding ids, size M; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
+   "architect_note": "Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). After the behaviour groups touching the same files, by hot-file order. 4 issues, 92 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 11 (post-baseline): carries D14-s1-05 from the round-12 register at this seam. Revision 13: carries D5-s2-02, D5-s2-06, D5-s2-07, D5-s2-08, D5-s2-10, D5-s2-11, D5-s2-12, D5-s3-03, D5-s3-05, D5-s3-07, D5-s3-10 from the round-12 D5 register.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11524,71 +13528,17 @@
     "D5-k3-134",
     "D5-k3-135",
     "D5-k3-136",
-    "D5-k3-137",
-    "D5-k3-138",
-    "D5-k3-139",
-    "D5-k3-140",
-    "D5-k3-141",
-    "D5-k3-142",
-    "D5-k3-143",
-    "D5-k3-144",
-    "D5-k3-145",
-    "D5-k3-146",
-    "D5-k1-34",
-    "D5-k1-35",
-    "D5-k1-36",
-    "D5-k1-37",
-    "D5-k2-3",
-    "D5-k2-4",
-    "D5-k2-5",
-    "D5-k2-6",
-    "D5-k2-7",
-    "D5-k2-8",
-    "D5-k2-9",
-    "D5-k2-10",
-    "D5-k2-11",
-    "D5-k2-12",
-    "D5-k2-13",
-    "D5-k2-14",
-    "D5-k2-15",
-    "D5-k2-16",
-    "D5-k2-17",
-    "D5-k2-18",
-    "D5-k2-19",
-    "D5-k2-20",
-    "D5-k3-123",
-    "D5-k3-147",
-    "D5-k3-148",
-    "D5-k3-149",
-    "D5-k3-150",
-    "D5-k3-151",
-    "D5-k3-152",
-    "D5-k3-153",
-    "D5-k3-154",
-    "D5-k3-155",
-    "D5-k3-156",
-    "D5-k3-157",
-    "D5-k3-161",
-    "D5-k3-162",
-    "D5-k3-163",
-    "D5-k3-164",
-    "D5-k3-165",
-    "D5-k3-166",
-    "D5-k3-167",
-    "D5-k3-168",
-    "D5-k3-169",
-    "D5-k3-178",
-    "D5-k3-128",
-    "D5-k3-158",
-    "D5-k3-159",
-    "D5-k3-160",
-    "D5-k3-170",
-    "D5-k3-171",
-    "D5-k3-172",
-    "D5-k3-173",
-    "D5-k3-174",
-    "D5-k3-175",
-    "D5-k3-176"
+    "D5-s5-02",
+    "D5-s5-06",
+    "D5-s5-09",
+    "D5-s5-12",
+    "D5-s5-15",
+    "D5-s6-03",
+    "D5-s6-04",
+    "D5-s6-07",
+    "D5-s6-08",
+    "D5-s10-01",
+    "D5-s10-08"
    ],
    "issues": [
     4390,
@@ -11599,15 +13549,10 @@
     4385,
     4386,
     4396,
-    4397,
-    4384,
-    4393,
-    4394,
-    4395
+    4397
    ],
    "merged": {
-    "4392": "4391",
-    "4394": "4393"
+    "4392": "4391"
    },
    "severity": "low",
    "size": "L",
@@ -11633,9 +13578,26 @@
     "R12-P3-REPLAN",
     "R12-SEAM-structure-counters-F",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-GOV-metrics",
+    "R12-EVAL-COVERAGE-READ",
+    "R12-SEAM-money-settlement",
+    "R12-EVAL-COVERAGE",
+    "R12-GOV-ledger-tools",
+    "R12-GOV-selftest-policy",
+    "R12-EVAL-CLOUD-TRANSCRIPTS",
+    "R12-ARCHSCORE-COUNTERS",
+    "R12-GOV-scan-coverage",
+    "R12-GOV-merge-integrity",
+    "R12-GOV-ci-hazards",
+    "R12-GOV-selftest-seat",
+    "R12-CLASS-R11-RESIDUE",
+    "R12-GOV-policy-dedup",
+    "R12-RATCHET-LOCAL-ROWS",
+    "R12-GOV-record-contracts"
    ],
-   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 13 issues (2 merged in), 188 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 9 issues, 134 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11662,7 +13624,6 @@
     "D6-k1-21",
     "D6-k1-22",
     "D11-k2-29",
-    "D6-k2-3",
     "D6-k2-5",
     "D6-k2-6",
     "D6-k2-27",
@@ -11672,7 +13633,48 @@
     "D6-k2-31",
     "D6-k2-32",
     "D10-k3-2",
-    "D6-k1-13"
+    "D6-k1-13",
+    "D6-s5-01",
+    "D6-s5-02",
+    "D6-s5-03",
+    "D6-s5-04",
+    "D6-s5-05",
+    "D6-s5-06",
+    "D6-s5-07",
+    "D6-s5-08",
+    "D6-s5-09",
+    "D6-s5-10",
+    "D6-s5-12",
+    "D6-s5-13",
+    "D6-s5-15",
+    "D6-s5-16",
+    "D6-s5-17",
+    "D6-s5-18",
+    "D6-s5-19",
+    "D6-s5-20",
+    "D6-s5-21",
+    "D6-s5-22",
+    "D6-s5-24",
+    "D6-s5-27",
+    "D6-s5-37",
+    "D6-s5-39",
+    "D6-s7-01",
+    "D6-s7-02",
+    "D6-s7-05",
+    "D6-s7-07",
+    "D6-s7-10",
+    "D6-s7-11",
+    "D6-s7-12",
+    "D6-s7-14",
+    "D6-s7-16",
+    "D6-s7-18",
+    "D6-s7-19",
+    "D6-s7-20",
+    "D6-s7-21",
+    "D6-s7-22",
+    "D6-s7-23",
+    "D6-s7-24",
+    "D6-s8-02"
    ],
    "issues": [
     4538,
@@ -11681,7 +13683,6 @@
     4543,
     4530,
     4607,
-    4540,
     4542,
     4477,
     4524
@@ -11691,6 +13692,8 @@
    "size": "L",
    "seam": "governance text",
    "hot_files": [
+    "dev/governance/dimensions/D17.md",
+    "dev/governance/dimensions/D7.md",
     "tests/features.py",
     "dev/governance/roles/fixer.md",
     "dev/governance/decisions/0011-app-authored-identity.md",
@@ -11712,9 +13715,30 @@
     "R12-GOV-record-contracts",
     "R12-P3-REPLAN",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-NZONE-SOLVER",
+    "R12-MOVE-M3-DUPLICATION",
+    "R12-SEAM-cycle",
+    "R12-GOV-metrics",
+    "R12-INSTR-UNTRACKED-TASK",
+    "R12-SEAM-structure-counters-F",
+    "R12-EVAL-COVERAGE",
+    "R12-GOV-ledger-tools",
+    "R12-GOV-selftest-policy",
+    "R12-EVAL-CLOUD-TRANSCRIPTS",
+    "R12-ARCHSCORE-COUNTERS",
+    "R12-GOV-scan-coverage",
+    "R12-SEAM-learners-dhw",
+    "R12-GOV-ci-hazards",
+    "R12-SEAM-plan-breach-surface",
+    "R12-GOV-selftest-seat",
+    "R12-SEAM-modes-F",
+    "R12-SEAM-actuation-release",
+    "R12-RATCHET-LOCAL-ROWS",
+    "R12-GOV-merge-integrity",
+    "R12-SEAM-inputs-freshness"
    ],
-   "architect_note": "Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests/README.md, the seat instrument pages, the strict-typing row, and the two release-note bodies that miscount merges (bodies only; headings are stamp.py's). Policy files merge on the owner's approving review. 10 issues (0 merged in), 30 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests/README.md, the seat instrument pages, the strict-typing row, and the two release-note bodies that miscount merges (bodies only; headings are stamp.py's). Policy files merge on the owner's approving review. 9 issues, 70 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -11841,7 +13865,15 @@
    "severity": "medium",
    "size": "M",
    "seam": "governance text",
-   "hot_files": [],
+   "hot_files": [
+    "dev/audit/config/scopes.json",
+    "dev/governance/dimensions/D14.md",
+    "dev/governance/dimensions/D15.md",
+    "dev/governance/dimensions/D17.md",
+    "dev/governance/dimensions/D6.md",
+    "dev/governance/dimensions/D7.md",
+    "dev/governance/dimensions/D9.md"
+   ],
    "after": [],
    "architect_note": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "adr": "ADR-R12-025",
@@ -11898,7 +13930,9 @@
    "severity": "medium",
    "size": "S",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "dev/audit/config/scopes.json"
+   ],
    "after": [],
    "architect_note": "Contingent (owner ruling R12-PREP-C5, 2026-12-20): runs only if a D5 seat reads above ledger.max_units 4500 at the <BASE> candidate (`python3 -I tools/audit/check_scopes.py --repo . --ref <candidate> --round 12` and finder-cut glob_units.py). Then it adds a seat (audit-find.js BOXES) or splits tests/features.py on the file axis (D5-s7 read 4456 units at the dry run, D5-s9 4460), and lands before <BASE>. If no seat is over, the group closes as not needed with the reading. Plan: ADR-R12-027 is its approved shape.",
    "adr": "ADR-R12-027",
@@ -11915,7 +13949,9 @@
    "severity": "medium",
    "size": "S",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "tools/audit/seat/round_metrics.py"
+   ],
    "after": [
     "R12-0018-TRIM-DEFINITIONS"
    ],
@@ -11936,7 +13972,9 @@
    "severity": "medium",
    "size": "M",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "tools/audit/seat/round_metrics.py"
+   ],
    "after": [],
    "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "adr": "ADR-R12-025",
@@ -11976,7 +14014,10 @@
    "severity": "medium",
    "size": "M",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "dev/audit/config/bugclasses.json",
+    "tools/audit/fold_ledger.py"
+   ],
    "after": [],
    "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape. Revision 11 (post-baseline): carries D14-s2-04 from the round-12 register at this seam.",
    "adr": "ADR-R12-025",
@@ -11995,7 +14036,9 @@
    "severity": "medium",
    "size": "L",
    "seam": "entity and service surface",
-   "hot_files": [],
+   "hot_files": [
+    "dev/governance/dimensions/D15.md"
+   ],
    "after": [],
    "architect_note": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer. Revision 11 (post-baseline): carries D0-s3-04 from the round-12 register at this seam.",
    "adr": "ADR-R12-025",
@@ -12014,7 +14057,10 @@
    "severity": "medium",
    "size": "S",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "tests/closure.py",
+    "tests/closures.json"
+   ],
    "after": [],
    "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "adr": "ADR-R12-025",
@@ -12074,7 +14120,10 @@
    "severity": "medium",
    "size": "M",
    "seam": "test suite",
-   "hot_files": [],
+   "hot_files": [
+    "tests/replay.py",
+    "dev/governance/dimensions/D15.md"
+   ],
    "after": [],
    "architect_note": "D15's inputs: a cold-restart arm in tests/replay.py's run_fixture, so D15.M8's unsolved_publish anomaly reproduces through debug_replay (round 11 D15-s3 unfinished: 'unsolved_publish (needs a cold-restart arm in run_fixture)'), and a second diagnostics bundle for D15.M1 (round 11 had only the 2026-11-16 download). The bundle stays on the owner's host with D15's local seats (privacy placement); the tree carries only the arm and how a seat names a bundle. Beside R12-EVAL-REGRET-INSTALLS, which serves D15.M9. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
    "adr": "ADR-R12-028",
@@ -12122,7 +14171,9 @@
    "severity": "medium",
    "size": "M",
    "seam": "governance instruments",
-   "hot_files": [],
+   "hot_files": [
+    "dev/governance/dimensions/D14.md"
+   ],
    "after": [],
    "architect_note": "D14's GitHub and Actions reading arm: one reader that writes the 7 input rows D14.M3 and D14.M4 lacked (check-runs at recarry heads, reviewed against merged patch ids, the blocked-verdict population and the like) to a file the D14 seat reads, so the seat itself still does not read GitHub. D14.md names the file. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
    "adr": "ADR-R12-028",
@@ -12138,7 +14189,9 @@
    "severity": "medium",
    "size": "S",
    "seam": "governance text",
-   "hot_files": [],
+   "hot_files": [
+    "dev/governance/dimensions/D6.md"
+   ],
    "after": [],
    "architect_note": "A carry into D6.md by finding-propagation.md: every claim unit gets a row, and no seat leaves units unrowed 'outside the hand checks' (round 11's D6-s3 and D6-s5). Hot-file order after R12-EVAL-COVERAGE on D6.md. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
    "adr": "ADR-R12-028",
@@ -12348,7 +14401,10 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-plan-breach-surface",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-SEAM-modes-F",
+    "R12-TEXT-act-wrong-first",
+    "R12-GOV-ledger-tools"
    ],
    "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).",
    "adr": "ADR-R12-029",
@@ -12429,7 +14485,12 @@
     "R12-SEAM-structure-counters-F",
     "R12-SEAM-plan-breach-surface",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes"
+    "R12-GOV-merge-classes",
+    "R12-TEXT-comments-tests",
+    "R12-TEXT-card",
+    "R12-TEXT-tests-readme",
+    "R12-TEXT-act-wrong-first",
+    "R12-TEXT-tools-stable"
    ],
    "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
    "adr": "ADR-R12-029",
@@ -12458,30 +14519,6 @@
    "hot_files": [],
    "after": [],
    "architect_note": "Revision 5. Round 11's class issues handed to round 12 (R11-POSTCLOSE-HANDOFF) whose class has no round-12 roll-up: #3761 I2, #3766 N-vocabulary-drift, #3770 N-instrument-locator, #3771 N-objective-as-money, #3783 N-step-grid, #3788 N-finally-return, #3792 N-orphan-doc, #3794 N-solve-recompute, #3796 N-uncleared-issue, #3800 P11. For each, at the group's base: run its enumerator (tools/audit/classes, from #4518); fix every instance it reports to 0 in this group, or build the enumerator where none exists; then close the issue with the count and the controls. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). It needs #4518 (round 11's) merged; files are unknown until the enumerators run, so it lists none and the coordinator cap cannot see it (risk 9).",
-   "adr": "ADR-R12-029",
-   "design_owed": false,
-   "prework": null
-  },
-  {
-   "group": "R12-TRIAGE-FRICTION",
-   "findings": [],
-   "issues": [
-    3313,
-    3314,
-    3369,
-    3637,
-    3656,
-    3706,
-    3922,
-    3961
-   ],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "round-end triage",
-   "hot_files": [],
-   "after": [],
-   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral). Dispatch rule: the orchestrator dispatches this group at round 12's round-end triage (proposal-triage.md), which the hand-off names as the place each key is measured; it has no roster prerequisite, so it carries no after edge (revision 5, plan review).",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -12986,7 +15023,7 @@
    "issues": [],
    "merged": {},
    "severity": "medium",
-   "size": "S",
+   "size": "L",
    "seam": "card",
    "hot_files": [
     "heatpump-optimizer-card.js"
@@ -13002,7 +15039,8 @@
    "findings": [
     "D2-s3-05",
     "D3-s1-03",
-    "D7-s2-01"
+    "D7-s2-01",
+    "D6-s11-10"
    ],
    "issues": [],
    "merged": {},
@@ -13014,7 +15052,7 @@
     "fabric_learning.py"
    ],
    "after": [],
-   "architect_note": "Follow-on to the merged R12-SEAM-learners-sysid: adoption-gate bias bound, pinned prior constants and the joint OLS attenuation bias.",
+   "architect_note": "Follow-on to the merged R12-SEAM-learners-sysid: adoption-gate bias bound, pinned prior constants and the joint OLS attenuation bias. Late findings of 2026-12-23: D6-s11-10.",
    "adr": null,
    "design_owed": false,
    "prework": {}
@@ -13315,7 +15353,9 @@
     "D1-s2-04",
     "D1-s2-11",
     "D1-s2-77",
-    "D1-s2-78"
+    "D1-s2-78",
+    "D5-s4-07",
+    "D6-s11-07"
    ],
    "issues": [],
    "merged": {},
@@ -13331,7 +15371,7 @@
    "after": [
     "R12-SEAM-inputs-freshness"
    ],
-   "architect_note": "Values with no expiry and boundary-parse findings at the reader the parent lands. One that falls outside the approved design note first gets a reviewed addendum. The file list is the seam's, an estimate until the finding texts are readable.",
+   "architect_note": "Values with no expiry and boundary-parse findings at the reader the parent lands. One that falls outside the approved design note first gets a reviewed addendum. The file list is the seam's, an estimate until the finding texts are readable. Late findings of 2026-12-23: D5-s4-07, D6-s11-07.",
    "adr": "ADR-R12-002",
    "design_owed": false,
    "prework": {}
@@ -13370,12 +15410,17 @@
     "D10-s2-02",
     "D17-s3-02",
     "D17-s3-03",
-    "D17-s3-05"
+    "D17-s3-05",
+    "D6-s6-03",
+    "D6-s6-07",
+    "D6-s11-04",
+    "D6-s11-06",
+    "D6-s11-09"
    ],
    "issues": [],
    "merged": {},
    "severity": "high",
-   "size": "M",
+   "size": "L",
    "seam": "entity and service surface",
    "hot_files": [
     "services.py",
@@ -13386,7 +15431,7 @@
    "after": [
     "R12-SEAM-services-repairs"
    ],
-   "architect_note": "Service-parse, shared-config and repeated-log findings on the service and repair surface. The file list is the seam's, an estimate until the finding texts are readable.",
+   "architect_note": "Service-parse, shared-config and repeated-log findings on the service and repair surface. The file list is the seam's, an estimate until the finding texts are readable. Late findings of 2026-12-23: D6-s6-03, D6-s6-07, D6-s11-06, D6-s11-04, D6-s11-09.",
    "adr": "ADR-R12-011",
    "design_owed": false,
    "prework": {}
@@ -13452,7 +15497,7 @@
     "tools/audit/seat/merge_train.py"
    ],
    "after": [],
-   "architect_note": "A red check is called introduced only when main does not already carry it. D13-s2-01 (low, N-gate-yield, weakened): 20 of 115 red-check blocks were spent on a red of main, 10 of them on one day; no delay was shown, only a review round each. On main head_ready.py already waives an inherited red that the body names, and merge_train.py classify --pr still calls a red of main INTRODUCED. The fix is the classifier alone: it reads the same check and step on main before it answers. No after edge: merge_train.py is also changed by the open #4887, which merges first.",
+   "architect_note": "D13-s2-01 (low, N-gate-yield, weakened), narrowed by note 1 of the review fe3d8738: `classify --pr` already reads an ordinary check that is red on main as inherited (head_ready.class_red). Only a step of `governance / instrument-self-tests` that the diff's scope reaches is INTRODUCED whatever main reads. That is the whole of this group. No after edge: merge_train.py is also changed by the open #4887, which merges first.",
    "adr": "ADR-R12-048",
    "design_owed": false,
    "prework": {}
@@ -13473,6 +15518,386 @@
    "after": [],
    "architect_note": "fix-review.md says which merge classes need a fix-review verdict. D13-s1-04 (low, I5): 85 merges on the automated lanes carry none (51 of 60 record, 31 of 40 absorb, 3 of 9 dependabot), each has an approving review, and no policy sentence exempts them. One sentence, in fix-review.md only. Which classes are exempt is the owner's ruling, not the fixer's. It also answers the exempt-class half of #4596. Policy: merges on the owner's approving review. No after edge: fix-review.md is also changed by the open #4889, which merges first.",
    "adr": "ADR-R12-048",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-act-wrong-first",
+   "findings": [
+    "D6-k2-7",
+    "D6-s6-04",
+    "D6-s6-08",
+    "D6-s6-12",
+    "D6-s11-08"
+   ],
+   "issues": [
+    4533
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "user-facing text: what a user could do wrong today",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json"
+   ],
+   "after": [],
+   "architect_note": "Rule 4 of the text order: the false sentences that could make a user act wrongly today go first, whatever their class. Eleven facts in strings.json and the six translations. A second edit later, when a behaviour group changes one of them, is accepted.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-tools-stable",
+   "findings": [
+    "D5-s5-05",
+    "D5-s5-07",
+    "D5-s5-08",
+    "D5-s6-02",
+    "D5-s6-05",
+    "D5-s6-06",
+    "D5-s10-02",
+    "D5-s10-03",
+    "D5-s10-04",
+    "D5-s10-06",
+    "D6-s5-23",
+    "D6-s5-26",
+    "D6-s5-29",
+    "D6-s5-30",
+    "D6-s5-31",
+    "D6-s5-34",
+    "D6-s5-35",
+    "D6-s5-36",
+    "D6-s5-38"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "low",
+   "size": "M",
+   "seam": "text of tools no group changes",
+   "hot_files": [
+    "tools/audit/seat/plan_page.py",
+    "tools/audit/seat/plan_phases.py",
+    "tools/plan/replan.py",
+    "tools/pr/ci_predict.py",
+    ".claude/workflows/web-fix-wave.js",
+    "tests/gate_lock.py"
+   ],
+   "after": [],
+   "architect_note": "Rule 3 of the text order: no open pull request and no planned group touches these files or the tools they describe. One pull request, each file once.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-comments-tests",
+   "findings": [
+    "D5-k3-137",
+    "D5-k3-138",
+    "D5-k3-139",
+    "D5-k3-140",
+    "D5-k3-141",
+    "D5-k3-142",
+    "D5-k3-143",
+    "D5-k3-144",
+    "D5-k3-145",
+    "D5-k3-146",
+    "D5-k1-34",
+    "D5-k1-35",
+    "D5-k1-36",
+    "D5-k1-37",
+    "D5-k2-3",
+    "D5-k2-4",
+    "D5-k2-5",
+    "D5-k2-6",
+    "D5-k2-7",
+    "D5-k2-8",
+    "D5-k2-9",
+    "D5-k2-10",
+    "D5-k2-11",
+    "D5-k2-12",
+    "D5-k2-13",
+    "D5-k2-14",
+    "D5-k2-15",
+    "D5-k2-16",
+    "D5-k2-17",
+    "D5-k2-18",
+    "D5-k2-19",
+    "D5-k2-20",
+    "D5-k3-123",
+    "D5-k3-147",
+    "D5-k3-148",
+    "D5-k3-149",
+    "D5-k3-150",
+    "D5-k3-151",
+    "D5-k3-152",
+    "D5-k3-153",
+    "D5-k3-154",
+    "D5-k3-155",
+    "D5-k3-156",
+    "D5-k3-157",
+    "D5-k3-161",
+    "D5-k3-162",
+    "D5-k3-163",
+    "D5-k3-164",
+    "D5-k3-165",
+    "D5-k3-166",
+    "D5-k3-167",
+    "D5-k3-168",
+    "D5-k3-169",
+    "D5-k3-178",
+    "D5-k3-128",
+    "D5-k3-158",
+    "D5-k3-159",
+    "D5-k3-160",
+    "D5-k3-170",
+    "D5-k3-171",
+    "D5-k3-172",
+    "D5-k3-173",
+    "D5-k3-174",
+    "D5-k3-175",
+    "D5-k3-176",
+    "D5-s5-03",
+    "D5-s5-11",
+    "D5-s5-13",
+    "D5-s5-14",
+    "D5-s7-01",
+    "D5-s8-01",
+    "D5-s8-02",
+    "D5-s8-03",
+    "D5-s8-04",
+    "D5-s8-05",
+    "D5-s8-06",
+    "D5-s8-07",
+    "D5-s8-08",
+    "D5-s8-09",
+    "D5-s9-01",
+    "D5-s9-02",
+    "D5-s9-03",
+    "D5-s10-05",
+    "D5-s10-07"
+   ],
+   "issues": [
+    4384,
+    4393,
+    4394,
+    4395
+   ],
+   "merged": {
+    "4394": "4393"
+   },
+   "severity": "low",
+   "size": "L",
+   "seam": "comments of the test suite and of the class counters that cite product code",
+   "hot_files": [
+    "tests/features.py",
+    "tests/card.mjs",
+    "tests/closure.py",
+    "tests/config_flow_steps.py",
+    "tests/doc_claims.py",
+    "tests/mutation_table.py"
+   ],
+   "after": [
+    "R12-NZONE-CARD-DOCS",
+    "R12-LEDGERED-SURVIVORS",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-GOV-metrics",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-structure-counters-F",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-test-gates-F",
+    "R12-GOV-ledger-tools",
+    "R12-GOV-selftest-policy",
+    "R12-SEAM-test-barriers",
+    "R12-ARCHSCORE-COUNTERS",
+    "R12-GOV-scan-coverage",
+    "R12-SEAM-learners-dhw",
+    "R12-GOV-ci-hazards",
+    "R12-CLASS-R11-RESIDUE",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-modes-F",
+    "R12-RATCHET-LOCAL-ROWS",
+    "R12-GOV-merge-integrity",
+    "R12-GOV-record-contracts"
+   ],
+   "architect_note": "Split off R12-TEXT-comments-tooling. The test files are changed by almost every product group, so their comments come after all of them; the comments of the tools do not have to wait that long.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-card",
+   "findings": [
+    "D6-k1-16",
+    "D6-k1-17",
+    "D5-s4-18",
+    "D6-s4-01"
+   ],
+   "issues": [
+    4527
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "texts and comments of the dashboard card",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "after": [
+    "R12-NZONE-CARD-DOCS",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-money-scenario-hybrid-F",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-release-F",
+    "R12-SEAM-inputs-freshness-F",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-dhw",
+    "R12-EVAL-REGRET-INSTALLS",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-modes-F"
+   ],
+   "architect_note": "One group edits the card file: its texts in every language and its comments. Split off R12-TEXT-product-strings and R12-TEXT-comments-production, so the file is edited once.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-tests-readme",
+   "findings": [
+    "D6-k2-3",
+    "D6-s5-14"
+   ],
+   "issues": [
+    4540
+   ],
+   "merged": {},
+   "severity": "low",
+   "size": "S",
+   "seam": "development record: tests/README.md",
+   "hot_files": [
+    "tests/README.md"
+   ],
+   "after": [
+    "R12-NZONE-CARD-DOCS",
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-money-tariff-F",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-services-repairs-F",
+    "R12-SEAM-entry-config-F",
+    "R12-SEAM-test-gates-F",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-plan-breach-surface",
+    "R12-SEAM-entity-metadata",
+    "R12-SEAM-climate-state",
+    "R12-SEAM-modes-F",
+    "R12-GOV-policy-dedup"
+   ],
+   "architect_note": "tests/README.md states counts and rules of the suite, which product groups change until the end. Split off R12-TEXT-dev-docs, which then does not wait for them.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-GOV-ledger-tools",
+   "findings": [
+    "D5-s6-01",
+    "D5-s6-09",
+    "D5-s8-10"
+   ],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "governance instruments, ledger tools",
+   "hot_files": [
+    "tools/merge/ledger_merge.py",
+    "tools/audit/text_ledger.py",
+    "tests/comment_ratchet.py",
+    "dev/audit/config/bugclasses.json",
+    "tests/closures.json"
+   ],
+   "after": [],
+   "architect_note": "Two ledger tools answer wrongly and silently. Their judge-named groups are under review (#4887, #4888), so they get their own group by ADR-R12-046.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-modes-F",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "modes, away and manual plan",
+   "hot_files": [
+    "custom_components/heatpump_optimizer/away.py",
+    "custom_components/heatpump_optimizer/manual_plan.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features.py",
+    "tests/features_plan.py"
+   ],
+   "after": [],
+   "architect_note": "Follow-on of R12-SEAM-modes, which merged as #4857 before these behaviours were judged. Three judged behaviours and three unjudged leads of the solver result.",
+   "adr": "ADR-R12-049",
+   "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-TEXT-verify-final",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "final text verification",
+   "hot_files": [
+    "README.md",
+    "docs/configuration.md",
+    "docs/setup.md",
+    "docs/how-it-works.md",
+    "docs/heat-curve.md",
+    "docs/dashboard-card.md"
+   ],
+   "after": [
+    "R12-TEXT-comments-tests",
+    "R12-TEXT-docs-setup",
+    "R12-TEXT-comments-production",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-product-strings",
+    "R12-TEXT-card",
+    "R12-TEXT-dev-docs",
+    "R12-TEXT-tests-readme",
+    "R12-TEXT-comments-tooling",
+    "R12-TEXT-act-wrong-first",
+    "R12-TEXT-tools-stable"
+   ],
+   "architect_note": "Rule 5 of the text order: after every user-facing change and before the last stamp, each text finding of the round is checked again against the code as merged.",
+   "adr": "ADR-R12-049",
    "design_owed": false,
    "prework": {}
   }
@@ -13878,6 +16303,70 @@
    "dS": 0.0,
    "dS_status": "no dS claimed: instrument or policy text",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-act-wrong-first",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-tools-stable",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-comments-tests",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-card",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-tests-readme",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-GOV-ledger-tools",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-SEAM-modes-F",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: predicted by its fixer",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-TEXT-verify-final",
+   "adr": "ADR-R12-049",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "no dS claimed: text, instrument or policy",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   }
  ],
  "projected_dS": 17.66,
@@ -13891,7 +16380,7 @@
   "R12-NZONE-CYCLE-SURFACE",
   "R12-NZONE-CARD-DOCS",
   "R12-TEXT-comments-production",
-  "R12-CLASS-CLOSE-GOV"
+  "R12-TEXT-verify-final"
  ],
  "depth": 9,
  "risks": "PLAN.md step 9",
@@ -13905,7 +16394,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "ea5d8f5e41ca1cd24f1a72ea9368319464c6a39e",
+   "roster_blob": "da51883b8a786ca356ee3721b0598dfcfc0e068d",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -14161,7 +16650,8 @@
      "D3-k2-1",
      "D3-k2-6",
      "D14-k1-8",
-     "D14-k1-17"
+     "D14-k1-17",
+     "D6-s6-05"
     ],
     "classes": [
      "I1",
@@ -14537,7 +17027,9 @@
      "D11-k3-27",
      "D5-k2-28",
      "D11-s3-01",
-     "D11-s3-03"
+     "D11-s3-03",
+     "D5-s5-01",
+     "D6-s5-28"
     ],
     "classes": [
      "I1",
@@ -14678,7 +17170,6 @@
      "D6-k1-23",
      "D6-k2-33",
      "D6-k2-37",
-     "D6-k2-7",
      "D4-k2-A5",
      "D4-k2-B1",
      "D4-k2-B2",
@@ -14689,13 +17180,22 @@
      "D6-k3-6",
      "D6-k3-7",
      "D6-k3-4",
-     "D6-k1-16",
-     "D6-k1-17",
      "D4-s2-03",
      "D4-s2-06",
      "D10-s2-01",
      "D14-s1-04",
-     "D5-s2-04"
+     "D5-s2-04",
+     "D6-s6-10",
+     "D6-s6-11",
+     "D6-s6-13",
+     "D6-s6-14",
+     "D6-s8-01",
+     "D6-s9-01",
+     "D6-s10-01",
+     "D6-s11-11",
+     "D6-s11-12",
+     "D6-s11-13",
+     "D6-s11-14"
     ],
     "classes": [
      "I5",
@@ -14729,7 +17229,8 @@
      "D10-k2-9",
      "D5-s1-03",
      "D5-s1-04",
-     "D5-s1-07"
+     "D5-s1-07",
+     "D6-s7-25"
     ],
     "classes": [
      "I5"
@@ -14757,7 +17258,8 @@
      "D5-s1-02",
      "D5-s1-05",
      "D5-s1-06",
-     "D5-s1-08"
+     "D5-s1-08",
+     "D6-s9-02"
     ],
     "classes": [
      "I5",
@@ -14844,7 +17346,22 @@
      "D5-s3-03",
      "D5-s3-05",
      "D5-s3-07",
-     "D5-s3-10"
+     "D5-s3-10",
+     "D5-s4-01",
+     "D5-s4-03",
+     "D5-s4-04",
+     "D5-s4-05",
+     "D5-s4-06",
+     "D5-s4-09",
+     "D5-s4-10",
+     "D5-s4-11",
+     "D5-s4-12",
+     "D5-s4-13",
+     "D5-s4-14",
+     "D5-s4-15",
+     "D5-s4-16",
+     "D5-s4-17",
+     "D5-s4-20"
     ],
     "classes": [
      "I5",
@@ -14977,71 +17494,17 @@
      "D5-k3-134",
      "D5-k3-135",
      "D5-k3-136",
-     "D5-k3-137",
-     "D5-k3-138",
-     "D5-k3-139",
-     "D5-k3-140",
-     "D5-k3-141",
-     "D5-k3-142",
-     "D5-k3-143",
-     "D5-k3-144",
-     "D5-k3-145",
-     "D5-k3-146",
-     "D5-k1-34",
-     "D5-k1-35",
-     "D5-k1-36",
-     "D5-k1-37",
-     "D5-k2-3",
-     "D5-k2-4",
-     "D5-k2-5",
-     "D5-k2-6",
-     "D5-k2-7",
-     "D5-k2-8",
-     "D5-k2-9",
-     "D5-k2-10",
-     "D5-k2-11",
-     "D5-k2-12",
-     "D5-k2-13",
-     "D5-k2-14",
-     "D5-k2-15",
-     "D5-k2-16",
-     "D5-k2-17",
-     "D5-k2-18",
-     "D5-k2-19",
-     "D5-k2-20",
-     "D5-k3-123",
-     "D5-k3-147",
-     "D5-k3-148",
-     "D5-k3-149",
-     "D5-k3-150",
-     "D5-k3-151",
-     "D5-k3-152",
-     "D5-k3-153",
-     "D5-k3-154",
-     "D5-k3-155",
-     "D5-k3-156",
-     "D5-k3-157",
-     "D5-k3-161",
-     "D5-k3-162",
-     "D5-k3-163",
-     "D5-k3-164",
-     "D5-k3-165",
-     "D5-k3-166",
-     "D5-k3-167",
-     "D5-k3-168",
-     "D5-k3-169",
-     "D5-k3-178",
-     "D5-k3-128",
-     "D5-k3-158",
-     "D5-k3-159",
-     "D5-k3-160",
-     "D5-k3-170",
-     "D5-k3-171",
-     "D5-k3-172",
-     "D5-k3-173",
-     "D5-k3-174",
-     "D5-k3-175",
-     "D5-k3-176"
+     "D5-s5-02",
+     "D5-s5-06",
+     "D5-s5-09",
+     "D5-s5-12",
+     "D5-s5-15",
+     "D5-s6-03",
+     "D5-s6-04",
+     "D5-s6-07",
+     "D5-s6-08",
+     "D5-s10-01",
+     "D5-s10-08"
     ],
     "classes": [
      "I5",
@@ -15070,7 +17533,6 @@
      "D6-k1-21",
      "D6-k1-22",
      "D11-k2-29",
-     "D6-k2-3",
      "D6-k2-5",
      "D6-k2-6",
      "D6-k2-27",
@@ -15080,7 +17542,48 @@
      "D6-k2-31",
      "D6-k2-32",
      "D10-k3-2",
-     "D6-k1-13"
+     "D6-k1-13",
+     "D6-s5-01",
+     "D6-s5-02",
+     "D6-s5-03",
+     "D6-s5-04",
+     "D6-s5-05",
+     "D6-s5-06",
+     "D6-s5-07",
+     "D6-s5-08",
+     "D6-s5-09",
+     "D6-s5-10",
+     "D6-s5-12",
+     "D6-s5-13",
+     "D6-s5-15",
+     "D6-s5-16",
+     "D6-s5-17",
+     "D6-s5-18",
+     "D6-s5-19",
+     "D6-s5-20",
+     "D6-s5-21",
+     "D6-s5-22",
+     "D6-s5-24",
+     "D6-s5-27",
+     "D6-s5-37",
+     "D6-s5-39",
+     "D6-s7-01",
+     "D6-s7-02",
+     "D6-s7-05",
+     "D6-s7-07",
+     "D6-s7-10",
+     "D6-s7-11",
+     "D6-s7-12",
+     "D6-s7-14",
+     "D6-s7-16",
+     "D6-s7-18",
+     "D6-s7-19",
+     "D6-s7-20",
+     "D6-s7-21",
+     "D6-s7-22",
+     "D6-s7-23",
+     "D6-s7-24",
+     "D6-s8-02"
     ],
     "classes": [
      "I5"
@@ -15297,10 +17800,6 @@
     ],
     "rank": 1
    },
-   "R12-TRIAGE-FRICTION": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
    "R12-P3-REPLAN": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
@@ -15443,7 +17942,8 @@
     "removes": [
      "D2-s3-05",
      "D3-s1-03",
-     "D7-s2-01"
+     "D7-s2-01",
+     "D6-s11-10"
     ],
     "rank": 1
    },
@@ -15559,7 +18059,9 @@
      "D1-s2-04",
      "D1-s2-11",
      "D1-s2-77",
-     "D1-s2-78"
+     "D1-s2-78",
+     "D5-s4-07",
+     "D6-s11-07"
     ],
     "rank": 1
    },
@@ -15581,7 +18083,12 @@
      "D10-s2-02",
      "D17-s3-02",
      "D17-s3-03",
-     "D17-s3-05"
+     "D17-s3-05",
+     "D6-s6-03",
+     "D6-s6-07",
+     "D6-s11-04",
+     "D6-s11-06",
+     "D6-s11-09"
     ],
     "rank": 1
    },
@@ -15612,6 +18119,183 @@
      "I5"
     ],
     "rank": 1
+   },
+   "R12-TEXT-act-wrong-first": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ],
+    "removes": [
+     "D6-k2-7",
+     "D6-s6-04",
+     "D6-s6-08",
+     "D6-s6-12",
+     "D6-s11-08"
+    ]
+   },
+   "R12-TEXT-tools-stable": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ],
+    "removes": [
+     "D5-s5-05",
+     "D5-s5-07",
+     "D5-s5-08",
+     "D5-s6-02",
+     "D5-s6-05",
+     "D5-s6-06",
+     "D5-s10-02",
+     "D5-s10-03",
+     "D5-s10-04",
+     "D5-s10-06",
+     "D6-s5-23",
+     "D6-s5-26",
+     "D6-s5-29",
+     "D6-s5-30",
+     "D6-s5-31",
+     "D6-s5-34",
+     "D6-s5-35",
+     "D6-s5-36",
+     "D6-s5-38"
+    ]
+   },
+   "R12-TEXT-comments-tests": {
+    "rank": 1,
+    "classes": [
+     "I5",
+     "N-comment-style"
+    ],
+    "removes": [
+     "D5-k3-137",
+     "D5-k3-138",
+     "D5-k3-139",
+     "D5-k3-140",
+     "D5-k3-141",
+     "D5-k3-142",
+     "D5-k3-143",
+     "D5-k3-144",
+     "D5-k3-145",
+     "D5-k3-146",
+     "D5-k1-34",
+     "D5-k1-35",
+     "D5-k1-36",
+     "D5-k1-37",
+     "D5-k2-3",
+     "D5-k2-4",
+     "D5-k2-5",
+     "D5-k2-6",
+     "D5-k2-7",
+     "D5-k2-8",
+     "D5-k2-9",
+     "D5-k2-10",
+     "D5-k2-11",
+     "D5-k2-12",
+     "D5-k2-13",
+     "D5-k2-14",
+     "D5-k2-15",
+     "D5-k2-16",
+     "D5-k2-17",
+     "D5-k2-18",
+     "D5-k2-19",
+     "D5-k2-20",
+     "D5-k3-123",
+     "D5-k3-147",
+     "D5-k3-148",
+     "D5-k3-149",
+     "D5-k3-150",
+     "D5-k3-151",
+     "D5-k3-152",
+     "D5-k3-153",
+     "D5-k3-154",
+     "D5-k3-155",
+     "D5-k3-156",
+     "D5-k3-157",
+     "D5-k3-161",
+     "D5-k3-162",
+     "D5-k3-163",
+     "D5-k3-164",
+     "D5-k3-165",
+     "D5-k3-166",
+     "D5-k3-167",
+     "D5-k3-168",
+     "D5-k3-169",
+     "D5-k3-178",
+     "D5-k3-128",
+     "D5-k3-158",
+     "D5-k3-159",
+     "D5-k3-160",
+     "D5-k3-170",
+     "D5-k3-171",
+     "D5-k3-172",
+     "D5-k3-173",
+     "D5-k3-174",
+     "D5-k3-175",
+     "D5-k3-176",
+     "D5-s5-03",
+     "D5-s5-11",
+     "D5-s5-13",
+     "D5-s5-14",
+     "D5-s7-01",
+     "D5-s8-01",
+     "D5-s8-02",
+     "D5-s8-03",
+     "D5-s8-04",
+     "D5-s8-05",
+     "D5-s8-06",
+     "D5-s8-07",
+     "D5-s8-08",
+     "D5-s8-09",
+     "D5-s9-01",
+     "D5-s9-02",
+     "D5-s9-03",
+     "D5-s10-05",
+     "D5-s10-07"
+    ]
+   },
+   "R12-TEXT-card": {
+    "rank": 1,
+    "classes": [
+     "I5",
+     "N-comment-style"
+    ],
+    "removes": [
+     "D6-k1-16",
+     "D6-k1-17",
+     "D5-s4-18",
+     "D6-s4-01"
+    ]
+   },
+   "R12-TEXT-tests-readme": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ],
+    "removes": [
+     "D6-k2-3",
+     "D6-s5-14"
+    ]
+   },
+   "R12-GOV-ledger-tools": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ],
+    "removes": [
+     "D5-s6-01",
+     "D5-s6-09",
+     "D5-s8-10"
+    ]
+   },
+   "R12-SEAM-modes-F": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-TEXT-verify-final": {
+    "rank": 1,
+    "classes": [
+     "I5"
+    ]
    }
   },
   "edges": [
@@ -16509,6 +19193,461 @@
     "from": "R12-TEXT-product-strings",
     "to": "R12-P3-REPLAN",
     "adr": "ADR-R12-046"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tooling",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-dev-docs",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-LEDGERED-SURVIVORS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-LEDGERED-SURVIVORS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-card",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-tests-readme",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D14-M3M4",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D15-M1",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D15-M8",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D15-M9",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D2-M5",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-CATCHUP-D6-M2",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-D6-UNIT-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-FINDERS-LATE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-HARN-D14-GH",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-HARN-D15-INPUTS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-HARN-D2-M5",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-HARN-D6-M2",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-INSTR-D5-SEAT-CONTINGENT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-INSTR-STALE-STEP-PRECISION",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-INSTR-UNTRACKED-TASK",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-LEDGERED-SURVIVORS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-CARD-DOCS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-CONFIG-FLOW",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-CYCLE-SURFACE",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-LEARNER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-PHYSICS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-SCHEMA",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-NZONE-SOLVER",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-P3-REPLAN",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-RATCHET-LOCAL-ROWS",
+    "adr": "ADR-R12-049"
+   },
+   {
+    "from": "R12-TEXT-verify-final",
+    "to": "R12-SEAM-modes-F",
+    "adr": "ADR-R12-049"
    }
   ],
   "dispositions": {}
