@@ -1,0 +1,7 @@
+RESULT null: rc 0; passes
+RESULT menu_labels_again: rc 1; AttributeError: type object 'HeatPumpOptimizerOptionsFlow' has no attribute '_MENU_LABELS'
+RESULT handwritten_notes: rc 1; FAIL prefill_placeholders: the refusal follows a real preview and misses no placeholder ({'probe': 'prefill_placeholders', 'value': 2, 'unit': 'missing_on_refusal', 'deta
+RESULT flow_token_none: rc 1; FAIL the stubbed token check refuses the submitted token ({'tibber_token': 'cannot_connect', 'credentials': 'cannot_connect'})
+RESULT flow_never_packs: rc 1; FAIL submit_step packs a sectioned field under its section, and --raw-submit does not (['target_temperature'] ['target_temperature'])
+RESULT flow_unreachable_empty: rc 1; FAIL unreachable_labels is empty on the shipped menu and names a page dropped from it ([] [])
+RESULT coord_drop_climate: rc 1; FAIL snapshot collects entities from every platform the integration sets up ({'sensor': 66, 'binary_sensor': 6, 'button': 7, 'switch': 7, 'datetime': 1} want=['binary_sen
