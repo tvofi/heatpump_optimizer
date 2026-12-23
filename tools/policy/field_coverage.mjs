@@ -504,6 +504,24 @@ const CENSUSES = [
     read: (out) => /^RESULT unloaded_package_imports=(\d+)\b/m.exec(out)?.[1],
   },
   {
+    // The class is live, so only its constant is dead (R12 D7-k3-4).
+    name: 'structure.py dead_class_constants',
+    gate: 'dead_class_constants',
+    instrument: STRUCTURE_PY,
+    plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\n\nclass _CensusConstants:\n    _planted_dead_constant = 1\n\n\n(lambda: _CensusConstants)\n' },
+    read: (out) => /^RESULT dead_class_constants=(\d+)\b/m.exec(out)?.[1],
+    pending: 'the row lands with R12-SEAM-structure-counters (#4858)',
+  },
+  {
+    // The outer function is live, so only the nested one is dead (R12 D7-k1-12).
+    name: 'structure.py dead_nested_functions',
+    gate: 'dead_nested_functions',
+    instrument: STRUCTURE_PY,
+    plant: { file: 'custom_components/heatpump_optimizer/const.py', add: '\n\ndef _census_outer():\n    def _planted_dead_nested():\n        return 1\n    return 2\n\n\n(lambda: _census_outer)\n' },
+    read: (out) => /^RESULT dead_nested_functions=(\d+)\b/m.exec(out)?.[1],
+    pending: 'the row lands with R12-SEAM-structure-counters (#4858)',
+  },
+  {
     // One unused top-level card function: no other token names it.
     name: 'archscore card_dead_definitions',
     gate: 'archscore.card_dead_definitions',
@@ -550,14 +568,22 @@ const CENSUS_TABLES = ['tests/structure_budgets.json', 'tests/ci_budgets.json']
 const CENSUS_EXEMPT = {
   'archscore.family_orphan_overrides': 'counts ENTITY_FAMILY_OVERRIDES entries homing a key in a family of fewer than two, not unreached definitions; the append-only plant cannot reach it, since family_splits.overrides reads the first assignment only',
 }
+// CI grades with the base's copy of this file, so a liveness row and its census
+// cannot land together: the census lands first with a `pending` reason, printed
+// and not run until its row exists, and graded like any other from then on.
 function censusRegistry(report, censuses = CENSUSES, rows = undefined) {
   rows ??= () => CENSUS_TABLES.flatMap((f) => Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'))))
-  const all = new Set(rows()); const gated = new Set(censuses.map((c) => c.gate))
+  const all = new Set(rows())
+  const waits = (c) => !all.has(c.gate) && typeof c.pending === 'string' && c.pending.trim() !== ''
+  for (const c of censuses.filter(waits)) (report.pending ??= []).push(`census ${c.name}: no row ${c.gate} yet: ${c.pending}`)
+  censuses = censuses.filter((c) => !waits(c))
+  const gated = new Set(censuses.map((c) => c.gate))
   for (const k of [...all].filter((k) => LIVENESS_ROW.test(k)).sort()) {
     if (!gated.has(k) && !(k in CENSUS_EXEMPT)) report.refused.push(`census registry: row ${k} counts unreached definitions and no census plants it (register one in CENSUSES, or exempt it with a reason)`)
   }
   for (const g of gated) if (!all.has(g)) report.refused.push(`census registry: a census gates ${g}, which is no row of ${CENSUS_TABLES.join(' or ')}`)
   for (const k of Object.keys(CENSUS_EXEMPT)) if (!all.has(k)) report.dead.push(`census registry: CENSUS_EXEMPT \`${k}\` is no longer a row`)
+  return censuses
 }
 // The copy of the tree the instruments run on: only what they read.
 function censusTree() {
@@ -607,7 +633,7 @@ const RUNS = {
   approvals: (report) => jsonRun(APPROVALS, report),
   replay_cuts: (report) => jsonRun(REPLAY_CUTS, report),
   registry: (report) => registryRun(report),
-  census: (report, { run = censusRun, censuses = CENSUSES, rows } = {}) => { censusRegistry(report, censuses, rows); run(report, censuses) },
+  census: (report, { run = censusRun, censuses = CENSUSES, rows } = {}) => { run(report, censusRegistry(report, censuses, rows)) },
 }
 
 // --self-test: each verdict this program can return, driven on a synthetic
@@ -682,6 +708,13 @@ async function selfTest() {
   t('a liveness row no census gates is REFUSED (the card row before #2441)', r.refused.length === 1 && /archscore\.unused_y/.test(r.refused[0]))
   r = registry(['other_row'])
   t('a census gating no row is REFUSED', r.refused.length === 1 && /dead_x/.test(r.refused[0]))
+  const lone = ['dead_x', 'archscore.family_orphan_overrides']; const waiting = (pending) => [{ gate: 'dead_x' }, { name: 'later', gate: 'dead_later', pending }]
+  r = registry(lone, waiting('its follow-up'))
+  t('a pending census whose row does not exist is printed, not REFUSED', !r.refused.length && r.pending?.length === 1 && /dead_later/.test(r.pending[0]))
+  r = registry(lone, waiting(' '))
+  t('a pending with an empty reason is no tolerance: the census is REFUSED', r.refused.length === 1 && /dead_later/.test(r.refused[0]) && !r.pending)
+  r = registry([...lone, 'dead_later'], waiting('its follow-up'))
+  t('a pending census whose row exists gates it, and is not printed pending', !r.refused.length && !r.pending)
   r = registry(['dead_x'])
   t('an exemption naming no row is DEAD', r.dead.length === 1 && r.dead[0].includes('family_orphan_overrides'))
   {
@@ -690,6 +723,8 @@ async function selfTest() {
     const rr = fresh(); let ran = null
     RUNS.census(rr, { run: (rep, cs) => { ran = cs }, censuses: [], rows: () => ['archscore.dead_y', 'archscore.family_orphan_overrides'] })
     t("main's census arm runs the registry pass (an ungated row is REFUSED) and then the planted runs", rr.refused.length === 1 && /archscore\.dead_y/.test(rr.refused[0]) && Array.isArray(ran))
+    const ranOn = (rows) => { let got; RUNS.census(fresh(), { run: (rep, cs) => { got = cs.map((c) => c.gate).join() }, censuses: waiting('its follow-up'), rows: () => rows }); return got }
+    t('the planted runs skip a pending census only until its row exists', ranOn(lone) === 'dead_x' && ranOn([...lone, 'dead_later']) === 'dead_x,dead_later')
     t('main runs every arm --only can name, census among them', Object.keys(RUNS).join(',') === 'hooks,ruleset,budgets,approvals,replay_cuts,registry,census')
   }
   {
