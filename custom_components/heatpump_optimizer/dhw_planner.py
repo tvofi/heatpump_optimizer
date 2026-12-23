@@ -58,7 +58,6 @@ from .thermal_model import (
     dhw_added_power_kw,
     dhw_heat_kw,
     dhw_power_kw,
-    heat_per_cop_kw,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -727,7 +726,7 @@ class DhwPlanner:
                         float(outdoor_temps[nxt]), "dhw", need, _step_humidity(humidity, nxt)),
                     0.5,
                 )
-                rise = dhw_heat_kw(params, cop, need, heat_per_cop_kw(params, p_dhw_run), power_kw=p_dhw_run) * dt / c_dhw
+                rise = dhw_heat_kw(params, cop, need, p_dhw_run) * dt / c_dhw
                 drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
                 need = (need + drawn - gain - rise) / max(decay, 1e-6)
                 if need > boost_top:
@@ -1450,7 +1449,7 @@ class DhwPlanner:
 
         best: np.ndarray | None = None
         for _ in range(2):
-            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, heat_per_cop_kw(params, p_dhw_max), power_kw=p_dhw_max) * dt, 1e-9)
+            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
             # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
@@ -1889,7 +1888,7 @@ class DhwPlanner:
             temp = float(
                 self.model.simulate_dhw_step(
                     dhw_temp=temp,
-                    dhw_power_thermal=dhw_heat_kw(params, cop, temp, heat_per_cop_kw(params, plan[i]), power_kw=plan[i]),
+                    dhw_power_thermal=dhw_heat_kw(params, cop, temp, plan[i]),
                     hour_of_day=0.0,
                     dt_hours=dt,
                     draw_power=float(draw_rates[i]),
@@ -2145,7 +2144,7 @@ class DhwPlanner:
                     self.model.marginal_cop(
                         float(outdoor_temps[j]), "dhw", float(requirement[k]), _step_humidity(humidity, j)),
                 )
-                full, now = (dhw_heat_kw(params, cop, float(temps[j]), heat_per_cop_kw(params, q), power_kw=q)
+                full, now = (dhw_heat_kw(params, cop, float(temps[j]), q)
                              for q in (p_dhw_max, plan[j]))
                 spare_thermal_kwh = (full - now) * dt
                 # Heat added at step j raises every later tank temperature, so

@@ -1955,7 +1955,7 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if flat_kw is None:
         out = coord._dhw_setpoint_sweep(None)
     else:
-        with mock.patch.object(_crp_mod(), "power_for_heat_per_cop_kw",
+        with mock.patch.object(_crp_mod(), "power_for_heat_kw",
                                lambda *a, **k: flat_kw):
             out = coord._dhw_setpoint_sweep(1.0)
     return (out["recommended_setpoint"],

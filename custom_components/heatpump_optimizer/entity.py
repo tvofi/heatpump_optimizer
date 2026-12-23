@@ -384,8 +384,8 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         return self.coordinator.data or Payload()
 
 
-class KeyedEntityMixin(HeatPumpOptimizerEntity):
-    """Shared initializer for platform bases keyed by entry, key and translation_key."""
+class KeyedEntity(HeatPumpOptimizerEntity):
+    """A device entity whose identity is its key, for the platform bases."""
 
     def __init__(
         self,
