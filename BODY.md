@@ -12,10 +12,12 @@ R12-OWNER-PROCESS-FLOW-OVERHAUL, part 3 of 3, after #4821 and #4828. tvofi's rev
 
 ## Merge with wave 1
 
-This head merges wave 1 (#4853 at 27de281a295b) into d256b6c3e7f5. Two files conflicted.
+`4e2da14c11c1` sits on wave 1, #4853. `02aa41dd430f` merges #4853 at 27de281a295b into d256b6c3e7f5, and `4e2da14c11c1` restores one line of the claim list. Two files conflicted and were resolved by hand:
 
-- `topology.py`: wave 1 reads the wood tank's litres through `EntryConfig`; this change had its own reader, `wood_tank_volume_l`. Both the setup topology and the plant description now read `EntryConfig.wood_tank_volume`. The helper is deleted, and its row in the mutation ledger with it. An unset or 0 volume is still the default.
-- `tests/golden/claimed_drift.txt`: the claims are this change's own two fixtures. Wave 1's claims are not carried. Wave 1 had suspended the may-drift entry of `direct_flow_carnot` in favour of its own claim, so that entry is restored verbatim.
+- `topology.py`: wave 1 reads the wood tank's litres through `EntryConfig`, this change had its own reader, `wood_tank_volume_l` in `process_plant.py`. Wave 1's reading is kept, and the plant description in `process_plant.py` now uses `EntryConfig.wood_tank_volume` too, so the setup topology and the drawing have one reader. The helper and its row in the mutation ledger are deleted. Both readers give the same litres for eight stored values: 500 L for an unset, 0, empty, null, text or NaN volume, and 750 L for 750 and "750".
+- `tests/golden/claimed_drift.txt`: the claims are this change's own two fixtures, `coord_dhw` and `coord_all_features`. Wave 1's claims describe wave 1's diff and are not carried. Wave 1 had suspended the may-drift entry of `direct_flow_carnot` in favour of its own claim; with that claim gone the entry is restored verbatim.
+
+What remains against main once #4853 has merged: the card, `volume_l` and `cooling_modes` in `process_plant.py`, `cooling_spellings` in `pump_mode.py`, the README and the card guide, the tests with their fixtures, claims and two ledger rows, and the pictures. `topology.py` is not in it.
 
 ## Repair after the visual review
 
@@ -117,7 +119,7 @@ The four below are from the design pass, before this repair:
 
 ## Head
 
-`4e2da14c11c1deb78d308177fcda84e8c9796d5e`, merge base with wave 1 27de281a295b; `origin/main` was d92805c868dc on 2026-12-23. It contains wave 1, so it is to land after #4853. Sections below that name an earlier head describe that head.
+`4e2da14c11c1deb78d308177fcda84e8c9796d5e`, on wave 1's 27de281a295b, to land after #4853. #4853 has since moved to 6366e0810626, a merge of main; this head merges cleanly into that and into `origin/main` 6d0241c58fda (2026-12-23). Its diff there is the diff measured here: `git patch-id --stable` gives the same id for 27de281a295b to this head and for 6366e0810626 to its merge with this head, and another for 27de281a295b to d256b6c3e7f5. The sections below that name an earlier head describe that head.
 
 `d256b6c3e7f5adc89dab4e02d114703cee8fd8e4`, on top of the pull request's head `839de51dda98db4e11e1cb7cbe9beda43af40586`; merge base 733cc7fc7f6e; it merges cleanly into `origin/main` ed93672c0413 (2026-12-23). The delta is `processCopTile` in the card and the checks in `tests/card.mjs`.
 
@@ -149,7 +151,7 @@ This merge, `tools/audit/seat/mutant_run.py --probe --diff 27de281a295b...HEAD` 
 
 - PROOF process_plant.py:162 LINE_REVERT, killed (the wood tank's `volume_l`)
 
-The line numbers below are those of the heads they were measured on.
+The proofs below were taken on the earlier heads, and their line numbers are those heads'. `process_plant.py:77` and `topology.py:31` were lines of the helper and its import, which this merge removes.
 
 The repair after the review at 839de51dda98. Each mutant was applied alone to the card and the process view block of `tests/card.mjs` run on it; the unmutated control is 74 of 74.
 
@@ -176,7 +178,6 @@ This repair. The new `tests/card.mjs` checks were run on 5f34c4dd35ed's card bef
 
 - PROOF process_plant.py:21 LINE_REVERT, killed
 - PROOF process_plant.py:166 STMT_DEL, process_plant.py:167 CALL_DEL, pump_mode.py:227 RETURN_DEL, killed
-
 
 Before this repair, each mutant applied alone to the head; the unmutated control passes.
 
@@ -208,7 +209,6 @@ The nine mutants `tools/audit/seat/mutant_run.py --list` draws, each `--probe`d 
 - The straight blend of the ramp's two tokens fails the grey threshold the new ramp passes, asserted in the same check.
 - Installs drawing no tank: four of six coordinator captures are byte-identical.
 
-
 This head, against wave 1's 27de281a295b:
 
 - the scoped gate selects 39 scripts and leaves 5 out: `python3 tests/closure.py select --diff 27de281a295b --workdir <dir>`. Each selected script was run at this head; `tests/golden.py` is skipped by name in drift mode. The gate runner was stopped part way and the rest of its scripts were run one by one, so its closing accounting was not printed
@@ -218,12 +218,13 @@ This head, against wave 1's 27de281a295b:
 - `tests/card_browser.mjs` in full, passes, without a second capture of the matrix pictures
 - `tests/features_surface.py` 868 of 868, `tests/doc_claims.py` 478 of 478
 - structure ratchet passed, no budget changed: `python3 tests/structure.py`
+- no red and no unpinned site predicted: `python3 tools/pr/ci_predict.py --base 27de281a295b`
 - Architecture score: dS +0.0000 NULL: `python3 tools/audit/archscore/score.py --diff 27de281a295b`
 - `tests/harness_headers.py` 112 of 112 and `tests/entities.py` 3277 of 3277
 - `tests/stress.py` 132 of 133, run alone; the miss is under Red checks
 - prepr, scoped with the code and closure steps skipped by the owner's ruling of 2026-12-23: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh`
 
-The earlier heads:
+The earlier heads (in the lines below "this head" is d256b6c3e7f5 or the older head the line was written for):
 
 ## Figures
 
@@ -275,32 +276,7 @@ The group's issue list is empty, so there is no closing line.
 
 ## Unpinned sites
 
-None of this change. Until #4853 is on main the diff against main also holds wave 1's sites, which its body disposes of as follows:
-
-- `custom_components/heatpump_optimizer/config_flow.py:3992 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:1248 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:1248 GUARD_OFF`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/sensor.py:1411 RETURN_DEL`: killed by `tests/typing_ruler.py`.
-- `custom_components/heatpump_optimizer/thermal_model.py:1218 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1218 GUARD_OFF`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1221 GUARD_OFF`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1223 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1378 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1378 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1434 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1448 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1478 GUARD_OFF`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1481 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1481 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1493 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1625 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1630 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1679 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1680 GUARD_OFF`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1682 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1692 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/thermal_model.py:1692 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/topology.py:1619 RETURN_DEL`: pinned by mutation-autofix
+none
 
 ## Forward-carry
 
