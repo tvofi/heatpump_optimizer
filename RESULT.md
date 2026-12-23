@@ -14,4 +14,11 @@ batch summary line 225: ALL 133 STRESS CHECKS PASSED
 box: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores
 load before main (1-min): 0.66 ; load before batch (full /proc/loadavg): 2.41 2.87 1.67 1/183 2181
 note: the main and batch runs differ in CHECK counts (124 vs 133); the main run was made without GOLDEN_REF=HEAD^1, so its baseline checks compared nothing.
-VERDICT: SAME (batch 65.05x vs main 66.73x; batch is 2.5% lower, within 3%) -- provisional, pair 2 running
+run: main (pair 2) rc=1 wall=818 s solver CPU=144.4 s reference CPU=2.2 s ratio=66.14x
+run: batch (pair 2) rc=0 wall=1072 s solver CPU=144.3 s reference CPU=2.1 s ratio=67.38x
+pair 2 FAIL lines, main (verbatim, same seven as pair 1, log lines 70, 71, 147, 148, 153, 155, 156): see pair 1 above; summary line 268: 7 of 124 STRESS CHECKS FAILED
+pair 2 batch summary line 225: ALL 133 STRESS CHECKS PASSED; no FAIL lines
+pair 2 load before main (full /proc/loadavg): 0.56 2.41 2.32 4/184 3648
+pair 2 load before batch (full /proc/loadavg): 2.22 3.19 2.84 1/178 4426
+ratio spread: pair 1 batch/main = 65.05/66.73 = -2.5%; pair 2 batch/main = 67.38/66.14 = +1.9%
+VERDICT: SAME
