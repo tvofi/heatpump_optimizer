@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND 646ca739": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if night > day:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if night >= day:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._guard_floor_hold BOOLOP 23b6e4c8": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if params.dhw_enabled or state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:apply_fixed_pin GUARD_OFF fcf2aaa0": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        if hot_water:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback_on GUARD_OFF d33d208f": {
+    "killed_by": "tests/features.py",
+    "old": "    if duty != \"space\" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8."
+  }
+}
