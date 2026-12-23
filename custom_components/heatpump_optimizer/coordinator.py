@@ -1697,7 +1697,7 @@ class ForecastArrays(NamedTuple):
 
     def has_min_prices(self) -> bool:
         """True when at least four steps are backed by published prices (#4454)."""
-        return len(self.prices) >= 4 and int(np.sum(self.price_known)) >= 4
+        return int(np.sum(self.price_known)) >= 4
 
     def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None,
                source: Mapping[str, Any] | None = None, room_heat_kw: np.ndarray | None = None) -> ForecastSeries:

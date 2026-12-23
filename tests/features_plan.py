@@ -8326,6 +8326,13 @@ R.check(
     f"run2={_r12sc_run2!r} sim2={_r12sc_sim2!r}",
 )
 
+_r12sc_known = {k: _r12sc_fa1._replace(price_known=np.arange(96) < k).has_min_prices() for k in (0, 3, 4, 5)}
+R.check(
+    "the published-price floor sits at four steps: three refuse, four solve (#4454)",
+    _r12sc_known == {0: False, 3: False, 4: True, 5: True},
+    f"{_r12sc_known}",
+)
+
 # 2) #4479: what-if steady pair reads one snapshot per call and keys the cache on it.
 def _r12sc_wi_coord(now, pool, extra={}):
     """``_r12sc_coord`` with the mold guard's humidity sensor and a plan in force."""
@@ -8557,6 +8564,17 @@ R.check(
     "every live input the kept what-if half is built from re-solves it when it moves, and nothing else does (#4479)",
     len(_r12sc_census) > 300 and _r12sc_census == _r12sc_want,
     f"rows={len(_r12sc_census)} wrong={ {k: v for k, v in _r12sc_census.items() if v != _r12sc_want[k]} }",
+)
+
+_r12sc_out = np.array([-20.0, 10.0])
+_r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
+_r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
+_r12sc_cap = float(np.mean(_r12sc_mf))
+_r12sc_capped = _r12sc_cm.whatif.WhatIfSnapshot.capped_mold_floors(SimpleNamespace(mold_floors=_r12sc_mf), _r12sc_cap)
+R.check(
+    "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
+    _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
+    f"floors={_r12sc_mf} capped at {_r12sc_cap}: {_r12sc_capped} none={_r12sc_no_mf}",
 )
 
 # 2c) a live half whose job has no digest is solved every time and never kept.

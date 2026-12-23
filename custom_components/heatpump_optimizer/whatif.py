@@ -227,10 +227,11 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     pickle apart (a filled cache field): that costs a solve, never a figure.
     """
     try:
-        return hashlib.sha256(pickle.dumps(job, pickle.HIGHEST_PROTOCOL)).digest()
+        blob = pickle.dumps(job, pickle.HIGHEST_PROTOCOL)
     except Exception as err:  # noqa: BLE001 - __reduce__ may raise anything
         _LOGGER.debug("What-if live solve has no key, so it is not kept: %s", err)
         return None
+    return hashlib.sha256(blob).digest()
 
 
 async def steady_pair(
@@ -296,7 +297,7 @@ class WhatIfSnapshot:
 
 
 def build_snapshot(
-    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any] | None,
+    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
     rh_room: tuple[float | None, float | None],
     flags: tuple[bool, bool, bool, bool, bool],
