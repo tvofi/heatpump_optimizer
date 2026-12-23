@@ -18,3 +18,4 @@
 1798045292 INBOX acked through 2
 1798045896 HB alive
 1798045903 INBOX acked through 3
+1798046492 DONE VERDICT FAIL pushed to ciproxy/4809-b779d7ff (run.sh stress 1 of 133 alone; self-tests-outside-seat HOLD_MODULES)
