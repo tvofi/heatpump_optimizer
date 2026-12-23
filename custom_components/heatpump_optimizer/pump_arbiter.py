@@ -2102,9 +2102,8 @@ def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None
 class SupplyWiring:
     """What the step tick reads and writes through; built by :func:`note_supply`.
 
-    Plain values, as ``early_cutoff`` takes them: the coordinator's
-    published ``arbiter_inputs`` builder, its boost record and its gated
-    switch write, never the coordinator itself.
+    The coordinator's ``arbiter_inputs`` builder, boost record and gated switch
+    write, as ``early_cutoff`` takes them; they reach it, so :func:`release` drops this.
     """
 
     inputs: Callable[[], ArbiterInputs]
@@ -2241,7 +2240,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
 
 
 async def release(coord: Any) -> None:
-    """Unload: let go of the listeners and save the record; nothing is written.
+    """Unload: let go of the listeners and the supply wiring, and save the record; nothing is written.
 
     The unload's restore (:mod:`off_restore`) has written the space set-point's
     baseline back, and the row unless deferred or held by a latched fault
@@ -2250,6 +2249,7 @@ async def release(coord: Any) -> None:
     release_listeners(coord)
     held = state_for(coord)
     release_supply(held)
+    held.wiring = None
     fault_hold.release(coord.hass, coord.entry)
     if held.loaded:
         await _persist(coord)
