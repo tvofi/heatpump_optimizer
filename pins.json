@@ -1,0 +1,27 @@
+{
+  "custom_components/heatpump_optimizer/battery.py:StorageComponent.soc RETURN_DEL cc5ec2c9": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return _soc(self.stored_kwh, self.usable_capacity_kwh)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_hot_water_finish RETURN_DEL 0ff10d02": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return cleaned",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/cop_law.py:_grid_refusal GUARD_OFF ae4c0d63": {
+    "killed_by": "tests/features_model.py",
+    "old": "            if v > carnot_cop(s, o):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/cop_law.py:derated_factor CLAMP_DROP 77c7e786": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return np.where(np.asarray(cop) >= 1.0, np.maximum(factor, 1.0 / cop), factor)[()]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.where(np.asarray(cop) >= 1.0, (factor), factor)[()]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/heat_price.py:_heat_cops RETURN_DEL 625b0448": {
+    "killed_by": "tests/plan_view.py",
+    "old": "    return derated_cops(out, levels)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

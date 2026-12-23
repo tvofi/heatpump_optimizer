@@ -1,0 +1,138 @@
+PIN SHARD 1/6 -- 28 of 162 site(s), split by anchor
+PIN KILLED -- 28 new unpinned site(s) against d5d04e266d5ac7d3baefa095c5c240dec232f96b to drive
+  tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/assistant.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/backtest.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/class_ratchet.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/debug_collect.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/edge.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_actuation.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_cycle.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_dhw.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_inputs.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_surface.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/optimality.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/validate.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/stress.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:2023 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:3662 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:3739 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:5311 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/scenario_savings.py:443 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1234 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1450 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1497 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1509 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1646 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1708 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1859 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:2236 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:2248 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4312 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4636 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4670 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:198 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2023 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3662 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3739 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5311 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:443 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1234 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1450 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1497 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1509 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1646 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1708 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1859 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2236 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2248 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4312 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4636 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4670 GUARD_OFF -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:198 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- skip-budget
+PIN KILLED: 5 pinned, 23 left unpinned (0 survived, 23 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- no survivor: a later run drives the rest
+  tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/optimality.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/validate.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/stress.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:2023 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:3662 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:3739 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/optimizer.py:5311 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/scenario_savings.py:443 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1234 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1450 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1497 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1509 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1646 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1708 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:1859 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:2236 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:2248 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4312 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4636 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:4670 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:198 RETURN_DEL -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  pinned   custom_components/heatpump_optimizer/battery.py:73 RETURN_DEL -- killed by tests/typing_ruler.py
+  pinned   custom_components/heatpump_optimizer/config_flow.py:4009 RETURN_DEL -- killed by tests/config_flow_steps.py
+  pinned   custom_components/heatpump_optimizer/cop_law.py:147 CLAMP_DROP -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/cop_law.py:163 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_price.py:101 RETURN_DEL -- killed by tests/plan_view.py
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2023 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3662 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3739 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5311 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:443 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1234 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1450 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1497 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1509 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1646 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1708 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1859 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2236 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2248 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4312 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4636 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4670 GUARD_OFF -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:54 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:198 RETURN_DEL -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:211 CMP_BOUND -- skip-budget
+
+PIN KILLED: 5 pinned, 23 left unpinned (0 survived, 23 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- no survivor: a later run drives the rest
