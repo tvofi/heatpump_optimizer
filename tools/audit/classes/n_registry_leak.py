@@ -679,9 +679,12 @@ class State:
     unsub: Callable[[], None] | None = None
     ticks: list[Any] = field(default_factory=list)
     store: Any = None
+    unsubs: list[Any] = field(default_factory=list)
+    label: str = ""
 
 _STATES: WeakKeyDictionary[Any, State] = WeakKeyDictionary()
 _LAST: WeakKeyDictionary[Any, tuple[int, str]] = WeakKeyDictionary()
+_BY_ENTRY: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 _POPPED: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 def state_for(coord) -> State:
@@ -693,6 +696,14 @@ def arm(held: State, inputs, write) -> None:
 def detach(held: State) -> None:
     held.wiring = None
     held.ticks.clear()
+    while held.unsubs:
+        held.unsubs.pop()()
+
+def describe(coord) -> str:
+    return str(coord)
+
+def keep(held: State, *, value) -> None:
+    held.store = value
 
 class FixtureCoordinator:
     def __init__(self, hass, entry):
@@ -709,6 +720,10 @@ class FixtureCoordinator:
         held = state_for(self)
         held.count = held.count + 1
         held.store = self.hass
+        held.label = describe(self)
+        held.unsubs.append(async_track_state_change_event(self.hass, [], self.write))
+        keep(held, value=len(held.label))
+        _BY_ENTRY[self.entry] = (self.hass, 1)
         held.ticks.append(self.write)
         arm(held, self.arbiter_inputs, functools.partial(self.write, True))
         _LAST[self] = (held.count, "steady")
@@ -742,6 +757,17 @@ PERTURBS = {
     "weak-list": ("    held.ticks.clear()\n", ""),
     "weak-closure": ("held.store = self.hass", "held.unsub = lambda: self.write(False)"),
     "weak-partial": ('(held.count, "steady")', '(held.count, functools.partial(self.write, True))'),
+    "weak-dict": ('(held.count, "steady")', '{"w": [self.write]}'),
+    "weak-either": ('(held.count, "steady")', "(self.write if held.count else None) or 0"),
+    "weak-listener": ('(held.count, "steady")', "async_track_time_interval(self.hass, self.write, 1)"),
+    "weak-keyword": ("value=len(held.label)", "value=self.write"),
+    "weak-field-keyword": ("Wiring(inputs, write)\n", "Wiring(inputs, write)\n    held.unsub = State(store=inputs)\n"),
+    "weak-popped-list": ("        held.unsubs.pop()()\n", "        break\n"),
+    "weak-nested": ('        _LAST[self] = (held.count, "steady")\n',
+                    "        def due():\n            self.write(False)\n        _LAST[self] = due\n"),
+    "weak-local": ('        _LAST[self] = (held.count, "steady")\n', "        kept = self.write\n        _LAST[self] = (1, kept)\n"),
+    "weak-setdefault": ('_LAST[self] = (held.count, "steady")', "_LAST.setdefault(self, self.write)"),
+    "weak-entry": ("(self.hass, 1)", "(self.entry, 1)"),
     "weak-key-itself": ("        _POPPED.pop(self, None)\n", ""),
     "hass-data": ("    bucket.pop(entry.entry_id, None)\n", "    pass\n"),
 }

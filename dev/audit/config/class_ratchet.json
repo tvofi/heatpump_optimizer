@@ -255,6 +255,76 @@
     {
      "args": [
       "--perturb",
+      "weak-dict"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-either"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-listener"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-keyword"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-field-keyword"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-popped-list"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-nested"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-local"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-setdefault"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-entry"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
       "weak-key-itself"
      ],
      "base": "null"
@@ -1025,6 +1095,41 @@
      "args": [
       "--perturb",
       "sorted-key"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "sort-method"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "sort-method-key"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "bisect"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "bisect-key"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "min-key"
      ],
      "base": "null"
     },

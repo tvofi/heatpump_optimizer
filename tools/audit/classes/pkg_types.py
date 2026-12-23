@@ -142,7 +142,6 @@ class Package:
         self.modules = {name: Module(name, rel, src) for name, (rel, src) in sources.items()}
         self.home: dict[ast.AST, Module] = {}
         self.by_name: dict[str, list[ast.ClassDef]] = {}
-        self.writes: dict[tuple[int, str], list[ast.AST]] = {}
         for m in self.modules.values():
             for node in ast.walk(m.tree):
                 self.home[node] = m
@@ -454,14 +453,17 @@ class Package:
         return UNKNOWN
 
     def _lambda_arg(self, lam: ast.Lambda, name: str, mod: Module) -> Types:
-        """`key=lambda s: ...` of min/max/sorted/.sort: the element of what is sorted."""
+        """`key=lambda s: ...` of min/max/sorted/.sort/bisect: the element of what is sorted."""
         kw = mod.parent.get(lam)
         call = mod.parent.get(kw) if isinstance(kw, ast.keyword) and kw.arg == "key" else None
         if not isinstance(call, ast.Call) or lam.args.args[0].arg != name:
             return UNKNOWN
         if isinstance(call.func, ast.Attribute) and call.func.attr == "sort":
             return self.element(self.infer(call.func.value))
-        return self.element(self.infer(call.args[0])) if len(call.args) == 1 else UNKNOWN
+        name = call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+        if len(call.args) > 1 and name in ("min", "max"):
+            return join(*(self.infer(a) for a in call.args))
+        return self.element(self.infer(call.args[0])) if call.args else UNKNOWN
 
     def _bound(self, mod: Module, scope: ast.AST, name: str, use: ast.AST | None) -> Types:
         """What `name` holds in `scope` at `use`: its bindings from the last unconditional one before it."""
@@ -470,7 +472,7 @@ class Package:
             above, blocks = mod.above(use), mod.blocks(use)
             loops = {i for i in above if i in mod.loops}   # a later binding reaches an earlier use only round a shared loop
             binds = [b for b in binds if b[0].lineno <= use.lineno or loops & mod.above(b[0])]
-            inside = {id(b[0]) for b in binds if id(b[0]) in above and not isinstance(b[0], (ast.For, ast.AsyncFor))}
+            inside = {id(b[0]) for b in binds if id(b[0]) in above and not isinstance(b[0], (ast.For, ast.AsyncFor, ast.With, ast.AsyncWith))}
             certain = [b for b in binds if id(b[0]) not in inside and isinstance(b[0], (ast.Assign, ast.AnnAssign)) and b[0].value is not None
                        and (at := blocks.get(mod.block_of.get(b[0]))) is not None and b[0].lineno < at.lineno]
             if certain:
@@ -629,6 +631,8 @@ from datetime import datetime, timedelta, timezone
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 LOCAL: datetime = datetime(1970, 1, 1)
 Window = tuple[float, float]
+Stamp: TypeAlias = datetime
+type Stamps = list[datetime]
 
 def local(raw: str) -> datetime | None:
     return datetime.fromisoformat(raw)
@@ -671,6 +675,7 @@ class Base:
 
 @dataclass
 class Row(Base):
+    kind = "row"
     span: Window = (0.0, 1.0)
     raw: Any = None
     kids: "list[Row]" = ()
@@ -695,7 +700,7 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from homeassistant.util import dt as dt_util
 from . import clock
-from .clock import EPOCH, LOCAL, bare, bounds, either, half_read, instant, local, many
+from .clock import EPOCH, LOCAL, Stamp, Stamps, bare, bounds, either, half_read, instant, local, many
 from .rows import Meter, Row
 
 class Sub(Meter):
@@ -704,7 +709,25 @@ class Sub(Meter):
         return x
 
 def f(a: datetime, n: float, day: date, row: Row, rows: list[Row], by: dict[str, datetime], gap: timedelta,
-      pair: tuple[float, datetime], maybe: datetime | None, m: Meter, u, *, late: datetime, fn: Callable[[str], datetime]):
+      pair: tuple[float, datetime], maybe: datetime | None, m: Meter, u, *, late: datetime, fn: Callable[[str], datetime],
+      un: Union[datetime, int], fin: Final[datetime], quoted: "datetime | None", many_of: tuple[datetime, ...], al: Stamp, als: Stamps,
+      odd: "not a type", run: Coroutine[Any, Any, datetime], gen: Generic[datetime], opt: Optional[datetime]):
+    x = un  #= dt|int
+    x = fin  #= dt
+    x = quoted  #= None|dt
+    x = many_of  #= [dt]
+    x = al  #= dt
+    x = als[0]  #= dt
+    x = odd  #= unknown
+    x = await run  #= dt
+    x = gen  #= unknown
+    x = opt  #= None|dt
+    x = row.kind  #= str
+    x = by[u.k]  #= dt
+    x = list(pair)  #= [dt|float]
+    x = (instant(a) if n else u) + gap  #= ?|utc
+    x = (lambda when: when)  #= unknown
+    x = replace(late, minute=0)  #= dt
     x = a  #= dt
     x = late  #= dt
     x = maybe  #= None|dt
@@ -819,8 +842,20 @@ def f(a: datetime, n: float, day: date, row: Row, rows: list[Row], by: dict[str,
     for i, r in enumerate(rows):
         x = r.when  #= dt
         x = i  #= int
+    held = n
     with u as held:
-        x = held  #= unknown
+        x = held  #= ?|float
+    grown = instant(a)
+    if n:
+        grown += gap
+    x = grown  #= utc
+    turned = u
+    if n:
+        turned = instant(a)
+    x = turned  #= ?|utc
+    again = a
+    again = again if again is None else instant(again)
+    x = again  #= dt|utc
     told: datetime = u
     x = told  #= dt
     told: datetime = instant(a)

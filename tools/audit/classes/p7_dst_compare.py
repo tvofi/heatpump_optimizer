@@ -116,6 +116,7 @@ def scan(pkg: Package) -> tuple[int, list[str], list[str]]:
 CLEAN = """\
 from __future__ import annotations
 from dataclasses import dataclass
+from bisect import bisect_right
 from datetime import date, datetime, timedelta, timezone
 from homeassistant.util import dt as dt_util
 
@@ -149,6 +150,11 @@ def held(rows: list[Row], starts: list[datetime], now: datetime, spec: list[Wind
     begin, finish = _at(now.date(), 1.0, now.tzinfo), _at(now.date(), 2.0, now.tzinfo)
     first = min((dt_util.as_utc(s) for s in starts), default=None)
     rows = sorted(rows, key=lambda r: dt_util.as_utc(r.when))
+    late = sorted(spec, key=lambda w: w[1])
+    late.sort()
+    order = bisect_right(starts, dt_util.as_utc(now), key=dt_util.as_utc)
+    index = bisect_right([w[0] for w in late], 1.0)
+    soonest = min(now, dt_util.as_utc(finish))
     return bool(first) and max(r.hour for r in rows) > 1.0
 """
 
@@ -164,6 +170,11 @@ PERTURBS = {
     "attribute": (_HELD, "return any(begin < r.when for r in rows)"),
     "min-elements": ("(dt_util.as_utc(s) for s in starts)", "(s for s in starts)"),
     "sorted-key": ("key=lambda r: dt_util.as_utc(r.when)", "key=lambda r: r.when"),
+    "sort-method": ("    late.sort()\n", "    starts.sort()\n"),
+    "sort-method-key": ("late.sort()", "rows.sort(key=lambda r: r.ends)"),
+    "bisect": ("1.0)\n    soonest", "1.0) + bisect_right(starts, now)\n    soonest"),
+    "bisect-key": ("dt_util.as_utc(now), key=dt_util.as_utc)", "now, key=lambda s: s + timedelta(0))"),
+    "min-key": (_HELD, "return min(begin, finish, key=lambda s: s + timedelta(0)) is now"),
     "max-args": (_HELD, "return max(begin, finish) is now"),
 }
 
