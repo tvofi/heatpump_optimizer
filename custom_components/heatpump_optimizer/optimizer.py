@@ -261,14 +261,15 @@ def _relaxed_plans(
     if arm != _UNPRICED or not priced:
         pair = _descent_pair(opt, scope[1], scope[2])
         res = _multi_start_minimize(
-            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1])
+            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+            free_batch=partial(pair[1], held=False))
         plans.append(np.clip(res.x, 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
         pair = _descent_pair(opt, free[1], free[2], _UNPRICED)
         free_res = _multi_start_minimize(
             pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),
-            maxiter=300, batch_objective=pair[1])
+            maxiter=300, batch_objective=pair[1], free_batch=partial(pair[1], held=False))
         plans.append(np.clip(free_res.x, 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
@@ -1831,6 +1832,35 @@ def _lbfgsb_restart(
     return best
 
 
+class _Descents:
+    """One multi-start's runs, on ``free``, the batch with the supply ceiling lifted, until one ends on refused heat.
+
+    Refused heat warms nothing, so under the law a start over the ceiling
+    crosses a flat stretch. ``objective`` keeps the law: where it reads
+    ``free``'s own value at the point a run ended on, the plan holds no refused
+    heat and the run stands. Else that start runs again under the law, and so
+    does every later one: the solve is then the law's own (#4859)."""
+
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
+        self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
+        self.batch = law if free is None or not _bounds_supported_by_batch(bounds) else free
+        self.memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
+
+    def run(self, x0: np.ndarray, polish: bool = True) -> Any:
+        bounds, args, maxiter = self.scope
+        while True:
+            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
+            if polish:
+                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+            if self.batch is self.law:
+                return res
+            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+            if seen is not None and seen[0] == self.objective(res.x, *args):
+                return res
+            self.batch, self.memo = self.law, {}
+
+
 def _gil_yield() -> None:
     """Release the GIL for one scheduler tick, from INSIDE a solve.
 
@@ -1858,6 +1888,7 @@ def _multi_start_minimize(
     move_starts: Callable[[list[np.ndarray], int], list[np.ndarray]] = (
         lambda candidates, maxiter: candidates
     ),
+    free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points and keep the best result.
 
@@ -1908,7 +1939,7 @@ def _multi_start_minimize(
         raise ValueError("no usable starting point")
     scored.sort(key=lambda item: item[0])
 
-    eval_memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
+    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
     best = None
     best_score = np.inf
     last_error: Exception | None = None
@@ -1922,10 +1953,7 @@ def _multi_start_minimize(
             # breathing. No effect on any numerical result.
             _time_mod.sleep(0.002)
         try:
-            res = _lbfgsb_run(
-                memoized, batch_objective, guess, bounds, args, maxiter,
-                eval_memo,
-            )
+            res = descents.run(guess)
         except Exception as err:  # pragma: no cover - solver blow-up
             last_error = err
             continue
@@ -1946,9 +1974,6 @@ def _multi_start_minimize(
         # only the best-scoring candidates, a looser polish ftol -- each of
         # which moves the shipped plan. The cost is what the 1.40% is bought
         # with; the stress gate's per-scenario CPU budgets police it.
-        res = _lbfgsb_restart(
-            res, memoized, bounds, args, maxiter, batch_objective, eval_memo,
-        )
         score = float(memoized(res.x, *args))
         if np.isfinite(score) and score < best_score:
             best, best_score = res, score
@@ -5691,6 +5716,7 @@ class HeatPumpOptimizer:
             buffer_exo_kw: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
+            held: bool = True,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5711,6 +5737,7 @@ class HeatPumpOptimizer:
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
+                held=held,
             )
             # The grid sees the combined draw: space plus the fixed DHW plan.
             grid_power = (
@@ -5793,6 +5820,7 @@ class HeatPumpOptimizer:
             baseline_power, prices, bounds, p_max, dt,
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
+        free_batch = partial(descent_batch, held=False)
 
         def move_starts(
             cands: list[np.ndarray], maxiter: int
@@ -5813,10 +5841,9 @@ class HeatPumpOptimizer:
                 return cands
             self._floor_l1_scale = 0.5
             try:
-                moved = np.asarray(_lbfgsb_run(
-                    descent, descent_batch, cands[first], bounds, (),
-                    maxiter,
-                ).x, dtype=float)
+                moved = np.asarray(_Descents(
+                    descent, descent_batch, free_batch, bounds, (), maxiter,
+                ).run(cands[first], polish=False).x, dtype=float)
             finally:
                 self._floor_l1_scale = 1.0
             return cands[:first] + [moved] + cands[first:]
@@ -5825,7 +5852,7 @@ class HeatPumpOptimizer:
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
-                batch_objective=descent_batch, move_starts=move_starts,
+                batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch,
             )
             # The start-blind descent can out-rank the off plan (D0-s3-02).
             optimal_power = _commit_runs(
