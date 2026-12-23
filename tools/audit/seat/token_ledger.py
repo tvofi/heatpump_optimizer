@@ -387,7 +387,7 @@ def _default_cloud_projects(repo: Path, session_id: str) -> list[Path]:
 
 def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
                   agy_brains: list[Path] | None = None, ref: str = CLOUD_TELEMETRY_REF,
-                  since: str = "", until: str = "", publish_fn=None, yield_fn=None) -> tuple[str, str, int]:
+                  since: str = "", until: str = "", yield_fn=None) -> tuple[str, str, int]:
     """Publish one cloud seat's usage rows and count-only yield JSON to `refs/heads/<ref>`."""
     sid_raw = session_id or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     key = session_key(sid_raw)
@@ -413,14 +413,11 @@ def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
     message = f"cloud-telemetry: {key}"
     if any(sid in text for text in (ref, message, *updates, *updates.values())):
         raise Refusal("the raw session id would be published")
-    if publish_fn is None:
-        cd = _sibling("cloud_dispatch")
-        try:
-            commit = cd.publish_tree_updates(repo, ref, updates, message, attempts=5)
-        except cd.Refusal as e:
-            raise Refusal(str(e))
-    else:
-        commit = publish_fn(repo, ref, updates, message)
+    cd = _sibling("cloud_dispatch")
+    try:
+        commit = cd.publish_tree_updates(repo, ref, updates, message, attempts=5)
+    except cd.Refusal as e:
+        raise Refusal(str(e))
     return commit, key, len(rows)
 
 

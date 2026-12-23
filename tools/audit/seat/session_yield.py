@@ -1021,6 +1021,11 @@ def self_test(mutants: bool = True) -> int:
         batch = cloud_counts([cproj], repo)
         check("cloud_counts over several sessions carries a hashed batch key, naming none of them",
               batch["sessions"] == 2 and batch["session_key"] == token_ledger.session_key("cloud-batch"))
+        lone = Path(tmp) / "lone"
+        lone.mkdir()
+        (lone / "c3.jsonl").write_text(_load(T(20), "gate-scoping.md"))
+        check("cloud_counts over one unnamed session carries that session's own hashed key",
+              cloud_counts([lone], repo)["session_key"] == token_ledger.session_key("c3"))
         check("cloud_counts refuses unknown session_id",
               _cc_refuses(cloud_counts, [cproj], repo, session_id="missing-id"))
         bad_yields = [
