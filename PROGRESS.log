@@ -4,3 +4,4 @@
 1797985476 CKPT pin shard 11of12 running; the MUTATION TABLE REFUSED line is the CI drive's header, not a shard failure snapshot bbdfda2384a0
 1797985985 HB alive
 1797985990 INBOX acked through 1
+1797985996 CKPT orchestrator NOTE applied: liveness via pgrep; shard process 1694 alive, no PIN-DONE yet snapshot b42c628d0b58
