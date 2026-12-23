@@ -23,3 +23,4 @@
 1798064568 HB gate running
 1798065020 HB gate: stress running
 1798065141 HB alive
+1798065394 DONE fix-4849-r5 handed off: handoff/r12-fix-4849 53fb9802fced404dbf612545f7614d020213d5b3, body 5bd769c9aa43; gate scoped rc 0, 91 checks, 63/63 mutants killed; no Prepr trailer, the open runs prepr
