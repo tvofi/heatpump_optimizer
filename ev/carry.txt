@@ -1,0 +1,5 @@
+review_carry.py 465a35b94dad 6d8afe23f788, main 1f27f2b0: CARRY, rc 0
+  branch-only commits: 4d2c53e76 (merge of main), 9b1737721 (delivery row), 6d8afe23f (merge of the repair)
+review_carry.py 9b1737721e70 6d8afe23f788: FRESH-REVIEW, rc 1; it names 465a35b94, the repair itself, which this verdict reviewed
+merge 6d8afe23: tree 0aa361caafd2, equal to git's automatic merge of 9b1737721e70 and 465a35b94dad
+custom_components/, tests/finite_boundary.py, tests/features.py, tests/mutation_ledger/: identical at 465a35b94dad and 6d8afe23
