@@ -4,3 +4,4 @@
 1798028925 HB alive
 1798029229 HB alive
 1798029645 CKPT part d pushed: VERDICT FAIL (class_ratchet only, batch-only) snapshot ade2d6914780
+1798029649 DONE part d FAIL: class_ratchet N-swallowed 58 vs 54, P11 20 vs 19; BASE passes; RESULT pushed to ciproxy/batch-r12-t3c-85a2eff6-d
