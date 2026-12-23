@@ -1,0 +1,26 @@
+== pl0
+RESULT block rc 0
+== plmain
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: a non-required red refused "tests / nightly-status, docs / links", not ""; a mix refused "tests / nightly-status, tests / fast (3.14), code-scanning alert 7 (py/x)", not "tests / fast (3.14), code-scanning alert 7 (py/x)"; an unreadable set refused "tests / nightly-status, docs / links", not "docs / links"
+RESULT block rc 1
+== pl_m1_raw_red
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: a non-required red refused "tests / nightly-status, docs / links", not ""; a mix refused "tests / nightly-status, tests / fast (3.14), code-scanning alert 7 (py/x)", not "tests / fast (3.14), code-scanning alert 7 (py/x)"; an unreadable set refused "tests / nightly-status, docs / links", not "docs / links"
+RESULT block rc 1
+== pl_m2_no_red
+FIXTURE VACUOUS: the Dependabot contract's control(s) stayed silent: a red check
+RESULT block rc 1
+== pl_m3_no_touched
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: an unreadable set, the reporter's input touched refused "", not "tests / nightly-status"
+RESULT block rc 1
+== pl_m4_alert_not_owed
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: a mix refused "tests / fast (3.14)", not "tests / fast (3.14), code-scanning alert 7 (py/x)"
+RESULT block rc 1
+== pl_m5_unreadable_owes_nothing
+FIXTURE VACUOUS: the Dependabot contract's control(s) stayed silent: a red check
+RESULT block rc 1
+== pl_m6_unreadable_owes_all
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: an unreadable set refused "tests / nightly-status, docs / links", not "docs / links"
+RESULT block rc 1
+== pl_m7_required_ignored
+FIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: a mix refused "code-scanning alert 7 (py/x)", not "tests / fast (3.14), code-scanning alert 7 (py/x)"
+RESULT block rc 1
