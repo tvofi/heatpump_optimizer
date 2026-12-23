@@ -4,3 +4,4 @@
 1798045103 CKPT prior probes closed; scalar-annotation regression under check snapshot 3634f355b445
 1798045209 HB alive
 1798045442 CKPT verdict pushed: blocked class-open snapshot f5411d0bf3de
+1798045714 DONE verdict at probe/pre-4862-cc061185: blocked class-open; no nonce within 5 min
