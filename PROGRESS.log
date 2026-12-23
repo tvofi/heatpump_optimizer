@@ -1,2 +1,3 @@
 1798021839 INIT r12-rev-4856
 1798021843 HB alive
+1798022004 CKPT flow harness crashes at head; reading the other two harnesses snapshot 948f98792746
