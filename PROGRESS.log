@@ -9,3 +9,4 @@
 1798005851 CKPT pin shard 2/4 still running; monitoring snapshot 68bae6933502
 1798005854 HB alive
 1798006218 CKPT pin shard 2/4 finished: pin rc=0, PIN KILLED 4 pinned 0 left unpinned snapshot 7742b413acca
+1798006221 DONE pins-4860-2of4 finished rc=0: 4 pinned, 0 unpinned; push step logged a git fatal (negotiation) after the shard, shard itself rc=0
