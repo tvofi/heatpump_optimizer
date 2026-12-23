@@ -8,3 +8,4 @@
 1798029073 CKPT prototype reshaped, null control identical in 12 setups; suites running snapshot 81cca36b3d02
 1798029416 CKPT load/save data-loss hole found and closed in the prototype; suites rerunning; note being written snapshot 7def35f3e3e0
 1798029602 HB alive
+1798029678 CKPT prototype pushed; note drafted, waiting for the long suite snapshot 08919142460c
