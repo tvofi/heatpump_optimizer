@@ -1,5 +1,0 @@
-RESULT service_handlers=18
-RESULT action_handlers_total=40
-RESULT log_and_raise=0
-RESULT swallowed=0
-RESULT bare_raise=0

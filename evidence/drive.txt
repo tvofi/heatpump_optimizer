@@ -1,0 +1,32 @@
+head 3b9ca3e490caf5870f0bac08ef07622ce790f18a python 3.14.7
+SITE ok coordinator.py:HeatPumpOptimizerCoordinator._async_first_refresh_light RETURN_DEL dc31f670 line [6105] tests/typing_ruler.py in-closure True
+SITE ok coordinator.py:HeatPumpOptimizerCoordinator._async_update_data RETURN_DEL 3bda3d97 line [6024] tests/typing_ruler.py in-closure True
+SITE ok coordinator.py:HeatPumpOptimizerCoordinator._fetch_tibber_prices RETURN_DEL e2e430d6 line [6775] tests/features.py in-closure True
+SITE ok coordinator.py:HeatPumpOptimizerCoordinator._tibber_fetch_recovered GUARD_OFF 88e2adb1 line [6799] tests/features_surface.py in-closure True
+SITE ok coordinator.py:HeatPumpOptimizerCoordinator._tibber_fetch_recovered RETURN_DEL 879fa5c1 line [6803] tests/typing_ruler.py in-closure True
+SITE ok debugger.py:_finite GUARD_OFF 90abd53a line [162] tests/debug_collect.py in-closure True
+SITE ok debugger.py:_finite GUARD_OFF 9bae0ef2 line [158] tests/debug_collect.py in-closure True
+SITE ok debugger.py:_finite GUARD_OFF de958194 line [160] tests/debug_collect.py in-closure True
+SITE ok debugger.py:_finite RETURN_DEL d4c9e2a6 line [164] tests/debug_collect.py in-closure True
+SITE ok issues.py:log_price_recovered GUARD_OFF 2a4f95c4 line [102] tests/features.py in-closure True
+SITE ok issues.py:log_price_recovered GUARD_OFF a1b50391 line [104] tests/features.py in-closure True
+SITE ok services.py:_layout_in_force GUARD_OFF c093954c line [1131] tests/features_surface.py in-closure True
+SITE ok services.py:handle_apply_topology BOOLOP 01dcea71 line [1192] tests/features_surface.py in-closure True
+SITE ok services.py:handle_apply_topology BOOLOP 0592c16e line [1179] tests/features_surface.py in-closure True
+SITE ok services.py:handle_apply_topology GUARD_OFF 01dcea71 line [1192] tests/features_surface.py in-closure True
+SITE ok services.py:handle_apply_topology GUARD_OFF 0592c16e line [1179] tests/features_surface.py in-closure True
+SITE ok services.py:handle_apply_topology RETURN_DEL 76b54bc2 line [1197] tests/typing_ruler.py in-closure True
+files 17 bad 0
+unpinned with pins 654 without 671
+layout_problems [] form []
+DRIVE tests/debug_collect.py baseline rc=0 failed=0 8s timeout=False ['a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]', 'a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13327B]', "a16:debug_inline  [TypeError('not serializable')]", 'a16:debug_capped  [bundle 269020B against the 40000B cap; the download -1B]', 'a16:debug_inline  [the download 13327B against the 100B cap; 1 row(s) inline]', 'a16:debug_capped  [bundle 269020B against the 100B cap
+DRIVE tests/debug_collect.py null debugger.py rc=0 failed=0 9s timeout=False ['a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]', 'a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13327B]', "a16:debug_inline  [TypeError('not serializable')]", 'a16:debug_capped  [bundle 269020B against the 40000B cap; the download -1B]', 'a16:debug_inline  [the download 13327B against the 100B cap; 1 row(s) inline]', 'a16:debug_capped  [bundle 269020B against the 
+DRIVE tests/debug_collect.py 90abd53a rc=1 failed=1 9s timeout=False ["when serializing dict item 'nested'"]
+DRIVE tests/debug_collect.py d4c9e2a6 rc=1 failed=3 11s timeout=False ['a datetime in a payload is its ISO text, and a set is a list', "the self-test results survive a reload and ride the bundle's manifest  [{'stores': {'result': {'heatpump_optimizer_dbg_accuracy': {'version': None, 'off_domain': [None], 'off_count': None, 'quarantined': None}}, 'ms': 1.0}, 'accuracy': {'result': {'window': None, 'stored_]", 'a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]', 'a16:d
+DRIVE tests/features_surface.py baseline rc=0 failed=0 279s timeout=False []
+DRIVE tests/features_surface.py null services.py rc=0 failed=0 99s timeout=False []
+DRIVE tests/features_surface.py c093954c rc=1 failed=4 72s timeout=False ["#4453: a tank toggle naming no layout is accepted on every supported setup, writes no layout, and off-and-on again returns the layout the setup started from  [{('no hot water', 'dhw'): 'refused: KeyError None', ('no hot water', 'wood'): 'refused: KeyError None', ('one zone', 'dhw'): 'refused: KeyError None', ('one zone', 'wood'): 'refused: KeyError None', ('several zones', 'dhw'): 'refused: KeyError None', ('several zones
+DRIVE tests/features_surface.py 88e2adb1 rc=1 failed=2 65s timeout=False ["#4468: an outage the published prices bridge never fails the refresh, so the integration itself logs one WARNING and one recovery INFO, and the repair it raised is gone with the outage  [(['WARNING'], ['INFO'], True) standing=['price_feed_stale'] after=['price_feed_stale']]"]
+DRIVE tests/features_surface.py null coordinator.py rc=0 failed=0 66s timeout=False []
+tree clean: True
+rc=0

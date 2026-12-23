@@ -1,7 +1,0 @@
-LOG_AND_RAISE services.py:1567->1568 handle_diagnose_interval
-LOG_AND_RAISE button.py:270->273 async_press
-RESULT service_handlers=18
-RESULT action_handlers_total=40
-RESULT log_and_raise=2
-RESULT swallowed=0
-RESULT bare_raise=0
