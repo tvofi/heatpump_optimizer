@@ -5,3 +5,4 @@
 1797999828 CKPT check 3 premise hour, check 2 production gate, check 1 saturated fixture snapshot 6a30bd865f2a
 1798000026 CKPT repair committed; blocks and mutations running snapshot 9a1893668084
 1798000063 HB alive
+1798000359 CKPT blocks green, four breaks red; scoped gate and full features.py running at c27bdfef3f snapshot 21f69bd27f53
