@@ -1,0 +1,5 @@
+quiet_windows.py:263 listed_by_enumerator=True operands=[('float', 'float', False)] evaluations=80 order_differs_from_utc=0
+quiet_windows.py:267 listed_by_enumerator=False operands=[('datetime', 'datetime', True)] evaluations=40 order_differs_from_utc=2
+quiet_windows.py:268 listed_by_enumerator=False operands=[('datetime', 'datetime', True)] evaluations=20 order_differs_from_utc=0
+quiet_windows.py:275 listed_by_enumerator=True operands=[('float', 'float', False)] evaluations=40 order_differs_from_utc=0
+quiet_windows.py:278 listed_by_enumerator=False operands=[('datetime', 'datetime', True)] evaluations=40 order_differs_from_utc=0

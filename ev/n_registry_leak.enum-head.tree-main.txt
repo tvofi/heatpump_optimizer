@@ -1,0 +1,1 @@
+RESULT registries=7 weak_registries=33 seams=0

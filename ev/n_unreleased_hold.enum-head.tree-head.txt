@@ -1,0 +1,2 @@
+SEAM write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? (no off_restore arm/register/release owner)
+RESULT write_sites=9 exits_checked=9 seams=1

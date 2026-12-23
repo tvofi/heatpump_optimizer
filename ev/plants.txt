@@ -1,0 +1,7 @@
+head tree:
+RESULT registries=7 weak_registries=33 seams=0
+RESULT comparisons_checked=27 seams=22
+head plus the two planted modules:
+RESULT registries=7 weak_registries=34 seams=0
+RESULT comparisons_checked=27 seams=22
+planted weak-key registry: torn-down key alive after gc = True

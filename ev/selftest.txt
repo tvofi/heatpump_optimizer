@@ -1,0 +1,154 @@
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/assistant_flow.py::ai_task_entity_ids
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/freq_control.py::resolve_reading
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::_own_range
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::number_reading
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_and_unit
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_step
+SEAM P1 bool-int custom_components/heatpump_optimizer/draw_range.py::_cell
+SEAM P1 bool-int custom_components/heatpump_optimizer/duty_switch.py::_tally
+SEAM P1 bool-int custom_components/heatpump_optimizer/notifier.py::_manual
+SEAM P1 bool-number custom_components/heatpump_optimizer/assistant.py::_number_widget_spec
+SEAM P1 bool-number custom_components/heatpump_optimizer/boost.py::_restore_settle
+SEAM P1 bool-number custom_components/heatpump_optimizer/boost.py::_restored_length
+SEAM P1 bool-number custom_components/heatpump_optimizer/comfort_learning.py::ComfortLearner.from_dict
+SEAM P1 bool-number custom_components/heatpump_optimizer/comfort_learning.py::_readable_row
+SEAM P1 bool-number custom_components/heatpump_optimizer/config_flow.py::_on_grid
+SEAM P1 bool-number custom_components/heatpump_optimizer/config_flow.py::_same_setting
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_energy_totals
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_ledger
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::_fold_away
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::_with_sensor_advisor
+SEAM P1 bool-number custom_components/heatpump_optimizer/debugger.py::_arbiter_cell
+SEAM P1 bool-number custom_components/heatpump_optimizer/dhw_draws.py::DrawStats.from_dict
+SEAM P1 bool-number custom_components/heatpump_optimizer/diagnostics.py::_inputs_at.aged
+SEAM P1 bool-number custom_components/heatpump_optimizer/diagnostics.py::_over_age
+SEAM P1 bool-number custom_components/heatpump_optimizer/entry_config.py::number_repairs
+SEAM P1 bool-number custom_components/heatpump_optimizer/legionella.py::LegionellaGuard.async_load
+SEAM P1 bool-number custom_components/heatpump_optimizer/notifier.py::_comfort
+SEAM P1 bool-number custom_components/heatpump_optimizer/off_restore.py::_entry_of
+SEAM P1 bool-number custom_components/heatpump_optimizer/pump_arbiter.py::_flow_command
+SEAM P1 bool-number custom_components/heatpump_optimizer/replay_doc.py::_number
+SEAM P1 bool-number custom_components/heatpump_optimizer/replay_doc.py::_pv_value
+SEAM P1 bool-number custom_components/heatpump_optimizer/tariff.py::_stored_peaks
+SEAM P1 bool-number custom_components/heatpump_optimizer/thermal_model.py::ThermalParameters.dhw_inlet_reference
+SEAM P1 bool-number custom_components/heatpump_optimizer/topology.py::rank_sensor_advisor
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restore_settle
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restored_length
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/services.py::_boost_minutes
+SEAM P1 feed-instant custom_components/heatpump_optimizer/accuracy.py::AccuracyTracker.replay
+SEAM P1 feed-instant custom_components/heatpump_optimizer/accuracy.py::_stored_promise
+SEAM P1 feed-instant custom_components/heatpump_optimizer/coordinator.py::_outage_reading
+SEAM P1 feed-instant custom_components/heatpump_optimizer/coordinator.py::_stored_isoformat
+SEAM P1 feed-instant custom_components/heatpump_optimizer/drift.py::comparable_ts
+SEAM P1 feed-instant custom_components/heatpump_optimizer/drift.py::stored_instant
+SEAM P1 feed-instant custom_components/heatpump_optimizer/heat_curve.py::_age_s
+SEAM P1 feed-instant custom_components/heatpump_optimizer/manual_plan.py::ManualOverride.from_dict
+SEAM P1 feed-instant custom_components/heatpump_optimizer/manual_plan.py::_parse_dt
+SEAM P1 feed-instant custom_components/heatpump_optimizer/open_meteo.py::_parse_block
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_entries_by_day
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_noon
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_raw_start
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::is_iso_day
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_tiles.py::_aware
+SEAM P1 feed-instant custom_components/heatpump_optimizer/replay_doc.py::_pv_time
+SEAM P1 feed-instant custom_components/heatpump_optimizer/services.py::handle_apply_manual_plan
+SEAM P1 feed-instant custom_components/heatpump_optimizer/slab_seed.py::kept
+SEAM P1 feed-instant custom_components/heatpump_optimizer/wood_fuel.py::_as_dt
+SEAM P1 json-envelope custom_components/heatpump_optimizer/coordinator.py::_parse_ecl110_state
+SEAM P1 json-envelope custom_components/heatpump_optimizer/services.py::<module>
+SEAM P1 opt-float custom_components/heatpump_optimizer/hybrid_source.py::_available_step
+SEAM P1 overflow-float custom_components/heatpump_optimizer/boost.py::_due_inside_horizon
+SEAM P1 overflow-float custom_components/heatpump_optimizer/config_flow.py::_widen_to_fit
+SEAM P1 overflow-float custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._solar_location
+SEAM P1 overflow-float custom_components/heatpump_optimizer/cop_law.py::_row_values
+SEAM P1 overflow-float custom_components/heatpump_optimizer/debugger.py::trace_cell
+SEAM P1 overflow-float custom_components/heatpump_optimizer/dhw_learning.py::DhwProfileLearner.apply_payload
+SEAM P1 overflow-float custom_components/heatpump_optimizer/dhw_planner.py::DhwPlanner._dhw_window_floors
+SEAM P1 overflow-float custom_components/heatpump_optimizer/diagnosis.py::attribute
+SEAM P1 overflow-float custom_components/heatpump_optimizer/duty_legs.py::priced_pair
+SEAM P1 overflow-float custom_components/heatpump_optimizer/fault_log.py::flag_text
+SEAM P1 overflow-float custom_components/heatpump_optimizer/flow_lift.py::ChargeOffset.restore
+SEAM P1 overflow-float custom_components/heatpump_optimizer/flow_lift.py::CouplingShare.restore
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::GridFeeSchedule.from_config
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::_parse_rule
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::peak_window_shown
+SEAM P1 overflow-float custom_components/heatpump_optimizer/inputs.py::InputReader.read
+SEAM P1 overflow-float custom_components/heatpump_optimizer/price_model.py::pull_prices
+SEAM P1 overflow-float custom_components/heatpump_optimizer/pump_arbiter.py::_observed
+SEAM P1 overflow-float custom_components/heatpump_optimizer/quiet_windows.py::silent_cap_kw
+SEAM P1 overflow-float custom_components/heatpump_optimizer/replay_doc.py::json_decimal_places
+SEAM P1 overflow-float custom_components/heatpump_optimizer/replay_doc.py::text_ok
+SEAM P1 overflow-float custom_components/heatpump_optimizer/scenario_offer.py::_finite_field
+SEAM P1 overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalModel.internal_gains_at
+SEAM P1 overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalParameters.clamp
+SEAM P1 overflow-float custom_components/heatpump_optimizer/wood_fuel.py::wood_fuel_ready
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/fault_log.py::_iso
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_backfill_cutoffs
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_build_hourly_maps
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::async_backfill_entry
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::_collect_covered_hours
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::prepare_open_month
+SEAM P1 window custom_components/heatpump_optimizer/grid_fee.py::fee_bound
+SEAM P1 window custom_components/heatpump_optimizer/grid_fee.py::spec_problem
+SEAM P1 window custom_components/heatpump_optimizer/slab_seed.py::judge
+ok   P1: seams_flagged=93 at its recorded 93
+SEAM P7 custom_components/heatpump_optimizer/away.py:306 expire_override now >= return_time
+SEAM P7 custom_components/heatpump_optimizer/away.py:630 _holiday_span end > start
+SEAM P7 custom_components/heatpump_optimizer/coordinator.py:9026 HeatPumpOptimizerCoordinator._immersion_dhw_margin when >= cutoff
+SEAM P7 custom_components/heatpump_optimizer/debugger.py:350 trace_add minute <= at
+SEAM P7 custom_components/heatpump_optimizer/debugger.py:640 _since s.last_updated < start
+SEAM P7 custom_components/heatpump_optimizer/debugger.py:641 _since s.last_updated >= start
+SEAM P7 custom_components/heatpump_optimizer/frost_hold.py:184 _freeze now < until
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:143 parse_channel end <= start
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:152 parse_channel next_start < prev_end
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:236 ManualOverride.channel_pins start < step_end
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:236 ManualOverride.channel_pins end > ref_at
+SEAM P7 custom_components/heatpump_optimizer/open_meteo.py:136 IrradianceSeries.mean_over end <= start
+SEAM P7 custom_components/heatpump_optimizer/quiet_windows.py:263 next_gchv_window start < end
+SEAM P7 custom_components/heatpump_optimizer/quiet_windows.py:275 next_gchv_window start < end
+SEAM P7 custom_components/heatpump_optimizer/scenario_offer.py:418 _backfill_cutoffs m_start < earliest
+SEAM P7 custom_components/heatpump_optimizer/supply_hold.py:123 freeze_reason dt_util.as_utc(now or dt_util.now()) < until
+SEAM P7 custom_components/heatpump_optimizer/supply_hold.py:187 switch_age since > now
+SEAM P7 custom_components/heatpump_optimizer/sysid.py:2188 SystemIdentification.book_measured end > start
+SEAM P7 custom_components/heatpump_optimizer/wood_fuel.py:287 _scan_wood_night when < now
+SEAM P7 custom_components/heatpump_optimizer/wood_fuel.py:287 _scan_wood_night when >= horizon_end
+SEAM P7 custom_components/heatpump_optimizer/wood_fuel.py:402 wood_slots_to_kw ts < end
+SEAM P7 custom_components/heatpump_optimizer/wood_fuel.py:402 wood_slots_to_kw ts + step > start
+ok   P7: seams=22 at its recorded 22
+SEAM N-unreleased-hold write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? (no off_restore arm/register/release owner)
+ok   N-unreleased-hold: seams=1 at its recorded 1
+ok   N-registry-leak: seams=0 at its recorded 0
+CONTROL P1 null --null: seams_flagged=0 rc=0 (want 0)
+CONTROL P1 perturb --perturb num-flag: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb bool-number: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb dyn-timedelta: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb opt-float: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb window: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb feed-instant: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb store-leaf: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb bool-int: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb overflow-ts: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb overflow-float: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb json-envelope: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb attr-plausibility: seams_flagged=1 rc=0 (want 1)
+CONTROL P7 null --null: seams=0 rc=0 (want 0)
+CONTROL P7 perturb --perturb lt: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb lte: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb gt: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb gte: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold null --null: seams=0 rc=0 (want 0)
+CONTROL N-unreleased-hold perturb --perturb cycle-off: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb cycle-stale: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb cycle-cooling: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb unload: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb unwired-write: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb hold-release: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak null --null: seams=0 rc=0 (want 0)
+CONTROL N-registry-leak perturb --perturb strong-dict: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb no-unload-hook: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb hass-data: seams=1 rc=0 (want 1)
+RESULT classes=4 controls_run=4 void=1 failed=0
+
+real	0m5.710s
+user	0m8.751s
+sys	0m0.216s

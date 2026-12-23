@@ -1,0 +1,31 @@
+## n_registry_leak on r10 17f1c55fad1bc97daf27174f2fbd6a18210d1fb7
+SEAM strong custom_components/heatpump_optimizer/store.py:76 _NEWER_ON_DISK (cleanup in async_load not reachable from unload)
+RESULT registries=4 weak_registries=5 seams=1
+## n_unreleased_hold on r10 17f1c55fad1bc97daf27174f2fbd6a18210d1fb7
+SEAM write custom_components/heatpump_optimizer/coordinator.py:10730 HeatPumpOptimizerCoordinator._command_frequency domain=number (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:2412 _publish_ecl110_topics domain=mqtt (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:2429 _publish_ecl110_topics domain=mqtt (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:3628 HeatPumpOptimizerCoordinator._async_set_pump domain=homeassistant (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:7299 HeatPumpOptimizerCoordinator._command_valve_target domain=climate (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:7306 HeatPumpOptimizerCoordinator._command_valve_target domain=? (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/pump_arbiter.py:1025 switch_supply domain=? (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/pump_arbiter.py:847 _write domain=? (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/repairs.py:65 _write_setpoint domain=climate (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/repairs.py:73 _write_setpoint domain=? (no off_restore arm/register/release owner)
+RESULT write_sites=11 exits_checked=0 seams=10
+## p7_dst_compare on r10 17f1c55fad1bc97daf27174f2fbd6a18210d1fb7
+RESULT comparisons_checked=26 seams=20
+## n_registry_leak on r11 92d38ecb640bd462f2e19c0814d0f0b7df1ee692
+RESULT registries=4 weak_registries=17 seams=0
+## n_unreleased_hold on r11 92d38ecb640bd462f2e19c0814d0f0b7df1ee692
+SEAM exit off_restore.async_expire (exit path not wired in package)
+SEAM exit off_restore.async_setup (exit path not wired in package)
+SEAM exit off_restore.async_unload (exit path not wired in package)
+SEAM exit off_restore.cycle-cooling (exit path not wired in package)
+SEAM exit off_restore.cycle-off (exit path not wired in package)
+SEAM exit off_restore.cycle-stale (exit path not wired in package)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:10870 HeatPumpOptimizerCoordinator._command_frequency domain=number (no off_restore arm/register/release owner)
+SEAM write custom_components/heatpump_optimizer/coordinator.py:4560 HeatPumpOptimizerCoordinator._async_set_pump domain=homeassistant (no off_restore arm/register/release owner)
+RESULT write_sites=8 exits_checked=8 seams=8
+## p7_dst_compare on r11 92d38ecb640bd462f2e19c0814d0f0b7df1ee692
+RESULT comparisons_checked=25 seams=20

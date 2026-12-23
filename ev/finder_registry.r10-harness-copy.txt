@@ -1,0 +1,35 @@
+tests/harness.py:561: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+  callback()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T14:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.127277+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T16:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.127277+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T19:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.127277+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T01:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.127277+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T13:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.127277+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T14:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.623860+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T16:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.623860+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T19:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.623860+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T01:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.623860+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T13:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:23.623860+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T14:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.046433+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T16:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.046433+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T19:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.046433+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T01:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.046433+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T13:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.046433+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T14:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.465782+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T16:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.465782+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-23T19:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.465782+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T01:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.465782+00:00
+heatpump_optimizer_test_entry_snapshots: stored instant 2026-12-24T13:45:00+00:00 is ahead of the clock; bounded to 2026-12-23 13:49:24.465782+00:00
+RESULT rounds=5 count
+RESULT early_cutoff_arm_calls=5 count
+RESULT torn_alive=5 count
+RESULT registry_early_cutoff_torn_keys=5 count
+RESULT registry_boost_states_torn_keys=5 count
+RESULT registry_boost_plan_bases_torn_keys=5 count
+RESULT registry_pump_arbiter_torn_keys=5 count
+RESULT registry_debugger_torn_keys=0 count
+RESULT deliberate_thread_cpu=1.121 s
+RESULT thread_factor=1.027
+RESULT load1=1.78
+RESULT swapins=0

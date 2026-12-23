@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.7s))
+PROOF tools/audit/classes/p1_nonfinite_input.py:170 LINE_REVERT: killed by tools/audit/classes/p1_nonfinite_input.py, which the diff changed; green on the head and on an inert edit

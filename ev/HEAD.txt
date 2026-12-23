@@ -1,0 +1,7 @@
+head 42b23573f669e69b5f96e5c556a373d3c68bed81 (reviewed; its parent 75d03fb2d93255f587cba23a7593ada0f9cc94ec is the handoff head, delta = dev/programme/delivery/4878.md only)
+main e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea; #4874 0279b5fcaf6012156a0341496c060f871e64d582; round-10 baseline 17f1c55fad1bc97daf27174f2fbd6a18210d1fb7; round-11 baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692
+tree 42b23573f669e69b5f96e5c556a373d3c68bed81
+RESULT seams_flagged=93
+RESULT comparisons_checked=27 seams=22
+RESULT registries=7 weak_registries=33 seams=0
+RESULT write_sites=9 exits_checked=9 seams=1
