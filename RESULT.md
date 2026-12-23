@@ -10,11 +10,11 @@ commands and rc:
 - tests/optimality.py: rc=0
 - tests/rolling.py: SKIP (run.sh skips it unless SLOW=1)
 - tests/plan_view.py: rc=0
-- tests/frontend.py: NOT RUN
+- tests/frontend.py: rc=0
 - tests/card.mjs: NOT RUN
 - tests/setup_qa_render.mjs: NOT RUN
 - tests/card_drift.mjs: NOT RUN
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/plan_view.py rc=0
+VERDICT: RUNNING tests/frontend.py rc=0
