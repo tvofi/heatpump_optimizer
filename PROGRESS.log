@@ -1,2 +1,3 @@
 1798024769 INIT r12-rev-4866
 1798024854 HB alive
+1798025082 CKPT diff, tables and CI read; self-tests and mutants running snapshot f4148b072f09
