@@ -4434,6 +4434,7 @@ class ThermalModel:
         dt_hours: float = 0.25,
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
+        held: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
 
@@ -4453,6 +4454,8 @@ class ThermalModel:
         values (never re-associated arithmetic), and every expression keeps
         the scalar code's exact operation order -- the comments in the
         two-zone step about division-vs-reciprocal ulps apply here doubly.
+
+        ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
@@ -4498,7 +4501,7 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours)
+        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:

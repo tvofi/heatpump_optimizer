@@ -3771,7 +3771,7 @@ def _svd_coopt(space0, dhw0, score):
 
 
 def _svd_fd(x0, eps, lb, ub):
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     return float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
 
 
@@ -7097,7 +7097,7 @@ def _topology_pins() -> dict[str, bool]:
 
 def _mpo_fd(x0, eps, lb, ub):
     """(step, x0 + step) of _fd_steps for one variable."""
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     h = float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
     return h, x0 + h
 
