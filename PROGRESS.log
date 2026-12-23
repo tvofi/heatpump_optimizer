@@ -1,3 +1,4 @@
 1798063323 INIT r12-pre-test-barriers-ca3d7afb
 1798063326 HB alive
 1798063341 CKPT diff read snapshot 643093157ebb
+1798063611 CKPT finder harnesses extracted snapshot 71c3d1e7bb0b
