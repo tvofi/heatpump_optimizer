@@ -36,6 +36,9 @@ PUBLISH FAILED for: VERDICT: RUNNING base-run2
 published 37fdf193f4a8b0c80b10a22619328e8c06d66705: main-47d1ccda-g: stress.py partial result
 run2 (base v11.0.5) rc=143
 stage head-run3 start 2026-12-23T23:42:59Z
+published 93570817ac5380aa03de06d4d6476433503c1c01: VERDICT: RUNNING head-run3
+EXIT before final publish; finished: run1; not run: run2 run3
+EXIT before final publish; finished: run1 run2; not run: run3
 
 ## FAIL lines
 PUBLISH FAILED for: VERDICT: RUNNING head-run1
@@ -62,5 +65,20 @@ PUBLISH FAILED for: VERDICT: RUNNING base-run2
   ok   ...and a reading over the factor whose re-measured medians sit over it still fails, so a genuinely slower kernel is caught through the same path (round-5 D9-07's intent)
   ok   the basin tolerance sits between float drift and the smallest measured flip
   ok   a simulate allowance excuses its scenario while the baseline predates the change
+  ok   ...and the hook is restored, so nothing downstream is left wrapped
+  ok   every call-graph leaf of the simulation surface is metered, or reached only through metered seams (round-6 D9-02)
+  ok   ...and dropping a metered seam from the hook set moves its leaves to uncovered (green is not unconditional)
+  ok   ...and a leaf primitive added to the model is reported even with the DHW seam metered (it is a closure, not one seam)
+### run3.log
+  ok   production calls: a spec the baseline cannot build is new, and a capture that counted nothing is unmetered
+  ok   the live ceiling covers the measured CI ruler-vs-real expansion
+  ok   a single kernel reading over the factor whose re-measured medians read clean on both trees fails nothing (round-9 #1947: the nightly's 2.13x null)
+  ok   ...and a reading over the factor whose re-measured medians sit over it still fails, so a genuinely slower kernel is caught through the same path (round-5 D9-07's intent)
+  ok   the basin tolerance sits between float drift and the smallest measured flip
+  ok   a simulate allowance excuses its scenario while the baseline predates the change
+  ok   ...and the hook is restored, so nothing downstream is left wrapped
+  ok   every call-graph leaf of the simulation surface is metered, or reached only through metered seams (round-6 D9-02)
+  ok   ...and dropping a metered seam from the hook set moves its leaves to uncovered (green is not unconditional)
+  ok   ...and a leaf primitive added to the model is reported even with the DHW seam metered (it is a closure, not one seam)
 
-VERDICT: RUNNING head-run3
+VERDICT: FAIL (incomplete: finished: run1 run2not run: run3)
