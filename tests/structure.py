@@ -201,11 +201,11 @@ Run:
                                           on any worsening, exit 2 on any
                                           improvement that is not yet recorded
                                           (#350 / #808). Those are not the
-                                          same report. A row absent from the
-                                          upstream merge base's table passes
-                                          iff measure(HEAD) - measure(base) <=
-                                          budget - measure(recorded_at); a gain
-                                          on such a row owes nothing (P808).
+                                          same report. A row main has
+                                          not re-recorded since it came in is
+                                          judged by main's own measured trees,
+                                          not its number (unsettled_caps,
+                                          P808).
     python tests/structure.py --record    recompute and WRITE the budget table
                                           (run this on a clean tree, at the
                                           SHA recorded in ``recorded_at``).
@@ -261,6 +261,7 @@ import time  # noqa: E402
 from collections import Counter, defaultdict  # noqa: E402
 from functools import lru_cache  # noqa: E402
 from pathlib import Path  # noqa: E402
+from typing import NamedTuple  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = REPO_ROOT / "custom_components" / "heatpump_optimizer"
@@ -1914,8 +1915,6 @@ def seam_metrics(coord_class: ast.ClassDef, seams: dict[str, str] | None = None,
     }
 
 
-
-
 # ---------------------------------------------------------------------------
 # the package index, the coordinator by role, and the member census
 #
@@ -3417,76 +3416,18 @@ def recorded_at_unreachable(recorded: str) -> str | None:
     return None  # no upstream to compare against; nothing to assert
 
 
+def _git_out(*args: str) -> str | None:
+    """``git <args>`` stdout in ``REPO_ROOT``, or None when git exits non-zero."""
+    run = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True)
+    return run.stdout if run.returncode == 0 else None
+
+
 def resolve_commit(rev: str) -> tuple[str | None, str | None]:
     """Resolve ``rev`` to a 40-char commit SHA, or return ``(None, reason)``."""
-    if not rev or rev == "unknown" or rev.startswith("-"):
-        return None, f"invalid revision {rev!r}"
-    check = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    resolved = check.stdout.strip()
-    if check.returncode != 0 or not resolved:
+    sha = _git_out("rev-parse", "--verify", "--quiet", "--end-of-options", f"{rev}^{{commit}}")
+    if not sha:
         return None, f"revision {rev[:12]!r} could not be resolved"
-    return resolved, None
-
-
-def merge_base_budgets() -> tuple[str | None, dict | None, str | None]:
-    """Read ``BUDGET_FILE`` from the upstream merge base, if comparable.
-
-    Returns ``(base_sha, budgets, error)``:
-      - ``(None, None, None)`` when ``BUDGET_FILE`` lies outside ``REPO_ROOT``
-        (a throwaway table in a unit test) or no upstream ref exists (a
-        git-less copy such as ``field_coverage.mjs``'s census tree);
-      - ``(base_sha, None, None)`` when the file is absent at ``base_sha``
-        (keep the absolute check rather than making every row PR-local);
-      - ``(base_sha, dict, None)`` when parsed cleanly;
-      - ``(sha_or_none, None, reason)`` when an upstream ref exists but the
-        merge base or its budget table cannot be read cleanly.
-    """
-    try:
-        rel = BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
-    except ValueError:
-        return None, None, None
-    upstream: str | None = None
-    for ref in ("origin/main", "main"):
-        chk = subprocess.run(
-            ["git", "rev-parse", "--verify", "--quiet", ref],
-            cwd=REPO_ROOT, capture_output=True, text=True,
-        )
-        if chk.returncode == 0 and chk.stdout.strip():
-            upstream = ref
-            break
-    if upstream is None:
-        return None, None, None
-    mb = subprocess.run(
-        ["git", "merge-base", "HEAD", upstream],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    base_sha = mb.stdout.strip()
-    if mb.returncode != 0 or not base_sha:
-        return None, None, f"git merge-base HEAD {upstream} failed"
-    ls = subprocess.run(
-        ["git", "ls-tree", base_sha, "--", rel],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    if ls.returncode != 0:
-        return base_sha, None, f"could not inspect {rel} at merge base {base_sha[:12]}"
-    if not ls.stdout.strip():
-        return base_sha, None, None
-    shown = subprocess.run(
-        ["git", "show", f"{base_sha}:{rel}"],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    if shown.returncode != 0:
-        return base_sha, None, f"could not read {rel} at merge base {base_sha[:12]}"
-    try:
-        table = json.loads(shown.stdout)
-    except ValueError as exc:
-        return base_sha, None, f"{rel} at merge base {base_sha[:12]} is invalid JSON: {exc}"
-    if not isinstance(table, dict):
-        return base_sha, None, f"{rel} at merge base {base_sha[:12]} is not a JSON object"
-    return base_sha, table, None
+    return sha.strip(), None
 
 
 def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
@@ -3505,7 +3446,7 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
          "custom_components/heatpump_optimizer", "tests/seam_map.json"],
         cwd=REPO_ROOT, capture_output=True,
     )
-    if archive.returncode != 0 or not archive.stdout:
+    if archive.returncode != 0:
         return None, f"git archive failed for {resolved[:12]}"
     saved = (REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE)
     try:
@@ -3514,8 +3455,6 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
             with tarfile.open(fileobj=io.BytesIO(archive.stdout), mode="r:") as tf:
                 tf.extractall(path=tmp_path, filter="data")
             pkg = tmp_path / "custom_components" / "heatpump_optimizer"
-            if not pkg.is_dir():
-                return None, f"package directory absent at {resolved[:12]}"
             REPO_ROOT = tmp_path
             PACKAGE_DIR = pkg
             SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"
@@ -3528,27 +3467,130 @@ def measure_at_rev(rev: str) -> tuple[dict | None, str | None]:
         REPO_ROOT, PACKAGE_DIR, SEAM_MAP_FILE = saved
 
 
-def local_row_verdict(
-    key: str,
-    budget: int,
-    head_val: int,
-    base_val: int,
-    rec_val: int,
-) -> tuple[bool, str]:
-    """Judge a row absent from the merge base by the PR's own delta.
+def budget_table_at(rev: str) -> tuple[dict | None, str | None]:
+    """``BUDGET_FILE`` as committed at ``rev``: ``(table, None)`` or ``(None, reason)``.
 
-    Passes iff ``head_val - base_val <= budget - rec_val``; a gain on a
-    PR-local row owes nothing (P808, R11-RCA-MODEX).
+    ``(None, None)`` when ``rev`` resolves and simply does not carry the file.
     """
-    own_delta = head_val - base_val
-    allowed = budget - rec_val
-    detail = (
-        f"{key} own_delta={own_delta:+d} allowed={allowed:+d} "
-        f"(head={head_val} base={base_val} budget={budget} at_recorded={rec_val})"
-    )
-    if own_delta > allowed:
-        return False, f"FAIL {detail} [PR-local row]"
-    return True, f"  ok   {detail} [PR-local row]"
+    rel = BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    sha, err = resolve_commit(rev)
+    if sha is None:
+        return None, err
+    listed = _git_out("ls-tree", sha, "--", rel)
+    if listed is None:
+        return None, f"could not inspect {rel} at {sha[:12]}"
+    if not listed.strip():
+        return None, None
+    try:
+        table = json.loads(_git_out("show", f"{sha}:{rel}") or "")
+    except ValueError as exc:
+        return None, f"{rel} at {sha[:12]} is invalid JSON: {exc}"
+    if not isinstance(table, dict):
+        return None, f"{rel} at {sha[:12]} is not a JSON object"
+    return table, None
+
+
+def landing_commit(key: str, upstream: str) -> tuple[str | None, str | None]:
+    """The commit on ``upstream``'s first-parent line that brought row ``key`` in.
+
+    ``(None, None)`` when that line does not carry the row at its tip.
+    """
+    rel = BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    landed = None
+    for sha in (_git_out("rev-list", "--first-parent", upstream, "--", rel) or "").split():
+        table, err = budget_table_at(sha)
+        if err is not None:
+            return None, err
+        if table is None or key not in table:
+            break
+        landed = sha
+    return landed, None
+
+
+class RowCaps(NamedTuple):
+    """The caps ``unsettled_caps`` found in force instead of the table's numbers."""
+
+    caps: dict[str, int]      # row -> the cap in force
+    why: dict[str, str]       # row -> where that cap was measured
+    local: set[str]           # rows main does not carry at the merge base
+    errors: dict[str, str]    # row (or the table's file name) -> why it is unreadable
+
+
+def unsettled_caps(budgets: dict) -> RowCaps:
+    """The cap in force for every row whose recorded number main never held.
+
+    A recorded number is a cap only where main sat at it when it was recorded.
+    A row that came in on a branch breaks that: main moves the measure under
+    it until the pull request lands (P808, R11-RCA-MODEX). Such a row is judged
+    by measured trees, never by its number or by the tree at ``recorded_at``,
+    which other rows' re-records move:
+
+      - PR-local (main has not landed it at the merge base): main's own measure
+        there. The pull request may not raise it at all; growth the row must
+        carry is a raise, made once the row is on main (P826).
+      - landed, not re-recorded since: the lower of the landed tree and main
+        just before it, so main holds the row where the landing left it.
+
+    A row is settled, and its number is the cap, once ``--record`` has run on a
+    base that carries it: the table at ``recorded_at`` then has the row. With
+    every row settled this measures nothing.
+    """
+    found = RowCaps({}, {}, set(), {})
+    if not BUDGET_FILE.resolve().is_relative_to(REPO_ROOT.resolve()):
+        return found  # a throwaway table in a unit test
+    upstream = next((ref for ref in ("origin/main", "main")
+                     if _git_out("rev-parse", "--verify", "--quiet", ref)), None)
+    if upstream is None:
+        return found  # a git-less copy, or a clone with no upstream
+    base = (_git_out("merge-base", "HEAD", upstream) or "").strip()
+    if not base:
+        found.errors[BUDGET_FILE.name] = f"git merge-base HEAD {upstream} failed"
+        return found
+    base_table, err = budget_table_at(base)
+    if err is not None:
+        found.errors[BUDGET_FILE.name] = err
+        return found
+    if base_table is None:
+        return found  # main has no table yet: the absolute check stands
+    rows = {k for k in budgets if k != "recorded_at"}
+    absent = rows - set(base_table)
+    recorded_table, err = budget_table_at(budgets.get("recorded_at", ""))
+    if recorded_table is None:
+        found.errors[BUDGET_FILE.name] = err or "the recorded_at commit has no budget table"
+        unsettled = absent
+    else:
+        unsettled = absent | (rows - set(recorded_table))
+
+    measured: dict[str, tuple[dict | None, str | None]] = {}
+
+    def lowest(key: str, revs: list[str]) -> tuple[int | None, str | None]:
+        values = []
+        for rev in revs:
+            if rev not in measured:
+                measured[rev] = measure_at_rev(rev)
+            metrics, why = measured[rev]
+            if metrics is None or key not in metrics:
+                return None, why or f"{rev[:12]} does not measure it"
+            values.append(metrics[key])
+        return min(values), None
+
+    for key in sorted(unsettled):
+        landed, err = (None, None) if key in absent else landing_commit(key, upstream)
+        if err is not None:
+            found.errors[key] = err
+            continue
+        if landed and _git_out("merge-base", "--is-ancestor", landed, base) is not None:
+            revs, where = [landed, f"{landed}^1"], f"landed at {landed[:12]}, not re-recorded since"
+        else:
+            found.local.add(key)
+            revs, where = [base], f"PR-local row: main at merge base {base[:12]}"
+        cap, err = lowest(key, revs)
+        if cap is None:
+            found.errors[key] = f"{where}: {err}"
+        else:
+            found.caps[key] = cap
+            found.why[key] = f" [{where}; the table says {budgets[key]}]"
+    return found
 
 
 # ---------------------------------------------------------------------------
@@ -3747,7 +3789,9 @@ def record_budgets(result: dict, allow_regression: str | None = None) -> int:
     if BUDGET_FILE.exists():
         previous = json.loads(BUDGET_FILE.read_text())
 
-    rows = regression_rows(previous, payload)
+    # Against the caps in force: main's own movement is not this tree's
+    # loosening. A cap that cannot be measured leaves the recorded number.
+    rows = regression_rows({**previous, **unsettled_caps(previous).caps}, payload)
     if rows:
         print()
         print("########## re-record would LOOSEN %d budget(s) ##########" % len(rows))
@@ -3817,29 +3861,14 @@ def ratchet(result: dict) -> int:
         print("  merge base -- a branch SHA is not on main yet (#361).")
         failures += 1
     budget_keys = {k: v for k, v in budgets.items() if k != "recorded_at"}
-    base_sha, base_budgets, base_err = merge_base_budgets()
-    local_keys: set[str] = set()
-    if base_err is not None:
-        print(f"FAIL {BUDGET_FILE.name}: {base_err}")
+    unsettled = unsettled_caps(budgets)
+    if BUDGET_FILE.name in unsettled.errors:
+        print(f"FAIL {BUDGET_FILE.name}: {unsettled.errors[BUDGET_FILE.name]}")
         failures += 1
-    elif base_budgets is not None:
-        base_keys = {k for k in base_budgets if k != "recorded_at"}
-        local_keys = {k for k in budget_keys if k not in base_keys}
-    measured_revs: dict[str, tuple[dict | None, str | None]] = {}
-    local_failures = 0
-
-    def _rev_metrics(rev: str | None) -> tuple[dict | None, str | None]:
-        if not rev:
-            return None, "revision is missing"
-        resolved, err = resolve_commit(rev)
-        if err is not None or resolved is None:
-            return None, err or f"revision {rev[:12]!r} could not be resolved"
-        if resolved not in measured_revs:
-            measured_revs[resolved] = measure_at_rev(resolved)
-        return measured_revs[resolved]
-
-    abs_budget_keys = {k: v for k, v in budget_keys.items() if k not in local_keys}
-    improvements = improvement_rows(abs_budget_keys, metrics)
+    # From here a row's cap is the one in force, not always the number recorded.
+    budget_keys.update(unsettled.caps)
+    improvements = improvement_rows(
+        {k: v for k, v in budget_keys.items() if k not in unsettled.local}, metrics)
     improved = {key for key, _, _ in improvements}
     for key in sorted(set(budget_keys) | set(metrics)):
         if key not in budget_keys:
@@ -3851,43 +3880,26 @@ def ratchet(result: dict) -> int:
             failures += 1
             continue
         budget, current = budget_keys[key], metrics[key]
-        if key in local_keys:
-            base_m, base_m_err = _rev_metrics(base_sha)
-            rec_m, rec_m_err = _rev_metrics(budgets.get("recorded_at", ""))
-            if base_m is None or key not in base_m:
-                reason = base_m_err or f"missing from merge base {str(base_sha)[:12]} measurement"
-                print(f"FAIL {key}: PR-local row could not be measured ({reason}) [PR-local row]")
-                failures += 1
-                local_failures += 1
-            elif rec_m is None or key not in rec_m:
-                rec_ref = str(budgets.get("recorded_at", "?"))[:12]
-                reason = rec_m_err or f"missing from recorded_at {rec_ref} measurement"
-                print(f"FAIL {key}: PR-local row could not be measured ({reason}) [PR-local row]")
-                failures += 1
-                local_failures += 1
-            else:
-                ok, line = local_row_verdict(key, budget, current, base_m[key], rec_m[key])
-                print(line)
-                if not ok:
-                    failures += 1
-                    local_failures += 1
+        if key in unsettled.errors:
+            print(f"FAIL {key}: the cap in force could not be measured ({unsettled.errors[key]})")
+            failures += 1
             continue
+        why = unsettled.why.get(key, "")
         if current > budget:
-            print(f"FAIL {key} {current} > {budget} (+{current - budget})")
+            print(f"FAIL {key} {current} > {budget} (+{current - budget}){why}")
             failures += 1
         elif key in improved:
             print(f"  gain {key} {current} (budget {budget},"
-                  f" {current - budget:+d}; not yet recorded -- see below)")
+                  f" {current - budget:+d}; not yet recorded -- see below){why}")
         else:
-            print(f"  ok   {key} {current} <= {budget}")
+            print(f"  ok   {key} {current} <= {budget}{why}")
     if improvements:
         # Not `bool(failures)`: what suppresses the command is precisely what
         # --record would refuse, which is a row over its budget. A key-set
         # mismatch also fails above and is also settled BY re-recording, so
-        # offering the command there is right. A PR-local breach also refuses.
+        # offering the command there is right.
         report_improvements(
-            improvements,
-            breached=bool(local_failures or regression_rows(abs_budget_keys, metrics)),
+            improvements, breached=bool(regression_rows(budget_keys, metrics))
         )
     print()
     if failures:
@@ -4758,397 +4770,353 @@ def role_self_check() -> tuple[tuple[str, bool], ...]:
     )
 
 
-def local_row_self_check() -> tuple[tuple[str, bool], ...]:
-    """Pin PR-local ratchet row delta rules (P808, R11-RCA-MODEX)."""
+def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
+    """Drive rows main never recorded through real repositories (P808, R11-RCA-MODEX)."""
     import contextlib
-    import io as _io
-    import tarfile as _tarfile
-    import tempfile as _tempfile
+    import shutil
 
     g = globals()
-    verdict_fn = g.get("local_row_verdict")
-    mb_fn = g.get("merge_base_budgets")
-    res_fn = g.get("resolve_commit")
-    mrev_fn = g.get("measure_at_rev")
-
-    if not all((verdict_fn, mb_fn, res_fn, mrev_fn)):
-        return (("PR-local row helpers exist in tests/structure.py", False),)
-
+    names = ("REPO_ROOT", "PACKAGE_DIR", "SEAM_MAP_FILE", "BUDGET_FILE")
+    saved = {name: g[name] for name in names}
+    driver = saved["REPO_ROOT"] / "tools" / "merge" / "ledger_merge.py"
+    key = "module_excess_loc"
+    offer = "\n      python3 tests/structure.py --record\n"
     checks: list[tuple[str, bool]] = []
-    # --- local_row_verdict domain ---
-    ok_a, line_a = verdict_fn("module_excess_loc", 21718, 21779, 21779, 21718)
-    checks.append((
-        "local_row_verdict passes #3735 Run A (main +61, own_delta=0)",
-        ok_a and "  ok   module_excess_loc own_delta=+0 allowed=+0" in line_a and "[PR-local row]" in line_a,
-    ))
-    ok_f, line_f = verdict_fn("module_excess_loc", 21549, 21536, 21536, 21549)
-    checks.append((
-        "local_row_verdict passes #3735 Run F (main -13, own_delta=0)",
-        ok_f and "own_delta=+0 allowed=+0" in line_f,
-    ))
-    ok_b, line_b = verdict_fn("module_excess_loc", 21718, 21789, 21779, 21718)
-    checks.append((
-        "local_row_verdict fails #3735 Run B (own_delta=+10 > 0)",
-        (not ok_b) and line_b.startswith("FAIL module_excess_loc own_delta=+10 allowed=+0") and "[PR-local row]" in line_b,
-    ))
-    checks.append((
-        "local_row_verdict honours positive allowed delta at boundary",
-        verdict_fn("x", 105, 105, 100, 100)[0] and not verdict_fn("x", 105, 106, 100, 100)[0],
-    ))
-    checks.append((
-        "local_row_verdict honours negative allowed delta at boundary",
-        verdict_fn("x", 95, 95, 100, 100)[0] and not verdict_fn("x", 95, 96, 100, 100)[0],
-    ))
-    checks.append((
-        "local_row_verdict passes PR own gain (own_delta=-9 <= 0)",
-        verdict_fn("module_excess_loc", 21718, 21770, 21779, 21718)[0],
-    ))
 
-    # --- ratchet() integration ---
-    def run_ratchet(budgets, metrics, *, base_res, resolve_map, measure_map):
-        saved = (
-            g["BUDGET_FILE"], g["recorded_at_unreachable"],
-            g["merge_base_budgets"], g["resolve_commit"], g["measure_at_rev"],
-        )
-        calls: list[str] = []
-        buf = _io.StringIO()
+    with tempfile.TemporaryDirectory(prefix="hpo-struct-rows-") as tmp:
+        root = Path(tmp) / "seed"
+
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
+                cwd=g["REPO_ROOT"], capture_output=True, text=True, check=True,
+            ).stdout.strip()
+
+        def use(where: Path) -> None:
+            g["REPO_ROOT"] = where
+            g["PACKAGE_DIR"] = where / "custom_components" / "heatpump_optimizer"
+            g["SEAM_MAP_FILE"] = where / "tests" / "seam_map.json"
+            g["BUDGET_FILE"] = where / "tests" / "structure_budgets.json"
+
+        def commit() -> str:
+            git("add", "-A")
+            git("commit", "-q", "--allow-empty", "-m", "c")
+            return git("rev-parse", "HEAD")
+
+        def size(name: str, excess: int) -> None:
+            """Module ``name`` sits ``excess`` lines past the limit."""
+            (g["PACKAGE_DIR"] / name).write_text("#\n" * (MODULE_LOC_LIMIT + excess - 1) + "X = 1\n")
+
+        def table(**edit) -> dict:
+            now = {**json.loads(g["BUDGET_FILE"].read_text()), **edit}
+            now = {k: v for k, v in now.items() if v is not None}
+            g["BUDGET_FILE"].write_text(json.dumps(now, indent=1, sort_keys=True) + "\n")
+            return now
+
+        def judge(run=None) -> tuple[int, str]:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = (run or ratchet)(measure())
+            return rc, out.getvalue()
+
+        def main_is(sha: str) -> None:
+            git("update-ref", "refs/remotes/origin/main", sha)
+
+        def merge(sha: str, want: dict) -> None:
+            """Merge ``sha`` by the real driver; a copy without it writes ``want``."""
+            if driver.is_file():
+                git("config", "merge.ledgermerge.driver",
+                    f'"{sys.executable}" tools/merge/{driver.name} --merge %O %A %B %L %P')
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@invalid",
+                            "merge", "-q", "--no-ff", "--no-commit", sha],
+                           cwd=g["REPO_ROOT"], capture_output=True, text=True)
+            if not driver.is_file():
+                g["BUDGET_FILE"].write_text(json.dumps(want, indent=1, sort_keys=True) + "\n")
+            commit()
+
+        def fresh(name: str) -> None:
+            where = Path(tmp) / name
+            shutil.copytree(root, where, symlinks=True)
+            use(where)
+
         try:
-            with _tempfile.TemporaryDirectory() as td:
-                path = Path(td) / "structure_budgets.json"
-                path.write_text(json.dumps(budgets))
-                g["BUDGET_FILE"] = path
-                g["recorded_at_unreachable"] = lambda _r: None
-                g["merge_base_budgets"] = lambda: base_res
-                g["resolve_commit"] = lambda r: resolve_map.get(r, (None, f"unresolved {r}"))
+            use(root)
+            g["PACKAGE_DIR"].mkdir(parents=True)
+            (root / "tests").mkdir()
+            subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],
+                           capture_output=True, check=True)
+            if driver.is_file():  # it reads ancestry from the repository it sits in
+                (root / "tools" / "merge").mkdir(parents=True)
+                shutil.copy(driver, root / "tools" / "merge")
+            (root / ".gitattributes").write_text("tests/structure_budgets.json merge=ledgermerge\n")
+            (g["PACKAGE_DIR"] / "coordinator.py").write_text(
+                f"class {COORDINATOR_CLASS_NAME}:\n    pass\n")
+            g["SEAM_MAP_FILE"].write_text('{"seams": {}}')
+            size("main_side.py", 100)
+            size("pr_side.py", 50)
+            g["BUDGET_FILE"].write_text("{}")
+            first = commit()
+            table(**{**measure()["metrics"], key: None}, recorded_at=first)
+            r0 = commit()
+            main_is(r0)
+            # The branch: brings the row in, recorded at R0, and moves nothing.
+            table(**{key: 150}, recorded_at=r0)
+            row = commit()
+            quiet = judge()
+            checks.append(("a PR-local row nobody moved passes",
+                           quiet[0] == 0 and f"ok   {key} 150 <= 150 [PR-local row" in quiet[1]))
 
-                def fake_measure(resolved):
-                    calls.append(resolved)
-                    return measure_map[resolved]
+            table(no_such_metric=1)
+            checks.append(("a PR-local row nothing measures fails by name",
+                           "FAIL no_such_metric: in the budget table but never measured" in judge()[1]))
+            table(no_such_metric=None)
 
-                g["measure_at_rev"] = fake_measure
-                with contextlib.redirect_stdout(buf):
-                    rc = ratchet({"metrics": dict(metrics), "tables": {"top_is_coordinator": True}})
+            def moved(name: str, first_move: int, then: int | None = None) -> None:
+                """Main moves the measure, re-records its own table, and the branch merges it."""
+                fresh(name)
+                git("checkout", "-q", "--detach", r0)
+                size("main_side.py", first_move)
+                m1 = commit()
+                table(recorded_at=m1)
+                commit()
+                if then is not None:
+                    size("main_side.py", then)
+                    commit()
+                tip = git("rev-parse", "HEAD")
+                main_is(tip)
+                git("checkout", "-q", "--detach", row)
+                want = {**table(), "recorded_at": m1}
+                merge(tip, want)
+                checks.append((f"{name}: the merge takes main's recorded_at and keeps the row's number",
+                               table() == want and want[key] == 150))
+
+            moved("hidden-growth", 60, 100)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("hidden-growth: a PR's own growth is refused after main re-records",
+                           rc == 1 and f"FAIL {key} 190 > 150 (+40) [PR-local row" in out))
+            moved("main-fell", 60)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("main-fell: own growth back up to the recorded number is refused",
+                           rc == 1 and f"FAIL {key} 150 > 110 (+40)" in out))
+            checks.append(("main-fell: --record refuses that growth too",
+                           judge(record_budgets)[0] == 1 and table()[key] == 150))
+
+            def land() -> str:
+                """Main takes the branch by a merge commit, and origin/main moves to it."""
+                branch, main = git("rev-parse", "HEAD"), git("rev-parse", "origin/main")
+                git("checkout", "-q", "--detach", main)
+                git("merge", "-q", "--no-ff", "-m", "land", branch)
+                main_is(git("rev-parse", "HEAD"))
+                return git("rev-parse", "HEAD")
+
+            moved("false-red", 140)
+            rc, out = judge()
+            checks.append(("false-red: main's own growth does not redden a PR that moves nothing",
+                           rc == 0 and f"ok   {key} 190 <= 190 [PR-local row" in out))
+            landed = land()
+            rc, out = judge()
+            checks.append(("landing: main is green at the merge that lands the row",
+                           rc == 0 and f"ok   {key} 190 <= 190 [landed at {landed[:12]}" in out))
+            (g["REPO_ROOT"] / "README").write_text("unrelated\n")
+            commit()
+            checks.append(("landing: an unrelated PR on that main is green", judge()[0] == 0))
+            other = next(k for k, v in sorted(table().items()) if k != key and v == 0)
+            table(**{other: 1})
+            rc, out = judge()
+            checks.append(("landing: a gain beside the landed row is offered --record",
+                           rc == 2 and offer in out))
+            table(**{other: 0})
+            size("pr_side.py", 51)
+            commit()
+            rc, out = judge()
+            checks.append(("landing: the next PR's growth is refused",
+                           rc == 1 and f"FAIL {key} 191 > 190 (+1) [landed at" in out))
+            size("pr_side.py", 10)
+            commit()
+            checks.append(("landing: a gain down to the recorded number is still owed a record",
+                           table()[key] == 150 and judge()[0] == 2))
+            checks.append(("landing: --record settles the row though its number does not change",
+                           judge(record_budgets)[0] == 0 and table()[key] == 150
+                           and table()["recorded_at"] == landed))
+            commit()
+            rc, out = judge()
+            checks.append(("landing: a settled row is absolute again",
+                           rc == 0 and f"ok   {key} 150 <= 150\n" in out))
+
+            # Main's table is touched, or broken and repaired, before anyone re-records.
+            moved("touched", 140)
+            landed = land()
+            size("main_side.py", 145)
+            commit()
+            table(**{other: 1})
+            main_is(commit())
+            rc, out = judge()
+            checks.append(("touched: the landing is where the row came in, not the last edit",
+                           rc == 1 and f"FAIL {key} 195 > 190 (+5) [landed at {landed[:12]}" in out))
+            fresh("broken")
+            main_is(row)
+            text = g["BUDGET_FILE"].read_text()
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            g["BUDGET_FILE"].write_text(text)
+            main_is(commit())
+            rc, out = judge()
+            checks.append(("broken: a landing that cannot be traced fails the row",
+                           rc == 1 and f"FAIL {key}: " in out and "is invalid JSON" in out))
+            fresh("retired")
+            table(**{key: None})
+            main_is(commit())
+            table(**{key: 150}, recorded_at=row)
+            size("pr_side.py", 60)
+            commit()
+            checks.append(("retired: a row main dropped and a branch re-adds is PR-local",
+                           f"FAIL {key} 160 > 150 (+10) [PR-local row" in judge()[1]))
+
+            # A gain main made, and one the pull request made, both land green.
+            moved("gains", 60)
+            size("pr_side.py", 30)
+            commit()
+            rc, out = judge()
+            checks.append(("gains: a PR-local gain owes nothing", rc == 0 and "IMPROVED" not in out))
+            branch = git("rev-parse", "HEAD")
+            git("checkout", "-q", "--detach", "origin/main")
+            size("main_side.py", 70)
+            main_is(commit())
+            git("checkout", "-q", "--detach", branch)
+            land()
+            rc, out = judge()
+            checks.append(("gains: the landing is green, past a main that moved again",
+                           rc == 0 and f"ok   {key} 100 <= 100 [landed at" in out))
+            # Forced past its red check, growth stays red on main.
+            moved("forced", 60)
+            size("pr_side.py", 90)
+            commit()
+            land()
+            checks.append(("forced: growth the PR check refused is red on main as well",
+                           judge()[0] == 1))
+            # Stacked: the merge base is the landed branch's tip, not a main commit.
+            moved("stacked", 140)
+            tip = git("rev-parse", "HEAD")
+            git("checkout", "-q", "--detach", "origin/main")
+            size("main_side.py", 170)
+            main_is(commit())
+            git("checkout", "-q", "--detach", tip)
+            land()
+            git("checkout", "-q", "--detach", tip)
+            rc, out = judge()
+            checks.append(("stacked: a branch cut from the landed branch is judged at its base",
+                           rc == 0 and f"ok   {key} 190 <= 190 [PR-local row" in out))
+
+            # Beside other rows, and where a tree cannot be read.
+            fresh("beside")
+            other = next(k for k, v in sorted(table().items()) if k != key and v == 0)
+            size("pr_side.py", 60)
+            table(**{other: 1})
+            commit()
+            rc, out = judge()
+            checks.append(("a PR-local breach withholds the --record offer from a gain beside it",
+                           rc == 1 and f"gain {other}" in out
+                           and offer not in out))
+            fresh("absolute")
+            down = next(k for k, v in sorted(table().items()) if k != key and v and k != "recorded_at")
+            table(**{other: 1, down: table()[down] - 1})
+            commit()
+            rc, out = judge()
+            checks.append(("an absolute breach withholds the --record offer too",
+                           rc == 1 and f"FAIL {down}" in out and f"gain {other}" in out
+                           and offer not in out))
+            table(**{down: table()[down] + 1})
+            commit()
+            rc, out = judge()
+            checks.append(("a gain beside a passing PR-local row still exits 2 with the offer",
+                           rc == 2 and offer in out))
+
+            fresh("refs")
+            git("update-ref", "refs/heads/main", row)
+            size("pr_side.py", 60)
+            commit()
+            checks.append(("origin/main is the base, not a local main that differs",
+                           f"FAIL {key} 160 > 150 (+10) [PR-local row" in judge()[1]))
+            git("update-ref", "-d", "refs/remotes/origin/main")
+            checks.append(("a local main is the base when origin/main is absent",
+                           f"FAIL {key} 160 > 150 (+10) [landed at" in judge()[1]))
+            git("update-ref", "-d", "refs/heads/main")
+            checks.append(("with no upstream every row is absolute",
+                           f"FAIL {key} 160 > 150 (+10)\n" in judge()[1]))
+
+            fresh("unreadable")
+            table(recorded_at="1" * 40)
+            rc, out = judge()
+            checks.append(("an unresolvable recorded_at fails, and the PR-local row is still judged",
+                           rc == 1 and "FAIL structure_budgets.json: revision '111111111111'" in out
+                           and f"ok   {key} 150 <= 150 [PR-local row" in out))
+            git("checkout", "-qf", "--detach", first)
+            (g["PACKAGE_DIR"] / "coordinator.py").write_text("def broken(:\n")
+            g["BUDGET_FILE"].write_text((root / "tests" / "structure_budgets.json").read_text())
+            table(**{key: None})
+            main_is(commit())
+            (g["PACKAGE_DIR"] / "coordinator.py").write_text(
+                f"class {COORDINATOR_CLASS_NAME}:\n    pass\n")
+            table(**{key: 150})
+            commit()
+            rc, out = judge()
+            checks.append(("a PR-local row whose base cannot be measured fails",
+                           rc == 1 and f"FAIL {key}: " in out and "could not measure" in out))
+            for text, name in (("{", "invalid JSON"), ("[]", "not a JSON object")):
+                fresh(name)
+                git("checkout", "-q", "--detach", first)
+                g["BUDGET_FILE"].write_text(text)
+                main_is(commit())
+                g["BUDGET_FILE"].write_text((root / "tests" / "structure_budgets.json").read_text())
+                table(recorded_at=first)
+                commit()
+                rc, out = judge()
+                checks.append((f"a base table that is {name} fails",
+                               rc == 1 and f"FAIL structure_budgets.json: tests/structure_budgets.json at "
+                               in out and name in out))
+            fresh("no base table")
+            git("rm", "-q", "tests/structure_budgets.json")
+            git("commit", "-q", "-m", "c")
+            main_is(git("rev-parse", "HEAD"))
+            g["BUDGET_FILE"].write_text((root / "tests" / "structure_budgets.json").read_text())
+            commit()
+            rc, out = judge()
+            checks.append(("with no table on main every row is absolute",
+                           rc == 0 and f"ok   {key} 150 <= 150\n" in out))
+            fresh("unrelated history")
+            git("checkout", "-q", "--orphan", "island")
+            island = commit()
+            git("checkout", "-q", "--detach", row)
+            main_is(island)
+            checks.append(("an unrelated origin/main fails rather than skips",
+                           "FAIL structure_budgets.json: git merge-base HEAD origin/main failed" in judge()[1]))
+            checks.append(("measuring a revision puts the live tree's paths back",
+                           g["REPO_ROOT"] == Path(tmp) / "unrelated history"))
+            real, g["_git_out"] = _git_out, lambda *a: None if a[0] == "ls-tree" else real(*a)
+            try:
+                unlisted = budget_table_at("HEAD")
+            finally:
+                g["_git_out"] = real
+            checks.append(("a table git cannot list is an error, not an absent table",
+                           unlisted[0] is None and "could not inspect" in (unlisted[1] or "")))
+            g["BUDGET_FILE"] = Path(tmp) / "elsewhere.json"
+            checks.append(("a table outside the repository has no unsettled rows",
+                           unsettled_caps({key: 1, "recorded_at": row}) == RowCaps({}, {}, set(), {})))
+            for bad in ("", "unknown", "-bad", "deadbeef"):
+                checks.append((f"resolve_commit refuses {bad!r}", resolve_commit(bad)[0] is None))
+            git("rm", "-q", "-r", "custom_components")
+            git("commit", "-q", "-m", "c")
+            checks.append(("a revision without the package is not measured",
+                           "git archive failed" in (measure_at_rev(git("rev-parse", "HEAD"))[1] or "")))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"the row scenarios ran: {exc.cmd[5:]} {exc.stderr}", False))
         finally:
-            (g["BUDGET_FILE"], g["recorded_at_unreachable"],
-             g["merge_base_budgets"], g["resolve_commit"], g["measure_at_rev"]) = saved
-        return rc, buf.getvalue(), calls
-
-    base_sha = "b" * 40
-    rec_sha = "e" * 40
-    rmap = {base_sha: (base_sha, None), rec_sha: (rec_sha, None), "eeee": (rec_sha, None)}
-    b_tbl = {"dead_methods": 1, "module_excess_loc": 21718, "recorded_at": rec_sha}
-    base_no_local = (base_sha, {"dead_methods": 1, "recorded_at": "a" * 40}, None)
-
-    rc, out, calls = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet passes #3735 Run A with two rev measurements",
-        rc == 0 and "STRUCTURE RATCHET PASSED" in out and "FAIL " not in out and "IMPROVED" not in out and calls == [base_sha, rec_sha],
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21789},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet fails #3735 Run B planted own growth",
-        rc == 1 and "FAIL module_excess_loc own_delta=+10 allowed=+0" in out and "BREACHED" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 2, "module_excess_loc": 21789},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet keeps absolute breach alongside local breach",
-        rc == 1 and "FAIL module_excess_loc own_delta=+10" in out and "FAIL dead_methods 2 > 1" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 0, "module_excess_loc": 21789},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet suppresses --record offer when a local row breaches alongside a non-local gain",
-        rc == 1 and "dead_methods" in out and "python3 tests/structure.py --record" not in out,
-    ))
-
-    f_tbl = {"dead_methods": 1, "module_excess_loc": 21549, "recorded_at": rec_sha}
-    rc, out, _ = run_ratchet(
-        f_tbl, {"dead_methods": 1, "module_excess_loc": 21536},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21536}, None), rec_sha: ({"module_excess_loc": 21549}, None)},
-    )
-    checks.append((
-        "ratchet passes #3735 Run F gain instance with exit 0 (not 2)",
-        rc == 0 and "STRUCTURE RATCHET PASSED" in out and "IMPROVED" not in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 0, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    imp_tail = out.split("IMPROVED", 1)[-1] if "IMPROVED" in out else ""
-    checks.append((
-        "ratchet still exits 2 on non-local improvement while local row passes",
-        rc == 2 and "dead_methods" in imp_tail and "module_excess_loc" not in imp_tail
-        and "python3 tests/structure.py --record" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: (None, "boom"), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet fails Run E when merge base cannot be measured",
-        rc == 1 and "FAIL module_excess_loc: PR-local row could not be measured (boom)" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: (None, "rec boom")},
-    )
-    checks.append((
-        "ratchet fails when recorded_at cannot be measured",
-        rc == 1 and "FAIL module_excess_loc: PR-local row could not be measured (rec boom)" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map={base_sha: (base_sha, None)},
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None)},
-    )
-    checks.append((
-        "ratchet fails when recorded_at cannot be resolved",
-        rc == 1 and "FAIL module_excess_loc: PR-local row could not be measured (unresolved " in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({}, None), rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet fails when local row missing from merge base metrics",
-        rc == 1 and "missing from merge base" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None), rec_sha: ({}, None)},
-    )
-    checks.append((
-        "ratchet fails when local row missing from recorded_at metrics",
-        rc == 1 and "missing from recorded_at" in out,
-    ))
-
-    rc, out, _ = run_ratchet(
-        {"dead_methods": 1, "module_excess_loc": 21718, "recorded_at": ""},
-        {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=base_no_local, resolve_map=rmap,
-        measure_map={base_sha: ({"module_excess_loc": 21779}, None)},
-    )
-    checks.append((
-        "ratchet fails when recorded_at is empty for local row",
-        rc == 1 and "revision is missing" in out,
-    ))
-
-    rc, out, calls = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=(base_sha, None, "corrupt"), resolve_map=rmap, measure_map={},
-    )
-    checks.append((
-        "ratchet fails on base budget error and keeps absolute check",
-        rc == 1 and "FAIL structure_budgets.json: corrupt" in out and "FAIL module_excess_loc 21779 > 21718" in out and calls == [],
-    ))
-
-    rc, out, calls = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21718},
-        base_res=(base_sha, b_tbl, None), resolve_map=rmap, measure_map={},
-    )
-    checks.append((
-        "ratchet Run C makes zero extra measurements when no row is local",
-        rc == 0 and calls == [],
-    ))
-
-    rc, out, calls = run_ratchet(
-        {"dead_methods": 1, "module_excess_loc": 21718, "recorded_at": "eeee"},
-        {"dead_methods": 1, "module_excess_loc": 21718},
-        base_res=(rec_sha, {"dead_methods": 1}, None), resolve_map=rmap,
-        measure_map={rec_sha: ({"module_excess_loc": 21718}, None)},
-    )
-    checks.append((
-        "ratchet deduplicates measure_at_rev when recorded_at resolves to base_sha",
-        rc == 0 and calls == [rec_sha],
-    ))
-
-    rc, out, calls = run_ratchet(
-        b_tbl, {"dead_methods": 1},
-        base_res=base_no_local, resolve_map=rmap, measure_map={},
-    )
-    checks.append((
-        "ratchet fails an unmeasured local row without measuring revisions",
-        rc == 1 and "in the budget table but never measured" in out and calls == [],
-    ))
-
-    rc, out, calls = run_ratchet(
-        b_tbl, {"dead_methods": 1, "module_excess_loc": 21779},
-        base_res=(None, None, None), resolve_map=rmap, measure_map={},
-    )
-    checks.append((
-        "ratchet keeps absolute check with zero rev calls when no merge base exists",
-        rc == 1 and "FAIL module_excess_loc 21779 > 21718" in out and calls == [],
-    ))
-
-    # --- merge_base_budgets() ---
-    class FakeProc:
-        def __init__(self, rc, stdout=""):
-            self.returncode = rc
-            self.stdout = stdout
-
-    def run_mb(inside, responses):
-        saved = (g["REPO_ROOT"], g["BUDGET_FILE"], subprocess.run)
-        seen: list[list[str]] = []
-        try:
-            with _tempfile.TemporaryDirectory() as td:
-                root = Path(td)
-                g["REPO_ROOT"] = root
-                g["BUDGET_FILE"] = (root / "tests" / "structure_budgets.json") if inside else (root.parent / "elsewhere.json")
-
-                def fake_run(cmd, **_kw):
-                    seen.append(cmd)
-                    return responses(cmd)
-
-                subprocess.run = fake_run
-                res = mb_fn()
-        finally:
-            g["REPO_ROOT"], g["BUDGET_FILE"], subprocess.run = saved
-        return res, seen
-
-    res, seen = run_mb(False, lambda _c: FakeProc(0, "x"))
-    checks.append(("merge_base_budgets skips when BUDGET_FILE is outside REPO_ROOT", res == (None, None, None) and seen == []))
-
-    res, _ = run_mb(True, lambda _c: FakeProc(128, ""))
-    checks.append(("merge_base_budgets returns None when no upstream ref exists", res == (None, None, None)))
-
-    res, _ = run_mb(True, lambda c: FakeProc(0, "x") if "rev-parse" in c else FakeProc(1, ""))
-    checks.append(("merge_base_budgets errors when merge-base fails", res[0] is None and res[1] is None and res[2] is not None))
-
-    def mk_mb_resp(*, ls_rc=0, ls_out="100644 blob x\ttests/structure_budgets.json\n",
-                   show_rc=0, show_out='{"dead_methods": 0}', ref="origin/main"):
-        def resp(c):
-            if "rev-parse" in c:
-                return FakeProc(0, ref) if c[-1] == ref else FakeProc(128, "")
-            if "merge-base" in c:
-                return FakeProc(0, base_sha + "\n")
-            if "ls-tree" in c:
-                return FakeProc(ls_rc, ls_out)
-            return FakeProc(show_rc, show_out)
-        return resp
-
-    checks.append(("merge_base_budgets errors when ls-tree fails", run_mb(True, mk_mb_resp(ls_rc=1))[0][2] is not None))
-    checks.append(("merge_base_budgets falls back when file is absent at base", run_mb(True, mk_mb_resp(ls_out=""))[0] == (base_sha, None, None)))
-    checks.append(("merge_base_budgets errors when git show fails", run_mb(True, mk_mb_resp(show_rc=1))[0][2] is not None))
-    checks.append(("merge_base_budgets errors on invalid JSON", run_mb(True, mk_mb_resp(show_out="{"))[0][2] is not None))
-    checks.append(("merge_base_budgets errors on non-object JSON", run_mb(True, mk_mb_resp(show_out="[]"))[0][2] is not None))
-    checks.append(("merge_base_budgets parses valid base dict", run_mb(True, mk_mb_resp())[0] == (base_sha, {"dead_methods": 0}, None)))
-    checks.append(("merge_base_budgets falls back to main when origin/main is absent", run_mb(True, mk_mb_resp(ref="main"))[0] == (base_sha, {"dead_methods": 0}, None)))
-
-    # --- resolve_commit() and measure_at_rev() ---
-    def make_tar(files: dict[str, str]) -> bytes:
-        raw = _io.BytesIO()
-        with _tarfile.open(fileobj=raw, mode="w") as tf:
-            for name, text in files.items():
-                data = text.encode()
-                info = _tarfile.TarInfo(name)
-                info.size = len(data)
-                tf.addfile(info, _io.BytesIO(data))
-        return raw.getvalue()
-
-    saved_sub = subprocess.run
-    saved_paths = (g["REPO_ROOT"], g["PACKAGE_DIR"], g["SEAM_MAP_FILE"])
-    try:
-        bad_seen: list[list[str]] = []
-
-        def fake_bad(cmd, **_kw):
-            bad_seen.append(cmd)
-            return FakeProc(128, "")
-
-        subprocess.run = fake_bad
-        checks.append((
-            "resolve_commit rejects empty, unknown, and flag-like revisions without git",
-            res_fn("")[0] is None and res_fn("unknown")[0] is None and res_fn("-bad")[0] is None and bad_seen == [],
-        ))
-        checks.append(("resolve_commit errors on failed rev-parse", res_fn("deadbeef")[0] is None and len(bad_seen) == 1))
-
-        def fake_archive(archive_rc, archive_bytes):
-            def resp(cmd, **_kw):
-                if "rev-parse" in cmd:
-                    return FakeProc(0, base_sha + "\n")
-                return FakeProc(archive_rc, archive_bytes)
-            return resp
-
-        min_coord = "class HeatPumpOptimizerCoordinator:\n    pass\n"
-        valid_tar = make_tar({
-            "custom_components/heatpump_optimizer/m.py": "X = 1\n" * 2005,
-            "custom_components/heatpump_optimizer/coordinator.py": min_coord,
-            "tests/seam_map.json": '{"seams": {}}',
-        })
-        subprocess.run = fake_archive(1, valid_tar)
-        ar_m, ar_err = mrev_fn(base_sha)
-        checks.append(("measure_at_rev errors on failed git archive", ar_m is None and ar_err is not None and "git archive failed" in ar_err))
-        subprocess.run = fake_archive(0, b"")
-        checks.append(("measure_at_rev errors on empty archive", mrev_fn(base_sha)[0] is None))
-        subprocess.run = fake_archive(0, b"not-a-tar")
-        checks.append(("measure_at_rev errors on corrupt tar", mrev_fn(base_sha)[0] is None))
-        subprocess.run = fake_archive(0, make_tar({"tests/seam_map.json": '{"seams": {}}'}))
-        pd_m, pd_err = mrev_fn(base_sha)
-        checks.append(("measure_at_rev errors when package dir is absent", pd_m is None and pd_err is not None and "package directory absent" in pd_err))
-        subprocess.run = fake_archive(0, make_tar({
-            "custom_components/heatpump_optimizer/m.py": "X = 1\n",
-            "custom_components/heatpump_optimizer/coordinator.py": min_coord,
-        }))
-        sm_m, sm_err = mrev_fn(base_sha)
-        checks.append((
-            "measure_at_rev errors when seam_map.json is absent and restores globals",
-            sm_m is None and sm_err is not None and "seam_map.json" in sm_err
-            and (g["REPO_ROOT"], g["PACKAGE_DIR"], g["SEAM_MAP_FILE"]) == saved_paths,
-        ))
-        subprocess.run = fake_archive(0, make_tar({
-            "custom_components/heatpump_optimizer/m.py": "X = 1\n",
-            "tests/seam_map.json": '{"seams": {}}',
-        }))
-        checks.append((
-            "measure_at_rev errors cleanly when coordinator class is absent",
-            mrev_fn(base_sha)[0] is None
-            and (g["REPO_ROOT"], g["PACKAGE_DIR"], g["SEAM_MAP_FILE"]) == saved_paths,
-        ))
-
-        subprocess.run = fake_archive(0, make_tar({
-            "custom_components/heatpump_optimizer/m.py": "X = 1\n" * 2005,
-            "custom_components/heatpump_optimizer/coordinator.py": min_coord,
-            "tests/seam_map.json": '{"seams": {}}',
-        }))
-        got_m, got_err = mrev_fn(base_sha)
-        checks.append((
-            "measure_at_rev measures archived package with head tool and restores globals",
-            got_err is None and got_m is not None and got_m.get("module_excess_loc") == 5
-            and (g["REPO_ROOT"], g["PACKAGE_DIR"], g["SEAM_MAP_FILE"]) == saved_paths,
-        ))
-    finally:
-        subprocess.run = saved_sub
-        g["REPO_ROOT"], g["PACKAGE_DIR"], g["SEAM_MAP_FILE"] = saved_paths
-
+            for name in names:
+                g[name] = saved[name]
     return tuple(checks)
 
 
@@ -5187,7 +5155,7 @@ def self_check() -> int:
         *const_self_check(),
         *module_self_check(),
         *entity_self_check(),
-        *local_row_self_check(),
+        *unsettled_row_self_check(),
     )
     failures = [message for message, ok in rules if not ok]
     print("########## counting-rule self-check ##########")

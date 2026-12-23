@@ -7228,7 +7228,8 @@
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "tests/seam_map.json",
    "tests/structure.py",
-   "tests/structure_budgets.json"
+   "tests/structure_budgets.json",
+   "tools/merge/ledger_merge.py"
   ],
   "tests/typing_ruler.py": [
    "custom_components/heatpump_optimizer/__init__.py",
