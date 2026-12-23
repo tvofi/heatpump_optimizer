@@ -6298,6 +6298,9 @@ R.check(
     "#4486: two unreadable grids count both, and a duty grid without its counts is lost, not an upgrade",
     [v[1:] for v in _dg_mix] == [(False, 1, 0, 2 * _dg_nt * _dg_nh), (False, 1, 0, _dg_nt * _dg_nh)], repr(_dg_mix),
 )
+_dg_events = [_dg_mod.DefrostDerate.from_dict({**_dg_v2, "duty_events": g}).duty_events for g in (_dg_grid(2), "x", _dg_grid("x"))]
+R.check("#4486: witnessed defrost starts load as stored, and read 0 where unreadable, whole or by cell",
+        _dg_events == [_dg_grid(2), _dg_grid(0), _dg_grid(0)], repr(_dg_events))
 _dg_sound = (_dg_load(_dg_v1), _dg_load({"factors": _dg_v1["factors"]}), _dg_load(_dg_v2), _dg_load({}))
 R.check(
     "#4486 (control): a readable v1 record is upgraded with its INFO, a v2 one and an empty one are silent",
