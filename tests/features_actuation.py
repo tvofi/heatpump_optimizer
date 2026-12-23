@@ -3445,4 +3445,109 @@ R.check(
     str(_rsp_got),
 )
 
+
+R.section("D1-k1-1: an off write armed before an unload lands before that key's restore")
+# The early cut-off's switch-off (``early_cutoff`` spawns ``pump_arbiter.switch_supply``)
+# arms the supply restore and suspends in that arm's store save, as a real Store save
+# awaits its write; the unload's restore runs inside that window. The switch is
+# read where the service handlers leave it: on, the restore's write the last to land.
+from heatpump_optimizer import off_restore as _ik_or  # noqa: E402
+
+
+async def _ik_race(save_s, null=False):
+    """Switch state and SUPPLY armed after an off write raced a final unload's restore."""
+    hass = FakeHass({"switch.hp": FakeState("on")})
+    entry = FakeEntry(data={"heat_pump_switch_entity": "switch.hp"}, entry_id=f"ik_{save_s}_{null}")
+    cfg = entry.data
+
+    def _svc(state):
+        async def _h(call):
+            await _asyncio.sleep(0.005)  # a switch answers after its own latency
+            hass.states.set(call.data["entity_id"], FakeState(state))
+        return _h
+    hass.services.async_register("switch", "turn_on", _svc("on"))
+    hass.services.async_register("switch", "turn_off", _svc("off"))
+    await _ik_or.async_armed_entry(hass, entry, _ca_pa.SUPPLY)  # the record loaded, nothing armed
+    store = _ik_or._RECORDS[entry].store
+    saved = store.async_save
+
+    async def _slow_save(data):
+        await _asyncio.sleep(save_s)
+        return await saved(data)
+    if save_s is not None:  # None: the stub's save, which suspends on nothing
+        store.async_save = _slow_save
+    cut = None
+    if not null:
+        cut = _asyncio.ensure_future(_ca_pa.switch_supply(hass, entry, cfg, "switch.hp", False, "early_cutoff"))
+        for _ in range(50):  # until the cut's arm is armed and suspended in its save
+            if _ca_pa.SUPPLY in _ik_or.diagnostics(entry)["armed"]:
+                break
+            await _asyncio.sleep(0)
+    await _ik_or.async_unload(hass, entry, cfg, final=True)
+    if cut is not None:
+        await cut
+    return hass.states.get("switch.hp").state, _ca_pa.SUPPLY in _ik_or.diagnostics(entry)["armed"], \
+        [s for d, s, _ in hass.services.calls if d == "switch"]
+
+
+_ik_got = {k: _asyncio.run(_ik_race(*k)) for k in ((0.01, False), (None, False), (0.01, True))}
+R.check("an off write raced by the unload's restore: the switch is handed back on, nothing left armed",
+        _ik_got[(0.01, False)][:2] == ("on", False) and _ik_got[(0.01, False)][2] == ["turn_off", "turn_on"],
+        str(_ik_got[(0.01, False)]))
+R.check("controls: a save that suspends on nothing, and no cut, both leave the switch on and nothing armed",
+        _ik_got[(None, False)][:2] == ("on", False) and _ik_got[(0.01, True)] == ("on", False, []),
+        str(_ik_got))
+
+
+# The class, not the instance. The rule is an AST walk of every module for each
+# ``off_restore.async_arm`` call. Each must run inside an ``off_restore.writing`` block
+# or ``off_restore.in_flight`` call naming its key. That holds lexically, or through
+# every same-module caller of the function holding the call.
+import ast as _ik_ast  # noqa: E402
+from pathlib import Path as _IkPath  # noqa: E402
+
+
+def _ik_is(node, name):
+    f = getattr(node, "func", None)
+    return isinstance(f, _ik_ast.Attribute) and f.attr == name and _ik_ast.unparse(f.value) == "off_restore"
+
+
+def _ik_census():
+    """(arm sites found, sites whose write is not held in flight for its key)."""
+    sites, open_ = [], []
+    for path in sorted(_IkPath(_ik_or.__file__).parent.glob("*.py")):
+        if path.name == "off_restore.py":
+            continue
+        tree = _ik_ast.parse(path.read_text())
+        parent = {c: n for n in _ik_ast.walk(tree) for c in _ik_ast.iter_child_nodes(n)}
+        funcs = {n.name: n for n in _ik_ast.walk(tree) if isinstance(n, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef))}
+
+        def held(node, key, depth=0):
+            while node in parent:
+                node = parent[node]
+                if _ik_is(node, "in_flight") and key in _ik_ast.unparse(node.args[2]):
+                    return True
+                if isinstance(node, _ik_ast.AsyncWith) and any(
+                        _ik_is(i.context_expr, "writing") and key in _ik_ast.unparse(i.context_expr.args[2])
+                        for i in node.items):
+                    return True
+                if isinstance(node, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef)) and node.name in funcs:
+                    if depth > 3:
+                        return False
+                    callers = [c for c in _ik_ast.walk(tree) if isinstance(c, _ik_ast.Call)
+                               and _ik_ast.unparse(c.func).split(".")[-1] == node.name]
+                    return bool(callers) and all(held(c, key, depth + 1) for c in callers)
+            return False
+        for call in (n for n in _ik_ast.walk(tree) if isinstance(n, _ik_ast.Call) and _ik_is(n, "async_arm")):
+            key = _ik_ast.unparse(call.args[3])
+            sites.append(f"{path.name}:{call.lineno}")
+            if not held(call, key):
+                open_.append(f"{path.name}:{call.lineno} ({key})")
+    return sites, open_
+
+
+_ik_sites, _ik_open = _ik_census()
+R.check(f"every off-restore arm is sent inside its key's in-flight block ({len(_ik_sites)} arm sites)",
+        len(_ik_sites) >= 9 and _ik_open == [], f"sites={_ik_sites} open={_ik_open}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
