@@ -1,1 +1,2 @@
 ack 1 1798044275 STOP Your verdict is read and recorded, thank you. Do not wait for a nonce: signing is a separate short job. Post DONE, stop every monitor and end the session now, so the slot is free.
+ack 2 1798051637 STOP end now: it reported DONE and still beats
