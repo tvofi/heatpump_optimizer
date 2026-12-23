@@ -35,6 +35,11 @@ Metrics (definitions, one line each; the code is the authority):
                               copies merged, dead code deleted -- lower it
                               (#2285's review). A class under the limit costs
                               nothing, so a new small class is free
+  inherited_excess_loc        what each class's in-package bases add to its
+                              span past that limit, summed: a method moved
+                              into a mixin leaves class_excess_loc and lands
+                              here (D7-k1-27). The two rows sum to the excess
+                              of every class's in-package MRO
   module_excess_loc           every module's span past MODULE_LOC_LIMIT,
                               summed: a module-level function in no class and
                               under the function thresholds is priced
@@ -2906,9 +2911,18 @@ class ReceiverTypes:
                             else:
                                 self.stores[t.attr].append((fid, mod, t.value, "val", n.value))
                         elif isinstance(t, (ast.Tuple, ast.List)):
+                            # ``x.a, x.b = v, w`` stores ``v`` in ``a``, as ``bindings`` pairs names.
+                            paired: dict[int, ast.AST] = {}
+                            if isinstance(n.value, (ast.Tuple, ast.List)) \
+                                    and len(n.value.elts) == len(t.elts) \
+                                    and not any(isinstance(x, ast.Starred)
+                                                for x in (*t.elts, *n.value.elts)):
+                                paired = {id(x): v for x, v in zip(t.elts, n.value.elts)}
                             for x in ast.walk(t):
                                 if isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Store):
-                                    self.stores[x.attr].append((fid, mod, x.value, "?", None))
+                                    v = paired.get(id(x))
+                                    self.stores[x.attr].append(
+                                        (fid, mod, x.value, "?" if v is None else "val", v))
                         elif isinstance(t, ast.Subscript) and isinstance(t.value, ast.Attribute) \
                                 and t.value.attr == "__dict__":
                             self.computed.append((rel, n.lineno))
@@ -3077,6 +3091,11 @@ class ReceiverTypes:
         parts: list[frozenset | None] = []
         for owner in sorted(fam):
             omod = owner[0]
+            if name == "coordinator":
+                # ``CoordinatorEntity[C]`` declares ``coordinator: C`` upstream.
+                parts += [self.ann(omod, b.slice, owner) for b in self.pkg.classes[owner].bases
+                          if isinstance(b, ast.Subscript)
+                          and ast.unparse(b.value).rsplit(".", 1)[-1] == "CoordinatorEntity"]
             for item in self.pkg.classes[owner].body:
                 if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) \
                         and item.target.id == name:
@@ -4251,27 +4270,30 @@ def _class_mro_loc(mod: str, cls: ast.ClassDef, pkg: Package) -> int:
 
 def class_excess(trees: list[tuple[Path, ast.Module]],
                  helpers: dict[str, tuple[ast.AST, frozenset[str]]],
-                 *, pkg: Package | None = None) -> tuple[int, int]:
-    """``(class_excess_loc, helper lines)``: each class's MRO span past GOD_CLASS_LOC_LIMIT, summed.
+                 *, pkg: Package | None = None) -> tuple[int, int, int]:
+    """``(class_excess_loc, inherited_excess_loc, helper lines)``: each class's span past the limit.
 
     ``max_class_loc`` prices the largest class and nothing else, so the
     runner-up could take thousands of lines unmeasured (D7-s1-01: 1201 lines
     into ``HeatPumpOptimizer`` moved no row). Summing each class's excess
-    prices growth wherever it lands, including in-package base classes from
-    any module (D7-k1-27), and a class under the limit costs nothing. The
+    prices growth wherever it lands, and a class under the limit costs
+    nothing. ``inherited_excess_loc`` is what the class's in-package bases, from
+    any module, add past the limit (D7-k1-27): the two rows sum to the excess
+    of each class's in-package MRO, so moving a method to a mixin lowers one
+    and raises the other. A base shared by two classes counts for each. The
     coordinator's span counts its helpers (``coordinator_helpers``, #1686).
     """
     pkg = pkg or Package(trees)
     helper_loc = sum(span_loc(fn) for fn, _p in helpers.values())
-    total = 0
+    total = inherited = 0
     for path, tree in trees:
         mod = path.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", ".")
         for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
-            loc = _class_mro_loc(mod, cls, pkg)
-            if mod == COORDINATOR_MODULE and cls.name == COORDINATOR_CLASS_NAME:
-                loc += helper_loc
-            total += max(0, loc - GOD_CLASS_LOC_LIMIT)
-    return total, helper_loc
+            helped = helper_loc if (mod, cls.name) == (COORDINATOR_MODULE, COORDINATOR_CLASS_NAME) else 0
+            own = max(0, span_loc(cls) + helped - GOD_CLASS_LOC_LIMIT)
+            total += own
+            inherited += max(0, _class_mro_loc(mod, cls, pkg) + helped - GOD_CLASS_LOC_LIMIT) - own
+    return total, inherited, helper_loc
 
 
 # ---------------------------------------------------------------------------
@@ -4418,7 +4440,7 @@ def measure() -> dict:
     in_fn_copies = in_function_copies(trees)
     unused_imports = unloaded_package_imports(trees)
     cycles = import_cycle_modules(trees)
-    excess, helper_loc = class_excess(trees, helpers, pkg=pkg)
+    excess, inherited, helper_loc = class_excess(trees, helpers, pkg=pkg)
     max_method_loc, max_cc = table_maxima(monsters, cc_scores)
 
     metrics = {
@@ -4432,6 +4454,9 @@ def measure() -> dict:
         # Every class's lines past the limit, the coordinator's helpers in
         # its span: growth anywhere is priced, a verbatim move is not a gain.
         "class_excess_loc": excess,
+        # What each class's in-package bases add past the limit: a method
+        # moved to a mixin leaves the row above and lands here (D7-k1-27).
+        "inherited_excess_loc": inherited,
         # Every module's lines past MODULE_LOC_LIMIT: lines outside any
         # class are priced too (D7-s1-04).
         "module_excess_loc": module_excess(trees),
@@ -4509,6 +4534,8 @@ def print_report(result: dict) -> None:
     print("  class_excess_loc = %d (every class's span past %d, summed; the"
           " coordinator's %d helper lines count in its span)"
           % (metrics["class_excess_loc"], GOD_CLASS_LOC_LIMIT, tables["helper_loc"]))
+    print("  inherited_excess_loc = %d (what in-package bases add past it)"
+          % metrics["inherited_excess_loc"])
 
     print()
     print("########## monster methods: top 10 of %d over %d LOC ##########"
@@ -6221,11 +6248,48 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         big_base = "class BigBase:\n" + "".join(f"    x{i} = {i}\n" for i in range(320))
         sub = "from .base import BigBase\nclass Sub(BigBase):\n    y = 1\n"
         t2 = [(PACKAGE_DIR / "base.py", ast.parse(big_base)), (PACKAGE_DIR / "sub.py", ast.parse(sub))]
-        exc_base, _ = class_excess([t2[0]], {})
-        exc_both, _ = class_excess(t2, {})
-        return "_ea" in writers and exc_both > exc_base
+        # The base alone is own excess; the subclass adds the same lines plus
+        # its own two as inherited, and an unrelated class adds none.
+        lone = [t2[0], (PACKAGE_DIR / "sub.py", ast.parse("class Sub:\n    y = 1\n"))]
+        return ("_ea" in writers and class_excess(lone, {}) == (21, 0, 0)
+                and class_excess(t2, {}) == (21, 23, 0))
 
     run_ok("D7-k1-27: class_excess and CoordinatorRoles include in-package base classes", check_mro_pricing)
+
+    # -- D7-k1-1: CoordinatorEntity[C] types self.coordinator, so a coordinator
+    # member an entity loads is reached by type and not by its name alone
+    def check_entity_coordinator_type() -> bool:
+        def kept(bases: str) -> set[str]:
+            trees = [(PACKAGE_DIR / "coordinator.py", ast.parse(
+                "class C:\n    def info(self): return 1\nclass Other:\n    def info(self): return 2\n")),
+                (PACKAGE_DIR / "sensor.py", ast.parse(
+                    "from homeassistant.helpers.update_coordinator import CoordinatorEntity\n"
+                    "from .coordinator import C\n"
+                    f"class E({bases}):\n    def native_value(self): return self.coordinator.info()\n"
+                    "async def async_setup_entry(): return E()\n"))]
+            pkg = Package(trees)
+            return {c for _r, c, _m in live_census(
+                trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))[2]}
+        return (kept('CoordinatorEntity["C"]') == set() and kept("CoordinatorEntity[C]") == set()
+                and kept("CoordinatorEntity") == {"C", "Other"})
+
+    run_ok("D7-k1-1: CoordinatorEntity[C] types self.coordinator", check_entity_coordinator_type)
+
+    # -- D7-k1-7: a paired tuple store types each attribute; an unpaired or starred one none
+    def check_paired_store_type() -> bool:
+        def held(store: str) -> frozenset | None:
+            trees = [(PACKAGE_DIR / "a.py", ast.parse(
+                "class L:\n    def split(self): return 1\n"
+                "class R:\n    learner: L\n"
+                f"def f(rec: R, raw):\n    {store}\n"))]
+            return ReceiverTypes(Package(trees)).attr(("a", "R"), "learner")
+        typed = frozenset({("a", "L")})
+        return (held("rec.learner, rec.loaded = L(), True") == typed
+                and held("rec.loaded, rec.learner = L(), True") is None
+                and held("rec.learner, rec.loaded = raw") is None
+                and held("rec.learner, *rec.rest = L(), True") is None)
+
+    run_ok("D7-k1-7: a paired tuple store types each attribute", check_paired_store_type)
 
     # -- D7-k1-30: const_names_read absolute, import-as, star import
     def check_const_spellings() -> bool:
