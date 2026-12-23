@@ -5983,9 +5983,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "c689e9cddfd99aadc46a1f138b26a78f1211eff3",
+    "commit": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
