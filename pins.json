@@ -1,0 +1,17 @@
+{
+  "custom_components/heatpump_optimizer/grid_fee.py:_day_covered_seconds GUARD_OFF 1a512918": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if hours is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum GUARD_OFF a6174bfc": {
+    "killed_by": "tests/stress.py",
+    "old": "    if not (gap < _PEAK_TIE_BAND):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/stress.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/tariff.py:_tie_blend RETURN_DEL a6206bb7": {
+    "killed_by": "tests/features.py",
+    "old": "    return t * t * (3.0 - 2.0 * t)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
