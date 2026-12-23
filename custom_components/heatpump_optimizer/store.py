@@ -540,6 +540,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for k, d in (("t", _AT), *((k, _R) for k in (
                "delta_c", "indoor_temp", "planned_setpoint", "relative_price")))},
         "mode": Domain("choice", choices=tuple(c.OPERATION_MODES)),
+        "sysid/phase": Domain("choice", choices=("idle", "armed")),
+        "sysid/kind": Domain("choice", choices=("fit", "ceiling_probe", "power_sweep")),
+        "sysid/probe_missed": _FLAG,
+        **{f"sysid/{k}": _AT0 for k in ("last_run", "probe_run", "last_attempt")},
     },
     "energy": {
         **{f"{k}_energy_kwh": _Z for k in ("space", "dhw", "total")},

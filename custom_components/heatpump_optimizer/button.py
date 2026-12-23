@@ -37,6 +37,7 @@ from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
     ProcessWorkerUnavailable,
+    async_arm_sysid,
 )
 from .solve_gate import async_optimize_now
 from .entity import HeatPumpOptimizerEntity, off_the_action
@@ -167,7 +168,7 @@ class SystemIdentificationButton(_OptimizerButtonBase):
         the refresh that publishes the armed phase runs off the action, as
         the optimize-now press's does.
         """
-        refused = self.coordinator.arm_system_identification(sweep=self._sweep)
+        refused = await async_arm_sysid(self.coordinator, sweep=self._sweep)
         off_the_action(self, self.coordinator.async_request_refresh())
         if refused == sysid.ARM_REFUSED_DISABLED:
             raise ServiceValidationError(

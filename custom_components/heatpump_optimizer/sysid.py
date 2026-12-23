@@ -28,13 +28,14 @@ from __future__ import annotations
 
 import logging
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any, Callable, Sequence, cast
 
 import numpy as np
 
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .const import (
     DEFAULT_OPTIMIZATION_INTERVAL,
     DEFAULT_SLAB_HEAT_TRANSFER,
@@ -2765,6 +2766,28 @@ class SystemIdentification:
             "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None,
             "result": self.result.as_dict(),
         }
+
+    def state_dict(self) -> dict[str, Any]:
+        """Arm-gating fields persisted across restarts (active runs restore armed)."""
+        return {"phase": PHASE_ARMED if self.active else PHASE_IDLE, "kind": self.kind,
+                "last_run": self.last_run.isoformat() if self.last_run else None,
+                "probe_run": self.probe_run.isoformat() if self.probe_run else None,
+                "probe_missed": bool(self.probe_missed),
+                "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None}
+
+    def restore_state(self, raw: Any, *, now: datetime, config: Any, plant: ThermalParameters,
+                      learner_samples: int, draw: DrawRange) -> None:
+        """Restore arm-gating history and re-arm an experiment that was active at unload."""
+        if not isinstance(raw, Mapping): return
+        zone = now.tzinfo
+        if (kind := raw.get("kind")) in (KIND_FIT, KIND_PROBE, KIND_SWEEP): self.kind = kind
+        if (last_run := stored_instant(raw.get("last_run"), zone)) is not None: self.last_run = last_run
+        if (probe_run := stored_instant(raw.get("probe_run"), zone)) is not None: self.probe_run = probe_run
+        if isinstance(raw.get("probe_missed"), bool): self.probe_missed = raw["probe_missed"]
+        last_attempt = stored_instant(raw.get("last_attempt"), zone)
+        if raw.get("phase") == PHASE_ARMED and not self.active:
+            arm_from_config(self, now, config, plant, learner_samples, draw, sweep=raw.get("kind") == KIND_SWEEP)
+        if last_attempt is not None: self.last_attempt = last_attempt
 
 
 def arm_from_config(

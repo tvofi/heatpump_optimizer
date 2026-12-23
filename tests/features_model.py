@@ -3068,14 +3068,14 @@ _HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _
 _HY_ADD = [
     (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
     (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
-    (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW}),
+    (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW, _HY_K.PLANT}),
 ]
 _hy_add_bad = [
     (want, kind.value) for facts, want, kinds in _HY_ADD for kind in _HY_ALL
     if _hy_lf.reason(facts, ("k",), kind) != (want if kind in kinds else None)
 ]
 R.check(
-    "each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and "
+    "each hybrid freeze row refuses its kinds (TANK_DRAW and PLANT when hybrid owns DHW; never CEILING or DELIVERED_RATIO) and "
     "ranks after every shared reason and after away and away recovery, so a sensor reason is "
     "never masked; it ranks before the unplanned-charge evidence",
     not _hy_add_bad
@@ -6599,6 +6599,258 @@ R.check(
     _md_rt_we == ([23.0], 23.0) and _md_rt_hol == ([24.0], 24.0) and _md_rt_wd == ([21.0], 21.0)
     and _md_rt_ovr == ([23.0], 23.0),
     f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
+)
+
+
+R.section("#4457: an override's relative price, built by OverrideEvent.from_setpoint")
+
+# The override event moved from the coordinator into the comfort-learning
+# module (#4457), which makes its price guard drivable without a coordinator.
+# A mean of exactly 1e-6 is the guard's boundary: the event is recorded
+# neutral there, never at spot / 1e-6, a million times the spot, which would
+# let one override swamp the learner. Null control: a mean just above the
+# boundary does take the ratio, so the check reads the bound, not a constant.
+from heatpump_optimizer.comfort_learning import OverrideEvent as _ov_Event  # noqa: E402
+
+_ov_when = datetime(2026, 1, 15, 10, 30, tzinfo=UTC)
+
+
+def _ov_relative(mean, spot=1.0):
+    return _ov_Event.from_setpoint(23.0, planned_setpoint=21.0, prices=[{"total": mean}], spot=spot,
+                                   indoor_temp=20.5, when=_ov_when).relative_price
+
+
+_ov_at, _ov_above, _ov_nospot = _ov_relative(1e-6), _ov_relative(2e-6), _ov_relative(1.0, spot=None)
+R.check("an override over a mean price of exactly 1e-6 is recorded neutral, not at spot / 1e-6",
+        _ov_at == 1.0 and _ov_above == 0.5e6 and _ov_nospot == 1.0,
+        f"at the bound {_ov_at!r}; just above (null) {_ov_above!r}; no spot {_ov_nospot!r}")
+# A row with no total, and a row whose total is not finite, each count as a
+# zero price in the mean: beside a 1.0 row the mean is 0.5, so a spot of 1.0
+# reads 2.0. Counted as anything else, the mean moves and so does the ratio.
+_ov_rel_rows = [_ov_Event.from_setpoint(23.0, planned_setpoint=21.0, prices=[{"total": 1.0}, row], spot=1.0,
+                                        indoor_temp=20.5, when=_ov_when).relative_price
+                for row in ({}, {"total": float("nan")}, {"total": 0.0})]
+R.check("a price row with no total or a non-finite total counts as zero in the override's mean",
+        _ov_rel_rows == [2.0, 2.0, 2.0], f"missing, nan, zero (control): {_ov_rel_rows!r}")
+
+
+R.section("#4697: hybrid source owning DHW freezes PLANT-kind tank learners")
+
+# D7-k2-2: when the hybrid source owns DHW and is available, StandbyCooling
+# and _dhw_probe_temperature (both Sample.PLANT) must freeze so tank intervals
+# heated by the second source are not folded. Null: hybrid unconfigured.
+from homeassistant.util import dt as _hd_dt  # noqa: E402
+from heatpump_optimizer import const as _hd_const  # noqa: E402
+from heatpump_optimizer import coordinator as _hd_cm  # noqa: E402
+from heatpump_optimizer import learning_freeze as _hd_lf  # noqa: E402
+
+
+def _hd_tank_run(hybrid):
+    clock = {"now": datetime(2026, 1, 15, 2, 0, tzinfo=UTC)}
+    with mock.patch.object(_hd_dt, "now", lambda *a, **k: clock["now"]):
+        hass = FakeHass()
+        hass.states.set("sensor.indoor", FakeState("21.0"))
+        hass.states.set("sensor.outdoor", FakeState("-3.0"))
+        cfg = {
+            _hd_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+            _hd_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+            _hd_const.CONF_DHW_TANK_VOLUME: 180.0,
+            _hd_const.CONF_DHW_TEMP_ENTITY: "sensor.tank",
+        }
+        if hybrid:
+            cfg[_hd_const.CONF_HYBRID_SOURCE_ENABLED] = True
+            cfg[_hd_const.CONF_HYBRID_SOURCE_OWNS_DHW] = True
+        c = _hd_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+        before, admitted = c._dhw_learner.standby.samples, 0
+        for i, temp in enumerate((50.0, 49.9, 49.8, 49.7, 49.6, 49.5)):
+            clock["now"] = datetime(2026, 1, 15, 2, 0, tzinfo=UTC) + timedelta(hours=i)
+            hass.states.set("sensor.tank", FakeState(str(temp)))
+            asyncio.run(c._update_current_state())
+            admitted += int(c._dhw_probe_temperature() is not None)
+        reason = c._learning_frozen(_hd_const.CONF_DHW_TEMP_ENTITY, sample=_hd_lf.Sample.PLANT)
+        return c._dhw_learner.standby.samples - before, admitted, reason
+
+
+_hd_own, _hd_null = _hd_tank_run(True), _hd_tank_run(False)
+R.check(
+    "hybrid source owning DHW freezes StandbyCooling and _dhw_probe_temperature; unconfigured admits both (#4697)",
+    _hd_own == (0, 0, _hd_lf.REASON_HYBRID_OWNS_DHW) and _hd_null == (5, 6, None),
+    f"owns_dhw={_hd_own!r} unconfigured={_hd_null!r}",
+)
+
+
+R.section("#4456: armed sysid experiment and 30-day fit gap survive restart")
+
+# D17-k3-6: pressing Run System Identification or Measure Power Response arms
+# an experiment, and finishing a fit records last_run; both must survive
+# unload + setup through the accuracy store. Toggling sysid off before restart
+# refuses to re-arm. Null: an untouched store stays idle.
+from homeassistant.helpers import storage as _sr_storage  # noqa: E402
+from heatpump_optimizer import button as _sr_button  # noqa: E402
+from heatpump_optimizer import const as _sr_const  # noqa: E402
+from heatpump_optimizer import coordinator as _sr_cm  # noqa: E402
+from heatpump_optimizer import sysid as _sr_sysid  # noqa: E402
+
+
+async def _sr_restart_case(kind, complete_fit=False, disable_on_reload=False):
+    _sr_storage._DISK.clear()
+    _sr_storage._VERSIONS.clear()
+    hass = FakeHass()
+    now = datetime(2026, 3, 15, 12, 0, tzinfo=UTC)
+    cfg = {_sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+           _sr_const.CONF_SYSID_ENABLED: True, _sr_const.CONF_DHW_TANK_VOLUME: 180.0}
+    if kind != "fit_only":
+        cfg |= {_sr_const.CONF_PUMP_DUTY_MODE: "control", _sr_const.CONF_SPACE_SETPOINT_UNIT: "flow",
+                _sr_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow", _sr_const.CONF_POWER_ENTITY: "sensor.p"}
+    entry = FakeEntry(entry_id=f"sr_{kind}_{int(complete_fit)}_{int(disable_on_reload)}", data=cfg)
+    with mock.patch.object(_hd_dt, "now", lambda *a, **k: now):
+        c1 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        await c1._async_load_accuracy()
+        if kind != "idle":
+            bcls = _sr_button.PowerResponseSweepButton if kind == "sweep" else _sr_button.SystemIdentificationButton
+            btn = bcls(c1, entry)
+            btn.hass = hass
+            await btn.async_press()
+            if complete_fit:
+                c1._sysid.last_run = now
+                c1._sysid.phase = _sr_sysid.PHASE_DONE
+                await c1._async_save_accuracy()
+        if disable_on_reload:
+            entry.options = {_sr_const.CONF_SYSID_ENABLED: False}
+        c2 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        await c2._async_load_accuracy()
+        refused = c2.arm_system_identification(sweep=False) if complete_fit else None
+        return (c1._sysid.active, c1._sysid.kind, c2._sysid.active, c2._sysid.kind,
+                getattr(refused, "key", None), c2._sysid.last_run is not None)
+
+
+_sr_fit = asyncio.run(_sr_restart_case("fit"))
+_sr_sweep = asyncio.run(_sr_restart_case("sweep"))
+_sr_gap = asyncio.run(_sr_restart_case("fit_only", complete_fit=True))
+_sr_off = asyncio.run(_sr_restart_case("fit", disable_on_reload=True))
+_sr_idle = asyncio.run(_sr_restart_case("idle"))
+R.check(
+    "armed sysid (probe/fit and sweep) survives restart, disabled reload stays idle, and idle stays idle (#4456)",
+    _sr_fit[0] and _sr_fit[2] and _sr_fit[1] == _sr_fit[3]
+    and _sr_sweep[0] and _sr_sweep[2] and _sr_sweep[3] == _sr_sysid.KIND_SWEEP
+    and _sr_off[0] and not _sr_off[2] and not _sr_idle[2],
+    f"fit={_sr_fit!r} sweep={_sr_sweep!r} off={_sr_off!r} idle={_sr_idle!r}",
+)
+R.check(
+    "completed fit last_run survives restart and refuses re-arming with fit_recent_no_flow (#4456)",
+    _sr_gap[5] and _sr_gap[4] == "fit_recent_no_flow",
+    f"gap={_sr_gap!r}",
+)
+
+
+# Each stored field is read back on its own (#4456). An idle record restores the
+# kind, both run instants, the missed flag and the last attempt, and arms nothing.
+# An armed one re-arms and keeps its stored attempt, not the restart's instant.
+# Null: an empty record leaves a fresh ident as it was built.
+_sr_now = datetime(2026, 3, 15, 12, 0, tzinfo=UTC)
+_sr_at = {k: (_sr_now - timedelta(days=d)).isoformat() for k, d in (("last_run", 3), ("probe_run", 2), ("last_attempt", 1))}
+
+
+def _sr_coord(enabled):
+    return _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={
+        _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _sr_const.CONF_SYSID_ENABLED: enabled}))
+
+
+def _sr_restored(raw):
+    c = _sr_coord(True)
+    c._sysid.restore_state(raw, now=_sr_now, config=c._ctx._config, plant=c._ctx._thermal_params,
+                           learner_samples=0, draw=c._accuracy.draw)
+    return c._sysid.state_dict()
+
+
+_sr_stored = {"phase": "idle", "kind": _sr_sysid.KIND_PROBE, "probe_missed": True, **_sr_at}
+_sr_kept, _sr_none = _sr_restored(_sr_stored), _sr_restored({})
+_sr_rearmed = _sr_restored({"phase": "armed", "kind": _sr_sysid.KIND_FIT, "last_attempt": _sr_at["last_attempt"]})
+R.check(
+    "an idle sysid record restores every stored field and arms nothing; an empty one restores none (#4456)",
+    _sr_kept == _sr_stored and _sr_none == _sr_coord(True)._sysid.state_dict() and _sr_none != _sr_stored,
+    f"kept={_sr_kept!r} none={_sr_none!r}",
+)
+R.check(
+    "an armed sysid record re-arms and keeps its stored last attempt, not the restart's instant (#4456)",
+    (_sr_rearmed["phase"], _sr_rearmed["last_attempt"]) == ("armed", _sr_at["last_attempt"]),
+    f"rearmed={_sr_rearmed!r}",
+)
+_sr_answers = [asyncio.run(_sr_cm.async_arm_sysid(_sr_coord(on))) for on in (False, True)]
+R.check(
+    "async_arm_sysid hands its caller the refusal of a disabled experiment, and None when it armed (#4456)",
+    _sr_answers == [_sr_sysid.ARM_REFUSED_DISABLED, None], f"disabled, enabled: {_sr_answers!r}",
+)
+
+
+R.section("#4698: the quiet-period gate the comfort learner owns")
+
+# The gate moved out of the coordinator with its arithmetic. No prices is no
+# evidence, and a comfort band narrower than 0.5 K is judged as 0.5 K wide.
+# Null: a priced, heated plan over a 3 K band is recorded with that band.
+from heatpump_optimizer.comfort_learning import ComfortLearner as _qp_Learner  # noqa: E402
+
+
+def _qp_bands(prices, comfort, floor):
+    learner, seen = _qp_Learner(5.0), []
+    learner.record_quiet_period = lambda now, span, band, days: seen.append(band)
+    learner.observe_quiet_period(_ov_when, prices=prices, power_schedule=[6.0], trajectory=[21.0, 21.0], dt_hours=0.25,
+                                 comfort_temp_day=comfort, min_temp=floor, days=0.02)
+    return seen
+
+
+_qp_got = [_qp_bands(p, 21.0, f) for p, f in (([0.5, 1.0, 1.5], 18.0), ([0.5, 1.0, 1.5], 20.75), (None, 18.0), ([], 18.0))]
+R.check(
+    "a quiet period needs prices, and its comfort band is never narrower than 0.5 K (#4698)",
+    _qp_got == [[3.0], [0.5], [], []], f"3 K (null), 0.25 K, no prices, empty prices: {_qp_got!r}",
+)
+
+
+R.section("#4722: accuracy lead-sigma alpha, short-plan promise clamp, and retained promise dates")
+
+# D3-k2-3, D3-k2-5, D3-k2-7: pin the EWMA adaptation rate (0.05), the min()
+# clamp on plans shorter than 24 h, and the design retention of 2 dates (never
+# compared against the imported PROMISE_DAYS constant).
+from heatpump_optimizer.accuracy import (  # noqa: E402
+    AccuracyTracker as _a3_Tracker,
+    plan_promise as _a3_plan_promise,
+)
+
+_a3_t0 = datetime(2026, 1, 20, 6, 0, tzinfo=UTC)
+_a3_var = _a3_Tracker()
+for _a3_k, _a3_err in enumerate((0.4, 1.0)):
+    _a3_tk = _a3_t0 + timedelta(hours=_a3_k)
+    _a3_var.note_lead_prediction(_a3_tk, 3.0, 21.0)
+    _a3_var.score_lead_predictions(_a3_tk, 21.0 - _a3_err)
+_a3_const_err = _a3_Tracker()
+for _a3_k in range(2):
+    _a3_tk = _a3_t0 + timedelta(hours=_a3_k)
+    _a3_const_err.note_lead_prediction(_a3_tk, 3.0, 21.0)
+    _a3_const_err.score_lead_predictions(_a3_tk, 20.6)
+R.check(
+    "lead sigma uses LEAD_SIGMA_ALPHA=0.05 on varying errors (0.4 then 1.0 -> 0.43; constant null -> 0.4) (#4722)",
+    round(_a3_var.sigma(3.0), 6) == 0.43 and round(_a3_const_err.sigma(3.0), 6) == 0.4,
+    f"var={_a3_var.sigma(3.0)!r} const={_a3_const_err.sigma(3.0)!r}",
+)
+
+_a3_mid = _hd_dt.as_local(datetime(2026, 3, 14, 0, 0, tzinfo=UTC)).replace(hour=0, minute=5, second=0, microsecond=0)
+_a3_short = _a3_plan_promise(_a3_mid, 0.25, [21.0] * 96, [1.0] * 95, [0.5] * 95, [2.0] * 95)
+_a3_full = _a3_plan_promise(_a3_mid, 0.25, [21.0] * 97, [1.0] * 96, [0.5] * 96, [2.0] * 96)
+R.check(
+    "plan_promise clamps a 95-step tank plan to 96 points (96-step null -> 97) (#4722)",
+    _a3_short is not None and len(_a3_short["room"]) == 96 and len(_a3_short["cost"]) == 96
+    and _a3_full is not None and len(_a3_full["room"]) == 97,
+    f"short={None if _a3_short is None else len(_a3_short['room'])} full={None if _a3_full is None else len(_a3_full['room'])}",
+)
+
+_a3_ret = _a3_Tracker()
+for _a3_d in range(4):
+    _a3_ret.note_promise(_a3_mid + timedelta(days=_a3_d), 0.25, [21.0] * 97, [1.0] * 96, [], [2.0] * 96)
+R.check(
+    "note_promise keeps exactly the last two local dates after four midnights (#4722)",
+    sorted(_a3_ret.promises) == ["2026-03-16", "2026-03-17"],
+    f"kept={sorted(_a3_ret.promises)!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
