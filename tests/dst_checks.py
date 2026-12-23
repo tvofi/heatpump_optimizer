@@ -2715,7 +2715,7 @@ R.check(
 # 2. pump_arbiter._leased across spring gap (70 min <= 90) and autumn fold (100 min > 90).
 _kt_lease_inp = SimpleNamespace(
     state=SimpleNamespace(outdoor_temperature=5.0),
-    plan=None,
+    plan=None, mode="auto", action={},
 )
 _kt_l_sp = _kt_arb.ArbiterState(dhw_since=datetime(2026, 3, 29, 0, 30, tzinfo=timezone.utc).astimezone(STHLM))
 _kt_l_sp_now = datetime(2026, 3, 29, 1, 40, tzinfo=timezone.utc).astimezone(STHLM)
