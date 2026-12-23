@@ -1,0 +1,180 @@
+custom_components/heatpump_optimizer/topology.py#3cc19cb52f	1	docstring	One description of the configured system, shared by every picture of i
+custom_components/heatpump_optimizer/topology.py#f4da5adc7d	68	comment	#: Swedish text for everything ``describe_setup`` and ``render_text_su
+custom_components/heatpump_optimizer/topology.py#1270a11879	200	comment	#: German, keyed and falling back the same way (R10-I18N-DE).
+custom_components/heatpump_optimizer/topology.py#65527430b2	359	comment	#: Finnish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
+custom_components/heatpump_optimizer/topology.py#a3080f8882	463	comment	#: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LA
+custom_components/heatpump_optimizer/topology.py#446858ccde	568	comment	#: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
+custom_components/heatpump_optimizer/topology.py#02a87c913f	673	comment	#: The translated tables by language prefix; English is the key and ne
+custom_components/heatpump_optimizer/topology.py#402b46cddf	740	docstring	``text`` in ``language`` (a ``_TRANSLATIONS`` prefix; anything else is
+custom_components/heatpump_optimizer/topology.py#e1c1696c5a	746	docstring	Fields the card needs on one slot that the table row does not carry. T
+custom_components/heatpump_optimizer/topology.py#03bc72fb3e	760	docstring	Where a slot named for ``place`` actually lives on this topology. The 
+custom_components/heatpump_optimizer/topology.py#7357f83a96	773	comment	#: Every place a sensor slot can be homed at, under either re-homing. 
+custom_components/heatpump_optimizer/topology.py#a4ac56dbe1	795	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/topology.py#b23235ef8f	809	docstring	One supported (or known-but-unmodelled) hydronic arrangement.
+custom_components/heatpump_optimizer/topology.py#9eb353b815	814	comment	#: What the configuration must have for this key to be storable — the 
+custom_components/heatpump_optimizer/topology.py#a936e293a2	818	comment	#: False = drawable in explanations, selectable never, because no mode
+custom_components/heatpump_optimizer/topology.py#114c996b81	867	comment	#: The two layouts whose catalog text names each floor by an emitter: 
+custom_components/heatpump_optimizer/topology.py#2b04fca80f	890	docstring	The catalog's layouts, each worded for this install. The emitter names
+custom_components/heatpump_optimizer/topology.py#95109ca9f8	906	docstring	``layout`` with its text naming each floor by position.
+custom_components/heatpump_optimizer/topology.py#badeaf6134	912	docstring	Every slot's title on this install, by what its probe measures. The on
+custom_components/heatpump_optimizer/topology.py#002e567f3d	938	docstring	The drawn edge set of a layout under this configuration's flags. Place
+custom_components/heatpump_optimizer/topology.py#2c5e5efd86	947	comment	# The single-tank wood chain: the furnace tank's heat folded into the 
+custom_components/heatpump_optimizer/topology.py#63d82da2d5	999	comment	# Electric hot water rides every layout: the heat pump heats the DHW t
+custom_components/heatpump_optimizer/topology.py#9cf75e36a9	1016	docstring	Each drawn zone's emitter answer, by place (R11 D12 P2-G4). The model 
+custom_components/heatpump_optimizer/topology.py#57aa609504	1039	docstring	The configured system as one structured description. ``language`` is t
+custom_components/heatpump_optimizer/topology.py#49ccaf556f	1052	comment	# Whether the wood tank is simulated as its own store, or folded into 
+custom_components/heatpump_optimizer/topology.py#ef1a0270c1	1076	comment	# Carried so the card's picker offers only what the service will # acc
+custom_components/heatpump_optimizer/topology.py#a7d5e27184	1079	comment	# ...and what the slot is actually asking for within those # domains, 
+custom_components/heatpump_optimizer/topology.py#bc006019a4	1089	comment	# The active layout's drawn edges, composed from the catalog — the car
+custom_components/heatpump_optimizer/topology.py#96a21f77b2	1107	comment	# The prose half of the validity predicate. The card renders it # when
+custom_components/heatpump_optimizer/topology.py#edcdce29ae	1137	comment	# Where hot water is made (#3225): "combi" is the buffer store through
+custom_components/heatpump_optimizer/topology.py#cbdfbf7172	1141	comment	# Additive (issue #40): the layout key the model resolved to, and # wh
+custom_components/heatpump_optimizer/topology.py#bc2b860270	1146	comment	# Additive (v3.16.0): the drawing and the editor's material.
+custom_components/heatpump_optimizer/topology.py#f0f0afe1ca	1150	comment	# Additive (v3.15.1): the DHW tank refills through a coil in the wood 
+custom_components/heatpump_optimizer/topology.py#ade3b336ad	1156	comment	# Additive (R10-CARD-VOICE): the option itself, so the card can say # 
+custom_components/heatpump_optimizer/topology.py#5ec1498cf6	1173	comment	# Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports #
+custom_components/heatpump_optimizer/topology.py#0fd3dd2fea	1177	comment	# Published only where the install answered at least one emitter # que
+custom_components/heatpump_optimizer/topology.py#31684fa944	1207	comment	# Currency-neutral on purpose (round-5 D8-03, #1228): the figures belo
+custom_components/heatpump_optimizer/topology.py#d2f3d0a19c	1234	docstring	The read-only overview for the config flow, as monospaced markdown. It
+custom_components/heatpump_optimizer/topology.py#663ac7b262	1243	comment	# Absent on descriptions captured before issue #40, and false is the #
+custom_components/heatpump_optimizer/topology.py#2fb2ce4109	1264	comment	# With a second modelled store the bare word "buffer" stops # identify
+custom_components/heatpump_optimizer/topology.py#963be88420	1287	comment	# Absent on descriptions captured before v3.15.1, and absent is the # 
+custom_components/heatpump_optimizer/topology.py#c384fa99a2	1296	comment	# Two tanks or one: the caption is the honest difference. Without the 
+custom_components/heatpump_optimizer/topology.py#fb38f583c7	1306	comment	# The valve-outlet probe's slot lives on the wood tank here (or on # t
+custom_components/heatpump_optimizer/topology.py#6fa6a02952	1348	docstring	Monthly cost the peak term misses when the house meter is absent.
+custom_components/heatpump_optimizer/topology.py#43c4702246	1361	docstring	Cost from a COP miss when the outdoor probe is absent.
+custom_components/heatpump_optimizer/topology.py#f1960c7dbd	1369	docstring	Cost from extra DHW reheat when the tank probe is absent.
+custom_components/heatpump_optimizer/topology.py#4d51c535e4	1374	docstring	A combi store's buffer probe already reads the hot water's store (#322
+custom_components/heatpump_optimizer/topology.py#42ef273ef7	1401	docstring	Rank empty topology slots by estimated extra cost per month (#699). A 
+custom_components/heatpump_optimizer/topology.py#1b6cc3b037	1459	docstring	Whether this looks like Tibber Pulse live power (#703).
+custom_components/heatpump_optimizer/topology.py#fbf58d9ac7	1479	docstring	Keep a set house-power entity; otherwise propose Pulse live power.
+custom_components/heatpump_optimizer/topology.py#c716163546	1498	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/topology.py#43d3f370d5	1502	comment	#: The optional temperature slots the setup wizard's optional page off
+custom_components/heatpump_optimizer/topology.py#eed52a4208	1514	comment	#: Why a candidate this proxy cannot price is still listed: the row th
+custom_components/heatpump_optimizer/topology.py#094c2ce89d	1518	comment	# The model still gets an outdoor temperature from the weather entity,
+custom_components/heatpump_optimizer/topology.py#783ade1426	1524	comment	# Feeds ``update_slab_from_return_temp`` -- a state estimate, not a # 
+custom_components/heatpump_optimizer/topology.py#6b4aef0291	1527	comment	# The DHW learners fit the draw profile and coast hours, neither of # 
+custom_components/heatpump_optimizer/topology.py#a94374411b	1532	comment	#: One replay's shape. 48 steps at the learner's own 0.25 h interval i
+custom_components/heatpump_optimizer/topology.py#d8e175afc2	1541	comment	#: The state variables the spread is measured over: every temperature 
+custom_components/heatpump_optimizer/topology.py#9d56a6ac2e	1559	docstring	One canonical cold-window replay through the production model. Starts 
+custom_components/heatpump_optimizer/topology.py#a1131084a8	1578	docstring	One band edge as its own ``ThermalParameters`` instance. Named per fie
+custom_components/heatpump_optimizer/topology.py#ee687efd7d	1597	docstring	The predicted-temperature spread between one band's two edges.
+custom_components/heatpump_optimizer/topology.py#7bb4f241a3	1615	docstring	Rank unconfigured optional temperature sensors by model spread (#1269)
+custom_components/heatpump_optimizer/topology.py#4016c0bd31	1643	comment	# Each priced lane names the clamped scalar its learner fits and the #
+custom_components/heatpump_optimizer/topology.py#44515b5d6c	1647	comment	# ``_async_learn_house_heat_loss`` needs the OBSERVED indoor # tempera
+custom_components/heatpump_optimizer/topology.py#93a81dccec	1655	comment	# Hard gate: ``if not ctx._config.get(CONF_LOWER_FLOOR_TEMP_ENTITY): #
+custom_components/heatpump_optimizer/topology.py#2e0a94ff43	1662	comment	# ``_async_learn_buffer_cooling`` runs only on a live buffer # reading
+custom_components/heatpump_optimizer/topology.py#1bbbf85b6e	1704	comment	# The history arm: the replay was driven by the install's own # measur
+custom_components/heatpump_optimizer/pump_signals.py#3f39f7c826	1	docstring	One cycle's reading of the heat-pump's own signals, resolved to decisi
+custom_components/heatpump_optimizer/pump_signals.py#8d2ba47b49	103	comment	#: Freeze reasons this module can return, in the order they are tested
+custom_components/heatpump_optimizer/pump_signals.py#47aa765cdb	110	comment	#: Where :attr:`PumpSignals.mode` came from. ``absent`` covers both "n
+custom_components/heatpump_optimizer/pump_signals.py#08dc4d57f3	117	comment	#: The entity is readable and fresh, and reported a word the table doe
+custom_components/heatpump_optimizer/pump_signals.py#060b0c25b3	122	comment	#: The last recognised mode has outlived :data:`MODE_LAST_GOOD_MAX_AGE
+custom_components/heatpump_optimizer/pump_signals.py#29d4dfebb1	128	comment	#: Read problems that mean "the sensor stopped telling us", as opposed
+custom_components/heatpump_optimizer/pump_signals.py#36ca297f4f	148	docstring	What the pump's own electric heat and its night mode say this cycle. T
+custom_components/heatpump_optimizer/pump_signals.py#5a0a01dc6e	165	comment	#: The space-heating circuit's resistive element (Tuya dp 15 on the pu
+custom_components/heatpump_optimizer/pump_signals.py#22299ea09f	168	comment	#: The hot-water tank's resistive element (dp 7).
+custom_components/heatpump_optimizer/pump_signals.py#6cb04373a6	170	comment	#: Night/silent mode: the unit is running at a reduced compressor #: f
+custom_components/heatpump_optimizer/pump_signals.py#370ae54eef	174	comment	#: True on the cycle :attr:`dhw_booster` went from a legible False to 
+custom_components/heatpump_optimizer/pump_signals.py#8e34a09098	181	docstring	Whether either element is putting resistive kilowatts on the meter. Tr
+custom_components/heatpump_optimizer/pump_signals.py#fe946fdb48	190	docstring	Whether this interval's draw misdescribes the compressor. True on resi
+custom_components/heatpump_optimizer/pump_signals.py#d5ffa2e04f	206	docstring	The diagnostics view, so a user can see what was read.
+custom_components/heatpump_optimizer/pump_signals.py#0d022ae212	226	docstring	``(ledger line, kWh)`` of one interval's resistive draw, or ``None``. 
+custom_components/heatpump_optimizer/pump_signals.py#b009afba27	267	docstring	What the pump's slots say this cycle, already resolved to decisions. T
+custom_components/heatpump_optimizer/pump_signals.py#83e07d22c8	274	comment	#: What the pump can deliver. Never ``None``: an absent or unusable mo
+custom_components/heatpump_optimizer/pump_signals.py#341c50a106	278	comment	#: Whether :attr:`mode` rests on evidence at all — a mode entity that 
+custom_components/heatpump_optimizer/pump_signals.py#500aebb01b	285	comment	#: :data:`MODE_SOURCE_LIVE`, :data:`MODE_SOURCE_LAST_GOOD` or #: :data
+custom_components/heatpump_optimizer/pump_signals.py#84af3f050d	288	comment	#: Whether :attr:`mode` is one the pump-duty arbiter wrote itself #: (
+custom_components/heatpump_optimizer/pump_signals.py#f32e90d7c5	295	comment	#: The raw state string the mode came from, for the diagnostics. The #
+custom_components/heatpump_optimizer/pump_signals.py#0f1bc028c5	300	comment	#: The live mode state's ``last_changed``: when the pump entered it, w
+custom_components/heatpump_optimizer/pump_signals.py#03ac75142f	303	comment	#: ``True``/``False`` when the flag was readable this cycle, ``None`` 
+custom_components/heatpump_optimizer/pump_signals.py#0497119bb0	308	comment	#: The duty the actual-duty role reports under way (:func:`read_duty`)
+custom_components/heatpump_optimizer/pump_signals.py#84b30f81dc	312	comment	#: What the pump's own electric heat and its night mode say. A field #
+custom_components/heatpump_optimizer/pump_signals.py#b435ebef63	316	comment	#: Why the learners must stand down, or ``None``. Plant-wide: it does 
+custom_components/heatpump_optimizer/pump_signals.py#07e28e43d1	324	docstring	Whether this cycle's mode was read live (not a last-good fallback or a
+custom_components/heatpump_optimizer/pump_signals.py#1ebd60d8b7	329	docstring	Whether space heating may be planned.
+custom_components/heatpump_optimizer/pump_signals.py#c5ddefd7dd	334	docstring	Whether the plan must not promise space heat. Gated on ``mode_observed
+custom_components/heatpump_optimizer/pump_signals.py#310846542a	344	docstring	Whether the plan must not promise hot water.
+custom_components/heatpump_optimizer/pump_signals.py#96b0f01de3	349	docstring	Whether the pump's live mode makes no hot water, whoever wrote it. ``d
+custom_components/heatpump_optimizer/pump_signals.py#69be71ecc4	356	docstring	The diagnostics view.
+custom_components/heatpump_optimizer/pump_signals.py#24aa5f8255	373	comment	# Only a reading shows: an install without the role reads as before.
+custom_components/heatpump_optimizer/pump_signals.py#7451bd83d6	381	docstring	``state`` with ``dhw_charge_under_way`` set: whether a hot-water charg
+custom_components/heatpump_optimizer/pump_signals.py#e1468a1155	403	docstring	The actual-duty role's duty and start (:func:`read_duty`) as the minim
+custom_components/heatpump_optimizer/pump_signals.py#5e84a3ee7b	413	docstring	Whether the pump runs a hot-water charge of its own on an install that
+custom_components/heatpump_optimizer/pump_signals.py#b30d637fea	423	docstring	The actual-duty role's duty (:func:`pump_mode.served_duty`) and its st
+custom_components/heatpump_optimizer/pump_signals.py#7d80552969	438	docstring	Read the three electric-heat slots and resolve the rising edge. A modu
+custom_components/heatpump_optimizer/pump_signals.py#37365eae4d	489	docstring	Read every pump slot through ``reader`` and resolve them. ``reader`` i
+custom_components/heatpump_optimizer/pump_signals.py#32133d3e0e	520	comment	# An entity that declares its own state among its options -- a select,
+custom_components/heatpump_optimizer/pump_signals.py#182c8ca45c	535	comment	# Live, fresh and unrecognised. Full capability, never last_good: # se
+custom_components/heatpump_optimizer/pump_signals.py#dd1c156400	563	comment	# Read, once, but too long ago to still be describing the pump.
+custom_components/heatpump_optimizer/pump_signals.py#cc28672a96	587	comment	# Ordered by what explains the most. A pump that is not reachable make
+custom_components/heatpump_optimizer/pump_signals.py#349c68c308	597	comment	# The whole thermal model assumes heating. An interval that drew power
+custom_components/heatpump_optimizer/setup_slots.py#1f712669a2	1	docstring	The setup slots: every optional entity role a setup picture may show. 
+custom_components/heatpump_optimizer/setup_slots.py#5d2e80c391	61	comment	# Every sensor slot the diagram can show: (config key, place, label). 
+custom_components/heatpump_optimizer/setup_slots.py#f588ba9535	70	comment	# What the pump reports about itself. A flag may plausibly arrive as a
+custom_components/heatpump_optimizer/setup_slots.py#2695a81848	88	comment	# What a slot is asking for, where the answer is narrower than the dom
+custom_components/heatpump_optimizer/setup_slots.py#5e5293d301	106	comment	# The readings below are each read as a plain sensor by their consumer
+custom_components/heatpump_optimizer/setup_slots.py#62af935cfe	111	comment	# Each room-source role's (label suffix, domains, device class): the d
+custom_components/heatpump_optimizer/setup_slots.py#dbdf50697f	135	comment	# v5.3.0: what the pump says about itself. All optional, all read-only
+custom_components/heatpump_optimizer/setup_slots.py#150f1f0762	143	comment	# Owner order 2026-12-15: every optional role the integration has a ke
+custom_components/heatpump_optimizer/setup_slots.py#7401cfc7d5	157	comment	# The house circuit, on the emitters' water (``flow_meter``), and the 
+custom_components/heatpump_optimizer/setup_slots.py#56760e4a08	172	comment	# The entity the valve's set-point is written to: writable domains onl
+custom_components/heatpump_optimizer/setup_slots.py#98133a5114	179	comment	# A stove sensor is a thermometer on some installs and a contact on # 
+custom_components/heatpump_optimizer/setup_slots.py#b5c169aac6	188	comment	# "wood_valve" is a slot id, not a drawn place: the wood-side blending
+custom_components/heatpump_optimizer/setup_slots.py#5a833a44cf	196	comment	# Owner order 2026-12-15, the readings left unplaced while this table 
+custom_components/heatpump_optimizer/setup_slots.py#02934d2105	221	comment	# The room-side heat sources (#4301 item 53f6faa5): drawn with the hou
+custom_components/heatpump_optimizer/setup_slots.py#6f7c967556	229	comment	#: Every config key a diagram may assign, and the domains it accepts. 
+custom_components/heatpump_optimizer/setup_slots.py#73f6cf8f1b	237	comment	#: The rows drawn only where the install assigned them: the readings #
+custom_components/heatpump_optimizer/setup_slots.py#59be09b7cf	257	docstring	Whether a present place's slot has a consumer on this install. The val
+custom_components/heatpump_optimizer/off_restore.py#127096f212	1	docstring	The one owner of the off and unload restore (R10-GENERIC-HEAT-CURVE). 
+custom_components/heatpump_optimizer/off_restore.py#2012028240	87	comment	#: How long an unload holds back a ``keeps`` release for the setup tha
+custom_components/heatpump_optimizer/off_restore.py#1bf9ce1eb6	96	docstring	What one consumer restores, built from the entry's config by its facto
+custom_components/heatpump_optimizer/off_restore.py#3fc0d1f33f	124	comment	#: ``release(hass, entry, config, reason)``: hand a consumer's entitie
+custom_components/heatpump_optimizer/off_restore.py#e824955638	128	comment	#: Consumer key -> its factory. Filled at import by each consumer modu
+custom_components/heatpump_optimizer/off_restore.py#4ed21d9336	130	comment	#: Consumer key -> the write that restores a baseline entry once its f
+custom_components/heatpump_optimizer/off_restore.py#aa9c3c2f4f	133	comment	#: Consumer key -> its release function, for a consumer registered wit
+custom_components/heatpump_optimizer/off_restore.py#0e3b35d87b	135	comment	#: Every registered key in registration order, the order restores run 
+custom_components/heatpump_optimizer/off_restore.py#28de0c9bc3	138	comment	#: Consumer key -> whether the pump's mode reading cooling restores it
+custom_components/heatpump_optimizer/off_restore.py#23e0f3f195	140	comment	#: Release key -> its ``keeps(entry)``, for a release an unload defers
+custom_components/heatpump_optimizer/off_restore.py#7de087adcd	146	docstring	What a release is handed in place of the entry once the unload's runti
+custom_components/heatpump_optimizer/off_restore.py#d598d48bb8	159	docstring	Make ``key`` restorable: ``factory(config)`` is its restorer, or None 
+custom_components/heatpump_optimizer/off_restore.py#ebb5a3082b	172	docstring	Make ``key`` restorable by ``release``, which owns what it writes and 
+custom_components/heatpump_optimizer/off_restore.py#0d4f68f9e1	185	docstring	Per config entry: the persisted armed set, and the restores counted.
+custom_components/heatpump_optimizer/off_restore.py#14534fdcbb	189	comment	#: Consumer key -> None for a neutral consumer, else its baseline entr
+custom_components/heatpump_optimizer/off_restore.py#192ac47ac4	192	comment	#: Consumer key -> that consumer's own persisted mapping (C3), saved a
+custom_components/heatpump_optimizer/off_restore.py#1486227244	196	comment	#: Held across the record's first read, so no caller sees it before it
+custom_components/heatpump_optimizer/off_restore.py#0f4a64d340	198	comment	#: Keys whose restore is in flight: not restored twice, and not writte
+custom_components/heatpump_optimizer/off_restore.py#476173bd8c	200	comment	#: Keys an unload deferred (:func:`async_unload`), persisted as ``defe
+custom_components/heatpump_optimizer/off_restore.py#9fbf5f54bc	202	comment	#: The deferral's timer cancel, its config and the runtime the unload 
+custom_components/heatpump_optimizer/off_restore.py#479643ec52	236	docstring	One stored armed entry: a baseline mapping, a bare number, or None.
+custom_components/heatpump_optimizer/off_restore.py#08e964f855	246	comment	# a neutral consumer's record keeps #3299's one key (I4)
+custom_components/heatpump_optimizer/off_restore.py#f682accd5f	248	comment	# a record with nothing deferred is unchanged
+custom_components/heatpump_optimizer/off_restore.py#b47c3eed1b	252	comment	# a store failure never blocks a write
+custom_components/heatpump_optimizer/off_restore.py#2d677e3b0b	259	docstring	Before a write by consumer ``key``: arm its restore; False refuses the
+custom_components/heatpump_optimizer/off_restore.py#c0a4ef9846	274	comment	# unregistered or unconfigured: no record is made for it
+custom_components/heatpump_optimizer/off_restore.py#b09fd1e9ef	280	comment	# a release consumer: a neutral entry, armed once
+custom_components/heatpump_optimizer/off_restore.py#231a18543c	290	docstring	:func:`async_arm` for a consumer with a restorer: keep, replace or cap
+custom_components/heatpump_optimizer/off_restore.py#084502ad37	295	comment	# #3299's entry, unchanged # A neutral entry under a baseline restorer
+custom_components/heatpump_optimizer/off_restore.py#bc14dc4e22	300	comment	# latched, still armed: nothing to save
+custom_components/heatpump_optimizer/off_restore.py#33b419fe4c	312	docstring	The baseline a first arm captures, or None unreadable (logged once, wr
+custom_components/heatpump_optimizer/off_restore.py#c0e560fe9c	325	docstring	Rule R: write a baseline entry's value to its own entity; True when se
+custom_components/heatpump_optimizer/off_restore.py#bae90bc530	344	docstring	Await one restore write and settle it: latched and still armed, or tol
+custom_components/heatpump_optimizer/off_restore.py#aeb7515d35	352	comment	# noqa: BLE001 - a restore never raises into off or unload
+custom_components/heatpump_optimizer/off_restore.py#648ddde2aa	368	docstring	Restore every armed consumer; the number of restores that landed. Call
+custom_components/heatpump_optimizer/off_restore.py#2d6f7251cc	399	docstring	One armed key's restore; True when it landed and the key is disarmed.
+custom_components/heatpump_optimizer/off_restore.py#e074cf9611	412	comment	# A release answering False still owes a write: armed, and tried again
+custom_components/heatpump_optimizer/off_restore.py#aeb7515d35.1	415	comment	# noqa: BLE001 - a restore never raises into off or unload
+custom_components/heatpump_optimizer/off_restore.py#da4fc64001	426	docstring	``async_unload_entry``'s restore: every armed key, the ``keeps`` relea
+custom_components/heatpump_optimizer/off_restore.py#1bf9f42b7b	445	docstring	Cancel the deferral: the armed keys it held back, and its (config, run
+custom_components/heatpump_optimizer/off_restore.py#c42bb4c5c1	458	docstring	The grace window's end, or a removal: hand the deferred keys back now,
+custom_components/heatpump_optimizer/off_restore.py#b23b1136bf	469	docstring	``async_setup_entry``, its runtime set: end a deferral, keeping each k
+custom_components/heatpump_optimizer/off_restore.py#27b225a374	484	docstring	Once per cycle: restore what is still armed while the optimizer has le
+custom_components/heatpump_optimizer/off_restore.py#108974886c	501	docstring	The off rule's mode half (tvofi, 2026-11-07): entering ``MODE_OFF`` re
+custom_components/heatpump_optimizer/off_restore.py#7db62d6b95	512	docstring	The key's baseline entry ``{"entity_id", "value"}``, or None when it h
+custom_components/heatpump_optimizer/off_restore.py#1e102a29d9	520	docstring	C2: move the key's baseline to ``value`` while it is armed on ``entity
+custom_components/heatpump_optimizer/off_restore.py#b6422a2814	535	docstring	C3: the consumer's own persisted mapping, mutable; a restore leaves it
+custom_components/heatpump_optimizer/off_restore.py#10c7bcd3b1	545	docstring	C3 for a caller inside a restore (``restored``), whose record is loade
+custom_components/heatpump_optimizer/off_restore.py#cf5320e51b	551	docstring	C3: persist the record, consumer state included.
+custom_components/heatpump_optimizer/off_restore.py#4329ddb48b	556	docstring	``async_remove_entry``: drop the entry's persisted record. The unload 
+custom_components/heatpump_optimizer/off_restore.py#25d30ad796	575	comment	# noqa: BLE001
+custom_components/heatpump_optimizer/off_restore.py#cf2ff1eaca	580	docstring	The armed consumers and the restores counted for ``entry``.

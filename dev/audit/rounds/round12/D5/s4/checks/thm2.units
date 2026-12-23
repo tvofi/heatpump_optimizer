@@ -1,0 +1,191 @@
+custom_components/heatpump_optimizer/thermal_model.py#5650268b50	2077	comment	# a hot-water charge runs now (``pump_signals.with_dhw_under_way``)
+custom_components/heatpump_optimizer/thermal_model.py#69558599c5	2079	comment	# ECL110 control state # °C requested parallel shift # °C filtered PI/
+custom_components/heatpump_optimizer/thermal_model.py#87a884bdbb	2083	comment	# Whether something other than the heat pump (typically a wood furnace
+custom_components/heatpump_optimizer/thermal_model.py#c893484cb7	2088	comment	# The live peak guard is holding electric DHW back for the rest of the
+custom_components/heatpump_optimizer/thermal_model.py#a4c9eb5d4d	2094	comment	# Measured wood-tank temperature (issue #40). None means "not sensed o
+custom_components/heatpump_optimizer/thermal_model.py#a738368dce	2104	docstring	Wind, precipitation and solar series, each one not given read as calm,
+custom_components/heatpump_optimizer/thermal_model.py#eaed27e2cf	2115	docstring	The store the hot-water recursions integrate (R10-COMBI-TANK design, S
+custom_components/heatpump_optimizer/thermal_model.py#0fb2be0c05	2134	comment	#: The air the store stands in, °C (``tank_room_temp``; a combi store'
+custom_components/heatpump_optimizer/thermal_model.py#47db83b98d	2138	docstring	The store temperature at which the tap delivers ``tap_c``.
+custom_components/heatpump_optimizer/thermal_model.py#9cdc1f065b	2144	docstring	The tap temperature a store at ``store_c`` delivers.
+custom_components/heatpump_optimizer/thermal_model.py#a05d240ff8	2150	docstring	The space side's net flux as this store sees it: a separate tank share
+custom_components/heatpump_optimizer/thermal_model.py#8bb5c21c6e	2156	docstring	The combi store, or None off combi: read once per walk, never per step
+custom_components/heatpump_optimizer/thermal_model.py#3c62c2f033	2163	docstring	``ThermalParameters.dhw_store``: the separate tank, or the combi store
+custom_components/heatpump_optimizer/thermal_model.py#5096f04a29	2191	docstring	One step of a hot-water store, the separate tank and the combi store a
+custom_components/heatpump_optimizer/thermal_model.py#bc5cd8aabf	2234	docstring	Litres of ``mixed_c`` water the hot-water store at ``tank_c`` holds (#
+custom_components/heatpump_optimizer/thermal_model.py#c0e3c78664	2253	docstring	The hot-water side's net flux into a combi store at ``temp``, kW: the 
+custom_components/heatpump_optimizer/thermal_model.py#68c7b0e503	2267	docstring	The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp``,
+custom_components/heatpump_optimizer/thermal_model.py#dd977070ba	2278	docstring	``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory 
+custom_components/heatpump_optimizer/thermal_model.py#826f1706f4	2293	docstring	The space side's net flux into a combi store, kW per step: what the st
+custom_components/heatpump_optimizer/thermal_model.py#01f5f30f37	2308	docstring	What the two-zone emitters get from the store behind a valve: ``(q_rad
+custom_components/heatpump_optimizer/thermal_model.py#1b10002c6f	2325	comment	# The emitter UA is backed out of the nameplate output at a design # f
+custom_components/heatpump_optimizer/thermal_model.py#dc4f386ece	2330	comment	# The valve mixes return water into the flow, so the emitters see # th
+custom_components/heatpump_optimizer/thermal_model.py#7a8eb78082	2345	comment	# In the valve_upper_direct_slab layout (v3.16.0) only the # radiator 
+custom_components/heatpump_optimizer/thermal_model.py#e97fab7145	2358	comment	# ...and the tank cannot deliver heat it does not have. Capping the # 
+custom_components/heatpump_optimizer/thermal_model.py#dfbd523cc9	2374	comment	# Per-tank energy bounds, the same fix generalized: neither # tank can
+custom_components/heatpump_optimizer/thermal_model.py#6f43cc76e0	2394	comment	# A wood shortfall shifts to the HP side first — the physical # valve 
+custom_components/heatpump_optimizer/thermal_model.py#841c525ffb	2425	docstring	The batch twin of ``_valve_two_zone_delivery``'s store law. ``temps`` 
+custom_components/heatpump_optimizer/thermal_model.py#c0d09e1779	2485	comment	# The scalar three-way branch, as multiplicative # selectors on alread
+custom_components/heatpump_optimizer/thermal_model.py#0365027c9a	2503	docstring	The trajectory arrays of the room, slab, upper and lower floors and bu
+custom_components/heatpump_optimizer/thermal_model.py#c9c409bc60	2527	docstring	dT/dt of the buffer and the wood tank with the wood tank modelled, K/h
+custom_components/heatpump_optimizer/thermal_model.py#e44520ecea	2547	docstring	The derate at which delivered heat stops rising with power on the band
+custom_components/heatpump_optimizer/thermal_model.py#223dc562cf	2564	docstring	A configured part-load derate, or the 0 default when it is not a numbe
+custom_components/heatpump_optimizer/thermal_model.py#16d15c9cdc	2581	docstring	COP multiplier at ``electrical_power`` kW: 1 at or below the modulatio
+custom_components/heatpump_optimizer/thermal_model.py#5e2498c954	2591	comment	# min/max keep a scalar a float; np.clip is the same IEEE op per row.
+custom_components/heatpump_optimizer/thermal_model.py#706122abe4	2597	docstring	Heat per unit of COP at ``electrical_power`` kW: the draw itself while
+custom_components/heatpump_optimizer/thermal_model.py#fed14dcb7c	2614	docstring	The pump's heat now, kW: the meter's where one reads it, else the mode
+custom_components/heatpump_optimizer/thermal_model.py#0e8c434ae9	2627	docstring	The inverse of :func:`heat_per_cop_kw`: the electrical kW whose heat p
+custom_components/heatpump_optimizer/thermal_model.py#c59121d3cd	2659	docstring	The electrical kWh that buys back ``heat_per_cop_kwh`` (heat over COP)
+custom_components/heatpump_optimizer/thermal_model.py#d91cc346de	2676	docstring	The draw to add to ``power_kw`` so its heat per unit of COP grows by `
+custom_components/heatpump_optimizer/thermal_model.py#995bbd175f	2690	docstring	The hot-water charge's taper at the pump's maximum outlet, as heat per
+custom_components/heatpump_optimizer/thermal_model.py#100752749f	2701	docstring	The forward hot-water charge law: the heat ``heat_per_cop`` puts into 
+custom_components/heatpump_optimizer/thermal_model.py#2708286df4	2709	docstring	The inverse: the draw for a heat per unit of COP at ``temp``; asking p
+custom_components/heatpump_optimizer/thermal_model.py#af3b50cb91	2716	docstring	The inverse for a top-up of a step already at ``power_kw``: the increm
+custom_components/heatpump_optimizer/thermal_model.py#c7dd77c8cc	2725	docstring	Heat the pump delivers at ``cop`` and ``electrical_power``, space or h
+custom_components/heatpump_optimizer/thermal_model.py#cadcc01a21	2735	docstring	Shallow-copy ``state`` with ``changes`` applied, field-for-field the s
+custom_components/heatpump_optimizer/thermal_model.py#13e0611e16	2754	comment	# DHW draw pattern: normalized hourly multipliers (24 values, sum=24) 
+custom_components/heatpump_optimizer/thermal_model.py#be888c87ae	2757	comment	# 00-05: very low # 06-11: morning peak # 12-17: afternoon # 18-23: ev
+custom_components/heatpump_optimizer/thermal_model.py#81dade2d24	2762	comment	# Normalize so average = 1.0
+custom_components/heatpump_optimizer/thermal_model.py#732678c321	2768	docstring	Magnus saturation vapour pressure over water, hPa (T5 #54). Magnus-Tet
+custom_components/heatpump_optimizer/thermal_model.py#0708434641	2777	docstring	The Magnus inverse: temperature at which this pressure saturates.
+custom_components/heatpump_optimizer/thermal_model.py#124f3d3182	2789	docstring	Lowest room temperature keeping the worst surface under mold RH (#54).
+custom_components/heatpump_optimizer/thermal_model.py#2609a4a21b	2806	comment	# bone-dry air: no floor at all
+custom_components/heatpump_optimizer/thermal_model.py#ccb5628df2	2818	docstring	Fraction of the emitter draw the 4-way valve takes from the wood tank.
+custom_components/heatpump_optimizer/thermal_model.py#cca1c22c7c	2859	comment	# Region 3: two margin-wide ramps, and the usability one fades with th
+custom_components/heatpump_optimizer/thermal_model.py#52652d9180	2881	docstring	``wood_share`` element-wise for the batched trajectory (issue #97). Th
+custom_components/heatpump_optimizer/thermal_model.py#0a708715e0	2891	comment	# Region 2: the maximum-wood blend. span is per element (floor_temp # 
+custom_components/heatpump_optimizer/thermal_model.py#6067d826d9	2899	comment	# Region 3: the smooth switch to the hotter source, with the wood # us
+custom_components/heatpump_optimizer/thermal_model.py#8cc3f8c9e7	2923	docstring	The DHW draw after the wood-tank refill coil, and the coil's heat. The
+custom_components/heatpump_optimizer/thermal_model.py#45cfa7add2	2961	docstring	The share of a nominal draw a tank at ``dhw_temp`` actually loses. A n
+custom_components/heatpump_optimizer/thermal_model.py#39274536ab	2975	docstring	Step ``i``'s forecast humidity; None falls back to the ambient (#1520)
+custom_components/heatpump_optimizer/thermal_model.py#0e2eee62ae	2980	docstring	The humidity a horizon-mean outdoor valuation prices at (#1520).
+custom_components/heatpump_optimizer/thermal_model.py#3c352eb352	2995	docstring	One bounded Newton step for a multiplicative heat-loss correction. Sin
+custom_components/heatpump_optimizer/thermal_model.py#ff16ace551	3028	comment	# Warmer than predicted means the model is over-estimating the loss.
+custom_components/heatpump_optimizer/thermal_model.py#ba1b305894	3033	comment	# A fraction of the current estimate, so the bound in UA is # ``curren
+custom_components/heatpump_optimizer/thermal_model.py#76bd4447f0	3039	comment	# The EWMA decides how fast genuine signal moves the estimate; the tru
+custom_components/heatpump_optimizer/thermal_model.py#6ac9128e94	3053	docstring	The ``(then, now)`` nameplates ``reanchor_heat_loss`` re-expresses aga
+custom_components/heatpump_optimizer/thermal_model.py#f6679ad8d8	3088	docstring	The learned ``(scale, ratio)`` re-expressed against new nameplates, an
+custom_components/heatpump_optimizer/thermal_model.py#57df0c8a94	3127	comment	# The cancellation-free form of the same root on either sign of ``lin`
+custom_components/heatpump_optimizer/thermal_model.py#2943939865	3143	docstring	The per-step weather one trajectory simulates against, each named, bui
+custom_components/heatpump_optimizer/thermal_model.py#2d7d805c3b	3160	comment	#: Combi store (R10-COMBI-TANK): the hot-water side's net flux into th
+custom_components/heatpump_optimizer/thermal_model.py#6acf23ff6f	3164	comment	#: A priced second heat source in series on a valve's flow #: (R11-OUT
+custom_components/heatpump_optimizer/thermal_model.py#dfa6d117d5	3173	docstring	The weather of a solve horizon: the fields read by name, so any record
+custom_components/heatpump_optimizer/thermal_model.py#56d13a5a59	3189	docstring	Thermal model supporting single-zone, two-zone, and DHW operation.
+custom_components/heatpump_optimizer/thermal_model.py#db4bffea39	3191	comment	#: Per-step scratch for buffer cap refusal, written by the step functi
+custom_components/heatpump_optimizer/thermal_model.py#28964af42a	3193	comment	#: The DHW step's three booked terms, kW (``store_step`` states the ru
+custom_components/heatpump_optimizer/thermal_model.py#018b109cef	3201	comment	#: Wood-tank analogue of the buffer/DHW refused-heat ledgers (R5-D2-01
+custom_components/heatpump_optimizer/thermal_model.py#d626d6d111	3208	comment	#: The wood tank's draw the last two-zone step used, kW (the coupling 
+custom_components/heatpump_optimizer/thermal_model.py#461b476779	3211	comment	#: The priced second source's heat this step, kW, sub-step averaged li
+custom_components/heatpump_optimizer/thermal_model.py#b8e20f97b5	3214	comment	#: The house meter's emitter node (``valve_store.metered_step``): the 
+custom_components/heatpump_optimizer/thermal_model.py#f804b766e0	3221	docstring	Initialize the thermal model.
+custom_components/heatpump_optimizer/thermal_model.py#1093651028	3224	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/thermal_model.py#c93ca4d33c	3234	docstring	Compute heat pump COP as function of outdoor temperature. COP ≈ COP_no
+custom_components/heatpump_optimizer/thermal_model.py#4860129e36	3276	docstring	#1067: the supply a direct plant runs at, as the plan prices it. The w
+custom_components/heatpump_optimizer/thermal_model.py#61ab73fb8e	3298	docstring	:meth:`compute_cop`'s law, with ``flow_temp`` already resolved. ``tank
+custom_components/heatpump_optimizer/thermal_model.py#bde13d2e52	3310	comment	# no call per step without one
+custom_components/heatpump_optimizer/thermal_model.py#4435882122	3312	comment	# Lifting water to a higher flow temperature costs COP. Carnot-derived
+custom_components/heatpump_optimizer/thermal_model.py#c5a9e0c395	3320	comment	# The corrections above multiply in after the nameplate curve's own # 
+custom_components/heatpump_optimizer/thermal_model.py#05513e8e93	3333	docstring	The learned defrost derate at ``outdoor_temp``; the caller checks one 
+custom_components/heatpump_optimizer/thermal_model.py#2b009859bd	3337	comment	# A forecast humidity series marks unknown steps as NaN (#21); # those
+custom_components/heatpump_optimizer/thermal_model.py#2f5033f042	3346	docstring	The COP multiplier of running at ``supply`` against the reference flow
+custom_components/heatpump_optimizer/thermal_model.py#1b4f6b959a	3355	docstring	The Carnot COP multiplier for lifting water to ``flow_temp``. 1.0 at o
+custom_components/heatpump_optimizer/thermal_model.py#ec1ab1f349	3373	docstring	The COP at which one more kWh actually enters a given store. One price
+custom_components/heatpump_optimizer/thermal_model.py#e6f7330407	3411	docstring	Compute heat pump COP for DHW mode. DHW requires higher supply tempera
+custom_components/heatpump_optimizer/thermal_model.py#7d94834b11	3435	docstring	Compute effective heat loss coefficient using configurable weather sen
+custom_components/heatpump_optimizer/thermal_model.py#38759b30ae	3445	comment	# The configured coefficient is a nameplate estimate; the learned scal
+custom_components/heatpump_optimizer/thermal_model.py#51075455d0	3448	comment	# Wind-enhanced convective loss
+custom_components/heatpump_optimizer/thermal_model.py#6738699b7d	3452	comment	# Rain effect: apply multiplier when raining # threshold for "raining"
+custom_components/heatpump_optimizer/thermal_model.py#7d08bbf368	3462	docstring	The flow temperature the valve curve implies for `indoor_target` (#398
+custom_components/heatpump_optimizer/thermal_model.py#6c8209df1a	3481	docstring	Compute total solar heat gain in kW from solar radiation (W/m²). Q_sol
+custom_components/heatpump_optimizer/thermal_model.py#8ad080df91	3499	comment	# W → kW
+custom_components/heatpump_optimizer/thermal_model.py#38e60806c4	3503	docstring	Internal gains in kW for one hour of the day (#53). The learned per-ho
+custom_components/heatpump_optimizer/thermal_model.py#eaf6a267db	3520	docstring	Split solar gain between upper and lower floor. Returns: (Q_solar_uppe
+custom_components/heatpump_optimizer/thermal_model.py#71573ea222	3535	docstring	Update ECL110 effective displace with first-order PI/PID-like lag. The
+custom_components/heatpump_optimizer/thermal_model.py#88a18e48d3	3554	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/thermal_model.py#0aa75a3545	3559	docstring	Get DHW draw rate in kW for a given hour of day. Uses a time-of-day pa
+custom_components/heatpump_optimizer/thermal_model.py#4de390815c	3569	docstring	Vectorized draw rates (kW) for a sequence of hour-of-day values.
+custom_components/heatpump_optimizer/thermal_model.py#6babfd9c29	3577	docstring	Return normalized DHW usage intensity for a given hour (avg ~= 1.0).
+custom_components/heatpump_optimizer/thermal_model.py#d674e77b31	3581	docstring	Hours a fully charged tank can coast before dropping to the min temp. 
+custom_components/heatpump_optimizer/thermal_model.py#04ac294977	3589	comment	# "Fully charged" means the everyday charge limit, not the rating: a #
+custom_components/heatpump_optimizer/thermal_model.py#efb5bbf527	3603	docstring	Hours of pure standby decay between two tank temperatures. Exact solut
+custom_components/heatpump_optimizer/thermal_model.py#48b38e3e31	3615	comment	# One store, read twice (D2-01): `ua` is built from this same mass, so
+custom_components/heatpump_optimizer/thermal_model.py#50b59d0536	3625	comment	# At or below ambient, or no loss at all: it never gets there.
+custom_components/heatpump_optimizer/thermal_model.py#5f8f823cd9	3639	docstring	Simulate one time step of DHW tank dynamics (``store_step``). Args: dh
+custom_components/heatpump_optimizer/thermal_model.py#6f53951606	3658	comment	# the pump never lifts the tank past its outlet
+custom_components/heatpump_optimizer/thermal_model.py#e0691f6ec8	3679	docstring	Simulate the DHW tank alone (used for fast schedule planning). Returns
+custom_components/heatpump_optimizer/thermal_model.py#03afa37ab8	3710	docstring	Refresh ``temps[from_step + 1:]`` after the schedule changed there.
+custom_components/heatpump_optimizer/thermal_model.py#99d518eb18	3714	comment	# tank_law: no ceiling or offset, the law's float 2 calls cheaper
+custom_components/heatpump_optimizer/thermal_model.py#4e96fa99a9	3732	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/thermal_model.py#ae42181577	3757	docstring	Simulate one step with the original single-zone model. ``_cop``, ``_u_
+custom_components/heatpump_optimizer/thermal_model.py#f2829ef363	3767	comment	# `is_throttling` inlined: a per-step component call is priced by # st
+custom_components/heatpump_optimizer/thermal_model.py#6bc8a28893	3770	comment	# Behind a valve the tank is the flow and moves every sub-step, so a #
+custom_components/heatpump_optimizer/thermal_model.py#7d8aa32df7	3776	comment	# Free thermal input (a wood furnace, item 28) joins the pump's output
+custom_components/heatpump_optimizer/thermal_model.py#548648c3a9	3787	comment	# Attribute read on the default path: this runs thousands of times # p
+custom_components/heatpump_optimizer/thermal_model.py#5b5fc11eb6	3810	comment	# ``_copy_state_with`` carries every field not overridden — a field # 
+custom_components/heatpump_optimizer/thermal_model.py#393fdb14a4	3826	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/thermal_model.py#cd8ec50ca0	3849	docstring	Simulate one step with the two-zone model including buffer tank. State
+custom_components/heatpump_optimizer/thermal_model.py#dde2e24650	3859	comment	# Two-tank topology (issue #40): active only when the parameters gate 
+custom_components/heatpump_optimizer/thermal_model.py#7899fe1647	3866	comment	# With a valve the pump is charging the tank, so the tank temperature 
+custom_components/heatpump_optimizer/thermal_model.py#5edad38c51	3873	comment	# Free thermal input (a wood furnace, item 28) joins the pump's output
+custom_components/heatpump_optimizer/thermal_model.py#0d9300b72a	3879	comment	# Total heat into the buffer. The pump's own term is measured where a 
+custom_components/heatpump_optimizer/thermal_model.py#d9d6ce0201	3895	comment	# --- Buffer tank dynamics ---
+custom_components/heatpump_optimizer/thermal_model.py#116636a8b7	3900	comment	# Buffer tank loss to the room it stands in
+custom_components/heatpump_optimizer/thermal_model.py#aefc4e3325	3903	comment	# A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-S
+custom_components/heatpump_optimizer/thermal_model.py#0918c12f17	3918	comment	# No valve: whatever the pump makes reaches the emitters. These two # 
+custom_components/heatpump_optimizer/thermal_model.py#ee1f3671a4	3926	comment	# Reset before the wood block rather than beside the buffer's below: #
+custom_components/heatpump_optimizer/thermal_model.py#93a08e8b6d	3931	comment	# read by the coupling estimator # The HP tank supplies what the emitt
+custom_components/heatpump_optimizer/thermal_model.py#5fefc3f5fa	3963	comment	# Physical ceiling: heat that would push the tank past its safe # temp
+custom_components/heatpump_optimizer/thermal_model.py#5cfd50bdd9	3975	comment	# The tank paid its share above; the zones get the source's too.
+custom_components/heatpump_optimizer/thermal_model.py#d539644edc	3983	comment	# Euler integration
+custom_components/heatpump_optimizer/thermal_model.py#2c3da964b2	3989	comment	# Weighted average for legacy room_temperature field
+custom_components/heatpump_optimizer/thermal_model.py#428d96a3c3	3992	comment	# Same ``replace`` discipline as the single-zone step: fields not # ov
+custom_components/heatpump_optimizer/thermal_model.py#13cf62608f	4006	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/thermal_model.py#e9491c3a17	4029	docstring	Simulate one time step (dispatches to single or two-zone). ``valve_tar
+custom_components/heatpump_optimizer/thermal_model.py#02a5636e33	4062	comment	# Only a throttled step books the buffer cap, so the scratch would # o
+custom_components/heatpump_optimizer/thermal_model.py#ac33227212	4069	comment	# Explicit-Euler stability: with u·dt/C past ~2 the update # overshoot
+custom_components/heatpump_optimizer/thermal_model.py#316aaf4b27	4099	comment	# Refused charge is a power (kW); equal sub-steps make the # step's fi
+custom_components/heatpump_optimizer/thermal_model.py#7188afd83f	4110	comment	# Every sub-step below re-enters with the same outdoor, wind, rain, # 
+custom_components/heatpump_optimizer/thermal_model.py#29e71fe46d	4136	docstring	dT/dt of the room and the slab in the single-zone model, K/h; one expr
+custom_components/heatpump_optimizer/thermal_model.py#f834bf9349	4145	docstring	The two floors' weather-adjusted loss coefficients; the lower floor is
+custom_components/heatpump_optimizer/thermal_model.py#33ebc19af1	4164	docstring	dT/dt of the upper floor (radiators), the lower floor (slab heated) an
+custom_components/heatpump_optimizer/thermal_model.py#35958fbad5	4189	docstring	Lower-floor temperature (°C) whose rate is zero with ``state`` at rest
+custom_components/heatpump_optimizer/thermal_model.py#a24e7d9db3	4201	docstring	Sub-steps that keep the coupled Euler step matrix monotone, and the st
+custom_components/heatpump_optimizer/thermal_model.py#832279f92e	4237	comment	# The same conductances and C_buf fallback the throttled # branch of `
+custom_components/heatpump_optimizer/thermal_model.py#9f9717b5db	4260	comment	# `is_throttling` written out: a per-step call is priced on the # unva
+custom_components/heatpump_optimizer/thermal_model.py#7a35b9bfae	4303	docstring	Simulate the full trajectory given a power schedule. ``weather`` is th
+custom_components/heatpump_optimizer/thermal_model.py#c1b0ffcaf4	4337	comment	# The hour only matters when a learned gains profile exists (#53); # t
+custom_components/heatpump_optimizer/thermal_model.py#50047eba9f	4374	docstring	The batch twins' COP, elementwise over the batch's tanks. The scalar :
+custom_components/heatpump_optimizer/thermal_model.py#a859c46660	4393	comment	# float until the optional batch-mode factors (defrate, Carnot) make #
+custom_components/heatpump_optimizer/thermal_model.py#981597b914	4400	comment	# The scalar applies the lift cost only ABOVE the reference flow # tem
+custom_components/heatpump_optimizer/thermal_model.py#f7d4bb47b5	4405	comment	# #1067: a direct plant's curve flow is one value per step, the # same
+custom_components/heatpump_optimizer/thermal_model.py#9b7856b369	4411	comment	# The resistive floor the scalar returns (#928): the corrections # mul
+custom_components/heatpump_optimizer/thermal_model.py#d3f385ee82	4427	docstring	Simulate B trajectories at once: ``power_matrix`` is [B, n]. The vecto
+custom_components/heatpump_optimizer/thermal_model.py#8e39383a48	4482	comment	# Uniform across the batch by construction: every row shares the # ini
+custom_components/heatpump_optimizer/thermal_model.py#36dedef9cc	4487	comment	# Configuration constants hoisted out of the step (uniform per batch).
+custom_components/heatpump_optimizer/thermal_model.py#1b469120db	4491	comment	# Two-zone valve geometry: uniform per batch.
+custom_components/heatpump_optimizer/thermal_model.py#582a089c72	4497	comment	# The single-zone valve's conductance, uniform per batch: every # emit
+custom_components/heatpump_optimizer/thermal_model.py#138b75ff71	4515	comment	# The single-zone branch carries the room as its own state (the # scal
+custom_components/heatpump_optimizer/thermal_model.py#3a4b48095b	4534	comment	# the second source's kW, summed over sub-steps
+custom_components/heatpump_optimizer/thermal_model.py#3bad243a77	4539	comment	# Uniform across the batch: substeps depend on weather and # dt only. 
+custom_components/heatpump_optimizer/thermal_model.py#97a7310eb6	4543	comment	# This step's commanded target, if any; each branch falls back # to th
+custom_components/heatpump_optimizer/thermal_model.py#415f9ead71	4546	comment	# the curve's inputs are per step
+custom_components/heatpump_optimizer/thermal_model.py#3acc2e18fa	4555	comment	# COP: only the flow-temp correction varies per element # (the scalar 
+custom_components/heatpump_optimizer/thermal_model.py#5f2f5b314e	4577	comment	# The scalar step's own expression (_two_tank_rates).
+custom_components/heatpump_optimizer/thermal_model.py#c1847753ca	4590	comment	# Accumulated per substep, averaged at record time -- # exactly the sc
+custom_components/heatpump_optimizer/thermal_model.py#7a6d7a697a	4617	comment	# Single-zone twin of _simulate_step_single. The room is # its own sta
+custom_components/heatpump_optimizer/thermal_model.py#aca614e44e	4627	comment	# The scalar step's own law, called: one copy of it # beats the calls,
+custom_components/heatpump_optimizer/thermal_model.py#f9285eeeb7	4646	comment	# dt, not dt_hours: this is one sub-step of the # stability subdivisio
+custom_components/heatpump_optimizer/thermal_model.py#09e231c2df	4691	docstring	Simulate full trajectory with coordinated space + DHW heating. Args: d
+custom_components/heatpump_optimizer/thermal_model.py#026c88dfe2	4709	comment	# astuple: the arrays by reference, in the record's field order.
+custom_components/heatpump_optimizer/thermal_model.py#4115bc1a4b	4715	comment	# The caller's step clock, never start + i * dt across a DST day (P7, 
+custom_components/heatpump_optimizer/thermal_model.py#037e43d7e8	4728	comment	# The DHW refill coil (v3.15.1): active only with the two-tank # model
+custom_components/heatpump_optimizer/thermal_model.py#cd4d0062fc	4732	comment	# #53: the space step needs its hour only when a learned gains # profi
+custom_components/heatpump_optimizer/thermal_model.py#6e42747e11	4735	comment	# Combi: one node. The hot-water side's net flux joins the space # ste
+custom_components/heatpump_optimizer/thermal_model.py#c0d698de01	4743	comment	# Space heating simulation
+custom_components/heatpump_optimizer/thermal_model.py#f76c20c134	4765	comment	# Refill water arrives preheated by the wood tank, debited # from that
+custom_components/heatpump_optimizer/thermal_model.py#f834db626f	4777	comment	# DHW simulation (runs in parallel with space heating)
+custom_components/heatpump_optimizer/thermal_model.py#414c120fbe	4818	docstring	Run one step of the wood-tank refill coil; return the reduced draw. Th
+custom_components/heatpump_optimizer/thermal_model.py#9976ae0fe0	4841	comment	# The capacity is the raw one, not a floor: this decrement and # the s
+custom_components/heatpump_optimizer/thermal_model.py#2c978a0caa	4854	docstring	Update slab temperature estimate from actual floor return sensor. The 
+custom_components/heatpump_optimizer/thermal_model.py#d2e86863f6	4865	comment	# Return temp is typically close to slab temp
+custom_components/heatpump_optimizer/thermal_model.py#87c62cf224	4868	comment	# Weighted merge with model prediction

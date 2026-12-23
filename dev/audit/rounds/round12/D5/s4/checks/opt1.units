@@ -1,0 +1,155 @@
+custom_components/heatpump_optimizer/optimizer.py#f7005c3dfb	1	docstring	Model Predictive Control optimizer for heat pump cost minimization. Pl
+custom_components/heatpump_optimizer/optimizer.py#77e4d351dd	141	comment	#: The share of the horizon's cheapest steps stored heat is bought bac
+custom_components/heatpump_optimizer/optimizer.py#60d311b89b	148	docstring	``p_min`` on a clamped install, else ``None`` (the duty-cycle reading)
+custom_components/heatpump_optimizer/optimizer.py#4bc3a4e07e	163	docstring	Space and, when present, DHW at the power the write surface can delive
+custom_components/heatpump_optimizer/optimizer.py#683e2a52c6	177	docstring	Space and DHW as :func:`_realize_draw` ships them, DHW present. On a c
+custom_components/heatpump_optimizer/optimizer.py#d3db78828a	190	docstring	A start has a price, or the install cannot duty-cycle: the solve plans
+custom_components/heatpump_optimizer/optimizer.py#13827341b0	200	docstring	What an engaged solve hands the hot-water planner so its charges ship 
+custom_components/heatpump_optimizer/optimizer.py#bfee3a5506	207	comment	#: The objectives a multi-start descends on in place of the true one #
+custom_components/heatpump_optimizer/optimizer.py#a37dbbab43	211	comment	#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_p
+custom_components/heatpump_optimizer/optimizer.py#659b66aace	216	docstring	Whether a cycle's first solve runs each descent arm through every stag
+custom_components/heatpump_optimizer/optimizer.py#3799e51a1b	227	docstring	The objective and batch twin a solve's multi-start descends on. An eng
+custom_components/heatpump_optimizer/optimizer.py#0338aa5e36	247	docstring	The multi-start's result for a space solve beside ``dhw_plan``, and th
+custom_components/heatpump_optimizer/optimizer.py#530ae7d79d	278	docstring	The learned stop probability per switch direction, latched or not, ``N
+custom_components/heatpump_optimizer/optimizer.py#e4f1dc2c07	288	docstring	The leg rule the arbiter serves a both step by: the latched pairs and 
+custom_components/heatpump_optimizer/optimizer.py#c77b3c8e6d	298	docstring	The running share a priced stop and the minimum legs leave each step o
+custom_components/heatpump_optimizer/optimizer.py#3317a40e76	323	docstring	What a priced stop changes about one space solve: its bound and its ob
+custom_components/heatpump_optimizer/optimizer.py#9a5e724155	347	docstring	The level each circuit ships at, and the space draw the house receives
+custom_components/heatpump_optimizer/optimizer.py#60d1aa21ad	371	docstring	The duty-switch term of shipped plans, beside the start term. One entr
+custom_components/heatpump_optimizer/optimizer.py#ff28c59e61	400	docstring	A level cost plus the start term or the duty-switch term, when there i
+custom_components/heatpump_optimizer/optimizer.py#b3f26c6153	405	docstring	The start term: ``start_price`` per start of the combined draw (``runs
+custom_components/heatpump_optimizer/optimizer.py#98673061ea	425	docstring	One hot-water build, with what every pass of a solve hands the planner
+custom_components/heatpump_optimizer/optimizer.py#474da42293	454	docstring	Try one hot-water plan placed where no priced switch follows it. Where
+custom_components/heatpump_optimizer/optimizer.py#bc812bf375	489	docstring	The planner's own tank walk and shortfall rule, past ``excused`` steps
+custom_components/heatpump_optimizer/optimizer.py#2e7a295e10	497	comment	# The steps the incumbent is itself short on excuse the candidate ther
+custom_components/heatpump_optimizer/optimizer.py#a7387971b9	512	comment	# noqa: BLE001 - a candidate is optional: the incumbent stands
+custom_components/heatpump_optimizer/optimizer.py#470c2c51b9	518	comment	#: How many of :func:`_commit_runs`' candidates get their levels re-so
+custom_components/heatpump_optimizer/optimizer.py#f16b56117d	529	docstring	The per-step projection of a relaxed space plan: each level under the 
+custom_components/heatpump_optimizer/optimizer.py#dfb93fb04d	545	docstring	:func:`_commit_runs`' candidates beside the projection. Each band's ``
+custom_components/heatpump_optimizer/optimizer.py#1eb0598f23	572	docstring	The bounds a candidate's levels are re-solved in: its runs as pins. Bu
+custom_components/heatpump_optimizer/optimizer.py#187236d00d	586	comment	#: What one space solve is bounded and scored by: its bounds, its obje
+custom_components/heatpump_optimizer/optimizer.py#3b43ddab1f	595	docstring	Space heating's headroom beside ``dhw_plan`` for a solve started from 
+custom_components/heatpump_optimizer/optimizer.py#fb09d3de80	603	comment	# power_caps bounds space heating alone, so during a DHW block # space
+custom_components/heatpump_optimizer/optimizer.py#2f75e5e5f8	608	comment	# Manual space pins apply here just as in the DHW-free path. Forcing #
+custom_components/heatpump_optimizer/optimizer.py#290ceef4cb	620	docstring	A scope's bounds as the candidate stage reads them, the hot water besi
+custom_components/heatpump_optimizer/optimizer.py#631371f0ed	643	docstring	The best of one L-BFGS-B run per plan, each inside its own runs (:func
+custom_components/heatpump_optimizer/optimizer.py#c80b59aee9	667	docstring	The lowest-scoring committed form of one relaxed plan: its score, the 
+custom_components/heatpump_optimizer/optimizer.py#6ac9be6a03	703	docstring	A solve's relaxed plans as runs the pump can run, and the scope the pl
+custom_components/heatpump_optimizer/optimizer.py#c85b30dc8b	724	comment	# noqa: BLE001 - the stage is optional: the projection ships
+custom_components/heatpump_optimizer/optimizer.py#7c77b26e06	730	docstring	A per-step series clipped at zero and fitted to the horizon: cut to ``
+custom_components/heatpump_optimizer/optimizer.py#c85699875e	737	docstring	A per-step boolean mask fitted to the horizon, or ``None`` when empty.
+custom_components/heatpump_optimizer/optimizer.py#6aceea7f62	757	docstring	The resolved per-step quiet action onto ``predictive_info`` (#1910). O
+custom_components/heatpump_optimizer/optimizer.py#e39a9aea9d	781	docstring	The resolved day-aware spec for ``predictive_info``, or nothing. #1260
+custom_components/heatpump_optimizer/optimizer.py#efc81cd0c5	809	docstring	Each step's heat loss over the same house's calm, dry loss: the weathe
+custom_components/heatpump_optimizer/optimizer.py#d6d667c378	826	docstring	The thermostat's setpoint at step ``i``: the comfort schedule's, else 
+custom_components/heatpump_optimizer/optimizer.py#bdb9280747	833	docstring	The thermostat's setpoint for each of ``n_steps``, built at once: the 
+custom_components/heatpump_optimizer/optimizer.py#a25b57bcad	848	docstring	``(u, a, b)`` with the slab-fed zone's demand at ``T`` = ``u*(T-out) -
+custom_components/heatpump_optimizer/optimizer.py#9a652e7668	871	docstring	Thermal kW the slab-fed zone needs to sit at ``target``, zones equal. 
+custom_components/heatpump_optimizer/optimizer.py#38875be1fe	882	docstring	``values`` as plain floats, pickle-safe for the process route; ``[]`` 
+custom_components/heatpump_optimizer/optimizer.py#5f4d92a327	893	docstring	Per step, the savings settlement's readings: the thermostat's ``baseli
+custom_components/heatpump_optimizer/optimizer.py#e79555e6ba	1004	docstring	Step ``i``'s savings settlement readings, for the current action. A re
+custom_components/heatpump_optimizer/optimizer.py#56b7a0074d	1016	comment	#: The wood side of a reference that has none: colder than any zone it
+custom_components/heatpump_optimizer/optimizer.py#67da6a6a41	1021	docstring	The reference with the plan's wood side: heat wood left, or brought, i
+custom_components/heatpump_optimizer/optimizer.py#76994307c0	1026	docstring	The share of the reference's kWh the plan's measured wood tank could c
+custom_components/heatpump_optimizer/optimizer.py#0279c1e8fa	1042	docstring	``state`` with the zones at ``temp`` and the slab at the temperature t
+custom_components/heatpump_optimizer/optimizer.py#33dc38122c	1055	comment	#: Bisection steps for the held zone temperature: 2**-40 of the #: out
+custom_components/heatpump_optimizer/optimizer.py#333437fa3b	1063	docstring	``state`` as a thermostat holding ``target`` all along would have it (
+custom_components/heatpump_optimizer/optimizer.py#0cc9f9688f	1088	comment	# Zones level at their own temperature: no pull-back, the steady need.
+custom_components/heatpump_optimizer/optimizer.py#7b72b2c061	1106	comment	# The reference has no wood: below every zone the valve takes nothing 
+custom_components/heatpump_optimizer/optimizer.py#af1df45e4f	1116	docstring	``state`` as a thermostat holding the solve's own schedule would have 
+custom_components/heatpump_optimizer/optimizer.py#393abea0d1	1130	docstring	The zones level at the highest temperature in ``[lo, hi]`` the step ca
+custom_components/heatpump_optimizer/optimizer.py#3986fcd746	1142	docstring	A two-zone house behind a valve whose curve cannot deliver ``need_kw``
+custom_components/heatpump_optimizer/optimizer.py#2626f39990	1157	comment	# A steady draw: the tank at its goal, charged over no finite step.
+custom_components/heatpump_optimizer/optimizer.py#f3831cdad7	1167	docstring	Whether making ``made_kw`` of heat at the step's own COP (``_reference
+custom_components/heatpump_optimizer/optimizer.py#45090cf47b	1179	docstring	Whether the reference's own step cannot deliver ``need_kw``, the held 
+custom_components/heatpump_optimizer/optimizer.py#fddaa65dff	1212	docstring	Thermal power a thermostat needs this step in the single-zone model. `
+custom_components/heatpump_optimizer/optimizer.py#9813a9ae00	1218	comment	# Thermal power the room needs to sit at the setpoint.
+custom_components/heatpump_optimizer/optimizer.py#900a702c89	1222	comment	# Slab temperature that delivers exactly that, plus a pull-back term #
+custom_components/heatpump_optimizer/optimizer.py#a2201c14b2	1231	comment	# Replace what the slab gives up to the room, and move the slab to # w
+custom_components/heatpump_optimizer/optimizer.py#aba2127955	1242	docstring	The COP the reference's step prices its draw at, as the step does: beh
+custom_components/heatpump_optimizer/optimizer.py#8af4c2fb3a	1259	docstring	Thermal power a thermostat needs this step in the two-zone model. The 
+custom_components/heatpump_optimizer/optimizer.py#036ee10e03	1280	comment	# Radiators reach the upper floor within the step, so its demand is # 
+custom_components/heatpump_optimizer/optimizer.py#2afab09266	1291	comment	# The lower floor is heated through the slab, so drive the slab to the
+custom_components/heatpump_optimizer/optimizer.py#46a4d5f23c	1305	comment	# The heat pump makes one water temperature and the split between # ra
+custom_components/heatpump_optimizer/optimizer.py#8a4d58506e	1324	docstring	Thermal power the reference thermostat's pump makes this step. The zon
+custom_components/heatpump_optimizer/optimizer.py#d52113f120	1349	comment	# The comfort penalty on breaching the user's minimum temperature is q
+custom_components/heatpump_optimizer/optimizer.py#c5e2ae9cf4	1360	comment	# Strength of the pull towards the comfort *target*, as distinct from 
+custom_components/heatpump_optimizer/optimizer.py#96ec137d9d	1372	comment	# The low-energy bang-bang seed (R1-D0-01): the historical candidates 
+custom_components/heatpump_optimizer/optimizer.py#52be3370c1	1383	comment	# The deep low-energy bang-bang seed (round 7 D0-01, #1447). The seed 
+custom_components/heatpump_optimizer/optimizer.py#52c0efd485	1413	comment	# Resolved by name, not imported: threadpoolctl publishes no py.typed 
+custom_components/heatpump_optimizer/optimizer.py#a72e92964d	1434	comment	# bare test imports without the requirement
+custom_components/heatpump_optimizer/optimizer.py#af3710b24f	1439	docstring	``minimize`` with BLAS threads pinned to one for the call's duration. 
+custom_components/heatpump_optimizer/optimizer.py#9d5e0673e4	1467	docstring	The gradient scipy would estimate itself -- computed as ONE batch. Rep
+custom_components/heatpump_optimizer/optimizer.py#6469599ddf	1522	docstring	scipy's 2-point steps for ``x0`` under ``bounds``, and which are free.
+custom_components/heatpump_optimizer/optimizer.py#a00bbbd9d2	1528	comment	# scipy's zero-step fallback, replicated (issue #97): when x0 + eps # 
+custom_components/heatpump_optimizer/optimizer.py#ee306b378b	1556	docstring	``lead`` copies of ``x0``, then one row per free variable, stepped by 
+custom_components/heatpump_optimizer/optimizer.py#00683d113c	1566	docstring	The free rows' divided differences against ``f0``; 0.0 at a fixed vari
+custom_components/heatpump_optimizer/optimizer.py#a2a2fc02ba	1568	comment	# ``f`` holds the free variables' rows only (``_fd_rows``), so a fixed
+custom_components/heatpump_optimizer/optimizer.py#ccd4fb57cf	1581	docstring	An L-BFGS-B ``fun`` for ``jac=True``: ``f(x)`` and its gradient, one b
+custom_components/heatpump_optimizer/optimizer.py#6af75ed0c0	1606	comment	#: L-BFGS-B's finite-difference step: the ``eps`` option scipy's own #
+custom_components/heatpump_optimizer/optimizer.py#9886b4775b	1622	docstring	One L-BFGS-B run from ``x0``, on the fused batch wherever it can serve
+custom_components/heatpump_optimizer/optimizer.py#4660141120	1662	comment	#: The evaluation memo's LRU bound: most-recent ``x`` points remembere
+custom_components/heatpump_optimizer/optimizer.py#93f604aa21	1678	docstring	The fused L-BFGS-B ``fun``, its answers remembered in ``memo`` if give
+custom_components/heatpump_optimizer/optimizer.py#602e46b535	1721	comment	# most-recently-used last
+custom_components/heatpump_optimizer/optimizer.py#c8c5d0aafe	1733	docstring	Whether the batched jac may serve a solve with these bounds. The batch
+custom_components/heatpump_optimizer/optimizer.py#0eefc29351	1782	comment	#: Adopt the restart only when it beats the prior by a real relative d
+custom_components/heatpump_optimizer/optimizer.py#9b26e78aff	1813	docstring	Restart L-BFGS-B from its own returned point. No new seed (#826). ``me
+custom_components/heatpump_optimizer/optimizer.py#c16999b2a1	1825	comment	# pragma: no cover - solver blow-up
+custom_components/heatpump_optimizer/optimizer.py#40cb00883b	1837	docstring	Release the GIL for one scheduler tick, from INSIDE a solve. A single 
+custom_components/heatpump_optimizer/optimizer.py#3454d9c1cc	1864	docstring	Run L-BFGS-B from several starting points and keep the best result. Th
+custom_components/heatpump_optimizer/optimizer.py#be513824b4	1884	comment	# A caller's continuation moves its starts under this call's own # ite
+custom_components/heatpump_optimizer/optimizer.py#dd0a4fb1e9	1913	comment	# starts+polishes share one fun memo
+custom_components/heatpump_optimizer/optimizer.py#5f7304fa53	1919	comment	# Timing only, between consecutive starts: each L-BFGS-B run is # Pyth
+custom_components/heatpump_optimizer/optimizer.py#c16999b2a1.1	1931	comment	# pragma: no cover - solver blow-up
+custom_components/heatpump_optimizer/optimizer.py#149db7c8aa	1934	comment	# Polish EVERY solved candidate, here inside the loop (#1208, round # 
+custom_components/heatpump_optimizer/optimizer.py#1cd7b7a4fe	1962	comment	#: Below this horizon-mean price (SEK/kWh) the smooth guess's normalis
+custom_components/heatpump_optimizer/optimizer.py#857569f28c	1971	docstring	``weather`` carrying a combi store's hot-water flux, or as it is when 
+custom_components/heatpump_optimizer/optimizer.py#82d07d6941	1979	docstring	The hot-water side's net flux into a combi store along ``schedule``'s 
+custom_components/heatpump_optimizer/optimizer.py#38e0b7894f	1993	comment	#: Cap on the combi flux exchange's rounds, each a DHW plan build: eac
+custom_components/heatpump_optimizer/optimizer.py#23eefd9a90	1999	comment	#: How much further under the requirement the committed plan's store m
+custom_components/heatpump_optimizer/optimizer.py#f2cdbe3ccf	2009	docstring	The hot-water plan for a combi store, re-planned against the fixed spa
+custom_components/heatpump_optimizer/optimizer.py#f699ca4a02	2030	docstring	The space side's net flux into the store beside ``schedule``.
+custom_components/heatpump_optimizer/optimizer.py#168f09f64d	2056	docstring	How far the store falls under the requirement at worst, K.
+custom_components/heatpump_optimizer/optimizer.py#1f00216983	2067	docstring	Per-step initial-guess weight in [0.2, 1.0], high where cheap. On any 
+custom_components/heatpump_optimizer/optimizer.py#79103472a3	2090	docstring	Starting points for a buffer-cap re-solve (#234).
+custom_components/heatpump_optimizer/optimizer.py#118d5d939a	2097	docstring	What a descent arm leaves (``_lowest_arm``): the space availability, t
+custom_components/heatpump_optimizer/optimizer.py#ae0b9464d0	2105	docstring	Runs the all-off arm, outside the ``first`` cache, then the both arm `
+custom_components/heatpump_optimizer/optimizer.py#08ef6b55fe	2121	docstring	Whether ``candidate`` ranks below ``incumbent``, each ``(score, space,
+custom_components/heatpump_optimizer/optimizer.py#3ecc421ea3	2135	docstring	W(S, D): the levels :func:`_realize_joint` ships and the space heat th
+custom_components/heatpump_optimizer/optimizer.py#33c5a13ebc	2142	docstring	The worst shortfall, K, of a DHW trajectory under its per-step require
+custom_components/heatpump_optimizer/optimizer.py#f4cf36dc4c	2146	comment	#: rounds the all-off arm's hot water gets to price itself at its own 
+custom_components/heatpump_optimizer/optimizer.py#eb41a206fd	2151	docstring	Whether ``_co_optimize`` runs for ``arm`` given entry ``wood`` (skippe
+custom_components/heatpump_optimizer/optimizer.py#2a19cb8d17	2159	docstring	Descended-arm self-pricing rounds on a coil; ships last round (or unch
+custom_components/heatpump_optimizer/optimizer.py#9f322bdc9f	2189	docstring	A descended arm's self-priced walk on a coil, never withdrawn: loop A,
+custom_components/heatpump_optimizer/optimizer.py#b5c75ea6aa	2212	docstring	An arm's published (space, dhw, heat, status): past the priced-switch 
+custom_components/heatpump_optimizer/optimizer.py#7ae8d9b21f	2236	docstring	The plan with the lower finite ``objective_value`` plus ``dhw_breach_c
+custom_components/heatpump_optimizer/optimizer.py#ed93536eda	2245	docstring	The all-off plan, every step at its lower bound: zero where free, a fo
+custom_components/heatpump_optimizer/optimizer.py#f26d646d8e	2262	docstring	The space-only solve's multi-start set, the initial guess first. The s
+custom_components/heatpump_optimizer/optimizer.py#d9cddb5698	2289	comment	# The reference's own schedule is inside the bounds: it never passes t
+custom_components/heatpump_optimizer/optimizer.py#590afbb644	2299	docstring	The DHW path's first space multi-start set, the guess first, each insi
+custom_components/heatpump_optimizer/optimizer.py#e4db9ae3b0	2320	docstring	``starts`` with each byte-identical copy after the first dropped: a co
+custom_components/heatpump_optimizer/optimizer.py#b60499f53c	2331	docstring	A bang-bang schedule that buys the cheapest steps first. This is the s
+custom_components/heatpump_optimizer/optimizer.py#d9ac57987a	2351	docstring	Savings as a percentage of the baseline, clamped to a sensible range. 
+custom_components/heatpump_optimizer/optimizer.py#a8be54d75a	2361	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/optimizer.py#4dc0e672be	2366	comment	# Below this a pump's modulation band is too narrow to grade a step by
+custom_components/heatpump_optimizer/optimizer.py#963b07b01b	2372	docstring	Where a planned power sits in the pump's modulation band, in [0, 1]. T
+custom_components/heatpump_optimizer/optimizer.py#7be576558d	2391	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/optimizer.py#0a9ed605e4	2399	docstring	``values`` as ``n`` floats, NaN past its end, so no comparison holds t
+custom_components/heatpump_optimizer/optimizer.py#5da8bd46cd	2418	docstring	The exact idle sub-code for each of steps ``0..n-1``, ``idle`` where n
+custom_components/heatpump_optimizer/optimizer.py#58300e511c	2434	comment	# Coasting: the step's temperature is clear of the floor the plan was 
+custom_components/heatpump_optimizer/optimizer.py#455362e666	2440	comment	# Dearer: the step costs more than every hour the channel actually ran
+custom_components/heatpump_optimizer/optimizer.py#c5843ece45	2446	comment	# Solar: no surplus at the step, and surplus at a step before the # ch
+custom_components/heatpump_optimizer/optimizer.py#546edb679e	2461	docstring	``caps`` as the idle classifiers read them: a cap under a clamped pump
+custom_components/heatpump_optimizer/optimizer.py#df38a8eb7f	2470	docstring	Both channels' draws as the classifiers read them: each on its own hea
+custom_components/heatpump_optimizer/optimizer.py#4473bca77e	2489	docstring	Why each space-heating step is where it is. A slot may be cheapest-pri
+custom_components/heatpump_optimizer/optimizer.py#a05b3ce1c8	2514	comment	# Closest to a hard requirement wins: at or below the comfort floor, #
+custom_components/heatpump_optimizer/optimizer.py#b6282f0d17	2532	comment	# Nothing more specific applies: an ordinary step keeping the house at
+custom_components/heatpump_optimizer/optimizer.py#3023466a18	2541	docstring	The arrays an idle sub-code is read from, absent when the caller has n
+custom_components/heatpump_optimizer/optimizer.py#8351b545dc	2552	docstring	The powered run holding ``step``: the run-up and hold are the cycle, s
+custom_components/heatpump_optimizer/optimizer.py#ff2c2adb92	2568	docstring	Why each hot-water step is where it is; idle steps take space heating'
+custom_components/heatpump_optimizer/optimizer.py#994cb544ac	2594	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/optimizer.py#f017e6cb73	2603	comment	#: How many times a manual plan may be repaired before its forced-off 
+custom_components/heatpump_optimizer/optimizer.py#700d0b96d6	2608	comment	#: Reasons a pinned-on step keeps rather than being relabelled manual:
+custom_components/heatpump_optimizer/optimizer.py#ff1d05b835	2620	docstring	Rewrite per-step solver bounds so pinned steps run or stay off. A forc
+custom_components/heatpump_optimizer/optimizer.py#c0887395ae	2646	docstring	Relabel a mode-blocked channel's empty steps from ``idle``. Only the e
+custom_components/heatpump_optimizer/optimizer.py#f259c1c620	2675	docstring	Hot-water reasons for a result, including when the caller has no windo

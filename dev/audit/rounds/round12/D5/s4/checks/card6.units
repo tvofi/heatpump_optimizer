@@ -1,0 +1,165 @@
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#29dcd79155	20053	comment	/** True when there is something to take back: a change made since the
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#00c0514b17	20061	comment	/** A position map copied down to its coordinate pairs. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#33e2bb3ca7	20071	comment	/** The editor's own controls: the toggle, Save, and the verdict line.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e9a0ece4b9	20079	comment	// Saving a drawing is `apply_topology`, an admin action: a non-admin 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0c63db0532	20082	comment	// An editor already open keeps its toggle even if the catalog goes aw
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8a45c22b1f	20135	comment	/** Wire the editor's controls and the diagram's pointer gestures. * *
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8dfe2cd1d3	20151	comment	// Returns the promise so a caller (and the tests) can await the call.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ffa0cd1db0	20159	comment	// A plain <button>, so the browser already turns Enter and Space into
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#da98fae5f5	20180	comment	// The keyboard twin of onDown/onMove/onUp/onClick above. It lives on 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2b49f99588	20187	comment	/** Open the editor on the published layout, or close it, discarding. 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f64d4663d3	20190	comment	// Cancel discards. Nothing was written, so keeping the working set on
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e5b18243c0	20199	comment	// One reading of the published layout, copied out twice: the working 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4429c62bf6	20215	comment	// The layout Undo restores: the one in force when the editor opened, 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0bcb8d0c2f	20223	comment	// The keyboard twin of `drag`: the place Enter armed while wiring a /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dd15583138	20229	comment	// Nothing has been drawn yet, so there is nothing to save. Without //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b5e8ea8e8a	20236	comment	// Editing suppresses click-to-assign, so a picker left open would be 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2c19b45320	20242	comment	/** Match the working edge set against the catalog, and say what it is
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cae3db5685	20272	comment	// Ties go to the earlier catalog entry, which is the order the // int
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e7aab16491	20290	comment	// The drawing IS a known layout; what fails is the configuration, so 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4dad443d24	20335	comment	/** Redraw only what an edit changes. * * A full `_render` per pointer
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0f36a536c5	20347	comment	// A keyboard move or connect redraws the canvas the same way a drag's
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#99687a888e	20384	comment	/** Pointer client coordinates as viewBox units on the setup diagram. 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f980e19c2a	20391	comment	// The diagram keeps its aspect ratio (`width: 100%; height: auto`), s
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c153c73238	20401	comment	/** The box under a point, in viewBox units, or null. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0736190f9b	20416	comment	// A new gesture cancels any click still owed from the last one. The c
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7374ad9001	20423	comment	// Browser input routing can hit-test a pointerdown against a // frame
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#59f9977112	20432	comment	// A connection in the making. It is only a proposal until it lands on
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#d1035e0e8a	20456	comment	// Cosmetic only: a position never changes an edge, and therefore neve
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c0c04cebbf	20478	comment	// A pipe from a box to itself is not a pipe; a release over nothing /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#49bbdfa62b	20484	comment	// The browser synthesises a click after pointerup, and on the diagram
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ad95940af4	20507	comment	/** The keyboard route onto onDown/onMove/onUp/onClick above (D4-s1-04
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a3603439aa	20553	comment	// Arming the same box again is how a keyboard user cancels: there // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a4eb4637b6	20574	comment	// Cosmetic only, same as a drag's onMove: an arrow key never changes 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#49ead31239	20586	comment	// The same pipe drawn backwards is the same pipe. Keeping both would 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8e727bbbe2	20604	comment	/** Take the drawing back to the layout the editor opened on. * * The 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e7ec778744	20619	comment	// Copied out of the baseline rather than handed over: a later drag //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ff20a5f0b9	20624	comment	// A gesture still in flight belongs to the drawing that just went awa
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#077160db44	20632	comment	// The in-place redraw, not `_render`: a full rebuild would replace th
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8db24dc54b	20637	comment	/** Re-stack every box in its column at the lowest crossing cost. * * 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b6edbe5a74	20652	comment	/** Store the matched layout key and the box positions. * * Only the k
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#fe43f31912	20670	comment	// The write reloads the integration, so the topology the card draws /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0f568a1195	20685	comment	// ---- The card config ----------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#61c14bcafe	20716	comment	// The bound the message states and the editor's number selector pins 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#33e606900d	20752	comment	// ===================================================================
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#eca83455fb	20797	comment	// The collaborators (dev/archive/plans/plan-card-decomposition.md), i
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#9ac9c8a697	20808	comment	// The recorded past behind the plan chart (the pan-back request). It 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1146055b7b	20813	comment	// The boost row (R11-OWNER-BOOST-DURATION): reads the plan source onl
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7719d6b437	20818	comment	// Whether the score breakdown panel is open (#2). Instance state, not
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#d25cbd3469	20821	comment	// Which headline folds are open (R10-CARD-COLLAPSE): closed by defaul
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4e929d032f	20824	comment	// Away tick the user just made, until hass confirms the switch entity
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#78d7060a80	20828	comment	// The last build's series, and the chart's hover geometry.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1d40943849	20831	comment	// The shared-band <pattern> ids handed out during one render (#141).
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cf17a730e2	20835	comment	// The lane geometry the pan gesture and the slot lanes hit-test again
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e7fb5ce59a	20844	comment	// The width each chart copy's markup was built for, in the same order
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1e08537a4c	20847	comment	// And the width the setup diagram was built for; undefined until a //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cd7a83c79d	20851	comment	// The chart's last measured rectangle, a hover fallback.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#06e993aa23	20859	comment	// ---- Lovelace contract --------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7a4dedfb0f	20865	comment	// force re-render on next hass
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8f693abaca	20871	comment	// The frontend's language rides on the hass object; keep the dictiona
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#d9d22d7518	20875	comment	// The frontend loads an integration's `exceptions` translations only 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3299363058	20892	comment	/** The validated config, read-only: what `setConfig` accepted. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0328f96ff5	20897	comment	/** The lane geometry of the chart copy at `index` (inline 0, expanded
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#041984cac6	20917	comment	/** The visual editor, defined in this same file (no build step, no la
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c8e308e00f	20928	comment	// D4-01 (#256): a width change is a RE-RENDER, not just a cache // re
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8904a83e49	20939	comment	/* ignore */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6e2ca0a873	20942	comment	// Lovelace hands a card its config and its data BEFORE placing it // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#bf4c5e0216	20950	comment	/** Re-render when a chart, or the setup diagram, is not drawn at the 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e53b3e3f12	20968	comment	// A drag owns the DOM until it lets go; rebuilding under it would dro
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#21f85b0dca	20998	comment	/** Everything attached OUTSIDE this card's own shadow root. * * `_ren
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#20c76c56db	21018	comment	// Nothing of this card may outlive it on the document.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e78a702890	21020	comment	// A slot drag or a pan in flight parked handlers on `window`, and the
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#42e6ca44de	21025	comment	// A history fetch in flight belongs to this card; landing it after th
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#75965a7cbf	21028	comment	// Nor the boost row's countdown tick or a tap waiting for its switch.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#81c22ba0a0	21030	comment	// A modal dialog left open would outlive the card in the top layer.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#411ed2ffdc	21032	comment	// A pending what-if solve, or an armed save confirmation, must not //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#13d50305c0	21035	comment	// Nor an armed "clear this slot" confirmation in the entity picker.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8904a83e49.1	21041	comment	/* ignore */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#469635e59f	21047	comment	// ---- persistence --------------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#48fe2ba99b	21049	comment	// ---- data extraction ----------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#38b75b8aa5	21077	comment	// A language switch or a currency change redraws text without any // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c53d26f83d	21083	comment	// The headline reads its own sensors; leaving them out would freeze /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f38a304852	21088	comment	// The advisor inbox reads its own sensors (R9-UX-2).
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#025a72551b	21090	comment	// The Health page reads its own sensors, and its "ago" figures move /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a2a4ccff92	21097	comment	// A dark-mode toggle redraws the whatif result colours (D4-s1-01) // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#df8615c0cf	21107	comment	// A newly published plan replaces the slot draft unless the user is p
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1c5249ba76	21114	comment	// ---- render idioms ------------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3982c436a5	21116	comment	/** Rebuild the shadow root, keeping the render signature. * * The unf
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#36575fe02d	21126	comment	/** Rebuild and forget the signature, so the next `hass` re-renders to
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#61218a8f64	21134	comment	/** The next click on the card is the tail of a gesture -- a pan or a 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#12d7ffe032	21141	comment	// ---- rendering ----------------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a8ba1084cc	21143	comment	/** The card's display title: the configured one, or the localized def
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0c997dc481	21149	comment	// ---- headline stats -----------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a489f6fe12	21152	comment	// Before anything else: the rebuild below destroys the slot menu's //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b60167d043	21155	comment	// The dialog body scrolls now, and `_render` replaces the whole shado
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#d3d2e7c4b6	21163	comment	// Pattern ids start over every render, so the markup a render produce
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0c752a7a92	21169	comment	// D4-s1-01: HA's dark mode is `hass.themes.darkMode`, a profile setti
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#9dd4a29fc9	21178	comment	// Which page an expanded dialog opens on. Decided here, where `anyDat
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4139d5682c	21184	comment	// The series chips and their dashed-line notes are the expanded view'
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#64541a117a	21189	comment	// The setup page is drawn from configuration alone: `sensor.py` publi
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0006a0b56a	21196	comment	// An install with genuinely nothing published stays as it was: no pla
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4e14576344	21201	comment	// Each render re-records which width each copy was built for; a close
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6bf63ffd7e	21217	comment	// And the lane geometry with it (#142): a stale one would let the edi
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#43288aa2e2	21225	comment	// The tile and headline rows: on the card, and again on top of the //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6da8b93d4a	21230	comment	// The boost row sits between the tiles and the chart, and on the dial
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5e6c737579	21234	comment	// The dialog is a sibling of ha-card, not a child, so a click inside 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ff8693bcce	21241	comment	// The hidden page is genuinely unrendered, not `display: none`: // `g
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7935327304	21264	comment	// The rebuild below replaces the <dialog> element wholesale (see // E
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#40077473b3	21295	comment	// The score stat's click toggles the breakdown panel (#2). stopPropag
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#00d740b5c2	21320	comment	// The headline folds (R10-CARD-COLLAPSE): native buttons, so Enter an
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#d70ad2c255	21340	comment	// The page inside is the host's: the setup page's own wiring, and its
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#08c33d92c1	21353	comment	// Leaving the setup page abandons a half-made assignment rather than 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#7f6096d428	21361	comment	// The width this render assumed is only checkable now that the markup
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#cda4688ac5	21365	comment	/** Chart markup plus the tooltip that belongs to it. * * The tooltip 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3a0243944e	21373	comment	// #1495: read once and passed in, so both the dimmed traces and the l
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#78346f08ff	21376	comment	// The measured indoor temperature for the corner "now" reading, or nu
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#04b7a10ae1	21385	comment	// Recorded as it is read, so `_refitCharts` can compare what // this 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#4748ca5f53	21404	comment	// The lanes hit-test against the geometry they are drawn into, so // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#9119a52824	21413	comment	// The labels' own layer, above the series (#935) -- same recorded // 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b5fc06f419	21416	comment	// Unique per chart within this render: with the dialog open two chart
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#89765dc283	21424	comment	// The controls overlay the chart rather than sitting under it: the ex
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#81deb0e627	21433	comment	// `.chartwrap.big` sizes the chart from a fixed aspect ratio, so the 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f22c112cdb	21440	comment	// The space-blocked banner sits beside the wood alert, above the char
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8ac6fd3b0f	21451	comment	/** Item 33: the configured system as a picture, with live values in p
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0df441b676	21476	comment	// The one empty-state shape the no-plan, setup and advisor pages // u
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b45d63769b	21481	comment	// The rows come from the monthly savings sensor, so the unit they are
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3db6528231	21486	comment	// R9-UX-6: the closed month's receipt and yesterday's replay come fir
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2bb894afc5	21504	comment	// Scaled to the biggest month in the table, so the bar answers "compa
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#754ff87c6e	21551	comment	// The currency is named once per column rather than once per cell: it
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#89fd144973	21556	comment	// One note per label the rows carry, each month badged by its own.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#303921c271	21562	comment	// R10-SAV-METER-FLOOR: a month withheld under the meter floor says wh
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#40883ad999	21585	comment	// The sensor advisor page's renderer and wiring live at module level 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1580e33b7d	21596	comment	// Setup | Process (R11-OWNER-SETUP-PROCESS-VIEW): the switch only whe
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8befa3d8d6	21611	comment	// The svg lives in a wrapper of its own so an edit can redraw the dia
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#56cc77f760	21629	comment	// ---- The layout editor (v3.16.0, issue #40) -----------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#72ba2060b3	21640	comment	/** Wire hover and legend handling for every chart in a root. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a50da91eda	21659	comment	// ---- interaction --------------------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b1649d5a34	21662	comment	// Ignore clicks that a control has already handled, and text selectio
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5bd4977748	21664	comment	// A pan ends with a click on the chart. Without this, dragging the pl
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#33d8b59c35	21759	comment	// Clamped to the chart, both edges. Flipping to the left of the point
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e79b73160c	21775	comment	// The tooltip is positioned against its own chart wrapper, so a // sm
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#afbdef5dcc	21781	comment	/** The series for the current forecasts and window. The one step the 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#bd54e69c1d	21791	comment	// The irradiance sensor publishes its own horizon. Its timestamps are
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f53396a5e8	21795	comment	// Window from the published series, then overlay. Prepending at wall-
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#518be63e93	21800	comment	// Display order (#1260): the resolved per-day schedule the plan was /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#68dfa64e83	21820	comment	// `view.apply()` narrows the default window to whatever the user has 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#968fe44e11	21838	comment	// The overlays: measured samples riding the plan's own series. While 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#b1b0f4a0d8	21860	comment	// Panned into the recorded past, the axes also span the live window's
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#660974c0f1	21874	comment	// The actioned chip must not read "no data" while the mode band draws
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3773313db6	21896	comment	// A custom element name can only be claimed once per page. If an olde
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f45daf6c9a	21905	comment	// ---- The visual config editor -------------------------------------
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#2c70d6b2d5	21913	comment	// Currencies offered by the dropdown; `custom_value` keeps any other 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#0d4df2b437	21927	comment	// The editor can receive hass before setConfig (Lovelace sets both in
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e8658f4448	21937	comment	/** The form's schema: every documented config key, as selectors. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e84f04d8dd	21939	comment	// The three data sources are sensors of this integration, so the pick
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6def046ce8	21994	comment	/** What the form shows: the config with every default filled in, so a
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c61ca981ac	22011	comment	/** Create the form once, then keep its inputs current. */
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5fe60e14bd	22024	comment	// The series toggles reuse the legend's own labels; everything else /
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#75191a5fce	22035	comment	/** Turn the form's value back into the leanest equivalent config. * *
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#75efb66814	22053	comment	// `title` is the one key where "" is a legitimate stored value (it //
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f9b653ea8a	22071	comment	// An emptied or default-restating field means "back to the default", 
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5c925ffc3d	22083	comment	// Series: only a choice that differs from the series' default is stor
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#823b8acc12	22105	comment	// eslint-disable-next-line no-console
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ce2783544d	22118	comment	// The editor rides the same guard logic but its own registration: a s
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#fe1b0caf06	22131	comment	// The preview renders from getStubConfig; with no plan sensors in the
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#823b8acc12.1	22137	comment	// eslint-disable-next-line no-console

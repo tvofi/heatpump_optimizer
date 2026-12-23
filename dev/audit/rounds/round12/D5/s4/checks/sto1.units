@@ -1,0 +1,166 @@
+custom_components/heatpump_optimizer/store.py#f31a811727	1	docstring	The store-load boundary: a ``Store`` whose loads cannot hand back a no
+custom_components/heatpump_optimizer/store.py#79ce386ce8	66	comment	#: Home Assistant's ``Store`` bounds its payload to a JSON-shaped cont
+custom_components/heatpump_optimizer/store.py#bc74b152a9	70	comment	#: Home Assistant's refusal of a downgrade, raised before the migratio
+custom_components/heatpump_optimizer/store.py#0e600abaa2	78	comment	# the declared floor
+custom_components/heatpump_optimizer/store.py#8b74a0b01c	83	comment	#: Store keys whose last load found a newer release's document. Keyed,
+custom_components/heatpump_optimizer/store.py#8a8c92e19e	89	comment	#: No writer stores a number this large (an epoch in ms is 1.8e12), so
+custom_components/heatpump_optimizer/store.py#b269d4a41f	96	docstring	A leaf no writer produces: non-finite, or of magnitude ``ABSURD`` or m
+custom_components/heatpump_optimizer/store.py#236236d939	118	docstring	Recursively scrub poisoned numeric leaves (``_poisoned``) to ``None``.
+custom_components/heatpump_optimizer/store.py#8b4b5722ba	143	docstring	Bound every stored instant to ``bound``: none may lie beyond it. A sto
+custom_components/heatpump_optimizer/store.py#f422c09a3f	170	comment	# undeclared: 0
+custom_components/heatpump_optimizer/store.py#807e5d655c	196	docstring	The domain one stored field's own update path writes (card C1). ``kind
+custom_components/heatpump_optimizer/store.py#96c7b0ac2a	240	docstring	Whether a field so declared holds a number: a ``real``, an ``int``, or
+custom_components/heatpump_optimizer/store.py#12bcb862cb	261	docstring	Whether ``value`` lies in ``domain``. A map ``key`` is read as the num
+custom_components/heatpump_optimizer/store.py#67f2ad9783	274	comment	#: The declared domain of every stored field, per store (keyed by the 
+custom_components/heatpump_optimizer/store.py#4450b2b1ba	288	comment	# ``None`` only: the channel is left automatic #: ``DutySwitchLearner.
+custom_components/heatpump_optimizer/store.py#94ade276c9	294	comment	#: ``dhw_approach.Approach.from_stored`` reads the approach whole or n
+custom_components/heatpump_optimizer/store.py#7908c13691	303	comment	#: R9-UX-6: a receipt's total and basis are re-derived from its lines 
+custom_components/heatpump_optimizer/store.py#38b5f258ac	305	comment	#: The DHW profile: normalize_profile's clip is [0.2, 3.5], but a fres
+custom_components/heatpump_optimizer/store.py#63d811ebff	320	comment	#: ``DrawRange.from_dict`` keeps a record and drops an unreadable row:
+custom_components/heatpump_optimizer/store.py#624ee52df2	324	comment	#: A metered running draw: one at or below standby is not a running on
+custom_components/heatpump_optimizer/store.py#e6fee6b8c2	328	comment	#: ``DefrostDerate.from_dict``: a bucket is its cell in each parallel 
+custom_components/heatpump_optimizer/store.py#9948c42521	330	comment	#: ``PeakTracker.from_dict``: the open window's accumulators restart t
+custom_components/heatpump_optimizer/store.py#2ff36bffa7	332	comment	#: ``ComfortLearner.from_dict``: the estimator is the learned weight w
+custom_components/heatpump_optimizer/store.py#52146e1aa5	335	comment	#: ``_stored_peaks`` drops a bad peak with its label (``PeakTracker`` 
+custom_components/heatpump_optimizer/store.py#4f05a7f968	339	comment	# A sample is one interval's row: an unreadable stamp drops it (Accura
+custom_components/heatpump_optimizer/store.py#c72b6f7875	342	comment	# predicted_cost: None for an interval no price covered (#2229).
+custom_components/heatpump_optimizer/store.py#e6a76bfc50	346	comment	# #1935: whether a boost overlay governed the interval -- the exclusio
+custom_components/heatpump_optimizer/store.py#0bebf6fe0e	351	comment	# A promise falls due at its lead: up to the longest bucket ahead (D1-
+custom_components/heatpump_optimizer/store.py#936382720f	356	comment	# #1936: the last restore -- pairs before it never feed a refit.
+custom_components/heatpump_optimizer/store.py#af51d5da38	358	comment	# R9-UX-6: the plan's day-ahead promise per local date (plan_promise).
+custom_components/heatpump_optimizer/store.py#f7b54f7058	361	comment	# The metered running draw beside the space level asked (draw_range).
+custom_components/heatpump_optimizer/store.py#242191ad80	364	comment	# R10-SETPOINT-BOOST: the flow set-point held and its ceiling, null wh
+custom_components/heatpump_optimizer/store.py#345b895fdd	369	comment	# R10-CEILING-PROBE: the experiment's ceiling-commanded draws, each be
+custom_components/heatpump_optimizer/store.py#2ef8e5bca5	373	comment	# R10-DRAW-MAP-EVIDENCE part B: a sweep's band-top sample names itself
+custom_components/heatpump_optimizer/store.py#35e3d3c61a	379	comment	# An unreadable latch reads disengaged (``from_dict``: ``is True``) an
+custom_components/heatpump_optimizer/store.py#80a43432fe	382	comment	# R10-DRAW-MAP-EVIDENCE: the steady-run map rows, one comma-separated 
+custom_components/heatpump_optimizer/store.py#372075800c	387	comment	# R11-OUTSIDE-HONEST-METERED-FLOOR: the learned floor (absent while # 
+custom_components/heatpump_optimizer/store.py#9a730efb33	392	comment	# R11-OUTSIDE-START-APPROACH: the draw by age bin after a space-run en
+custom_components/heatpump_optimizer/store.py#f7a467e024	401	comment	#: The COP health watch's memory, keyed ``_measured``: a heat measurem
+custom_components/heatpump_optimizer/store.py#e05d680b0f	407	comment	# The cap, as Cusum.as_dict rounds it.
+custom_components/heatpump_optimizer/store.py#e94eb4ebd2	414	comment	#: ``_learned_pair`` (coordinator.py) reads a bucket's [value, count] 
+custom_components/heatpump_optimizer/store.py#68a6f11c73	421	comment	#: ``debugger._repair`` keeps a stored cycle row whole or drops it: on
+custom_components/heatpump_optimizer/store.py#1faba3cfef	425	comment	#: ``off_restore._entry_of``: a baseline is the entity beside its valu
+custom_components/heatpump_optimizer/store.py#704174afbe	428	comment	#: The longest span two datetimes bound, in hours: a duration summed f
+custom_components/heatpump_optimizer/store.py#c81a770b78	435	comment	# tank-dependent clamp inside this
+custom_components/heatpump_optimizer/store.py#47788cd07b	446	comment	# R10-HOTFIX-LEARNER-INPUTS: the zone sensors each heat-loss learner w
+custom_components/heatpump_optimizer/store.py#1f3a68cf62	453	comment	# MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 bef
+custom_components/heatpump_optimizer/store.py#09514d58b7	459	comment	# R11-OUTSIDE-SELF-SETTING-PUMP: MeasuredCop.from_dict reads it apart 
+custom_components/heatpump_optimizer/store.py#61edacc0bf	462	comment	# The cap, as Cusum.as_dict rounds it (1.2 * 1.5 is 1.7999999999999998
+custom_components/heatpump_optimizer/store.py#8d9542a227	469	comment	# The open-window detector's fit (#2241, Cusum._departure): None # unt
+custom_components/heatpump_optimizer/store.py#ca729bfaeb	478	comment	# The capping samples: 0 for a bucket only a measured floor has # rais
+custom_components/heatpump_optimizer/store.py#9fe2b4734c	493	comment	# The flow estimator's state: a bias without the evidence behind it is
+custom_components/heatpump_optimizer/store.py#eb8ff7ba49	497	comment	# The charging offsets' windows (supply over the store, K), written on
+custom_components/heatpump_optimizer/store.py#00517eaaad	510	comment	# Sets of day keys: PriceShapeLearner.restore drops an unreadable day 
+custom_components/heatpump_optimizer/store.py#ecec60120a	530	comment	# The stored configured weight keys the estimator: unreadable or since
+custom_components/heatpump_optimizer/store.py#ccf6d2bba8	538	comment	# One override's row, as record_override writes it: kept or dropped wh
+custom_components/heatpump_optimizer/store.py#8d8bd456d9	551	comment	# MonthlyLedger.add bounds a line to finite only: its kWh are unsigned
+custom_components/heatpump_optimizer/store.py#5e58310cb0	558	comment	# A receipt's reconciling set is one record (ledger.stored_reports); #
+custom_components/heatpump_optimizer/store.py#b5cc4cb779	569	comment	# R9-UX-6: the billed lines the total adds, and the peak the capacity 
+custom_components/heatpump_optimizer/store.py#debeaeba71	572	comment	# The contract comparison is one computed result within the receipt.
+custom_components/heatpump_optimizer/store.py#56f5460dd6	579	comment	# The day book (driving_grade.stored_book): the day keys it, and each 
+custom_components/heatpump_optimizer/store.py#f178bde371	589	comment	# One computation, recomputed at its next run (_stored_fuse_advisor).
+custom_components/heatpump_optimizer/store.py#7d176fd3d1	596	comment	# The price tiles' horizon (price_tiles.py): the shadow solve's # over
+custom_components/heatpump_optimizer/store.py#c58308e82a	600	comment	# A day row is one record; price_tiles.restore drops it alone.
+custom_components/heatpump_optimizer/store.py#ac1dc44469	618	comment	# The attempt and its peak are one record: the peak is read only # bes
+custom_components/heatpump_optimizer/store.py#6ba2628273	627	comment	# boost.supply_link's mark: the block wrote OFF over cooling.
+custom_components/heatpump_optimizer/store.py#effeb7a373	629	comment	# The boost's length, written only when not the switch's two hours.
+custom_components/heatpump_optimizer/store.py#0f914de0aa	632	comment	# #1935: the settling tail runs past the overlay's own window.
+custom_components/heatpump_optimizer/store.py#286b6dc2be	637	comment	# off_restore.py: each armed consumer and the baseline its restore wri
+custom_components/heatpump_optimizer/store.py#aaa0bc2427	648	comment	# Each written slot is one (value, at) record: ``load_record`` keeps #
+custom_components/heatpump_optimizer/store.py#2ba812e544	653	comment	# The silent switch (#1911) and the GCHV night-mode registers (#1913) 
+custom_components/heatpump_optimizer/store.py#4df12050a2	656	comment	# A loop move's dropped space write (``pump_arbiter._note_sent``).
+custom_components/heatpump_optimizer/store.py#853d4e127a	664	comment	# Each night register's reading before the first write, the off # rest
+custom_components/heatpump_optimizer/store.py#4cc81b46d3	668	comment	# The duty ledger's closed rows (``duty_ledger.close``), each checked 
+custom_components/heatpump_optimizer/store.py#b0fb75db24	680	comment	# duty_switch.py: per direction the decayed counts, latch, off times a
+custom_components/heatpump_optimizer/store.py#043a721547	697	comment	# slab_keep.py: the last slab estimate and the instant it held (#4239)
+custom_components/heatpump_optimizer/store.py#616210409f	699	comment	# room_source.py: decayed stored mass heat and ignition clocks per slo
+custom_components/heatpump_optimizer/store.py#66f0bf8fea	713	comment	# room_history.py: comma-joined centi-unit columns, one per room and f
+custom_components/heatpump_optimizer/store.py#c3d0106af5	722	comment	# fault_log.py: closed rows [start_s, end_s, code, late], the open row
+custom_components/heatpump_optimizer/store.py#4b5f7cb721	735	comment	# A user command, executed as given or not at all: ``ManualOverride.fr
+custom_components/heatpump_optimizer/store.py#115e8427fb	761	comment	# The debug collector's ring (#1939). A snapshot is the payload as JSO
+custom_components/heatpump_optimizer/store.py#ff143fff0a	770	comment	# The accuracy tracker's own sample declarations.
+custom_components/heatpump_optimizer/store.py#f24f630fcc	773	comment	# #2271: the release that wrote the row (#2209's forward-carry).
+custom_components/heatpump_optimizer/store.py#766fcdf4d0	776	comment	# A snapshot is one row (t, cycle, data): ``debugger._kept`` keeps it 
+custom_components/heatpump_optimizer/store.py#99646cfee3	779	comment	# #1940: the self-tests' results, as their JSON text (the snapshots' p
+custom_components/heatpump_optimizer/store.py#e3913ebda9	781	comment	# #2814: when they ran, so a download can say how old they are.
+custom_components/heatpump_optimizer/store.py#8acbd8cde9	783	comment	# Part F (R10-DRAW-MAP-EVIDENCE): each row's learner freeze and input 
+custom_components/heatpump_optimizer/store.py#bbf04cc7e6	802	docstring	``DOMAINS`` as one path trie per store, aliases linked in place; built
+custom_components/heatpump_optimizer/store.py#1e85999a1d	826	docstring	The trie node a stored ``key`` descends to: its own, else the wildcard
+custom_components/heatpump_optimizer/store.py#430c467c58	839	docstring	``value``, a store's document walked against its ``DOMAINS`` trie ``no
+custom_components/heatpump_optimizer/store.py#9d0dff0fcc	860	docstring	The domain when this node declares one value, not a container of them.
+custom_components/heatpump_optimizer/store.py#4988cf86e3	888	docstring	``(path, is_key, declared domain or None, value)`` per stored leaf and
+custom_components/heatpump_optimizer/store.py#38104b44a9	895	docstring	Whether a stored field is declared and inside its declaration: the one
+custom_components/heatpump_optimizer/store.py#9b34f8c07a	900	docstring	Whether every field of ``payload`` -- store ``name``'s payload, or a f
+custom_components/heatpump_optimizer/store.py#3fed2ff8dd	910	docstring	The ``/``-joined path of every field of ``payload``, the document of t
+custom_components/heatpump_optimizer/store.py#9763373d46	922	docstring	Whether the next load would scrub a poisoned leaf of ``payload`` (``_s
+custom_components/heatpump_optimizer/store.py#279d1a19f5	927	docstring	The ``DOMAINS`` entry a store key names (its longest matching suffix).
+custom_components/heatpump_optimizer/store.py#9a9ca07f23	933	docstring	Name the stored fields no declaration covers, or that lie outside thei
+custom_components/heatpump_optimizer/store.py#717c8a176a	945	docstring	``store``'s payload when it is a dict, else ``None``; a failed load is
+custom_components/heatpump_optimizer/store.py#25d30ad796	951	comment	# noqa: BLE001
+custom_components/heatpump_optimizer/store.py#8837e5c681	959	docstring	Run ``save``; whether it landed. A failure is held per ``(owner, what)
+custom_components/heatpump_optimizer/store.py#05f69c1649	974	comment	# noqa: BLE001 - a lost save never breaks its caller
+custom_components/heatpump_optimizer/store.py#0d48069c9e	981	docstring	A ``Store`` whose ``async_load`` scrubs poisoned numeric leaves. The f
+custom_components/heatpump_optimizer/store.py#6b53b44990	990	comment	#: The read in flight, kept until the next one, and the tasks reading.
+custom_components/heatpump_optimizer/store.py#0268634861	993	comment	#: Digest of the payload the last ``async_save_if_changed`` saw accept
+custom_components/heatpump_optimizer/store.py#f0ec1a65c3	1007	docstring	``lead``: how far ahead of the clock a stored instant may lie. Zero fo
+custom_components/heatpump_optimizer/store.py#7a225688a2	1017	comment	#: Where a version mismatch is surfaced (``_surface_version``).
+custom_components/heatpump_optimizer/store.py#7ea9a50daa	1023	comment	#: Paths of the instants the last load rewrote to the bound.
+custom_components/heatpump_optimizer/store.py#b8f53ce7b8	1057	docstring	Home Assistant's migration hook; this default migrates nothing. Home A
+custom_components/heatpump_optimizer/store.py#f79a2a693e	1068	comment	# The declared floor hands a downgrade here rather than refusing it.
+custom_components/heatpump_optimizer/store.py#9655a5ec67	1078	docstring	A WARNING (``detail``) and a ``key`` repair from ``numbers``, never th
+custom_components/heatpump_optimizer/store.py#2a46257eec	1089	docstring	Save, once this store's read in flight, if any, has landed. A save of 
+custom_components/heatpump_optimizer/store.py#9f09a6d98b	1108	comment	# kept for the release that wrote it
+custom_components/heatpump_optimizer/store.py#05f50ff18c	1114	docstring	``async_save``, unless this store last accepted exactly ``data``. For 
+custom_components/heatpump_optimizer/store.py#864232aee0	1129	docstring	Return once the read in flight, if any, has landed. A writer that save
+custom_components/heatpump_optimizer/store.py#d73a516f75	1142	docstring	The money store; v2 stamps what a v1 document holds as the old basis.
+custom_components/heatpump_optimizer/valve_store.py#9521d8f87a	1	docstring	The store behind a mixing valve: the emitter circuits it feeds, what t
+custom_components/heatpump_optimizer/valve_store.py#bffc4529c2	28	docstring	The buffer tank's heat capacity, kWh/K, as every step integrates it: a
+custom_components/heatpump_optimizer/valve_store.py#6a009802b3	35	comment	#: A charging offset below this, kelvin, prices the store itself: a le
+custom_components/heatpump_optimizer/valve_store.py#9fa5528446	42	docstring	The pump's outlet while it charges a store at ``store_c``, degC: the s
+custom_components/heatpump_optimizer/valve_store.py#632c75ca1d	52	comment	#: The pump's charging spread, kelvin, where no offset is learned: the
+custom_components/heatpump_optimizer/valve_store.py#aecfa6dd68	62	docstring	Heat the pump's flow carries from the buffer side into the wood tank t
+custom_components/heatpump_optimizer/valve_store.py#32cdac6093	81	docstring	The coupling's share: the learned one, else the wood tank's share of t
+custom_components/heatpump_optimizer/valve_store.py#9a3ba20a3e	86	comment	#: The setup tab's two-tank plumbing answers: each option key apply_to
+custom_components/heatpump_optimizer/valve_store.py#53212d2ec8	93	docstring	The tanks joined top and bottom with the pump's inlet on the bottom pi
+custom_components/heatpump_optimizer/valve_store.py#07d2a293da	103	docstring	This step's coupling flux for the configured plumbing, kW; None for se
+custom_components/heatpump_optimizer/valve_store.py#8d2fc7b3bd	116	docstring	The measured plant's coupling flux, kW, for the wood ledger: None unle
+custom_components/heatpump_optimizer/valve_store.py#3ddc80f0ac	129	docstring	The most heat a hot-water charge puts into a tank at ``temp_c``, kW. A
+custom_components/heatpump_optimizer/valve_store.py#35f6cc5200	142	docstring	Every emitter's conductance behind a valve, kW/K, backed out of the na
+custom_components/heatpump_optimizer/valve_store.py#5113348a35	156	docstring	The flow temperature the valve regulates to this step. A per-step ``va
+custom_components/heatpump_optimizer/valve_store.py#dcd86e6de9	183	comment	# the slab in series
+custom_components/heatpump_optimizer/valve_store.py#8938af91a5	206	docstring	What the emitters receive of ``drawn``: no more than this step's input
+custom_components/heatpump_optimizer/valve_store.py#c3167938e0	225	docstring	The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h, re
+custom_components/heatpump_optimizer/valve_store.py#777e203aef	244	comment	# A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE): #
+custom_components/heatpump_optimizer/valve_store.py#3140744e1c	261	comment	# Off, the slab gets the store's draw exactly as before the source exi
+custom_components/heatpump_optimizer/valve_store.py#5421da3a01	270	docstring	Each emitter circuit behind the valve as ``(ua kW/K, the highest water
+custom_components/heatpump_optimizer/valve_store.py#dc43eb08c5	295	docstring	What the circuits draw from a tank at ``tank`` degC, kW.
+custom_components/heatpump_optimizer/valve_store.py#31939d40ac	303	docstring	The lowest tank temperature whose draw behind the valve is ``need_kw``
+custom_components/heatpump_optimizer/valve_store.py#e2c1ccd245	312	comment	# The draw is piecewise linear in the tank temperature, kinked where a
+custom_components/heatpump_optimizer/valve_store.py#5b8ae405b2	327	docstring	The most the emitters can draw behind the valve, kW: the tank at the c
+custom_components/heatpump_optimizer/valve_store.py#eb8f211687	339	docstring	The two-zone house where the plant settles with every circuit behind t
+custom_components/heatpump_optimizer/valve_store.py#24ef4b5417	380	docstring	Thermal kW a pump behind a valve makes this step so its emitters recei
+custom_components/heatpump_optimizer/valve_store.py#ed8ce5e8b6	393	comment	# no demand: the pump idles and the tank coasts
+custom_components/heatpump_optimizer/valve_store.py#d4ea6792d1	409	docstring	A priced second heat source at one step (R11-OUTSIDE-HYBRID-SOURCE, #4
+custom_components/heatpump_optimizer/valve_store.py#60c99002ca	427	docstring	The source over a horizon: a capacity per step, zero where it is not a
+custom_components/heatpump_optimizer/valve_store.py#fcbaa824fb	435	docstring	Step ``i``'s source, ``None`` where its capacity is zero (off).
+custom_components/heatpump_optimizer/valve_store.py#d7d31cc42b	445	docstring	A trajectory's source per step, ``None`` throughout without one, and t
+custom_components/heatpump_optimizer/valve_store.py#32c39d6398	453	docstring	The track a trajectory returns: ``None`` without a source.
+custom_components/heatpump_optimizer/valve_store.py#abea7c593e	460	docstring	The source a solve plans and its cost per kWh of heat, ``n_steps`` lon
+custom_components/heatpump_optimizer/valve_store.py#26e450d4fd	480	docstring	The source's fuel over one trajectory, money: per step its cost times 
+custom_components/heatpump_optimizer/valve_store.py#c018a2f893	490	docstring	A plan's source kW per step and its fuel, money; ``(None, None)`` with
+custom_components/heatpump_optimizer/valve_store.py#6a053cb45e	498	docstring	The source's cost per kWh of heat at the horizon's last step, ``None``
+custom_components/heatpump_optimizer/valve_store.py#9ff7147487	506	docstring	Whether a step's source delivers at all: off is ``None`` or no capacit
+custom_components/heatpump_optimizer/valve_store.py#4caaee213d	511	docstring	Whether the plant can carry a source in series on the flow: behind a v
+custom_components/heatpump_optimizer/valve_store.py#506f30761b	518	docstring	Left-to-right sum of per-circuit terms: builtin ``sum`` compensates on
+custom_components/heatpump_optimizer/valve_store.py#60e6445d26	531	docstring	Each emitter circuit's heat split between the store and the source: ``
+custom_components/heatpump_optimizer/valve_store.py#4688c77f7b	578	docstring	The radiator and floor circuits' conductances behind a two-zone valve,
+custom_components/heatpump_optimizer/valve_store.py#e35ee92dd1	595	docstring	The two-zone valve's circuits under a priced second source, kW. ``temp
+custom_components/heatpump_optimizer/valve_store.py#8397ed3bd5	617	docstring	Whether a valved step models the wood tank as its own store (issue #40
+custom_components/heatpump_optimizer/valve_store.py#f362604ff2	628	docstring	The curve the two-zone valve holds this step, which the store law and 
+custom_components/heatpump_optimizer/valve_store.py#d40a8a40ce	641	docstring	The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store a
+custom_components/heatpump_optimizer/valve_store.py#9f74568f18	656	comment	#: The metered step's fixed point (R11-OWNER-FLOW-METER-HEAT-P2, note 
+custom_components/heatpump_optimizer/valve_store.py#58fad4ce66	667	docstring	The last metered step (:func:`metered_step`): the metered kW less the 
+custom_components/heatpump_optimizer/valve_store.py#f31891bdfd	680	docstring	One valved step whose emitters deliver the metered ``house_kw``. ``ste
+custom_components/heatpump_optimizer/valve_store.py#542c40becc	720	docstring	One supplier's planned fuel over the horizon: vector or scalar price t
+custom_components/heatpump_optimizer/valve_store.py#7a38a04f9b	727	docstring	Cap terminal refill/credit at the refill-face supplier's heat price (#

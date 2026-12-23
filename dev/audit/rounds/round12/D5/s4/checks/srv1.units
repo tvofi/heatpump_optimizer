@@ -1,0 +1,162 @@
+custom_components/heatpump_optimizer/services.py#3176a9bc51	1	docstring	The domain's eighteen services: schemas, handlers and registration. Mo
+custom_components/heatpump_optimizer/services.py#0638d8bc76	133	comment	# One validator per setting, shared by the service that saves it and t
+custom_components/heatpump_optimizer/services.py#c4d00c8a75	139	comment	# The coarse range matches the options flow; apply_schedule checks the
+custom_components/heatpump_optimizer/services.py#8e612db0a5	143	comment	# What-if simulator (item 21). Every field is optional: the card sends
+custom_components/heatpump_optimizer/services.py#cbfcc32993	155	comment	# The heating schedule: which hours get the day comfort temperature.
+custom_components/heatpump_optimizer/services.py#9c7c8c10d5	164	comment	# An empty string is meaningful here: it simulates having no demand # 
+custom_components/heatpump_optimizer/services.py#9cbf30b823	168	comment	# #1910 (SW-1): the quiet windows price into the what-if too, with # t
+custom_components/heatpump_optimizer/services.py#fd6479440b	208	comment	# The card's boost row: one channel of one entry, started for ``durati
+custom_components/heatpump_optimizer/services.py#9c54c9c362	226	comment	# Assign one optional sensor from the card's setup diagram (item 32). 
+custom_components/heatpump_optimizer/services.py#51eeb55f72	238	comment	# Indoor °C the valve holds when no target entity is assigned. # Same 
+custom_components/heatpump_optimizer/services.py#c687dbfaab	246	comment	# Store the layout the card's editor snapped to (v3.16.0). The schema 
+custom_components/heatpump_optimizer/services.py#4245e0868e	275	comment	# Persist a schedule the user arrived at in the what-if simulator. # #
+custom_components/heatpump_optimizer/services.py#6a484d26e9	288	comment	# An empty string is meaningful: it means "no guaranteed hot water # w
+custom_components/heatpump_optimizer/services.py#442c28fa78	291	comment	# #1910 (SW-1): the quiet windows, one spec per action, and the # frac
+custom_components/heatpump_optimizer/services.py#4064835b04	300	comment	# The inbox Apply and the what-if save. Both are options keys, so a # 
+custom_components/heatpump_optimizer/services.py#5b4bed21f4	306	comment	# Restrict the write to one config entry. Omitted means every entry, #
+custom_components/heatpump_optimizer/services.py#f7dc5d04ae	313	comment	# A slot is one contiguous run the user pinned; the deep validation (p
+custom_components/heatpump_optimizer/services.py#31c8be793f	330	docstring	Return a service schema accepting an optional entry_id.
+custom_components/heatpump_optimizer/services.py#39fafd8f18	336	comment	# Same shape, own name: reusing the clear-manual-plan constant for the
+custom_components/heatpump_optimizer/services.py#a76ca23632	341	comment	# #1936: the drift advisor's two restart points.
+custom_components/heatpump_optimizer/services.py#5fb8ee296f	349	comment	# Empty or absent: both learners.
+custom_components/heatpump_optimizer/services.py#bcc9dbb1b5	354	comment	# Required: a reset of every loaded entry at once is never what a call
+custom_components/heatpump_optimizer/services.py#60d34d98b3	382	comment	# Ranges guard the physics, not just the UI: services.yaml selectors o
+custom_components/heatpump_optimizer/services.py#66345f876e	393	comment	# #1910 (SW-1): one canonicalisation and one cross-spec rule for the q
+custom_components/heatpump_optimizer/services.py#a92abea105	399	docstring	A quiet spec round-tripped into the grammar's canonical form. Weekly s
+custom_components/heatpump_optimizer/services.py#ede318af86	412	docstring	The quiet spec fields of ``data``, canonicalised; may raise.
+custom_components/heatpump_optimizer/services.py#18c01a0e6b	423	docstring	The call's quiet fields as canonical updates (#1910). Both specs round
+custom_components/heatpump_optimizer/services.py#a9a30d2e23	430	comment	# A fraction the call names is stored as named, the default included: 
+custom_components/heatpump_optimizer/services.py#1131232fb0	441	docstring	Refuse quiet/hot-water overlaps against every entry's stored specs. Th
+custom_components/heatpump_optimizer/services.py#8ab560be9a	463	comment	#: The English exception catalogue Home Assistant itself translates fr
+custom_components/heatpump_optimizer/services.py#997a83f809	472	docstring	The catalogue's English for ``key``, filled from ``placeholders`` (#37
+custom_components/heatpump_optimizer/services.py#13fe91d937	485	docstring	The refusal of a window spec, in the user's language (#3798). One tran
+custom_components/heatpump_optimizer/services.py#3c17643f65	499	docstring	The refusal of a what-if whose first failing entry answered ``answer``
+custom_components/heatpump_optimizer/services.py#ade92867b7	543	docstring	Canonical quiet updates, refusing an unparseable or overlapping spec. 
+custom_components/heatpump_optimizer/services.py#2f9401813e	601	comment	# DHW parameters
+custom_components/heatpump_optimizer/services.py#0e16244a7f	612	comment	# #1910 (SW-1): the quiet windows and the silent fraction, writable # 
+custom_components/heatpump_optimizer/services.py#b18cd69204	623	comment	# Tops out at the 70 °C hard maximum every cycle is capped to # (`Ther
+custom_components/heatpump_optimizer/services.py#2766b02721	629	comment	# Weather sensitivity parameters
+custom_components/heatpump_optimizer/services.py#5766cb54a9	636	comment	# ECL110 dynamics and displace limits. The coordinator has handled the
+custom_components/heatpump_optimizer/services.py#6efaf4eb70	654	docstring	The entries a service call acts on, resolved when the call arrives. Wi
+custom_components/heatpump_optimizer/services.py#6c22b77e8c	700	docstring	``_loaded_entries`` as (entry id, coordinator) pairs.
+custom_components/heatpump_optimizer/services.py#4492ec5022	708	docstring	Handle the run_optimization service call. One refresh per entry, the O
+custom_components/heatpump_optimizer/services.py#49b2e4d1ee	744	docstring	Write the Plan-page away override through the coordinator store.
+custom_components/heatpump_optimizer/services.py#dee4c56a52	750	comment	# D10-s1-01: a value that neither clears nor parses was stored as # th
+custom_components/heatpump_optimizer/services.py#731a0ff817	765	docstring	``call``'s ``key`` in minutes as a length; refused outside the boost's
+custom_components/heatpump_optimizer/services.py#21d6cee94f	771	comment	# "nan", "inf", 1e300: ``vol.Coerce(float)`` admits them
+custom_components/heatpump_optimizer/services.py#5b7f170654	786	docstring	Refuse ``all`` without ``block``, and a single channel's block given a
+custom_components/heatpump_optimizer/services.py#00e0968d90	810	docstring	Refuse a hot-water request when a targeted entry has no hot water. The
+custom_components/heatpump_optimizer/services.py#b9c5910f28	829	docstring	Start, extend or cancel one boost channel, or a block, of each targete
+custom_components/heatpump_optimizer/services.py#1ec05a066c	853	docstring	Handle the set_mode service call.
+custom_components/heatpump_optimizer/services.py#10e2985bff	862	docstring	Refuse a floor's mass, the inter-zone transfer or the radiator share f
+custom_components/heatpump_optimizer/services.py#f287255b70	891	docstring	Refuse a whole-house mass or loss for a two-zone model (D17-s3-02). On
+custom_components/heatpump_optimizer/services.py#b77d360671	918	docstring	Refuse ``dhw_windows`` or ``dhw_tank_volume`` naming an entry with no 
+custom_components/heatpump_optimizer/services.py#baabe81455	935	docstring	Handle the set_thermal_parameters service call.
+custom_components/heatpump_optimizer/services.py#f98e6d735c	939	comment	# The hot water windows are parsed before anything is written. The # c
+custom_components/heatpump_optimizer/services.py#00a48b073f	961	comment	# #1910: the quiet specs get the same pre-write refusal, canonicalised
+custom_components/heatpump_optimizer/services.py#adebe7e6d9	981	comment	# Same deadband rule apply_schedule enforces, checked against the # *e
+custom_components/heatpump_optimizer/services.py#c680c788e8	990	comment	# Each coordinator's effective pair, read through the published # read
+custom_components/heatpump_optimizer/services.py#3fcc601e60	1027	docstring	Price a hypothetical comfort choice without disturbing operation. Back
+custom_components/heatpump_optimizer/services.py#1f41e15261	1043	comment	# ``None`` means "not supplied"; an empty string is a real value that 
+custom_components/heatpump_optimizer/services.py#a1a46af9b1	1048	comment	# #1910: refuse an overlapping or unparseable what-if the same way # t
+custom_components/heatpump_optimizer/services.py#cfdcff3be9	1067	comment	# an empty text too (#3798)
+custom_components/heatpump_optimizer/services.py#3b02c7973e	1074	docstring	Assign or clear one optional sensor from the setup diagram. Item 32's 
+custom_components/heatpump_optimizer/services.py#e61cc76e6e	1118	comment	# ``None`` rather than "" for a cleared slot: that is what the options
+custom_components/heatpump_optimizer/services.py#fea504633e	1129	comment	# A slot can be an identity slot: re-derive the unique id with it, # a
+custom_components/heatpump_optimizer/services.py#2122b0da1a	1144	docstring	Refuse a plumbing answer the layout or the hot-water tank, as this wri
+custom_components/heatpump_optimizer/services.py#800dd0ea17	1146	comment	# The joining pipes exist only between the two tanks of two_tank_4way.
+custom_components/heatpump_optimizer/services.py#d8d6f09466	1161	docstring	Store the layout the card's editor snapped to (v3.16.0). Mirrors assig
+custom_components/heatpump_optimizer/services.py#7c3a5e7a3f	1223	docstring	Persist a schedule the user built in the what-if simulator. The simula
+custom_components/heatpump_optimizer/services.py#852e0100bf	1235	comment	# Resolved first, as in every sibling: an empty call naming no entry, 
+custom_components/heatpump_optimizer/services.py#19575f93b5	1249	comment	# Validate and normalise the windows before storing them. A malformed 
+custom_components/heatpump_optimizer/services.py#88aa4aaa7d	1258	comment	# Weekly specs (#3) normalise through their own round trip; # the flat
+custom_components/heatpump_optimizer/services.py#5d7dd8556f	1272	comment	# #1910: quiet rows + fraction
+custom_components/heatpump_optimizer/services.py#033aaa45b0	1277	comment	# The comfort band's cross-field rules, the same ones the config flow 
+custom_components/heatpump_optimizer/services.py#de8379a5f2	1316	comment	# The hot water minimum has to clear a deadband below the setpoint, an
+custom_components/heatpump_optimizer/services.py#f119bf2cd6	1344	comment	# #1910: overlaps, per entry
+custom_components/heatpump_optimizer/services.py#4804b6794b	1362	comment	#: The schedule keys that set up a hot-water tank: its demand windows,
+custom_components/heatpump_optimizer/services.py#213ec05428	1365	comment	#: The set_thermal_parameters keys that ``dhw_enabled_from_config`` re
+custom_components/heatpump_optimizer/services.py#8bb33853e8	1374	docstring	The part of a validated service call one entry stores. An entry with n
+custom_components/heatpump_optimizer/services.py#444e4efa32	1391	docstring	Loaded coordinators the manual-plan services should act on.
+custom_components/heatpump_optimizer/services.py#5fdef03768	1395	docstring	Pin *when* space heating and hot water run for the rest of the day. Un
+custom_components/heatpump_optimizer/services.py#979baa1aa3	1411	comment	# Measured from this moment, not from the end of the day. A midnight #
+custom_components/heatpump_optimizer/services.py#a35ffca18c	1428	comment	# Validate once, up front. build_override raises for a past expiry, an
+custom_components/heatpump_optimizer/services.py#5d80008205	1448	comment	# Reuse the already-validated override for the first (usually only) # 
+custom_components/heatpump_optimizer/services.py#d87328948e	1464	docstring	Remove any manual override so planning reverts to fully automatic.
+custom_components/heatpump_optimizer/services.py#2c9cae3b95	1473	docstring	Return the named heat-loss learners (default both) to the configuratio
+custom_components/heatpump_optimizer/services.py#4924f539bc	1484	docstring	One entry's ``scope`` to its defaults, after an undo point; the entry 
+custom_components/heatpump_optimizer/services.py#14d4c536f4	1499	docstring	Roll the learners back to the newest trustworthy snapshot (#42). A rol
+custom_components/heatpump_optimizer/services.py#aafeaa08e3	1549	docstring	Attribute the last settled interval's residual (T6 #52).
+custom_components/heatpump_optimizer/services.py#96f2f8541f	1554	comment	# The button's snapshot path; a bound method on the executor read # li
+custom_components/heatpump_optimizer/services.py#d90f77c4d6	1559	comment	# A worker that timed out or could not run the job: the service # call
+custom_components/heatpump_optimizer/services.py#3e562d5e9d	1566	comment	# The worker's own text is for the log, not the user's language.
+custom_components/heatpump_optimizer/services.py#fe358be4b5	1578	docstring	Start, stop or read each targeted entry's debug collection (#1939).
+custom_components/heatpump_optimizer/services.py#ef45463bc2	1587	docstring	Resolve one loaded config entry for assistant actions.
+custom_components/heatpump_optimizer/services.py#11a11f039d	1604	docstring	Build catalog, brief, and prompt or raise the translated HomeAssistant
+custom_components/heatpump_optimizer/services.py#73543346c8	1616	docstring	Build the redacted tuning brief and prompt without writing state.
+custom_components/heatpump_optimizer/services.py#90721ece37	1624	docstring	Validate and optionally stage an assistant reply without writing optio
+custom_components/heatpump_optimizer/services.py#07ccbae66c	1695	docstring	The service handlers, registered by ``async_setup``. They take ``hass`
+custom_components/heatpump_optimizer/payload.py#18bf5a861a	1	docstring	The typed contract of the coordinator's published payload. Every key `
+custom_components/heatpump_optimizer/payload.py#29ad4d72f1	47	comment	# standalone-loaded by a test: not imported at run time
+custom_components/heatpump_optimizer/payload.py#d0eb25a9ab	50	comment	# --------------------------------------------------------------------
+custom_components/heatpump_optimizer/payload.py#93e31eb4e1	59	comment	#: A step at the comfort floor that the floor without the room lift wo
+custom_components/heatpump_optimizer/payload.py#1334fc7de0	64	comment	#: The neutral fall-through: a step that is none of the specific cases
+custom_components/heatpump_optimizer/payload.py#0a11ab8f7d	80	comment	#: Why an idle step is idle, when the solved plan shows it (R9-UX-5). 
+custom_components/heatpump_optimizer/payload.py#8693d7918b	91	comment	#: A step ran because the manual plan said so, not because the optimiz
+custom_components/heatpump_optimizer/payload.py#3cf5c7bf69	96	comment	#: A step is empty because the heat pump's *operating mode* cannot ser
+custom_components/heatpump_optimizer/payload.py#dcca529ab9	104	comment	#: A channel ran because the user laid a timed boost on it, or selecte
+custom_components/heatpump_optimizer/payload.py#d9a671e606	112	comment	#: A channel is empty because the user blocked it with a block switch 
+custom_components/heatpump_optimizer/payload.py#ed8005d3c4	117	comment	#: The user selected the global comfort mode, which commands a fixed s
+custom_components/heatpump_optimizer/payload.py#e80244e82f	122	comment	#: The step-response experiment commanded this interval's draw. The ac
+custom_components/heatpump_optimizer/payload.py#8e089729c4	127	comment	#: No plan governed this interval's energy: a restart before the first
+custom_components/heatpump_optimizer/payload.py#f498be34d0	134	comment	#: The codes that say the plan drew NOTHING on the channel at this ste
+custom_components/heatpump_optimizer/payload.py#2c7f15c710	155	docstring	Replace ``REASON_IDLE_FUSE`` with the binding cap source where known.
+custom_components/heatpump_optimizer/payload.py#c1e178ff40	163	comment	#: The ledger lines a resistive element's kWh book under, one per sour
+custom_components/heatpump_optimizer/payload.py#de047f66fe	177	comment	# "run", "idle" or "neutral" # signed percent of the step's push; magn
+custom_components/heatpump_optimizer/payload.py#40cc9d7daa	182	docstring	``slot_drivers.why_now_at``: the current step's drivers, largest first
+custom_components/heatpump_optimizer/payload.py#0cfc8c0f8a	201	comment	# The step's stored-heat change (kW_th), comfort shortfall (kW_e) and 
+custom_components/heatpump_optimizer/payload.py#80ddd10a18	209	comment	# Hot water's share of a combi store's outflow (``heat_energy.combi_dh
+custom_components/heatpump_optimizer/payload.py#8ff5e4a096	222	comment	# The system-identification override's experiment (``sysid.KIND_*``); 
+custom_components/heatpump_optimizer/payload.py#c0684a8aa8	276	comment	# "off" | "waiting" | "counting" | "settling" | "frozen"
+custom_components/heatpump_optimizer/payload.py#4bba0caa4b	278	comment	# "colder" | "darker" | "sunnier" | "boost" # counting only
+custom_components/heatpump_optimizer/payload.py#42c53c0f94	282	comment	# phase "frozen" only; None unknown
+custom_components/heatpump_optimizer/payload.py#216cccea0d	303	comment	# Booked against a retired reference: the two columns stand, no saving
+custom_components/heatpump_optimizer/payload.py#54495a8361	305	comment	# Booked reference kWh under ``ledger.METER_FLOOR`` of metered kWh: th
+custom_components/heatpump_optimizer/payload.py#505419f394	309	comment	# Metered over modelled kWh on the row's intervals: the factor the # t
+custom_components/heatpump_optimizer/payload.py#d03f8ec076	312	comment	# Which kWh it came from: "meter" (the month's), "wood_free" (the # in
+custom_components/heatpump_optimizer/payload.py#8a83cfc7c0	316	comment	# The plan's stored-heat change over the row, priced at the row's # me
+custom_components/heatpump_optimizer/payload.py#ef9f8c9bce	319	comment	# What the plan saved by delivering less comfort than the schedule: # 
+custom_components/heatpump_optimizer/payload.py#e7a6fff358	322	comment	# Per heat source, its estimated fuel cost subtracted from ``savings_s
+custom_components/heatpump_optimizer/payload.py#92c60e4912	325	comment	# With wood configured, ``wood_fuel.saving_wood_cost``'s answer for th
+custom_components/heatpump_optimizer/payload.py#1967de6215	328	comment	# Opt-in counterfactual Scenario savings (R11-OWNER-SCENARIO-SAVINGS);
+custom_components/heatpump_optimizer/payload.py#79aecd8946	336	comment	# On a hybrid month, "not_counted" where any hybrid heat/price was unp
+custom_components/heatpump_optimizer/payload.py#38f95d8880	358	comment	#: One code per score that is None, and only for those (#2258).
+custom_components/heatpump_optimizer/payload.py#5cae7e5c35	360	comment	#: What moves each grade off its ``coordinator.SCORE_REFERENCE``: ``co
+custom_components/heatpump_optimizer/payload.py#3bc4967b67	366	comment	#: What an ungraded heat pump waits on (``coordinator.machine_evidence
+custom_components/heatpump_optimizer/payload.py#7e05da2d1c	378	comment	#: The mean of the tile's daily means over ``horizon_days`` (price_til
+custom_components/heatpump_optimizer/payload.py#abcf591e96	410	comment	#: ``model_restart_advice``, taken once a cycle.
+custom_components/heatpump_optimizer/payload.py#762c51101e	429	docstring	Two code paths fill it: the rate-limited stub (``error``) and the answ
+custom_components/heatpump_optimizer/payload.py#593efd62b9	438	comment	#: The what-if's steady-state figure (#2257); None when its pair faile
+custom_components/heatpump_optimizer/payload.py#3d9503feb7	460	docstring	``PumpSignals.as_dict``: the pump's slots, already resolved.
+custom_components/heatpump_optimizer/payload.py#891b0fc60f	482	comment	# the actual-duty role's reading; absent without one (#3529)
+custom_components/heatpump_optimizer/payload.py#0db25fc0a2	487	docstring	``PumpElectricHeat.as_dict``: the part of the above it spreads in.
+custom_components/heatpump_optimizer/payload.py#a631a97a13	592	docstring	The legacy command body ``_ecl110_legacy_payload`` publishes.
+custom_components/heatpump_optimizer/payload.py#4b3eebe801	627	comment	# joined tanks only: the fire's share of the wood tank's energy
+custom_components/heatpump_optimizer/payload.py#cb2f7407c5	635	comment	# On the configured zone total the learned scale multiplies, not the #
+custom_components/heatpump_optimizer/payload.py#7cff3c8160	651	comment	# R10-CEILING-PROBE / #2808: the armed kind ("fit" or "ceiling_probe")
+custom_components/heatpump_optimizer/payload.py#2c4c64f83c	738	comment	#: None unless the model runs two zones (R11-LATE-P2-ZONE-GATE).
+custom_components/heatpump_optimizer/payload.py#e52694ccc5	776	comment	#: ``price`` over the step's planned COP, per kWh of heat (``heat_pric
+custom_components/heatpump_optimizer/payload.py#80b9af7dcc	778	comment	#: Hybrid second source's cost per kWh of heat, when configured and pr
+custom_components/heatpump_optimizer/payload.py#02829cb15c	813	docstring	``_build_plan_views``: the two plans, or two empty dicts.
+custom_components/heatpump_optimizer/payload.py#4b132efaa0	836	comment	# On a wood house, the firewood price per kWh the saving subtracts, No
+custom_components/heatpump_optimizer/payload.py#1167290d5a	840	comment	# Only on the setup-time refresh's payload (``solve_gate.mark_first_so
+custom_components/heatpump_optimizer/payload.py#9c250f8594	876	docstring	``DisinfectView.view``: nothing at all when no switch is involved.
+custom_components/heatpump_optimizer/payload.py#c37119a441	917	comment	#: ``map`` while a user performance map is the COP law the scale multi
+custom_components/heatpump_optimizer/payload.py#37a2f5f503	921	comment	#: When ``measured_cop`` folded (ISO), the latest interval's refusal c
+custom_components/heatpump_optimizer/payload.py#47acd110ec	925	comment	#: ``draw_range.SolveBand.as_dict()`` stamped on the live plan, or Non
+custom_components/heatpump_optimizer/payload.py#50c046ab28	991	comment	# R9-UX-6: every receipt kept, oldest first (ledger.freeze_month_repor
+custom_components/heatpump_optimizer/payload.py#76f9fecea3	1048	docstring	``rooms.HeldLift`` as published: K asked of the floor before the per-s
+custom_components/heatpump_optimizer/payload.py#bae8c57a7b	1057	docstring	The room list's summary (#3616); None leaves under its quorum. ``per_r
+custom_components/heatpump_optimizer/payload.py#353edb9233	1098	docstring	Away keys plus the floor published while a setback is in force. ``min_
+custom_components/heatpump_optimizer/payload.py#4c20fa5b41	1118	docstring	What a solve leaves: ``_apply_result_payload`` / ``_apply_unsolved_pay
+custom_components/heatpump_optimizer/payload.py#73d853c410	1186	docstring	The coordinator's ``data``: one key per published attribute. The keys 

@@ -1,0 +1,181 @@
+custom_components/heatpump_optimizer/sysid.py#6aecba1f2a	1	docstring	Active system identification: run an experiment instead of waiting. Ev
+custom_components/heatpump_optimizer/sysid.py#ffd1e24aff	67	comment	#: The comfort allowance a default install gives the experiment, and t
+custom_components/heatpump_optimizer/sysid.py#898f1c44b6	74	comment	#: How far under the allowance a two-zone step is sized (#1524). The s
+custom_components/heatpump_optimizer/sysid.py#78159a5e97	81	comment	#: How far under the allowance every step is sized, for the room senso
+custom_components/heatpump_optimizer/sysid.py#8fa3926382	90	comment	#: The two experiments an arm can run (R10-CEILING-PROBE, #2808). The 
+custom_components/heatpump_optimizer/sysid.py#519ae7f51a	97	comment	#: Days between probes while the store has no learned top, and once it
+custom_components/heatpump_optimizer/sysid.py#311247eeac	100	comment	#: A probe step shorter than this many cycles meters too few intervals
+custom_components/heatpump_optimizer/sysid.py#ef94448f5d	103	comment	#: The power-response sweep (R10-DRAW-MAP-EVIDENCE part B): armed only
+custom_components/heatpump_optimizer/sysid.py#daa56d8ef9	109	comment	#: The levels as fractions of the band, in run order. Low first: the a
+custom_components/heatpump_optimizer/sysid.py#fdaacf4825	113	comment	#: A sweep of fewer levels fixes neither the map's level nor its gain.
+custom_components/heatpump_optimizer/sysid.py#71e6aa5fc3	115	comment	#: The ceiling less the floor set-point a sweep needs, K: on a narrowe
+custom_components/heatpump_optimizer/sysid.py#bb3d6741e6	119	comment	#: How an armed kind is named in the published result.
+custom_components/heatpump_optimizer/sysid.py#27a77ddd3c	121	comment	#: One cycle, the length of a sweep level, hours.
+custom_components/heatpump_optimizer/sysid.py#fb046b12b1	135	docstring	Peak and final |T − baseline| over a first-order step then relax. Each
+custom_components/heatpump_optimizer/sysid.py#c4c1c68743	166	docstring	Single-zone plant whose UA / room mass / gains match the sizer inputs.
+custom_components/heatpump_optimizer/sysid.py#ef2932db49	195	docstring	The two zones' configured heat loss, the base a two-zone scale multipl
+custom_components/heatpump_optimizer/sysid.py#451f83bc84	200	docstring	The candidate's steady state and hold heat power (kW), sensor at ``obs
+custom_components/heatpump_optimizer/sysid.py#ef043a6fc7	260	docstring	The candidate's steady state under constant heat, its sensor at ``obse
+custom_components/heatpump_optimizer/sysid.py#f644ecdf8e	264	comment	#: The published refusal of a two-zone step behind a regulating valve 
+custom_components/heatpump_optimizer/sysid.py#c0392fb376	274	docstring	Whether a throttling valve sits at its curve at the held state. Wide o
+custom_components/heatpump_optimizer/sysid.py#3637398de3	295	docstring	One step of recorded thermal power ``q`` into the candidate plant. ``q
+custom_components/heatpump_optimizer/sysid.py#5b047d0a13	325	docstring	Peak and final |T − baseline| on the two-state plant the model simulat
+custom_components/heatpump_optimizer/sysid.py#8d0f1c577c	342	comment	# gains None was unrepresentable before the record (the sizer took it 
+custom_components/heatpump_optimizer/sysid.py#8c58cb3a56	363	docstring	The configured house the identification sizes its experiment on. The f
+custom_components/heatpump_optimizer/sysid.py#69aed311bb	380	docstring	The coordinator's configured plant: the learned heat-loss scale folded
+custom_components/heatpump_optimizer/sysid.py#f440e5ebca	404	docstring	Gating conditions and step size; the on/off switch is ``arm``'s argume
+custom_components/heatpump_optimizer/sysid.py#04b1140543	406	comment	#: Outdoor temperature band in which a step is both safe and informati
+custom_components/heatpump_optimizer/sysid.py#eba29d3a4f	411	comment	#: Only run when the price is in the cheapest fraction of the horizon.
+custom_components/heatpump_optimizer/sysid.py#038ddd5128	413	comment	#: Night window, when nobody is moving between rooms opening doors.
+custom_components/heatpump_optimizer/sysid.py#43f762482f	416	comment	#: How far the room is allowed to drift during the step, in °C. This i
+custom_components/heatpump_optimizer/sysid.py#7304a892f7	419	comment	#: Duration of each phase in hours.
+custom_components/heatpump_optimizer/sysid.py#10d921a986	423	comment	#: Prior for the intercept, from the configuration: the comfort-bounde
+custom_components/heatpump_optimizer/sysid.py#bdb1f2c39e	431	comment	#: Prior width for the room sensor's own drift, °C/h. The drift column
+custom_components/heatpump_optimizer/sysid.py#3b37a1e895	443	comment	#: Do not repeat on a house that has already converged.
+custom_components/heatpump_optimizer/sysid.py#c9eb562996	450	docstring	One observation during an experiment. ``power_kw`` is *thermal* output
+custom_components/heatpump_optimizer/sysid.py#13e208f221	477	docstring	What an experiment identified.
+custom_components/heatpump_optimizer/sysid.py#637a17a52b	480	comment	#: Time constant of the room, hours.
+custom_components/heatpump_optimizer/sysid.py#5aa49a3316	482	comment	#: Heat loss coefficient, kW/°C, on the CONFIGURED zone total the lear
+custom_components/heatpump_optimizer/sysid.py#c70d4db274	491	comment	#: Effective thermal capacity, kWh/°C.
+custom_components/heatpump_optimizer/sysid.py#9e251b5121	493	comment	#: Constant free heat during the experiment (occupancy, appliances, #:
+custom_components/heatpump_optimizer/sysid.py#e0839c3c80	497	comment	#: Linear drift of the ROOM SENSOR over the experiment, °C/h, estimate
+custom_components/heatpump_optimizer/sysid.py#ba649c4737	503	comment	#: 0-1; how much the result should be trusted as a prior.
+custom_components/heatpump_optimizer/sysid.py#1c1d81185a	505	comment	#: The slab-room fast mode's time constant as RE-DERIVED by the #: two
+custom_components/heatpump_optimizer/sysid.py#c8700b2dea	516	comment	#: 95 % profile-likelihood half-width of log UA, the interval the #: a
+custom_components/heatpump_optimizer/sysid.py#c72c6c602f	525	comment	#: 95 % half-width of log UA contributed by the intercept prior's OWN 
+custom_components/heatpump_optimizer/sysid.py#42210d4b97	533	comment	#: 95 % half-width of log UA contributed by the slab pair the fit is #
+custom_components/heatpump_optimizer/sysid.py#43e8a6f857	537	comment	#: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. 
+custom_components/heatpump_optimizer/sysid.py#e6a9f698fc	574	comment	#: How many time constants of the slab-room fast mode the protocol's o
+custom_components/heatpump_optimizer/sysid.py#69cadac5a7	580	comment	#: Intercept ridge width for the two-state slab fit, kW (one pseudo-ob
+custom_components/heatpump_optimizer/sysid.py#44d4f22805	584	comment	#: 95 % profile-likelihood log-UA half-width bar (log(1.10) = +/-10 %)
+custom_components/heatpump_optimizer/sysid.py#8827805f91	588	comment	#: Weight of :func:`_reading_noise_attenuation` in the adoption interv
+custom_components/heatpump_optimizer/sysid.py#46a887ead0	592	comment	#: One-sigma log width on the declared slab pair ``(C_s, k_s)`` (#1655
+custom_components/heatpump_optimizer/sysid.py#f1a88cddcc	595	comment	#: One-sigma log width on told COP for unmeasured samples only (#4564)
+custom_components/heatpump_optimizer/sysid.py#47c8f386ff	597	comment	#: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~
+custom_components/heatpump_optimizer/sysid.py#041b09d759	600	comment	#: The 95 % critical value for a one-degree-of-freedom profile-likelih
+custom_components/heatpump_optimizer/sysid.py#46c28cd34d	604	comment	#: The 95 % two-sided normal quantile, the linear-model half-width sca
+custom_components/heatpump_optimizer/sysid.py#155d5b59b2	611	docstring	The slab-room fast mode's time constant, hours. One expression for the
+custom_components/heatpump_optimizer/sysid.py#d351342dac	625	docstring	Whether the experiment's own fit can identify this plant (#942, #1329)
+custom_components/heatpump_optimizer/sysid.py#bbe7a01d43	653	docstring	Whether the ONE-STATE regression can read this plant (#991/#942). Its 
+custom_components/heatpump_optimizer/sysid.py#c764cb593e	688	comment	#: The candidate rollout's own integration step, hours, independent of
+custom_components/heatpump_optimizer/sysid.py#28a020cce3	707	docstring	The candidate plant :func:`_simulate_slab_path` rolls (see there).
+custom_components/heatpump_optimizer/sysid.py#e581f1dd80	743	docstring	Roll a candidate two-state plant over the recorded thermal power. The 
+custom_components/heatpump_optimizer/sysid.py#ef727a9c18	771	comment	#: The loose band the two-state solver projects its LOG parameters int
+custom_components/heatpump_optimizer/sysid.py#a15f1a70b9	788	docstring	Forward-difference Jacobian of ``residual`` at ``x`` (whose value is `
+custom_components/heatpump_optimizer/sysid.py#5333b7bf90	808	docstring	Levenberg–Marquardt on a least-squares residual, in plain numpy. The i
+custom_components/heatpump_optimizer/sysid.py#9b3179a7d2	837	comment	# D7-03 (#1396/#1397): the two log parameters get the same loose # pro
+custom_components/heatpump_optimizer/sysid.py#33d9f617e0	867	docstring	The recorded series the two-state rollout needs, or None. ``None`` mea
+custom_components/heatpump_optimizer/sysid.py#662e839bd7	891	docstring	The outcome guards the two-state fit shares with the one-state fit. Sa
+custom_components/heatpump_optimizer/sysid.py#219fd464c0	913	docstring	The fit's R² clipped to [0, 1] and tempered by sample count (full at 1
+custom_components/heatpump_optimizer/sysid.py#9a3b54288b	922	docstring	Confidence weight for how far the room actually moved: the design allo
+custom_components/heatpump_optimizer/sysid.py#0488c0799a	928	docstring	Confidence weight for the residual noise against the series' own sprea
+custom_components/heatpump_optimizer/sysid.py#874b024963	935	docstring	Confidence for the two-state fit, mirroring identify()'s ingredients. 
+custom_components/heatpump_optimizer/sysid.py#0906eca392	959	docstring	A candidate ``[log UA, log C_r, G]``'s rollout error on the recorded s
+custom_components/heatpump_optimizer/sysid.py#871f884269	980	docstring	:func:`_path_error` with told slab pair ``(m, t)``, unmeasured COP sca
+custom_components/heatpump_optimizer/sysid.py#ccb1c49ee1	1010	docstring	The fit's residual: the rollout error plus the D2-01 intercept ridge. 
+custom_components/heatpump_optimizer/sysid.py#672de4fa80	1033	docstring	The two-state fit's UA half-width, as the adoption gate reads it. The 
+custom_components/heatpump_optimizer/sysid.py#241bf49a99	1075	docstring	95 % interval half-width of UA for the one-state (linear) fit. UA = be
+custom_components/heatpump_optimizer/sysid.py#42d1e20f5c	1108	docstring	95 % log-UA half-width from shifting ``prior_g`` by ±``width_kw`` (D7-
+custom_components/heatpump_optimizer/sysid.py#70becf47e1	1130	docstring	95 % log-UA half-width from slab pair, unmeasured COP, and outdoor off
+custom_components/heatpump_optimizer/sysid.py#bb70a6afa2	1152	docstring	``|d log UA|`` from a room-sensor ramp above AR(1)-adjusted 95% F (:da
+custom_components/heatpump_optimizer/sysid.py#37b82ef01e	1167	comment	# Smooth discretization residuals (ac1 ~ 0.8-0.87) overstate naive F b
+custom_components/heatpump_optimizer/sysid.py#cfe48ae9e4	1175	docstring	The reading noise's attenuation of the fitted UA, a bias in log units 
+custom_components/heatpump_optimizer/sysid.py#ea517a28f2	1194	docstring	The single interval the #1410 adoption gate bounds (D7-01). Two source
+custom_components/heatpump_optimizer/sysid.py#22d81a7e9a	1229	docstring	The gate's interval on the declared plant's own noise-free night. ``ni
+custom_components/heatpump_optimizer/sysid.py#bb30eda4c6	1240	comment	# Solve steady-state hold from the declared plant balance (#4699): a s
+custom_components/heatpump_optimizer/sysid.py#f532375e66	1261	docstring	What :func:`adoption_decision` rules for one finished experiment.
+custom_components/heatpump_optimizer/sysid.py#ec15314986	1264	comment	#: The blend weight the adopted scale enters with; 0.0 on a refusal.
+custom_components/heatpump_optimizer/sysid.py#b1d0caaa15	1266	comment	#: The fitted UA over the configured base UA; 0.0 on a refusal, whose 
+custom_components/heatpump_optimizer/sysid.py#af2e1c11a6	1269	comment	#: Published as the result's reason: "adopted", or why not (#942, #152
+custom_components/heatpump_optimizer/sysid.py#e44d10d8e1	1276	docstring	Whether a finished experiment seeds the heat-loss learner, and why. Th
+custom_components/heatpump_optimizer/sysid.py#3551bb0fad	1313	comment	# The blend weight comes from the same interval as the gate: a fit at 
+custom_components/heatpump_optimizer/sysid.py#4a2497c3ea	1324	docstring	The free-heat prior for a night on ``plant`` (#1655), kW. The mean of 
+custom_components/heatpump_optimizer/sysid.py#15ded9374c	1337	comment	#: Each part of an arm's cause, in English (R11-SEAM-REASON-TEXT-SPLIC
+custom_components/heatpump_optimizer/sysid.py#2a5b31b14f	1349	comment	#: ``armable``'s composite refusals: a refused fit, and why the probe 
+custom_components/heatpump_optimizer/sysid.py#02798d11ce	1354	comment	#: ``arm_refusal``'s causes, each translated as ``system_identificatio
+custom_components/heatpump_optimizer/sysid.py#6dcd1baa98	1360	docstring	Why an arm waits or was refused, in the English the result and log car
+custom_components/heatpump_optimizer/sysid.py#d4dab29595	1371	comment	# a copy or pickle rebuilds from the key
+custom_components/heatpump_optimizer/sysid.py#15808b5f99	1376	docstring	Why the ceiling probe's clock refuses a run now, or ``None``. The cloc
+custom_components/heatpump_optimizer/sysid.py#47ff335ae8	1404	docstring	The kind one arm runs now and why, or ``None`` and why none can (#2808
+custom_components/heatpump_optimizer/sysid.py#c6348b56e4	1440	docstring	Why the fit may not arm now, or ``None``: the house learner converged,
+custom_components/heatpump_optimizer/sysid.py#e121105336	1451	docstring	The sweep button's press: the sweep and its upper cost bound, every le
+custom_components/heatpump_optimizer/sysid.py#041ac84ac0	1466	docstring	The comfort bound a probe or a sweep is searched against, and the two-
+custom_components/heatpump_optimizer/sysid.py#882cc76105	1479	docstring	The sweep's distinct levels on the band, kW, in run order. A level the
+custom_components/heatpump_optimizer/sysid.py#1e4d80629c	1498	docstring	The most sweep levels, ``most`` down to ``SWEEP_MIN_LEVELS``, tonight'
+custom_components/heatpump_optimizer/sysid.py#b88bbc52c0	1525	comment	# The window wraps midnight, which is the normal case.
+custom_components/heatpump_optimizer/sysid.py#74e273421e	1530	docstring	The price an experiment hour may cost at most; ``None`` with no horizo
+custom_components/heatpump_optimizer/sysid.py#ae9eac8395	1539	docstring	Why this hour or its price refuses an experiment, or ``None``. ``needs
+custom_components/heatpump_optimizer/sysid.py#7db4289218	1552	docstring	Whole cycles, counted from ``skip`` cycles after ``now``, that start i
+custom_components/heatpump_optimizer/sysid.py#ae76f64176	1574	docstring	Why a sweep that has not begun its levels stands down on the water, or
+custom_components/heatpump_optimizer/sysid.py#90d2a40dba	1592	docstring	Why an armed sweep whose hour and price pass still waits, or ``None``.
+custom_components/heatpump_optimizer/sysid.py#87225bc55e	1608	docstring	``conditions_met``, and for a sweep its own start gate, whose refusal 
+custom_components/heatpump_optimizer/sysid.py#1ccd8110e0	1620	comment	# [CE] 2's precondition: a probe that cannot learn the top yields to t
+custom_components/heatpump_optimizer/sysid.py#3048eebd1b	1632	docstring	Start a probe's or a sweep's step, or abort where none fits. Neither s
+custom_components/heatpump_optimizer/sysid.py#a8cd03c01f	1664	comment	# The level's power is ``_sweep_level``'s to set, at each command.
+custom_components/heatpump_optimizer/sysid.py#62bfe1d0a9	1672	docstring	Set a sweep's level for the interval starting now; False where the swe
+custom_components/heatpump_optimizer/sysid.py#5f057b89d0	1692	docstring	What a finished probe or sweep publishes: neither fits anything.
+custom_components/heatpump_optimizer/sysid.py#ae2a1673b7	1709	docstring	The longest probe step, in whole cycles up to ``cfg.step_hours``, whos
+custom_components/heatpump_optimizer/sysid.py#9b32202dd8	1731	docstring	The cycle's action with the experiment's command over it. The one plac
+custom_components/heatpump_optimizer/sysid.py#a7edd5cda4	1754	docstring	One :meth:`SystemIdentification.step`, run where the caller sends it. 
+custom_components/heatpump_optimizer/sysid.py#b0c31fbdc3	1769	docstring	Why a started or armed experiment stands down this cycle, or ``None``.
+custom_components/heatpump_optimizer/sysid.py#910c294d35	1784	docstring	State machine driving a step-response experiment.
+custom_components/heatpump_optimizer/sysid.py#f2d38001b6	1795	comment	#: The armed kind; its step length (a probe's is searched); the probe 
+custom_components/heatpump_optimizer/sysid.py#5be84dc30b	1800	comment	#: A sweep's levels as (map rows held at the arm, kW) in run order: #:
+custom_components/heatpump_optimizer/sysid.py#ff5a5b523d	1807	comment	#: Slab pair (C_s, k_s) and initial-guess room pair (UA, C_r) from #: 
+custom_components/heatpump_optimizer/sysid.py#02b7fa8d60	1815	comment	#: Whether the finished experiment's result came from #: :meth:`identi
+custom_components/heatpump_optimizer/sysid.py#7af33dc669	1818	comment	#: The declared plant when it is two-zone (#1524): the sizer and the #
+custom_components/heatpump_optimizer/sysid.py#4490beb859	1822	comment	# -- control ---------------------------------------------------------
+custom_components/heatpump_optimizer/sysid.py#7f1c2ebbc2	1833	docstring	Arm an experiment, to start when conditions allow. :func:`armable` pic
+custom_components/heatpump_optimizer/sysid.py#46645f2fe8	1879	comment	# The gate passed: the experiment this plant runs may be fitted # in t
+custom_components/heatpump_optimizer/sysid.py#5a65955cad	1885	comment	# #1655 (P5): one night cannot tell free heat it was not told # about 
+custom_components/heatpump_optimizer/sysid.py#9769ff3337	1915	docstring	The learners' freeze: a started experiment aborts, since its interval'
+custom_components/heatpump_optimizer/sysid.py#0f13cbee3f	1922	comment	# -- gating ----------------------------------------------------------
+custom_components/heatpump_optimizer/sysid.py#a93c7c17be	1932	docstring	Whether an armed experiment may start right now.
+custom_components/heatpump_optimizer/sysid.py#7bf10f6bb0	1934	comment	# no published price covers now (#2229)
+custom_components/heatpump_optimizer/sysid.py#87fa366f82	1944	comment	# -- execution -------------------------------------------------------
+custom_components/heatpump_optimizer/sysid.py#c924c788bb	1949	docstring	Largest electrical step whose predicted excursion fits the bound. ``ho
+custom_components/heatpump_optimizer/sysid.py#f29fd7a19a	1956	comment	# 0.01 kW thermal: the C=8 UA=0.35 kW/K needle is ~0.05 kW wide. # Bin
+custom_components/heatpump_optimizer/sysid.py#0992fe32b7	1976	comment	# The noise headroom first. Where the fitting band closes under it -- 
+custom_components/heatpump_optimizer/sysid.py#22289f75d2	1994	comment	# #1524: the fitting steps are a BAND around the hold power # (too lit
+custom_components/heatpump_optimizer/sysid.py#f5cfa10b45	2028	docstring	Enter PHASE_STEP with a comfort-bounded injection; abort if none fits.
+custom_components/heatpump_optimizer/sysid.py#c6beed7517	2067	docstring	Why tonight's own noise-free fit could not be adopted, or ``None``. R9
+custom_components/heatpump_optimizer/sysid.py#34193e297d	2111	docstring	Advance the experiment; returns a power override, or ``None``. ``None`
+custom_components/heatpump_optimizer/sysid.py#3ac6616fb0	2153	comment	# D2-08 / #325: the plan keeps running during settle; record what # wa
+custom_components/heatpump_optimizer/sysid.py#4920884bfe	2183	docstring	The measured heat of the interval ``start`` to ``end`` closing now (``
+custom_components/heatpump_optimizer/sysid.py#aff516dd5a	2193	docstring	A fit relaxes; a probe or a sweep ends, and the plan resumes after thi
+custom_components/heatpump_optimizer/sysid.py#d39c232bdc	2202	comment	# Nothing is fitted: the meter's draws went to the draw store.
+custom_components/heatpump_optimizer/sysid.py#e00fea9edc	2206	comment	# #942's wave: an experiment the arm-time gate admitted on a declared 
+custom_components/heatpump_optimizer/sysid.py#cce9a71bb4	2226	comment	# noqa: BLE001 - the fit must fail alone # A fit that raises must not 
+custom_components/heatpump_optimizer/sysid.py#62ec4b3ee2	2246	comment	# -- fitting ---------------------------------------------------------
+custom_components/heatpump_optimizer/sysid.py#bfbdfc5991	2248	comment	# HARNESS-ONLY (#1395, #1330). The coordinator always arms with a decl
+custom_components/heatpump_optimizer/sysid.py#80fc042ea1	2256	docstring	The samples both fits read: settling, step and relax, never the phases
+custom_components/heatpump_optimizer/sysid.py#af446fa0b4	2265	docstring	Fit a first-order model to the recorded step response. During the expe
+custom_components/heatpump_optimizer/sysid.py#62daa340fa	2301	comment	# D2-07: the fourth column is elapsed time, and it is there to # catch
+custom_components/heatpump_optimizer/sysid.py#69e33a8441	2322	comment	# Centre the drift column: uncentred it is strongly correlated with # 
+custom_components/heatpump_optimizer/sysid.py#f597deb181	2330	comment	# The comfort constraint bounds the room's excursion, which keeps the 
+custom_components/heatpump_optimizer/sysid.py#bd6c2f4a67	2342	comment	# Bayesian weighting, calibrated by the data's own residual noise: a #
+custom_components/heatpump_optimizer/sysid.py#d26b2c36a3	2357	comment	# --- D2-01: errors-in-variables correction ------------------------- 
+custom_components/heatpump_optimizer/sysid.py#128a437b95	2417	comment	# --- end correction; solve via normal equations ---------------------
+custom_components/heatpump_optimizer/sysid.py#3c982326d5	2439	comment	# The prior enters as its own pseudo-observation, exactly as the # sta
+custom_components/heatpump_optimizer/sysid.py#3053101dfe	2452	comment	# The drift column's own shrinkage prior, mean zero. Its coefficient #
+custom_components/heatpump_optimizer/sysid.py#6f95baeffb	2469	comment	# Undo the column scaling on the coefficients.
+custom_components/heatpump_optimizer/sysid.py#20d380a036	2472	comment	# The constant cannot be separated (e.g. ΔT barely moved, so # the del
+custom_components/heatpump_optimizer/sysid.py#89a44e67b3	2483	comment	# Both regressors moved together, so they cannot be # separated. This 
+custom_components/heatpump_optimizer/sysid.py#7479b68309	2500	comment	# #1410: the adopted parameter's own interval; the one-state model is 
+custom_components/heatpump_optimizer/sysid.py#c4068b7f4f	2506	comment	# rate carries (UA/C)·d on the centred elapsed column, so the # sensor
+custom_components/heatpump_optimizer/sysid.py#0a0ab03a3c	2510	comment	# The intercept holds G/C + d·(1 + (UA/C)·t̄) once the elapsed # colum
+custom_components/heatpump_optimizer/sysid.py#46df2c2221	2517	comment	# Sanity bound: a hair of negative gains is regression noise and # cli
+custom_components/heatpump_optimizer/sysid.py#772e3c9140	2523	comment	# Rejecting, not clipping: a triple whose intercept was # clipped no l
+custom_components/heatpump_optimizer/sysid.py#7dfb2c38b8	2532	comment	# Confidence from how well the fit explains the data, tempered by how 
+custom_components/heatpump_optimizer/sysid.py#74ceaec48b	2535	comment	# The intercept's identifiability scales with how far ΔT actually # mo
+custom_components/heatpump_optimizer/sysid.py#137d5cb854	2553	comment	# D2-03: the correction above is a SHRINKAGE estimate, and its ridge #
+custom_components/heatpump_optimizer/sysid.py#09ff41287c	2576	comment	# D2-01's gate half: a fit is only as trustworthy as its residual # no
+custom_components/heatpump_optimizer/sysid.py#baed60fb2d	2590	comment	# R3-D2-03: the drift ridge shrinks d to ~0 at 0.02 °C of noise, # bel
+custom_components/heatpump_optimizer/sysid.py#a01d88aaa2	2627	docstring	Fit the two-state plant ``(UA, C_r, G)`` with the declared slab pair `
+custom_components/heatpump_optimizer/sysid.py#e8b62db4b1	2637	comment	# Called without an arm-time plant (a harness replaying samples # dire
+custom_components/heatpump_optimizer/sysid.py#7f7fad3beb	2656	comment	# A cadence gap breaks the rollout's state chain, and the answer # is 
+custom_components/heatpump_optimizer/sysid.py#1af2caefb7	2686	comment	# Multi-start over the room-capacity decade: the cost surface has a # 
+custom_components/heatpump_optimizer/sysid.py#3869ecbc3e	2719	docstring	Guard and package the converged two-state fit (the wave's act 2). Betw
+custom_components/heatpump_optimizer/sysid.py#1149cdfab1	2774	docstring	Arm ``ident`` from the entry's configuration (the coordinator's one ca
+custom_components/heatpump_optimizer/sysid.py#56e4a151ad	2797	comment	#: ``arm_refusal``'s answer when the options page has the experiment o
+custom_components/heatpump_optimizer/sysid.py#88beafe959	2805	docstring	``arm_from_config``, answering why nothing was armed (``None``: armed)

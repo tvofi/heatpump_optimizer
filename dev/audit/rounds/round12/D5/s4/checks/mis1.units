@@ -1,0 +1,164 @@
+custom_components/heatpump_optimizer/log_latch.py#39356a7139	1	docstring	A transition latch for a persisting condition logged at WARNING. R10 N
+custom_components/heatpump_optimizer/log_latch.py#bc6e3ae8d9	23	comment	#: Per owner, each persisting condition logged at WARNING and the text
+custom_components/heatpump_optimizer/log_latch.py#e30bedc3cb	33	docstring	Whether condition ``key`` holds, logging only its transitions; returns
+custom_components/heatpump_optimizer/log_latch.py#7831bc4320	51	comment	# No stable owner means no transition to hold: a throwaway dict logs t
+custom_components/heatpump_optimizer/log_latch.py#bb5cd66649	71	docstring	Drop every condition held for ``owner``, so each warns afresh. For an 
+custom_components/heatpump_optimizer/log_latch.py#dd3c9257a0	83	docstring	Await ``call()``, latching exceptions via :func:`log_held` and clearin
+custom_components/heatpump_optimizer/log_latch.py#25d30ad796	86	comment	# noqa: BLE001
+custom_components/heatpump_optimizer/mixing_valve.py#1a4778403b	1	docstring	The mixing valve: what actually lets a buffer tank store anything. Bac
+custom_components/heatpump_optimizer/mixing_valve.py#23965c1e41	28	comment	# --- Modes ----------------------------------------------------------
+custom_components/heatpump_optimizer/mixing_valve.py#9e6f19b26a	46	comment	#: All four modes are selectable. `smart_write` was withheld until its
+custom_components/heatpump_optimizer/mixing_valve.py#42aa85f0a4	58	comment	#: Modes in which a valve exists at all, and delivery is therefore thr
+custom_components/heatpump_optimizer/mixing_valve.py#316582fc06	63	comment	# --- What kind of set-point `smart_write` commands (#398) -----------
+custom_components/heatpump_optimizer/mixing_valve.py#6c53bfcaf9	75	docstring	Whether this mode has a valve that limits delivery.
+custom_components/heatpump_optimizer/mixing_valve.py#7afe45513f	80	docstring	Whether the thermal model advances the buffer tank (two-zone or valved
+custom_components/heatpump_optimizer/mixing_valve.py#62b2f30e7e	92	docstring	The flow temperature the valve regulates to, in °C. A real mixing valv
+custom_components/heatpump_optimizer/mixing_valve.py#1d121d1b48	126	docstring	Whether a configured valve target sits above the top of the comfort ba
+custom_components/heatpump_optimizer/mixing_valve.py#5631acdedf	138	docstring	Raise or clear the repair for a valve target above the comfort ceiling
+custom_components/heatpump_optimizer/mixing_valve.py#b350316dca	146	docstring	Heat one emitter circuit delivers at the mixed flow temperature, in kW
+custom_components/heatpump_optimizer/mixing_valve.py#5c3e4c068d	155	docstring	A suggested valve target, and why.
+custom_components/heatpump_optimizer/mixing_valve.py#0f06a33130	167	docstring	What to set a dumb valve to. For most houses the answer is **high**, a
+custom_components/heatpump_optimizer/mixing_valve.py#0abc905641	219	docstring	The valve target's write record, with the tail of its write (ADR-004).
+custom_components/heatpump_optimizer/mixing_valve.py#4fc652a251	226	comment	#: A target closer than this to the last write is not written again, K
+custom_components/heatpump_optimizer/mixing_valve.py#61f03035e4	235	docstring	Dedupe against the last write, arm, send, record; True when a write wa
+custom_components/heatpump_optimizer/mixing_valve.py#077e77d11d	252	docstring	A restore wrote the entity's baseline: no target stands.
+custom_components/heatpump_optimizer/narrative.py#68b496b07b	1	docstring	The plan, told in sentences (T6 #29). The reason codes (item 16) made 
+custom_components/heatpump_optimizer/narrative.py#899489f622	31	comment	#: One sentence per reason code, per language. Placeholders: {kwh} ene
+custom_components/heatpump_optimizer/narrative.py#2083e2cb54	191	comment	#: Reasons whose whole meaning is that no energy was spent. Kept in th
+custom_components/heatpump_optimizer/narrative.py#2088bf4c00	205	docstring	Sum a schedule into per-reason totals: kwh, sek, hours. Steps beyond t
+custom_components/heatpump_optimizer/narrative.py#16bc834383	232	docstring	The structured narrative: one item per reason, biggest spend first. ``
+custom_components/heatpump_optimizer/narrative.py#6810496791	253	comment	# Hours are WALL CLOCK, so they do not add across channels the # way e
+custom_components/heatpump_optimizer/narrative.py#e350acb042	262	comment	# These two carry no energy by definition; every other zero-energy # g
+custom_components/heatpump_optimizer/narrative.py#3e1970e9bf	290	docstring	The narrative lines in one language, unknown reasons skipped. Skipped 
+custom_components/heatpump_optimizer/process_plant.py#a919661915	1	docstring	The configured plant as parts, ports and pipes: the process view's voc
+custom_components/heatpump_optimizer/process_plant.py#13f3314910	44	comment	#: The four buffer presences, by the predicates of ``buffer_presence``
+custom_components/heatpump_optimizer/process_plant.py#b93fa7a53b	55	docstring	How the buffer exists on this install. Absent when no probe is configu
+custom_components/heatpump_optimizer/process_plant.py#445b8b5e28	71	docstring	The combi store's exchanger type; an unknown answer is the default.
+custom_components/heatpump_optimizer/process_plant.py#da7bbd7f1e	84	docstring	Accumulates parts, pipes and junctions in a stable order.
+custom_components/heatpump_optimizer/process_plant.py#53b534ad50	101	docstring	A T on ``side``: its ``first`` pipes when this call creates it, its ``
+custom_components/heatpump_optimizer/process_plant.py#9dc0d542fe	110	docstring	The port a tank's water leaves by (supply) or returns to; the 4-way dr
+custom_components/heatpump_optimizer/process_plant.py#0e0f667701	121	docstring	The valve port a source enters by: the 4-way takes wood on A, buffer o
+custom_components/heatpump_optimizer/process_plant.py#c88d40b9cb	132	docstring	(supply out, return in) of the part an edge leaves.
+custom_components/heatpump_optimizer/process_plant.py#e2e90ab7f7	141	docstring	(supply in, return out) of the part an edge enters.
+custom_components/heatpump_optimizer/process_plant.py#81b18a8bca	153	docstring	The heat pump, its series source, the buffer and the wood tank with it
+custom_components/heatpump_optimizer/process_plant.py#d56ae89f64	167	docstring	The mixing valve (4-way on two tanks, else 3-way) and the slab shunt.
+custom_components/heatpump_optimizer/process_plant.py#bbdb41a9bb	174	comment	#: The separate hot-water tank's heat exchanger, a setup-tab plumbing 
+custom_components/heatpump_optimizer/process_plant.py#a43058c931	182	docstring	Whether ``answers`` hold a hot-water answer the tank cannot take, as a
+custom_components/heatpump_optimizer/process_plant.py#b4a56de0c6	191	docstring	The hot water tank, and the diverter a separate one is charged through
+custom_components/heatpump_optimizer/process_plant.py#bace709356	199	comment	# apply_topology's stored answer; unanswered, the typical coil, and sa
+custom_components/heatpump_optimizer/process_plant.py#5f5ffaef41	208	docstring	Parts drawn at a host, with no pipe of their own.
+custom_components/heatpump_optimizer/process_plant.py#b5f711b318	233	docstring	Parallel zones: one T splits the feeder's supply, one T joins the retu
+custom_components/heatpump_optimizer/process_plant.py#111105d7f5	243	docstring	An edge's return; returns bypass a valve through its one return T.
+custom_components/heatpump_optimizer/process_plant.py#9cdd0624b3	249	comment	# The valve's zones return to one T, which feeds the valve's return # 
+custom_components/heatpump_optimizer/process_plant.py#bc48472106	263	comment	# The potable preheat coil: mains water through the wood tank's # coil
+custom_components/heatpump_optimizer/process_plant.py#249094ec4a	271	comment	# (supply out, return in) of the source, (supply in, return out) of th
+custom_components/heatpump_optimizer/process_plant.py#32193aca34	286	docstring	The plant the process view draws, from the layout's drawn ``edges``.
+custom_components/heatpump_optimizer/process_plant.py#de7bdfe873	295	comment	# The heat meter's leg: the common heat-pump supply when it sees hot #
+custom_components/heatpump_optimizer/process_plant.py#9ff57f2834	309	comment	# The stored plumbing answers (R11-OWNER-TWO-TANK-COUPLING-COP): a # m
+custom_components/heatpump_optimizer/quiet_windows.py#72af0917d1	1	docstring	The user's quiet windows: silent and off, on the plan (#1910). Distinc
+custom_components/heatpump_optimizer/quiet_windows.py#723f9b6e31	90	comment	#: The per-step action codes, as one int8 array element per step.
+custom_components/heatpump_optimizer/quiet_windows.py#8a30d85c75	103	docstring	What quiet windows did to one solve's limits. ``caps`` is the electric
+custom_components/heatpump_optimizer/quiet_windows.py#95aee4f791	129	docstring	The per-step action array (``ACTION_*`` codes), or ``None``. ``None`` 
+custom_components/heatpump_optimizer/quiet_windows.py#72dcb3ba09	159	docstring	Whether ``spec`` names a silent window the week can reach. The same :f
+custom_components/heatpump_optimizer/quiet_windows.py#39ce0ef146	175	docstring	Whether the step covering ``now`` is silent, off winning an overlap. T
+custom_components/heatpump_optimizer/quiet_windows.py#ecca61f2e4	186	docstring	Why the step covering ``now`` is inside a configured quiet window, or 
+custom_components/heatpump_optimizer/quiet_windows.py#56f83f106a	201	docstring	Whether the optimizer can hold a silent window through ``entity_id``. 
+custom_components/heatpump_optimizer/quiet_windows.py#758bd7167c	219	docstring	Whether the GCHV night-mode numbers can hold a silent window. The capa
+custom_components/heatpump_optimizer/quiet_windows.py#ef9e035a42	235	docstring	Whether ``spec`` is one daily window the same every day. Registers 518
+custom_components/heatpump_optimizer/quiet_windows.py#b39f42b776	251	docstring	The next GCHV window's start/end hours (wraps as start > end). A wrapp
+custom_components/heatpump_optimizer/quiet_windows.py#65435a583f	286	docstring	True when silent rows are configured and cannot be fully held. A switc
+custom_components/heatpump_optimizer/quiet_windows.py#4093d1bb98	301	docstring	Per weekday, GCHV windows with midnight wraps merged back together.
+custom_components/heatpump_optimizer/quiet_windows.py#8a09a15f31	310	docstring	Rejoin a midnight wrap the DHW normaliser split into two segments.
+custom_components/heatpump_optimizer/quiet_windows.py#7c793165d5	325	docstring	An hour-of-day as the wall clock's ``(hour, minute)``, rounded to the 
+custom_components/heatpump_optimizer/quiet_windows.py#798a47c85d	336	docstring	``day`` at ``hour`` (hours past midnight) in ``tz``.
+custom_components/heatpump_optimizer/quiet_windows.py#32393a2368	346	docstring	The silent spec the plan should cap, and whether any row is dropped. A
+custom_components/heatpump_optimizer/quiet_windows.py#22a0cec6bc	369	docstring	A heat-pump power entity's reading in kW, or ``None``. The entity's ow
+custom_components/heatpump_optimizer/quiet_windows.py#362c5423ee	380	docstring	``kw`` when it is a draw the nameplate admits, ``(0, p_max]``, else ``
+custom_components/heatpump_optimizer/quiet_windows.py#fd59df9983	397	docstring	The measured in-window ceiling in kW, or ``None`` when unmetered. Pref
+custom_components/heatpump_optimizer/quiet_windows.py#65a09a59c2	433	docstring	The in-window electrical ceiling a silent step carries, in kW. A measu
+custom_components/heatpump_optimizer/quiet_windows.py#89ca7707b2	465	docstring	Tighten ``caps`` by ``other`` (elementwise min), tracking binding ``re
+custom_components/heatpump_optimizer/quiet_windows.py#90f30da66b	492	docstring	The caller's ceiling tightened by the configured quiet windows. Silent
+custom_components/heatpump_optimizer/quiet_windows.py#8a2c06b752	509	comment	# D2 (tvofi, 2026-09-30): quiet windows write nothing and plan # nothi
+custom_components/heatpump_optimizer/quiet_windows.py#2dfe2ab45b	551	docstring	The pump's silent-mode schedule, then the user's quiet windows. Silent
+custom_components/heatpump_optimizer/quiet_windows.py#95f2a4913d	576	docstring	The quiet-window specs as configured, one per action (#1910). The card
+custom_components/heatpump_optimizer/quiet_windows.py#624f456aee	601	docstring	``config`` with the quiet what-if override keys folded in (#1910). A w
+custom_components/heatpump_optimizer/quiet_windows.py#ba6cfb3d8a	612	comment	# A named fraction folds as named, 1.0 included, as apply_schedule # s
+custom_components/heatpump_optimizer/quiet_windows.py#e08c60c206	620	docstring	Fold a parameter write's quiet keys into the live config (#1910). The 
+custom_components/heatpump_optimizer/quiet_windows.py#933e387be1	640	docstring	Both specs parsed, or ``None`` when neither carries a window. An unrea
+custom_components/heatpump_optimizer/quiet_windows.py#76c54abe52	662	docstring	An off window that overlaps another on one weekday. ``kind`` is the ot
+custom_components/heatpump_optimizer/quiet_windows.py#b207ec1721	686	docstring	The first cross-spec overlap the save must refuse, or ``None``. The pl
+custom_components/heatpump_optimizer/quiet_windows.py#eaf6531d22	726	docstring	Whether two windows on the same day share any time. Both sides come fr
+custom_components/heatpump_optimizer/quiet_windows.py#4c67863c3f	736	docstring	An hour-of-day as ``HH:MM``, the grammar's own form.
+custom_components/heatpump_optimizer/room_history.py#04a5a325d7	1	docstring	Room history and the identifiability report (#3616, phase 3a). Phase 4
+custom_components/heatpump_optimizer/room_history.py#c0c8e62c7f	27	comment	#: One row per half hour whatever the entry's interval (10 to 120 min)
+custom_components/heatpump_optimizer/room_history.py#fb7f08f50d	30	comment	#: 14 days of half hours: the span accuracy.HISTORY_LENGTH keeps of a 
+custom_components/heatpump_optimizer/room_history.py#372ddcd10b	33	comment	#: Every stored value is an integer in hundredths of its unit; a share
+custom_components/heatpump_optimizer/room_history.py#53babeb4e7	37	comment	#: A domestic heat pump draws well under 100 kW of electricity; above 
+custom_components/heatpump_optimizer/room_history.py#3865b462b8	47	comment	# The report's thresholds, one reasoning and no measurement behind the
+custom_components/heatpump_optimizer/room_history.py#03ee6e010e	51	comment	#: A period counts as "calling" when the room called in half its sampl
+custom_components/heatpump_optimizer/room_history.py#b10a6415bd	53	comment	#: Under 5 % or over 95 % of periods calling leaves the fit no contras
+custom_components/heatpump_optimizer/room_history.py#e04f103043	56	comment	#: Two rooms whose calling moves together this closely cannot be told 
+custom_components/heatpump_optimizer/room_history.py#790aa4293a	58	comment	#: The calling gain must stand three standard errors clear of zero.
+custom_components/heatpump_optimizer/room_history.py#c7915b2b30	60	comment	#: A pair of rows further apart than this is two separate stretches, n
+custom_components/heatpump_optimizer/room_history.py#12a33c000a	62	comment	#: The house's calling fraction must move: its interquartile range at 
+custom_components/heatpump_optimizer/room_history.py#e6ca0b43d5	68	docstring	The house values one cycle hands in; None where not measured. ``space_
+custom_components/heatpump_optimizer/room_history.py#debcb85f92	82	docstring	The ring: row times (UTC epoch minutes) and centi-unit columns, None m
+custom_components/heatpump_optimizer/room_history.py#cde89580e8	92	docstring	The open half hour's running tallies.
+custom_components/heatpump_optimizer/room_history.py#18f3760c94	95	comment	# [first t, last target, calls, samples]
+custom_components/heatpump_optimizer/room_history.py#8393a024d8	104	docstring	``value`` in hundredths, or None when missing, non-finite or out of ra
+custom_components/heatpump_optimizer/room_history.py#6fc0fd89f0	118	comment	# the period's first reading: its calling acts from there on
+custom_components/heatpump_optimizer/room_history.py#e53a4801d4	137	docstring	One row at ``start``; ``rooms`` None is a missing period (every cell n
+custom_components/heatpump_optimizer/room_history.py#0da5f17489	155	docstring	The open period as a row, null rows for any half hour missed before it
+custom_components/heatpump_optimizer/room_history.py#839c923feb	177	docstring	Fold one cycle in: ``(the open period, rows closed)``. A sample whose 
+custom_components/heatpump_optimizer/room_history.py#ccb46d5c92	196	comment	# --- the store: one comma-joined string per column (a JSON list is th
+custom_components/heatpump_optimizer/room_history.py#e29d9c21d4	203	docstring	A column, or None when any cell is unparsable, out of range or the len
+custom_components/heatpump_optimizer/room_history.py#518b9fb95b	217	docstring	The store document.
+custom_components/heatpump_optimizer/room_history.py#1517707e1a	226	docstring	The row times, or None unless each is a half hour on from the last at 
+custom_components/heatpump_optimizer/room_history.py#f0576c801c	237	docstring	One room's (or the house's) columns, or None when any of them is bad.
+custom_components/heatpump_optimizer/room_history.py#513d899de5	248	docstring	The ring a store document holds. A bad times column empties it; a bad 
+custom_components/heatpump_optimizer/room_history.py#7991d5a1fb	261	comment	# --- the report
+custom_components/heatpump_optimizer/room_history.py#0f70141a8b	264	docstring	Successive rows both holding ``column``, outdoor and the first row's c
+custom_components/heatpump_optimizer/room_history.py#548fd6c8aa	273	docstring	Least squares coefficients and their t-statistics, or None when degene
+custom_components/heatpump_optimizer/room_history.py#483e971fbf	283	docstring	A calling-share column as fractions, NaN where missing.
+custom_components/heatpump_optimizer/room_history.py#33d8e4a730	288	docstring	A centi-unit column in its unit, NaN where missing.
+custom_components/heatpump_optimizer/room_history.py#0d64c5a2ea	293	docstring	|r| of every pair of rooms' calling shares over the rows both hold, Na
+custom_components/heatpump_optimizer/room_history.py#e9e2836aba	312	docstring	The other room whose calling moves most with room ``index``'s, at or a
+custom_components/heatpump_optimizer/room_history.py#12e3b59945	340	comment	# t carries b's sign: a cooling gain fails here
+custom_components/heatpump_optimizer/room_history.py#6fb2078965	349	docstring	Measured power against the calling fraction of the rooms that report o
+custom_components/heatpump_optimizer/room_history.py#98c2635acc	373	docstring	Per room the first verdict that applies, in the order the codes are tr
+custom_components/heatpump_optimizer/room_history.py#3f9121aa69	385	docstring	The sensor's state: how many rooms read separable.
+custom_components/heatpump_optimizer/room_record.py#aa935100d4	1	docstring	The room history's record (#3616, phase 3a): one ring per coordinator,
+custom_components/heatpump_optimizer/room_record.py#3282da8201	30	comment	#: Saved every 12th closed row (6 h): a crash loses at most that much 
+custom_components/heatpump_optimizer/room_record.py#fad72d1a61	50	docstring	The record, None until a cycle with a room list made one.
+custom_components/heatpump_optimizer/room_record.py#ca66ac363d	65	comment	# noqa: BLE001 - an unreadable record starts empty
+custom_components/heatpump_optimizer/room_record.py#c52d00a208	75	comment	# a failed save stays unsaved: saved on the next pass
+custom_components/heatpump_optimizer/room_record.py#0ff26cb34f	79	docstring	One cycle's step: nothing at all without a room list.
+custom_components/heatpump_optimizer/room_record.py#650bac49f1	100	docstring	Recompute the cached identifiability report off the event loop when th
+custom_components/heatpump_optimizer/room_record.py#f825d8486b	109	docstring	Note one cycle of room history and refresh its report off the event lo
+custom_components/heatpump_optimizer/room_record.py#c8591834bc	115	docstring	Save what the last save missed (unload, a Home Assistant stop included
+custom_components/heatpump_optimizer/room_record.py#3392648e5a	122	docstring	The cached report of ``coord``'s ring; never computes on the event loo
+custom_components/heatpump_optimizer/scenario_offer.py#3a0db63cb4	1	docstring	HA boundary bridge for Scenario savings offers, external source filter
+custom_components/heatpump_optimizer/scenario_offer.py#5b84b55641	50	docstring	Return the integration-wide scenario-offer quarantining store.
+custom_components/heatpump_optimizer/scenario_offer.py#70c65ddd12	64	docstring	Read persisted offer/decline state without creating a storage file.
+custom_components/heatpump_optimizer/scenario_offer.py#abbf775026	96	docstring	Resolve the config entry targeted by a repair flow.
+custom_components/heatpump_optimizer/scenario_offer.py#dbdfb8e306	115	comment	# noqa: BLE001 - optional external integration detection
+custom_components/heatpump_optimizer/scenario_offer.py#0725a99ee6	135	docstring	Return ``nuclear_whatif`` entity IDs excluded from scenario selection.
+custom_components/heatpump_optimizer/scenario_offer.py#68b91b2f12	145	docstring	Return preferred ``nuclear_whatif`` hypothetical price sensor entity I
+custom_components/heatpump_optimizer/scenario_offer.py#e5ec70cee0	169	docstring	Validate selected scenario entity and currency factor against feed.
+custom_components/heatpump_optimizer/scenario_offer.py#3abba06cd8	188	docstring	Build EntitySelector for ``scenario_entity`` based on ``scenario_sourc
+custom_components/heatpump_optimizer/scenario_offer.py#ac7866320c	201	docstring	Number selector for scenario currency conversion multiplier.
+custom_components/heatpump_optimizer/scenario_offer.py#723311793a	234	docstring	Validate scenario_savings step/options input; skipped when opt-in is F
+custom_components/heatpump_optimizer/scenario_offer.py#f90f6b85ce	257	docstring	Create a one-time fixable issue when ``nuclear_whatif`` is installed a
+custom_components/heatpump_optimizer/scenario_offer.py#a2f2a0de90	282	docstring	Check for optional external scenario source once HA is running.
+custom_components/heatpump_optimizer/scenario_offer.py#a4ddf804e0	350	docstring	Read live scenario state strictly when ``cfg.scenario_savings_enabled`
+custom_components/heatpump_optimizer/scenario_offer.py#754b344c3d	372	docstring	Return ``savings_months`` plus optional ``scenario_savings`` view fiel
+custom_components/heatpump_optimizer/scenario_offer.py#1197f07e60	397	docstring	Return optional ``scenario_price`` pending-prediction entry.
+custom_components/heatpump_optimizer/scenario_offer.py#843e3dce7e	581	docstring	Execute bounded single-flight D1 analytical + recorder LTS backfill.
+custom_components/heatpump_optimizer/scenario_offer.py#9b60aaabb5	636	docstring	Spawn single-flight background backfill task per entry.
+custom_components/heatpump_optimizer/scenario_offer.py#6b8f415f9c	662	docstring	Register coordinator runtime refs for ledger-load backfill without ext
+custom_components/heatpump_optimizer/scenario_offer.py#52bc11dfb1	677	comment	# Returns None: HA schedules a truthy on_unload return as a task, and 
+custom_components/heatpump_optimizer/scenario_offer.py#b3ee4c16a0	692	docstring	Trigger open-month setup and single-flight D1 backfill after ledger lo
+custom_components/heatpump_optimizer/scenario_offer.py#09040a5e21	721	docstring	Advance past ``user`` step into optional ``scenario_savings`` or ``use
+custom_components/heatpump_optimizer/scenario_offer.py#4fc96aee5d	742	docstring	Render/submit config-flow ``scenario_savings`` step.
+custom_components/heatpump_optimizer/scenario_offer.py#0824255f98	772	docstring	Render/submit options-flow ``scenario_savings`` step with decline pers
+custom_components/heatpump_optimizer/scenario_offer.py#4254febc32	789	docstring	Async validator adapter for ``config_flow._SAVES``.

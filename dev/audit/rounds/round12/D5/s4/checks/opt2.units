@@ -1,0 +1,155 @@
+custom_components/heatpump_optimizer/optimizer.py#6d4bae5efd	2700	docstring	Relabel steps the manual plan forced on, unless a hard reason applies.
+custom_components/heatpump_optimizer/optimizer.py#ad19575ef6	2720	docstring	Result of the MPC optimization.
+custom_components/heatpump_optimizer/optimizer.py#27dd0f201d	2722	comment	# kW electrical per time step (space heating) # °C predicted avg room 
+custom_components/heatpump_optimizer/optimizer.py#fc25570628	2734	comment	# Cost of restoring heat the plan left unstored at the end of the hori
+custom_components/heatpump_optimizer/optimizer.py#381a78c717	2739	comment	# Per heat source, its planned fuel over the horizon (``_planned_fuel_
+custom_components/heatpump_optimizer/optimizer.py#73f2e82b54	2743	comment	# Outdoor temperature actually used for each step, so consumers can pl
+custom_components/heatpump_optimizer/optimizer.py#0be14fff4b	2747	comment	# ECL110-oriented control outputs
+custom_components/heatpump_optimizer/optimizer.py#cf7226adf6	2751	comment	# The planned buffer-tank temperature, one entry per step boundary. Em
+custom_components/heatpump_optimizer/optimizer.py#a7a342f509	2756	comment	# The valve target the plan wants at each step, fully resolved. Non-em
+custom_components/heatpump_optimizer/optimizer.py#1fe9fb3cae	2762	comment	# The planned wood-tank temperature, one entry per step boundary. Empt
+custom_components/heatpump_optimizer/optimizer.py#b40504b59e	2766	comment	# The achieved objective value of this plan, for candidate comparison 
+custom_components/heatpump_optimizer/optimizer.py#573842c08e	2772	comment	# The walk's hot-water shortfall, money (``hot_water_breach_cost``): r
+custom_components/heatpump_optimizer/optimizer.py#c70bf55543	2775	comment	# Two-zone trajectories
+custom_components/heatpump_optimizer/optimizer.py#6268d8bd79	2778	comment	#: The priced second source (#4001): its planned kW per step and the f
+custom_components/heatpump_optimizer/optimizer.py#b58c0e3001	2787	comment	# DHW optimization results
+custom_components/heatpump_optimizer/optimizer.py#27e21a9468	2789	comment	# Thermostat-baseline electrical kW per step (space + DHW). Settlement
+custom_components/heatpump_optimizer/optimizer.py#c8fa3c5e24	2792	comment	# Per step, the savings settlement's readings, keyed as the ledger's #
+custom_components/heatpump_optimizer/optimizer.py#4eddc7e01a	2798	comment	#: ``heat_energy.combi_dhw_fraction`` of this solve; ``None`` off a co
+custom_components/heatpump_optimizer/optimizer.py#48dce89356	2800	comment	#: Per step, the COP the plan priced each channel's heat at (``heat_pr
+custom_components/heatpump_optimizer/optimizer.py#66bc95768d	2804	comment	# Predictive insights
+custom_components/heatpump_optimizer/optimizer.py#5cb9fc5d0f	2807	comment	# --- Plan reason codes (item 16) ----------------------------------- 
+custom_components/heatpump_optimizer/optimizer.py#a68400b233	2811	comment	#: Driver code -> one signed weight per step, percent of that step's p
+custom_components/heatpump_optimizer/optimizer.py#6639db3840	2815	comment	# --- Price provenance (item 7) ------------------------------------- 
+custom_components/heatpump_optimizer/optimizer.py#78a1116c77	2821	comment	# --- Capacity tariff and cycling (items 8, 10) --------------------- 
+custom_components/heatpump_optimizer/optimizer.py#e04b0fcb5f	2824	comment	#: Cost of that peak above what the month has already committed to.
+custom_components/heatpump_optimizer/optimizer.py#4b2892e42d	2826	comment	#: Off→on transitions in the space heating schedule.
+custom_components/heatpump_optimizer/optimizer.py#a612ff51b3	2829	comment	# --- PV self-consumption (item 9) ---------------------------------- 
+custom_components/heatpump_optimizer/optimizer.py#33508d48a2	2832	comment	#: Heat pump energy served from surplus rather than imported, kWh.
+custom_components/heatpump_optimizer/optimizer.py#532182f621	2835	comment	# --- Manual plan override ------------------------------------------ 
+custom_components/heatpump_optimizer/optimizer.py#cfc561be49	2838	comment	#: Steps whose forced-off pin had to be released for safety (comfort f
+custom_components/heatpump_optimizer/optimizer.py#7751beca64	2843	comment	# --- Heat pump operating mode (v5.3.0) ------------------------------
+custom_components/heatpump_optimizer/optimizer.py#a6af772d6b	2857	comment	#: ``p_min`` when this solve projected unrealizable levels (#1955). #:
+custom_components/heatpump_optimizer/optimizer.py#70963956db	2861	comment	#: ``draw_range.SolveBand.as_dict()`` of the band this plan was solved
+custom_components/heatpump_optimizer/optimizer.py#ca345b93fa	2867	docstring	The (upper, lower) floor trajectories, or None on one zone. The one an
+custom_components/heatpump_optimizer/optimizer.py#6cf1045b74	2880	docstring	The trajectory the indoor sensor reads (#2238 P3's one owner). In two-
+custom_components/heatpump_optimizer/optimizer.py#0a72c6c5d4	2890	comment	#: Currency per start a clamped install plans at when it prices no sta
+custom_components/heatpump_optimizer/optimizer.py#5480af31e3	2903	docstring	Configuration for the optimizer.
+custom_components/heatpump_optimizer/optimizer.py#621172e0cd	2905	comment	# Temperature constraints
+custom_components/heatpump_optimizer/optimizer.py#2fa7b31842	2923	comment	# Optimization parameters
+custom_components/heatpump_optimizer/optimizer.py#81bf6cb52f	2929	comment	# --- Compressor cycling (item 10) --------------------------------- #
+custom_components/heatpump_optimizer/optimizer.py#30381918ac	2946	comment	#: Per direction (hot water to heating, heating to hot water): the lea
+custom_components/heatpump_optimizer/optimizer.py#4fb3cbf920	2953	comment	#: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, the 
+custom_components/heatpump_optimizer/optimizer.py#dd05e7da7a	2961	comment	# --- Capacity tariff (item 8) -------------------------------------- 
+custom_components/heatpump_optimizer/optimizer.py#334076d2a0	2965	comment	#: The level above which a new peak would raise the bill, in kW.
+custom_components/heatpump_optimizer/optimizer.py#ee987cf43f	2967	comment	#: Metering window of the tariff, in minutes.
+custom_components/heatpump_optimizer/optimizer.py#e9e3880760	2969	comment	#: How many of the month's highest peaks the DSO averages for the bill
+custom_components/heatpump_optimizer/optimizer.py#c2f57d6aa3	2971	comment	#: The averaged peaks fall on different days (#1512): a plan day #: co
+custom_components/heatpump_optimizer/optimizer.py#91168c4457	2974	comment	#: Whole-house load excluding the heat pump, per step, in kW.
+custom_components/heatpump_optimizer/optimizer.py#5967cf0215	2977	comment	# --- PV self-consumption (item 9) -----------------------------------
+custom_components/heatpump_optimizer/optimizer.py#14029e8a9c	2983	comment	# --- Effekttariff masks (#13) -------------------------------------- 
+custom_components/heatpump_optimizer/optimizer.py#eda5f411cc	2986	comment	#: Peak-hour windows (dhw_schedule ``Window`` tuples); empty = always.
+custom_components/heatpump_optimizer/optimizer.py#046fcb4e79	2988	comment	#: Weekends bill as off-peak when set.
+custom_components/heatpump_optimizer/optimizer.py#96c877f994	2990	comment	#: What an off-peak window's kW counts at; 1.0 = the flat model.
+custom_components/heatpump_optimizer/optimizer.py#4ea689de78	2993	comment	# --- Risk-adjusted unknown-horizon pricing (#34) --------------------
+custom_components/heatpump_optimizer/optimizer.py#b2d174480a	2998	comment	#: Project a planned level in ``(0, p_min)`` up to ``p_min`` (#1955). 
+custom_components/heatpump_optimizer/optimizer.py#d1de025cf3	3005	docstring	Currency one planned compressor start costs: what every solve prices. 
+custom_components/heatpump_optimizer/optimizer.py#26d13bda7b	3016	docstring	Number of optimization steps.
+custom_components/heatpump_optimizer/optimizer.py#9112304d32	3021	docstring	Time step in hours.
+custom_components/heatpump_optimizer/optimizer.py#691755cc18	3026	docstring	Build from the entry's configuration, through its one parse.
+custom_components/heatpump_optimizer/optimizer.py#ca40238046	3054	comment	# A holiday profile wins over a weekend one; each unset field keeps th
+custom_components/heatpump_optimizer/optimizer.py#8d17c9afd0	3071	docstring	Get comfort temperature for a given hour of day.
+custom_components/heatpump_optimizer/optimizer.py#c71f28dafb	3080	docstring	Get temperature bounds for a given hour; on a holiday date a saved hol
+custom_components/heatpump_optimizer/optimizer.py#beded01d92	3087	docstring	The saved holiday target for ``hour``'s period on a holiday date, else
+custom_components/heatpump_optimizer/optimizer.py#0f0c477240	3094	docstring	Per-step whole-house baseline load, padded or truncated to fit.
+custom_components/heatpump_optimizer/optimizer.py#7a644fcf2e	3110	docstring	Classify a SciPy result, tolerating benign line-search aborts. L-BFGS-
+custom_components/heatpump_optimizer/optimizer.py#86ddb8cf72	3124	comment	# pragma: no cover - defensive
+custom_components/heatpump_optimizer/optimizer.py#307d7db55f	3131	docstring	Everything about one solve that both optimization paths need. These ei
+custom_components/heatpump_optimizer/optimizer.py#234e2fac26	3144	comment	#: The prices the objective weighs: the input plus the risk premium #:
+custom_components/heatpump_optimizer/optimizer.py#0e707c98f7	3155	comment	#: Per-step comfort target and the bounds either side of it.
+custom_components/heatpump_optimizer/optimizer.py#1330aa52f6	3159	comment	#: Hour-of-day per step, for the DHW draw pattern and demand windows.
+custom_components/heatpump_optimizer/optimizer.py#5aed230c27	3161	comment	#: Solar gain in kW, and the wind/rain multiplier on heat loss, per st
+custom_components/heatpump_optimizer/optimizer.py#037f097863	3164	comment	#: Output of ``_analyze_forecast_trajectory``.
+custom_components/heatpump_optimizer/optimizer.py#aa596368c5	3166	comment	#: ``time.monotonic()`` at the start of the solve, for the timing repo
+custom_components/heatpump_optimizer/optimizer.py#4a1195fb7d	3168	comment	#: Optional per-step manual pins, one array per channel, or ``None`` w
+custom_components/heatpump_optimizer/optimizer.py#44d4566e48	3172	comment	#: Weekday lookup for weekly DHW windows (#3), n+1 entries (entry i is
+custom_components/heatpump_optimizer/optimizer.py#37f233df64	3175	comment	#: Parallel to ``step_weekdays``: True when that step's date is a #: h
+custom_components/heatpump_optimizer/optimizer.py#c791f5927d	3178	comment	#: Optional per-step ceiling on space-heating power, kW. The pin encod
+custom_components/heatpump_optimizer/optimizer.py#edac578947	3184	comment	#: Optional per-step *total electrical* ceiling, kW — the fuse guard a
+custom_components/heatpump_optimizer/optimizer.py#91246195ea	3191	comment	#: Optional per-step forecast of free thermal input, kW — a wood furna
+custom_components/heatpump_optimizer/optimizer.py#22f89716c3	3198	comment	#: The priced source and its cost per kWh of heat per step #: (``valve
+custom_components/heatpump_optimizer/optimizer.py#aad68bddb0	3202	comment	#: Per heat source, its fuel cost per kWh of heat (``ForecastSeries``)
+custom_components/heatpump_optimizer/optimizer.py#ce2153cbc9	3204	comment	#: Optional per-step mixing-valve target schedule, fully resolved. Onl
+custom_components/heatpump_optimizer/optimizer.py#ff7d7329e7	3209	comment	#: Optional forecast relative humidity per step (#21), for the defrost
+custom_components/heatpump_optimizer/optimizer.py#a89a753d5c	3213	comment	#: The observed operating mode has made a channel undeliverable for th
+custom_components/heatpump_optimizer/optimizer.py#4b3ca35452	3219	comment	#: #1910 (SW-1): steps inside a quiet Off window — no space heat and n
+custom_components/heatpump_optimizer/optimizer.py#87d1ae0102	3227	comment	#: #1910: the resolved quiet-window action per step (0 none, 1 silent,
+custom_components/heatpump_optimizer/optimizer.py#0cf1315ac1	3231	comment	#: Extra L-BFGS-B starting points for a cap-tightened re-solve (#234).
+custom_components/heatpump_optimizer/optimizer.py#cdffc2ab95	3235	comment	#: What ``slot_drivers`` reads and the solve does not (R10-WHY-NOW-WID
+custom_components/heatpump_optimizer/optimizer.py#3066ea5814	3243	comment	#: The input prices before the risk premium, what a bill pays (D2-s3-0
+custom_components/heatpump_optimizer/optimizer.py#df80c97ddd	3249	docstring	The prices every published money figure is booked on: the input's. The
+custom_components/heatpump_optimizer/optimizer.py#267d48395c	3256	comment	#: ``SolveInputs.compressor_running``.
+custom_components/heatpump_optimizer/optimizer.py#d5f108d5de	3258	comment	#: :func:`_first_solve_branches` on a cycle's first solve, else False.
+custom_components/heatpump_optimizer/optimizer.py#d010dc9c7e	3269	docstring	The per-step series one solve plans against, each named (#1736). Most 
+custom_components/heatpump_optimizer/optimizer.py#9329ed4382	3288	comment	#: A priced second heat source (R11-OUTSIDE-HYBRID-SOURCE-P2, #4001, #
+custom_components/heatpump_optimizer/optimizer.py#a2d0d82bff	3293	comment	#: Per heat source besides the pump and the priced one (``source_cost`
+custom_components/heatpump_optimizer/optimizer.py#2e40a0279b	3301	docstring	Each priced source's fuel over the horizon: its cost per kWh times the
+custom_components/heatpump_optimizer/optimizer.py#51da5291c2	3315	docstring	What bounds one solve beyond its configuration: the manual pins, the e
+custom_components/heatpump_optimizer/optimizer.py#894af27140	3329	comment	#: The configured floor less the one the away setback solves against, 
+custom_components/heatpump_optimizer/optimizer.py#731c3d1e55	3333	comment	#: The room lift per step, °C (``rooms.floor_limits``); None when no s
+custom_components/heatpump_optimizer/optimizer.py#7707ca905a	3341	docstring	Everything ``HeatPumpOptimizer.optimize`` plans from besides its own m
+custom_components/heatpump_optimizer/optimizer.py#b4b3086e4f	3348	comment	#: #2257: plan from the house as a thermostat holding this solve's own
+custom_components/heatpump_optimizer/optimizer.py#45b4348e42	3352	comment	#: The compressor runs at solve time: a run that continues from it is 
+custom_components/heatpump_optimizer/optimizer.py#ef198db927	3355	comment	# a run's learned first steps, read as received draw
+custom_components/heatpump_optimizer/optimizer.py#ee88b53fb3	3359	docstring	A forecast's weather as one solve reads it, ``n_steps`` long: calm, dr
+custom_components/heatpump_optimizer/optimizer.py#c11048988d	3364	comment	# Forecast humidity (#21), normalised to horizon length; short series 
+custom_components/heatpump_optimizer/optimizer.py#2574378229	3377	comment	# Free-heat forecast, normalised to horizon length like the arrays abo
+custom_components/heatpump_optimizer/optimizer.py#030393f056	3404	docstring	Each step's start and its hour of day, which the comfort schedule keys
+custom_components/heatpump_optimizer/optimizer.py#5490b4a9af	3410	docstring	``weather`` over its first ``n_steps`` with each series at its mean th
+custom_components/heatpump_optimizer/optimizer.py#b6da6af3d4	3433	docstring	Whole-house heat loss after the learned correction, kW/°C. Two-zone: t
+custom_components/heatpump_optimizer/optimizer.py#89c81a14b6	3454	docstring	Net thermal power the house needs to hold target, kW, never negative. 
+custom_components/heatpump_optimizer/optimizer.py#1f0946038e	3476	comment	# D2-s2-01: the learned leakage scale the dynamics apply to both zones
+custom_components/heatpump_optimizer/optimizer.py#e086d99648	3489	docstring	Fraction of tank heat left at the horizon end the next window can use.
+custom_components/heatpump_optimizer/optimizer.py#3ce0429280	3529	comment	# Nothing usable stored above ambient; the credit is zero anyway.
+custom_components/heatpump_optimizer/optimizer.py#b63b678d0a	3532	comment	# No demand at all: the hold time is unbounded and every stored kWh # 
+custom_components/heatpump_optimizer/optimizer.py#9db49bf7bb	3535	comment	# Capped before exp() so a near-zero demand underflows to 0.0 cleanly 
+custom_components/heatpump_optimizer/optimizer.py#5273df73d8	3553	docstring	The slab temperature above which stored heat is worth nothing. The sla
+custom_components/heatpump_optimizer/optimizer.py#137d93b97b	3577	comment	# The slab feeds ONLY the lower zone (`q_slab_to_lower` in the # dynam
+custom_components/heatpump_optimizer/optimizer.py#4be957ab17	3591	comment	# D2-s2-01: the learned leakage scale, as the dynamics apply it; a # c
+custom_components/heatpump_optimizer/optimizer.py#0048594d50	3599	docstring	The price stored heat is bought back at: the window's ``_REFILL_PRICE_
+custom_components/heatpump_optimizer/optimizer.py#8b2a278ad1	3607	docstring	The part-load law both ends of the stored-heat settlement buy heat bac
+custom_components/heatpump_optimizer/optimizer.py#275d3d320e	3625	docstring	``heat_per_cop`` (heat over COP, kWh) as the electrical kWh ``_refill_
+custom_components/heatpump_optimizer/optimizer.py#b8f7589b4c	3635	docstring	One plan's terminal cost, at most the source's price for the heat: the
+custom_components/heatpump_optimizer/optimizer.py#ba7efb5a09	3649	docstring	The terminal cost of ONE plan, from its end-of-horizon temperatures. `
+custom_components/heatpump_optimizer/optimizer.py#8fc39ff0a6	3682	comment	# The buffer's deficit converts at its own (flow-derated) COP; # every
+custom_components/heatpump_optimizer/optimizer.py#5bd5c85071	3713	docstring	MPC-based heat pump cost optimizer with predictive weather anticipatio
+custom_components/heatpump_optimizer/optimizer.py#ce9c04132f	3715	comment	#: The two-zone floor's linear price, as a fraction of its own: 1.0, b
+custom_components/heatpump_optimizer/optimizer.py#052f2e7882	3725	docstring	Initialize the optimizer.
+custom_components/heatpump_optimizer/optimizer.py#6bc51a6eb3	3728	comment	# Populated per solve by ``optimize``; kept as attributes so the two #
+custom_components/heatpump_optimizer/optimizer.py#17777322ad	3733	comment	# The requirement the last DHW build returned, for the safety-release 
+custom_components/heatpump_optimizer/optimizer.py#fd68643445	3737	comment	#: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's set
+custom_components/heatpump_optimizer/optimizer.py#d78b9701e3	3739	comment	#: The ``duty_legs.availability`` vector the last space solve scored #
+custom_components/heatpump_optimizer/optimizer.py#d8d6b817cb	3743	comment	#: The solve's starting buffer temperature; floors the settlement #: v
+custom_components/heatpump_optimizer/optimizer.py#c891d4e7e7	3747	comment	# ------------------------------------------------------------------ #
+custom_components/heatpump_optimizer/optimizer.py#9625576983	3758	docstring	Warm-start shaping for the *initial guess* only. A cheap forecast-awar
+custom_components/heatpump_optimizer/optimizer.py#00fbb991ad	3777	comment	# > 0.5 kW solar gain is significant
+custom_components/heatpump_optimizer/optimizer.py#f3521ba3b5	3794	docstring	The comfort penalty and the pull-to-target cost. Returns them separate
+custom_components/heatpump_optimizer/optimizer.py#579ec4750a	3837	docstring	``_comfort_terms`` for a [B, n+1] trajectory batch, one entry per row.
+custom_components/heatpump_optimizer/optimizer.py#95b7faaace	3906	docstring	The batched objective's cost half: every term, once per batch (#948). 
+custom_components/heatpump_optimizer/optimizer.py#956ce12f64	3929	comment	# per row, the scalar objective's own function (#4001)
+custom_components/heatpump_optimizer/optimizer.py#4c6dedaba9	3931	comment	# ``np.asarray`` on the sum is a no-op view: it types the value # with
+custom_components/heatpump_optimizer/optimizer.py#901429d1ea	3948	docstring	The buffer tank's terminal-credit discount for this horizon. Returns 1
+custom_components/heatpump_optimizer/optimizer.py#1b07f3ded8	3989	docstring	Price the heat the plan leaves unstored at the end of the horizon. Not
+custom_components/heatpump_optimizer/optimizer.py#deeed3cb62	4033	comment	# How much of what the tank holds the next window actually gets to # s
+custom_components/heatpump_optimizer/optimizer.py#f477c04e95	4043	comment	# Equal to `cop_end` bit for bit whenever no valve throttles (the # `c
+custom_components/heatpump_optimizer/optimizer.py#23eda2fd77	4064	comment	# Only with a valve, and only a tank big enough to matter. # Without a
+custom_components/heatpump_optimizer/optimizer.py#a1b55e9991	4100	comment	# A tank left cold is heat that has to be bought back, exactly # like 
+custom_components/heatpump_optimizer/optimizer.py#f9adef5311	4108	comment	# The store terms in store order: the same two multiplies and # one su
+custom_components/heatpump_optimizer/optimizer.py#fc4c31f92d	4124	docstring	The terminal-cost closure's batch twin, per row of a batch (#948). ``r
+custom_components/heatpump_optimizer/optimizer.py#01f9eb7736	4174	docstring	Per-zone setpoints implied by a power schedule. Empty in single-zone m
+custom_components/heatpump_optimizer/optimizer.py#e6c16db7f0	4219	docstring	Assemble the result both solve paths return, once, so the two cannot d
+custom_components/heatpump_optimizer/optimizer.py#0fcd6a3ada	4228	comment	# The published grid figures are folded at ``h.start_time`` # (``_grid
+custom_components/heatpump_optimizer/optimizer.py#6270c98d04	4326	docstring	Re-plan hot water against the space heating it competes with. The firs
+custom_components/heatpump_optimizer/optimizer.py#5b1a047cac	4342	comment	# Where space heating sits hard against the ceiling hot water left # i
+custom_components/heatpump_optimizer/optimizer.py#0ee1fa13c2	4354	comment	# A feasibility repair, not a scored candidate (its docstring).
+custom_components/heatpump_optimizer/optimizer.py#86ddb8cf72.1	4375	comment	# pragma: no cover - defensive
