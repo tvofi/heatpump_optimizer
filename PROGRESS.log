@@ -4,3 +4,4 @@
 1798066944 HB alive
 1798067003 CKPT scoped scripts green so far, body lint snapshot 3b61a2d1e001
 1798067551 HB alive
+1798068368 DONE DONE 638142e321df70fcb00cc6abe9baf4b22d3987e2 merges main ebace039ed into 2479d9c289; no hand-resolved hunk (two merge bases, git merge clean; also merges clean with main 957fc661c1). Body changed in two places: Head names the merged head (lint refused it otherwise), class_ratchet row now green since #4873 landed. Scripts run rc=0 except: tests/replay.py install-away.json stopped unfinished after 30 min (not in scope.run); the other scope.run scripts left to CI. Advisory: P1 reads 38, recorded 39.
