@@ -1,6 +1,6 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-A leaf: it imports only ``const``. So a module that raises a notice -- the
+A leaf: it imports only ``const`` and ``plan_breach``, which imports no more. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -12,6 +12,7 @@ from typing import Any
 
 from homeassistant.helpers import issue_registry as ir
 
+from . import plan_breach
 from .const import DOMAIN
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
@@ -94,3 +95,19 @@ def note_price_outage(
         key, placeholders = stale or ("price_feed_stale", {"error": reason})
         set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key)
     return bridged
+
+
+def note_plan_breaches(hass: Any, entry: Any, info: Any) -> None:
+    """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
+
+    ``info`` is the published ``predictive_info``, the plan sensors' own
+    source; ``None`` clears both (the entry unloads). The ids carry the entry,
+    so one entry's recovered plan never clears another's notice.
+    """
+    for kind, issue in plan_breach.ISSUES.items():
+        breach = plan_breach.read(info, kind)
+        key = plan_breach.notice(breach, kind)
+        set_issue(
+            hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
+            placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
+        )

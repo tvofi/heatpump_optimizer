@@ -7229,4 +7229,114 @@ R.check(
 )
 
 
+R.section("D6-s6-01: a plan that must go under a floor says so on its sensor and in one notice per entry")
+
+# One whole coordinator cycle per case, on the verifier's house (v_fuse.py): -15 C, a 16 A x 3 fuse, the house drawing
+# ``house`` kW of its 11 kW. The sensors' attributes and the notice are read where Home Assistant reads them.
+from datetime import datetime as _pb_dt, timedelta as _pb_td, timezone as _pb_tz  # noqa: E402
+from unittest import mock as _pb_mock  # noqa: E402
+
+from harness import FakeEntry as _PbEntry, FakeHass as _PbHass, FakeState as _PbState  # noqa: E402
+from homeassistant.util import dt as _pb_util  # noqa: E402
+
+from heatpump_optimizer import issues as _pb_issues, sensor as _pb_sensor  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _PbCoordinator  # noqa: E402
+
+_PB_NOW = _pb_dt(2026, 2, 3, 5, 0, tzinfo=_pb_tz.utc)
+_PB_FUSE = {"main_fuse_amperes": 16, "main_fuse_phases": 3, "fuse_guard_enabled": True}
+_PB_MODES = ("Heating + DHW", "Heating", "DHW (Hot Water)", "Cooling", "Cooling + DHW")
+
+
+async def _pb_none():
+    return None
+
+
+def _pb_coord(config, hass=None, entry_id="one"):
+    c = _PbCoordinator(hass or _PbHass(), _PbEntry(entry_id=entry_id, data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.i",
+        "outdoor_temp_entity": "sensor.o", "house_power_entity": f"sensor.h_{entry_id}",
+        "heat_pump_power_entity": "sensor.p", **config}))
+    c.entry.title = f"House {entry_id}"
+    c._prices = [{"total": 1.0, "level": "NORMAL", "starts_at": (_PB_NOW + _pb_td(hours=k - 26)).isoformat()}
+                 for k in range(74)]
+    c._weather_forecast = [{"datetime": (_PB_NOW + _pb_td(hours=k)).isoformat(), "temperature": -15.0, "wind_speed": 2.0,
+                            "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
+    c._fetch_tibber_prices = c._fetch_weather_forecast = c._fetch_solar_forecast = _pb_none
+    return c
+
+
+def _pb_cycle(c, house=10.9, mode="Heating + DHW"):
+    """One update cycle: per plan sensor its floor-breach attributes, and the notices ``{id: (text key, placeholders)}``."""
+    for ent, val, unit in (("sensor.i", 20.5, "°C"), ("sensor.o", -15.0, "°C"),
+                           (f"sensor.h_{c.entry.entry_id}", house, "kW"), ("sensor.p", 0.0, "kW")):
+        c.hass.states.set(ent, _PbState(str(val), unit=unit))
+    c.hass.states.set("select.mode", _PbState(mode, attributes={"options": list(_PB_MODES)}))
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        c.data = asyncio.run(c._async_update_data())
+    attrs = [{k: v for k, v in cls(c, c.entry).extra_state_attributes.items() if k.startswith("floor_breach")}
+             for cls in (_pb_sensor.SpaceHeatingPlanSensor, _pb_sensor.DHWHeatingPlanSensor)]
+    return attrs[0], attrs[1], _pb_notices(c.hass)
+
+
+def _pb_notices(hass):
+    return {i[1]: (i[2]["translation_key"], i[2]["translation_placeholders"])
+            for i in getattr(hass, "issues", []) if i[1].startswith("plan_below_")}
+
+
+_pb_one = _pb_coord(_PB_FUSE)
+_pb_space, _pb_dhw, _pb_note = _pb_cycle(_pb_one)
+_pb_room = min(row["room"] for row in _pb_one.data["space_plan"]["forecast"])
+_pb_miss = _pb_one.effective_config.min_temperature - _pb_room
+R.check(
+    "a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)",
+    _pb_space.get("floor_breach_causes") == ["idle_fuse"] and _pb_space["floor_breach_c"] > 5.0
+    and abs(_pb_space["floor_breach_c"] - _pb_miss) < 0.02
+    and _pb_note == {"plan_below_comfort_floor_one": ("plan_below_comfort_floor_idle_fuse", {
+        "name": "House one", "shortfall": f"{_pb_space['floor_breach_c']:.1f}"})},
+    f"sensor {_pb_space}, the plan's own shortfall {_pb_miss:.2f}, notices {_pb_note}",
+)
+_pb_two = _pb_coord(_PB_FUSE, _pb_one.hass, "two")
+_pb_two_space, _, _pb_both = _pb_cycle(_pb_two, house=3.0)
+R.check(
+    "null control: a second entry whose guard holds every floor raises nothing and leaves the first one's notice",
+    _pb_two_space == {"floor_breach_c": 0.0, "floor_breach_causes": []} and _pb_both == _pb_note,
+    f"second entry {_pb_two_space}, notices {_pb_both}",
+)
+_pb_cycle(_pb_two, house=10.9)
+_pb_issues.note_plan_breaches(_pb_two.hass, _pb_two.entry, None)
+R.check(
+    "an entry that unloads clears its own notice and no other's",
+    _pb_notices(_pb_one.hass) == _pb_note, f"left {_pb_notices(_pb_one.hass)}",
+)
+_pb_off_space, _pb_off_dhw, _pb_off_note = _pb_cycle(_pb_coord({**_PB_FUSE, "fuse_guard_enabled": False}))
+R.check(
+    "null control: with the guard off neither the attribute nor the notice exists",
+    (_pb_off_space, _pb_off_dhw, _pb_off_note) == ({}, {}, {}), f"{_pb_off_space} {_pb_off_dhw} {_pb_off_note}",
+)
+_pb_h_space, _pb_h_dhw, _pb_h_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "heat_pump_mode_entity": "select.mode"}), mode="Heating")
+R.check(
+    "a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room",
+    _pb_h_space == {} and _pb_h_dhw.get("floor_breach_causes") == ["pump_mode"] and _pb_h_dhw["floor_breach_c"] > 0.5
+    and {k: v[0] for k, v in _pb_h_note.items()} == {"plan_below_hot_water_floor_one": "plan_below_hot_water_floor_pump_mode"},
+    f"space {_pb_h_space}, hot water {_pb_h_dhw}, notices {_pb_h_note}",
+)
+_pb_q_space, _pb_q_dhw, _pb_q_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "quiet_off_windows": "07:00-23:00"}))
+R.check(
+    "a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices",
+    _pb_q_space.get("floor_breach_causes") == ["quiet_off"] == _pb_q_dhw.get("floor_breach_causes")
+    and sorted(v[0] for v in _pb_q_note.values()) == ["plan_below_comfort_floor_quiet_off", "plan_below_hot_water_floor_quiet_off"],
+    f"space {_pb_q_space}, hot water {_pb_q_dhw}, notices {_pb_q_note}",
+)
+_pb_c_space, _pb_c_dhw, _pb_c_note = _pb_cycle(_pb_coord({**_PB_FUSE, "compressor_modulation": "on_off"}))
+R.check(
+    "an on/off compressor the fuse holds off is named as the fuse, not as a quiet window",
+    _pb_c_space.get("floor_breach_causes") == ["idle_fuse"], f"{_pb_c_space} {_pb_c_note}",
+)
+_pb_rec = _pb_cycle(_pb_one, house=3.0)
+R.check(
+    "a recovered plan clears the notice and its sensor reads 0",
+    _pb_rec == ({"floor_breach_c": 0.0, "floor_breach_causes": []}, {}, {}), f"{_pb_rec}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
