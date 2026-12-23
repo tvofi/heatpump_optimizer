@@ -1,3 +1,5 @@
 1797989579 INIT r12-find-d11-s2
 1797989658 HB alive
 1797989833 CKPT setup, scorecard local run, budgets, duplication harness snapshot 587cb0d49711
+1797990261 HB alive
+1797990262 CKPT conformance, provenance, friction runs snapshot 946d95c8b9e2
