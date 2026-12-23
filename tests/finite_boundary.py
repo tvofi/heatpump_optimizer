@@ -3213,6 +3213,9 @@ def _boundary_notes_arm(by_name) -> None:
             if _epochs(name, doc):
                 got, disk = _run(name, key, doc)
                 late += [f"{name}:{p}" for p in _late(name, got)]
+                # Each reads as the clock in its own unit: seconds, or minutes.
+                late += [f"{name}:{'/'.join(map(str, p))}={v}" for p, _d, v in _epochs(name, got)
+                         if not all(int(c) in (int(t0.timestamp()), int(t0.timestamp() // 60)) for c in _cells(v))]
                 unsaved += [f"{name}:{p}" for p in _late(name, disk)]
             iso = _with_instants(healthy, far, _dt.timezone.utc)
             if name not in LEAD_OPT_OUTS:
@@ -3242,7 +3245,7 @@ def _boundary_notes_arm(by_name) -> None:
             not late and not undeclared and not undriven and declared >= 10,
             f"late={late} undeclared={undeclared} undriven={undriven}")
     R.check("a bounded instant is saved back, so no later boot re-opens its window; an ahead_told store is kept (#4481)",
-            not unsaved and sorted(told) == ["energy", "slab_state"], f"unsaved={unsaved} told={told}")
+            not unsaved and sorted(told) == ["energy", "pump_duty", "slab_state"], f"unsaved={unsaved} told={told}")
     R.check("each load that scrubs a leaf or refuses its root logs one WARNING naming the store, a healthy one none (#4483)",
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
     # The leaf rules, value by value: (declaration, stored, read as).

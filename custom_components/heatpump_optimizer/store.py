@@ -733,7 +733,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},
         # The duty ledger's closed rows (``duty_ledger.close``), each checked
         # again by ``duty_ledger.restored_row``.
-        "log/#/start": _AT, "log/#/verdict": Domain("choice", choices=VERDICTS),
+        "log/#/start": _AT._replace(ahead_told=True), "log/#/verdict": Domain("choice", choices=VERDICTS),
         "log/#/planned": Domain("choice", null=True, choices=("dhw", "space", "both")),
         "log/#/actual": Domain("choice", null=True, choices=("dhw", "space", "idle")),
         "log/#/tank_open": Domain("real", null=True), "log/#/tank_close": Domain("real", null=True),
