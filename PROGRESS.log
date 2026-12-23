@@ -6,3 +6,4 @@
 1798067458 HB alive
 1798067706 CKPT global pool rejected (2 false sites on the tree); per-call conservation instead snapshot 38d666cedbf5
 1798068062 HB alive
+1798068198 CKPT per-call rule reads 0 on the tree at 10 CPU s; running hub tests snapshot efcb988a7fa3
