@@ -1,6 +1,0 @@
-== base
-row 32.0 (°F, as returned), metadata °C -> {0: 32.0}
-row 1.5 (kWh, as returned), metadata Wh -> {0: 0.0015}
-== wt
-row 32.0 (°F, as returned), metadata °C -> {0: 32.0}
-row 1.5 (kWh, as returned), metadata Wh -> {0: 0.0015}

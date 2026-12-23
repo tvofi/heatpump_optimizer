@@ -1,7 +1,0 @@
-/opt/hpo/venv-ha/lib/python3.14/site-packages/acme/crypto_util.py:80: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
-  dsa.DSAPrivateKey,
-temperature metadata °C state °F stored 0.0 returned 32.0
-temperature metadata °F state °C stored 32.0 returned 0.0
-energy metadata Wh state kWh stored 1500.0 returned 1.5
-power metadata kW state W stored 1.5 returned 1500.0
-temperature metadata °C state °C stored 0.0 returned 0.0
