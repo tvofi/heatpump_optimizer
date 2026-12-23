@@ -1,0 +1,164 @@
+id	vote	severity	verifier_duplicate_of	fitting_group	file	title
+D5-s4-01	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/mixing_valve.py	mixing_valve.py: 1 of 17 comment units contradict the code (C1)
+D5-s4-02	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/narrative.py	narrative.py: 1 of 8 comment units contradict the code (C1)
+D5-s4-03	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/off_restore.py	off_restore.py: 3 of 52 comment units contradict the code (C1)
+D5-s4-04	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/optimizer.py	optimizer.py: 35 of 465 comment units contradict the code (C1)
+D5-s4-05	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/payload.py	payload.py: 7 of 64 comment units contradict the code (C1)
+D5-s4-06	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/pump_signals.py	pump_signals.py: 4 of 44 comment units contradict the code (C1)
+D5-s4-07	verify	medium		R12-TEXT-comments-production	custom_components/heatpump_optimizer/quiet_windows.py	quiet_windows.py: 4 of 34 comment units contradict the code (C1)
+D5-s4-08	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/room_history.py	room_history.py: 1 of 38 comment units contradict the code (C1)
+D5-s4-09	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/room_record.py	room_record.py: 2 of 10 comment units contradict the code (C1)
+D5-s4-10	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/scenario_offer.py	scenario_offer.py: 1 of 25 comment units contradict the code (C1)
+D5-s4-11	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/services.py	services.py: 9 of 98 comment units contradict the code (C1)
+D5-s4-12	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/setup_slots.py	setup_slots.py: 3 of 17 comment units contradict the code (C1)
+D5-s4-13	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/store.py	store.py: 6 of 116 comment units contradict the code (C1)
+D5-s4-14	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/sysid.py	sysid.py: 26 of 181 comment units contradict the code (C1)
+D5-s4-15	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/thermal_model.py	thermal_model.py: 25 of 381 comment units contradict the code (C1)
+D5-s4-16	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/topology.py	topology.py: 9 of 67 comment units contradict the code (C1)
+D5-s4-17	verify	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/valve_store.py	valve_store.py: 3 of 50 comment units contradict the code (C1)
+D5-s4-18	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	heatpump-optimizer-card.js: 82 of 989 comment units contradict the code (C1)
+D5-s4-19	weaken	low		R12-TEXT-comments-production	custom_components/heatpump_optimizer/payload.py	8 comment units name a symbol or document that does not exist in the tree (C2)
+D5-s4-20	weaken	low		R12-TEXT-comments-production		347 of 2688 comment units carry a sentence over 40 words (C5)
+D5-s5-01	verify	medium		R12-TEXT-comments-tooling	tools/audit/seat/mutant_run.py	mutant_run.py: same-length string fixes draw no LINE_REVERT; 11 units false
+D5-s5-02	weaken	low		R12-TEXT-comments-tooling	tools/audit/seat/bus.sh	bus.sh: 20 comment units contradict the code
+D5-s5-03	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/p2_fact_twice.py	p2_fact_twice.py: documented --control raises on a stale plant anchor; 4 units false
+D5-s5-04	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_step_grid.py	n_step_grid.py: documented --perturb-write and --perturb-freq raise AssertionError
+D5-s5-05	weaken	low		R12-TEXT-comments-tooling	tools/audit/classes/p11_write_record.py	p11_write_record.py: accepted guard number_reading() is not None for unavailable; 3 units false
+D5-s5-06	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_uncleared_issue.py	n_uncleared_issue.py: a clear gated through a local is not read as gated; 2 units false
+D5-s5-07	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_silent_zero.py	n_silent_zero.py: family C1 never matches an n_ key it documents
+D5-s5-08	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_swallowed_failure.py	n_swallowed_failure.py: "package helpers" are only same-file helpers; 2 units false
+D5-s5-09	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/p1_nonfinite_input.py	p1_nonfinite_input.py: header rules for window and dyn-timedelta differ from the code
+D5-s5-10	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_staleness.py	n_staleness.py: QUIET lacks 12 keys its header says it was extended with
+D5-s5-11	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_leaf_imports_solver.py	n_leaf_imports_solver.py: three header figures are wrong at the commits they name
+D5-s5-12	weaken	low		R12-TEXT-comments-tooling	tools/audit/classes/n_finally_return.py	n_finally_return.py: header names a hooked symbol and a RESULT key the run lacks; 3 units false
+D5-s5-13	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_solve_recompute.py	n_solve_recompute.py: lists a solar-client refresh as a planner solve; 2 units false
+D5-s5-14	verify	low		R12-TEXT-comments-tooling	tools/audit/classes/n_stale_step_actuation.py	n_stale_step_actuation.py: the action is no longer cut once per solve
+D5-s5-15	verify	low		R12-TEXT-comments-tooling	tools/audit/seat/bus.sh	38 comment units in 9 in-scope files hold a sentence over 40 words
+D5-s6-01	verify	medium		R12-TEXT-comments-tooling	tools/merge/ledger_merge.py	The ledger merge driver refuses the committed bug-class register it says it merges
+D5-s6-02	verify	low		R12-TEXT-comments-tooling		The plan page and its source place the round phases above the group lanes; they are drawn below
+D5-s6-03	verify	low		R12-TEXT-comments-tooling	tools/audit/carry_audit.py	carry_audit.py: 11 of 152 comment units are false of the code they sit on
+D5-s6-04	verify	low		R12-TEXT-comments-tooling	tools/audit/check_scopes.py	check_scopes.py: 5 of 63 comment units are false of the code they sit on
+D5-s6-05	verify	low		R12-TEXT-comments-tooling	tools/audit/seat/plan_page.py	plan_page.py: 8 of 104 comment units are false of the code they sit on
+D5-s6-06	verify	low		R12-TEXT-comments-tooling	tools/audit/seat/plan_phases.py	plan_phases.py: 4 of 26 comment units are false of the code they sit on
+D5-s6-07	weaken	low		R12-TEXT-comments-tooling	tools/audit/seat/roster_lib.py	roster_lib.py: 17 of 146 comment units are false of the code they sit on
+D5-s6-08	weaken	low		R12-TEXT-comments-tooling	tools/ci/shards.py	shards.py: 2 of 23 comment units are false of the code they sit on
+D5-s6-09	verify	low		R12-TEXT-comments-tooling	tools/merge/ledger_merge.py	ledger_merge.py: 6 of 64 comment units are false of the code they sit on
+D5-s7-01	weaken	low		R12-TEXT-comments-tooling	tests/features.py	tests/features.py: 15 comment units state 20 facts the code contradicts
+D5-s7-02	verify	low		R12-TEXT-comments-tooling	tests/features.py	tests/features.py: 169 comment units hold a sentence over 40 words
+D5-s8-01	weaken	low		R12-TEXT-comments-tooling	tests/card.mjs	tests/card.mjs: 27 comment units state what the live tree contradicts
+D5-s8-02	verify	low		R12-TEXT-comments-tooling	tests/closure.py	tests/closure.py: 18 comment units state what the live tree contradicts
+D5-s8-03	verify	low		R12-TEXT-comments-tooling	tests/config_flow_steps.py	tests/config_flow_steps.py: 13 comment units state what the live tree contradicts
+D5-s8-04	verify	low		R12-TEXT-comments-tooling	tests/doc_claims.py	tests/doc_claims.py: 8 comment units state what the live tree contradicts
+D5-s8-05	weaken	low		R12-TEXT-comments-tooling	tests/mutation_table.py	tests/mutation_table.py: 8 comment units state what the live tree contradicts
+D5-s8-06	weaken	low		R12-TEXT-comments-tooling	tests/run.sh	tests/run.sh: 6 comment units state what the live tree contradicts
+D5-s8-07	verify	low		R12-TEXT-comments-tooling	tests/derive_closures.sh	tests/derive_closures.sh: 3 comment units state what the live tree contradicts
+D5-s8-08	verify	low		R12-TEXT-comments-tooling	tests/card_browser.mjs	tests/card_browser.mjs: 3 comment units state what the live tree contradicts
+D5-s8-09	verify	low		R12-TEXT-comments-tooling	tests/assistant.py	tests/assistant.py: 2 comment units state what the live tree contradicts
+D5-s8-10	verify	medium		R12-TEXT-comments-tooling	tools/audit/text_ledger.py	text_ledger.py never lists 334 of card.mjs's comments
+D5-s8-11	verify	low		R12-TEXT-comments-tooling		227 comment units in six of the seat's files hold a sentence over 40 words
+D5-s9-01	weaken	low		R12-TEXT-comments-tooling	tests/entities.py	143 comment units in tests/entities.py contradict the code they sit on
+D5-s9-02	verify	low		R12-TEXT-comments-tooling	tests/nightly_ha.py	4 comment units in tests/nightly_ha.py contradict the code they sit on
+D5-s9-03	weaken	low		R12-TEXT-comments-tooling	tests/plants.py	2 comment units in tests/plants.py contradict the code they sit on
+D5-s10-01	verify	low		R12-TEXT-comments-tooling	tools/policy/policy_lint.mjs	policy_lint.mjs: 14 comment statements the code or tree contradicts, and usage lines that cannot start
+D5-s10-02	verify	low		R12-TEXT-comments-tooling	tools/plan/replan.py	replan.py states a six-slot, five-group, one-network-path model; the code runs 20, 3 and two paths
+D5-s10-03	verify	low		R12-TEXT-comments-tooling	tools/pr/ci_predict.py	ci_predict.py's docstring miscounts its arms, says it runs no test, and misstates which red sets rc
+D5-s10-04	verify	low		R12-TEXT-comments-tooling	.claude/workflows/web-fix-wave.js	web-fix-wave.js names the wrong check as refusing a missing stage word
+D5-s10-05	verify	low		R12-TEXT-comments-tooling	tests/guard_pins.py	guard_pins.py cites seven topology.py lines that hold other code, and a planner statement that is absent
+D5-s10-06	verify	low		R12-TEXT-comments-tooling	tests/gate_lock.py	gate_lock.py says an out-of-range priority reads as 0; above the range it reads as the maximum
+D5-s10-07	verify	low		R12-TEXT-comments-tooling	tests/golden.py	golden.py's strict-mode comment gives a scenario total and a moving fixture that no longer hold
+D5-s10-08	verify	low		R12-TEXT-comments-tooling		240 comment and docstring units in the eight files hold a sentence over 40 words
+D6-s4-01	weaken	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	107 card texts state something the code or the options page contradicts
+D6-s5-01	verify	low		R12-TEXT-dev-docs	.claude/skills/steward/SKILL.md	.claude/skills/steward/SKILL.md: 10 sentences the tree contradicts
+D6-s5-02	weaken	low		R12-TEXT-dev-docs	.claude/workflows/web-fragments.md	.claude/workflows/web-fragments.md: 2 sentences the tree contradicts
+D6-s5-03	weaken	low		R12-TEXT-dev-docs	CLAUDE.md	CLAUDE.md: 6 sentences the tree contradicts
+D6-s5-04	verify	low		R12-TEXT-dev-docs	dev/README.md	dev/README.md: 8 sentences the tree contradicts
+D6-s5-05	verify	low		R12-TEXT-dev-docs	dev/audit/README.md	dev/audit/README.md: 13 sentences the tree contradicts
+D6-s5-06	weaken	low		R12-TEXT-dev-docs	dev/governance/rules/brief-citations.md	dev/governance/rules/brief-citations.md: 7 sentences the tree contradicts
+D6-s5-07	verify	low		R12-TEXT-dev-docs	dev/governance/rules/ci-autofix.md	dev/governance/rules/ci-autofix.md: 3 sentences the tree contradicts
+D6-s5-08	verify	low		R12-TEXT-dev-docs	dev/governance/rules/claim-files.md	dev/governance/rules/claim-files.md: 1 sentence the tree contradicts
+D6-s5-09	verify	low		R12-TEXT-dev-docs	dev/governance/rules/defect-root-cause.md	dev/governance/rules/defect-root-cause.md: 2 sentences the tree contradicts
+D6-s5-10	verify	low		R12-TEXT-dev-docs	dev/governance/rules/gate-scoping.md	dev/governance/rules/gate-scoping.md: 2 sentences the tree contradicts
+D6-s5-11	verify	low		R12-TEXT-dev-docs	dev/governance/rules/ratchet-budgets.md	dev/governance/rules/ratchet-budgets.md: 1 sentence the tree contradicts
+D6-s5-12	weaken	low		R12-TEXT-dev-docs	dev/programme/HANDOVER.md	dev/programme/HANDOVER.md: 54 sentences the tree contradicts
+D6-s5-13	verify	low		R12-TEXT-dev-docs	dev/programme/RULINGS.md	dev/programme/RULINGS.md: 1 sentence the tree contradicts
+D6-s5-14	weaken	low		R12-TEXT-dev-docs	tests/README.md	tests/README.md: 16 sentences the tree contradicts
+D6-s5-15	weaken	low		R12-TEXT-dev-docs	tools/audit/archscore/ABOUT.md	tools/audit/archscore/ABOUT.md: 9 sentences the tree contradicts
+D6-s5-16	verify	low		R12-TEXT-dev-docs	tools/audit/seat/INSTRUMENTS.md	tools/audit/seat/INSTRUMENTS.md: 5 sentences the tree contradicts
+D6-s5-17	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/app_push.sh.md	tools/audit/seat/instruments/app_push.sh.md: 1 sentence the tree contradicts
+D6-s5-18	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/beat_jobs.py.md	tools/audit/seat/instruments/beat_jobs.py.md: 2 sentences the tree contradicts
+D6-s5-19	weaken	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/body_push.sh.md	tools/audit/seat/instruments/body_push.sh.md: 2 sentences the tree contradicts
+D6-s5-20	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/bus.sh.md	tools/audit/seat/instruments/bus.sh.md: 4 sentences the tree contradicts
+D6-s5-21	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/ci_probe.py.md	tools/audit/seat/instruments/ci_probe.py.md: 1 sentence the tree contradicts
+D6-s5-22	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/cloud_dispatch.py.md	tools/audit/seat/instruments/cloud_dispatch.py.md: 2 sentences the tree contradicts
+D6-s5-23	weaken	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/cloud_relay.sh.md	tools/audit/seat/instruments/cloud_relay.sh.md: 9 sentences the tree contradicts
+D6-s5-24	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/delivery_row.sh.md	tools/audit/seat/instruments/delivery_row.sh.md: 1 sentence the tree contradicts
+D6-s5-25	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/head_ready.py.md	tools/audit/seat/instruments/head_ready.py.md: 1 sentence the tree contradicts
+D6-s5-26	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/hooks_setup.py.md	tools/audit/seat/instruments/hooks_setup.py.md: 1 sentence the tree contradicts
+D6-s5-27	weaken	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/merge_train.py.md	tools/audit/seat/instruments/merge_train.py.md: 9 sentences the tree contradicts
+D6-s5-28	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/mutant_run.py.md	tools/audit/seat/instruments/mutant_run.py.md: 1 sentence the tree contradicts
+D6-s5-29	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/orchestrator_tick.py.md	tools/audit/seat/instruments/orchestrator_tick.py.md: 1 sentence the tree contradicts
+D6-s5-30	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/owner_only.py.md	tools/audit/seat/instruments/owner_only.py.md: 1 sentence the tree contradicts
+D6-s5-31	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/plan_page.py.md	tools/audit/seat/instruments/plan_page.py.md: 2 sentences the tree contradicts
+D6-s5-32	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/probe_bridge.py.md	tools/audit/seat/instruments/probe_bridge.py.md: 1 sentence the tree contradicts
+D6-s5-33	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/regret_oracle.py.md	tools/audit/seat/instruments/regret_oracle.py.md: 1 sentence the tree contradicts
+D6-s5-34	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/review_carry.py.md	tools/audit/seat/instruments/review_carry.py.md: 1 sentence the tree contradicts
+D6-s5-35	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/review_packet.py.md	tools/audit/seat/instruments/review_packet.py.md: 1 sentence the tree contradicts
+D6-s5-36	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/roster_lib.py.md	tools/audit/seat/instruments/roster_lib.py.md: 2 sentences the tree contradicts
+D6-s5-37	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/scorecard.py.md	tools/audit/seat/instruments/scorecard.py.md: 1 sentence the tree contradicts
+D6-s5-38	verify	low		R12-TEXT-dev-docs	tools/audit/seat/instruments/toolchain.py.md	tools/audit/seat/instruments/toolchain.py.md: 1 sentence the tree contradicts
+D6-s5-39	weaken	low		R12-TEXT-dev-docs	tools/audit/seat/sweep_template.md	tools/audit/seat/sweep_template.md: 6 sentences the tree contradicts
+D6-s6-03	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/coordinator.py	Repair notices that say they clear by themselves stay after the reload that fixing the cause needs
+D6-s6-04	weaken	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/thermal_model.py	Assigning the supply temperature sensor changes the hot-water plan; the text says it only records
+D6-s6-05	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/narrative.py	Plan narrative names solar cover and coming cold the plan does not contain
+D6-s6-06	weaken	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/grid_fee.py	Texts give steps that turn a feature on, or a rule syntax, that the code then refuses
+D6-s6-07	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/setpoint_check.py	The hot-water set-point repair says it writes 60 °C and writes the entity maximum, then clears
+D6-s6-08	verify	low		R12-TEXT-product-strings		Texts state one-minute and five-minute retries that follow the 30-minute cycle on many installs
+D6-s6-09	verify	low	D6-s11-05	R12-TEXT-product-strings		Duty Off and Observe texts say the mode is never written; it is with No cooling circuit on
+D6-s6-10	weaken	low		R12-TEXT-product-strings		German texts send the user to controls and sensors under names no label has
+D6-s6-11	weaken	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/narrative.py	Narrative renders the comfort floor as the physical floor in Swedish, Norwegian, Danish and Finnish
+D6-s6-12	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/sensor.py	The disinfection switch state the text places on the hot-water sensor is on no entity
+D6-s6-13	weaken	low		R12-TEXT-product-strings		Other German UI sentences the code refutes (ledger)
+D6-s6-14	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/coordinator.py	Log, error and settings strings that state a cause or consequence the code path does not have
+D6-s7-01	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D0.md	D0.md: 1 claim the tree contradicts
+D6-s7-02	weaken	low		R12-TEXT-dev-docs	dev/governance/dimensions/D1.md	D1.md: 1 claim the tree contradicts
+D6-s7-04	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D12.md	D12.md: 2 claims the tree contradicts
+D6-s7-05	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D13.md	D13.md: 5 claims the tree contradicts
+D6-s7-06	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D14.md	D14.md: 1 claim the tree contradicts
+D6-s7-07	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D15.md	D15.md: 1 claim the tree contradicts
+D6-s7-08	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D17.md	D17.md: 1 claim the tree contradicts
+D6-s7-10	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D3.md	D3.md: 2 claims the tree contradicts
+D6-s7-11	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D4.md	D4.md: 1 claim the tree contradicts
+D6-s7-12	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D5.md	D5.md: 2 claims the tree contradicts
+D6-s7-13	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D6.md	D6.md: 1 claim the tree contradicts
+D6-s7-14	weaken	low		R12-TEXT-dev-docs	dev/governance/dimensions/D7.md	D7.md: 3 claims the tree contradicts
+D6-s7-15	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D8.md	D8.md: 1 claim the tree contradicts
+D6-s7-16	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/D9.md	D9.md: 2 claims the tree contradicts
+D6-s7-17	verify	low		R12-TEXT-dev-docs	dev/governance/dimensions/criteria/D10-criteria.md	D10-criteria.md: 1 claim the tree contradicts
+D6-s7-18	verify	low		R12-TEXT-dev-docs	dev/governance/roles/COMMON.md	COMMON.md: 5 claims the tree contradicts
+D6-s7-19	verify	low		R12-TEXT-dev-docs	dev/governance/roles/designer.md	designer.md: 1 claim the tree contradicts
+D6-s7-20	verify	low		R12-TEXT-dev-docs	dev/governance/roles/fix-review.md	fix-review.md: 1 claim the tree contradicts
+D6-s7-21	weaken	low		R12-TEXT-dev-docs	dev/governance/roles/fixer.md	fixer.md: 4 claims the tree contradicts
+D6-s7-22	verify	low		R12-TEXT-dev-docs	dev/governance/roles/orchestrator.md	orchestrator.md: 9 claims the tree contradicts
+D6-s7-23	verify	low		R12-TEXT-dev-docs	dev/governance/roles/standing.md	standing.md: 1 claim the tree contradicts
+D6-s7-24	verify	low		R12-TEXT-dev-docs	dev/programme/plan-2026-09-open-issues.md	plan-2026-09-open-issues.md: 12 claims the tree contradicts
+D6-s7-25	verify	low		R12-TEXT-docs-setup	docs/CONTRIBUTING.md	CONTRIBUTING.md: 2 claims the tree contradicts
+D6-s8-01	weaken	medium		R12-TEXT-product-strings		sv.json: 46 distinct sentences say something the code does not do
+D6-s8-02	verify	low		R12-TEXT-dev-docs	RELEASE_NOTES.md	RELEASE_NOTES.md: wrong merge counts, one PR in the wrong release, false change notes
+D6-s8-03	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/grid_fee.py	Fee rules typed one per line, as the help says, are refused when a line starts with an hour
+D6-s9-01	weaken	medium		R12-TEXT-product-strings		da.json: 57 stated facts contradict the code, 21 of them shown by driving production
+D6-s9-02	weaken	low		R12-TEXT-docs-mechanics	docs/index.html	docs/index.html: 9 stated facts contradict the code, 6 of them shown by driving production
+D6-s10-01	weaken	medium		R12-TEXT-product-strings		fi.json carries 67 texts that production contradicts or that lost facts the English states
+D6-s11-01	verify	medium	D6-s6-03	R12-TEXT-product-strings	custom_components/heatpump_optimizer/coordinator.py	Five repair notices that say they clear by themselves stay up after the entry reloads
+D6-s11-02	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/thermal_model.py	A one-zone plant's weather curve is computed from the 'only for two-zone systems' floor losses
+D6-s11-03	verify	medium	D6-s8-03	R12-TEXT-product-strings	custom_components/heatpump_optimizer/grid_fee.py	Two transfer-fee rules on two lines are refused when the second starts with its hours
+D6-s11-04	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/services.py	The layout refusals put English label and requirement text into the Norwegian message
+D6-s11-05	weaken	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/supply_hold.py	Pump duty control Off and Observe 'never write' the operating mode, but it is rewritten
+D6-s11-06	verify	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/services.py	Hot-water windows can be saved over a stored off window that the text says cannot overlap
+D6-s11-07	weaken	medium		R12-TEXT-product-strings	custom_components/heatpump_optimizer/quiet_windows.py	The silent-mode texts state a ceiling the plan does not use
+D6-s11-08	verify	low		R12-TEXT-product-strings		Six setup-wizard field texts describe a Modbus register route the wizard does not have
+D6-s11-09	weaken	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/services.py	Five service refusals name a cause that did not occur
+D6-s11-10	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/sysid.py	System-identification texts misstate hold cause, level length, levels held and probe hours
+D6-s11-11	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/thermal_model.py	An unreadable hot-water window warns of 'always-available hot water' while limited windows are planned
+D6-s11-12	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/store.py	Six stored-field reasons in store.py describe a repair the loader does not make
+D6-s11-13	verify	low		R12-TEXT-product-strings	custom_components/heatpump_optimizer/topology.py	The setup overview heads a combi install's hot water 'Hot water tank'
+D6-s11-14	weaken	medium		R12-TEXT-product-strings		Fifty-four further statements in nb.json do not hold when the code is driven
