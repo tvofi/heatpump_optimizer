@@ -1,0 +1,38 @@
+[
+{
+"finding_id": "D5-s4-03",
+"file": "off_restore.py",
+"line": 1,
+"quote": "the coordinator and __init__ call async_restore and async_forget",
+"kind": "text",
+"note": "",
+"check": "ast: every call of async_restore( in the package, by file/function",
+"present": true,
+"verdict": "false",
+"observed": "async_restore callers outside off_restore: []"
+},
+{
+"finding_id": "D5-s4-03",
+"file": "off_restore.py",
+"line": 368,
+"quote": "A consumer no longer configured is disarmed unwritten: its entity is no longer the optimizer's to write",
+"kind": "text",
+"note": "the module docstring (Rule R) states the baseline entry is restored through the registered writer, so the code is intended",
+"check": "EXECUTE _restore_key with a baseline (dict) entry and no registered restorer: is the writer still invoked",
+"present": true,
+"verdict": "false",
+"observed": "_restore_key dispatches a dict baseline to _restore_baseline, which uses _WRITERS: True"
+},
+{
+"finding_id": "D5-s4-03",
+"file": "off_restore.py",
+"line": 189,
+"quote": "Consumer key -> None for a neutral consumer, else its baseline entry",
+"kind": "text",
+"note": "",
+"check": "ast of _arm_restorer: a None entry is armed for a neutral-less write_unread consumer; circulation registers write_unread=True",
+"present": true,
+"verdict": "false",
+"observed": "None armed when baseline None: True; write_unread consumer exists: True"
+}
+]

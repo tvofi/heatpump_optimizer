@@ -1,0 +1,41 @@
+finding_id	file	line	quote	my_check	my_observed	verdict	true_at_main_too	kind	note
+D5-s10-01	tools/policy/policy_lint.mjs	2429	of the same three regexes	h_lint.mjs	RECORD_CLASS_RES length 6	false	y	text	three record classes, each with an old and a new path
+D5-s10-01	tools/policy/policy_lint.mjs	2429	the same three regexes (node and python	h_lint.mjs	6	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	2608	teaches eleven BLOCK CLASSES	h_lint.mjs	VERDICT_CLASSES 28 (29 at main)	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	318	The one deliberate exclusion:	h_lint.mjs	5 entries	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	3504	only a complete fetch is written	h_lint.mjs: real fetchWindow with a failing get	cache keys 1 -> 0 after failed fetch	false	y	text	next mode misses the cache and refetches; no wrong verdict seen
+D5-s10-01	tools/policy/policy_lint.mjs	742	The tree has exactly three extensionless tracked files	h_lint.mjs + git ls-tree	16 tracked at baseline, 8 outside dev/audit/rounds	false	y	text	finder's 8 is the export; still not 3
+D5-s10-01	tools/policy/policy_lint.mjs	883	the three extensionless tracked files are exactly	h_lint.mjs	16 (8 outside rounds)	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	7098	The CI wiring that supplies `red` -- `.github/workflows/governance.yml`	h_lint.mjs	step is in pr-contract.yml	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	7284	fixer.md takes it from `~/.zcode/identity-author.token`	h_lint.mjs	fixer.md has no such text	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	253	makes `duplicates` refuse all five	h_lint.mjs	10 .mdc copies	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	3425	The only interpolation into a URL is a pull-request number	h_lint.mjs: real fetchPullsBySha	/repos/o/r/commits/abc123def/pulls	false	y	text	safety property holds: the SHA comes from git, not from PR text
+D5-s10-01	tools/policy/policy_lint.mjs	7747	read only by the Dependabot arm	h_cli.py --pr-body with --commits-file	outside-contributor refusal depends on the commits file	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	913	Prose extensions only:	h_lint.mjs: namedDocMatches on real tracked files	keeps jpg jsonl gz csv patch woff2 css jsx	false	y	text	the comment at NEVER_NOT_A_DOCUMENT states the default correctly
+D5-s10-01	tools/policy/policy_lint.mjs	7777	CLAUDE.md's "a fourth definition of	h_lint.mjs	phrase not in CLAUDE.md	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	41	node .claude/workflows/policy_lint.mjs	h_cli.py: node each header path	11 of 12 MODULE_NOT_FOUND	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	17	Six check classes over the corpus	h_cli.py --list	19 classes, 15 besides the 4 loop ones	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	25	...and three that measure the LOOP	h_cli.py --list	record render stats sunset = 4	false	y	text	
+D5-s10-01	tools/policy/policy_lint.mjs	4	docs/HANDOVER.md	h_paths.py	moved paths present; finder counts 12 in 10 units, one of them the header usage path	false	y	text	examples such as docs/fixer.md excluded by hand
+D5-s10-02	tools/plan/replan.py	22	with six pull-request slots	h_py.py cli_caps	slots 20	false	y	text	
+D5-s10-02	tools/plan/replan.py	32	up to six start at the replan instant	h_py.py build_plan with 25 in-progress	25 of 25 start at the instant	false	y	text	worse than stated: started groups ignore the cap
+D5-s10-02	tools/plan/replan.py	2240	six in flight at any instant (open pull requests), and eight working	h_py.py cli_caps	20 / 20	false	y	text	
+D5-s10-02	tools/plan/replan.py	137	a patch stamp after roughly five production groups	h_py.py cli_caps	stamp_every 3	false	y	text	quoted as the owner's cadence; superseded per DEFAULT_CAPS comment
+D5-s10-02	tools/plan/replan.py	15	`--measure-ci` is the one network path	h_py.py: --measure-sizes with gh trapped	reached gh	false	y	text	measure_ci docstring repeats 'The one network path.' and is not counted by the finder
+D5-s10-03	tools/pr/ci_predict.py	104	gate.REQUIRED pins every value but `ledger`	h_py.py union of REQUIRED	instrument-self-tests absent; JOB has no 'ledger' key either	false	y	text	
+D5-s10-03	tools/pr/ci_predict.py	59	rc 1 when any red but `mutation`'s is predicted	h_py.py is_red	NO NULL CONTROL is red	false	y	text	
+D5-s10-03	tools/pr/ci_predict.py	0	Two more run CI's own command	h_py.py count of arms named	4	false	y	text	
+D5-s10-03	tools/pr/ci_predict.py	41	Nothing here runs a test, a recording or a mutant	h_py.py arm_runs default; driver --self-test	default mutants arm runs driver self-tests (ledger 194 checks, 1.8 s)	false	y	text	'runs no mutant' holds: --self-test runs no plant; only 'no test' is false
+D5-s10-04	.claude/workflows/web-fix-wave.js	165	check-wave-script.mjs refuses a registered word missing	h_stage.py	passes 13 of 18 removals; roster self-test refuses 18	false	y	text	
+D5-s10-05	tests/guard_pins.py	7015	(766)	h_py.py line lookup	line 766 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7019	(769)	h_py.py line lookup	line 769 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7022	(812)	h_py.py line lookup	line 812 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7028	(833)	h_py.py line lookup	line 833 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7040	(873)	h_py.py line lookup	line 873 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7045	(915)	h_py.py line lookup	line 915 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7050	(1037)	h_py.py line lookup	line 1037 is outside the named function	false	y	text	numbers matched when written (blame commit 3f9578b0de)
+D5-s10-05	tests/guard_pins.py	7575	which dhw_planner.py calls an infeasibility, not a plan	grep dhw_planner.py	no 'infeasib', no '0.1 kW'; its 'not a plan' comments are about cycle targets	false	y	text	
+D5-s10-06	tests/gate_lock.py	437	0 for anything else.	h_py.py _read_priority	'3','9' -> 2; env 9 -> 2	false	y	text	the next sentence says out-of-range values land in the range
+D5-s10-07	tests/golden.py	74	reports `34 of 55 GOLDEN SCENARIOS CHANGED` here	h_golden.py full strict run	57 scenarios, 56 changed	false	y	text	
+D5-s10-07	tests/golden.py	78	is one of the thirty-four	h_golden.py	config_flow ok in strict	false	y	text	
+D5-s10-08	tools/pr/ci_predict.py	2	Predict, from the three-dot diff alone	h_c5.py	251 comment blocks, 345 sentences over 40 words, longest 133	false	y	text	summary row

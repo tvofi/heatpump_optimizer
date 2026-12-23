@@ -1,0 +1,1492 @@
+[
+{
+"uid": "tests/entities.py#e643393b4f",
+"file": "tests/entities.py",
+"line": 4682,
+"kind": "docstring",
+"text": "One row per fact: (fact, hits, stray, owners missing, stale\n    dispositions, dead). Clean is all four empty and dead False.",
+"verdict": "false",
+"truth": "Only three lists must be empty (stray, owners missing, stale dispositions) with dead False; the fourth field, hits, is normally non-empty (tests/entities.py:4696-4705).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a9b5962768",
+"file": "tests/entities.py",
+"line": 19655,
+"kind": "docstring",
+"text": "A slot whose lease expired, or whose named owner process is gone, is\n    reclaimed instead of wedging the pool; a live one is not (the control).",
+"verdict": "false",
+"truth": "An expired slot whose named process is alive is NOT reclaimed: only a dead pid or a pid-less legacy slot is freed (tests/gate_lock.py:698 _free_slot), and this function plants only a dead owner pid.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#d24848f472",
+"file": "tests/entities.py",
+"line": 20227,
+"kind": "docstring",
+"text": "resource_r5.py's pair predicate, re-derived here.",
+"verdict": "stale",
+"truth": "resource_r5.py no longer exists in the tree, so there is nothing for _d308_pairs (entities.py:20226) to re-derive from.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8ded6ecdc1",
+"file": "tests/entities.py",
+"line": 20567,
+"kind": "docstring",
+"text": "`_report` over a synthetic complete, green run; its `run:all_checks_ran`.\n\n    No container and no Docker: `_report` reads three attributes off the\n    finished process and is otherwise pure, so the roster comparison can be\n    driven directly.\n\n    The roster is perturbed in BOTH directions, because `ran == want` fails in\n    both and a probe that only adds names pins only half of it. `extra_outside`\n    adds a name the run never emits -- which a demanded roster must report\n    missing. `drop_outside` removes a name the run DOES emit -- which a demanded\n    roster must report undeclared, and which `want <= ran` would not.\n\n    THE INPUT SHAPE IS PRODUCTION'S, not a convenient one. The config directory\n    carries a `LOG_NAME` file, and the clean log line lives in it rather than on\n    stdout, because that is where a real run puts it: `nightly_ha.py:544` sets\n    Home Assistant's `log_file` to `IN_CONFIG / LOG_NAME`, the very directory\n    `_report` is handed. Over an empty directory `log.is_file()` is False on\n    every probe call and True on every real run, so the probe exercised the\n    COMPLEMENT of production -- and a guard that skipped the roster comparison\n    whenever the log existed kept this suite green while `run:all_checks_ran`\n    was never evaluated in the container at all.\n\n    `markers` and `returncode` reach the other two shapes a real run takes: a\n    driver that reported twice or not at all, and a container that exited\n    non-zero. Those runs are already failing for other reasons, which is\n    precisely why the roster demand must survive them -- a red run that also\n    stops saying WHICH checks ran is #533's own silence one level up.\n    ",
+"verdict": "stale",
+"truth": "nightly_ha.py:544 is inside Checks.check; the log_file setting is at tests/nightly_ha.py:2865.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5f23238733",
+"file": "tests/entities.py",
+"line": 36147,
+"kind": "docstring",
+"text": "A `${{ }}`-bearing string under `event`, each expression replaced by its\n    value; None when one cannot be decided (literals, `==`, `&&`, `||` only).",
+"verdict": "false",
+"truth": "The evaluator also accepts `!=`, `not`, commas, integers and `format()` (tests/entities.py:36156-36161), not only literals, ==, && and ||.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5a9b3cb136",
+"file": "tests/entities.py",
+"line": 223,
+"kind": "comment",
+"text": "# parallel-updates (Silver, #184): every platform states how many of its\n# entities may update or act at once, read from the module so a platform\n# that drops the line fails here rather than silently taking Home\n# Assistant's default. The two coordinator-fed read-only platforms declare\n# 0 -- the coordinator already serialises the inbound refresh and nothing\n# outbound exists to throttle. The buttons declare 0 too (#1644,\n# D10-s1-02): the optimize-now press awaits its solve to answer the tap,\n# and under a held slot that wait queues the other presses behind it -- the\n# v6.6.12 bug-5 shape. The coordinator's own _optimization_running guard\n# is what serialises two racing taps, not the semaphore. The two that act\n# (the mode switch, the thermostat's setpoint and mode) declare 1: every\n# action lands on the coordinator, which commands one heat pump, and two\n# of them racing is two commands to one machine.",
+"verdict": "stale",
+"truth": "Three platforms declare 1 (climate, switch and datetime, tests/entities.py:240), not two, and no `_optimization_running` guard exists: the coordinator serialises solves through solve_gate (coordinator.py:3618).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#303305c5bf",
+"file": "tests/entities.py",
+"line": 276,
+"kind": "comment",
+"text": "# The month figures and the counting-since date the accumulators\n# publish (#4): set here so every entity test sees a coordinator\n# that has been running, not one booted this minute.",
+"verdict": "false",
+"truth": "Only the month totals are set here (tests/entities.py:279); the counting-since date comes from DATA['energy_totals_counting_since'].",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b72f72b80e",
+"file": "tests/entities.py",
+"line": 742,
+"kind": "comment",
+"text": "# #834: the options dialog offers 21 pages. The README used to say 13 and\n# named the Grid page \"Grid costs\". Drive the count off `_OPTION_PAGES`\n# and the labels off strings.json, so a page the menu gained cannot stay\n# undocumented in the one place a user checks before installing.",
+"verdict": "stale",
+"truth": "The options menu has 29 pages now (README.md:1014 'menu of 29 pages'; the check compares it with len(_OPTION_PAGES), tests/entities.py:786), not 21.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ea29921a13",
+"file": "tests/entities.py",
+"line": 1487,
+"kind": "comment",
+"text": "# The two checks above name shapes. This one RUNS the mechanism they are\n# instances of, because a rule written as a list of the shapes found so far has\n# already been too narrow three times. Twice it was the prose that was narrow;\n# the third time (PR #567 fix review, round 4) the prose was right and THIS\n# CHECK was the narrow one, which is the harder failure to see -- so the\n# rewriter is transcribed here and executed, not described and approximated.\n#\n# `markdownWithRepositoryContext` matches `\\[.*?\\]\\([^#](?!.*?://).*?\\)` and\n# then calls `x.replace(\"(\", <prefix>)`, which rewrites the FIRST `(` of the\n# matched span -- not the image's; and `showGitHubWeb` tests THE WHOLE SPAN for\n# `.md`. Getting the span right is therefore the whole job. That regex is\n# global and scans left to right from the start of the document, and `\\[.*?\\]`\n# will happily open at an unrelated `[` earlier on the line and run through the\n# image's own `]`. So the span covering an image can begin at a `> [!NOTE]`\n# callout, a `- [ ]` task box, a `[1]` footnote marker or any bracketed word --\n# and THAT text then supplies the first `(`, or the `.md`. Measuring a span\n# from the image's own `![` instead, as this check did until round 4, passes\n# four ordinary constructs that ship blank or broken:\n#\n#     > [!NOTE] The chart below (updated daily) ![Plan chart](docs/img/p.svg)\n#     - [ ] (optional) ![Plan chart](docs/img/p.svg)\n#     See the plan [1] (figure 2) ![Plan chart](docs/img/p.svg)\n#     See [notes] in docs/arch.md ![Plan chart](docs/img/p.svg)\n#\n# The first three ship blank and the fourth ships `text/html`, while every\n# condition read AT THE IMAGE holds. The repair is not another clause: it is to\n# stop guessing the span. `_HACS_LINK.finditer` reproduces the rewriter's own\n# global left-to-right scan, non-overlapping consumption included, and a\n# relative-src image is judged in the match that COVERS it. Both remaining\n# questions are then asked of that span and of nothing else -- which is also\n# why the old \"a `(` in the alt text\" clause is gone: it was one instance of\n# the general rule, and stating it separately is what made the rule look\n# complete.\n#\n# An image no span covers is never rewritten at all, so its relative src\n# reaches js-xss and is blanked. The two ways that happens keep their own\n# diagnostics, because they are the actionable ones: a wrapped alt (the regex\n# is built without the `s` flag) and a later `://` on the line (the negative\n# lookahead scans to end of line, not to the end of the link).\n#\n# None of it is visible on GitHub, which is where it would otherwise be\n# reviewed. Measured 2026-09-07 against marked 15.0.4 + xss 1.0.15 -- the\n# versions hacs/frontend pins -- by rendering each shape and its minimal pair\n# through a transcription of the two upstream modules.\n#\n# Three scope choices, stated so the next seat does not read them as bugs. The\n# population is the image's OWN src, not the link target: the\n# `[![License: MIT](https://img.shields.io/...)](LICENSE)` badge is a real and\n# still-unfixed defect -- a relative link target mangles the img src -- but its\n# src is absolute, so it falls outside this check rather than being allowlisted\n# through it. A reference-style image is refused even though one with an\n# absolute target does render (measured), because every image here is inline\n# and \"write it inline\" is always the available repair. And an image inside a\n# fenced block or a `backtick span` is outside the population, because it\n# renders as text and never becomes an `<img>` at all -- note that the code\n# spans are excluded from the POPULATION without being cut from the TEXT, since\n# the rewriter runs before marked and does scan them.",
+"verdict": "stale",
+"truth": "The License badge's link target is now absolute (README.md:14), so the '](LICENSE)' relative-link defect it calls still unfixed no longer exists.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#31477e4410",
+"file": "tests/entities.py",
+"line": 1665,
+"kind": "comment",
+"text": "# docs-removal-instructions (Bronze, #183): the README says how to remove the\n# integration and what removal leaves behind, in the Installation section\n# next to how to install it. Two of its claims are checked against the code\n# rather than trusted: the store files it lists under `.storage/` are the\n# coordinator's own Store keys (the stub Store records its key), and the\n# Home Assistant floor it states is the one hacs.json declares -- both are\n# numbers a user acts on, and both drift silently otherwise.",
+"verdict": "stale",
+"truth": "The listed store files are compared with store.DOMAINS, not with the coordinator's own Store keys (tests/entities.py:1736-1743); the coordinator walk is only a subset control.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#85d214eaf7",
+"file": "tests/entities.py",
+"line": 1781,
+"kind": "comment",
+"text": "# The admin-only registration (services.py, async_register_admin_service)\n# raised it again: 2025.6.0's helper passes\n# supports_response through and returns the handler's response, which seven of\n# the eight admin actions answer with (R11-OWNER-HACS-ADMIN-SERVICES).",
+"verdict": "stale",
+"truth": "services.py registers ten admin actions and nine of them pass supports_response (services.py:1702-1830), not seven of eight.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#66dd3cfa98",
+"file": "tests/entities.py",
+"line": 1790,
+"kind": "comment",
+"text": "# The Python half of the same declaration. Before #514 CI tested exactly one\n# interpreter and the README named none, so \"supported Python\" was an\n# inference from the HA floor that nothing could falsify. These checks make\n# the README's claims and the versions CI actually runs the same fact: the\n# workflow is the machine-readable source, exactly as hacs.json is for the\n# Home Assistant floor above.\n#\n# TWO derivations, because the README makes two different claims and they\n# stopped being the same fact when `fast`'s 3.13 leg was retired. \"Python X\n# or newer\" is the FLOOR, and every job in this workflow still runs on it.\n# \"The suite is tested on ...\" is a claim about the SUITE, which only `fast`\n# runs -- so it derives from `fast`'s matrix alone. Read off the whole file,\n# as it was, the sentence would have kept passing while saying the suite ran\n# on an interpreter no longer in the matrix: a true-looking sentence no check\n# could falsify, which is the shape #514 exists to refuse.",
+"verdict": "false",
+"truth": "The floor is 3.13 (README.md:198) but not every job runs on it: `fast`, arch-instrument and typing use 3.14 (.github/workflows/tests.yml:244, 562, 821).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#0f47c13507",
+"file": "tests/entities.py",
+"line": 1877,
+"kind": "comment",
+"text": "# docs-known-limitations (Gold, #952): the quality-scale rule asks the\n# documentation to carry a \"Known limitations\" section describing the\n# integration's constraints, with no exceptions. Round-4 D10-02 measured the\n# section absent everywhere -- 0 headings matching the rule across README\n# and the six user docs -- while `quality_scale.yaml` declared the row\n# `done`, and nothing could notice: the register is INERT by measurement\n# (#357, see the widening check above) and no gate script read the docs for\n# this property at all. The finding's substance was placement, not\n# knowledge: the constraint content existed, filed under headings a user\n# asking \"what will this not do?\" would not open.\n#\n# This check pins the README, the one user document this lane already\n# measures -- HACS renders it as the integration's page, and README.md sits\n# in this script's recorded closure, so a README edit selects this script in\n# the scoped gate. The docs/ pages stay outside it on purpose here: reading\n# one is sound only after it leaves `tests/closure.py`'s INERT list and\n# enters this script's measured closure (what the architecture.md checks\n# above did for one file, #939), and this check does not need that -- it\n# reads the README alone.\n#\n# Two design choices, stated so they are not read as bugs. The heading is\n# pinned at level 2 and exactly \"Known limitations\" -- the name the rule\n# and a documentation search both key on; a `### Known limitations` buried\n# inside another section re-creates the discoverability failure. And the\n# body floor is five bullets, the count of integration-wide limitations the\n# finding named as \"nowhere at all, in any wording\" (planning granularity,\n# price source, single device, no discovery, tariff market shape): a\n# heading with a one-line body under it would satisfy a heading-only check\n# and re-open the finding invisibly.",
+"verdict": "stale",
+"truth": "No widening check precedes this comment in tests/entities.py, and the register is no longer INERT: tests/closure.py only lists it in NEVER_WIDENED and this file now reads it.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#0d803756a5",
+"file": "tests/entities.py",
+"line": 3197,
+"kind": "comment",
+"text": "# The premise, stated in production's own terms: with nothing sensing the\n# tank, the buffer or the lower floor, what gets published IS the dataclass\n# default. No magic numbers here -- they are read off `ThermalState()`.",
+"verdict": "false",
+"truth": "The unsensed lower floor is not published as the ThermalState default: the check asserts it equals the indoor temperature (tests/entities.py:3211).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#455e48debd",
+"file": "tests/entities.py",
+"line": 3377,
+"kind": "comment",
+"text": "# Round-2 audit, D8-01. The gate above protects the temperature sensor and\n# stops there. Mixed Hot Water is the SAME number in shower clothes --\n# V*(T_tank - T_inlet)/(40 - T_inlet) litres -- and it was ungated, so on the\n# install the config flow produces with every form left untouched (no tank\n# thermometer; hot water on with a 200 L tank) it published 270 litres and\n# 33.8 shower minutes, rock-steady across cycles, while DHW Temperature beside\n# it was correctly unavailable and the input-problem binary sensor read \"ok\".\n#\n# A litre count carries a state_class, so Home Assistant writes long-term\n# statistics for it: the constructor default does not merely show once, it is\n# recorded as history. Availability is the mechanism, exactly as it is for the\n# temperature the litres are computed from.",
+"verdict": "stale",
+"truth": "The untouched config flow now leaves hot water off (tests/entities.py:3542), so it no longer produces an install with 'hot water on with a 200 L tank'.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b81b7a3a85",
+"file": "tests/entities.py",
+"line": 3404,
+"kind": "comment",
+"text": "# ===========================================================================\n# Round-2 audit, D8-01 remainder: the DEFAULT install, measured causally\n# ===========================================================================\n#\n# Mixed Hot Water above was one of five paths the same defaults escaped\n# through. The other four -- the climate entity's temperature attributes, the\n# thermal battery's components and state of charge, and the Indoor/Outdoor\n# pair -- were still ungated, and the configuration they leak in is not a\n# corner: the panel drove the REAL config flow to `create_entry` submitting\n# every form untouched and it completes with ZERO thermometers and a 200 L\n# tank (all six probe fields are `vol.Optional`), so hot water is on and\n# nothing measures it. Nothing self-corrects either: `__init__.py` awaits\n# `async_config_entry_first_refresh` BEFORE forwarding the platforms, and\n# that refresh takes the `_skip_solve_once` light path, so the first value a\n# user ever sees is already the default and no later cycle moves it.\n#\n# The metric below is CAUSAL, not flag-based: it never reads the coordinator's\n# own `reading_ok` map. It rebinds the seven temperature-bearing\n# `ThermalState` constructor defaults by +7 K, re-runs the identical install,\n# and counts the published leaves that MOVED while their entity was\n# `available`. A fix that only edited the map could not move this number.\n#\n# Counted at CYCLE 1 and at STEADY STATE separately, because the panel's\n# \"add the probes and it goes to zero\" perturbation is FALSE on the first\n# cycle: the slab integrator still carries a 1.50 \u00b0C seed that decays to\n# 0.0000 only by cycle 10, while the tank, buffer, indoor and outdoor cases\n# never decay at all. A check that looked only at steady state would pass a\n# fix that leaves the first day wrong.",
+"verdict": "stale",
+"truth": "An untouched flow stores the 200 L tank with hot water OFF, not on; the file asserts it at tests/entities.py:3538-3545.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4c0845ce32",
+"file": "tests/entities.py",
+"line": 3454,
+"kind": "comment",
+"text": "#: The three fields the first screen marks `vol.Required`. Everything else on\n#: every page is left exactly as the form pre-fills it -- which is what an\n#: untouched browser submits.",
+"verdict": "false",
+"truth": "The first screen marks only name and weather entity vol.Required; the Tibber token is vol.Optional (config_flow.py:1216-1222).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#781c6f9c06",
+"file": "tests/entities.py",
+"line": 3928,
+"kind": "comment",
+"text": "#: Every step the cycle fences at this tree (#1644, F1.3's carry): a step\n#: that loses its fence is still in the universe, so its bare call strays.",
+"verdict": "false",
+"truth": "_P2_FENCED is not every fenced step: the coordinator also fences self._command_valve_target, async_publish_current_action and others (coordinator.py:7533-7538) that the set omits, and only listed steps are scanned (tests/entities.py:4159).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#80bd54cfc5",
+"file": "tests/entities.py",
+"line": 4527,
+"kind": "comment",
+"text": "#: Facts no AST shape holds, each held by a census in another script that\n#: asserts its own reach. A registry entry here is the census's check text.",
+"verdict": "false",
+"truth": "Two of the census entries point at this same script (tests/entities.py:4563 waits_for_evidence_value and :4567 dhw_window_flat_consumers), not at another script.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#c52c87b8f1",
+"file": "tests/entities.py",
+"line": 4733,
+"kind": "comment",
+"text": "# NULL CONTROLS: each fact handed a new sibling outside its owner must fail,\n# and each refusal must fire on its own planted skip. Plants go into a copy\n# of one module's source; the rest of the tree is the scan above, cached.",
+"verdict": "false",
+"truth": "Not each fact gets a sibling plant: _P2_PLANTS covers only some registry facts (none for e.g. killed_worker_reap, planned_split, water_heat_capacity, evidence_cap) and the check iterates only _P2_PLANTS (tests/entities.py:4737-4836).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#d4c1bc5eb1",
+"file": "tests/entities.py",
+"line": 4787,
+"kind": "comment",
+"text": "# D8-s1-01's rule reads three spellings of the channel line; the plant above\n# is the renamed one. The literal and a second module-level constant are each\n# their own plant, and each must fail alone.",
+"verdict": "stale",
+"truth": "The matcher now reads more than three spellings (literal comparison, literal parameter default, the constant's name, a module-level constant) and there are seven channel plants (tests/entities.py:4790-4798).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#32561824f0",
+"file": "tests/entities.py",
+"line": 5357,
+"kind": "comment",
+"text": "# #2816 moved the questionnaire's own reads here from config_flow.py, which\n# this census skips as a form-answer module. Every read of a building key\n# in presets.py is inside preset_from_config: it takes the questionnaire's\n# answers and the settings flow's current options (both config_flow's\n# form), and house_grade hands it the coordinator's merged mapping to build\n# the typical house the grade is measured against. EntryConfig declares no\n# building structure, era, foundation, area or emitter key, so a parsed\n# field cannot serve either call. The entry is module-wide because this\n# table has no per-site arm; a read added elsewhere in presets.py would\n# inherit it.",
+"verdict": "false",
+"truth": "EntryConfig does declare building keys: heated_area_m2 (CONF_HEATED_AREA) and upper_floor_area_ratio are parsed fields (custom_components/heatpump_optimizer/entry_config.py:310,327).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#68716c623a",
+"file": "tests/entities.py",
+"line": 5380,
+"kind": "comment",
+"text": "#: Modules that read form answers, service data or the options being built,\n#: not a loaded entry's configuration.",
+"verdict": "false",
+"truth": "services.py, listed in this set, reads loaded entries' stored configuration ({**entry.data, **entry.options} in _refuse_quiet_conflicts, services.py:455-458).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#2f114fb390",
+"file": "tests/entities.py",
+"line": 6130,
+"kind": "comment",
+"text": "# Older than every INPUT_MAX_AGE_MINUTES limit, relative to the FROZEN\n# clock: `_STALE_WHEN` is anchored to the wall clock and would read as\n# the future here, which is fresh.",
+"verdict": "false",
+"truth": "A 10 h old stamp is not older than every limit: pv_forecast_entities allows 1440 min and hybrid_source_cost 1560 min (const.py:1853,1959).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#08bd646a97",
+"file": "tests/entities.py",
+"line": 6261,
+"kind": "comment",
+"text": "# ===========================================================================\n# P11: every Home Assistant name production reaches exists at the floor\n# ===========================================================================\n# Class P11 -- the only oracle for Home Assistant is a test double -- shipped\n# twice as a name the 2025.2.0 floor hacs.json declares does not have: v6.3.1\n# forwarded ``Platform.DIAGNOSTICS`` (#210) and #1869 imported\n# ``UnsupportedStorageVersionError`` (2026.3+). tests/hastub defined both, so\n# every PR-gate lane was green; only the nightly floor container could fail\n# them. This arm reads production's reach off the P6 trees, unguarded imports,\n# module attributes and class members alike, and answers each from a snapshot\n# recorded from upstream source at the floor (tests/ha_floor.py, whose\n# docstring states the unit, the guards and the residual). A question the\n# snapshot does not hold FAILS as unrecorded, so a new name cannot pass by\n# being unknown; `python3 tests/ha_floor.py record` re-records it, and the\n# nightly floor container re-asks every answer of Home Assistant itself.\n# Root cause and cost test: dev/audit/rca/R9-RCA-1869.md.",
+"verdict": "stale",
+"truth": "hacs.json declares the floor 2025.6.0, not 2025.2.0 (hacs.json; tests/ha_floor_names.json tag 2025.6.0).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8f2d26cfde",
+"file": "tests/entities.py",
+"line": 8323,
+"kind": "comment",
+"text": "# #1067: three more, on the same page and just as optional -- the pump's own\n# electric backup heater, its hot-water tank booster, and night (silent) mode.\n# They have no row in ``topology._SLOTS``: the unpublished register below\n# names why, so their pickers read the shared flag domains directly.",
+"verdict": "stale",
+"truth": "The three keys do have slot rows now: the file asserts they are in ASSIGNABLE_KEYS and ASSIGNED_ONLY (tests/entities.py:8385-8390; setup_slots.py:206-210).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4f1d797109",
+"file": "tests/entities.py",
+"line": 8397,
+"kind": "comment",
+"text": "# The two water slots owe the same \"not a card slot\", plus the one thing a\n# temperature picker owes that a flag picker does not: a device class, so the\n# list a user scrolls is thermometers rather than every sensor in the house.",
+"verdict": "stale",
+"truth": "The two water keys are card slots: the same file asserts they are topology slots in ASSIGNABLE_KEYS (tests/entities.py:8371-8376).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#f140f6281d",
+"file": "tests/entities.py",
+"line": 8861,
+"kind": "comment",
+"text": "# Round trip: set all four, save, read them back; then clear them and check\n# the clearing sticks rather than being undone by the options merge.",
+"verdict": "stale",
+"truth": "The round trip sets and clears all nine pump-page entities (_sig_values: four signals, three pump-only, two temperatures), not four (tests/entities.py:8866-8876).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#41fe01e895",
+"file": "tests/entities.py",
+"line": 8967,
+"kind": "comment",
+"text": "# What a slot is ASKING FOR, beside the domains it accepts. The card's picker\n# ranks a matching device class to the top, which is what makes a temperature\n# slot usable on an install with hundreds of sensors -- and that expectation\n# used to live in a second table inside the card, keyed by slot id, reachable\n# by no test at all. Published on the slot now, from the same row as the\n# domains, so the two cannot describe different slots.\n#\n# The configuration below has every conditional place present, so every slot in\n# the table is in the answer: two zones, a hot water tank, a wood tank, a valve.",
+"verdict": "false",
+"truth": "describe_setup drops slots whose place is absent or whose slot_driven gate is closed, so this configuration yields 31 of the 48 table slots, not every one (topology.py:1085-1088).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#adad409f62",
+"file": "tests/entities.py",
+"line": 9568,
+"kind": "comment",
+"text": "# --- #1226 round 2: a series with holes ranks as its clean twin ------------\n# The published power series is a rolling window of readings, and a reading\n# the cycle could not take leaves a hole in it: a None, or a raw string that\n# never parsed. ``_numeric_samples`` drops those samples before EVERY reader\n# -- the probe terms and the house meter's window peak alike -- because raw\n# they raise out of ``extra_state_attributes`` (or, for a None, NaN-mark the\n# window and rank its row a silent 0.00). Delete the ``isinstance`` filter\n# and every check below turns red; hand the series to ``rank_sensor_gaps``\n# unfiltered and the house checks do.",
+"verdict": "stale",
+"truth": "_numeric_samples has no isinstance filter; it drops holes with `_as_float(value) is not None` (sensor.py:2862).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#fa9d7d001f",
+"file": "tests/entities.py",
+"line": 9857,
+"kind": "comment",
+"text": "# --- #1269 sensor advisor: value of ADDING an unconfigured sensor -----------\n# The inverse of the #699 lane above: rank_sensor_gaps prices what the\n# CONFIGURED sensors' absence costs; rank_sensor_advisor prices how much the\n# thermal model's own predictions would tighten if each UNCONFIGURED optional\n# temperature sensor were added. The proxy is structural -- the clamp band\n# of each learned scalar whose learner cannot run without the sensor, swept\n# through the production ThermalModel's own simulate_step -- so every number\n# below is derived from config, and the checks pin the RULE (ordering,\n# null controls, basis) rather than any total.",
+"verdict": "false",
+"truth": "rank_sensor_gaps prices the absence of UNconfigured slots; a configured slot ranks 0.0 (topology.py:1412-1434).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a19ca8c1f4",
+"file": "tests/entities.py",
+"line": 10949,
+"kind": "comment",
+"text": "# The two comfort mechanisms this release and the last one added meet on this\n# page, and they answer different questions: widening is about a value outside\n# ONE field's range, the band rules are about fields contradicting EACH OTHER,\n# which no single range can see. They compose through `errors.setdefault`\n# above -- a real validation error on a field outranks a notice about a value\n# that has been on disk for months -- so pin that both survive together.",
+"verdict": "stale",
+"truth": "No errors.setdefault appears above in this test file; the composition is `shown.setdefault` in config_flow.py:875.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a67e62d77f",
+"file": "tests/entities.py",
+"line": 10989,
+"kind": "comment",
+"text": "# The questionnaire owns ten of the expert page's fields. The page has to\n# know which ten: an edit to one of them means the user is overriding the\n# derivation, and derivation left armed would take it back on the next save\n# of the questionnaire page.",
+"verdict": "stale",
+"truth": "Only four of the ten derived keys are on the expert (thermal_model) page; the two-zone ones are rows of the separate thermal_model_zones page (config_flow.py:1795-1801).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8044df7663",
+"file": "tests/entities.py",
+"line": 11107,
+"kind": "comment",
+"text": "# The user-visible text, in all three files. (The Translations section below\n# checks they carry the same keys; these checks are about what those keys\n# say.)",
+"verdict": "stale",
+"truth": "_CATALOGUES holds strings.json plus one translation per shipped language, seven files, not three (tests/entities.py:11110-11116).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5f23c8b126",
+"file": "tests/entities.py",
+"line": 11182,
+"kind": "comment",
+"text": "# The same page names a page that does not exist: all ten derived keys live\n# on the expert page, none on \"Heating system and heat storage\".",
+"verdict": "stale",
+"truth": "Six of the ten derived keys are not on the expert page: they are rows of the thermal_model_zones ('Two-zone model') page (config_flow.py:1795-1801).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#dee2b341c4",
+"file": "tests/entities.py",
+"line": 11280,
+"kind": "comment",
+"text": "# D4-s2-03 (N-escape): a translation leaf written with two backslashes before\n# a \\u escape (\\\\u00b0 in the JSON source) survives json.loads as the six\n# literal characters \"\u00b0\" in the Python string, not the degree sign the\n# source file intended -- dhw_min_too_close showed '\u00b0C' and 9 escaped\n# Swedish letters. A leaf is source text, never something the frontend or\n# this suite writes with an escape itself, so no leaf may contain a literal\n# backslash immediately followed by a 4-hex-digit escape shape.",
+"verdict": "false",
+"truth": "A double-escaped sequence loads as the six characters backslash-u-0-0-b-0, which is what the regex matches; the comment displays a single degree sign as the 'six literal characters' (tests/entities.py:11282-11287).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#41126891d2",
+"file": "tests/entities.py",
+"line": 11374,
+"kind": "comment",
+"text": "# R11-SEAM-product-text: the shipped copy follows one convention per language\n# and carries what the code fills in. Each rule reads every shipped surface:\n# the catalogues, the card's STRINGS and, for English, services.yaml and the\n# blueprints. Each is shown to fire on a planted defect, so an empty finding\n# list is a reading and not a detector that cannot see.\n# noqa: E402",
+"verdict": "false",
+"truth": "Not every rule reads every surface: placeholder drift and title case read only the JSON catalogues, never the card STRINGS, services.yaml or blueprints (tests/entities.py:11423, 11508-11510).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#97c37464c1",
+"file": "tests/entities.py",
+"line": 11782,
+"kind": "comment",
+"text": "# #828: the key-identity check only compares the three files to each\n# other, so a field missing a data_description from all three \u2014 which\n# renders with a label and no pointer \u2014 passed. reauth_confirm.tibber_token\n# was that field. A completeness walk over every labelled config/options\n# field is what makes the gap fail here rather than only in a review.",
+"verdict": "stale",
+"truth": "The key-identity check compares strings.json with every shipped translation (six, listed from the translations directory), seven files, not three (tests/entities.py:11242-11249).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4b9ebec426",
+"file": "tests/entities.py",
+"line": 12254,
+"kind": "comment",
+"text": "# r11-service-schema: simulate_plan's number fields bound what their selectors offer, and each field takes the range\n# of the path that saves the setting: apply_schedule's validator for a field that service writes (the card's what-if\n# save), the options flow's selector for one only that flow writes. A design choice: the what-if prices only a value\n# a save would store. The three fields outside it are dispositioned by name, so a new number field must be too.",
+"verdict": "false",
+"truth": "A new number field need not be named: _ss_findings only checks that the mapped fields still exist, and an unmapped, non-exempt field gets the bounds probe then `continue` with no finding (tests/entities.py:12281-12298).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b648c640f0",
+"file": "tests/entities.py",
+"line": 12819,
+"kind": "comment",
+"text": "# The check that ties the two together, and the one whose absence let a\n# slider advertise a minimum it always refused: walk every position the\n# control offers and require the coordinator to accept it.",
+"verdict": "false",
+"truth": "The walk never asks a coordinator: it calls comfort_band.violations directly with an empty config, and the FakeCoordinator it builds is unused (tests/entities.py:12822-12838).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5b35cdbd48",
+"file": "tests/entities.py",
+"line": 12839,
+"kind": "comment",
+"text": "# A refused setpoint must not reach the comfort learner. The override is the\n# only evidence the learner ever gets about `comfort_weight`, and it used to\n# be recorded BEFORE the write that can now refuse -- so a rejected slider\n# move trained the weight from a temperature the house was never asked to\n# hold, while the stored target did not move at all.",
+"verdict": "false",
+"truth": "Overrides are not the learner's only evidence about comfort_weight: quiet periods are recorded too, via record_quiet_period (coordinator.py:10722).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#c2729f6ccf",
+"file": "tests/entities.py",
+"line": 14215,
+"kind": "comment",
+"text": "# #1542 / #1527 widened (R8-P2): the hot-water gate above is one instance of\n# a wider class -- an entity whose default and availability should follow an\n# input the user configures. The population is derived, not listed: every\n# entity the ordinary install ships disabled by default, plus every entity\n# whose ``_reading_key`` names a READING_SOURCES slot the ordinary install\n# leaves empty. Each takes ``ConfiguredInputMixin`` (or the hot-water gate),\n# or is named below with the reason its default stays its own.",
+"verdict": "stale",
+"truth": "An entity in the population may also take sensor._MixingValveGate, a third accepted gate the sentence omits (tests/entities.py:14265).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#820c8afb36",
+"file": "tests/entities.py",
+"line": 14501,
+"kind": "comment",
+"text": "# A populated plan for each plan sensor, so ``_PlanSensorBase`` is read\n# on the branch it spends its life on. Shaped after what the coordinator\n# really builds (``coordinator.py`` ~2470: forecast, slots,\n# total_energy_kwh, total_cost, active_now); two slots with\n# ``active_now`` so ``next_slot_start`` resolves through the\n# ``slots[1]`` arm rather than staying None on an empty list.",
+"verdict": "stale",
+"truth": "The coordinator builds the plan dicts near coordinator.py:4975-5000, not ~2470, which is now the solve-bundle and tariff-field code.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#1ade3c4e05",
+"file": "tests/entities.py",
+"line": 15182,
+"kind": "comment",
+"text": "# --- D3-01 (#246): PredictiveInsightSensor's published VALUES, not just keys\n#\n# The roster above already catches deleting the whole of this property's\n# dict (PredictiveInsightSensor drops from its pinned 20 keys to 0) or any\n# one key within it -- that gap is #246's own finding, and PR #384 closed\n# the key-SET half of it generically for every publisher, this sensor\n# included. What the roster does NOT pin is hole one of the four stated above:\n# a key that is KEPT but publishes ``None`` forever still passes,\n# because the roster compares names, never values. This closes that hole\n# for the sensor #246 was filed against, whose entire content IS its\n# attributes -- the state is one of four words, and every anticipatory\n# signal the forecast produced rides alongside it, unwatched by golden.py\n# (which records ``_build_data_dict()``, one layer upstream) or the card.\n#\n# Re-anchored from ``round2/D3/verify3-assertions.patch`` at ``d5d8c4a``\n# (seat 3's assertion, committed against the finding) rather than written\n# fresh -- the file has moved a great deal since that patch was cut, most\n# of it the #373/#384 roster this now sits beside. Panel-corrected count:\n# 20 published attributes, not the finding's original 21.",
+"verdict": "false",
+"truth": "The sensor's state has five literal values, not four: no forecast, solar_anticipation, pre_heating, normal and unknown (sensor.py:1397-1414).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#93c2f80f27",
+"file": "tests/entities.py",
+"line": 15261,
+"kind": "comment",
+"text": "# --- D8-14 continued (#395): the dual-site granularity bound --------------\n#\n# _PUBLISHED_ATTRS pins the UNION of keys a class publishes across the two\n# fixtures above, so a key published from two code sites of the SAME class\n# can lose one site while the other keeps the name on the class's surface:\n# the set and its count both stay right and the gate stays green. Both plan\n# sensors publish ``plan_kind``, ``manual_override``,\n# ``manual_plan_window_hours``, ``setup_topology``, ``dhw_windows_spec``,\n# ``currency``, ``projection`` and ``horizon_hours`` from BOTH the\n# empty-plan and the populated-plan ``return`` of one\n# ``extra_state_attributes`` property (`sensor.py`'s ``_PlanSensorBase`).\n#\n# Measured on the W1-G4 review of PR #384 that filed this: by \"deleting one\n# site of a key stays silent\", 14 of 290 class/key pairs; by code-site\n# count, 16 (seven of the eight dual-branch keys silent, across the two\n# plan classes each). The eighth, ``dhw_windows_spec``, is NOT caught by\n# the roster either -- it is rescued only because a VALUE check above\n# (\":751\", added by #384 for an unrelated reason: proving the spec differs\n# from the plan's own reading of the windows) happens to read the\n# populated branch by name. That is not roster coverage and this does not\n# lean on it: the per-state sets below pin ``dhw_windows_spec`` in both\n# states directly, same as the other seven.\n#\n# Fixed by pinning per STATE rather than per class: the empty-plan and\n# populated-plan key sets, asserted separately for both plan sensors,\n# reusing the two fixtures already built for the class-level roster above\n# (``_attr_base_coordinator`` reads ``DATA``, where both plans are ``{}``;\n# ``_attr_rich_coordinator`` reads ``_ATTR_RICH``, where both are\n# populated) rather than constructing new ones.",
+"verdict": "stale",
+"truth": "Both plan states now share ten keys (sensor_advisor and wood_fuel were added), not eight, and no check at line 751 reads dhw_windows_spec (it is at tests/entities.py:2448-2490).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#3dd4ae73cb",
+"file": "tests/entities.py",
+"line": 15398,
+"kind": "comment",
+"text": "# The translation rosters and the entity rosters must cover each other\n# exactly, per platform: a missing entry renders as a raw key, an orphan\n# entry is a translation nobody can ever see. (en.json and sv.json are\n# already pinned key-identical to strings.json by the Translations section,\n# so checking strings.json covers all three files.)",
+"verdict": "stale",
+"truth": "Six translation files ship (da, de, en, fi, nb, sv), all loaded over SHIPPED_LANGS, not the three files named (tests/entities.py:11212).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#fb5c6bb499",
+"file": "tests/entities.py",
+"line": 15495,
+"kind": "comment",
+"text": "# D8-s3-01 (#1668): the lifetime meters left the Cost family \u2014 their\n# display names lead with the lifetime family's own token so the\n# name sort keeps the energy meters in one run; entity id and\n# translation key are untouched.",
+"verdict": "stale",
+"truth": "D8-s2-02 later changed the entity id: it is now heat_pump_optimizer_lifetime_cost_total_heating (tests/entities.py:15857).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b80f921ceb",
+"file": "tests/entities.py",
+"line": 15540,
+"kind": "comment",
+"text": "# --- N-name-sort barrier (#1760): one declared family list, one check -------\n#\n# RCA-BULK-4: entity family membership was declared nowhere in production, so\n# each round's finder invented its own family list and each fix pinned exactly\n# that list. Eight instances: #174, R2 D8-04, #797, #945, #1227, #1333, #1334\n# and #1668. Fixes split families another list held together (#945 took\n# key-family splits in English from 1 to 6, which became #1227; #1733 split\n# `cost` and edited a test table to accept the split), and families nobody\n# listed stayed split (`away` 36 releases, sv `compressor` 105).\n#\n# The declaration is production's (const.ENTITY_FAMILY_OVERRIDES): a family is\n# a translation key's lead token -- the token the suggested object id is\n# already built from -- plus explicit overrides for members homed elsewhere.\n# This one check replaces the per-finder name-sort contiguity pins: every\n# declared family of two or more members forms ONE contiguous run in the\n# English and Swedish name sorts, each language under one collation (sv sorts\n# a-ring < a-umlaut < o-umlaut after z; a raw codepoint sort puts \u00e4 before\n# \u00e5). It reads the declared table, not a roster supplied here, and the\n# anchors refuse a vacuous pass.",
+"verdict": "stale",
+"truth": "The contiguity check runs over every language in SHIPPED_LANGS with six collations, not only English and Swedish (tests/entities.py:15571-15666).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#6e8eb2634a",
+"file": "tests/entities.py",
+"line": 15657,
+"kind": "comment",
+"text": "# (language, family token) the shipped roster sorts split: EMPTY since #1777.\n# The three entries this list held -- en/sv `away` (split 36 releases) and sv\n# `compressor` (105) -- were #1760's owner gate, and tvofi chose rename for all\n# three (decision R3-4, 2026-09-29), so the names now lead with their family\n# token and the check pins every family in both languages. The key stays\n# language and token together, so a split introduced later -- in any family, or\n# in either of these again -- still fails until its owner rules on it here.",
+"verdict": "stale",
+"truth": "The check now pins every family in all six shipped languages, not 'both' (tests/entities.py:15666).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#752fbe8126",
+"file": "tests/entities.py",
+"line": 15707,
+"kind": "comment",
+"text": "# CRITICAL id stability: pre-assigning ``entity_id`` is the integration\n# suggested-object-id mechanism, used verbatim at first registration only.\n# It must reproduce exactly the object ids v4.x generated from the English\n# names, or new installs diverge from every doc, automation example and the\n# card's id-suffix fallback. Existing installs keep their ids via unique_id.\n# The climate entity is exempt: its id predates the scheme and is pinned\n# literally above (\"the climate entity pins the corrected object id\"), and\n# #1651 D10-s2-01 gave it the integration-named translation key without\n# moving the id every doc and automation example carries.",
+"verdict": "stale",
+"truth": "Ids are no longer exactly the v4.x ones: #1227, #1333 and D8-s2-02 moved several for new installs, and this check only tests the prefix and translation-key suffix (tests/entities.py:15716-15724).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#2438fbdff4",
+"file": "tests/entities.py",
+"line": 15758,
+"kind": "comment",
+"text": "# Spot-pins against the pre-v5.0.0 slugs, written out literally so a renamed\n# translation key cannot silently move the goalposts of the check above.",
+"verdict": "stale",
+"truth": "Several of the pinned slugs are post-v5.0.0 (plan_* from #1227/#1333), not pre-v5.0.0 ones (tests/entities.py:15760-15777).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#bad8f58bd4",
+"file": "tests/entities.py",
+"line": 15978,
+"kind": "comment",
+"text": "# --- D8-02 (round 5, #1334): the same clusters hold in Swedish ------------\n#\n# English leads each family above with a token of its own (\"Cost \", \"Plan \",\n# \"Learning \", \"DHW \"). The round-5 D8 harness measures the Swedish side the\n# way it measures the English one: for a family, the longest common prefix of\n# its members' Swedish names must reach 3 characters -- below that the members\n# are led by no common token and the registry's default name-sorted view pulls\n# them apart. Measured before this fix: families_split_name_sv 4 against en 1,\n# sv_only_divergent_families 1 (the sun family), family_lcp_divergence_sv 2.\n# Four names dropped a token English keeps -- the two plan sensors\n# (\"V\u00e4rmeplan (n\u00e4sta 24 h)\" / \"Varmvattenplan (n\u00e4sta 24 h)\"), the tariff pair's\n# spot price (\"Kostnad elpris (nu)\" inside a run of \"Kostnad ...\" names), and\n# the sun family's forecast (\"Prognos f\u00f6r sol\u00f6verskott\" against \"Sol ...\").\n#\n# Read sv.json, the catalogue the frontend loads. The families are the two\n# shapes the harness names: the English-prefixed clusters the table above\n# pins, and the translation-key prefixes (its PREFIX_FAMILIES). The keys stay\n# the family definition in both, so a key that joins or leaves a family moves\n# the check with it; the bound is the harness's own.",
+"verdict": "stale",
+"truth": "The loops read every translated language's catalogue (_tr_entities over TRANSLATED_LANGS), not only sv.json (tests/entities.py:16012-16033).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#980eb94a51",
+"file": "tests/entities.py",
+"line": 16287,
+"kind": "comment",
+"text": "# No entity class pins _attr_icon any more, on any of the four platforms. A\n# class-level pin overrides the registry silently; an icon that truly must\n# follow state is expressible in the registry as a \"state\" section.",
+"verdict": "stale",
+"truth": "The check covers six platforms (sensor, binary_sensor, button, switch, datetime, climate), not four (tests/entities.py:15364-15371).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#26d2dcc2a6",
+"file": "tests/entities.py",
+"line": 16548,
+"kind": "comment",
+"text": "# The null case: a fresh install with no pump integration at all. Only the\n# three genuinely required fields are supplied; nothing else may appear.",
+"verdict": "false",
+"truth": "No fields are supplied at all: the schema is called with an empty dict (tests/entities.py:16550).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#6a446fcb8f",
+"file": "tests/entities.py",
+"line": 17359,
+"kind": "comment",
+"text": "# A saved page comes back to its own parent menu, not the top one.\n# (_translated_menu under the stub resolves to the step keys, so the\n# assertion reads keys, not labels.)",
+"verdict": "stale",
+"truth": "The helper is settings_index.translated_menu; no _translated_menu exists (settings_index.py:145).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#2b30979572",
+"file": "tests/entities.py",
+"line": 17395,
+"kind": "comment",
+"text": "# Every error key used by the validators exists in all three string files.",
+"verdict": "stale",
+"truth": "The loop checks strings.json plus all six translation files, not three files (tests/entities.py:11212, 17404).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ef341a3dc9",
+"file": "tests/entities.py",
+"line": 18255,
+"kind": "comment",
+"text": "# D6-03 (#274): inter_zone_heat_transfer and window_area admitted 0 on three\n# surfaces the set_thermal_parameters schema's own ``_positive()`` already\n# rejected -- the services.yaml selectors, the two config-flow forms that\n# ask for these fields (initial setup and options/preset), and a value\n# stored before any validation ran. Widening every surface to the same\n# ``const.POSITIVE_PARAM_FLOOR`` closes all three; this pins all three so\n# a regression on any one of them fails here, not only in the field.",
+"verdict": "stale",
+"truth": "The check pins three config-flow forms (zones, thermal_model_zones, building_preset; four field slots), not two (tests/entities.py:18308-18321).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#df84c4e545",
+"file": "tests/entities.py",
+"line": 19498,
+"kind": "comment",
+"text": "# run.sh leases stress.py alone: with the lease held elsewhere, a FULL\n# run starts its lanes at once instead of waiting for it.",
+"verdict": "false",
+"truth": "run.sh leases more than stress.py exclusively: gate_lock.MACHINE_MEASURING is (tests/stress.py, tests/harness_headers.py) (tests/gate_lock.py needs_lease), and run.sh:390 leased() sends slot scripts to the pool.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#64db96ee65",
+"file": "tests/entities.py",
+"line": 20206,
+"kind": "comment",
+"text": "# #1218 (D3-08): the deployment-shape lane's measured closure is the whole\n# tracked package -- it materialises the package file by file, and the\n# gate's tracer records every read -- so every diff touching any production\n# file selects the lane. The same recording pairs scripts at 0.80 or more of\n# shared production-module closure. The numbers are derived here exactly as\n# dev/audit/rounds/round5/D3/resource_r5.py derived them (Jaccard over the\n# closure files under custom_components/heatpump_optimizer/, empty sets\n# skipped) and printed below; the lane's docstring is this repository's\n# selection-cost note and names this block as their source. A\n# SELECTION cost only: which mutants each script kills was never measured\n# (the pre-screen stops at the first killer), so nothing claims two\n# overlapping scripts are redundant.",
+"verdict": "stale",
+"truth": "The cited source dev/audit/rounds/round5/D3/resource_r5.py is not in the tree (round5 has no D3 directory); the pair predicate lives only in entities.py:20226 _d308_pairs.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#fd1f92c5d6",
+"file": "tests/entities.py",
+"line": 20389,
+"kind": "comment",
+"text": "# The scoped gate refuses to skip anything when a changed file is in no\n# closure -- an unmeasured file is not a safe skip. That is right, and it was\n# quietly making gates full: renaming one identifier in setup_qa_render.mjs, a\n# script people run by hand, ran all sixteen scripts including stress.py.\n# Every tracked file must therefore sit in exactly one of four places: a\n# measured closure, INERT, GATE_FILES, or SLOW_GATED. This is the check that\n# says so, and it is the reason a new file cannot silently cost every future\n# pull request a full suite.",
+"verdict": "false",
+"truth": "The four places are not exclusive and the check does not test exclusivity: orphan_files (tests/closure.py:1293) only reports files in none of them, and gate files such as .github/workflows/nightly.yml also sit in recorded closures.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#bb90e480be",
+"file": "tests/entities.py",
+"line": 20404,
+"kind": "comment",
+"text": "# One living handover (#518). A dated series accumulates, and every file in it\n# but the newest hands the next session confident, wrong instructions -- the\n# resumability audit this repository's CLAUDE.md opens with is the same finding\n# one level up. The policy is in CLAUDE.md under \"One living handover\"; this is\n# what refuses a second copy.\n#\n# Reading it here is what keeps `docs/HANDOVER.md` out of INERT, and that is\n# deliberate rather than incidental: the pull requests that touch a handover are\n# usually record pull requests carrying nothing but docs and roster JSON, which\n# are otherwise INERT to a man and scope to zero scripts. Left inert, this check\n# would run only on the push to main -- the late-gate shape that produced #354\n# and five repeats.",
+"verdict": "stale",
+"truth": "CLAUDE.md has no 'One living handover' section (it is in dev/governance/rules/writing-for-agents.md:43) and the handover the check reads is dev/programme/HANDOVER.md, not docs/HANDOVER.md (entities.py:20425).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4619f978a1",
+"file": "tests/entities.py",
+"line": 20493,
+"kind": "comment",
+"text": "# --- the real-Home-Assistant lane's own reporting (#533) --------------------\n#\n# `tests/nightly_ha.py` runs the integration inside the official Home Assistant\n# container. It is the only lane here that sees real Home Assistant, and the\n# only one that has ever caught a real divergence -- it found #525 on its first\n# green run. It needs Docker, which no gate lane has, so it stays on\n# `closure.py`'s NOT_A_TEST list and nothing in this suite will ever run it.\n#\n# Until this block nothing READ it either, and that is what went wrong. It was\n# INERT, so a change to its checks selected no script, and the gate could not\n# tell a lane that judged the container from one that judged nothing. #540\n# moved both of #525's offenders off the event loop; `KNOWN_BLOCKING` went on\n# listing both and the nightly stayed green -- because a pin that has gone\n# stale is a PASS, and `Checks.check` blanked the detail on a pass, discarding\n# the one line that named it. A regression of either would have passed too.\n#\n# Reading it here is the same deliberate move the handover check above makes\n# for `docs/HANDOVER.md`: it is what keeps the file out of INERT. What is\n# pinned is the lane's REPORTING, which is text and needs no container.\n# noqa: E402\n# noqa: E402",
+"verdict": "stale",
+"truth": "The handover check the comment points to reads dev/programme/HANDOVER.md, not docs/HANDOVER.md (entities.py:20425); nightly_ha.py stays on NOT_A_TEST and is imported here.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#04fa801df2",
+"file": "tests/entities.py",
+"line": 20517,
+"kind": "comment",
+"text": "# The two reports Home Assistant really emitted, from the nightly job that\n# found #525 -- run of 2026-09-06, job 101522529963 -- verbatim but for the\n# runner's timestamp prefix. Committed as a recorded artifact rather than\n# written to fit: a regex checked against a specimen shaped to match it pins\n# the specimen (`tools/audit/briefs/fixer.md` step 11). The `sleep` report says\n# line 831 and `coordinator.py` has moved on since; the pin captures the source\n# TEXT and not the line, which is why it still resolves.",
+"verdict": "stale",
+"truth": "The cited contract tools/audit/briefs/fixer.md is gone; step 11 is in dev/governance/roles/fixer.md:151.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#99fc8ad8f8",
+"file": "tests/entities.py",
+"line": 22921,
+"kind": "comment",
+"text": "# --- nightly loop-detector positive control (#588) --------------------------\n#\n# The container run stays NOT_A_TEST. These pins demand the check by name and\n# prove the begin/end split: the probe report must not fail the pin, a\n# leading-phrase reword after the window must fail the control, and a report\n# after END stays in the pin (shutdown, #525's second offender).",
+"verdict": "false",
+"truth": "The reword is planted inside the probe window, not after it (entities.py:22966 _nightly_window(_nightly_reword)), and it keeps the leading phrase, cutting the text after ', line 56:' (entities.py:20842).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#12cbcc8e12",
+"file": "tests/entities.py",
+"line": 23191,
+"kind": "comment",
+"text": "# tools/audit/preflight.sh refuses a closing keyword the orchestrator did not\n# declare -- the defect that closed #224 from a merge message saying \"does not\n# close #224\", which closingIssuesReferences cannot see because it describes the\n# PR body and the merge message is a separate artifact.\n#\n# Pinned HERE rather than left to be run by hand, because tools/audit/ is INERT:\n# a check nothing reads is exactly what let the nightly lane's blocking pin go\n# stale in silence (#533). Both arms, so this cannot become a check that passes\n# whatever the script does.",
+"verdict": "stale",
+"truth": "The script is tools/pr/preflight.sh (entities.py:23200), not tools/audit/preflight.sh, so the INERT tools/audit/ rationale no longer applies to it.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#d033cdada1",
+"file": "tests/entities.py",
+"line": 23771,
+"kind": "comment",
+"text": "# --- which workflow files are the gate (#607 follow-up) ----------------------\n#\n# `GATE_FILES` used to carry the directory prefix `.github/workflows/`, so a\n# comment-only edit to `governance.yml` printed \"changes the gate itself, so\n# every closure is suspect\" and ran the unscoped suite -- `tests/stress.py`\n# with it -- on the pull request and again on the push to main. Only\n# `tests.yml` can do what a gate file means: it sets the job matrix, the\n# interpreter versions, the installed dependencies and `GATE_SCOPE`. These\n# checks pin that split so the prefix cannot come back by accident.",
+"verdict": "false",
+"truth": "tests.yml is no longer the only workflow that acts as a gate file: GATE_FILES also lists ci.yml, gate-sweep.yml and nightly.yml (tests/closure.py:539-556).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#42dee0417f",
+"file": "tests/entities.py",
+"line": 23788,
+"kind": "comment",
+"text": "# `governance.yml` left this list when `record-status` landed. It is still not\n# a gate file -- it sets no `GATE_SCOPE`, no matrix and no interpreter -- but it\n# is no longer INERT either, because this script now READS it to pin that job's\n# wiring and its permission widening. Unread by the gate and unreadable by the\n# gate are different claims, and the first stopped being true; it is in this\n# script's recorded closure instead, so an edit to it selects this script rather\n# than skipping. Its own check is below, and it is the third classification a\n# workflow file can have -- neither gate nor inert -- which is why the loop\n# could not simply gain a member.\n#\n# The last three inert workflows made the same move for decision 0009 step 3b\n# (#954), and the reason outlived it: the ledger-lane pin below requires\n# `SEAT_AUTHOR_TOKEN` in NO workflow file (#1086 removed its one use), so an\n# edit to any of these three must select this script. So none is inert any more; each is read by this script and\n# classified the way `governance.yml` and `release.yml` are below.",
+"verdict": "false",
+"truth": "There is no 'ledger-lane pin' requiring SEAT_AUTHOR_TOKEN in no workflow file: entities.py code never mentions SEAT_AUTHOR_TOKEN (only this comment does).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#26d3bfbc39",
+"file": "tests/entities.py",
+"line": 23884,
+"kind": "comment",
+"text": "# --- the umbrella engine's pins (R10-CI-LAYOUT P2a glue) ---------------------\n#\n# REQUIRED. `tools/ci/gate.py`'s `REQUIRED` (contract item 4, keyed by event\n# class) is what the one required check `gate` demands; the fixture's\n# `gate_required` is the list the ruleset and the seat readers will key on. The\n# check reads the module itself (loaded by path, as stamp.py is above), never a\n# copy, and pins its sorted union equal to the fixture list, which must hold no\n# duplicate; `contexts` is `gate` alone since P2b's cut-over. A load failure\n# is a red check, not a truncated run.",
+"verdict": "false",
+"truth": "stamp.py is not loaded above this block: its spec_from_file_location load is at entities.py:29124, below.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#34e1c3d078",
+"file": "tests/entities.py",
+"line": 23900,
+"kind": "comment",
+"text": "# noqa: BLE001 -- see stamp.py's load above",
+"verdict": "false",
+"truth": "There is no stamp.py load above; it is at entities.py:29124, below this line.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#68d8f3a6ce",
+"file": "tests/entities.py",
+"line": 24649,
+"kind": "comment",
+"text": "# The instance moved from `governance.yml` to `hassfest.yml` when\n# `record-status` landed: this script now READS governance.yml, so it is scoped\n# rather than skipped, and its own case is checked above. The PROPERTY this\n# check was written for is unchanged and is the one that matters -- a non-gate\n# workflow must never print `full`, which is what ran `tests/stress.py` on a\n# comment edit. So the property is asserted over EVERY non-gate workflow\n# rather than over the one that happened to be the example. The `skip` arm\n# lost its last inert instance with 0009 step 3b, which moved every non-gate\n# workflow into this script's closure; what a change to one now costs is\n# the scripts that read it, and that is what is pinned in its place.",
+"verdict": "false",
+"truth": "The property is asserted only over _NON_GATE_WORKFLOWS plus governance.yml and release.yml, not every non-gate workflow: e.g. pages.yml, main-cancel.yml and arch-score.yml are not in the loop (entities.py:23803, 24671).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#6d508158fd",
+"file": "tests/entities.py",
+"line": 25389,
+"kind": "comment",
+"text": "# `closures-autofix` runs the BASE's tests/closure.py (D11-s1-03), `closures`\n# the pull request's. A PR that moves a file out of INERT and commits a\n# closure reading it makes the base's `check` stop at the INERT-pair refusal\n# before the comparison, so no UNDER-SCOPED is printed there and the job went\n# green on the quiet `skip-not-under-scoped` beside a red `closures` that had\n# printed one (#1846 at e42b1cdd, run 37019499517; #1851). The closures job\n# now tees its check to check.txt beside the recordings; a disagreement is\n# red. The two logs are the real check-step lines of those runs, timestamps\n# stripped: the defect, and a46a91c's by-design INERT READS failure, which\n# printed no UNDER-SCOPED and must stay quiet. DISCLAIMER.md is held INERT\n# for the case, as the base held it: #1846 itself moved it out of main's list.",
+"verdict": "false",
+"truth": "The second log is no longer a46a91c's quiet INERT READS run: _AF8_NULL_LOG is now #1864's log and is asserted to redden as skip-manual-repair-owed (tests/entities.py:25416-25450).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#52c1242281",
+"file": "tests/entities.py",
+"line": 25671,
+"kind": "comment",
+"text": "# (a1, the round-9 closures pre-study): the merge train's batch proof\n# dispatches this workflow on a `batch/<tag>-<n>` branch, and a dispatch has\n# no pull_request base/head -- so `closure-scope` never ran there, SCOPE_CASE\n# was empty, and the `closures` job paid the FULL ~50-minute re-derivation on\n# every batch for a diff whose entries had each already been scope-checked.\n# The fix runs `closure-scope` on the dispatch arm too, deriving the same\n# three-dot diff against origin/main and failing CLOSED to `full` (an\n# empty or underivable diff is an empty file list, and `affected` answers\n# `full` for exactly that). These pin the wiring the derivation hangs on.",
+"verdict": "stale",
+"truth": "The merge train's batch proof dispatches ci.yml with -f recheck=true (tools/audit/seat/merge_train.py:1629); tests.yml is workflow_call only and is called by it.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#72f83a5609",
+"file": "tests/entities.py",
+"line": 25810,
+"kind": "comment",
+"text": "# A GITHUB_TOKEN push's `pull_request` runs are held `action_required` with\n# zero jobs until a maintainer approves them (5511f23 on #1068, dac077e on\n# #1090), so each required context needs another route. Tests, Hassfest,\n# Validate and CodeQL are dispatched from the push step; dispatch run\n# 35187949244 put all three `Analyze (\u2026)` check runs on 9eab006. Whether a\n# merge accepts a dispatch-produced context is NOT measured.\n#\n# Governance is refused a dispatch. `pr-contract` is `if: pull_request`, so a\n# dispatched run skips it, and docs/HANDOVER.md records a probe in which a\n# skipped required context satisfies the ruleset: the dispatch would be a\n# green `pr-contract` that never read the body. `record`\n# would also run on the branch with `issues: write`. The contract's route is the\n# body PATCH `## Head` forces after a new head: its `edited` run is unheld and\n# carried all four Governance contexts at dac077e (run 35166880265) -- three of\n# them as skips, which is #1514. Since that split only `pr-contract.yml` lists\n# `edited`, so the other three come from the held run once it is approved.\n#\n# Parsed from the non-comment lines of each step: a commented-out dispatch, or\n# one moved into the `always()` report step (which also runs when nothing was\n# pushed), must not count. CI-1 (owner 2026-11-21): the one dispatching step is\n# _AF_DISPATCH, after the approve step. It runs only for a token push whose\n# approve step approved no `CI` run at the pushed SHA (approved_head). The\n# approve step sets approved_head only on such an approval.",
+"verdict": "stale",
+"truth": "Only ci.yml is dispatched, from its own step after the approve step (not Tests, Hassfest, Validate and CodeQL from the push step), so governance is no longer refused a dispatch (tests/entities.py:25834-25835; tests.yml 'Dispatch the umbrella when no held run was approved').",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4ea7027b19",
+"file": "tests/entities.py",
+"line": 25983,
+"kind": "comment",
+"text": "# codeql.yml's one paths-ignore entry is admitted because the files it matches\n# cannot be parsed as JavaScript at all (Claude Code workflow scripts: a\n# top-level `return`), so ignoring them narrows no finding set. Pinned on the\n# registered artifact: every ignore pattern must match at least one tracked\n# file, and every file it matches must fail `node --check` under BOTH grammars,\n# fed on stdin with `--input-type` named: given a path, Node 22.22 detects the\n# grammar itself and accepts these files, so the path form read them parseable\n# on CI's Node and unparseable on an older one. A file either grammar parses\n# under an ignore pattern is analyzable code being filtered out, refused.",
+"verdict": "stale",
+"truth": "codeql.yml now has a second paths-ignore entry on every run, tests/features.py, which parses and is excluded from the node --check rule (tests/entities.py:26005-26006).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#3538bcfc91",
+"file": "tests/entities.py",
+"line": 25994,
+"kind": "comment",
+"text": "# The config is one expression choosing between two JSON lists: the full-run list\n# (workflow scripts only) and the pull-request python list, which adds tests/ and\n# dev/. Both are read out of the registered text, not a constant.",
+"verdict": "false",
+"truth": "The full-run list is not workflow scripts only: it also holds tests/features.py (tests/entities.py:26004, 26022).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b78c1d9e3f",
+"file": "tests/entities.py",
+"line": 26121,
+"kind": "comment",
+"text": "# The nightly-ha job runs `tests/nightly_ha.py` on the RUNNER, not only in the\n# container, and its host half imports the production package to derive what it\n# stages: `_seed_unique_id` needs `config_flow.entry_identity` for the seed's\n# unique_id, and `load_committed_roster` needs the platform modules for the A3\n# roster. That import resolves `homeassistant` from tests/hastub, which imports\n# voluptuous, and the package itself imports aiohttp -- so a runner with a bare\n# `setup-python` cannot stage at all. #626 added the first such host-side import\n# to a job that installed nothing, and both matrix arms died in `_stage` on two\n# consecutive nights before anything ran inside Home Assistant. This pins the\n# WIRING, not the general class: it says that the one job whose driver imports\n# production on the host installs the dependency set that makes that possible,\n# and it would not notice a DIFFERENT job acquiring the same shape. `typing`,\n# `closure-scope` and every autofix job run Python here and install nothing,\n# legitimately, because the scripts they run import neither the package nor the\n# stub -- which is why the derived form of this check (\"every job that runs a\n# tests/ script installs the requirements\") was measured, over-fired on four\n# jobs, and rejected.\n# Both arms run the composite action's steps after their own checkout, so the\n# steps are read from the action, and each arm's job is pinned to call it.",
+"verdict": "false",
+"truth": "The typing job does not install nothing: it builds a venv and pip-installs tests/requirements-typing.txt (.github/workflows/tests.yml, typing job 'Install the pinned toolchain').",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#04a7dbde00",
+"file": "tests/entities.py",
+"line": 26502,
+"kind": "comment",
+"text": "# Same rule env_drift.py enforces, asserted here so it holds in every\n# GOLDEN_MODE -- including the strict runs where run.sh skips env_drift\n# entirely because the comparison ref is unreachable.",
+"verdict": "stale",
+"truth": "run.sh does not skip env_drift entirely when the ref is unreachable: it always runs env_drift.py --claims-only (tests/run.sh:595), which calls claim_version_error first; only the capture comparison is skipped.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#67c56f3cb0",
+"file": "tests/entities.py",
+"line": 26644,
+"kind": "comment",
+"text": "# The stamp expires claims per VERSION *value*, and consecutive commits\n# share one all over this history (7b512bc/401db6e/2248f64 at 4.0.0, the\n# ten v4.0.0 T* merges at 3.16.0), so a merge at an unchanged version\n# inherits a matching stamp and the stamp alone waves it through. The\n# invariant that actually holds is that a claim list must differ from the\n# baseline's; env_drift.py checks it in --all mode, once the baseline\n# worktree exists and before it captures anything.",
+"verdict": "stale",
+"truth": "The inherited-claims rule runs via check_claims_hygiene before any baseline worktree is built, and also under --claims-only, not only in --all mode (tests/env_drift.py:3004, 3052-3060).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#3baeb21fa6",
+"file": "tests/entities.py",
+"line": 27257,
+"kind": "comment",
+"text": "# ...and the parent count answers \"not a pull request\" only on the\n# `pull_request` run. A dispatch on the pull request's BRANCH -- the one\n# closures-autofix fires, with tests.yml's recheck arm -- checks out a\n# one-parent tip, so the stamp facts are asked for only on `main`'s ref.",
+"verdict": "stale",
+"truth": "closures-autofix dispatches ci.yml with -f pr and -f base and no recheck (tests.yml 'Dispatch the umbrella when no held run was approved'); tests.yml is workflow_call only and has no recheck dispatch arm of its own.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e70977b867",
+"file": "tests/entities.py",
+"line": 27924,
+"kind": "comment",
+"text": "# The ledger merge driver (tools/merge/ledger_merge.py) resolves the three\n# measured JSON ledgers key by key; its self-test pins each merge rule and each\n# refusal, and that .gitattributes routes all three files to it.\n# noqa: E402\n# noqa: E402\n# noqa: E402",
+"verdict": "stale",
+"truth": "The ledger driver now covers more than three measured JSON ledgers: .gitattributes also routes closures_recorded/**, bugclasses.json, case_closures.json and the D6 claims files to ledgermerge.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#971d37cd1a",
+"file": "tests/entities.py",
+"line": 28689,
+"kind": "comment",
+"text": "# A ref that RESOLVES but shares no history with HEAD. `_rev` passes it -- it\n# asks whether the ref resolves, and this one does -- and `git diff ref...HEAD`\n# then exits 128 with \"no merge base\". `three_dot_files` read stdout without\n# returncode, so the failure and a genuinely unchanged tree produced the same\n# empty list, and `check_claims_hygiene` returned None, its all-clear. A shallow\n# clone with graft roots is exactly this shape; the handover records it as trap\n# 11, and the whole point of that trap is that the fiction is silent.\n#\n# Both directions, because \"raises on a bad ref\" alone would pass for a function\n# that raises on every ref: the orphan must be refused AND the ordinary\n# comparison in the same fixture must still answer.",
+"verdict": "stale",
+"truth": "dev/programme/HANDOVER.md has no 'trap 11'; its traps section is not numbered (the shallow-clone trap is an unnumbered bullet).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4c363624ef",
+"file": "tests/entities.py",
+"line": 29111,
+"kind": "comment",
+"text": "# Loading a module and calling a function it defines are both module-scope\n# statements here, with no guard: a raising `stamp.py` (a syntax error, a\n# missing dependency, an exception inside `self_test()` itself) would abort\n# THIS FILE mid-run instead of failing the one check it is supposed to feed,\n# and every later check in this ~7000-line script would then never execute --\n# a truncated run that also happens to be the exact under-approximation\n# `closure.py merge`'s `--allow-failures` flag exists to wave through\n# (confirmed by probe: `mv`-ing stamp.py away and running this file raises\n# an unhandled FileNotFoundError at the `exec_module` call below). Catching\n# broadly here is deliberate: turning any failure mode into one red `R.check`\n# is strictly safer than letting any of them turn into a partial run.",
+"verdict": "stale",
+"truth": "tests/entities.py is about 50,700 lines, not ~7000.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e03cc4085b",
+"file": "tests/entities.py",
+"line": 29704,
+"kind": "comment",
+"text": "# a second-screen setting the first screen never asks",
+"verdict": "false",
+"truth": "The second screen (user_sensors) offers only sensor pickers; target_temp is asked on the temperature step (custom_components/heatpump_optimizer/config_flow.py:1251-1305, 3020-3045).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#4f74b8c5b2",
+"file": "tests/entities.py",
+"line": 30572,
+"kind": "comment",
+"text": "# What the coordinator itself builds for this schedule: a three-step\n# run collapses to one slot, the trailing step is a second\n# (plan_slots.plan_slots, merged on thermal_model.channel_heating_steps).",
+"verdict": "false",
+"truth": "The first run in the payload is two steps (2.0, 1.5), not three, followed by one idle and one trailing step (tests/entities.py:30566-30571).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#6cbdc849e5",
+"file": "tests/entities.py",
+"line": 30713,
+"kind": "comment",
+"text": "# HEAT_PUMP_ACTION_STATES is the one option list with no production constant\n# behind it -- the four producers write their mode as a string literal -- so\n# comparing _attr_options to it would be a check supplying the value it then\n# asserts. Derive the set from the producing SOURCE instead. Rule: inside the\n# four named producers, every ``mode = \"<literal>\"`` assignment and every\n# ``\"mode\": \"<literal>\"`` dict entry. A fifth producer, or a new branch in\n# these four, lands here as an option the list does not cover.",
+"verdict": "false",
+"truth": "There are five named producers (get_current_action, _idle_action, _fixed_mode_action, _run_system_identification, override_action), not four (tests/entities.py:30720-30725).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#c790581f9a",
+"file": "tests/entities.py",
+"line": 31031,
+"kind": "comment",
+"text": "# And the translations themselves, in all three files. A missing state entry\n# renders the raw token -- exactly the defect D3 exists to remove.",
+"verdict": "stale",
+"truth": "The loop checks strings.json plus five translations (da, de, fi, nb, sv), not three files (tests/entities.py:31033-31048, 15419-15422).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5f5a04d8cc",
+"file": "tests/entities.py",
+"line": 31055,
+"kind": "comment",
+"text": "# The two string-state sensors that deliberately do NOT get ENUM, pinned with\n# their measurement in the same shape as the bare-device-class pins above,\n# because a future consistency pass that adds ENUM to either takes the entity\n# down on a real install.\n#\n# OptimizationStatusSensor publishes _solver_status's\n# \"suboptimal ({result.message})\" and the solve path's \"failed ({e})\" --\n# SciPy's message and an arbitrary exception string. Neither is enumerable,\n# and _solver_status's own docstring says its suboptimal branch \"fires\n# routinely\" on a flat price curve, so ENUM here would raise in ordinary\n# operation. PredictiveInsightSensor's \"no forecast\" carries a SPACE, which\n# RE_TRANSLATION_KEY above refuses, so that state cannot be a translation key\n# at all. Both want a bounded companion sensor and a deprecation -- the\n# reshaped D6 treatment -- never a mutated state.",
+"verdict": "false",
+"truth": "_solver_status's docstring says the ABNORMAL line-search abort \"fires routinely\" and is then classed optimal, not that the suboptimal branch fires routinely (custom_components/heatpump_optimizer/optimizer.py:3112-3126).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#229843cc59",
+"file": "tests/entities.py",
+"line": 31078,
+"kind": "comment",
+"text": "# D4 depends on this list and must not be able to drift from it. icons.json\n# gains \"state\" variants next (#558 D4), and Home Assistant matches those keys\n# against the entity's STATE -- so an icon state key that is not an option is\n# an icon that can never be shown. Carried as an executable check rather than\n# as a note in D4's brief, because a brief is advice and this is a constraint:\n# the mismatch fails here instead of being noticed by nobody.",
+"verdict": "stale",
+"truth": "icons.json already carries state variants for the three sensors; the checks right below require them (tests/entities.py:31122-31142).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a760ecc831",
+"file": "tests/entities.py",
+"line": 31098,
+"kind": "comment",
+"text": "# A failed solve whose point is WORSE than the start: that is the only\n# path that formats the message in, and it is the routine one.",
+"verdict": "false",
+"truth": "The worse-than-start path is the exceptional one; per _solver_status the routine ABNORMAL abort returns \"optimal\" (custom_components/heatpump_optimizer/optimizer.py:3112-3126).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#c383e12a73",
+"file": "tests/entities.py",
+"line": 31111,
+"kind": "comment",
+"text": "# D3 left icons.json with a \"default\" for every entity and no \"state\" anywhere,\n# so the icon never followed the value. Home Assistant looks a state icon up by\n# the STATE STRING, so only a sensor whose states are bounded can carry one --\n# which is the same three sensors ENUM bounded, and the reason D4 was sequenced\n# behind D3 rather than beside it.",
+"verdict": "stale",
+"truth": "sensor.py now has six ENUM sensors (also DutyStep, HybridSource, ModelStatus), not the three in _ENUM_SENSORS (sensor.py:971-1009, 2072).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#82f9566e20",
+"file": "tests/entities.py",
+"line": 31477,
+"kind": "comment",
+"text": "# The derivation has to reach the four D3 named, or it is weaker than the thing\n# it replaces. It reaches five: async_run_optimization is the function that\n# performs the get_current_action write and D3's list does not contain it -- the\n# list was complete only because the value came from a function that was named.",
+"verdict": "stale",
+"truth": "The derivation reaches eleven names (also _fixed_mode_action, override_action, adopt_action, _cut_action, _init_runtime_state and others), not five (computed from tests/entities.py:31430-31475 over the package).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8977db8129",
+"file": "tests/entities.py",
+"line": 31782,
+"kind": "comment",
+"text": "# --- the nightly's own telling (#533) ---------------------------------------\n#\n# `nightly-ha` and `slow` run on `schedule` (and dispatch), are `skipped` on\n# every push and on a pull request that does not touch the nightly driver's\n# reads, and are not required contexts on `main-protect`. So a\n# scheduled run's conclusion lands on whatever commit was main's head when the\n# cron fired and the next merge strands it: both `nightly-ha` arms failed on\n# two consecutive nights and a seat sent looking found it, not the lane.\n# `tests/nightly_status.py` is the telling, and the `nightly-status` job runs\n# it on every pull request.\n#\n# Two things are pinned here and they are different things. The WIRING -- that\n# the job exists, runs on pull requests, and invokes the reporter with no\n# argument that could pin it green -- is read out of the YAML, because a\n# correct classifier the workflow does not call is exactly the silent-green\n# shape this whole issue is about. The CLASSIFIER's four states are driven\n# directly, because they are pure functions of data and need no network.\n# noqa: E402",
+"verdict": "stale",
+"truth": "The classifier now has more than four states (FAILED, PASSED, RUNNING, ABSENT, NEW, plus UNREADABLE) (tests/nightly_status.py:220-225).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#88ffab1b1a",
+"file": "tests/entities.py",
+"line": 32025,
+"kind": "comment",
+"text": "# Every lane in REQUIRED_LANES has to appear here, or the ordinary nightly\n# reads ABSENT and all four states collapse -- which is how adding\n# `mutation-nightly` to the reporter announced itself, four checks at once.\n# `fast` is skipped on a schedule by design and is in the fixture for that.",
+"verdict": "stale",
+"truth": "nightly.yml has no `fast` job and tests.yml has no schedule, so `fast` is not a schedule-skipped lane (.github/workflows/nightly.yml, tests/entities.py:31954).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#960b8813f6",
+"file": "tests/entities.py",
+"line": 32760,
+"kind": "comment",
+"text": "# One file per pull request: `docs/delivery/<N>.md` rows <N> through a line\n# anchoring <N> itself, and nothing else -- a misnamed file, or another number in\n# its prose, rows nobody. The same predicate `policy_lint.mjs --record` pins.\n# noqa: E402",
+"verdict": "stale",
+"truth": "Row files live at dev/programme/delivery/<N>.md, not docs/delivery/ (tests/delivery_status.py:593, tools/policy/policy_lint.mjs:2011).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#9fc5139099",
+"file": "tests/entities.py",
+"line": 33218,
+"kind": "comment",
+"text": "# The permission widening, checked as a PROPERTY rather than as its instance:\n# the whole set of jobs in governance.yml that override the workflow's\n# `contents: read` floor. A job-level block REPLACES the floor for that job and\n# is inherited by none, so the set IS the blast radius. It is UPDATED rather\n# than dropped each time the publishing lane moves, because the set is the\n# argument: the ledger's #201 splice is back in the publishing lane, whose\n# `issues: write` the deleted `delivery-status-splice` job had held, so the\n# set is three. #956's `pr-contract` adds no write at all: it reads the head's\n# check runs through `/commits/<sha>/check-runs`, which the token refuses\n# without `checks: read`, and the body off `/pulls/<number>` at run time\n# rather than out of the event payload, which a re-run replays (the pin below).\n# `pr-contract` lives in its own workflow since #1514, so the set is read over\n# both files: the blast radius did not change because a job changed file.",
+"verdict": "false",
+"truth": "Exactly two jobs override the floor (pr-contract, record), not three, and there is no publishing lane (tests/entities.py:33238-33243).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#60f1db6d5c",
+"file": "tests/entities.py",
+"line": 33444,
+"kind": "comment",
+"text": "# #956: the red-check trigger CLAUDE.md calls enforced is enforced by THIS\n# wiring, and nothing else. Before it, the body-contract step invoked\n# policy_lint with no `--red` -- the same body exited 0 without it and 1 with\n# it, and only the advisory prepr.sh passed the flag -- so the one trigger the\n# index calls enforced was inert in the one place enforcement could live. The\n# three load-bearing strings of the wiring are pinned so it cannot go inert\n# again: the check-runs LISTING (never a summary, which hides red-then-green),\n# the exclusion of the job's own name (delete it and the deadlock returns: a\n# body refused for not naming a red caused by not naming it), and the flag\n# itself.",
+"verdict": "stale",
+"truth": "CLAUDE.md no longer calls any red-check trigger \"enforced\"; the word does not appear in it.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#f767e7fc54",
+"file": "tests/entities.py",
+"line": 33541,
+"kind": "comment",
+"text": "# THE LISTING'S FAIL-CLOSED SHAPE. The step runs `set -euo pipefail` before the\n# `gh api ... | jq ... > /tmp/pr-reds.txt` pipeline on purpose: a derivation\n# that fails must fail the step, because an empty red list read from a failed\n# fetch is \"no reds\" -- the fail-open the wiring closes. That intent lived in a\n# YAML comment and nothing under `tests/` pinned it, so a later edit could drop\n# the guard or loosen the filter and no check would notice (#1139). The step is\n# read out of the comment-stripped job (`_PC_BODY_STEP`), so a comment that\n# merely NAMES the guard cannot satisfy the pin.",
+"verdict": "stale",
+"truth": "The listing now pipes gh_read_run.py's `gh api --jq` output through sort into /tmp/pr-reds-api.txt and then builds /tmp/pr-reds.txt with `sort -u` over that and /tmp/pr-alerts.txt, with no `jq ... > /tmp/pr-reds.txt` pipeline (.github/workflows/pr-contract.yml, step 'List the red checks').",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8af5e9e93d",
+"file": "tests/entities.py",
+"line": 33797,
+"kind": "comment",
+"text": "# --- record-autofix: the record beat for rowless merges (R9-FR-10, #1952) ----\n#\n# `record` reddens on main after every rowless merge, and the beat that clears\n# it was fully manual: a seat wrote `docs/delivery/<N>.md` from API facts and\n# opened the record pull request by hand. The generator the `record-autofix`\n# job (tests.yml) runs is `tools/audit/seat/record_row.py`, over the\n# branch-to-group lookup `roster_lib.py` carries. What is pinned here is the\n# behaviour the issue's traps name -- rows the tree's own reader reads, a write\n# set that can never touch the plan's table, a body that passes the very\n# programs CI runs and closes nothing, a PR whose row exists writes nothing --\n# each driven through the production symbols, and for the body through the\n# same `policy_lint.mjs --pr-body` / `figure_lint.mjs --pr-body` the contract\n# lane runs.\n# noqa: E402\n# noqa: E402\n# noqa: E402",
+"verdict": "stale",
+"truth": "The record-autofix job that runs record_row.py is in .github/workflows/nightly.yml, not tests.yml (tests/entities.py:34119 reads it from _NIGHTLY_YML), and rows now live in dev/programme/delivery/.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#00d632db01",
+"file": "tests/entities.py",
+"line": 33961,
+"kind": "comment",
+"text": "# ROWS NEVER AT A TABLE END. The plan's Delivery-status table is the one\n# surface a row must never be appended to: a row at the table's end conflicts\n# every open branch, and past the freeze `policy_lint` refuses it\n# (delivery-status-tracking.md). The generator's entire write surface is\n# `docs/delivery/<N>.md` -- the guard refuses the plan, the handover, and any\n# path that is not a row file, and each generated file is exactly one line so\n# it can neither split nor trail a table.",
+"verdict": "stale",
+"truth": "The generator's write surface is dev/programme/delivery/<N>.md (tools/audit/seat/record_row.py:102 ROW_PATH; tests/entities.py:33990 asserts it), not docs/delivery/<N>.md.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5fb31eb1d1",
+"file": "tests/entities.py",
+"line": 34106,
+"kind": "comment",
+"text": "# THE JOB'S WIRING, over nightly.yml's record-autofix block read WITHOUT its\n# comment lines, the `_IST_JOB` shape: a pin that cannot tell a comment from\n# a grant would accept the sentence that explains the grant. Pinned: main\n# only, its own environment, the `ci:` commit subject the loop guard keys on,\n# the guarded `git add docs/delivery` write set (the rows commit, and the\n# self-row commit after NUM exists), the re-derive loop, the\n# #201 comment, and the report step that reddens a beat owed and not landed.\n# The record push's one force is a LEASE anchored on the tip the same try\n# fetched (a re-run's sibling commit made the fast-forward-only push of run\n# 37261904851, attempt 06:14, refuse forever), so every push line carries\n# `--force-with-lease=refs/heads/record/autofix:<expected>` and nothing else\n# that forces. The null controls strip the subject, the ref guard and the\n# lease's anchor and must each fail.",
+"verdict": "stale",
+"truth": "The pinned write set is `git add dev/programme/delivery` (derived from _rr.row_path) and the comment goes to issues/$RECORD_ISSUE, with `issues/201/comments` required absent (tests/entities.py:34128, 34424-34425).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#0e0107d221",
+"file": "tests/entities.py",
+"line": 35468,
+"kind": "comment",
+"text": "# AN AUTOFIX COMMIT ON THE NAMED HEAD IS NOT A MOVED HEAD. `closures-autofix`\n# and `claims-autofix` push a commit onto a pull request after its body was\n# written, so the body names a head that is no longer the tip and `pr-contract`\n# refused it: #1107, whose bot commits 778c2b4 (\"ci: drop inherited claims\") and\n# b1afbcf (\"ci: re-record closures\") were followed by run 35220336323 failing\n# on b1afbcf with \"`## Head` does not name b1afbcf\". `checkPrBody` now accepts a\n# chain of such commits directly on top of the commit `## Head` names, and only\n# if EVERY commit in it carries the bot identity, exactly one autofix message,\n# one parent, and only modifications to that message's own files (a claims\n# commit may also add no line). Driven over a purpose-built repository, because\n# the check walks real commits and this checkout's history is whatever the\n# runner fetched. Each refusal arm below is the input that goes green when its\n# one condition is deleted from `autofixCommit`.",
+"verdict": "stale",
+"truth": "autofixCommit also accepts a two-parent `ci: merge main` commit in the chain, and `mayAdd` messages may add files under their directories, so 'one parent, only modifications' no longer holds for every commit (tools/policy/policy_lint.mjs:6985, 7004-7014).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a96f7638ab",
+"file": "tests/entities.py",
+"line": 35804,
+"kind": "comment",
+"text": "# #959 (option B): the `record` job -- already one of the three overrides for\n# its read grant -- WIDENED that grant with `issues: write` so its filing step\n# can open and edit the recurring-friction issues its own histogram names. Not\n# a fourth override: the job was already in the set above, which is why the\n# count pin does not move. The write itself is owner-approved (#201 comment\n# 5670207248, item 4), and it is pinned to exactly what the step uses so it\n# cannot grow past the approval in silence -- the same property the\n# publishing-lane pin above asserts for its job.",
+"verdict": "stale",
+"truth": "Only two jobs override the floor now (pr-contract and record; card C5 deleted the publishing lane), so record is not 'one of the three overrides' and there is no publishing-lane pin above (tests/entities.py:33240-33242).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ac09b39f56",
+"file": "tests/entities.py",
+"line": 35814,
+"kind": "comment",
+"text": "# Comment lines inside the block carry the argument; the GRANT is what remains\n# once they are stripped, and that is what is pinned -- the two publishing-lane\n# pins above tokenize comment-free blocks, so their regexes need no strip.",
+"verdict": "stale",
+"truth": "There are no 'two publishing-lane pins above': the publishing lane was deleted (card C5), leaving the two-job override set and the pr-contract permissions pin (tests/entities.py:33240-33242).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#d069340d66",
+"file": "tests/entities.py",
+"line": 35833,
+"kind": "comment",
+"text": "# THE LANES THAT CAN REDDEN THE JOB, pinned as a property: the filing step runs\n# unsuppressed -- the path that ACTS deliberately -- while the informational\n# lanes keep their `|| true`. A `|| true` pasted onto the filing step would turn\n# a mechanism that stopped filing into a green tick, which is the #959 defect\n# one lane later, so the suppression is keyed per step here rather than left to\n# the YAML's reader. The disposition refusal is the third path that reddens: its\n# `continue-on-error` is dropped (#1194, D11-04) and pinned by name below.",
+"verdict": "false",
+"truth": "The disposition refusal carries `continue-on-error: true` (.github/workflows/governance.yml:2258) and cannot redden the job; the 'pin below' asserts exactly that (tests/entities.py:39120-39122).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#41ea99f5f5",
+"file": "tests/entities.py",
+"line": 35860,
+"kind": "comment",
+"text": "# --- D11-01 (#1467) / D13-03 (#1473): the record job's tail is REACHED, and its\n# summary says what it could not measure. GitHub skips a step with no `if:`\n# once an earlier step of the same job has failed, and the disposition refusal\n# above fails on a merge that has no row -- the protocol's steady state, since\n# the row is promised in a batch. So an unguarded step after it never runs, and\n# the pair that separates the guard from the failure is measured by\n# `dev/audit/rounds/round7-fix/governance/skipped_step_seams.py`: the filer steps are\n# returned as skipped and the two `always()` steps of the same job are not.\n# Derived, not listed: every step after the refusal, and the report step's own\n# reader of their outcomes.",
+"verdict": "stale",
+"truth": "The disposition refusal is `continue-on-error: true`, so it no longer fails the job and later steps without `if:` would not be skipped by it (.github/workflows/governance.yml:2258; tests/entities.py:39120-39122).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#1c4ac51087",
+"file": "tests/entities.py",
+"line": 35975,
+"kind": "comment",
+"text": "# --- #1514: a body edit starts a run of the contract, and of nothing else.\n# An event a workflow lists starts ONE run of that file, and every job in it\n# writes a check run at the head, SKIPPED if its `if:` is false. #1484 kept\n# `edited` on governance.yml and skipped the other jobs with an `if:`, so each\n# body edit re-created `policy-docs`, `env-matrix` and `wave-script` as skipped\n# check runs at an unchanged head, the latest run of each required context\n# superseding the real verdict before it. The property is keyed on the\n# TRIGGER, not on any guard: every workflow file that lists `edited` for\n# `pull_request` defines exactly one job, `pr-contract`. Read over every file\n# in `.github/workflows/`, so a new workflow that lists `edited` beside a\n# second job reddens here whatever its guards say. The null control drives the\n# same predicate over #1484's shape -- `edited` listed, a guarded second job.",
+"verdict": "stale",
+"truth": "The only workflow listing `edited` is ci.yml, whose 13 jobs the check lists; pr-contract.yml is workflow_call only, so 'every such file defines exactly one job, pr-contract' is false (tests/entities.py:36004-36016).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#de085e248a",
+"file": "tests/entities.py",
+"line": 36122,
+"kind": "comment",
+"text": "# --- round-9 process review item 3, shrunk: a superseded long-job\n# pull-request run is an older SHA replaced by a newer one in the same\n# group, and that pair is cancelled; two events at one SHA of the\n# required short contract job are not (R9-RC-PRCONTRACT, R9-CI-2a). Every\n# workflow a pull request starts declares one top-level `concurrency:`; each\n# `${{ }}` in it is evaluated here under the events the file lists. A\n# workflow that does not list `edited` receives no same-SHA twin: its two\n# `pull_request` runs of one pull request share a group and the older SHA\n# is cancelled. One that lists `edited` receives a twin at every author\n# push that re-bodies the pull request (`app_push.sh` pushes, then PATCHes\n# the body), and must never cancel it; `_CC_TWIN_ROUTE` names how each\n# such file keeps it, and a file listing `edited` that it does not name is\n# a problem. \"serialised\": one group, no cancel -- the twins queue\n# (`pr-contract.yml`, whose body read races the PATCH). \"per-run\": a group\n# per run, so no run ever cancels or queues another -- not even the\n# newer-pending-cancels-older-pending GitHub applies whatever\n# `cancel-in-progress` says, which a serialised file still meets while an\n# older head's run holds the group. Two runs of any other event -- a push to main, a merge\n# queue entry, the nightly, an autofix push or dispatch, a review -- get\n# groups of their own, because a group they shared would queue them, and\n# a newer pending run cancels the older pending one whatever\n# `cancel-in-progress` says. Main's FULL push gate must never be the run\n# that is dropped. The SHA on the event pair is read: a pair with no SHA,\n# or a long-job pair whose two SHAs are equal, is a problem.",
+"verdict": "false",
+"truth": "pr-contract.yml is a workflow_call callee with no concurrency and no `serialised` route exists (_CC_TWIN_ROUTE names only ci.yml), and ci.yml's `per-run` group does share and cancel: synchronize pushes use CI-pr-<n> with cancel-in-progress (.github/workflows/ci.yml concurrency).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#fa2b921b62",
+"file": "tests/entities.py",
+"line": 36183,
+"kind": "comment",
+"text": "# The umbrella (U0c): every run in a run-id group (rev2, N1).",
+"verdict": "false",
+"truth": "ci.yml puts a PR's synchronize runs in the shared group CI-pr-<number>; only other events get a run-id group (.github/workflows/ci.yml concurrency).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e179d71013",
+"file": "tests/entities.py",
+"line": 36488,
+"kind": "comment",
+"text": "# B9 (R10-CI-LAYOUT PR 1's design review): the same producer check on the\n# recheck event. An autofix push retriggers Tests by `workflow_dispatch` with no\n# inputs, and the merge train's batch proof dispatches it with\n# `-f recheck=true`; every required context tests.yml produces must then run,\n# or that head waits on a context nobody writes. Until PR 1 the arm read\n# `needs.recheck-gate.outputs.recheck`, a job output this reader cannot know;\n# with recheck-gate gone it is the event itself, so it is decided here for both\n# dispatch shapes, and a job reading an output nothing produces fails.",
+"verdict": "stale",
+"truth": "The autofix jobs dispatch ci.yml (not Tests) with `-f pr= -f base=`, and the merge train dispatches ci.yml with `-f recheck=true` (.github/workflows/tests.yml:2818; tools/audit/seat/merge_train.py:1629).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#54c8735d32",
+"file": "tests/entities.py",
+"line": 36905,
+"kind": "comment",
+"text": "# The D-5 step's program is now also covered by the job's pull-request restore\n# (r10-codeql-dependabot's stand-in), so the control undoes both: without the\n# restore AND the push-only `if:`, the step runs the pull request's copy.",
+"verdict": "false",
+"truth": "The `if:` replacement is a no-op: the D-5 step reads `if: github.event_name == 'push' && steps.standin.outputs.ok != 'true'`, so the string `== 'push'\\n` is absent and only the restore is undone; the refusal comes from the stand-in step (.github/workflows/codeql.yml:274; tests/entities.py:36908).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#59050a1e89",
+"file": "tests/entities.py",
+"line": 37031,
+"kind": "comment",
+"text": "# --- R10-HOTFIX-NONREQUIRED-REDS (fix review round 1): A PROGRAM PR-CONTRACT\n# RUNS IS THE BASE'S, SPAWNED ONES INCLUDED. pr-contract restores its check\n# source from the base so it runs no pull-request program (#1515, decision\n# 0013), but `policy_lint.mjs --pr-body` spawns `python3 <ROOT>/...py` for the\n# required set (`requiredFromTrain`: merge_train.py owed-reds). A spawned\n# program outside the restore list is the pull request's copy, and a diff\n# editing it alone answered its own required reds. The rule enumerates the\n# class: every `spawnSync('python3', [path.join(<root>, ...)` in policy_lint, and\n# each one's local closure -- a column-0 `import X`/`from X` with X.py beside\n# it, and a column-0 `NAME = ROOT / \"path\"` it reads -- must match a pathspec\n# of pr-contract's restore. A file read as text (stamp.py at :4780) is no spawn.",
+"verdict": "stale",
+"truth": "policy_lint.mjs reads stamp.py as text at line 5064, not :4780.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#2fac5d1c90",
+"file": "tests/entities.py",
+"line": 38173,
+"kind": "comment",
+"text": "# The quote the record entry's citation has to carry, read out of the\n# workflow rather than typed twice: whatever the `record` job's own report\n# step says about why its red is by design, the citation has to be quoting.",
+"verdict": "false",
+"truth": "_CFR_QUOTE is a string literal typed in tests/entities.py:38176 and only checked for presence in the workflow's record job; it is not read out of the workflow.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8617c07705",
+"file": "tests/entities.py",
+"line": 38326,
+"kind": "comment",
+"text": "# --- D13-03 (#1407): the change-failure rate is reported at BOTH keyings -----\n#\n# `.claude/workflows/cfr_exclusions.json` removes a by-design red from the\n# change-failure rate, and round 6 (D13-03) established that it is keyed at the\n# MERGE COMMIT, where the excluded job cannot gate a merge: `record` fails at 58\n# of the window's 67 merge commits but is SKIPPED at all 67 pull-request heads,\n# so dropping it moves the merge-keyed rate and leaves the head-keyed rate --\n# the surface a merge is actually gated on -- exactly where it was. The\n# instrument now reports both keyings (dev/audit/rounds/round4/D11/dora_keys.py,\n# `cfr_keyings`), and this drives that production symbol on the window the\n# finding recorded. Nothing is added to the exclusion list: `nightly-status`\n# (7 of 67 heads) is a real head-keyed red, and excluding it would hide exactly\n# what the head keying exists to show.\n#\n# The histogram is that window's 67 merges, each keyed\n#   (fails `record` at the merge commit, fails `fast (3.14)` at the merge\n#    commit, fails `nightly-status` at the PR head, fails `delivery-status` at\n#    the PR head) -> how many merges carry that signature.",
+"verdict": "stale",
+"truth": "The exclusion artifact is at dev/governance/config/cfr_exclusions.json (tests/entities.py:38168), not .claude/workflows/cfr_exclusions.json.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#3ec4cdad81",
+"file": "tests/entities.py",
+"line": 38395,
+"kind": "comment",
+"text": "# --- D13-06 (#1476): the rate is published PER CHECK-RUN NAME, both keyings ----\n#\n# Two aggregate rates say the two surfaces differ; they do not say WHICH name\n# separates them, and over the round-7 window the whole difference is one name.\n# `mutation` fails 4 of the window's 31 merge commits and 0 of its 31\n# pull-request heads, so the merge-keyed rate reads 0.226 against the head-keyed\n# 0.129 -- and the 4/31 between them is invisible in either published figure.\n# The lane's inventory is the TREE (`tests/mutation_table.py`'s `unpinned_sites`)\n# and on a push to `main` its scoping base IS `HEAD`, so it measures the MERGED\n# tree: the four merges are two pairs 4-5 s apart, i.e. two batch merges, where\n# neither pull request's own head failed it.\n#\n# THE FIXTURE IS THE WINDOW, NOT A BATTERY. `cfr_by_name` is driven on the\n# round-7 window's OWN per-name counts, as the instrument prints them over the\n# closed window `v6.6.9..f9d6f782` at this fix's merge base -- 31 merges; at the\n# merge commit `record` 30, `mutation` 4, `env-matrix` 2, `fast (3.14)` 1,\n# `policy-docs` 2; at the pull-request head `delivery-status` 4 -- so the pairs\n# pinned below are the numbers a reader of the fixed instrument sees, and a\n# round that re-takes the window meets the same table rather than a restatement.\n# Nine (name, merge) pairs over the seven merges carrying a name other than\n# `record` means two of those merges fail TWO names, which is why the movement\n# the perturbation below measures is 0.097 rather than the name's own 0.129.\n# `delivery-status` is the mirror of `mutation` -- 0.0 merge-keyed against 0.129\n# head-keyed -- so the pinned pairs separate the surfaces in BOTH directions.",
+"verdict": "false",
+"truth": "The merge-keyed 0.226 and head-keyed 0.129 differ by 0.097, which is 3 of 31 merges and not the 4/31 the comment says lies between them (tests/entities.py:38461-38466; the same comment later gives 0.097).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#f27fec92a9",
+"file": "tests/entities.py",
+"line": 39107,
+"kind": "comment",
+"text": "# --- D11-04 (#1194): the disposition refusal can set the record job's status --\n#\n# The refusing step carried `continue-on-error: true`, which is exactly what\n# #958's split added and exactly what made an undispositioned merge stay green:\n# the step fails inside the job, the job concludes success, and the check-run a\n# seat reads is a green tick over a window nobody dispositioned. The step is cut\n# from the workflow the way the finding's harness cuts it (disposition.py) and\n# read for the one key that decides whether its exit code reaches the job's\n# conclusion. The cut selects the step BY NAME and runs to the next `- name:`,\n# so it reads the step and not the `record:` job's other suppressing steps.",
+"verdict": "false",
+"truth": "The check asserts the refusing step does carry continue-on-error: true, so the disposition refusal cannot set the record job's status (tests/entities.py:39120-39122, owner card C5), the opposite of the header.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#27edbe6319",
+"file": "tests/entities.py",
+"line": 39244,
+"kind": "comment",
+"text": "# --- D11-02 (#1403): the corpus is graded by the base's checker -----------------\n#\n# The `policy-docs` job checks out no `ref:`, so every step in it ran the pull\n# request's own copy of the program under it: a one-line status that does not\n# track the findings at the end of `policy_lint.mjs` made the required context\n# exit 0 over a corpus the same run printed as red, with byte-identical stdout.\n# The step that restores the graders from the base commit is the fix, and\n# nothing in the tree refused its deletion until this check existed -- the\n# `_GOV_JOBS` pin above is set-level, so a step can leave `policy-docs` without\n# leaving that set, which is the shape every workflow assert in this file has\n# and the reason a wiring pin is written per step rather than per job.\n#\n# WHAT IT READS: the ref the restore comes from and the pathspec that names the\n# graders, so a step that dropped either token fails here -- a `git checkout`\n# with no ref restores the pull request's own copy and reads exactly like the\n# fix. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added\n# as a MODULE beside `policy_lint.mjs` is a file the base does not have, so no\n# pathspec can restore it and this check passes while the corpus is graded by\n# the pull request's copy again. That residual, and the criteria files the pin\n# deliberately leaves to the pull request, are carried to the next D11 round in\n# `dev/programme/carries/carry-201.json`.",
+"verdict": "stale",
+"truth": "The check pins only the old pathspec '.claude/workflows/*.mjs' (tests/entities.py:39274); policy_lint.mjs and the other graders now live in tools/policy/ (.github/workflows/governance.yml restore step, 'tools/policy/*.mjs'), so dropping the token that names them would not fail this check.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e8dd8f0424",
+"file": "tests/entities.py",
+"line": 40080,
+"kind": "comment",
+"text": "# The mutation budget's `reason` is a claim about the tree like any other, and\n# the one it carried was falsifiable: both caps were said to wait on a\n# full-package run that \"cannot happen until `mutation-nightly` is on main\",\n# while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`\n# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE:\n# `REQUIRED_LANES` is exactly the set the workflow defines, and the check above\n# the change gate's pins that equality. So a reason waiting for one of them to arrive is false\n# however it is worded, and `last_measured` is the record that is owed instead.\n#\n# Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- \"until\n# <lane>\", \"unless <lane>\", \"pending <lane>\", \"awaiting <lane>\", \"waiting on\n# <lane>\", \"once <lane>\"). Out of the key, and therefore out of this pin: the\n# lane named anywhere ELSE in the reason, and a deferral on WORK rather than on\n# a lane (\"until the survivors are explained\"). A reason claiming a required\n# lane has not yet RUN is also outside it -- whether a lane ran is not a\n# property of this tree, so no offline check can refuse that shape.",
+"verdict": "stale",
+"truth": "mutation-nightly is defined in .github/workflows/nightly.yml:129, not tests.yml, and REQUIRED_LANES is pinned to nightly.yml's lanes (tests/entities.py:31957).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#332a1c30e9",
+"file": "tests/entities.py",
+"line": 40423,
+"kind": "comment",
+"text": "# The null control: the drift verdict and a crash still are kills, so the rule\n# did not simply go blind to env_drift. The summary lines are the ones main()\n# and print_staleness print; the entities check below refuses a driver whose\n# source stops printing every form `failing_count` reads.",
+"verdict": "false",
+"truth": "No check in entities.py reads env_drift.py's source for printed forms: the check below drives verdict_form_problems over synthetic drivers only (tests/entities.py:40473-40500), and the real drivers are checked by mutation_table.py main() at run time.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#1a3bfe6d51",
+"file": "tests/entities.py",
+"line": 42116,
+"kind": "comment",
+"text": "# Reach (#1848 B1): the drain and its push run on main alone, under a schedule\n# or a dispatch (every dispatch of nightly.yml; the recheck arm that once\n# excluded one was tests.yml's, R10-CI-LAYOUT PR 1). Each job's own `if:` is\n# EVALUATED over every event the workflow's `on:` admits and every ref, so a\n# guard that only appears in the text -- or sits inside an `||` -- fails. A\n# branch-ref dispatch reaches neither job, and the push refuses a branch ref on\n# its own even were the measuring job to succeed there.",
+"verdict": "false",
+"truth": "Not every dispatch of nightly.yml reaches them: both jobs' `if:` carry `inputs.lanes != 'beat'` (.github/workflows/nightly.yml:270,339,473), so a lanes=beat dispatch reaches neither; the test only evaluates inputs.lanes=\"all\".",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#dde274a5a3",
+"file": "tests/entities.py",
+"line": 42240,
+"kind": "comment",
+"text": "# The package's own files are not copied here: they are not triggers, and\n# opening all of them would put the whole package in this script's measured\n# closure, which the deployment-shape lane's selection-cost note (#1218)\n# pins to that lane alone.",
+"verdict": "stale",
+"truth": "The #1218 block no longer pins full-package closure to the deployment-shape lane alone: it admits tests/arch_score_head.py and tests/entities.py too, so this script's measured closure already is the whole package (tests/entities.py:20250-20262).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#aedd6f7bdb",
+"file": "tests/entities.py",
+"line": 42292,
+"kind": "comment",
+"text": "# What is pushed (#1848 B3): the job checks out and resets to main, and before\n# the push the COMMITS it would send -- not the working tree -- are checked:\n# exactly one, on main's tip, under the writer's subject, adding killed_by rows\n# only. Driven on a real repository: a branch commit under the row commit, a\n# wrong subject and a rewritten row are each refused. An unreadable diff of\n# the measured head is None (applies nothing), never an empty change list.",
+"verdict": "stale",
+"truth": "The commit sent may also modify tests/mutation_survivors.json, not killed_by rows only: drain_push_problems admits adds under DRAIN_ROWS plus a modification of SURVIVORS_REL (tests/mutation_table.py:2082-2092) and the push step stages both.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#362d9656b5",
+"file": "tests/entities.py",
+"line": 42833,
+"kind": "comment",
+"text": "# #1217 (D3-07): two of the D3 pre-screen's seven survivors are EQUIVALENT\n# mutants -- pump_mode.py:242 GUARD_OFF and __init__.py:340 BOOLOP, each\n# measured against its own guarded input -- which no check could ever kill,\n# so a survivor count that mixes them with real gaps reads worse than the\n# suite is. The triage marks live under tests/mutation_ledger/survivor_triage/,\n# one file per mark, keyed exactly like the recorded survivor table and\n# PINNED to the line text they were triaged on; the fraction the cap reads\n# counts only survivors no triage has called equivalent. Absence of a triage\n# is not a finding of equivalence -- an unmarked survivor stays a gap.",
+"verdict": "stale",
+"truth": "Triage marks are not keyed like the recorded survivor table: marks use the content anchor ledger_key (`FILE:SCOPE KIND DIGEST`), while the table's survivor_lines use triage_key `FILE:LINE KIND` (tests/mutation_table.py:565-571,649,5045).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#308f0bd72a",
+"file": "tests/entities.py",
+"line": 42901,
+"kind": "comment",
+"text": "# The validator is a predicate, so the refusal shape is driven rather than\n# trusted: a good entry passes; an unknown verdict, a missing reason, a\n# missing pin and a key that is not `FILE:LINE KIND` are four problems.",
+"verdict": "stale",
+"truth": "The required key form is `FILE:SCOPE KIND DIGEST[#N]`, not `FILE:LINE KIND` (tests/mutation_table.py:559-561,721-723); a FILE:LINE KIND key would itself be refused.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ccf9aca7fd",
+"file": "tests/entities.py",
+"line": 43244,
+"kind": "comment",
+"text": "# The wiring is a pinned fact, read from the job's own text. The two exact\n# command strings are unique to their run lines, and the two artifacts the\n# removal arm keys on are the gone jq program's URL and the heredoc's first\n# read -- both distinctive enough that neither the comment recording the\n# removal nor the runs-duration step beside it can satisfy or refuse them (the\n# over-fire class: a pin keyed on text the job also carries for another\n# reason). A self-test no run line names is one the tree never runs\n# (tools/audit/seat/selftest_wiring.py's rule); that tool scans\n# tools/audit/seat/ only, so this is the pin for tests/.",
+"verdict": "stale",
+"truth": "selftest_wiring.py now scans every self-testing file under tools/, not tools/audit/seat/ only (tools/audit/seat/selftest_wiring.py:48,60-64); it still does not cover tests/.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#69f62e0db8",
+"file": "tests/entities.py",
+"line": 43849,
+"kind": "comment",
+"text": "# `getattr` with a sentinel rather than a bare attribute read: with the guard\n# still inline in `main()` this file must FAIL these four checks, not die on an\n# AttributeError before reaching the rest of the suite.",
+"verdict": "stale",
+"truth": "More than four checks go through _mut_refuse/_mut_baseline: six follow (pull-request scope, names the script, names each check, no-FAIL-line reason, nightly refusal, green baseline; tests/entities.py:43865-43926).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#b10d2edd58",
+"file": "tests/entities.py",
+"line": 44088,
+"kind": "comment",
+"text": "# harness_headers.py bounds each round harness by CPU seconds, and a CPU second\n# billed beside the pool is not one billed alone: the frontier harness costs\n# 96.8 CPU-s serially on the runner (slow, run 37130986490) and was SIGXCPU'd\n# at 240 inside the --jobs 3 pool (mutation-ledger, run 37108891698). So it\n# shares the runner with no other driver; the gate lease stays stress.py's\n# alone (gate-scoping.md: \"every other script runs unleased\").",
+"verdict": "stale",
+"truth": "gate-scoping.md no longer says 'every other script runs unleased' and gives harness_headers.py the exclusive lease too (dev/governance/rules/gate-scoping.md:21-22, tests/gate_lock.py MACHINE_MEASURING); only mutation_table's own LEASED is stress.py alone.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#9867e9dad0",
+"file": "tests/entities.py",
+"line": 44572,
+"kind": "comment",
+"text": "# Null control, re-taken at THIS merge base: a driver whose solo recording already\n# covers its pool cost is untouched -- the seed only ever raises a bound\n# (max(solo, pool) >= solo, and driver_timeout is monotonic), and a\n# floor-protected driver stays floor-protected. Committed solo seconds via the\n# tree's own recorded_seconds(); pool costs are the CI-measured values from job\n# 113233890923 (2026-10-08). env_drift's solo recording is the declared 0.9 s\n# stub (closure.py #934), so the FLOOR covers its 524 s pool cost, not the scale\n# -- the fix reads flat on it, which is the point.",
+"verdict": "stale",
+"truth": "env_drift.py's committed recording is 1.0 s (tests/closures_recorded/tests/env_drift.py.json), not 0.9 s; the floor-bound conclusion still holds.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#3ee6d6c847",
+"file": "tests/entities.py",
+"line": 44936,
+"kind": "comment",
+"text": "# Wired, against the YAML: each caller passes a budget under its timeout, the\n# pull request's pin step only to a base program that has the flag.",
+"verdict": "false",
+"truth": "mutation-ledger-plan passes --budget-minutes 200 under timeout-minutes: 150 (.github/workflows/nightly.yml:273,304); there the budget only sizes the shards (deadline is None under --make-plan, tests/mutation_table.py:4409).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#a39e0f3cce",
+"file": "tests/entities.py",
+"line": 45166,
+"kind": "comment",
+"text": "# Pin equality, on a fixture shaped like the ledger's kills: four drivers,\n# tests/features.py the costliest and the likeliest killer, one mutant a\n# cheap driver kills at once, two survivors. Completion order under the\n# split is the inverse of driver order -- the cheap driver finishes first --\n# and the named killer must still be the serial sweep's first killer.",
+"verdict": "false",
+"truth": "Completion order is not the inverse of driver order: the list is a, features, b, env_drift with costs 10/500/40/90, so completion is a, b, env_drift, features (tests/entities.py:45172-45175).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#116e557f8e",
+"file": "tests/entities.py",
+"line": 45477,
+"kind": "comment",
+"text": "# The shard count scales with the sites the diff added: six a shard, at most\n# ten, one when the table names none -- read off the refusal line the lane\n# prints, and wired into the matrix the pin job runs.",
+"verdict": "stale",
+"truth": "Five sites a shard and at most twelve shards, not six and ten (tests/mutation_table.py:1096; the check expects [1,1,2,2,12,12]).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e1aa2a380c",
+"file": "tests/entities.py",
+"line": 45618,
+"kind": "comment",
+"text": "# R9-F10.13 arm A: a mutant on a line a survivor_triage mark names makes that\n# mark stale in the mutated tree, so the staleness check above failed the\n# driver and the mutant read KILLED by it (#1867's review: the payload.py mark,\n# 1 of 2086 checks). The sampled pool now leaves triaged sites out\n# (`triaged_site`), judged by the same key and `old` pin as every\n# disposition. Driven on the real payload.py mark, with a moved-text and an\n# unmarked site as the null controls.",
+"verdict": "stale",
+"truth": "sampled_pool no longer leaves triaged sites out: a triaged site is still driven by every driver except TRIAGE_JUDGE (tests/entities.py) and is dropped only if that was its sole driver (tests/mutation_table.py:3652-3686).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#46b8da37c7",
+"file": "tests/entities.py",
+"line": 45813,
+"kind": "comment",
+"text": "# Through `--anchor`, the real main(): inventory, anchor lookup, pool, driver\n# order, drive, kill rule, pin report. Only the two things that cost disk and\n# processes are stubbed -- the worktree builder and the driver runner -- so the\n# check builds no checkout and runs no subprocess (a full disk once turned the\n# whole run into a traceback). Two stub drivers stand in for the scripts: one\n# that fails on a mutated file and one that never does. topology.py's `_tr`\n# RETURN_DEL is pinned to the first; planted on the second, which the cost\n# order would put second, the run must drive it first, find it did not kill,\n# and say so. A real end-to-end `--anchor` run belongs to the mutation lane.",
+"verdict": "false",
+"truth": "_mut_anchor also replaces mutation_table.load_budgets and load_closures (tests/entities.py:45896-45903), not only the worktree builder and the driver runner.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#8132c0465c",
+"file": "tests/entities.py",
+"line": 46170,
+"kind": "comment",
+"text": "# --- P8: every float() of an entity's state goes through a unit (#1513) -------\n#\n# The class: a number read off a Home Assistant State with its unit never\n# consulted, so an \u00f6re/kWh price reached the plan at 100x and a degF probe was\n# taken as degC. inputs.py holds the normalisers (price, temperature, power,\n# energy), so a read routed through one of them does its float() THERE and is\n# not a site here. The rule: in every package module but inputs.py, a call to\n# float() or _as_float() whose argument derives -- through local names -- from\n# a State's .state or .attributes, a State being hass.states.get(...), an\n# event's new_state/old_state, or a name bound to either. Every site it\n# returns is in the table below, keyed on (module, function, call text) and\n# matched exactly once, with the normaliser the function must also call (or\n# None) and the reason. Blind spot, stated: a value handed to ANOTHER function\n# before its float() -- the price arrays' _raw_value(item) -- is not followed;\n# that seam is closed in price_model and pinned by tests/features.py.\n# D7-s2-61 emptied it: the two coordinator power reads now parse through\n# inputs.state_power_kw, so their float() is inputs.py's.",
+"verdict": "false",
+"truth": "The census also counts finite_float() calls, not only float() and _as_float() (tests/entities.py:46258).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#d2520b76eb",
+"file": "tests/entities.py",
+"line": 46309,
+"kind": "comment",
+"text": "# #1536: a comment abbreviated a real identifier to a shorthand that occurs\n# nowhere in code (const.py's bare ``MIN_POWER``, optimizer.py's bare\n# ``min_power``) -- checked against the real, importable production symbols\n# so a rename of either symbol re-breaks this rather than a hand-typed\n# string silently going stale.",
+"verdict": "false",
+"truth": "Only the const symbol is checked through an import; the optimizer checks are substring tests that optimizer.py's own comment at line 6528 satisfies, so renaming min_electrical_power on the model would not fail them.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#5fc98ed67a",
+"file": "tests/entities.py",
+"line": 46673,
+"kind": "comment",
+"text": "# --- round 9's judge re-runner (PLAN R3) ---\n#\n# `tools/audit/judge_batch.py` is the judge's scripted measurement\n# (`tools/audit/briefs/judge.md`: \"Scripted re-runs of the headers' commands are\n# your measurement\"), so it decides what a round may call reproduced. Driven\n# here through the production code on fixture harnesses, with its control: a\n# harness whose perturbation does not move must come back void. The verify\n# driver that calls it is pinned where its round-8 shape was, in\n# `.claude/workflows/check-wave-script.mjs` ('the round-9 verification pass').",
+"verdict": "stale",
+"truth": "The judge brief is dev/governance/roles/judge.md and the wave-script check is tools/policy/check-wave-script.mjs; neither tools/audit/briefs/judge.md nor .claude/workflows/check-wave-script.mjs exists.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#9c977f9e4e",
+"file": "tests/entities.py",
+"line": 46925,
+"kind": "comment",
+"text": "# --- R9-EG-B2 (#1742, #1739 surface half): identity and coordinator reads ---\n# The entity platforms read the coordinator through public names only, keep\n# no merged copy of the entry's data and options, and pin their three ids\n# through one rule in entity.py. The scan is the rule that enumerates the\n# class's seams: any ``<coordinator>._x`` attribute read, any\n# ``getattr(<coordinator>, \"_x\")`` and any ``{**entry.data, **entry.options}``\n# in a surface module. ``diagnostics.py`` is not a surface: its six remaining\n# reaches are R9-EG-B6's (#1739, collaborators).",
+"verdict": "stale",
+"truth": "diagnostics.py has no private coordinator reads left: it is in _EGB6_COLLABORATORS and the scan must find none (tests/entities.py:47098-47109).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#01974bf25f",
+"file": "tests/entities.py",
+"line": 47111,
+"kind": "comment",
+"text": "# The scan's own null control, keyed to the collaborator spellings the fix\n# removed: the arbiter's snapshot reads, the getattr fallbacks and the\n# three in-place writes each plant a hit, and the public twin of each line\n# plants none.",
+"verdict": "false",
+"truth": "The planted text holds two in-place writes (coord._current_action and coordinator._skip_solve_once), one snapshot read and one getattr fallback, four hits in all (tests/entities.py:47115-47120).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ca54c1a0b9",
+"file": "tests/entities.py",
+"line": 47848,
+"kind": "comment",
+"text": "# EG-B3b: payload.py executes with no package around it -- its one package import\n# (the ``SolarDiagnostics`` type, kept in open_meteo.py because tests/open_meteo.py\n# runs that module with const.py alone) sits under ``if TYPE_CHECKING``. A guard\n# that stopped guarding makes this load raise on the relative import.",
+"verdict": "stale",
+"truth": "tests/open_meteo.py loads const, drift and replay_doc before open_meteo (tests/open_meteo.py:87), not const.py alone.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#9401bcd06e",
+"file": "tests/entities.py",
+"line": 48411,
+"kind": "comment",
+"text": "# R11 #3729 round 4, the class: code run from text has three doors, each\n# shut in every static spelling. The builtins that compile text, by name,\n# attribute, text or import; the builtins namespace they live in; and an\n# imported module, refused unless vetted (marshal, code, runpy are not).",
+"verdict": "stale",
+"truth": "There is no vetting of imports: door.py's marshal, code and runpy imports are not refused (tests/entities.py:48417-48424, 48460); only text that names a logger is.",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#0d9f61b476",
+"file": "tests/entities.py",
+"line": 48427,
+"kind": "comment",
+"text": "# re.compile is read only through an ``import re`` nothing rebinds: a\n# parameter, a rebinding or another module named re is refused",
+"verdict": "stale",
+"truth": "rebound.py, which rebinds re by a parameter and calls another object's compile, is not refused: it is absent from the expected refusals (tests/entities.py:48429, 48460).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#e4167e1a76",
+"file": "tests/entities.py",
+"line": 48432,
+"kind": "comment",
+"text": "# R11 #3729 round 5: vetted roots that run the text they are handed",
+"verdict": "stale",
+"truth": "The barrier has no vetted roots any more; hints.py, evalstr.py, fwdref.py and pickled.py are refused for the logger-naming text, whatever module runs it (tests/entities.py:48060-48067 docstring payload rule, 48433-48440).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#f46a21aaf5",
+"file": "tests/entities.py",
+"line": 48456,
+"kind": "comment",
+"text": "# Declared out of scope, pinned as no finding: text derived at run time,\n# and an evaluator handed no text naming a logger (bfrom.py, bbytes.py,\n# door.py, bimp.py and rebound.py above refuse nothing either)",
+"verdict": "false",
+"truth": "bfrom.py is refused: the expected set holds ('bfrom.py', '\"_LOGGER.error('x')\"') because its run() string names a logger (tests/entities.py:48541).",
+"crit": "C1"
+},
+{
+"uid": "tests/entities.py#ac900ccf51",
+"file": "tests/entities.py",
+"line": 49992,
+"kind": "comment",
+"text": "# >>> R11-CL-CENSUS: pure definitions; dev/audit/harnesses/r11_confounded_learner_census.py execs this block.\n# noqa: E402",
+"verdict": "stale",
+"truth": "dev/audit/harnesses/r11_confounded_learner_census.py is not in the tree, so nothing there execs this block.",
+"crit": "C1"
+},
+{
+"uid": "tests/nightly_ha.py#5efd03d5e8",
+"file": "tests/nightly_ha.py",
+"line": 2,
+"kind": "docstring",
+"text": "Home Assistant itself, in the container an installation actually runs (#521).\n\n``tests/deployment_shape.py`` (#513) builds the deployment *shape* -- the\nproduction module name and the ``custom_components`` filesystem layout, with no\n``tests/`` sibling -- and drives the process worker through it in about a\nsecond. It says in its own docstring what it cannot do: ``homeassistant`` comes\nfrom ``tests/hastub`` there, as it does in every other lane, so no script in\nthis directory has ever observed real Home Assistant import or setup semantics.\nThat is the third divergence of #513 and it is what let #511 -- every solve\nfailing, on every install, permanently -- ship green in v6.3.15.\n\nThis lane closes it by running the integration inside the official\n``homeassistant/home-assistant`` image: real Home Assistant, real interpreter,\nreal ``/config/custom_components/heatpump_optimizer`` path, real\n``custom_components.*`` qualified name, real config-entry setup. It is nightly\nonly, because it costs minutes, needs Docker, and is the first lane here that\ncan go red for a reason outside this repository.\n\nTHE ASSERTION THAT MATTERS IS THAT A PLAN CAME OUT. Setup succeeded throughout\n#511; it was the solve that failed. A lane asserting only \"the integration\nloaded\" would have been green for the whole of that release, so the checks are\nordered outward from ``plan:*`` rather than inward from \"it booted\".\n\nDeliberately NOT pytest-homeassistant-custom-component. Its layout puts the\nrepository root on ``sys.path`` and keeps a ``tests/`` sibling, which is the\nbranch of ``coordinator._worker_env`` no installation takes -- so #511 may not\nreproduce under it at all. It would buy real Home Assistant import semantics\nwhile staying blind to the defect that motivated the work.\n\nWHAT THIS LANE DOES NOT COVER, stated the way ``deployment_shape.py`` states\nits own limit:\n\n* **Tibber.** Prices are the one input whose absence stops a solve outright\n  (``_fetch_tibber_prices`` raises ``UpdateFailed`` once the last published\n  prices no longer cover now; while they do, a failed fetch is bridged), and\n  the real endpoint needs a live account. ``api.tibber.com`` is redirected to a local TLS server\n  in the container by ``--add-host``, whose certificate is added to the trust\n  store the shared aiohttp session uses. Production code is not patched: the\n  real URL, the real session and real TLS are exercised; only the counterparty\n  is ours. The Tibber *account* path -- reauth, a refused token -- is not\n  covered.\n* **Actuation.** No heat-pump switch, valve or frequency entity is configured,\n  and the two ECL110 MQTT topics are blanked because the container has no\n  broker, so ``_apply_action`` and its followers are reached but write\n  nowhere. This lane observes that a plan exists, not that it was carried out.\n* **Home Assistant's own complaints.** Its loop protection fired twice on this\n  integration on this lane's first green run (#525); #540 moved both off the\n  loop, so ``KNOWN_BLOCKING`` is empty and ANY report against this package now\n  fails ``log:no_new_blocking_call``. ``log:blocking_report_parsed`` catches a\n  reword of the half naming the source line. A reword of ``Detected blocking\n  call to`` empties the loose anchor; ``log:blocking_positive_control`` is the\n  deliberate on-loop relative ``import_module`` (#588) that must still match the same regex.\n* **The config flow.** The entry is seeded into ``.storage/core.config_entries``\n  from the defaults recorded in ``tests/golden/config_flow.json``, so the nine\n  setup steps are not driven here. ``tests/entities.py`` and the golden lane own\n  the flow itself.\n\nAND MOST OF WHAT A CONTAINER COULD ASSERT, WHICH THE FOUR LIMITS ABOVE DO NOT\nSAY (#533). The programme's production-escape analysis derives fourteen\nassertions for this lane; the four above are not any of the ten missing ones,\nso a reader had to re-derive the gap to find it. Written down instead:\n\n===  ====================================================  ==========  =======\nA    what it asserts                                       escapes     state\n===  ====================================================  ==========  =======\nA1   the entry reaches ``loaded``, both image tags         6           done\nA2   a plan was actually produced                          4           done\nA3   the published-state sweep, judged by HA's machinery   named set   done\nA4   availability conjoins the coordinator (fault-inject)  6           done\nA5   the entry round-trips through its own forms           9           done\nA6   corrupt-store resilience                              4           done\nA7   the log carries none of this integration's failures   5           partial\nA8   services register once; no leftover per-entry handlers 3          done\nA9   reload without growth                                 3           done (partial)\nA10  diagnostics leak no credential and no location        2           #585\nA11  a failing service raises, it does not no-op           3           done\nA12  an older schema version migrates                      1           done\nA13  the currency follows the instance                     1           done\nA14  setup does not block the event loop                   1           partial\nA15  the loop keeps ticking through the options flow       #1758       done\nA16  the debug bundle through HA's serializer, capped      #1940       done\n===  ====================================================  ==========  =======\n\nA3's named set is the \u00a74 A3 row of the production-escape analysis, counted at\nthis merge base by listing those identifiers (not by carrying a filed total):\nE71, E33, E19, E45, E6, E74, E73, E77, E47, E113, E137, E138, E78, E7, E119.\nA4's named set is the \u00a74 A4 row, listed (not a carried total): E57, E76, E30,\nE77, E75, E72. It breaks the Tibber counterparty (HTTP 500, not 401 -- 401\nstarts reauth) in two phases and does not poke ``last_update_success`` or the\ncoordinator's prices: with the last published prices still covering now the\n500 is bridged (``a4:bridged``, #3454); once the counterparty has answered 200\nwith a curve that ended before now, the 500 fails the update. The counts are\nbullet-level, stable in ranking and about +/-15 in absolute terms; the two\nlargest classes in the record -- solver numbers and card geometry, 68 escapes\nbetween them -- are out of this lane's reach by construction, so this is the\ndeployment-shape and HA-citizenship lane and not a general safety net.\nA6/A11/A12/A13 are demanded by name in ``INSIDE_CHECKS`` the same way A4 is.\nA5/A8/A9 (#587): the form count is derived from ``_OPTION_PAGES`` plus the two\nmenus, and the service catalog from ``services.yaml``, not from the filed 23/11.\nA8's \"0 remain\" is leftover *per-entry* handlers after both entries unload;\nthe domain catalog stays, because action-setup registers once on ``async_setup``.\nA9 stays partial: the ceiling is the first sample, not zero, because a standing\nSTOP reap and update listener are load-bearing (#540); leaks only visible as\nlong-horizon growth (debouncer, in-flight refresh, MQTT) are outside it.\nA15 is a diagnostic, not a barrier (#1758): the v6.6.0 options-flow freeze has\nno established cause, so its third boot, two-zone + DHW, measures the loop's\nlargest gap across an untouched exit, a changed save and a burst of changed\nsaves in menu mode, and dumps any stall while it is open.\nA16 is the size check the debugger pre-study owed this lane (#1940, its\nsection 8): a planted week goes through ``diagnostics`` and then the file the\ndiagnostics download writes (``ha_download_writer``), once as many rows as\n``INLINE_CAP_BYTES`` carries inline beside the entry's other keys as measured\n(``debugger.rest_bytes``), less a 512-row margin (carried whole, the\nfile within the cap), and once a megabyte past it (the summary, the file\nwithin the cap).\n\n    python tests/nightly_ha.py --image homeassistant/home-assistant:2025.2.0\n\nNightly, on dispatch, and on a pull request whose three-dot diff touches this\nfile or another one the driver reads outside the package (``closure-scope``'s\n``nightly_ha`` output in ``tests.yml``, #2056's root cause): a check whose\ncontainer half no other lane runs is run before it merges.\n\nThe same file is the driver that runs inside the container (``--inside``); the\ncontainer half never sees this repository, only ``/config`` and its own two\nmounted files.\n",
+"verdict": "false",
+"truth": "The lane also runs on pull requests (.github/workflows/tests.yml:1485), so not 'nightly only'; the form count comes from _MENU_NODES with many submenus, not '_OPTION_PAGES plus the two menus' (tests/nightly_ha.py:1065-1075); the container mounts more than 'two' driver files (tests/nightly_ha.py:3478-3492).",
+"crit": "C1"
+},
+{
+"uid": "tests/nightly_ha.py#cd32fe5473",
+"file": "tests/nightly_ha.py",
+"line": 1293,
+"kind": "docstring",
+"text": "Untouched values this page owns, nested the way the frontend posts.\n\n    The form schema is sectioned (``group`` \u2192 ``section()``); stored options\n    are flat. Home Assistant validates the shown schema before the handler\n    runs, so a flat resubmit is ``InvalidData`` on every grouped page.\n    Four pages save nothing and show no after-save choice, so each posts\n    ``{}``. ``setup_overview`` and ``all_settings`` return their menu\n    (``menu_overview_setup``), ``find_setting`` an empty submit the first\n    menu (#4244). ``factory_reset`` is unconfirmed by it and returns\n    ``menu_learning_system``; the after-save key alone is ``InvalidData`` there (#3047).\n    ``tests/config_flow_steps.py`` applies every page's shown schema to this\n    payload, so a fifth such page fails there, not only here.\n    ",
+"verdict": "false",
+"truth": "Five pages return {} from option_resubmit (setup_overview, factory_reset, find_setting, all_settings and assistant), not four (tests/nightly_ha.py:1306).",
+"crit": "C1"
+},
+{
+"uid": "tests/nightly_ha.py#f8367e00c8",
+"file": "tests/nightly_ha.py",
+"line": 158,
+"kind": "comment",
+"text": "# Inside the container. ``/opt/hpo`` holds exactly this file and the seed, so\n# nothing on the driver's own ``sys.path`` can make the package under test\n# resolvable by accident -- the trap `deployment_shape.py` calls out.",
+"verdict": "false",
+"truth": "/opt/hpo also holds nightly_a3_roster.json, ha_contract.py, hastub/ and (heartbeat boot) py-spy (tests/nightly_ha.py:3484-3492).",
+"crit": "C1"
+},
+{
+"uid": "tests/nightly_ha.py#d02b7a1649",
+"file": "tests/nightly_ha.py",
+"line": 3298,
+"kind": "comment",
+"text": "# No broker here. The shipped topic default is empty, so a\n# defaults-only entry never publishes; the explicit \"\" below pins the\n# install-without-MQTT case `_publish_ecl110` returns early on.",
+"verdict": "stale",
+"truth": "No _publish_ecl110 exists; the displace goes through coordinator.async_publish_ecl110_command to heat_curve.publish (custom_components/heatpump_optimizer/heat_curve.py:290), which does not return early on empty topics.",
+"crit": "C1"
+},
+{
+"uid": "tests/plants.py#e1db85a908",
+"file": "tests/plants.py",
+"line": 987,
+"kind": "docstring",
+"text": "A defrost derate learned in the humid frosting band the winter_cold profile spans (-17 to -3 degC,\n    90 % humidity), past its trust ramp; the dry bucket keeps no evidence, so no humidity reads no derate.",
+"verdict": "false",
+"truth": "The winter_cold profile spans -16 to -8 degC (tests/profiles.py:83), not -17 to -3; those are the temperatures the fixture observes (tests/plants.py:990).",
+"crit": "C1"
+},
+{
+"uid": "tests/plants.py#7f2d6ee55e",
+"file": "tests/plants.py",
+"line": 399,
+"kind": "comment",
+"text": "# One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's\n# leg_ends, under the rule the learner's pairs give, reads the legs the\n# arbiter serves, for every order and whole-step case above.",
+"verdict": "stale",
+"truth": "There are no order or whole-step cases above in tests/plants.py; the leg_ends check and its cases are in tests/features.py:93330-93348.",
+"crit": "C1"
+}
+]

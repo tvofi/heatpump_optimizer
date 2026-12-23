@@ -1,0 +1,10 @@
+### b1-slot-expiry: expired-pidless arm removed; _gl_heavy_slot_reclaim -> (True, 'stolen=True live_admitted=False'); other take_slot calls with an expired lease in entities: []
+### b17-unfence: valve step unfenced; lost from fenced set=['self._command_valve_target']; in _P2_FENCED=False; requires()=[]; matcher hits on the bare call=[]
+### b28-device-class: buffer_room_temp_entity device_class 'temperature' -> None; entities _dc_* checks failing: []; slot in the checked answer: False
+### b39-slider: uses of _slider_coord after its construction: 0; calls made: ['comfort_band.describe', 'comfort_band.violations']
+### b49-id: _bad_ids for an id moved by a renamed translation key -> []
+### b69-gatefiles: pages.yml added to GATE_FILES: affected=full; 'no non-gate workflow forces the FULL suite' predicate still=True
+### b84-producer: modes 9 -> 9 after a sixth producer emitting 'zzz_new_state'; seen=False
+### b115-graders: 'tools/policy/*.mjs' dropped from the restore (2 line(s)); the check's predicate still=True
+### b127-budget: see h_c90 #127: the check is string presence; (mutation-ledger-plan, budget 200, timeout 150) passes it
+### b128-killer-order: killers per mutant={1: 1, 3: 1, 4: 1, 0: 1}; a schedule running drivers in REVERSE order gives byte-identical verdicts+pins: True

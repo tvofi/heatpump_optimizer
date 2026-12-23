@@ -1,0 +1,14 @@
+[
+{
+"finding_id": "D5-s4-08",
+"file": "room_history.py",
+"line": 264,
+"quote": "outdoor and the first row's calling share, at most PAIR_GAP_MIN apart",
+"kind": "text",
+"note": "_room_verdict applies the calling-share filter to the same pairs",
+"check": "CALL _step_pairs on rows whose calling share is None: pairs still returned",
+"present": true,
+"verdict": "false",
+"observed": "params=['history', 'column']; 'call' read in body: False"
+}
+]

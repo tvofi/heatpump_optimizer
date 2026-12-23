@@ -1,0 +1,14 @@
+[
+{
+"finding_id": "D5-s4-02",
+"file": "narrative.py",
+"line": 262,
+"quote": "These two carry no energy by definition",
+"kind": "text",
+"note": "",
+"check": "len(ZERO_ENERGY_REASONS) and which of them beyond idle/pump_mode; build() reads that set",
+"present": true,
+"verdict": "false",
+"observed": "10 codes exempt: ['block', 'idle', 'idle_capacity', 'idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_silent_mode', 'idle_solar', 'pump_mode']"
+}
+]

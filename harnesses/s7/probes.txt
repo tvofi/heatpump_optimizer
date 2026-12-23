@@ -1,0 +1,27 @@
+suite: PROBE slab_cap 23.0875 buffer_cap 70.0
+suite: PROBE cop06_margin_K 0.0909729452454826
+suite: PROBE raise_sites_total 41 hit_by_end_of_section 21 ET_KEYS 81 never_hit [('button.py', 172), ('button.py', 179), ('button.py', 273), ('debugger.py', 1054), ('services.py', 775), ('services.py', 792), ('services.py', 797), ('services.py', 820), ('services.py', 877), ('services.py', 904), ('services.py', 1147), ('services.py', 1155), ('services.py', 1568), ('services.py', 1590), ('services.py', 1608), ('services.py', 1629), ('services.py', 1643), ('services.py', 1648), ('services.py', 1659), ('services.py', 1665)]
+suite: PROBE prior_fn_returns [(0.0527373588422338, 0.3, 0.1), (0.054032856555274435, 0.0, 0.1), (0.05406152808709866, 0.0, 0.1)] result_prior_hw 0.05406152808709866 profile 1.2148122360729686e-06
+suite: PROBE green the capacity clamp's epsilon is a division guard, not a threshold
+suite: PROBE green _plan_dhw_min_cost reads the tank's own standby coefficient at any volume
+suite: PROBE green _repair_dhw_floor reads the tank's own standby coefficient at any volume
+suite: PROBE green _dhw_legionella_ceilings reads the tank's own standby coefficient at any volume
+suite: PROBE fm_beside [5.220000000000001, 5.220000000000001] arms ["stale (45 min against the key's 30)", 'negative (-3.0 L/min)', 'unreadable (unavailable)', 'an unknown unit (gal/min)', 'an interval the plan split with hot water', 'an interval the plan gave nothing']
+suite: PROBE checks 5292 red [(43589, 'and the path that proceeds still stamps a resolvable recorded_at (#363)'), (51539, '_bootstrap drops the package directory so datetime is stdlib')]
+mut_ua: MUTANT ua: max(ua, 1e-6) in the planners' shared decay/gain read
+mut_ua: PROBE slab_cap 23.0875 buffer_cap 70.0
+mut_ua: PROBE cop06_margin_K 0.0909729452454826
+mut_ua: PROBE raise_sites_total 41 hit_by_end_of_section 21 ET_KEYS 81 never_hit [('button.py', 172), ('button.py', 179), ('button.py', 273), ('debugger.py', 1054), ('services.py', 775), ('services.py', 792), ('services.py', 797), ('services.py', 820), ('services.py', 877), ('services.py', 904), ('services.py', 1147), ('services.py', 1155), ('services.py', 1568), ('services.py', 1590), ('services.py', 1608), ('services.py', 1629), ('services.py', 1643), ('services.py', 1648), ('services.py', 1659), ('services.py', 1665)]
+mut_ua: PROBE prior_fn_returns [(0.0527373588422338, 0.3, 0.1), (0.054032856555274435, 0.0, 0.1), (0.05406152808709866, 0.0, 0.1)] result_prior_hw 0.05406152808709866 profile 1.2148122360729686e-06
+mut_ua: PROBE green the capacity clamp's epsilon is a division guard, not a threshold
+mut_ua: PROBE checks 4294 red [(43589, 'and the path that proceeds still stamps a resolvable recorded_at (#363)'), (51539, '_bootstrap drops the package directory so datetime is stdlib'), (65515, "_plan_dhw_min_cost reads the tank's own standby coefficient at any volume"), (65515, "_repair_dhw_floor reads the tank's own standby coefficient at any volume"), (65515, "_dhw_legionella_ceilings reads the tank's own standby coefficient at any volume")]
+mut_clamp: MUTANT clamp: capacity = max(capacity, 0.05) in _clamp_dhw_to_capacity
+mut_clamp: PROBE slab_cap 23.0875 buffer_cap 70.0
+mut_clamp: PROBE cop06_margin_K 0.0909729452454826
+mut_clamp: PROBE raise_sites_total 41 hit_by_end_of_section 21 ET_KEYS 81 never_hit [('button.py', 172), ('button.py', 179), ('button.py', 273), ('debugger.py', 1054), ('services.py', 775), ('services.py', 792), ('services.py', 797), ('services.py', 820), ('services.py', 877), ('services.py', 904), ('services.py', 1147), ('services.py', 1155), ('services.py', 1568), ('services.py', 1590), ('services.py', 1608), ('services.py', 1629), ('services.py', 1643), ('services.py', 1648), ('services.py', 1659), ('services.py', 1665)]
+mut_clamp: PROBE prior_fn_returns [(0.0527373588422338, 0.3, 0.1), (0.054032856555274435, 0.0, 0.1), (0.05406152808709866, 0.0, 0.1)] result_prior_hw 0.05406152808709866 profile 1.2148122360729686e-06
+mut_clamp: PROBE green the capacity clamp's epsilon is a division guard, not a threshold
+mut_clamp: PROBE green _plan_dhw_min_cost reads the tank's own standby coefficient at any volume
+mut_clamp: PROBE green _repair_dhw_floor reads the tank's own standby coefficient at any volume
+mut_clamp: PROBE green _dhw_legionella_ceilings reads the tank's own standby coefficient at any volume
+mut_clamp: PROBE checks 4294 red [(43589, 'and the path that proceeds still stamps a resolvable recorded_at (#363)'), (51539, '_bootstrap drops the package directory so datetime is stdlib')]

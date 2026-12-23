@@ -1,0 +1,4 @@
+### 44: keys in both plan states=10 ['currency', 'dhw_windows_spec', 'horizon_hours', 'manual_override', 'manual_plan_window_hours', 'plan_kind', 'projection', 'sensor_advisor', 'setup_topology', 'wood_fuel']; dhw_windows_spec value check reads at [2448, 2456]
+### 83: schedule=[2.0, 1.5, 0.0, 1.0]; run lengths=[2, 1]
+### 121: 312 marks; anchors in the FILE:LINE KIND (survivor-table triage_key) form: 0; example 'custom_components/heatpump_optimizer/heat_energy.py:resolution_refusal RETURN_DEL da9e8e97'; triage_key format: 'f.py:3 CONST'
+### 114: header 'can set the record job' present=True; the check below asserts continue-on-error true: True

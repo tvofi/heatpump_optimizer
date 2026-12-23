@@ -1,0 +1,16 @@
+### 0: _p2_fails on a row with non-empty hits and all else empty -> set(); reads indices [0, 2, 3, 4, 5] (index1=hits never read)
+### 1: second taker admitted: {'expired-live': False, 'expired-nopid': True, 'dead-pid': True}
+### 2: resource_r5.py files in tree: []; docstring of _d308_pairs: "resource_r5.py's pair predicate, re-derived here."
+### 3: log_file set at [2865]; line 544 = '"""' inside ['check']; cited in comment: True
+### 4: _cc_value: {'${{ 1 != 2 }}': 'True', '${{ !true }}': None, "${{ !(github.x == 'a') }}": None, "${{ format('r-{0}', 7) }}": 'r-7', '${{ 3 }}': '3', '${{ not True }}': 'False', "${{ startsWith('a','a') }}": None}
+### 5: PARALLEL_UPDATES={'sensor': 0, 'binary_sensor': 0, 'button': 0, 'switch': 1, 'datetime': 1, 'climate': 1}; declare-1=['switch', 'datetime', 'climate']; _optimization_running in production: []; coordinator: [(3618, 'optimization_running = property(lambda self: solve_gate.gate_for(self).solving)')]
+### 6: statements under comment: ['coordinator._month_totals = {"dhw": (41.5, 62.25), "space": (120.0, 180.0)}']; DATA literal key at [(308, '"energy_totals_counting_since": "2026-08-15",')]
+### 7: len(_OPTION_PAGES)=29; comment says 21: True; README [(1014, 'menu of 29 pages — 27 with fields to fill in plus two read-only pages, an')]
+### 8: README license badge: [(14, '[![License: MIT](https://img.shields.io/badge/License-MIT-d2601f.svg)](https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE)')]
+### 9: _store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}; _walked_suffixes = {
+    value._key.removeprefix(_store_prefix)
+    for holder in _store_holders
+  ; DOMAINS=['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'scenario_offer', 'slab_state', 'snapshots', 'thermal_learning']
+### 10: admin registrations=10 with supports_response=9
+### 11: python per job={'fast': {'python-version': ['3.14'], 'shard': '${{ fromJSON(inputs.fast_shards || \'[""]\') }}'}, 'arch-instrument': '3.14', 'browser': '3.13', 'typing': '3.14', 'coverage': '3.13', 'coverage-ratchet': '3.13', 'mutation': '3.13', 'mutation-pins': '3.13', 'replay': '3.13', 'nightly-status': '3.13', 'graders-head-copy': '3.13', 'closure-scope': '3.13', 'closures': '3.13', 'ci-ratchet': '3.13', 'closures-autofix': '3.13', 'claims-autofix': '3.13', 'mutation-autofix': '3.13'}; README floor [(198, '- Python 3.13 or newer. The suite is tested on 3.14.')]
+### 12: 'widening' check named before comment about quality_scale/INERT: []; closure.NEVER_WIDENED=('custom_components/heatpump_optimizer/quality_scale.yaml',); in INERT=False; entities reads it at [(1986, '_QS_FILE = ROOT / "quality_scale.yaml"'), (2195, 'f"in quality_scale.yaml; only in the partition: "'), (2209, '_qs_declared = json.loads((ROOT / "manifest.json").read_text()).get("quality_scale")')]

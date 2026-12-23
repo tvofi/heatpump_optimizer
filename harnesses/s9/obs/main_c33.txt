@@ -1,0 +1,26 @@
+### 33: translation files ['da', 'de', 'en', 'fi', 'nb', 'sv'] + strings.json = 7; _CATALOGUES built over SHIPPED_LANGS: True
+### 34: page titles: thermal_model='Thermal model (expert)', thermal_model_zones='Two-zone model'; (derived split in h_c30 #32: 4 / 6)
+### 35: quoted in comment: '°' (len 1); json.loads of \\u00b0 gives '\\u00b0' len 6
+### 36: rule loops and names: [(11457, ['_pt_drift', '_pt_placeholder_drift']), (11503, ['_PT_QUOTED', '_pt_english_left', '_pt_left']), (11540, ['_pt_title_case', '_pt_titles']), (11592, ['_PT_BARE_C', '_PT_STYLE_BAD', '_pt_c', '_pt_style', '_pt_surf', '_pt_surfaces'])]
+### 37: key-identity now compares strings.json with 6 translations; comment says 'compares the three files': True
+### 40: coordinator calls: ['self._comfort_learner.record_override(', 'self._comfort_learner.record_quiet_period(dt_util.now(), span, band, days=interval_days)']; comfort_weight adapts in record_quiet_period: True
+### 41: isinstance tuple: ['e, (_InputGate, _DHWGate, sensor._MixingValveGate)']; MixingValveGate explained in adjacent dict comment: True
+### 42: coordinator.py lines 2465-2475 begin ''; 'total_energy_kwh' plan dicts built at [4979, 4996]
+### 43: return literals: ['unknown', 'no forecast', 'solar_anticipation', 'pre_heating', 'normal']
+### 44: assigns {}; sizes {k: len(v) for k,v in g.items() if v is not None}={}; line 751: '    carries, at step level and inside each of its sections. '; value checks reading dhw_windows_spec at [2448, 2456]
+### 45: translations=['da', 'de', 'en', 'fi', 'nb', 'sv']; comment names en.json, sv.json and 'all three files': True; strings.json is what the roster check reads: True
+### 46: ids in file: ['("Lifetime Total Heating Cost", "sensor.heat_pump_optimizer_lifetime_cost_total_heating", "total_cost"),']
+### 47: SHIPPED_LANGS loop over contiguity: True; langs=['da', 'de', 'en', 'fi', 'nb', 'sv']; comment says 'English and Swedish name sorts': False
+### 48: pins loop 'for _lang in SHIPPED_LANGS': True; langs=6
+### 49: check predicate: sorted( e._attr_unique_id for _platform, e in _named_entities if _platform != "climate" and not ( str(getattr(e, "entity_id", "")).startswith(f"{_platform}.heat_pump_optimizer_") and str(getattr(e, "entity_id", "")).endswith(f"_{e._attr_translation_key}") ) ); plan ids moved: True; no v4.x id table consulted by this check
+### 50: tuple includes 'moved deliberately' comments: 2; plan_ slugs pinned 7
+### 51: loops over _tr_entities (all translated langs): True; TRANSLATED_LANGS=['da', 'de', 'fi', 'nb', 'sv']
+### 52: check code after comment: f"{plat}:{e._attr_translation_key}" for plat, e in _named_entities if getattr(e, "_attr_icon", None) is not None ) R.check( "no entity class pins _attr_icon any more", not _icon_pinned, ", ".join(_icon_pinned), ) # The registry covers every translation key on every platform, with no # exceptions. Th; platforms in _named: ['(_climate_platform, 1),', 'for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod):', 'for _module in (sensor, binary_sensor, button):']
+### 53: code: ['_bare_sensors = _sensors_form["data_schema"]({})'] (schema called with empty dict: no fields supplied)
+### 54: settings_index.translated_menu exists=True; _translated_menu anywhere: []
+### 55: error-key loop: ['for _name, _data in _CATALOGUES.items():', 'for _name, _data in _CATALOGUES.items():']; catalogues=7; comment says 'all three string files': True
+### 56: pinned slots ['zones/inter_zone_heat_transfer', 'zones/window_area', 'thermal_model_zones/inter_zone_heat_transfer', 'building_preset/window_area']; forms=['building_preset', 'thermal_model_zones', 'zones']; comment says 'two config-flow forms': False
+### 57: MACHINE_MEASURING=('tests/stress.py', 'tests/harness_headers.py'); needs_lease of harness_headers=<function needs_lease at 0x7f698efefb60> ; comment: True; test holds the lease and watches which lanes: []
+### 58: resource_r5.py present=False; predicate runs in _d308_pairs=True
+### 59: orphans=0; files both in a closure and in GATE_FILES: 28 e.g. ['.github/actions/nightly-ha/action.yml', '.github/workflows/ci.yml', '.github/workflows/gate-sweep.yml']; orphan_files src tests exclusivity: False
+### 60: docs/HANDOVER.md exists=False; check reads ['_handovers == ["dev/programme/HANDOVER.md"],']; CLAUDE.md has 'One living handover': False

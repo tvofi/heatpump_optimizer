@@ -1,0 +1,88 @@
+`_onSaveSchedule` runs	false	_onSaveSchedule: 0 occurrences in card; onSaveSchedule: 4
+`_openSlotMenu` needs	false	_openSlotMenu: 0 occurrences in card; openMenu: 5
+_attachSetupEvents	false	_attachSetupEvents: 0 occurrences in card; attach: 17
+`_extraFields` + `_lineLabel`	false	_extraFields: 0 occurrences in card; extraFields: 4
+_onLegendClick	false	_onLegendClick: 0 occurrences in card; onChipClick: 4
+The SAVE path and the Apply button	false	_onSlotEdit: 0 occurrences in card; onSlotEdit: 13
+never called `_closeSlotMenu`	false	_closeSlotMenu: 0 occurrences in card; closeMenu: 5
+only the Simulate and Save buttons	false	slider input -> onInput -> run() after 400 ms -> simulate_plan
+fixed 46 viewBox units	false	value axes exclude solar; all drawn side 'left'
+no second right-hand axis	false	no valueAxis call with side 'right'
+wrapExtra breaks	false	wrapExtra breaks on pixel width > captionW, no 34-character limit
+no keyboard route	unclear	canvas keydown listener present=True; the sentence narrates the defect D4-s1-04 that the checks below guard
+the SEK fallback holds	false	after an absent sensor value the chain still tries this.attrRaw("currency", null); this.config.currency; (hass.config && hass.config.currency)
+central difference	false	flowAtMid is the analytic Bezier derivative of the control points
+contour walls at x+2	false	walls at x and x+w, SETUP_PAD=16; the quoted clause is past tense, the unit's 'margin is 14' is the false part
+b.h = 24 + 8 + 17	false	b.h = 24 + pad + rowH*n + b.cfgH + 2
+actually painted with	false	setup-box painted at x=b.x width=colW
+still an OPEN composition	false	'kind-outdoor' occurs 0 times in the card; shapeDivider is applied to every box: True
+four TEXT sites	false	card_browser.mjs measures graphics and dark theme too
+set_away is called and the signature	unclear	awaySignature reads the switch=True; the sentence narrates the defect the check guards
+held steps (L only)	false	line series, past included, drawn by smoothLine
+SIBLING's rule	false	card_drift judges with justifiesCardClaim alone=True; env_drift judges per file claim_kinds
+judged for its card claims there	false	claim_kinds(card file)=False; inherited card list verdict=None
+card's 18%	false	other filled series opacities {'dhw_slots': 0.35, 'space_slots': 0.35, 'actioned': 0.35, 'heat_space': 0.0, 'heat_dhw': 0.0, 'heat_source': 0.0}
+Forward-only	unclear	true of the fixture (no hass.callApi, so no history source); the card itself pans 48 h back when one exists
+Two of the twelve	false	ACTS holds 13
+its real caller is the Setup	false	openHaLink call sites in card: 4
+(R2, shape, nameplate	false	cooling keys among 65 never-suggestible keys: []
+Plus heat_curve / cooling	false	extra_never keys with cool/holiday: none; money IS covered (['price_source', 'grid_fee_mode'])
+REQUIRED list of four	false	REQUIRED holds 5
+four REQUIRED names	false	REQUIRED holds 5
+setting _dialogPage alone	false	_dialogPage: 0 occurrences in card; page: 167
+Two scripts are recorded	false	cheap-argument cases: tests/golden.py --only, tests/arch_score.py --smoke, tests/env_drift.py --cache-key
+nightly re-records	false	no workflow line runs --cases or case_select.py record
+records one script at a time	false	tests.yml calls derive_closures.sh with --scripts-from, never --single
+seven claim shapes	false	9 bulleted shapes
+audit-* pages and backlog.md	false	docs/ holds no audit-* or backlog.md
+function-level import is the deliberate	false	0 homeassistant imports at any depth in inputs.py
+both censuses	false	held: ['bare_entry_annotations', 'exception_raise_census', 'untyped_coordinators']
+cp docs/index.html	false	pages.yml copies git ls-files docs/... in a loop
+puts the relative package first	false	from cwd=/ harness puts <root>/custom_components first
+all four string files	false	arm reads 4 of 7 shipped string files: ['de.json', 'en.json', 'strings.json', 'sv.json']
+is `params:<field>`	false	4 pairs use an hours: prefix the comment does not list
+env_drift.py when no ref	false	drive_spec(env_drift, None) args=['--all', 'origin/main']
+The marks live in	false	mutation_budgets.json keys=['_comment', 'last_measured', 'max_survivor_fraction', 'max_unpinned_sites', 'reason']; 371 triage row files
+is a refusal, not a verdict	holds	killed()=False: the red run is not a kill verdict, as killed()'s docstring says of a refusal
+before tests/features.py, which holds	false	features.py kills 4595 of 9499
+features.py holds 197 of the ledger's 232 kills, so	unclear	ledger today 4595 of 9499; the sentence describes the incident-time pattern the self-test fixture models
+3816 sites	false	inventory() = 10768
+closures.json cannot state	false	no seconds field in closures.json; keys ['_comment', 'closures', 'inert_reads']
+keeps the eager refusal	false	scope_deferred('full')=('tests/harness_headers.py', 'tests/stress.py')
+only per-script timing table	false	timings are files under tests/closures_recorded/
+w5-partition/coverage_tree.sh, an instrumented	false	path absent; tools/coverage/coverage_tree.sh exists=True
+w5-partition/coverage_tree.sh's script list	false	path absent
+w5-partition/coverage_tree.sh -- an	false	path absent
+runs check-wave-script	false	string constants naming it in entities.py: 0
+six parts (round5	false	7 parts
+Six path parts	false	7 parts
+reads the head of every match	false	_discover reads the whole file (no slice outside comments)
+keep every real shrink, quietly	false	stderr on a real shrink: closure: x would drop 1 file(s) the committed closure listed; keeping them.     tests/run.
+The one reader	false	also read by tests/gate_lock.py, tools/pr/ci_predict.py
+survives longer than one merge	false	quoted sentence in CLAUDE.md: False
+FULL run on every push	false	prelude.light(['tests/card.mjs'])=True: that push is not a FULL run
+expected base is HEAD^1	false	tests.yml resolves ${RANGE_BASE:-HEAD^1} (1 site)
+restores the parent push	false	tests.yml resolves ${RANGE_BASE:-HEAD^1} (1 site)
+in fact SLOW-gated	false	entities.py references to SLOW_GATED by name=0; any check reading SLOW gating in run.sh=False
+read by no gate script	false	closures that read blueprints/: ['tests/card.mjs', 'tests/doc_claims.py', 'tests/entities.py', 'tests/features.py', 'tests/manual_plan.py', 'tests/wood_advisor.py']
+no gate script opens it	false	closures that read tools/plan/: ['tests/class_ratchet.py', 'tests/entities.py']
+none sets a gate variable	false	nightly.yml runs gate scripts ['tests/env_drift.py', 'tests/features.py', 'tests/finite_boundary.py', 'tests/stress.py']
+`delivery-status` job runs it	false	jobs named delivery-status=0; run lines of delivery_status.py=0
+Its own `delivery-status`	false	jobs named delivery-status=0; run lines of delivery_status.py=0
+(run_cases)	false	no run_cases function in run.sh or case_select.py; the call is in run(), gated by cases_sampled
+closures.json's recordings	unclear	seconds live in closures_recorded/, read through closure.recorded_table(closures.json); loose possessive
+opens INERT docs	false	neither path exists
+Four #805 survivors	false	guard_pins.py docstring: 'These two are the optimizer residuals'; _pinned_guess check calls HeatPumpOptimizer: True
+fifteen-step OPTIONS	false	29 option pages
+Three required fields	false	FIRST_SCREEN has 3 keys
+fifteen options pages	false	29 option pages
+config_flow.py:2658	false	call is at line [3838]
+fifteen options-flow steps	false	tuple holds 25
+declared 2025.2.0 floor	false	hacs.json floor 2025.6.0
+builds its entity fields	false	no def _entity( in config_flow.py
+reached through a page's	false	no def _entity( in config_flow.py
+Deriving the two menus	false	root + 9 submenus
+NOT a registry row	false	further pages in the transient allowance: ['assistant', 'factory_reset', 'find_setting', 'quick_setup']
+including the menus and aborts	false	mixin overrides only ['async_show_form']
+``float()`` refuses	false	float() accepts True,nan
+One install pair per	false	18 distinct predicates, 15 pairs (some predicates share a pair, some are flipped by two)

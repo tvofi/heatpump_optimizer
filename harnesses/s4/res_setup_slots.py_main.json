@@ -1,0 +1,38 @@
+[
+{
+"finding_id": "D5-s4-12",
+"file": "setup_slots.py",
+"line": 61,
+"quote": "unknown places land in the \"elsewhere\" group rather than vanishing",
+"kind": "text",
+"note": "",
+"check": "run render_text_summary with one extra slot at an unknown place: is its label printed; plus 'elsewhere' in card code",
+"present": true,
+"verdict": "false",
+"observed": "unknown place printed by text summary: False; card has an elsewhere box: False"
+},
+{
+"finding_id": "D5-s4-12",
+"file": "setup_slots.py",
+"line": 70,
+"quote": "which are options-only and so have no #: row here to read them from",
+"kind": "text",
+"note": "",
+"check": "import SLOTS: rows for the backup-heater/night-mode/booster keys",
+"present": true,
+"verdict": "false",
+"observed": "slot rows present: ['heat_pump_backup_heater_entity', 'heat_pump_capacity_limited_entity', 'heat_pump_dhw_booster_entity']"
+},
+{
+"finding_id": "D5-s4-12",
+"file": "setup_slots.py",
+"line": 143,
+"quote": "every optional role the integration has a key # for is published",
+"kind": "text",
+"note": "space setpoint is a write target, not a measured role",
+"check": "space_setpoint_entity: options-flow picker vs SLOTS row",
+"present": true,
+"verdict": "false",
+"observed": "picker exists, no SLOTS row"
+}
+]

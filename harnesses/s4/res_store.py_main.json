@@ -1,0 +1,74 @@
+[
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 1,
+"quote": "Learned/live state is reconstituted by ~11 independent Store reads feeding ~18 hand-written loader seams",
+"kind": "text",
+"note": "",
+"check": "count QuarantiningStore/LedgerStore constructions",
+"present": true,
+"verdict": "false",
+"observed": "23 constructions vs '~11 reads'"
+},
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 945,
+"quote": "The one prelude of every restore that starts from nothing on a bad read",
+"kind": "text",
+"note": "",
+"check": "search restore functions that try/except around async_load themselves and return nothing",
+"present": true,
+"verdict": "false",
+"observed": "hand-rolled preludes: [('room_record.py', '_load'), ('slab_keep.py', 'SlabKeep.async_first_seed')]; load_mapping callers ['arbiter_record.py', 'away.py', 'boost.py', 'coordinator.py', 'debugger.py', 'dhw_learning.py', 'fault_log.py', 'notifier.py', 'off_restore.py', 'scenario_offer.py']"
+},
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 1007,
+"quote": "None only for a store of user-set instants no system bound governs",
+"kind": "text",
+"note": "future-dated firing_since is not bounded by the boundary",
+"check": "construct the room-source store's lead and read the DOMAINS kinds",
+"present": true,
+"verdict": "false",
+"observed": "room_source lead=None; instant fields ['a/firing_since', 'a/at', 'b/firing_since', 'b/at']"
+},
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 274,
+"quote": "so this table only declares",
+"kind": "text",
+"note": "",
+"check": "CALL _unflag_numbers with the declared trie: a bool under a numeric field is nulled",
+"present": true,
+"verdict": "false",
+"observed": "load-time enforcement from the table: {'buffer_cooling_rate': None}"
+},
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 305,
+"quote": "a fresh #: install stores the configured draw pattern verbatim (cells of 0.1) until #: the first fold",
+"kind": "text",
+"note": "",
+"check": "CALL DhwLearner seeding: normalize_profile of a pattern with a 0.05 cell",
+"present": true,
+"verdict": "false",
+"observed": "seeded through normalize_profile=True; min cell 0.207; declared floor 0.0"
+},
+{
+"finding_id": "D5-s4-13",
+"file": "store.py",
+"line": 330,
+"quote": "PeakTracker.from_dict: the open window's accumulators restart together",
+"kind": "text",
+"note": "unreadable cell restarts only its group; only an out-of-domain value restarts the window",
+"check": "CALL PeakTracker.from_dict with one unreadable accumulator (window_sum None): which accumulators restart",
+"present": true,
+"verdict": "false",
+"observed": "sum=0.0 samples=0 wsum=5.0 weight=2.0 factor=0.5 key='k'"
+}
+]

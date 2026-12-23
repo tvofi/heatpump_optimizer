@@ -1,0 +1,15 @@
+RESULT assistant.py_long=0 units
+RESULT card.mjs_long=0 units
+RESULT card_browser.mjs_long=0 units
+RESULT card_drift.mjs_long=0 units
+RESULT class_ratchet.py_long=0 units
+RESULT closure.py_long=79 units
+RESULT config_flow_steps.py_long=34 units
+RESULT derive_closures.sh_long=8 units
+RESULT doc_claims.py_long=31 units
+RESULT mutation_table.py_long=61 units
+RESULT run.sh_long=13 units
+RESULT total_long=226 units
+RESULT thread_factor=1.054 ratio
+RESULT load1=7.24 load
+RESULT swapins=0 count

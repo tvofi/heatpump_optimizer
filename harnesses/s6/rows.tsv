@@ -1,0 +1,76 @@
+finding_id	file	line	quote	my_check	my_observed	verdict	true_at_main_too	kind	note
+D5-s6-01	tools/merge/ledger_merge.py	73	the ``_rca`` table merges entry by entry	out/h_register_merge.py	real git merge of two appends on the committed bytes conflicts; merges with a final newline	false	y	behaviour	
+D5-s6-02	tools/audit/seat/plan_page.py	55	are drawn above the group lanes	page_order.py rerun; h_misc.py template offsets	template and rendered page put phases after Swimlanes	false	y	text	
+D5-s6-02	tools/audit/seat/plan_page.py	1011	drawn above the lanes	page_order.py rerun; h_misc.py template offsets	template and rendered page put phases after Swimlanes	false	y	text	
+D5-s6-02	tools/audit/seat/plan_page.py	564	The first section of the page	page_order.py rerun; h_misc.py template offsets	rendered headings start with Swimlanes	false	y	text	
+D5-s6-02	tools/audit/seat/plan_phases.py	11	draws it above the group lanes	page_order.py rerun; h_misc.py template offsets	rendered after Swimlanes	false	y	text	
+D5-s6-02	tools/audit/seat/plan_phases.py	261	group lanes under it	page_order.py rerun; h_misc.py template offsets	lanes are above the phases	false	y	text	
+D5-s6-02	tools/audit/seat/plan_phases.py	418	The fix waves are the group lanes below, on the same time axis	page_order.py rerun; h_misc.py template offsets	printed on the page; lanes are above it	false	y	text	printed string
+D5-s6-03	tools/audit/carry_audit.py	2	fenced code and HTML comments dropped	out/h_carry.py	inner line of a multi-line comment is still an item	false	y	both	unit 46bb5aa976
+D5-s6-03	tools/audit/carry_audit.py	2	elsewhere, an item whose heading or first words match LEAD	out/h_carry.py	owed-carry item flagged without LEAD	false	y	text	unit 46bb5aa976
+D5-s6-03	tools/audit/carry_audit.py	2	Every marker naming an item adds its destinations, and each must hold	out/h_carry.py	superseded invalid #99 passes	false	y	text	unit 46bb5aa976
+D5-s6-03	tools/audit/carry_audit.py	875	never main's copy	out/h_carry.py	round ref absent gives origin/main	false	y	both	unit e6dffe932c
+D5-s6-03	tools/audit/carry_audit.py	883	A carry or brief the first roster ref holds that a later one lacks	out/h_carry.py	brief of an absent group or brief key not reported	false	y	both	unit fe54ae8ab3
+D5-s6-03	tools/audit/carry_audit.py	972	(the sweep's own.py)	out/h_carry.py	no own.py in tree or history	false	y	text	unit 2565f8c976
+D5-s6-03	tools/audit/carry_audit.py	115	opens an entry on opens an item here too	out/h_carry.py	'*.py: unclear:' opens in the JS near-miss regex, not in FRICTION_OPENS	false	y	both	unit 1d052ca7fa
+D5-s6-03	tools/audit/carry_audit.py	152	NONBLOCK flags a verdict item wherever it says so	out/h_carry.py	merge ## Summary non-blocking item not flagged	false	y	text	unit b688360ed6
+D5-s6-03	tools/audit/carry_audit.py	160	makes every item under it a note	out/h_carry.py	blocked ## Residuals item not flagged	false	y	text	unit 563c4d46d2
+D5-s6-03	tools/audit/carry_audit.py	222	a fence, as tests/doc_claims.py reads one	out/h_carry.py	doc_claims reads backtick fences only; items() also toggles on ~~~	false	y	text	unit 9aba63ea19
+D5-s6-03	tools/audit/carry_audit.py	1554	never a crash	out/h_carry.py	planted refusal: self-test raises AttributeError	false	y	both	unit c9967539d2
+D5-s6-03	tools/audit/carry_audit.py	1938	The carve-out frees the check's own clause	out/h_carry.py	under ## Findings the clause is flagged; no carve-out code	false	y	text	unit 2818f5cf00
+D5-s6-03	tools/audit/carry_audit.py	2	dismissed: a reason of two words or more	out/h_carry.py	'a b' refused: needs 2+ characters per word	holds	y	text	pedantry; unit 46bb5aa976
+D5-s6-03	tools/audit/carry_audit.py	914	copies this file with roster_lib.py alone	prepr.sh cp line	also copies topic_grammar.py; the point (no budget_raise_gate.py) stands	holds	y	text	pedantry; unit 855918eb49
+D5-s6-04	tools/audit/check_scopes.py	2	a key no install can leave out, or one no step presents, is no two-level axis	out/h_scopes.py	a name only read stays a level	false	y	both	unit 3b18835e26
+D5-s6-04	tools/audit/check_scopes.py	2	refuses each perturbed file by the path it names	out/h_scopes.py	5 arms assert the return value only	false	y	both	unit 3b18835e26
+D5-s6-04	tools/audit/check_scopes.py	102	files no explicit block sharing one of these steps names	out/h_scopes.py	mode=files excludes all explicitly named files	false	y	both	unit 1c04124e84
+D5-s6-04	tools/audit/check_scopes.py	778	the function main() prints	out/h_scopes.py	main() uses p3_input, which wraps it	false	y	both	unit e70c8acb23
+D5-s6-04	tools/audit/check_scopes.py	1167	each refused by the path it must name	out/h_scopes.py	covered-path arm is `not ok_tc`	false	y	both	unit d92e572d88
+D5-s6-04	tools/audit/check_scopes.py	1218	each refused by what it must name	out/h_scopes.py	static arms are `not r_dead` / `not r_bare`	false	y	both	unit 4212e119ac
+D5-s6-05	tools/audit/seat/plan_page.py	2	are drawn above the group lanes	out/h_misc.py	drawn below	false	y	text	overlaps 02; unit 8f745459c1
+D5-s6-05	tools/audit/seat/plan_page.py	2	resume.stage in replan.LIVE_STAGES	out/h_misc.py	live comes from plan groups[g].live	false	y	text	unit 8f745459c1
+D5-s6-05	tools/audit/seat/plan_page.py	2	resume.stage in roster_lib.DONE_STAGES	out/h_misc.py	discharged carries-open renders done too	false	y	text	unit 8f745459c1
+D5-s6-05	tools/audit/seat/plan_page.py	2	`-pr` suffix dropped	out/h_misc.py	replace() removes it anywhere	holds	y	text	pedantry; unit 8f745459c1
+D5-s6-05	tools/audit/seat/plan_page.py	121	The page's only network edge	out/h_misc.py	main() runs git fetch	false	y	text	unit 8a2d59a551
+D5-s6-05	tools/audit/seat/plan_page.py	564	The first section of the page	out/h_misc.py	Swimlanes is first	false	y	text	overlaps 02; unit 270364f06b
+D5-s6-05	tools/audit/seat/plan_page.py	1010	drawn above the lanes	out/h_misc.py	drawn below	false	y	text	overlaps 02; unit bb22dbaf92
+D5-s6-05	tools/audit/seat/plan_page.py	84	the one owner of the alert thresholds	out/h_misc.py	0.6 and 2 h typed again in plan_page	false	y	text	unit 563b8f77fe
+D5-s6-05	tools/audit/seat/plan_page.py	215	(done stages and `absorbed`)	out/h_misc.py	CLOSED_STAGES also has refused, deferred	false	y	text	unit 2d99575227
+D5-s6-05	tools/audit/seat/plan_page.py	320	the plan counts it done (absorbed)	out/h_misc.py	absorbed already excluded; held rows are what carry done=True	false	y	text	decided by reading replan.py rows; unit a96f497f5e
+D5-s6-05	tools/audit/seat/plan_page.py	1443	orch-machinery DESIGN.md S8	out/h_misc.py	no such file in tree or history	false	y	text	out-of-tree record; unit 19f6fb8e9f
+D5-s6-06	tools/audit/seat/plan_phases.py	2	draws it above the group lanes	out/h_misc.py	drawn below	false	y	both	overlaps 02; unit 78de88b88a
+D5-s6-06	tools/audit/seat/plan_phases.py	2	(iff status waiting)	out/h_misc.py	waiting_on accepted on a done phase	false	y	both	unit 78de88b88a
+D5-s6-06	tools/audit/seat/plan_phases.py	2	drawn "not started" with dashes	out/h_misc.py	unlisted finders row prints model hours	false	y	both	unit 78de88b88a
+D5-s6-06	tools/audit/seat/plan_phases.py	2	a date that is not ISO-8601 UTC	out/h_misc.py	2026-1-2T0:0:0Z accepted	false	y	both	unit 78de88b88a
+D5-s6-06	tools/audit/seat/plan_phases.py	2	a file `--check` accepts is a file `section` draws	out/h_misc.py	year 9999 accepted, section raises OverflowError	false	y	both	unit 78de88b88a
+D5-s6-06	tools/audit/seat/plan_phases.py	259	group lanes under it	out/h_misc.py	lanes are above	false	y	both	overlaps 02; unit bdf1e4a9c2
+D5-s6-06	tools/audit/seat/plan_phases.py	259	a phase reaching past either end is cut there	out/h_misc.py	right-end cut prints no note	false	y	both	unit bdf1e4a9c2
+D5-s6-06	tools/audit/seat/plan_phases.py	385	the running phases' items under them	out/h_misc.py	also drawn for waiting and not-started	false	y	text	unit 3ee8e0474e
+D5-s6-06	tools/audit/seat/plan_phases.py	385	points at the group lanes	out/h_misc.py	fix-waves row identical; only the intro note	false	y	text	unit 3ee8e0474e
+D5-s6-06	tools/audit/seat/plan_phases.py	517	cut at its ends, and saying so	out/h_misc.py	right-end cut silent	false	y	both	unit efe602284c
+D5-s6-07	tools/audit/seat/roster_lib.py	2	a group is OPEN while `resume.stage not in DONE_STAGES`	out/h_roster.py	absorbed, refused, deferred are not open	false	y	text	unit d0dce9e6e5
+D5-s6-07	tools/audit/seat/roster_lib.py	370	a reader never silently reads a stale roster	out/h_roster.py	4 callers drop the note	false	y	both	unit 0facecb634
+D5-s6-07	tools/audit/seat/roster_lib.py	682	`covered` for one the mandate in force covers	out/h_roster.py	any text without the owner phrase is covered	false	y	both	unit 8a7fa084fc
+D5-s6-07	tools/audit/seat/roster_lib.py	815	over the open groups only	out/h_roster.py	a done group gets a depth	false	y	text	unit 7756c72b99
+D5-s6-07	tools/audit/seat/roster_lib.py	919	the reverse after-edges, then the groups sharing a file	out/h_roster.py	single roster-order pass; refused/deferred excluded too	false	y	text	unit dbd6efeb0d
+D5-s6-07	tools/audit/seat/roster_lib.py	947	The one reader of a group's model field	out/h_roster.py	group_costs.py:381 and 478 read it	false	y	text	unit 37291225d2
+D5-s6-07	tools/audit/seat/roster_lib.py	1186	a group the roster does not hold is RANK_OTHER	out/h_roster.py	unheld critical id ranks RANK_TOP; no main tier	false	y	both	unit 6c069534e3
+D5-s6-07	tools/audit/seat/roster_lib.py	34	no read derives, clears or overwrites it	out/h_roster.py	closing_stage derives carries-open	false	y	text	unit 927bf2ab5f
+D5-s6-07	tools/audit/seat/roster_lib.py	82	keeps the group open	out/h_roster.py	absorbed, refused, deferred close it	false	y	text	unit 13181cf03a
+D5-s6-07	tools/audit/seat/roster_lib.py	86	the after-edge closure	out/h_roster.py	gates() reads RELEASING_STAGES	false	y	text	unit c41d3a75cb
+D5-s6-07	tools/audit/seat/roster_lib.py	104	nothing derives, clears or overwrites one	out/h_roster.py	closing_stage returns carries-open	false	y	text	unit b20c9d83c4
+D5-s6-07	tools/audit/seat/roster_lib.py	106	working states the reconciler records	out/h_roster.py	reconciler never writes fixing	false	y	text	unit e41163b70f
+D5-s6-07	tools/audit/seat/roster_lib.py	114	with a KeyError no gate reads	out/h_roster.py	PlanError; closure.is_inert(replan.py) is False	false	y	text	unit 3afef1dd4e
+D5-s6-07	tools/audit/seat/roster_lib.py	672	names a mandate id or begins	out/h_roster.py	gate_kind('zzz') is covered	false	y	both	unit f6e8a986a9
+D5-s6-07	tools/audit/seat/roster_lib.py	1001	One value is read: OUTSIDE	out/h_roster.py	roster_edit also reads 'user'	false	y	text	unit 14b7b04875
+D5-s6-07	tools/audit/seat/roster_lib.py	1091	trailing dots and dashes stripped	out/h_roster.py	strip('.-') strips leading too; the sentence is true, only silent on that	holds	y	text	pedantry; unit c04baabbe4
+D5-s6-07	tools/audit/seat/roster_lib.py	1436	The three views are drawn from	read the check under the comment	refers to STAGES/DERIVABLE/DISPOSITION used right below	holds	y	text	read out of context; unit 86c0a324b6
+D5-s6-08	tools/ci/shards.py	76	self-test data or recorded API shapes only	out/h_misc.py	durations.json classed fixture; replan reads its ci figures live	false	y	text	unit 2e820ab477
+D5-s6-08	tools/ci/shards.py	2	clamped to [MIN_SHARDS, MAX_SHARDS]	plan() with committed timings, full run and every single-script selection	n equals the formula in every case; differs only with a planted 4000 s script	holds	y	text	not reachable on committed data; unit 38db400953
+D5-s6-09	tools/merge/ledger_merge.py	2	only the ``_rca`` table merges entry by entry	out/h_misc.py	committed register refused (finding 01)	false	y	both	unit a27df1efa0
+D5-s6-09	tools/merge/ledger_merge.py	2	``survivor_triage``, ``killed_by``, ``closures``, ``recorded``	out/h_misc.py	survivor_triage, killed_by, recorded are no longer in those ledgers	false	y	text	unit a27df1efa0
+D5-s6-09	tools/merge/ledger_merge.py	1012	count ledger conflicts	out/h_misc.py	replay loops LEDGERS only, not LEDGER_DIRS	false	y	both	unit 9c634c81ba
+D5-s6-09	tools/merge/ledger_merge.py	339	and no gate compares a cap with its base	out/h_misc.py	budget_raise_gate has a MAX rule for max_survivor_fraction	false	y	text	unit 265549d31e
+D5-s6-09	tools/merge/ledger_merge.py	804	Only a change of key form is a re-key	out/h_misc.py	_rekey renames a line key to another line key	false	y	text	unit 8ab5bea752
+D5-s6-09	tools/merge/ledger_merge.py	1028	route no ledger here	out/h_misc.py	40 of 40 recent first parents route ledgers	false	y	both	unit 821e933eb7
+D5-s6-09	tools/merge/ledger_merge.py	2	the same bytes	git does not call a driver for a one-sided change	finder's re-sorted-bytes case never reaches the driver	holds	y	text	unit a27df1efa0
+D5-s6-09	tools/merge/ledger_merge.py	670	every count and	read the fixture	dead_methods equal; the fixture right below shows it	holds	y	text	pedantry; unit bd0b2a4c23

@@ -1,0 +1,27 @@
+01.01	tests/features.py	70091	a ratio above FREQ_MAX_KW_PER_HZ (1.5	const + observe(40 Hz, 44 kW = 1.1 kW/Hz)	const=1.0; 1.1 folded=False	false	text	
+01.02	tests/features.py	20407	on the default 300 L tank	golden.make(dhw=True, flat) params.dhw_tank_volume (the _mk_golden the unit sits on)	fixture=300.0 L; product DEFAULT_DHW_TANK_VOLUME=200.0	holds	text	finder compared the wrong referent
+01.03	tests/features.py	42594	through the climate entity's set_temperature path (climate.py:281)	inspect.getsourcelines(async_set_temperature)	spans 315-332; line 281 is ')'	false	text	
+01.04	tests/features.py	43082	the thermostat's set_temperature (climate.py:281)	inspect.getsourcelines(async_set_temperature)	spans 315-332; line 281 is ')'	false	text	
+01.05	tests/features.py	17334	`thermal_model.py:2716 GUARD_OFF` (`if wind_speeds is None:` -> `if False:`)	AST: If statements testing 'wind_speeds is None'; line 2716	if-guards at []; line 2716 is '"""The inverse for a top-up of a step already at ``power_kw`'	false	text	quoted CI report; neither the line nor the if-statement exists now
+01.06	tests/features.py	65432	Three planner methods read it as `max(ua, 1e-6)`	AST over the integration for max(ua, 1e-6)	calls=[]	false	text	
+01.07	tests/features.py	64689	1e-6 kWh/K is 8.62e-04 L -- two orders under it	POSITIVE_PARAM_FLOOR*c_p/1e-6	ratio=11.60, log10=1.06	false	text	
+01.08	tests/features.py	64669	optimizer.py:_dhw_window_floors	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	
+01.09	tests/features.py	64670	optimizer.py:_plan_dhw_min_cost	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	
+01.10	tests/features.py	64671	optimizer.py:_repair_dhw_floor	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	
+01.11	tests/features.py	64672	optimizer.py:_plan_dhw_cheapest_first	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	
+01.12	tests/features.py	64675	optimizer.py:_clamp_dhw_to_capacity	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	
+01.13	tests/features.py	7491	exceeds EULER_STABILITY_MAX_RATIO	identifier search over custom_components, tools, tests; production const	defined/used in []; EULER_MONOTONE_MAX_RATIO=1.0	false	text	
+01.14	tests/features.py	92789	as ``_feedback_sent`` leaves it	identifier search	found in []	false	text	
+01.15	tests/features.py	58618	enumerated by tools/audit/w5-partition/partition.py at this	path existence	exists=False; tools/coverage/partition.py exists=True	false	text	sentence is qualified 'at this branch's merge base': true as history, unresolvable as a path
+01.16	tests/features.py	787	(the RCA's repro_loaders.py shape	the RCA of this block: does it name the script and say where it is	RCA names evidence/repro_loaders.py=True; says not in tree=True	holds	text	C2 git grep finds it; the unit attributes it to the RCA, which records it as out of tree
+01.17	tests/features.py	81036	(BLOCKED.md departure A,	file BLOCKED.md anywhere in the tree	files=[]	false	text	C2 only; a seat's branch-root file
+01.18	tests/features.py	81341	Carry 6 (BLOCKED.md departure B1,	file BLOCKED.md anywhere in the tree	files=[]	false	text	C2 only; a seat's branch-root file
+01.19	tests/features.py	93657	the design is dev/programme/designs/ R10-CEILING-PROBE.md	path existence	exists=False	false	text	C2 only; lives on an archive/design ref named in the roster
+01.20	tests/features.py	83965	a power or frequency signal outranking the meter	read_heat_output_kw beside each signal (learner level: h_suite PROBE fm_beside)	{'heat_pump_power_entity': 5.220000000000001, 'compressor_freq_sensor': 5.220000000000001}	false	text	the suite's own comment below says they no longer outrank
+01.M1	tests/features.py	64668	optimizer.py:_dhw_coil_wood_forecast	AST defs of optimizer.py; hasattr(HeatPumpOptimizer)	defined in ['dhw_planner.py']; on HeatPumpOptimizer=False	false	text	sixth moved method in the same list
+01.M2	tests/features.py	64686	The clamp's `1e-6` is the one floor kept	AST of _clamp_dhw_to_capacity: 1e-6 literals and max() on capacity	1e-6 literals=[]; floors=[]	false	both	the floor was removed; the check 'kept as a guard' tests a literal of its own
+01.M3	tests/features.py	64675	THRESHOLD -- recorded, kept	AST of _clamp_dhw_to_capacity: 1e-6 literals and max() on capacity	1e-6 literals=[]; floors=[]	false	both	the floor was removed; the check 'kept as a guard' tests a literal of its own
+01.M4	tests/features.py	42591	Each of the 13 raise sites is driven	AST count of ServiceValidationError/HomeAssistantError raises	raise sites=41	false	text	hit coverage in h_suite PROBE raise_sites
+01.M5	tests/features.py	43081	The thirteenth site is the coordinator's	same count	raise sites=41	false	text	ordinal of a stale count
+01.M6	tests/features.py	84065	The outranked arm configures the pump's power meter	labels of _FM_ARMS in the file	no arm label names an outranking signal	false	text	
+01.M7	tests/features.py	84158	spending a stale, negative or outranked reading	see 01.20	{'heat_pump_power_entity': 5.220000000000001, 'compressor_freq_sensor': 5.220000000000001}	false	text	

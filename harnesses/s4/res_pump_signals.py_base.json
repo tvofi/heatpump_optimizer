@@ -1,0 +1,50 @@
+[
+{
+"finding_id": "D5-s4-06",
+"file": "pump_signals.py",
+"line": 1,
+"quote": "So an unconfigured slot, an unavailable entity, a word the mode table does not recognise and a reading past its horizon all resolve to *no evidence*",
+"kind": "text",
+"note": "last-good hold is deliberate (180 min) and commented where coded",
+"check": "CALL read() with a stale mode slot and a 10-minute-old last-good cooling capability",
+"present": true,
+"verdict": "false",
+"observed": "freeze_reason=pump_cooling source=last_good observed=True"
+},
+{
+"finding_id": "D5-s4-06",
+"file": "pump_signals.py",
+"line": 403,
+"quote": "the integration never writes a hot-water mode there, so a charge the pump runs itself changes nothing it writes",
+"kind": "text",
+"note": "arbiter writes 'both' on purpose for an own charge",
+"check": "CALL pump_arbiter._disinfecting for a space step on a dhw_enabled=False install whose pump is charging",
+"present": true,
+"verdict": "false",
+"observed": "duty written for a space step = 'both'"
+},
+{
+"finding_id": "D5-s4-06",
+"file": "pump_signals.py",
+"line": 329,
+"quote": "Whether space heating may be planned",
+"kind": "text",
+"note": "",
+"check": "CALL PumpSignals(mode=DHW, owned).space_heat vs space_blocked",
+"present": true,
+"verdict": "false",
+"observed": "space_heat=False space_blocked=False"
+},
+{
+"finding_id": "D5-s4-06",
+"file": "pump_signals.py",
+"line": 285,
+"quote": ":data:MODE_SOURCE_LIVE, :data:MODE_SOURCE_LAST_GOOD or #: :data:MODE_SOURCE_ABSENT, for the diagnostics",
+"kind": "text",
+"note": "",
+"check": "count MODE_SOURCE_* constants assigned in read()",
+"present": true,
+"verdict": "false",
+"observed": "{'MODE_SOURCE_ABSENT': 'absent', 'MODE_SOURCE_EXPIRED': 'expired', 'MODE_SOURCE_LAST_GOOD': 'last_good', 'MODE_SOURCE_LIVE': 'live', 'MODE_SOURCE_UNKNOWN': 'unrecognised'}"
+}
+]

@@ -1,0 +1,50 @@
+[
+{
+"finding_id": "D5-s4-07",
+"file": "quiet_windows.py",
+"line": 1,
+"quote": "A silent row needs a control the optimizer can hold, which today is the capacity-limited slot being a switch",
+"kind": "text",
+"note": "",
+"check": "CALL _silent_plan_spec for a binary_sensor (GCHV) install with a fitting daily spec and ready schedule",
+"present": true,
+"verdict": "false",
+"observed": "non-switch control still caps: ('22:00-23:00', False)"
+},
+{
+"finding_id": "D5-s4-07",
+"file": "quiet_windows.py",
+"line": 103,
+"quote": "the card's \"not enforced\" marker and the repair issue's trigger",
+"kind": "text",
+"note": "",
+"check": "count attribute reads of silent_dropped outside its own class; repair issue source in setpoint_check",
+"present": true,
+"verdict": "false",
+"observed": "reads of .silent_dropped: []; setpoint_check uses silent_unenforceable"
+},
+{
+"finding_id": "D5-s4-07",
+"file": "quiet_windows.py",
+"line": 251,
+"quote": "A window that has already started and not yet ended is the next one -- the pump should already be holding it",
+"kind": "behaviour",
+"note": "code wrong, comment states intent",
+"check": "CALL next_gchv_window inside a started window ending 24:00 (two daily windows, Wed 21:00) and ending 23:00",
+"present": true,
+"verdict": "false",
+"observed": "Wed 21:00: ends-24 spec -> (10.0, 11.0), ends-23 control -> (20.0, 23.0); over all 24 hours of the day the 24:00 window is returned 0 times"
+},
+{
+"finding_id": "D5-s4-07",
+"file": "quiet_windows.py",
+"line": 336,
+"quote": "day at hour (hours past midnight) in tz",
+"kind": "behaviour",
+"note": "same root as line 251",
+"check": "CALL _gchv_at(day, 24.0)",
+"present": true,
+"verdict": "false",
+"observed": "_gchv_at(07, 24.0) = 2026-01-07 00:00:00"
+}
+]

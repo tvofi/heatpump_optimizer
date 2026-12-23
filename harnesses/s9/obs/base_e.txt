@@ -1,0 +1,5 @@
+### 13: published lower=21.4 indoor=21.4; ThermalState default lower=21.0; tank published=55.0 default=55.0
+### 63: reword keeps leading phrase: report has it=True, reworded has it=True; planted inside window (per source)
+### 131: attributes replaced: ['load_budgets', 'load_closures', 'clone_tree', 'drop_tree', 'run_script']
+### 137: modules tests/open_meteo.py loads: ['for name in ("const", "drift", "replay_doc", "open_meteo"):']
+### 143: docstring has 'It is nightly only'=True and 'on a pull request'=True; tests.yml nightly-ha runs on PR=True; 'two mounted files'=True; form steps derive from _MENU_NODES=True vs docstring '_OPTION_PAGES'=True

@@ -1,0 +1,110 @@
+[
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 399,
+"quote": "the same reason the hot-water canonicalisation above branches the way it does",
+"kind": "text",
+"note": "",
+"check": "line order: hot-water canonicalisation (format_windows/parse in apply handler) vs _canonical_quiet_spec",
+"present": true,
+"verdict": "false",
+"observed": "quiet helper at 398; hot-water weekly canonicalisation at [1265]"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 133,
+"quote": "so a what-if prices exactly what its save would store. The card saves its what-if draft through apply_schedule; a field only the options flow writes takes that flow's own selector range",
+"kind": "both",
+"note": "what-if accepts out-of-range furnace efficiency/price; preview only, nothing stored",
+"check": "CALL simulate schema with furnace efficiency 500 and wood price -5",
+"present": true,
+"verdict": "false",
+"observed": "accepted {'wood_furnace_efficiency': 500.0, 'wood_price_sek_m3': -5.0}; options flow range (10, 95)"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 143,
+"quote": "the card sends only the # one the user is dragging",
+"kind": "text",
+"note": "",
+"check": "source of card overrides(): keys sent unconditionally",
+"present": true,
+"verdict": "false",
+"observed": "always sent: ['target_temp:', 'comfort_temp_day:', 'day_start_hour:', 'day_end_hour:'] plus hot water and quiet fields"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 226,
+"quote": "One of two services that write to the config entry",
+"kind": "text",
+"note": "",
+"check": "ast count of config-entry writing calls (async_update_entry) over the package",
+"present": true,
+"verdict": "false",
+"observed": "13 functions write the entry: [('__init__.py', 'async_migrate_entry'), ('config_flow.py', '_async_save_reconfigure'), ('config_flow.py', '_save'), ('config_flow.py', '_save_or_menu'), ('config_flow.py', 'async_step_reauth_confirm'), ('coordinator.py', '_async_rewrite_entry'), ('coordinator.py', 'asy"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 300,
+"quote": "set_thermal_parameters writes the same keys",
+"kind": "text",
+"note": "",
+"check": "key sets of the two schemas",
+"present": true,
+"verdict": "false",
+"observed": "apply-only keys ['comfort_temp_day', 'day_end_hour', 'day_start_hour', 'target_temperature']"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 336,
+"quote": "Same shape, own name",
+"kind": "text",
+"note": "",
+"check": "key sets of restore_snapshot vs clear_manual_plan schema",
+"present": true,
+"verdict": "false",
+"observed": "restore ['entry_id', 'source'] vs clear ['entry_id']"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 382,
+"quote": "so the same \"not # zero\" line holds on every path a value can arrive by",
+"kind": "both",
+"note": "service accepts 0.01, model silently uses 0.1",
+"check": "CALL the set-params schema with mass 0.01 then ThermalParameters.clamp()",
+"present": true,
+"verdict": "false",
+"observed": "service admits {'house_thermal_mass': 0.01}; clamp() floors a 0.01 mass to 0.1"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 463,
+"quote": "the untranslated fallback of #: a refusal whose key is chosen at run time is its catalogue message",
+"kind": "text",
+"note": "",
+"check": "ast: run-time translation_key raisers that pass a hand f-string rather than _english",
+"present": true,
+"verdict": "false",
+"observed": "run-time keys with hand-written fallback: ['_refuse_quiet', '_simulate_refused']"
+},
+{
+"finding_id": "D5-s4-11",
+"file": "services.py",
+"line": 939,
+"quote": "it # drops the whole write when either raises",
+"kind": "text",
+"note": "",
+"check": "CALL coordinator._thermal_param_changes with a valid setpoint and unparseable windows; parse the old trap spec with both parsers",
+"present": true,
+"verdict": "false",
+"observed": "changes kept with bad windows: {'dhw_setpoint': 50.0}; flat parse of 'Sa,Su 08:00-09:30' = [(8.0, 9.5)]"
+}
+]

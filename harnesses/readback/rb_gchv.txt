@@ -1,0 +1,12 @@
+== base
+RESULT spec='10:00-11:00, 20:00-24:00' silent=420 not_held=336 wed_21h=(10.0, 11.0) fits_pump=False
+RESULT spec='10:00-11:00, 20:00-00:00' silent=420 not_held=336 wed_21h=(10.0, 11.0) fits_pump=False
+RESULT spec='10:00-11:00, 20:00-23:00' silent=336 not_held=0 wed_21h=(20.0, 23.0) fits_pump=False
+RESULT spec='20:00-24:00' silent=336 not_held=0 wed_21h=(20.0, 24.0) fits_pump=True
+RESULT spec='10:00-11:00, 22:00-06:00' silent=756 not_held=0 wed_21h=(22.0, 6.0) fits_pump=False
+== main
+RESULT spec='10:00-11:00, 20:00-24:00' silent=420 not_held=336 wed_21h=(10.0, 11.0) fits_pump=False
+RESULT spec='10:00-11:00, 20:00-00:00' silent=420 not_held=336 wed_21h=(10.0, 11.0) fits_pump=False
+RESULT spec='10:00-11:00, 20:00-23:00' silent=336 not_held=0 wed_21h=(20.0, 23.0) fits_pump=False
+RESULT spec='20:00-24:00' silent=336 not_held=0 wed_21h=(20.0, 24.0) fits_pump=True
+RESULT spec='10:00-11:00, 22:00-06:00' silent=756 not_held=0 wed_21h=(22.0, 6.0) fits_pump=False

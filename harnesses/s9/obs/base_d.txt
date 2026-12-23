@@ -1,0 +1,4 @@
+### 19: registry dict facts=32; in _P2_PLANTS=17; facts with no mention in any null-control code up to next section: 14 ['killed_worker_reap', 'entry_key_placement', 'planned_split', 'loss_residual_gate', 'sensor_trajectory', 'billed_window_pad', 'plan_window_count', 'evidence_attributes', 'ranked_peak_lists', 'window_partition', 'window_starts_walk', 'water_heat_capacity', 'naive_instant_zone', 'evidence_cap']
+
+=== Stress and economics ===
+### 38: baseline findings []; with an undispositioned new number field: []

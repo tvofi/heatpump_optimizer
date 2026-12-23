@@ -1,0 +1,3 @@
+### 14: flow stores dhw_enabled False per in-file check [(3542, 'and _FLOW_CONFIG.get(const.CONF_DHW_ENABLED) is False,')]; comment present tense 'the config flow produces ... (hot water on with a 200 L tank)': True
+### 30: value fields ['sek_per_month']; configured rows: [('dhw_temp_entity', [0.0]), ('outdoor_temp_entity', [0.0]), ('house_power_entity', [0.0])]; docstring: 'Rank empty topology slots by estimated extra cost per month (#699).'
+### 32: derived keys=10; by page={'thermal_model': 4, 'thermal_model_zones': 6}

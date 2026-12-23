@@ -1,0 +1,110 @@
+[
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 1,
+"quote": "**A slot that is empty is shown empty.**",
+"kind": "text",
+"note": "",
+"check": "CALL describe_setup({}): are all SLOTS rows present when unassigned",
+"present": true,
+"verdict": "false",
+"observed": "10 empty slots not shown, e.g. ['buffer_room_temp_entity', 'compressor_freq_sensor', 'dhw_disinfection_switch_entity', 'dhw_inlet_entity']"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 912,
+"quote": "The one table each published row naming a slot reads",
+"kind": "text",
+"note": "",
+"check": "does rank_sensor_gaps use _slot_labels",
+"present": true,
+"verdict": "false",
+"observed": "rank_sensor_gaps builds labels from _SLOTS"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 1615,
+"quote": "that prices what the absence of a CONFIGURED sensor costs per month",
+"kind": "text",
+"note": "",
+"check": "CALL rank_sensor_gaps with the DHW sensor configured and absent",
+"present": true,
+"verdict": "false",
+"observed": "sek/month configured=0.0 unconfigured=2.0"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 68,
+"quote": "or any other language, reads as it always did",
+"kind": "text",
+"note": "",
+"check": "CALL _tr with de/fi/nb/da",
+"present": true,
+"verdict": "false",
+"observed": "{'de': 'Au\u00dfentemperatur', 'fi': 'Ulkol\u00e4mp\u00f6tila', 'nb': 'Utetemperatur', 'da': 'Udetemperatur'}"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 795,
+"quote": "rejects it with an # explanation naming the nearest supported layout",
+"kind": "both",
+"note": "the 'nearest' pick has no selectable/valid filter",
+"check": "CALL the card's LayoutEditor.evaluate in node on slab_shunt's edges minus one (see h_editor.mjs)",
+"present": true,
+"verdict": "false",
+"observed": "draw slab_shunt plus one extra pipe -> No supported layout matches. Closest: Separate slab shunt. Not in it: Buffer tank \u2192 Lower floor."
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 947,
+"quote": "Only # two_tank_4way replaces this chain",
+"kind": "text",
+"note": "",
+"check": "CALL layout_edges(slab_shunt, wood=True)",
+"present": true,
+"verdict": "false",
+"observed": "layouts without the wood chain: ['two_tank_4way', 'slab_shunt']"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 1527,
+"quote": "neither of # which is a ThermalParameters scalar with a published band",
+"kind": "text",
+"note": "",
+"check": "dhw_cooling_rate: ThermalParameters field with a published band, published by the DHW learner",
+"present": true,
+"verdict": "false",
+"observed": "field=True published=True band=(0.05,3.0)"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 1532,
+"quote": "two of the learner's maximum sample intervals",
+"kind": "text",
+"note": "",
+"check": "compute 48*0.25 h vs each priced lane's learner maximum sample interval",
+"present": true,
+"verdict": "false",
+"observed": "window 12.0 h; 2x maxima {'house': 3.0, 'buffer': 6.0}"
+},
+{
+"finding_id": "D5-s4-16",
+"file": "topology.py",
+"line": 1541,
+"quote": "every temperature the #: model predicts about this install",
+"kind": "text",
+"note": "",
+"check": "ThermalState temperature fields minus _ADVISOR_SPREAD_FIELDS",
+"present": true,
+"verdict": "false",
+"observed": "modelled temperatures not measured: ['floor_return_temperature', 'outdoor_temperature', 'wood_tank_temperature']"
+}
+]

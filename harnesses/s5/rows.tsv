@@ -1,0 +1,105 @@
+finding_id	file	line	quote	my_check	my_observed	verdict	true_at_main_too	kind	note
+D5-s5-01	tools/audit/seat/mutant_run.py	2	as KILLED NULL is	spec mode on a red command	prints UNMEASURED NULL; no print emits KILLED NULL	false	y	text	line-2 unit, stale name
+D5-s5-01	tools/audit/seat/mutant_run.py	2	`if cond:` / `elif cond:` becomes `if False:`	mutate_line	elif False:	unclear	y	text	pedantic
+D5-s5-01	tools/audit/seat/mutant_run.py	2	(n to n+1, 0.0 to 1.0)	mutate_line on 2.5	5.0	false	y	text	
+D5-s5-01	tools/audit/seat/mutant_run.py	2	none for a comment-, whitespace- or docstring-only change	CLI --list on a spacing-only diff	LINE_REVERT drawn	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	2	reads the ADDED lines of the Python files the three-dot diff touches	CLI --list on a renamed and edited file	empty list, rc 0	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	268	until none is left	_kill_family with a member that never dies	returns after 20 rounds	false	y	text	
+D5-s5-01	tools/audit/seat/mutant_run.py	284	FORKCAP_RC (-2) is the session holding more than FORKCAP[0] processes	run_cmd on SIGINT/SIGHUP deaths	-2 and -1	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	345	MUTANT_RUN_TIMEOUT_S, the overlay's	Bound with the env var	9 honoured; 'overlay' undefined	unclear	y	text	undefined term (C5/C2), not false
+D5-s5-01	tools/audit/seat/mutant_run.py	496	Yield (file, head line numbers added, base texts removed) per -U0 hunk	first _hunks item	4-tuple	false	y	text	minor
+D5-s5-01	tools/audit/seat/mutant_run.py	589	The names a module defines at its top level	_module_names	def inside if omitted; comprehension variable listed	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	606	`module.attr` names in a base line whose module the head file imports from the tree	gone_names three import forms	plain import: []	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	633	A comment-, whitespace- or docstring-only change draws none	CLI on same-length string and spacing diffs	string: no revert; spacing: revert	false	y	behaviour	the medium defect
+D5-s5-01	tools/audit/seat/mutant_run.py	681	file and line order within each rank	diff_mutants two added lines	line order 1,2,1,2	false	y	text	
+D5-s5-01	tools/audit/seat/mutant_run.py	788	The tracked files the killing command names	cmd_scripts with an untracked file	untracked.py returned	false	y	behaviour	
+D5-s5-01	tools/audit/seat/mutant_run.py	799	head lines the mutant edits	probe_mutants spec changing line 1 only	[1,2,3]	false	y	behaviour	
+D5-s5-02	tools/audit/seat/bus.sh	30	refuses a head that carries no	dispatch at a rowless head	nonce minted; orphans also calls gh pr list	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	154	delivery_row.sh's self-test pins it here	delivery_row --self-test beside a changed ROW_DIR	6 checks, 0 failed	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	169	Every subcommand that moves a ref eventually posts through $POSTER	push-design with a recording poster	0 poster calls	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	206	pending (3) prints `bus: PENDING` and returns 3	review_gate pending + inherited green tip	REPAIR-OWED rc 5	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	506	post_verdict signs "<pr> <tree>"	declare -f	sign call is in confirm_locked only	false	y	text	minor
+D5-s5-02	tools/audit/seat/bus.sh	525	for every bus ref on the remote	snapshot over six families	design, design-verdict absent	false	y	behaviour	watch never reports them
+D5-s5-02	tools/audit/seat/bus.sh	924	Nothing here reads CI, a row or a packet	dispatch-handoff --pr with stubs	1 gh call, 1 classify call; cloud_relay reads topic: records	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	1025	post_verdict refuses this too, but only after append_commit has moved verdict/<pr> off the	append_commit replay of the tip and of an older verdict	tip replay: no move; OLDER replay: ref moves	holds	y	text	finder tested only the tip replay
+D5-s5-02	tools/audit/seat/bus.sh	1235	`open_pr.sh`'s two spellings	read open_pr.sh BR assignment	fix/T and fix/T-pr, never de-prefixed	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	1283	`dispatch` now refuses a head without its own $ROW_DIR/<N>.md	rowless dispatch; the fixture loop	mints; loop writes 7..54	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	1381	A raw commit on origin	body of raw()	no push; callers push the printed sha	unclear	y	text	pedantic
+D5-s5-02	tools/audit/seat/bus.sh	1934	between append_commit's fetch of the bus ref and its read of the tip	order of git calls in append_commit	ls-remote precedes fetch	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2018	every other call in this self-test sets it	count bus.sh calls without HPO_BUS_POSTER	the waiting-watch call omits it	false	y	text	trivial
+D5-s5-02	tools/audit/seat/bus.sh	2048	a commit adding one top-level file	run mkc and diff	also deletes the parent's file	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2053	a commit adding <dir>/<file>	run mkd and diff	also deletes the parent's file	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2215	The row dispatch requires is the row open_pr.sh and update_pr.sh write	rowless dispatch	no row required	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2249	name-status pairs... -> a check-runs response	positional parameters in chk	none; pairs are read from a file	unclear	y	text	pedantic
+D5-s5-02	tools/audit/seat/bus.sh	2314	exercised on pull request 30 below	line numbers of dispatch 30 arms	all above the comment	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2377	the blocked commits on it are the rounds	blocked_rounds over 5 commits at one head	1	false	y	text	
+D5-s5-02	tools/audit/seat/bus.sh	2667	pushed as the pull ref	bodies of fx and aset	fx does not push; aset does	unclear	y	text	pedantic
+D5-s5-03	tools/audit/classes/p2_fact_twice.py	36	positive control: every judged site re-found	ran --control	AssertionError, rc 1	false	y	behaviour	
+D5-s5-03	tools/audit/classes/p2_fact_twice.py	191	options rows of a mode-dependent field	count loads of ZONE_ONLY	0; only HOUSE_ONLY examined	false	y	behaviour	
+D5-s5-03	tools/audit/classes/p2_fact_twice.py	619	their control re-plants the claim's one-line defect on a temp copy first	ran --control	raises on the D2-s1-01 anchor	false	y	behaviour	
+D5-s5-03	tools/audit/classes/p2_fact_twice.py	827	the external-heat reader loses the entry settings	plant anchor count; --perturb --only F02	0; STALE plant	false	y	behaviour	
+D5-s5-04	tools/audit/classes/n_step_grid.py	25	--perturb-write	ran --perturb-write and --perturb-freq, with and without --no-card	both AssertionError rc 1	false	y	behaviour	
+D5-s5-05	tools/audit/classes/p11_write_record.py	23	(None for a non-numeric state)	number_reading on unavailable	object with value None; a guard on it reads ok	false	y	behaviour	
+D5-s5-05	tools/audit/classes/p11_write_record.py	39	inputs.number_reading: None for a non-numeric (unavailable) state	number_reading	object	false	y	behaviour	
+D5-s5-05	tools/audit/classes/p11_write_record.py	83	writers: fixed point over bare names	chain of depth 5	3 passes	unclear	y	text	the next line states two wrapper levels
+D5-s5-06	tools/audit/classes/n_uncleared_issue.py	12	(``restart_gated``: empty in a fresh process, as _clear_worker_fallback)	ran the enumerator	that clear reads restart_gated false	false	y	text	
+D5-s5-06	tools/audit/classes/n_uncleared_issue.py	97	a local bound from a module global counts too	_restart_gated on the named shape	False (direct global: True)	false	y	behaviour	
+D5-s5-07	tools/audit/classes/n_silent_zero.py	17	count, n_) published as the literal 0	MEAS.search	n_samples, n_days, n_solves unmatched; D2 also flags an emptiness-checked document	false	y	behaviour	
+D5-s5-08	tools/audit/classes/n_swallowed_failure.py	8	one level of package helpers	handler with helper in same vs other module	0 vs 1 seam	false	y	behaviour	
+D5-s5-08	tools/audit/classes/n_swallowed_failure.py	201	one level of package helpers	same	same file only	false	y	behaviour	
+D5-s5-09	tools/audit/classes/p1_nonfinite_input.py	26	FLAG when it compares against one bound only	scan_module planted shapes	one bound plus unrelated compare: ok; delegate: flagged; raw['h'] inline: no seam	false	y	behaviour	
+D5-s5-10	tools/audit/classes/n_staleness.py	14	extended with the keys the package has gained since	real() vs QUIET; const.py at the round-10 commit	12 of 43 missing, those checked absent at round 10	false	y	text	
+D5-s5-11	tools/audit/classes/n_leaf_imports_solver.py	14	over 105 modules	run on archive of 92d38ecb	95 (leaf_seams 0 holds)	false	y	text	
+D5-s5-11	tools/audit/classes/n_leaf_imports_solver.py	15	(store, silent_mode, quiet_windows, legionella)	run on archive of 234087a510^1	7 seams, store not among them	false	y	text	
+D5-s5-11	tools/audit/classes/n_leaf_imports_solver.py	22	imported by 22 modules	archive of 99eb4ec1c3, own regex and tool	15 and 15	false	y	text	
+D5-s5-11	tools/audit/classes/n_leaf_imports_solver.py	6	not a module that reaches the optimizer only through	module importing optimizer and coordinator	counted via_coordinator, leaf_seams 0	false	y	behaviour	
+D5-s5-12	tools/audit/classes/n_finally_return.py	13	RESULT runtime_swallowed=1 for the in-memory re-introduction	ran it	keys runtime_swallowed_control/_reintroduced; _async_check_a4 not called	false	y	text	
+D5-s5-12	tools/audit/classes/n_finally_return.py	66	a finally that only cleans up, and one whose break stays inside its own loop	count finally blocks in CLEAN	1	unclear	y	text	pedantic
+D5-s5-12	tools/audit/classes/n_finally_return.py	134	drive the R9 seam	read main()	runs a synthetic coroutine built from text	false	y	text	
+D5-s5-13	tools/audit/classes/n_solve_recompute.py	5	a coordinator refresh (async_request_refresh / async_refresh	seams() on the package	lists _open_meteo.async_refresh, a data fetch	false	y	behaviour	
+D5-s5-13	tools/audit/classes/n_solve_recompute.py	50	passed as an argument: run_in_executor(optimize_in_process, ...)	raise planted in that branch	not taken for an executor call	false	y	text	
+D5-s5-14	tools/audit/classes/n_stale_step_actuation.py	4	the action cut once per solve	real _step_writes and real step_gate, 45 one-minute ticks	3 re-cuts with no solve; wiring passes _cut_action	false	y	text	
+D5-s5-15	tools/audit/classes/n_dropped_refresh.py	43	a045eae50c	own splitter	own splitter 43 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_finally_return.py	42	1c1ed75bfa	own splitter	own splitter 42 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_leaf_imports_solver.py	41	37a01e9557	own splitter	own splitter 57 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_mode_coupled_write.py	52	5e17bc574c	own splitter	own splitter 50 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_step_grid.py	41	53f763b596	own splitter	own splitter 41 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_swallowed_failure.py	55	edff5776f2	own splitter	own splitter 55 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	68	2d02a5f902	own splitter	own splitter 68 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	57	cb3a41b6fb	own splitter	own splitter 57 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	47	2a36448a82	own splitter	own splitter 47 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	44	715e514c5e	own splitter	own splitter 44 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	49	0f8c1462d8	own splitter	own splitter 49 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	51	cfe220360d	own splitter	own splitter 51 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	44	7e9a8917d9	own splitter	own splitter 44 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	59	13f8139842	own splitter	own splitter 66 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	53	60c615191f	own splitter	own splitter 53 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	73	cb1e23b643	own splitter	own splitter 60 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	48	04269979e5	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	48	2a78131891	own splitter	own splitter 48 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	42	166d2064c5	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	53	44f0bd7981	own splitter	53 words by manual split	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	48	e8fe469c60	own splitter	own splitter 48 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	44	f4efb43bb0	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	48	2350644a6b	own splitter	own splitter 48 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	43	a6b2319d6a	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	43	837ca1c62b	own splitter	own splitter 43 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	64	ab51ba49db	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	43	be460c010a	own splitter	own splitter 43 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	44	d332606061	own splitter	own splitter 44 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	64	26f36ef148	own splitter	own splitter 64 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	53	759018d832	own splitter	own splitter 53 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	59	2b49bc90d3	own splitter	own splitter 59 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	42	60c7a145c0	own splitter	two sentences of 40 words or fewer; finder's splitter merged them	holds	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	42	9ef994701a	own splitter	own splitter 42 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/bus.sh	48	1aefcc3ad3	own splitter	own splitter 48 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/mutant_run.py	82	a3df702656	own splitter	own splitter 82 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/mutant_run.py	42	f58b20f91e	own splitter	own splitter 51 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/mutant_run.py	47	ebf1f337e4	own splitter	own splitter 47 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/seat/nightly_ha_local.sh	64	37621da9b2	own splitter	own splitter 64 words	false	y	text	quote column holds the unit id
+D5-s5-15	tools/audit/classes/n_stale_step_actuation.py	1	91a6333c34	own splitter	55 words; not in the finder's list	false	y	text	missed by finder
+D5-s5-15	tools/audit/seat/mutant_run.py	606	0004c85fb1	own splitter	42 words; not in the finder's list	false	y	text	missed by finder
+D5-s5-15	tools/audit/seat/mutant_run.py	656	cd43903501	own splitter	45 words; not in the finder's list	false	y	text	missed by finder
+D5-s5-15	tools/audit/seat/mutant_run.py	234	ce3f598732	own splitter	50 words; not in the finder's list	false	y	text	missed by finder
+D5-s5-15	tools/audit/seat/mutant_run.py	819	ce9066cd7a	own splitter	43 words; not in the finder's list	false	y	text	missed by finder
+D5-s5-15	tools/audit/seat/mutant_run.py	443	f0401e8a1d	own splitter	43 words; not in the finder's list	false	y	text	missed by finder

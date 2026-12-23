@@ -1,0 +1,16 @@
+import json
+e = {"id":"D5-s8-10","seat":"s8","vote":"verify","severity":"medium",
+"severity_note":"medium is earned, narrowly: a required comment gate (run as an arm of doc_claims.py) passes a planted 60-word sentence in card.mjs and in the shipped card, and the D5 completeness check reports unrowed=0 over comments it never listed. No user-visible effect; workaround is a parser-based listing. Larger than claimed in scope.",
+"finder_number":334,"my_number":354,
+"metric_definition":"comments acorn reports whose position text_ledger.scan_c_like never takes as a comment (equivalently, whose unique in-comment tag no D5 unit contains); hashbang lines excluded",
+"method":"two by-position methods: quote-free tag appended inside every comment (h_pos.py tag), and scan_c_like recompiled to record comment start offsets (h_instr.py); 29 tracked .js/.mjs under tests, tools, custom_components at base and main; end-to-end plant in a temp git repo (h_plant.py)",
+"number_notes":"card.mjs 354 of 3122 at base (354 of 3134 at main), not 334: the finder matches by text, so a skipped comment whose text also appears in a read unit counts as held. All 29 files: 653 comments missed (660 with 7 hashbang lines), 442 of them inside comment_ratchet scope (card.mjs 354, shipped card 88; the finding does not mention the shipped card). Missed blocks already holding a >40-word sentence: 42 over 29 files, 18 in card.mjs, 11 in the shipped card. The replace-each-comment-by-a-marker variant gives 930: it perturbs the scanner's quote resync (shipped card 304) and is not used; card.mjs is 354 in both.",
+"rerun":{"command":"PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py","result":"card.mjs skipped=334 of 3122, card_browser.mjs 0 of 510; load1 2.93, thread_factor 1.000; main tree: 334 of 3134","perturbation_result":"card.mjs skipped=0 (units 852 -> 954), card_browser 0"},
+"consequence":{"plant":"60-word one-sentence comment; base and main identical","card.mjs_skipped_line_1758":"long_units 0->0, ratchet OK rc=0","card.mjs_read_line_238":"0->1, ratchet FAIL","shipped_card_skipped_line":"141->141, OK rc=0","shipped_card_read_line":"141->142, FAIL"},
+"attacks":[{"attack":"number depends on text matching","outcome":"by position it is higher: 354"},{"attack":"another arm reads the comments","outcome":"comment_ratchet.long_units and check_scopes take units_of; the full CLI returned OK with the plant"},{"attack":"module docstring discloses the limitation","outcome":"it says 'Either way the unit is still rowed'; for D5 the comments are not listed, so that sentence is false"},{"attack":"harmless hygiene only","outcome":"the omission also removes comments from D5 audit completeness, including 88 of the shipped card"}],
+"sentences_total":1,"sentences_false":0,"sentences_not_confirmed":[{"where":"claim","quote":"334 of the 3122","why":"undercount; 354 by position"}],
+"still_at_main":True,"kind":"behaviour","owner_module":"tools/audit/text_ledger.py","seam_rule_ok":True,
+"seam_note":"the grep reaches check_scopes.py and comment_ratchet.py; code_of() also uses scan_c_like directly","duplicate_of":None,
+"not_checked":["whether check_scopes unit budgets change once the missed comments are listed"],
+"harness":["h_pos.py","h_instr.py","h_plant.py"]}
+json.dump([e], open("out/medium.json","w"), indent=1)

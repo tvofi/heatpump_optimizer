@@ -1,0 +1,4001 @@
+[
+ {
+  "id": "D5-s4-01",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "low at most: the literal sentence is false of the model as it stands (a tank with a valve charges, by the executed check), but it is the module's motivation paragraph and the next one says a valve breaks it. The sub-check first read this as a refute; it was changed because its executed number agrees with the finder's.",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for mixing_valve.py)",
+   "result": "1 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "0 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [
+   {
+    "where": "mixing_valve.py:1",
+    "quote": "so the tank can only ever cool",
+    "why": "pedantry: motivation paragraph of the module that replaced the hard-wiring; the next sentences say the valve breaks it",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/mixing_valve.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_small.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-02",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for narrative.py)",
+   "result": "1 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "0 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/narrative.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_small.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-03",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 3,
+  "my_number": 2,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for off_restore.py)",
+   "result": "3 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "2 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [
+   {
+    "where": "off_restore.py:1",
+    "quote": "the coordinator and __init__ call async_restore and async_forget",
+    "why": "pedantry: the callers do restore through async_mode_change/async_cycle/async_unload; loose naming only",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/off_restore.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-04",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "text hygiene; the solar bias of the displace command is real (executed) but its comfort effect was not measured, so medium is not earned",
+  "finder_number": 35,
+  "my_number": 28,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for optimizer.py)",
+   "result": "35 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "34 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "7 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 35,
+  "sentences_false": 28,
+  "sentences_not_confirmed": [
+   {
+    "where": "optimizer.py:518",
+    "quote": "candidate is scored as it stands in one batch",
+    "why": "pedantry: batch scoring is the no-rescope case; _best_runs documents the other",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:1813",
+    "quote": "memo is the calling _multi_start_minimize's evaluation memo",
+    "why": "pedantry: the memo means the same for the second caller",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:2489",
+    "quote": "there is no point in the LP at which one term",
+    "why": "pedantry: loose use of 'LP'; the module docstring names L-BFGS-B",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:3131",
+    "quote": "These eighteen values were previously threaded",
+    "why": "pedantry: past-tense sentence about the eighteen values once threaded; not a present field count",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:3535",
+    "quote": "so a near-zero demand underflows to 0.0 cleanly",
+    "why": "pedantry: 9.9e-305 is zero for every consumer; nothing raises",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:5006",
+    "quote": "coordinator._warm_seeded, which rebuilds this optimizer every solve",
+    "why": "pedantry: coordinator does rebuild the optimizer each solve, through record.optimizer()",
+    "verdict": "holds"
+   },
+   {
+    "where": "optimizer.py:6206",
+    "quote": "Cap every store at what the comfort target and the hot water requirement genuinely call for",
+    "why": "pedantry: docstring summary; the body comment states the higher buffer and wood caps",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/optimizer.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "optimizer.py:4626 _power_to_displace_schedule",
+    "evidence": "h_opt.py: same power schedule, solar factor 1.0 vs 0.6: published displace at step 0 goes -1.7 -> -2.0 and step 8 -8.1 -> -9.7",
+    "consequence": "A sunny forecast 6-12 h ahead lowers the heat-curve command for immediate heating (first 8 h), not only slab pre-heating; installs that write the displace feel it as less heat now. The bias is at most 2.0 displace units (0.4 x 5) and fades by the pid filter; its effect on room temperature was not measured.",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "optimizer.py:5281 _co_optimize",
+    "evidence": "h_opt.py: a candidate whose status is 'failed (boom)' and ranks better is returned with that status",
+    "consequence": "An adopted unoptimised candidate publishes a failed solve status although the first pass succeeded",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "optimizer.py:2766 objective_value",
+    "evidence": "h_opt.py: a solve with the multi-start made to raise returns status 'failed (boom)' and a finite objective_value; the valve-hold branch guards on np.isfinite",
+    "consequence": "A failed solve is not excluded by that guard; no wrong plan was shown",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_opt.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-05",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 7,
+  "my_number": 6,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for payload.py)",
+   "result": "7 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "6 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_false": 6,
+  "sentences_not_confirmed": [
+   {
+    "where": "payload.py:840",
+    "quote": "Only on the setup-time refresh's payload",
+    "why": "pedantry: the keys are set only by the setup-time refresh; later publishes copy that payload's marker",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/payload.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-06",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 4,
+  "my_number": 4,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for pump_signals.py)",
+   "result": "4 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "3 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/pump_signals.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-07",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "medium",
+  "severity_note": "medium for the behaviour, on GCHV Modbus installs with two or more windows of which one ends at midnight; the install is already told that not every row is enforced. The comments alone are low.",
+  "finder_number": 4,
+  "my_number": "4 of 4 units; behaviour: 336 of 420 silent instants a week are not held for '10:00-11:00, 20:00-24:00', at baseline and main; 0 for the 20:00-23:00, 20:00-24:00 alone and 22:00-06:00 controls",
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for quiet_windows.py)",
+   "result": "4 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "3 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/quiet_windows.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "quiet_windows.py:251/336 next_gchv_window, _gchv_at",
+    "evidence": "h_mid.py: spec '10:00-11:00, 20:00-24:00' at Wed 21:00 returns (10,11); over all 24 hours the 20:00-24:00 window is returned 0 times; control '20:00-23:00' returns (20,23). '20:00-00:00' behaves the same. pump_arbiter's night-window sync and _silent_plan_spec both use this result",
+    "consequence": "A GCHV install with two or more windows, one ending at midnight, never has that evening window written to the pump nor capped in the plan: the pump runs at full noise in a window the user set. The non-fitting spec is marked 'not enforced' only in general",
+    "severity": "medium",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ],
+  "overlaps": "none with D6-s11-07, which is the silent cap read from an idle meter: same module, another mechanism"
+ },
+ {
+  "id": "D5-s4-08",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for room_history.py)",
+   "result": "1 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "0 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/room_history.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_small.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-09",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for room_record.py)",
+   "result": "2 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "1 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/room_record.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "room_record.py:115 async_flush",
+    "evidence": "h_small.py: only caller is async_unload_entry; no Home Assistant stop listener in room_record.py or __init__.py (structural; a real HA stop was not run)",
+    "consequence": "Every Home Assistant restart drops the unsaved closed rows (up to 11 periods: about 6 h at 30 min, 24 h at 120 min) of the 14-day room record",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_small.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done",
+   "a real Home Assistant stop not run (stub and structure only)"
+  ]
+ },
+ {
+  "id": "D5-s4-10",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for scenario_offer.py)",
+   "result": "1 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "0 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/scenario_offer.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_small.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-11",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 9,
+  "my_number": "8 of 9 units false",
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for services.py)",
+   "result": "9 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "8 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "2 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_false": 8,
+  "sentences_not_confirmed": [
+   {
+    "where": "services.py:336",
+    "quote": "Same shape, own name",
+    "why": "pedantry: history of why the constant has its own name; the schema is on the next lines",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/services.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "services.py:133 SERVICE_SCHEMA_SIMULATE_PLAN",
+    "evidence": "h_svc.py: accepts wood_furnace_efficiency 500 and wood_price_sek_m3 -5 (options flow range 10-95 for efficiency)",
+    "consequence": "Only a what-if preview prices nonsense; nothing is stored",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "services.py:382 set_thermal_parameters",
+    "evidence": "h_svc.py: service admits house_thermal_mass 0.01; ThermalParameters.clamp() floors a 0.01 mass to 0.1",
+    "consequence": "The accepted value is not the value the model uses, with no message",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_svc.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ],
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording."
+ },
+ {
+  "id": "D5-s4-12",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 3,
+  "my_number": 2,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for setup_slots.py)",
+   "result": "3 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "2 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [
+   {
+    "where": "setup_slots.py:143",
+    "quote": "every optional role the integration has a key # for is published",
+    "why": "pedantry: 'every optional role' is about the measured pump-loop rows that follow; space set-point is a write target",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/setup_slots.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-13",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 6,
+  "my_number": 5,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for store.py)",
+   "result": "6 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "5 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [
+   {
+    "where": "store.py:1",
+    "quote": "Learned/live state is reconstituted by ~11 independent Store reads feeding ~18 hand-written loader seams",
+    "why": "pedantry: approximate count in a motivation paragraph; the mechanism described is right",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/store.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_svc.py"
+  ],
+  "not_checked": [
+   "store.py:1007 user consequence of an unbounded future instant not executed",
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-14",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 26,
+  "my_number": 25,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for sysid.py)",
+   "result": "26 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "25 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "1 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 26,
+  "sentences_false": 25,
+  "sentences_not_confirmed": [
+   {
+    "where": "sysid.py:537",
+    "quote": "_reading_noise_attenuation",
+    "why": "pedantry: a pointer to one term's function, not a full definition of the field",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/sysid.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "sysid.py:121 _sweep_level / CYCLE_HOURS",
+    "evidence": "h_sweep.py drives _sweep_level: levels commanded of 6 are 1-6 at 10 and 30 min update interval, [2,4,6] at 60 min, [4,6] at 120 min. armable() has no interval condition (read, not executed end to end through step())",
+    "consequence": "A power-response sweep on an install with a 60 or 120 min interval skips levels, including the lowest ones, so the power map it was run for stays unfilled",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_sys.py",
+   "h_sweep.py"
+  ],
+  "not_checked": [
+   "sysid.py:653 second half (preset tau_fast range) not executed",
+   "blind search for false units the finder did not list: not done"
+  ],
+  "overlaps": "D6-s11-10 (round 12 D6 late): its rows sweep_held_count and sweep_unit_minutes are the text side of this entry's behaviour candidate, a sweep that skips levels at an update interval of 60 minutes or more. The D6 harness is the better one for that behaviour; the 25 comment units are only here, so this is not a whole duplicate."
+ },
+ {
+  "id": "D5-s4-15",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 25,
+  "my_number": "24 of 25 units false",
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for thermal_model.py)",
+   "result": "25 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "24 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "2 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 25,
+  "sentences_false": 24,
+  "sentences_not_confirmed": [
+   {
+    "where": "thermal_model.py:4393",
+    "quote": "optional batch-mode factors (defrate, Carnot)",
+    "why": "pedantry: the factor list is loose; the type annotation on the next line is right",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/thermal_model.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_tm.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ],
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording."
+ },
+ {
+  "id": "D5-s4-16",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 9,
+  "my_number": 8,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for topology.py)",
+   "result": "9 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "8 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 1 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_false": 8,
+  "sentences_not_confirmed": [
+   {
+    "where": "topology.py:1532",
+    "quote": "two of the learner's maximum sample intervals",
+    "why": "'the learner' is ambiguous: 12 h is twice the DHW learner's 6 h maximum, but that lane is not replayed; priced lanes are 1.5 h and 3 h",
+    "verdict": "unclear"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/topology.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "topology.py:795 / card LayoutEditor.evaluate",
+    "evidence": "h_editor.mjs: a drawing near slab_shunt is answered 'Closest: Separate slab shunt', a layout with selectable False",
+    "consequence": "The editor steers the user to a layout it cannot store",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_svc.py",
+   "h_editor.mjs"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-17",
+  "seat": "s4",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 3,
+  "my_number": 3,
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for valve_store.py)",
+   "result": "3 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "2 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "0 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 3,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/valve_store.py",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_mid.py"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ]
+ },
+ {
+  "id": "D5-s4-18",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "medium for the flow-meter candidate at baseline only, fixed at main",
+  "finder_number": 82,
+  "my_number": "73 of 82 units false",
+  "metric_definition": "sentences (one per unit) my own executed check of the baseline code contradicts and a maintainer would be misled by",
+  "method": "one call/ast/count/node check per unit on baseline and main trees, then a pedantry pass",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/battery.py --list (per-file line for www/heatpump-optimizer-card.js)",
+   "result": "82 units; check_failed 0, null_true 0; load1 4.45, thread_factor 1.058",
+   "perturbation_result": "81 units (perturb.py, unexpected=0; load1 3.81, thread_factor 1.000)"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "10 sentence(s) held, 1 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 82,
+  "sentences_false": 73,
+  "sentences_not_confirmed": [
+   {
+    "where": "heatpump-optimizer-card.js:6415",
+    "quote": "Both are needed outside the drawing itself",
+    "why": "pedantry: one of the two constants is only used inside the drawing; harmless",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:8081",
+    "quote": "the pump heats the DHW tank on every layout",
+    "why": "pedantry: with a combi store the pump still heats the hot water, through the buffer",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:10498",
+    "quote": "Only the price unit is dynamic",
+    "why": "pedantry: heat-price units are price units",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:10548",
+    "quote": "the one line, then diagnose for each plan kind",
+    "why": "pedantry: the start-up branch is a separate, visible case in the same function",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:10724",
+    "quote": "Every chunk that has ever landed",
+    "why": "pedantry: pruned chunks are outside the span the grid draws",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:12032",
+    "quote": "drawn as a strip along the plot base",
+    "why": "pedantry: 'plot base' predates the three panels; the reader finds baseOf('power') beside it",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:12523",
+    "quote": "the recorder writes a state only on CHANGE",
+    "why": "history still changes only on change, but overlays() resamples onto the 15-minute grid; whether spacing is still uneven enough is not executed",
+    "verdict": "unclear"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:12621",
+    "quote": "one per named trace of every visible series",
+    "why": "pedantry: omits one row kind from a summary; the code is adjacent",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:15680",
+    "quote": "The chrome around it",
+    "why": "pedantry: the outcome (chrome scales with the dialog) holds; the token half is documented at scaleFont",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": "partly (67 of 73: 65 of the first 71, and the two added on the read-back)",
+  "kind": "both",
+  "owner_module": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+  "seam_rule_ok": false,
+  "seam_rule_note": "the battery replays the finder's own recorded rows; it cannot enumerate an unjudged unit",
+  "duplicate_of": null,
+  "behaviour_candidates": [
+   {
+    "where": "card:18245 processFlows",
+    "evidence": "h_card.mjs/h_flow.mjs: no hot water, meter 30 L/min (0.499 kg/s): heat-pump segment shows 0.084 kg/s labelled assumed at baseline; 0.499 measured at main",
+    "consequence": "Process view ignored the user's flow meter",
+    "severity": "medium",
+    "at_main": "no (fixed at main)"
+   },
+   {
+    "where": "card:12389 bandEnvelope",
+    "evidence": "h_card.mjs: hole in both band edges for two steps still yields one filled path",
+    "consequence": "The expected-error band is drawn across time with no data",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:7598/7942 layout ports",
+    "evidence": "h_cand.mjs: port diameter 32 units of SETUP_W 720 = 16.0 px at a 360 px drawing, 24.9 px at 560 (target floor 24/44)",
+    "consequence": "Editor ports are under the touch and pointer minimum the comments say they get",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:35 quietOverlapProblem",
+    "evidence": "h_cand.mjs returns 'off window 11:00-13:00 overlaps the silent window 10:00-12:00 on Monday' with no language input",
+    "consequence": "Non-English users see this refusal in English",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:11924 now label",
+    "evidence": "h_card.mjs: label fills --hpo-ink, a token with no Home Assistant variable",
+    "consequence": "Now / measured labels do not follow a custom theme's text colour",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:21759 tooltip clamp",
+    "evidence": "h_card.mjs evaluates the card's own expressions: width 320, box 200, pointer 180 gives box [0,200]",
+    "consequence": "Tooltip covers the crosshair on narrow charts",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:15054 advisor empty state",
+    "evidence": "h_card.mjs (structural): a ranking that raises leaves the attribute out; the card string for absence says every optional sensor is configured",
+    "consequence": "A failed ranking tells the user nothing is left to add",
+    "severity": "low",
+    "at_main": "yes"
+   },
+   {
+    "where": "card:19753 picker failure path",
+    "evidence": "h_card.mjs (structural): host.render() runs on failure and restoreFocus only when the picker closed",
+    "consequence": "Keyboard focus is lost after a failed assign",
+    "severity": "low",
+    "at_main": "yes"
+   }
+  ],
+  "harness": [
+   "h_card.mjs",
+   "h_cand.mjs",
+   "h_flow.mjs"
+  ],
+  "not_checked": [
+   "blind search for false units the finder did not list: not done"
+  ],
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording."
+ },
+ {
+  "id": "D5-s4-19",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 8,
+  "my_number": 5,
+  "metric_definition": "units naming a symbol or document a reader cannot find",
+  "method": "own ast and file search",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py [--list c2] [--perturb]",
+   "result": "c2=8; load1 2.88, thread_factor 1.000",
+   "perturbation_result": "c2=8, NOT the claimed 7: the semicolon split capitalises 'tests/card.mjs' to 'Tests/card.mjs', which adds a dead name as DisinfectView.view is repaired; load1 4.06"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "3 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [
+   {
+    "where": "heatpump-optimizer-card.js:5704",
+    "quote": "DESIGN.md section 4, archived on the round-9",
+    "why": "the unit says the document is archived on a tag, so a reader can find it",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:5983",
+    "quote": "DESIGN.md section 4, archived on the round-9",
+    "why": "the unit says the document is archived on a tag, so a reader can find it",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:8335",
+    "quote": "DESIGN.md section 3, archived on the",
+    "why": "the unit says the document is archived on a tag, so a reader can find it",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "custom_components/heatpump_optimizer/payload.py, store.py, www/heatpump-optimizer-card.js",
+  "seam_rule_ok": true,
+  "seam_rule_note": "enumerates all units; counts archived-document citations as dead",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_c2c5.py",
+   "assemble.py"
+  ],
+  "overlap": "payload.py:592 is also a row of D5-s4-05",
+  "not_checked": []
+ },
+ {
+  "id": "D5-s4-20",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: wording only unless listed in behaviour_candidates",
+  "finder_number": 347,
+  "my_number": 341,
+  "metric_definition": "comment units with one real sentence over 40 words (own splitter)",
+  "method": "own splitter over text_ledger units; artefacts read by hand",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s4/mechanical.py [--list c5] [--perturb]",
+   "result": "c5=347; load1 3.05, thread_factor 1.000",
+   "perturbation_result": "c5=311; load1 4.06"
+  },
+  "attacks": [
+   {
+    "attack": "pedantry / out of context",
+    "outcome": "6 sentence(s) held, 0 unclear"
+   },
+   {
+    "attack": "contention",
+    "outcome": "counts only, load-independent"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "own harnesses import the production modules or load the card with the repo's DOM stub; many card checks and some Python checks are structural (ast/regex)"
+   },
+   {
+    "attack": "severity earned",
+    "outcome": "low for wording; raised only where an executed behaviour candidate shows it"
+   }
+  ],
+  "sentences_total": 347,
+  "sentences_false": 341,
+  "sentences_not_confirmed": [
+   {
+    "where": "optimizer.py:2722",
+    "quote": "(unit the finder counted)",
+    "why": "trailing field comments joined; no single sentence",
+    "verdict": "holds"
+   },
+   {
+    "where": "thermal_model.py:452",
+    "quote": "(unit the finder counted)",
+    "why": "trailing field comments joined; no single sentence",
+    "verdict": "holds"
+   },
+   {
+    "where": "thermal_model.py:304",
+    "quote": "(unit the finder counted)",
+    "why": "finder joined a sentence to the next field comments; longest real one is 33 words",
+    "verdict": "holds"
+   },
+   {
+    "where": "thermal_model.py:528",
+    "quote": "(unit the finder counted)",
+    "why": "finder joined separate field comments; longest real one is 27 words",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:7728",
+    "quote": "(unit the finder counted)",
+    "why": "finder counted the section rule's title; 39 words",
+    "verdict": "holds"
+   },
+   {
+    "where": "heatpump-optimizer-card.js:8179",
+    "quote": "(unit the finder counted)",
+    "why": "two sentences (second starts '-1'); 38 and 22 words",
+    "verdict": "holds"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": true,
+  "seam_rule_note": "enumerates all units; overcounts 6 joined-text artefacts",
+  "duplicate_of": null,
+  "behaviour_candidates": [],
+  "harness": [
+   "h_c2c5.py",
+   "assemble.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-01",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "medium",
+  "severity_note": "Earned by the LINE_REVERT unit alone; the other units are low. Silent consequence: diff mode (and the report-only prepr step) exits 0 and prints no survivor while the fix, reverted, still passes the killing command, because no other mutant on the line reproduces the old string. Bounded: the required --probe proof refuses the undrawn mutant loudly (rc 2) and hand mutation is the workaround; history shows 0 production code lines of this shape, the hits are under tools/.",
+  "finder_number": "11 units; 2 of 2 same-length swaps draw no LINE_REVERT (0 perturbed)",
+  "my_number": "10 of 11 units contradicted by execution (f58b20f91e is an undefined term, not a false statement); CLI: 5 of 5 same-length-swap cases draw no LINE_REVERT (strong-test case included), 2 of 2 different-length controls draw it; on 3 of them the reverted fix passes the test while the run exits 0 with empty output (return, assignment, call argument). History: 66 of 3144 1:1 pairs in 1500 non-merge .py commits (65 tools/, 1 production, that one a docstring line).",
+  "metric_definition": "per case: LINE_REVERT listed by --list; run rc; rc of the test on the base (reverted) file. Per unit: the executed behaviour that decides the quoted text.",
+  "method": "temp git repos, two commits, the tool's own CLI with --root: --diff base...HEAD --list, the same without --list, and --probe --mutant; functions imported and driven for the other units; changed_lines/_code of the real module over repository history (read only).",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py mutant_masked_fix [--perturb]",
+   "result": "2 (load1 3.32, thread_factor 1.00)",
+   "perturbation_result": "0 (load1 3.32, thread_factor 1.00)",
+   "seam_rule": "ledger_m4.py --only mutant_run.py: 11 false units (one of them, f58b20f91e, under C5)"
+  },
+  "attacks": [
+   {
+    "attack": "another mutant on the same line covers the lost revert",
+    "outcome": "no. return: only RETURN_DEL; assignment: only STMT_DEL; call argument: RETURN_DEL and CONST_SWAP keep the new string. All killed by a test that does not pin the value, which the reverted fix also passes. The guard case had GUARD_OFF only and a test that did catch the revert."
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "no: reproduced through the CLI, not only _revert_mutants"
+   },
+   {
+    "attack": "the mandatory proof path is also silent",
+    "outcome": "no: --probe refuses 'not a mutant this diff draws', rc 2"
+   },
+   {
+    "attack": "CI covers it",
+    "outcome": "tests/mutation_table.py operators edit no string literal (read, not run) and prepr runs mutant_run --report-only"
+   },
+   {
+    "attack": "exposure",
+    "outcome": "rare: 2.1 percent of 1:1 pairs in history, none of them production code"
+   }
+  ],
+  "sentences_total": 11,
+  "sentences_false": 10,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/seat/mutant_run.py:345",
+    "quote": "MUTANT_RUN_TIMEOUT_S, the overlay's",
+    "why": "the variable is honoured (9 gives 9.0); 'the overlay' is undefined (C5/C2), no executed check contradicts the text"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py:2",
+    "quote": "`elif cond:` becomes `if False:`",
+    "why": "sub-sentence only: the tool writes 'elif False:', a reader is not misled; the unit is false on other sentences"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/seat/mutant_run.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_01.py",
+   "out/h_01_units.py",
+   "out/h_01_history.py"
+  ],
+  "not_checked": [
+   "tool --self-test",
+   "history scan is one shape (string swap, masked code equal) on baseline ancestry only"
+  ]
+ },
+ {
+  "id": "D5-s5-02",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "seat-script comments; the one behaviour gap is snapshot omitting design refs",
+  "finder_number": "20 units; 2 omitted ref families",
+  "my_number": "16 of 20 units contradicted; 030c34dac6 holds; 810e9f3adb, b7c0ed9ba8, bc574fe009 pedantic",
+  "metric_definition": "units contradicted by an executed or structural check",
+  "method": "own temp remote and stubs driving bus.sh and its functions",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py bus_refs_omitted [--perturb]",
+   "result": "2",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "replay case in the 1025 comment",
+    "outcome": "replaying an older verdict does move the ref, so the sentence holds"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "bus.sh itself and its functions were run"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "three helper comments read correctly in context"
+   }
+  ],
+  "sentences_total": 20,
+  "sentences_false": 16,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/seat/bus.sh:1025",
+    "quote": "post_verdict refuses this too, but only after append_commit has moved verdict/<pr> off the",
+    "why": "tip replay: no move; OLDER replay: ref moves; finder tested only the tip replay"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh:1381",
+    "quote": "A raw commit on origin",
+    "why": "no push; callers push the printed sha; pedantic"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh:2249",
+    "quote": "name-status pairs... -> a check-runs response",
+    "why": "none; pairs are read from a file; pedantic"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh:2667",
+    "quote": "pushed as the pull ref",
+    "why": "fx does not push; aset does; pedantic"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/seat/bus.sh",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_02.sh"
+  ],
+  "not_checked": [
+   "watch --post and app_comment carry sub-sentences of the line-2 unit",
+   "bus --self-test ran 262 checks, 1 failed (packet renderer self-test, export has no .git)"
+  ]
+ },
+ {
+  "id": "D5-s5-03",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "documented --control crashes loudly; developer tool",
+  "finder_number": "1 stale plant; 4 units",
+  "my_number": "--control rc 1 AssertionError; --perturb on F02, F03, F04, F13: 4 of 4 not +1; 4 of 4 units",
+  "metric_definition": "documented commands' exit and counts",
+  "method": "ran the documented commands",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py p2_stale_control_plants [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "file admits the void families",
+    "outcome": "the comment at line 789 does, the header's usage lines do not and say nothing of --control"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/p2_fact_twice.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_03.py"
+  ],
+  "not_checked": [
+   "full --perturb exceeded 190 s; only the four void families were run"
+  ]
+ },
+ {
+  "id": "D5-s5-04",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "two documented perturbation modes crash loudly; the plain --perturb works",
+  "finder_number": "2 modes",
+  "my_number": "2 of 2 modes AssertionError before any count; --perturb 3 to 4, --null 0",
+  "metric_definition": "documented modes raising",
+  "method": "ran the documented commands",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py step_grid_modes_failed [--perturb]",
+   "result": "2",
+   "perturbation_result": "1",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "needs Chromium",
+    "outcome": "fails identically with --no-card"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_step_grid.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-05",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "one of 24 package seams is marked ok only by the reader rule; heat_curve.write_displace appears to guard it otherwise, so no production miss shown",
+  "finder_number": "1; 3 units",
+  "my_number": "2 of 3 units; number_reading(unavailable) is an object",
+  "metric_definition": "units contradicted",
+  "method": "called the real reader and ran the enumerator on fixtures and the package",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py p11_guard_misses_unavailable [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "fixed-point sentence in context",
+    "outcome": "the adjacent line states the two-level bound"
+   },
+   {
+    "attack": "real impact",
+    "outcome": "disabling the reader rule moves flagged 23 to 24"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/classes/p11_write_record.py:83",
+    "quote": "writers: fixed point over bare names",
+    "why": "3 passes; the next line states two wrapper levels"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/p11_write_record.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-06",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "enumerator misses a gated clear; audit tool",
+  "finder_number": "1; 2 units",
+  "my_number": "local-from-global shape reads False, direct global True; 2 of 2",
+  "metric_definition": "restart_gated result",
+  "method": "imported _restart_gated; ran the enumerator",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py uncleared_local_gate_missed [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "pedantry",
+    "outcome": "the comment states the exact shape that fails"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_uncleared_issue.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": [
+   "the $issue_id folding sub-claim only seen in output, not counted"
+  ]
+ },
+ {
+  "id": "D5-s5-07",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "audit enumerator under-matches",
+  "finder_number": "3 keys",
+  "my_number": "3 of 3 n_ keys unmatched; D2 flags a checked document",
+  "metric_definition": "planted keys unmatched",
+  "method": "imported MEAS; ran main() on D2 plants",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py silent_zero_n_keys_missed [--perturb]",
+   "result": "3",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "n_ meant literally",
+    "outcome": "a key named exactly n_ is not a plausible intent"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_silent_zero.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-08",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "over-reports a seam",
+  "finder_number": "1; 2 units",
+  "my_number": "other-module helper 1 seam, same-file 0; 2 of 2",
+  "metric_definition": "seams reported",
+  "method": "ran main() on two fixture packages",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py swallowed_cross_file_helper [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "'package helpers' read loosely",
+    "outcome": "the header names self._weather_fetch_failed-style helpers but the lookup is per file only"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_swallowed_failure.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-09",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "audit enumerator header",
+  "finder_number": "1",
+  "my_number": "3 of 3 planted shapes contradict the header rules",
+  "metric_definition": "planted shapes",
+  "method": "imported scan_module",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py p1_inline_read_missed [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "inline subscript is rare",
+    "outcome": "the other two shapes show the window rule wrong on their own"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/p1_nonfinite_input.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-10",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "missing keys are flagged unknown by design, so nothing passes unread",
+  "finder_number": "12",
+  "my_number": "12 of 43 limits without a QUIET entry",
+  "metric_definition": "limits without an entry",
+  "method": "ran real() and compared; read const.py at the round-10 commit",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py staleness_quiet_missing [--perturb]",
+   "result": "12",
+   "perturbation_result": "11",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "keys predate round 10",
+    "outcome": "all 12 names are absent from const.py at f32a3924e4"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/audit/classes/n_staleness.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-11",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "stale header figures; the via_coordinator case is a real detector gap",
+  "finder_number": "3 figures",
+  "my_number": "105 is 95; 22 is 15 (two methods); store not among 7 pre-fix seams; direct-plus-coordinator importer counted via_coordinator",
+  "metric_definition": "header sentences differing from a run",
+  "method": "archives of the named commits and a fixture tree",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py leaf_figures [--perturb] with AUDIT_GIT_CHECKOUT",
+   "result": "3",
+   "perturbation_result": "2",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "wrong commit",
+    "outcome": "all three commits are the ones the header names"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_leaf_imports_solver.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-12",
+  "seat": "s5",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "header only",
+  "finder_number": "1 key; 3 units",
+  "my_number": "2 of 3 units",
+  "metric_definition": "units contradicted",
+  "method": "ran the detector",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py finally_result_keys [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "pedantry",
+    "outcome": "the 'two finallys' reading of the CLEAN comment misleads nobody"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/classes/n_finally_return.py:66",
+    "quote": "a finally that only cleans up, and one whose break stays inside its own loop",
+    "why": "1; pedantic"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/audit/classes/n_finally_return.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": [
+   "refind_prefix reads n/a in an export"
+  ]
+ },
+ {
+  "id": "D5-s5-13",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "over-reports one seam",
+  "finder_number": "1; 2 units",
+  "my_number": "_open_meteo.async_refresh listed; branch not taken; 2 of 2",
+  "metric_definition": "listed non-solve seams",
+  "method": "ran seams() and planted a raise in the branch",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py solve_recompute_not_planner [--perturb]",
+   "result": "1",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "async_refresh of the client solves",
+    "outcome": "its body fetches forecast and observed series only"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/classes/n_solve_recompute.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_rest.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s5-14",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "enumerator premise out of date",
+  "finder_number": "2 re-cuts (stubbed gate)",
+  "my_number": "3 re-cuts over 45 minutes with the real step_gate",
+  "metric_definition": "re-cuts with no solve",
+  "method": "drove _step_writes with real step_gate",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/behaviour.py stale_step_recuts [--perturb]",
+   "result": "2",
+   "perturbation_result": "0",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "stubbed gate",
+    "outcome": "unstubbed gate gives the same conclusion"
+   },
+   {
+    "attack": "recut not wired to the cut",
+    "outcome": "coordinator passes self._cut_action as recut (read)"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/audit/classes/n_stale_step_actuation.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_14.py"
+  ],
+  "not_checked": [
+   "a full coordinator run"
+  ]
+ },
+ {
+  "id": "D5-s5-15",
+  "seat": "s5",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "style hygiene; count holds, membership differs; at main two of the units were reworded (new unit ids) and still exceed 40 words",
+  "finder_number": "38 units",
+  "my_number": "37 units on the read-back run (31 shared with the finder's 38; 7 of theirs join two sentences or fall under 40 words, 6 they missed); 37 at main",
+  "metric_definition": "units with a sentence over 40 words",
+  "method": "own splitter over text_ledger's D5 units",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s5/mech.py --list [--split]",
+   "result": "38",
+   "perturbation_result": "10",
+   "load1": "4.00 base, 5.50 perturbed (behaviour.py runs)",
+   "thread_factor": 1.0
+  },
+  "attacks": [
+   {
+    "attack": "splitter artefact",
+    "outcome": "6 listed units are over-merged; same total only by coincidence of 6 missed"
+   }
+  ],
+  "sentences_total": 38,
+  "sentences_false": 31,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "04269979e5",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "166d2064c5",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "f4efb43bb0",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "a6b2319d6a",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "ab51ba49db",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/seat/bus.sh",
+    "quote": "60c7a145c0",
+    "why": "splitter merged two sentences"
+   },
+   {
+    "where": "tools/audit/classes/n_stale_step_actuation.py",
+    "quote": "91a6333c34",
+    "why": "over 40 words and missing from the finder's list"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py",
+    "quote": "0004c85fb1",
+    "why": "over 40 words and missing from the finder's list"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py",
+    "quote": "cd43903501",
+    "why": "over 40 words and missing from the finder's list"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py",
+    "quote": "ce3f598732",
+    "why": "over 40 words and missing from the finder's list"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py",
+    "quote": "ce9066cd7a",
+    "why": "over 40 words and missing from the finder's list"
+   },
+   {
+    "where": "tools/audit/seat/mutant_run.py",
+    "quote": "f0401e8a1d",
+    "why": "over 40 words and missing from the finder's list"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "multiple (bus.sh, mutant_run.py, tools/audit/classes)",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "out/h_15.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-01",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "medium",
+  "severity_note": "Developer tooling: the driver's documented register merge never happens on the committed bytes; cost is a hand resolution of one hunk. Not worse than plain git (same conflicted bytes apart from marker labels), no data loss: both entries stay between markers and the file does not parse until resolved.",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "real git merges of two one-_rca-entry branches of the committed register that end in conflict with the driver installed (plus: routed JSON ledgers whose committed bytes fail _format: 1 of 49)",
+  "method": "Temp repo with the tree's register, .gitattributes and driver, installed by its own --install; git merge with and without driver, as committed and with a final newline, and mixed newline sides; read-only replay of merge commits since the routing commit 14ca7bebc4; fold_ledger.refresh on a copy.",
+  "measurements": {
+   "as_committed_driver": "rc=1, 1 hunk, both entries present, JSON does not parse",
+   "as_committed_no_driver": "rc=1, 1 hunk, same bytes modulo marker labels",
+   "final_newline_driver": "rc=0, 0 hunks, both entries, parses",
+   "final_newline_no_driver": "rc=1, 1 hunk",
+   "newline_on_one_side_only_driver": "rc=1 (refused), same as plain git",
+   "history_replay": "10003 merge commits scanned; 86 with both parents changing the register; plain git-merge-file conflicts 48; driver conflicts 17, all 17 with the format refusal; 12 of the 17 merge cleanly once all three sides end in a newline; format refusals 38; driver conflicting where plain did not: 0",
+   "commits_touching_register": "to main tip: 97 with final newline, 81 without (all reachable); first-parent 41 with, 37 without; since routing 93 with, 81 without; the 25 latest all lack it",
+   "writer": "fold_ledger.py lines 203 and 516 write json.dumps with no newline; refresh() on a copy with a newline removed it",
+   "driver_self_test": "rc=0 (its register fixture appends the newline itself)"
+  },
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/register_merge.py [--newline]",
+   "result": "refused=1, null control 0, load1 3.83, thread_factor 1.000 (t/s6/base; same on main)",
+   "perturbation_result": "refused=0 (base and main)"
+  },
+  "attacks": [
+   {
+    "attack": "harness calls run_driver directly, not git",
+    "outcome": "real git merge with --install gives the same refusal"
+   },
+   {
+    "attack": "driver is worse than no driver / loses data",
+    "outcome": "no: identical conflict modulo labels; 0 of 86 historical cases worse"
+   },
+   {
+    "attack": "the newline is usually there, so this is transient",
+    "outcome": "it returns: the fold writer strips it; absent at baseline and main; history alternates between the two states"
+   },
+   {
+    "attack": "the docstring's claim is only about the _rca table rule",
+    "outcome": "merge3 does merge _rca, but it is never reached on the committed bytes"
+   },
+   {
+    "attack": "severity",
+    "outcome": "medium stands (defect with a bounded workaround)"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "behaviour",
+  "owner_module": "tools/merge/ledger_merge.py (with the writer tools/audit/fold_ledger.py)",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_register_merge.py",
+   "h_register_history.py"
+  ],
+  "not_checked": [
+   "GitHub-side merges never run a driver; the replay is a counterfactual on merge commits",
+   "which tool wrote each historical newline state"
+  ]
+ },
+ {
+  "id": "D5-s6-02",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene; one printed sentence says 'below' for a section drawn above",
+  "finder_number": 6,
+  "my_number": 6,
+  "metric_definition": "texts placing a plan-page section contrary to the rendered order",
+  "method": "page_order.py rerun; template offsets and seam grep",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/page_order.py [--move]",
+   "result": "6 (published 1), load1 3.83, thread_factor 1.000",
+   "perturbation_result": "1 (published 0)"
+  },
+  "attacks": [
+   {
+    "attack": "CSS or tabs reorder visually",
+    "outcome": "column flex with no order rule seen"
+   },
+   {
+    "attack": "the order is the defect, not the text",
+    "outcome": "the self-test pins phases below the swimlanes"
+   },
+   {
+    "attack": "double count",
+    "outcome": "5 of the 6 texts sit in units also counted in 05 (3) and 06 (2)"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_false": 6,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_misc.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-03",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 11,
+  "my_number": 10,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_carry.py on base and main; C5 by out/h_c5.py: 8 units (finder 10); C3: 2 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 11",
+   "perturbation_result": "11 -> 10"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   }
+  ],
+  "sentences_total": 11,
+  "sentences_false": 10,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/carry_audit.py:2",
+    "quote": "dismissed: a reason of two words or more",
+    "why": "'a b' refused: needs 2+ characters per word"
+   },
+   {
+    "where": "tools/audit/carry_audit.py:914",
+    "quote": "copies this file with roster_lib.py alone",
+    "why": "also copies topic_grammar.py; the point (no budget_raise_gate.py) stands"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/carry_audit.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_carry.py",
+   "h_c5.py"
+  ],
+  "not_checked": [
+   "the module-docstring row's truth column is cut off in ledger.tsv ('`rost...'); that sub-claim not checked"
+  ]
+ },
+ {
+  "id": "D5-s6-04",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 5,
+  "my_number": 5,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_scopes.py on base and main; C5 by out/h_c5.py: 11 (9 splitting on ';') units (finder 10); C3: 0 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 5",
+   "perturbation_result": "5 -> 4"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/check_scopes.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_scopes.py",
+   "h_c5.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-05",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 8,
+  "my_number": 8,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_misc.py on base and main; C5 by out/h_c5.py: 3 units (finder 3); C3: 0 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 8",
+   "perturbation_result": "8 -> 7"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   },
+   {
+    "attack": "overlap with 02",
+    "outcome": "3 units share the order defect; 2 of them have no other"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_false": 8,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/seat/plan_page.py:2",
+    "quote": "`-pr` suffix dropped",
+    "why": "replace() removes it anywhere"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/seat/plan_page.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_misc.py",
+   "h_c5.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-06",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene; code side: silent right-end cut, and an OverflowError only on a year-9999 date",
+  "finder_number": 4,
+  "my_number": 4,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_misc.py on base and main; C5 by out/h_c5.py: 4 (3 splitting on ';') units (finder 3); C3: 0 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 4",
+   "perturbation_result": "4 -> 3"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   },
+   {
+    "attack": "overlap with 02",
+    "outcome": "2 units share the order defect; both have other false sentences"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/seat/plan_phases.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_misc.py",
+   "h_c5.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-07",
+  "seat": "D5-s6",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene; count 15 not 17. gate_kind returning covered for any text is a behaviour worth its own look",
+  "finder_number": 17,
+  "my_number": 15,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_roster.py on base and main; C5 by out/h_c5.py: 20 (18 splitting on ';') units (finder 19); C3: 6 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 17",
+   "perturbation_result": "17 -> 16"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   },
+   {
+    "attack": "out of context",
+    "outcome": "86c0a324b6 and c04baabbe4 hold as read"
+   }
+  ],
+  "sentences_total": 17,
+  "sentences_false": 15,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/audit/seat/roster_lib.py:1091",
+    "quote": "trailing dots and dashes stripped",
+    "why": "strip('.-') strips leading too; the sentence is true, only silent on that"
+   },
+   {
+    "where": "tools/audit/seat/roster_lib.py:1436",
+    "quote": "The three views are drawn from",
+    "why": "refers to STAGES/DERIVABLE/DISPOSITION used right below"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/audit/seat/roster_lib.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_roster.py",
+   "h_c5.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-08",
+  "seat": "D5-s6",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene; count 1 not 2",
+  "finder_number": 2,
+  "my_number": 1,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_misc.py on base and main; C5 by out/h_c5.py: 2 units (finder 1); C3: 0 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 2",
+   "perturbation_result": "2 -> 1"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   },
+   {
+    "attack": "harness-only path",
+    "outcome": "the 2-vs-4 shard case needs a planted 4000 s script"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/ci/shards.py:2",
+    "quote": "clamped to [MIN_SHARDS, MAX_SHARDS]",
+    "why": "n equals the formula in every case; differs only with a planted 4000 s script"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/ci/shards.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_misc.py",
+   "h_c5.py"
+  ],
+  "not_checked": []
+ },
+ {
+  "id": "D5-s6-09",
+  "seat": "D5-s6",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 6,
+  "my_number": 5,
+  "metric_definition": "comment units with at least one sentence contradicted by execution",
+  "method": "out/h_misc.py on base and main; C5 by out/h_c5.py: 1 units (finder 2); C3: 4 units, read and accepted as restatement (judgement, not mechanical)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/run_ledger.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s6/perturb.py",
+   "result": "false=53, C3=12, C4=0, C5=48, load1 5.96, thread_factor 1.004; perturb.py load1 10.19, thread_factor 1.000; this file 6",
+   "perturbation_result": "6 -> 5"
+  },
+  "attacks": [
+   {
+    "attack": "context and pedantry",
+    "outcome": "each unit read at source; refutations listed in sentences_not_confirmed"
+   },
+   {
+    "attack": "FakeHass or harness-only path",
+    "outcome": "none: real functions called or AST read"
+   },
+   {
+    "attack": "still true at main",
+    "outcome": "the seven files are byte-identical; my harness output matches apart from one shifted line number in another file"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [
+   {
+    "where": "tools/merge/ledger_merge.py:2",
+    "quote": "the same bytes",
+    "why": "finder's re-sorted-bytes case never reaches the driver"
+   },
+   {
+    "where": "tools/merge/ledger_merge.py:670",
+    "quote": "every count and",
+    "why": "dead_methods equal; the fixture right below shows it"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tools/merge/ledger_merge.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "h_misc.py",
+   "h_c5.py"
+  ],
+  "not_checked": [
+   "--replay not run over a date range; its recorded 60-without/0-with figure not re-measured"
+  ]
+ },
+ {
+  "id": "D5-s7-01",
+  "seat": "s7-verifier",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "Comment hygiene. 18 of the 20 counted facts confirmed (13 units, not 15). The 3 facts named outside the count are also confirmed, and 7 further false statements were missed.",
+  "finder_number": "20 facts in 15 units",
+  "my_number": "18 of 20 counted facts in 13 units; plus 3 uncounted ones confirmed; plus 7 missed",
+  "metric_definition": "Quoted comment sentences of tests/features.py contradicted (C1) or unresolvable (C2) in the tree, one executed or structural check per fact",
+  "method": "h_facts.py (AST, imports, golden.make, flow_meter), h_suite.py (features.py to line 84240 with probes), h_mutant.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/stale.py",
+   "result": "stale_facts=20 stale_units=15 stale_null=0 load1=5.50 thread_factor=1.000",
+   "perturbation_result": "--perturb freq: stale_facts=19 stale_units=14 load1=5.46 thread_factor=1.000"
+  },
+  "attacks": [
+   {
+    "attack": "'default 300 L tank' compared against the wrong default",
+    "outcome": "succeeds: golden.make(dhw=True) delivers 300 L; 200 L is the product default"
+   },
+   {
+    "attack": "repro_loaders.py is a documented out-of-tree artefact",
+    "outcome": "succeeds: the RCA names evidence/repro_loaders.py and says it is not in the tree"
+   },
+   {
+    "attack": "partition path sentence is qualified 'at this branch's merge base'",
+    "outcome": "true as history; path does not resolve, kept as C2 low"
+   },
+   {
+    "attack": "BLOCKED.md and R10-CEILING-PROBE.md are branch artefacts",
+    "outcome": "C2 unresolvable in the tree, not contradictions by code; kept"
+   },
+   {
+    "attack": "signal rank measured at the reader, comment is about learner arms",
+    "outcome": "fails: at learner level measured_heat_kw is 5.22 beside both signals and no refusal arm names them"
+   },
+   {
+    "attack": "'three planner methods' describes pre-fix state",
+    "outcome": "fails: present tense, no pre-fix qualifier in that block"
+   }
+  ],
+  "sentences_total": 20,
+  "sentences_false": 18,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/features.py:20407",
+    "quote": "on the default 300 L tank",
+    "why": "true of the golden fixture _q_solve builds on (300 L)"
+   },
+   {
+    "where": "tests/features.py:787",
+    "quote": "the RCA's repro_loaders.py shape",
+    "why": "the RCA records the script by that name as out of tree"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "h_facts.py",
+   "h_suite.py",
+   "h_mutant.py",
+   "h_c5.py",
+   "rows.tsv",
+   "rows01.tsv",
+   "c5_mine.tsv",
+   "c5_diff.tsv",
+   "probes.txt"
+  ],
+  "missed_sentences": [
+   {
+    "where": "tests/features.py:64668",
+    "what": "optimizer.py:_dhw_coil_wood_forecast is in dhw_planner.py (sixth moved method)"
+   },
+   {
+    "where": "tests/features.py:64675 and 64686",
+    "what": "the clamp's 1e-6 floor was removed (commit 4b530cd74a); two statements"
+   },
+   {
+    "where": "tests/features.py:42591 and 43081",
+    "what": "'13 raise sites' / 'thirteenth site'; 41 translated raise sites now"
+   },
+   {
+    "where": "tests/features.py:84065 and 84158",
+    "what": "an outranked refusal arm that no longer exists"
+   }
+  ],
+  "behaviour_candidates": [
+   {
+    "where": "tests/features.py:64689-64691, check near 65324",
+    "claim": "comment says raising the epsilon into a coefficient turns the last check red; the check compares a test literal and production has no epsilon",
+    "evidence": "h_mutant.py clamp: capacity=max(capacity,0.05) in _clamp_dhw_to_capacity; check stays green, no new red up to line 65640 (other test scripts not run)",
+    "severity": "low",
+    "module": "tests/features.py (test gap; dhw_planner._clamp_dhw_to_capacity)"
+   },
+   {
+    "where": "tests/features.py:42591",
+    "claim": "comment says each raise site is driven; nothing enforces completeness",
+    "evidence": "h_suite.py: 20 of 41 translated raise sites not executed by features.py through line 43150 (other test scripts not checked); all 41 carry translation_key",
+    "severity": "low",
+    "module": "tests/features.py"
+   }
+  ],
+  "null_control": "h_mutant.py ua: max(ua,1e-6) reintroduced turns the three standby-coefficient arms red, so that block's intent is enforced",
+  "not_checked": [
+   "finder claims.py --only was not run; the three suite-fixture facts were measured with h_suite.py instead",
+   "h_suite.py not re-run on main (features.py and the driven modules are identical there)",
+   "stale.py --perturb tank not run",
+   "comment units outside the finder's list were not swept for further false facts"
+  ]
+ },
+ {
+  "id": "D5-s7-02",
+  "seat": "s7-verifier",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "All 169 confirmed; the count is a large undercount because the finder ends sentences at ; and :.",
+  "finder_number": 169,
+  "my_number": 439,
+  "metric_definition": "D5 units with a sentence over 40 words; ends at . ! ? only (plus blank line, banner, list item, aligned block, non-continued trailing comment); not at ; or :",
+  "method": "h_c5.py over text_ledger units",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/c5.py",
+   "result": "units=4460 over40=169 longest=85 load1=5.59 thread_factor=1.000",
+   "perturbation_result": "--split: over40=0 longest=37"
+  },
+  "attacks": [
+   {
+    "attack": "finder splitter inflates the count",
+    "outcome": "fails: finder_only=0, all 169 are in my set"
+   },
+   {
+    "attack": "count depends on the end marks",
+    "outcome": "439 (neither ; nor :), 367 (; ends), 236 (: ends), 177 (both; 8 more than finder from its other split choices)"
+   },
+   {
+    "attack": "longest is 85 words",
+    "outcome": "110 words (line 55969) when ; and : do not end a sentence"
+   },
+   {
+    "attack": "own perturbation",
+    "outcome": "--split-clauses: 0"
+   }
+  ],
+  "sentences_total": 169,
+  "sentences_false": 169,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "still_at_main_note": "439 on main; features.py byte-identical",
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "h_facts.py",
+   "h_suite.py",
+   "h_mutant.py",
+   "h_c5.py",
+   "rows.tsv",
+   "rows01.tsv",
+   "c5_mine.tsv",
+   "c5_diff.tsv",
+   "probes.txt"
+  ],
+  "disagreement": {
+   "finder_only": 0,
+   "mine_only": 270
+  },
+  "not_checked": [
+   "the 270 mine-only units were sampled by eye (about ten), not all read"
+  ]
+ },
+ {
+  "id": "D5-s8-01",
+  "seat": "s8",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect; the finder's line numbers for 21 of the card.mjs rows are off (text_ledger line drift); true lines are in rows.tsv",
+  "finder_number": 27,
+  "my_number": 24,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "27 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 26; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "3 of 27 not confirmed"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 27,
+  "sentences_false": 24,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/card.mjs:5454",
+    "quote": "the layout editor has no keyboard route",
+    "why": "canvas keydown listener present=True; the sentence narrates the defect D4-s1-04 that the checks below guard"
+   },
+   {
+    "where": "tests/card.mjs:11157",
+    "quote": "that is the live bug: set_away is called and the signature ignores the switch",
+    "why": "awaySignature reads the switch=True; the sentence narrates the defect the check guards"
+   },
+   {
+    "where": "tests/card.mjs:3201",
+    "quote": "Forward-only: there is no recorded history to scroll back into",
+    "why": "true of the fixture (no hass.callApi, so no history source); the card itself pans 48 h back when one exists"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tests/card.mjs (vacuous outdoor-node check)",
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-02",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 18,
+  "my_number": 18,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "18 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 17; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 18,
+  "sentences_false": 18,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable",
+   "check-wave-script sentence: ast shows no string in entities.py names it; an execve trace of entities.py hit my 900 s timeout (rc 124) with no node run of that script up to then, so an indirect run late in the script is not excluded"
+  ]
+ },
+ {
+  "id": "D5-s8-03",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 13,
+  "my_number": 13,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "13 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 12; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 13,
+  "sentences_false": 13,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-04",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect; two sentences sit on test checks with a coverage gap (4 of 7 string files)",
+  "finder_number": 8,
+  "my_number": 8,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "8 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 7; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_false": 8,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tests/doc_claims.py (residue arm skips fi/nb/da)",
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-05",
+  "seat": "s8",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 8,
+  "my_number": 6,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "8 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 7; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "2 of 8 not confirmed"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_false": 6,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/mutation_table.py:2591",
+    "quote": "is a refusal, not a verdict",
+    "why": "killed()=False: the red run is not a kill verdict, as killed()'s docstring says of a refusal"
+   },
+   {
+    "where": "tests/mutation_table.py:4091",
+    "quote": "features.py holds 197 of the ledger's 232 kills, so every site's",
+    "why": "ledger today 4599 of 9466; the sentence describes the incident-time pattern the self-test fixture models"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-06",
+  "seat": "s8",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 6,
+  "my_number": 5,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "6 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 5; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "1 of 6 not confirmed"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 6,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/run.sh:381",
+    "quote": "in closures.json's recordings",
+    "why": "seconds live in closures_recorded/, read through closure.recorded_table(closures.json); loose possessive"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-07",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 3,
+  "my_number": 3,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "3 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 2; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 3,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-08",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 3,
+  "my_number": 3,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "3 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 2; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_false": 3,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-09",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "comment hygiene; no user-visible effect",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "quoted statements an executed or structural check of the named code contradicts",
+  "method": "out/h_claims.py, one check per statement on base and main; presence of each quote checked by out/h_lines.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/claims.py",
+   "result": "2 contradicted units; unmatched 0; controls 0 of 6; thread_factor 1.000, load1 7.20",
+   "perturbation_result": "--perturb: 1; thread_factor 1.000, load1 7.18"
+  },
+  "attacks": [
+   {
+    "attack": "sentence read out of context (history, fixture scope, loose wording)",
+    "outcome": "none survived as a reason to drop a row"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "rows marked pedantic in rows.tsv are literally false but unlikely to mislead"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low is earned, not more"
+   },
+   {
+    "attack": "finder's stated reason",
+    "outcome": "for the second sentence 'holds no ... money key' is wrong (price_source, grid_fee_mode present); sentence still false on cooling and holiday"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_claims.py",
+   "h_lines.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "structural checks (source text/ast) used where the fact is not callable"
+  ]
+ },
+ {
+  "id": "D5-s8-10",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "medium",
+  "severity_note": "medium is earned, narrowly: a required comment gate (run as an arm of doc_claims.py) passes a planted 60-word sentence in card.mjs and in the shipped card, and the D5 completeness check reports unrowed=0 over comments it never listed. No user-visible effect; workaround is a parser-based listing. Larger than claimed in scope. Separately, units_of gives a wrong line for 830 of 852 card.mjs units (max 113 lines): the scanner does not count the newline that ends an unterminated quote.",
+  "finder_number": 334,
+  "my_number": 354,
+  "metric_definition": "comments acorn reports whose position text_ledger.scan_c_like never takes as a comment (equivalently, whose unique in-comment tag no D5 unit contains); hashbang lines excluded",
+  "method": "two by-position methods: quote-free tag appended inside every comment (h_pos.py tag), and scan_c_like recompiled to record comment start offsets (h_instr.py); 29 tracked .js/.mjs under tests, tools, custom_components at base and main; end-to-end plant in a temp git repo (h_plant.py)",
+  "number_notes": "card.mjs 354 of 3122 at base (354 of 3134 at main), not 334: the finder matches by text, so a skipped comment whose text also appears in a read unit counts as held. All 29 files: 653 comments missed (660 with 7 hashbang lines), 442 of them inside comment_ratchet scope (card.mjs 354, shipped card 88; the finding does not mention the shipped card). Missed blocks already holding a >40-word sentence: 42 over 29 files, 18 in card.mjs, 11 in the shipped card. The replace-each-comment-by-a-marker variant gives 930: it perturbs the scanner's quote resync (shipped card 304) and is not used; card.mjs is 354 in both.",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/skipped_comments.py",
+   "result": "card.mjs skipped=334 of 3122, card_browser.mjs 0 of 510; load1 2.93, thread_factor 1.000; main tree: 334 of 3134",
+   "perturbation_result": "card.mjs skipped=0 (units 852 -> 954), card_browser 0"
+  },
+  "consequence": {
+   "plant": "60-word one-sentence comment; base and main identical",
+   "card.mjs_skipped_line_1758": "long_units 0->0, ratchet OK rc=0",
+   "card.mjs_read_line_238": "0->1, ratchet FAIL",
+   "shipped_card_skipped_line": "141->141, OK rc=0",
+   "shipped_card_read_line": "141->142, FAIL"
+  },
+  "attacks": [
+   {
+    "attack": "number depends on text matching",
+    "outcome": "by position it is higher: 354"
+   },
+   {
+    "attack": "another arm reads the comments",
+    "outcome": "comment_ratchet.long_units and check_scopes take units_of; the full CLI returned OK with the plant"
+   },
+   {
+    "attack": "module docstring discloses the limitation",
+    "outcome": "it says 'Either way the unit is still rowed'; for D5 the comments are not listed, so that sentence is false"
+   },
+   {
+    "attack": "harmless hygiene only",
+    "outcome": "the omission also removes comments from D5 audit completeness, including 88 of the shipped card"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 0,
+  "sentences_not_confirmed": [
+   {
+    "where": "claim",
+    "quote": "334 of the 3122",
+    "why": "undercount; 354 by position"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "behaviour",
+  "owner_module": "tools/audit/text_ledger.py",
+  "seam_rule_ok": true,
+  "seam_note": "the grep reaches check_scopes.py and comment_ratchet.py; code_of() also uses scan_c_like directly",
+  "duplicate_of": null,
+  "not_checked": [
+   "whether check_scopes unit budgets change once the missed comments are listed"
+  ],
+  "harness": [
+   "h_pos.py",
+   "h_instr.py",
+   "h_plant.py"
+  ]
+ },
+ {
+  "id": "D5-s8-11",
+  "seat": "s8",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene; the ratchet refuses growth only",
+  "finder_number": 227,
+  "my_number": "239 units on the read-back run: 221 in the finder's six files, 18 in card.mjs (a seventh file, all in comments text_ledger never lists)",
+  "metric_definition": "comment or docstring units with a sentence over 40 words; 227 under comment_ratchet.long_units plus 18 card.mjs blocks that function never lists (D5-s8-10)",
+  "method": "own reader (tokenize/ast, acorn, shell #) and splitter (h_long.py): 239 over seven files; h_instr.py for the unlisted card.mjs blocks",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s8/long_sentences.py",
+   "result": "227 (closure 79, config_flow_steps 34, derive_closures 8, doc_claims 31, mutation_table 61, run.sh 14); thread_factor 1.042, load1 7.24; main tree via long_units: 227",
+   "perturbation_result": "226; thread_factor 1.054, load1 7.24"
+  },
+  "attacks": [
+   {
+    "attack": "splitter artefact",
+    "outcome": "own splitter: closure 75, config 33, mutation 60, others equal; differences of 1-4 per file from paragraph and word rules"
+   },
+   {
+    "attack": "enumeration complete",
+    "outcome": "no: card.mjs has 18, so 'six files' is wrong"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [
+   {
+    "where": "title",
+    "quote": "in six of the seat's files",
+    "why": "card.mjs is a seventh file with 18 such blocks"
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": null,
+  "duplicate_of": null,
+  "harness": [
+   "h_long.py",
+   "h_instr.py"
+  ],
+  "not_checked": [
+   "finder's seam_rule not run",
+   "units outside the 11 files"
+  ]
+ },
+ {
+  "id": "D5-s9-01",
+  "seat": "s9",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene: comment text of a test script; the 15 behaviour candidates are checks weaker than their comment (low), each run against the named check only",
+  "finder_number": 143,
+  "my_number": "122 of 143 units false",
+  "metric_definition": "units among the finder's contradicted ones whose statement my executed check shows false and that would mislead a maintainer (strict on pedantry)",
+  "method": "one row and one executed check per unit (out/rows.tsv), run on baseline and main; static facts by ast/count, behaviour by calling the functions or exec-ing the file's own statements",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+   "result": "143 (thread_factor 1.000, load1 5.64)",
+   "perturbation_result": "HANDOVER path corrected: 142 (1 unrowed)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; thread_factor 1.000; load1 1.0 to 5.6 across runs, value unchanged"
+   },
+   {
+    "attack": "harness decides truth?",
+    "outcome": "no: m4_semantic.py only checks that reader-chosen code strings are present/absent; the false/stale verdict is read from rows/*.jsonl, so 143/4/2 is a reading, not a measurement"
+   },
+   {
+    "attack": "perturbation is insensitive to truth",
+    "outcome": "replacing docs/HANDOVER.md by docs/HANDOVER_STILL_WRONG.md also gives 142: any edit to a unit un-rows it"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "history/provenance, stale line numbers, moved citations, understated counts and loose wording with a true reading were scored holds; see sentences_not_confirmed"
+   }
+  ],
+  "sentences_total": 143,
+  "sentences_false": 122,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/entities.py:742",
+    "quote": "#834: the options dialog offers 21 pages.",
+    "why": "Narrates issue #834; the check derives the count."
+   },
+   {
+    "where": "tests/entities.py:1781",
+    "quote": "which seven of the eight admin actions answer with",
+    "why": "History of the floor raise; stale count, no wrong action."
+   },
+   {
+    "where": "tests/entities.py:4527",
+    "quote": "held by a census in another script",
+    "why": "2 of 26 point at entities.py, visible in the dict below."
+   },
+   {
+    "where": "tests/entities.py:11280",
+    "quote": "literal characters",
+    "why": "Garbled glyph; context names \\\\u00b0."
+   },
+   {
+    "where": "tests/entities.py:14215",
+    "quote": "Each takes ``ConfiguredInputMixin`` (or the hot-water gate)",
+    "why": "Third gate explained in the dict just below."
+   },
+   {
+    "where": "tests/entities.py:15261",
+    "quote": "by code-site count, 16 (seven of the eight dual-branch keys silent",
+    "why": "Dated measurement from the #384 review."
+   },
+   {
+    "where": "tests/entities.py:15495",
+    "quote": "entity id and translation key are untouched.",
+    "why": "Records what D8-s3-01 did at the time."
+   },
+   {
+    "where": "tests/entities.py:15540",
+    "quote": "in the English and Swedish name sorts",
+    "why": "Understated; the check is stronger."
+   },
+   {
+    "where": "tests/entities.py:15758",
+    "quote": "Spot-pins against the pre-v5.0.0 slugs",
+    "why": "Exceptions commented in the tuple itself."
+   },
+   {
+    "where": "tests/entities.py:15978",
+    "quote": "Read sv.json, the catalogue the frontend loads.",
+    "why": "Understated; reads sv among others."
+   },
+   {
+    "where": "tests/entities.py:16548",
+    "quote": "three genuinely required fields are supplied",
+    "why": "Loose; the call is on the next line."
+   },
+   {
+    "where": "tests/entities.py:25671",
+    "quote": "batch proof dispatches this workflow",
+    "why": "Reaches tests.yml through ci.yml."
+   },
+   {
+    "where": "tests/entities.py:27924",
+    "quote": "resolves the three measured JSON ledgers",
+    "why": "Driver covers more; statement about the three holds."
+   },
+   {
+    "where": "tests/entities.py:29704",
+    "quote": "a second-screen setting the first screen never asks",
+    "why": "Loose 'second'; the claim that matters holds."
+   },
+   {
+    "where": "tests/entities.py:31078",
+    "quote": "icons.json gains \"state\" variants next",
+    "why": "Forward note now done; harmless history."
+   },
+   {
+    "where": "tests/entities.py:31782",
+    "quote": "The CLASSIFIER's four states are driven directly",
+    "why": "Refers to the four driven; more exist."
+   },
+   {
+    "where": "tests/entities.py:33541",
+    "quote": "`gh api ... | jq ... > /tmp/pr-reds.txt` pipeline",
+    "why": "Shorthand of a changed pipeline; guard present."
+   },
+   {
+    "where": "tests/entities.py:38395",
+    "quote": "the 4/31 between them",
+    "why": "3/31 net; same comment states 0.097 later."
+   },
+   {
+    "where": "tests/entities.py:40080",
+    "quote": "while `.github/workflows/tests.yml` defines that job",
+    "why": "Narrates #1136 as it was."
+   },
+   {
+    "where": "tests/entities.py:46170",
+    "quote": "a call to float() or _as_float() whose argument",
+    "why": "finite_float also counted, on the code line."
+   },
+   {
+    "where": "tests/entities.py:48432",
+    "quote": "vetted roots that run the text they are handed",
+    "why": "Round-5 label; fixtures are refused."
+   }
+  ],
+  "still_at_main": true,
+  "kind": "both",
+  "owner_module": "tests/entities.py",
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "h_lib.py",
+   "h_c00.py",
+   "h_c13.py",
+   "h_c30.py",
+   "h_c33.py",
+   "h_c61.py",
+   "h_c90.py",
+   "h_d.py",
+   "h_e.py",
+   "h_f.py",
+   "h_b.py",
+   "h_units.py",
+   "h_c2c5.py",
+   "h_c5strict.py",
+   "assemble.py",
+   "verdicts.txt"
+  ],
+  "not_checked": [
+   "only the statement the finder marked contradicted was adjudicated in each unit; the other sentences of a multi-sentence unit were not each verified",
+   "units the finder marked true, unverifiable or no-claim",
+   "main: unit text is verbatim present (149/149) and harness observations are unchanged apart from line numbers and one count (closure/GATE_FILES overlap 25 -> 28); code outside those observations was not re-read"
+  ],
+  "behaviour_candidates": [
+   {
+    "line": 19655,
+    "mutation_or_count": "tests/gate_lock.py _free_slot: expired pid-less arm removed",
+    "observed": "_gl_heavy_slot_reclaim still (True, ...); it plants no expired lease",
+    "harness": "h_b.py b1"
+   },
+   {
+    "line": 3928,
+    "mutation_or_count": "coordinator.py: self._command_valve_target step unfenced (bare await)",
+    "observed": "census requires()=[] and matcher hits [] (the step is not in _P2_FENCED)",
+    "harness": "h_b.py b17"
+   },
+   {
+    "line": 8967,
+    "mutation_or_count": "topology._SLOTS: buffer_room_temp_entity device_class set to None",
+    "observed": "no _dc_* check fails; slot absent from the checked setup",
+    "harness": "h_b.py b28"
+   },
+   {
+    "line": 12254,
+    "mutation_or_count": "simulate_plan: planted bounded number field with no disposition",
+    "observed": "_ss_findings returns []",
+    "harness": "h_d.py 38"
+   },
+   {
+    "line": 12819,
+    "mutation_or_count": "slider walk: count uses of _slider_coord",
+    "observed": "0 uses after construction; a coordinator-side refusal cannot redden it",
+    "harness": "h_b.py b39"
+   },
+   {
+    "line": 4733,
+    "mutation_or_count": "registry facts versus null-control plants",
+    "observed": "14 of 32 dict facts have none",
+    "harness": "h_d.py 19"
+   },
+   {
+    "line": 15707,
+    "mutation_or_count": "entity id moved by a renamed translation key",
+    "observed": "_bad_ids == []",
+    "harness": "h_b.py b49"
+   },
+   {
+    "line": 20389,
+    "mutation_or_count": "files in both a measured closure and GATE_FILES",
+    "observed": "25 such files, orphan_files() == []; exclusivity is not tested",
+    "harness": "h_c33.py 59"
+   },
+   {
+    "line": 23788,
+    "mutation_or_count": "non-comment search of tests/*.py for SEAT_AUTHOR_TOKEN",
+    "observed": "no reader, so adding it to a workflow is unnoticed by this script",
+    "harness": "h_c61.py 66"
+   },
+   {
+    "line": 24649,
+    "mutation_or_count": "closure.GATE_FILES += pages.yml",
+    "observed": "affected=full while the 'no non-gate workflow forces FULL' predicate stays True",
+    "harness": "h_b.py b69"
+   },
+   {
+    "line": 30713,
+    "mutation_or_count": "added a sixth mode producer to coordinator.py",
+    "observed": "emitted-mode set unchanged (9 -> 9)",
+    "harness": "h_b.py b84"
+   },
+   {
+    "line": 39244,
+    "mutation_or_count": "governance.yml policy-docs restore: 'tools/policy/*.mjs' dropped",
+    "observed": "the check's predicate stays True",
+    "harness": "h_b.py b115"
+   },
+   {
+    "line": 44936,
+    "mutation_or_count": "mutation-ledger-plan: budget 200 over timeout 150 (as shipped)",
+    "observed": "check is string presence and passes",
+    "harness": "h_c90.py 127"
+   },
+   {
+    "line": 45166,
+    "mutation_or_count": "drivers run in reverse order in the fixture",
+    "observed": "verdicts and pins byte-identical; each mutant has one killer",
+    "harness": "h_b.py b128"
+   },
+   {
+    "line": 46309,
+    "mutation_or_count": "optimizer.py attribute reads of min_electrical_power renamed",
+    "observed": "all three optimizer predicates still True",
+    "harness": "h_c90.py 133"
+   }
+  ],
+  "subsidiary_numbers": {
+   "c2_missing_names": "finder battery reproduces 16; individual C2 items not adjudicated",
+   "c5_over_40_words": "finder battery reproduces 162; splitter-sensitive: 423 with my '.!?' splitter, 46 when also splitting at ': ; --' and list items"
+  },
+  "seam_rule_note": "the seam rule re-reads the finder's own ledger; it enumerates no seam independently",
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording. The first pass had 85, 3 and 1."
+ },
+ {
+  "id": "D5-s9-02",
+  "seat": "s9",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene; comment text in test scripts, no shipped behaviour. The count shrinks, severity unchanged.",
+  "finder_number": 4,
+  "my_number": "4 of 4 units false",
+  "metric_definition": "units among the finder's contradicted ones whose statement my executed check shows false and that would mislead a maintainer (strict on pedantry)",
+  "method": "one row and one executed check per unit (out/rows.tsv), run on baseline and main; static facts by ast/count, behaviour by calling the functions or exec-ing the file's own statements",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+   "result": "4 (thread_factor 1.000, load1 5.64)",
+   "perturbation_result": "'Five pages' and the publisher name: 2 (2 unrowed)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; thread_factor 1.000; load1 1.0 to 5.6 across runs, value unchanged"
+   },
+   {
+    "attack": "harness decides truth?",
+    "outcome": "no: m4_semantic.py only checks that reader-chosen code strings are present/absent; the false/stale verdict is read from rows/*.jsonl, so 143/4/2 is a reading, not a measurement"
+   },
+   {
+    "attack": "perturbation is insensitive to truth",
+    "outcome": "replacing docs/HANDOVER.md by docs/HANDOVER_STILL_WRONG.md also gives 142: any edit to a unit un-rows it"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "history/provenance, stale line numbers, moved citations, understated counts and loose wording with a true reading were scored holds; see sentences_not_confirmed"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "h_lib.py",
+   "h_c00.py",
+   "h_c13.py",
+   "h_c30.py",
+   "h_c33.py",
+   "h_c61.py",
+   "h_c90.py",
+   "h_d.py",
+   "h_e.py",
+   "h_f.py",
+   "h_b.py",
+   "h_units.py",
+   "h_c2c5.py",
+   "h_c5strict.py",
+   "assemble.py",
+   "verdicts.txt"
+  ],
+  "not_checked": [
+   "only the statement the finder marked contradicted was adjudicated in each unit; the other sentences of a multi-sentence unit were not each verified",
+   "units the finder marked true, unverifiable or no-claim",
+   "main: unit text is verbatim present (149/149) and harness observations are unchanged apart from line numbers and one count (closure/GATE_FILES overlap 25 -> 28); code outside those observations was not re-read"
+  ],
+  "subsidiary_numbers": {
+   "c5_over_40_words": "finder 7 reproduced; mine 16 ('.!?'), 5 (finer)",
+   "c2_missing_names": "1 reproduced (_publish_ecl110)"
+  },
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording. The first pass had 85, 3 and 1."
+ },
+ {
+  "id": "D5-s9-03",
+  "seat": "s9",
+  "vote": "weaken",
+  "severity": "low",
+  "severity_note": "hygiene; comment text in test scripts, no shipped behaviour. The count shrinks, severity unchanged.",
+  "finder_number": 2,
+  "my_number": "1 of 2 units false",
+  "metric_definition": "units among the finder's contradicted ones whose statement my executed check shows false and that would mislead a maintainer (strict on pedantry)",
+  "method": "one row and one executed check per unit (out/rows.tsv), run on baseline and main; static facts by ast/count, behaviour by calling the functions or exec-ing the file's own statements",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s9/m4_semantic.py",
+   "result": "2 (thread_factor 1.000, load1 5.64)",
+   "perturbation_result": "'-16 to -8': 1 (1 unrowed)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts; thread_factor 1.000; load1 1.0 to 5.6 across runs, value unchanged"
+   },
+   {
+    "attack": "harness decides truth?",
+    "outcome": "no: m4_semantic.py only checks that reader-chosen code strings are present/absent; the false/stale verdict is read from rows/*.jsonl, so 143/4/2 is a reading, not a measurement"
+   },
+   {
+    "attack": "perturbation is insensitive to truth",
+    "outcome": "replacing docs/HANDOVER.md by docs/HANDOVER_STILL_WRONG.md also gives 142: any edit to a unit un-rows it"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "history/provenance, stale line numbers, moved citations, understated counts and loose wording with a true reading were scored holds; see sentences_not_confirmed"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [
+   {
+    "where": "tests/plants.py:987",
+    "quote": "winter_cold profile spans (-17 to -3 degC",
+    "why": "Numbers are the fixture band, which covers the profile."
+   }
+  ],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": null,
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "h_lib.py",
+   "h_c00.py",
+   "h_c13.py",
+   "h_c30.py",
+   "h_c33.py",
+   "h_c61.py",
+   "h_c90.py",
+   "h_d.py",
+   "h_e.py",
+   "h_f.py",
+   "h_b.py",
+   "h_units.py",
+   "h_c2c5.py",
+   "h_c5strict.py",
+   "assemble.py",
+   "verdicts.txt"
+  ],
+  "not_checked": [
+   "only the statement the finder marked contradicted was adjudicated in each unit; the other sentences of a multi-sentence unit were not each verified",
+   "units the finder marked true, unverifiable or no-claim",
+   "main: unit text is verbatim present (149/149) and harness observations are unchanged apart from line numbers and one count (closure/GATE_FILES overlap 25 -> 28); code outside those observations was not re-read"
+  ],
+  "subsidiary_numbers": {
+   "c5_over_40_words": "finder 2 reproduced; mine 4 ('.!?'), 2 (finer)"
+  },
+  "rescore_note": "Re-scored on the read-back by the one rule used for all seats: a unit is false when the executed check contradicts a present-tense count, line, name, path or direction; it holds only as stated history, a true but understated scope, or loose wording. The first pass had 85, 3 and 1."
+ },
+ {
+  "id": "D5-s10-01",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene. The failed-fetch overwrite of the window cache is real behaviour; consequence seen is a refetch only.",
+  "finder_number": 14,
+  "my_number": "14 of 14 comment statements false; 11 of 12 usage lines dead; 15 and 4 classes against 6 and 3",
+  "metric_definition": "header and comment statements contradicted by executed code or tree",
+  "method": "Extracted the real functions/literals and ran them; CLI in a temp git copy",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub node dev/audit/rounds/round12/D5/s10/lint_claims.mjs; usage_banner.py; battery.py",
+   "result": "14 of 14; usage 11/12, 6->15, 3->4; 12 moved mentions; load1 0.70, thread_factor 1.0",
+   "perturbation_result": "lint --perturb 9; usage --perturb 0 dead"
+  },
+  "attacks": [
+   {
+    "attack": "out of context",
+    "outcome": "each comment read around the line; the URL one is scoped to PR-derived text but its sentence is still false"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "count drift is minor; fetch, URL and prose-extension sentences describe behaviour wrongly"
+   },
+   {
+    "attack": "export-only artefact",
+    "outcome": "extensionless count: 8 is the export, 16 tracked; false either way"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low earned"
+   },
+   {
+    "attack": "rerun fault",
+    "outcome": "usage_banner.py without --perturb printed its results then raised OSError in temp cleanup"
+   }
+  ],
+  "sentences_total": 18,
+  "sentences_false": 18,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/policy/policy_lint.mjs",
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_lint.mjs",
+   "s10/h_cli.py",
+   "s10/h_paths.py"
+  ],
+  "not_checked": [
+   "seam_rule is a hand-written list of statements, not an enumeration of the comment statements in the file"
+  ]
+ },
+ {
+  "id": "D5-s10-02",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene. seam_rule misses the measure_ci docstring 'The one network path.'",
+  "finder_number": 5,
+  "my_number": 5,
+  "metric_definition": "replan.py statements contradicted",
+  "method": "cli_caps, build_plan with 25 started groups, --measure-sizes with gh trapped",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py [--perturb]",
+   "result": "5 of 5; load1 0.70, thread_factor 1.0",
+   "perturbation_result": "1 of 5"
+  },
+  "attacks": [
+   {
+    "attack": "quoted owner cadence is history",
+    "outcome": "presented as the current cadence; code and its own comment say 3"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "a docstring stating 6 slots against 20 misleads"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_false": 5,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/plan/replan.py",
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_py.py"
+  ],
+  "not_checked": [
+   "--measure-ci path was not executed to a gh call (temp repo had no merges); read from source"
+  ]
+ },
+ {
+  "id": "D5-s10-03",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 4,
+  "my_number": 4,
+  "metric_definition": "ci_predict.py statements contradicted",
+  "method": "JOB against union of gate.REQUIRED, is_red, arm list, mutant driver self-test",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py [--perturb]",
+   "result": "4 of 4; load1 0.70, thread_factor 1.0",
+   "perturbation_result": "2 of 4 (the two it targets clear)"
+  },
+  "attacks": [
+   {
+    "attack": "self-test is not a test or mutant",
+    "outcome": "no mutant is run, but a --self-test is a test run by a default arm"
+   },
+   {
+    "attack": "JOB comment scoped to one event class",
+    "outcome": "instrument absent from every class"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_false": 4,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tools/pr/ci_predict.py",
+  "seam_rule_ok": false,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_py.py"
+  ],
+  "not_checked": [
+   "seam_rule is a hand-written list"
+  ]
+ },
+ {
+  "id": "D5-s10-04",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 13,
+  "my_number": 13,
+  "metric_definition": "registered stage words whose removal check-wave-script.mjs passes",
+  "method": "own temp git copy, one word removed at a time",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py [--perturb]",
+   "result": "13 of 18; roster self-test refuses 18; null 0/0; load1 3.72",
+   "perturbation_result": "wave_passes 0"
+  },
+  "attacks": [
+   {
+    "attack": "guarantee still enforced elsewhere",
+    "outcome": "yes, by roster_lib.py self-test; only the named check is wrong"
+   },
+   {
+    "attack": "first clause",
+    "outcome": "holds: 0 words absent"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": ".claude/workflows/web-fix-wave.js",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_stage.py"
+  ]
+ },
+ {
+  "id": "D5-s10-05",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 8,
+  "my_number": "7 line citations + 1 attribution",
+  "metric_definition": "citations whose named place does not hold the code",
+  "method": "line lookup in topology.py, grep of the planner, blame of the comment",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py [--perturb]",
+   "result": "8 of 8; load1 0.70",
+   "perturbation_result": "1 of 8"
+  },
+  "attacks": [
+   {
+    "attack": "numbers are site ids of the day",
+    "outcome": "they matched when written; C2 asks that they resolve, and function plus condition still identify the site"
+   },
+   {
+    "attack": "planner says it in other words",
+    "outcome": "its 'not a plan' comments concern cycle targets, not the 0.1 kW floor"
+   }
+  ],
+  "sentences_total": 8,
+  "sentences_false": 8,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tests/guard_pins.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_py.py"
+  ],
+  "not_checked": [
+   "tests/guard_pins.py itself not run"
+  ]
+ },
+ {
+  "id": "D5-s10-06",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "docstring statements contradicted by the return",
+  "method": "called _read_priority and _declared_priority",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py [--perturb]",
+   "result": "_read_priority('9')=2; load1 0.70",
+   "perturbation_result": "0"
+  },
+  "attacks": [
+   {
+    "attack": "second sentence explains the clamp",
+    "outcome": "it does, so a reader gets both; the summary line is still false"
+   },
+   {
+    "attack": "intended behaviour",
+    "outcome": "clamp is deliberate; wording only"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_false": 1,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tests/gate_lock.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_py.py"
+  ]
+ },
+ {
+  "id": "D5-s10-07",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "comment statements contradicted by a strict run",
+  "method": "full strict comparison of all 57 scenarios in three processes",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/golden_claims.py [--perturb]",
+   "result": "57 scenarios, config_flow rc 0, 2 of 2; load1 1.60",
+   "perturbation_result": "0 of 2"
+  },
+  "attacks": [
+   {
+    "attack": "dated history",
+    "outcome": "written as present tense 'reports ... here' and 'is one of'"
+   },
+   {
+    "attack": "machine dependence",
+    "outcome": "56 of 57 here matches the finder; total 57 is machine independent"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_false": 2,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "tests/golden.py",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_golden.py"
+  ],
+  "not_checked": [
+   "at main only the total and config_flow strict were run, not the full strict matrix"
+  ]
+ },
+ {
+  "id": "D5-s10-08",
+  "seat": "s10",
+  "vote": "verify",
+  "severity": "low",
+  "severity_note": "hygiene; sentences_false is 0 because this is a length criterion (C5), not a truth claim",
+  "finder_number": "240 units / 335 sentences",
+  "my_number": "251 blocks / 345 sentences, longest 133",
+  "metric_definition": "comment blocks or docstrings holding a sentence over 40 words",
+  "method": "own extraction (tokenize/ast for py, line comments for js) and splitter; 10 random hits read as real sentences",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py [--perturb]",
+   "result": "240 units, 335; load1 3.32, thread_factor 1.0",
+   "perturbation_result": "243 units, 343; load1 7.62"
+  },
+  "attacks": [
+   {
+    "attack": "lists read as one sentence",
+    "outcome": "both splitters break at list items and aligned rows"
+   },
+   {
+    "attack": "unit definition",
+    "outcome": "mine group consecutive comment lines, so counts differ by about 5 percent"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low earned"
+   }
+  ],
+  "sentences_total": 335,
+  "sentences_false": 0,
+  "sentences_not_confirmed": [],
+  "still_at_main": true,
+  "kind": "text",
+  "owner_module": "the eight files",
+  "seam_rule_ok": true,
+  "duplicate_of": null,
+  "harness": [
+   "s10/h_c5.py"
+  ]
+ }
+]

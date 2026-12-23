@@ -1,0 +1,19 @@
+### 13: ThermalState() lower=21.0 indoor=None; check compares lower with: ['_blind["lower_floor_temperature"] == _blind["indoor_temperature"],']; comment names 'lower floor' as published default: True
+### 14: ERROR AttributeError: module 'heatpump_optimizer.const' has no attribute 'DEFAULT_DHW_ENABLED'
+### 15: comment says 'so hot water is on': True; same file asserts dhw_enabled False for untouched flow: [(3542, 'and _FLOW_CONFIG.get(const.CONF_DHW_ENABLED) is False,')]
+### 16: first screen markers: [('name', 'Required'), ('price_source', 'Optional'), ('tibber_token', 'Optional'), ('price_entity', 'Optional'), ('weather_entity', 'Required'), ('scenario_savings_enabled', 'Optional')]
+### 17: coordinator fences 30; _P2_FENCED 11; fenced but not listed: ['(self._pending_prediction or {}).get', '_await_off_loop', '_ctx_of', 'boost.held_for', 'dt_util.now', 'early_cutoff.arm', 'early_cutoff.state_for', 'frost_hold.take_off', 'heat_energy.meter_of', 'heat_energy.meter_of(self).served_space_alone', 'pump_arbiter.state_for', 'room_record.House', 'room_record.async_note_and_refresh', 'rooms.readings_of', 'self._command_valve_target', 'self._legionella.follower.async_follow', 'self._legionella.follower.async_follow_missed', 'self.arbiter_inputs', 'self.async_publish_current_action']
+### 18: census entries=26; pointing at tests/entities.py itself: ['waits_for_evidence_value', 'dhw_window_flat_consumers']
+### 20: channel spelling plants=7: ['literal', 'alias', 'default', 'literal default', 'chained', 'unnamed default', 'any operand']
+### 21: preset_from_config reads ['building_era', 'building_foundation', 'building_structure', 'heated_area_m2', 'lower_floor_emitter', 'upper_floor_area_ratio', 'upper_floor_emitter']; of these declared by EntryConfig: ['heated_area_m2', 'upper_floor_area_ratio']
+### 22: services.py reads [(453, 'stored = {**entry.data, **entry.options}'), (1179, 'merged = {**entry.data, **entry.options}'), (1301, 'stored = {**entry.data, **entry.options}'), (1328, 'stored = {**entry.data, **entry.options}'), (1349, 'updates, {**entry.data, **entry.options}, _HOT_WATER_SCHEDULE_KEYS)')]; listed in _EC_NOT_ENTRY=True
+### 23: age 600 min; limits >=600: {'pv_forecast_entities': 1440.0, 'hybrid_source_cost_entity': 1560.0}; max=1560.0; return-temp limit=360.0; QUIET=360.0
+### 24: hacs.json=2025.6.0; comment: ['# twice as a name the 2025.2.0 floor hacs.json declares does not have: v6.3.1']
+### 25: ['heat_pump_backup_heater_entity', 'heat_pump_dhw_booster_entity', 'heat_pump_capacity_limited_entity']: in topology._SLOTS=[True, True, True]; ASSIGNABLE=[True, True, True]
+### 26: ['heat_pump_supply_temp_entity', 'heat_pump_return_temp_entity']: in _SLOTS=[True, True]; ASSIGNABLE=[True, True]; comment 'same not a card slot': True
+### 27: _sig_values entries=9
+### 28: _SLOTS=48 returned=31 missing=17 e.g. ['buffer_room_temp_entity', 'compressor_freq_sensor', 'dhw_disinfection_switch_entity', 'dhw_inlet_entity', 'heat_pump_backup_heater_entity', 'heat_pump_capacity_limited_entity']
+### 29: _numeric_samples isinstance calls=0; body=return [value for value in map(_as_float, series) if value is not None]
+### 30: ERROR TypeError: rank_sensor_gaps() takes 1 positional argument but 2 were given
+### 31: errors.setdefault in entities.py code: []; in config_flow.py: [] shown.setdefault: [(875, 'shown.setdefault(field, ERROR_STORED_VALUE_OUT_OF_RANGE)')]; comment says 'compose through `errors.setdefault` above'
+### 32: ERROR NameError: name 'presets' is not defined

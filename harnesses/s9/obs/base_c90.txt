@@ -1,0 +1,58 @@
+### 90: derivation reaches 11: ['_async_update_data', '_cut_action', '_fixed_mode_action', '_idle_action', '_init_runtime_state', '_run_system_identification', 'adopt_action', 'async_run_optimization', 'cast', 'get_current_action', 'override_action']
+### 91: states: ['FAILED', 'PASSED', 'RUNNING', 'ABSENT', 'NEW', 'UNREADABLE']; comment 'The CLASSIFIER's four states': False
+### 92: tests.yml on: ['workflow_call']; nightly.yml jobs include fast: False; comment: True
+### 93: docs/delivery exists=False; dev/programme/delivery=True; lint path: ["const ROW_DIR = 'dev/programme/delivery'", "const OWN_ROW = ['tests/x.py', 'dev/programme/delivery/9999.md']"]
+### 94: jobs overriding permissions: ['record', 'pr-contract']; comment says 'the set is three': False
+### 95: 'enforced' in CLAUDE.md: False; wiring pinned strings still in pr-contract: True
+### 96: set -euo pipefail present=True; writes to pr-reds: ["| .name' | sort -u > /tmp/pr-reds-api.txt", 'sort -u /tmp/pr-reds-api.txt /tmp/pr-alerts.txt > /tmp/pr-reds.txt']
+### 97: record-autofix in nightly.yml=True, in tests.yml=False
+### 98: ROW_PATH: ['ROW_PATH = re.compile(r"^dev/programme/delivery/(\\d+)\\.md$")']
+### 99: git add lines: ['git add dev/programme/delivery']; comment says `git add docs/delivery`: True; issues/201 in record push: ['and "issues/201/comments" not in job']
+### 100: merge message entry: True; mayAdd entries: 2; autofixCommit merge arm: True
+### 101: override pin: ['_DS_OVERRIDES == ["pr-contract", "record"],']; 'publishing-lane pin above' text present=True
+### 102: text present=False; occurrences of 'publishing' in code (non-comment): 1
+### 103: refusal step continue-on-error=True
+### 104: continue-on-error=True; later steps and ifs: [('Friction and verdict histogram', "always() && steps.window.outputs.report == 'true'"), ('Show the friction filer refusi', 'always()'), ('File the recurring-friction is', "always() && steps.window.outputs.report == 'true'"), ('Rules that have outlived their', "always() && steps.window.outputs.report == 'true'"), ('GITHUB_TOKEN rate limit after ', 'always()'), ('Report the refusal on the run ', 'always()')]
+### 105: workflow files listing `edited`: ['ci.yml']; ci.yml jobs=13
+### 106: pr-contract concurrency=None; on=['workflow_call']; ci group=${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == '1' && github.event.sender.login != 'github-actions[bot]' && format('CI-pr-{0}', github.event.p cancel=${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' 
+### 107: ci.yml group for two synchronize runs (run_id 1,2) -> ['CI-pr-7', 'CI-pr-7']
+### 108: autofix dispatch: {'run: gh workflow run ci.yml --ref "$HEAD_REF" -f pr="$PR" -f base="$BASE_REF"'}; merge train: ['DISPATCH = (("ci.yml", ("-f", "recheck=true")),)']; _RD_EVENTS: ({"github.event_name": "workflow_dispatch"}, {"github.event_name": "workflow_dispatch", "github.event.inputs.recheck": "true", "inputs.recheck": "true"})
+### 109: 'if: github.event_name == 'push'\n' occurs 0 times; replace is no-op=True; D-5 if: ["if: github.event_name == 'push' && steps.standin.outputs.ok != 'true'"]
+### 110: stamp.py readFileSync lines: [5064]
+### 111: _CFR_QUOTE is Constant literal 'REFUSED fails this job (D11-04): a rowless merge i'; uses: ['_CFR_QUOTE = ("REFUSED fails this job (D11-04): a rowless merge is the "', 'and _CFR_QUOTE in _CFR_EXCL["record"]["citation"]', 'and _CFR_QUOTE in _CFR_RECORD_JOB', 'f"{_CFR_QUOTE in (_CFR_EXCL.get(\'record\') or {}).get(\'citation\', \'\')}, "', 'f"and the workflow says them: {_CFR_QUOTE in _CFR_RECORD_JOB}"']
+### 112: .claude/workflows/cfr_exclusions.json exists=False; code reads dev/governance/config: True
+### 113: comment: 4/31 'between them' while rates 0.226 vs 0.129: 0.226*31=7.01, 0.129*31=4.00, difference=3.01/31
+### 115: governance lines naming tools/policy: ["'tools/policy/*.mjs' \\", "'tools/policy/*.py' \\", "'tools/policy/vendor' \\", "'tools/policy/record-predicate' \\"]; test pins: ["'.claude/workflows/*.mjs' \\", 'and ".claude/workflows/*.mjs" in _GOV_PD,', 'f"`.claude/workflows/*.mjs`={\'.claude/workflows/*.mjs\' in _GOV_PD}. "']
+### 116: mutation-nightly in nightly=True tests=False
+### 117: verdict_form_problems call args in entities: ['[_f.name]']; `env_drift.py` source read for forms: none of those args is a real driver
+### 118: job ifs mentioning lanes: [('nightly-gate', "github.event_name != 'push' && inputs.lanes != 'beat'"), ('mutation-nightly', "github.event_name != 'push' && inputs.lanes != 'beat' && needs.nightly-gate.outputs.mutation_nightly == 'true'"), ('mutation-ledger-plan', "github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.lanes != 'beat' && needs.nightly-gate.outputs.mutation_ledger == 'true'"), ('mutation-ledger', "!cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.lanes != 'beat' && needs.nightly-gate.outputs.mutation_ledger"), ('mutation-ledger-push', "!cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && inputs.lanes != 'b"), ('slow', "github.event_name != 'push' && inputs.lanes != 'beat' && needs.nightly-gate.outputs.slow == 'true'"), ('nightly-ha', "github.event_name != 'push' && inputs.lanes != 'beat' && needs.nightly-gate.outputs.ha == 'true'"), ('nightly-gate-record', "!cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.lanes != 'beat'")]; test eval: ['"inputs.lanes": "all",', '"\\n  slow:\\n    needs: [nightly-gate]\\n    if: >-\\n      github.event_name != \'push\' && inputs.lanes != \'beat\'\\n",', '_ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main", "inputs.lanes": _lanes,']
+### 119: _D308_ADMITTED=['sorted([_D308_DS,', '"tests/arch_score_head.py",', '"tests/entities.py"])']; entities.py closure holds 129/129 package .py files
+### 120: allows M of tests/mutation_survivors.json and A under tests/mutation_ledger/killed_by/: ['only adds files under DRAIN_ROWS and modifies SURVIVORS_REL. A checkout of any other ref, or a reset', 'if code == "M" and path == SURVIVORS_REL:', 'if code != "A" or not path.startswith(DRAIN_ROWS):']
+### 121: ERROR IsADirectoryError: [Errno 21] Is a directory: 'tmp/repo/tests/mutation_ledger/survivor_triage/accuracy.py'
+### 122: validators ['triage_problems']; _KEY regex lines: ["# The ledger's key: `FILE:SCOPE KIND DIGEST[#N]` -- SCOPE the dotted def/class", '# path around the line, DIGEST the first 8 hex of sha1(old), #N the ordinal of', 'out.append(f"{key!r} is not \'FILE:SCOPE KIND DIGEST\' under "', 'f"DIGEST\', e.g. {bad[0]!r}")']
+### 123: selftest_wiring scan roots: ['TOOLS = "tools"', 'SEAT = "tools/audit/seat"', 'for p in sorted((root / TOOLS).rglob("*")):', 'for wf in sorted((root / ".github" / "workflows").glob("*.yml")):', 'for p in sorted(entries.glob("*.md")) if entries.is_dir() else []:']
+### 124: checks after comment using _mut_refuse/_mut_baseline: 7
+### 125: MACHINE_MEASURING=('tests/stress.py', 'tests/harness_headers.py'); 'every other script runs unleased' in gate-scoping.md=False
+### 126: env_drift recorded seconds: 1.0
+### 127: (job, budget, timeout): [('mutation-nightly', 270, 330), ('mutation-ledger-plan', 200, 150), ('mutation-ledger', 200, 330), ('mutation', 120, 160), ('mutation-pins', 260, 350)]; wired check mentions plan job: True
+### 128: driver order ['tests/a.py', 'tests/features.py', 'tests/b.py', 'tests/env_drift.py']; cost-ascending ['tests/a.py', 'tests/b.py', 'tests/env_drift.py', 'tests/features.py']; exact reverse of order: False
+### 129: mutation_table shard rule: ['SITES_PER_SHARD, MAX_SHARDS = 5, 12', 'def pin_shard_count(table: str) -> int:', 'One per SITES_PER_SHARD sites the diff added unpinned, at most MAX_SHARDS.', 'SITES_PER_SHARD still lands whole on one shard, and degrades to an honest', 'return max(1, min(MAX_SHARDS, -(-sites // SITES_PER_SHARD)))', 'def pin_shard(pool: list[dict], k: int, n: int) -> list[dict]:']; test expectation: ['_MUT_SC == [1, 1, 2, 2, 12, 12] and _MUT_SC0 == 1']
+### 130: sampled_pool doc/code: keeps triaged sites minus TRIAGE_JUDGE=True
+### 131: stubbed names: ['_r11_cl_planted_out == [f"unlisted: planted.py::{n}" for n in sorted(']
+### 132: census counts: ['and n.func.id in ("float", "_as_float", "finite_float")']
+### 133: attribute reads renamed in optimizer.py: the three optimizer predicates still pass=True; comment-only hits include 'min_electrical_power * 24 h per day' at [6528]
+### 134: tools/audit/briefs/judge.md=False, .claude/workflows/check-wave-script.mjs=False, tools/policy/check-wave-script.mjs=True
+### 135: diagnostics.py private coordinator reads: []; in _EGB6_COLLABORATORS: True
+### 136: planted in-place writes: ['coord._current_action = {}', 'coordinator._skip_solve_once = True'] (n=2); comment says three
+### 137: tests/open_meteo.py load calls: []
+### 138: expected-refusal tuples naming door.py: []; tuples naming bytext.py (control): 1
+### 139: expected-refusal tuples for rebound.py: []; fixture present=True
+### 140: expected tuples per fixture: [1, 1, 1, 1]; a vetted-root list in the barrier: []
+### 141: expected refusal for bfrom.py at lines [48554]; comment lists bfrom.py among 'refuse nothing': True
+### 142: census script exists=False; anywhere: []
+### 143: tests.yml nightly-ha jobs if: [('nightly-ha', "!cancelled() && github.event_name == 'pull_request' && needs.closure-scope.outputs.nightly_ha == 'true'"), ('closure-scope', "github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch'")]; docstring says both 'It is nightly only' and 'on a pull request': (False, True)
+### 144: option_resubmit returns empty for: ['setup_overview', 'factory_reset', 'find_setting', 'all_settings', 'assistant']
+### 145: staged into driver dir: ['"nightly_ha.py"', '"seed.json"', 'ROSTER_NAME', '"ha_contract.py"', '"hastub"']; stage_py_spy: True
+### 146: _publish_ecl110 defined: []; guards: ['if set_topic:', 'if command_topic:', 'return sent']
+### 147: profile: ['t = -12.0 + 4.0*np.sin((h-14)/24*2*np.pi)']; range -16..-8; fixture observes -17,-12,-8,-3
+### 148: leg_ends uses in plants.py: []; in features.py check at [93345]

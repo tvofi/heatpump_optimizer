@@ -1,0 +1,149 @@
+0|F|Clean is all four empty and dead False.|_p2_fails on row with non-empty hits|Three lists must be empty, hits need not be.
+1|F|A slot whose lease expired, or whose named owner process is gone, is reclaimed|take_slot: expired-live, expired-nopid, dead-pid|Expired slot with live pid is not reclaimed; the check plants no expired lease.
+2|H|resource_r5.py's pair predicate, re-derived here.|rglob for the file|Provenance; missing path is a C2 matter.
+3|H|`nightly_ha.py:544` sets Home Assistant's|locate log_file and line 544|Stale line number only; file and symbol right.
+4|F|(literals, `==`, `&&`, `||` only).|call the evaluator on !=, format, int|Stated contract omits !=, not, ints, format().
+5|F|The coordinator's own _optimization_running guard is what serialises two racing taps|PARALLEL_UPDATES per platform; grep symbol|Symbol does not exist; three platforms declare 1.
+6|F|The month figures and the counting-since date the accumulators publish (#4): set here|statements under the comment|Only month totals set here; date is in DATA.
+7|H|#834: the options dialog offers 21 pages.|len(_OPTION_PAGES)=29|Narrates issue #834; the check derives the count.
+8|F|badge is a real and still-unfixed defect|README badge link|Link is absolute now.
+9|F|the store files it lists under `.storage/` are the coordinator's own Store keys|compare expression of the check|Compared with store.DOMAINS; coordinator walk is a subset control.
+10|H|which seven of the eight admin actions answer with|AST count of registrations: 10/9|History of the floor raise; stale count, no wrong action.
+11|F|is the FLOOR, and every job in this workflow still runs on it.|python-version per job|fast, arch-instrument, typing use 3.14.
+12|F|the register is INERT by measurement (#357, see the widening check above)|closure.INERT/NEVER_WIDENED|Not INERT; no widening check above.
+13|F|what gets published IS the dataclass default.|run _honest_coordinator|Lower floor publishes indoor 21.4, default 21.0; next check says so.
+14|F|thermometer; hot water on with a 200 L tank) it published 270 litres|flow default asserted in same file|Untouched flow now stores hot water off.
+15|F|so hot water is on and nothing measures it.|flow default asserted in same file|Same file asserts dhw_enabled False.
+16|F|The three fields the first screen marks `vol.Required`.|call async_step_user, read markers|Only name and weather entity are Required.
+17|F|Every step the cycle fences at this tree|_p2_fence_args over coordinator.py|30 fenced callees against 11 listed; unfencing a valve step goes unseen.
+18|H|held by a census in another script|literal-eval _P2_CENSUSES|2 of 26 point at entities.py, visible in the dict below.
+19|F|NULL CONTROLS: each fact handed a new sibling outside its owner must fail|registry facts vs plants|14 of 32 dict facts have no null control.
+20|H|D8-s1-01's rule reads three spellings of the channel line|len(_P2_CHANNEL_SPELLINGS)=7|Stale count beside the seven-entry dict.
+21|F|EntryConfig declares no building structure, era, foundation, area or emitter key|dataclasses.fields(EntryConfig)|Declares heated_area_m2 and upper_floor_area_ratio.
+22|F|not a loaded entry's configuration.|grep merged entry reads in services.py|services.py reads loaded entries' data/options.
+23|F|Older than every INPUT_MAX_AGE_MINUTES limit|read the map|1440 and 1560 min limits exceed the 10 h stamp.
+24|F|the 2025.2.0 floor hacs.json declares|read hacs.json|Floor is 2025.6.0.
+25|F|They have no row in ``topology._SLOTS``|membership in topology._SLOTS|All three have rows.
+26|F|owe the same "not a card slot"|membership in _SLOTS/ASSIGNABLE_KEYS|Both are card slots.
+27|H|Round trip: set all four, save, read them back|len(_sig_values)=9|Count of the dict directly below.
+28|F|so every slot in the table is in the answer|describe_setup on the check's config|31 of 48; a dropped device_class on an omitted slot passes.
+29|H|Delete the ``isinstance`` filter|AST of _numeric_samples|Filter is now `is not None`; a reader finds it at once.
+30|F|CONFIGURED sensors' absence costs|call rank_sensor_gaps|Configured slots rank 0.0; it prices unconfigured ones.
+31|H|They compose through `errors.setdefault` above|grep setdefault|Now `shown.setdefault` in config_flow; mechanism as stated.
+32|F|The questionnaire owns ten of the expert page's fields.|presets.derive keys by page|4 on expert page, 6 on Two-zone model.
+33|H|The user-visible text, in all three files.|count catalogues=7|Understated scope; loop iterates the catalogue dict.
+34|F|all ten derived keys live on the expert page|presets.derive keys by page|6 are on the Two-zone model page.
+35|H|literal characters|bytes of the quoted text; json.loads|Garbled glyph; context names \\u00b0.
+36|F|Each rule reads every shipped surface|AST of which loops read _PT_CARD|Placeholder drift and title case read catalogues only.
+37|H|the key-identity check only compares the three files to each|count translations|History of #828; argument unchanged by the count.
+38|F|so a new number field must be too.|run _ss_findings with a planted field|Undispositioned new number field yields no finding.
+39|F|require the coordinator to accept it.|uses of _slider_coord|No coordinator is asked; only comfort_band.violations.
+40|F|The override is the only evidence the learner ever gets about `comfort_weight`|grep learner calls|record_quiet_period also feeds it.
+41|H|Each takes ``ConfiguredInputMixin`` (or the hot-water gate)|isinstance tuple|Third gate explained in the dict just below.
+42|H|(``coordinator.py`` ~2470:|locate plan dicts|Approximate line reference gone stale (now ~4979).
+43|H|the state is one of four words|return literals of native_value|Four with data; unknown is the no-data fallback.
+44|H|by code-site count, 16 (seven of the eight dual-branch keys silent|intersect the two pinned key sets|Dated measurement from the #384 review.
+45|H|so checking strings.json covers all three files.|count translations|True of the three named; more are covered too.
+46|H|entity id and translation key are untouched.|current id in file|Records what D8-s3-01 did at the time.
+47|H|in the English and Swedish name sorts|loop over SHIPPED_LANGS|Understated; the check is stronger.
+48|H|the check pins every family in both languages.|loop over SHIPPED_LANGS|Understated; the check is stronger.
+49|F|It must reproduce exactly the object ids v4.x generated|evaluate _bad_ids predicate on a moved id|Ids were moved deliberately; predicate only checks prefix and key suffix.
+50|H|Spot-pins against the pre-v5.0.0 slugs|count of moved slugs in the tuple|Exceptions commented in the tuple itself.
+51|H|Read sv.json, the catalogue the frontend loads.|loop over translated langs|Understated; reads sv among others.
+52|H|on any of the four platforms.|platform list of the census|Understated; six covered.
+53|H|three genuinely required fields are supplied|schema called with {}|Loose; the call is on the next line.
+54|H|(_translated_menu under the stub|hasattr settings_index.translated_menu|Leading underscore only.
+55|H|exists in all three string files.|loop over _CATALOGUES=7|Understated.
+56|H|the two config-flow forms|keys of _config_flow_minimums|Understated: three forms pinned.
+57|F|run.sh leases stress.py alone|gate_lock.needs_lease|harness_headers.py also takes the exclusive lease.
+58|H|dev/audit/rounds/round5/D3/resource_r5.py derived them|rglob|Provenance; missing path is a C2 matter.
+59|F|must therefore sit in exactly one of four places|closure files intersect GATE_FILES; orphan_files|Files sit in two places; only orphans are checked.
+60|F|keeps `docs/HANDOVER.md` out of INERT|path the check reads|Reads dev/programme/HANDOVER.md; CLAUDE.md section gone.
+61|H|for `docs/HANDOVER.md`: it is what keeps the file out of INERT.|path the neighbour check reads|Passing reference to the moved handover.
+62|H|(`tools/audit/briefs/fixer.md` step 11)|locate contract|Citation moved; C2 matter.
+63|F|reword after the window must fail the control|where the reword is planted|Planted inside the window.
+64|H|tools/audit/preflight.sh refuses a closing keyword|path run by the check; INERT|Moved to tools/pr/, shown on the next statement; rationale still holds.
+65|F|Only `tests.yml` can do what a gate file means|closure.GATE_FILES|ci, gate-sweep, nightly are gate files too.
+66|F|requires `SEAT_AUTHOR_TOKEN` in NO workflow file|non-comment grep of tests|No check reads the token.
+67|H|as stamp.py is above|line numbers|Load is below, not above.
+68|H|see stamp.py's load above|line numbers|Load is below, not above.
+69|F|the property is asserted over EVERY non-gate workflow|list vs workflows; mutate GATE_FILES|8 non-gate workflows not asserted.
+70|F|The two logs are the real check-step lines of those runs|_AF8 assertions|Second log is asserted to redden, and is #1864's, not the quiet a46a91c run.
+71|H|batch proof dispatches this workflow|merge_train DISPATCH; ci.yml uses tests.yml|Reaches tests.yml through ci.yml.
+72|F|Tests, Hassfest, Validate and CodeQL are dispatched from the push step|grep gh workflow run|Only ci.yml (and nightly.yml) are dispatched.
+73|F|codeql.yml's one paths-ignore entry is admitted|codeql.yml expression; node --check|Second entry features.py, exempt from the parse rule.
+74|F|the full-run list (workflow scripts only)|_CODEQL_PY_IGNORED|Full list also ignores tests/features.py.
+75|F|run Python here and install nothing|typing job steps|typing installs its toolchain.
+76|F|run.sh skips env_drift entirely|run.sh run_always line|--claims-only always runs.
+77|F|env_drift.py checks it in --all mode, once the baseline worktree exists|call sites in env_drift.main|Also in --claims-only, before any worktree.
+78|F|with tests.yml's recheck arm|autofix dispatch line|Dispatches ci.yml with no recheck.
+79|H|resolves the three measured JSON ledgers|.gitattributes|Driver covers more; statement about the three holds.
+80|H|the handover records it as trap 11|search handover|Numbered trap gone; C2 citation.
+81|H|this ~7000-line script|line count 50735|Stale size; argument only strengthens.
+82|H|a second-screen setting the first screen never asks|which steps ask target_temp|Loose 'second'; the claim that matters holds.
+83|F|a three-step run collapses to one slot|run lengths of payload|Run is two steps.
+84|F|A fifth producer, or a new branch in these four, lands here|run loop with an added producer|A new producer is not scanned; already five named.
+85|H|in all three files.|catalogue count|Understated.
+86|F|says its suboptimal branch "fires routinely"|read _solver_status docstring|The routine case is the abort classed optimal.
+87|H|icons.json gains "state" variants next|icons.json|Forward note now done; harmless history.
+88|F|and it is the routine one.|call _solver_status both ways|Routine ABNORMAL returns optimal.
+89|H|which is the same three sensors ENUM bounded|ENUM classes in sensor.py|History of D3/D4; six now.
+90|H|It reaches five|run the derivation: 11|Stale count; the claim that it exceeds four holds.
+91|H|The CLASSIFIER's four states are driven directly|nightly_status states|Refers to the four driven; more exist.
+92|F|`fast` is skipped on a schedule by design|tests.yml triggers; nightly jobs|No schedule reaches fast.
+93|F|One file per pull request: `docs/delivery/<N>.md`|ROW_DIR in policy_lint|Rows are under dev/programme/delivery.
+94|F|so the set is three|jobs with permissions|Two jobs.
+95|H|the red-check trigger CLAUDE.md calls enforced|grep CLAUDE.md|Attribution history; wiring claim holds.
+96|H|`gh api ... \| jq ... > /tmp/pr-reds.txt` pipeline|pr-contract step|Shorthand of a changed pipeline; guard present.
+97|F|the `record-autofix` job (tests.yml) runs|workflow job lists|Job is in nightly.yml.
+98|F|write surface is `docs/delivery/<N>.md`|record_row.ROW_PATH|Surface is dev/programme/delivery.
+99|F|the guarded `git add docs/delivery` write set|nightly.yml git add|Pinned set is dev/programme/delivery.
+100|F|one parent, and only modifications|policy_lint AUTOFIX_BOT_COMMITS|Merge commits and adds are accepted.
+101|H|already one of the three overrides for its read grant|override pin|History of #959; dangling pin reference.
+102|H|publishing-lane pins above|non-comment search|Dangling justification; what is pinned is as said.
+103|F|The disposition refusal is the third path that reddens: its|governance.yml step|continue-on-error true.
+104|F|the disposition refusal above fails on a merge that has no row|governance.yml step|continue-on-error true, later steps not skipped by it.
+105|F|defines exactly one job, `pr-contract`|workflows listing edited|Only ci.yml, 13 jobs.
+106|F|"per-run": a group per run, so no run ever cancels|ci.yml concurrency|Synchronize runs share CI-pr-N and cancel.
+107|F|every run in a run-id group|evaluate the group for two runs|Both get CI-pr-7.
+108|F|An autofix push retriggers Tests by `workflow_dispatch` with no|autofix dispatch line|ci.yml with pr and base inputs; that shape not modelled.
+109|F|without the restore AND the push-only `if:`|apply the replacement|if: replacement is a no-op.
+110|H|stamp.py at :4780|locate read|Stale line number (5064).
+111|F|read out of the workflow rather than typed twice|AST of _CFR_QUOTE|Typed literal; only presence is checked.
+112|H|`.claude/workflows/cfr_exclusions.json` removes|path read by code|Moved file, same name; C2 matter.
+113|H|the 4/31 between them|arithmetic|3/31 net; same comment states 0.097 later.
+114|F|the disposition refusal can set the record job's status|check asserts continue-on-error|Inverted by card C5.
+115|F|so a step that dropped either token fails here|drop tools/policy pathspec, run predicate|Predicate pins the old pathspec only.
+116|H|while `.github/workflows/tests.yml` defines that job|job location|Narrates #1136 as it was.
+117|F|the entities check below refuses a driver whose source stops printing|call args of verdict_form_problems|Only synthetic drivers are read.
+118|F|every dispatch of nightly.yml|job ifs|lanes=beat dispatch reaches neither.
+119|F|pins to that lane alone.|_D308_ADMITTED; entities closure|Three admitted; entities closure holds the whole package.
+120|F|adding killed_by rows only|drain_push_problems|Survivor file modification also allowed.
+121|F|keyed exactly like the recorded survivor table|mark anchors vs triage_key|0 of 312 marks use the table's key.
+122|F|not `FILE:LINE KIND` are four problems|ledger key format|Required form is FILE:SCOPE KIND DIGEST.
+123|H|that tool scans tools/audit/seat/ only|selftest_wiring roots|Now scans all tools/; tests/ still uncovered.
+124|H|must FAIL these four checks|count checks below|Understated count.
+125|F|the gate lease stays stress.py's alone|MACHINE_MEASURING; rule text|harness_headers.py leases too; quoted sentence gone.
+126|H|the declared 0.9 s stub|recorded seconds|1.0 s; conclusion unchanged.
+127|F|each caller passes a budget under its timeout|budgets vs timeouts|Plan job: 200 over 150; check is string presence.
+128|F|Completion order under the split is the inverse of driver order|sort costs; run reversed schedule|Not the inverse; one killer per mutant, order never tested.
+129|F|six a shard, at most ten|SITES_PER_SHARD, MAX_SHARDS|5 and 12.
+130|F|The sampled pool now leaves triaged sites out|sampled_pool source|Still driven by all but TRIAGE_JUDGE.
+131|F|Only the two things that cost disk and processes are stubbed|AST of the saved attributes|load_budgets and load_closures stubbed too.
+132|H|a call to float() or _as_float() whose argument|census names|finite_float also counted, on the code line.
+133|F|so a rename of either symbol re-breaks this|rename attribute reads, run predicates|Comment line 6528 keeps all three optimizer predicates true.
+134|H|`tools/audit/briefs/judge.md`|path existence|Moved files, same names; C2 matter.
+135|F|its six remaining reaches are R9-EG-B6's|regex diagnostics.py|No private reads remain; it is scanned.
+136|F|the three in-place writes each plant a hit|parse planted text|Two writes planted.
+137|H|with const.py alone|open_meteo loader|Now loads const, drift, replay_doc; reason unchanged.
+138|F|refused unless vetted (marshal, code, runpy are not).|expected refusals|door.py not among refusals.
+139|F|a rebinding or another module named re is refused|expected refusals|rebound.py not among refusals.
+140|H|vetted roots that run the text they are handed|expected refusals for those fixtures|Round-5 label; fixtures are refused.
+141|F|door.py, bimp.py and rebound.py above refuse nothing either|expected refusals|bfrom.py is refused.
+142|F|r11_confounded_learner_census.py execs this block.|path existence|No such consumer.
+143|F|It is nightly only|workflow if; docstring|Also runs on PRs; two more stale sentences in the unit.
+144|F|Four pages save nothing|call option_resubmit|Five.
+145|F|holds exactly this file and the seed|staging function|Roster, ha_contract.py, hastub also staged.
+146|H|`_publish_ecl110` returns early on|publish_ecl110_topics guards|Function name stale; empty topic is still skipped.
+147|H|winter_cold profile spans (-17 to -3 degC|profiles.py formula|Numbers are the fixture band, which covers the profile.
+148|F|for every order and whole-step case above.|leg_ends uses in plants.py|No such cases in this file; check is in features.py.

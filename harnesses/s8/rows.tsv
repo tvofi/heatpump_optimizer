@@ -1,0 +1,91 @@
+finding_id	file	line	quote	my_check	my_observed	verdict	true_at_main_too	kind	note
+D5-s8-01	tests/card.mjs	1370	`_onSaveSchedule` runs `_onSlotEdit` itself	out/h_claims.py:`_onSaveSchedule` runs	_onSaveSchedule: 0 occurrences in card; onSaveSchedule: 4	false	y	text	
+D5-s8-01	tests/card.mjs	6424	`_openSlotMenu` needs real chart geometry	out/h_claims.py:`_openSlotMenu` needs	_openSlotMenu: 0 occurrences in card; openMenu: 5	false	y	text	
+D5-s8-01	tests/card.mjs	8428	_attachSetupEvents	out/h_claims.py:_attachSetupEvents	_attachSetupEvents: 0 occurrences in card; attach: 17	false	y	text	
+D5-s8-01	tests/card.mjs	9299	which is `_extraFields` + `_lineLabel`	out/h_claims.py:`_extraFields` + `_lineLabel`	_extraFields: 0 occurrences in card; extraFields: 4	false	y	text	
+D5-s8-01	tests/card.mjs	9240	_onLegendClick	out/h_claims.py:_onLegendClick	_onLegendClick: 0 occurrences in card; onChipClick: 4	false	y	text	
+D5-s8-01	tests/card.mjs	9694	The SAVE path and the Apply button both call `_onSlotEdit` first	out/h_claims.py:The SAVE path and the Apply button	_onSlotEdit: 0 occurrences in card; onSlotEdit: 13	false	y	text	
+D5-s8-01	tests/card.mjs	9779	never called `_closeSlotMenu` at all	out/h_claims.py:never called `_closeSlotMenu`	_closeSlotMenu: 0 occurrences in card; closeMenu: 5	false	y	text	
+D5-s8-01	tests/card.mjs	966	only the Simulate and Save buttons reach Home Assistant	out/h_claims.py:only the Simulate and Save buttons	slider input -> onInput -> run() after 400 ms -> simulate_plan	false	y	text	
+D5-s8-01	tests/card.mjs	1532	is a fixed 46 viewBox units and does not grow with the font	out/h_claims.py:fixed 46 viewBox units	value axes exclude solar; all drawn side 'left'	false	y	text	
+D5-s8-01	tests/card.mjs	1551	with solar hidden there is no second right-hand axis	out/h_claims.py:no second right-hand axis	no valueAxis call with side 'right'	false	y	text	
+D5-s8-01	tests/card.mjs	4010	(wrapExtra breaks above 34	out/h_claims.py:wrapExtra breaks	wrapExtra breaks on pixel width > captionW, no 34-character limit	false	y	text	
+D5-s8-01	tests/card.mjs	5454	the layout editor has no keyboard route	out/h_claims.py:no keyboard route	canvas keydown listener present=True; the sentence narrates the defect D4-s1-04 that the checks below guard	unclear	-	text	
+D5-s8-01	tests/card.mjs	6392	absent, the SEK fallback holds	out/h_claims.py:the SEK fallback holds	after an absent sensor value the chain still tries this.attrRaw("currency", null); this.config.currency; (hass.config && hass.config.currency)	false	y	text	
+D5-s8-01	tests/card.mjs	7364	The tangent is measured off the ACTUAL drawn path by central difference	out/h_claims.py:central difference	flowAtMid is the analytic Bezier derivative of the control points	false	y	text	
+D5-s8-01	tests/card.mjs	7646	against contour walls at x+2 and x+w-2	out/h_claims.py:contour walls at x+2	walls at x and x+w, SETUP_PAD=16; the quoted clause is past tense, the unit's 'margin is 14' is the false part	false	y	text	quoted clause is past-tense history and holds; the same unit's 'margin is 14 units' is false
+D5-s8-01	tests/card.mjs	7670	b.h = 24 + 8 + 17 * drawn rows, still	out/h_claims.py:b.h = 24 + 8 + 17	b.h = 24 + pad + rowH*n + b.cfgH + 2	false	y	text	
+D5-s8-01	tests/card.mjs	7729	are actually painted with (x+2 and x+w-2)	out/h_claims.py:actually painted with	setup-box painted at x=b.x width=colW	false	y	text	
+D5-s8-01	tests/card.mjs	7857	it is still an OPEN composition: no header rule, no side walls	out/h_claims.py:still an OPEN composition	'kind-outdoor' occurs 0 times in the card; shapeDivider is applied to every box: True	false	y	both	the check below slices the page at indexOf('kind-outdoor') which is absent, so it cannot fail (structural, no mutation run)
+D5-s8-01	tests/card.mjs	10693	measures four TEXT sites at 4.5:1 under HA_LIGHT only	out/h_claims.py:four TEXT sites	card_browser.mjs measures graphics and dark theme too	false	y	text	
+D5-s8-01	tests/card.mjs	11157	that is the live bug: set_away is called and the signature ignores the switch	out/h_claims.py:set_away is called and the signature	awaySignature reads the switch=True; the sentence narrates the defect the check guards	unclear	-	text	
+D5-s8-01	tests/card.mjs	11945	Since bug 7 the measured past draws as held steps (L only)	out/h_claims.py:held steps (L only)	line series, past included, drawn by smoothLine	false	y	text	
+D5-s8-01	tests/card.mjs	12775	so these assert the SIBLING's rule	out/h_claims.py:SIBLING's rule	card_drift judges with justifiesCardClaim alone=True; env_drift judges per file claim_kinds	false	y	text	
+D5-s8-01	tests/card.mjs	12787	a branch touching only integration Python is judged for its card claims there	out/h_claims.py:judged for its card claims there	claim_kinds(card file)=False; inherited card list verdict=None	false	y	text	
+D5-s8-01	tests/card.mjs	13314	the other filled series at the card's 18%	out/h_claims.py:card's 18%	other filled series opacities {'dhw_slots': 0.35, 'space_slots': 0.35, 'actioned': 0.35, 'heat_space': 0.0, 'heat_dhw': 0.0, 'heat_source': 0.0}	false	y	text	
+D5-s8-01	tests/card.mjs	3201	Forward-only: there is no recorded history to scroll back into	out/h_claims.py:Forward-only	true of the fixture (no hass.callApi, so no history source); the card itself pans 48 h back when one exists	unclear	-	text	
+D5-s8-01	tests/card.mjs	14297	Two of the twelve live in the slot menu	out/h_claims.py:Two of the twelve	ACTS holds 13	false	y	text	
+D5-s8-01	tests/card.mjs	14944	its real caller is the Setup page's Configure chip	out/h_claims.py:its real caller is the Setup	openHaLink call sites in card: 4	false	y	text	
+D5-s8-09	tests/assistant.py	484	(R2, shape, nameplate, money, protective, heat_curve, cooling, away)	out/h_claims.py:(R2, shape, nameplate	cooling keys among 65 never-suggestible keys: []	false	y	text	
+D5-s8-09	tests/assistant.py	493	Plus heat_curve / cooling / units / mode / away / holiday / money checks	out/h_claims.py:Plus heat_curve / cooling	extra_never keys with cool/holiday: none; money IS covered (['price_source', 'grid_fee_mode'])	false	y	text	finder's reason partly wrong: money keys are in extra_never; cooling and holiday are not
+D5-s8-07	tests/derive_closures.sh	49	Two scripts are recorded with cheap arguments on purpose	out/h_claims.py:Two scripts are recorded	cheap-argument cases: tests/golden.py --only, tests/arch_score.py --smoke, tests/env_drift.py --cache-key	false	y	text	
+D5-s8-07	tests/derive_closures.sh	90	the nightly re-records the table	out/h_claims.py:nightly re-records	no workflow line runs --cases or case_select.py record	false	y	text	
+D5-s8-07	tests/derive_closures.sh	217	records one script at a time into a shared out-dir	out/h_claims.py:records one script at a time	tests.yml calls derive_closures.sh with --scripts-from, never --single	false	y	text	
+D5-s8-04	tests/doc_claims.py	8	for seven claim shapes	out/h_claims.py:seven claim shapes	9 bulleted shapes	false	y	text	
+D5-s8-04	tests/doc_claims.py	77	the audit-* pages and backlog.md are measurement RECORDS	out/h_claims.py:audit-* pages and backlog.md	docs/ holds no audit-* or backlog.md	false	y	text	pedantic: the filter is a no-op today
+D5-s8-04	tests/doc_claims.py	1317	function-level import is the deliberate exception	out/h_claims.py:function-level import is the deliberate	0 homeassistant imports at any depth in inputs.py	false	y	text	
+D5-s8-04	tests/doc_claims.py	1830	Hold both censuses to exact results	out/h_claims.py:both censuses	held: ['bare_entry_annotations', 'exception_raise_census', 'untyped_coordinators']	false	y	text	pedantic
+D5-s8-04	tests/doc_claims.py	2605	(`cp docs/index.html _site/`	out/h_claims.py:cp docs/index.html	pages.yml copies git ls-files docs/... in a loop	false	y	text	
+D5-s8-04	tests/doc_claims.py	4820	tests/harness.py puts the relative package first on sys.path	out/h_claims.py:puts the relative package first	from cwd=/ harness puts <root>/custom_components first	false	y	text	
+D5-s8-04	tests/doc_claims.py	5038	in all four string files	out/h_claims.py:all four string files	arm reads 4 of 7 shipped string files: ['de.json', 'en.json', 'strings.json', 'sv.json']	false	y	both	doc_claims reads 4 of 7 shipped string files, so fi/nb/da are not checked for the old wording
+D5-s8-04	tests/doc_claims.py	5735	is `params:<field>` (a fresh	out/h_claims.py:is `params:<field>`	4 pairs use an hours: prefix the comment does not list	false	y	text	
+D5-s8-05	tests/mutation_table.py	531	and so does env_drift.py when no ref survived the skip check	out/h_claims.py:env_drift.py when no ref	drive_spec(env_drift, None) args=['--all', 'origin/main']	false	y	text	
+D5-s8-05	tests/mutation_table.py	545	The marks live in tests/mutation_budgets.json	out/h_claims.py:The marks live in	mutation_budgets.json keys=['_comment', 'last_measured', 'max_survivor_fraction', 'max_unpinned_sites', 'reason']; 371 triage row files	false	y	text	
+D5-s8-05	tests/mutation_table.py	2591	is a refusal, not a verdict	out/h_claims.py:is a refusal, not a verdict	killed()=False: the red run is not a kill verdict, as killed()'s docstring says of a refusal	holds	-	text	
+D5-s8-05	tests/mutation_table.py	2937	before tests/features.py, which holds 197 of the ledger's 232 kills	out/h_claims.py:before tests/features.py, which holds	features.py kills 4599 of 9466	false	y	text	
+D5-s8-05	tests/mutation_table.py	4091	features.py holds 197 of the ledger's 232 kills, so every site's	out/h_claims.py:features.py holds 197 of the ledger's 232 kills, so	ledger today 4599 of 9466; the sentence describes the incident-time pattern the self-test fixture models	unclear	-	text	
+D5-s8-05	tests/mutation_table.py	4481	the 3816 sites the sampled pool never draws	out/h_claims.py:3816 sites	inventory() = 10751	false	y	text	
+D5-s8-05	tests/mutation_table.py	3957	in tests/closures.json cannot state	out/h_claims.py:closures.json cannot state	no seconds field in closures.json; keys ['_comment', 'closures', 'inert_reads']	false	y	text	
+D5-s8-05	tests/mutation_table.py	3860	--scope full keeps the eager refusal	out/h_claims.py:keeps the eager refusal	scope_deferred('full')=('tests/harness_headers.py', 'tests/stress.py')	false	y	text	
+D5-s8-02	tests/closure.py	85	this file is the only per-script timing table in the tree	out/h_claims.py:only per-script timing table	timings are files under tests/closures_recorded/	false	y	text	
+D5-s8-08	tests/card_browser.mjs	89	a REQUIRED list of four contrast selectors	out/h_claims.py:REQUIRED list of four	REQUIRED holds 5	false	y	text	
+D5-s8-08	tests/card_browser.mjs	2975	the four REQUIRED names	out/h_claims.py:four REQUIRED names	REQUIRED holds 5	false	y	text	
+D5-s8-08	tests/card_browser.mjs	2127	setting _dialogPage alone	out/h_claims.py:setting _dialogPage alone	_dialogPage: 0 occurrences in card; page: 167	false	y	text	
+D5-s8-02	tests/closure.py	179	tools/audit/w5-partition/coverage_tree.sh, an instrumented re-run	out/h_claims.py:w5-partition/coverage_tree.sh, an instrumented	path absent; tools/coverage/coverage_tree.sh exists=True	false	y	text	
+D5-s8-02	tests/closure.py	3519	tools/audit/w5-partition/coverage_tree.sh's script list	out/h_claims.py:w5-partition/coverage_tree.sh's script list	path absent	false	y	text	
+D5-s8-02	tests/closure.py	656	tests/entities.py runs check-wave-script.mjs	out/h_claims.py:runs check-wave-script	string constants naming it in entities.py: 0	false	y	text	
+D5-s8-02	tests/closure.py	1012	harness path is six parts (round5/D13/seat-a/dora_cfr.py)	out/h_claims.py:six parts (round5	7 parts	false	y	text	
+D5-s8-02	tests/closure.py	1120	Six path parts, so `_is_header_corpus` does not reach it	out/h_claims.py:Six path parts	7 parts	false	y	text	
+D5-s8-02	tests/closure.py	1198	reads the head of every match	out/h_claims.py:reads the head of every match	_discover reads the whole file (no slice outside comments)	false	y	text	
+D5-s8-02	tests/closure.py	2002	keep every real shrink, quietly	out/h_claims.py:keep every real shrink, quietly	stderr on a real shrink: closure: x would drop 1 file(s) the committed closure listed; keeping them.     tests/run.	false	y	text	
+D5-s8-02	tests/closure.py	2062	The one reader, mutation_table.recorded_seconds()	out/h_claims.py:The one reader	also read by tests/gate_lock.py, tools/pr/ci_predict.py	false	y	text	
+D5-s8-02	tests/closure.py	3092	a wrong closure survives longer than one merge	out/h_claims.py:survives longer than one merge	quoted sentence in CLAUDE.md: False	false	y	text	
+D5-s8-02	tests/closure.py	3406	The FULL run on every push to main still re-checks every skip	out/h_claims.py:FULL run on every push	prelude.light(['tests/card.mjs'])=True: that push is not a FULL run	false	y	text	
+D5-s8-02	tests/closure.py	3569	whose expected base is HEAD^1	out/h_claims.py:expected base is HEAD^1	tests.yml resolves ${RANGE_BASE:-HEAD^1} (1 site)	false	y	text	
+D5-s8-02	tests/closure.py	4248	restores the parent push's entry	out/h_claims.py:restores the parent push	tests.yml resolves ${RANGE_BASE:-HEAD^1} (1 site)	false	y	text	
+D5-s8-02	tests/closure.py	246	in fact SLOW-gated in run.sh	out/h_claims.py:in fact SLOW-gated	entities.py references to SLOW_GATED by name=0; any check reading SLOW gating in run.sh=False	false	y	text	
+D5-s8-02	tests/closure.py	434	shipped, read by users, read by no gate script	out/h_claims.py:read by no gate script	closures that read blueprints/: ['tests/card.mjs', 'tests/doc_claims.py', 'tests/entities.py', 'tests/features.py', 'tests/wood_advisor.py']	false	y	text	
+D5-s8-02	tests/closure.py	381	no gate script opens it. An inert home	out/h_claims.py:no gate script opens it	closures that read tools/plan/: ['tests/class_ratchet.py', 'tests/entities.py']	false	y	text	
+D5-s8-02	tests/closure.py	530	none sets a gate variable and none runs a gate script	out/h_claims.py:none sets a gate variable	nightly.yml runs gate scripts ['tests/env_drift.py', 'tests/features.py', 'tests/finite_boundary.py', 'tests/stress.py']	false	y	text	
+D5-s8-06	tests/run.sh	576	tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run	out/h_claims.py:w5-partition/coverage_tree.sh -- an	path absent	false	y	text	
+D5-s8-06	tests/run.sh	297	runs under (run_cases), never the script	out/h_claims.py:(run_cases)	no run_cases function in run.sh or case_select.py; the call is in run(), gated by cases_sampled	false	y	text	
+D5-s8-06	tests/run.sh	381	in closures.json's recordings	out/h_claims.py:closures.json's recordings	seconds live in closures_recorded/, read through closure.recorded_table(closures.json); loose possessive	unclear	-	text	
+D5-s8-06	tests/run.sh	567	`delivery-status` job runs it on every pull request	out/h_claims.py:`delivery-status` job runs it	jobs named delivery-status=0; run lines of delivery_status.py=0	false	y	text	
+D5-s8-02	tests/closure.py	168	Its own `delivery-status` job runs this on every pull request	out/h_claims.py:Its own `delivery-status`	jobs named delivery-status=0; run lines of delivery_status.py=0	false	y	text	
+D5-s8-06	tests/run.sh	833	opens INERT docs (docs/backlog.md, docs/audit-2026-09.md)	out/h_claims.py:opens INERT docs	neither path exists	false	y	text	
+D5-s8-06	tests/run.sh	685	Four #805 survivors that are not in coordinator.py or optimizer.py	out/h_claims.py:Four #805 survivors	guard_pins.py docstring: 'These two are the optimizer residuals'; _pinned_guess check calls HeatPumpOptimizer: True	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	46	the fifteen-step OPTIONS flow	out/h_claims.py:fifteen-step OPTIONS	29 option pages	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	150	Three required fields and one identity-bearing optional one	out/h_claims.py:Three required fields	FIRST_SCREEN has 3 keys	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	252	Valid answers for the fifteen options pages	out/h_claims.py:fifteen options pages	29 option pages	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	274	(config_flow.py:2658)	out/h_claims.py:config_flow.py:2658	call is at line [3838]	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	617	the fifteen options-flow steps	out/h_claims.py:fifteen options-flow steps	tuple holds 25	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	3701	at the declared 2025.2.0 floor	out/h_claims.py:declared 2025.2.0 floor	hacs.json floor 2025.6.0	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	5087	builds its entity fields through a local ``_entity`` helper	out/h_claims.py:builds its entity fields	no def _entity( in config_flow.py	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	5103	One stored value per entity field reached through a page's ``_entity`` helper	out/h_claims.py:reached through a page's	no def _entity( in config_flow.py	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	5418	Deriving the two menus from one column	out/h_claims.py:Deriving the two menus	root + 9 submenus	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	5437	The one control a page renders that is NOT a registry row	out/h_claims.py:NOT a registry row	further pages in the transient allowance: ['assistant', 'factory_reset', 'find_setting', 'quick_setup']	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	5957	every form result, including the menus and aborts	out/h_claims.py:including the menus and aborts	mixin overrides only ['async_show_form']	false	y	text	
+D5-s8-03	tests/config_flow_steps.py	9660	with the spellings ``float()`` refuses	out/h_claims.py:``float()`` refuses	float() accepts True,nan	false	y	text	pedantic: True and nan are non-numbers by the integration's measure
+D5-s8-03	tests/config_flow_steps.py	10072	One install pair per ``when`` predicate	out/h_claims.py:One install pair per	18 distinct predicates, 15 pairs (some predicates share a pair, some are flipped by two)	false	y	text	loose wording; the test asserts every predicate is flipped
+D5-s8-10	tools/audit/text_ledger.py	186	units_of omits 334 of the 3122 comments	out/h_pos.py, out/h_instr.py, out/h_plant.py	354 of 3122	false	y	behaviour	undercount
+D5-s8-11	tests	-	227 comment units in six of the seat's files hold a sentence over 40 words	out/h_long.py + h_instr.py	239 own splitter over 7 files; 227 ratchet rule + 18 unlisted in card.mjs	false	y	text	seventh file is card.mjs

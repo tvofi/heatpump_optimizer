@@ -1,0 +1,30 @@
+### 57: needs_lease -> {'tests/stress.py': 'lease', 'tests/harness_headers.py': 'lease'}; run.sh leased() call sites: ['leased "$@" || rc=$?', 'leased "$@" > "$WORKDIR/$id.log" 2>&1 || rc=$?']
+### 61: text 'for `docs/HANDOVER.md`: it is what keeps' present=True; check reads dev/programme/HANDOVER.md=True; nightly_ha in NOT_A_TEST=True
+### 62: tools/audit/briefs/fixer.md exists=False; dev/governance/roles/fixer.md step 11 lines=[151]
+### 63: reword planted: _nightly_probe_reword, _ = _nightly_scan(_nightly_window(_nightly_reword + "\n")) R.check(; reword def: ['_nightly_reword = _NIGHTLY_REPORT_IMPORT.split(", line 56:")[0] + " -- see the docs"']
+### 64: tools/audit/preflight.sh exists=False; check runs tools/pr/preflight.sh; INERT covers tools/pr/: [(376, '"tools/pr/",')]
+### 65: GATE_FILES workflows=['.github/workflows/tests.yml', '.github/workflows/ci.yml', '.github/workflows/gate-sweep.yml', '.github/workflows/nightly.yml']
+### 66: SEAT_AUTHOR_TOKEN in non-comment test code: []; in entities code lines: []
+### 67: comment lines [23889, 23900]; stamp load lines [29122]
+### 68: same as #67: stamp load at [29122], comment 'see stamp.py\'s load above' at [23900]
+### 69: workflows=20 non-gate not in the asserted list=['.github/workflows/arch-score.yml', '.github/workflows/dependabot-automerge.yml', '.github/workflows/dependency-graph.yml', '.github/workflows/kernel-points.yml', '.github/workflows/main-cancel.yml', '.github/workflows/merge-main.yml', '.github/workflows/pages.yml', '.github/workflows/selftest-absorb.yml']; their affected() case={'arch-score.yml': 'scoped', 'dependabot-automerge.yml': 'scoped', 'dependency-graph.yml': 'scoped', 'kernel-points.yml': 'scoped', 'main-cancel.yml': 'scoped', 'merge-main.yml': 'scoped', 'pages.yml': 'scoped', 'selftest-absorb.yml': 'scoped'}
+### 70: _AF8 asserts: ['_af8["inert-reads"] == ("skip-manual-repair-owed", True)']; comment still says 'must stay quiet': False
+### 71: merge_train dispatch text: ['DISPATCH = (("ci.yml", ("-f", "recheck=true")),)']; ci.yml uses tests.yml: True; tests.yml on workflow_dispatch: False
+### 72: workflows dispatched by 'gh workflow run' anywhere: ['ci.yml', 'nightly.yml']
+### 73: expr: paths-ignore: ${{ (matrix.language == 'python' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr != ''))) && '[".claude/workflows/*.js", "t; node --check of tests/features.py rc=1 (nonzero=unparseable as JS)
+### 74: _CODEQL_PY_IGNORED=['tests/features.py']; codeql.yml non-PR branch of the expression lists features.py: True
+### 75: typing runs pip install: ['Install the pinned toolchain']
+### 76: run.sh: [(595, 'run_always "$PYTHON" tests/env_drift.py --claims-only "$GOLDEN_REF"')]; wrapper run_always (cannot be scoped out)
+### 77: check_claims_hygiene call sites in main=2 (claims-only branch and --all branch); first at [4129]; 'claims hygiene: ' print present in claims-only: True
+### 78: autofix dispatch lines: {'run: gh workflow run ci.yml --ref "$HEAD_REF" -f pr="$PR" -f base="$BASE_REF"'}
+### 79: .gitattributes ledgermerge paths=['tests/mutation_budgets.json', 'tests/structure_budgets.json', 'tests/closures.json', 'tests/closures_recorded/**', 'dev/audit/config/bugclasses.json', 'tests/case_closures.json', 'dev/audit/rounds/round4/D6/claims.json', 'dev/audit/rounds/round4/D6/claims.md']
+### 80: 'trap 11' in handover: False; shallow-clone bullet: ['a shallow clone had to reproduce the original red).', '- **A shallow checkout fails a driver on the clone, not the tree** (#9']
+### 81: entities.py lines=50735
+### 82: user_sensors mentions CONF_TARGET_TEMP: False; temperature step does: True; first screen mentions: False
+### 83: ERROR UnboundLocalError: cannot access local variable 'prev' where it is not associated with a value
+### 84: named producers=5: ['_fixed_mode_action', '_idle_action', '_run_system_identification', 'get_current_action', 'override_action']
+### 85: translation-state loop langs: ['for _lang in TRANSLATED_LANGS:']; files=7
+### 86: docstring: 'Classify a SciPy result, tolerating benign line-search aborts. L-BFGS-B reports ABNORMAL_TERMINATION_IN_LNSRCH whenever the line search cannot make further progress. On a flat price curve the cost surface is genuinely degenerate along the arbitrage direction, so this fires routinely even though the returned point is perfectly good. Surfacing that to the user as "suboptimal" is misleading, so only call it suboptimal w'
+### 88: ABNORMAL at not-worse point -> 'optimal'; at worse point -> 'suboptimal (ABNORMAL)'
+### 87: icons.json sensors with state variants: ['heat_pump_action', 'optimization_mode', 'plan_narrative']
+### 89: sensor classes with ENUM: ['OptimizationModeSensor', 'HeatPumpActionSensor', 'DutyStepSensor', 'HybridSourceSensor', 'ModelStatusSensor', 'PlanNarrativeSensor']; in-test _ENUM_SENSORS: { "optimization_mode": ( sensor.OptimizationModeSensor, const.OPTIMIZATION_MODE_STATES, lambda s: FakeCoordinator({"mode": s}), ), "heat_pump_action": ( sensor.HeatPumpActionSensor, const.HEAT_PUMP_AC

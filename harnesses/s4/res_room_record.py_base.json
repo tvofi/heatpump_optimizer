@@ -1,0 +1,26 @@
+[
+{
+"finding_id": "D5-s4-09",
+"file": "room_record.py",
+"line": 115,
+"quote": "Save what the last save missed (unload, a Home Assistant stop included)",
+"kind": "both",
+"note": "a restart loses the unsaved rows",
+"check": "EXECUTE async_note_cycle 6 times (unsaved < 12) then look for any Home Assistant stop registration reaching async_flush",
+"present": true,
+"verdict": "false",
+"observed": "async_flush callers [('__init__.py', 'async_unload_entry')]; stop listener in room_record/__init__: False"
+},
+{
+"finding_id": "D5-s4-09",
+"file": "room_record.py",
+"line": 30,
+"quote": "a crash loses at most that much of a 14-day record, and the Pi's card is written four times a day",
+"kind": "text",
+"note": "6 h holds at intervals <=30 min; 12/24 h at 60/120",
+"check": "CALL room_history.note over 24 h of cycles at each update interval; count rows-closed increments per 12 (hours between saves)",
+"present": true,
+"verdict": "false",
+"observed": "SAVE_EVERY_ROWS=12; hours between saves per update interval min: {15: 6.0, 30: 6.0, 60: 12.0, 120: 24.0}"
+}
+]

@@ -1,0 +1,578 @@
+finding_id	file	line	quote	my_check	my_observed	verdict	true_at_main_too	kind	note
+D5-s4-01	mixing_valve.py	1	so the tank can only ever cool	CALL simulate_step with a manual valve: the buffer tank temperature after one step with the pump on differs from the no-valve run, i.e. draw != pump output	tank 30 C, 6 kW on 15 min: {'none': 30.0, 'manual': 34.045} (valved tank charges)	holds	y	text	pedantry: motivation paragraph of the module that replaced the hard-wiring; the next sentences say the valve breaks it
+D5-s4-02	narrative.py	262	These two carry no energy by definition	len(ZERO_ENERGY_REASONS) and which of them beyond idle/pump_mode; build() reads that set	10 codes exempt: ['block', 'idle', 'idle_capacity', 'idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_silent_mode', 'idle_solar', 'pump_mode']	false	y	text	
+D5-s4-03	off_restore.py	1	the coordinator and __init__ call async_restore and async_forget	ast: every call of async_restore( in the package, by file/function	async_restore callers outside off_restore: []	holds	y	text	pedantry: the callers do restore through async_mode_change/async_cycle/async_unload; loose naming only
+D5-s4-03	off_restore.py	189	Consumer key -> None for a neutral consumer, else its baseline entry	ast of _arm_restorer: a None entry is armed for a neutral-less write_unread consumer; circulation registers write_unread=True	None armed when baseline None: True; write_unread consumer exists: True	false	y	text	
+D5-s4-03	off_restore.py	368	A consumer no longer configured is disarmed unwritten: its entity is no longer the optimizer's to write	EXECUTE _restore_key with a baseline (dict) entry and no registered restorer: is the writer still invoked	_restore_key dispatches a dict baseline to _restore_baseline, which uses _WRITERS: True	false	y	text	the module docstring (Rule R) states the baseline entry is restored through the registered writer, so the code is intended
+D5-s4-04	optimizer.py	1	What the space objective actually minimizes:	module docstring's objective list vs terms the objective adds (fuel_cost_of, switch cost)	code has ['fuel_cost_of(', 'switch']; docstring list names neither	false	y	text	
+D5-s4-04	optimizer.py	347	With neither, the received draw is the shipped array itself, the same object	CALL availability(lost=0, floor, 10 min DHW minimum leg) then _shipped_and_received on a clamped opt: received < shipped with zero priced stop	avail=[0.83333333 0.83333333]; shipped=[1. 1.] received=[0.66666667 0.66666667]	false	y	text	
+D5-s4-04	optimizer.py	518	candidate is scored as it stands in one batch	ast of _best_runs: the rescope branch scores candidates one by one	rescope branch: per-candidate scalar scoring	holds	y	text	pedantry: batch scoring is the no-rescope case; _best_runs documents the other
+D5-s4-04	optimizer.py	893	The wood tank, whose trajectory the result does not carry per boundary	OptimizationResult has a wood_temp_trajectory field	wood_temp_trajectory is a result field, filled in _build_result	false	y	text	
+D5-s4-04	optimizer.py	1063	Every other field stays as measured	CALL _thermostat_held_state on a two-tank model with a 60 degC wood tank	two_tank=True; measured 60.0 -> held 0.0	false	y	text	
+D5-s4-04	optimizer.py	1383	leaves every single-zone solve byte-identical	CALL _dhw_space_starts single-zone: is the 0.20 x reference start present; where is the space-only anchor appended	single-zone start energies [24.0, 24.0, 48.0, 8.4, 9.6] (0.2x ref = 9.6); space-only anchor in _space_only_starts=True	false	y	text	
+D5-s4-04	optimizer.py	1528	a zero-range bound, which the with-DHW	CALL _fd_steps at a (0,0) bound	x0+eps==x0: False; step h=[0.] free=[False]	false	y	text	
+D5-s4-04	optimizer.py	1622	and the two runs that move a start (the relaxed duty-cycle candidate and the two-zone continuation)	callers of _lbfgsb_run by function; any relaxed duty-cycle run among them	_lbfgsb_run callers ['_lbfgsb_restart', '_multi_start_minimize', '_resolved_runs', 'move_starts']	false	y	text	
+D5-s4-04	optimizer.py	1733	L-BFGS-B could not solve those on any path	CALL _bounds_supported_by_batch with infinite bounds, and scipy L-BFGS-B with the same	batch refuses=True; L-BFGS-B success=True x=[1.]	false	y	text	
+D5-s4-04	optimizer.py	1813	memo is the calling _multi_start_minimize's evaluation memo	callers of _lbfgsb_restart	_lbfgsb_restart callers ['_multi_start_minimize', '_resolved_runs']	holds	y	text	pedantry: the memo means the same for the second caller
+D5-s4-04	optimizer.py	1864	see the note beside the seed constants above	search the seed-constant comment block for the referenced note about the removed fixed refinement cut	lines 1341..1411: mentions of a removed refinement cut: []	false	y	text	
+D5-s4-04	optimizer.py	2289	The reference's own schedule is inside the bounds: it never passes the pump	does the reference power builder read power_caps / off pins that cut the bounds	_compute_baseline_power reads power_caps: False; bounds apply h.power_caps: True	false	y	text	
+D5-s4-04	optimizer.py	2489	there is no point in the LP at which one term	solver that produces the space plan: callee names in _solve_space/_optimize_space_only	scipy minimize called in ['_scoped_minimize']; the classified space plan is L-BFGS-B's, not an LP's	holds	y	text	pedantry: loose use of 'LP'; the module docstring names L-BFGS-B
+D5-s4-04	optimizer.py	2608	they are hard requirements it would have run for regardless of the pin	import _MANUAL_KEEP_REASONS	['comfort_floor', 'idle', 'legionella']	false	y	text	
+D5-s4-04	optimizer.py	2722	cost with constant-temp strategy	CALL _baseline_targets with a day/night schedule: the thermostat follows it, not one constant	distinct baseline targets [18.0, 21.0]	false	y	text	
+D5-s4-04	optimizer.py	2766	NaN when a solve failed	EXECUTE a space-only optimize() with the multi-start made to raise: objective_value of the failed result	status='failed (boom)' objective_value=14400.959436463818	false	y	text	
+D5-s4-04	optimizer.py	2826	Off→on transitions in the space heating schedule	CALL _grid_report: starts counted on total (space+dhw) draw; result assigns compressor_starts=grid['starts']	space all zero, two hot-water blocks -> compressor_starts=2	false	y	text	
+D5-s4-04	optimizer.py	3131	These eighteen values were previously threaded	count _Horizon fields	_Horizon has 43 fields	holds	y	text	pedantry: past-tense sentence about the eighteen values once threaded; not a present field count
+D5-s4-04	optimizer.py	3535	so a near-zero demand underflows to 0.0 cleanly	CALL: exp(-700) is not 0.0; uncapped exp underflows without raising	exp(-700)=9.85967654375977e-305; exp(-1e6)=0.0; stored_heat_survival(1,100,1e-9)=9.85967654375977e-305	holds	y	text	pedantry: 9.9e-305 is zero for every consumer; nothing raises
+D5-s4-04	optimizer.py	3733	so the last build of a solve wins	count places that assign _dhw_requirement from a kept (earlier) build	restores: ['opt._space_avail, opt._dhw_requirement = (kept.avail, kept.requirement)', 'self._space_avail, self._dhw_requirement = (kept_avail, kept_requirement)']	false	y	text	
+D5-s4-04	optimizer.py	3906	here each term is one reduction over the whole batch	ast: per-row Python loops inside _cost_terms_batch and _terminal_cost's batch	fuel per-row comprehension=True; terminal per-row loop=False	false	y	text	
+D5-s4-04	optimizer.py	4033	Every building store settles at 1.0: their cap IS the comfort target	CALL slab_settlement_cap at -15 degC outdoor vs target 21	slab cap 27.38 > comfort target 21	false	y	text	
+D5-s4-04	optimizer.py	4043	Equal to cop_end bit for bit whenever no valve throttles	CALL compute_cop at cap=35 with and without a 5 K charging offset	cop(35)=2.887 cop(35+5)=2.568; buffer priced via charging_outlet_c	false	y	text	
+D5-s4-04	optimizer.py	4326	so this pass can never make the plan worse	EXECUTE _co_optimize on a combi store: is _hot_water_better ever called before returning the re-plan	calls ['combi']; returned dhw [0.5 0.5] space [1. 1.]	false	y	text	combi branch is labelled a feasibility repair in code
+D5-s4-04	optimizer.py	4575	these scalars only shape the solver's *initial guess* and give the log a one-line summary	CALL _power_to_displace_schedule with solar factor 0.6 vs 1.0; does _anticipatory_weights read the analysis	published displace step0 -1.7 -> -2.0, step8 -8.1 -> -9.7; initial-guess builder reads analysis: False	false	y	text	they bias the published curve displace
+D5-s4-04	optimizer.py	4604	Weight more heavily the solar coming in the next 6-12 hours	CALL _analyze_forecast_trajectory with sun only at 6-9 h, only at 9-12 h, only at 12-24 h	factor for sun at 6-9h/9-12h/12-24h = [np.float64(0.8995), np.float64(0.8995), np.float64(1.0)]	false	y	text	
+D5-s4-04	optimizer.py	4626	Only reduce slab pre-heating, not immediate comfort heating	CALL _power_to_displace_schedule: does the solar factor lower step 0 (immediate heating) even with full space power	step0 displace -1.7 -> -2.0; settled step 20: -9.8 -> -11.7	false	y	both	published displace is lowered for immediate steps
+D5-s4-04	optimizer.py	4643	cheap electricity now	signature of the analysis: no price argument	params ['self', 'solar_radiation', 'wind_speeds', 'precipitation', 'outdoor_temps', 'dt_hours']	false	y	text	urgency is an attribute only; comment may state intent never implemented
+D5-s4-04	optimizer.py	5006	coordinator._warm_seeded, which rebuilds this optimizer every solve	ast of coordinator._warm_seeded: does it construct an optimizer	_warm_seeded only assigns _prev_shipped_plan	holds	y	text	pedantry: coordinator does rebuild the optimizer each solve, through record.optimizer()
+D5-s4-04	optimizer.py	5134	It exists only when a valve can charge the tank OR extra caps were supplied	CALL _build_space_power_caps on a no-valve install with space_blocked, and with off steps	blocked [0. 0. 0. 0.], off [0. 5. 5. 5.], neither None	false	y	text	
+D5-s4-04	optimizer.py	5256	A warm start is a genuinely good lead and the only start	ast of _solve_space starts	starts = extra_starts + [guess] under a warm start	false	y	text	
+D5-s4-04	optimizer.py	5281	a failed _co_optimize candidate pass keeps the first pass's status	EXECUTE _co_optimize with a candidate whose status is failed and which ranks better	returned status 'failed (boom)'	false	y	both	failed candidate's status is returned
+D5-s4-04	optimizer.py	5985	outside it there is no requirement	idle floor outside demand windows in the planner	planner requirement uses dhw_idle_min_temp: True	false	y	text	
+D5-s4-04	optimizer.py	6206	Cap every store at what the comfort target and the hot water requirement genuinely call for	CALL _settlement_caps with a buffer store hot at the start: caps vs comfort target	target 21, caps {'room': 21.0, 'slab': 24.6, 'buffer': 70.0}	holds	y	text	pedantry: docstring summary; the body comment states the higher buffer and wood caps
+D5-s4-04	optimizer.py	6654	The optimizer's own trajectories only carry the room and slab	CALL simulate_trajectory: the returned series beyond room and slab	simulate_trajectory returns 8 series	false	y	text	
+D5-s4-05	payload.py	1	total=False throughout: a key is conditional	import payload: TypedDicts with required keys; dict[str, object] fields absent from the docstring's named list	15 total TypedDicts (e.g. ['WhyNowDriver', 'WhyNow', 'LearnerProgress', 'NarrativeItem']); unnamed dict[str,object]: ['Insight.model_restart', 'GridView.receipts', 'GridView.plan_replay']	false	y	text	the sentence is about Payload's keys (all optional); nested row dicts are total
+D5-s4-05	payload.py	134	The codes that say the plan drew NOTHING on the channel at this step: #: idle and its sub-codes, and a channel the pump's mode blocked	import IDLE_REASONS: members that are neither idle* nor the pump-mode block	IDLE_REASONS members neither idle nor mode-blocked: ['block']	false	y	text	
+D5-s4-05	payload.py	278	"colder" | "darker" | "sunnier" | "boost"	CALL learner_progress() with a frozen learner	waiting_for='ventilation'	false	y	text	
+D5-s4-05	payload.py	429	Two code paths fill it: the rate-limited stub (error) and the answer	ast: the fuse advisor's simulate call passes limited=False, so the stub's error is the what-if's own	advisor calls async_simulate(limited=False); 'rate_limited' only as .get default	false	y	text	
+D5-s4-05	payload.py	592	The legacy command body _ecl110_legacy_payload publishes	search every def name in the package for the builder	_ecl110_legacy_payload defined: False; ecl110_legacy_payload: True	false	y	text	
+D5-s4-05	payload.py	651	the armed kind ("fit" or "ceiling_probe")	ast of as_dict plus KIND_* constants of sysid	kinds {'KIND_FIT': 'fit', 'KIND_PROBE': 'ceiling_probe', 'KIND_SWEEP': 'power_sweep'}	false	y	text	
+D5-s4-05	payload.py	840	Only on the setup-time refresh's payload	CALL keep_first_solve_marker on a marked old payload and a fresh one	marker copied onto new payload: ['first_solve_pending_bound_s', 'first_solve_pending_since']; callers [('coordinator.py', '_publish_uncycled')]	holds	y	text	pedantry: the keys are set only by the setup-time refresh; later publishes copy that payload's marker
+D5-s4-06	pump_signals.py	1	So an unconfigured slot, an unavailable entity, a word the mode table does not recognise and a reading past its horizon all resolve to *no evidence*	CALL read() with a stale mode slot and a 10-minute-old last-good cooling capability	freeze_reason=pump_cooling source=last_good observed=True	false	y	text	last-good hold is deliberate (180 min) and commented where coded
+D5-s4-06	pump_signals.py	285	:data:MODE_SOURCE_LIVE, :data:MODE_SOURCE_LAST_GOOD or #: :data:MODE_SOURCE_ABSENT, for the diagnostics	count MODE_SOURCE_* constants assigned in read()	{'MODE_SOURCE_ABSENT': 'absent', 'MODE_SOURCE_EXPIRED': 'expired', 'MODE_SOURCE_LAST_GOOD': 'last_good', 'MODE_SOURCE_LIVE': 'live', 'MODE_SOURCE_UNKNOWN': 'unrecognised'}	false	y	text	
+D5-s4-06	pump_signals.py	329	Whether space heating may be planned	CALL PumpSignals(mode=DHW, owned).space_heat vs space_blocked	space_heat=False space_blocked=False	false	y	text	
+D5-s4-06	pump_signals.py	403	the integration never writes a hot-water mode there, so a charge the pump runs itself changes nothing it writes	CALL pump_arbiter._disinfecting for a space step on a dhw_enabled=False install whose pump is charging	duty written for a space step = 'both'	false	y	text	arbiter writes 'both' on purpose for an own charge
+D5-s4-07	quiet_windows.py	1	A silent row needs a control the optimizer can hold, which today is the capacity-limited slot being a switch	CALL _silent_plan_spec for a binary_sensor (GCHV) install with a fitting daily spec and ready schedule	non-switch control still caps: ('22:00-23:00', False)	false	y	text	
+D5-s4-07	quiet_windows.py	103	the card's "not enforced" marker and the repair issue's trigger	count attribute reads of silent_dropped outside its own class; repair issue source in setpoint_check	reads of .silent_dropped: []; setpoint_check uses silent_unenforceable	false	y	text	
+D5-s4-07	quiet_windows.py	251	A window that has already started and not yet ended is the next one -- the pump should already be holding it	CALL next_gchv_window inside a started window ending 24:00 (two daily windows, Wed 21:00) and ending 23:00	Wed 21:00: ends-24 spec -> (10.0, 11.0), ends-23 control -> (20.0, 23.0); over all 24 hours of the day the 24:00 window is returned 0 times	false	y	both	code wrong, comment states intent
+D5-s4-07	quiet_windows.py	336	day at hour (hours past midnight) in tz	CALL _gchv_at(day, 24.0)	_gchv_at(07, 24.0) = 2026-01-07 00:00:00	false	y	both	same root as line 251; same root as the sibling behaviour candidate
+D5-s4-08	room_history.py	264	outdoor and the first row's calling share, at most PAIR_GAP_MIN apart	CALL _step_pairs on rows whose calling share is None: pairs still returned	params=['history', 'column']; 'call' read in body: False	false	y	text	_room_verdict applies the calling-share filter to the same pairs
+D5-s4-09	room_record.py	30	a crash loses at most that much of a 14-day record, and the Pi's card is written four times a day	CALL room_history.note over 24 h of cycles at each update interval; count rows-closed increments per 12 (hours between saves)	SAVE_EVERY_ROWS=12; hours between saves per update interval min: {15: 6.0, 30: 6.0, 60: 12.0, 120: 24.0}	false	y	text	6 h holds at intervals <=30 min; 12/24 h at 60/120
+D5-s4-09	room_record.py	115	Save what the last save missed (unload, a Home Assistant stop included)	EXECUTE async_note_cycle 6 times (unsaved < 12) then look for any Home Assistant stop registration reaching async_flush	async_flush callers [('__init__.py', 'async_unload_entry')]; stop listener in room_record/__init__: False	false	y	both	a restart loses the unsaved rows
+D5-s4-10	scenario_offer.py	257	Create a one-time fixable issue when nuclear_whatif is installed and opt-in	RUN async_maybe_offer_external_integration with a stubbed environment for an opted-in and a not-opted-in entry; count issues raised	issues raised {'opted_in': 0, 'not_opted_in': 1}	false	y	text	reads as 'installed and opted in', the opposite of the guard
+D5-s4-11	services.py	133	so a what-if prices exactly what its save would store. The card saves its what-if draft through apply_schedule; a field only the options flow writes takes that flow's own selector range	CALL simulate schema with furnace efficiency 500 and wood price -5	accepted {'wood_furnace_efficiency': 500.0, 'wood_price_sek_m3': -5.0}; options flow range (10, 95)	false	y	both	what-if accepts out-of-range furnace efficiency/price; preview only, nothing stored
+D5-s4-11	services.py	143	the card sends only the # one the user is dragging	source of card overrides(): keys sent unconditionally	always sent: ['target_temp:', 'comfort_temp_day:', 'day_start_hour:', 'day_end_hour:'] plus hot water and quiet fields	false	y	text	
+D5-s4-11	services.py	226	One of two services that write to the config entry	ast count of config-entry writing calls (async_update_entry) over the package	13 functions write the entry: [('__init__.py', 'async_migrate_entry'), ('config_flow.py', '_async_save_reconfigure'), ('config_flow.py', '_save'), ('config_flow.py', '_save_or_menu'), ('config_flow.py', 'async_step_reauth_confirm'), ('coordinator.py', '_async_rewrite_entry'), ('coordinator.py', 'asy	false	y	text	
+D5-s4-11	services.py	300	set_thermal_parameters writes the same keys	key sets of the two schemas	apply-only keys ['comfort_temp_day', 'day_end_hour', 'day_start_hour', 'target_temperature']	false	y	text	
+D5-s4-11	services.py	336	Same shape, own name	key sets of restore_snapshot vs clear_manual_plan schema	restore ['entry_id', 'source'] vs clear ['entry_id']	holds	y	text	pedantry: history of why the constant has its own name; the schema is on the next lines
+D5-s4-11	services.py	382	so the same "not # zero" line holds on every path a value can arrive by	CALL the set-params schema with mass 0.01 then ThermalParameters.clamp()	service admits {'house_thermal_mass': 0.01}; clamp() floors a 0.01 mass to 0.1	false	y	both	service accepts 0.01, model silently uses 0.1
+D5-s4-11	services.py	399	the same reason the hot-water canonicalisation above branches the way it does	line order: hot-water canonicalisation (format_windows/parse in apply handler) vs _canonical_quiet_spec	quiet helper at 398; hot-water weekly canonicalisation at [1265]	holds	y	text	pedantry: wrong direction word only ('above' for below)
+D5-s4-11	services.py	463	the untranslated fallback of #: a refusal whose key is chosen at run time is its catalogue message	ast: run-time translation_key raisers that pass a hand f-string rather than _english	run-time keys with hand-written fallback: ['_refuse_quiet', '_simulate_refused']	false	y	text	
+D5-s4-11	services.py	939	it # drops the whole write when either raises	CALL coordinator._thermal_param_changes with a valid setpoint and unparseable windows; parse the old trap spec with both parsers	changes kept with bad windows: {'dhw_setpoint': 50.0}; flat parse of 'Sa,Su 08:00-09:30' = [(8.0, 9.5)]	false	y	text	
+D5-s4-12	setup_slots.py	61	unknown places land in the "elsewhere" group rather than vanishing	run render_text_summary with one extra slot at an unknown place: is its label printed; plus 'elsewhere' in card code	unknown place printed by text summary: False; card has an elsewhere box: False	false	y	text	
+D5-s4-12	setup_slots.py	70	which are options-only and so have no #: row here to read them from	import SLOTS: rows for the backup-heater/night-mode/booster keys	slot rows present: ['heat_pump_backup_heater_entity', 'heat_pump_capacity_limited_entity', 'heat_pump_dhw_booster_entity']	false	y	text	
+D5-s4-12	setup_slots.py	143	every optional role the integration has a key # for is published	space_setpoint_entity: options-flow picker vs SLOTS row	picker exists, no SLOTS row	holds	y	text	pedantry: 'every optional role' is about the measured pump-loop rows that follow; space set-point is a write target
+D5-s4-13	store.py	1	Learned/live state is reconstituted by ~11 independent Store reads feeding ~18 hand-written loader seams	count QuarantiningStore/LedgerStore constructions	23 constructions vs '~11 reads'	holds	y	text	pedantry: approximate count in a motivation paragraph; the mechanism described is right
+D5-s4-13	store.py	274	so this table only declares	CALL _unflag_numbers with the declared trie: a bool under a numeric field is nulled	load-time enforcement from the table: {'buffer_cooling_rate': None}	false	y	text	
+D5-s4-13	store.py	305	a fresh #: install stores the configured draw pattern verbatim (cells of 0.1) until #: the first fold	CALL DhwLearner seeding: normalize_profile of a pattern with a 0.05 cell	seeded through normalize_profile=True; min cell 0.207; declared floor 0.0	false	y	text	
+D5-s4-13	store.py	330	PeakTracker.from_dict: the open window's accumulators restart together	CALL PeakTracker.from_dict with one unreadable accumulator (window_sum None): which accumulators restart	sum=0.0 samples=0 wsum=5.0 weight=2.0 factor=0.5 key='k'	false	y	text	unreadable cell restarts only its group; only an out-of-domain value restarts the window
+D5-s4-13	store.py	945	The one prelude of every restore that starts from nothing on a bad read	search restore functions that try/except around async_load themselves and return nothing	hand-rolled preludes: [('room_record.py', '_load'), ('slab_keep.py', 'SlabKeep.async_first_seed')]; load_mapping callers ['arbiter_record.py', 'away.py', 'boost.py', 'coordinator.py', 'debugger.py', 'dhw_learning.py', 'fault_log.py', 'notifier.py', 'off_restore.py', 'scenario_offer.py']	false	y	text	
+D5-s4-13	store.py	1007	None only for a store of user-set instants no system bound governs	construct the room-source store's lead and read the DOMAINS kinds	room_source lead=None; instant fields ['a/firing_since', 'a/at', 'b/firing_since', 'b/at']	false	y	text	future-dated firing_since is not bounded by the boundary
+D5-s4-14	sysid.py	90	The two experiments an arm can run	KIND_* constants	['ceiling_probe', 'fit', 'power_sweep']	false	y	text	
+D5-s4-14	sysid.py	121	One cycle, the length of a sweep level, hours	CALL coordinator config default vs allowed interval	CYCLE_HOURS=0.5 h; configurable interval 10-120 min	false	y	both	CYCLE_HOURS is the default interval, not the install's
+D5-s4-14	sysid.py	325	Heat enters the slab. The room moves only through slab_heat_transfer	CALL simulate_step on a two-zone plant: upper floor (the sensor) responds to heat in the first step, without going through the slab	upper floor after one step: off 20.8699, 6 kW 21.4474	false	y	text	
+D5-s4-14	sysid.py	431	0.02 °C/h is 0.08 °C over the whole window	arithmetic on the SysIdConfig defaults	window 5.0 h x 0.02 C/h = 0.100 C	false	y	text	
+D5-s4-14	sysid.py	450	(SystemIdentification.step's measured_heat_kw)	signatures of step and book_measured	step['self', 'now', 'room_temp', 'outdoor_temp', 'price', 'price_horizon', 'learner_samples', 'max_power_kw', 'cop', 'plan_power_kw', 'house']; book_measured['self', 'heat_kw', 'start', 'end']	false	y	text	
+D5-s4-14	sysid.py	482	so a two-zone house whose split has left 1 reads BELOW the effective UA	CALL ThermalModel effective two-zone UA with learned split 0.5 and 2.0 against the configured total	split: (configured total, effective) {0.5: (0.15, 0.115), 2.0: (0.15, 0.22)}	false	y	text	
+D5-s4-14	sysid.py	525	slab_ua_adoption_halfwidth of the two	CALL slab_ua_adoption_halfwidth: it combines four terms, not two	params ['profile_halfwidth', 'prior_halfwidth', 'told_halfwidth', 'noise_halfwidth']	false	y	text	
+D5-s4-14	sysid.py	533	95 % half-width of log UA contributed by the slab pair the fit is told	source of the told term: COP/outdoor axes	told term source mentions axes ['cop', 'outdoor']; signature (x_hat: 'np.ndarray', told_error: 'Callable[..., _PathError]', prior_g: 'float', width_kw: 'float') -> 'float'	false	y	text	
+D5-s4-14	sysid.py	537	_reading_noise_attenuation	the value assigned to ua_noise_halfwidth	noise = attenuation + drift bias	holds	y	text	pedantry: a pointer to one term's function, not a full definition of the field
+D5-s4-14	sysid.py	611	the gate computes it from the CONFIG plant at arm time	does the arm-time gate slab_mode_identifiability compute tau_fast	callers of slab_mode_tau_fast: ['_slab_outcome', 'slab_mode_one_state_identifiability']	false	y	text	
+D5-s4-14	sysid.py	653	cadence-gap fallback, which reroutes to the one-state regression	identify_slab fallback: does it ever call identify(); preset tau_fast range	cadence-gap branch length 473; calls identify(): False; returns a refusal on both arms	false	y	text	
+D5-s4-14	sysid.py	771	the loose bound is ~4-5 decades outside the seed on each side	compute decades between the band edges and a 0.2 kW/K seed	UA band 0.0001..100; seed 0.2: 3.3 decades below, 2.7 above	false	y	text	
+D5-s4-14	sysid.py	808	leave every parameter unconstrained	CALL _lm_solve with 3 parameters and clip=None from a seed outside the band	clip=None, target x0=20: solved x=[4.605 0. 0. ] (x0 clipped at 4.605)	false	y	text	
+D5-s4-14	sysid.py	837	but only in the three-parameter full solve	CALL _lm_solve with 4 parameters: log-UA index clipped	4-parameter solve x0=4.605 (clipped)	false	y	text	
+D5-s4-14	sysid.py	891	with the gains CLIPPED into their band	CALL _slab_refusal with gains outside the band: returns None/str only; gains clip in _slab_outcome	signature (ua: 'float', room_cap: 'float', gains_kw: 'float', slab_mass: 'float') -> 'SysIdResult | None'; _slab_refusal clips: False	false	y	text	
+D5-s4-14	sysid.py	959	The one plant the fit and both interval terms read	count callers of the rollout-error builder among the interval terms	interval terms computed from the fit's rollout in _slab_outcome: ['_slab_ua_profile_halfwidth', '_slab_ua_prior_halfwidth', '_slab_ua_told_halfwidth', '_slab_drift_bias_halfwidth']	false	y	text	
+D5-s4-14	sysid.py	1194	Two sources, combined in quadrature	CALL slab_ua_adoption_halfwidth(3 args + noise): result moves with told and noise	profile+prior=0.1414, +told=0.1732, +noise=0.2414	false	y	text	
+D5-s4-14	sysid.py	1833	refuses to arm on a plant whose slab mode is too slow for the excitation window	CALL arm() with a configured but very slow slab plant (tau_fast far above the window)	tau_fast=400 h, window=5.0 h; arm-time gate returns True	false	y	text	
+D5-s4-14	sysid.py	2028	Enter PHASE_STEP with a comfort-bounded injection; abort if none fits	EXECUTE _begin_step_phase for a fit with no complete house plant	step_power=3.0 (=0.3*max), no bound, phase=step	false	y	text	
+D5-s4-14	sysid.py	2248	routes every experiment production can finish to identify_slab	EXECUTE _finish for a probe kind with a declared plant: identify_slab not called	probe finish calls []; result 'ceiling probe ran 2.0 h at 0.00 kW'	false	y	text	
+D5-s4-14	sysid.py	2265	When the data cannot support three columns (rank < 3)	columns of identify's design and whether rank can be < n_cols after a successful solve	4 columns [-delta, q, 1, since]; rank assigned n_cols on success, no matrix_rank	false	y	text	
+D5-s4-14	sysid.py	2330	with weight equal to a quarter of the samples	identify(): intercept prior weight is prior_rel = s_noise / prior_sd (one pseudo-observation)	weight is s_noise/prior_sd; no quarter-of-samples weighting	false	y	text	
+D5-s4-14	sysid.py	2357	deflates	NUMERIC: E[x'x] under reading noise; identify subtracts n*sigma2	noise changes X'X by +30 (n*sigma^2=180); code subtracts	false	y	text	
+D5-s4-14	sysid.py	2535	the blend weight is tempered by the achieved excursion directly	does adoption_decision read result.confidence	weight = 1 - hw/bar; confidence unread	false	y	text	
+D5-s4-14	sysid.py	2553	so the blend weight is tempered by that share	CALL adoption_decision with confidence 0.0 and 1.0: identical	decisions at confidence 0/1: [(True, 0.8516198830726661, 1.0, 'adopted'), (True, 0.8516198830726661, 1.0, 'adopted')]	false	y	text	
+D5-s4-14	sysid.py	2656	with a reason about the slab mode that caused it	EXECUTE identify_slab on a cadence gap with a fast slab: the refusal reason	reason text: 'cadence gap breaks the two-state rollout on a declared plant; the one-state regression is not the model that was armed for'	false	y	text	
+D5-s4-15	thermal_model.py	1	Rain effect: U_eff = U_base * rain_multiplier when raining	CALL effective_heat_loss_coefficient at 0.5 mm/h with rain multiplier 1.2	factor at 0.5 mm/h = 1.0500 (multiplier 1.2)	false	y	text	
+D5-s4-15	thermal_model.py	245	Attribute # writes after construction (the set_thermal_parameters service) call # clamp again	count clamp() call sites in production	clamp() callers [('thermal_model.py', '__post_init__')]	false	y	text	
+D5-s4-15	thermal_model.py	344	Whether a wood-tank probe is configured (CONF_WOOD_TANK_TOP_ENTITY)	CALL from_config with only the wood tank BOTTOM entity and the furnace on	wood_tank_configured=True with only the bottom entity	false	y	text	
+D5-s4-15	thermal_model.py	577	only when # a measured power entity makes real efficiency observable	coordinator: counter-only installs fold COP (comment at the fold site's caller)	span close folds COP evidence with _measured_power None (counter deltas)	false	y	text	
+D5-s4-15	thermal_model.py	587	Threading a per-step array through the whole simulation	does a per-step humidity array flow through the walks	_step_humidity(humidity, i) used at 3 walk sites	false	y	text	
+D5-s4-15	thermal_model.py	664	anything else mutating the parameters in place, which the coordinator does	ast: attribute writes to ThermalParameters fields outside thermal_model; _publish_params uses replace	in-place writes: [('whatif.py', 130, 'scratch_params.dhw_windows'), ('whatif.py', 131, 'scratch_params.dhw_weekly_windows'), ('whatif.py', 134, 'scratch_params.dhw_windows'), ('whatif.py', 135, 'scratch_params.dhw_weekly_windows')]; _publish_params replaces: True	false	y	text	
+D5-s4-15	thermal_model.py	722	Every positive floor on a parameter lives here, once	ast: inline floors max(<param>, const) in optimizer	[('optimizer.py', 816, 'max(model.params.heat_loss_coefficient, 0.001)')]	false	y	text	
+D5-s4-15	thermal_model.py	784	keeps the learner's and the #: coordinator's in-place writes visible	same ast write search	coordinator in-place parameter writes: []	false	y	text	
+D5-s4-15	thermal_model.py	1504	a counter outranks the entity on its side, and is read as metered	CALL probe_install with an electric counter and an estimated power entity, no heat counter	electric_counter=True cop_estimated=True	false	y	text	
+D5-s4-15	thermal_model.py	1515	any other value of either is undeclared	CALL declared_modulation with junk modulation and clamp true	declared_modulation(junk, clamp=True) = False	false	y	text	
+D5-s4-15	thermal_model.py	1547	Control duty, the flow unit, and a plan that does not write	CALL flow_setpoint_driven with each flow unit	body: ['def flow_setpoint_driven(config: Any) -> bool:', ' cfg = EntryConfig.from_mapping(config or {})', ' return cfg.pump_duty_mode == const.PUMP_DUTY_MODES[2] and cfg.space_setpoint_unit in const.SPACE_SETPOINT_WATER_UNITS and (not probe_install(cfg).plan_writes_power())']; per unit {}	false	y	text	
+D5-s4-15	thermal_model.py	1574	which is how the #: water mass-flow meter waits for its config key	const defines CONF_FLOW_METER_ENTITY and feedback_gaps({}) offers it	[{'class': 'power', 'key': 'heat_pump_power_entity'}, {'class': 'energy', 'key': 'heat_pump_energy_entity'}, {'class': 'frequency', 'key': 'compressor_freq_sensor'}, {'class': 'flow', 'key': 'flow_meter_entity'}]	false	y	text	
+D5-s4-15	thermal_model.py	1819	The measured inlet (the buffer tank behind a mixing valve, else the return)	import FLOW_INLET_KEYS: the ladder's order	ladder ('heat_pump_return_temp_entity', 'buffer_tank_temp_entity', 'floor_return_temp_entity', 'valve_outlet_temp_entity'); no valve condition in _flow_inlet_c	false	y	text	
+D5-s4-15	thermal_model.py	2034	One question, four readers	count caller functions of is_sunlit_interval	5 caller functions: [('accuracy.py', '_refit_pair'), ('coordinator.py', '_async_learn_house_heat_loss'), ('coordinator.py', '_async_learn_lower_floor_loss'), ('coordinator.py', '_fold_internal_gains'), ('coordinator.py', 'learner_progress_view')]	holds	y	text	pedantry: the four named readers are the deciding ones; the fifth only reports the gate
+D5-s4-15	thermal_model.py	2054	upper floor temp in two-zone	CALL a two-zone step: room_temperature vs upper and lower	room=20.981 upper=23.602 lower=18.359	false	y	text	
+D5-s4-15	thermal_model.py	2690	takes it through the three functions below and nowhere else	callers of power_for_heat_per_cop_kw	callers [('coordinator.py', '_capacity_caps'), ('coordinator.py', '_dhw_setpoint_sweep'), ('optimizer.py', '_compute_baseline_power'), ('optimizer.py', '_pump_unreachable'), ('thermal_model.py', 'added_power_for_heat_per_cop_kw'), ('thermal_model.py', 'refill_power_kwh')]	false	y	text	
+D5-s4-15	thermal_model.py	2768	good to a few hundredths of a hPa across the -40..+50 °C span	CALL saturation_vapor_pressure vs NIST steam table (73.85 hPa at 40 C, 42.47 at 30 C, 6.11 at 0)	error hPa {0: 0.0, 30: -0.133, 40: -0.175}	false	y	text	
+D5-s4-15	thermal_model.py	2818	the model reproduces exactly the blend fraction	CALL wood_share in region 2	share 0.300 vs f_w 0.500; params ['wood_temp', 'hp_temp', 'flow_set', 'floor_temp', 'margin']	false	y	text	
+D5-s4-15	thermal_model.py	2923	Pure and module-level so the savings baseline prices the same coil the simulation runs	does the savings baseline call dhw_coil_draw_reduction	callers [('dhw_planner.py', '_dhw_planner_draws'), ('thermal_model.py', 'apply_dhw_coil')]	false	y	text	
+D5-s4-15	thermal_model.py	3581	the cost planner itself does not need a lead-time cap	callers of dhw_hold_hours in the planner	callers [('coordinator.py', '_dhw_view'), ('dhw_planner.py', '_build_dhw_requirements'), ('optimizer.py', '_optimize_with_dhw')]; max_lead_steps derived in planner	false	y	text	
+D5-s4-15	thermal_model.py	3931	nothing the optimizer commands charges that tank	CALL two_tank_coupling_kw with joined tanks and pump heat: flux into wood	coupling flux at pump heat 0 kW: 0.0, 8 kW: 16.0	false	y	text	
+D5-s4-15	thermal_model.py	4069	for every sane configuration; the fixtures prove it	CALL _substeps_and_loss on a default 35 L buffer behind a throttling valve	n_sub=8 at volume 35.0 L	false	y	text	
+D5-s4-15	thermal_model.py	4201	where a_ii is its total conductance -- loss plus every coupling	CALL _substeps_and_loss: the buffer row does not move when the buffer's standing loss is huge	n_sub at buffer cooling rate 0.1/50: [8, 8]; no standing loss or wood row in the count	false	y	text	
+D5-s4-15	thermal_model.py	4393	optional batch-mode factors (defrate, Carnot)	CALL _derate_factor: returns a float	_derate_factor -> float	holds	y	text	pedantry: the factor list is loose; the type annotation on the next line is right
+D5-s4-15	thermal_model.py	4709	astuple: the arrays by reference	CALL dataclasses.astuple on a WeatherSeries: is the array the same object	same object: False	false	y	text	
+D5-s4-16	topology.py	1	**A slot that is empty is shown empty.**	CALL describe_setup({}): are all SLOTS rows present when unassigned	10 empty slots not shown, e.g. ['buffer_room_temp_entity', 'compressor_freq_sensor', 'dhw_disinfection_switch_entity', 'dhw_inlet_entity']	false	y	text	
+D5-s4-16	topology.py	68	or any other language, reads as it always did	CALL _tr with de/fi/nb/da	{'de': 'Außentemperatur', 'fi': 'Ulkolämpötila', 'nb': 'Utetemperatur', 'da': 'Udetemperatur'}	false	y	text	
+D5-s4-16	topology.py	795	rejects it with an # explanation naming the nearest supported layout	CALL the card's LayoutEditor.evaluate in node on slab_shunt's edges minus one (see h_editor.mjs)	draw slab_shunt plus one extra pipe -> No supported layout matches. Closest: Separate slab shunt. Not in it: Buffer tank → Lower floor.	false	y	both	the 'nearest' pick has no selectable/valid filter
+D5-s4-16	topology.py	912	The one table each published row naming a slot reads	does rank_sensor_gaps use _slot_labels	rank_sensor_gaps builds labels from _SLOTS	false	y	text	
+D5-s4-16	topology.py	947	Only # two_tank_4way replaces this chain	CALL layout_edges(slab_shunt, wood=True)	layouts without the wood chain: ['two_tank_4way', 'slab_shunt']	false	y	text	
+D5-s4-16	topology.py	1527	neither of # which is a ThermalParameters scalar with a published band	dhw_cooling_rate: ThermalParameters field with a published band, published by the DHW learner	field=True published=True band=(0.05,3.0)	false	y	text	
+D5-s4-16	topology.py	1532	two of the learner's maximum sample intervals	compute 48*0.25 h vs each priced lane's learner maximum sample interval	window 12.0 h; 2x maxima {'house': 3.0, 'buffer': 6.0}	unclear	y	text	'the learner' is ambiguous: 12 h is twice the DHW learner's 6 h maximum, but that lane is not replayed; priced lanes are 1.5 h and 3 h
+D5-s4-16	topology.py	1541	every temperature the #: model predicts about this install	ThermalState temperature fields minus _ADVISOR_SPREAD_FIELDS	modelled temperatures not measured: ['floor_return_temperature', 'outdoor_temperature', 'wood_tank_temperature']	false	y	text	
+D5-s4-16	topology.py	1615	that prices what the absence of a CONFIGURED sensor costs per month	CALL rank_sensor_gaps with the DHW sensor configured and absent	sek/month configured=0.0 unconfigured=2.0	false	y	text	
+D5-s4-17	valve_store.py	35	a learner #: with no evidence, or an install with no supply probe, reads 0	CALL charge_offset_priors for an install with a supply probe	priors with probe (5.0, 10.0), threshold 0.5	false	y	text	
+D5-s4-17	valve_store.py	42	never above the pump's maximum outlet where one is configured	CALL charging_outlet_c(70, offset 0, ceiling 60)	(70,0,60)=70.0; (50,5,52)=52.0	false	y	text	offset<0.5 K keeps the pre-law price of the store itself, as the branch comment says
+D5-s4-17	valve_store.py	578	the expressions _valve_two_zone_delivery and the batch twin write out	ast: _valve_two_zone_delivery calls two_zone_uas instead of writing radiator_power_fraction out	calls two_zone_uas; no inline expression	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	35	Every user-visible string lives here	STRINGS languages; English-only overlap sentence outside STRINGS	langs en,sv,de,fi,nb,da; quietOverlapProblem literal 'overlaps': true	false	y	both	
+D5-s4-18	heatpump-optimizer-card.js	590	not anything this integration controls	python writes a pump mode	pump_arbiter/pump_mode write the mode select: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	5688	Only the "Simulate" button runs a solve on the Home Assistant host	who calls run()/scheduleRun besides the button	auto-run timer in panel: true/0; apply_manual_plan service call: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	5704	sensor selects which forecast the values come f	distinct sensor values in SERIES_DEFS	sensor values either,dhw,space,action,solar	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	5845	get a row and a chip each	legend chips come from SERIES_DEFS (one per series); extras only in the title	chips = SERIES_DEFS.map, one button per def; extras joined into its title	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	5894	price and solar are the only pair drawn by the same `stepArea` branch	count series with style stepArea	stepArea series: price,solar,heat_space,heat_dhw,heat_source	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	6003	the same label renders around 6px in a dashboard column	CALL chartFontUnits at 300/360/450 px wide charts: rendered CSS px	rendered label px at 300/360/450: 8,8,8 (floor 8)	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	6246	The card's only animation is a decorative fade on the zoom controls	count CSS transition/animation declarations	4: transform 0.15s | opacity 120ms ease-in-out | pv-flow linear infinite | width 400ms linear	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	6263	#1227 prefixed four of these keys	CALL: HEADLINE_SUFFIXES that have a legacy suffix	renamed: _plan_predicted_savings,_plan_savings_percentage,_plan_optimization_score	holds	y	text	pedantry: 'four' vs three of these keys; no behaviour hangs on the number
+D5-s4-18	heatpump-optimizer-card.js	6415	Both are needed outside the drawing itself	references to SETUP_MAX_Y outside setupSvgHtml	SETUP_MAX_Y refs 2, inside setupSvgHtml 1	holds	y	text	pedantry: one of the two constants is only used inside the drawing; harmless
+D5-s4-18	heatpump-optimizer-card.js	6735	Only the layout editor's rejection line uses them	users of SETUP_PLACE_LABELS helpers	placeLabel/edgeLabel call sites 6; edgeLabel used in drawing: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	7598	Every target in here converts its pixel floor through this one value	editor port circles use a literal radius	layout-port-hit r=16	false	y	both	
+D5-s4-18	heatpump-optimizer-card.js	7942	as .layout-port-hit does for the ports	same radius literal	port hit r=16	false	y	both	same root as the sibling behaviour candidate
+D5-s4-18	heatpump-optimizer-card.js	8081	the pump heats the DHW tank on every layout	drawing branch for combi dhw_source	combi: pipe from buffer to dhw tank: true	holds	y	text	pedantry: with a combi store the pump still heats the hot water, through the buffer
+D5-s4-18	heatpump-optimizer-card.js	8100	Its own height is 30 units	SETUP_CHIP_H value	SETUP_CHIP_H=34	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	8335	written with the LIGHT literal as every fallback	count var(--hpo-...) reads with no fallback	35 reads of var(--hpo-*) without fallback	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	8427	css with every colour token's fallback set to darkMode's literal	function following the doc	doc sits on: function isDarkMode(hass) {	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	8443	at the dialog's 12 px font floor	DIALOG_FONT_PX_MIN	DIALOG_FONT_PX_MIN=14	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	8467	the comments on the last two groups say why each joined	comment preceding each of the last two selector groups in the template	after .sp-filter: .sp-filter, .sp-select, .slot-menu button, .away-strip label, .away-strip input[type="checkbox"], .away-strip input[type="datetime-local"] {	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	9930	every consumer reaches them through fieldPoints()	consumers iterating .lines directly	seriesPath reads .lines 1x, fieldPoints 0	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	10117	Reads host.hass and host.config and nothin	host members PlanSource touches	host members hass,config,dialog,_awayOptimisticActive,renderForced	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	10323	the configured id wins if it exists	CALL PlanSource.entityFor with a configured id that exists but is the wrong kind	resolver gates configured id by isPlanEntityForKind: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	10498	Only the price unit is dynamic	defs with unitKey	unitKey series heat_space,heat_dhw,heat_source	holds	y	text	pedantry: heat-price units are price units
+D5-s4-18	heatpump-optimizer-card.js	10548	the one line, then diagnose for each plan kind	noPlanHtml start-up branch	noPlanHtml() { const phase = startupPhase(this); if (phase) { const dhw = this.stateOf(this.resolveEntity("dhw")); const hideDhw = phase === "ha_starting" && (!dhw || (dhw.attributes && dhw.attributes.restored === true)); return `<div class="empty">${L(`startup.${phase}`)}${hide	holds	y	text	pedantry: the start-up branch is a separate, visible case in the same function
+D5-s4-18	heatpump-optimizer-card.js	10720	A chunk is fetched at most once per session	ensure deletes a stale live-edge chunk	ensure() deletes a chunk to refetch: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	10724	Every chunk that has ever landed	prune deletes from covered	prune(now) { const cut = Math.floor((now - HISTORY_SPAN_MS) / HISTORY_CHUNK_MS); for (const chunk of [...this.chunks.keys()]) { if (chunk < cut) this.chunks.delete(chunk); } for (const chunk of [...this.covered]) { if (chunk < cut) this.covered.dele	holds	y	text	pedantry: pruned chunks are outside the span the grid draws
+D5-s4-18	heatpump-optimizer-card.js	10750	so a long-lived dashboard can notice the seam going stale	field used for staleness	ensure uses askedThrough true; compares fetchedThrough false	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11298	the same scale SetupPage.point hit-tests with	which class has point()	SetupPage.point false; LayoutEditor.point true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11343	floor, defaultEnd, rightBound, minSpan, maxSpan	fields apply() records	apply() mentions leftBound: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11635	neither is available to someone on a phone	drag handlers filter pointerType; chart touch-action	pointerType filter: false; touch-action none: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11675	renderChart(frame, opts)	opts keys read	opts/frame also carry laneCount,overlayLabels,spaceBlocked,nowTemp,actionRuns,quietRuns	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11779	24 px	coarse lane floor constant	TARGET_MIN_PX_COARSE=44	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11815	24 px is a third of the whole plot	arithmetic	coarse floor 44; 24/158=0.15	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	11924	so the label needs a theme token	CARD_TOKENS entry of the token the now label fills with: does it follow a HA variable	now label fills --hpo-ink = {"light":"#212121","dark":"#e1e1e1"} (no HA theme variable)	false	y	both	label colour ignores the theme
+D5-s4-18	heatpump-optimizer-card.js	12014	3.94:1	COMPUTE contrast #888 vs white	#888 on white = 3.54:1	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12032	drawn as a strip along the plot base	band baseline	renderChart places the band at baseOf("power"): true	holds	y	text	pedantry: 'plot base' predates the three panels; the reader finds baseOf('power') beside it
+D5-s4-18	heatpump-optimizer-card.js	12159	Hourly gridlines	rules only at labelled ticks	timeAxis pushes under '% every': true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12290	Horizontal gridlines at one value axis's ticks	labels skipped near edges	valueAxis skips labels: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12350	normally running away from the chart like the tick labels do	valueAxis call sites and their titleAnchor argument	valueAxis( axes[name], plotL, p.top, p.bottom, p.bottom - p.top, "left", 0, scaleY, name, UNITS[name], font, "start" ) );	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12389	so a hole in either one ends the run	CALL buildSeries with a hole in both band edges, then bandEnvelope: number of filled paths	series dhw_temp: 1 filled path(s) over a two-step hole in both edges	false	y	both	
+D5-s4-18	heatpump-optimizer-card.js	12523	the recorder writes a state only on CHANGE	history overlays resample onto PLAN_STEP_MS	overlays() uses PLAN_STEP_MS: true	unclear	y	text	history still changes only on change, but overlays() resamples onto the 15-minute grid; whether spacing is still uneven enough is not executed
+D5-s4-18	heatpump-optimizer-card.js	12604	the band spans the full plot	band y extent	shared band drawn from power.top: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12621	one per named trace of every visible series	rows include actionMode row	tooltipRows reads actionMode: true	holds	y	text	pedantry: omits one row kind from a summary; the code is adjacent
+D5-s4-18	heatpump-optimizer-card.js	12810	are what will turn "likely because" into "because"	idleWhyHtml already returns why.because from published sub-codes	sub-code branch present: true; codes idle_fuse,idle_silent_mode,idle_capacity,idle_other_channel,idle_solar,idle_dearer,idle_coasting	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	12936	The value rows and the shared-step sentence are left alone	drop loop selectors in fitWhy	drop loop over ".tt-reason", ".tt-shared"	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	13097	rides along // after them	title composition vs legend-note	notes go to <p class=legend-note>; series with noteKey: 3	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	13143	the first line of the plan narrative	headlineHtml passes all published lines to narrativeParts	all string lines passed to narrativeParts; why-now fold appended	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	14409	Three of those go unavailable while they wait	sensor.py: savings available tracks rows, publishes waiting_for	savings sensor stays available while it has rows and publishes waiting_for: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	15054	every optional temperature // sensor is configured	coordinator._with_sensor_advisor omits the attribute when ranking raises	ranking exception -> attribute omitted: true	false	y	both	
+D5-s4-18	heatpump-optimizer-card.js	15407	each through a lane the card already owns	distinct services the inbox actions call	card services set_boost,debug_collect,apply_schedule,assign_entity,restore_learned_snapshot,apply_manual_plan,clear_manual_plan,simulate_plan,apply_topology	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	15494	its Plan and Setup tabs	dialog tab keys	extra tabs savings,advisor,health	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	15520	"setup" when chosen, "plan" otherwise	CALL activePage with host page=savings	activePage() { if (this.page === "setup") return "setup"; if (this.page === "savings") return "savings"; if (this.page === "advisor") return "advisor"; if (this.page === "health") return "health"; return "plan"; }	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	15649	this is the single place the flag is cleared	assignments expanded = false	'expanded = false' appears 3x in ExpandedDialog	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	15680	The chrome around it	scaleFont writes --hpo-type-scale	scaleFont sets --hpo-type-scale: true	holds	y	text	pedantry: the outcome (chrome scales with the dialog) holds; the token half is documented at scaleFont
+D5-s4-18	heatpump-optimizer-card.js	16140	host.geom	host.geom reads; drag redraw call	LaneEditor reads of host.geom: 0; refreshLanes: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	16211	Everything this editor attached	teardown removes window listeners?	editor adds window listeners true; teardown body: teardown() { this.closeMenu(); }	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	17488	without it, a click inside the panel reaches the card handler	where the panel renders and where click is bound	dialog is a sibling of ha-card: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	17554	There are two `.wi-value` spans now	count wi-value spans in panel html	3 wi-value spans	holds	y	text	pedantry: the point (a distinct class per slider readout) holds
+D5-s4-18	heatpump-optimizer-card.js	17889	where the two round apart the money is the range between them, never one of them alone	evaluate the card branch: delta 0.4, shifted 0.8	|delta|<0.5 -> same_cost although the two round to 0,1	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	17997	pipes rise only in a // gutter	ports whose gutter is null	top/bottom face ports have gutter null: true	false	gone	text	
+D5-s4-18	heatpump-optimizer-card.js	18226	Knowns go in by precedence (measured first)	order of known insertions in processFlows	first 'calculated' at 728, first measured at 1186	false	gone	text	
+D5-s4-18	heatpump-optimizer-card.js	18245	the meter on its leg, // else Q over cp dT	CALL processNetwork+processFlows: no hot water, 30 L/min heat pump flow meter	heat pump segment 0.084 kg/s labelled assumed; meter reads 0.499 kg/s	false	gone	both	flow meter ignored when there is no diverter leg
+D5-s4-18	heatpump-optimizer-card.js	18432	segment runs along its own lane slot	two same-gutter ports use no lane	same-gutter branch bypasses lane(): true	false	gone	text	
+D5-s4-18	heatpump-optimizer-card.js	18918	a configured part whose probe is absent reads	heat output tile fallback from flows	absent thermal-power probe: kW computed from flow x cp x dT: true	false	gone	text	
+D5-s4-18	heatpump-optimizer-card.js	19018	const.DHW_EXCHANGERS	const.py defines DHW_EXCHANGERS?	const.py false, process_plant.py true	false	gone	text	
+D5-s4-18	heatpump-optimizer-card.js	19169	The entity the slot ALREADY holds is always an option, and always the	what the select comes up on	after a pick, chosen = pickerChoice, only chosen is force-listed: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19242	Truncation is chosen once	CALL pickerLabelIds on ids sharing prefix and suffix	["…space_heating_long_suffix_value","…dhw_heating_long_suffix_value"]	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19309	a click on the folded line can name o	fold rect has data-key?	tup-fold-hit" data-fold="${esc(b.unsetRows.map((r) => r.slot.key).join(","))}" data-place="${esc(b.place || "")}" aria-expanded="${b.foldOpen ? "true" : "false"}" tabindex="${ctx.p	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19411	what the deep link a folded block carries is for	arguments passed at 19424	fold rect carries no link attribute	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19495	The tab's one write	services written from the setup tab	setup-tab writes: apply_topology,assign_entity	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19551	which is the ONE route out of the card to the options flow	openHaLink(.., 'options') call sites	3 call sites	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	19753	failure keeps the picker open, and focus with it	failure path re-renders and restores focus only when picker closed	render() unconditional, restoreFocus only when closed: true	false	y	both	
+D5-s4-18	heatpump-optimizer-card.js	19806	layoutCost's own column g	layoutCost mentions LAYOUT_COL_GAP	layoutCost false, layoutArrange true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	20071	The editor's own controls: the toggle, Save, and the verdict line	buttons barHtml emits	classes layout-bar,layout-edit-toggle,layout-save,layout-undo,layout-tidy,layout-verdict	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	20553	there is no second gesture	Escape disarms	Escape clears kbConnectFrom: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	20752	each using only earlier ones	collaborator order vs cross-references	order PlanSource,ViewWindow,Legend,ExpandedDialog,ManualPlan,LaneEditor,WhatIfPanel,SetupPage,LayoutEditor,HistorySource,BoostStrip; PlanSource uses host.dialog true; LaneEditor uses host.whatIf true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	20797	in dependency order	same	order PlanSource,ViewWindow,Legend,ExpandedDialog,ManualPlan,LaneEditor,WhatIfPanel,SetupPage,LayoutEditor,HistorySource,BoostStrip	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	20998	Everything attached OUTSIDE this card's own shadow root	_teardown body	_teardown: _teardown() { this.lanes.teardown(); }; disconnectedCallback also: disconnectedCallback() { clearTimeout(this._startupTimer); this._startupTimer = null; this._teardown(); this.lanes.disconnect(); this.view.disconnect(); this.h	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	21424	budgets its height from a fixed guess	dialog CSS is a capped flex column	flex column capped at 92dvh: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	21451	Item 33: the configured system as a picture	function the docstring sits on	docstring precedes: _savingsPageHtml() {	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	21629	whose only output is a catalog KEY	save() payload	save() sends positions: true	false	y	text	
+D5-s4-18	heatpump-optimizer-card.js	21759	so the box never covers the crosshair it describes	evaluate the card's own place/clamp expressions: width 320, box 200, pointer 180	box [0,200] covers pointer 180	false	y	both	
+D5-s4-19	payload.py	592	_ecl110_legacy_payload	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	false	y	text	
+D5-s4-19	payload.py	876	DisinfectView.view	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	false	y	text	
+D5-s4-19	store.py	619	DhwLegionella.async_load	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	false	y	text	
+D5-s4-19	heatpump-optimizer-card.js	5704	DESIGN.md section 4, archived on the round-9	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	holds	y	text	the unit says the document is archived on a tag, so a reader can find it
+D5-s4-19	heatpump-optimizer-card.js	5730	DESIGN.md section 3	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	false	y	text	
+D5-s4-19	heatpump-optimizer-card.js	5880	DESIGN.md section 4	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	false	y	text	
+D5-s4-19	heatpump-optimizer-card.js	5983	DESIGN.md section 4, archived on the round-9	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	holds	y	text	the unit says the document is archived on a tag, so a reader can find it
+D5-s4-19	heatpump-optimizer-card.js	8335	DESIGN.md section 3, archived on the	ast def search / file search for the named symbol or document	named in unit; exists in tree: False	holds	y	text	the unit says the document is archived on a tag, so a reader can find it
+D5-s4-20	mixing_valve.py	1	(unit's longest sentence)	own splitter word count > 40	68 words	false	y	text	
+D5-s4-20	mixing_valve.py	92	(unit's longest sentence)	own splitter word count > 40	66 words	false	y	text	
+D5-s4-20	mixing_valve.py	167	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	mixing_valve.py	28	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	mixing_valve.py	46	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	narrative.py	1	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	narrative.py	31	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	narrative.py	262	(unit's longest sentence)	own splitter word count > 40	72 words	false	y	text	
+D5-s4-20	off_restore.py	1	(unit's longest sentence)	own splitter word count > 40	69 words	false	y	text	
+D5-s4-20	off_restore.py	259	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	1	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	optimizer.py	227	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	optimizer.py	247	(unit's longest sentence)	own splitter word count > 40	75 words	false	y	text	
+D5-s4-20	optimizer.py	454	(unit's longest sentence)	own splitter word count > 40	65 words	false	y	text	
+D5-s4-20	optimizer.py	703	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	1063	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	optimizer.py	1142	(unit's longest sentence)	own splitter word count > 40	69 words	false	y	text	
+D5-s4-20	optimizer.py	1439	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	1467	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	optimizer.py	1622	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	optimizer.py	1678	(unit's longest sentence)	own splitter word count > 40	71 words	false	y	text	
+D5-s4-20	optimizer.py	1733	(unit's longest sentence)	own splitter word count > 40	68 words	false	y	text	
+D5-s4-20	optimizer.py	1864	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	optimizer.py	2009	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	optimizer.py	2262	(unit's longest sentence)	own splitter word count > 40	73 words	false	y	text	
+D5-s4-20	optimizer.py	2620	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	2646	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	3131	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	3489	(unit's longest sentence)	own splitter word count > 40	72 words	false	y	text	
+D5-s4-20	optimizer.py	3553	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	optimizer.py	3649	(unit's longest sentence)	own splitter word count > 40	75 words	false	y	text	
+D5-s4-20	optimizer.py	3906	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	optimizer.py	3989	(unit's longest sentence)	own splitter word count > 40	74 words	false	y	text	
+D5-s4-20	optimizer.py	4124	(unit's longest sentence)	own splitter word count > 40	71 words	false	y	text	
+D5-s4-20	optimizer.py	4386	(unit's longest sentence)	own splitter word count > 40	82 words	false	y	text	
+D5-s4-20	optimizer.py	4508	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	optimizer.py	4575	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	optimizer.py	5006	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	optimizer.py	5318	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	optimizer.py	5484	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	6287	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	optimizer.py	6346	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	6427	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	optimizer.py	6466	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	6582	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	6603	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	optimizer.py	6745	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	optimizer.py	5696	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	5801	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	optimizer.py	1349	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	optimizer.py	1360	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	1372	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	optimizer.py	1383	(unit's longest sentence)	own splitter word count > 40	77 words	false	y	text	
+D5-s4-20	optimizer.py	1413	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	optimizer.py	1662	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	optimizer.py	1782	(unit's longest sentence)	own splitter word count > 40	60 words	false	y	text	
+D5-s4-20	optimizer.py	1919	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	optimizer.py	1934	(unit's longest sentence)	own splitter word count > 40	64 words	false	y	text	
+D5-s4-20	optimizer.py	1962	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	optimizer.py	1993	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	optimizer.py	2890	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	optimizer.py	2929	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	3178	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	optimizer.py	3219	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	optimizer.py	3577	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	optimizer.py	4872	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	4919	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	optimizer.py	4949	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	optimizer.py	5149	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	optimizer.py	5217	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	5338	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	optimizer.py	5985	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	optimizer.py	6238	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	optimizer.py	6248	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	optimizer.py	6385	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	optimizer.py	6780	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	payload.py	1	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	payload.py	96	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	payload.py	104	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	payload.py	134	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	pump_signals.py	1	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	pump_signals.py	148	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	pump_signals.py	226	(unit's longest sentence)	own splitter word count > 40	96 words	false	y	text	
+D5-s4-20	pump_signals.py	438	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	pump_signals.py	489	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	pump_signals.py	190	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	pump_signals.py	288	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	pump_signals.py	597	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	room_history.py	1	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	room_history.py	293	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	services.py	708	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	services.py	1027	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	services.py	1161	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	services.py	246	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	services.py	382	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	services.py	939	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	services.py	1277	(unit's longest sentence)	own splitter word count > 40	60 words	false	y	text	
+D5-s4-20	setup_slots.py	70	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	setup_slots.py	88	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	setup_slots.py	188	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	store.py	1	(unit's longest sentence)	own splitter word count > 40	65 words	false	y	text	
+D5-s4-20	store.py	143	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	store.py	826	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	store.py	1057	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	store.py	1089	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	store.py	1114	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	store.py	1129	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	store.py	89	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	store.py	305	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	sysid.py	1	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	sysid.py	166	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	sysid.py	200	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	274	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	sysid.py	450	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	sysid.py	611	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	sysid.py	625	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	sysid.py	653	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	sysid.py	743	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	935	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	sysid.py	1033	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	sysid.py	1194	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	sysid.py	1229	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	380	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	sysid.py	1833	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	2067	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	sysid.py	74	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	sysid.py	81	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	431	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	505	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	sysid.py	525	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	sysid.py	771	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	sysid.py	2206	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	sysid.py	2301	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	sysid.py	2330	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	sysid.py	2357	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	sysid.py	2417	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	sysid.py	2439	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	sysid.py	2452	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	sysid.py	2517	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	sysid.py	2553	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	sysid.py	2656	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	sysid.py	2686	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	1	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	thermal_model.py	178	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	thermal_model.py	1243	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	thermal_model.py	1309	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	thermal_model.py	1650	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	thermal_model.py	1773	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	thermal_model.py	1819	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	thermal_model.py	1900	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	thermal_model.py	1917	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	thermal_model.py	1935	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	1951	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	thermal_model.py	1996	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	thermal_model.py	2163	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	thermal_model.py	2547	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	thermal_model.py	2597	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	thermal_model.py	2627	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	thermal_model.py	2735	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	thermal_model.py	2818	(unit's longest sentence)	own splitter word count > 40	60 words	false	y	text	
+D5-s4-20	thermal_model.py	2881	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	2923	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	thermal_model.py	2995	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	thermal_model.py	3053	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	thermal_model.py	3088	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	thermal_model.py	293	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	thermal_model.py	385	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	thermal_model.py	664	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	thermal_model.py	899	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	1434	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	thermal_model.py	3234	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	thermal_model.py	3373	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	thermal_model.py	3411	(unit's longest sentence)	own splitter word count > 40	64 words	false	y	text	
+D5-s4-20	thermal_model.py	3639	(unit's longest sentence)	own splitter word count > 40	67 words	false	y	text	
+D5-s4-20	thermal_model.py	3757	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	thermal_model.py	4029	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	thermal_model.py	4201	(unit's longest sentence)	own splitter word count > 40	63 words	false	y	text	
+D5-s4-20	thermal_model.py	4303	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	thermal_model.py	4427	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	thermal_model.py	4691	(unit's longest sentence)	own splitter word count > 40	79 words	false	y	text	
+D5-s4-20	thermal_model.py	148	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	228	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	thermal_model.py	722	(unit's longest sentence)	own splitter word count > 40	70 words	false	y	text	
+D5-s4-20	thermal_model.py	784	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	thermal_model.py	1226	(unit's longest sentence)	own splitter word count > 40	69 words	false	y	text	
+D5-s4-20	thermal_model.py	2325	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	thermal_model.py	2358	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	thermal_model.py	2374	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	thermal_model.py	2899	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	thermal_model.py	3193	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	thermal_model.py	3201	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	thermal_model.py	3312	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	thermal_model.py	3320	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	thermal_model.py	3589	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	thermal_model.py	3810	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	thermal_model.py	3931	(unit's longest sentence)	own splitter word count > 40	79 words	false	y	text	
+D5-s4-20	thermal_model.py	3963	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	thermal_model.py	4069	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	thermal_model.py	4617	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	topology.py	760	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	topology.py	938	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	topology.py	1615	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	topology.py	773	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	topology.py	1150	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	topology.py	1518	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	topology.py	1541	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	valve_store.py	225	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	valve_store.py	270	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	valve_store.py	380	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	23	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	5704	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	5828	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	5845	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	5880	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	5894	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6003	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6044	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6072	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6088	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6116	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6279	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6349	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6384	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6406	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6425	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6453	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6498	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6539	(unit's longest sentence)	own splitter word count > 40	58 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6623	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6650	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6704	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6769	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6832	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6880	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6897	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	6913	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7214	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7251	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7398	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7410	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7705	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7807	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	7882	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8092	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8100	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8163	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8212	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8268	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8335	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8361	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8438	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	8443	(unit's longest sentence)	own splitter word count > 40	67 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	9771	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	9857	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	9901	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	9955	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10421	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10600	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10695	(unit's longest sentence)	own splitter word count > 40	61 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10773	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10787	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10845	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10939	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	10950	(unit's longest sentence)	own splitter word count > 40	67 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11013	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11084	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11172	(unit's longest sentence)	own splitter word count > 40	71 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11218	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11298	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11369	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11420	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11442	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11675	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11779	(unit's longest sentence)	own splitter word count > 40	64 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11807	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11815	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11879	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	11924	(unit's longest sentence)	own splitter word count > 40	72 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12014	(unit's longest sentence)	own splitter word count > 40	51 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12129	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12206	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12290	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12350	(unit's longest sentence)	own splitter word count > 40	60 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12377	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12443	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12523	(unit's longest sentence)	own splitter word count > 40	73 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12713	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12783	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12810	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	12990	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	13074	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	13159	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	14669	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	15529	(unit's longest sentence)	own splitter word count > 40	49 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	15585	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	15680	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	15720	(unit's longest sentence)	own splitter word count > 40	62 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	15739	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16140	(unit's longest sentence)	own splitter word count > 40	85 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16152	(unit's longest sentence)	own splitter word count > 40	74 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16182	(unit's longest sentence)	own splitter word count > 40	55 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16267	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16301	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16437	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16673	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16751	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16813	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	16984	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	17009	(unit's longest sentence)	own splitter word count > 40	50 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	17361	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	17375	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	17973	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19078	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19116	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19169	(unit's longest sentence)	own splitter word count > 40	52 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19242	(unit's longest sentence)	own splitter word count > 40	63 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19309	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19427	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19551	(unit's longest sentence)	own splitter word count > 40	57 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19677	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	19772	(unit's longest sentence)	own splitter word count > 40	59 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20347	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20507	(unit's longest sentence)	own splitter word count > 40	53 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20604	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20752	(unit's longest sentence)	own splitter word count > 40	93 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20835	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20928	(unit's longest sentence)	own splitter word count > 40	54 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20950	(unit's longest sentence)	own splitter word count > 40	41 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	20998	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21116	(unit's longest sentence)	own splitter word count > 40	44 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21169	(unit's longest sentence)	own splitter word count > 40	56 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21295	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21404	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21424	(unit's longest sentence)	own splitter word count > 40	48 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21611	(unit's longest sentence)	own splitter word count > 40	43 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21629	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21759	(unit's longest sentence)	own splitter word count > 40	45 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21781	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21820	(unit's longest sentence)	own splitter word count > 40	46 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21838	(unit's longest sentence)	own splitter word count > 40	47 words	false	y	text	
+D5-s4-20	heatpump-optimizer-card.js	21896	(unit's longest sentence)	own splitter word count > 40	42 words	false	y	text	
+D5-s4-20	optimizer.py	2722	(unit the finder counted)	read the joined text; recount per real sentence	trailing field comments joined; no single sentence	holds	y	text	trailing field comments joined; no single sentence
+D5-s4-20	thermal_model.py	452	(unit the finder counted)	read the joined text; recount per real sentence	trailing field comments joined; no single sentence	holds	y	text	trailing field comments joined; no single sentence
+D5-s4-20	thermal_model.py	304	(unit the finder counted)	read the joined text; recount per real sentence	finder joined a sentence to the next field comments; longest real one is 33 words	holds	y	text	finder joined a sentence to the next field comments; longest real one is 33 words
+D5-s4-20	thermal_model.py	528	(unit the finder counted)	read the joined text; recount per real sentence	finder joined separate field comments; longest real one is 27 words	holds	y	text	finder joined separate field comments; longest real one is 27 words
+D5-s4-20	heatpump-optimizer-card.js	7728	(unit the finder counted)	read the joined text; recount per real sentence	finder counted the section rule's title; 39 words	holds	y	text	finder counted the section rule's title; 39 words
+D5-s4-20	heatpump-optimizer-card.js	8179	(unit the finder counted)	read the joined text; recount per real sentence	two sentences (second starts '-1'); 38 and 22 words	holds	y	text	two sentences (second starts '-1'); 38 and 22 words

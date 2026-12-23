@@ -1,0 +1,38 @@
+[
+{
+"finding_id": "D5-s4-17",
+"file": "valve_store.py",
+"line": 42,
+"quote": "never above the pump's maximum outlet where one is configured",
+"kind": "text",
+"note": "offset<0.5 K keeps the pre-law price of the store itself, as the branch comment says",
+"check": "CALL charging_outlet_c(70, offset 0, ceiling 60)",
+"present": true,
+"verdict": "false",
+"observed": "(70,0,60)=70.0; (50,5,52)=52.0"
+},
+{
+"finding_id": "D5-s4-17",
+"file": "valve_store.py",
+"line": 578,
+"quote": "the expressions _valve_two_zone_delivery and the batch twin write out",
+"kind": "text",
+"note": "",
+"check": "ast: _valve_two_zone_delivery calls two_zone_uas instead of writing radiator_power_fraction out",
+"present": true,
+"verdict": "false",
+"observed": "calls two_zone_uas; no inline expression"
+},
+{
+"finding_id": "D5-s4-17",
+"file": "valve_store.py",
+"line": 35,
+"quote": "a learner #: with no evidence, or an install with no supply probe, reads 0",
+"kind": "text",
+"note": "",
+"check": "CALL charge_offset_priors for an install with a supply probe",
+"present": true,
+"verdict": "false",
+"observed": "priors with probe (5.0, 10.0), threshold 0.5"
+}
+]

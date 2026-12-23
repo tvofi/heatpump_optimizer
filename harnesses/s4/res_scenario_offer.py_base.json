@@ -1,0 +1,14 @@
+[
+{
+"finding_id": "D5-s4-10",
+"file": "scenario_offer.py",
+"line": 257,
+"quote": "Create a one-time fixable issue when nuclear_whatif is installed and opt-in",
+"kind": "text",
+"note": "reads as 'installed and opted in', the opposite of the guard",
+"check": "RUN async_maybe_offer_external_integration with a stubbed environment for an opted-in and a not-opted-in entry; count issues raised",
+"present": true,
+"verdict": "false",
+"observed": "issues raised {'opted_in': 0, 'not_opted_in': 1}"
+}
+]

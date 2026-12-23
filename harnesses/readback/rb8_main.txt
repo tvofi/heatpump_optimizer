@@ -1,0 +1,10 @@
+RESULT heatpump-optimizer-card.js tagged=2928 untaggable=51 skipped=87
+RESULT card.mjs tagged=3075 untaggable=59 skipped=350
+RESULT card_browser.mjs tagged=492 untaggable=18 skipped=0
+RESULT card_drift.mjs tagged=151 untaggable=5 skipped=0
+RESULT card_rig.mjs tagged=157 untaggable=10 skipped=0
+RESULT dom_stub.mjs tagged=43 untaggable=2 skipped=0
+RESULT md_tables.mjs tagged=29 untaggable=3 skipped=0
+RESULT node_fs_trace.mjs tagged=3 untaggable=0 skipped=0
+RESULT setup_qa_render.mjs tagged=23 untaggable=0 skipped=0
+RESULT skipped_total=437

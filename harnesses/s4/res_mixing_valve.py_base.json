@@ -1,0 +1,14 @@
+[
+{
+"finding_id": "D5-s4-01",
+"file": "mixing_valve.py",
+"line": 1,
+"quote": "so the tank can only ever cool",
+"kind": "text",
+"note": "module docstring; the next paragraph says the valve breaks it, so the reader is half-warned",
+"check": "CALL simulate_step with a manual valve: the buffer tank temperature after one step with the pump on differs from the no-valve run, i.e. draw != pump output",
+"present": true,
+"verdict": "false",
+"observed": "tank 30 C, 6 kW on 15 min: {'none': 30.0, 'manual': 34.045} (valved tank charges)"
+}
+]

@@ -1,0 +1,347 @@
+mixing_valve.py#1a4778403b	1	[43, 68]	Why this module exists.** The thermal model hard-wires the heat drawn from the buffer tank to equal the heat t
+mixing_valve.py#62b2f30e7e	92	[66, 45, 50]	The curve here is derived rather than configured: the flow temperature that, in steady state, holds the house 
+mixing_valve.py#0f06a33130	167	[44]	The valve was the thing preventing overshoot, and at the ceiling it is no longer doing that -- what stands bet
+mixing_valve.py#23965c1e41	28	[45]	A "dumb" valve the user sets by hand behaves differently from one the integration can read, which behaves diff
+mixing_valve.py#9e6f19b26a	46	[46]	`smart_write` was withheld until its actuation path existed -- a mode that cannot do what its name says is wor
+narrative.py#68b496b07b	1	[62]	The reason codes (item 16) made each slot explicable one tooltip at a time; this module tells the whole day at
+narrative.py#899489f622	31	[43]	The English table used to end twelve of its fourteen sentences in "kr", so an English reader on a Norwegian or
+narrative.py#e350acb042	262	[72]	``pump_mode`` is here for the same reason ``idle`` is, and it is the more important of the two: a mode-blocked
+off_restore.py#127096f212	1	[44, 69, 57, 48, 47]	A consumer is a writer of one entity that owes that entity a value when the optimizer lets go of it: on ``MODE
+off_restore.py#2d677e3b0b	259	[44]	A baseline entry for another entity, or under a neutral restorer, is restored first (rule R), and a failure re
+optimizer.py#f7005c3dfb	1	[41, 42, 61]	How the solve is structured.** Hot water is a deferrable on/off load, so it is planned first by a linear progr
+optimizer.py#3799e51a1b	227	[56]	An engaged solve's are the relaxed pair, without the start term: a step's start share ``a[k] * (1 - r[k-1])`` 
+optimizer.py#0338aa5e36	247	[75]	Where a switch has a price (a stop is learned and a start costs) the solve adds the plan a solve that prices n
+optimizer.py#474da42293	454	[65]	Where the block sits is combinatorial, so it is taken by candidate and score, as ``_co_optimize`` takes its ow
+optimizer.py#6ac9be6a03	703	[42]	Each relaxed plan is committed on its own (:func:`_best_runs`) and the lowest score ships: a committed plan ne
+optimizer.py#333437fa3b	1063	[51]	Where the reference cannot deliver that steady heat at ``target`` -- either bound its own step clips at (``_he
+optimizer.py#3986fcd746	1142	[69]	A two-zone house behind a valve whose curve cannot deliver ``need_kw``, the held zones' steady need at the tar
+optimizer.py#af3710b24f	1439	[46]	The arrays here are 96 steps, far below any threshold where BLAS parallelism repays its synchronisation, and t
+optimizer.py#9d5e0673e4	1467	[54, 51]	Replicates, exactly, what ``approx_derivative`` does for L-BFGS-B with ``jac=None`` and the ``eps`` option: a 
+optimizer.py#9886b4775b	1622	[50, 45]	The one place a solve's runs are spelled -- the multi-start's starts and polishes, and the two runs that move 
+optimizer.py#93f604aa21	1678	[71, 45, 62, 67]	Serves one ``_multi_start_minimize`` call or ``_resolved_runs`` re-solve and its polish, where the batched obj
+optimizer.py#c8c5d0aafe	1733	[48, 58, 53, 68, 48]	Serving those shapes is the point of D9-01: any DHW block pins the space bounds unevenly, so the old uniform-b
+optimizer.py#3454d9c1cc	1864	[45]	Rather than pay for a full solve from every candidate at full cost, the candidates are first scored on the obj
+optimizer.py#f2cdbe3ccf	2009	[55, 45]	The hot-water plan for a combi store, re-planned against the fixed space plan's net flux into it until it stop
+optimizer.py#f26d646d8e	2262	[73, 46, 47]	The smooth price-weighted guess, a bang-bang schedule that buys the cheapest steps first, the reference thermo
+optimizer.py#ff1d05b835	2620	[42]	A forced-on step has its *lower* bound raised to ``min_on_power`` so L-BFGS-B must actually run it, while its 
+optimizer.py#c0887395ae	2646	[44]	A blocked channel should be empty everywhere — the suppression is enforced at the bounds and, for hot water, a
+optimizer.py#307d7db55f	3131	[44]	Collecting them removes that duplication, but the real benefit is that adding a new per-solve input is now a s
+optimizer.py#e086d99648	3489	[72, 57, 43]	A tank loses to ambient at ``UA`` whether or not anyone draws on it, so heat put in against a demand that will
+optimizer.py#5273df73d8	3553	[61]	Module level, and public, because the settlement is no longer its only reader: the virtual battery view report
+optimizer.py#ba7efb5a09	3649	[75, 58]	The ACCUMULATION is the shared function, run once per plan by both twins (#948): sharing it is what keeps the 
+optimizer.py#95b7faaace	3906	[58, 52]	``objective_batch``'s two twins vectorized the simulation (#97) and then re-computed these terms in a Python l
+optimizer.py#1b07f3ded8	3989	[50, 74, 49]	Returns the scalar closure and, beside it, its batch twin (#948): both run ONE shared per-plan function — the 
+optimizer.py#fc4c31f92d	4124	[71, 51, 55]	The per-row loop that remains is the contract, not a leftover: the store accumulation's scalar form is Python'
+optimizer.py#456533106d	4386	[82]	The elementwise half runs over the whole batch; each row's SUM is ``row_sums`` (batchmath), which reproduces n
+optimizer.py#f7521e2153	4508	[43]	That alone never settled which *instant* each window is sampled at, which is where they actually diverged (#77
+optimizer.py#6beb17c71c	4575	[41]	The real anticipation lives in the trajectory simulation, which applies forecast solar gain and wind/rain loss
+optimizer.py#0f6f342260	5006	[49, 47]	The optimizer keeps no memory of its own solves, so this is an input: ``_prev_shipped_plan`` is set by the cal
+optimizer.py#89ec626af3	5318	[48]	Default steps carry the working target (the configured static target, else the comfort ceiling); hold steps ca
+optimizer.py#815b2dc0aa	5484	[41, 42]	Reads the solved trajectories against the same hard lines the plan classifiers use — the comfort floor for spa
+optimizer.py#0fbd8677ba	6287	[57]	The simulation's clamp sits at ``buffer_max_temp``, but the tank only rises while the pump's thermal output at
+optimizer.py#90c94404c3	6346	[46]	Symmetric: a surplus is credited exactly as a deficit is charged, since the argument that forbids a credit aga
+optimizer.py#d0260cd5a2	6427	[58]	The what-if's figure for a schedule change is this energy differenced between two schedules, so it carries not
+optimizer.py#3c91213bce	6466	[46]	Heat is delivered to the slab and only reaches the room on the following step, so power is set by a cascade: t
+optimizer.py#d719d17420	6582	[42]	A colder start is credited at the end's ``caps``; a warmer one is debited what its heat could displace (#2492)
+optimizer.py#b416361f15	6603	[48]	The optimizer is free to run the house and tank down towards the end of the window because nothing past the ho
+optimizer.py#9a5faaedab	6745	[55]	This used to decide at half the pump's minimum electrical power -- the threshold a METER reading needs, which 
+optimizer.py#5ee02fe08e	5696	[44]	One batched simulation replaces B scalar ones, and the cost terms run as one reduction per term over the whole
+optimizer.py#f5e1008c7a	5801	[44, 51]	Each zone pays the full linear floor price, and a descent that crosses the floor from the smooth guess can ben
+optimizer.py#d52113f120	1349	[45]	The comfort penalty on breaching the user's minimum temperature is quadratic, which means its gradient vanishe
+optimizer.py#c5e2ae9cf4	1360	[44]	Halved in v3.9.0 after measuring what the old strength cost: on the winter scenario the plan spent 28.55 SEK i
+optimizer.py#96ec137d9d	1372	[59]	The low-energy bang-bang seed (R1-D0-01): the historical candidates all anchored to the same TOTAL energy (the
+optimizer.py#52be3370c1	1383	[77, 57, 68]	The seed above brackets the two-store shape; on the default two-zone winter cell it does not bracket the OPTIM
+optimizer.py#52c0efd485	1413	[43, 45]	Resolved by name, not imported: threadpoolctl publishes no py.typed and no stub distribution exists, so a stat
+optimizer.py#4660141120	1662	[59]	Measured, not guessed: the heaviest stress scenario's repeat reuse distance p99 is 111 evaluations (27 % of it
+optimizer.py#0eefc29351	1782	[48, 60]	2e-2 sat above the largest Darwin golden keep -- and, it turned out, above every real improvement the restart 
+optimizer.py#5f7304fa53	1919	[43]	Timing only, between consecutive starts: each L-BFGS-B run is Python-heavy and holds the GIL even from an exec
+optimizer.py#149db7c8aa	1934	[49, 64]	The restart used to run once, on the raw-best result after the loop, so a candidate whose own polish would hav
+optimizer.py#1cd7b7a4fe	1962	[48]	Below this horizon-mean price (SEK/kWh) the smooth guess's normalisation is meaningless: a negative mean flips
+optimizer.py#38e0b7894f	1993	[52]	Cap on the combi flux exchange's rounds, each a DHW plan build: each re-plans hot water against the space side
+optimizer.py#27dd0f201d	2722	[48]	kW electrical per time step (space heating) °C predicted avg room temp °C predicted slab temp timestamp for ea
+optimizer.py#0a72c6c5d4	2890	[55]	A clamped plan is committed to whole runs, and at no start price nothing stops that commit from shipping more 
+optimizer.py#81bf6cb52f	2929	[46]	Priced as the plan's start count (``runs.start_count``) on candidates committed to runs after a relaxed solve 
+optimizer.py#c791f5927d	3178	[43]	The pin encoding can force a step on or off but cannot say "at most this much", which is what the buffer tank'
+optimizer.py#4b3ca35452	3219	[47]	Space rides a deliberate, unfloored zero entry in the caps array; hot water enters the planner's forced-off do
+optimizer.py#137d93b97b	3577	[48]	The slab feeds ONLY the lower zone (`q_slab_to_lower` in the dynamics; the upper zone is radiator-fed), so its
+optimizer.py#cff3c5a5bc	4872	[42]	Its floor IS breached — that is the whole point, and the plan reports it — so the loop would dutifully free ev
+optimizer.py#3ff1b9de5c	4919	[41]	Discarding the other one as well would throw away an arrangement that was never unsafe -- letting the pump hea
+optimizer.py#8c3cc85640	4949	[47, 41]	--- The hold candidate: can a commanded valve wait for the peak? --- A fixed-curve valve starts feeding the ho
+optimizer.py#676d66593b	5149	[52]	The mode gate rides the space-heating ceiling rather than being a mechanism of its own: ``power_caps`` is alre
+optimizer.py#76ee2146e1	5217	[46]	The DHW analogue of ``power_cap_breach_c``, which is space-only: without it a hot-water block leaves no number
+optimizer.py#97b558549d	5338	[53]	A real day is often a long flat plateau with a short tall spike -- sixteen expensive steps in ninety-six -- an
+optimizer.py#a9d2a7525c	5985	[48]	Inside a configured demand window hot water must be available; outside it there is no requirement, so the only
+optimizer.py#23300a4c00	6238	[44]	The rating is where the simulation's clamp and the cap-refusal loop stop the tank — but reaching it requires t
+optimizer.py#7d359fa534	6248	[46]	Capping the value at the ceiling alone let a plan drain a pre-charged tank (a mild evening's 60 °C before a co
+optimizer.py#04f40322e3	6385	[54]	v4.0.5: the tank shares of the gap re-price at their own marginal COP — the buffer refills at the flow-derated
+optimizer.py#6ab9e33689	6780	[47]	Instants, not wall clocks (R9 D14-s4-01): Home Assistant hands every datetime in one ZoneInfo, and CPython sub
+payload.py#18bf5a861a	1	[53]	Every other report is fixed-shape and typed, including the ones the first draft kept open (``solar_diagnostics
+payload.py#3cf5c7bf69	96	[43]	Deliberately distinct from ``idle``: idle means the optimizer chose not to run, and a user reading "not heatin
+payload.py#dcca529ab9	104	[42]	The settlement books the boosted channel's energy under this code, because the plan's reason for that step des
+payload.py#f498be34d0	134	[46]	Every other code says the plan ran the channel, and explains the channel's draw whatever the meter's magnitude
+pump_signals.py#3f39f7c826	1	[58, 41]	The four optional slots added in v5.3.0 — operating mode, defrosting, online status and fault alarm — are read
+pump_signals.py#36ca297f4f	148	[54]	Three optional flags, read under exactly the two rules the rest of this module keeps: a value acts and its abs
+pump_signals.py#0d022ae212	226	[110]	The one place the line is chosen, so its three conditions cannot drift apart: the immersion LATCH holds -- the
+pump_signals.py#7d80552969	438	[46, 50]	A module-level helper rather than part of :func:`read` on purpose: ``read`` already carries the mode resolutio
+pump_signals.py#37365eae4d	489	[46, 53]	A configured mode entity that goes unreadable falls back to it rather than to full capability: the pump did no
+pump_signals.py#fe946fdb48	190	[44]	True on resistive heat -- a different appliance's kilowatts on the same meter -- and on night mode, where the 
+pump_signals.py#84af3f050d	288	[42]	An owned mode is a step decision, not a limit of the pump, so it blocks nothing: read as a block, a hot-water-
+pump_signals.py#349c68c308	597	[44]	An interval that drew power while the house got *colder* is not a noisy heating sample, it is a sign-inverted 
+room_history.py#04a5a325d7	1	[59]	It keeps, per 30-minute period, each listed room's temperature, target and share of samples calling for heat, 
+room_history.py#0d64c5a2ea	293	[43]	|r| of every pair of rooms' calling shares over the rows both hold, NaN where fewer than three rows are common
+services.py#4492ec5022	708	[62]	The coordinator reports a reason code when the solve could not run rather than raising — its own ``except Exce
+services.py#3fcc601e60	1027	[44]	``async_simulate`` reports a what-if that could not run as an ``{"error": ...}`` entry in its response — a con
+services.py#d8d6f09466	1161	[54]	The schema already restricts the key to selectable catalog entries; what it cannot know is whether THIS config
+services.py#c687dbfaab	246	[41]	Positions are cosmetic box coordinates, {place: [x, y]}, keyed by the places the diagram can draw a box for — 
+services.py#60d34d98b3	382	[51]	Ranges guard the physics, not just the UI: services.yaml selectors only constrain the Developer Tools form, an
+services.py#f98e6d735c	939	[42]	The coordinator used to log a WARNING and silently drop an unparseable spec while the call reported success — 
+services.py#033aaa45b0	1277	[57, 60]	This service writes `comfort_temp_day` and the day window straight into the entry options, and the only thing 
+setup_slots.py#f588ba9535	70	[41]	A flag may plausibly arrive as a binary_sensor, as a switch (some integrations expose writable DPs that way), 
+setup_slots.py#2695a81848	88	[45, 42]	``sensor`` covers every reading a house produces, so on an install with hundreds of them the card's picker ran
+setup_slots.py#b5c169aac6	188	[44]	"wood_valve" is a slot id, not a drawn place: the wood-side blending valve was a box of its own until v4.0.0, 
+store.py#f31a811727	1	[65, 42]	This module closes the class by construction instead of one more guard: every store is a ``QuarantiningStore``
+store.py#8b4b5722ba	143	[51]	A clock that ran ahead then (no RTC, NTP not yet synced) leaves a stamp the corrected clock has not reached, a
+store.py#1e85999a1d	826	[41]	Never a declaration: ``""`` and ``"~"`` hold a node's ``Domain``s, so a stored key spelled so is a data key li
+store.py#b8f53ce7b8	1057	[50]	Reached anyway -- an override handed a version it does not know -- a major mismatch is surfaced, where the loa
+store.py#2a46257eec	1089	[49]	A save of a whole payload built from memory that runs before the startup read lands replaces the persisted sta
+store.py#05f50ff18c	1114	[45]	The digest is the store's own, so it describes what this store holds and no other writer can go round it -- a 
+store.py#864232aee0	1129	[45]	A writer that saves its whole payload from memory waits here first: a write before a startup read lands replac
+store.py#8a8c92e19e	89	[41]	No writer stores a number this large (an epoch in ms is 1.8e12), so one that is -- ``2**64``, ``1e300``, a key
+store.py#38b5f258ac	305	[49]	The DHW profile: normalize_profile's clip is [0.2, 3.5], but a fresh install stores the configured draw patter
+sysid.py#6aecba1f2a	1	[42]	Each waits for the house to happen to do something informative, which is why parameters take weeks to converge
+sysid.py#c4c1c68743	166	[52]	The slab pair is the configured house's own (``None`` falls back to the ``ThermalParameters`` defaults): sizin
+sysid.py#451f83bc84	200	[43]	Behind a throttling valve (R8-P5c) the tank is a hidden store too: wide open, each circuit draws its emitter U
+sysid.py#c0392fb376	274	[56]	At the curve the valve mixes the flow down to the set-point, so the room reads the same at every tank charge a
+sysid.py#c9eb562996	450	[47, 44]	The fit below regresses the room's energy balance, in which the input is heat delivered into the building; usi
+sysid.py#155d5b59b2	611	[44]	One expression for the quantity the #991 gate, the two-state fit's published result and the tests all consume:
+sysid.py#d351342dac	625	[48]	The declared-plant experiment is fitted in the TWO-STATE slab form (:meth:`SystemIdentification.identify_slab`
+sysid.py#bbe7a01d43	653	[58]	The fit pools settle, step and relax rows, and every phase boundary re-excites the fast mode, so a mode that c
+sysid.py#e581f1dd80	743	[43]	``two_zone`` is the declared two-zone plant (#1524): the candidate is then that plant with its zones' heat los
+sysid.py#874b024963	935	[44]	R² of the room series, tempered by sample count, by the achieved excursion against the design allowance, and b
+sysid.py#672de4fa80	1033	[52]	The gate's quantity is the 95 % profile-likelihood interval of log UA, resolved by the threshold check at the 
+sysid.py#ea517a28f2	1194	[47]	A ``None`` prior term means the fit published none, which is every ONE-STATE result: the linear program's ridg
+sysid.py#22d81a7e9a	1229	[43]	The declared plant is held at its own steady-state hold power for the settle rows already recorded, then takes
+sysid.py#69aed311bb	380	[44]	On two zones the house is the zones (R10-TWO-ZONE-HHL): ``ua`` is their loss as the dynamics use it (``house_h
+sysid.py#7f1c2ebbc2	1833	[43]	#942's identifiability gate then refuses to arm on a plant whose slab mode is too slow for the excitation wind
+sysid.py#c6beed7517	2067	[57]	R9 D2-s4-81: on a plant exactly equal to the declaration the fit is exact and its profile term vanishes, but t
+sysid.py#898f1c44b6	74	[56]	The sensor is the light, radiator-fed upper zone and the sizer starts the hidden lower zone and slab at their 
+sysid.py#78159a5e97	81	[43]	The sizer's peak and ``_over_excursion``'s abort were the same bound, so a step sized to the edge left a noise
+sysid.py#bdb1f2c39e	431	[43]	0.02 °C/h is 0.08 °C over the whole window, a tenth of the comfort allowance -- measured against the alternati
+sysid.py#1c1d81185a	505	[42]	The ratified hybrid (#942, 2026-09-14) fits UA and tau_fast only — the C_s/k_s split rides a tau-preserving ri
+sysid.py#c72c6c602f	525	[41]	95 % half-width of log UA contributed by the intercept prior's OWN stated width — the term the profile interva
+sysid.py#ef727a9c18	771	[62]	The adoption guards (:func:`_slab_refusal`) are far tighter -- UA in [0.01, 5.0], tau in [0.1, 200] -- so this
+sysid.py#e00fea9edc	2206	[49]	The one-state branch is HARNESS-ONLY (#1395): production always arms with a declared plant (``HeatPumpOptimize
+sysid.py#62daa340fa	2301	[52]	A sensor ageing at d °C/h adds d·t to every reading, which enters the regression twice — the rate gains a cons
+sysid.py#f597deb181	2330	[54]	The comfort constraint bounds the room's excursion, which keeps the ΔT column nearly constant — near-collinear
+sysid.py#d26b2c36a3	2357	[59, 69, 46]	--- D2-01: errors-in-variables correction ------------------------- The previous room reading (``usable[i - 1]
+sysid.py#128a437b95	2417	[53]	D2-07: the data weight enters only as a ratio against the prior's weight, so the solve carries the RATIO s_noi
+sysid.py#3c982326d5	2439	[43]	D2-07: the right-hand side term had one factor of col_scale[2] too many, which is not a scaling nicety -- it m
+sysid.py#3053101dfe	2452	[41]	Its coefficient is (UA/C)·d, so the width in coefficient units is the configured drift width times the slope t
+sysid.py#46df2c2221	2517	[50]	Sanity bound: a hair of negative gains is regression noise and clips to zero; far outside the band means the "
+sysid.py#137d5cb854	2553	[57, 52]	D2-03: the correction above is a SHRINKAGE estimate, and its ridge (sensor_drift_prior_c_per_h) pulls the fitt
+sysid.py#7f7fad3beb	2656	[61]	A cadence gap breaks the rollout's state chain, and the answer is NOT the one-state regression: the arm was gr
+sysid.py#1af2caefb7	2686	[44]	Multi-start over the room-capacity decade: the cost surface has a competing local minimum along C_r (measured 
+thermal_model.py#287d24871a	1	[45]	Zone 1 (Upper Floor): Radiator heating — fast thermal response (low mass) Zone 2 (Lower Floor): Slab floor hea
+thermal_model.py#f6307a22cc	178	[48]	Behind a throttling valve the tank temperature already is the flow the Carnot term prices, and a second, curve
+thermal_model.py#40b1856e31	1243	[41]	The step's whole ask, space plus DHW, against ``MIN_RUNNING_DRAW_KW`` -- the same total the plan prices (``_bu
+thermal_model.py#53a1847d4a	1309	[50]	Both are per-call paths -- an action per cycle, a duty per arbiter tick -- so this does NOT build the two one-
+thermal_model.py#48349b96bb	1650	[47]	The house heat-loss learner's observed variable IS the room, so its absence removes the measurement rather tha
+thermal_model.py#ebe705d0d1	1773	[42]	One compressor serves both channels, so per step space is clipped to ``[0, p_max - dhw]`` and a value in ``(0,
+thermal_model.py#35fcb2707d	1819	[45]	``gate_c`` is the set-point a step that does not heat writes; the lift is taken from whichever of the two is h
+thermal_model.py#d9bcaead86	1900	[42]	An absent key reads as :data:`const.DEFAULT_FLOW_HEAT_C`, the value the options flow shows for it, named at th
+thermal_model.py#f0c7851555	1917	[50]	A controller that takes the set-point as its return-water target (through a smart-home interface input, for on
+thermal_model.py#14f8af924a	1935	[44]	The configured lift (:func:`configured_flow_min_lift_k`), never below the pump's own heating start hysteresis 
+thermal_model.py#1ad21b61c6	1951	[50]	On a ``cycle`` step (the plan books a disinfection cycle or the pump's disinfection switch is held on) the cyc
+thermal_model.py#dbc108679a	1996	[46]	One formula answered both until R9 D12-s2-01, and the plan lost: reading a meter is asking whether the pump DI
+thermal_model.py#3c62c2f033	2163	[51]	In combi the capacity and loss are the buffer's (over the store volume, potable water included), the charge li
+thermal_model.py#e44520ecea	2547	[52]	``heat = cop * P * (1 - d * (P - p_min) / band)`` has slope ``cop * (1 - d * (band + p_max) / band)`` at ``p_m
+thermal_model.py#706122abe4	2597	[50]	It depends on the draw alone, so a loop whose COP moves per sub-step (the batch twin, the hot-water refresh) t
+thermal_model.py#0e8c434ae9	2627	[50, 44]	On the band ``h = P - a * P * (P - p_min)``, ``a = d / band``, is quadratic, and the draw is its smaller posit
+thermal_model.py#cadcc01a21	2735	[56]	Exists because the stability-subdivided step loops call it millions of times per solve -- the sysid rollout's 
+thermal_model.py#ccb5628df2	2818	[58, 60, 43]	In this region the modelled outlet is ``flow_set``, so ``(t_out - hp_temp) / (wood_temp - hp_temp) == f_w`` — 
+thermal_model.py#52652d9180	2881	[44]	The three regions are disjoint, so every element's value comes from exactly one region's formula -- computed o
+thermal_model.py#8cc3f8c9e7	2923	[42]	Hard-coding a fixed 10 °C here while the draw used the live/seasonal inlet split a (setpoint − 4 °C)-sized win
+thermal_model.py#3c352eb352	2995	[44, 47]	Discarding was one-sided: a warm-side residual of +0.13 C, inside sensor noise, drove the target non-positive 
+thermal_model.py#6ac9128e94	3053	[55]	The ratio multiplies the nameplate split, so it is re-anchored only when that split moves past ``step`` (or th
+thermal_model.py#f6679ad8d8	3088	[51]	Path-independent only at the ends of the confidence range: every zone keeps its measurement at convergence and
+thermal_model.py#2ba3491983	293	[41]	Needs both a valve (or nothing can charge it) and enough volume to matter: the default 35 L tank holds less th
+thermal_model.py#019e40fbd6	385	[49]	A stored choice wins when it is still honest for the configuration (``topology_layout_valid`` — the same predi
+thermal_model.py#c71939e04d	664	[45]	Memoised on the two values it reads, because the simulation asks for it once per step and a 24-hour solve runs
+thermal_model.py#772cf845c8	899	[44]	This is the user's own "Highest tank temperature to charge to", and nothing else: with the disinfection temper
+thermal_model.py#6abe8e9db2	1434	[45]	Every other surface leaves the draw to the pump's own controller, so a meter reading there is the pump's choic
+thermal_model.py#c93ca4d33c	3234	[43, 61]	Two learned corrections are applied on top of the nameplate curve: ``cop_scale``, a single multiplier fitted f
+thermal_model.py#ec1ab1f349	3373	[42]	The divergence this closes (v4.0.5): the simulation charges a throttled buffer tank at the flow-derated COP of
+thermal_model.py#e6f7330407	3411	[44, 64]	The tank pays the flow lift at its own water temperature -- the same Carnot ratio the buffer tank pays, and th
+thermal_model.py#5f8f823cd9	3639	[67]	Args: dhw_temp: Current DHW tank temperature (°C) dhw_power_thermal: Thermal power from HP to DHW (kW) hour_of
+thermal_model.py#ae42181577	3757	[45]	``_cop``, ``_u_eff`` and ``_q_solar`` are the per-call constants below, precomputed by :meth:`simulate_step` w
+thermal_model.py#e9491c3a17	4029	[42]	Trusted rather than validated, like ``electrical_power``: its producer (``flow_meter.read_heat_output_kw``) re
+thermal_model.py#a24e7d9db3	4201	[43, 63, 45]	With ``h*a_ii`` at or under ``EULER_MONOTONE_MAX_RATIO`` every entry is non-negative and every row sums to at 
+thermal_model.py#7a35b9bfae	4303	[43]	``weather`` is the per-step series the physics consumes (:class:`WeatherSeries`); ``valve_targets`` is an opti
+thermal_model.py#d3f385ee82	4427	[49]	The rules that make that true: ``min``/``max`` become ``np.minimum``/``np.maximum`` (IEEE-identical for the fi
+thermal_model.py#09e231c2df	4691	[79]	Args: dhw_draw_rates: Optional pre-computed per-step DHW draw power (kW), the planner's own series; None deriv
+thermal_model.py#089cb8f9ca	148	[41, 44]	Explicit Euler on the coupled stores is monotone -- every entry of the step matrix non-negative, each row summ
+thermal_model.py#2fdc8fa962	228	[50, 77]	0.0 means "not configured", and the comfort ceiling below is used instead — which is also what the dumb-valve 
+thermal_model.py#0c338617ca	304	[54]	In the model this clamps the state; in the optimizer it must become a hard constraint, because comfort and tan
+thermal_model.py#fd2fc876e1	452	[45]	K, pushed per cycle by the coordinator °C, the curve's indoor target The pump's outlet above the store it char
+thermal_model.py#0dda667f7d	528	[54]	--- Hot water, v4.0.0 T3 ------------------------------------------ The cold-water inlet (annual mean): the on
+thermal_model.py#244212065e	722	[70]	-- One floor per thermal parameter (round 9, class P3) ----------------- Every positive floor on a parameter l
+thermal_model.py#f7c48ba5d2	784	[57]	Memos for the three DHW helpers the tank step reads every step, keyed on each one's own inputs like `_buffer_u
+thermal_model.py#96b19d0aa6	1226	[65, 69]	The solve reads a step below the pump's modulation floor as duty cycling WITHIN the step -- its bounds start a
+thermal_model.py#1b10002c6f	2325	[47]	The emitter UA is backed out of the nameplate output at a design flow-to-zone difference, so when the valve sa
+thermal_model.py#e97fab7145	2358	[47]	Capping the emitters at the curve made the discharge physical for any tank big enough that a step cannot empty
+thermal_model.py#dfbd523cc9	2374	[47]	Every expression here deliberately mirrors the single-tank branch's arithmetic (same operations, same order, d
+thermal_model.py#6067d826d9	2899	[43]	Region 3: the smooth switch to the hotter source, with the wood usability ramp faded by the HP tank's share of
+thermal_model.py#28964af42a	3193	[55]	The DHW step's three booked terms, kW (``store_step`` states the rules): heat the rating refused (v4.0.5: a tr
+thermal_model.py#018b109cef	3201	[55]	The 95 °C ceiling clamps the external-heat forecast's charge rate, and the heat the ceiling refuses is booked 
+thermal_model.py#4435882122	3312	[43]	Carnot-derived rather than a fitted %/K: a linear term is fine over the 5-15 K a weather curve moves through, 
+thermal_model.py#c5a9e0c395	3320	[41]	Below this floor the model would under-value heating and price stored heat back at a COP no machine has; the f
+thermal_model.py#04ac294977	3589	[44]	"Fully charged" means the everyday charge limit, not the rating: a disinfection cycle is a few hours a week, a
+thermal_model.py#5b5fc11eb6	3810	[46]	``_copy_state_with`` carries every field not overridden — a field enumerated here silently reset the legionell
+thermal_model.py#93a08e8b6d	3931	[43, 79]	read by the coupling estimator The HP tank supplies what the emitters received minus the wood side's contribut
+thermal_model.py#5fefc3f5fa	3963	[49]	An unconditional min() forced a tank read *above* the cap down to it within one step, deleting the excess stor
+thermal_model.py#ac33227212	4069	[54, 41]	The parameter boundary floors the masses, but a floored mass against a large coupling can still land in that r
+thermal_model.py#7a6d7a697a	4617	[42]	The room is its own state here (upper/lower are set to it by the scalar step), so it carries its own initial v
+topology.py#03bc72fb3e	760	[58]	The "wood valve" stopped being a drawn place in v4.0.0 (#40 feedback, item 3): in the two-tank layout the 4-wa
+topology.py#002e567f3d	938	[48]	The flags matter because the same layout draws differently on different houses — a one-zone house has no lower
+topology.py#7bb4f241a3	1615	[50]	The proxy is structural, and honest about being a prior rather than a measurement: for every candidate whose l
+topology.py#7357f83a96	773	[41]	Derived from ``_SLOTS`` rather than listed beside it, because the listed version WAS the defect (#546): ``posi
+topology.py#f0f0afe1ca	1150	[42]	Read from the model's own gate rather than re-derived, so the coil is drawn only when it can actually preheat 
+topology.py#094c2ce89d	1518	[46]	The model still gets an outdoor temperature from the weather entity, and an unconfigured slot does not freeze 
+topology.py#d8e175afc2	1541	[41]	The max over them is the candidate's weight -- "how far apart the model's own predictions sit across the band 
+valve_store.py#c3167938e0	225	[49]	The two-zone throttled law with every emitter on the slab: the pump charges the tank, the valve feeds the slab
+valve_store.py#5421da3a01	270	[42]	Each emitter circuit behind the valve as ``(ua kW/K, the highest water temperature it sees, the zone it heats)
+valve_store.py#24ef4b5417	380	[54]	Thermal kW a pump behind a valve makes this step so its emitters receive ``need_kw`` the next: what they draw 
+heatpump-optimizer-card.js#e24811f394	23	[45]	Bounded both ways, and both bounds swept rather than argued: below 0.133 the bar stops clearing the 1.3:1 perc
+heatpump-optimizer-card.js#f09f0a68b1	5704	[44]	`color` is the light-card colour and `colorDark` the dark one: the palette of record (DESIGN.md section 4, arc
+heatpump-optimizer-card.js#065efbfd78	5828	[42]	Carried as `extra`, so it is drawn, hidden and coloured by exactly the machinery the room's zone traces use --
+heatpump-optimizer-card.js#dd485bb7d5	5845	[48]	The room's two extras are two real predicted temperatures and get a row and a chip each; these two are the edg
+heatpump-optimizer-card.js#f85f6bb0c6	5880	[45]	Drawn in the price panel as a RELATIVE curve with no axis of its own (R9-UI-4, DESIGN.md section 4): its W/m² 
+heatpump-optimizer-card.js#1de0699705	5894	[48]	The dash is the second channel that survives monochrome and every form of colour blindness, and it says "relat
+heatpump-optimizer-card.js#9674316b1b	6003	[48]	The chart is drawn in a fixed 900x380 coordinate system and stretched to whatever width it is given, so text s
+heatpump-optimizer-card.js#324148ad5f	6044	[48]	D4-01 (#256): the floor used to be computed from the HOST's width, which is 26 px wider than the svg inside it
+heatpump-optimizer-card.js#904d83e573	6072	[62]	Composites to 1.47:1 on HA's light card and 1.70:1 on its dark one -- above the plot frame's own 1.315:1, so t
+heatpump-optimizer-card.js#d1abc300a3	6088	[47]	R4-D4-01 (#935): the lane labels are authored at 0.8 em of the chart font -- secondary text beside the axis --
+heatpump-optimizer-card.js#0fc1e98275	6116	[58, 42]	Growth used to stop at the neighbour's ink, so two close slots each claimed the same gap and their targets ove
+heatpump-optimizer-card.js#1eba32a6e5	6279	[45]	A lookup tries the current suffix first and the legacy one after, on the derivation path and in the global sca
+heatpump-optimizer-card.js#822302ca14	6349	[41]	There is deliberately no margin constant here: the *ceiling* is computed by the integration and published as `
+heatpump-optimizer-card.js#97351b6aea	6384	[44]	The heat_pump_action modes in which the pump is executing heating (the optimizer's own ladder: eco/normal/pre_
+heatpump-optimizer-card.js#1d5e6d9ecc	6406	[51]	Since v5.1.4 this is a render bound and nothing else: it is applied after the picker's text filter, so any ent
+heatpump-optimizer-card.js#7b7d7a3341	6425	[52]	How far the drawing's text sits inside a card, so nothing is pressed against the border it is written in. v5.1
+heatpump-optimizer-card.js#ce2d4ab524	6453	[47]	The Configure button every card ends with (R10-CARD-VOICE): "Configure" over the name of the options page it m
+heatpump-optimizer-card.js#c5ee309fdb	6498	[58]	`getComputedTextLength` needs a live, laid-out element; this is the cheap substitute: per-glyph advance widths
+heatpump-optimizer-card.js#2d5befc6a3	6539	[58]	The two functions are deliberately not merged -- the axis only needs to know whether a tick label clears its n
+heatpump-optimizer-card.js#26ca4f82e9	6623	[43]	The separator is the one the input used, so a comma-decimal language keeps its comma; the number itself is par
+heatpump-optimizer-card.js#19a806e916	6650	[54]	R10-UX-SETUP: the label WRAPS instead of being cut. v5.1.4 ellipsized it into whatever the value left, which i
+heatpump-optimizer-card.js#fd9b0feae9	6704	[58, 53]	One flat card per place, in the product's own materials: the surface, border, radius and type scale the Plan, 
+heatpump-optimizer-card.js#03ed600b84	6769	[54]	R10-DEEPLINK's carry is the reason it is a NAME and not a URL: Home Assistant has no route into an options-flo
+heatpump-optimizer-card.js#84cc1d4f15	6832	[43]	The tooltip asks it of an extra trace, which is dashed because it is an extra; the legend asks it of the serie
+heatpump-optimizer-card.js#b1f064f16d	6880	[43]	The integration renders a window that runs to the end of the day as `20:00-24:00` on purpose (`dhw_schedule.fo
+heatpump-optimizer-card.js#f33dbef6a2	6897	[42]	The day selector a window carries, canonicalised the way the integration's `dhw_schedule` reads it: "daily" (t
+heatpump-optimizer-card.js#499caf454f	6913	[61]	A weekly spec (v6.2.5) puts a day selector before a range -- "weekdays 06:00-08:30, weekend 08:00-09:30"; "Mo 
+heatpump-optimizer-card.js#8ef7c318bf	7214	[51]	The day selector's options: the three named sets, then the seven weekdays Monday-first (matching `DAY_TOKENS` 
+heatpump-optimizer-card.js#034ad25353	7251	[59, 48]	Keeping any visible head before an internal ellipsis just moves the guess: the real-browser P9 grid proved a J
+heatpump-optimizer-card.js#7df2ee8779	7398	[56]	The one owner of the chart's label-width rule (ARCH2-s5 C1): both places that ask how wide a tick label will b
+heatpump-optimizer-card.js#01c57214e4	7410	[45]	Everything here is pure and knows nothing about the DOM or the chart, which is what makes the dragging logic t
+heatpump-optimizer-card.js#6aee59e282	7705	[42]	Where a coil is possible at all -- a wood tank and a hot water tank -- the hot water box says which of the thr
+heatpump-optimizer-card.js#b6681f05e2	7728	[43]	---- what each box draws ------------------------------------------------ Done before the layout, because a bo
+heatpump-optimizer-card.js#7c0552e214	7807	[50]	A phone gets a legible drawing rather than a reflowed one: the canvas scrolls sideways under 600 px (the media
+heatpump-optimizer-card.js#a2d6649887	7882	[41, 51]	Both branches used to draw an axis-aligned glyph -- horizontal for every cross-column pipe, vertical for every
+heatpump-optimizer-card.js#047d989b66	8092	[48]	A coil configured but not modelled is drawn where it physically is, dashed and muted: not an edge (no `data-ed
+heatpump-optimizer-card.js#cd99ae2761	8100	[55]	R10-CARD-VOICE made it a two-line button the card's full inner width: "Configure" over the name of the options
+heatpump-optimizer-card.js#c5d565995a	8163	[55]	SC 2.5.8's minimum is owed to every pointer, not only to touch (D4-01): the floor used to sit behind `_coarseP
+heatpump-optimizer-card.js#4e189c4e3e	8179	[60]	While the picker is open it covers the diagram, and it follows the svg in the markup: rows left in the Tab ord
+heatpump-optimizer-card.js#022778e9e7	8212	[42]	The block's line is a control, so it owes the same pointer minimum the rows do: the text band is 17 units a li
+heatpump-optimizer-card.js#34d6929634	8268	[61]	D4-s1-04: the box is also the pointer drag's keyboard twin here -- focusable, with an aria-label that names th
+heatpump-optimizer-card.js#3bf7572c4a	8335	[53, 48]	---- The token layer (R9-UI-3, #1791) ------------------------------------- The card's colours, spacing, radii
+heatpump-optimizer-card.js#53dda133c2	8361	[42]	The surface is a literal picked by hass.themes.darkMode, and Home Assistant reports darkMode false for any the
+heatpump-optimizer-card.js#484f77bcdb	8438	[44]	The card's whole stylesheet, as one top-level function (#95): a self-contained string with no instance state, 
+heatpump-optimizer-card.js#0d5d7c3abe	8443	[52, 45, 67, 45]	#936 (D4-03): SC 2.5.8's 24 px target minimum is owed to every pointer, not only to touch -- under a mouse thi
+heatpump-optimizer-card.js#e038d3ff61	9771	[49]	---- The series: pure functions of forecasts and a window ----------------- What the chart, the legend and the
+heatpump-optimizer-card.js#d0758841ae	9857	[49, 44]	Every in-window sample, with a missing value kept as a HOLE rather than dropped. v5.2.0: the hot-water band is
+heatpump-optimizer-card.js#05978ae61a	9901	[45, 41]	A tank record that has scored pairs but never been wrong answers sigma 0, so both band edges land exactly on t
+heatpump-optimizer-card.js#c3229cbae4	9955	[50]	Either edge can go missing on its own -- one key absent from the payload, one published null all the way acros
+heatpump-optimizer-card.js#e62326ac39	10421	[44]	`Number(null)` is 0, and 0 is finite -- so without this guard an attribute the coordinator published as None w
+heatpump-optimizer-card.js#78e3b51e36	10600	[43, 50]	Deriving the stat id from the RESOLVED plan sensor (config first, then plan_kind discovery — `resolveEntity()`
+heatpump-optimizer-card.js#b8a9b08833	10695	[42, 61]	The plan sensors deliberately keep their forecasts out of the recorder, so there is no history of what the pla
+heatpump-optimizer-card.js#644f5d3b30	10773	[46]	The optimizer's own actual-carrying sensors, resolved the way the headline stats are: derive from the RESOLVED
+heatpump-optimizer-card.js#a33e469e12	10787	[44]	So a scan hit must also look like OUR sensor in the live state's own shape (the device_class / options / unit 
+heatpump-optimizer-card.js#50f1c7ac37	10845	[48]	A card left open on a wall dashboard would otherwise hold the last recorded value across a seam that widens un
+heatpump-optimizer-card.js#7bd0aef009	10939	[42]	Keyed by entity_id, never by position: HA drops an entity with no rows in the window from the list, so the i-t
+heatpump-optimizer-card.js#1fa1edc871	10950	[67]	The action entity is the exception: its power lives in an ATTRIBUTE (power_kw), so this one call carries attri
+heatpump-optimizer-card.js#eec915c24c	11013	[62]	The recorded past's slot bars, split the way the plan's are (bug 7): hot_water is the tank's run, every other 
+heatpump-optimizer-card.js#71a2e25cda	11084	[54]	The overlays `_buildSeries` merges into its inputs, or null while no chunk has landed: one forecast-shaped poi
+heatpump-optimizer-card.js#706cd4d587	11172	[71]	`undefined` when no sample speaks for the step (before the sensor's first row); null -- a hole -- when every s
+heatpump-optimizer-card.js#fccc7bae2b	11218	[42]	`lean` adds minimal_response&no_attributes, which is right for every entity whose value is the state and wrong
+heatpump-optimizer-card.js#9d68f16e47	11298	[48]	The row-target floor converts CSS px to viewBox units through the same scale `SetupPage.point` hit-tests with 
+heatpump-optimizer-card.js#f127216c45	11369	[50]	It used to persist for the lifetime of the card element -- on a wall-mounted dashboard, indefinitely -- so one
+heatpump-optimizer-card.js#aefc32a333	11420	[47]	`defaultEnd` is kept as well as `rightBound`: the two differ whenever the configured plot window is wider than
+heatpump-optimizer-card.js#a4ce6c9bb4	11442	[50]	With a plan no longer than the minimum span there is nothing to pan across and nothing to zoom out to, and con
+heatpump-optimizer-card.js#7282d19076	11675	[54, 41]	---- The chart: pure functions from a frame to SVG ------------------------ `renderChart(frame, opts)` draws o
+heatpump-optimizer-card.js#16c09709c7	11779	[45, 64]	On the compact tile they are a picture of the schedule -- a tap there opens the dialog, which is where the edi
+heatpump-optimizer-card.js#1f2539b3f9	11807	[41]	Pixels to viewBox units through the scale the chart is drawn at. preserveAspectRatio is "none", but both wrapp
+heatpump-optimizer-card.js#71aa5a458e	11815	[43]	A strip the chart can spare stays above the axis; it is only the narrow hosts, where 24 px is a third of the w
+heatpump-optimizer-card.js#150afec5c0	11879	[54]	One frame per panel, filled with the card's own surface for this theme (`--hpo-plot`): the series colours are 
+heatpump-optimizer-card.js#c58c8e9b2b	11924	[44, 47, 72]	ACCENT_READABLE is the card's answer for accent TEXT on a light card and is the wrong answer here: it is #026a
+heatpump-optimizer-card.js#8e9cb73e92	12014	[51, 48]	Anchored just under the top margin instead, on its own row (P9-rca3): the claim that it "lives at a different 
+heatpump-optimizer-card.js#e8da250aca	12129	[46]	The lane labels go on AFTER the series (R4-D4-01, #935): the lanes' own group is painted before them, so a lab
+heatpump-optimizer-card.js#a854dcc4a8	12206	[53]	Beside a CLAMPED label the bar is half the gap the centred labels actually get at this step (R10-CARD-COLLAPSE
+heatpump-optimizer-card.js#7b63bfe701	12290	[43]	What a reader actually does with a chart like this is compare two values, and until now there was nothing to s
+heatpump-optimizer-card.js#6438b4c936	12350	[46, 60]	Clamped to the svg's own top edge: the strip above the plot is where the unit belongs, but at a boosted compac
+heatpump-optimizer-card.js#9a0b238cb2	12377	[57]	Bounded from both sides and both bounds are measured, by sweeping every opacity rather than by argument: too l
+heatpump-optimizer-card.js#30b9369e74	12443	[50]	D4-02: a single-point line has no second vertex to draw a line-to from, so `<path>` alone paints nothing (a ba
+heatpump-optimizer-card.js#ad92bf4245	12523	[73, 45]	The neighbour-based 1/6 assumes even spacing, which a plan's 15-minute grid is and recorded state history is n
+heatpump-optimizer-card.js#a0e9b2c890	12713	[45]	The one exception is a channel paused by the pump's own operating mode: those steps carry no power, so the hov
+heatpump-optimizer-card.js#3448c1515c	12783	[43]	Both rows must come from the SAME timestamp: each series snaps to its own nearest point, and with mismatched g
+heatpump-optimizer-card.js#b00d689451	12810	[50]	This says why the plan likely left the hovered step idle, from the per-step fields the plan sensors already pu
+heatpump-optimizer-card.js#0a0eb7fbbd	12990	[42]	Two cards can plot the same entities — a 24 h card on the wall panel dashboard and a 48 h card with its own ti
+heatpump-optimizer-card.js#45c325f858	13074	[73]	The chip now stands for the series rather than for its primary trace, which also settles a case the per-line v
+heatpump-optimizer-card.js#5eb512d852	13159	[49]	`indoor` is the indoor-temperature sensor's state (or null) and `now` the render clock: the tile row reads bot
+heatpump-optimizer-card.js#68b9708c5e	14669	[47]	In order: an alarm; an install the gate rules cannot observe its COP (`cop_observability`, R10-COP-GATE), even
+heatpump-optimizer-card.js#b027d61e0d	15529	[49]	A body still showing another page than the one about to be drawn (a tab was just pressed, which zeroed the off
+heatpump-optimizer-card.js#96e55098e9	15585	[41]	`attachBody(dlg)` wires whatever page is inside (the host's business), before `showModal` because the setup pa
+heatpump-optimizer-card.js#9fe6df3519	15680	[43]	The chrome around it -- header, legend, tooltip, what-if panel -- is ordinary HTML inheriting the card's font,
+heatpump-optimizer-card.js#98bd836965	15720	[62]	---- ManualPlan ----------------------------------------------------------- Today's hand-arranged slots: the d
+heatpump-optimizer-card.js#a351747f62	15739	[53]	Their edits have to survive a refresh -- but an untouched draft must not survive one, or the lanes would keep 
+heatpump-optimizer-card.js#177fd787f7	16140	[85]	---- LaneEditor ----------------------------------------------------------- The editable lanes drawn along the
+heatpump-optimizer-card.js#d01d844048	16152	[49, 46, 74]	A lane label used to be painted straight over its lane's slot blocks and whatever series bar the plot drew thr
+heatpump-optimizer-card.js#8c2fdcb5d9	16182	[55]	The strip's top edge: `renderChart` decides where the strip sits -- inside the plot, or in its own band below 
+heatpump-optimizer-card.js#9f69dc8df0	16267	[44]	`renderChart` decides -- inside the plot, or in its own band below the axis when the pixel floor needs more ro
+heatpump-optimizer-card.js#c2eda6acf5	16301	[46]	What the pump actually ran before the editable window, drawn in the lane the way the plan's own slots are (tvo
+heatpump-optimizer-card.js#233fc5efe1	16437	[46]	The labels are therefore emitted into their own `<g class="lane-labels">` that the chart places after the seri
+heatpump-optimizer-card.js#8e2206abe5	16673	[44]	Put keyboard focus back near a slot action after the DOM it happened in was rebuilt (or its menu closed): the 
+heatpump-optimizer-card.js#abb2b0f1df	16751	[41]	The svg-bound listeners below serve the common case, but an auto-pan re-render replaces the svg mid-gesture an
+heatpump-optimizer-card.js#f4add5b94c	16813	[44]	Without this, a zoomed-in view is a wall: the edit ceiling clamps to the visible window (a slot must not land 
+heatpump-optimizer-card.js#ddb797cd2b	16984	[44]	The lane strip is no longer always inside the plot: the expanded editor gives it its own band below the chart 
+heatpump-optimizer-card.js#108c9bd86a	17009	[50]	---- WhatIfPanel ---------------------------------------------------------- The schedule editor and what-if si
+heatpump-optimizer-card.js#2ca097fdb4	17361	[43]	The SAVE path never needed this -- it calls `onSlotEdit()` first, which re-reads the window rows out of the DO
+heatpump-optimizer-card.js#c9cab9e72f	17375	[41]	The configuration itself when the integration publishes it (`dhw_windows_spec`, v6.2.12+), in the grammar this
+heatpump-optimizer-card.js#b36c385e0c	17973	[46, 53]	---- SetupPage ------------------------------------------------------------ The Setup tab: the configured syst
+heatpump-optimizer-card.js#d2d14bc23d	19078	[57]	The picker's per-visit state: which slot is open, what has been typed into its filter, which entity is chosen 
+heatpump-optimizer-card.js#99b86ce0e3	19116	[42]	Item 32's click-to-assign, on the card rather than in a custom panel: the card is already authenticated, alrea
+heatpump-optimizer-card.js#d02ca031a9	19169	[52]	It used to be offered only if it happened to fall inside the candidate list; when it did not -- a renamed enti
+heatpump-optimizer-card.js#2be2aa3d4c	19242	[63]	Truncation is chosen once, across every id this render will actually put on screen together (D4-s1-03): a fixe
+heatpump-optimizer-card.js#4768b16b6d	19309	[48]	A slot with no reading is inside its box's folded block, so the row the picker belongs to is not on the diagra
+heatpump-optimizer-card.js#9ac942af41	19427	[43]	The cost is that a pointer gesture can leave one focused with nothing on screen explaining why, and a click on
+heatpump-optimizer-card.js#cefab605e2	19551	[57]	The diagram's own controls first: the folded unset-inputs block, whose line opens that box's unset rows in pla
+heatpump-optimizer-card.js#981a180eeb	19677	[56]	That element is rebuilt on every keystroke of the filter, and reading an answer back out of a control that has
+heatpump-optimizer-card.js#c593cdc461	19772	[59, 69]	---- LayoutEditor --------------------------------------------------------- The layout editor over the setup d
+heatpump-optimizer-card.js#0f36a536c5	20347	[43]	A keyboard move or connect redraws the canvas the same way a drag's pointermove does, and `canvas.innerHTML =`
+heatpump-optimizer-card.js#ad95940af4	20507	[53]	The keyboard route onto onDown/onMove/onUp/onClick above (D4-s1-04): a focused pipe is removed the same way a 
+heatpump-optimizer-card.js#8e727bbbe2	20604	[45]	Restoring is a revert to the baseline, not a step backwards through a history: what was asked for is the layou
+heatpump-optimizer-card.js#33e606900d	20752	[154, 51, 88]	This class is being taken apart (dev/archive/plans/plan-card-decomposition.md): each feature -- the plan sourc
+heatpump-optimizer-card.js#cf17a730e2	20835	[45]	One per chart copy, in the order `chartSvgs` finds them (inline, then expanded), because the compact chart's f
+heatpump-optimizer-card.js#c8e308e00f	20928	[54]	The rendered font is a function of the width the chart is drawn at, and this callback used to refresh the rect
+heatpump-optimizer-card.js#bf4c5e0216	20950	[41]	The font floor, the margin scale and the lane band are all functions of the rendered width, and the rendered w
+heatpump-optimizer-card.js#21f85b0dca	20998	[45]	Two paths used to drop the menu without dropping the handler -- a plan refresh, which happens on the coordinat
+heatpump-optimizer-card.js#3982c436a5	21116	[44]	A redraw the user caused -- a zoom, a pan, a slot edit -- leaves `_sig` alone, so the next `hass` still compar
+heatpump-optimizer-card.js#0c752a7a92	21169	[56]	D4-s1-01: HA's dark mode is `hass.themes.darkMode`, a profile setting the user can flip independently of the O
+heatpump-optimizer-card.js#40077473b3	21295	[45]	The score stat's click toggles the breakdown panel (#2). stopPropagation matters: the card's own open-on-click
+heatpump-optimizer-card.js#4748ca5f53	21404	[43]	The lanes hit-test against the geometry they are drawn into, so it is published before the overlay draws, not 
+heatpump-optimizer-card.js#89765dc283	21424	[48]	They come BEFORE the svg in the markup although they paint over its top edge: the svg ends in the lane strip's
+heatpump-optimizer-card.js#8befa3d8d6	21611	[43]	The svg lives in a wrapper of its own so an edit can redraw the diagram without rebuilding the page around it:
+heatpump-optimizer-card.js#56cc77f760	21629	[46]	The editor is a drawing surface whose only output is a catalog KEY: after every change the working edge set is
+heatpump-optimizer-card.js#33d8b59c35	21759	[45]	Flipping to the left of the pointer past 60 % of the width assumed a 160 px box; a wider one (a long reason li
+heatpump-optimizer-card.js#afbdef5dcc	21781	[46]	The one step the host does between two pure functions: `view.apply` narrows the default window to whatever the
+heatpump-optimizer-card.js#68dfa64e83	21820	[46]	The history bound rides along: the recorded past extends the floor the view may be panned left to, and the chu
+heatpump-optimizer-card.js#968fe44e11	21838	[47]	While any are loaded, the forecasts are cut at the live edge -- the plan's own first steps can predate now (th
+heatpump-optimizer-card.js#3773313db6	21896	[42]	If an older copy of this card is still registered as a Lovelace resource -- typically a manual install left be

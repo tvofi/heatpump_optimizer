@@ -1,0 +1,86 @@
+[
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 1,
+"quote": "total=False throughout: a key is conditional",
+"kind": "text",
+"note": "the sentence is about Payload's keys (all optional); nested row dicts are total",
+"check": "import payload: TypedDicts with required keys; dict[str, object] fields absent from the docstring's named list",
+"present": true,
+"verdict": "false",
+"observed": "15 total TypedDicts (e.g. ['WhyNowDriver', 'WhyNow', 'LearnerProgress', 'NarrativeItem']); unnamed dict[str,object]: ['Insight.model_restart', 'GridView.receipts', 'GridView.plan_replay']"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 429,
+"quote": "Two code paths fill it: the rate-limited stub (error) and the answer",
+"kind": "text",
+"note": "",
+"check": "ast: the fuse advisor's simulate call passes limited=False, so the stub's error is the what-if's own",
+"present": true,
+"verdict": "false",
+"observed": "advisor calls async_simulate(limited=False); 'rate_limited' only as .get default"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 592,
+"quote": "The legacy command body _ecl110_legacy_payload publishes",
+"kind": "text",
+"note": "",
+"check": "search every def name in the package for the builder",
+"present": true,
+"verdict": "false",
+"observed": "_ecl110_legacy_payload defined: False; ecl110_legacy_payload: True"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 134,
+"quote": "The codes that say the plan drew NOTHING on the channel at this step: #: idle and its sub-codes, and a channel the pump's mode blocked",
+"kind": "text",
+"note": "",
+"check": "import IDLE_REASONS: members that are neither idle* nor the pump-mode block",
+"present": true,
+"verdict": "false",
+"observed": "IDLE_REASONS members neither idle nor mode-blocked: ['block']"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 278,
+"quote": "\"colder\" | \"darker\" | \"sunnier\" | \"boost\"",
+"kind": "text",
+"note": "",
+"check": "CALL learner_progress() with a frozen learner",
+"present": true,
+"verdict": "false",
+"observed": "waiting_for='ventilation'"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 651,
+"quote": "the armed kind (\"fit\" or \"ceiling_probe\")",
+"kind": "text",
+"note": "",
+"check": "ast of as_dict plus KIND_* constants of sysid",
+"present": true,
+"verdict": "false",
+"observed": "kinds {'KIND_FIT': 'fit', 'KIND_PROBE': 'ceiling_probe', 'KIND_SWEEP': 'power_sweep'}"
+},
+{
+"finding_id": "D5-s4-05",
+"file": "payload.py",
+"line": 840,
+"quote": "Only on the setup-time refresh's payload",
+"kind": "text",
+"note": "",
+"check": "CALL keep_first_solve_marker on a marked old payload and a fresh one",
+"present": true,
+"verdict": "false",
+"observed": "marker copied onto new payload: ['first_solve_pending_bound_s', 'first_solve_pending_since']; callers [('coordinator.py', '_publish_uncycled')]"
+}
+]

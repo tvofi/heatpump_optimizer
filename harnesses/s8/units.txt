@@ -1,0 +1,1079 @@
+
+=== [0] tests/card.mjs:1367 `_onSaveSchedule` runs `_onSlotEdit` itself
+// Pressing save twice with no edit in between must still save: `_onSaveSchedule`
+// runs `_onSlotEdit` itself, and an unchanged draft is not an edit.
+--code after unit:
+
+// Pressing save twice with no edit in between must still save: `_onSaveSchedule`
+// runs `_onSlotEdit` itself, and an unchanged draft is not an edit.
+called = null;
+
+=== [1] tests/card.mjs:6402 `_openSlotMenu` needs real chart geometry
+// The slot-menu helper above: reach the same lookup the menu uses without
+// standing up a pointer gesture. `_openSlotMenu` needs real chart geometry;
+// what the i18n scenario cares about is only that the per-channel sentence
+// exists in the active language.
+--code after unit:
+  const sekDump =
+    collect(build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)).shadowRoot)
+      .join("\n");
+  check("no published currency still falls back to SEK",
+
+=== [2] tests/card.mjs:8381 _attachSetupEvents
+// A pointer press somewhere in the dialog that is not a row. The card
+// parks the listener on the dialog, which is the root `_attachSetupEvents`
+// is handed.
+--code after unit:
+    !!filterBox.placeholder,
+    filterBox && `${filterBox["aria-label"]} / ${filterBox.placeholder}`);
+}
+
+
+=== [3] tests/card.mjs:9246 which is `_extraFields` + `_lineLabel`
+// This branch draws one chip per named trace. A sibling change replaces
+// that with one chip per SERIES, naming the rest of its traces inside that
+// chip's `title`. The band must not assume either shape: what it owes any
+// such consumer is that "how many traces are there, and what is each
+// called" has a right answer, which is `_extraFields` + `_lineLabel`.
+// Asserted against those two directly, because the markup this branch
+// happens to render cannot show it.
+//
+// Both failure modes here are silent and would ship. Iterating `lines`
+--code after unit:
+    [...dump.matchAll(/<path class="series" data-key="house_temp"[^>]*>/g)]
+      .map((m) => m[0]);
+  // Trace count and dash treatment, not path geometry: hiding a series frees
+  // the shared temperature axis to rescale, so the remaining curve's
+
+=== [4] tests/card.mjs:9193 _onLegendClick
+// `_onLegendClick` reads `currentTarget`, which the stub's dispatch does
+// not set, so the handler is called directly with the chip as its target.
+--code after unit:
+    !/>[^<]*widens further ahead[^<]*<\/button>/.test(legEn) &&
+    /widens further ahead/.test(legendNote(on.dump, "dhw_temp")), legEn);
+  // The band is named ONCE in that title, not once per edge -- which is the
+  // whole point of enumerating traces through `_extraFields`: a legend
+
+=== [5] tests/card.mjs:9638 The SAVE path and the Apply button both call `_onSlotEdit` first
+// --- Scenario: hot water guaranteed until midnight -------------------------
+// `dhw_schedule.format_windows` renders a window that runs to the end of the
+// day as "20:00-24:00" ON PURPOSE, and `parse_windows` reads it straight back
+// to the same window. The card's `hourOf` has no 24:00 — nor should it, since
+// it also parses `<input type="time">` values and there is no 24:00 in one.
+//
+// The two paths differ, and only one of them was broken:
+//
+--code after unit:
+  check("the plan-tab band floors the hours the RESOLVED schedule names",
+    inResolved.length > 0 && inResolved.every((p) => {
+      const lo = resLoAt.get(Date.parse(p.t));
+      return lo >= W && lo <= resMidAt.get(Date.parse(p.t));
+
+=== [6] tests/card.mjs:9723 never called `_closeSlotMenu` at all
+// --- Scenario: the slot menu's document listener is not for keeps ----------
+// The menu parks an Escape handler on the DOCUMENT, because a mouse-opened
+// menu leaves focus on the chart and the menu element never sees the key.
+// Two paths dropped the menu without dropping the listener:
+//
+//   * `_render` replaces the whole shadow root — on the coordinator's
+//     schedule, not the user's — so the menu element is destroyed under the
+--code after unit:
+  const sims = calls.filter((c) => c.service === "simulate_plan");
+  check("a 20:00-24:00 household reaches simulate_plan",
+    sims.length === 1,
+    `${calls.length} service call(s): ${JSON.stringify(calls.map((c) => c.service))}`);
+
+=== [7] tests/card.mjs:962 only the Simulate and Save buttons reach Home Assistant
+// --- Scenario 13: what-if simulator ---------------------------------------
+// The panel is on by default: editing a draft costs nothing, and only the
+// Simulate and Save buttons reach Home Assistant. It can still be turned off.
+--code after unit:
+// --- Scenario 13: what-if simulator ---------------------------------------
+// The panel is on by default: editing a draft costs nothing, and only the
+// Simulate and Save buttons reach Home Assistant. It can still be turned off.
+const onCard = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+
+=== [8] tests/card.mjs:1527 is a fixed 46 viewBox units and does not grow with the font
+// The value-axis titles have the same problem as the time labels, in the one
+// place the chart puts two axes on one side. The gap between the price axis and
+// the solar axis is a fixed 46 viewBox units and does not grow with the font. So
+// at the expanded size "SEK/kWh" is wider than the space it has and used to run
+// straight through "W/m2".
+--code after unit:
+// the solar axis is a fixed 46 viewBox units and does not grow with the font. So
+// at the expanded size "SEK/kWh" is wider than the space it has and used to run
+// straight through "W/m2".
+const axisTitles = (svg) => {
+
+=== [9] tests/card.mjs:1547 with solar hidden there is no second right-hand axis
+// `_hidden` is persisted in localStorage, which the stub shares across every
+// build in this file. Force the series on: with solar hidden there is no second
+// right-hand axis and this stops testing the case it exists for.
+--code after unit:
+// `_hidden` is persisted in localStorage, which the stub shares across every
+// build in this file. Force the series on: with solar hidden there is no second
+// right-hand axis and this stops testing the case it exists for.
+const withAllSeries = (config) => {
+
+=== [10] tests/card.mjs:4004 (wrapExtra breaks above 34
+// 33 characters, which fits the box on a single row (wrapExtra breaks
+// above 34 -- the original wording wrapped with "coil" alone on row two).
+--code after unit:
+    check("and the electric pipe survives beside the coil (#40 item 2)",
+      coDrawn.includes("heat_pump>dhw_tank"),
+      "with the coil, the only pipe shown used to be the wood one — "
+      + "implying a tank with no electric heat source at all");
+
+=== [11] tests/card.mjs:5434 the layout editor has no keyboard route
+// D4-s1-04: the layout editor has no keyboard route -- removing a pipe,
+// drawing a pipe and moving a box are all pointer-only. Every check here
+// drives the route through `canvas.dispatchEvent`, the same
+// `canvas.addEventListener("keydown", this.onKeyDown)` wiring a real
+// keydown on a focused box or pipe would use. Calling `onKeyDown`
+--code after unit:
+      !c.shadowRoot.querySelector(".layout-save").disabled);
+    // The click a drag owes is swallowed by whatever it ended over (a slot
+    // row stops it before the diagram sees it). So the next gesture must
+    // clear the debt rather than spend it on the user's next real click.
+
+=== [12] tests/card.mjs:6370 absent, the SEK fallback holds
+// Currency: published by the plan sensor as `currency`, shown on the price
+// axis and in the legend chip; absent, the SEK fallback holds.
+--code after unit:
+      (() => { // exercise the L() path the menu uses
+        sv.dialog.close();
+        return ctxL(sv, "menu.add_slot_space");
+      })()
+
+=== [13] tests/card.mjs:7315 The tangent is measured off the ACTUAL drawn path by central difference
+// `pipeDeco` used to draw an axis-aligned glyph in both branches: a
+// horizontal chevron for every cross-column pipe whatever its slope. Those
+// pipes are cubics whose ends usually differ in height, so on most of them
+// the arrow sat across the pipe at very nearly a right angle -- which is
+// what the reporter saw. The glyph is now built from the curve's own unit
+// tangent at its midpoint.
+//
+// Nothing below repeats the card's formula. The tangent is measured off the
+// ACTUAL drawn path by central difference, so a chevron that agreed with a
+--code after unit:
+// v4.3.0's per-place silhouettes -- the heat pump's fan shroud, blades and
+// hub, the louvres that scenario pinned, the house ridge, the wood tank's
+// coil helix, the valve's bowtie -- are gone (R10-UX-SETUP). What the louvre
+// scenario established was that no stroke landed in the cabinet's floor band;
+
+=== [14] tests/card.mjs:7603 against contour walls at x+2 and x+w-2
+// --- Scenario: the boxes have room to breathe (item C, v5.1.4) -------------
+// Titles and slot rows started at x+10 and right-anchored values ended at
+// x+190, against contour walls at x+2 and x+w-2: eight viewBox units of
+// air, which at desktop width reads as text pressed against the wall it is
+// inside. `SETUP_PAD` is now 16, so the margin is 14 units on both sides.
+//
+// The point of the change is that NOTHING ELSE moved. Box width, the three
+--code after unit:
+    drag: null, verdict: null };
+  ed.layoutEditor.refresh();
+  const canvas = ed.shadowRoot.querySelector(".setup-canvas");
+  const editedHtml = (canvas && canvas.innerHTML) || "";
+
+=== [15] tests/card.mjs:7629 b.h = 24 + 8 + 17 * drawn rows, still
+// b.h = 24 + 8 + 17 * drawn rows, still: how many ROWS the box holds
+// drives its height, and the padding and the caption wrapping that follows
+// from it may not change how many rows there are. A row is one line of a
+// label (a wrapped label is two), a caption line, or the folded block's
+// chip line. Counted off the drawing, so a label that started wrapping
+--code after unit:
+    const d = [p.chevron.apex[0] - mid[0], p.chevron.apex[1] - mid[1]];
+    check(`${name}: the apex is on the downstream side of the midpoint`,
+      d[0] * toEnd[0] + d[1] * toEnd[1] > 0,
+      `apex offset ${d.map((v) => v.toFixed(3))} vs travel ` +
+
+=== [16] tests/card.mjs:7687 are actually painted with (x+2 and x+w-2)
+// (2) The padding itself, measured against the contour walls the boxes
+//     are actually painted with (x+2 and x+w-2).
+--code after unit:
+        (g.match(/<text class="setup-slot extra[" ]/g) || []).length,
+      buttons: (g.match(/class="setup-chip-hit"/g) || []).length,
+      buttonH: Number((/<rect class="setup-chip" [^>]*height="([\d.]+)"/.exec(g) || [])[1]),
+    };
+
+=== [17] tests/card.mjs:7814 it is still an OPEN composition: no header rule, no side walls
+// ...and it is still an OPEN composition: no header rule, no side walls,
+// no closing Z on the tray.
+--code after unit:
+  }
+  check("and neighbouring rows do not touch, so neither do their rings",
+    touching.length === 0, touching.join(", "));
+
+
+=== [18] tests/card.mjs:10639 measures four TEXT sites at 4.5:1 under HA_LIGHT only
+// --- C1 (#558): the chart's graphical objects, in BOTH default themes ------
+//
+// The shipped witness (tests/card_browser.mjs) measures four TEXT sites at
+// 4.5:1 under HA_LIGHT only, so nothing here was ever measured: a stroke, a
+// fill and a marker are not text, and a dark card is not a light one. These
+// checks read the rendered chart markup, resolve each `var(--token,fallback)`
+// against Home Assistant's own default light and dark themes, composite any
+--code after unit:
+}
+
+// --- D4-08 (#263): chart series colours against the card background --------
+// WCAG 1.4.11 asks 3:1 of graphical objects on #ffffff and #1c1c1c: each
+
+=== [19] tests/card.mjs:11102 that is the live bug: set_away is called and the signature ignores the switch
+// Ticking the box must expand the return-time field in this render, not
+// wait for a later plan-sensor hass update. The switch entity is still
+// "off" in hass -- that is the live bug: set_away is called and the
+// signature ignores the switch, so the picker never appears.
+--code after unit:
+}
+
+// --- 3L-G10 (#465): Plan-page Away toggle ---------------------------------
+{
+
+=== [20] tests/card.mjs:11878 Since bug 7 the measured past draws as held steps (L only)
+// Since bug 7 the measured past draws as held steps (L only), so the
+// path asked about need not be a curve -- it must have segments.
+--code after unit:
+    villaApi.calls.join(" | "));
+}
+
+// --- The history pan vs the REAL recorder (owner bug round on #1286) ---------
+
+=== [21] tests/card.mjs:12701 so these assert the SIBLING's rule
+// #658 added there and card_drift.mjs never received. On the tree that merged
+// #735's six card claims, `env_drift.py --claims-only` printed
+// "claims hygiene: ok" while card_drift.mjs failed the same branch with one
+// INHERITED CLAIMS and six STALE CLAIMs. Two gates reading one file must not
+// answer differently about it, so these assert the SIBLING's rule -- the union
+// over both claim files -- and not a card-shaped approximation of it.
+--code after unit:
+// --- D12 pass-3 carry D4: the plan step in progress stays in the window ------
+// The default window used to open AT now, and buildSeries drops every point
+// before the window's start, so the step that began before now vanished from
+// the chart the moment now passed its start. The window opens at the start of
+
+=== [22] tests/card.mjs:12718 a branch touching only integration Python is judged for its card claims there
+// The union, deliberately: env_drift.py runs `inherited_claims_error`
+// against the CARD claim file gated on this same predicate, so a branch
+// touching only integration Python is judged for its card claims there.
+// Narrowing it here would re-open the disagreement the other way round.
+--code after unit:
+    rows.push(`${off}min:${w.start === t3}`);
+  }
+  check("carry D4: the window opens at the start of the step containing now",
+    rows.every((r) => r.endsWith("true")), rows.join(" "));
+
+=== [23] tests/card.mjs:13244 the other filled series at the card's 18%
+// D2 fills: the price area at 16% and the solar area at 10%, the other
+// filled series at the card's 18%.
+--code after unit:
+    const p = pillOf(build(heatOf(row.space, row.dhw)));
+    const want = row.hvac_action === "heating" ? "heating" : "idle";
+    check(`OWNER-STATUS-PILL parity: ${row.case}: the pill reads '${want}' as the climate does`,
+      !!p && p.key === want, JSON.stringify({ row, p }));
+
+=== [24] tests/card.mjs:3201 Forward-only: there is no recorded history to scroll back into
+  // Forward-only: there is no recorded history to scroll back into, so the
+  // window must not be draggable to before the start of the plan.
+  zoom.view.panBy(-base.span * 10);
+  check("panning backwards stops at the start of the plan",
+    windowOf(zoom).start >= base.start - 1);
+--code after unit:
+    far.end <= base.end + 1, `${far.end} > ${base.end}`);
+  check("and panning never changes the span it is panning",
+    Math.abs(far.span - zoomed.span) < 2, `${far.span} vs ${zoomed.span}`);
+
+
+=== [25] tests/card.mjs:14211 Two of the twelve live in the slot menu
+// The fixture renders every row the card can put an `act` branch behind: the
+// inbox's four priced rows, the two restart rows, the feedback row -- whose
+// two branches no other scenario renders -- and the health page's checklist.
+// Two of the twelve live in the slot menu, which no row renders until the
+// chart's own gesture opens it; that gesture is driven below.
+--code after unit:
+// Dynamic: one fresh card per drive. Every element the document wires a click to
+// is pressed on every page (the dialog's own head, close button and tabs
+// included), plus the chart gesture that opens the slot menu. Every OTHER handler
+// the card registers, of every type (keydown, pointer, wheel, touch, mouse,
+
+=== [26] tests/card.mjs:14851 its real caller is the Setup page's Configure chip
+// openHaLink resolves this card's entry through the registry and follows
+// haLink with it; a failed lookup links the whole integration. Driven
+// directly here so both registry answers (found, refused) are exercised
+// without a page: its real caller is the Setup page's Configure chip
+// (R10-UX-SETUP), which the press census above clicks.
+--code after unit:
+  // The reach rule enumerates every MENTION of the two link functions, not the
+  // `name(` call-site spelling. A call split from its `(` by whitespace or a
+  // comment, `.call`/`.apply`, a value handed on, or a computed key all name
+  // the route the same way. The round-5 review planted
+
+=== [27] tests/assistant.py:484 (R2, shape, nameplate, money, protective, heat_curve, cooling, away)
+# Every never-suggestible key (R2, shape, nameplate, money, protective, heat_curve, cooling, away) is refused on full-feature config.
+--code after unit:
+    all_never = [
+        (k, 1.0, "never") if i % 11 == 0 else (k, True, "never")
+        for i, k in enumerate(NEVER_SUGGESTIBLE_KEYS)
+    ]
+
+=== [28] tests/assistant.py:493 Plus heat_curve / cooling / units / mode / away / holiday / money checks
+# Plus heat_curve / cooling / units / mode / away / holiday / money checks.
+--code after unit:
+    extra_never = _parse(
+        all_on,
+        _answer_json(
+            (const.CONF_ECL110_DISPLACE_MIN, -10.0, "hc"),
+
+=== [29] tests/derive_closures.sh:2 Two scripts are recorded with cheap arguments on purpose
+# recording set follows the tree and the wall is the balanced MAX. Which
+# lane records a script is still only WHEN, never WHAT (R9-F10.15, and the
+# pre-study's measured byte-identical read sets under concurrency).
+#
+# Two scripts are recorded with cheap arguments on purpose:
+#
+#   golden.py    --only __no_such_scenario__
+#   env_drift.py --cache-key <ref> --all
+#
+--code after unit:
+set -u
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD/tests/hastub:${PYTHONPATH:-}"
+PYTHON="${PYTHON:-python3}"
+
+=== [30] tests/derive_closures.sh:86 the nightly re-records the table
+# R11-CI-CASE-SELECT: record per-span closures into tests/case_closures.json
+# (tests/case_select.py) instead of the script-level table. With --single
+# it REPLACES that one script's entry, without it every case script's; an
+# entry is one recording of one text, stamped `at` HEAD, and every arm runs
+# on Linux only (design 708c6fc7; gate-scoping.md). No seat runs it: the
+# nightly re-records the table.
+--code after unit:
+    --cases) CASES=1; shift ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+=== [31] tests/derive_closures.sh:216 records one script at a time into a shared out-dir
+# --record-only applies here too. The scoped path of the `closures` job
+# records one script at a time into a shared out-dir and then CHECKS the
+# committed file against those records; merging first would overwrite the
+# committed closure with what this run just measured, and the check would
+# compare the file against itself -- the same trap the full path documents
+# above. Before this, --single ignored --record-only and always merged.
+--code after unit:
+  if [ "$MERGE" -eq 1 ]; then
+    $PYTHON tests/closure.py merge --in-dir "$OUTDIR" --partial
+    exit $?
+  fi
+
+=== [32] tests/doc_claims.py:2 for seven claim shapes
+The round-6 stale-prose class (CONDENSED.md section 6): a reader doc asserts a
+fact about shipped code that the code no longer makes, and the only
+doc-vs-code machinery is keyed to claims someone hand-enumerated -- so a newly
+written sentence escapes until a later round names it. This check derives BOTH
+sides for seven claim shapes, and fails closed on a contradiction:
+
+  * generated-figure freshness    -- D5-01 #1389 (marginal-cop.svg predates the
+    #928 resistive clamp)
+  * ECL110 topic shipped defaults -- D6-01 #1391 (README tells users to clear
+--code after unit:
+from __future__ import annotations
+
+import ast
+import importlib.util
+
+=== [33] tests/doc_claims.py:77 the audit-* pages and backlog.md are measurement RECORDS
+# Reader-facing prose only: the audit-* pages and backlog.md are measurement
+# RECORDS that may legitimately quote a stale claim, and plan-* / HANDOVER.md
+# are internal programme state -- a record stays as written (fixer.md step 10),
+# so they are not scanned.
+--code after unit:
+DOCS = {
+    p.name: p.read_text()
+    for p in sorted((ROOT / "docs").glob("*.md"))
+    if (
+
+=== [34] tests/doc_claims.py:1312 function-level import is the deliberate exception
+
+    An import inside a top-level ``try`` or ``if`` still runs when the module
+    is imported, so the module cannot be imported without ``homeassistant``
+    -- which is what the boundary sentence claims. ``inputs.py``'s
+    function-level import is the deliberate exception and is not module
+    level.
+
+    This predicate is the one entities.py's #939 derived figures use, and the
+    copy is deliberate: entities.py runs its 2000-plus checks at import, so
+--code after unit:
+    for node in body:
+        yield node
+        if isinstance(node, ast.Try):
+            for suite in (node.body, node.orelse, node.finalbody):
+
+=== [35] tests/doc_claims.py:1830 Hold both censuses to exact results
+Hold both censuses to exact results on the synthetic fixtures above.
+--code after unit:
+    R.section("quality_scale census self-test (#1545, #1546)")
+    hits = bare_entry_annotations(_fixture(_TYPING_BAD))
+    R.check(
+        "the typing census finds every bare ConfigEntry shape, and only those",
+
+=== [36] tests/doc_claims.py:2603 (`cp docs/index.html _site/`
+# The Pages URL the deploy serves the product page at, derived from the owner/repo
+# _SITE_REPO already names: pages.yml stages docs/index.html at the site root
+# (`cp docs/index.html _site/` -- the step tests/entities.py runs by name), and
+# GitHub Pages serves a project site at https://<owner>.github.io/<repo>/.
+# A README link must use this form: repo-relative docs/index.html opens the raw
+# file on github.com, and the published URL also works from the site itself,
+# where the docs build renders README links verbatim (build_docs.mjs resolveHref
+--code after unit:
+SITE_PUBLISHED = "https://" + _SITE_REPO[len("https://github.com/"):].split("/blob/")[0].replace("/", ".github.io/", 1) + "/"
+_SITE_NUM = re.compile(r"\d+(?:[.,]\d+)*")
+_SITE_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "use",
+              "path", "circle", "rect"}
+
+=== [37] tests/doc_claims.py:4817 tests/harness.py puts the relative package first on sys.path
+`--surfaces`: one sorted line per surface, `class id label home-page home-found default`, tab-separated;
+    exit 1 while a non-exempt surface has no home. `--surfaces --against FILE`: the keyed delta from an earlier
+    `--surfaces` output (FILE) to this tree; exit 1 while any of its three sections is non-empty. Run each with cwd
+    at its own worktree's root: tests/harness.py puts the relative package first on sys.path.
+--code after unit:
+    rows = surface_rows()
+    if "--against" in argv:
+        path = pathlib.Path(argv[argv.index("--against") + 1])
+        if not path.is_file():
+
+=== [38] tests/doc_claims.py:5035 in all four string files
+# ---------------------------------------------------------------------------
+# R10-DOCS-STRINGS-RESIDUE carries 5 to 13: reader sentences and option texts
+# that described behaviour the code does not have. Each arm takes its fact
+# from the producing code, refuses the old wording in the reader corpus and in
+# all four string files, and requires the corrected sentence to state the fact.
+# ---------------------------------------------------------------------------
+--code after unit:
+_STRING_FILES = {
+    name: json.loads((PKG / rel).read_text())
+    for name, rel in (("strings.json", "strings.json"), ("en.json", "translations/en.json"),
+                      ("de.json", "translations/de.json"), ("sv.json", "translations/sv.json"))
+
+=== [39] tests/doc_claims.py:5729 is `params:<field>` (a fresh
+# ---------------------------------------------------------------------------
+# Mechanism-prose numbers against production (I5, D5-s2-08; R11-SEAM-docs)
+# ---------------------------------------------------------------------------
+#
+# Each pair is (document, regex with one number group, production reference, what). The document's number is read
+# from its text and the production one from the live object, so an edit on either side moves the pair. Ported from
+--code after unit:
+_WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
+MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
+    ("README.md", r"Anti-legionella is on by default at 60 °C every (\d+) days", "params:dhw_legionella_interval_days", "legionella interval"),
+    ("docs/how-it-works.md", r"is enabled by default: every (\d+) days the tank is heated", "params:dhw_legionella_interval_days", "legionella interval"),
+
+=== [40] tests/mutation_table.py:526 and so does env_drift.py when no ref survived the skip check
+How the GATE invokes this script: run.sh's arguments and environment.
+
+    env_drift.py is the drift step and takes its ref after --all
+    (tests/run.sh lane_golden); stress.py reads GOLDEN_REF from the
+    environment, as the gate exports it. Every other recorded script runs
+--code after unit:
+    if script == "tests/env_drift.py":
+        return ["--all", ref or "origin/main"], {}
+    if script == "tests/stress.py":
+        return [], ({"GOLDEN_REF": ref} if ref else {})
+
+=== [41] tests/mutation_table.py:540 The marks live in tests/mutation_budgets.json
+#
+# A survivor is not automatically a defect (#1217, D3-07): a mutant measured
+# EQUIVALENT to its original -- no input can tell the two apart -- cannot be
+# killed by any check, so counting it as a gap makes the recorded fraction
+# read worse than the suite is. The marks live in tests/mutation_budgets.json
+# under "survivor_triage", keyed by the site's content anchor (see
+# `anchor_sites` below) and pinned to the exact `old` line text the triage was
+# made on: an entry whose file, enclosing def, operator OR line text no longer
+# matches is not applied, because a mark must not outlive the line it explains.
+--code after unit:
+TRIAGE_VERDICTS = ("equivalent", "gap")
+# The ledger's key: `FILE:SCOPE KIND DIGEST[#N]` -- SCOPE the dotted def/class
+# path around the line, DIGEST the first 8 hex of sha1(old), #N the ordinal of
+# an identical line inside the same scope (omitted for the first).
+
+=== [42] tests/mutation_table.py:2580 is a refusal, not a verdict
+How many failing checks a run names as its own -- 0 for a green run.
+
+    A green run names none, whatever it printed: tests/entities.py's green run
+    prints dozens of `FAIL` lines, every one a negative control it drove on
+    purpose. A red run's tally is read from the first form it prints, most
+    authoritative first: the harness's closing `N of M ... FAILED` (the LAST
+    one, as a nested control may print its own earlier), the sum of the
+    summary counts (`_SUMMARY_FAILS`; env_drift.py prints up to three), the
+    `ISSUES:` bullets, and only then the `FAIL <name>` lines -- plus one for an
+--code after unit:
+    if run.rc == 0:
+        return 0
+    out = run.stdout
+    n_of_m = _FAILED.findall(out)
+
+=== [43] tests/mutation_table.py:2931 before tests/features.py, which holds 197 of the ledger's 232 kills
+    Smith's rule: ascending seconds over the chance the driver kills a mutant
+    in `rel`, that chance read off the ledger's measured kills (`killed_by`) --
+    the file's own, shrunk toward the whole ledger's so a file with none still
+    has one, and never zero. Cheapest-first alone drove every cheap driver
+    before tests/features.py, which holds 197 of the ledger's 232 kills.
+
+    Order cannot change a verdict: a mutant is killed iff SOME driver kills it
+    and LIVES only once every driver ran (`drive_pool`). Only which driver is
+    NAMED as the killer can differ, as it could under any order.
+--code after unit:
+    here: dict[str, int] = {}
+    everywhere: dict[str, int] = {}
+    for key, entry in killed_by.items():
+        script = entry.get("killed_by") if isinstance(entry, dict) else None
+
+=== [44] tests/mutation_table.py:4088 features.py holds 197 of the ledger's 232 kills, so every site's
+# The pin drive's fixture: the driver seconds the two overrun incidents paid
+# (tests.yml's baseline lines on #1779 and #1887: features.py 563 s,
+# env_drift.py 484 s, entities.py 108 s), and the ledger's kill pattern --
+# features.py holds 197 of the ledger's 232 kills, so every site's likeliest
+# killer is its costliest driver.
+--code after unit:
+SELFTEST_COST = {"tests/features.py": 563.0, "tests/env_drift.py": 484.0,
+                 "tests/entities.py": 108.0, "tests/finite_boundary.py": 42.0,
+                 "tests/doc_claims.py": 5.0}
+
+
+=== [45] tests/mutation_table.py:4480 the 3816 sites the sampled pool never draws
+# The deterministic inventory + completeness ledger (#1412). Source-only:
+# no clone, no baseline, no solve, and it covers the WHOLE tree -- the
+# 3816 sites the sampled pool never draws. It runs before the sample
+# because the ratchet is over the whole tree, not over the diff's pool.
+--code after unit:
+    form = ledger_form_problems(budgets) + layout_problems()
+    if form:
+        print("MUTATION TABLE REFUSED -- the ledger is not in canonical form:")
+        for p in form:
+
+=== [46] tests/mutation_table.py:3953 in tests/closures.json cannot state
+#: The file name the nightly persists its pool measurement under, inside the
+#: `--drain` directory the `mutation-ledger` artifact already carries. A data
+#: file, not a policy one: it holds one script's wall-clock seconds in the
+#: 3-worker pool, the cost `driver_timeout` must bound but the solo recording
+#: in tests/closures.json cannot state (RCA-1565-mutation-timeouts).
+--code after unit:
+POOL_SECONDS_NAME = "pool_seconds.json"
+
+
+def pool_seconds(path: str | None) -> dict[str, float]:
+
+=== [47] tests/mutation_table.py:3852 --scope full keeps the eager refusal
+The EXCLUSIVE drivers whose baseline and null run wait for `settle`.
+
+    Under --scope changed they wait until a mutant survives every shared
+    driver: alone, they were a third of #1611's 100 minutes, spent for no
+    mutant. Every mutant such a driver drives still has both first, so no
+    kill or LIVES verdict moves. What can move is the headline: when no mutant
+    reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 0) or a killed
+--code after unit:
+    return [s for s in needed if s in EXCLUSIVE and scope == "changed"]
+
+
+def lazy_drivers(needed: list[str], scope: str) -> list[str]:
+
+=== [48] tests/closure.py:85 this file is the only per-script timing table in the tree
+# #934 (D3-INST): this file is the only per-script timing table in the tree,
+# and the two differential guards are recorded with deliberately cheap
+# arguments (derive_closures.sh: golden.py --only __no_such_scenario__,
+# env_drift.py --cache-key <ref> --all) whose wall time is sub-second, while
+# the standalone run a developer sizes off this table costs minutes (the
+--code after unit:
+CLOSURES_COMMENT = (
+    "MEASURED, not written by hand. Regenerate with "
+    "tests/derive_closures.sh; the post-merge gate on main re-records "
+    "these and fails if this file misses anything a real run touched. "
+
+=== [49] tests/card_browser.mjs:85 a REQUIRED list of four contrast selectors
+// ---- P9 class barrier ------------------------------------------------------
+// P9 class barrier (prototype): the rendered-property rules over a state grid.
+//
+// Every earlier P9 witness in tests/card_browser.mjs is keyed to the instance
+// that produced it: a REQUIRED list of four contrast selectors, a unit regex
+--code after unit:
+const THEMES = {
+  light: `--primary-color:#03a9f4;--accent-color:#ff9800;--primary-text-color:#212121;--secondary-text-color:#727272;
+    --text-primary-color:#ffffff;--disabled-text-color:#bdbdbd;--primary-background-color:#fafafa;--secondary-background-color:#e5e5e5;
+    --card-background-color:#ffffff;--divider-color:rgba(0,0,0,.12);--error-color:#db4437;--warning-color:#ffa600;--success-color:#43a047;--info-color:#039be5;`,
+
+=== [50] tests/card_browser.mjs:2946 the four REQUIRED names
+// D4-05 / D4-06: text contrast in real Chromium against HA's default light
+// theme and again with every HA token stripped (card fallbacks only).
+//
+// ---- Carried forward from #558 C1, for whoever extends this witness ----
+//
+// C1 fixed four GRAPHICAL objects and left this lane alone deliberately.
+--code after unit:
+  const HA_LIGHT = `
+    --primary-text-color:#212121; --secondary-text-color:#727272;
+    --text-primary-color:#fff; --primary-color:#03a9f4;
+    --card-background-color:#fff; --divider-color:rgba(0,0,0,.12);
+
+=== [51] tests/card_browser.mjs:2126 setting _dialogPage alone
+// Open the dialog first, exactly as card.mjs does: the setup page
+// renders inside it, and setting _dialogPage alone leaves the dialog
+// closed and the svg absent.
+--code after unit:
+    card._onCardClick({});
+    card.dialog.page = "setup";
+    card._render();
+    const svg = card.shadowRoot && card.shadowRoot.querySelector("svg.setup-svg");
+
+=== [52] tests/closure.py:175 tools/audit/w5-partition/coverage_tree.sh, an instrumented re-run
+# The two instruments beside the gate rather than in it (#195). Each has
+# its own CI job, which is never scoped and runs on every pull request
+# regardless of what this gate selects -- the `card_browser.mjs` argument,
+# one directory over. `coverage_ratchet.py` needs a coverage payload from
+# tools/audit/w5-partition/coverage_tree.sh, an instrumented re-run of the
+# whole gate, and `mutation_table.py` re-runs gate scripts against a
+# mutated copy of the tree; run.sh running either would have the suite run
+# itself. NOT_A_TEST and NOT inert: `tests/entities.py` imports both and
+# drives their operators and their kill rule, so a change to how either
+--code after unit:
+    "coverage_ratchet.py", "mutation_table.py",
+    # The CI ratchet (round-9, tvofi's request): one-way budgets over CI cost
+    # and code health, graded in its own push-to-main job from the metrics
+    # the gate and its instruments emit -- this suite has neither the other
+
+=== [53] tests/closure.py:3516 tools/audit/w5-partition/coverage_tree.sh's script list
+(measure, reuse): which coverage-stage scripts a pull request re-runs.
+
+    The coverage job's scoping (R9-F10.9b, #1812). ``stage`` is
+    tools/audit/w5-partition/coverage_tree.sh's script list, as
+    ``tests/<name>.py``; ``reusable`` the ones whose per-script coverage data
+    the push run at the diff's base left behind. A script is reused only when
+    the plan is SCOPED and skips it -- no changed file is in its measured
+    closure, so it executes the production lines it executed at the base --
+--code after unit:
+    if plan.get("mode") != "scoped":
+        return list(stage), []
+    skip = set(plan.get("skip", ())) - set(plan.get("run", ()))
+    measure = [s for s in stage if s not in skip or s not in reusable]
+
+=== [54] tests/closure.py:656 tests/entities.py runs check-wave-script.mjs
+# R11-PRE-SECURITY-PRIVACY: tests/entities.py runs check-wave-script.mjs,
+# which reads each dimension's owner_only flag here; CI's closures job said
+# INERT READS UNDER-APPROXIMATED, and inert_reads alone leaves it UNDER-SCOPED.
+# It moves to the recorded closure, so a scopes edit selects tests/entities.py.
+--code after unit:
+    "dev/audit/config/scopes.json",
+    # R11-OWNER-CARD-STARTUP-LOADING: tests/card.mjs runs `enumerate.py d12-cells`,
+    # whose population_axes reads this file. dev/audit/ is INERT by prefix, so the
+    # file moves to the recorded closure (an edit selects tests/card.mjs).
+
+=== [55] tests/closure.py:1007 harness path is six parts (round5/D13/seat-a/dora_cfr.py)
+# #1303 (D13-01): tests/entities.py reads the by-design-red exclusion list
+# and the D13 harness that consumes it, to pin that the harness reads the
+# REGISTERED artifact rather than a copy beside itself (step 11: a check
+# pins the artifact it READS). Both routes are the web-fix-wave.js one --
+# the file a gate script opens is a dependency, not inert prose. The
+# harness path is six parts (round5/D13/seat-a/dora_cfr.py), so the
+--code after unit:
+    "dev/governance/config/cfr_exclusions.json",
+    "dev/audit/rounds/round5/D13/seat-a/dora_cfr.py",
+    # The 9 fixtures that harness READS, on the same #1303 route. The check
+    # drives `dora_cfr.main()` with `git` patched to raise at its first call,
+
+=== [56] tests/closure.py:1118 Six path parts, so `_is_header_corpus` does not reach it
+# R9-RO-2b: tests/entities.py opens codeowners_gap.py — the pathspec the
+# governance restore lists, passed to git on the arm's planted diff.
+# Six path parts, so `_is_header_corpus` does not reach it and the
+# `tools/audit/` prefix kept it INERT. closures run 37395017010 was
+# UNDER-SCOPED on that read; filing it under inert_reads left it out of
+# the closure, and merge refuses the pair of INERT and recorded. It
+# leaves the prefix the way roster_lib.py did, so an edit selects
+--code after unit:
+    "dev/audit/rounds/round6/D11/fix/codeowners_gap.py",
+    # R9-RO-7: tests/harness_headers.py imports repo_root.py. Three path
+    # parts, so `_is_header_corpus` (five) does not reach it and the
+    # tools/audit/ prefix would keep it INERT while this gate script reads
+
+=== [57] tests/closure.py:1196 reads the head of every match
+The live-header harness corpus tests/harness_headers.py DISCOVERY opens.
+
+    ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and reads the head of
+    every match looking for the ``live-header`` marker, so each of those files
+    is a read the recorder sees -- executed or not, marked or not: a change to
+    any of them can flip the executed set itself. #817 moved the first three
+    out of the ``tools/audit/`` INERT prefix one exact-match line at a time,
+--code after unit:
+    parts = rel.split("/")
+    # R9-RO-8: the corpus moved under dev/audit/rounds/, one segment deeper
+    # (tvofi D3). A five-part tools/audit/round*/D*/*.py path is no longer the
+    # read, so it stays inside the tools/audit/ prefix.
+
+=== [58] tests/closure.py:1988 keep every real shrink, quietly
+    dependency of the script it is filed under. Keeping it is not the safe
+    direction -- `select` reads the dead entry as a measurement, so a diff
+    that re-creates that path is scoped to a script that never read it
+    instead of running FULL for the unmeasured file (#1310). Drop phantoms,
+    loudly; keep every real shrink, quietly, as before.
+    
+--code after unit:
+    phantom = sorted(f for f in old if not _is_real_file(f))
+    if phantom:
+        print(f"closure: {name} lists {len(phantom)} file(s) that do not "
+              f"exist; dropping them.", file=sys.stderr)
+
+=== [59] tests/closure.py:2058 The one reader, mutation_table.recorded_seconds()
+#: A re-recorded timing inside this factor of the committed one keeps the
+#: committed value (R9-CI-2b, tvofi 2026-10-08). Recordings of one script vary
+#: 0.3x-3.4x run to run, and every rewrite inside that noise made two branches
+#: that re-recorded the same script conflict on GitHub, which runs no merge
+#: driver: 60 of 72 rewrites over 21 merges were inside 2x. The one reader,
+#: mutation_table.recorded_seconds(), seeds three things: the sweep order, the
+#: budget estimate (budget_seconds) and a lazy driver's timeout, max(floor,
+#: TIMEOUT_SCALE x seconds) with TIMEOUT_SCALE 3 -- so a run up to 2x the kept
+#: value still fits its timeout. Keep SECONDS_BAND below TIMEOUT_SCALE.
+--code after unit:
+SECONDS_BAND = 2.0
+#: The tables whose keys and string lists the layout sorts.
+_LAYOUT_TABLES = ("closures", "inert_reads")
+_RECORDED_SUFFIX = ".json"
+
+=== [60] tests/closure.py:3079 a wrong closure survives longer than one merge
+# ---------------------------------------------------------------------------
+# The batch proof's recordings (C2), from the round-9 heavy-script
+# consolidation pre-study
+# (dev/audit/rounds/round9/prestudy/heavy-script-consolidation-prestudy.md,
+# landed on handoff/r9-heavy-consolidation-prestudy). Its other mechanism, C1,
+# derived a closure from the coverage job's traced run; R10-CI-LAYOUT PR 1
+--code after unit:
+
+
+def _manifest_tree(in_dir: Path) -> str | None:
+    manifest = in_dir / "tree.txt"
+
+=== [61] tests/closure.py:3402 The FULL run on every push to main still re-checks every skip
+# tests/closures.json is a gate file for everything but this: a script
+# whose entry is unchanged keeps the skip claim it had at the merge base,
+# so only the scripts whose entry moved -- grown, shrunk or new; a shrink
+# is how a dependency would be hidden -- run on its account, plus every
+# script that reads the table (its closure lists it, see `_rel`). The
+# FULL run on every push to main still re-checks every skip (R9-F10.9).
+--code after unit:
+    for f in files:
+        if is_gate_file(f) and not (f == CLOSURES_REL and base is not None):
+            return {"mode": "full",
+                    "reason": f"{f} changes the gate itself, so every closure is suspect",
+
+=== [62] tests/closure.py:3559 whose expected base is HEAD^1
+    measured, as on a cache miss: a pull-request head that saved under the
+    same key, a non-push run, an entry measured at another commit, a
+    marker that cannot be read. Reuse never engages from a non-push run
+    (R9-F10.9b, #1812); the V1 lever extends the same check to the push
+    arm itself, whose expected base is HEAD^1.
+    
+--code after unit:
+    try:
+        return (reuse_dir / MEASURED_BY).read_text().strip() == expect
+    except OSError:
+        return False
+
+=== [63] tests/closure.py:4248 restores the parent push's entry
+# The wiring, pinned where it runs: the push arm restores the parent
+# push's entry through the same key formula, trusts it only through
+# closure.py's marker check, and writes the summary into the job
+# summary; the instrument provenances every entry it leaves in per/.
+# The two Actions expressions are pinned piecewise: the line is
+--code after unit:
+    yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text()
+
+    def pinned_expr(hits: list, head: str, tail: str) -> str:
+        """The sole hit's identifier between head and tail, or "" unless
+
+=== [64] tests/closure.py:231 in fact SLOW-gated in run.sh
+# Scripts that run only under SLOW=1, and so never run in the `fast` job that
+# scoping applies to; the one path that runs them, the nightly's `slow` lane,
+# runs them directly and unscoped, so their closures could never decide anything
+# either. They are excluded from selection rather than recorded because
+# recording them is not free: rolling.py alone takes over an hour under the
+--code after unit:
+SLOW_GATED = {"rolling.py"}
+
+# A dependency of a different kind: not "what can change this script's
+# answer" but "what has to run first for this script to run at all".
+
+=== [65] tests/closure.py:432 shipped, read by users, read by no gate script
+# Home Assistant blueprint YAMLs, linked from README.md and
+# docs/automations.md and imported by users through HA's blueprint
+# importer -- shipped, read by users, read by no gate script.
+--code after unit:
+    "blueprints/",
+    # tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/throwaway_git.sh
+    # left this list (R11-SEAM-comments-tests): doc_claims.py's comment ratchet
+    # reads the comments of every tests/ script, so each is in its closure.
+
+=== [66] tests/closure.py:379 no gate script opens it. An inert home
+# The plan model (`tools/plan/replan.py` and the measured durations it
+# reads) is run by hand at a wave edge and read by the page renderer
+# `tools/audit/seat/plan_page.py`; no gate script opens it. An inert home of
+# the same kind as the four above, and `tests/entities.py`'s
+# must-classify check names it too -- a new file there still has to be
+# classified, it is just classified as unread.
+--code after unit:
+    "tools/plan/",
+    # Cursor project rules (`.cursor/rules/*.mdc`). Agents load them; nothing
+    # under tests/ reads them. Same reason `.claude/` is here -- save the
+    # policy files `_is_citation_source` below reads back out of it.
+
+=== [67] tests/closure.py:526 none sets a gate variable and none runs a gate script
+# `tests.yml` ALONE, not the whole directory. This file defines the job
+# matrix, the interpreter versions, the installed dependencies and the
+# GATE_SCOPE the gate runs under, so a change to it can alter how every
+# script behaves in a way no recorded closure can capture -- which is what
+# a gate file means. The other workflows cannot: none sets a gate
+# variable and none runs a gate script, and `tests/entities.py` reads
+# every one of them, so an edit to one selects that script through its
+# recorded closure rather than forcing every closure. Under the old
+# directory prefix a documentation-only change to `governance.yml` printed
+--code after unit:
+    ".github/workflows/tests.yml",
+    # The CI umbrella (R10-CI-LAYOUT). PR 0 lands it as an inert
+    # `workflow_dispatch` stub; the umbrella that replaces it calls the Tests
+    # lanes and defines the gate's verdict, which is what a gate file means.
+
+=== [68] tests/run.sh:573 tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run
+# The two instruments beside the gate rather than in it (#195). Each has
+# its own CI job, which is never scoped and runs on every pull request.
+# coverage_ratchet.py needs a coverage payload from
+# tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run of
+# this whole suite -- and mutation_table.py re-runs suite scripts against
+# a mutated copy of the tree. Wiring either in would make the suite run
+# itself, which is the closure.py argument four entries up.
+--code after unit:
+    coverage_ratchet.py|mutation_table.py) continue ;;
+  esac
+  if ! grep -Eq '^[[:space:]]*run(_always)? .*tests/'"$base"'( |$)' tests/run.sh; then
+    echo "UNWIRED TEST: tests/$base is not referenced by tests/run.sh"
+
+=== [69] tests/run.sh:294 runs under (run_cases), never the script
+# The script a `run` line is actually running, for the scope lookup: the
+# first argument that names a file under tests/. Not the last argument --
+# env_drift.py takes a ref after its script path. tests/case_select.py is the
+# span runner a sampled script runs under (run_cases), never the script.
+--code after unit:
+scope_script() {
+  local a
+  for a in "$@"; do
+    case "$a" in
+
+=== [70] tests/run.sh:378 in closures.json's recordings
+# The lease `gate_lock.py needs-lease` names decides each run: `lease` for the
+# scripts that MEASURE the machine (stress.py, harness_headers.py), taken alone
+# and released right after the run; `slot` for the multi-minute CPU scripts
+# (>= SLOT_MIN_SECONDS in closures.json's recordings), which join the pool of
+# four so several can share the box; `none` for the seconds side, which runs
+# unleased. Fail closed: anything but those two words leases, a crash included.
+--code after unit:
+leased() {
+  local s one answer
+  s=$(scope_script "$@")
+  one="$WORKDIR/lease.$LANE.$step"
+
+=== [71] tests/run.sh:567 `delivery-status` job runs it on every pull request
+# The delivery ledger (#678's CM-2, re-predicated): the `delivery-status`
+# job runs it on every pull request. It walks `<last tag>..origin/main`,
+# which this suite has no remote for, and its verdict is about the record
+# rather than about this tree. tests/entities.py drives its classifier
+# instead, from fixtures, on both sides of its threshold.
+--code after unit:
+    delivery_status.py) continue ;;
+    # The two instruments beside the gate rather than in it (#195). Each has
+    # its own CI job, which is never scoped and runs on every pull request.
+    # coverage_ratchet.py needs a coverage payload from
+
+=== [72] tests/closure.py:164 Its own `delivery-status` job runs this on every pull request
+# The delivery ledger, which replaced `record_status.py` and its
+# `record-status` job: that check reported main's `record` CONCLUSION, which
+# was `failure` on 28 of main's last 40 commits because it asked whether
+# every merge has a row RIGHT NOW while the protocol promises one SOON, in
+# a batch. Its own `delivery-status` job runs this on every pull request; it
+# walks `<last tag>..origin/main`, which this suite has neither the remote
+# nor a reason to fetch, and its verdict is about the record rather than
+# about this tree. NOT_A_TEST and NOT inert: `tests/entities.py` imports it
+# and drives both sides of its threshold, so a change to how it classifies
+--code after unit:
+    "delivery_status.py",
+    # The two instruments beside the gate rather than in it (#195). Each has
+    # its own CI job, which is never scoped and runs on every pull request
+    # regardless of what this gate selects -- the `card_browser.mjs` argument,
+
+=== [73] tests/run.sh:831 opens INERT docs (docs/backlog.md, docs/audit-2026-09.md)
+# #817: a harness header's EXPECTED RESULT lines must match what it prints.
+# Still run_always after R9-F10.3's strace saw its children (R9-F10.9b
+# re-measured, #1812): dev/audit/rounds/round4/D6/claims.py opens INERT docs
+# (docs/backlog.md, docs/audit-2026-09.md) and DISCLAIMER.md under this script,
+# and an INERT path is in no closure, so a docs-only diff that moves one of
+# its RESULT lines would select nothing that runs it.
+# Here, after stress.py and with no lane beside it (R10-CI-LAYOUT PR 0): its
+--code after unit:
+  run_always "$PYTHON" tests/harness_headers.py
+}
+
+LANES="units golden e2e"
+
+=== [74] tests/run.sh:685 Four #805 survivors that are not in coordinator.py or optimizer.py
+# Four #805 survivors that are not in coordinator.py or optimizer.py.
+--code after unit:
+  run "$PYTHON" tests/guard_pins.py
+  # The debug collector's guards (#1939). Own script so the pin drive can
+  # kill them without tests/features.py, whose recorded cost with the rest
+  # of the package exceeds the pin step's budget.
+
+=== [75] tests/config_flow_steps.py:1 the fifteen-step OPTIONS flow
+
+    PYTHONPATH=tests/hastub python tests/config_flow_steps.py
+    PYTHONPATH=tests/hastub python tests/config_flow_steps.py --self-check
+
+    What this catches that nothing else in the suite does (issue #194, tranche
+    1): the nine-step initial flow had its screens fingerprinted by
+``tests/golden.py`` and its first three steps probed one at a time by
+``tests/entities.py`` (user, temperature, building_describe -- the token
+verdict stubbed to "ok" wherever it mattered), but no test ever submitted
+--code after unit:
+from __future__ import annotations
+
+import os
+
+
+=== [76] tests/config_flow_steps.py:150 Three required fields and one identity-bearing optional one
+# The first-screen answers both walks start from. Three required fields and
+# one identity-bearing optional one, so the duplicate section has a real
+# plant identity to collide on.
+--code after unit:
+FIRST_SCREEN = {
+    "name": "Heat Pump Optimizer",
+    const.CONF_TIBBER_TOKEN: "tok-a",
+    const.CONF_WEATHER_ENTITY: "weather.home",
+
+=== [77] tests/config_flow_steps.py:252 Valid answers for the fifteen options pages
+# Valid answers for the fifteen options pages, at the shape each handler
+# reads. One dict per page: a page probe overrides one field and submits
+# an otherwise-valid page, the same discipline as the initial-flow walks.
+--code after unit:
+COMFORT_PAGE_ANSWERS = {
+    **TEMPERATURE_ANSWERS,
+    const.CONF_MOLD_GUARD_ENABLED: True,
+    const.CONF_THERMAL_BRIDGE_FRSI: 0.7,
+
+=== [78] tests/config_flow_steps.py:273 (config_flow.py:2658)
+# The peak-hours field is validated and consumed through ONE grammar. The
+# options page checks it with ``is_valid_spec`` (config_flow.py:2658), bound
+# from ``.dhw_schedule`` and not from ``grid_fee``; that function is
+# ``parse_windows`` succeeding, which is exactly the predicate the
+# coordinator's ``_tariff_hours`` applies to the stored value. So the
+# documented form "07:00-19:00" both saves and takes effect.
+--code after unit:
+GRID_ANSWERS = {
+    const.CONF_PEAK_TARIFF_ENABLED: True,
+    const.CONF_PEAK_TARIFF_PRICE: 60.0,
+    const.CONF_PEAK_TARIFF_COUNT: 3,
+
+=== [79] tests/config_flow_steps.py:617 the fifteen options-flow steps
+# Tranche 2 (#194): the fifteen options-flow steps. Each row is one
+# of HeatPumpOptimizerOptionsFlow's step methods; the opt_ prefix
+# keeps them apart from the initial-flow steps of the same name.
+--code after unit:
+        options_steps = (
+            "opt_init",
+            "opt_advanced",
+            "opt_setup_overview",
+
+=== [80] tests/config_flow_steps.py:3700 at the declared 2025.2.0 floor
+# The stub against upstream's contract -- homeassistant/data_entry_flow.py
+# ``class section`` at the declared 2025.2.0 floor. The third clause is
+# the one the capture turned on: selectors carry ``config``, a section
+# carries ``options``, and reading only the former is what made the
+# nested fields invisible.
+--code after unit:
+    probe = section(vol.Schema({vol.Optional("x"): bool}), {"collapsed": True})
+    check(
+        "capture",
+        "happy",
+
+=== [81] tests/config_flow_steps.py:5084 builds its entity fields through a local ``_entity`` helper
+# ---------------------------------------------------------------------------
+# #304: the pages re-rendered over configuration that is already stored.
+#
+# Every options page builds its entity fields through a local ``_entity``
+# helper whose two arms differ only in whether a default is attached. Every
+# walk above starts from an entry with no options, so only the empty arm had
+# ever run -- and the arm that never ran is the one that carries the user's
+# saved sensor back onto the form. When it fails the field renders blank
+--code after unit:
+_NO_DEFAULT = object()
+
+# Distinct from FakeConfig's home point (59.33, 18.07), so "the stored
+# location was kept" cannot be satisfied by the fallback.
+
+=== [82] tests/config_flow_steps.py:5103 One stored value per entity field reached through a page's ``_entity`` helper
+# One stored value per entity field reached through a page's ``_entity``
+# helper. Keyed by the page that renders it, because the assertion is
+# per-page: each of these is a different closure in a different method.
+--code after unit:
+SEEDED_ENTITIES = {
+    "entities_metering": {
+        const.CONF_SOLAR_RADIATION_ENTITY: "sensor.solar_radiation",
+        const.CONF_POWER_ENTITY: "sensor.pump_power",
+
+=== [83] tests/config_flow_steps.py:5418 Deriving the two menus from one column
+# The table against the code. Deriving the two menus from one column made
+# "the menus partition the pages" true by construction, so the invariant
+# with teeth is now this one: a page in the table with no handler, or a
+# handler no menu offers, is unreachable either way.
+--code after unit:
+    handlers = {
+        name[len("async_step_") :]
+        for name in dir(Flow)
+        if name.startswith("async_step_")
+
+=== [84] tests/config_flow_steps.py:5437 The one control a page renders that is NOT a registry row
+# The one control a page renders that is NOT a registry row: the pre-fill
+# page's device pick (#1067 W1067-G7b-1). It is read once, to decide where
+# that visit's suggestions come from, and never stored -- so it has no
+# ``_F`` row, no default and no entry in ``_ABSENT_FALLBACKS``. The check
+# below would otherwise refuse it. This is a design choice stated rather
+--code after unit:
+    transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
+    # #1258: the quick-setup questions page. Its five toggles are transient
+    # questions exactly like the device pick -- named in ``quick_setup`` and
+    # mapped onto option keys only by ``quick_setup.derive`` -- so they join
+
+=== [85] tests/config_flow_steps.py:5956 every form result, including the menus and aborts
+# The whole-schema entry point: nothing to walk is not an error. The
+# mixin applies it to every form result, including the menus and aborts
+# that carry no schema at all.
+--code after unit:
+    for label, schema in (("None", None), ("a non-schema", object())):
+        fitted, widened_fields = config_flow._fit_stored_values(schema)
+        check(
+            "schema_widening",
+
+=== [86] tests/config_flow_steps.py:9655 with the spellings ``float()`` refuses
+
+    The migration repairs a non-number stored under a declared numeric option
+    (``entry_config.number_repairs``) only when it stamps the version, so a value
+    written past it -- a hand edit, a restored backup -- still reaches the raw
+    readers. Each reader below is driven through its own production symbol with
+    the spellings ``float()`` refuses; each must return what it returns for the
+    absent key, and a well-typed value (the null control) must still be read.
+    
+--code after unit:
+    from heatpump_optimizer import quiet_windows
+
+    bad = ("abc", None, {"x": 1}, [1.0], True, float("nan"))
+
+
+=== [87] tests/config_flow_steps.py:10072 One install pair per ``when`` predicate
+#: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
+--code after unit:
+_PREDICATE_PAIRS = {
+    "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
+    "zones": ({const.CONF_TWO_ZONE_MODE: "off"},
+              {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}),
