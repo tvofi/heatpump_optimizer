@@ -3532,8 +3532,12 @@ def unsettled_caps(budgets: dict) -> RowCaps:
         just before it, so main holds the row where the landing left it.
 
     A row is settled, and its number is the cap, once ``--record`` has run on a
-    base that carries it: the table at ``recorded_at`` then has the row. With
-    every row settled this measures nothing.
+    base that carries it: the table at ``recorded_at`` then has the row. Main's
+    ``recorded_at`` at the merge base decides that, because the branch can write
+    its own. Until the re-record is on main, the branch's number is in force only
+    where it does not exceed the landed cap, or where it raises main's number,
+    which ``budget_raise_gate`` prices. With every row settled this measures
+    nothing.
     """
     found = RowCaps({}, {}, set(), {})
     if not BUDGET_FILE.resolve().is_relative_to(REPO_ROOT.resolve()):
@@ -3557,9 +3561,9 @@ def unsettled_caps(budgets: dict) -> RowCaps:
     recorded_table, err = budget_table_at(budgets.get("recorded_at", ""))
     if recorded_table is None:
         found.errors[BUDGET_FILE.name] = err or "the recorded_at commit has no budget table"
-        unsettled = absent
-    else:
-        unsettled = absent | (rows - set(recorded_table))
+    # Main's own recorded_at being unreadable loosens nothing: its numbers stand.
+    main_recorded, _ = budget_table_at(base_table.get("recorded_at", ""))
+    unsettled = absent | (rows - set(base_table if main_recorded is None else main_recorded))
 
     measured: dict[str, tuple[dict | None, str | None]] = {}
 
@@ -3575,19 +3579,20 @@ def unsettled_caps(budgets: dict) -> RowCaps:
         return min(values), None
 
     for key in sorted(unsettled):
+        rerecorded = key not in absent and key in (recorded_table or {})
         landed, err = (None, None) if key in absent else landing_commit(key, upstream)
-        if err is not None:
-            found.errors[key] = err
-            continue
+        revs, where = [base], f"PR-local row: main at merge base {base[:12]}"
         if landed and _git_out("merge-base", "--is-ancestor", landed, base) is not None:
             revs, where = [landed, f"{landed}^1"], f"landed at {landed[:12]}, not re-recorded since"
-        else:
+        elif err is None:
             found.local.add(key)
-            revs, where = [base], f"PR-local row: main at merge base {base[:12]}"
-        cap, err = lowest(key, revs)
+        cap, err = (None, err) if err is not None else lowest(key, revs)
+        if cap is None and rerecorded:  # the re-record is the repair for a landing nobody can read
+            where = f"landing unreadable: main at merge base {base[:12]}"
+            cap, err = lowest(key, [base])
         if cap is None:
             found.errors[key] = f"{where}: {err}"
-        else:
+        elif not (rerecorded and (budgets[key] <= cap or budgets[key] > base_table[key])):
             found.caps[key] = cap
             found.why[key] = f" [{where}; the table says {budgets[key]}]"
     return found
@@ -4775,6 +4780,8 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
     import contextlib
     import shutil
 
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+
     g = globals()
     names = ("REPO_ROOT", "PACKAGE_DIR", "SEAM_MAP_FILE", "BUDGET_FILE")
     saved = {name: g[name] for name in names}
@@ -4783,14 +4790,14 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
     offer = "\n      python3 tests/structure.py --record\n"
     checks: list[tuple[str, bool]] = []
 
-    with tempfile.TemporaryDirectory(prefix="hpo-struct-rows-") as tmp:
+    # The rule under test calls git itself, so the whole block runs in the
+    # throwaway environment: an inherited GIT_DIR would aim it at a real clone.
+    with throwaway_git_environ(), tempfile.TemporaryDirectory(prefix="hpo-struct-rows-") as tmp:
         root = Path(tmp) / "seed"
 
         def git(*args: str) -> str:
-            return subprocess.run(
-                ["git", "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
-                cwd=g["REPO_ROOT"], capture_output=True, text=True, check=True,
-            ).stdout.strip()
+            return subprocess.run(["git", *args], cwd=g["REPO_ROOT"], capture_output=True,
+                                  text=True, check=True).stdout.strip()
 
         def use(where: Path) -> None:
             g["REPO_ROOT"] = where
@@ -4827,8 +4834,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             if driver.is_file():
                 git("config", "merge.ledgermerge.driver",
                     f'"{sys.executable}" tools/merge/{driver.name} --merge %O %A %B %L %P')
-            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@invalid",
-                            "merge", "-q", "--no-ff", "--no-commit", sha],
+            subprocess.run(["git", "merge", "-q", "--no-ff", "--no-commit", sha],
                            cwd=g["REPO_ROOT"], capture_output=True, text=True)
             if not driver.is_file():
                 g["BUDGET_FILE"].write_text(json.dumps(want, indent=1, sort_keys=True) + "\n")
@@ -4843,8 +4849,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             use(root)
             g["PACKAGE_DIR"].mkdir(parents=True)
             (root / "tests").mkdir()
-            subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],
-                           capture_output=True, check=True)
+            throwaway_git_init(root, "-q", "-b", "trunk")
             if driver.is_file():  # it reads ancestry from the repository it sits in
                 (root / "tools" / "merge").mkdir(parents=True)
                 shutil.copy(driver, root / "tools" / "merge")
@@ -4947,6 +4952,43 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("landing: a settled row is absolute again",
                            rc == 0 and f"ok   {key} 150 <= 150\n" in out))
 
+            # recorded_at is the branch's to write; no value of it loosens a cap main holds.
+            main_is(git("rev-parse", "HEAD"))
+            table(recorded_at=r0)  # a table without the row, so the landing's 190 would be the cap
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("rollback: a row main settled stays settled whatever recorded_at says",
+                           rc == 1 and f"FAIL {key} 190 > 150 (+40)\n" in out))
+            checks.append(("rollback: --record refuses that growth too", judge(record_budgets)[0] == 1))
+            moved("roll-forward", 60)
+            landed = land()
+            table(recorded_at=landed)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("roll-forward: recorded_at alone does not settle a landed row at its number",
+                           rc == 1 and f"FAIL {key} 150 > 110 (+40) [landed at {landed[:12]}" in out))
+            table(**{key: 151})
+            size("pr_side.py", 91)
+            commit()
+            checks.append(("roll-forward: a raise of the number is a raise, for the raise gate",
+                           f"ok   {key} 151 <= 151\n" in judge()[1]))
+            table(**{key: 110})
+            size("pr_side.py", 50)
+            commit()
+            checks.append(("roll-forward: a row re-recorded at its measure is absolute",
+                           f"ok   {key} 110 <= 110\n" in judge()[1]))
+            fresh("main unrecorded")
+            git("checkout", "-q", "--detach", row)
+            table(recorded_at="1" * 40)
+            main_is(commit())
+            table(recorded_at=r0)
+            size("pr_side.py", 51)
+            commit()
+            checks.append(("main unrecorded: with main's recorded_at unreadable, main's numbers are the caps",
+                           f"FAIL {key} 151 > 150 (+1)\n" in judge()[1]))
+
             # Main's table is touched, or broken and repaired, before anyone re-records.
             moved("touched", 140)
             landed = land()
@@ -4963,10 +5005,21 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             g["BUDGET_FILE"].write_text("{")
             commit()
             g["BUDGET_FILE"].write_text(text)
+            size("pr_side.py", 40)
             main_is(commit())
             rc, out = judge()
             checks.append(("broken: a landing that cannot be traced fails the row",
                            rc == 1 and f"FAIL {key}: " in out and "is invalid JSON" in out))
+            table(**{key: 140}, recorded_at=git("rev-parse", "origin/main"))
+            commit()
+            checks.append(("broken: re-recording on that main is the repair",
+                           f"ok   {key} 140 <= 140\n" in judge()[1]))
+            table(**{key: 150})
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("broken: the repair holds the row at main's own measure",
+                           rc == 1 and f"FAIL {key} 150 > 140 (+10) [landing unreadable" in out))
             fresh("retired")
             table(**{key: None})
             main_is(commit())
@@ -5010,6 +5063,19 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             rc, out = judge()
             checks.append(("stacked: a branch cut from the landed branch is judged at its base",
                            rc == 0 and f"ok   {key} 190 <= 190 [PR-local row" in out))
+
+            # A revision is measured with its own seam map, not the live tree's.
+            fresh("seams")
+            left, right = SEAM_LABELS[:2]
+            (g["PACKAGE_DIR"] / "coordinator.py").write_text(
+                f"class {COORDINATOR_CLASS_NAME}:\n"
+                "    def a(self):\n        self._x = 1\n        self.b()\n"
+                "    def b(self):\n        return self._x\n")
+            g["SEAM_MAP_FILE"].write_text(json.dumps({"seams": {"a": left, "b": right}}))
+            split, cut = commit(), measure()["metrics"]
+            g["SEAM_MAP_FILE"].write_text(json.dumps({"seams": {"a": left, "b": left}}))
+            checks.append(("a revision is measured with its own seam map",
+                           measure()["metrics"] != cut and measure_at_rev(split) == (cut, None)))
 
             # Beside other rows, and where a tree cannot be read.
             fresh("beside")
@@ -5113,7 +5179,7 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("a revision without the package is not measured",
                            "git archive failed" in (measure_at_rev(git("rev-parse", "HEAD"))[1] or "")))
         except subprocess.CalledProcessError as exc:
-            checks.append((f"the row scenarios ran: {exc.cmd[5:]} {exc.stderr}", False))
+            checks.append((f"the row scenarios ran: {exc.cmd[1:]} {exc.stderr}", False))
         finally:
             for name in names:
                 g[name] = saved[name]
