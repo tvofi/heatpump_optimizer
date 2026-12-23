@@ -635,8 +635,9 @@ def self_test() -> int:
     vc = lambda cid, at, user, first: {"id": cid, "created_at": at, "user": dict(user), "body": f"{first}\nx"}
     imp = dict(APPR, id=1)
     st(newest_app_verdict([vc(1, "2026-10-12T01:00:00Z", imp, f"Fix review: merge {SHA}"),
-                           vc(2, "2026-10-12T01:00:00Z", dict(APPR, type="User"), f"Fix review: merge {SHA}")], allow),
-       None, "(a4) a same-login comment with another id or a User type is no App verdict")
+                           vc(2, "2026-10-12T01:00:00Z", dict(APPR, type="User"), f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T01:00:00Z", dict(APPR, login="outsider"), f"Fix review: merge {SHA}")], allow),
+       None, "(a4) a comment with another login, id or type is no App verdict")
     st(newest_app_verdict([vc(5, "2026-10-12T01:00:00Z", APPR, f"Fix review: merge {SHA}"),
                            vc(3, "2026-10-12T02:00:00Z", APPR, f"fix review: blocked {SHA} x: y"),
                            vc(9, "2026-10-12T03:00:00Z", APPR, "an App note"),
