@@ -1,0 +1,6 @@
+MUTANT tools/audit/fold_ledger.py [if not letters and "process_state"]
+ rc=1 5 non-ok lines: FAIL RCA-SHAPE refuses blank process_state
+MUTANT tools/audit/fold_ledger.py [if not _has(e.get("countermeasure")) and]
+ rc=1 1 non-ok lines: FAIL RCA-SHAPE refuses missing countermeasure
+MUTANT tools/audit/fold_ledger.py [if not CAUSE_WORD.search(text)]
+ rc=0 0 non-ok lines: 

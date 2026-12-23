@@ -1,0 +1,17 @@
+fold_ledger: 87 classes, 1230 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 199 rca entries
+UNRECORDED-BARRIER: N-unbounded-retention has an rca in dev/audit/rca and no barrier or barrier_refusal, while tests/harness_headers.py name it
+fold_ledger: 1 violation(s)
+rc=1
+--- merge base
+fold_ledger: 87 classes, 1230 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 196 rca entries
+fold_ledger: 0 violation(s)
+rc=0
+--- 91948937b799 (the body's measured head)
+fold_ledger: 86 classes, 1227 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 199 rca entries
+UNRECORDED-BARRIER: N-unbounded-retention has an rca in dev/audit/rca and no barrier or barrier_refusal, while tests/harness_headers.py name it
+fold_ledger: 1 violation(s)
+rc=1
+--- head with the harness_headers.py:751 key removed
+fold_ledger: 87 classes, 1230 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 199 rca entries
+fold_ledger: 0 violation(s)
+rc=0

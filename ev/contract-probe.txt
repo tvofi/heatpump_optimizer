@@ -1,0 +1,5 @@
+CONTROL late pin, plain import: ('pin',)
+late pin, import inside try: ()
+late pin, importlib: ()
+pinned to 8 throughout: ('pin',)
+planted file is in scope: True

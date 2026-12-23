@@ -1,0 +1,6 @@
+MUTANT [if not CAUSE_WORD.search(text) -> if False and ] rc=0 
+MUTANT [if not CAUSE_WORD.search(text) -> if True or ] rc=1 FAIL an rca whose document is in the rca directory answers it
+MUTANT [if not CM_WORD.search(text) -> if False and ] rc=0 
+MUTANT [if not CM_WORD.search(text) -> if True or ] rc=1 FAIL an rca whose document is in the rca directory answers it
+MUTANT [if missing: -> if False and ] rc=1 FAIL RCA-SHAPE refuses an in_tree_home doc stripped of the _rca entry's lettered state
+MUTANT [if missing: -> if True or ] rc=1 FAIL an rca whose document is in the rca directory answers it
