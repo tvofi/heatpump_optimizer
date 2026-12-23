@@ -2,3 +2,4 @@
 1798030713 HB alive
 1798031084 CKPT probes re-run at both ends; all readings reproduce; tracing uncovered writers snapshot 7f5cee0d1155
 1798031317 HB alive
+1798031417 CKPT disinfection switch race confirmed at main and prototype; waiting for the designer's suites commit snapshot 95e984e29191
