@@ -5,7 +5,7 @@ scope: quarter 4 of 4 of the full gate (GATE_SCOPE=full run.sh order, 48 steps e
 commands and rc:
 - tests/validate.py: rc=0
 - tests/edge.py: rc=0
-- tests/backtest.py: NOT RUN
+- tests/backtest.py: rc=0
 - tests/boost_drift_replay.py: NOT RUN
 - tests/optimality.py: NOT RUN
 - tests/rolling.py: NOT RUN
@@ -17,4 +17,4 @@ commands and rc:
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/edge.py rc=0
+VERDICT: RUNNING tests/backtest.py rc=0
