@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
+15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF -- killed by tests/assistant.py: each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever 
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/typing_ruler.py: errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:181 CMP_BOUND -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:232 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF -- killed by tests/features_inputs.py: one zone is the group house, its slab heated, every figure the parameter itself; the legacy form is lossless: each parameter it states moves
 
-still running: base tests/features.py for 6 min
+still running: base tests/features.py for 10 min
 VERDICT: INCOMPLETE
