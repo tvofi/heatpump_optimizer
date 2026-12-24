@@ -3,3 +3,4 @@
 1798151041 CKPT record started: derive_closures --single tests/entities.py --record-only snapshot db260c59330b
 1798151542 HB alive
 1798151548 INBOX acked through 1
+1798151574 DONE finished
