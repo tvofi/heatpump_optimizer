@@ -7283,16 +7283,22 @@ function endOfDayAsMidnight(value) {
   return String(value).trim() === "24:00" ? "00:00" : value;
 }
 
+/** A day selector's lower-case form, with the spellings of "daily" and
+ * "weekend" folded; `daySelector` and `daysNamed` read the rest of it. */
+function dayWord(selector) {
+  const t = String(selector || "").trim().toLowerCase();
+  if (!t || t === "everyday" || t === "all") return "daily";
+  return t === "weekends" ? "weekend" : t;
+}
+
 /** The day selector a window carries, canonicalised the way the integration's
  * `dhw_schedule` reads it: "daily" (the default, and what a range without one
  * means), "weekdays", "weekend", or a day list such as "Tu-Fr" or "Sa,Su" --
  * kept, capitalised as the integration renders it. `null` for anything else. */
 const DAY_TOKENS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 function daySelector(token) {
-  const t = String(token || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") return "daily";
-  if (t === "weekdays") return "weekdays";
-  if (t === "weekend" || t === "weekends") return "weekend";
+  const t = dayWord(token);
+  if (["daily", "weekdays", "weekend"].includes(t)) return t;
   const compact = t.replace(/\s+/g, "");
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return null;
   if (!compact.split(/[-,]/).every((d) => DAY_TOKENS.includes(d))) return null;
@@ -7356,17 +7362,51 @@ function formatWindows(windows) {
     .join(", ");
 }
 
+/** The draft's quiet rows as the two specs the integration stores. */
+function quietSpecs(draft) {
+  const spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep));
+  return {
+    silent: spec((w) => w.action !== "off"),
+    off: spec((w) => w.action === "off"),
+  };
+}
+
+/** Why a draft's windows cannot be sent, in words, or "" when they can. */
+function windowProblemText(draft) {
+  const untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null;
+  const invalid = draft.dhwWindows.concat(draft.quietWindows || []).find(untimed);
+  if (invalid) {
+    return L("errors.invalid_window_time", { window: windowRange(invalid) });
+  }
+  const { silent, off } = quietSpecs(draft);
+  const clash = quietOverlapProblem(silent, off, formatWindows(draft.dhwWindows));
+  return clash ? quietOverlapText(clash) : "";
+}
+
+/** A windows spec as editor rows, a day's end shown as midnight. */
+const windowRows = (spec) =>
+  parseWindows(spec).map((w) => ({
+    days: w.days,
+    start: endOfDayAsMidnight(w.start),
+    end: endOfDayAsMidnight(w.end),
+  }));
+
+/** True when Home Assistant can take a service call. */
+const canCall = (hass) => !!hass && typeof hass.callService === "function";
+
+/** The line `key` with a failed service call's reason in it; the older lines
+ * name that place `{err}`, the advisor's `{error}`. */
+function failedCall(hass, key, err) {
+  const reason = serviceFailureText(hass, err);
+  return L(key, { err: reason, error: reason });
+}
+
 /** Quiet specs the service call should send. Empty strings are the clear:
  * `_canonical_quiet_updates({})` is `{}` (an omitted key leaves the stored
  * spec), and both specs as `""` writes those empties. Same as `dhw_windows`
  * in `overrides()`: an empty draft is the user removing the last window. */
 function quietServiceFields(draft) {
-  const silent = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action !== "off")
-  );
-  const off = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action === "off")
-  );
+  const { silent, off } = quietSpecs(draft);
   return {
     quiet_silent_windows: silent,
     quiet_off_windows: off,
@@ -7490,12 +7530,10 @@ function hhmmToHour(value) {
 
 /** Monday-first weekday indices for a `parseWindows` day selector. */
 function daysNamed(selector) {
-  const t = String(selector || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") {
-    return [0, 1, 2, 3, 4, 5, 6];
-  }
+  const t = dayWord(selector);
+  if (t === "daily") return [0, 1, 2, 3, 4, 5, 6];
   if (t === "weekdays") return [0, 1, 2, 3, 4];
-  if (t === "weekend" || t === "weekends") return [5, 6];
+  if (t === "weekend") return [5, 6];
   const compact = t.replace(/\s+/g, "");
   const tokens = DAY_TOKENS;
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return [];
@@ -10789,10 +10827,7 @@ class PlanSource {
 
   bindAwayStrip(root) {
     const hass = this.hass;
-    const call =
-      hass && typeof hass.callService === "function"
-        ? hass.callService.bind(hass)
-        : null;
+    const call = canCall(hass) ? hass.callService.bind(hass) : null;
     const toggle =
       root.querySelector("[data-away-toggle]") ||
       root.querySelector(".away-strip input[type=\"checkbox\"]");
@@ -14092,7 +14127,7 @@ class BoostStrip {
    * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
   async press(channel, fields) {
     const hass = this.plan.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     delete this.errors[channel];
     if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
@@ -15816,7 +15851,7 @@ function attachSetupAssistant(host, root) {
     try {
       await handler();
     } catch (err) {
-      host._asstStatus = L("setup.assistant_err", { err: serviceFailureText(host.hass, err) });
+      host._asstStatus = failedCall(host.hass, "setup.assistant_err", err);
       host._asstReveal = true;
     } finally {
       host._asstBusy = "";
@@ -15959,7 +15994,7 @@ function attachAdvisorInbox(host, root) {
         });
         note(L("advisor.applied_setpoint", { to }));
       } catch (err) {
-        note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
+        note(failedCall(host.hass, "advisor.apply_failed", err));
       }
       return;
     } else if (act === "try_degree") {
@@ -16003,7 +16038,7 @@ function attachAdvisorInbox(host, root) {
         });
         note(L("advisor.applied", { to }));
       } catch (err) {
-        note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
+        note(failedCall(host.hass, "advisor.apply_failed", err));
       }
       return;
     } else if (act === "adopt_refit" || act === "restore_snapshot") {
@@ -16012,7 +16047,7 @@ function attachAdvisorInbox(host, root) {
           act === "adopt_refit" ? { source: "refit" } : {});
         note(L("advisor.restarted"));
       } catch (err) {
-        note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
+        note(failedCall(host.hass, "advisor.apply_failed", err));
       }
       return;
     }
@@ -16524,7 +16559,7 @@ class ManualPlan {
    * since the backend frees every step past the expiry itself.
    */
   apply() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     const lo = this.editFloor();
     const hi = this.ceilingParts().applyEnd - APPLY_CLOCK_SKEW_MS;
     const runs = this.draft();
@@ -16577,14 +16612,14 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_apply", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_apply", err),
           "dearer"
         );
       });
   }
 
   clear() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     this.slotResult(L("slots.clearing"));
     Promise.resolve(
       this.host.hass.callService("heatpump_optimizer", "clear_manual_plan", {})
@@ -16596,7 +16631,7 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_clear", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_clear", err),
           "dearer"
         );
       });
@@ -17899,12 +17934,7 @@ class WhatIfPanel {
   }
 
   onRemoveWood(ev) {
-    stop(ev);
-    this.onWoodEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.woodSlots.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onWoodEdit(e), "woodSlots");
   }
 
   /** Current comfort target, as the optimizer itself is planning against.
@@ -17961,23 +17991,14 @@ class WhatIfPanel {
       typeof attrs.dhw_windows_spec === "string" && attrs.dhw_windows_spec.trim()
         ? attrs.dhw_windows_spec
         : attrs.dhw_windows;
-    return parseWindows(spec).map((w) => ({
-      days: w.days,
-      start: endOfDayAsMidnight(w.start),
-      end: endOfDayAsMidnight(w.end),
-    }));
+    return windowRows(spec);
   }
 
   currentQuietWindows() {
     const silent = this.host.plan.attrRaw("quiet_silent_windows_spec", "") || "";
     const off = this.host.plan.attrRaw("quiet_off_windows_spec", "") || "";
     const asRows = (spec, action) =>
-      parseWindows(spec).map((w) => ({
-        days: w.days,
-        start: endOfDayAsMidnight(w.start),
-        end: endOfDayAsMidnight(w.end),
-        action,
-      }));
+      windowRows(spec).map((w) => ({ ...w, action }));
     return asRows(silent, "silent").concat(asRows(off, "off"));
   }
 
@@ -18175,13 +18196,19 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  onRemoveWindow(ev) {
+  /** Drop the row a remove button names from the draft's `key` list, the
+   * edits still in the fields read first by `edited`. */
+  removeRow(ev, edited, key) {
     stop(ev);
-    this.onSlotEdit(ev);
+    edited(ev);
     const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.dhwWindows.splice(index, 1);
+    const rows = this.draft()[key];
+    if (Number.isFinite(index)) rows.splice(index, 1);
     this.host.renderForced();
+  }
+
+  onRemoveWindow(ev) {
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "dhwWindows");
   }
 
   onAddQuietWindow(ev) {
@@ -18199,12 +18226,7 @@ class WhatIfPanel {
   }
 
   onRemoveQuietWindow(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.quietWindows.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "quietWindows");
   }
 
   onApplySlots(ev) {
@@ -18239,33 +18261,17 @@ class WhatIfPanel {
     const button = root && root.querySelector(".wi-save");
     if (!out || !button) return;
 
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!canCall(this.host.hass)) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.not_connected");
       return;
     }
 
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
     const changes = this.changes();
@@ -18313,9 +18319,7 @@ class WhatIfPanel {
       this.values = null;
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_save", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_save", err);
     } finally {
       button.disabled = false;
     }
@@ -18370,30 +18374,14 @@ class WhatIfPanel {
 
   async run() {
     const out = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-result");
-    if (!out || !this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!out || !canCall(this.host.hass)) {
       return;
     }
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
 
@@ -18422,9 +18410,7 @@ class WhatIfPanel {
       out.innerHTML = this.summary(first);
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_simulate", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_simulate", err);
     }
   }
 
@@ -21269,13 +21255,13 @@ class SetupPage {
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
   async applyTopology(data, labelKey, onSaved = () => {}) {
     const hass = this.host.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     try {
       await hass.callService("heatpump_optimizer", "apply_topology", data);
       onSaved();
       this.note = L("setup.saved_reloading", { label: L(labelKey) });
     } catch (err) {
-      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
+      this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
@@ -21487,9 +21473,7 @@ class SetupPage {
               ? L("setup.setpoint_reloading", { n: payload.manual_setpoint })
               : L("setup.cleared_reloading");
         } catch (err) {
-          this.note = L("errors.could_not_assign", {
-            err: serviceFailureText(this.host.hass, err),
-          });
+          this.note = failedCall(this.host.hass, "errors.could_not_assign", err);
           // The picker stays open, and the render below rebuilds it.
           this.pickerFocus = true;
         }
@@ -22379,7 +22363,7 @@ class LayoutEditor {
   async save() {
     const ed = this.edit;
     if (!this.saveable()) return;
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") return;
+    if (!canCall(this.host.hass)) return;
     const note = this.host.shadowRoot.querySelector(".setup-result");
     const label = ed.match.label;
     try {
@@ -22393,9 +22377,7 @@ class LayoutEditor {
       this.host.setup.note = L("setup.saved_reloading", { label });
       this.edit = null;
     } catch (err) {
-      this.host.setup.note = L("errors.could_not_save_layout", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      this.host.setup.note = failedCall(this.host.hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     if (note) note.textContent = this.host.setup.note || "";
