@@ -74466,8 +74466,7 @@ R.check(
 # Null control, exact: that scalar-valued solve ships the same plan bit for
 # bit -- the fusion is value-neutral, because a batched row is the scalar
 # objective (the batched simulation's contract, #97).
-import contextlib as _r10s_ctx  # noqa: E402
-from threading import get_ident as _r10s_thread  # noqa: E402
+import contextlib as _r10s_ctx, threading as _r10s_threads  # noqa: E401, E402
 from unittest import mock as _r10s_mock  # noqa: E402
 
 from profiles import house as _r10s_house, prices as _r10s_prices  # noqa: E402
@@ -74536,12 +74535,12 @@ def _r10s_solve(run=None):
 
     def traj(self, *a, **k):
         for rec in live:
-            rec["scalar"] += rec["thread"] == _r10s_thread()  # runs overlap, one thread each
+            rec["scalar"] += rec["thread"] == _r10s_threads.get_ident()  # runs overlap, one thread each
         return real_traj(self, *a, **k)
 
     def sm(fun, x0, *a, **kw):
         rec = {
-            "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_thread(),
+            "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_threads.get_ident(),
             "kind": ("continuation" if opt._floor_l1_scale != 1.0
                      else "committed" if committing else "multi-start"),
         }
