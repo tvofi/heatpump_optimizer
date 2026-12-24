@@ -14,6 +14,16 @@
     "old": "    if not token:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF bfa6abe6": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if stands_down_on_off(merged):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:live_price_errors BOOLOP ec987dc4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    new = entity_id != current.get(key) or (reads(merged) and not reads(current))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`new = entity_id != current.get(key) or (reads(merged) or not reads(current))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off GUARD_OFF f30308ff": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
