@@ -6,7 +6,7 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=0a5955766255dfd2919357b81a9924b1fad4dfff
 
 coverage (the coverage job's measuring step) rc=0 (1603 s, logs/000.log)
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 18 min, last line: ran tests/features_plan.py exit=0 wall=969s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 21 min, last line: ran tests/finite_boundary.py exit=0 wall=219s
 stress: NOT RUN
 
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
