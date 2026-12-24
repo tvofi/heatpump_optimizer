@@ -28,3 +28,4 @@
 1798140626 HB alive
 1798141230 HB alive
 1798141235 HB STRESS on the prototype against 02aa84cf: 134 of 136 pass; 54 of 54 scenarios judged, 0 re-planned, no solver or simulate work grew; sweep CPU 1.0087x, median whole-solve CPU 1.035x, factor 1.414x. The 2 that fail (memory peaks 2.8 MiB against 1.8 recorded; shoulder cheaper than holding, 4.76 vs 3.96) fail alike on the base run
+1798141239 HB DECISION asked of the orchestrator: part C, the space-only path settles from the shipped draw but bills the received one, so a learned approach understates the saving (live on main 4230235a); in M6 as its own part, or a finding for the next round. LEAD, not verified: a combi install plans 6.0 kW space plus 4.8 kW hot water in one step on a 6 kW pump, on main too. BATCH D base 02aa84cf: class_excess_loc and module_excess_loc are over budget, 8 entities checks and 1 backtest check fail without M6
