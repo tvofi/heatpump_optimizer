@@ -1,1 +1,2 @@
 1798143915 INIT r12-ciproxy-batchb-37ae88a3-entities
+1798143924 CKPT INIT: claimed batch B last hold, tests/entities.py at 37ae88a3; starting fetch snapshot d0b047f0488f
