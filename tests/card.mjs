@@ -17456,7 +17456,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view valves: a diverter whose heat pump has no sensor says not configured", words(pvValvesDrawn(topo, {}).svg).includes("Diverter: not configured"));
     const stopped = pvValvesDrawn(topo, PV_RUN.stopped);
     check("process view valves: a valve at rest says no flow", words(stopped.svg).includes("Diverter: no flow") && words(stopped.svg).includes("4-way valve: no flow"), words(stopped.svg).join(" · "));
-    const unplaced = pvValvesDrawn(topo, PV_CHARGING);
+    // The house meter reads, so only the split between the inlets is unknown.
+    const unplaced = pvValvesDrawn(topo, { ...PV_CHARGING, house_flow_meter_entity: "10" });
     check("process view valves: without a probe that places the mixing valve its open ways are marked assumed",
       words(unplaced.svg).some((w) => /^4-way valve: Open .* \(assumed\)$/.test(w)), words(unplaced.svg).join(" · "));
     const metered = pvValvesDrawn(topo, PV_RUN.metered);
