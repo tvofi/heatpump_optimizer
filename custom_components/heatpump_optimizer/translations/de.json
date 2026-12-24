@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Außentemperaturen im Kennfeld müssen zwischen -40 und 40 °C liegen.",
       "cop_map_supply_range": "Vorlauftemperaturen im Kennfeld müssen zwischen 20 und 80 °C liegen.",
       "cop_map_cop_range": "COP-Werte im Kennfeld müssen zwischen 1,0 und 10,0 liegen.",
+      "cop_map_above_carnot": "Ein COP-Wert im Kennfeld liegt über der Carnot-Grenze für seine Vorlauf- und Außentemperatur.",
       "grid_fee_rules_negative": "Eine Entgeltregel hat einen negativen Satz. Ein Netzentgelt ist eine Gebühr, daher muss jeder Satz null oder größer sein – ein Minuszeichen würde den Plan diese Stunden als subventioniert behandeln lassen.",
       "grid_fee_rules_implausible": "Eine Entgeltregel hat einen Satz über {fee_bound} {currency}/kWh. Netzentgelte betragen in Währungen wie der Krone oder dem Euro einige Zehntel einer Einheit pro kWh, in Währungen wie dem Forint oder dem Yen einige zehn Einheiten; ein so großer Wert ist daher fast immer in öre oder Cent eingegeben, wo ganze {currency} gemeint waren – in Kronen 25 statt 0,25.",
       "invalid_peak_months": "Diese Monate konnten nicht gelesen werden. Verwende Bereiche wie „Nov-Mar“ oder einzelne Monate wie „Jul“.",

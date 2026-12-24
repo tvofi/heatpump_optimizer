@@ -159,7 +159,7 @@
    "git": []
   },
   "bare-array-expansion": {
-   "run_sha": "2c199f7c18c5b12ee1e2ce306df5362ca59cbb3aef50a75303ed80a751b809da",
+   "run_sha": "326dc1e0f62f4c20433168c73ba4e5c58726b42e6d829acfc73f4afc9fa6a7c0",
    "files": [
     "tests/throwaway_git.py",
     "tools/audit/prepare_baseline.sh",
@@ -12623,9 +12623,14 @@
     "tests/structure_budgets.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/merge_train.py",
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/topic_grammar.py",
+    "tools/ci/gate.py",
+    "tools/ci/ghapi.py",
+    "tools/ci/prelude.py",
+    "tools/ci/shards.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
     "tools/policy/dependabot_contract.mjs",
@@ -12646,6 +12651,7 @@
     "tools",
     "tools/audit",
     "tools/audit/seat",
+    "tools/ci",
     "tools/package.json",
     "tools/policy",
     "tools/policy/fixtures",
@@ -12658,6 +12664,7 @@
     "dev/governance/dimensions",
     "tests",
     "tools/audit/seat",
+    "tools/ci",
     "tools/release"
    ],
    "index": true,
