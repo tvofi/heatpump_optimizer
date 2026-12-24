@@ -87049,7 +87049,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0]
+    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 

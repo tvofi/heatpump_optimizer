@@ -1057,10 +1057,13 @@ toggle, and the return time from a datetime helper or the end of a calendar
 event. The polarity differs by domain — a person is `not_home` when away, a
 holiday toggle is `on` — and that is handled for you.
 
-Recovery starts deliberately early: the ramp begins a full estimated recovery
-duration plus an hour's margin before the stated return, and the estimate is
-rounded up and capped at 24 hours. A wrong return time is a comfort failure you
-will notice; arriving to a house half a degree warm costs a little.
+Recovery is deliberately early. Once the return is inside the plan, the plan
+holds the setback until an hour before it and your normal comfort band from then
+on, and buys the heat to get there in the cheapest hours in between. A return
+further away than the plan reaches falls back on an estimate: the ramp begins a
+full estimated recovery duration plus the hour's margin ahead, rounded up and
+capped at 24 hours. A wrong return time is a comfort failure you will notice;
+arriving to a house half a degree warm costs a little.
 
 On a day the holiday-profile calendar is on, the plan uses the holiday daytime
 and night comfort temperatures, the holiday day hours and the holiday hot-water

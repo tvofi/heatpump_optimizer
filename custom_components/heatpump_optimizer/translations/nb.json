@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Utløper",
-          "description": "ISO 8601-tidspunkt da overstyringen slutter å gjelde og planleggingen går tilbake til automatisk. Standard er 20 timer fra nå, startet på nytt hver gang du bruker den. Den er bevisst kortere enn optimalisererens 24-timers horisont, så det alltid er en hale optimalisereren fortsatt eier."
+          "description": "ISO 8601-tidspunkt da overstyringen slutter å gjelde og planleggingen går tilbake til automatisk. Standard er 20 timer fra nå, startet på nytt hver gang du bruker den. Den er bevisst kortere enn optimalisererens 24-timers horisont, så det alltid er en hale optimalisereren fortsatt eier. Et senere tidspunkt kortes ned til 20 timer fra nå, og svaret oppgir da tidspunktet du ba om som `requested_expires_at`."
         },
         "entry_id": {
           "name": "Konfigurasjonsoppføring",

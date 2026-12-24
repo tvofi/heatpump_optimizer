@@ -49286,6 +49286,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
         ("off_restore.py", "async_forget"): 2,
+        ("services.py", "handle_apply_manual_plan"): 1,
     },
     "one record per failed call, an event and not a held condition (the "
     "sweep's actuation handlers; an unexpected exception in the update cycle is "

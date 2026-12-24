@@ -2788,8 +2788,20 @@ check("the hand-scheduled reason has a label",
   });
   const note = released.shadowRoot.querySelector(".wi-override");
   check("a pin released for safety is reported, not hidden",
-    !!note && /released to protect/i.test(note.textContent),
+    !!note && /released to protect/i.test(note.textContent)
+      && !/could not run/i.test(note.textContent),
     note && note.textContent);
+  const notRun = (space, dhw) => withOverride({
+    active: true,
+    expires_at: new Date(FROZEN + 6 * HOUR).toISOString(),
+    space_slots: [], dhw_slots: [], released_space: [], released_dhw: [],
+    not_run_space: space, not_run_dhw: dhw,
+  }).shadowRoot.querySelector(".wi-override").textContent;
+  const [none, one, three] = [notRun([], []), notRun([4], []), notRun([4, 5], [6])];
+  check("a pinned step that could not run is reported, counted over both channels",
+    !/could not run/i.test(none) && /1 pinned step could not run/i.test(one)
+      && /3 pinned steps could not run/i.test(three) && !/released to protect/i.test(three),
+    JSON.stringify([none, one, three]));
 }
 
 {

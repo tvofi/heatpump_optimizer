@@ -28,11 +28,15 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
 from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
+from .thermal_model import planned_draws_run
+
+if TYPE_CHECKING:
+    from .optimizer import OptimizationResult
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
 # reads a per-step float array as: NaN -> free to be chosen, 0 -> forced off,
@@ -189,9 +193,23 @@ class ManualOverride:
     #: the reason. Transient: set after each solve and by ``judge_now``.
     released_space: list[ReleasedStep] = field(default_factory=list)
     released_dhw: list[ReleasedStep] = field(default_factory=list)
+    #: Steps pinned on that the plan could not run: a mode, a quiet window, a
+    #: power cap, the other channel or a full tank left them no power.
+    #: Transient like ``released_*``.
+    not_run_space: list[int] = field(default_factory=list)
+    not_run_dhw: list[int] = field(default_factory=list)
+    #: The expiry that was asked for, where the window shortened it.
+    requested_expires_at: datetime | None = None
 
     def slots_for(self, channel: str) -> list[Slot] | None:
         return self.space_slots if channel == CHANNEL_SPACE else self.dhw_slots
+
+    def expiry_reply(self) -> dict[str, str]:
+        """The expiry in force, and the one asked for where the window shortened it."""
+        reply = {"expires_at": self.expires_at.isoformat()}
+        if self.requested_expires_at is not None:
+            reply["requested_expires_at"] = self.requested_expires_at.isoformat()
+        return reply
 
     def is_expired(self, now: datetime) -> bool:
         """Whether the override no longer applies as of ``now``."""
@@ -248,6 +266,21 @@ class ManualOverride:
             return 0
         return sum(1 for p in pins if p == PIN_ON)
 
+    def record_solve(self, result: OptimizationResult) -> None:
+        """What ``result``, solved with this override's pins, made of them."""
+        self.released_space, self.released_dhw = (
+            [ReleasedStep(step=i, reason="safety") for i in steps]
+            for steps in (result.manual_released_space, result.manual_released_dhw)
+        )
+        self.not_run_space, self.not_run_dhw = (
+            [i for i, (pin, runs) in enumerate(zip(self.channel_pins(channel, result.timestamps) or (), planned_draws_run(power)))
+             if pin == PIN_ON and not runs]
+            for channel, power in (
+                (CHANNEL_SPACE, result.power_schedule),
+                (CHANNEL_DHW, result.dhw_power_schedule or [0.0] * len(result.timestamps)),
+            )
+        )
+
     def judge_now(
         self,
         solve_now: datetime,
@@ -271,6 +304,7 @@ class ManualOverride:
         self.released_space, self.released_dhw = (
             [ReleasedStep(step=0, reason="safety")] if cold else [] for cold in (cold_room, cold_tank)
         )
+        self.not_run_space, self.not_run_dhw = [], []
         return FixedPins(
             space=None if cold_room else space,
             dhw=None if cold_tank or dhw_below_min is None else dhw,
@@ -288,6 +322,8 @@ class ManualOverride:
             "dhw_slots": self.normalized_slots(CHANNEL_DHW),
             "released_space": list(self.released_space),
             "released_dhw": list(self.released_dhw),
+            "not_run_space": list(self.not_run_space),
+            "not_run_dhw": list(self.not_run_dhw),
         }
 
     def normalized_slots(self, channel: str) -> list[dict[str, str]] | None:
@@ -370,8 +406,10 @@ def build_override(
     # can be built beyond it and the store's lead bound matches it. The
     # card's editor always offered "up to 20 hours"; the service accepted
     # any datetime, and a far one owned every step of every plan unenforced.
+    # The override keeps the asked-for expiry, so the caller can be told.
     cap = utc_shift(now, timedelta(hours=MANUAL_PLAN_WINDOW_HOURS))
-    if _instant(expires_ref) > _instant(cap):
+    requested = expires_ref if _instant(expires_ref) > _instant(cap) else None
+    if requested is not None:
         expires_ref = cap
     space = parse_channel(space_slots, now)
     dhw = parse_channel(dhw_slots, now)
@@ -397,6 +435,7 @@ def build_override(
         # parsed against `now` -- without raising on every coordinator refresh.
         expires_at=expires_ref,
         created_at=now,
+        requested_expires_at=requested,
     )
 
 

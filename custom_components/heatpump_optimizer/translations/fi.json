@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Vanhenee",
-          "description": "ISO 8601 -päivämäärä ja aika, jolloin ohitus lakkaa soveltumasta ja suunnittelu palaa automaattiseksi. Oletuksena 20 tuntia nyt-hetkestä, käynnistetään uudelleen aina, kun otat sen käyttöön. Se on tarkoituksella lyhyempi kuin optimoijan 24 tunnin horisontti, joten on aina häntä, jonka optimoija vielä omistaa."
+          "description": "ISO 8601 -päivämäärä ja aika, jolloin ohitus lakkaa soveltumasta ja suunnittelu palaa automaattiseksi. Oletuksena 20 tuntia nyt-hetkestä, käynnistetään uudelleen aina, kun otat sen käyttöön. Se on tarkoituksella lyhyempi kuin optimoijan 24 tunnin horisontti, joten on aina häntä, jonka optimoija vielä omistaa. Myöhäisempi aika lyhennetään 20 tuntiin nyt-hetkestä, ja vastaus kertoo silloin pyydetyn ajan kentässä `requested_expires_at`."
         },
         "entry_id": {
           "name": "Määrityskohde",

@@ -1975,10 +1975,15 @@ only the key.
 **`apply_manual_plan`** pins exact run slots. `space_slots` and `dhw_slots` are
 lists of `{start, end}` ISO datetimes; an empty list means *forced off* for that
 channel, and omitting one leaves it automatic. `expires_at` defaults to 20 hours
-from now and must be in the future. Slots are validated in full before any
+from now and must be in the future; a later time is shortened to those 20 hours,
+with a warning in the log and the time you asked for in the response as
+`requested_expires_at`. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would
-breach a hard floor, and the legionella clock is never skipped. In `comfort`
+breach a hard floor, and the legionella clock is never skipped. A slot pinned on
+runs only where the pump has power left for it; the steps that could not run are
+listed as `not_run_space` and `not_run_dhw` in the plan sensors'
+`manual_override` attribute. In `comfort`
 and `boost` modes the pins still hold the pump off unless a safety floor
 releases the step; `off` leaves the optimizer disabled and reports no active
 override. In those two modes a pin is read at each optimization cycle,
