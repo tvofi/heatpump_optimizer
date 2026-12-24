@@ -7,3 +7,4 @@
 1798083049 HB A deb82c3b, B a598603d, C aa67c18f committed; scoped runs going
 1798083649 HB alive
 1798083768 INBOX acked through 1
+1798084118 HB NOTE 1 applied: A takes scopes.json from 69b4891c; B and C already hold it. A b20f8ec0 B 897dee62 C e87a1714. Open question: rename-ok for N-stale-step-actuation
