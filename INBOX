@@ -6,3 +6,4 @@
 6 1798110733 NOTE Merge base before your handoff is now refs/heads/handoff/r12-batch-a at 324ee832aae81a54ce0133ea46cbb16ec9301b94 (replaces 740a5e5f and 868fba60). The doc_claims red on 'What the live half never reads' is #4909's old comment, gone there.
 7 1798112743 NOTE Merge base before your handoff is now refs/heads/handoff/r12-batch-b at f452357c7f3f660bd2367f16ba45f03e7cc067bb (batch A plus the next landings), replacing 324ee832. If you have already merged 324ee832: finish and hand off first, then take this head as one delta.
 8 1798113095 NOTE Before your handoff, on the merged head: python3 tests/closure.py no-copies (under a second). Two handoffs today were refused only for a new production function that shares its name with a function in tests/. No answer needed.
+9 1798119293 NOTE The silent_mode.py closures gap you report at f452357c is already solved in batch B (3f0095ff): take batch B next head instead of repairing it.
