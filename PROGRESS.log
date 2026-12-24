@@ -85,3 +85,4 @@
 1798117893 HB alive
 1798118395 HB entities 3295/3295 and plan 413/413 on the final code; features last
 1798118497 HB alive
+1798119098 CKPT DONE 7877bed3510f36d2fdfdc2a8a36dd4e352bdc459 at handoff/r12-fix-solver-tank-credit-r2, on 00adb22ce8. Storage check green, NOT re-based (1.234 / 1.033 / 1.170 / 1.059), margin thin. Combi carry: 80 of 80 cells served on four kernels; one wider house keeps 1 K at one step on SkylakeX. No budget raised. Body at handoff-wip/r12-fix-solver-tank-credit-r2-body a5c7696c: refused ONLY because the carry audit reads the r11 roster and does not know R12-NZONE-SOLVER and R12-SEAM-solver-dhw-legs. Full suites ran at e693d467; the head adds a ledger-only commit snapshot 5f5b23c42ce2
