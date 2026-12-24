@@ -66,3 +66,4 @@
 1798110056 HB alive
 1798110286 CKPT suite at b0145a6a nearly done, 12 legacy plants and goldens unmoved. FYI: r12-stack-next itself reads D5 s4 4414 and with physics+tank-credit 4516>4500 (trimmed here to 4500 or less); and the stack's tests/features_plan.py comment 'What the live half never reads' is over 40 words (doc_claims comment ratchet red vs main), not edited here snapshot 84b5e261d2e0
 1798110660 HB alive
+1798110815 CKPT head final; source-reading scripts rerun on it, then push (about 10 min) snapshot ea65e4f2b443
