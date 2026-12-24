@@ -24,3 +24,4 @@
 1798089973 CKPT instrument self-test 07: python3 -I tools/audit/seat/replay_draws.py --self-test rc=0 snapshot ec9942ca5d7a
 1798090019 CKPT instrument self-test 08: python3 -I tools/audit/seat/round_metrics.py --self-test rc=0 snapshot 3cbd013c2a28
 1798090028 CKPT instrument self-test 09: python3 -I tools/audit/seat/plant_recall.py --self-test rc=0 snapshot 387b1b16dedf
+1798090036 CKPT instrument self-test 10: python3 -I tools/audit/seat/finder_overlap.py --self-test rc=0 snapshot 384ee225b886
