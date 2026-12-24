@@ -1,0 +1,8 @@
+pip rc=0
+  heavy slot: taken slot=0 label=derive-9999 expires_at=2026-12-24T17:27:42.134579+00:00
+  [16:57:42] record tests/class_ratchet.py 
+  [16:59:31] done   tests/class_ratchet.py (exit 0)
+
+recorded into .scratch-rec; tests/closures.json left untouched (--record-only)
+rec rc=0
+exit=0
