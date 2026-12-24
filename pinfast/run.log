@@ -29,3 +29,7 @@
 17:32:48 unchanged tests/guard_pins.py: rc=0 failed=0 9s
 17:32:49 harmless comment under tests/guard_pins.py: LIVES 9s
 17:32:49 KILLED custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF by tests/guard_pins.py (9s): the disinfection write-failed notice is raised once and cleared once; R10-DISINFECTION-STEP-NOTICE the off-step notice shows, not the unreachable notice's hardw
+17:33:27 unchanged tests/typing_ruler.py: rc=0 failed=0 20s
+17:33:28 harmless comment under tests/typing_ruler.py: LIVES 21s
+17:33:28 KILLED custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF by tests/typing_ruler.py (18s): errors did not grow; by_code[assignment] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:33:28 KILLED custom_components/heatpump_optimizer/coordinator.py:9388 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
