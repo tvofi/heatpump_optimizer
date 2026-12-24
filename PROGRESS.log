@@ -46,3 +46,4 @@
 1798097004 INBOX acked through 8
 1798097021 CKPT CMD 7/8 taken: verifying 1a9285d3d9 as built, then p3 snapshot c6c5ee1f13a3
 1798097097 HB alive
+1798097413 CKPT 1a9285d3d9 verified so far: R.check 401+422-382=441, merged 441, none lost; features_model whole 479 ok; structure ok (class 16181 to 16169, module 21328 to 21315 against 0437a8e4); no-copies, claims, freeze ok; class_ratchet 27 classes 0 failed; optimizer.py holds only my 3 lines. Scoped suites running, then p3 snapshot c81e7c31b61d
