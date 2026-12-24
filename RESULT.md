@@ -7,12 +7,12 @@ state=partial
 written=1
 survivors=0
 
-4 site(s): 1 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 94 min on 4 workers.
+4 site(s): 1 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 98 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/boost.py:325 CMP_BOUND -- killed by tests/features_actuation.py: #4481 (control): an honest stamp is restored without a write; an ahead one is written back
 OPEN custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 1 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:234 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 1 
 OPEN custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 2 
 
-still running: custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT tests/entities.py for 15 min
+still running: custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT tests/entities.py for 19 min
 VERDICT: INCOMPLETE
