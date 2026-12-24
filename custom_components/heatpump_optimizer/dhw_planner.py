@@ -1977,7 +1977,7 @@ class DhwPlanner:
                 # is refreshed rather than left describing a plan that no
                 # longer exists — from the slot, for the same prefix-reuse
                 # reason as the check itself.
-                self._dhw_extend_temps(base, slot, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw)
+                self._dhw_extend_temps(base, slot, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=exo_kw)
         repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)
         return repaired
 
@@ -2007,7 +2007,7 @@ class DhwPlanner:
         pos = slot
         while pos < size:
             end = pos + _DHW_MIN_RUN_CHUNK
-            self._dhw_extend_temps(candidate, pos, plan[:end], outdoor_temps, draw_rates, dt, humidity, exo_kw)
+            self._dhw_extend_temps(candidate, pos, plan[:end], outdoor_temps, draw_rates, dt, humidity, exo_kw=exo_kw)
             limit = np.maximum(ceiling[pos + 1: end + 1], base[pos + 1: end + 1])
             if not bool(np.all(candidate[pos + 1: end + 1] <= limit + 1e-9)):
                 return False
@@ -2159,7 +2159,7 @@ class DhwPlanner:
                 # Charging one slot changes every later tank temperature, so
                 # re-simulate before choosing the next one. This is what keeps
                 # the plan from overshooting the tank's maximum temperature.
-                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, ctx.tank_exo_kw)
+                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
                 break
 
             if added <= 1e-9:

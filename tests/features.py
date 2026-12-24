@@ -12468,7 +12468,7 @@ R.check(
     f"readers {_ct_view} over {len(_ct_sources)} modules",
 )
 _ct_plan_tree = _ct_ast.parse(_ct_sources["dhw_planner.py"])
-_CT_WALKS = {"simulate_dhw_only", "extend_dhw_temps", "simulate_dhw_step", "_dhw_plan_temps"}
+_CT_WALKS = {"simulate_dhw_only", "extend_dhw_temps", "simulate_dhw_step", "_dhw_plan_temps", "_dhw_extend_temps"}
 _ct_walk_calls = [n for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.Call)
                   and isinstance(n.func, _ct_ast.Attribute) and n.func.attr in _CT_WALKS]
 _ct_blind = [n.lineno for n in _ct_walk_calls
