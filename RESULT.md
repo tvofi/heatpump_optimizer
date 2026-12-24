@@ -42,7 +42,7 @@ instrument: Show the stable tools ref promoting only a machinery-green commit of
 instrument: Show replay_draws passing gh's escape flag only where this gh has it rc=0
 instrument: Show the round metrics reading unread on an empty input and each read on a planted one rc=0
 instrument: Show the token ledger keying usage per seat and leaving an unledgered class unread rc=0
-instrument: Show the session reads counting rule loads, refusals with their outcome and workflow runs <nr>
+instrument: Show the session reads counting rule loads, refusals with their outcome and workflow runs rc=0
 instrument: Show planted-defect recall refusing an unsound plant and reading unread on no input <nr>
 instrument: Show the two-finder overlap estimate counting after the judge and reading unread on no input <nr>
 instrument: Show the owner-only launcher's probe refusing an account that can publish <nr>
