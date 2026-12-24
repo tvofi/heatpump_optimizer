@@ -5259,11 +5259,11 @@ R.check(
 _rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
@@ -5361,11 +5361,11 @@ R.check("two zones: upper-only room heat leaves the slab settlement cap where No
 _rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.2, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.2, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
@@ -7682,7 +7682,7 @@ R.check("near the outlet's ceiling the taper binds the forward law, its per-COP 
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
-_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, 0.0, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
+_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, _pl_opt.heat_price.tank_refill_per_cop(lambda _t: 0.0, 50.0, 1.0), ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
                                    lambda per_cop, heat: 1.25 * per_cop)[0]([1.0, 1.0])
 _z_bat = _pl_bat.build(replace(_iv_p, two_zone_enabled=False), _pf_st0, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0,
                        dhw_max=55.0, cop=0.0)
@@ -8183,8 +8183,8 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
     _rk_arms: list[object] = []
 
     def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
-        def kept(arm: str, first: object) -> object:
-            _seen.append(through(arm, first))
+        def kept(arm: str) -> object:
+            _seen.append(through(arm))
             return _seen[-1]
         return _real(opt, kept, branch)
 
