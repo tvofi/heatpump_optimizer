@@ -6711,7 +6711,7 @@ R.check(
 
 def _bp_solve(plant, priced=True, serve=True):
     """``plant`` at 0 C, every descent arm forced: per ``_served_arm`` call the shipped arm's tank walk and
-    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price,
+    its worst hot-water shortfall, K, and the published tank trajectory. ``priced=False`` zeroes the price,
     ``serve=False`` leaves the arm that prices the miss in the space solve out."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
@@ -9287,8 +9287,25 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
+def _cbs_ship(serve_from):
+    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, solves again)``, and the ordinary plan carried."""
+    ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=True)),
+                                   _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
+
+    def through(arm, serve=None, again=False):
+        ran.append((serve, again))
+        return SimpleNamespace(objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0, 0), space=f"plan {len(ran)}", unpriced=None)
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda o, t, b: through("ordinary")):
+        return ran, _dsp_om._shipped_arm(opt, through, False, serve_from).unpriced
+
+
+R.check("the serving arm runs once and then solves again, from a cap round's plan or after the ordinary arms, whose plan it then carries",
+        _cbs_ship("cap") == ([("cap", False), ("plan 1", True)], None)
+        and _cbs_ship(None) == ([(None, False), ("plan 1", False), ("plan 2", True)], "plan 1"))
+
+
 def _cbs_round(unpriced, misses):
-    """``_cap_round`` on a stub solve, call k's plan of score 3 - k and miss ``misses[k]``: the calls, what ships, its carried plan."""
+    """``_cap_round`` on a stub solve whose call k scores 3 - k and misses ``misses[k]``. The calls, what ships, its carried plan."""
     calls = []
 
     def solve(starts=None, serve_from=None):
@@ -9301,7 +9318,7 @@ def _cbs_round(unpriced, misses):
 R.check("a cap round solves once: the serving arm alone, from the shipped plan, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships",
         _cbs_round(None, (9.0,)) == ([(("clipped", "ranked"), None)], 1, None)
         and _cbs_round("plan", (0.0,)) == ([(("ranked", "plan"), "clipped")], 1, "plan")
-        and _cbs_round("plan", (5.0, 0.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 2, None)
+        and _cbs_round("plan", (0.5, 0.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 2, None)
         and _cbs_round("plan", (5.0, 9.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 1, "plan"))
 
 # A plan without a miss exists in every one of these cells: the check is that it ships, over the set.

@@ -2121,7 +2121,7 @@ def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bo
     A lowest arm it replaced leaves its space plan as ``unpriced``."""
     entry = _arm_state(opt)
     if serve_from is not None:
-        return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), served=True)
+        return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), True)
     lowest = _lowest_arm(opt, through, branch)
     shipped = _served_arm(opt, through, entry, lowest)
     if shipped is not lowest:
