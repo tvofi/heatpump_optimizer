@@ -1,1 +1,2 @@
 1 1798085058 STOP #4859's head is now c8e0dd05 (r5); a result at a80c2930 counts for nothing. End without running further.
+2 1798085766 STOP Your result is read. Run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task and end now.
