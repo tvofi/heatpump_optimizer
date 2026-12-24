@@ -8903,19 +8903,94 @@ R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that jus
 
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
 import ast as _pub_ast  # noqa: E402
-import copy as _pub_copy  # noqa: E402
 import inspect as _pub_inspect  # noqa: E402
+from datetime import datetime as _pub_dt, timedelta as _pub_td, timezone as _pub_tz  # noqa: E402
 from heatpump_optimizer import published_plan as _pub  # noqa: E402
+from heatpump_optimizer.accuracy import AccuracyTracker as _PubAccuracy  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _PubResult  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _PubParams  # noqa: E402
 
-_pub_act = {"power": 1.0, "dhw_heating_active": True, "why_now": {"drivers": [{"code": "price"}]}}
-_pub_kept = _pub_copy.deepcopy((_hp_dr, _pub_act))
-_pub_first, _pub_again = (solved_slice(_hp_dr, _pub_act) for _ in range(2))
+# Three 0.3 h steps, two zones. Several per-step lists stop early; every number has more decimals than its row shows.
+_pub_t = [_pub_dt(2026, 1, 10, tzinfo=_pub_tz.utc) + _pub_td(hours=0.3 * i) for i in range(4)]
+_pub_iso = [t.isoformat() for t in _pub_t]
+_pub_res = _PubResult(
+    timestamps=_pub_t[:3], power_schedule=[1.236, 0.0, 2.0], dhw_power_schedule=[0.0, 1.561, 0.0], prices=[1.0, 2.002, 3.0],
+    outdoor_temps=[-1.234, -2.0, -3.0], room_temp_trajectory=[20.0, 21.111, 21.222, 21.333], slab_temp_trajectory=[22.0] * 4,
+    upper_temp_trajectory=[1.0, 19.111, 19.222, 19.333], lower_temp_trajectory=[2.0, 18.111, 18.222, 18.333],
+    dhw_temp_trajectory=[50.0, 51.234, 52.346], optimal_setpoints=[20.5, 21.5, 22.5], displace_schedule=[0.5, 0.25],
+    space_reasons=["cheap_price"], dhw_reasons=[None, "dhw_window"], price_known=[True, False], pv_surplus=[0.7],
+    space_cop=[4.0, 2.0, 3.0], dhw_cop=[2.0, 2.0, 2.0], solar_gain_trajectory=[], valve_target_schedule=[38.04, 41.26, 39.0],
+    predicted_cost=1.5, baseline_cost=2.5, predicted_savings=1.0, savings_percentage=40.0, status="optimal",
+    predictive_info={"a": np.array([1.5]), "b": (np.int64(2), np.float32(0.5)), "c": {"d": "x"}},
+)
+_pub_acc = _PubAccuracy()
+for _pub_lead, _pub_err in ((0.3, 0.4), (0.6, 0.904), (0.9, 1.5)):
+    _pub_acc.lead_sigma[_pub_lead], _pub_acc.lead_counts[_pub_lead] = _pub_err, 20
+_pub_act = {"dhw_heating_active": True, "why_now": {"k": 1}}
+_pub_args = dict(active=(True, False), params=_PubParams(two_zone_enabled=True), dt_hours=0.3, dhw_accuracy=_pub_acc,
+                 source_field={"heat_source_price": 0.9})
+
+
+def _pub_rows(keys, *rows, **every):
+    return [dict(zip(keys.split(), row, strict=True), **every) for row in rows]
+
+
+def _pub_slot(first, last, power, energy, price, cost, *why):
+    slot = {"start": _pub_iso[first], "end": _pub_iso[last], "duration_hours": 0.3, "avg_power_kw": power,
+            "energy_kwh": energy, "avg_price": price, "cost": cost}
+    return slot | ({"reason": why[0], "reasons": list(why)} if why else {})
+
+
+_pub_want = {
+    "predicted_cost": 1.5, "baseline_cost": 2.5, "predicted_savings": 1.0, "savings_percentage": 40.0,
+    "deferred_energy_cost": 0.0, "optimization_status": "optimal", "solve_time_ms": 0.0, "dhw_heating_cost": 0.0,
+    "dhw_heating_active": True, "projected_peak_kw": 0.0, "projected_peak_cost": 0.0, "compressor_starts": 0,
+    "pv_self_consumed_kwh": 0.0, "plan_price_known": [True, False], "why_now": {"k": 1},
+    "predictive_info": {"a": [1.5], "b": [2, 0.5], "c": {"d": "x"}},
+    "dhw_schedule": _pub_rows("time dhw_power dhw_temp", (_pub_iso[0], 0.0, 51.2), (_pub_iso[1], 1.56, 52.3)),
+    "schedule": _pub_rows(
+        "time power dhw_power setpoint price room_temp upper_temp lower_temp displace",
+        (_pub_iso[0], 1.236, 0.0, 20.5, 1.0, 21.111, 19.111, 18.111, 0.5),
+        (_pub_iso[1], 0.0, 1.561, 21.5, 2.002, 21.222, 19.222, 18.222, 0.25),
+        (_pub_iso[2], 2.0, 0.0, 22.5, 3.0, 21.333, 19.333, 18.333, 0.0), solar_gain=0.0, heat_pump_on=True),
+    "space_plan": {
+        "forecast": _pub_rows(
+            "t price price_known outdoor space_power room upper lower reason pv_surplus heat_price",
+            (_pub_iso[0], 1.0, True, -1.23, 1.24, 21.11, 19.11, 18.11, "cheap_price", 0.7, 0.25),
+            (_pub_iso[1], 2.0, False, -2.0, 0.0, 21.22, 19.22, 18.22, None, None, 1.001),
+            (_pub_iso[2], 3.0, True, -3.0, 2.0, 21.33, 19.33, 18.33, None, None, 1.0), heat_source_price=0.9),
+        "slots": [_pub_slot(0, 1, 1.24, 0.372, 1.0, 0.37, "cheap_price"), _pub_slot(2, 3, 2.0, 0.6, 3.0, 1.8)],
+        "total_energy_kwh": 0.97, "total_cost": 2.17, "active_now": True, "valve_target_schedule": [38.0, 41.3, 39.0]},
+    "dhw_plan": {
+        "forecast": _pub_rows(
+            "t price price_known outdoor dhw_power dhw_temp dhw_temp_lo dhw_temp_hi reason heat_price",
+            (_pub_iso[0], 1.0, True, -1.23, 0.0, 51.23, 50.83, 51.63, None, 0.5),
+            (_pub_iso[1], 2.0, False, -2.0, 1.56, 52.35, 51.45, 53.25, "dhw_window", 1.001),
+            (_pub_iso[2], 3.0, True, -3.0, 0.0, None, None, None, None, 1.5)),
+        "slots": [_pub_slot(1, 2, 1.56, 0.468, 2.0, 0.94, "dhw_window")],
+        "total_energy_kwh": 0.47, "total_cost": 0.94, "active_now": False},
+}
+_pub_before = repr((_pub_res, _pub_act))
+_pub_first, _pub_again = (solved_slice(_pub_res, _pub_act, **_pub_args) for _ in range(2))
+R.check("a two-zone plan with hot water is published as these exact rows, slots and totals",
+        _pub_first == _pub_want, str({k: _pub_first.get(k) for k in _pub_want if _pub_first.get(k) != _pub_want[k]}))
 R.check("one plan published twice gives equal slices and changes neither the plan nor the action",
-        _pub_first == _pub_again and _pub_first is not _pub_again and len(_pub_first["schedule"]) == 96
-        and repr((_hp_dr, _pub_act)) == repr(_pub_kept), f"{len(_pub_first['schedule'])} steps")
-R.check("a solved and an unsolved slice carry the same keys, why_now aside",
-        set(_pub_first) - {"why_now"} == set(_pub.unsolved_payload()),
-        f"{set(_pub_first) ^ set(_pub.unsolved_payload())}")
+        _pub_again == _pub_first and repr((_pub_res, _pub_act)) == _pub_before, "")
+_pub_plain = solved_slice(_pub_res, active=(False, True))
+R.check("one zone, no action and no scored record: no floors, no band, nothing heating from the action, no why-now",
+        [(r["upper_temp"], r["lower_temp"]) for r in _pub_plain["schedule"]] == [(None, None)] * 3
+        and [(r["upper"], r["lower"]) for r in _pub_plain["space_plan"]["forecast"]] == [(None, None)] * 3
+        and [(r["dhw_temp_lo"], r["dhw_temp_hi"]) for r in _pub_plain["dhw_plan"]["forecast"]] == [(None, None)] * 3
+        and (_pub_plain["space_plan"]["active_now"], _pub_plain["dhw_plan"]["active_now"]) == (False, True)
+        and _pub_plain["dhw_heating_active"] is False and "why_now" not in _pub_plain, str(_pub_plain)[:300])
+_pub_none = _pub.unsolved_payload()
+R.check("a payload with no solve carries a solved one's keys, why_now aside, each inert",
+        set(_pub_none) == set(_pub_want) - {"why_now"} and _pub_none == {
+            **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
+            **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
+                             "compressor_starts", "pv_self_consumed_kwh"), 0),
+            "optimization_status": "not_run", "dhw_heating_active": False, "dhw_schedule": [], "schedule": [],
+            "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}, str(_pub_none))
 
 
 def _pub_reaches(source):
