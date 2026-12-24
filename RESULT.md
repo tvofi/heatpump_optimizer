@@ -826,4 +826,4 @@ REASON: wave-script: Refuse two readers of one concept that disagree rc=1: AGREE
 REASON: run.sh rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
 REASON: features rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
 REASON: entities rc=1: FAIL architecture.md's module map lists every module in the package  [missing from the map: ['zone_learning.py']; named but not on disk: []]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
