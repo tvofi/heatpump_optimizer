@@ -1,0 +1,893 @@
+R12-NZONE-CYCLE-SURFACE, part 2 of 3: a room heat source reaches the plan at any number of zones. Until now a house with one zone group, or with three and more, lost a stove's heat: the source wrote two columns, `_horizon_weather` dropped every series that had not exactly two, and `_day_mean_weather` read the first two. Parts 1 and 3 are other pull requests. Design: `design/r12-nzone-cycle-surface` at `75477dff66721b2a4c3c1d412eeb45c464e00539`, approved. Stacked on `02aa84cfa6e4b1ef675b040ca6cb8892f2947b52` (`handoff-wip/r12-batch-d-solver`), the join that repairs the solve of a house with groups. To read this change alone: `git diff 02aa84cfa6e4b1ef675b040ca6cb8892f2947b52...HEAD`. No line of `coordinator.py` changes, and no budget is raised.
+
+- `room_source.py`: one column per zone. A source names a group's id; `upper` and `lower` are the first and the second group; `both`, or an id that is gone, goes by floor area. `interval_kw`, `forecast` and the fold take their columns from the one `_zone_weights`.
+- `optimizer.py`: `_horizon_weather` and `_day_mean_weather` take any number of columns, in seven lines fewer.
+- `thermal_model.py`: `simulate_trajectory_with_dhw` hands a step the whole row. It cut the row to two columns: with hot water on, one group raised `IndexError` and from three groups on the later ones' heat was lost. Found by part 1's seat, taken in here on the orchestrator's word.
+- `entry_config.py`: the source's zone reads as a stored group's id or one of the three names, else `both`.
+
+**A departure from the prototype.** `spike.patch` weighs the learned surface coefficient by the first group's share. With groups the learner's residual is the whole house's (`house_loss_terms` on the learner's part 2, `b8a33ef92862`: every group's mass), so a source in any group counts in full. Two floors keep the upper floor's share.
+
+### Setups (D12)
+
+| Setup | Behaviour | Null control |
+|---|---|---|
+| One zone, no groups | as before, to the bit | 750 random houses, old and new tree, one digest |
+| Two floors, source upper, lower or both | as before, to the bit | 750 more in the same digest; 16 whole plans |
+| One group | plan warms as the house without groups, within 0.02 K over 6 hours, whatever zone is named | the same plan without the source |
+| Three groups, source in the third | that group warms in the plan, the others do not move at all | the join's weather functions and source: every group warms |
+| `both`, a group that is gone | every group, by floor area | |
+| Groups stored and the two-floor flag still set | the groups' columns, the fold in full | |
+| Two sources at once; one unread, unlit or not yet observed | their heat adds per group; none adds nothing | |
+| Hot water on, 1, 2, 3 and 6 groups, valve none or reading | the last group's source warms that group; behind a valve the others gain only what it leaves of the tank | before the repair: `IndexError` at one group, 0.0 K at three and six |
+| Hot water on, no groups, valve none, manual or reading | as before, to the bit | 400 random trajectories and 2 plans, one digest on the join and here |
+| Buffer, wood tank, away | untouched: they read the columns' sum or the group's row | goldens unmoved |
+
+## Head
+
+`cb41cd00b5713fac131af0c571f7c5afebb088b9`, on `02aa84cfa6e4b1ef675b040ca6cb8892f2947b52`.
+
+## Mutation proof
+
+`python3 tools/audit/seat/mutant_run.py --probe --diff 02aa84cfa6e4b1ef675b040ca6cb8892f2947b52...HEAD --mutant "custom_components/heatpump_optimizer/room_source.py:580 LINE_REVERT" --cmd "python3 tests/features_inputs.py"`:
+
+```
+PROOF custom_components/heatpump_optimizer/room_source.py:580 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+```
+
+Failing test first: with the production files of `02aa84cfa6e4` and this branch's tests, the new section of `tests/features_plan.py` fails "a room source in the third of three groups warms that group in the plan and no other" and stops at the day mean's second column (`IndexError`). Every mutant the ledger's operators draw on the changed production lines is red in `tests/features_plan.py`, `tests/features_model.py` or `tests/features_inputs.py`; the unmutated tree is green in all three.
+
+## Null control
+
+1,500 random houses without groups (one zone and two floors, two sources of random kind, state and zone, malformed zones among them): the forecast, the last interval's heat, the published view, the weather of the horizon and of the mean day, the fold's state and 16 whole plans give the same three digests on `02aa84cfa6e4` and on this head. 1,385 of the houses had a source that gave heat.
+
+## Figures
+
+- `python3 tests/structure.py`: `module_excess_loc` 20087 to 20080. It breaches two budgets before and after, both from the join: `class_excess_loc` 15500 over 15483 (unmoved here) and `module_excess_loc` over 20068.
+- `python3 tools/audit/archscore/score.py --diff 02aa84cfa6e4b1ef675b040ca6cb8892f2947b52`: dS +0.0000, NULL.
+- `GOLDEN_MODE=drift python3 tests/env_drift.py --all 02aa84cfa6e4b1ef675b040ca6cb8892f2947b52`: passes, both claim files untouched.
+- `python3 tests/closure.py no-copies`: passes.
+- `python3 tools/audit/check_scopes.py --repo . --ref HEAD`: passes. The join held 4644 units of 4500 in D5's second seat; `dev/audit/config/scopes.json` is batch C's re-cut at `cf85256e`, byte for byte, on the orchestrator's word.
+- The scoped suites (`python3 tests/closure.py select`), each run on this branch: `features.py`, `features_plan.py`, `features_model.py`, `features_inputs.py`, `features_cycle.py`, `features_actuation.py`, `features_dhw.py`, `optimality.py`, `config_flow_steps.py`, `guard_pins.py`, `typing_ruler.py`, `card.mjs`, `card_drift.mjs` and the shorter ones pass. They ran on `31da1db798205d5e437629463d9960f6b06d93fd`; the head adds the one scopes file, which `check_scopes.py` read there.
+- Three scripts are red with the same checks on the join and on this branch: `entities.py` (8 of 3336), `features_surface.py` (5 of 1122) and `backtest.py` (1 of 25).
+- Not run: `tests/stress.py` and `tests/harness_headers.py`, left to CI.
+
+### The seams of the room heat
+
+`git grep -nE 'room_(heat_)?kw\[|room_heat_kw: tuple' HEAD -- custom_components/heatpump_optimizer`, each place that takes columns apart:
+
+| Place | Disposition |
+|---|---|
+| `simulate_trajectory_with_dhw` | repaired here |
+| `simulate_trajectory`, `simulate_trajectory_batch` | reached without groups only: run at 1, 3 and 6 groups, valve none and reading, both warm |
+| `_single_zone_rates`, `_two_zone_rates`, `valve_flow_set` and its callers | the one zone's and two floors' own steps; two columns by contract |
+| `_replay_step` (`coordinator.py`) | passes the row on whole |
+
+## Red checks
+
+All but the last are the join's, read on it without this change, and its seat's to settle:
+
+- `structure.py`: the two breaches above.
+- `entities.py`: `zone_learning.py` missing from the module map of `architecture.md`; `_load_scalar_learners` unlisted in the confounded-learner census (three checks); two sections of `features_plan.py` and one of `features_actuation.py` whose frozen home is another script (three checks); the cap on unpinned sites, 1309 over 779, which this change raises by its own new sites until they are pinned.
+- `features_surface.py`: the five start-gap checks, whose stand-in has no `target`.
+- `backtest.py`: storage pays where the spread is wide.
+- `harness_headers.py`: `prepr.sh` refuses `dev/audit/harnesses/duty_switch_seeded_descent.py` for an unexempted `pin`, a file this change does not touch.
+- `tests / mutation`: red by construction until `mutation-autofix` pins the sites under `## Unpinned sites`.
+
+## Unpinned sites
+
+The first 19 are this change's. The others are lines of the join against main. The 19 ledger rows of the rewritten lines are dropped with them; `fold_coefficient`'s rows `97963251` and `da9e8e97` keep their lines and stay.
+
+- `custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/entry_config.py:474 RETURN_DEL`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/optimizer.py:3341 BOOLOP`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/optimizer.py:3341 CMP_BOUND`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/optimizer.py:3341 GUARD_OFF`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/optimizer.py:3342 CLAMP_DROP`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:359 GUARD_OFF`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:361 GUARD_OFF`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:362 CLAMP_DROP*2`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:368 CMP_BOUND`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:368 GUARD_OFF`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:370 RETURN_DEL`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:379 BOOLOP`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:380 RETURN_DEL`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:580 GUARD_OFF`: killed by `tests/features_inputs.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:610 BOOLOP`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:619 CMP_BOUND`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/room_source.py:620 RETURN_DEL`: killed by the new section of `tests/features_plan.py` or by `tests/features_model.py`; pinned by `mutation-autofix`.
+- `custom_components/heatpump_optimizer/accuracy.py:801 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/accuracy.py:807 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/accuracy.py:807 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:472 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/assistant_flow.py:232 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/away.py:428 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/away.py:436 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/away.py:439 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/away.py:477 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/boost.py:132 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_band.py:121 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_floor.py:15 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_floor.py:46 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:454 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:470 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:785 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:908 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:1341 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2062 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2302 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2308 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2438 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2610 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2786 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2788 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2800 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2807 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2815 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2826 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2826 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:2829 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3038 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3397 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3434 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3597 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3633 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3635 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3636 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3638 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3656 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3659 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3688 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3695 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3883 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3910 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3910 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3912 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/config_flow.py:3965 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/const.py:1621 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/const.py:1621 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:892 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:892 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1181 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1269 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1276 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1278 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1280 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1282 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1289 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1291 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1296 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1665 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:1671 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2687 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2692 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2822 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2827 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:5247 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:5247 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:5330 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:7190 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:7466 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:8192 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:8870 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9041 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9041 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9114 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9134 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9317 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9327 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9394 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/coordinator.py:9750 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:99 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:101 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:102 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:107 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:113 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:128 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:129 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:130 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:133 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:134 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:136 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:140 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:141 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:141 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:161 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:192 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:256 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_charges.py:297 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1023 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1023 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1421 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1455 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1456 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/dhw_planner.py:1597 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:43 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:85 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:392 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:400 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:411 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:415 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_legs.py:433 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:734 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:760 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:799 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:801 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:802 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:802 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:804 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/early_cutoff.py:213 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/entry_config.py:117 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:295 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:295 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:299 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:310 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:310 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:312 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:96 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:99 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:109 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:109 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:308 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:314 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:314 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:334 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:344 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:344 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:346 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:348 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:348 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:351 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:396 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:402 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:404 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:404 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:405 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:406 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:411 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fabric_learning.py:414 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fd_gradient.py:32 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fd_gradient.py:36 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fd_gradient.py:40 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/fd_gradient.py:43 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/flow_lift.py:193 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/flow_lift.py:193 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/flow_lift.py:269 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/flow_lift.py:269 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/flow_meter.py:254 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:95 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:100 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:113 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:115 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/freq_control.py:125 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/grid_fee.py:110 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:45 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:47 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:49 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:61 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/heat_price.py:71 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/inputs.py:279 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/inputs.py:945 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/inputs.py:961 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/inputs.py:962 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/inputs.py:965 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:107 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:108 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:92 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:233 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:235 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:237 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:239 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:274 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:304 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:304 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:306 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:312 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:314 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:322 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:327 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:354 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:360 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:362 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:371 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:374 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:647 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:694 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:701 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:786 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:786 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:788 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:873 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:908 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:908 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:910 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:912 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:914 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:914 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:916 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1050 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1050 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1052 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1055 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/ledger.py:1055 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/narrative.py:232 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/narrative.py:232 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/narrative.py:233 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/narrative.py:235 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/narrative.py:235 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/open_meteo.py:203 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/open_meteo.py:203 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/open_meteo.py:327 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/open_meteo.py:327 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:267 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:267 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:275 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:277 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:377 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:409 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:409 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:412 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:777 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:779 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:781 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:783 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:885 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:894 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:980 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:982 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:982 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:982 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:985 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1058 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1081 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1094 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1095 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1095 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1098 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1105 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1107 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1108 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1112 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1125 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1125 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1289 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1291 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1322 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1346 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1516 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1746 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1750 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:1753 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2449 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2456 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2456 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2456 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2813 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:2824 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3503 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3506 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3557 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3593 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3601 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3602 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3614 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3614 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3616 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3631 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3635 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3779 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3779 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3781 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:3787 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4054 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4102 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4229 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4229 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4230 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4956 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4958 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4977 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:4987 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5061 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5145 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5208 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5208 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5354 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5450 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5476 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5565 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:5570 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6182 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6186 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6193 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6193 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6195 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6197 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6330 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6393 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6394 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6395 CLAMP_DROP*3`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6396 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6396 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6419 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6423 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:36 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:43 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:49 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:54 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:56 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:70 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:75 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:84 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/plan_slots.py:86 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/price_tiles.py:239 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:139 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:220 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:222 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:222 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:356 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:356 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/process_plant.py:356 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/published_plan.py:27 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/published_plan.py:309 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pump_arbiter.py:375 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1893 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:156 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:179 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/pv.py:180 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:202 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:204 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:208 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:215 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:215 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:217 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:219 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:221 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:250 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:252 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:252 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:256 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quick_setup.py:258 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/quiet_windows.py:784 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:333 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:335 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:360 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:398 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:402 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:404 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:414 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:416 CLAMP_DROP*3`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/rooms.py:417 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:172 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:203 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:274 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:275 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:372 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:500 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:502 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_offer.py:787 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:619 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:619 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:621 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:485 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:501 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:983 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:984 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:1060 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:1397 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/services.py:1483 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/setpoint_check.py:229 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:160 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:206 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/settings_index.py:216 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slab_seed.py:128 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slab_seed.py:134 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:47 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:49 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:56 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:57 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:63 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:65 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:66 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:90 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:93 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:97 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:101 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:102 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:102 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:103 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:120 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/slot_drivers.py:123 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/solve_gate.py:242 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/solve_gate.py:248 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/solve_gate.py:251 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:137 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:139 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:139 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1300 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1350 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1418 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1486 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1641 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1642 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1664 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1686 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1686 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1691 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1732 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:1746 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:2716 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:2784 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:2784 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/sysid.py:2785 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:270 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:421 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:627 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:632 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:632 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:651 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:668 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:863 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:863 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2077 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2097 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2100 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2518 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2526 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:2527 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:3187 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:3601 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:3675 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:3899 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:3903 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:4041 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/thermal_model.py:4046 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:911 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:931 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:944 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:947 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:949 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:1051 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/topology.py:1269 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:104 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:104 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:164 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:173 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:387 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:470 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:516 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:518 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:520 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:537 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:543 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:547 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:549 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:550 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:556 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:699 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:704 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:706 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:706 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:887 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1057 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1092 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1096 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1103 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1107 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1107 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1164 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1191 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1253 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1272 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1299 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1312 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1315 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1321 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1333 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1335 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1335 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1337 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1365 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1367 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1373 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1374 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1375 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1376 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/valve_store.py:1381 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:31 CONST`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:45 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:45 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:54 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:106 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:108 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:112 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:114 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:118 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:120 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:124 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:126 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:130 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:135 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:137 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:139 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:139 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:141 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:145 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:149 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:152 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:159 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:159 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:159 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:162 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:162 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:162 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:164 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:169 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:171 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:174 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:176 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:178 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:179 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:182 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:184 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:186 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:188 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:196 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:196 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:200 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:205 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:207 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:209 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:214 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:222 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:222 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:224 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:226 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:241 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:244 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:246 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:248 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:248 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:255 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:263 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:265 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:265 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:273 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:273 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:284 CMP_BOUND*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:288 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:297 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:300 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:313 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:313 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:315 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:317 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:319 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:329 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:349 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:380 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:390 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:417 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:434 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:49 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:51 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:55 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:60 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:62 CMP_BOUND`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:62 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_learning.py:79 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:112 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:123 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:130 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:135 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:135 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:220 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:227 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:278 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_physics.py:373 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:90 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:92 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:93 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:125 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:127 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:128 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:132 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:133 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:134 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:134 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:137 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:139 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:141 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:155 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:164 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:169 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:170 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:220 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:220 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:226 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:239 BOOLOP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:239 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:240 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:241 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:302 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:312 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:317 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:325 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:344 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:358 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:373 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:373 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:377 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:381 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:386 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:391 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:393 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:413 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:417 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:418 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:419 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:420 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:433 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:454 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:459 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:460 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:484 CLAMP_DROP*2`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:485 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:499 CLAMP_DROP`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:502 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:514 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:519 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:524 GUARD_OFF`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:527 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:539 RETURN_DEL`: a line of the join, disposed of there.
+- `custom_components/heatpump_optimizer/zone_solver.py:548 RETURN_DEL`: a line of the join, disposed of there.
+
+## Forward-carry
+
+- A group whose id is `both` cannot be named by a room source: `both` always means every group by area, measured in the new section. The form that hands out ids should never give that one. Carry: R12-NZONE-CONFIG-FLOW
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
