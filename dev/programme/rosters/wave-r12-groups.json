@@ -9360,7 +9360,8 @@
     "commit": "9b062fa4b46ed03362af6015fa55ce392662fe80",
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
-    "pr": 4867
+    "pr": 4867,
+    "note": "D4-s1-01, D4-s1-02 and D4-s3-03 are done: cured on main by e03490e3c4 (#4828, this group), measured by the fix review seat."
    }
   },
   {
