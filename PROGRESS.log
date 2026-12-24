@@ -4,3 +4,4 @@
 1798073649 CKPT scopes repaired: tools/release/** D5 s2 -> s10, s2 4352, s10 3999, rc 0; scoped gate started snapshot 7aeb8ded54c7
 1798074047 HB alive
 1798074099 CKPT finders' harnesses re-taken on main f9d635d9 vs new head, all figures as the body states snapshot 898c419d1e5c
+1798074369 CKPT replacement branch rebuilt without old history (head 060eeb51f2); gate and 44 mutation proofs running snapshot 731937f7ffb0
