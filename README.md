@@ -1,12 +1,12 @@
 # Architecture score study, step 0: the shared evidence set
 
-The code read is main at `d38f3c78617cb8970231010a68a910e42bffddb5` (PIN). Published in stages.
+The code read is main at `d38f3c78617cb8970231010a68a910e42bffddb5` (PIN). Complete: all three stages, 466 production trees measured.
 
 | stage | file | state |
 |---|---|---|
-| 1 | `data/defects.jsonl` one row per defect instance of rounds 9 to 12: id, class, what the fix touched, cost | in this commit |
-| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | in this commit |
-| 3 | `data/merges.jsonl` every production merge of rounds 10 to 12: vector before and after, review rounds, reds, conflicts | in this commit, most vectors still missing |
+| 1 | `data/defects.jsonl` one row per defect instance of rounds 9 to 12: id, class, what the fix touched, cost | complete |
+| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | complete |
+| 3 | `data/merges.jsonl` every production merge of rounds 10 to 12: vector before and after, review rounds, reds, conflicts | complete |
 
 `data/COUNTS.json` holds the published and held-out row counts. 532 of 1,929 rows are held out: whole clusters, where rows that
 share a pull request, a roster group or a site are one cluster. The held-out ids could be recovered by running
@@ -94,3 +94,12 @@ requests** (17, 62, 16, 11 in rounds 9 to 12). Resample by pull request, not by 
 - A `group` link was not read by hand: that pull request is the group's, and may have left this one finding open.
 - Rounds differ in how they were linked: round 12 leans on `group`, rounds 9 and 11 on `body`. Test any result per round.
 - No row of the security dimension was found in the sources read; the count dropped is 0.
+
+## Running it again
+
+From a full clone of the repository, with `RAW` a directory holding `m9.json` (merged pull requests from the REST API since September),
+`reg12.json` and `r12g.json` (round 12's register and roster, from the branches `handoff/audit-r12-plan-late` and
+`handoff/audit-r12-roster`) and the rulings: `touch.py`, `join.py`, `table.py`, `need.py`, `arms.py batch` (about 17 s per tree on one
+core), `review_ci.py`, `conflicts.py`, `assemble.py`. The rulings name held-out rows, so they are kept off this branch; the second
+correction above says what they changed. The planned moves and the open pull requests are not measured here:
+`arms.py one ROOT` reads any tree.
