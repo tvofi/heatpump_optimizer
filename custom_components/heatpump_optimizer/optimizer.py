@@ -1772,10 +1772,10 @@ def _with_group_continuation(
     params = opt.model.params
     if not params.several_zones:
         return cands
+    batch = lambda *a, **k: pair[1](*a, **k)  # its own, or ``run_once`` answers the full price with these descents
     opt._floor_l1_scale = 1.0 / len(zone_table(params))
     try:
-        best = _multi_start_minimize(
-            pair[0], cands, bounds, args, maxiter, pair[1], free_batch=partial(pair[1], held=False))
+        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
     finally:
         opt._floor_l1_scale = 1.0
     return [np.asarray(best.x, dtype=float), cands[first]]

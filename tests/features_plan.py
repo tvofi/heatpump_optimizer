@@ -11731,6 +11731,21 @@ def _nz_warmed(opt, room, **more):
 
 _nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0), _NzSpec("c", "c", area_share=5.0)]
 _nz_o3 = _nz_opt(_nz_three)
+
+
+def _nz_priced(rows, *args, held=True):
+    """A batch whose lowest point moves with the linear floor price, as a zone group's does."""
+    return np.sum((np.atleast_2d(rows) - 2.0 * _nz_o3._floor_l1_scale) ** 2, axis=1)
+
+
+_nz_kept = _dsp_om._multi_start_minimize(
+    lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
+    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
+    free_batch=_dsp_om.partial(_nz_priced, held=False))
+R.check(
+    "a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)",
+    np.all(np.abs(_nz_kept.ends - 2.0) < 1e-2) and _nz_o3._floor_l1_scale > 0.999, repr(_nz_kept.ends),
+)
 _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
 _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
 R.check(
