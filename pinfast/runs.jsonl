@@ -97,3 +97,6 @@
 {"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 174.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 174.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/doc_claims.py", "seconds": 459.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/env_drift.py", "seconds": 422.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/env_drift.py", "seconds": 417.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/doc_claims.py", "seconds": 465.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
