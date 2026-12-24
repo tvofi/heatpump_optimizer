@@ -15,7 +15,7 @@ water. Each step closes on one of :data:`VERDICTS`:
   holding actuation (``fault_hold``);
 * ``frost-hold``: a pass inside the step kept the pump on against the plan
   (``frost_hold``), unless the step is also ``device-fault``;
-* ``unknown`` (no power meter and no tank rise) or ``baseline``.
+* ``unmeasured`` (no power meter and no tank rise) or ``baseline``.
  A concurrent Heating + DHW run reads as
 hot water; a big draw can hide a tank rise. A row is closed when its step
 ends, so the step in which a long fault began keeps its own verdict.
@@ -45,7 +45,10 @@ RUN_SETTLE = timedelta(minutes=1)
 CLOSE_GRACE = timedelta(minutes=2)
 #: Every verdict a closed row carries.
 VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",
-            "device-fault", "frost-hold", "incomplete", "unknown", "baseline")
+            "device-fault", "frost-hold", "incomplete", "unmeasured", "baseline")
+#: Legacy stored verdict names accepted on load and normalised to VERDICTS.
+VERDICT_ALIASES: dict[str, str] = {"unknown": "unmeasured"}
+STORED_VERDICTS: tuple[str, ...] = (*VERDICTS, *VERDICT_ALIASES)
 #: Why a supply or mode write landed (#3849 case 5). A supply write names
 #: the source of its ``on`` (the plan's step, a boost, the cut action) or the
 #: gate that changed it. A mode write names its caller: the step's row, the
@@ -228,7 +231,7 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
         verdict = "incomplete"
     elif actual is None:
         # a measured run of unread kind on a hot-water step: a flat tank at both ends still says no-rise
-        verdict = "no-rise" if row["measured"] and read and not rose else "unknown"
+        verdict = "no-rise" if row["measured"] and read and not rose else "unmeasured"
     else:
         verdict = _against_plan(row, planned, actual, read and not rose)
     return {"start": row["start"].isoformat(), "planned": planned, "actual": actual,
@@ -238,12 +241,16 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
 def restored_row(raw: Any, path: str, bounded: Iterable[str], zone: tzinfo | None) -> dict[str, Any] | None:
     """A stored closed row the ledger could have written at ``path``, or ``None``.
 
-    Its verdict is one of :data:`VERDICTS`, and its ``start`` parses in
-    ``zone`` and lies on the step grid. That start was not clamped by the
-    store's load either (``bounded``). A row stamped ahead of a clock moved
-    back reads as now after the clamp, so a not-after-now test alone keeps it.
+    Its verdict is one of :data:`STORED_VERDICTS` (legacy names mapped via
+    :data:`VERDICT_ALIASES`), and its ``start`` parses in ``zone`` and lies on
+    the step grid. That start was not clamped by the store's load either
+    (``bounded``). A row stamped ahead of a clock moved back reads as now after
+    the clamp, so a not-after-now test alone keeps it.
     """
-    if not isinstance(raw, dict) or raw.get("verdict") not in VERDICTS or f"{path}/start" in bounded:
+    if not isinstance(raw, dict) or raw.get("verdict") not in STORED_VERDICTS or f"{path}/start" in bounded:
         return None
     start = stored_instant(raw.get("start"), zone)
-    return dict(raw) if start is not None and start == plan_step_start(start) else None
+    if start is None or start != plan_step_start(start):
+        return None
+    verdict = raw["verdict"]
+    return {**raw, "verdict": VERDICT_ALIASES.get(verdict, verdict)}
