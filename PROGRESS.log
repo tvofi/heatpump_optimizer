@@ -5,3 +5,4 @@
 1798144626 INBOX acked through 1
 1798144652 HB ANSWER to CMD 1: base moved to handoff-wip/r12-batch-d-solver 72bbd506fb82, part A goes onto it, D's later head is merged before the handoff. Part C is NOT built: the brief says 'may not be built' and the addendum says the inbox never overrides the brief. Recorded as pending confirmation; it needs a changed brief (a job that names C) and is one argument in _solve_space_only plus a check.
 1798144810 CKPT B ported on the solver join; comparison running; checks being written snapshot af4715f11f6f
+1798144814 HB alive
