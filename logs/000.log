@@ -52,3 +52,20 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:36:05] record tests/backtest.py 
   [16:37:04] done   tests/config_flow_steps.py (exit 0)
   [16:37:04] record tests/structure.py 
+  [16:38:36] done   tests/structure.py (exit 0)
+  [16:38:36] record tests/block_duty.py 
+  [16:38:36] done   tests/backtest.py (exit 0)
+  [16:38:36] record tests/features_surface.py 
+  [16:39:05] done   tests/block_duty.py (exit 0)
+  [16:39:05] record tests/features_dhw.py 
+  [16:39:18] done   tests/features_dhw.py (exit 0)
+  [16:39:18] record tests/deployment_shape.py 
+  [16:39:25] done   tests/deployment_shape.py (exit 0)
+  [16:39:25] record tests/env_drift.py --cache-key f72e582be688f4117dce0b7409d56a3eac4a4d81 --all
+  [16:39:27] done   tests/env_drift.py (exit 0)
+  [16:39:27] record tests/boost_duration.py 
+  [16:39:28] done   tests/boost_duration.py (exit 0)
+  [16:39:28] record tests/wood_advisor.py 
+  [16:39:30] done   tests/wood_advisor.py (exit 0)
+  [16:39:30] record tests/open_meteo.py 
+  [16:39:31] done   tests/open_meteo.py (exit 0)
