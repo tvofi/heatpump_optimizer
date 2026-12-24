@@ -69,3 +69,4 @@
 1798110815 CKPT head final; source-reading scripts rerun on it, then push (about 10 min) snapshot ea65e4f2b443
 1798111769 INBOX acked through 6
 1798111779 CKPT ack CMD 6: pushing 89a40b4e now, then one merge of r12-batch-a 324ee832 snapshot b3cc96dccc12
+1798111890 CKPT handoff/r12-fix-nzone-solver pushed at 89a40b4e; body kept at handoff-wip/r12-fix-nzone-solver-body (lint reads the r11 roster, so the three round-12 carries read BAD-DEST); merging batch-a 324ee832 as the delta, six conflicts snapshot 6fe1e4cf1ecc
