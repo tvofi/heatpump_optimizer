@@ -14,3 +14,4 @@
 1798078999 HB alive
 1798079604 HB alive
 1798080001 CKPT DONE eabe16b47c7dfb24c7064b34f9f9a1b11fdf9ef7 on handoff/r12-merge-regret-installs; merges 9e8d9ab5, clean against d46b45d398; advisory only: class_ratchet P1 seams 38 below recorded 39, left unrecorded snapshot 4a89aec8fbe0
+1798080004 DONE finished
