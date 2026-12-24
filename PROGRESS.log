@@ -62,3 +62,4 @@
 1798102504 HB alive
 1798102597 CKPT prepr rc=0 at 11c74a8b; entities, features, features_plan and harness_headers finishing snapshot e28803bf47e8
 1798103232 CKPT DONE: handoff/r12-fix-nzone-physics 11c74a8b, body handoff-body/r12-fix-nzone-physics e2469246. For the orchestrator: presets.derive_zone_groups not built (no caller, same reason as mandate 7995383668), please route to R12-NZONE-CONFIG-FLOW snapshot 6c83a3a7c1fb
+1798103236 DONE finished
