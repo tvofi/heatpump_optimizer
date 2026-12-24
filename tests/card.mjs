@@ -18737,6 +18737,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     band: { lo: "lo", hi: "hi" }, lines }, (t) => t, (v) => v).match(/class="series band"/g) || []).length;
   const holed = fills([seg("lo", [0, 1, 2]), seg("lo", [5, 6]), seg("hi", [0, 1, 2]), seg("hi", [5, 6])]);
   check("band: a hole in both edges is not filled across", holed === 2, `${holed} region(s)`);
+  for (const [holedEdge, other] of [["lo", "hi"], ["hi", "lo"]]) {
+    const one = fills([seg(holedEdge, [0, 1, 2]), seg(holedEdge, [5, 6]), seg(other, [0, 1, 2, 3, 4, 5, 6])]);
+    check(`band: a hole in the ${holedEdge} edge alone is not filled across`, one === 2, `${one} region(s)`);
+  }
   const whole = fills([seg("lo", [0, 1, 2, 5, 6]), seg("hi", [0, 1, 2, 5, 6])]);
   check("band: unbroken edges stay one region", whole === 1, `${whole} region(s)`);
 
