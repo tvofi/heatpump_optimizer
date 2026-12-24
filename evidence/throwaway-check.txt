@@ -1,0 +1,11 @@
+== python3 tests/throwaway_git.py --check at e463a13b97
+REFUSE tools/audit/seat/token_ledger.py:845: subprocess.run(["git", "-C", str(cloud_wt), "commit", "-qm", "init"], check=True)
+throwaway_git: 1 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+rc 1
+== python3 tests/throwaway_git.py --check at d5a0bf02c0
+REFUSE tools/audit/seat/token_ledger.py:845: subprocess.run(["git", "-C", str(cloud_wt), "commit", "-qm", "init"], check=True)
+throwaway_git: 1 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+rc 1
+== python3 tests/throwaway_git.py --check at 0a7b4538e5
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+rc 0
