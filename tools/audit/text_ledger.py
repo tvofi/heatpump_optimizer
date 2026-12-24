@@ -207,13 +207,11 @@ def scan_c_like(text, hash_comments):
                     if j + 1 < n and text[j + 1] == "\n":
                         line += 1
                     j += 1
-                    if j < n and text[j] == "\n":
-                        line += 1
                 elif text[j] == "\n":
-                    line += 1
                     if c != "`" and not hash_comments:
                         line += 1
                         break
+                    line += 1
                 j += 1
             strings.append((start, text[i + 1:j])); i = j + 1
         else:
