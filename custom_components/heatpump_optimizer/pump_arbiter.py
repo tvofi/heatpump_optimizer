@@ -1730,10 +1730,10 @@ async def _held_back(
         return True
     if slot == "space_setpoint":
         return not await _arm_space(inp, entry, held, entity, now)
-    if not release and not await off_restore.async_arm(inp.hass, entry, inp.config, ROW):
-        return True
-    held.keep_own(slot, _observed(inp, slot))
-    return False
+    armed = release or await off_restore.async_arm(inp.hass, entry, inp.config, ROW)
+    if armed:
+        held.keep_own(slot, _observed(inp, slot))
+    return not armed
 
 
 async def _arm_space(inp: ArbiterInputs, entry: Any, held: ArbiterState, entity: str, now: datetime) -> bool:

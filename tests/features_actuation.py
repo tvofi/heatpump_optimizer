@@ -5606,6 +5606,16 @@ _rf_ret = ArbiterState(written={"silent": (True, None), "mode": ("heat", None)},
 _rf_try(lambda: _rf_ret.returned("silent"))
 R.check("D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held",
         (_rf_ret.night_before, set(_rf_ret.written)) == ({}, {"mode"}), f"{_rf_ret.night_before} {set(_rf_ret.written)}")
+_rf_own = [ArbiterState(written={"space_setpoint": (40.0, None)}, dropped={"space_setpoint": 38.0}),
+           ArbiterState(dropped={"space_setpoint": 38.0}), ArbiterState(written={"mode": ("heat", None)})]
+_rf_own_got = []
+for _rf_h in _rf_own:
+    _rf_was = _rf_try(_rf_h.own_space_write) if hasattr(_rf_h, "own_space_write") else "absent"
+    _rf_try(lambda h=_rf_h: h.forget())
+    _rf_own_got.append((_rf_was, _rf_h.written, _rf_h.dropped))
+R.check("the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it",
+        _rf_own_got == [(40.0, {}, {"space_setpoint": 40.0}), (38.0, {}, {"space_setpoint": 38.0}), (None, {}, {})],
+        f"{_rf_own_got}")
 
 
 def _rf_base_row():
@@ -5621,6 +5631,21 @@ def _rf_base_row():
     return _rf_pa.desired(c, c.arbiter_inputs(), "space", now).silent, _rf_pa.baseline_row(c, c.arbiter_inputs(), now).silent
 
 
+async def _rf_busy(busy):
+    """(whether the switch's write is held back while the row's restore is, or is not, in flight; what was kept)."""
+    hass = _r11ar_hass()
+    hass.states.set(_RF_SW, FakeState("off"))
+    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW}, entry_id=f"rf_y_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    if busy:
+        (await _rf_or._armed_record(hass, entry)).busy.add(_rf_pa.ROW)
+    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, _R11AR_T0, False)
+    return back, _rf_pa.state_for(c).night_before
+
+
+_rf_by = [_ca_run(_rf_busy(b)) for b in (True, False)]
+R.check("D16-s3-05: no write, and no reading kept, while the row's own restore is in flight; null: with none in flight both",
+        _rf_by == [(True, {}), (False, {"silent": False})], f"{_rf_by}")
 _rf_br = _rf_base_row()
 R.check("D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it",
         _rf_br == (True, None), f"{_rf_br}")
