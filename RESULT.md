@@ -105,7 +105,7 @@ instrument: Show the dispatch cap refusing its own fixtures rc=0
 instrument: Show the CI-priority rule and the train pause refusing their own fixtures rc=0
 instrument: Show the open driver refusing its own fixtures rc=0
 instrument: Show the seat generation token and session lock refusing their own fixtures rc=0
-instrument: Show the proof watcher refusing its own fixtures <nr>
+instrument: Show the proof watcher refusing its own fixtures rc=0
 instrument: Show the ref pruner refusing its own fixtures <nr>
 instrument: Show the round closeout refusing its own fixtures <nr>
 instrument: Show the programme pulse refusing its own fixtures <nr>
