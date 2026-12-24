@@ -3,3 +3,4 @@
 1798074818 INBOX acked through 1
 1798074837 CKPT merged main 9e8d9ab5 as 3cec39f17eff1f6a483d34887b6b2d820483013c; checks next snapshot 1ddf0a7e19b5
 1798075154 HB alive
+1798075156 CKPT field_coverage, self-tests, harnesses, policy_lint done; entities and doc_claims running snapshot 6c15860236da
