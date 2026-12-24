@@ -4849,7 +4849,11 @@ def role_self_check() -> tuple[tuple[str, bool], ...]:
 
 
 def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
-    """Drive rows main never recorded through real repositories (P808, R11-RCA-MODEX)."""
+    """Drive rows main never recorded through real repositories (P808, R11-RCA-MODEX).
+
+    ``tests/entities.py`` runs this, not ``self_check()``: counting must not need
+    a file beside the ones ``field_coverage.mjs``'s ``censusTree()`` copies.
+    """
     import contextlib
     import shutil
 
@@ -5593,7 +5597,6 @@ def self_check() -> int:
         *const_self_check(),
         *module_self_check(),
         *entity_self_check(),
-        *unsettled_row_self_check(),
     )
     failures = [message for message, ok in rules if not ok]
     print("########## counting-rule self-check ##########")
