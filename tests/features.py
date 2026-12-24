@@ -42588,6 +42588,8 @@ _ET_KEYS = {
     "set_thermal_params_house_field_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
     "assign_entity_missing": {"entity_id"},
+    "assign_entity_shared": {"entity_id", "key"},
+    "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42612,10 +42614,12 @@ _ET_KEYS = {
     "system_identification_disabled": {"entry_ids"},
     **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
     "run_optimization_solve_failed": {"entry_ids"},
+    "run_optimization_sign_in_refused": {"entry_ids"}, "run_optimization_refresh_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
+    "restore_learned_snapshot_undo_refused": {"entry_id"},
     "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
@@ -85234,6 +85238,7 @@ _df_missing = {
 _df_space_hass = _df_strict_hass({"number.space": FakeState("unavailable")})
 _df_sc.evaluate(_DfNS(
     hass=_df_space_hass,
+    entry=_DfNS(entry_id="df"),
     effective_config={"space_setpoint_entity": "number.space"},
     thermal_params=_r9f12_tp(dhw_min_temp=45.0, dhw_legionella_enabled=False,
                              dhw_legionella_temp=60.0),
@@ -91374,7 +91379,7 @@ async def _cg_episode():
     hass, coord = _cg_coord("Cooling")
     made = []
     real = _cg_issues.create_issue
-    _cg_issues.create_issue = lambda h, d, i, **k: (made.append(i), real(h, d, i, **k))[1]
+    _cg_issues.create_issue = lambda h, d, i, *a, **k: (made.append(i), real(h, d, i, *a, **k))[1]
     try:
         seen = []
         for minute in (0, 1):
