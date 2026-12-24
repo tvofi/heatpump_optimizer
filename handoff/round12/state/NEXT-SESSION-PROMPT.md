@@ -39,6 +39,8 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M1-INPUT-BOUNDARY (stage design): no branch pushed yet, so nothing to fetch
+- R12-SEAM-money-scenario-hybrid-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-HARN-D15-REPLAY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M2-SOLVE-PIPELINE (stage design): no branch pushed yet, so nothing to fetch

@@ -142,11 +142,11 @@ gantt
 | R12-SEAM-solver-dhw-legs | CORE | 2 | not-started | #4655, #4401, #4724, #4437 | opus/opus | - | duty_legs owns a both step's legs: a step collapsed to hot water prices no space draw, the hot-water leg is not decided by float noise or a leg measured from... |  |
 | R12-SEAM-modes | CORE | 1 | done | #4430, #4438, #4727, #4718, #4686, #4452 | opus/opus | - | Away, holiday, comfort and manual modes each own one floor: the economy clamp never raises an away floor or lowers a night floor below its own, the away reco... |  |
 | R12-SEAM-actuation-release | CORE | 1 | in-progress | #4398, #4399, #4400, #4406, #4407, #4409, #4412, #4499, #4589, #4744 | opus/opus | - | A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and... |  |
-| R12-SEAM-actuation-lifecycle | CORE | 3 | not-started | #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
+| R12-SEAM-actuation-lifecycle | CORE | 3 | not-started | #3796, #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
 | R12-SEAM-actuation-feedback | CORE | 2 | design | #4402, #4403, #4404, #4405, #4654, #4728, #4747 | claude-fable-5-2/claude-fable-5-2 | - | The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-int... |  |
 | R12-SEAM-actuation-step | CORE | 2 | not-started | #4408, #4410, #4411, #4436, #4458, #4719 | opus/opus | - | Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the... |  |
 | R12-SEAM-cycle | CORE | 1 | done | #4454, #4479, #4548, #4565, #4687, #4688, #4696 | opus/opus | - | The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after... |  |
-| R12-SEAM-config-flow-input | CORE | 2 | not-started | #4416, #4417, #4422, #4424, #4435, #4440, #4442, #4447, #4448, #4449, #4748 | opus/opus | - | A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the... |  |
+| R12-SEAM-config-flow-input | CORE | 2 | not-started | #3783, #4416, #4417, #4422, #4424, #4435, #4440, #4442, #4447, #4448, #4449, #4748 | opus/opus | - | A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the... |  |
 | R12-SEAM-config-validation | CORE | 1 | not-started | #4463, #4465, #4504, #4498, #4506, #4469 | opus/opus | - | Every source a flow accepts is tested before it is stored: an entity price source, a plant identity another entry holds, a Tibber token's failure kinds logge... |  |
 | R12-SEAM-entity-metadata | CORE | 1 | done | #4363, #4364, #4365, #4366, #4471, #4472, #4473, #4474, #4768 | opus/opus | - | Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they appl... |  |
 | R12-SEAM-services-repairs | CORE | 1 | done | #4467, #4468, #4453, #4694, #4466, #4470, #4476 | opus/opus | - | Action handlers raise without a WARNING first (4468 merged into 4467: one rule, log or raise), apply_topology validates after its own toggles, one validator... |  |
@@ -262,9 +262,9 @@ gantt
 | R12-SEAM-card-visual-F | CARD | 1 | not-started | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-sysid-F | CORE | 1 | not-started | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
 | R12-SEAM-money-tariff-F | CORE | 2 | not-started | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
-| R12-SEAM-test-gates-F | GOV | 1 | not-started | - | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
+| R12-SEAM-test-gates-F | GOV | 1 | not-started | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-admission-F | CORE | 2 | not-started | - | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
-| R12-SEAM-money-scenario-hybrid-F | CORE | 1 | not-started | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
+| R12-SEAM-money-scenario-hybrid-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
 | R12-SEAM-plant-shape-F | CORE | 1 | not-started | - | opus/opus | - | R12-SEAM-plant-shape-F (plan/r12 revision 13). |  |
 | R12-EVAL-REGRET-INSTALLS-F | CORE | 2 | not-started | - | opus/opus | - | R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). |  |
 | R12-FINDERS-LATE | F | 1 | done | - | opus/opus | - | The 20 finder seats left out at the cutoff finish inside round 12 (owner order 2026-12-23): D5 s4 to s10, D6 s4 to s11, D11 s2 and s3, D13 s1 to s3. |  |
@@ -279,7 +279,7 @@ gantt
 | R12-TEXT-tools-stable | DOCS | 1 | not-started | - | opus/opus | - | R12-TEXT-tools-stable (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-GOV-ledger-tools | IN | 2 | not-started | - | opus/opus | - | R12-GOV-ledger-tools (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-SEAM-modes-F | CORE | 1 | not-started | - | opus/opus | - | R12-SEAM-modes-F (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
-| R12-HARN-D15-REPLAY | D3 | 1 | not-started | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). |  |
+| R12-HARN-D15-REPLAY | D3 | 1 | in-progress | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). |  |
 | R12-MOVE-M4-OPTIONS-SCHEMA | CORE | 4 | design | - | opus/opus | - | R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). |  |
 | R12-MOVE-M5-CARD-SPLIT | CARD | 2 | design | - | opus/opus | - | R12-MOVE-M5-CARD-SPLIT (plan/r12 revision 11). |  |
 | R12-INSTR-UNTRACKED-TASK | GOV | 1 | done | - | opus/opus | - | R12-INSTR-UNTRACKED-TASK (plan/r12 revision 13, ADR-R12-045). |  |
@@ -290,7 +290,7 @@ gantt
 | R12-TEXT-comments-tests | DOCS | 6 | not-started | #4384, #4393, #4394, #4395 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-comments-tests (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-card | DOCS | 6 | not-started | #4527 | opus/opus | - | R12-TEXT-card (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tests-readme | DOCS | 6 | not-started | #4540 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-tests-readme (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
-| R12-MOVE-M2-SOLVE-PIPELINE | CORE | 3 | design | - | opus/opus | - | R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). |  |
+| R12-MOVE-M2-SOLVE-PIPELINE | CORE | 3 | design | #3794 | opus/opus | - | R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). |  |
 | R12-TEXT-verify-docs | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. |  |
 | R12-TEXT-verify-card | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
 | R12-TEXT-verify-dev | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
