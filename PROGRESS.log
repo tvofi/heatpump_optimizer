@@ -34,3 +34,4 @@
 1798135678 CKPT For R12-NZONE-CONFIG-FLOW, please pass on: a group whose id is 'both' cannot be named by a room source ('both' is always every group by area, measured in features_plan.py); the form that hands out ids should never give that one. carry_audit reads round 11's roster, so the body cannot route it. snapshot 458b752e8cf0
 1798135986 HB alive
 1798135993 INBOX acked through 7
+1798136508 CKPT code pushed to handoff/r12-fix-nzone-cycle-surface-p2; body going through body_push snapshot c2870c3aee27
