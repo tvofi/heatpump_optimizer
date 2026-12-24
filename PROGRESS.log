@@ -11,3 +11,4 @@
 1798122059 CKPT recorded tests/features_inputs.py rc=0 snapshot 3df2fdd63173
 1798122092 CKPT recorded tests/layout.py rc=0 snapshot 69585888502e
 1798122116 CKPT recorded tests/block_duty.py rc=0 snapshot e7229c09000a
+1798122121 CKPT recorded tests/card_drift.mjs rc=0 snapshot e37aa248e95d
