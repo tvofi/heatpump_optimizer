@@ -691,7 +691,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # beside a readable attempt (``DhwLegionella.async_load``).
         "last_cycle": _AT0, "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
-        "disinfection_owned/#": _TEXT, "disinfection_latched": _FLAG,
+        "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
@@ -1162,7 +1162,8 @@ class QuarantiningStore(Store[_StorePayload]):
                     # its window (#4481). A reader's save does not wait on its own load.
                     await save_held(self._issue_hass, f"the bounded {_where(self)}", lambda: self.async_save(data))
                 _log_off_domain(self, data)
-                log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
+                for held in ("unread", "version"):
+                    log_held(self._issue_hass, f"store_{held}_{self._store_key}", False)
                 return data
             except _DOWNGRADE:
                 _NEWER_ON_DISK.add(self._store_key)
@@ -1235,9 +1236,15 @@ class QuarantiningStore(Store[_StorePayload]):
         raise NotImplementedError
 
     def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
-        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798)."""
+        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798).
+
+        Latched on hass, as the unread one is: a loader that reads again each cycle warns once.
+        """
         where = _where(self)
-        _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
+        log_held(
+            self._issue_hass, f"store_version_{self._store_key}", True,
+            "%s: %s; no migration reads it, so its loader starts afresh", where, detail,
+        )
         create_issue(
             self._issue_hass, c.DOMAIN, f"store_version_{where}",
             is_fixable=False, severity=ir.IssueSeverity.WARNING,

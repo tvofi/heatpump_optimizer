@@ -47,7 +47,6 @@ episodes and an install that stops switching unlatches in a bounded time.
 """
 from __future__ import annotations
 
-import logging
 import math
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
@@ -60,10 +59,9 @@ from . import dhw_approach, duty_legs, pump_mode, pump_signals, running_signal
 from .const import CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
 from .inputs import source_polls
 from .drift import stored_instant, utc_elapsed_seconds
-from .store import QuarantiningStore, save_held
+from .store import QuarantiningStore, load_mapping, save_held
 from .thermal_model import planned_draw_runs
 
-_LOGGER = logging.getLogger(__name__)
 
 #: The learned directions: the single duty switched from, then to.
 DIRECTIONS = ("dhw_space", "space_dhw")
@@ -583,8 +581,7 @@ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: Switc
 
 async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
     """Each arbiter pass: load once, confirm a pending edge, judge the episode, save a change."""
-    if not await _load(rec):
-        return
+    await _load(rec)
     running_signal.confirm(rec.signal, when)
     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
     rec.combi = ctx.combi
@@ -645,16 +642,15 @@ def _polls(reader: Any, reading: Any) -> bool:
     return entity_id is not None and source_polls(reader.hass, entity_id, reader.hass.states.get(entity_id))
 
 
-async def _load(rec: _Record) -> bool:
-    """Read the stored learner once; a failed read is tried again on the next pass."""
+async def _load(rec: _Record) -> None:
+    """Read the stored learner once; a failed read starts it from nothing, in memory.
+
+    The store surfaces the failure, and saves nothing over a document it could
+    not read or a newer release wrote, so the stored learner waits for a restart.
+    """
     if not rec.loaded:
-        try:
-            raw = await rec.store.async_load()
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not load the duty-switch record: %s", err)
-            return False
+        raw = await load_mapping(rec.store, "the duty-switch record")
         rec.learner, rec.loaded = DutySwitchLearner.from_record(raw), True
-    return True
 
 
 async def _persist(rec: _Record) -> None:

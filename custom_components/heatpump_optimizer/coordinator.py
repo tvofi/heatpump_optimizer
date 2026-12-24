@@ -6940,9 +6940,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # raw Tibber entries and is fee-free by construction). Tibber's
         # `total` includes tax and VAT but not the DSO transfer fee, so this
         # is additive, never double-counted.
-        schedule = self._grid_fee_schedule()
-        if schedule.active:
-            prices = prices + self._fee_series(step_starts)
+        # Every cycle, active or not: a layer turned off takes its notices down.
+        prices = prices + self._fee_series(step_starts)
         return prices, price_known, price_sigma
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
@@ -7267,9 +7266,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return cache[1]
     def _fee_series(self, step_starts: list[datetime]) -> np.ndarray:
         schedule = self._grid_fee_schedule()
-        entity_value = _grid_fee_entity_value(
-            self.hass, getattr(self, "_ctx", self)._config
-        )
+        config = getattr(self, "_ctx", self)._config
+        entity_value = _grid_fee_entity_value(self.hass, config) if schedule.active else None
         self._audit_grid_fee(schedule, entity_value)
         return schedule.fee_vector(step_starts, entity_value)
 

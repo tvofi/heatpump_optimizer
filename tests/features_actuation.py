@@ -4819,4 +4819,205 @@ async def _lc_steady():
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
 
+R.section("R12-SEAM-actuation-lifecycle: a repair goes with its condition, an unreadable record is told once")
+import json as _al_json  # noqa: E402
+
+import numpy as _al_np  # noqa: E402
+from homeassistant.helpers import storage as _al_disk  # noqa: E402
+
+from heatpump_optimizer import duty_switch as _al_ds  # noqa: E402
+from heatpump_optimizer import room_record as _al_rr  # noqa: E402
+from heatpump_optimizer.store import QuarantiningStore as _AlStore  # noqa: E402
+
+_AL_OLD, _AL_NEW = "switch.al_old", "switch.al_new"
+_AL_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+def _al_guard(states, stored=None, mode="control", entity=_AL_NEW, name="al_dis", issues=()):
+    """A coordinator whose guard loaded ``stored``, on switches that take their writes."""
+    hass = FakeHass({k: FakeState(v) for k, v in states.items()})
+    hass.issues = list(issues)
+
+    async def flip(call):
+        hass.states.set(call.data["entity_id"], FakeState("on" if call.service == "turn_on" else "off"))
+    for service in ("turn_on", "turn_off"):
+        hass.services.async_register("homeassistant", service, flip)
+    coord = Coord(hass, FakeEntry(entry_id=name, data={
+        **_LC_DATA, "dhw_temp_entity": "sensor.tank", "dhw_tank_volume": 300.0,
+        "dhw_disinfection_mode": mode, **({"dhw_disinfection_switch_entity": entity} if entity else {})}))
+    if stored is not None:
+        _al_disk._DISK[coord._legionella.store._key] = _al_json.dumps(stored)
+    _asyncio.run(coord._legionella.async_load())
+    return coord
+
+
+def _al_cycle(coord, minute, reason="idle"):
+    _ca_dt.freeze(_AL_T0 + timedelta(minutes=minute))
+    coord._current_action = {"dhw_reason": reason}
+
+    async def cycle():
+        await coord._update_current_state()
+        await coord._legionella.follower.async_follow()
+    try:
+        _asyncio.run(cycle())
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _al_lost(coord):
+    return [i[1] for i in coord.hass.issues if i[2].get("translation_key") == "dhw_disinfection_switch_lost"]
+
+
+def _al_doc(coord):
+    doc = _al_json.loads(_al_disk._DISK[coord._legionella.store._key])
+    return doc.get("disinfection_owned"), doc.get("disinfection_lost")
+
+
+def _al_off(coord):
+    return [d["entity_id"] for _dom, s, d in coord.hass.services.calls if s == "turn_off"]
+
+
+_AL_OWNED = {"last_cycle": _AL_T0.isoformat(), "disinfection_owned": [_AL_OLD]}
+_AL_ID = [f"dhw_disinfection_switch_lost_{_AL_OLD}"]
+
+
+def _al_lost_run(**kw):
+    """An owned switch that has no state for the grace: dropped, its repair up."""
+    coord = _al_guard({_AL_NEW: "off"}, _AL_OWNED, **kw)
+    for minute in (0, _DA_LOST_M + 1):
+        _al_cycle(coord, minute)
+    return coord
+
+
+for _al_mode, _al_entity in (("control", _AL_NEW), ("observe", _AL_NEW), ("observe", None), ("control", _AL_OLD)):
+    for _al_back in ("off", "on"):
+        for _al_restart in (False, True):
+            _al_c = _al_lost_run(mode=_al_mode, entity=_al_entity)
+            _al_up = (_al_lost(_al_c), _al_doc(_al_c), _al_c._legionella.disinfect.owned)
+            if _al_restart:  # Home Assistant restores the persistent repairs
+                _al_c = _al_guard({_AL_NEW: "off"}, mode=_al_mode, entity=_al_entity, issues=[
+                    i for i in _al_c.hass.issues if i[2].get("is_persistent")])
+            _al_saves = []
+            _al_save = _al_c._legionella.async_save
+
+            async def _al_counted(save=_al_save, saves=_al_saves):
+                saves.append(1)
+                await save()
+            _al_c._legionella.async_save = _al_counted
+            for _al_i in range(3):
+                _al_cycle(_al_c, 60 + _al_i)
+            _al_stands = (_al_lost(_al_c), len(_al_saves), _al_off(_al_c))
+            _al_c.hass.states.set(_AL_OLD, FakeState(_al_back))
+            for _al_i in range(2):
+                _al_cycle(_al_c, 70 + _al_i)
+            R.check(
+                f"a lost disinfection switch that reads {_al_back} again takes its repair down "
+                f"({_al_mode}, {_al_entity} configured, restarted={_al_restart}): on is turned off, off is left "
+                "alone; null: while it has no state the repair stands and nothing is saved or written (#4464)",
+                _al_up == (_AL_ID, (None, [_AL_OLD]), [])
+                and _al_stands == (_AL_ID, 0, [])
+                and _al_lost(_al_c) == [] and _al_doc(_al_c) == (None, None)
+                and _al_off(_al_c) == ([_AL_OLD] if _al_back == "on" else [])
+                and _al_c.hass.states.get(_AL_OLD).state == "off",
+                f"up={_al_up} stands={_al_stands} lost={_al_lost(_al_c)} doc={_al_doc(_al_c)} off={_al_off(_al_c)}",
+            )
+
+_al_c = _al_guard({_AL_NEW: "off"}, {**_AL_OWNED, "disinfection_owned": [], "disinfection_lost": [3, "", _AL_OLD]})
+_al_d = _al_guard({_AL_NEW: "off"}, {**_AL_OWNED, "disinfection_lost": "switch.al_old"}, name="al_dis2")
+R.check("a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none",
+        _al_c._legionella.disinfect.lost == [_AL_OLD] and _al_d._legionella.disinfect.lost == []
+        and _al_d._legionella.disinfect.owned == [_AL_OLD],
+        f"{_al_c._legionella.disinfect.lost} {_al_d._legionella.disinfect.lost}")
+
+_al_c = _al_lost_run()
+_al_c._legionella.disinfect.owned.append(_AL_OLD)
+for _al_i in (100, 100 + _DA_LOST_M + 1):
+    _al_cycle(_al_c, _al_i)
+R.check("a switch lost twice is one record and one repair",
+        _al_c._legionella.disinfect.lost == [_AL_OLD] and _al_lost(_al_c) == _AL_ID,
+        f"{_al_c._legionella.disinfect.lost} {_al_lost(_al_c)}")
+
+
+def _al_fees(coord):
+    coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
+    prices = coord._price_series(8, _AL_T0, 0)[0]
+    return prices.tolist(), sorted(i[1] for i in getattr(coord.hass, "issues", []) if i[1].startswith("grid_fee"))
+
+
+def _al_fee_case(before, after):
+    """The planning prices and the fee notices under ``before``, then under ``after`` on the reloaded entry."""
+    first = Coord(FakeHass({"sensor.fee": FakeState("0.1")}), FakeEntry(data={**_LC_DATA, **before}))
+    was = _al_fees(first)
+    then = Coord(first.hass, FakeEntry(data={**_LC_DATA, **after}))
+    return was, _al_fees(then)
+
+
+_AL_BAD = {"grid_fee_mode": "rules", "grid_fee_rules": "= 25", "grid_fee_fixed": -1.0}
+for _al_name, _al_after, _al_left, _al_price in (
+    ("the mode set to none", {**_AL_BAD, "grid_fee_mode": "none"}, [], 1.0),
+    ("no rule and no fixed fee", {"grid_fee_mode": "rules", "grid_fee_rules": "", "grid_fee_fixed": 0.0}, [], 1.0),
+    ("control: a plausible fee", {"grid_fee_mode": "rules", "grid_fee_rules": "= 0.25"}, [], 1.25),
+    ("control: the same fee", _AL_BAD, ["grid_fee_magnitude", "grid_fee_sign"], 25.0),
+):
+    _al_was, _al_now = _al_fee_case(_AL_BAD, _al_after)
+    R.check(f"the grid fee's notices follow the stored fee: {_al_name} (#3796)",
+            _al_was[1] == ["grid_fee_magnitude", "grid_fee_sign"] and _al_now == ([_al_price] * 8, _al_left),
+            f"{_al_was} -> {_al_now}")
+_al_reads = []
+with _lc_mock.patch.object(_lc_cm, "_grid_fee_entity_value", lambda *_a: _al_reads.append(1) or 0.1):
+    _al_none = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "none"})
+    _al_none_reads = len(_al_reads)
+    _al_ent = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "entity", "grid_fee_entity": "sensor.fee"})
+R.check("an inactive fee layer reads no fee entity; control: the entity mode reads it once a series",
+        _al_none_reads == 0 and len(_al_reads) == 1 and _al_ent[1][0] == [1.1] * 8, f"{_al_none_reads} {_al_reads}")
+
+
+def _al_store_runs(kind, passes=5):
+    """(loads, WARNINGs naming the store, loaded, document intact) of ``passes`` passes on one stored document."""
+    key, out = f"al_{kind}", {}
+    for name, make in (("duty", "duty_switch"), ("room", "room_history")):
+        hass, store_key = FakeHass({}), f"{key}_{make}"
+        store = _AlStore(hass, 1, store_key)
+        body = _al_json.dumps({})
+        _al_disk._DISK[store_key], _al_disk._VERSIONS[store_key] = body, 2 if kind == "newer" else 1
+        loads, real = [], store.async_load
+
+        async def load(real=real, loads=loads):
+            loads.append(1)
+            return await real()
+        store.async_load = load
+        if name == "duty":
+            rec = _al_ds.record_for(Coord(hass, FakeEntry(entry_id=key, data=_LC_DATA)))
+            rec.store = store
+            note = lambda rec=rec: _al_ds.note_pass(rec, _AL_T0, _al_ds.SwitchContext())  # noqa: E731
+        else:
+            rec = SimpleNamespace(store=store, loaded=False, history=None)
+
+            async def note(rec=rec):  # as ``async_note_cycle`` calls it
+                if not rec.loaded:
+                    await _al_rr._load(rec, _AL_T0)
+
+        async def run(note=note):
+            for _ in range(passes):
+                try:
+                    await note()
+                except Exception:  # noqa: BLE001 - counted by the loaded flag
+                    pass
+        broken = _lc_mock.patch.object(_al_disk.Store, "async_load", side_effect=OSError("disk"))
+        with broken if kind == "raises" else _lc_mock.patch.dict({}):
+            _none, recs = _da_log_capture(lambda: _asyncio.run(run()))
+        out[name] = (len(loads), len([t for lvl, t in recs if lvl >= logging.WARNING and store_key in t]),
+                     bool(rec.loaded), _al_disk._DISK[store_key] == body)
+    return out
+
+
+_al_newer, _al_raises, _al_well = (_al_store_runs(k) for k in ("newer", "raises", "well"))
+R.check("a duty-switch record a newer release wrote, or one that cannot be read, is read and told once, and the "
+        "learner starts from nothing without touching the file; null: a healthy one is read once and told of never "
+        "(#4485)",
+        _al_newer["duty"] == (1, 1, True, True) and _al_raises["duty"] == (1, 1, True, True)
+        and _al_well["duty"][:3] == (1, 0, True), f"{_al_newer} {_al_raises} {_al_well}")
+R.check("the room history, which reads again each cycle, tells its unreadable version once too",
+        _al_newer["room"] == (5, 1, False, True) and _al_well["room"][:3] == (1, 0, True), f"{_al_newer} {_al_well}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
