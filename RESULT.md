@@ -6,7 +6,7 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=3aee7543e4e74a6e853fce6a0529a21dc46da6eb
 
 coverage (the coverage job's measuring step) rc=0 (1894 s, logs/000.log)
-coverage-ratchet: NOT RUN to its end yet: running for 9 min, last line: ran tests/boost_duration.py exit=0 wall=1s
+coverage-ratchet: NOT RUN to its end yet: running for 12 min, last line: ran tests/assistant.py exit=0 wall=4s
 stress: NOT RUN
 
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
