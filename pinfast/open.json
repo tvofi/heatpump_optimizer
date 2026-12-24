@@ -109,7 +109,9 @@
    "site": "custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/entry_config.py:_read_zone_groups GUARD_OFF d024f32b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/wood_advisor.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -149,8 +151,7 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
+    "tests/validate.py"
    ]
   },
   {
@@ -361,7 +362,9 @@
    "site": "custom_components/heatpump_optimizer/zone_groups.py:30 CONST",
    "anchor": "custom_components/heatpump_optimizer/zone_groups.py:<module> CONST eb16c38c",
    "new": "ZONE_GROUPS_MAX = 64",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -377,7 +380,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
