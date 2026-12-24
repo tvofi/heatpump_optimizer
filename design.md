@@ -17,7 +17,7 @@ Beside this note, on this ref only: m4_effect (the finder's, unchanged), the arm
 - its negative part lowers the down bound with it. Without that a sensor reading 1 K high can never be followed;
 - the down bound, `cv - 0.3 K`, rises by `cv`'s rise since the last pass, because a falling draw raises a return.
 
-Up to the open-loop target; ceiling, limits, cuts and the gate as today. **Stop memory**: `cv` at the last running pass less the target sent. **Before the start**: the modulation floor's target, then the open-loop one after 5 minutes without a draw.
+Up to the open-loop target; ceiling, limits, cuts and the gate as today. **Stop memory**: `cv` at the last running pass less the target sent. **Before the start**: the modulation floor's target, then the open-loop one after 5 minutes without a draw. **Meter unread** (added after the approval, while building): unknown, not a stop, so the last state read stands for at most 3 minutes, and after that, or before a first reading, no run is known and the open-loop target is written; a read 0 is a stop.
 
 **Why both halves of point 3.** Booked 2.5 kW, 12 cells per arm, "out" is a mean more than 0.25 kW off:
 
