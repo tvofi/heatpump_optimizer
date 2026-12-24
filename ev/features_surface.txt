@@ -1,0 +1,19 @@
+-- R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle
+  ok   rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both
+  ok   eight groups: every ratio within 0.05 after three days, and what is configured of a group, its conductances too, stays as it was
+  ok   ... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong
+  ok   own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, the open-window detector stays shut, and every ratio stays exactly 1.0
+  ok   ... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong
+  ok   first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried
+  ok   a day without calling reports: the ratios stand still through it, and learn on undisturbed after it
+  ok   a window open for three hours in one group trips the detector; null control, no window does not
+  ok   one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, each says why, and the level learns on
+  ok   ... null control: the same house, every group reporting and separable, learns all three
+  ok   a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns
+  ok   no outdoor reading freezes level and ratios by the lower floor's own reason
+  ok   behind a mixing valve with the pump's heat metered, the ratios are within 0.05
+  ok   two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
+  ok   what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling
+  ok   ... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat
+ALL 1138 FEATURE CHECKS (surface) PASSED
+rc 0
