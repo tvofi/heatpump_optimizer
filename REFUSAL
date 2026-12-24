@@ -1,0 +1,121 @@
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/ledger.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/plan_slots.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
+PREDICT tests / closures UNDER-SCOPED tests/generality_matrix.py: read by 1 script(s) whose closure omits it (tests/features_plan.py), a new import from tests/features_plan.py
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.add_savings_settlement GUARD_OFF 6cc86672: disposition names no site the inventory generates (old pin '            if wood_free:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._start_gap_cost CLAMP_DROP 31b40b21: disposition names no site the inventory generates (old pin '        displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)')
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3370 BOOLOP: return await flow._page(step_id, user_input, placeholders=pl
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3883 RETURN_DEL: return {**current, ADOPTED_KEY: adopted_currency(self._entry
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2939 BOOLOP: if schedule.mode == MODE_ENTITY and entity_value is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2939 GUARD_OFF: if schedule.mode == MODE_ENTITY and entity_value is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2942 RETURN_DEL: return point if until is None else schedule.settled_fee(when
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9178 GUARD_OFF: if factor is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9192 GUARD_OFF: if monthly_kwh is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9726 BOOLOP: if self._measured_power is not None and paid is not None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9966 CMP_BOUND: if energy > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9966 GUARD_OFF: if energy > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9998 GUARD_OFF: if metered:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL: return getattr(getattr(entry, "runtime_data", None), "curren
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:414 RETURN_DEL: return point if math.isclose(mean, point, rel_tol=1e-9) else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF: if price is None or added is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL: return float(price + added) if fee else float(price)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:234 GUARD_OFF: if all(p.surplus is None for p in self.pieces):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:236 RETURN_DEL: return tuple((p.hours, of(p), p.surplus) for p in self.piece
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL: return cast(float, _mean_of(paid, hours)), share
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:301 BOOLOP: if spot is None and (known := reads.spots([start])):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:301 GUARD_OFF: if spot is None and (known := reads.spots([start])):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL: return row
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:309 GUARD_OFF: if first is None or all(v == first for v in values):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:311 RETURN_DEL: return sum(cast(float, v) * h for v, h in zip(values, hours)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:319 RETURN_DEL: return SettledPart(found[0][0], sum(hours), spot, fee, scena
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:324 GUARD_OFF: if held := pending.get("price_steps"):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:351 CMP_BOUND: row = next((r for r, x in zip(reversed(rows), reversed(offse
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:357 GUARD_OFF: if len(parts) == 1:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:359 RETURN_DEL: return parts
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:368 GUARD_OFF: if part.spot is None or part.fee is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:371 RETURN_DEL: return _mean_of(prices, [part.hours for part in parts])
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:644 GUARD_OFF: if first:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:691 CLAMP_DROP: actual = drawn(over, export_price, float(actual_kwh) / max(f
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:698 GUARD_OFF: if terms.wood_free:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:783 CMP_BOUND: if kwh < 1e-6:  # all covered: two accumulated sums leave a 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF: if kwh < 1e-6:  # all covered: two accumulated sums leave a 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:785 RETURN_DEL: return {"kwh": kwh, "sek": sum(part["sek"] for part in parts
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:870 GUARD_OFF: if at[1]:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND: if part.fee is not None and part.fee != 0.0 and bought > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:905 GUARD_OFF: if part.fee is not None and part.fee != 0.0 and bought > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:907 BOOLOP: fee_sek = energy * (price - at_spot) if share and part.spot 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:909 GUARD_OFF: if resistive_line:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:911 BOOLOP: if share and part.spot is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:911 GUARD_OFF: if share and part.spot is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:913 GUARD_OFF: if not np.isfinite(price):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP: if code == REASON_SOLAR_SURPLUS and covered is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1047 GUARD_OFF: if code == REASON_SOLAR_SURPLUS and covered is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1049 CMP_BOUND: if covered < 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1049 GUARD_OFF: if covered < 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1052 CMP_BOUND: if kwh <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1052 GUARD_OFF: if kwh <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/narrative.py:232 BOOLOP: if reason == REASON_SOLAR_SURPLUS and covered is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/narrative.py:232 GUARD_OFF: if reason == REASON_SOLAR_SURPLUS and covered is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/narrative.py:233 CMP_BOUND: solar = kwh * (covered[i] if i < len(covered) else 0.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/narrative.py:235 CMP_BOUND: if kwh - solar > 1e-9:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/narrative.py:235 GUARD_OFF: if kwh - solar > 1e-9:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2462 GUARD_OFF: if sunny[i]:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 BOOLOP: if harsher[i] and not prices[i] <= cheap_cut < dearest:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 CMP_BOUND*2: if harsher[i] and not prices[i] <= cheap_cut < dearest:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 GUARD_OFF: if harsher[i] and not prices[i] <= cheap_cut < dearest:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6522 CLAMP_DROP*2: displaced = max(0.0, space_baseline_cost) + max(0.0, -end.co
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6523 CLAMP_DROP: start = min(capped, uncapped)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6524 CLAMP_DROP*3: given_up = max(0.0, min(0.0, end.held_over) - start) + max(0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6525 CLAMP_DROP*2: return max(start, -min(displaced, given_up))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6525 RETURN_DEL: return max(start, -min(displaced, given_up))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP: m = 0 if values is None else min(n, len(values))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF: if m:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:36 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:43 RETURN_DEL: return draw, _aligned(getattr(result, "pv_surplus", None), n
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:49 RETURN_DEL: return share
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:63 RETURN_DEL: return paid
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:68 RETURN_DEL: return float(sum(p * price for p, price in zip(powers, price
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:77 GUARD_OFF: if result.combi_dhw_fraction is None and result.pv_surplus a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:79 RETURN_DEL: return result
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF: if held is None or first is None or not config.enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND*2: return float(surplus[step]) if 0 <= step < len(surplus) else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL: return float(surplus[step]) if 0 <= step < len(surplus) else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP: covered = np.minimum(draw, np.asarray(surplus_kw, dtype=floa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:156 RETURN_DEL: return float(share) if share.ndim == 0 else share
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF: if not np.any(share):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:179 CMP_BOUND: paid = np.where(share > 0, imports - share * import_margin(i
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pv.py:180 RETURN_DEL: return float(paid) if paid.ndim == 0 else paid
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:494 BOOLOP: unit_class = pair[1].get("unit_class") if pair and isinstanc
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:496 RETURN_DEL: return _STAT_UNITS.get(unit_class or "", unit)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:823 RETURN_DEL: return validate_scenario_input(flow.hass, cleaned, current, 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND: b_coeff = (b_pre / cov_hours / w_mean) * scale_t if b_pre > 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND: c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre > 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:619 BOOLOP: if cov["kwh"] > 0 and pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND*2: if cov["kwh"] > 0 and pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:619 GUARD_OFF: if cov["kwh"] > 0 and pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP*2: sek = sek * max(0.0, 1.0 - cov["kwh"] / pre) + cov["sek"] * 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:621 CMP_BOUND: if kwh > 0 or name != SCENARIO_COMFORT_LINE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF: if kwh > 0 or name != SCENARIO_COMFORT_LINE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND: live = ledger.line(month, scenario + COVERED_SUFFIX) if live
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP: out.append({key: max(0.0, held[key] - live[key]) if key == "
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:45 CONST: WEATHER_PREHEAT_LOOKAHEAD_H = 12.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:47 CONST: PREHEAT_MIN_ROOM_RISE_C = 0.01
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND: out[: len(rise)] = rise > PREHEAT_MIN_ROOM_RISE_C
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:61 GUARD_OFF: if surplus is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:63 CMP_BOUND*2: out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(dr
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:64 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:88 GUARD_OFF: if outdoor is None or targets is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP: m = min(n_steps, len(heat_loss_factors))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP: mean = float(np.mean(factor * np.maximum(np.asarray(targets,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP: now = factor[i] * max(targets[i] - out[i], 0.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP: ahead[i] = need.max() - now > 0.1 * max(now, mean)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND: ahead[i] = need.max() - now > 0.1 * max(now, mean)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:101 RETURN_DEL: return ahead
+CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+CI PREDICT: 109 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/backtest.py; tests/derive_closures.sh --single tests/edge.py; tests/derive_closures.sh --single tests/features_plan.py; tests/derive_closures.sh --single tests/optimality.py; tests/derive_closures.sh --single tests/stress.py; tests/derive_closures.sh --single tests/validate.py (CI's last recordings of the 6 took 3434 s in all); that many is the orchestrator's to record on Linux, asked for before the handoff
+CI PREDICT: 5 predicted red(s) on ledger, tests / closures against 9f4fa043ef24 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
