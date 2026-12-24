@@ -1,0 +1,168 @@
+NOTE 46 setup slots in card boxes; field not on the named page: 26
+RESULT configure_button_slots=26 box_slots_on_another_page
+NOTE 46 setup slots in card boxes; field not on the named page: 0
+PERTURB configure_button_slots: 26 -> 0 OK
+NOTE (hint shown, picker opens) null admin [True, True]; non-admin [True, False]
+RESULT nonadmin_assign_hint=1 hints_that_do_nothing
+NOTE (hint shown, picker opens) null admin [True, True]; non-admin [True, True]
+PERTURB nonadmin_assign_hint: 1 -> 0 OK
+NOTE COP sensor + power meter, no heat reading: machine grade 100.0; null power meter only: None
+RESULT grade_without_heat_reading=100 machine_grade
+NOTE COP sensor + power meter, no heat reading: machine grade None; null power meter only: None
+PERTURB grade_without_heat_reading: 100 -> 0 OK
+NOTE 12 (tank L, L/day) cells; recommended but not covering: [(100, 100, 60), (100, 300, 60), (100, 500, 60), (200, 300, 60), (200, 500, 60), (300, 300, 60), (300, 500, 60), (500, 300, 60), (500, 500, 60)]; null cells (covering): 3
+RESULT dhw_setpoint_covers=9 uncovering_recommendations
+NOTE 12 (tank L, L/day) cells; recommended but not covering: []; null cells (covering): 12
+PERTURB dhw_setpoint_covers: 9 -> 0 OK
+NOTE (issue raised, steps outside band) {'night_above_day': (True, 0), 'day_window_empty': (True, 0)}; control min 22 above target 21: (True, 57)
+RESULT comfort_band_never=2 variants_of_2
+NOTE (issue raised, steps outside band) {'night_above_day': (False, 0), 'day_window_empty': (False, 0)}; control min 22 above target 21: (True, 57)
+PERTURB comfort_band_never: 2 -> 0 OK
+NOTE return 30, written at floor/mid/full kW {1.0: 35.0, 2.5: 45.0, 4.0: 55.0}; inlet+lift 35.0 (floor is the null)
+RESULT feedback_off_lift=2 levels_not_inlet_plus_lift
+NOTE return 30, written at floor/mid/full kW {1.0: 35.0, 2.5: 35.0, 4.0: 35.0}; inlet+lift 35.0 (floor is the null)
+PERTURB feedback_off_lift: 2 -> 0 OK
+NOTE tagged solar_surplus 0.5 kWh, surplus actually available 0.00025 kWh
+RESULT solar_tag=2000 tagged_over_covered_kwh
+NOTE tagged solar_surplus 0.0 kWh, surplus actually available 0.00025 kWh
+PERTURB solar_tag: 2000 -> 0 OK
+NOTE currency EUR; 1 m3 at 100 entered adds 100.0 EUR
+RESULT wood_price_currency=100.0 added_to_eur_total_per_100_entered
+NOTE currency EUR; 1 m3 at 100 entered adds 9.0 EUR
+PERTURB wood_price_currency: 100.0 -> 9.0 OK
+NOTE room-source values left in the store after scope=learners: ['surface_coeff', 'decay_hours']; control loss scale 1.2 -> 1.0
+RESULT room_source_survives_reset=2 learned_values_left
+NOTE room-source values left in the store after scope=learners: []; control loss scale 1.2 -> 1.0
+PERTURB room_source_survives_reset: 2 -> 0 OK
+NOTE sweep at interval 15 min, (kW, minutes held): [(1.0, 30), (3.0, 45), (2.0, 15), (5.0, 45), (4.0, 15)]
+NOTE sweep at interval 30 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+NOTE sweep at interval 60 min, (kW, minutes held): [(3.0, 60), (5.0, 60), (4.0, 60)]
+NOTE sweep at interval 120 min, (kW, minutes held): [(5.0, 120)]
+RESULT sweep_levels=3 intervals_not_5_levels_of_30_min
+NOTE sweep at interval 15 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+NOTE sweep at interval 30 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+NOTE sweep at interval 60 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+NOTE sweep at interval 120 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+PERTURB sweep_levels: 3 -> 0 OK
+NOTE house heat-loss samples after 16 h by interval: {30: 31, 60: 15, 90: 9, 120: 0} (30 min is the null)
+RESULT long_interval_learner=1 intervals_taking_no_house_samples
+NOTE house heat-loss samples after 16 h by interval: {30: 31, 60: 15, 90: 9, 120: 7} (30 min is the null)
+PERTURB long_interval_learner: 1 -> 0 OK
+NOTE stated [0.2, 3.0]; after 5 spiky weekdays stored max 9.47, served max 9.47; null spike 1.5x: 1.47
+RESULT price_factor_guard=9.47 max_normalised_factor
+NOTE stated [0.2, 3.0]; after 5 spiky weekdays stored max 3.00, served max 3.00; null spike 1.5x: 1.47
+PERTURB price_factor_guard: 9.47 -> 3.0 OK
+NOTE sample kinds still learning with the window detector on: ['plant', 'metered_space_heat', 'tank_draw', 'delivered_ratio'] of 9
+RESULT open_window_freeze=4 sample_kinds_not_frozen
+NOTE sample kinds still learning with the window detector on: [] of 9
+PERTURB open_window_freeze: 4 -> 0 OK
+NOTE before the first solve: Schedule Steps 0 (README: unknown), Heat Pump Action 'unknown' (README: idle)
+RESULT startup_states=2 states_unlike_readme
+NOTE before the first solve: Schedule Steps None (README: unknown), Heat Pump Action 'idle' (README: idle)
+PERTURB startup_states: 2 -> 0 OK
+NOTE stated 30; written on a space-only step with a 20 degC tank: 22; null tank 45: 30
+RESULT dhw_gate_low=22 degC_written_with_20_degC_tank
+NOTE stated 30; written on a space-only step with a 20 degC tank: 30; null tank 45: 30
+PERTURB dhw_gate_low: 22 -> 30 OK
+NOTE dev_doc_claims_tests_readme: stale ['card.mjs row', 'card JS row', 'config-flow row', 'optimizer row', 'card needs frontend.py', '55 fixtures', 'scoped on PRs only', 'browser never scoped'] of ['card.mjs row', 'card JS row', 'config-flow row', 'optimizer row', 'card needs frontend.py', '55 fixtures', 'scoped on PRs only', 'browser never scoped']
+RESULT dev_doc_claims_tests_readme=8 stale_claims
+NOTE dev_doc_claims_tests_readme: stale [] of ['card.mjs row', 'card JS row', 'config-flow row', 'optimizer row', 'card needs frontend.py', '55 fixtures', 'scoped on PRs only', 'browser never scoped']
+PERTURB dev_doc_claims_tests_readme: 8 -> 0 OK
+NOTE dev_doc_claims_contributing: stale ['push always runs CodeQL'] of ['push always runs CodeQL']
+RESULT dev_doc_claims_contributing=1 stale_claims
+NOTE dev_doc_claims_contributing: stale [] of ['push always runs CodeQL']
+PERTURB dev_doc_claims_contributing: 1 -> 0 OK
+NOTE dev_doc_claims_web_fragments: stale ['others unleased'] of ['others unleased']
+RESULT dev_doc_claims_web_fragments=1 stale_claims
+NOTE dev_doc_claims_web_fragments: stale [] of ['others unleased']
+PERTURB dev_doc_claims_web_fragments: 1 -> 0 OK
+NOTE dev_doc_claims_orchestrator: stale ['lease only for stress', 'decision 0010 path'] of ['lease only for stress', 'decision 0010 path']
+RESULT dev_doc_claims_orchestrator=2 stale_claims
+NOTE dev_doc_claims_orchestrator: stale [] of ['lease only for stress', 'decision 0010 path']
+PERTURB dev_doc_claims_orchestrator: 2 -> 0 OK
+NOTE dev_doc_claims_fixer: stale ['decision 0011 path'] of ['decision 0011 path']
+RESULT dev_doc_claims_fixer=1 stale_claims
+NOTE dev_doc_claims_fixer: stale [] of ['decision 0011 path']
+PERTURB dev_doc_claims_fixer: 1 -> 0 OK
+NOTE dev_doc_claims_dev_readme: stale ['three more ci jobs'] of ['three more ci jobs']
+RESULT dev_doc_claims_dev_readme=1 stale_claims
+NOTE dev_doc_claims_dev_readme: stale [] of ['three more ci jobs']
+PERTURB dev_doc_claims_dev_readme: 1 -> 0 OK
+NOTE 140 seat .py/.sh files, without a self-test: ['a1_dispatch_arms.sh', 'ancestry_calls.sh', 'autofix_statuses.sh', 'ci_predict_replay.sh', 'codeql-triage-poll.sh', 'nightly_ha_local.sh', 'r10_bash_kill_hook_drive.py', 'r10_deeplink_mutants.py', 'r10_disinfection_setpoint_mutants.py', 'r9_rc_bus_fetchhead.sh', 'remerge_main.sh', 'row_position.py', 'verify_eight.py', 'wt_sync.sh']
+RESULT dev_doc_claims_audit_readme=14 seat_files_without_self_test
+NOTE 140 seat .py/.sh files, without a self-test: []
+PERTURB dev_doc_claims_audit_readme: 14 -> 0 OK
+NOTE token drops 7: [('da', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('fi', 'services/apply_topology/fields/tank_coupling/description'), ('nb', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/set_thermal_parameters/fields/house_thermal_mass/description')]
+NOTE constraint-sentence drops 18: [('sv', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/apply_topology/fields/tank_coupling/description'), ('da', 'services/apply_topology/fields/tank_coupling/description'), ('nb', 'services/apply_topology/fields/tank_coupling/description'), ('fi', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/apply_topology/fields/pump_inlet/description'), ('de', 'services/apply_topology/fields/pump_inlet/description'), ('da', 'services/apply_topology/fields/pump_inlet/description'), ('nb', 'services/apply_topology/fields/pump_inlet/description'), ('fi', 'services/apply_topology/fields/pump_inlet/description'), ('sv', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('de', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('sv', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description'), ('de', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description'), ('sv', 'options/step/thermal_model/data_description/house_thermal_mass'), ('de', 'options/step/thermal_model/data_description/house_thermal_mass'), ('sv', 'options/step/assistant/data_description/house_thermal_mass'), ('de', 'options/step/assistant/data_description/house_thermal_mass')]
+RESULT translation_constraints=18 translated_leaves_dropping_a_constraint
+NOTE token drops 0: []
+NOTE constraint-sentence drops 0: []
+PERTURB translation_constraints: 18 -> 0 OK
+NOTE unrendered name: ('de', 'config/step/user_sensors/data_description/heat_pump_mode_entity', 'Pump duty control')
+NOTE unrendered name: ('de', 'config/step/user_sensors/sections/plant/data_description/heat_pump_mode_entity', 'Pump duty control')
+NOTE unrendered name: ('de', 'issues/accuracy_drift_rolled_back/description', 'Model Restart Advisor')
+NOTE unrendered name: ('de', 'options/step/assistant/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('de', 'options/step/entities/sections/indoor/data_description/frost_hold', 'Pump duty control')
+NOTE unrendered name: ('de', 'options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback', 'Pump duty control')
+NOTE unrendered name: ('de', 'options/step/rooms/data_description/room_lift_enabled', 'Room Temperature Spread')
+NOTE unrendered name: ('de', 'options/step/thermal_model/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('de', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description', 'Two-zone model')
+NOTE unrendered name: ('fi', 'config/step/assistant_setup/data_description/assistant_answer', 'Quick setup')
+NOTE unrendered name: ('sv', 'options/step/assistant/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('sv', 'options/step/assistant/data_description/shower_flow_lpm', 'DHW Mixed Water')
+NOTE unrendered name: ('sv', 'options/step/hot_water_tank/sections/tank/data_description/shower_flow_lpm', 'DHW Mixed Water')
+NOTE unrendered name: ('sv', 'options/step/rooms/data_description/room_lift_enabled', 'Room Temperature Spread')
+NOTE unrendered name: ('sv', 'options/step/thermal_model/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('sv', 'services/diagnose_interval/description', 'Prediction Accuracy')
+NOTE unrendered name: ('sv', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description', 'Two-zone model')
+RESULT translated_names=17 translated_leaves_naming_an_unrendered_label
+PERTURB translated_names: 17 -> 0 OK
+NOTE removal select.pump_mode: before Heating + DHW written DHW (Hot Water) after Heating + DHW RESTORED
+NOTE removal number.dhw_set: before 50 written 60 after 50 RESTORED
+NOTE removal number.water_set: before 45 written 38 after 45 RESTORED
+NOTE removal number.freq: before 70 written 45 after 70 RESTORED
+NOTE removal number.valve: before 22 written 18 after 22 RESTORED
+NOTE removal switch.vvc: before on written off after on RESTORED
+NOTE removal switch.dis: before off written on after off RESTORED
+NOTE removal number.offset: before 0 written 3 after 0 RESTORED
+NOTE removal mqtt:ecl110/displace/set: before 0 written 3 after 0 RESTORED
+NOTE removal mqtt:ecl110/command: before 0 written 3 after 0 RESTORED
+RESULT removal_handed_back=10 actuators_changed_back
+NOTE removal select.pump_mode: before Heating + DHW written DHW (Hot Water) after DHW (Hot Water)
+NOTE removal number.dhw_set: before 50 written 60 after 60
+NOTE removal number.water_set: before 45 written 38 after 38
+NOTE removal number.freq: before 70 written 45 after 45
+NOTE removal number.valve: before 22 written 18 after 18
+NOTE removal switch.vvc: before on written off after off
+NOTE removal switch.dis: before off written on after off RESTORED
+NOTE removal number.offset: before 0 written 3 after 3
+NOTE removal mqtt:ecl110/displace/set: before 0 written 3 after 3
+NOTE removal mqtt:ecl110/command: before 0 written 3 after 3
+PERTURB removal_handed_back: 10 -> 1 OK
+NOTE HA stop: actuators moved by the optimizer 9, written back [] (restoring writes delivered: 0)
+RESULT ha_stop_writes_missing=9 moved_actuators_not_written_back_on_stop
+NOTE HA stop: actuators moved by the optimizer 9, written back ['number.dhw_set', 'number.water_set', 'number.freq', 'number.valve', 'switch.vvc', 'number.offset', 'mqtt:ecl110/displace/set', 'mqtt:ecl110/command'] (restoring writes delivered: 8)
+PERTURB ha_stop_writes_missing: 9 -> 1 OK
+NOTE 16 A single phase = 3.68 kW; max planned space+DHW: guard off (default) 5.00, null guard on 3.68
+RESULT fuse_ceiling_without_guard=5.0 max_planned_total_kW
+NOTE 16 A single phase = 3.68 kW; max planned space+DHW: guard off (default) 3.68, null guard on 3.68
+PERTURB fuse_ceiling_without_guard: 5.0 -> 3.68 OK
+NOTE sensor 500 (state reads 500.0), forecast 100: first plan step 100.0; null no forecast: 500.0
+RESULT irradiance_sensor_horizon=100 first_step_W_per_m2
+NOTE sensor 500 (state reads 500.0), forecast 100: first plan step 500.0; null no forecast: 500.0
+PERTURB irradiance_sensor_horizon: 100 -> 500 OK
+NOTE starts scored in the first space solve: {'winter_single_no_dhw': 5, 'winter_single_dhw': 5, 'winter_two_zone_no_dhw': 7, 'winter_two_zone_dhw': 7} (single zone is the null)
+RESULT start_profiles=2 configurations_not_five
+NOTE starts scored in the first space solve: {'winter_single_no_dhw': 5, 'winter_single_dhw': 5, 'winter_two_zone_no_dhw': 5, 'winter_two_zone_dhw': 5} (single zone is the null)
+PERTURB start_profiles: 2 -> 0 OK
+NOTE interval 30 min, sized hours -> commanded hours: {0.5: 0.5, 1.0: 1.0, 1.5: 1.5, 2.0: 2.0}
+NOTE interval 60 min, sized hours -> commanded hours: {0.5: 1.0, 1.0: 1.0, 1.5: 2.0, 2.0: 2.0}
+NOTE interval 120 min, sized hours -> commanded hours: {0.5: 2.0, 1.0: 2.0, 1.5: 2.0, 2.0: 2.0}
+RESULT ceiling_probe_length=5 cells_commanded_unlike_sized
+NOTE interval 30 min, sized hours -> commanded hours: {0.5: 0.5, 1.0: 1.0, 1.5: 1.5, 2.0: 2.0}
+NOTE interval 60 min, sized hours -> commanded hours: {0.5: 0.5, 1.0: 1.0, 1.5: 1.5, 2.0: 2.0}
+NOTE interval 120 min, sized hours -> commanded hours: {0.5: 0.5, 1.0: 1.0, 1.5: 1.5, 2.0: 2.0}
+PERTURB ceiling_probe_length: 5 -> 0 OK
+RESULT thread_factor=1.001
+RESULT load1=1.12
+RESULT swapins=0

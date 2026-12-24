@@ -1,0 +1,186 @@
+4f857092d9	no-claim	-	-	-
+a5cfeafb28	claim	scenario_templates	true	-
+640073cd8b	claim	scenario_templates	true	-
+9be039d256	claim	scenario_entity	true	-
+50846b733b	claim	scenario_templates	true	-
+ad22a22c81	claim	scenario_templates	true	-
+2c896c6fb8	claim	scenario_templates	true	-
+a63a008174	claim	scenario_templates	true	-
+faef449c9a	claim	scenario_entity	true	-
+7f05646270	claim	scenario_entity	true	-
+88af860313	no-claim	-	-	-
+cc600edcdc	claim	reauth	true	-
+c4131cd9ab	claim	reauth	true	-
+b1f8f2c5e6	no-claim	-	-	-
+691c46101d	claim	finish_now	true	-
+64d51b85d0	claim	finish_now	true	-
+3fae3676e0	no-claim	-	-	-
+36e62c8728	no-claim	-	-	-
+c4090ca807	no-claim	-	-	-
+3140bcbaf5	no-claim	-	-	-
+2019230118	no-claim	-	-	-
+59918bf5ed	no-claim	-	-	-
+cda3268668	claim	overview	true	-
+df642a76da	claim	overview	true	-
+50c1bb8972	no-claim	-	-	-
+b08ac0d771	no-claim	-	-	-
+2f55089c8a	claim	find_and_text	true	-
+903b2ba90d	no-claim	-	-	-
+2d0f332072	no-claim	-	-	-
+5400b3e3d7	no-claim	-	-	-
+7f80fae3e2	no-claim	-	-	-
+bc5afe6f96	no-claim	-	-	-
+b0234824cc	no-claim	-	-	-
+e0b7c702ca	no-claim	-	-	-
+710ac9d701	claim	menus	true	-
+ae41dcb4aa	no-claim	-	-	-
+4fb8dc129f	no-claim	-	-	-
+f7337eb39e	claim	menus	true	-
+54b0793d45	no-claim	-	-	-
+83de371b47	no-claim	-	-	-
+27b0bcec51	no-claim	-	-	-
+98f7d31c51	no-claim	-	-	-
+00e9d8cc1f	no-claim	-	-	-
+23d0405bc8	claim	menus	true	-
+ffbad4aedb	no-claim	-	-	-
+061ceae0a3	no-claim	-	-	-
+539ae7beac	claim	menus	true	-
+70d50d0ed7	no-claim	-	-	-
+37d0f81c98	no-claim	-	-	-
+d154716531	no-claim	-	-	-
+f831826449	claim	menus	true	-
+07cbd73d00	no-claim	-	-	-
+84037cd97f	no-claim	-	-	-
+9813448120	no-claim	-	-	-
+84da8be8e2	claim	menus	true	-
+0042693c5f	no-claim	-	-	-
+e307f37b4b	no-claim	-	-	-
+77fb5c6ac8	no-claim	-	-	-
+5d5e51d94f	no-claim	-	-	-
+6c9d9ac749	claim	menus	true	-
+a209bb68aa	no-claim	-	-	-
+c1afa645a1	no-claim	-	-	-
+a804414863	claim	menus	true	-
+86705761b5	no-claim	-	-	-
+56aedb3a83	no-claim	-	-	-
+741f5db5a2	no-claim	-	-	-
+9b2bf8e52c	claim	menus	true	-
+f1101e1118	no-claim	-	-	-
+b3abd0112e	no-claim	-	-	-
+2ffc12bb86	no-claim	-	-	-
+baf838710c	claim	find_and_text	true	-
+8517db0d86	claim	find_and_text	true	-
+b8eafbc826	claim	find_and_text	true	-
+4c86cadd94	claim	find_and_text	true	-
+c435de1c34	claim	all_settings_text	true	-
+e8945bbc56	no-claim	-	-	-
+2126690e78	claim	all_settings_text	true	-
+f9cd9ac21d	claim	all_settings_text	true	-
+c3db9a4e1c	no-claim	-	-	-
+7a088fda1e	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+c97a0082ff	claim	peak_enabled	true	-
+f6d565b3da	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+777adc5251	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+b476613559	no-claim	-	-	-
+573b22b304	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+ec9c3eefd6	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+34c9d1ca0f	claim	peak_months	true	-
+61d8bc78cd	claim	peak_months	true	-
+7938e30844	claim	peak_months	true	-
+6c156edc8f	claim	peak_hours	true	-
+c30c736c49	claim	peak_hours	true	-
+b66500cc91	claim	peak_hours	true	-
+f196d554fb	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+9b44892c54	claim	peak_weekdays	true	-
+7aaef16e91	claim	peak_weekdays	true	-
+b19c4b228d	claim	peak_offpeak_zero	true	-
+0c1c339918	claim	-	unverifiable	claim about the Swedish grid-company market and billing outcomes; no code decides it
+a62aa2d2f5	claim	peak_distinct_off	true	-
+a111f3591d	claim	pv_surplus_economics	true	-
+d440a1e919	claim	pv_surplus_economics	true	-
+a508a09446	claim	pv_model_eff	true	-
+4efeace05b	claim	-	unverifiable	"typical" is a claim about real installations; code only fixes the default at 0.8
+f3540fed83	claim	pv_surplus_economics	true	-
+5dd0be9b97	claim	pv_surplus_economics	true	-
+1f3121b894	claim	pv_export	true	-
+0e879a2019	claim	pv_surplus_economics	true	-
+7de95889df	claim	pv_model_eff	true	-
+4e08cdd303	claim	pv_model_eff	true	-
+5524928336	claim	pv_live_step	true	-
+b5303b06ee	claim	pv_forecast_sensors	true	-
+270d1f6392	claim	pv_forecast_sensors	true	-
+b673d7bd69	claim	pv_house_gain	true	-
+4e151ae9f1	no-claim	-	-	-
+ef172a21ec	claim	watchdog	true	-
+89a36fb4ba	claim	learning_defaults	true	-
+4dbf4429c4	claim	watchdog	true	-
+b97cd32965	claim	learners_persist	true	-
+6d3adcd289	claim	watchdog	true	-
+70dbef584f	claim	watchdog_scale	true	-
+6d5ad89495	claim	comfort	true	-
+fee4080468	claim	comfort	true	-
+628571db86	claim	comfort	true	-
+b2568ceca2	claim	sysid_buttons	true	-
+380312918d	claim	-	unverifiable	whether a step is too small to notice is a perception; code only bounds the room drift at 0.8 K
+9b476ac2c1	claim	sysid_duration	true	-
+3a49ef91a1	claim	sysid_abort	true	-
+2629c03b16	claim	-	unverifiable	publication time of the day-ahead market is external
+799afd9fb7	claim	price_prior	true	-
+77d22c73ed	claim	price_prior	true	-
+04a3c0bbbd	claim	debug_records	true	-
+ea485006d9	claim	debug_names	true	-
+34eafafc29	claim	debug_selftests	true	-
+dba42d3a54	claim	debug_download	true	-
+be07204ad8	claim	guards_page	true	-
+68041ff217	claim	dso_sweden	true	-
+79bb985ff7	claim	dso_edit_survives	false	the product is re-applied on every save of the page while it stays selected, so an edited transfer-fee rule is overwritten by the catalog value (custom_components/heatpump_optimizer/config_flow.py:2036-2040, 4038)
+2198e85541	claim	dso_end_date	true	-
+24b510f9c4	claim	dso_unknown	true	-
+f0216ae60c	claim	fee_modes	true	-
+7e27406f87	claim	fee_modes	true	-
+3a65eb26aa	claim	fee_modes	true	-
+f0ecea12c1	claim	fee_modes	true	-
+390eb77c3a	claim	fee_modes	true	-
+c8502abf2a	no-claim	-	-	-
+cae414da1e	claim	fee_one_per_line	false	a newline is turned into a comma and a comma between digits is not split, so a line ending in a digit followed by a line starting with a time range is joined into one rule and rejected (custom_components/heatpump_optimizer/grid_fee.py:276-281)
+435fba3be2	claim	fee_rule_grammar	true	-
+34291a514f	claim	fee_rule_grammar	true	-
+89f4600787	claim	fee_entity_units	true	-
+7759ee1bb5	claim	fee_modes	true	-
+edea0a93e9	claim	contract	true	-
+b21b2b118b	claim	contract	true	-
+47188f473b	claim	contract	true	-
+b03bc732ab	claim	features_off	true	-
+b9854a8cb7	no-claim	-	-	-
+5617a663c5	claim	open_window	true	-
+cc0d40ec1b	claim	open_window	true	-
+cd2f920a79	claim	features_off	true	-
+a37eb202d6	claim	-	unverifiable	general narrative about what happens after a power cut; only the integration response is code
+9aa8282db1	claim	outage_first_kw	false	the capacity term is priced from 0 kW only when the month has no recorded peak yet (threshold infinite); otherwise the normal threshold stays during the two-hour window (custom_components/heatpump_optimizer/coordinator.py:6138-6139)
+c8c8b0ff1b	claim	snow_rain	true	-
+c8af7d71f9	claim	snow_rain	true	-
+0c9b258f39	claim	snow_rain	true	-
+c3987595f0	claim	snow_roof	true	-
+ec3f59c308	claim	snow_roof	true	-
+817a6da9ea	no-claim	-	-	-
+601050f97d	claim	-	unverifiable	claim about real heat-pump nameplates
+f66346738c	claim	capacity	true	-
+3cff779565	claim	capacity	true	-
+b2f4048ba1	claim	-	unverifiable	claim about installers
+cd0f0dd27d	claim	curve	true	-
+2408dc307a	claim	curve	true	-
+b916a1f961	claim	-	unverifiable	claim about household behaviour
+c67733073a	claim	gains_tethered	false	nothing pulls the hourly profile back toward the configured value; it is only clipped to 0..3x of it and can stay at either end (custom_components/heatpump_optimizer/fabric_learning.py:208-244)
+e06106d2c3	claim	window_guess	true	-
+fa3d7340f3	claim	aperture	false	the solar scale is clipped to 0.3..2.0 of configured, so the lower bound is three tenths, not a third (custom_components/heatpump_optimizer/const.py:1276-1277)
+2ef9d0fa3a	no-claim	-	-	-
+32adb30782	claim	-	unverifiable	inference about why the element runs
+456a4d29d8	claim	immersion	true	-
+d2f81b5090	claim	reset_fresh_state	false	even a reset of both keeps the savings ledger, energy totals, billed monthly peaks and operation mode, so it is not the state of a new installation (custom_components/heatpump_optimizer/coordinator.py:1544-1556)
+3b608bdd53	claim	reset_settings	true	-
+f1af4b2188	claim	reset_learned	true	-
+6ce12a46b9	claim	reset_snapshot_undo	true	-
+c5676e3370	claim	reset_snapshot_undo	true	-
+e1d6c40848	claim	reset_snapshot_undo	true	-
+86903f2e0d	claim	reset_confirm	true	-
+001015fdd8	claim	reset_confirm	true	-

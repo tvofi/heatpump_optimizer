@@ -1,0 +1,5 @@
+RESULT escape_closes_view=0 count (tap=open right=open enter=open)
+RESULT null_escape_no_menu_closes_view=1 count
+RESULT null_outside_tap_closes_view=0 count (menu_still_shown=1)
+RESULT legend_rows_375px=1 rows (chips=10 flex_wrap=nowrap scrolls_sideways=1 dialog_in_ha_card=0 dialog_sibling_of_ha_card=1 modal=1)
+RESULT legend_rows_1100px=2 rows (chips=10 flex_wrap=wrap scrolls_sideways=0 dialog_in_ha_card=0 dialog_sibling_of_ha_card=1 modal=1)

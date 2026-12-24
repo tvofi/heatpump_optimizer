@@ -1,0 +1,5 @@
+NOTE derived values overwritten: ['buffer_tank_volume', 'house_heat_loss_coefficient', 'house_thermal_mass', 'lower_floor_heat_loss', 'lower_floor_thermal_mass', 'radiator_power_fraction', 'slab_heat_transfer', 'slab_thermal_mass', 'upper_floor_heat_loss']
+RESULT initial_flow_overwrite=9 derived_values_overwritten
+RESULT thread_factor=1.000
+RESULT load1=0.70
+RESULT swapins=0
