@@ -16,3 +16,4 @@
 1798150900 CKPT ran tests/manual_plan.py rc=0 snapshot f60532dc6366
 1798150907 CKPT published: after manual_plan snapshot 6ca9e8bbe26c
 1798154486 CKPT ran tests/entities.py rc=1 snapshot 660fee2ec575
+1798154494 CKPT published: after entities snapshot a650ddd79113
