@@ -7,3 +7,4 @@
 1798117868 CKPT heartbeat: whole run still in progress at 13:09 snapshot 79eef90242b2
 1798118324 CKPT heartbeat: whole run still in progress at 13:18 snapshot 28fa09f7a2bd
 1798118347 CKPT DONE batcha-324ee832-r-coverage: VERDICT PART-PASS (coverage, coverage-ratchet, stress all rc=0); record ref ciproxy/batcha-324ee832-r-coverage snapshot 79b1e0acddfa
+1798118351 DONE finished
