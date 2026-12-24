@@ -60,16 +60,25 @@ Repair round 2 (code at `71cea6a581`; the commits after it record budgets down a
 - `arm`'s docstring said its gate refuses a slow slab mode; since #1329 it refuses only a missing slab pair. Corrected.
 - No budget is raised: `class_excess_loc`, `max_class_loc` and `module_excess_loc` are recorded one lower each. `python3 tools/audit/archscore/score.py --diff 6f76527902` prints `Architecture score: dS -0.0006 WORSENS` (`coord_footprint` 2509 to 2510: the publish now reaches the experiment).
 - Suites. At `ee57e0473d`, exit 0: `tests/entities.py` (3278 checks), `tests/features.py` (6487), `tests/doc_claims.py`, `tests/structure.py`, `tests/typing_ruler.py`. At `a7d74cedd5`, exit 0: `tests/features_model.py` (367), `tests/features_actuation.py` (212), `tests/finite_boundary.py`, `tests/guard_pins.py`, `tests/optimality.py`, `tests/backtest.py`, `tests/golden.py` in drift mode against the merge base `ab2570b5d1`, `tests/env_drift.py`, `tests/card.mjs`, and every other script the scoped gate names except those listed next. The later commits add two mutant pins and shorten one test fake in `tests/features.py`.
-- Red: `tests/class_ratchet.py`, on `N-stale-step-actuation` alone, answered under `## Red checks`. Left to CI: `tests/stress.py`, `tests/harness_headers.py`.
+- Red then: `tests/class_ratchet.py`, on `N-stale-step-actuation` alone; it passes at this head. Left to CI: `tests/stress.py`, `tests/harness_headers.py`.
 - `tests/arch_score.py`: 280 checks pass at `ee57e0473d` with the calibration pool forced to `fork` by a driver outside the tree. As written, its `spawn` pool in `tools/audit/archscore/calibrate.py` never returns in this container, at `6f76527902` as at this head, so it is not this change's; proposed for the round end, not built here.
+
+Merge of `origin/main` `9e8d9ab5f8` (code at the head):
+
+- One conflict, `tests/features_actuation.py`: both sides appended a section at the end. Both are kept, this group's three (#4457, #4698, #4444) before main's (#4481).
+- `tests/structure_budgets.json`: `class_excess_loc` is 16307 (parents 16308 and 16325), `max_class_loc` 7374 (7374 and 7410), `module_excess_loc` 21463 (21463 and 21469). No budget is above both parents.
+- `async_factory_reset` takes main's `async_read_landed` refusal over every restored store. This group adds the room-source store to that list, so an unreadable room-source file now refuses the reset too. A store never read, because no room source is configured, does not.
+- One conflict git does not show, repaired in `3fd246fc14`: main declares in `store.DOMAINS["snapshots"]` the documents an undo point may hold, and this group adds the room-source store to the reset. Without the declaration the undo point's room-source document would skip the domain checks. `"room_source"` is added to that list.
+- `tests/golden/` is byte-identical to main's: this branch claims no drift.
+- Suites at the head `3fd246fc14`, exit 0: `tests/features.py` (6487 checks), `tests/features_actuation.py` (214), `tests/features_model.py` (373), `tests/features_inputs.py` (186), `tests/features_surface.py` (868), `tests/finite_boundary.py` (153), `tests/entities.py` (3291), `tests/structure.py`, `tests/class_ratchet.py`, `tests/env_drift.py --all` against `9e8d9ab5f8` (57 scenarios, no unclaimed drift), and `tests/arch_score.py` with its calibration pool forced to `fork` by a driver outside the tree.
+- Suites at the merge `1ea6a4901c`, one line of `store.py` earlier, exit 0: the other scripts the scoped gate names, among them `tests/doc_claims.py` (478), `tests/guard_pins.py` (636), `tests/features_plan.py` (364), `tests/optimality.py` (97), `tests/config_flow_steps.py` (1041) and `tests/card.mjs`. Left to CI: `tests/stress.py`, `tests/harness_headers.py`.
+- Main moved to `d46b45d398` during the runs. It merges without a conflict, so it is not merged here; on a local trial merge `tests/structure.py`, `tests/class_ratchet.py` and `tests/finite_boundary.py` exit 0.
 
 ## Head
 
-`3fd246fc14627ede8b3a34258e12caf61a5e0e81` merges origin/main `9e8d9ab5` into `ee57e0473de1bc1a87ea4b2bfc3dc1c20ada3341` and adds one commit: the room-source store joins the documents of a factory reset's undo point, so an undo restores it. The figures below were taken at the earlier heads named here.
+`3fd246fc14627ede8b3a34258e12caf61a5e0e81`
 
-`ee57e0473de1bc1a87ea4b2bfc3dc1c20ada3341`
-
-It starts from the reviewed head `6f7652790259840bcea3311f67a7bfd1f61112f3`, whose repair started from `f6b680b606923372ff3dbed150c3043be2e49305`, which merges the earlier reviewed head `3a00e18d32d81381aae3db0eb2f99f2d76431ab5` onto `batch/r12-w1b`.
+It is one commit on `1ea6a4901cf403776d7b7bcc90ebfe3511e2be70`, which merges `origin/main` `9e8d9ab5f87b0ee0675a2e0323313b6158453bba` (v11.0.6) into `ee57e0473de1bc1a87ea4b2bfc3dc1c20ada3341`, which starts from the reviewed head `6f7652790259840bcea3311f67a7bfd1f61112f3`, whose repair started from `f6b680b606923372ff3dbed150c3043be2e49305`, which merges the earlier reviewed head `3a00e18d32d81381aae3db0eb2f99f2d76431ab5` onto `batch/r12-w1b`.
 
 ## Mutation proof
 
@@ -91,6 +100,8 @@ It starts from the reviewed head `6f7652790259840bcea3311f67a7bfd1f61112f3`, who
   - `follow_plant` seeding a started experiment too: 1 fails;
   - the stand-down dropped: 1 fails.
 - `python3 tests/mutation_table.py --pin-killed --base 6f76527902` over `tests/features_model.py` and `tests/features_actuation.py`: 2 pinned, 0 left.
+
+- The undo point's room-source declaration: at `1ea6a4901c`, without it, `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` exits 1, `1 of 153 FINITE BOUNDARY CHECKS FAILED` (every store a reset keeps is declared). At `3fd246fc14`, 153 of 153 pass.
 
 `#4722` manual 1-line mutants in a `git archive HEAD` copy against `PYTHONPATH=tests:tests/hastub python3 tests/features_model.py` (unmodified head passes 340/340):
 
@@ -118,7 +129,7 @@ none
 
 ## Red checks
 
-Repair round 1: `tests/entities.py` caught `archscore.shared_inplace_writes` above its `ci_budgets.json` row on a draft of this repair, before any push. The seeding became a method of the class that owns the fields. The rows below are unchanged; no CI run exists at the new head.
+Repair round 1: `tests/entities.py` caught `archscore.shared_inplace_writes` above its `ci_budgets.json` row on a draft of this repair, before any push. The seeding became a method of the class that owns the fields. No CI run exists at the new head.
 
 - `tests / typing`: red on a commit of the batch below this head, not on this group's. Of the 11 commits in `origin/main..3a00e18d32`, the check ran on three and none failed: `3a00e18d32` and `8f4b36f271` success, `74a9878f59` cancelled. `tests/typing_ruler.py` exits 0 at `6acc8043fc`. The cheaper detector is that script, 23 s here, already in the scoped gate.
 
@@ -126,7 +137,7 @@ Repair round 1: `tests/entities.py` caught `archscore.shared_inplace_writes` abo
 - `tests / coverage` (run `51257626117`, at `3a00e18d32`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.
 - `tests / closures` (run `51257626117`, at `3a00e18d32`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.
 - `tests / coverage-ratchet` (run `51257626117`, at `3a00e18d32`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.
-- `tests / fast (3.14, 3/4)`: `tests/class_ratchet.py` reads N-stale-step-actuation 31 above its record of 30 at this head. Its cause was the enumerator, fixed by #4873, now on main at `114a0cb4cb`: on a local merge of this head with that main, `tests/class_ratchet.py`, `tests/structure.py` and `tests/features_model.py` (368 checks) exit 0. #4873 makes that enumerator resolve calls instead of joining them by bare name. `record_setpoint_override` writes no actuator; the old join gave it one. With that branch merged in, this head's class counts are all at their records.
+- `tests / fast (3.14, 3/4)`: `tests/class_ratchet.py` read N-stale-step-actuation 31 above its record of 30 before this merge. The cause was the enumerator, fixed by #4873, which this head now holds: the script exits 0 here with every count at its record.
 - Repaired here, both red at `8f4b36f271` (run 51210915602) and green at main `c2f41ca8ac`:
   - `tests / fast (3.14, 2/4)`: `tests/entities.py` had 3 failures because `ComfortLearner.observe_quiet_period` was not in the N-confounded-learner census. It is registered as guarded.
   - `tests / fast (3.14, 3/4)`: N-silent-zero read 53 above 52. A setpoint override refused by a freeze now logs the reason instead of returning silently.
@@ -143,7 +154,7 @@ none
 
 ## Approval
 
-None recorded here; the owner's review is owed before any merge that carries it. The two policy files in the diff against `ed93672c04`, `.claude/rules/ci-autofix.md` and its `.cursor` copy, come with `batch/r12-w1b`. `git diff --stat f6b680b606 HEAD -- .claude .cursor dev/governance CLAUDE.md` prints nothing: this repair changes no policy.
+None recorded here. The diff against `origin/main` `9e8d9ab5f8` touches no policy file: `git diff --stat origin/main HEAD -- .claude .cursor dev/governance CLAUDE.md` prints nothing.
 
 ## Contribution licence
 
@@ -154,31 +165,7 @@ Third-party: none
 
 Repair round 1: `python3 tests/mutation_table.py --pin-killed --base f6b680b606` left none; every new site is pinned, and the pins of the lines it rewrote are dropped.
 
-The 23 sites `prepr.sh` names against `ed93672c04`. `git blame` at the head puts each line on a commit that is not an ancestor of `3a00e18d32`:
-
-- `custom_components/heatpump_optimizer/config_flow.py:3992 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:1248 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:1248 GUARD_OFF`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1218 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1218 GUARD_OFF`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1221 GUARD_OFF`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1223 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1378 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1378 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1434 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1448 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1478 GUARD_OFF`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1481 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1481 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1493 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1625 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1630 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1679 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1680 GUARD_OFF`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1682 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1692 BOOLOP`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:1692 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
-- `custom_components/heatpump_optimizer/topology.py:1619 RETURN_DEL`: not this group's; the line came with `batch/r12-w1b`, and `mutation-autofix` pins it on its own pull request.
+The 23 sites named here before came with `batch/r12-w1b`; main now holds those lines, so they are not in this diff.
 
 None. All 26 sites this diff adds are pinned under `tests/mutation_ledger/killed_by/`, each by a driver measured to kill it. Eight of them had survived every driver tried; four new checks in `tests/features_model.py` kill them.
 
