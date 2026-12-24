@@ -78,3 +78,4 @@
 1798122547 INBOX acked through 8
 1798122701 HB handoff expected 14:45Z, stacked on batch B f452357c; suites green but entities (one red, batch B's own: price_model.series_error names no log owner) still finishing; note 8 points 1-3 are already how the merge stands
 1798123150 HB alive
+1798123683 CKPT HANDOFF HEAD PUSHED 5870eac3 (batch B f452357c merged, note 6 warning in, note 8 points as asked). Body follows in minutes: prepr counts batch B's own unpinned sites and reds snapshot 135105e63f83
