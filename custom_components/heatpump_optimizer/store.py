@@ -222,8 +222,10 @@ def _bound_leaf(value: Any, domain: Domain, bound: datetime, naive_zone: tzinfo 
     if when.tzinfo is not None:
         limit = limit.astimezone(when.tzinfo)
     else:
-        limit = min(limit.astimezone(z).replace(tzinfo=None) for z in (
-            (timezone.utc, dt_util.DEFAULT_TIME_ZONE) if naive_zone is None else (naive_zone,)))
+        # No stated zone: the smaller offset gives the earlier wall time.
+        zone = naive_zone or min((timezone.utc, dt_util.DEFAULT_TIME_ZONE),
+                                 key=lambda z: limit.astimezone(z).utcoffset() or timedelta(0))
+        limit = limit.astimezone(zone).replace(tzinfo=None)
     if when <= limit:
         return value
     return limit.isoformat()
@@ -1097,7 +1099,7 @@ class _Reads:
     """The reads of one store key in flight, whichever store object runs them (D1-s2-74).
 
     Keyed, as ``_UNREAD`` is: several modules build a store per call, so a
-    save from one object must wait for the load another still runs.
+    save from one object must wait for the latest load another started.
     """
 
     #: The latest read, kept until the next one, and the tasks reading.
