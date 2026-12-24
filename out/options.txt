@@ -1,0 +1,71 @@
+sum of weights 44.184 target 30% today 22.74 without public_unused 22.22
+
+== moves, moves.json
+M2 P1                      today +0.022 IMPR fold +0.022 IMPR +10 +0.022 IMPR fold+10 +0.022 IMPR {'coord_footprint': (2520, 2482)}
+M2 P1+P5                   today +0.022 IMPR fold +0.022 IMPR +10 +0.022 IMPR fold+10 +0.022 IMPR {'coord_footprint': (2520, 2482)}
+M2 P1+P5+P4                today +0.021 IMPR fold +0.021 IMPR +10 +0.021 IMPR fold+10 +0.021 IMPR {'coord_footprint': (2520, 2483)}
+M2 all parts               today +0.164 IMPR fold +0.164 IMPR +10 +0.154 IMPR fold+10 +0.154 IMPR {'coord_footprint': (2520, 2419), 'coordinator_multiassigned_attrs': (99, 92)}
+M3 p1_live_reader          today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p2_grid_draw            today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p3_inputs_recorded_begin today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p4_tariff_kernels       today +2.874 IMPR fold +2.874 IMPR +10 +1.433 IMPR fold+10 +1.433 IMPR {'duplication_copies': (9, 7)}
+M3 p5_thermal_twin_laws    today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p6_services_validators  today +0.170 IMPR fold +0.170 IMPR +10 +0.156 IMPR fold+10 +0.156 IMPR {'literal_clone_copies': (107, 95)}
+M3 p7_wood_no_advice       today +0.041 IMPR fold +0.041 IMPR +10 +0.037 IMPR fold+10 +0.037 IMPR {'literal_clone_copies': (107, 104)}
+M3 together                today +12.018 IMPR fold +12.018 IMPR +10 +5.086 IMPR fold+10 +5.086 IMPR {'duplication_copies': (9, 3), 'literal_clone_copies': (107, 92)}
+#4915                      today +0.076 WORS fold +0.076 WORS +10 +0.069 WORS fold+10 +0.069 WORS {'coord_footprint': (2509, 2513), 'coordinator_multiassigned_attrs': (99, 98), 'literal_clone_copies': (92, 88)}
+#4914                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2509, 2516)}
+#4912                      today +0.000 NULL fold +0.000 NULL +10 +0.000 NULL fold+10 +0.000 NULL {}
+#4910                      today +0.060 WORS fold +0.060 WORS +10 +0.054 WORS fold+10 +0.054 WORS {'coord_footprint': (2509, 2515), 'literal_clone_copies': (92, 88)}
+#4909                      today +0.060 WORS fold +0.060 WORS +10 +0.054 WORS fold+10 +0.054 WORS {'coord_footprint': (2509, 2515), 'literal_clone_copies': (92, 88)}
+#4880                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2509, 2516)}
+#4879                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2509, 2516)}
+#4871                      today +1.720 IMPR fold +1.720 IMPR +10 +0.781 IMPR fold+10 +0.781 IMPR {'duplication_copies': (7, 6)}
+#4858                      today +0.000 NULL fold +0.000 NULL +10 +0.000 NULL fold+10 +0.000 NULL {}
+#4809                      today +1.715 IMPR fold +1.715 IMPR +10 +0.829 IMPR fold+10 +0.829 IMPR {'coord_footprint': (2515, 2505), 'duplication_copies': (8, 7), 'private_cross_module': (7, 6)}
+
+== moves, moves-three-counters.json
+M2 P1                      today +0.022 IMPR fold +0.022 IMPR +10 +0.022 IMPR fold+10 +0.022 IMPR {'coord_footprint': (2528, 2490)}
+M2 P1+P5                   today +0.022 IMPR fold +0.022 IMPR +10 +0.022 IMPR fold+10 +0.022 IMPR {'coord_footprint': (2528, 2490)}
+M2 P1+P5+P4                today +0.021 IMPR fold +0.021 IMPR +10 +0.021 IMPR fold+10 +0.021 IMPR {'coord_footprint': (2528, 2491)}
+M2 all parts               today +0.164 IMPR fold +0.164 IMPR +10 +0.154 IMPR fold+10 +0.154 IMPR {'coord_footprint': (2528, 2427), 'coordinator_multiassigned_attrs': (99, 92)}
+M3 p1_live_reader          today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p2_grid_draw            today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p3_inputs_recorded_begin today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p4_tariff_kernels       today +2.874 IMPR fold +2.874 IMPR +10 +1.433 IMPR fold+10 +1.433 IMPR {'duplication_copies': (9, 7)}
+M3 p5_thermal_twin_laws    today +1.357 IMPR fold +1.357 IMPR +10 +0.696 IMPR fold+10 +0.696 IMPR {'duplication_copies': (9, 8)}
+M3 p6_services_validators  today +0.170 IMPR fold +0.170 IMPR +10 +0.156 IMPR fold+10 +0.156 IMPR {'literal_clone_copies': (107, 95)}
+M3 p7_wood_no_advice       today +0.041 IMPR fold +0.041 IMPR +10 +0.037 IMPR fold+10 +0.037 IMPR {'literal_clone_copies': (107, 104)}
+M3 together                today +12.018 IMPR fold +12.018 IMPR +10 +5.086 IMPR fold+10 +5.086 IMPR {'duplication_copies': (9, 3), 'literal_clone_copies': (107, 92)}
+#4915                      today +0.076 WORS fold +0.076 WORS +10 +0.069 WORS fold+10 +0.069 WORS {'coord_footprint': (2517, 2521), 'coordinator_multiassigned_attrs': (99, 98), 'literal_clone_copies': (92, 88)}
+#4914                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2517, 2524)}
+#4912                      today +0.000 NULL fold +0.000 NULL +10 +0.000 NULL fold+10 +0.000 NULL {}
+#4910                      today +0.060 WORS fold +0.060 WORS +10 +0.054 WORS fold+10 +0.054 WORS {'coord_footprint': (2517, 2523), 'literal_clone_copies': (92, 88)}
+#4909                      today +0.060 WORS fold +0.060 WORS +10 +0.054 WORS fold+10 +0.054 WORS {'coord_footprint': (2517, 2523), 'literal_clone_copies': (92, 88)}
+#4880                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2517, 2524)}
+#4879                      today -0.004 WORS fold -0.004 WORS +10 -0.004 WORS fold+10 -0.004 WORS {'coord_footprint': (2517, 2524)}
+#4871                      today +1.720 IMPR fold +1.720 IMPR +10 +0.781 IMPR fold+10 +0.781 IMPR {'duplication_copies': (7, 6)}
+#4858                      today +0.000 NULL fold +0.000 NULL +10 +0.000 NULL fold+10 +0.000 NULL {}
+#4809                      today +1.715 IMPR fold +1.715 IMPR +10 +0.829 IMPR fold+10 +0.829 IMPR {'coord_footprint': (2523, 2513), 'duplication_copies': (8, 7), 'private_cross_module': (7, 6)}
+
+== games, games.json keys 45
+all_pay                    today +19.256 IMPR fold +19.256 IMPR +10 +7.618 IMPR fold+10 +7.618 IMPR
+
+== games, games-corrected-counters.json keys 27
+
+== games, games-three-counters.json keys 5
+all_pay                    today +4.931 WORS fold +4.931 WORS +10 +1.237 WORS fold+10 +1.237 WORS
+
+== merges 312
+today {'NULL': 190, 'WORSENS': 39, 'IMPROVES': 83} verdict changed []
+fold {'NULL': 190, 'WORSENS': 39, 'IMPROVES': 83} verdict changed []
++10 {'NULL': 190, 'WORSENS': 39, 'IMPROVES': 83} verdict changed []
+fold+10 {'NULL': 190, 'WORSENS': 39, 'IMPROVES': 83} verdict changed []
+public_unused falls []
+
+== corpus 45
+today right 26 verdict changed []
+fold right 26 verdict changed []
++10 right 26 verdict changed []
+fold+10 right 26 verdict changed []
+corpus public_unused moves [('5f6ada5e', 'BAD', 109, 98, 188, 128), ('c27a6d32', 'BAD', 99, 13, 122, 35), ('9ac2d02c', 'BAD', 14, 15, 38, 41), ('2e0d3d96', 'BAD', 14, 15, 42, 43), ('3e5aba6a', 'BAD', 19, 28, 34, 47)]

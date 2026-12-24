@@ -1,0 +1,3 @@
+clone, self.x: Any = e too            edits 132   dS   +0.000 NULL      {} 
+null                                  edits 0     dS   +0.000 NULL      {} 
+clone, x: Any = e                     edits 111   dS   +0.000 NULL      {} 

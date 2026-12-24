@@ -1,0 +1,6 @@
+null                                  edits 0     dS   +0.000 NULL      {} 
+dead public function                  edits None  dS   -2.000 WORSENS   {'dead_members': [0, 1], 'public_unused': [0, 1]} 
+dead public constant                  edits None  dS   -2.000 WORSENS   {'dead_members': [0, 1], 'public_unused': [0, 1]} 
+dead public class                     edits None  dS   -2.000 WORSENS   {'dead_members': [0, 1], 'public_unused': [0, 1]} 
+dead public method                    edits None  dS   -2.000 WORSENS   {'dead_members': [0, 1], 'public_unused': [0, 1]} 
+public names used only by dead code   edits None  dS   +0.000 NULL      {} 

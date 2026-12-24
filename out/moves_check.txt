@@ -1,0 +1,5 @@
+M2 P1          dS +0.0214 IMPROVES rises [] footprint 2577->2539 copies 6->6
+M2 all parts   dS +0.1624 IMPROVES rises [] footprint 2577->2476 copies 6->6
+M3 together    dS +12.0176 IMPROVES rises [] footprint 2572->2572 copies 9->3
+#4915          dS +0.0740 WORSENS rises ['coord_footprint 2566->2573'] footprint 2566->2573 copies 6->6
+#4809          dS +1.7153 IMPROVES rises [] footprint 2572->2562 copies 8->7

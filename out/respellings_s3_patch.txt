@@ -1,0 +1,7 @@
+null                                  edits 0     dS   +0.000 NULL      {} 
+clone, x: Any = e                     edits 111   dS   +0.000 NULL      {} 
+footprint, static method              edits 131   dS   +0.019 IMPROVES  {'coord_footprint': [2517, 2484]} 
+footprint, instance method            edits 131   dS   +0.288 IMPROVES  {'coord_footprint': [2517, 2061]} 
+literal, v or v                       edits 356   dS   -0.061 WORSENS   {'literal_clone_copies': [92, 96]} 
+literal, v and v                      ERROR SyntaxError: closing parenthesis ')' does not match opening parenthesis '{' (debugger.py, line 565)
+literal, v if v else v                ERROR SyntaxError: closing parenthesis ')' does not match opening parenthesis '{' (debugger.py, line 565)

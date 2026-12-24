@@ -1,0 +1,4 @@
+null                                  edits 0     dS   +0.000 NULL      {} 
+literal, v or v                       edits 356   dS   -0.061 WORSENS   {'literal_clone_copies': [92, 96]} 
+literal, v and v                      edits 356   dS   -0.061 WORSENS   {'literal_clone_copies': [92, 96]} 
+literal, v if True else v             edits 356   dS   -0.061 WORSENS   {'literal_clone_copies': [92, 96]} 

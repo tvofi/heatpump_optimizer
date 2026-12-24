@@ -1,0 +1,66 @@
+diff --git a/tools/audit/archscore/counters.py b/tools/audit/archscore/counters.py
+index adeaac3a6f..9e18a22c29 100644
+--- a/tools/audit/archscore/counters.py
++++ b/tools/audit/archscore/counters.py
+@@ -147,6 +147,12 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
+             if isinstance(n.value, str):
+                 n.value = "S"
+             return n
++
++        def visit_AnnAssign(self, n):  # `x: T = e` runs as `x = e`
++            self.generic_visit(n)
++            if n.value is not None:
++                return ast.Assign(targets=[n.target], value=n.value)
++            return n
+     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
+ 
+ 
+@@ -174,7 +180,8 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
+                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
+                     block = [s for s in block if not S._is_docstring(s)
+                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+-                    size = [sum(1 for _ in ast.walk(s)) for s in block]
++                    size = [sum(1 for _ in ast.walk(s)) - sum(sum(1 for _ in ast.walk(a.annotation)) for a in ast.walk(s)
++                                                              if isinstance(a, ast.AnnAssign)) for s in block]
+                     form: dict[int, str] = {}
+                     for i in range(len(block)):
+                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
+diff --git a/tools/audit/archscore/metrics/footprint.py b/tools/audit/archscore/metrics/footprint.py
+index 869ab7b272..3fefab858f 100644
+--- a/tools/audit/archscore/metrics/footprint.py
++++ b/tools/audit/archscore/metrics/footprint.py
+@@ -178,10 +178,13 @@ def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
+     penv, _ = eng.propagate(None)
+     charged = []
+     for q, fn in sorted(pkg.funcs.items()):
+-        if fn.cls is not None or fn.node not in pkg.mods[fn.mod].tree.body:
++        if fn.cls is None and fn.node not in pkg.mods[fn.mod].tree.body:
+             continue
++        if fn.cls is not None and ((fn.mod, fn.cls) == pkg.coord_key or fn.name == "__init__"):
++            continue  # the coordinator's own methods are counted with its class; a constructor is wiring
+         env = penv.get(q, {})
+-        if any(C.COORD in env.get(p, frozenset()) for p in fn.params):
++        static = fn.cls is None or any(isinstance(d, ast.Name) and d.id == "staticmethod" for d in fn.node.decorator_list)
++        if any(C.COORD in env.get(p, frozenset()) for p in (fn.params if static else fn.params[1:])):
+             n = logic_stmts(fn.node)
+             total += n
+             charged.append(f"{fn.mod}.{fn.name}:{n}")
+diff --git a/tools/audit/archscore/metrics/literal_clones.py b/tools/audit/archscore/metrics/literal_clones.py
+index af7455e8ef..4d0a1355b4 100644
+--- a/tools/audit/archscore/metrics/literal_clones.py
++++ b/tools/audit/archscore/metrics/literal_clones.py
+@@ -168,6 +168,14 @@ class _Normalise(ast.NodeTransformer):
+             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
+         return n
+ 
++    def visit_BoolOp(self, n):  # `v or v` is v
++        self.generic_visit(n)
++        return n.values[0] if len({ast.dump(v) for v in n.values}) == 1 else n
++
++    def visit_IfExp(self, n):  # `v if c else v` is v
++        self.generic_visit(n)
++        return n.body if ast.dump(n.body) == ast.dump(n.orelse) else n
++
+     def visit_Dict(self, n):
+         self.generic_visit(n)
+         if NORMALISE and all(k is not None for k in n.keys):
