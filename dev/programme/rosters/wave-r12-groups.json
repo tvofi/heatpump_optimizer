@@ -6144,7 +6144,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch at the merge of R12-HARN-D15-INPUTS",
+    "next_step": "one pass M2, M7, M1, M8 on a fresh owner bundle; steps in the seat REPORT.md; waiting on the owner export (not on the D15.md correction)",
     "note": "revision 4: catch-up finder pass"
    }
   },
