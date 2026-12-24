@@ -64,7 +64,7 @@ sequenceDiagram
   V-->>C: zones, into the payload
 ```
 
-**Actuation (a decision for the orchestrator).** ADR-R12-035 asks for targets "parameterized by actuation target id". `off_restore.py` already is: every consumer has a key, its entity and its restorer, and a per-room valve registers a further key. `pump_arbiter.py` maps slots to entities, and `early_cutoff.py` has one switch. A `target_id="heat_pump"` with one value and one caller would be a dead parameter, which ADR-R12-033's amendment of 24 December refused for the solver's hooks: who needs it builds it with its caller. **Recommended: add none, and amend the ADR's sentence.** What Stage A owes is a test: a house whose groups store climates and valves (`ZoneActuationSlot`) sends no call to any of them through a cycle, a cut, an unload and the end of the unload's grace (`_due` in `off_restore.py`). `pump_arbiter.py` and `off_restore.py` then need no edit.
+**Actuation: a proposed deviation from ADR-R12-035** (the orchestrator agrees, 24 December; the design review rules on it). The ADR asks for "target descriptors parameterized by actuation target id". `off_restore.py` already has that: every consumer has a key, its entity and its restorer, and a per-room valve registers a further key. `pump_arbiter.py` maps slots to entities, and `early_cutoff.py` has one switch. A `target_id="heat_pump"` with one value and one caller would be a dead parameter, which ADR-R12-033's amendment of 24 December refused for the solver's hooks. The sentence would read: *"Stage A writes to the heat pump alone, and a test holds that. `off_restore.py` restores by consumer key; whoever adds a second target in Round 13 adds its parameter with its caller."* **The test:** a house whose groups store climates and valves (`ZoneActuationSlot`) sends no call to any of them through a cycle, a cut, an unload and the end of the unload's grace (`_due` in `off_restore.py`). `pump_arbiter.py` and `off_restore.py` then need no edit.
 
 ## Each setup, what it shows and does (D12)
 
@@ -144,7 +144,7 @@ If M2 slips, parts 1 and 3 still build on the base above; the two calls then mov
 ## Carries
 
 - **Received and placed:** solver ns-6 (rails), its two lift arguments, `_sim_coldest`, K source columns, the room-lift row of `docs/configuration.md` (part 1 rewrites it when the lift is live); learner nzl-1; umbrella nz-4, nz-10, nz-11 (as above).
-- **Not taken: the mold cap of a what-if while away** (`capped_mold_floors` gets the banded target). It is so on houses without groups, no finding names it, and changing it breaks the null control. `pending orchestrator`: a row of its own, or none.
+- **Not taken: the mold cap of a what-if while away** (`capped_mold_floors` gets the banded target). By reading it is so on houses without groups too, no finding names it, and changing it breaks the null control. The orchestrator ruled that it is measured apart from this group: a finding of its own if it is real, dropped if not.
 - `Carry: R12-NZONE-CARD-DOCS`: draw `zones` and `zone_forecast` from the plan sensor; `learner_progress` holds one row per group under `zone_place(id)`; a row with `measured` false says so.
 - `Carry: R12-NZONE-CONFIG-FLOW`: the room-source select offers `both` and the stored groups' ids when groups are stored.
 - **Text rule (ADR-R12-049):** part 1 changes sentences in `early_cutoff.py`, `pump_schedule.py` and `docs/configuration.md`, part 3 in `sensor.py`, `battery.py` and README's entity table. The fixer checks the roster row's list of findings against those and names each one it rewrites.
