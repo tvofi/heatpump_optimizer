@@ -6,7 +6,7 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer import flow_lift, pump_mode, pump_signals
@@ -141,21 +141,6 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
 # The flux exchange, end to end: the joint solve's store meets the hot-water
 # requirement the space side drains; with no exchange rounds it does not.
 _CT_PRICES = np.full(96, 1.5)
-
-
-# #924: the fixed first refresh really fetches, and a Tibber token has no
-# HTTP under the stub -- the token config only ever worked because the
-# counter stub ran nothing at setup. Every hass an entry is set up against
-# gets the matching sensor seeded via _seed_prices.
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
 
 
 _MR_MIN, _MR_PMAX = 0.6, 3.0
