@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 class_ratchet rc=0 (105 s, logs/000.log)
-features: NOT RUN to its end yet: running for 9 min, last line: ok   a hundredth of a kelvin on the day comfort is a schedule ask: one solve, a figure above 0; an ask that moves no target (the weight) takes the pair
+features: NOT RUN to its end yet: running for 12 min, last line: ok   a gate-passing plant arms WITH its slab pair recorded for the two-state fit, and the fit that ran is the slab fit (absent before the wave)
 features_plan: NOT RUN
 features_inputs: NOT RUN
 features_actuation: NOT RUN
