@@ -3,3 +3,4 @@
 1798071379 CKPT gate job started on 880f9721 merged with origin/main; awaiting completion snapshot b05eaa7c97a9
 1798071761 HB alive
 1798072366 HB alive
+1798072993 CKPT gate job rerun on 62b0a4256b after fixing closure call; earlier killed run left partial RESULT on ref snapshot 23a1de508b9f
