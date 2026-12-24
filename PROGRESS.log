@@ -7,3 +7,4 @@
 1798104059 CKPT shape decided; prototype module written snapshot a0dc90bac209
 1798104208 HB alive
 1798104310 CKPT prototype green on cycle+actuation, admissible; probes next snapshot 41699d513eb0
+1798104522 CKPT late-step rule prototyped on actuation-step head snapshot 491eeca6c34a
