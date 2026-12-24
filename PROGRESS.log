@@ -68,3 +68,4 @@
 1798113202 HB body drafted; plan suite still running
 1798113655 HB alive
 1798113659 INBOX acked through 12
+1798113683 HB one body check started unscoped by mistake (the skip variables were not in that shell); stopped, scoped from here
