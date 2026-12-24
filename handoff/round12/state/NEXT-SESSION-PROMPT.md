@@ -23,7 +23,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-config-validation (stage handoff, branch `handoff/r12-fix-config-validation-p2`): `git fetch origin handoff/r12-fix-config-validation-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-structure-counters (stage in-progress, branch `fix/r12-seam-structure-counters-r2`): `git fetch origin fix/r12-seam-structure-counters-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-GOV-merge-integrity (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-GOV-metrics (stage design): no branch pushed yet, so nothing to fetch
 - R12-ARCHSCORE-COUNTERS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -41,7 +40,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-learners-sysid-F (stage handoff, branch `handoff/r12-fix-learners-sysid-f`): `git fetch origin handoff/r12-fix-learners-sysid-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-tariff-F (stage handoff, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-EVAL-REGRET-INSTALLS-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-EVAL-REGRET-INSTALLS-F (stage review, branch `handoff/r12-fix-eval-regret-installs-f`): `git fetch origin handoff/r12-fix-eval-regret-installs-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-release-F (stage handoff, branch `handoff/r12-fix-actuation-release-f`): `git fetch origin handoff/r12-fix-actuation-release-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-inputs-freshness-F (stage handoff, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-services-repairs-F (stage handoff, branch `handoff/r12-fix-services-repairs-f-r3`): `git fetch origin handoff/r12-fix-services-repairs-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -54,7 +53,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-solver-tank-credit (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-PROCESS-FLOW-CARD (stage handoff, branch `handoff/r12-process-valve-colour`): `git fetch origin handoff/r12-process-valve-colour && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CATCHUP-D15-M1, R12-CATCHUP-D15-M8, R12-CATCHUP-D15-M9, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-selftest-policy, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-CARD, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release-F, R12-SEAM-card-visual-F, R12-SEAM-config-validation, R12-SEAM-cycle-lifecycle, R12-SEAM-inputs-freshness-F, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-tariff, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CATCHUP-D15-M1, R12-CATCHUP-D15-M8, R12-CATCHUP-D15-M9, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-metrics, R12-GOV-selftest-policy, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-CARD, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release-F, R12-SEAM-card-visual-F, R12-SEAM-config-validation, R12-SEAM-cycle-lifecycle, R12-SEAM-inputs-freshness-F, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-tariff, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
 
 ## Resume steps
 
