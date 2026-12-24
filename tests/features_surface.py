@@ -8168,6 +8168,7 @@ import numpy as np  # noqa: E402
 
 from heatpump_optimizer import const as _nz_const  # noqa: E402
 from heatpump_optimizer import diagnosis as _nz_dg  # noqa: E402
+from heatpump_optimizer import flow_meter as _nz_fm  # noqa: E402
 from heatpump_optimizer import presets as _nz_pre  # noqa: E402
 from heatpump_optimizer import process_plant as _nz_pp  # noqa: E402
 from heatpump_optimizer import slab_seed as _nz_seed  # noqa: E402
@@ -8659,6 +8660,24 @@ R.check("the diagnosis reads the first group, where the indoor sensor is, not th
 R.check("an unknown foundation is read as none, like an unknown structure and era",
         _nz_pre.derive(_nz_pre.BuildingPreset(foundation="on stilts")) == _nz_pre.derive(_nz_pre.BuildingPreset(foundation="none"))
         and _nz_pre.BuildingPreset(foundation="on stilts").validate().foundation == _nz_pre.FOUNDATION_NONE)
+
+
+def _nz_meter(groups, **entry):
+    """What a save of a whole house meter is refused for, on an entry that stores ``groups``."""
+    return _nz_fm.house_meter_refusal(
+        dict.fromkeys(_nz_fm.HOUSE_HEAT_KEYS, "sensor.x"),
+        {"mixing_valve_mode": "manual", "zone_groups": _nz_zg.serialize_zone_groups(groups), **entry})
+
+
+_nz_through = _nz_groups(3)
+_nz_around = [_nz_meter([_nz_replace(g, bypasses_valve=i == at) for i, g in enumerate(_nz_through)]) for at in range(3)]
+_nz_slab_house = {"two_zone_mode": "on", "topology_layout": "valve_upper_direct_slab"}
+R.check("a house meter is refused where any group's circuit goes around the valve, whichever group it is, and with groups "
+        "stored the two floors' layout has no say",
+        _nz_around == [{"base": "house_flow_meter_direct_slab"}] * 3
+        and _nz_meter(_nz_through) == {} == _nz_meter(_nz_through, **_nz_slab_house)
+        and _nz_meter((), **_nz_slab_house) == {"base": "house_flow_meter_direct_slab"} and _nz_meter(()) == {},
+        f"{_nz_around} {_nz_meter(_nz_through)} {_nz_meter(_nz_through, **_nz_slab_house)}")
 _nz_null = _NzP.from_config({"two_zone_mode": "on"})
 R.check("null control: an install that stores no groups has none in its parameters, its state or its trajectories",
         _nz_null.zone_groups == () == _nz_null.zone_loss_ratios and not _nz_null.nzone_active
