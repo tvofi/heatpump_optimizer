@@ -12,20 +12,13 @@ here is unchanged, and nothing here loosens a prohibition.
 ## S1 A red claim, closure or pin check is a bot's job, not yours
 
 IF `fast` fails with `INHERITED CLAIMS`, `closures` prints `UNDER-SCOPED`, or
-`mutation` refuses unpinned sites, THEN wait for the autofix job's commit and push nothing.
+`mutation` refuses unpinned sites, THEN follow `dev/governance/rules/ci-autofix.md`
+(do not duplicate a bot repair while its job reports repairing).
 
-The repairs already exist as jobs. A branch that touches no fixture inherits
-the baseline's claim list through the merge, and the repair is to empty it —
-which the bot does, and which you must not do by hand.
-
-**Read the job's summary line, not its tick.** The job reports its own status
-and goes red exactly when the repair did not happen: `autofix_repair_failed`
-in `tests/closure.py` decides that, and prints the remedy beside it. Green
-covers both "repaired, commit coming" and "nothing was owed", and the
-conclusion alone cannot tell them apart.
-
-Once the job has gone red it has told you no commit is coming, and the rule
-against repairing it yourself stops applying.
+**Read the job's summary line, not its tick.** Green covers both "repaired,
+commit coming" and "nothing was owed", and `autofix_repair_failed` in
+`tests/closure.py` decides red. Once red, no commit is coming and the rule
+against repairing it yourself lapses.
 
 EXAMPLE BAD: emptying the claim file and pushing while the job is still
 running. GOOD: reading the summary, seeing `changed`, and waiting for it.
@@ -33,37 +26,25 @@ running. GOOD: reading the summary, seeing `changed`, and waiting for it.
 ## S2 A conflicted pull request is not red — it cannot run
 
 IF the pull request is `DIRTY`, THEN no workflow fired and there is no result
-to read. Merge `origin/main` locally and push; the merge driver for the claim
-files runs only in a clone that installed it, and a runner is not one.
+to read. Confirm with the `merge-tree` check in `dev/governance/rules/claim-files.md`,
+merge `origin/main` locally (with its `claimnotes` merge driver installed) and push.
 
 This happens without anyone touching your branch: a merge to the default
 branch that moves a claim file flips every open pull request at once.
 
-Confirm a conflict is real before treating it as one, by the `merge-tree`
-check `claim-files.md` gives.
-
-Install the driver once per clone; a worktree shares its checkout's config.
-
-    python3 tests/env_drift.py --install-merge-driver
-
 ## S3 Key on the mode line, never the count
 
-IF the scoped selection prints a mode line, THEN act on the mode. Both modes
-can print zero, and they mean opposite things. A full push to the default
-branch prints no mode line at all: it never calls the code that would.
+IF the scoped selection prints a mode line, THEN follow `CLAUDE.md` rule 1
+(key on the mode line, never the count).
 
 ## S4 Never move a version
 
-IF your change would touch `VERSION`, the integration manifest version, or the
-release-notes heading, THEN stop. Versions are assigned after the merge by
-`tools/release/stamp.py`, which refuses a branch that moved one.
+IF a change would touch versioned files, THEN stop and follow `CLAUDE.md` rule 4.
 
 ## S5 Leave the claim files alone unless you are claiming
 
-IF your branch moves no fixture, THEN both claim files stay byte-identical to
-the default branch. A branch that does not touch them cannot conflict with
-another branch over them, and the guard that catches an inherited list is
-satisfied by an empty one.
+IF your branch moves no fixture, THEN follow `dev/governance/rules/claim-files.md`
+and leave both claim files untouched.
 
 ## S6 Take no lease by hand for a gate run
 
@@ -79,11 +60,11 @@ invalidates the head a reviewer measured and every checkout of it.
 
 ## S8 A red check owes an answer in the body
 
-IF your branch turned any required check red, THEN name it in the body and
-answer it: the cheaper detector, or that none exists. The one required check is
-`gate`, red whenever a unit is, so answer the units `pr-contract` lists
-(`tests / closures`) and each `code-scanning alert <n> (<rule id>)`, not `gate`.
-An unanswered one is a blocked verdict. Naming a trigger is not the analysis.
+IF your branch turned any check red, THEN follow `dev/governance/rules/defect-root-cause.md`
+("Enforcement") and `dev/governance/roles/fix-review.md` step 11. The one
+required check is `gate`, red whenever a unit is, so answer the units
+`pr-contract` lists (`tests / closures`) and each
+`code-scanning alert <n> (<rule id>)`, not `gate`.
 
 `delivery-status` is not required. PENDING a row is ordinary; only OVERDUE is a stopped batch. Read its list, or `tests/delivery_status.py --emit`.
 
