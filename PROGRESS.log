@@ -4,3 +4,4 @@
 1798117062 CKPT S1 reproduced byte for byte; tables scored on games, merges and moves snapshot 382debf6f96f
 1798117285 CKPT S2 reproduced; own replay; S3 moves re-measured; games running snapshot 7d482a90bf14
 1798117348 CKPT S2 move bootstrap done; S3 analysis re-run; held-out harness ready, rows awaited snapshot 7c38b21b260a
+1798117447 HB alive
