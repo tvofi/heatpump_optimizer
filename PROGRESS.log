@@ -7,3 +7,4 @@
 1798069299 HB alive
 1798069905 HB alive
 1798070509 HB alive
+1798070592 DONE 8e1795104768618069658ebffff850734c8583b6 handoff/r12-merge-4871, body a768fb4033; one hunk by hand (thermal_model.py from_config). NOTE: verdict 151779a8 names no recommended AVX-512 option, it leaves it to tvofi; no may-drift entry added, so env_drift stays red under SkylakeX on capacity_tariff and valve_storage_small_tank
