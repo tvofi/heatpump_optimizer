@@ -11,7 +11,7 @@ planned commands (rc or NOT RUN):
   features_model.py: rc=0
   features_cycle.py: rc=0
   features_inputs.py: rc=0
-  features_plan.py: NOT RUN
+  features_plan.py: rc=0
   features.py: NOT RUN
   entities.py: NOT RUN
   guard_pins.py: NOT RUN
@@ -41,3 +41,4 @@ class_ratchet.py rc=0
 features_model.py rc=0
 features_cycle.py rc=0
 features_inputs.py rc=0
+features_plan.py rc=0
