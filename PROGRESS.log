@@ -12,3 +12,4 @@
 1798090500 HB 5615 CLAMP_DROP: KILLED by tests/features_model.py, measured alone at 1d8f7cf7 with no new test (mutation_table --anchor, Haswell). bd84b14a is therefore left out, and so is this seat's own check. The other 11 sites are running
 1798090738 HB alive
 1798091343 HB alive
+1798091348 INBOX acked through 3
