@@ -123,7 +123,7 @@ instrument: Show the roster library refusing its own fixtures rc=0
 instrument: Show the roster-sync reconciler refusing its own fixtures rc=0
 instrument: Show the twin-run reader refusing its own fixtures rc=0
 instrument: Show the seat venv recipe refusing its own fixtures rc=0
-instrument: Show the gh call-log shim refusing its own fixtures <nr>
+instrument: Show the gh call-log shim refusing its own fixtures rc=0
 instrument: Show the cloud setup profile refusing its own fixtures <nr>
 instrument: Show the state-doc writer refusing its own fixtures <nr>
 instrument: Show the outside-contributor contract (tools/pr/outside.py) refusing its own fixtures <nr>
