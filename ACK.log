@@ -1,1 +1,2 @@
 ack 1 1798075271 NOTE Your base 517410fc is now in main at f9d635d9: merge origin/main in once before your handoff; nothing else changes.
+ack 2 1798078954 NOTE Critical path: you reported the code final at 01:12Z and have been recording closures since. Push the handoff now with what is recorded (CI repairs closures), say which scripts are missing in the body, and post one CKPT with the state. The review starts from that push.
