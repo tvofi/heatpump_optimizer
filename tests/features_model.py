@@ -7584,7 +7584,7 @@ R.check("near the outlet's ceiling the taper binds the forward law, its per-COP 
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
-_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, 0.0, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
+_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, _pl_opt.heat_price.tank_refill_per_cop(lambda t: 0.0, 50.0, 1.0), ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
                                    lambda per_cop, heat: 1.25 * per_cop)[0]([1.0, 1.0])
 _z_bat = _pl_bat.build(replace(_iv_p, two_zone_enabled=False), _pf_st0, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0,
                        dhw_max=55.0, cop=0.0)
@@ -7598,7 +7598,7 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 # The combi flux the plan is scored on, and the flux exchange's, are derated at
 # the compressor's level, space + hot water: real solves, each series against
 # the per-step law at the space plan it stands beside. No derate reads no level:
-# shown 1 kW up, as whether a plan there runs both legs at once is the solver's.
+# shown 1 kW down, as whether a plan runs both legs at once, and at full load, is the solver's.
 from profiles import solve_inputs as _lx_inputs  # noqa: E402
 
 _lx_h = np.arange(96) / 4.0
@@ -7632,7 +7632,7 @@ for _tz_on in (False, True):
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
         _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
         _lx_got[_tz_on, _d] = tuple(
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp + 1.0, 0.0 * _lx_sp))
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
     "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
     _lx_got == {(z, d): (True, d == 0.0, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
