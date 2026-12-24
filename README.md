@@ -5,8 +5,8 @@ The code read is main at `d38f3c78617cb8970231010a68a910e42bffddb5` (PIN). Publi
 | stage | file | state |
 |---|---|---|
 | 1 | `data/defects.jsonl` one row per defect instance of rounds 9 to 12: id, class, what the fix touched, cost | in this commit |
-| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | in progress |
-| 3 | `data/merges.jsonl` every production merge of rounds 10 to 12: vector before and after, review rounds, reds, conflicts | in progress |
+| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | measuring: 466 trees |
+| 3 | `data/merges.jsonl` every production merge of rounds 10 to 12: vector before and after, review rounds, reds, conflicts | in this commit, most vectors still missing |
 
 `data/COUNTS.json` holds the published and held-out row counts. 532 of 1,929 rows are held out: whole clusters, where rows that
 share a pull request, a roster group or a site are one cluster. The held-out ids could be recovered by running
@@ -24,6 +24,25 @@ share a pull request, a roster group or a site are one cluster. The held-out ids
 - `before`: the commit to read the arms at.
 - `cost`: `open_h`, `work_h` (wall clock, waiting included), `lines`, `fix_prs`, `shared`.
 - `escape`: true, false, or null where no ledger covers the row.
+
+## Reading `merges.jsonl`
+
+One row per merge on main's first-parent line in rounds 10 to 12 that changed production code: 354, of which 42 are held out.
+The other 1,523 merges changed no production code, so no arm can move in them, and they are not listed.
+
+- `vector_before`, `vector_after`: all 24 arms, by the scorer of the PIN on both sides. `today`: dS and rises with today's weights.
+- `change`: `structure` or `revert` by title, else the roster's own kind, else `defect` when a register row links to it, else
+  `unlabelled`. About half of the merges are `unlabelled`: the roster names no class for them and none was guessed.
+- `review_ci`: `reviewed_heads` is the number of distinct commits a review names, the best proxy for review rounds;
+  `red_runs` counts failed pull request runs of every workflow. **Nearly every merge has one, so use the count or
+  `red_workflows`, not whether there was a red.**
+- `conflicts`: each merge of main into the branch is replayed; `conflicted_merges` counts those that do not merge cleanly.
+- `caused_escapes`: reports whose ledger names this merge as the cause (four merges in all).
+
+## The sample size to use
+
+**The rows are many and the independent observations are few: the open part's 342 fixed rows come from about 108 distinct pull
+requests** (17, 62, 17 and 12 in rounds 9 to 12). Resample by pull request, not by row. `scripts/coverage.py data` prints this.
 
 ## What the record does not hold
 
