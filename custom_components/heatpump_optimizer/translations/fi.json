@@ -583,7 +583,7 @@
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: sähkön hintaportaita oli saatavilla alle neljä"
     },
     "factory_reset_not_applied": {
-      "message": "Kohteen {entry_id} tehdasasetusten palautusta ei otettu käyttöön: Home Assistant kieltäytyi poistamasta kohdetta käytöstä; asetukset ja opittu tila ovat ennallaan, ja vain palautuksen ensin ottama kumoamistilannekuva tallennettiin"
+      "message": "Kohteen {entry_id} tehdasasetusten palautusta ei otettu käyttöön: Home Assistant kieltäytyi poistamasta kohdetta käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston); asetukset ja opittu tila ovat ennallaan"
     },
     "run_optimization_solve_failed": {
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: ratkaisu epäonnistui; virhe on integraation lokissa"
@@ -2218,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
       "factory_reset_not_loaded": "Integraatio ei ole käynnissä, joten ei ole mitään palautettavaa. Korjaa se, mikä sen pysäytti, ja yritä uudelleen.",
-      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."
+      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston), joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."
     }
   },
   "selector": {

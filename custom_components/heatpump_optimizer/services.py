@@ -1465,8 +1465,8 @@ async def handle_factory_reset(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if not await async_factory_reset(coord, data["scope"]):
             raise HomeAssistantError(
                 f"The factory reset of {data['entry_id']} was not applied: Home "
-                "Assistant refused to unload the entry; settings and learned state are "
-                "unchanged, and only the undo snapshot the reset takes first was saved",
+                "Assistant refused to unload the entry, or a learned store could not be read "
+                "(the log names it); settings and learned state are unchanged",
                 translation_domain=DOMAIN,
                 translation_key="factory_reset_not_applied",
                 translation_placeholders={"entry_id": data["entry_id"]},
