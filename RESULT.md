@@ -6,7 +6,7 @@ main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=cca8773276be88646b1e96d1ce4eab2b55133ddb
 
 doc_claims rc=0 (431 s, logs/000.log)
-features_plan: NOT RUN
+features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
