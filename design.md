@@ -222,7 +222,7 @@ The eighth row is odd (a good plan counted as a failure) and kept: no finding na
 
 **Tests:** `tests/solve_state.py` (new, from the independent prototype) gives the suites a setter for the read-only names, so their some 440 lines that set or read those names stay. Suites that patch `_warm_seeded` (`tests/dst_checks.py`, `tests/features.py`) or name `SolveRecord` on the coordinator module change the name. Killed-by records follow the functions. The debug line with the forecast ranges, which the prototype dropped, stays.
 
-**Fuse advisor.** The monthly what-if's verdict and its instant leave for a module of their own, fuse_advisor (new): `FuseWatch` holds them and is their only writer; the coordinator asks it one `FuseQuestion`. `proto/advisor_probe.py` drives 14 cases (feasible, too cold, failed, cap not echoed, fresh, a week old, month turned, blocked, not admitted, stored, no fuse, smallest fuse): verdict, instant and the caps asked for are identical to the base in all 14.
+**Fuse advisor.** The monthly what-if's verdict and its instant leave for a module of their own, fuse_advisor (new): `FuseWatch` holds them and is their only writer; the coordinator asks it one `FuseQuestion`. `proto/advisor_probe.py` drives 14 cases (feasible, too cold, failed, cap not echoed, fresh, a week old, month turned, blocked, not admitted, stored, no fuse, smallest fuse): verdict, instant and the caps asked for are identical to the base in all 14. The builder puts the 14 cases in the suite as one check.
 
 **Two budgets, corrected after the approval.** The first patch kept the advisor's two fields in the write buffer. A grid-seam method then reached the pipeline, and `seam_cut_total` read 423 against a budget of 409. An untyped record and a method named like another class's kept two members alive by name only: `name_kept_members` 37 against 35. With the module above, `SolveRecord` typed in the pipeline and the method named run_action, both read 409 and 35, as on the base.
 
@@ -268,9 +268,9 @@ The plan's revision 12 projected `coord_footprint` 1900 and `coordinator_multias
 | tree | `coord_footprint` | `coordinator_multiassigned_attrs` | `params_over_10` | dS, full vector | budgets over |
 |---|---|---|---|---|---|
 | base, fb6a588c058e | 2520 | 99 | 7 | | none |
-| P1 | 2482 | 99 | 7 | being read | being read |
+| P1, and P1 with P5 | 2482 | 99 | 7 | +0.022 | none |
 | P1, P5 and P4 | 2483 | 99 | 7 | +0.021 | none |
-| P1 and P3 | 2418 | 92 | 7 | being read | being read |
+| P1 and P3 | 2418 | 92 | 7 | +0.164 | none |
 | all parts | **2419** | **92** | 7 | **+0.164** | none |
 | projection, revision 12 | 1900 | 70 | one fewer | +0.90 without the parameter term | |
 
