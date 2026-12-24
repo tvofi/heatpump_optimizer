@@ -283,14 +283,15 @@ class ExternalHeatState:
 
 
 def account_provenance(
-    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
+    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation,
+    max_sample_h: float = 1.0,
 ) -> tuple[float, float, tuple[datetime, float] | None]:
     """Split the wood tank's energy ``e`` into pump-origin and fire-origin
     (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
     anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
     anchor = None if e is None else (obs.now, e)
     dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
-    if not 0.0 < dt_h <= 1.0:
+    if not 0.0 < dt_h <= max_sample_h:
         dt_h, prev = 0.0, None
     coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
                                 wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
@@ -469,7 +470,7 @@ class ExternalHeatDetector:
             )
 
         state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
-            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
+            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs, self.config.max_sample_hours)
         state.displacement = 0.0
         state.free_heat_kw = 0.0
         if not (state.active or state.fading):
