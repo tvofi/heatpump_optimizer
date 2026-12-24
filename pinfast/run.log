@@ -54,3 +54,6 @@
 18:03:26 KILLED custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF by tests/config_flow_steps.py (44s): clearing compressor_freq_entity sticks once the manager validates the post; the same clear without the schema call clears compressor_freq_entity (the old path);
 18:03:26 KILLED custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF by tests/config_flow_steps.py (43s): {'compressor_modulation': 'on_off'} over {'compressor_freq_entity': 'number.hz', 'freq_control_mode': 'control'}: refused
 18:04:05 KILLED custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF by tests/config_flow_steps.py (40s): five saved top pages accumulate on the entry, not replace each other; clearing grid_fee_entity sticks once the manager validates the post; the same clear withou
+18:04:50 harmless comment under tests/features_inputs.py: LIVES 41s
+18:04:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:153 GUARD_OFF by tests/features_inputs.py (42s): the reader refuses each payload one step outside a rule, naming the rule
+18:04:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:227 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
