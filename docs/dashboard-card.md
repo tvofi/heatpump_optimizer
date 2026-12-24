@@ -1079,9 +1079,11 @@ valve and its pipes are read from the same flow, so a filled way always has a
 moving pipe on it. A mixing valve that is part-way open has both inlets filled;
 an inlet that carries less than 0.6 L/min counts as closed. The line under the
 drawing says the same in words, for example `Diverter: Open AB + A`, with
-`(assumed)` where no sensor confirms the flow or the valve's position. A valve
-at rest reads `no flow`, and one whose sensors give nothing reads `no reading`
-or `not configured`: its ways are never filled on a guess.
+`(assumed)` where no sensor confirms the flow or the valve's position. So a
+mixing valve that no sensor places is still filled while water is taken to move
+through it, and marked. A valve at rest reads `no flow`, and one whose pump's
+sensors give nothing reads `no reading` or `not configured`, with every way
+outlined.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/process-valves-dark.png">
