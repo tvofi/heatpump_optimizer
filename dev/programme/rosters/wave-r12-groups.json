@@ -8876,9 +8876,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-nzone-schema-r2",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-nzone-schema",
+    "commit": "2d9479b74e15db7a5bca0523d4694e53dc01b3b5",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
@@ -10036,9 +10036,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-test-gates-f",
+    "commit": "41b7402ce68999070b5f4083db55e62280c4e9c6",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
