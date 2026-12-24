@@ -1479,7 +1479,7 @@ class Engine:
     def _hubs(self, roles) -> set:
         """What of ``roles`` is a hub, a part of one or holds one, and an item of it. A field the hub's class
         declares a number is no part: nothing is written through it."""
-        return {r for r in (*roles, *items(roles)) if _reaches_hub(r) or (
+        return {r for r in (*roles, *items(roles)) if _contained(r) or (
             r[0] == "obj" and r[1][0] in HUBS and not self._number(r[1]))}
 
     def _number(self, path: tuple[str, ...]) -> bool:
