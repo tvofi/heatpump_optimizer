@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:action_mode GUARD_OFF 0d44a14d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not _under_block(action):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}
