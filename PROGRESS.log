@@ -1,1 +1,3 @@
 1798154601 INIT r12-ciproxy-4918-459a8346-p-i2
+1798154614 HB alive
+1798154614 CKPT INIT: claimed ciproxy-4918-459a8346-p-i2, setting up at 459a8346 snapshot 19253ae07c61
