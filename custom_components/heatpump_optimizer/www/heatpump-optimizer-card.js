@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.4";
+const CARD_VERSION = "11.0.6";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -20773,8 +20773,9 @@ class SetupPage {
     return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
   }
 
-  persistTanks(dhw, wood) {
-    return this.applyTopology({ layout: this.storedLayout() || "single_tank_valve", dhw, wood }, "setup.tanks");
+  /** Switch one tank (`dhw` or `wood`); naming no layout keeps the stored one (#4453). */
+  persistTank(tank, on) {
+    return this.applyTopology({ [tank]: on }, "setup.tanks");
   }
 
   /** The layout key the coordinator published, or undefined. */
@@ -20823,10 +20824,9 @@ class SetupPage {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const topo = this.host.plan.attrRaw("setup_topology", null) || {};
-        const dhw = !!topo.dhw;
-        const wood = !!(topo.wood && topo.wood.present);
-        if (btn.dataset.tank === "dhw") this.persistTanks(!dhw, wood);
-        else this.persistTanks(dhw, !wood);
+        const { tank } = btn.dataset;
+        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+        this.persistTank(tank, !on);
       });
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.

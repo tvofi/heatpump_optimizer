@@ -7,25 +7,26 @@ even where removal is impossible, never as an open issue. Read `COMMON.md` first
 ## Owner-only
 
 This dimension (`owner_only: true` in `dev/audit/config/scopes.json`)
-publishes nothing. Its seats run only under the private root
-`tools/audit/seat/owner_only.py launch` builds. Every finding, lead, vote,
-count, harness and evidence byte stays there; none enters a tree, ref, issue,
-body, comment, verdict, register, carry, roster line or commit. The judge
-writes one owner report there, and a local notice names its path.
+publishes nothing. Seats run only under `tools/audit/seat/owner_only.py launch`'s
+private root. Every finding, lead, vote, count, harness and evidence byte stays
+there; none enters a tree, ref, issue, body, comment, verdict, register, carry,
+roster line or commit. The judge writes one owner report there; a local notice
+names its path. By design, every pushed evaluation keeps DX0 unscored (`keep` on
+NO-READ); its yield is read only in the owner's private record.
 
 `dev/audit/harnesses/owner_only_channel.py` plants a fresh canary per run
 against each closed path, with a D15 null control. Instruction only, backed
-by `tools/audit/seat/ref_privacy.py` refusing the id at push: a roster or
-carry line written by hand, another dimension's report (`COMMON.md`), and a
-fix's public record, which names the change and never the weakness. Prose
-naming a weakness without its id is caught by neither.
+by `tools/audit/seat/ref_privacy.py` refusing the id at push: a hand-written
+roster or carry line, another dimension's report (`COMMON.md`), and a fix's
+public record (naming the change, never the weakness). Prose naming a weakness
+without its id is caught by neither.
 
 ## The universe
 
 The `source` axis, mirrored by `tools/audit/seat/corpus_mirror.py` into the
-private corpus; seats read it and call nothing. It is the repository's present
-published state, no GitHub history (owner order, 2026-12-09). **S1** the tree
-at the baseline. **S2** main's tip, one depth-1 fetch. **S3** open issues and
+private corpus; seats read it and call nothing. Present published state, no
+GitHub history (owner order, 2026-12-09). **S1** tree at baseline. **S2** main's
+tip, one depth-1 fetch. **S3** open issues and
 pull requests: titles, bodies, comments and review comments as they read now.
 **S4** releases and assets, the Pages site and plan page, open alert lists,
 labels, milestones, the wiki's tip. **S5** none: runs, logs, check output and

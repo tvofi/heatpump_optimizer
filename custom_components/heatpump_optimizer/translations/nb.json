@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurer valgfri scenariobesparelse"
         },
         "data_description": {
-          "name": "Tittelen på denne oppføringen under Enheter og tjenester. Entitetsnavnene bruker det faste enhetsnavnet Heat Pump Optimizer.",
+          "name": "Tittelen på denne oppføringen under Enheter og tjenester. Entitetsvisningsnavn bruker tittelen til denne oppføringen (standard Heat Pump Optimizer); bruk ulike titler ved flere oppføringer (Home Assistant legger til _2 på en annen oppførings entitets-ID-er).",
           "price_source": "Tibber bruker API-tokenet ditt. Entitet leser en prissensor i Home Assistant, for eksempel Nord Pool.",
           "tibber_token": "Brukes til å lese timeprisene på strøm. Opprett et på developer.tibber.com. La det stå som det er med mindre det har endret seg. Trengs ikke når priskilden er en entitet.",
           "price_entity": "Kreves når priskilden er en entitet. Vanlige attributter er raw_today og raw_tomorrow.",
@@ -583,7 +583,7 @@
       "message": "Optimaliseringen kjørte ikke for {entry_ids}: færre enn fire strømpristrinn var tilgjengelige"
     },
     "factory_reset_not_applied": {
-      "message": "Tilbakestillingen til fabrikkinnstillinger av {entry_id} ble ikke utført: Home Assistant nektet å laste ut oppføringen; innstillinger og lært tilstand er uendret, og bare angre-øyeblikksbildet tilbakestillingen tar først ble lagret"
+      "message": "Tilbakestillingen til fabrikkinnstillinger av {entry_id} ble ikke utført: Home Assistant nektet å laste ut oppføringen, eller lagret læring kunne ikke leses (loggen navngir filen); innstillinger og lært tilstand er uendret"
     },
     "run_optimization_solve_failed": {
       "message": "Optimaliseringen kjørte ikke for {entry_ids}: løsningen mislyktes; feilen står i integrasjonens logg"
@@ -850,19 +850,13 @@
             "name": "Konto og vær",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller lignende)",
-              "price_source": "Kilde for strømpris",
               "price_surcharge": "Tillegg per kWh",
-              "price_vat": "MVA-multiplikator",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Værprognose"
+              "price_vat": "MVA-multiplikator"
             },
             "data_description": {
               "price_entity": "Kreves når priskilden er en entitet. Vanlige attributter er raw_today og raw_tomorrow.",
-              "price_source": "Tibber bruker API-tokenet ditt. Entitet leser en prissensor i Home Assistant, for eksempel Nord Pool.",
               "price_surcharge": "Legges til etter MVA, i samme valuta som prisene.",
-              "price_vat": "Brukes som verdi × MVA + tillegg. 1,0 lar sensorverdiene være uendret.",
-              "tibber_token": "Brukes til å lese timeprisene på strøm. Opprett et på developer.tibber.com. La det stå som det er med mindre det har endret seg. Trengs ikke når priskilden er en entitet.",
-              "weather_entity": "Hvor prognosen for utetemperatur, vind og regn kommer fra. Optimalisereren planlegger 24 timer frem i tid, så en prognose er påkrevd."
+              "price_vat": "Brukes som verdi × MVA + tillegg. 1,0 lar sensorverdiene være uendret."
             }
           },
           "indoor": {
@@ -2224,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
       "factory_reset_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille. Rett det som stoppet den, og prøv igjen.",
-      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
+      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
     }
   },
   "selector": {
@@ -2473,7 +2467,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Den lærte modellen ble gjenopprettet fra et øyeblikksbilde",
-      "description": "Optimalisererens prediksjoner drev ut av båndet i flere dager mens alle inndata så friske ut, så den lærte modellen ble automatisk rullet tilbake til det siste kjente gode ukentlige øyeblikksbildet. Ingenting kreves av deg; dette varselet er her for at endringen skal være synlig. Hvis driften var ekte — nye radiatorer, endret isolasjon — vil lærerne bare lære på nytt fra det gjenopprettede punktet. Hvis prediksjonene fortsatt er feil, tilbyr Modellomstartsrådgiver en ny tilpasning av skalaen for husets varmetap etter tre rolige dager med data, med en usikkerhet på omtrent ±7-10 %; ingenting brukes før du godtar den."
+      "description": "Optimalisererens prediksjoner drev ut av båndet i flere dager mens alle inndata så friske ut, så den lærte modellen ble automatisk rullet tilbake til det siste kjente gode ukentlige øyeblikksbildet. Kontroller at sensorene leser fornuftig, og bekreft at ingenting i huset eller varmesystemet har endret seg. Hvis driften var ekte — nye radiatorer, endret isolasjon — vil lærerne bare lære på nytt fra det gjenopprettede punktet. Hvis prediksjonene fortsatt er feil, bør du se gjennom Modellomstartsrådgiver, som tilbyr en ny tilpasning av skalaen for husets varmetap etter tre rolige dager med data, med en usikkerhet på omtrent ±7-10 %; ingenting brukes før du godtar den."
     },
     "freq_watchdog": {
       "title": "Frekvensstyringen er stoppet",
@@ -2776,7 +2770,7 @@
           "device-fault": "Enhetsfeil",
           "frost-hold": "Frostvern",
           "incomplete": "Ufullstendig",
-          "unknown": "Ukjent",
+          "unmeasured": "Umålt",
           "baseline": "Referanse"
         }
       },
@@ -2800,8 +2794,7 @@
           "normal": "Normal ytelse",
           "off": "Av",
           "pre_heat": "Høy ytelse",
-          "system_identification": "Systemidentifisering",
-          "unknown": "Ukjent"
+          "system_identification": "Systemidentifisering"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2840,7 @@
           "boost": "Forsterkning",
           "comfort": "Komfort",
           "economy": "Økonomi",
-          "off": "Av",
-          "unknown": "Ukjent"
+          "off": "Av"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2898,13 @@
         "name": "Prediksjonsnøyaktighet"
       },
       "predictive_optimization_insight": {
-        "name": "Innsikt i prediktiv optimalisering"
+        "name": "Innsikt i prediktiv optimalisering",
+        "state": {
+          "no_forecast": "Ingen prognose",
+          "normal": "Normal drift",
+          "pre_heating": "Forvarming",
+          "solar_anticipation": "Solforventning"
+        }
       },
       "recommended_power": {
         "name": "Anbefalt effekt"
@@ -3004,7 +3002,7 @@
         "name": "Innetemperatur (predikert)"
       },
       "hybrid_source": {
-        "name": "Ekstra varmekilde",
+        "name": "Ekstra varmekilde: status",
         "state": {
           "active": "Aktiv",
           "standby": "I beredskap",
@@ -3013,7 +3011,7 @@
           "manual": "Manuell styring",
           "cooling": "Kjølemodus",
           "off": "Av for sesongen",
-          "unknown": "Tilgjengelighet ukjent",
+          "availability_unknown": "Tilgjengelighet ukjent",
           "stale": "Tilgjengelighet utdatert",
           "refused": "Ikke kompatibel med oppsettet"
         },
@@ -3423,7 +3421,7 @@
       "fields": {
         "layout": {
           "name": "Oppsett",
-          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Katalognøkkelen til oppsettet — for eksempel two_tank_4way eller valve_upper_direct_slab. Utelat for å beholde det lagrede oppsettet."
         },
         "positions": {
           "name": "Posisjoner for bokser",
@@ -3507,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Bruk manuell plan",
-      "description": "Fest nøyaktig når romoppvarming og varmtvann kjører de neste 20 timene. I motsetning til apply_schedule, som bare flytter rammen optimalisereren stadig tar nye beslutninger innenfor, fester denne selve kjøretidsrommene til overstyringen utløper. Sikkerheten vinner fortsatt: hvis tanken faller under sitt minimum, en legionella-syklus er forfalt, eller huset faller under komfortgulvet, frigis det festede av-tidsrommet og systemet kjører uansett.",
+      "description": "Fest nøyaktig når romoppvarming og varmtvann kjører de neste 20 timene. I motsetning til apply_schedule, som bare flytter rammen optimalisereren stadig tar nye beslutninger innenfor, fester denne selve kjøretidsrommene til overstyringen utløper. Sikkerheten vinner fortsatt: hvis tanken faller under sitt minimum, en legionella-syklus er forfalt, eller huset faller under komfortgulvet, frigis det festede av-tidsrommet og systemet kjører uansett. I komfort- og boostmodus holder låsingene fortsatt pumpen av med mindre en sikkerhetsgrense frigir trinnet; i avmodus er optimalisereren deaktivert og rapporterer ingen aktiv overstyring.",
       "fields": {
         "space_slots": {
           "name": "Tidsrom for romoppvarming",

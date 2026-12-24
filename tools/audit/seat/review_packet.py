@@ -799,13 +799,143 @@ def dispatch_prompt(topic: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
+BUGCLASSES_CONFIG = "dev/audit/config/bugclasses.json"
+OPEN_CLASS_DIGEST_MAX_BYTES = 1200
+
+
+def _ci_predict():
+    """Load sibling tools/pr/ci_predict.py (single owner for diff-scoped class_ratchet)."""
+    pr_dir = str(ROOT / "tools" / "pr")
+    if pr_dir not in sys.path:
+        sys.path.insert(0, pr_dir)
+    import ci_predict  # noqa: PLC0415
+    return ci_predict
+
+
+def _head_matches_worktree(root: Path, head: str | None) -> bool:
+    if not head:
+        return True
+    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == head
+
+
+def class_ratchet_at(root: Path, touched: set[str], head: str | None = None) -> dict:
+    """Evaluate diff-selected class_ratchet enumerators against `head` (or the worktree)."""
+    cp = _ci_predict()
+    if _head_matches_worktree(root, head):
+        return cp.eval_class_ratchet(root, touched)
+    with tempfile.TemporaryDirectory() as d:
+        tree = Path(d) / "tree"
+        tree.mkdir()
+        try:
+            a = subprocess.run(["git", "archive", head], cwd=root, capture_output=True, check=True)
+            subprocess.run(["tar", "-x", "-C", str(tree)], input=a.stdout, check=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise Unavailable(f"cannot export {head} for class_ratchet: {e}")
+        return cp.eval_class_ratchet(tree, touched)
+
+
+def _trim_utf8(text: str, max_bytes: int) -> str:
+    """Trim `text` to at most `max_bytes` UTF-8 bytes without splitting a character."""
+    raw = text.encode("utf-8")
+    if len(raw) <= max_bytes:
+        return text
+    if max_bytes <= 0:
+        return ""
+    return raw[:max_bytes].decode("utf-8", errors="ignore")
+
+
+def open_class_digest(touched: "set[str] | list[str]", bugclasses: dict,
+                      max_bytes: int = OPEN_CLASS_DIGEST_MAX_BYTES) -> str:
+    """Advisory shadow-pilot top-8 open-production-class digest, strictly <= `max_bytes` bytes.
+
+    Emits "" unless `touched` contains at least one path under `custom_components/`.
+    """
+    cc = sorted(p for p in touched if p.startswith("custom_components/"))
+    if not cc:
+        return ""
+    basenames = {Path(p).name for p in cc if Path(p).name != "__init__.py"}
+    rows: list[tuple[bool, int, int, str, str]] = []
+    for cid, entry in bugclasses.items():
+        if cid.startswith("_") or not isinstance(entry, dict):
+            continue
+        if entry.get("kind") != "production" or entry.get("status") != "open":
+            continue
+        total = int(entry.get("total") or 0)
+        mx = int(entry.get("max_per_round") or 0)
+        mech = " ".join(str(entry.get("mechanism") or "").split())
+        hay = " ".join(str(entry.get(k) or "") for k in ("mechanism", "detector_idea", "instances", "barrier_refusal"))
+        hit = any(re.search(rf"\b{re.escape(name)}\b", hay) for name in basenames)
+        rows.append((not hit, -total, -mx, cid, mech))
+    rows.sort()
+    top = rows[:8]
+    if not top:
+        return ""
+    header = (
+        "## Advisory shadow-pilot: touched-seam open production classes\n"
+        f"advisory shadow-pilot (non-blocking): top {len(top)} open production classes "
+        f"for custom_components/ diff ({len(cc)} touched path(s))\n"
+    )
+    if len(header.encode("utf-8")) >= max_bytes:
+        return _trim_utf8(header.rstrip("\n"), max_bytes)
+    lines = [header.rstrip("\n")]
+    used = len(lines[0].encode("utf-8"))
+    for not_hit, neg_total, neg_mx, cid, mech in top:
+        tag = "*" if not not_hit else ""
+        prefix = f"- {cid}{tag} (t={-neg_total} m={-neg_mx}): "
+        budget_rem = max_bytes - used - 1  # +1 for joining newline
+        if budget_rem <= len(prefix.encode("utf-8")):
+            break
+        desc_budget = min(72, budget_rem - len(prefix.encode("utf-8")))
+        desc = mech
+        if len(desc.encode("utf-8")) > desc_budget:
+            desc = _trim_utf8(desc, max(0, desc_budget - 3)) + ("..." if desc_budget >= 3 else "")
+        line = prefix + desc
+        lines.append(line)
+        used += 1 + len(line.encode("utf-8"))
+    return "\n".join(lines)
+
+
+def open_class_digest_at(root: Path, touched: set[str], head: str | None = None) -> str:
+    """Read bugclasses.json at `head` (or worktree) and render `open_class_digest`."""
+    if not any(p.startswith("custom_components/") for p in touched):
+        return ""
+    raw: str | None = None
+    if not _head_matches_worktree(root, head):
+        r = subprocess.run(["git", "show", f"{head}:{BUGCLASSES_CONFIG}"],
+                           cwd=root, capture_output=True, text=True)
+        if r.returncode == 0:
+            raw = r.stdout
+    else:
+        p = root / BUGCLASSES_CONFIG
+        if p.is_file():
+            raw = p.read_text()
+    if raw is None:
+        return ""
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    return open_class_digest(touched, data)
+
+
+def class_facts(root: Path, touched: set[str], head: str | None = None) -> dict:
+    """The two class sections `build` renders, read at `head`."""
+    return {"class_ratchet": class_ratchet_at(root, touched, head=head)["summary"],
+            "open_class_digest": open_class_digest_at(root, touched, head=head)}
+
+
 def handoff_refusals(structure: str | None, hot: list[str], unnamed: list[int],
-                     unlanded: list[str] | None = None, base: str = "") -> list[str]:
+                     unlanded: list[str] | None = None, base: str = "",
+                     cr_refusals: list[str] | None = None) -> list[str]:
     """The refusals that need no CI run: the packet's `structure` and `hot-file`,
-    and the handoff's `brief-carries` count (P256). One spelling for both callers."""
+    and the handoff's `brief-carries` count (P256) and diff-scoped `class-ratchet`."""
     out = [f"structure: tests/structure.py refuses the head merged with main: {structure}"] if structure else []
     out += [f"hot-file: {w}" for w in hot]
     out += [f"brief-carries: carry {i} is not named in the body (`Carry N`){base}" for i in unnamed]
+    out += [f"class-ratchet: {r}" for r in (cr_refusals or ())]
     return out + (unlanded or [])
 
 
@@ -879,6 +1009,9 @@ def build(facts: dict) -> tuple[list[str], list[str], str]:
         f"## Finder's harness: {facts['harness_label']}",
         "### at the base", facts["harness_base"], "### at the head", facts["harness_head"], "",
         "## Mutation-ledger diff", facts["ledger_diff"] or "none", "",
+        "## Class ratchet (diff-scoped)",
+        *(facts.get("class_ratchet") or ["none (0 diff-selected classes)"]), "",
+        *([facts["open_class_digest"].rstrip("\n"), ""] if facts.get("open_class_digest") else []),
         *scope_parts(facts),
         "## Before you return the verdict (P275)",
         f"Run `{SELF_AUDIT}`. Give every reported item its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>`;",
@@ -948,6 +1081,7 @@ def gather(a) -> dict:
         "harness_base": run_harness(data, base, a.harness_arg) if data else "not run",
         "harness_head": run_harness(data, head, a.harness_arg) if data else "not run",
         "ledger_diff": git("diff", f"{base}...{head}", "--", LEDGER),
+        **class_facts(repo(), touched, head),
         **scope_facts(a.pr, getattr(a, "reviewed_head", None), base, head),
     }
 
@@ -1001,8 +1135,13 @@ def handoff(a) -> int:
         ["git", "merge-base", "--is-ancestor", sha, head], cwd=repo(), capture_output=True).returncode == 0
     hot, hot_adv = hot_reading(handoff_hot(touched, open_prs, boarded or set(), a.topic, anc), boarded)
     unlanded, roster_adv = landed_reading(landed_cites(body), *reversed(roster_carry_reader([a.topic], ref)))
-    refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base)
-    for x in hot_adv + roster_adv:
+    # The one place the handoff runs the diff's class enumerators (`GATED_ARMS` keeps them out of
+    # body_push.sh's predictor call): four at a time, each held to ratchet.py's TIMEOUT_S.
+    cr = class_ratchet_at(repo(), touched)
+    refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base, cr["refusals"])
+    cr_adv = [f"class-ratchet: {d}" for d in cr["drops"]]
+    cr_adv += [f"class-ratchet: {u}" for u in cr["unavailable"]]
+    for x in hot_adv + roster_adv + cr_adv:
         print(f"review_packet: ADVISORY {x}", file=sys.stderr)
     for x in refusals:
         print(f"review_packet: REFUSE {x}", file=sys.stderr)
@@ -1889,6 +2028,201 @@ def _self_test() -> int:
           len(VERDICT_SIGNALS) == 3 and bool(vc_words) and bool(alias_keys)
           and set(VERDICT_SIGNALS) <= (vc_words | alias_keys)
           and "required-red" in alias_keys)
+
+    # R12-OWNER-CLASS-RATCHET-PACKET: diff-scoped class_ratchet in handoff/gather/build
+    # and advisory shadow-pilot top-8 open-production-class digest (<= 1,200 UTF-8 bytes).
+    real_bc = json.loads((ROOT / BUGCLASSES_CONFIG).read_text())
+    check("open_class_digest null: non-custom_components diff emits nothing",
+          open_class_digest({"tools/pr/ci_predict.py", "docs/x.md"}, real_bc) == "")
+    d_hit = open_class_digest({"custom_components/heatpump_optimizer/pump_arbiter.py"}, real_bc)
+    d_miss = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, real_bc)
+    check("open_class_digest: custom_components diff emits advisory shadow-pilot <=1200B, top 8, seam hit first",
+          "advisory shadow-pilot" in d_hit and len(d_hit.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and len([ln for ln in d_hit.splitlines() if ln.startswith("- ")]) == 8
+          and d_hit.splitlines()[2].startswith("- N-unreleased-hold*")
+          and d_hit == open_class_digest(["custom_components/heatpump_optimizer/pump_arbiter.py"], real_bc))
+    check("open_class_digest: unmatched custom_components module falls back to top-8 by total/max/id",
+          "advisory shadow-pilot" in d_miss and len(d_miss.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and len([ln for ln in d_miss.splitlines() if ln.startswith("- ")]) == 8
+          and d_miss.splitlines()[2].startswith("- P8 "))
+    huge_bc = {
+        f"N-big-{i}": {"kind": "production", "status": "open", "total": 20 - i, "max_per_round": 5,
+                       "mechanism": "\u00e9" * 400 + " " + "x" * 200}
+        for i in range(10)
+    }
+    d_huge = open_class_digest({f"custom_components/heatpump_optimizer/f{i}.py" for i in range(20)}, huge_bc)
+    check("open_class_digest: huge multibyte entries still strictly <= 1200 UTF-8 bytes and valid UTF-8",
+          "advisory shadow-pilot" in d_huge and len(d_huge.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and d_huge.encode("utf-8").decode("utf-8") == d_huge)
+    r_oc, _, t_oc = build({**clean, "class_ratchet": ["ok N-dropped-refresh: open=0 (recorded 0)"],
+                           "open_class_digest": d_hit})
+    check("build: non-cc clean packet omits advisory shadow-pilot; cc packet includes digest and summary deterministically",
+          "advisory shadow-pilot" not in t0 and "none (0 diff-selected classes)" in t0
+          and r_oc == [] and "advisory shadow-pilot" in t_oc
+          and "ok N-dropped-refresh: open=0 (recorded 0)" in t_oc
+          and t_oc == build({**clean, "class_ratchet": ["ok N-dropped-refresh: open=0 (recorded 0)"],
+                             "open_class_digest": d_hit})[2])
+    check("gather splats class_facts and writes neither of its keys itself",
+          "**class_facts(repo(), touched, head)," in g_src
+          and '"class_ratchet":' not in g_src and '"open_class_digest":' not in g_src)
+    tight = [open_class_digest({"custom_components/heatpump_optimizer/f.py"}, huge_bc, n) for n in range(1, 700)]
+    check("open_class_digest: every cap from 1 to 699 bytes holds, and one long enough drops whole rows",
+          all(len(d.encode("utf-8")) <= n for n, d in enumerate(tight, 1))
+          and 0 < sum(ln.startswith("- ") for ln in tight[-1].splitlines()) < 8)
+    init_bc = {"N-init": {"kind": "production", "status": "open", "total": 1, "mechanism": "in __init__.py"}}
+    check("open_class_digest: a touched __init__.py is no seam hit",
+          "- N-init (" in open_class_digest({"custom_components/heatpump_optimizer/__init__.py"}, init_bc))
+
+    # Real throwaway git repo covering null control 1 (non-prod), null control 2 (clean prod),
+    # positive control (planted +1 seam), drop advisory, and head != checked-out HEAD.
+    import contextlib
+    import io
+    import shutil
+    import types
+    import roster_lib
+    real_cr = json.loads((ROOT / "dev/audit/config/class_ratchet.json").read_text())["classes"]
+    cr_fixture = {"classes": {"N-dropped-refresh": real_cr["N-dropped-refresh"]}}
+    clean_coord = (
+        "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+        "    async def async_request_refresh(self):\n"
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n"
+        "        await super().async_request_refresh()\n\n"
+        "async def set_mode(coordinator, mode):\n"
+        "    coordinator.mode = mode\n"
+        "    await coordinator.async_request_refresh()\n"
+    )
+    planted_coord = clean_coord.replace(
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n",
+        "",
+    )
+    pkg_rel = "custom_components/heatpump_optimizer"
+
+    def run_handoff_in(wt: Path, body_text: str) -> tuple[int, str]:
+        global _REPO_ROOT
+        g = globals()
+        saved = {k: g[k] for k in ("fetch_roster_ref", "dispatch_prompt", "hot_prs",
+                                   "structure_at_merge", "roster_carry_reader")}
+        rl = {k: getattr(roster_lib, k) for k in ("show_roster", "group_for_branch", "groups_of")}
+        g.update(fetch_roster_ref=lambda r: "R", dispatch_prompt=lambda t: None,
+                 hot_prs=lambda t: ([], set()), structure_at_merge=lambda m, h: None,
+                 roster_carry_reader=lambda t, r: (lambda sha: True, lambda sha: 0))
+        roster_lib.show_roster = lambda r, ref, path=None: {}
+        roster_lib.group_for_branch = lambda r, b: "G"
+        roster_lib.groups_of = lambda r: {"G": {"carry": []}}
+        here, _REPO_ROOT = os.getcwd(), None
+        err = io.StringIO()
+        bf = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+        bf.write(body_text)
+        bf.close()
+        try:
+            os.chdir(wt)
+            ns = types.SimpleNamespace(body=bf.name, main="main", roster_ref=None, topic="t")
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = handoff(ns)
+        finally:
+            os.chdir(here)
+            _REPO_ROOT = None
+            g.update(saved)
+            for k, v in rl.items():
+                setattr(roster_lib, k, v)
+            os.unlink(bf.name)
+        return rc, err.getvalue()
+
+    with tempfile.TemporaryDirectory(prefix="hpo-rp-ratchet-") as td:
+        t = Path(td).resolve()
+        import throwaway_git as _tg
+        denv = _tg.throwaway_git_init(t, "-q", "-b", "main")
+
+        def rg(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=t, env=denv, capture_output=True, text=True, check=True).stdout.strip()
+
+        for rel in ("tools/audit/classes/ratchet.py", "tools/audit/classes/n_dropped_refresh.py"):
+            dst = t / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dst)
+        (t / "dev/audit/config").mkdir(parents=True)
+        (t / "dev/audit/config/class_ratchet.json").write_text(json.dumps(cr_fixture))
+        (t / BUGCLASSES_CONFIG).write_text(json.dumps(real_bc))
+        (t / "docs").mkdir()
+        (t / "docs/note.md").write_text("base\n")
+        coord = t / pkg_rel / "coordinator.py"
+        coord.parent.mkdir(parents=True)
+        coord.write_text(planted_coord)
+        rg("add", "-A")
+        rg("commit", "-qm", "base-with-seam")
+        rg("update-ref", "refs/heads/main", "HEAD")
+        b_seam = rg("rev-parse", "HEAD")
+        (t / "docs/note.md").write_text("non-prod\n")
+        rg("commit", "-qam", "non-prod")
+        rc1, e1 = run_handoff_in(t, "## Head\n\n" + H + "\n")
+        check("handoff null control 1 (non-prod diff) skips class_ratchet even when tree holds a seam",
+              rc1 == 0 and "class-ratchet" not in e1
+              and class_ratchet_at(t, {"docs/note.md"})["summary"] == []
+              and open_class_digest_at(t, {"docs/note.md"}) == "")
+
+        rg("checkout", "-q", "-B", "clean-base", b_seam)
+        coord.write_text(clean_coord)
+        rg("commit", "-qam", "clean-base")
+        rg("update-ref", "refs/heads/main", "HEAD")
+        coord.write_text(clean_coord + "# harmless\n")
+        rg("commit", "-qam", "clean-prod")
+        clean_head = rg("rev-parse", "HEAD")
+        rc2, e2 = run_handoff_in(t, "## Head\n\n" + clean_head + "\n")
+        cr2 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        oc2 = open_class_digest_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff null control 2 (clean prod diff) passes with summary and advisory shadow-pilot <=1200B",
+              rc2 == 0 and "class-ratchet" not in e2
+              and cr2["summary"] == ["ok N-dropped-refresh: open=0 (recorded 0)"]
+              and "advisory shadow-pilot" in oc2 and len(oc2.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES)
+
+        rg("checkout", "-q", "-B", "pos", "main")
+        coord.write_text(planted_coord)
+        pos_bc = {**real_bc, "N-fixture-only": {"kind": "production", "status": "open", "total": 99,
+                                                 "max_per_round": 99, "mechanism": "only on pos head"}}
+        (t / BUGCLASSES_CONFIG).write_text(json.dumps(pos_bc))
+        rg("commit", "-qam", "plant-seam")
+        pos_head = rg("rev-parse", "HEAD")
+        rc3, e3 = run_handoff_in(t, "## Head\n\n" + pos_head + "\n")
+        cr3 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff positive control (planted +1 seam) refuses class-ratchet",
+              rc3 == 1 and "REFUSE class-ratchet: N-dropped-refresh: open=1 above recorded 0" in e3
+              and any(ln.startswith("RISE N-dropped-refresh: open=1 above recorded 0") for ln in cr3["summary"]))
+
+        rg("checkout", "-q", "-B", "drop", "main")
+        drop_cfg = {"classes": {"N-dropped-refresh": {**real_cr["N-dropped-refresh"], "count": 1}}}
+        (t / "dev/audit/config/class_ratchet.json").write_text(json.dumps(drop_cfg))
+        coord.write_text(clean_coord + "# drop\n")
+        rg("commit", "-qam", "drop")
+        drop_head = rg("rev-parse", "HEAD")
+        rc4, e4 = run_handoff_in(t, "## Head\n\n" + drop_head + "\n")
+        cr4 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff drop control prints ADVISORY class-ratchet and exits 0",
+              rc4 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: open=0 below recorded 1" in e4
+              and any(ln.startswith("DROP N-dropped-refresh: open=0 below recorded 1") for ln in cr4["summary"]))
+
+        rg("checkout", "-q", "-B", "nodep", "main")
+        (t / "tools/audit/classes/n_dropped_refresh.py").write_text(
+            "raise ModuleNotFoundError(\"No module named 'voluptuous'\")\n")
+        rg("commit", "-qam", "an interpreter without voluptuous")
+        rc5, e5 = run_handoff_in(t, "## Head\n\n" + rg("rev-parse", "HEAD") + "\n")
+        check("handoff under a python3 without voluptuous prints ADVISORY class-ratchet and exits 0",
+              rc5 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: not measured, this python3 has no voluptuous" in e5
+              and "REFUSE" not in e5)
+
+        # Head != checked-out HEAD: while on clean_head, inspecting pos_head still reads pos_head.
+        rg("checkout", "-q", clean_head)
+        cr_arch = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"}, head=pos_head)
+        oc_arch = open_class_digest_at(t, {f"{pkg_rel}/coordinator.py"}, head=pos_head)
+        check("gather helpers archive target head when HEAD != --head",
+              any(ln.startswith("RISE N-dropped-refresh: open=1 above recorded 0") for ln in cr_arch["summary"])
+              and "N-fixture-only" in oc_arch)
+        facts_arch = class_facts(t, {f"{pkg_rel}/coordinator.py"}, pos_head)
+        check("class_facts carries the summary and the digest of the named head",
+              facts_arch == {"class_ratchet": cr_arch["summary"], "open_class_digest": oc_arch}
+              and bool(cr_arch["summary"] and oc_arch))
+
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
