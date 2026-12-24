@@ -1,3 +1,4 @@
 1798136830 INIT r12-ciproxy-batchb-ded00d1e-trial
 1798136841 CKPT whole trial started: plan written, script started detached snapshot 7db0e96e0111
 1798137006 HB alive
+1798137454 CKPT whole trial still running (entities.py, 20-35 min expected) snapshot 36543650de19
