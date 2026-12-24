@@ -70,6 +70,8 @@ The heaviest stress scenario, `shoulder/tariff+pv+cycle`, takes 14491656 steps o
 
 ## Head
 
+`3209bc88bdab99987f56ef5172523e202c81f8ed` is a merge commit whose tree is identical to the reviewed `e540d13d5d9fa5a1593565dce98add951037d180` and whose first parent is the pull request's previous head `654748c7c7f4f5d7505f96dd6a3e541aeef0e191`. The text below describes `e540d13d`.
+
 `e540d13d5d9fa5a1593565dce98add951037d180`. It continues `0cfc99a3b7d347cdd146408c4c5e1731941bef52`, the head reviewed last, with this round's repairs and two merges of `origin/main`, 47d1ccda4ec6353cfe235dab2b845db5c85165de and then f9d635d981 (#4897). The second conflicted in `tests/features_model.py` alone, where both sides appended a block: both are kept, main's first. Main's delta there touches no solver or plant module. Figures below that name da7d20be5e as base were taken at the earlier heads and say so.
 
 How the conflicts with the base were resolved:
