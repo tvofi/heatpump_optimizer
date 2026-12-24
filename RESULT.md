@@ -6,7 +6,7 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=2d1474d144275d38e5e004a97302be55955624cb
 
 doc_claims rc=0 (505 s, logs/000.log)
-features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   the all-off arm ships, with its own state, only where it scores lower than every descended arm by more than the 1e-9 tie margin; a tie ships the descended 
+features_plan: NOT RUN to its end yet: running for 6 min, last line: ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
