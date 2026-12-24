@@ -11776,6 +11776,8 @@ async def overview_lists_every_assigned_entity():
     missing = [key for key in assigned if f"sensor.zz_{key}" not in text]
     check("opt_setup_overview", "happy", "every entity picker's value is on the review",
           len(assigned) > 40 and not missing, f"{len(assigned)} assigned, missing {missing}")
+    review = await fresh_flow(data=dict(BASE_ENTRY_DATA)).async_step_setup_overview(None)
+    check("setup_overview", "happy", "setup's review is the wizard's last step", review.get("last_step") is True, f"{review}")
     fault = const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES
     labels = {"component.heatpump_optimizer.options.step.entities_pump.data." + fault: "Fault text label"}
     real = config_flow.settings_index.async_get_translations

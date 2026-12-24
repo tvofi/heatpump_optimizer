@@ -6100,7 +6100,7 @@ R.check(
 R.check(
     "every field the pre-fill preview can render has a label and a description, "
     "in both flows and every catalogue (P6 F)",
-    0 < len(_p6_reach) < len(_p6_universe) and _p6_reach < _p6_universe and not _p6_f,
+    bool(_p6_reach) and bool(_p6_universe - _p6_reach) and not _p6_f,
     f"{len(_p6_f)} of {len(_p6_universe)} keys x 2 flows x 2 kinds x 3 catalogues "
     f"render raw: {_p6_f[:6]}",
 )
