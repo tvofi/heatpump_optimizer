@@ -5,3 +5,4 @@
 1798075819 HB alive
 1798075823 DONE finished: result is final
 1798076445 CKPT heartbeat: cloud run for 4870 head d9d013e still executing parts; class_ratchet rc=0 snapshot 03e138c6bd96
+1798079267 DONE finished: VERDICT FAIL on d9d013e (closures-derive timeout, closures-check, selftest-1, coverage-tree, gate-fast timeout); RESULT.md published to ciproxy/4870-d9d013ef
