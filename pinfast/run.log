@@ -75,3 +75,6 @@
 21:49:15 KILLED custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP by tests/features_surface.py (105s): harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
 21:49:46 KILLED custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF by tests/features_model.py (140s): #4707 full cover: the plan views' totals and slots cost what the objective charges for the plan
 21:54:55 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:00:14 unchanged tests/features.py: rc=0 failed=0 1434s
+22:01:04 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:01:04 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
