@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_hybrid_replay RETURN_DEL b8f525d2",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return hybrid_source.replay_kwh(_replay_step, model, *args)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

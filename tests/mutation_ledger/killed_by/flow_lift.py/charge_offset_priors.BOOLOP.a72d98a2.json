@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:charge_offset_priors BOOLOP a72d98a2",
-  "killed_by": "tests/features_model.py",
-  "old": "    if not supply and ceiling_c is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not supply or ceiling_c is None:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

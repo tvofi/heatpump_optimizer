@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF b976384d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if i < hlf_m and heat_loss_factors[i] > 1.1 * hlf_ref:",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

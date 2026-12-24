@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:served_leg CMP_BOUND 002c0b70",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`duty = legs[i][0][0] if utc_elapsed_seconds(now, start) <= legs[i][0][1] * 60.0 else legs[i][-1][0]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
