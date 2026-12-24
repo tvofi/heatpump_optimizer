@@ -2063,12 +2063,14 @@ def _burn(doc: dict) -> dict:
 
 
 def _exhaustion(doc: dict) -> dict:
-    """When each account with a measured use and burn reaches 100 %, at that burn."""
+    """When each active account with a measured use below 100 % and burn reaches 100 %, at that burn."""
     out, burn = {}, _burn(doc)
     for a in doc.get("accounts") or []:
         i, used = str(a.get("id")), a.get("weekly_used_pct")
-        if i in burn and burn[i] > 0 and isinstance(used, (int, float)) and doc.get("measured_at"):
-            at = _utc(doc["measured_at"]) + dt.timedelta(hours=(100.0 - used) / burn[i])
+        m_at = a.get("measured_at") or doc.get("measured_at")
+        if (i in burn and burn[i] > 0 and isinstance(used, (int, float))
+                and used < 100.0 and not a.get("assumed_spent") and m_at):
+            at = _utc(m_at) + dt.timedelta(hours=(100.0 - used) / burn[i])
             out[i] = iso(at.replace(second=0, microsecond=0), 0)
     return out
 

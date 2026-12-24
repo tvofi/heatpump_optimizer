@@ -210,7 +210,10 @@ def timeline(doc: dict, rows: list, axis: tuple | None = None) -> str:
     if axis:
         t0, t1 = axis
         span = max(3600.0, (t1 - t0).total_seconds())
-        W, LW, step = 1180, 120, 12
+        W, LW = 1180, 290
+        max_ticks = max(4, int((W - LW - 20) / 68))
+        span_h = span / 3600.0
+        step = next((s for s in (6, 12, 24, 48, 72, 96, 168) if span_h / s <= max_ticks), 168)
     else:
         pts = [now]
         for r in rows:

@@ -190,8 +190,9 @@ def usage_samples(cap):
     for x in acc.get("samples", []) or cap.get("usage_samples", []) or []:
         if x.get("account", "A") == "A":
             s.append((x["t"], float(x["pct"])))
-    if cap.get("measured_at") and "weekly_used_pct" in acc:
-        s.append((cap["measured_at"], float(acc["weekly_used_pct"])))
+    m_at = acc.get("measured_at") or cap.get("measured_at")
+    if not acc.get("assumed_spent") and m_at and "weekly_used_pct" in acc:
+        s.append((m_at, float(acc["weekly_used_pct"])))
     return sorted(set(s))
 
 

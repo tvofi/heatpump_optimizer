@@ -332,7 +332,9 @@ def stamp_label_rows(marks: list) -> list:
     ends: list = []
     out = []
     for x, version in sorted(marks, key=lambda m: m[0]):
-        width = 3 + len(version) * STAMP_LABEL_PX_PER_CHAR + 4
+        # overlay PLAN-STAMP-LABEL-SPACING 2026-12-10: reserve one glyph more at the post-check's 6.5 px, so a
+        # longer label to the right (v10.2.8 -> v10.2.10) never reads as an overlap in the same row
+        width = 3 + max(len(version) * STAMP_LABEL_PX_PER_CHAR, (len(version) + 1) * 6.5) + 4
         row = next((i for i, e in enumerate(ends) if e <= x), len(ends))
         if row == len(ends):
             ends.append(0.0)
@@ -847,7 +849,9 @@ def capacity_strip(plan: dict) -> str:
                      cap.get("burn_pct_per_hour", {}).items())
     accts = "; ".join(
         f"{e(str(a['id']))}: "
-        + (f"{a['weekly_used_pct']:g} % used" if "weekly_used_pct" in a else
+        + (f"{a['weekly_used_pct']:g} % used ({round(max(0.0, 100.0 - a['weekly_used_pct']), 2):g} % left"
+           + (", inactive until reset" if a.get("assumed_spent") else "") + ")"
+           if "weekly_used_pct" in a else
            (f"{a['usable_hours_after_reset']:g} h usable after its reset"
             if "usable_hours_after_reset" in a else "no use measured"))
         + (f", resets {_when(a['resets_at'])} UTC" if a.get("resets_at") else "")
