@@ -815,7 +815,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "snapshots": {
         # A factory reset's undo point holds whole documents (coordinator._FACTORY_VOID's stores).
         **{f"snapshots/#/before_reset/stores/{name}": name for name in (
-            "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch")},
+            "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch", "room_source")},
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,
         "snapshots/#/alarmed_at_capture": _FLAG,
         "snapshots/#/unhealthy_input": Domain("text", null=True),
