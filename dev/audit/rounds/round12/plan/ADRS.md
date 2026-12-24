@@ -663,9 +663,13 @@ withdrawn at the re-cut.
     across generalized K-circuit `valve_store.py`, `topology.py`, `process_plant.py`, and
     `presets.py`; in Round 13 Stage B `Q_group` becomes per-room valve/setpoint allocation
     without changing compressor COP or electrical-draw laws.
-  - Replace `_simulate_step_two_zone`'s body in `thermal_model.py` while preserving **bitwise
-    parity** for `K=1` and legacy ungrouped `K=2` (null control: existing value-bearing golden
-    fixtures unchanged).
+  - A house that stores no zone groups, with one zone or two floors, keeps the explicit step to the
+    last bit (null control: the existing value-bearing golden fixtures are unchanged). A house that
+    stores groups, one group included, takes the implicit step and is not bit for bit the ungrouped
+    house: with the same figures the two are first-order approximations of the same equations, they
+    part by less than 0.05 C in the room over a day on the shipped house, by a few tenths on a light
+    one, and a tenth of the step brings them ten times closer. A test holds this for one zone and
+    for two floors, with and without a valve, and for one light house.
   - `R12-NZONE-SOLVER` adds a pure zone-solver helper module extracting vectorized `[B, K, n]`
     `_comfort_terms_batch`, `_terminal_cost`, `_stored_thermal_energy`, `_thermostat_demand`,
     `_settlement_schedule`, and generalized K-group `OptimizationResult.zone_trajectories`,

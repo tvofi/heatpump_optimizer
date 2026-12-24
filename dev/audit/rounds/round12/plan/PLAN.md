@@ -2686,3 +2686,15 @@ No suite, `prepr`, mutation run or finder harness was run on this branch: it hol
 ### Deviation, 2026-12-24: cycle-surface part 1 no longer waits for M2 part 3
 
 R12-NZONE-CYCLE-SURFACE part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24).
+
+### Deviation, 2026-12-24: grouped houses take the implicit step, not bit for bit the ungrouped one
+
+`ADR-R12-033`'s parity bullet is replaced in `ADRS.md` (by=orch, on an independent recommendation; measured by the fixer and the reviewer separately). A house that stores no zone groups keeps the explicit step to the last bit; a house that stores groups takes the implicit step.
+
+### Deviation, 2026-12-24: no release lets a user store zone groups before the zone solver
+
+No release lets a user store zone groups before R12-NZONE-SOLVER is in the same release: without it the shown savings fall by 35 % (10.30 against 15.96 SEK, measured at 1309758f; with the solver head 16.25). R12-NZONE-CONFIG-FLOW is after R12-NZONE-SOLVER (by=orch).
+
+### Deviation, 2026-12-24: only a field the form showed can be emptied (R12-MOVE-M4-OPTIONS-SCHEMA)
+
+Design 843b3cb9b29b is approved (12c389e1). Its open decision is ruled yes and built in part 2: only a field the form showed can be emptied, so turning a switch on never empties a stored sensor. A named behaviour change in the release note; the COP map exception is said in the field's own help too (by=orch).
