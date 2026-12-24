@@ -14,3 +14,4 @@
 1798091343 HB alive
 1798091348 INBOX acked through 3
 1798091891 CKPT CONTROL (1 BLAS thread; A=9f4fa043, B=1d8f7cf7). Scored with tree B's true objective, SkylakeX: capacity_tariff A-plan 72.976330, B-plan 72.637198; valve_storage_small_tank A-plan 77.910251, B-plan 78.002736. Scored with tree A's objective: the same four numbers to 6 decimals. Haswell: A and B ship the same plan, 72.976330 and 78.010759. So on small_tank B is dearer than A under SkylakeX by 0.092485, and still 0.008023 below what either tree ships under Haswell. Predicted cost A, B: 39.031834, 35.814777 and 50.990033, 52.292794. Largest comfort breach 3.6e-07 K snapshot 657162c94680
+1798091951 HB alive
