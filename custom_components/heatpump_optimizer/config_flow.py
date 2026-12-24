@@ -894,8 +894,7 @@ class _StoredValuesAlwaysFit:
             )
             if value is not None
         }
-        declared = forwarded.get("data_schema")
-        fitted, widened = _fit_stored_values(declared)
+        fitted, widened = _fit_stored_values(data_schema)
         if widened:
             forwarded["data_schema"] = fitted
             shown = dict(forwarded.get("errors") or {})
@@ -905,9 +904,9 @@ class _StoredValuesAlwaysFit:
                 # that has been sitting on disk for months.
                 shown.setdefault(field, ERROR_STORED_VALUE_OUT_OF_RANGE)
             forwarded["errors"] = shown
-        if forwarded.get("errors") and "data_schema" in forwarded:
+        if forwarded.get("errors") and data_schema is not None:
             # Named from the declared schema: the form now carries a widened range.
-            if named := settings_index.refused_fields(cast(Any, self), step_id, declared, forwarded["errors"]):
+            if named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded["errors"]):
                 forwarded["description_placeholders"] = {**(description_placeholders or {}), **named}
             forwarded["data_schema"], forwarded["errors"] = _surface_section_errors(
                 forwarded["data_schema"], forwarded["errors"])

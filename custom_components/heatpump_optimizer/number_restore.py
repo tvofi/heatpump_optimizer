@@ -3,8 +3,8 @@
 The compressor frequency (``freq_control.FrequencyWatchdog``) and the mixing
 valve's target (``mixing_valve.ValveTarget``) are each restored to the
 reading captured before the first write, on Off, on unload and on a stale
-plan; the frequency also on a compressor declared on/off
-(:func:`async_release_on_off`), the valve while the pump's mode reads cooling. A restore that
+plan; the valve also while the pump's mode reads cooling. The frequency is
+restored on a compressor declared on/off too (:func:`async_release_on_off`). A restore that
 lands empties its owner's record, so the first command after it is sent
 whatever was last sent.
 
