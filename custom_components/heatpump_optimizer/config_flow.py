@@ -2610,10 +2610,7 @@ def _clear_absent(
 
     A cleared selector is simply absent from ``user_input``, and options merge
     on top of setup data, so an absent key would silently restore the old
-    entity. The keys come from the registry, so a page can only null one its
-    own schema presented -- the invariant #542 broke when a clearing loop
-    outlived the fields it was written for, and the one the entities page
-    broke earlier by nulling the whole roster instead of its own.
+    entity. The keys come from the registry, so a page only nulls its own (#542).
     """
     cleaned = dict(_flatten_section_input(user_input))
     for row in _page_rows(step, current):
@@ -2627,11 +2624,10 @@ def _store_emptied(
 ) -> dict[str, Any]:
     """``flat`` with each field the user emptied at the value its row declares.
 
-    Emptied: it had a value, the last form, drawn from ``rendered``, held it,
-    and this submit still shows its row. An entity slot whose switch this
-    submit flips is judged here, by that form alone: one it held and the
-    submit lacks is cleared, one it did not hold keeps its value. The other
-    slots are ``_clear_absent``'s.
+    Emptied: it had a value, the last form, drawn from ``rendered``, held it, and
+    this submit still shows its row. An entity slot whose switch this submit flips
+    is judged by that form alone: one it held and the submit lacks is cleared, one
+    it did not hold keeps its value. The other slots are ``_clear_absent``'s.
     """
     held = {row.key for row in _page_rows(step, rendered)}
     shown = _page_rows(step, {**stored, **flat})
@@ -2658,11 +2654,9 @@ async def _room_list_errors(_flow: Any, submit: dict[str, Any], _current: dict[s
 async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dict[str, Any], *,
                          check: _PageCheck | None = None, finish: _PageFinish | None = None
                          ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Sequence (a), a registry page's (#597): null the stored entity rows the
-    user emptied (``_clear_absent``, judged over the submit merged onto the
-    stored config, so a block the same submit turns off still clears its own
-    slots; a page with no ``_STORED`` row has nothing to null), refuse with
-    ``check`` and the four shared refusals, shape what is saved with ``finish``."""
+    """Sequence (a), a registry page's (#597): null the emptied entity rows the
+    submit still shows (``_clear_absent``), refuse with ``check`` and the four
+    shared refusals, shape what is saved with ``finish``."""
     merged = {**stored, **flat}
     cleaned = _clear_absent(flat, step, merged)
     errors = await check(flow, cleaned, stored) if check is not None else {}
