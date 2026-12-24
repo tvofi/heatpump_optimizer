@@ -22,3 +22,4 @@
 1798093627 INBOX acked through 2
 1798093660 CKPT part 1 published: code 9c9b0068, body 1f11c5c9; part 2 gate at entities snapshot c76812d55dbb
 1798094230 HB alive
+1798094456 CKPT part 2: entities named one census red, fixed; suite rerunning at dfab7354 snapshot 7455e77dc4ef
