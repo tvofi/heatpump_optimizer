@@ -266,6 +266,26 @@ class _StoreProgram:
         return None
 
 
+def off_after_charges(
+    descend: Callable[[np.ndarray], Any], found: Any, charges: np.ndarray, lows: np.ndarray,
+) -> Any:
+    """``found``, or the lower result of a second descent from its plan at ``lows`` after the last hot-water charge.
+
+    A space descent that starts from missed hot water raises every step
+    against the miss, those after the last charge too, and has no slope back
+    once the store is served: it ends there with the store heated for
+    nothing. Off after the last charge is a start no other seed gives it.
+    """
+    served = np.flatnonzero(charges > 1e-6)
+    if not len(served):
+        return found
+    quiet = np.where(np.arange(len(lows)) > served[-1], lows, found.x)
+    if np.allclose(quiet, found.x, rtol=0.0, atol=1e-3):
+        return found
+    again = descend(quiet)
+    return again if again.fun < found.fun else found
+
+
 def commit_charges(
     planner: DhwPlanner,
     plan: np.ndarray,

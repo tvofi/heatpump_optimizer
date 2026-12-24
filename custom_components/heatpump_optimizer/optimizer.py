@@ -63,7 +63,7 @@ from .const import (
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import rounded_hinge, row_sums
-from .dhw_charges import ChargeRuns
+from .dhw_charges import ChargeRuns, off_after_charges
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
@@ -210,8 +210,9 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 #: (:func:`_descent_pair`): without the start term, and without the
 #: duty-switch term as well.
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
-#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`), and the undescended all-off arm.
-_BOTH, _OPERAND, _OFF = "both", "operand", "off"
+#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`), the undescended all-off arm, and
+#: both descents on an objective that prices a combi store's missed hot water (:func:`_served_arm`).
+_BOTH, _OPERAND, _OFF, _SERVING = "both", "operand", "off", "serving"
 
 
 def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, repairs_caps: bool) -> bool:
@@ -283,16 +284,22 @@ def _relaxed_plans(
     to a plan the true objective scores above the one that kept it (measured
     on R10-DUTY-SWITCH-PLANNER-PRICE's fixture). The true objective judges
     the candidates of both. ``arm`` drops one descent where a stop is priced
-    (R11-SEAM-solver-coopt); the result is then that descent's own.
+    (R11-SEAM-solver-coopt); the result is then that descent's own. The
+    serving arm descends once more from its own plan (``off_after_charges``).
     """
+    def descend(at: _Scope, begin: list[np.ndarray], descent: str) -> Any:
+        res = _descend(opt, at, begin, dhw_plan, descent, memo)
+        return res if arm != _SERVING else off_after_charges(
+            lambda x: _descend(opt, at, [x], dhw_plan, descent, memo), res, dhw_plan, _lower_bound_start(at[0]))
+
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
-        res = _descend(opt, scope, starts, dhw_plan, _RELAXED, memo)
+        res = descend(scope, starts, _RELAXED)
         plans.append(np.clip(res.x, 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
-        free_res = _descend(opt, free, [np.minimum(x, free_room) for x in starts], dhw_plan, _UNPRICED, memo)
+        free_res = descend(free, [np.minimum(x, free_room) for x in starts], _UNPRICED)
         plans.append(np.clip(free_res.x, 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
@@ -415,7 +422,6 @@ def _shipped_and_received(
         received = duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
     combined = _plus_term(space, dhw)
     return space, dhw, received, combined, combined if received is space else _plus_term(received, dhw)
-
 
 
 def _switch_cost_fn(
@@ -3291,7 +3297,6 @@ class _Horizon:
         return utc_step_starts(self.start_time, self.n_steps, timedelta(hours=self.dt))
 
 
-
 @dataclass(frozen=True, kw_only=True)
 class ForecastSeries:
     """The per-step series one solve plans against, each named (#1736).
@@ -5911,7 +5916,7 @@ class HeatPumpOptimizer:
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
-            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
+            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH,
         ) -> tuple[np.ndarray, str, float]:
             # Combi: the space solve sees this DHW plan's flux into the store.
             exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
@@ -5921,8 +5926,8 @@ class HeatPumpOptimizer:
                 h,
                 p_max,
                 init_base, anchor_power,
-                *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
-                *((arm, memos.setdefault((serve, None if exo is None else exo.tobytes()), {})) if h.branch_descents
+                *_at_exo(exo, arm == _SERVING, self._dhw_requirement, objective, objective_batch),
+                *((arm, memos.setdefault((arm == _SERVING, None if exo is None else exo.tobytes()), {})) if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
             )
 
@@ -5934,7 +5939,7 @@ class HeatPumpOptimizer:
 
         def arm_through(arm: str, serve: np.ndarray | None = None, again: bool = False) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk."""
-            space_of = partial(solve_space, arm=arm, serve=serve is not None)
+            space_of = partial(solve_space, arm=arm if serve is None else _SERVING)
             space, status, best_score = space_of(optimal_dhw, serve)
             dhw = optimal_dhw
             if _coopt_due(arm, entry_wood):
