@@ -5013,6 +5013,30 @@ const restartStates = (patch = {}) => {
       [true, undefined].every((v) => /Cheapest setpoint that still covers your heaviest draw\./.test(dhwRow(v))));
   }
 
+  // A sensor the card cannot read is not an empty list: neither page may
+  // state a result it has no reading for.
+  {
+    const none = inboxStates();
+    for (const k of Object.values(fn("ADVISOR_SUFFIXES"))) delete none[`${PFX}${k}`];
+    const inbox = mkInbox(none).html();
+    check("with no advisor sensor to read, the inbox does not say there is nothing to do",
+      /No advisor sensor to read/.test(inbox) && !/Nothing to do/.test(inbox), inbox.slice(0, 400));
+    const page = (months) => {
+      const s = inboxStates();
+      if (months) s[`${PFX}_plan_monthly_savings`] = months;
+      const c = build(s);
+      c._onCardClick({});
+      c.dialog.page = "savings";
+      c._render();
+      return collect(c.shadowRoot).join("\n");
+    };
+    const gone = page({ state: "unavailable", attributes: {} });
+    check("an unavailable savings sensor is said, not read as no settled months",
+      /The monthly savings sensor is unavailable\./.test(gone) && !/No settled savings months yet/.test(gone));
+    check("null: a readable savings sensor with no months still says none are settled",
+      /No settled savings months yet/.test(page({ state: "0", attributes: { savings_months: [] } })));
+  }
+
   // An opt-in row follows what this install has already done about it.
   {
     const SENSOR_OFF = "then turn on its sensor in the entity settings: it is off by default";
