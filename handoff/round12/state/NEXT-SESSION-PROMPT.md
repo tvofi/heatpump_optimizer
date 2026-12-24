@@ -14,7 +14,6 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-SEAM-inputs-freshness (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-learners-admission (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SEAM-learners-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-tariff (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-settlement (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -57,7 +56,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M2-SOLVE-PIPELINE (stage design): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-tank-credit (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-shape-F, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission-F, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-shape-F, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
 
 ## Resume steps
 
