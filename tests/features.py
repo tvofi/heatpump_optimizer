@@ -5070,7 +5070,7 @@ _block_noon = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 _block_warm = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=50.0,
 )
-_block_params = SimpleNamespace(dhw_min_temp=40.0, dhw_demand_windows=[])
+_block_params = SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, dhw_demand_windows=[])
 _block_none = _block_floor_snap(state=_block_warm, params=_block_params)
 R.check(
     "no safety floor is a reason to release a block",
@@ -5109,7 +5109,7 @@ R.check(
 )
 from heatpump_optimizer.dhw_schedule import parse_windows as _block_windows
 _block_tank_params = SimpleNamespace(
-    dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
+    dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
 )
 _block_tank_state = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0,
@@ -24325,14 +24325,14 @@ R.check(
 
 # The wiring: the bias joins the displace before the configured clamp,
 # only when the flag is on, and never moves the plan itself.
-_c2 = _t2_coord(curve_learning_enabled=True)
+_c2 = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2._curve_learner.bias = -2.0
 _asyncio.run(_c2.async_publish_ecl110_command(5.0, True))
 R.check(
     "the published displace carries the learned bias",
     _c2._ecl110_current_displace == 3.0,
 )
-_c2b = _t2_coord()
+_c2b = _t2_coord(ecl110_displace_set_topic="ecl/set")
 _c2b._curve_learner.bias = -2.0
 _asyncio.run(_c2b.async_publish_ecl110_command(5.0, True))
 R.check(
