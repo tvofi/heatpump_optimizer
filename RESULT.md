@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=4863a5fc632e6b45a934b56db5ff7616ca70bf9b
 
 structure rc=1 (106 s, logs/000.log)
-entities: NOT RUN to its end yet: running for 33 min, last line: ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam 
+entities rc=0 (2131 s, logs/001.log)
 
     FAIL dead_class_constants: the cap in force could not be measured (PR-local row: main at merge base 451b4804ef09: could not measure 451b4804ef09: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._store_admitted', 'coordinator.predicted_next_room_temp'], stale [], unknown 
     ok   dead_methods 0 <= 0
