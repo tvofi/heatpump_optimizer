@@ -77,6 +77,7 @@ wave-script rc=0 (5 of 5 steps)
     
     -- Actuation routing: every accepted domain reaches its consumer (#1526)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: run.sh rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
 REASON: features rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
