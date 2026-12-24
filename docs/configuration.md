@@ -22,7 +22,7 @@ the integration from planning.
 
 **Settings → Devices & services → Add integration → Heat Pump Cost Optimizer.**
 
-The flow is not a straight line. After the two required screens, a menu asks
+The flow is not a straight line. After the opening screens, a menu asks
 how far to go now, and after the temperatures a second branch chooses how the
 thermal model gets its starting values. The whole flow is drawn once, under the
 [README's Quick start](../README.md#quick-start--the-first-30-minutes).
@@ -31,7 +31,7 @@ The menu's **Quick setup (recommended)** answers five house toggles plus the
 same building questionnaire as *Continue setup* below, then offers to read the
 heat pump's own entities off a detected device (see [setup.md](setup.md)), and
 returns to this same menu; **Finish setup now** moves straight to the review
-with shipped defaults for everything past the two required screens;
+with shipped defaults for everything past the opening screens;
 **Continue setup** walks the numbered screens below. (The same pre-fill page
 can also appear right after the optional-sensors screen, before this menu,
 when the pre-fill offer is switched on in an existing entry's options (off by
@@ -43,18 +43,33 @@ what actually creates the entry.
 
 ### 1 · Basics — Heat Pump Optimizer setup
 
-Where the prices, the forecast and your own measurements come from. The token
-is checked against Tibber before the flow continues, and a network failure is
-reported as a connection problem rather than as a bad token.
+Where the prices, the forecast and your own measurements come from. A Tibber
+token is checked on the page after this one, and a network failure is reported
+as a connection problem rather than as a bad token.
 
 | Setting | Default | What it means |
 |---|---|---|
 | Name for this integration | Heat Pump Optimizer | The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs). |
-| Electricity price source | Tibber | Where hourly electricity prices come from: Tibber (needs the token below) or a price sensor entity you already have. |
-| Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
-| Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the electricity price series (for example `raw_today` / `raw_tomorrow`), read instead of Tibber. Setup reads it before saving: a sensor that is missing, unavailable or carries no price series is refused with a message on the form. |
+| Electricity price source | Tibber | Where hourly electricity prices come from: Tibber (needs a token) or a price sensor entity you already have. The next page asks for the one you chose. |
 | Weather forecast | — (**required**) | A `weather` entity supplying outdoor temperature, wind and rain for the next 24 hours. The optimizer plans ahead, so a forecast is not optional. |
-| Configure optional scenario savings | off | Opens an optional screen right after this one to compare realized savings against a counterfactual price scenario (template or external integration). |
+| Configure optional scenario savings | off | Opens an optional screen after the price source's own page to compare realized savings against a counterfactual price scenario (template or external integration). |
+
+The next page asks for the one thing the chosen price source needs, and only
+that.
+
+#### Tibber prices
+
+| Setting | Default | What it means |
+|---|---|---|
+| Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. It is checked against Tibber before the flow continues. |
+| Price sensor (Nord Pool or similar) | — | Only on **Reconfigure**, when the entry still holds a price sensor from before: left alone it is kept for later, cleared it is removed. |
+
+#### Price sensor
+
+| Setting | Default | What it means |
+|---|---|---|
+| Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the electricity price series (for example `raw_today` / `raw_tomorrow`), read instead of Tibber. Setup reads it before saving: a sensor that is missing, unavailable or carries no price series is refused with a message on the form. |
+| Tibber API token | — | Only on **Reconfigure**, when the entry still holds a token from before: left alone it is kept for later, cleared it is removed. |
 
 ### Scenario savings
 
@@ -136,7 +151,9 @@ After Quick setup, and on the full path when the offer is switched on, this
 screen reads the heat pump's own entities. The first submit names the device;
 the second shows what its entities suggest, as ordinary fields you can edit or
 clear. Nothing is written until that second submit, and leaving the device
-empty skips the screen. Where each suggestion comes from is listed under
+empty skips the screen. The hot water time frames, the anti-legionella interval,
+the night-mode schedule and the two set-point types come only from the Modbus
+package, so they are on the page under *Changing settings later*, not here. Where each suggestion comes from is listed under
 [Pre-fill from a heat pump device](#pre-fill-from-a-heat-pump-device).
 
 | Setting | Default | What it means |
@@ -145,13 +162,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Highest tank temperature to charge to | read from the device | The pump's own hot water setpoint. |
 | Anti-legionella temperature | read from the device | The pump's anti-legionella setpoint. |
 | Hot water temperature you need | read from the device | The pump's economy hot water setpoint. |
-| When you need hot water | read from the device | The pump's hot water schedule. Keeping it turns hot water planning on. |
-| Anti-legionella interval | read from the device | The pump's anti-legionella schedule. |
-| Pump's own night-mode schedule | read from the device | When the pump limits itself to its quiet mode. |
-| Power kept in silent mode | the value in force | Shown beside the night-mode schedule: the share of the pump's maximum power it runs at inside it. At 1.0 the schedule caps nothing, so keeping a schedule with 1.0 is refused; lower it or clear the schedule. |
 | Heat pump max power (kW) | read from the device | The unit's capacity divided by the nominal COP. |
-| What that set-point entity expects | read from the device | Flow temperature when the pump runs on water temperature control. |
-| What the control entity expects | read from the device | *Flow temperature* when the pump runs on water temperature control, for a mixing valve, and only where the two-zone model is configured. |
 | Outdoor temperature sensor | read from the device | Suggested only while the slot is empty. |
 | Hot water tank temperature sensor | read from the device | Suggested only while the slot is empty. |
 | Supply (flow) water temperature | read from the device | Suggested only while the slot is empty. |
@@ -257,6 +268,7 @@ declaration, and asks the model's own numbers:
 | Heat pump nominal COP | 3.5 | 1.5–6.0 | As above. |
 | Heat pump max power | 5.0 kW | 1–20 | As above. |
 | Heat pump min power | 1.0 kW | 0–10 | As above. |
+| Buffer tank size | 35 L | 10–1500, 5 steps | The tank between the pump and the heating circuits. Below 100 L it is modelled but not planned around as a store. |
 | Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. |
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
@@ -275,7 +287,6 @@ The direct path continues on the two-zone and solar screen:
 | Inter-zone heat transfer | 0.5 kW/°C | 0.01–3.0 | How much heat drifts between floors. Higher suits an open stairwell. |
 | Share of heat going to radiators | 0.4 | 0.0–1.0, 0.05 steps | 0 sends everything to the slab, 1 everything to the radiators. |
 | Upper floor area ratio | 0.5 | 0.1–0.9 | The share of floor area upstairs. 0.5 means two equal floors. |
-| Buffer tank size | 35 L | 10–1500, 5 steps | The tank between the pump and the heating circuits. Below 100 L it is modelled but not planned around as a store. |
 | Window area facing the sun | 10 m² | 0.01–50, 0.5 steps | Glazing that gets direct sun, used to predict free solar heat. |
 | Solar orientation factor | 0.7 | 0.0–1.0 | How well the glazing faces the sun over a day. 1.0 suits mostly south-facing windows. |
 | How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. About 0.6 for modern triple glazing. |
@@ -323,7 +334,8 @@ Saving this page moves to the review screen.
 ### The review screen — Your system, as configured
 
 Every route ends here: a read-only picture of what you described, the zones,
-the tanks and every sensor slot with what is assigned to it. Confirming it is
+the tanks and every sensor slot with what is assigned to it, then the other
+settings that hold an entity, under *Also assigned*. Confirming it is
 what creates the entry. All 84 entities appear at once and the first plan is
 solved within one optimization interval.
 
@@ -415,6 +427,8 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 No fields. It renders what the optimizer believes your system is: the zones,
 the tanks, the valve, and every sensor slot with what is assigned to it. Empty
 slots are shown as empty on purpose — the point is to reveal what is missing.
+An entity assigned to a setting the picture has no slot for is listed after it,
+under *Also assigned*.
 
 ### Find a setting
 
@@ -562,7 +576,7 @@ warmth.
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
 | Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. |
-| Cost of one compressor start | 0.0 | 0–10, 0.05 steps | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
+| Cost of one compressor start | 0.0 | 0–10, 0.05 steps, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0, 0.05 steps | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
 | Compressor replacement cost | 0 | 0–100 000, 100 steps | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
@@ -580,7 +594,7 @@ are on their own pages under **Savings, grid & solar → Grid tariffs & fuse pro
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | My grid bill has a capacity charge | off | on/off | Adds the monthly power-peak fee to the objective, so flattening peaks is worth actual money. |
-| Capacity charge per kW per month | 45 | 0–500 | Take it from your grid invoice; it varies a lot between companies. |
+| Capacity charge per kW per month | 45 | 0–500, scaled up for a small-unit currency | Take it from your grid invoice; it varies a lot between companies. |
 | Number of peak hours averaged | 3 | 1–10 | Most Swedish tariffs average the three highest hours of the month. |
 | Measurement window | hourly | 15 minutes / 1 hour | Swedish DSOs move to 15-minute settlement through 2026–27. Pick 15 when your bill averages the highest 15-minute windows; 60 keeps the older hourly clock. Hourly prices are smeared evenly across the four quarters — a 15-minute sauna spike is billed in full only when the window is 15. |
 | Months the capacity tariff applies | empty | e.g. `Nov-Mar` | Empty means every month. Outside these months a peak contributes nothing, and the plan knows it. |
@@ -605,9 +619,11 @@ device page and on the card, not here.
 ### Quick setup
 
 The one-page house questions of [the Quick setup screen](#the-quick-setup-screen),
-pre-filled with this entry's own recorded answers. Change an answer and submit,
-and the thermal model is re-derived from the questionnaire; submit without
-changing anything and nothing is written. The device pre-fill is not offered
+pre-filled with this entry's own recorded answers. A question never answered
+suggests what the model runs now. Change an answer and submit, and the thermal
+model is re-derived from the questionnaire; the tanks and hot water are written
+only where their own answer changed, and a cleared wood tank sensor is removed.
+Submit without changing anything and nothing is written. The device pre-fill is not offered
 here: an existing entry's sensor slots are already answered, and that read
 stays on [Pre-fill from a heat pump device](#pre-fill-from-a-heat-pump-device).
 
@@ -689,7 +705,7 @@ defrost / online / fault are on **Heat pump telemetry**.
 |---|---|---|---|
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. A newly chosen sensor is read before saving and refused if it carries no price series; an unchanged one is not re-read. |
 | VAT multiplier | 1.0 | 0–2, 0.01 steps | Applied to entity-sourced prices as value × VAT + surcharge. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
-| Surcharge per kWh | 0 | 0–2, 0.01 steps | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
+| Surcharge per kWh | 0 | 0–2, 0.01 steps, scaled up for a small-unit currency | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
@@ -734,7 +750,7 @@ defrost / online / fault are on **Heat pump telemetry**.
 | House circuit return temperature | none | a `sensor` entity | The water coming back from the radiators or floor. Pre-filled, behind a valve on one zone, from the floor return sensor; on a direct plant from the heat pump's own return sensor; otherwise left empty. Stored, and warned about, as the supply temperature is. |
 | Frequency mode | Observe | Observe / Control | Observe learns and recommends but never writes. Switch to Control only after validating the entity against your hardware: writes go through `number.set_value`, at most one per five minutes, clamped to the entity's own range, and three ticks of divergence stand the controller back down to Observe. Control needs the number entity; with only the sensor the page refuses it. |
 | Lowest compressor frequency | 20 Hz | 1–250, 1 steps | The bottom of the compressor's frequency range, used when only the sensor is configured or when the number entity does not publish its own minimum. The learned map is divided across this range. |
-| Highest compressor frequency | 120 Hz | 1–250, 1 steps | The top of that range. A number entity's own maximum always wins over this. |
+| Highest compressor frequency | 120 Hz | 1–250, 1 steps | The top of that range. It must be above the lowest: an empty or reversed range is refused, because the map would learn nothing. A number entity's own maximum always wins over this. |
 
 ### Heat pump telemetry
 
@@ -1534,7 +1550,7 @@ what consuming actually costs you.
 | I have solar panels | off | on/off | Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs. |
 | Installed capacity | 0.0 kWp | 0–100, 0.1 steps | The array's rated peak, used to scale the production forecast. |
 | Overall system efficiency | 0.80 | 0.3–1.0, 0.01 steps | Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. |
-| Export compensation per kWh | 0.0 | 0–10, 0.01 steps | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
+| Export compensation per kWh | 0.0 | 0–10, 0.01 steps, scaled up for a small-unit currency | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
 | Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. A newly chosen sensor with no readable price is refused. |
 | Solar production sensor | none | a `power` `sensor` or `number`, or an `input_number` | Replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled. |
 | Solar production forecast sensors | none | up to 8 sensors | Replaces the built-in irradiance forecast on covered steps with your own production forecast. State-only sensors are refused; missing, stale (over 1440 min) or uncovered steps fall back to the built-in model. *Overall system efficiency* and roof-snow damping apply only to modelled steps. House passive solar gain still needs solar irradiance from your weather entity or Open-Meteo. |
@@ -1609,7 +1625,7 @@ reads SEK, that is a label, not a constraint.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Swedish DSO tariff | None | Ellevio — villa effekt (to 2026-05-31) / Göteborg Energi — villa elnätsavgift (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit the generated text. Dated Sweden-only table — verify against your bill. |
+| Swedish DSO tariff | None | Ellevio — villa effekt (to 2026-05-31) / Göteborg Energi — villa elnätsavgift (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit them: the values are written when you choose the product, and a later save keeps your edits. They stay in place after the product's end date. Dated Sweden-only table — verify against your bill. |
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, 0.01 steps | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |

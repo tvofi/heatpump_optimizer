@@ -1749,8 +1749,9 @@ async def _r9f12_walk(choices, form_overrides):
             continue
         step = result["step_id"]
         trail.append(step)
-        if step == "user":
-            answers = dict(_r9f12_required)
+        if step in ("user", "price_tibber"):
+            shown = {str(key) for key in result["data_schema"].schema}
+            answers = {k: v for k, v in _r9f12_required.items() if k in shown}
         else:
             answers = _r9f12_untouched(result.get("data_schema"))
         answers.update(form_overrides.get(step) or {})
