@@ -1,2 +1,3 @@
 1798094694 INIT r12-fix-modes-f-r2
 1798094761 HB alive
+1798094863 CKPT read verdict and code; class readers enumerated; price_tiles found as a further reader snapshot ee87d36ac974
