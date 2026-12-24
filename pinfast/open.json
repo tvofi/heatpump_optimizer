@@ -6,8 +6,11 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/features.py",
     "tests/features_actuation.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/plan_view.py"
    ],
@@ -21,12 +24,9 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features_model.py",
-    "tests/features_surface.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
