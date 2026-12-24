@@ -3,3 +3,4 @@
 1798072878 HB alive
 1798073015 CKPT driver start: second half features_inputs/model/plan/surface snapshot 0bf1029b8619
 1798073062 CKPT finished tests/features_inputs.py snapshot 60398d65e99b
+1798073115 CKPT finished tests/features_model.py snapshot 97177bcf8090
