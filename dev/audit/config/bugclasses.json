@@ -8038,6 +8038,7 @@
     "max_per_round": 1,
     "detector": null,
     "barrier": null,
+    "barrier_refusal": "Class-wide barrier refused on numbers (dev/audit/rca/R11-N-instrument-locator.md): a barrier over every instrument's locations costs 1.4x its expected benefit. Only the concrete instance is guarded: tools/audit/classes/n_instrument_locator.py checks that each comment unit of tools/audit/text_ledger.py's scan_c_like sits on its reported line, at count 0 in dev/audit/config/class_ratchet.json, run by tests/class_ratchet.py on the gate. No other instrument's locations are enumerated, so the class stays open.",
     "status": "open",
     "nearest_existing": "I4",
     "mechanism_difference": "the count is right and only the locator is wrong; no second definition disagrees",
@@ -8222,5 +8223,38 @@
       "class_rca_on_record": false
     },
     "residual": "3 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close"
+  },
+  "N-untracked-task": {
+    "kind": "production",
+    "mechanism": "Work that belongs to one config entry is spawned as a free-standing task that unload can neither cancel nor await, so it acts, saves or publishes for an entry that is gone, or races the restore and the reload",
+    "rounds": [
+      12
+    ],
+    "instances": [
+      "R12 D1-s1-05",
+      "R12 D1-s1-71"
+    ],
+    "per_round": {
+      "R12": 2
+    },
+    "total": 2,
+    "max_per_round": 2,
+    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_untracked_task.py",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-UNTRACKED-TASK): tools/audit/classes/n_untracked_task.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (9 at 6502411cdb); a drop asks for a re-record. Its null control reads 0 and each planted perturbation moves the count by the sites it plants, run on the gate (`python3 tools/audit/classes/n_untracked_task.py --controls`).",
+    "status": "barriered",
+    "nearest_existing": "N-unbudgeted-background",
+    "mechanism_difference": "N-unbudgeted-background asks whether background work is admitted; here the work may be admitted and bounded, and the defect is that unload cannot end it",
+    "minted": "R12",
+    "aliases": [],
+    "rca": [],
+    "rules": [],
+    "rca_planned": [],
+    "trigger": {
+      "per_round": false,
+      "cross_round": false,
+      "barriered_any": true,
+      "class_rca_on_record": false
+    },
+    "residual": "9 seam(s) at 6502411cdb, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close; R12-SEAM-cycle-lifecycle brings the count down. Outside the count, because Home Assistant makes the task for a coroutine timer action and unsubscribing does not end a run already started: pump_arbiter.py's two _tick actions (the supply hold's and _listen's, which runs the same apply as D1-s1-71) and off_restore.py's _due; that group owns these too"
   }
 }
