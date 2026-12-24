@@ -877,3 +877,59 @@
 # pass): the Process view's stylesheet is rewritten. All 49 states injecting
 # <style> move on the .pv-* rules only: with main's .pv-* block put back in the
 # head's card every state is identical. editor_schema is byte-identical.
+
+# R12-SEAM-card-visual-F: all 49 states injecting <style> move on the stylesheet:
+# the legend's chip rules lose a dead ha-card prefix, and the buttons' own row,
+# the tooltip's wrapping, the Setup hover border and the Setup type tokens are
+# new. 45 states also draw the zoom buttons in a row of their own, because the
+# test DOM's chart is too narrow to hold them clear of the "now" label. The
+# rest is named per state. editor_schema is byte-identical.
+no_plan  # stylesheet only
+no_plan_expanded  # stylesheet only
+plan_inline  # buttons in their own row
+plan_inline_sv  # buttons in their own row
+plan_short_window  # buttons in their own row
+custom_title_currency  # buttons in their own row
+hidden_series  # buttons in their own row
+score_open  # buttons in their own row
+expanded_plan  # buttons in their own row
+what_if_off  # buttons in their own row
+expanded_zoomed  # buttons in their own row
+draft_dirty_menu_open  # buttons in their own row
+draft_mid_drag  # buttons in their own row
+whatif_edited  # buttons in their own row
+whatif_weekly  # buttons in their own row
+override_active  # buttons in their own row
+shared_steps  # buttons in their own row
+shared_steps_hover  # buttons in their own row; tooltip value kept on one line with its unit
+tooltip_hover  # buttons in their own row; tooltip value kept on one line with its unit
+coarse_pointer  # buttons in their own row
+reduced_motion  # buttons in their own row
+setup_single_buffer  # buttons in their own row
+setup_two_tank  # buttons in their own row
+setup_coil  # buttons in their own row
+advisor_page  # buttons in their own row; the configured wood furnace row asks only for its sensor
+savings_page  # stylesheet only
+savings_empty  # stylesheet only
+health_page  # buttons in their own row
+setup_not_published  # buttons in their own row
+advisor_empty  # buttons in their own row; same wood row, and the empty ranking text
+layout_editing_dragged  # buttons in their own row
+layout_editing_tidy  # buttons in their own row
+picker_open_filtered  # buttons in their own row
+wood_alert  # buttons in their own row
+wood_lane  # buttons in their own row
+wood_whatif  # buttons in their own row
+away_toggle  # buttons in their own row
+away_return  # buttons in their own row
+away_status  # buttons in their own row
+boost_off  # buttons in their own row
+boost_running  # buttons in their own row
+boost_expiring  # buttons in their own row
+boost_no_dhw  # buttons in their own row
+boost_running_sv  # buttons in their own row
+history_panned  # buttons in their own row
+history_deep_panned  # buttons in their own row
+history_no_power  # buttons in their own row
+history_unavailable  # buttons in their own row
+history_pending  # buttons in their own row
