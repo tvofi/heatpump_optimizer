@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-18 site(s): 16 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 66 min on 4 workers.
+18 site(s): 16 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 70 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,8 +25,8 @@ pinned   custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP -- killed by tests/features_surface.py: half cover: the hourly month equals the live one; with no live hours the covered memo is all pre-cutoff
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:64 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP -- killed by tests/features.py: classify_space_steps reads a short surplus and heat-loss series inside them and classifies past them as if absent
-OPEN custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/assistant.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/features_surface.py': "TypeError: 'function' object is not subscriptable", 'tests/features.py': "TypeError: 'function' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 9 
-OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: killed by tests/features_plan.py; crash: {'tests/features_plan.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2'}; time limit: none; cannot judge: none; not run: 11 
+OPEN custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/assistant.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/features_surface.py': "TypeError: 'function' object is not subscriptable", 'tests/features.py': "TypeError: 'function' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 8 
+OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: killed by tests/features_plan.py; crash: {'tests/features_plan.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2'}; time limit: none; cannot judge: none; not run: 10 
 
-still running: custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/doc_claims.py for 3 min; custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/env_drift.py for 3 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/cycle_lane.py for 1 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/doc_claims.py for 0 min
+still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/doc_claims.py for 4 min; base tests/env_drift.py for 3 min; null tests/env_drift.py for 1 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/env_drift.py for 0 min
 VERDICT: INCOMPLETE
