@@ -515,7 +515,8 @@ _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
 #: ``fabric_learning.SENSOR_LEARNERS``' keys: the sensors learned evidence is fitted on.
 _LEARNER_SENSORS = (c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY, c.CONF_OUTDOOR_TEMP_ENTITY,
-                    c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY)
+                    c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY,
+                    c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY)
 
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)

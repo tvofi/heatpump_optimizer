@@ -9122,7 +9122,7 @@ from heatpump_optimizer.const import MODE_BOOST as _MODE_BOOST
 
 
 class _PredGate:
-    _predicted_next_room_temp = Coord._predicted_next_room_temp
+    _predicted_next_room_temp, _sysid = Coord._predicted_next_room_temp, _r9f41_sysid.SystemIdentification()
 
     def __init__(self, mode: str) -> None:
         self._mode = mode
@@ -30593,7 +30593,7 @@ _R3_NOISY_DRIFT = _sid_on(
 R.check(
     "0.02 C noise + 0.10 C/h drift is not adopted: the ridge had shrunk d into UA",
     (not _R3_NOISY_DRIFT.completed)
-    and "drift" in (_R3_NOISY_DRIFT.reason or ""),
+    and "disagrees" in (_R3_NOISY_DRIFT.reason or ""),
     f"completed={_R3_NOISY_DRIFT.completed} ua={_R3_NOISY_DRIFT.heat_loss_kw_per_c} "
     f"d={_R3_NOISY_DRIFT.sensor_drift_c_per_h} conf={_R3_NOISY_DRIFT.confidence} "
     f"({_R3_NOISY_DRIFT.reason})",
@@ -55330,7 +55330,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed,
+        completed=completed, heat_metered=True,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55549,7 +55549,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
