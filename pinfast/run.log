@@ -73,3 +73,4 @@
 21:47:26 KILLED custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP by tests/features_model.py (37s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 21:48:03 KILLED custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP by tests/features_model.py (40s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 21:49:15 KILLED custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP by tests/features_surface.py (105s): harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
+21:49:46 KILLED custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF by tests/features_model.py (140s): #4707 full cover: the plan views' totals and slots cost what the objective charges for the plan
