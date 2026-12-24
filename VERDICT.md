@@ -10,6 +10,8 @@ Measured (ev/cs.py cut), a cellar as first group on sensor.cellar, target 16, an
 The module's text says the first group is the one the thermometer is read for, which is not so here.
 Asked for: arm() listens to the first group's own thermometer where it stores one, else to the indoor one; a test through arm() with both, and one without an indoor thermometer. Every group in the part's tests lacks a thermometer, so no check sees this. A changed first thermometer must also drop the old listener, or a reload must be shown to do it.
 
+**Blocking, tests.** features_freeze.py --check refuses one section, this part's own: "R12-NZONE-CYCLE-SURFACE: a short room lifts the plan's floor for its own zone group" stands in tests/features_surface.py and its home is tests/features_cycle.py. The move that suited the learner's section does not suit this one. The seam map may not grow for it.
+
 **Sound.**
 - 400 random houses without groups, one zone and two floors, away, mold guard and listed rooms in the mix: power guard, space pump and its reason, comfort pin, standing loss, cut and coldest figure equal to the base, to the bit.
 - 600 random houses of one to five groups, half of them away: each heated group's floor equals the design's rule written out apart, and the minimum the solve itself holds that group to. Guard, pin and pump follow. None wrong.
