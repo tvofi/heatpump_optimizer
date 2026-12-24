@@ -9,3 +9,4 @@
 1798088533 CKPT ran structure rc=0 snapshot 98aeb8fe3267
 1798088605 CKPT ran policy_lint rc=0 snapshot dfa6058dd503
 1798088618 CKPT ran closure-no-copies rc=0 snapshot 891a942e1e23
+1798088830 CKPT ran selftest:policy-lint-mutants rc=0 snapshot 076afa950334
