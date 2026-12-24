@@ -13,8 +13,10 @@ simulation (``_repair_dhw_floor``, ``_clamp_dhw_to_capacity``,
 ``HeatPumpOptimizer.optimize`` builds one planner per solve from explicit
 inputs -- the thermal model, the PV export price, and that solve's PV surplus
 and price-known mask -- and passes it down to the two DHW builds a solve
-makes. The planner writes no attribute after construction: everything it
-decides is in what it returns (#1743).
+makes. At a part-load derate a build beside a space draw runs on a second
+planner holding that draw (:meth:`DhwPlanner.beside`). A planner writes no
+attribute after construction: everything it decides is in what it returns
+(#1743).
 """
 from __future__ import annotations
 
@@ -29,7 +31,8 @@ from scipy.optimize import linprog
 
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
-from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, run_levels, whole_charges
+from .dhw_charges import (
+    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -58,6 +61,7 @@ from .thermal_model import (
     dhw_added_power_kw,
     dhw_heat_kw,
     dhw_power_kw,
+    heat_per_cop_kw,
 )
 from .valve_store import dhw_coil_debit
 
@@ -106,13 +110,6 @@ def _dhw_next_window_hours(
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
     return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
-
-
-# How far either side of a contended step space heating may look for spare
-# compressor capacity when its energy is displaced by hot water. Beyond a few
-# hours the building has already lost the heat, so a cheap slot that far away
-# is not a real substitute.
-_DHW_REFILL_WINDOW_HOURS = 6.0
 
 
 #: Steps the DHW min-run repair extends a raised slot by before it checks the
@@ -318,6 +315,9 @@ class _DhwPlanContext:
     #: Combi: the space side's net flux into the shared store, kW per step,
     #: which every recursion adds where it subtracts the draw; None off combi.
     tank_exo_kw: np.ndarray | None = None
+    #: The space draw planned in the same step, kW, set only at a part-load
+    #: derate: a charge is sized at both legs' level (``_exo_at`` reads it).
+    beside_kw: np.ndarray | None = None
 
     @property
     def c_dhw(self) -> float:
@@ -392,6 +392,8 @@ class DhwPlanner:
     Every input is explicit and fixed at construction. ``pv_surplus`` and
     ``price_known`` default to None, which is what a fresh optimizer held
     before its first solve. ``charge_runs``: :class:`ChargeRuns`, or None.
+    ``beside_kw``: the space draw planned beside every step's hot water, set
+    only at a part-load derate.
     """
 
     def __init__(
@@ -401,12 +403,20 @@ class DhwPlanner:
         pv_surplus: np.ndarray | None = None,
         price_known: np.ndarray | None = None,
         charge_runs: ChargeRuns | None = None,
+        *,
+        beside_kw: np.ndarray | None = None,
     ) -> None:
         self.model = model
         self.config = config
         self._pv_surplus = pv_surplus
         self._price_known = price_known
         self.charge_runs = charge_runs
+        self._beside_kw = beside_kw
+
+    def beside(self, beside_kw: np.ndarray | None) -> DhwPlanner:
+        """A planner like this one that sizes beside ``beside_kw``; itself when that is None."""
+        return self if beside_kw is None else type(self)(
+            self.model, self.config, self._pv_surplus, self._price_known, self.charge_runs, beside_kw=beside_kw)
 
     def _dhw_planning_prices(
         self,
@@ -571,9 +581,7 @@ class DhwPlanner:
             off = _legionella_off_mask(off_steps, n_steps)
             ramp = self._dhw_plan_temps(
                 _legionella_charge(n_steps, p_dhw_run, off),
-                float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt,
-                humidity, exo_kw,
-            )
+                float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
             reach_step = int(hot[0]) if hot.size else n_steps
             if deadline_step < n_steps:
@@ -727,7 +735,7 @@ class DhwPlanner:
                         float(outdoor_temps[nxt]), "dhw", need, _step_humidity(humidity, nxt)),
                     0.5,
                 )
-                rise = dhw_heat_kw(params, cop, need, p_dhw_run) * dt / c_dhw
+                rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
                 drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
                 need = (need + drawn - gain - rise) / max(decay, 1e-6)
                 if need > boost_top:
@@ -1011,6 +1019,11 @@ class DhwPlanner:
         the only thing left to decide *when* the pump runs — so it runs at the
         cheapest hours that still satisfy the windows.
         """
+        derate = self.model.params.cop_partload_derate
+        if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
+            return self.beside(beside_kw)._build_dhw_requirements(
+                h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
+                off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw, placement_ban=placement_ban)
         initial_state = h.initial_state
         prices = h.prices
         outdoor_temps = h.outdoor_temps
@@ -1137,7 +1150,7 @@ class DhwPlanner:
             p_dhw_max=p_dhw_run,
             min_run_power=min_run_power,
             max_lead_steps=max_lead_steps,
-            tank_exo_kw=tank_exo_kw,
+            tank_exo_kw=tank_exo_kw, beside_kw=self._beside_kw,
         )
 
         # Stage 1: a linear program over the whole horizon finds the truly
@@ -1199,14 +1212,9 @@ class DhwPlanner:
         schedule = self._ctx_clamp(
             ctx, initial_state.dhw_temperature, draw_rates, max_temp, schedule)
 
-        # The floor gets the same physics check the rating just got. The LP
-        # and the greedy passes plan on an affine tank; the trajectory the
-        # house actually runs is the simulation's, and the gap between the
-        # two let a plan that satisfied every linear floor drain the real
-        # tank ~1-2 °C below the promised minimum inside an evening demand
-        # window (stress: winter_mild). Top up at the cheapest usable step
-        # before each breach until the simulated trajectory honours the
-        # requirement, then re-apply the rating, which always wins.
+        # The floor gets the same physics check the rating just got: the planners work on an affine tank,
+        # and a plan that satisfied every linear floor drained the real one 1-2 °C under the minimum inside
+        # an evening window (stress: winter_mild). Top up before each breach, then re-apply the rating.
         start_below = dhw_start_temps(params, initial_state, n_steps, legionella_step)
         tank, running = (ctx, initial_state.dhw_temperature, draw_rates), initial_state.dhw_charge_under_way
         schedule = place_startable(schedule, start_below, partial(self._ctx_temps, *tank), partial(
@@ -1219,14 +1227,8 @@ class DhwPlanner:
             forced_off=forced_off,
         ), running)
         schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
-        # Not re-clamped here, because the repair now carries the clamp
-        # inside its own loop: every top-up it places is followed by one,
-        # so a plan leaves this stage already bounded by the per-step
-        # ceiling and already free of sub-minimum trickles. Doing it there
-        # rather than here is what lets the two agree — the repair sizes its
-        # room on the END of a step, draw and standby loss included, and so
-        # does the clamp, so a block placed to close a breach is no longer
-        # deleted by the very check meant to bound it.
+        # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
+        # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.
 
         # --- External heat source (item 5) ---------------------------------
         # While something else is charging the tank for free, buying electric
@@ -1244,9 +1246,7 @@ class DhwPlanner:
             initial_state, "peak_guard_active", False
         ):
             free_temps = self._dhw_plan_temps(
-                np.zeros(n_steps), initial_state.dhw_temperature, outdoor_temps,
-                draw_rates, dt, humidity, tank_exo_kw,
-            )
+                np.zeros(n_steps), initial_state.dhw_temperature, outdoor_temps, draw_rates, dt, humidity, tank_exo_kw)
             # Only suppress while coasting still meets the requirement. Running
             # out of hot water because a fire was assumed to keep burning is
             # exactly the asymmetric failure the detector is biased against.
@@ -1417,46 +1417,24 @@ class DhwPlanner:
         cop_temps = np.maximum(requirement, ctx.store.store_temp_for_tap(params.dhw_min_temp))
         cop = self._dhw_cop_profile(outdoor_temps, cop_temps, humidity)
 
-        # --- Capacity contention with space heating -------------------------
-        # Without this the DHW plan happily fills the cheapest hours right up
-        # to the compressor ceiling, and space heating - which wants exactly
-        # the same hours - gets pushed into more expensive ones. Price the
-        # displacement instead of ignoring it.
-        headroom: np.ndarray | None = None
-        premium: np.ndarray | None = None
+        # Capacity contention with space heating, priced rather than ignored (the docstring's displacement).
+        demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)
+        headroom, premium = None, None
         if space_demand is not None and p_total_max is not None:
-            demand = np.clip(np.asarray(space_demand, dtype=float), 0.0, None)
-            headroom = np.clip(p_total_max - demand, 0.0, None)
-            spare = demand < p_total_max - 1e-6
-            # Displaced space heating has to be re-bought somewhere with room
-            # for it, and it has to be near enough in time that the building
-            # can still carry the heat to where it was needed. Search a local
-            # window rather than the whole horizon: the cheapest hour tomorrow
-            # is no use for a shortfall this morning.
-            window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))
-            premium = np.zeros(n_steps)
-            for j in range(n_steps):
-                lo = max(0, j - window)
-                hi = min(n_steps, j + window + 1)
-                local = spare[lo:hi]
-                if local.any():
-                    refill = float(np.min(prices[lo:hi][local]))
-                else:
-                    refill = float(np.max(prices[lo:hi]))
-                premium[j] = max(0.0, refill - float(prices[j]))
-            if not np.any(premium > 1e-9):
-                headroom = None
-                premium = None
+            headroom, premium = refill_premium(prices, demand, p_total_max, dt)
 
         n_extra = n_steps if headroom is not None else 0
 
         best: np.ndarray | None = None
+        beside = 0.0 if self._beside_kw is None else self._beside_kw
         for _ in range(2):
-            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max) * dt, 1e-9)
+            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max, p_dhw_max + beside) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump).
+            # simply cannot be met (cold start, undersized pump). The variable
+            # is derated heat per COP, so ``g`` maps a draw to it, beside space.
+            g = partial(heat_per_cop_kw, params, cop=cop, beside_kw=demand)
             objective = np.concatenate(
-                [prices / cop, np.full(n_steps, shortfall_price(prices))]
+                [prices * (p_dhw_max / g(p_dhw_max)) / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 
@@ -1471,13 +1449,17 @@ class DhwPlanner:
                 np.maximum(0.0, max_temp - free[1:]),
             ]
             if headroom is not None:
-                # E[j]/(cop[j]*dt) - disp[j] <= headroom[j]
+                # E[j]/(cop[j]*dt) - slope[j]*disp[j] <= g(headroom[j]): disp
+                # is kW of draw, exact at the headroom and at the run power.
+                over = p_dhw_max - headroom
+                slope = np.divide(g(p_dhw_max) - g(np.minimum(headroom, p_dhw_max)), over,
+                                  out=np.ones(n_steps), where=over > 0)
                 rows.append(np.hstack([np.diag(1.0 / (cop * dt)), zeros]))
-                b_parts.append(headroom)
+                b_parts.append(g(headroom))
             a_ub = np.vstack(rows)
             if n_extra:
                 extra = np.zeros((a_ub.shape[0], n_extra))
-                extra[2 * n_steps:, :] = -eye
+                extra[2 * n_steps:, :] = -eye * slope
                 a_ub = np.hstack([a_ub, extra])
             b_ub = np.concatenate(b_parts)
 
@@ -1515,7 +1497,7 @@ class DhwPlanner:
                 return best
             energy = np.asarray(solution[:n_steps], dtype=float)
             best = np.clip(
-                dhw_power_kw(params, cop_temps, energy / (cop * dt), cop), 0.0, p_dhw_max
+                dhw_power_kw(params, cop_temps, energy / (cop * dt), cop, beside), 0.0, p_dhw_max
             )
 
             # Refine the COP estimate against the tank temperatures this plan
@@ -1569,9 +1551,7 @@ class DhwPlanner:
         by more than 0.05 K that is not already known ``unreachable`` (``None``
         when there is none). The greedy planner and the floor repair share it."""
         if temps is None:
-            temps = self._dhw_plan_temps(
-                plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw
-            )
+            temps = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
         gaps = requirement - temps[1 : plan.size + 1]
         for i in np.where(gaps > SHORTFALL_K)[0]:
             if int(i) not in unreachable:
@@ -1596,16 +1576,25 @@ class DhwPlanner:
                 draw_rates=draw_rates,
                 dt_hours=dt,
                 humidity=humidity,
-                exo_kw=exo_kw,
+                exo_kw=exo_kw, **walk_beside(self._beside_kw),
             )
+        )
+
+    def _dhw_extend_temps(
+        self, temps: np.ndarray, from_step: int, plan: np.ndarray, outdoor_temps: np.ndarray,
+        draw_rates: np.ndarray, dt: float, humidity: np.ndarray | None, exo_kw: np.ndarray | None,
+    ) -> None:
+        """Refresh ``temps`` past ``from_step`` after ``plan`` changed there."""
+        self.model.extend_dhw_temps(
+            temps, from_step, plan, outdoor_temps, draw_rates, dt_hours=dt,
+            humidity=humidity, exo_kw=exo_kw, **walk_beside(self._beside_kw),
         )
 
     def _ctx_temps(
         self, ctx: _DhwPlanContext, initial_temp: float, draw_rates: np.ndarray, plan: np.ndarray
     ) -> np.ndarray:
         """The tank trajectory under ``plan`` on the context's own weather, step and inflow."""
-        return self._dhw_plan_temps(
-            plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
+        return self._dhw_plan_temps(plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
 
     def _ctx_clamp(
         self, ctx: _DhwPlanContext, initial_temp: float, draw_rates: np.ndarray,
@@ -1615,8 +1604,7 @@ class DhwPlanner:
         and inflow, a step the clamp leaves below a runnable block zeroed: the
         rating always wins, and a trickle is a power the hardware cannot deliver."""
         plan = self._clamp_dhw_to_capacity(
-            plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, max_temp,
-            ctx.humidity, ctx.tank_exo_kw)
+            plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, max_temp, ctx.humidity, ctx.tank_exo_kw)
         return np.where(plan < ctx.min_run_power - 1e-9, 0.0, plan)
 
     def _repair_dhw_floor(
@@ -1744,7 +1732,8 @@ class DhwPlanner:
                     0.5,
                 )
                 needed = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / (dt * cop_j), cop_j)
+                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / (dt * cop_j), cop_j,
+                    _exo_at(self._beside_kw, j))
                 # The room bound is sized against the HIGHEST COP that could
                 # apply at this step, not the marginal one used to size the
                 # need: the simulation delivers `compute_cop_dhw` thermal kWh
@@ -1757,7 +1746,8 @@ class DhwPlanner:
                         float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
                 )
                 room_kw = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / (dt * cop_room), cop_room)
+                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / (dt * cop_room), cop_room,
+                    _exo_at(self._beside_kw, j))
                 add = min(
                     float(np.clip(needed, min_run_power, headroom[j_local])),
                     room_kw,
@@ -1883,7 +1873,8 @@ class DhwPlanner:
             q_loss = ua * (temp - store.ambient_c)
             headroom_c = float(ceiling[i]) - temp
             exo_i = _exo_at(exo_kw, i)
-            allowed = dhw_power_kw(params, temp, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop, cop)
+            beside = _exo_at(self._beside_kw, i)
+            allowed = dhw_power_kw(params, temp, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop, cop, beside)
             plan[i] = float(np.clip(plan[i], 0.0, max(0.0, allowed)))
 
             # Stepped through the same simulation the planners use, so the
@@ -1891,7 +1882,7 @@ class DhwPlanner:
             temp = float(
                 self.model.simulate_dhw_step(
                     dhw_temp=temp,
-                    dhw_power_thermal=dhw_heat_kw(params, cop, temp, plan[i]),
+                    dhw_power_thermal=dhw_heat_kw(params, cop, temp, plan[i], plan[i] + beside),
                     hour_of_day=0.0,
                     dt_hours=dt,
                     draw_power=float(draw_rates[i]),
@@ -1954,12 +1945,10 @@ class DhwPlanner:
         ceiling = np.concatenate([ceiling[:1], ceiling]) + 0.5
 
         run_power = min(min_run_power, p_dhw_max)
-        base = self._dhw_plan_temps(
-            plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
+        base = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
         joint = plan.copy()
         joint[weak] = run_power
-        joint_temps = self._dhw_plan_temps(
-            joint, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
+        joint_temps = self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
         joint_limit = np.maximum(
             ceiling[: joint_temps.size], base[: joint_temps.size]
         )
@@ -1980,9 +1969,7 @@ class DhwPlanner:
             plan[slot] = run_power
             candidate = base.copy()
             if self._dhw_raise_fits(
-                candidate, base, ceiling, slot, plan, outdoor_temps,
-                draw_rates, dt, humidity, exo_kw,
-            ):
+                    candidate, base, ceiling, slot, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw):
                 base = candidate
             else:
                 plan[slot] = 0.0
@@ -1990,10 +1977,7 @@ class DhwPlanner:
                 # is refreshed rather than left describing a plan that no
                 # longer exists — from the slot, for the same prefix-reuse
                 # reason as the check itself.
-                self.model.extend_dhw_temps(
-                    base, slot, plan, outdoor_temps, draw_rates, dt_hours=dt,
-                    humidity=humidity, exo_kw=exo_kw,
-                )
+                self._dhw_extend_temps(base, slot, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=exo_kw)
         repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)
         return repaired
 
@@ -2023,10 +2007,7 @@ class DhwPlanner:
         pos = slot
         while pos < size:
             end = pos + _DHW_MIN_RUN_CHUNK
-            self.model.extend_dhw_temps(
-                candidate, pos, plan[:end], outdoor_temps, draw_rates,
-                dt_hours=dt, humidity=humidity, exo_kw=exo_kw,
-            )
+            self._dhw_extend_temps(candidate, pos, plan[:end], outdoor_temps, draw_rates, dt, humidity, exo_kw=exo_kw)
             limit = np.maximum(ceiling[pos + 1: end + 1], base[pos + 1: end + 1])
             if not bool(np.all(candidate[pos + 1: end + 1] <= limit + 1e-9)):
                 return False
@@ -2147,7 +2128,8 @@ class DhwPlanner:
                     self.model.marginal_cop(
                         float(outdoor_temps[j]), "dhw", float(requirement[k]), _step_humidity(humidity, j)),
                 )
-                full, now = (dhw_heat_kw(params, cop, float(temps[j]), q)
+                beside = _exo_at(self._beside_kw, j)
+                full, now = (dhw_heat_kw(params, cop, float(temps[j]), q, q + beside)
                              for q in (p_dhw_max, plan[j]))
                 spare_thermal_kwh = (full - now) * dt
                 # Heat added at step j raises every later tank temperature, so
@@ -2168,7 +2150,7 @@ class DhwPlanner:
                 )
                 if take <= 1e-6:
                     continue
-                plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt), cop)
+                plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt), cop, beside)
                 # Never plan a run below the pump's practical minimum: a
                 # fraction of a kW cannot be delivered by an on/off DHW valve.
                 if 0.0 < plan[j] < min_run_power:
@@ -2177,16 +2159,7 @@ class DhwPlanner:
                 # Charging one slot changes every later tank temperature, so
                 # re-simulate before choosing the next one. This is what keeps
                 # the plan from overshooting the tank's maximum temperature.
-                self.model.extend_dhw_temps(
-                    temps,
-                    j,
-                    plan,
-                    outdoor_temps,
-                    draw_rates,
-                    dt_hours=dt,
-                    humidity=humidity,
-                    exo_kw=ctx.tank_exo_kw,
-                )
+                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
                 break
 
             if added <= 1e-9:

@@ -89,8 +89,9 @@ class OffStepNotice:
     stands.
     """
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
         self.hass = hass
+        self.entry_id = entry_id
         #: (disinfection temp, write, step, below, above) as last raised, or None.
         self.signature: tuple[float, ...] | None = None
 
@@ -110,9 +111,9 @@ class OffStepNotice:
             return
         self.signature = signature
         if signature is None:
-            clear_issue(self.hass, "dhw_legionella_off_step")
+            clear_issue(self.hass, "dhw_legionella_off_step", self.entry_id)
             return
-        clear_issue(self.hass, "dhw_legionella_unreachable")
+        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
         target, written, step, below, above = signature
         set_issue(
             self.hass,
@@ -125,6 +126,7 @@ class OffStepNotice:
                 "below": f"{below:g}",
                 "above": f"{above:g}",
             },
+            entry_id=self.entry_id,
         )
 
 
@@ -179,6 +181,7 @@ class LegionellaGuard:
         dhw_blocked: Callable[[], bool],
     ) -> None:
         self.hass = hass
+        self.entry_id = entry_id
         #: Reads the coordinator's published parameters, never holds a snapshot.
         self._params = params
         self._config = config
@@ -226,7 +229,7 @@ class LegionellaGuard:
         #: The (disinfection temp, charge limit, interval) the ceiling notice
         #: was last raised for, so it is only rewritten when the pair changes.
         self.ceiling_notice: tuple[float, float, float] | None = None
-        self.off_step = OffStepNotice(hass)
+        self.off_step = OffStepNotice(hass, entry_id)
         #: Signature of the "disinfection is blocked by the pump's mode"
         #: notice currently raised, or None when none is. Coarsened to whole
         #: overdue days so a worsening situation updates the text without
@@ -539,6 +542,7 @@ class LegionellaGuard:
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dhw_disinfection_switch_lost",
                 translation_placeholders={"entity_id": entity_id},
+                entry_id=self.entry_id,
             )
         # After the repairs, so a record saved as lost has its repair up.
         if (switch.dump(), self.switch_latched) != self._switch_saved:
@@ -553,6 +557,7 @@ class LegionellaGuard:
                 "dhw_disinfection_reverted",
                 refused,
                 placeholders={"entity_id": str(switch.entity_id)},
+                entry_id=self.entry_id,
             )
         if switch.failed == self.write_failed_notice:
             return
@@ -564,6 +569,7 @@ class LegionellaGuard:
             "dhw_disinfection_write_failed",
             switch.failed,
             placeholders={"entity_id": str(switch.failed_entity)},
+            entry_id=self.entry_id,
         )
 
     async def async_release_switch(self) -> None:
@@ -653,6 +659,7 @@ class LegionellaGuard:
                 "setpoint": f"{setpoint:.0f}",
                 "interval_days": f"{interval:.0f}",
             },
+            entry_id=self.entry_id,
         )
 
     def raise_unreachable_issue(
@@ -670,11 +677,12 @@ class LegionellaGuard:
             self.off_step.signature is None,
             persistent=True,
             placeholders={"reached": f"{peak:.1f}", "target": f"{target:.0f}"},
+            entry_id=self.entry_id,
         )
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""
-        clear_issue(self.hass, "dhw_legionella_unreachable")
+        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
 
     def raise_unverified_issue(self, target: float) -> None:
         """Say that the cycle was commanded but nothing confirmed it ran.
@@ -688,11 +696,12 @@ class LegionellaGuard:
             True,
             persistent=True,
             placeholders={"target": f"{target:.0f}"},
+            entry_id=self.entry_id,
         )
 
     def clear_unverified_issue(self) -> None:
         """Take it down once a cycle is actually observed at temperature."""
-        clear_issue(self.hass, "dhw_legionella_unverified")
+        clear_issue(self.hass, "dhw_legionella_unverified", self.entry_id)
 
     def hours_since(self) -> float | None:
         """The countdown's age in hours, which the planner places the cycle by.
@@ -779,6 +788,7 @@ class LegionellaGuard:
                 field: f"{days}",
                 "interval_days": f"{float(params.dhw_legionella_interval_days):.0f}",
             },
+            entry_id=self.entry_id,
         )
 
     def check_mode_block(self, dhw_blocked: bool) -> None:

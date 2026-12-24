@@ -30,7 +30,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -43,12 +43,14 @@ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
 from heatpump_optimizer import arbiter_record, topology
 from heatpump_optimizer import grid_fee as grid_fee_mod
 from heatpump_optimizer import price_model as price_model_mod
+from heatpump_optimizer import log_latch as log_latch_mod
 from heatpump_optimizer import tariff as tariff_mod
 from heatpump_optimizer import sysid as sysid_mod
 from heatpump_optimizer.mixing_valve import THROTTLING_MODES as _sidA2_THROTTLING
 from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
 from dataclasses import replace
+from zoneinfo import ZoneInfo
 from heatpump_optimizer import coordinator as coordinator_mod
 from heatpump_optimizer import entry_tasks as entry_tasks_mod
 from heatpump_optimizer import drift as drift_mod
@@ -1219,6 +1221,7 @@ def _plant_pins() -> dict[str, bool]:
 def _valve_batch_params_pins() -> dict[str, bool]:
     """Two-zone valve delivery, batch two-tank trajectory and parameter pins."""
     import heatpump_optimizer.thermal_model as tmod
+    import heatpump_optimizer.valve_store as vsmod
     from heatpump_optimizer import const, dhw_schedule, mixing_valve
     from heatpump_optimizer.thermal_model import ThermalState
 
@@ -1231,13 +1234,13 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
-            return tmod._valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, tmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+            return vsmod.valve_two_zone_delivery(
+                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
     out: dict[str, bool] = {}
-    # _valve_two_zone_delivery
+    # valve_two_zone_delivery
     r = valve(False, 0.0, 0.25)
     out["a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"] = (
         near(r[:2], [0.5167272727272727, 1.1072727272727272]))
@@ -1693,6 +1696,181 @@ def _pin_b539d450():
     )
 
 
+def _mts_cov(start, end, **rule):
+    return grid_fee_mod.FeeRule(rate=1.0, **rule).coverage(start, end)
+
+
+def _mts_near(got, want):
+    return all(abs(g - w) < 1e-9 for g, w in zip(got, want, strict=True))
+
+
+def _mts_pin_coverage_windows():
+    """#4665: covered share at window edges, over several days, for a wrapped window and an empty interval."""
+    for tz in (None, ZoneInfo("Europe/Stockholm")):
+        def at(day, hour, minute=0):
+            return datetime(2026, 3, day, hour, minute, tzinfo=tz)
+        day = {"hours": ((6.0, 12.0),)}
+        night = {"hours": ((22.0, 6.0),)}
+        got = [
+            _mts_cov(at(2, 5, 30), at(2, 6, 30), **day), _mts_cov(at(2, 11, 30), at(2, 12, 30), **day),
+            _mts_cov(at(2, 7), at(2, 8), **day), _mts_cov(at(2, 13), at(2, 14), **day),
+            _mts_cov(at(2, 5), at(3, 13), **day),
+            _mts_cov(at(2, 23), at(3, 1), **night), _mts_cov(at(2, 5), at(2, 7), **night),
+            _mts_cov(at(2, 7), at(2, 7), **day), _mts_cov(at(2, 13), at(2, 13), **day),
+            _mts_cov(at(2, 5), at(2, 7), hours=((5.0, 5.0),)), _mts_cov(at(2, 5), at(2, 7)),
+        ]
+        if not _mts_near(got, [0.5, 0.5, 1.0, 0.0, 12 / 32, 1.0, 0.5, 1.0, 0.0, 0.0, 1.0]):
+            return False
+    return True
+
+
+def _mts_pin_coverage_calendar():
+    """#4665: each local day answers its own month and weekday; both must match."""
+    tz = ZoneInfo("Europe/Stockholm")
+    turn = (datetime(2026, 3, 31, 23, tzinfo=tz), datetime(2026, 4, 1, 2, tzinfo=tz))  # Tuesday 1 h, Wednesday 2 h
+    return _mts_near(
+        [_mts_cov(*turn, months=frozenset({3})), _mts_cov(*turn, days=frozenset({2})),
+         _mts_cov(*turn, months=frozenset({3}), days=frozenset({2})),
+         _mts_cov(*turn, months=frozenset({4}), days=frozenset({2}))],
+        [1 / 3, 2 / 3, 0.0, 2 / 3])
+
+
+def _mts_pin_coverage_dst():
+    """#4665: a repeated hour counts twice, a skipped one never, and a segment ending at a midnight change is whole."""
+    tz, scl = ZoneInfo("Europe/Stockholm"), ZoneInfo("America/Santiago")
+    fall = (datetime(2026, 10, 25, tzinfo=tz), datetime(2026, 10, 26, tzinfo=tz))
+    spring = (datetime(2026, 3, 29, tzinfo=tz), datetime(2026, 3, 30, tzinfo=tz))
+    return _mts_near(
+        [_mts_cov(*fall, hours=((2.0, 3.0),)), _mts_cov(*spring, hours=((2.0, 3.0),)),
+         _mts_cov(*spring, hours=((2.5, 4.0),)),
+         _mts_cov(datetime(2026, 9, 5, 22, tzinfo=scl), datetime(2026, 9, 6, 4, tzinfo=timezone.utc),
+                  hours=((23.0, 24.0),))],
+        [2 / 25, 0.0, 1 / 23, 0.5])
+
+
+def _mts_pin_interval_fee():
+    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee."""
+    sched = grid_fee_mod.GridFeeSchedule
+    span = (datetime(2026, 3, 2, 5, 30), datetime(2026, 3, 2, 6, 30))
+    rules = grid_fee_mod.parse_rules("06-12 = 0.4; ; 00-24 = 0.1")
+    return _mts_near(
+        [sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).interval_fee(*span),
+         sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=[]).interval_fee(*span),
+         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7)],
+        [0.5, 0.2, 0.9])
+
+
+def _mts_pin_price_bound():
+    """#4502: 1000 SEK/kWh is the last plausible price, on both sides of zero and on both ingress paths."""
+    def kept(total):
+        row = {"startsAt": "2026-03-02T06:00:00+01:00", "total": total}
+        payload = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [row]}}}]}}}
+        tibber = price_model_mod.prices_from_tibber_payload(payload, "SEK")
+        entity = price_model_mod.prices_from_entity_attributes(
+            {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": row["startsAt"], "value": total}]})
+        shape = (isinstance(tibber, list), isinstance(entity, list))
+        # A refused series is a failure with a reason, never an empty success.
+        if shape == (False, False) and entity.kind != price_model_mod.ENTITY_NO_SERIES:
+            return None
+        return shape
+    return ([kept(t) for t in (1000.0, -1000.0)] == [(True, True)] * 2
+            and [kept(t) for t in (1000.5, -1500.0)] == [(False, False)] * 2)
+
+
+def _mts_pin_price_rows_logged():
+    """#4502: non-numbers are dropped, and the warning names the largest magnitude refused."""
+    class Owner:
+        pass
+    owner = Owner()
+    rows = [{"total": t} for t in (True, "5", None, float("nan"), 1.5, -7000.0, 3000.0)]
+    kept = price_model_mod._keep_plausible_rows(rows, 1000.0, owner=owner)
+    text = log_latch_mod._HELD_CONDITIONS[owner]["implausible_price_rows"]
+    return kept == [{"total": 1.5}] and "Dropped 6 " in text and "7e+03" in text
+
+
+def _mts_pin_tracker():
+    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has none."""
+    trf = tariff_mod.CapacityTariff(peaks_averaged=3, distinct_days=True)
+    def tracker(*peaks):
+        return tariff_mod.PeakTracker(
+            month="2026-03", peaks=list(peaks), peak_days=[f"2026-03-{d:02d}" for d in range(1, len(peaks) + 1)])
+    on = datetime(2026, 3, 1, 12)
+    return ([tracker(*p).threshold_kw(trf) for p in ((9.0,), (9.0, 7.0, 5.0), (9.0, 7.0, 5.0, 4.0))]
+            == [9.0, 5.0, 5.0]
+            and tracker(9.0, 7.0).today_peak(trf, on) == (on.toordinal(), 9.0)
+            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) is None)
+
+
+def _mts_pin_kernels():
+    """#4692/#4659: the shared kernels' values, their clamps included."""
+    with np.errstate(all="raise"):
+        logistic = tariff_mod._logistic_weights(np.array([-9.0, 0.0, 9.0]), 0.0, 1e-3)
+    band = tariff_mod._PEAK_TIE_BAND
+    return (np.allclose(logistic, [1.0 / (1.0 + math.exp(60.0)), 0.5, 1.0], rtol=1e-12, atol=0.0)
+            and tariff_mod._rows_with_positive(np.array([[0.0, 0.0], [0.0, 1.0], [-1.0, 0.0]])).tolist() == [1]
+            and all(np.allclose(got, [1.0, 1.0, 0.5, 0.0, 0.0], atol=1e-12) for got in (
+                [tariff_mod._tie_blend(f * band) for f in (0.0, 0.5, 0.75, 1.0, 3.0)],
+                tariff_mod._tie_blend(np.array([0.0, 0.5, 0.75, 1.0, 3.0]) * band, np.maximum, np.minimum))))
+
+
+def _mts_pin_window_thresholds():
+    """#4663: today's windows are priced above today's peak when it tops the threshold, others above the threshold."""
+    def limits(threshold=2.0, today_peak=(7, 3.0), days=(7, 8), distinct=True):
+        bill = tariff_mod.PeakBilling(
+            threshold_kw=threshold, price_per_kw=1.0, window_minutes=60, dt_hours=0.25, distinct_days=distinct,
+            window_days=None if days is None else np.array(days), today_peak=today_peak)
+        return np.broadcast_to(tariff_mod._window_thresholds(bill, 4), 4).tolist()
+    return (limits() == [3.0, 2.0, 2.0, 2.0] and limits(days=(8, 7)) == [2.0, 3.0, 3.0, 3.0]
+            and limits(days=(6, 6, 6, 6, 7)) == [2.0] * 4
+            and limits(threshold=4.0) == [4.0] * 4 and limits(threshold=math.inf) == [math.inf] * 4
+            and limits(distinct=False) == [2.0] * 4 and limits(today_peak=None) == [2.0] * 4
+            and limits(days=None) == [2.0] * 4)
+
+
+def _mts_pin_plateau_topk():
+    """#4659: exact outside the tie band, the smooth sum inside half of it, their mean midway; scalar and batch agree."""
+    band, tau = tariff_mod._PEAK_TIE_BAND, tariff_mod._PEAK_SMOOTH_TAU
+    for frac, weight in ((0.0, 1.0), (0.4, 1.0), (0.75, 0.5), (1.5, 0.0)):
+        x = np.array([1.0, 4.0 - frac * band, 4.0, 2.0])
+        smooth = tariff_mod._smooth_topk_sum(x, 1, tau)
+        want = (1.0 - weight) * 4.0 + weight * smooth
+        got = tariff_mod._plateau_aware_topk_sum(x, 1)
+        both = tariff_mod._plateau_aware_topk_sum_batch(np.stack([x, np.array([1.0, 2.0, 3.0, 9.0])]), 1)
+        if abs(smooth - 4.0) < 1e-6 or abs(got - want) > 1e-9 or both.tolist() != [got, 9.0]:
+            return False
+    few = np.array([1.0, 2.0])
+    return (tariff_mod._plateau_aware_topk_sum(few, 2) == 3.0
+            and tariff_mod._plateau_aware_topk_sum_batch(few[None, :], 2).tolist() == [3.0])
+
+
+def _mts_pin_envelope_flag():
+    """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
+    def env(enabled, power):
+        c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=enabled)
+        c._current_state.outdoor_temperature = -10.0
+        c._current_action = {"power": 5.0}
+        c._measured_power = power
+        c._fold_capacity_envelope(2.0, None)
+        return len(c._capacity_envelope)
+    return (env(True, 4.0), env(False, 4.0), env(True, None)) == (1, 0, 0)
+
+
+def _money_tariff_seam_pins() -> dict[str, bool]:
+    return {
+        "coverage at window edges and across days": _money_safe(_mts_pin_coverage_windows),
+        "coverage by month and weekday": _money_safe(_mts_pin_coverage_calendar),
+        "coverage across DST changes": _money_safe(_mts_pin_coverage_dst),
+        "interval fee by mode": _money_safe(_mts_pin_interval_fee),
+        "price plausibility bound": _money_safe(_mts_pin_price_bound),
+        "refused price rows and their warning": _money_safe(_mts_pin_price_rows_logged),
+        "peak threshold and today's peak": _money_safe(_mts_pin_tracker),
+        "logistic, row and tie-blend kernels": _money_safe(_mts_pin_kernels),
+        "window thresholds on today": _money_safe(_mts_pin_window_thresholds),
+        "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
+        "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
+    }
+
+
 def _money_pins() -> dict[str, bool]:
     return {
         "de935c38 non-finite window_factor keeps window": _money_safe(_pin_de935c38),
@@ -1799,19 +1977,20 @@ def _crp_pin_fafb0d2c():
     coord = _crp_coord()
     raised_at = []
     with mock.patch.object(
-            co, "_create_issue",
+            co.ir, "async_create_issue",
             lambda *a, **k: raised_at.append(coord._solve_failures)):
         for _ in range(8):
             co._note_solve_failure(coord, RuntimeError("pin"))
     return raised_at == [3]
 
 
-def _crp_fallbacks(broken, cycles=10):
+def _crp_fallbacks(broken, cycles=10, user=False):
     """(in-process solves, cycles carried, what ended the run) of
     ``_await_optimize`` over a worker that is unusable every cycle."""
     co = _crp_mod()
     hass = FakeHass({})
     solves = []
+    owner = mock.Mock(entry=mock.Mock(entry_id="crp"))
 
     async def unusable(*a, **k):
         raise co.ProcessWorkerUnavailable("pin: worker unusable")
@@ -1819,8 +1998,17 @@ def _crp_fallbacks(broken, cycles=10):
     async def healthy(*a, **k):
         return "worker-plan"
 
+    gate = co.solve_gate.gate_for(owner)
+    gate.worker_fallbacks = 0 if broken else 2  # a healthy solve ends the streak it finds
+
     async def run():
         n = 0
+        # One coordinator's solve, entered as production enters it: the main
+        # solve's start, or the what-if's slot.
+        if user:
+            await co.solve_gate.user_slot(gate).__aenter__()
+        else:
+            co.solve_gate.begin_solve(gate)
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())
@@ -1833,13 +2021,17 @@ def _crp_fallbacks(broken, cycles=10):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    return len(solves), carried, ended
+    # The notice's cause latches under the solving entry, and only when it fell back.
+    latched = "crp" in co._WORKER_FALLBACK_CAUSES
+    co._clear_worker_fallback(hass, "crp")
+    return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
+        f"latched={latched} streak={gate.worker_fallbacks}")
 
 
 def _crp_pin_676e8bfb():
     """Three in-process fallbacks, then the solve is skipped; a healthy
     worker never falls back."""
-    return (_crp_fallbacks(True) == (3, 3, "UpdateFailed")
+    return (_crp_fallbacks(True) == _crp_fallbacks(True, user=True) == (3, 3, "UpdateFailed")
             and _crp_fallbacks(False) == (0, 10, None))
 
 
@@ -1881,6 +2073,8 @@ def _crp_pin_ac6bedc7():
 
 
 def _crp_plan_views(n, **kw):
+    from heatpump_optimizer import published_plan
+    from heatpump_optimizer.accuracy import AccuracyTracker
     from heatpump_optimizer.optimizer import OptimizationResult
     t0 = datetime(2026, 1, 10, 0, 0, tzinfo=timezone.utc)
     base = dict(
@@ -1894,12 +2088,9 @@ def _crp_plan_views(n, **kw):
         dhw_temp_trajectory=[50.0] * (n + 1),
     )
     base.update(kw)
-    me = SimpleNamespace(
-        _opt_config=SimpleNamespace(dt_hours=0.25),
-        _thermal_params=ThermalParameters(),
-        _dhw_confidence_band=lambda temps, dt: ([None] * len(temps), [None] * len(temps)))
-    return _crp_mod().HeatPumpOptimizerCoordinator._build_plan_views(
-        me, OptimizationResult(**base))
+    return published_plan.plan_views(
+        OptimizationResult(**base), active=(False, False), params=ThermalParameters(), dt_hours=0.25,
+        dhw_accuracy=AccuracyTracker(), source_field={}, cooling=False)
 
 
 def _crp_pin_4498461f():
@@ -2049,7 +2240,8 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
     params = ThermalParameters.from_config({const.CONF_HEAT_PUMP_MAX_POWER: p_max})
     me = SimpleNamespace(
         _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=params,
-        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None: 1.0),
+        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None, flow_temp=None: 1.0),
+        _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
         me, np.array([outdoor, outdoor]))
@@ -3236,8 +3428,8 @@ class _LrnRecords(logging.Handler):
 
 
 def _lrn_logged(needle, fn):
-    """``fn()`` with the coordinator's logger open to DEBUG; the matching records' levels."""
-    lg, h = coordinator_mod._LOGGER, _LrnRecords(needle)
+    """``fn()`` with the integration's loggers open to DEBUG; the matching records' levels."""
+    lg, h = logging.getLogger(coordinator_mod.__name__.rpartition(".")[0]), _LrnRecords(needle)
     old = lg.level
     lg.addHandler(h)
     lg.setLevel(logging.DEBUG)
@@ -3344,7 +3536,7 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
     c._async_save_snapshots = save
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
-         mock.patch.object(coordinator_mod, "_create_issue", lambda *a, **k: calls.append("create")):
+         mock.patch.object(coordinator_mod.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
         for iso, reason, bias in ticks:
             state["reason"], state["bias"] = reason, bias
             with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
@@ -3420,15 +3612,18 @@ def _lrn_pin_d915157f():
 
 
 def _lrn_pin_dff127b3():
-    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null)."""
+    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null),
+    held at the bucket's -12 C floor (#4653)."""
     def env(observed):
         c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=True)
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = 4.0
         c._fold_capacity_envelope(observed, None)
-        return dict(c._capacity_envelope)
-    return env(0.0) == {} and env(2.0) == {-4: [8.0, 1]}
+        return dict(c._capacity_envelope), c._thermal_model
+    got, model = env(2.0)
+    held = 8.0 * (model.compute_cop(-12.0) / model.compute_cop(-10.0))
+    return env(0.0)[0] == {} and list(got) == [-4] and abs(got[-4][0] - held) < 1e-9 and got[-4][1] == 1
 
 
 # _fold_solar_aperture: (n, scale, mx, my) of the regression after the folds.
@@ -3646,7 +3841,7 @@ def _lrn_curve(margin, bias):
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
          mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_day = _LRN_T0.date().isoformat()
+        c._curve_learner.open_day = _LRN_T0.date().isoformat()
         c._track_curve_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
@@ -3688,7 +3883,7 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, coordinator_mod.dt_util.utcnow(), c._commanded_split())
+            coordinator_mod._fold_flow_lift(c, c._commanded_split())
         return c._flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 
@@ -3741,10 +3936,10 @@ def _solver_safe(fn):
 
 
 def _pin_e670e7e0():
-    """_savings_percentage: savings beyond the baseline read +/-100 %, never more (e670e7e0)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return (_savings_percentage(2.0, 1.0) == 100.0 and _savings_percentage(-3.0, 1.0) == -100.0
-            and abs(_savings_percentage(0.4, 1.0) - 40.0) < 1e-9)
+    """The plan's savings percentage is unclipped: beyond the baseline it reads past +/-100 % (e670e7e0)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return (savings_pct(1.0, 2.0) == 200.0 and savings_pct(1.0, -3.0) == -300.0
+            and abs(savings_pct(1.0, 0.4) - 40.0) < 1e-9)
 
 
 def _svd_opt(n=4, **params):
@@ -3853,7 +4048,7 @@ def _pin_a4f4c88e():
 def _pin_0a40fc8d():
     """_better_objective: the right plan wins when it is finite and lower, or the left is not finite (0a40fc8d)."""
     from heatpump_optimizer.optimizer import _better_objective
-    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 2.0, float("inf")))
+    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0, status="optimal") for v in (1.0, 2.0, float("inf")))
     return (_better_objective(hi, lo) is lo and _better_objective(bad, hi) is hi
             and _better_objective(lo, hi) is lo and _better_objective(lo, bad) is lo)
 
@@ -3896,14 +4091,14 @@ def _pin_09e80cfe():
 
 
 def _pin_8206a42b():
-    """_savings_percentage: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return _savings_percentage(0.005, 0.01) == 0.0 and abs(_savings_percentage(0.005, 0.02) - 25.0) < 1e-9
+    """savings_pct: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return savings_pct(0.01, 0.005) is None and abs(savings_pct(0.02, 0.005) - 25.0) < 1e-9
 
 
 def _solver_pins_D() -> dict[str, bool]:
     names = {
-        "e670e7e0 savings percentage stays in [-100, 100]": _pin_e670e7e0,
+        "e670e7e0 savings percentage is unclipped": _pin_e670e7e0,
         "eee37674 near-zero price mean takes the rank guess": _pin_eee37674,
         "23b144fb 0.15 kW band graded in-band": _pin_23b144fb,
         "68ef00f4 manual plan repaired at most three rounds": _pin_68ef00f4,
@@ -3919,7 +4114,7 @@ def _solver_pins_D() -> dict[str, bool]:
         "9e9ab1d6 one-step rank weight is 1.0": _pin_9e9ab1d6,
         "01e740ed zero dt gives the all-off start": _pin_01e740ed,
         "09e80cfe no step written after the energy is placed": _pin_09e80cfe,
-        "8206a42b baseline of exactly 0.01 reads 0 %": _pin_8206a42b,
+        "8206a42b baseline of exactly 0.01 states no percentage": _pin_8206a42b,
     }
     return {name: _solver_safe(fn) for name, fn in names.items()}
 # <<< R11-D3-PINS-solver D
@@ -3962,22 +4157,26 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, loss0=1.0):
+def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
+    from heatpump_optimizer.slot_drivers import WeatherOutlook
     power = np.zeros(20)
     power[0] = 2.0
     prices = np.full(20, 2.0)
     prices[0] = 1.0
     rooms = np.full(21, 22.0)
-    rooms[1] = room1
+    rooms[0], rooms[1] = 21.0, room1  # step 0 warms the room
     surplus = None
     if surplus0 is not None:
         surplus = np.zeros(20)
         surplus[0] = surplus0
-    loss = np.ones(20)
-    loss[0] = loss0
-    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20)[0]
+    outdoor = np.zeros(20)
+    if later_outdoor is not None:  # step 0 needs 20 K, the rest 10 K (mean under 20), step 5 more
+        outdoor[1:] = 10.0
+        outdoor[5] = later_outdoor
+    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), np.ones(20), surplus, 20,
+                                outlook=WeatherOutlook(outdoor, np.full(20, 20.0)))[0]
 
 
 def _pin_00298af0():
@@ -4069,13 +4268,14 @@ def _pin_8171db17():
 
 
 def _pin_2aff1f5c():
-    """classify_space_steps: a PV surplus of exactly 1e-6 kW is not solar_surplus (2aff1f5c)."""
-    return _svb_reason(surplus0=1e-6) == "cheap_price" and _svb_reason(surplus0=0.5) == "solar_surplus"
+    """classify_space_steps: a surplus covering exactly half the step's 2 kW draw is solar_surplus, less is not (2aff1f5c)."""
+    return _svb_reason(surplus0=1.0) == "solar_surplus" and _svb_reason(surplus0=0.999) == "cheap_price"
 
 
 def _pin_000221f3():
-    """classify_space_steps: a heat-loss factor of exactly 1.1 is not preheat_weather (000221f3)."""
-    return _svb_reason(loss0=1.1) == "cheap_price" and _svb_reason(loss0=1.3) == "preheat_weather"
+    """classify_space_steps: a later step needing exactly 10 % more heat is not preheat_weather (000221f3)."""
+    return (_svb_reason(later_outdoor=-2.0) == "cheap_price"
+            and _svb_reason(later_outdoor=-2.000001) == "preheat_weather")
 
 
 def _solver_pins_B() -> dict[str, bool]:
@@ -5640,7 +5840,7 @@ def _act_pin_e880fd35():
     touched = []
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
                            lambda *a, **k: touched.append("delete")), \
-            mock.patch.object(coordinator_mod, "_create_issue",
+            mock.patch.object(coordinator_mod.ir, "async_create_issue",
                               lambda *a, **k: touched.append("create")):
         coord._pump_signals = SimpleNamespace(mode_source="sensor")
         for _ in range(3):
@@ -6218,18 +6418,19 @@ def _pin_msv_4fdd8846():
 
 
 def _msv_valve_delivery(q_buf_loss, ext):
-    """_valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    """valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
     import heatpump_optimizer.thermal_model as tm
+    import heatpump_optimizer.valve_store as vs
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
-    out = tm._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, tm.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
+    out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
                                       0.25, True)
     return out[0], out[1]
 
 
 def _pin_msv_4f3bbbac():
-    """_valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    """valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
     starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
     return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
 
@@ -6643,7 +6844,7 @@ def _pin_mpc_16fff8db_house():
 
 
 def _mpc_lower_logged(lower1):
-    """_async_learn_lower_floor_loss on a two-zone house over a 30-minute interval ending with the lower
+    """_async_learn_splits on a two-zone house over a 30-minute interval ending with the lower
     floor at ``lower1``; the levels of its "too large to be a heat loss error" records."""
     c = _mpc_coord({"sensor.lower": FakeState("20.0", unit="°C")}, upper_floor_thermal_mass=3.0,
                    lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
@@ -6655,11 +6856,11 @@ def _mpc_lower_logged(lower1):
     c._current_action = {"power": 2.0}
     interval = c._close_fabric_interval()
     return _lrn_logged("too large to be a heat loss error",
-                       lambda: asyncio.run(c._async_learn_lower_floor_loss(interval)))
+                       lambda: asyncio.run(learn_lower(c, interval)))
 
 
 def _pin_mpc_16fff8db_lower():
-    """_async_learn_lower_floor_loss: a NaN residual is dropped silently, never reported as an oversized one;
+    """_async_learn_splits: a NaN residual is dropped silently, never reported as an oversized one;
     a 10 K residual is reported (16fff8db)."""
     return _mpc_lower_logged(float("nan")) == [] and _mpc_lower_logged(11.0) == ["DEBUG"]
 
@@ -6752,7 +6953,7 @@ def _mpc_power_folds(spacing_s):
     c._peak_guard = SimpleNamespace(throttled=lambda now: False, update=lambda *a, **k: False, suppressing=False)
     c._peak_tracker = SimpleNamespace(
         observe=lambda now, kw, tariff, dt_hours=None: folds.append(dt_hours),
-        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff: 5.0)
+        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff, when=None: 5.0)
     try:
         dt_util.freeze(_MPC_T0)
         c._guard_last_fold = _MPC_T0 - timedelta(seconds=spacing_s)
@@ -6786,7 +6987,7 @@ def _mpc_outage_hold(seconds_left):
     """_outage_dhw_hold ``seconds_left`` before the hold ends, a warm tank."""
     host = SimpleNamespace(
         _outage_dhw_until=_MPC_T0 + timedelta(seconds=seconds_left),
-        _thermal_params=SimpleNamespace(dhw_min_temp=45.0, dhw_enabled=True),
+        _thermal_params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_enabled=True),
         _current_state=SimpleNamespace(dhw_temperature=55.0))
     return _MPC._outage_dhw_hold(host, _MPC_T0)
 
@@ -6814,7 +7015,7 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
-                           _solar_aperture=m)
+                           _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
     patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
         patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))
@@ -6912,7 +7113,7 @@ def _pin_mpc_8a040c32_room():
 def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     """_predicted_next_room_temp in auto mode on a plan whose room trajectory is ``trajectory``."""
     result = SimpleNamespace(room_temp_trajectory=list(trajectory), sensor_trajectory=lambda two_zone: list(trajectory))
-    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result,
+    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
                            _thermal_params=SimpleNamespace(two_zone_enabled=False))
@@ -7224,8 +7425,8 @@ def _mpo_5b2af4e0():
 def _mpo_26cd5e23():
     """_better_objective: a right plan exactly 1e-9 lower than the left does not displace it (26cd5e23)."""
     from heatpump_optimizer.optimizer import _better_objective
-    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 1.0 - 1e-9))
-    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0)
+    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0, status="optimal") for v in (1.0, 1.0 - 1e-9))
+    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0, status="optimal")
     return _better_objective(left, right) is left and _better_objective(left, clear) is clear
 
 
@@ -8219,6 +8420,8 @@ def main() -> int:
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
     for name, ok in _cop_observed_refusal_pins().items():
         R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+    for name, ok in _money_tariff_seam_pins().items():
+        R.check(f"R12-SEAM-money-tariff {name}", ok)
     for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
         R.check(f"R12-SEAM-kernel-time {name}", ok)
     return R.close("GUARD PIN CHECKS")

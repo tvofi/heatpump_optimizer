@@ -83,8 +83,8 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool, temperature_c
 from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
-from .runs import MIN_PAUSE, MIN_RUN
-from .supply_hold import switch_age, tank_reason
+from .runs import MIN_PAUSE, MIN_RUN, switch_age
+from .supply_hold import tank_reason
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -162,6 +162,7 @@ async def arm(
     *,
     entry: Any,
     spawn: Callable[..., Any],
+    interval_min: float | None = None,
     frost_off: Callable[[], bool] = lambda: False,
 ) -> None:
     """Start a plan cycle: the cycle's own write resumes the pump.
@@ -179,7 +180,7 @@ async def arm(
     inp = inputs()
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
-    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval)
+    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
     held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
     room = cfg.indoor_temp_entity
     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:
@@ -209,6 +210,7 @@ def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
     if not on or held.cut_at is None or held.wiring is None:
         return on
     now = dt_util.as_utc(now or dt_util.now())
+    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF
     if now - held.cut_at >= MIN_OFF:
         return True
     return _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None

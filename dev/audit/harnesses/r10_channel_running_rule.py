@@ -75,7 +75,7 @@ def main() -> None:
     room = np.full(n + 1, 21.0)
     floor = np.full(n, 19.0)
     sp_reasons = optimizer.classify_space_steps(
-        space, np.array(prices), room, floor, np.ones(n), None, n, other=dhw,
+        space, np.array(prices), room, floor, np.ones(n), None, n, idle=optimizer.IdleContext(other=dhw),
     )
     dhw_reasons = optimizer.classify_dhw_steps(
         dhw, np.zeros(n, dtype=bool), np.zeros(n), None, n,

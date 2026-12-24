@@ -59,6 +59,8 @@ CONF_FLOOR_RETURN_TEMP_ENTITY: Final = "floor_return_temp_entity"
 CONF_LOWER_FLOOR_TEMP_ENTITY: Final = "lower_floor_temp_entity"
 # A list of room thermometers, climate or sensor entities (#3616); optional.
 CONF_ROOM_TEMPERATURE_ENTITIES: Final = "room_temperature_entities"
+# The house as indexed zone groups (``zone_groups``); absent, one zone or two floors.
+CONF_ZONE_GROUPS: Final = "zone_groups"
 # Opt-in: a room short of its own target raises the planned comfort floor.
 CONF_ROOM_LIFT_ENABLED: Final = "room_lift_enabled"
 DEFAULT_ROOM_LIFT_ENABLED: Final = False
@@ -443,15 +445,15 @@ CONF_TOPOLOGY_LAYOUT: Final = "topology_layout"
 # affects physics; free-form edges are never stored — snapping means the
 # drawn edge set is matched against the catalog and only the KEY is saved.
 CONF_TOPOLOGY_POSITIONS: Final = "topology_positions"
-# Two-tank plumbing answers from the setup tab (R11-OWNER-TWO-TANK-COUPLING-COP),
-# stored by apply_topology for two_tank_4way only; a missing answer is the
-# first value of each pair, separate tanks, today's model.
+# Plumbing answers from the setup tab, stored by apply_topology (R11-OWNER-TWO-TANK-COUPLING-COP: the
+# coupling and the inlet for two_tank_4way only). A missing answer is the first value of its set.
 CONF_TANK_COUPLING: Final = "tank_coupling"
 TANK_COUPLING_SEPARATE: Final = "separate"
 TANK_COUPLING_JOINED: Final = "joined"
 CONF_PUMP_INLET: Final = "pump_inlet"
 PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"
 PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"
+CONF_DHW_EXCHANGER: Final = "dhw_exchanger"
 TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)
 PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)
 
@@ -1614,6 +1616,11 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
     return result if math.isfinite(result) else default
 
 
+def typed_number(value: Any) -> int | float | None:
+    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
 def buffer_tank_surface_area(volume_litres: float) -> float:
     """Outer area of a tank of this volume, m2.
 
@@ -1784,8 +1791,6 @@ DEFAULT_OPTIMIZATION_INTERVAL: Final = 30  # minutes
 DEFAULT_PRICE_WEIGHT: Final = 1.0
 DEFAULT_COMFORT_WEIGHT: Final = 5.0
 
-# Update intervals
-
 # Optimization modes
 MODE_COMFORT: Final = "comfort"
 MODE_ECONOMY: Final = "economy"
@@ -1811,6 +1816,9 @@ MODE_AUTO: Final = "auto"
 #: Every mode the service and the persistence layer accept. Written out inline
 #: in the service schema before this, so there was no single place to add one.
 OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_BOOST)
+#: The modes whose cycle solves a plan. In every other one a fixed rule runs and
+#: the coordinator still holds the last solve, which is not what the pump follows.
+SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises

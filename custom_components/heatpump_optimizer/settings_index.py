@@ -27,9 +27,10 @@ from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 import voluptuous as vol
 
+from homeassistant.config_entries import OptionsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
-from homeassistant.helpers.translation import async_get_translations
+from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 
 from .const import CONF_AFTER_SAVE, DOMAIN
 
@@ -142,6 +143,44 @@ async def load_translations(hass: HomeAssistant, flow_type: str) -> dict[str, st
         return {}
 
 
+#: What the errors naming a field and its range read, and the form errors that do.
+REFUSED_PLACEHOLDER: Final = "refused_fields"
+_NAMING_ERRORS: Final = frozenset({"stored_value_out_of_range", "scenario_invalid_number"})
+
+
+def named_range(label: str, low: float | None = None, high: float | None = None, unit: str | None = None,
+                options: Sequence[str] = ()) -> str:
+    """A setting and what it accepts, as an error names it: ``Max power (1 – 20 kW)``."""
+    if low is not None and high is not None:
+        accepts = f"{low:g} – {high:g}"
+    elif low is not None or high is not None:
+        accepts = f"≥ {low:g}" if low is not None else f"≤ {high:g}"
+    else:
+        return f"{label} ({', '.join(options)})" if options else label
+    return f"{label} ({accepts} {unit})" if unit else f"{label} ({accepts})"
+
+
+def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str]
+                   ) -> dict[str, str]:
+    """The placeholder naming each field of ``schema`` a ``_NAMING_ERRORS`` code
+    refuses, by label and declared range (D4-s2-04); empty when none does.
+
+    A form is shown from a callback, so the labels are the ones already
+    loaded for the server language; a label not loaded yet reads as its key.
+    """
+    flow_type = "options" if isinstance(flow, OptionsFlow) else "config"
+    named: list[str] = []
+    for section, marker, widget in _fields(schema):
+        if errors.get(key := str(marker)) not in _NAMING_ERRORS:
+            continue
+        path = f"component.{DOMAIN}.{flow_type}.step.{step_id}." + (f"sections.{section}." if section else "")
+        label = async_get_cached_translations(
+            flow.hass, flow.hass.config.language, flow_type, DOMAIN).get(f"{path}data.{key}") or key
+        bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
+        named.append(named_range(label, bounds.get("min"), bounds.get("max"), bounds.get("unit_of_measurement")))
+    return {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
+
+
 async def translated_menu(
     hass: HomeAssistant, flow_type: str, step_id: str, labels: Mapping[str, str]
 ) -> dict[str, str]:
@@ -158,16 +197,16 @@ async def translated_menu(
     return {entry: translations.get(f"{prefix}{entry}") or label for entry, label in labels.items()}
 
 
-def _leaves(schema: vol.Schema) -> list[tuple[str | None, Any]]:
-    """``(section, marker)`` per field of a page schema, in render order; the
-    after-save choice is flow control, not a setting."""
-    out: list[tuple[str | None, Any]] = []
+def _fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
+    """``(section, marker, widget)`` per field of a page schema, in render
+    order; the after-save choice is flow control, not a setting."""
+    out: list[tuple[str | None, Any, Any]] = []
     for marker, value in schema.schema.items():
         inner = getattr(value, "schema", None)
         if isinstance(inner, vol.Schema):
-            out.extend((str(marker), leaf) for _none, leaf in _leaves(inner))
+            out.extend((str(marker), leaf, widget) for _none, leaf, widget in _fields(inner))
         elif str(marker) != CONF_AFTER_SAVE:
-            out.append((None, marker))
+            out.append((None, marker, value))
     return out
 
 
@@ -217,7 +256,7 @@ def index(
     for page in pages:
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
-        for section, marker in _leaves(schema_of(page.step, current, hass)):
+        for section, marker, _widget in _fields(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,

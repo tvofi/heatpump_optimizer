@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.advance_wood CMP_BOUND 4e0d9754",
-  "killed_by": "tests/features_model.py",
-  "old": "        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= dt_h <= COUPLING_ANCHOR_MAX_H:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
