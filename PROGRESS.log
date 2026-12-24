@@ -17,3 +17,4 @@
 1798133819 CKPT r2 rule corrected by the suites; final runs started
 1798133859 HB alive
 1798134237 HB alive
+1798134371 CKPT r2 note and spike ready; waiting for tests/entities.py, which the review asks to carry snapshot 71e675324754
