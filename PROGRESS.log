@@ -49,3 +49,4 @@
 1798097413 CKPT 1a9285d3d9 verified so far: R.check 401+422-382=441, merged 441, none lost; features_model whole 479 ok; structure ok (class 16181 to 16169, module 21328 to 21315 against 0437a8e4); no-copies, claims, freeze ok; class_ratchet 27 classes 0 failed; optimizer.py holds only my 3 lines. Scoped suites running, then p3 snapshot c81e7c31b61d
 1798097702 HB alive
 1798098307 HB alive
+1798098586 CKPT 1a9285d3d9: prepr rc 0 with the new body; waiting only on entities and features snapshot 82d4e52674b9
