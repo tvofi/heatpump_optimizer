@@ -31,3 +31,4 @@
 1798093359 HB alive
 1798093364 INBOX acked through 3
 1798093625 INBOX acked through 4
+1798093908 CKPT plant-shape p2 35745f0f merged; flux rule in all four steps; 35745f0f itself does not hold the q_x fix yet snapshot 8428733d84c2
