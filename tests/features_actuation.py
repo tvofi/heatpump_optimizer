@@ -6646,21 +6646,21 @@ R.check("the held flow set-point is the one the cycle sent; null: before a write
 
 async def _wh_ahead(ends):
     """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
-    hass, running = _r11ar_hass(), [True]
+    hass, running, stored = _r11ar_hass(), [True], []
     entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
     real = _wh_or.async_save_state
 
     async def _save(*args):
         running[0] = not ends
         await real(*args)
+        stored[:] = sorted(_wh_or.consumer_state(entry, _wh_hc.CONSUMER))
     with _lc_mock.patch.object(_wh_or, "async_save_state", _save):
         out = await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
-    state = _wh_or.consumer_state(entry, _wh_hc.CONSUMER)
-    return out, len(hass.services.calls), sorted(set(state) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
+    return out, len(hass.services.calls), sorted(set(stored) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
 
 
-R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
-        "and stays owed; null: with the step running it is sent and recorded",
+R.check("a persistent curve write whose step ends while its record is saved sends nothing, stores the record before it "
+        "again and stays owed; null: with the step running it is sent and recorded",
         (_as(_wh_ahead, True), _as(_wh_ahead, False))
         == ((False, 0, ["entity_id"], True), (True, 1, ["count", "entity_id", "written"], False)),
         f"{_as(_wh_ahead, True)} {_as(_wh_ahead, False)}")
