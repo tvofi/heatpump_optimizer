@@ -8919,9 +8919,7 @@ import subprocess as _pub_sub  # noqa: E402
 from dataclasses import replace as _pub_with  # noqa: E402
 from datetime import datetime as _pub_dt, timedelta as _pub_td, timezone as _pub_tz  # noqa: E402
 from heatpump_optimizer import published_plan as _pub  # noqa: E402
-from heatpump_optimizer.accuracy import AccuracyTracker as _PubAccuracy  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationResult as _PubResult  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalParameters as _PubParams  # noqa: E402
 
 # Three 0.3 h steps, two zones. Several per-step lists stop early; every number has more decimals than its row shows.
 _pub_t = [_pub_dt(2026, 1, 10, tzinfo=_pub_tz.utc) + _pub_td(hours=0.3 * i) for i in range(4)]
@@ -8936,11 +8934,12 @@ _pub_res = _PubResult(
     predicted_cost=1.5, baseline_cost=2.5, predicted_savings=1.0, savings_percentage=40.0, status="optimal",
     predictive_info={"a": np.array([1.5]), "b": (np.int64(2), np.float32(0.5)), "c": {"d": "x"}},
 )
-_pub_acc = _PubAccuracy()
+_pub_coord = _t2_coord(two_zone_mode="on")
+_pub_coord._opt_config.time_step_minutes, _pub_acc = 18, _pub_coord._dhw_accuracy
 for _pub_lead, _pub_err in ((0.3, 0.4), (0.6, 0.904), (0.9, 1.5)):
     _pub_acc.lead_sigma[_pub_lead], _pub_acc.lead_counts[_pub_lead] = _pub_err, 20
 _pub_act = {"dhw_heating_active": True, "why_now": {"k": 1}}
-_pub_args = dict(active=(True, False), params=_PubParams(two_zone_enabled=True), dt_hours=0.3, dhw_accuracy=_pub_acc,
+_pub_args = dict(active=(True, False), params=_pub_coord._ctx._thermal_params, dt_hours=0.3, dhw_accuracy=_pub_acc,
                  source_field={"heat_source_price": 0.9})
 
 
@@ -9009,8 +9008,6 @@ R.check("past the end of a short list a price, a space power and a hot-water pow
 _pub_empty = solved_slice(_pub_with(_pub_res, timestamps=[]), **_pub_args)
 R.check("a plan with no step publishes two empty plans and an empty schedule",
         (_pub_empty["space_plan"], _pub_empty["dhw_plan"], _pub_empty["schedule"]) == ({}, {}, []), "")
-_pub_coord = _t2_coord(two_zone_mode="on")
-_pub_coord._opt_config.time_step_minutes, _pub_coord._dhw_accuracy = 18, _pub_acc
 _pub_live, _pub_cool = (plan_views_of(_pub_coord, _pub_res, {"power": 1.0, "heat_pump_on": True}, cooling=c) for c in (False, True))
 _pub_bare = solved_slice(_pub_res, **{**_pub_args, "source_field": {}})
 R.check("the coordinator hands over its own step, plant, tank record, running action and cooling mode",
