@@ -433,7 +433,7 @@ None of these is a line of this change: they are the sites of #4909 and #4908, w
 - `custom_components/heatpump_optimizer/valve_store.py:423 RETURN_DEL` (#4908's): pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/valve_store.py:444 CLAMP_DROP*2` (#4908's): pinned by mutation-autofix
 
-This change's own sites: none unpinned. `python3 tools/pr/ci_predict.py --base origin/main` listed no unpinned and no stale pin at `bf9422e6b2`; it was not run at this head. The three lines that head edits (`apply_price_adjustments`, `pending_scenario_field`, `resolve_live_price`, each `RETURN_DEL`) are pinned afresh and their stale pins removed.
+This change's own sites: none unpinned. `python3 tools/pr/ci_predict.py --base origin/main` listed no unpinned and no stale pin at `bf9422e6b2`; at this head its mutation part lists the 109 above and nothing else. The three lines that head edits (`apply_price_adjustments`, `pending_scenario_field`, `resolve_live_price`, each `RETURN_DEL`) are pinned afresh and their stale pins removed.
 
 ## Contribution licence
 
