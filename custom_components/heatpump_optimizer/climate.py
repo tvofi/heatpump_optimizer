@@ -32,7 +32,7 @@ from .const import (
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
-from .entity import dhw_setpoint, effective_outdoor, payload_number, published_displace, zone_setpoint_attributes
+from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from . import heat_curve
 from .entry_config import EntryConfig
@@ -158,9 +158,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
 
     @property
     def hvac_mode(self) -> HVACMode:
-        # The live mode, not the payload's copy: the payload changes only when
-        # the refresh a mode change asks for has run its solve (v6.6.12).
-        return MODE_TO_HVAC.get(self.coordinator.mode, HVACMode.AUTO)
+        return MODE_TO_HVAC.get(live_mode(self.coordinator), HVACMode.AUTO)
 
     @property
     def hvac_action(self) -> HVACAction | None:
@@ -171,14 +169,10 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # (boost.overlay) sets heat_pump_on/power_normalized on the action
             # without touching self._mode, so a boost during optimizer mode
             # "off" used to report hvac_action=OFF while the pump ran (#1683
-            # class P2, D8-s2-02). Checked against the live mode
-            # (self.coordinator.mode), not the payload's copy
-            # (self.coordinator.data["mode"]), which only catches up once the
-            # refresh a mode change asks for has run its solve and used to
-            # disagree with hvac_mode above during that window (D8-s2-03).
+            # class P2, D8-s2-02).
             if action_heating(action):
                 return HVACAction.HEATING
-            if self.coordinator.mode == MODE_OFF:
+            if live_mode(self.coordinator) == MODE_OFF:
                 return HVACAction.OFF
             return HVACAction.IDLE
         return None
@@ -187,7 +181,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     def preset_mode(self) -> str | None:
         # "off" is a mode but not a preset, and reporting a preset outside
         # _attr_preset_modes leaves the frontend selector in an invalid state.
-        mode = self.coordinator.mode
+        mode = live_mode(self.coordinator)
         return mode if mode in self._attr_preset_modes else None
 
     def _measured(self, key: str) -> Any:
