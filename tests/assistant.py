@@ -2013,6 +2013,9 @@ def test_hostile_answers() -> None:
                 bad.append((key, value[:12], repr(out)[:60]))
     R.check(f"each of {len(keys) * len(values)} hostile key and value pairs is one answer, its refusal a value the service can send",
             bad == [], repr(bad[:4]))
+    edge = [parsed(envelope(str(n), key="no_such_key")).refused[0].value for n in (2**63 - 1, 2**63, -(2**63) + 1)]
+    R.check("a refused integer is shown up to 64 bits signed, by its type past that",
+            edge == [2**63 - 1, "int", -(2**63) + 1], repr(edge))
     control = parsed(envelope("120"))
     R.check("null control: a plain number is accepted", [i.value for i in control.accepted] == [120], repr(control))
 

@@ -1810,6 +1810,7 @@ def _crp_fallbacks(broken, cycles=10):
     co = _crp_mod()
     hass = FakeHass({})
     solves = []
+    owner = mock.Mock(entry=mock.Mock(entry_id="crp"))
 
     async def unusable(*a, **k):
         raise co.ProcessWorkerUnavailable("pin: worker unusable")
@@ -1819,7 +1820,8 @@ def _crp_fallbacks(broken, cycles=10):
 
     async def run():
         n = 0
-        co.solve_gate.CURRENT.set(co.solve_gate.SolveGate())  # one coordinator's solves
+        # One coordinator's main solve, begun as production begins it.
+        co.solve_gate.begin_solve(co.solve_gate.gate_for(owner))
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())
@@ -1832,7 +1834,10 @@ def _crp_fallbacks(broken, cycles=10):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    return len(solves), carried, ended
+    # The notice's cause latches under the solving entry, and only when it fell back.
+    latched = "crp" in co._WORKER_FALLBACK_CAUSES
+    co._clear_worker_fallback(hass, "crp")
+    return len(solves), carried, ended if latched is broken else f"latched={latched}"
 
 
 def _crp_pin_676e8bfb():
