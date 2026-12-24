@@ -2,3 +2,4 @@
 1798141487 HB alive
 1798142091 HB alive
 1798142696 HB alive
+1798143309 CKPT DONE: record ref ciproxy/batchb-2731b30f-b3 (5093b70c); env_drift --all rc=0; stress rc=1 VERDICT FAIL (winter/tariff+cycle over budget) snapshot 5823d9d00f93
