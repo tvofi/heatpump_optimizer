@@ -72,7 +72,7 @@ instrument: Show the P3 move ledger and holdout check refusing their own fixture
 instrument: Refuse a temp or machine path in a tracked script or decision rc=0
 instrument: Refuse a bare array expansion in a set -u script rc=0
 instrument: Refuse a push that names the host, and an unregistered pusher rc=0
-instrument: Render the sweep template, and the policy re-read predicate <nr>
+instrument: Render the sweep template, and the policy re-read predicate rc=0
 instrument: Show the orchestrator tick deciding its own fixtures <nr>
 instrument: Refuse a self-testing seat instrument that no step runs <nr>
 instrument: Show the review-strength enumerator deciding its own fixtures <nr>
