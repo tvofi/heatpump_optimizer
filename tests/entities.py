@@ -7284,12 +7284,12 @@ for _i in range(4):
 _cap_coord._peak_tracker.observe(
     _closing + timedelta(hours=1, minutes=5), 5.0, _cap_coord._capacity_tariff()
 )
-_settled = _cap_coord._power_headroom()
+_cap_settled = _cap_coord._power_headroom()
 R.check(
     "and the measured threshold takes over once a window has closed",
-    _settled.get("limit_kw") == 5.0
-    and _settled.get("limit_source") == "capacity threshold",
-    str(_settled),
+    _cap_settled.get("limit_kw") == 5.0
+    and _cap_settled.get("limit_source") == "capacity threshold",
+    str(_cap_settled),
 )
 # Nothing configured at all is still nothing to say.
 _bare_hass = FakeHass()
