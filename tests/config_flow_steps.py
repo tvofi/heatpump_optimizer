@@ -12109,6 +12109,12 @@ def options_rows_declare_unit_and_clearing():
     planted = [fee._replace(widget=config_flow._number(0.0, 2.0, 0.01)) if r is fee else r for r in rows]
     check("opt_registry", "error", "a price without a unit is refused by that check",
           unitless(planted) - _UNITLESS_NUMBERS == {fee.key}, "planted")
+    # The accepted range of each room-source number, as docs/configuration.md's room-source table gives it.
+    want = {"surface_coeff": (0, 2), "firing_kwh": (0.5, 200), "burn_hours": (0.1, 12), "decay_hours": (0.1, 48),
+            "factor": (0.1, 10), "rated_kw": (0, 50)}
+    ranges = {r.key: (n["min"], n["max"]) for r in rows if r.key.startswith("room_source_") and (n := _number_config(r))}
+    check("opt_registry", "happy", "both room heat sources accept the documented range of each number",
+          ranges == {f"room_source_{slot}_{key}": pair for slot in "ab" for key, pair in want.items()}, f"{ranges}")
     offset = _number_config(next(r for r in rows if r.key == const.CONF_SCENARIO_OFFSET))
     fixed = _number_config(next(r for r in rows if r.key == const.CONF_CONTRACT_FIXED_PRICE))
     check("opt_registry", "happy", "the scenario offset alone reaches below zero, by as much as above it",
