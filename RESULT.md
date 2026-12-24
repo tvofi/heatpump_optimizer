@@ -32,7 +32,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 13: python3 -I tools/audit/leak_detectors.py --self-test  (log: logs/021.log)
 - rc=0  instrument self-test 14: python3 -I tools/audit/seat/loop_ledger.py --self-test  (log: logs/022.log)
 - rc=0  instrument self-test 15: if test -f .claude/workflows/field_coverage.mjs; then node .claude/workflows/field_coverag  (log: logs/023.log)
-- NOT RUN  instrument self-test 16: node tools/site/day_chart.mjs --self-test
+- rc=0  instrument self-test 16: node tools/site/day_chart.mjs --self-test  (log: logs/024.log)
 - NOT RUN  instrument self-test 17: if test -f tools/audit/record-predicate/sweep.mjs; then node tools/audit/record-predicate/
 - NOT RUN  instrument self-test 18: if test -f tools/audit/push.sh; then bash tools/audit/push.sh --self-test; else bash tools
 - NOT RUN  instrument self-test 19: if test -f tools/audit/app_push.sh; then bash tools/audit/app_push.sh --self-test; else ba
