@@ -151,7 +151,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's planned draw, space heating and hot water together where both run, and never falls below 1. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 

@@ -34,6 +34,7 @@ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordina
 from .entity import HeatPumpOptimizerEntity, action_heating, commanded_power_kw, publish_then_refresh
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
+from . import heat_curve
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -229,9 +230,10 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             )
             attrs["slab_temperature"] = self._measured("slab_temperature")
             attrs["heat_pump_on"] = action.get("heat_pump_on")
-            attrs["ecl110_displace"] = action.get("displace_value")
-            attrs["ecl110_effective_displace"] = self.coordinator.data.get(
-                "ecl110_effective_displace"
+            has_curve = heat_curve.commanded(self.coordinator.effective_config)
+            attrs["ecl110_displace"] = action.get("displace_value") if has_curve else None
+            attrs["ecl110_effective_displace"] = (
+                self.coordinator.data.get("ecl110_effective_displace") if has_curve else None
             )
             attrs["ecl110_command_topic"] = self.coordinator.data.get(
                 "ecl110_command_topic"
@@ -317,19 +319,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         if temp is not None:
             _LOGGER.info("Target temperature set to %.1f°C", temp)
             # Persisting the option reloads the entry, which re-optimizes and
-            # re-applies the plan, so no manual refresh/publish is needed.
-            # It can also refuse: the comfort band's rules run here (v5.1.7).
-            await self.coordinator.async_set_target_temperature(float(temp))
-            # A manual override is the user telling us the plan went too far in
-            # one direction, which is the only evidence anyone ever produces
-            # about what ``comfort_weight`` should be. Recorded AFTER the write
-            # and only if it succeeded: a refused setpoint is not a preference
-            # the user got, so training the comfort learner on it would teach
-            # the weight from a temperature the house was never asked to hold.
-            # (The write updates the entry's options, which reloads the entry
-            # asynchronously; this coordinator object is still the live one
-            # here, so recording after it is safe.)
-            self.coordinator.record_setpoint_override(float(temp))
+            # re-applies the plan. The comfort band runs first, and the
+            # thermostat override is recorded and saved before the write (#4457).
+            await self.coordinator.async_set_target_temperature(float(temp), override=True)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         mode_map = {
