@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:unplanned_charge_rise_k CLAMP_DROP 168a2f0a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        min(UNPLANNED_CHARGE_RISE_K, UNPLANNED_CHARGE_ENERGY_KWH / capacity_kwh_per_c),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(UNPLANNED_CHARGE_RISE_K),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+}

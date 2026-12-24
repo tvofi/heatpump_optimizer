@@ -1079,9 +1079,7 @@ from heatpump_optimizer import pump_arbiter as _rb_pa  # noqa: E402
 from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
 
 
-def _rb_coord(states=None, **extra):
-    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
-    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+from plants import _rb_coord  # noqa: E402
 
 
 def _rb_freq(attrs=True, **extra):
@@ -1195,6 +1193,45 @@ R.check(
     "with no fault the same boundary value is sent once and then deduplicated",
     _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
     repr(_rb_fh),
+)
+
+# #4406 over that dedup: a boundary displace an arm failed to take was never in
+# force, so heat_curve.publish answers False and the next boundary re-sends it;
+# once taken, the third is deduplicated. Null controls: a boundary repeating the
+# cycle's value sends nothing, and with no failure the boundary value is sent once.
+_RB_HC_ENT = "number.hc_offset"
+
+
+def _rb_arm_seq(fail):
+    """(MQTT payloads, entity values) that landed when ``fail``'s arm raises once at the first boundary of three."""
+    hc = FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})
+    c = _rb_coord({_RB_HC_ENT: hc}, **{_rb_set_key: "ecl110/displace/set", "heat_curve_displace_entity": _RB_HC_ENT})
+    real, armed = c.hass.services.async_call, {"on": False}
+
+    async def flaky(domain, service, data=None, **kw):
+        if armed["on"] and service == {"mqtt": "publish", "entity": "set_value"}[fail]:
+            armed["on"] = False
+            raise RuntimeError("device timeout (injected once)")
+        return await real(domain, service, data, **kw)
+
+    c.hass.services.async_call = flaky
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True))
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True, boundary=True))  # the cycle's own: deduplicated
+    armed["on"] = fail is not None
+    for _ in range(3):
+        _rb_asyncio.run(c.async_publish_ecl110_command(2.0, True, boundary=True))
+    calls = c.hass.services.calls
+    return ([d["payload"] for dom, svc, d in calls if (dom, svc) == ("mqtt", "publish")],
+            [d["value"] for _dom, svc, d in calls if svc == "set_value"])
+
+
+_rb_arm = {fail: _rb_arm_seq(fail) for fail in (None, "mqtt", "entity")}
+R.check(
+    "a boundary displace whose MQTT or entity arm raised is re-sent at the next boundary, the arm that took it "
+    "not rewritten; null control, with no failure the same boundary value is sent once and then deduplicated",
+    _rb_arm == {None: (["1", "2"], [1.0, 2.0]), "mqtt": (["1", "2"], [1.0, 2.0]),
+                "entity": (["1", "2", "2"], [1.0, 2.0])},
+    repr(_rb_arm),
 )
 
 # coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
@@ -8787,6 +8824,86 @@ R.check(
     _r12sc_rp == [True, True, True],
     f"outcomes={_r12sc_rp}",
 )
+
+R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
+from dataclasses import replace  # noqa: E402
+from datetime import datetime as _pf_dt  # noqa: E402
+import logging as _pf_log  # noqa: E402
+import plant_cells as _pf_pc  # noqa: E402
+from plant_cells import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
+from profiles import solve_inputs as _pf_inputs  # noqa: E402
+from heatpump_optimizer import battery as _pf_battery, thermal_model as _pf_tm  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _PfPlanner  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _PfOpt, OptimizationConfig as _PfCfg  # noqa: E402
+
+_PF_OUTLET = 55.0
+_pf_wp = _pf_plant("wood coil, 100 L wood tank", _pf_pc.TWO_TANK)
+_pf_model = _pf_tm.ThermalModel(_pf_wp)
+_pf_dp = _PfPlanner(_pf_model, _PfCfg())
+_pf_pl = [(float(_pf_dp._dhw_planner_draws(np.array([15.0]), np.array([55.0]), dt)[0]), _pf_model.apply_dhw_coil(_pf_state(45.0, 55.0), 15.0, t, dt))
+          for dt in (0.25, 1.0) for t in (25.0, 40.0, 55.0)]
+R.check("D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it",
+        all(plan >= walk - 1e-9 for plan, walk in _pf_pl)
+        and all(abs(_pf_pl[i][0] - _pf_pl[i][1]) < 1e-9 for i in (1, 2, 4, 5)), f"{_pf_pl}")
+
+# The plan's own ceilings read the same bound.
+_pf_cm = _pf_plant("pump outlet 55 C", buffer_max_temp=70.0)
+R.check("D2-s2-04: the charge ceiling is the lower of the rating and the outlet, the settlement never pays above it and the published store ends there",
+        (_pf_cm.buffer_charge_max_c, replace(_pf_cm, pump_max_outlet_c=None).buffer_charge_max_c,
+         replace(_pf_cm, pump_max_outlet_c=80.0).buffer_charge_max_c) == (55.0, 70.0, 70.0)
+        and _PfOpt(_pf_tm.ThermalModel(_pf_cm), _PfCfg())._buffer_charge_ceiling(15.0) <= _PF_OUTLET
+        and _PfOpt(_pf_tm.ThermalModel(replace(_pf_cm, pump_max_outlet_c=None)), _PfCfg())._buffer_charge_ceiling(15.0)
+        > _PF_OUTLET
+        and [next(x for x in _pf_battery.build(p, _pf_state(40.0), comfort_min=20.0, comfort_max=23.0, dhw_min=40.0, dhw_max=60.0,
+                                               cop=3.0).components if x.name == "buffer_tank").max_temperature
+             for p in (_pf_cm, replace(_pf_cm, pump_max_outlet_c=None))] == [55.0, 70.0])
+
+
+# The solved plan, end to end, on the combi cell, the tank cell and the small-tank coil cell.
+def _pf_solve(p, wood_c=None):
+    n = 48
+    opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.3))
+    return opt, opt.optimize(inputs=_pf_inputs(
+        initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 6.0), outdoor_temps=np.full(n, 0.0),
+        wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
+
+
+_pf_sv = {(cell, ceil): _pf_solve(_pf_plant(cell, buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=ceil,
+                                             heat_loss_coefficient=0.2))[1]
+          for cell in ("pump outlet 55 C", "pump outlet 55 C, combi") for ceil in (_PF_OUTLET, None)}
+_pf_pk = {k: float(np.max(r.buffer_temp_trajectory)) for k, r in _pf_sv.items()}
+R.check("the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it",
+        all(v <= _PF_OUTLET + 1e-6 if c else v > _PF_OUTLET + 0.5 for (_, c), v in _pf_pk.items()), f"{_pf_pk}")
+
+# The coil's re-plan against the solved wood walk runs: its pass logs and drops any error it meets.
+_pf_skips = []
+_pf_h = _pf_log.Handler()
+_pf_h.emit = lambda rec: _pf_skips.append(rec.getMessage())
+_pf_lg = _pf_log.getLogger("heatpump_optimizer.optimizer")
+_pf_lv = _pf_lg.level
+_pf_lg.addHandler(_pf_h)
+_pf_lg.setLevel(_pf_log.DEBUG)
+_pf_due = []
+_pf_pd_real = _PfPlanner._dhw_planner_draws
+_PfPlanner._dhw_planner_draws = lambda self, *a: (_pf_due.append(sys._getframe(1).f_code.co_name), _pf_pd_real(self, *a))[1]
+try:
+    _pf_solve(_pf_wp, 70.0)
+finally:
+    _PfPlanner._dhw_planner_draws = _pf_pd_real
+    _pf_lg.removeHandler(_pf_h)
+    _pf_lg.setLevel(_pf_lv)
+R.check("D2-s1-04: the coil cell's solve re-plans hot water at the bounded credit, no pass skipped",
+        "_co_optimize" in _pf_due and not [m for m in _pf_skips if "skipped" in m], f"{set(_pf_due)} {_pf_skips[-2:]}")
+# The repair cuts a refusing step to what still fills the tank to the outlet, at the COP of a tank there, not at the rating.
+_pf_rp = _pf_plant("pump outlet 55 C", buffer_tank_volume=300.0, buffer_max_temp=70.0)
+_pf_ro, _pf_rr = _pf_solve(_pf_rp)
+_pf_rs = replace(_pf_state(54.0), slab_temperature=45.0)
+_pf_rx = _pf_tm.WeatherSeries(outdoor_temps=np.zeros(1))
+_pf_rk = np.full(1, 5.0)
+_pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_schedule=np.full(1, 5.0)), _pf_rk, 0.25)
+_pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
+R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
+        _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

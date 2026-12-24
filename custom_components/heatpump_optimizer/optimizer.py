@@ -5361,7 +5361,7 @@ class HeatPumpOptimizer:
             cop_i = self.model.marginal_cop(
                 float(outdoor_temps[i]),
                 "buffer",
-                store_temp=self.model.params.buffer_max_temp,
+                store_temp=self.model.params.buffer_charge_max_c,
                 humidity=_step_humidity(humidity, int(i)),
             )
             allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
@@ -6203,7 +6203,7 @@ class HeatPumpOptimizer:
         """The tank temperature the pump can still charge past, °C.
 
         The bound the solve actually operates under. The simulation's clamp
-        sits at ``buffer_max_temp``, but the tank only rises while the pump's
+        sits at ``buffer_charge_max_c``, but the tank only rises while the pump's
         thermal output at the tank's own flow temperature exceeds the house's
         standing draw plus the tank's standby loss — and the flow-derated COP
         falls as the tank warms, so in cold weather that balance closes below
@@ -6213,7 +6213,7 @@ class HeatPumpOptimizer:
         there (every mild-weather case, where this changes nothing).
         """
         p = self.model.params
-        hi = float(p.buffer_max_temp)
+        hi = float(p.buffer_charge_max_c)
         # Below the flow reference no derate applies and the tank is just the
         # hydronic loop; heat down there is always chargeable.
         lo = max(20.0, float(p.cop_flow_reference_temp))
