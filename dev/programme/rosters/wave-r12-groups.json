@@ -2736,7 +2736,7 @@
     "commit": "390acbc438a1912766a7eae13207b20f78cb5515",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "Merge verdict at 7ed69ac4 (r4): in no batch and without a pull request; the coordinator decides where it goes. pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "gates_finders": false
   },
@@ -9184,7 +9184,7 @@
     "commit": "75477dff66721b2a4c3c1d412eeb45c464e00539",
     "last_step": null,
     "next_step": "part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
-    "note": "part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24)"
+    "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and joins batch E (its own pull request behind D). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24)"
    }
   },
   {
@@ -9857,7 +9857,7 @@
     "last_step": null,
     "next_step": "review (a643808078aa42831, own commits) and cloud test at ef96c477; holds d6aa05d9 and batch C f1745e2e",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict: joins the card batch. plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10087,7 +10087,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict at 41b7402c: in no batch and without a pull request; the coordinator decides where it goes. plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -12245,7 +12245,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff."
+    "note": "Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -12547,7 +12547,7 @@
    "resume": {
     "stage": "review",
     "branch": "handoff-wip/r12-process-valve-colour",
-    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
+    "note": "Merge verdict: joins the card batch. overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
     "commit": "dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
    },
