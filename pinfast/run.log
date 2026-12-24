@@ -57,3 +57,4 @@
 15:45:50 harmless comment under tests/finite_boundary.py: LIVES 152s
 15:45:50 KILLED custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF by tests/finite_boundary.py (142s): the healthy rich seed round-trips unchanged through every loader and saver (null control)
 15:45:50 KILLED custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF by tests/finite_boundary.py (133s): a save from another task waits for the store's read in flight, and lands after it
+15:51:23 unchanged tests/features.py: rc=0 failed=0 1385s
