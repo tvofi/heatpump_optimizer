@@ -7577,8 +7577,8 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
     _rk_arms: list[object] = []
 
     def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
-        def kept(arm: str, first: object) -> object:
-            _seen.append(through(arm, first))
+        def kept(arm: str) -> object:
+            _seen.append(through(arm))
             return _seen[-1]
         return _real(opt, kept, branch)
 
