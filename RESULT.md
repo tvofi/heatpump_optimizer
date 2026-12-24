@@ -64,11 +64,11 @@ PLANNED COMMANDS (rc or status):
  53 PASS rc=0 Show the body PATCH refusing its own fixtures
  54 EMULATED rc=0 actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  [emulated: python-path output set to the seat interpreter]
  55 PASS rc=0 Show the regret oracle reading its planted and null controls
- 56 NOT RUN
- 57 NOT RUN
- 58 NOT RUN
- 59 NOT RUN
- 60 NOT RUN
+ 56 PASS rc=0 Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+ 57 PASS rc=0 Show the CI watcher refusing its own fixtures
+ 58 PASS rc=0 Show the cloud dispatcher refusing its own fixtures
+ 59 PASS rc=0 Show the cloud relay refusing its own fixtures
+ 60 PASS rc=0 Show the obligations ledger refusing its own fixtures
  61 NOT RUN
  62 NOT RUN
  63 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 55 of 132 (through step 55)
+STEPS RUN: 60 of 132 (through step 60)
