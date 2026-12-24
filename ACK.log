@@ -1,0 +1,2 @@
+ack 1 1798117769 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
+ack 2 1798117769 NOTE Two more carries from the M1 design (verdict 14f996af on design-verdict/r12-m1-input-boundary): the plan-staleness comparison and `_fold_away` belong to your group; build them with yours, failing test first.
