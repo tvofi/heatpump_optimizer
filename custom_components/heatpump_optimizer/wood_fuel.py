@@ -133,9 +133,11 @@ def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
     if not (wood_fuel_ready(config) and config.get(CONF_VALVE_OUTLET_TEMP_ENTITY)
             and config.get(CONF_WOOD_TANK_TOP_ENTITY) and _detecting(config)):
         return None
+    cfg = EntryConfig.from_mapping(config)
+    assert cfg.wood_price_sek_m3 is not None
     return wood_sek_per_kwh(
-        float(config[CONF_WOOD_PRICE_SEK_M3]), config[CONF_WOOD_TYPE],
-        config[CONF_WOOD_PACKING], float(config[CONF_WOOD_FURNACE_EFFICIENCY]))
+        cfg.wood_price_sek_m3, config[CONF_WOOD_TYPE],
+        config[CONF_WOOD_PACKING], cfg.wood_furnace_efficiency)
 
 
 def wood_settlement(config: Mapping[str, Any], heating: bool, free_heat_kw: float) -> dict[str, Any]:
@@ -179,12 +181,12 @@ def wood_fuel_ready(config: Mapping[str, Any]) -> bool:
     packing = config.get(CONF_WOOD_PACKING)
     if packing not in WOOD_KWH_M3["birch"]:
         return False
-    try:
-        price = float(config.get(CONF_WOOD_PRICE_SEK_M3) or 0.0)
-        eff = float(config.get(CONF_WOOD_FURNACE_EFFICIENCY) or 0.0)
-    except (TypeError, ValueError):
-        return False
-    return price > 0.0 and 10.0 <= eff <= 95.0
+    cfg = EntryConfig.from_mapping(config)
+    return (
+        cfg.wood_price_sek_m3 is not None
+        and cfg.wood_price_sek_m3 > 0.0
+        and 10.0 <= cfg.wood_furnace_efficiency <= 95.0
+    )
 
 
 def cheaper_steps(
@@ -197,17 +199,14 @@ def cheaper_steps(
 
     ``runs`` is the plan's own on schedule (``heat_pump_on_schedule``): a
     step it calls off buys no pump heat for wood to undercut (D8-s1-01).
-    A step with no usable COP is never cheaper.
+    A step with no usable price or COP is never cheaper.
     """
-    out: list[bool] = []
-    for price, cop, on in zip(prices, cops, runs, strict=False):
-        cop_f = finite_float(cop, 0.0)
-        out.append(
-            bool(on)
-            and cop_f > 0.0
-            and wood_sek < finite_float(price, 0.0) / cop_f
-        )
-    return out
+    n = min(len(prices), len(cops))
+    raw = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
+    return [
+        bool(on) and pump_cost is not None and wood_sek < pump_cost
+        for on, pump_cost in zip(runs, raw, strict=False)
+    ]
 
 
 def cheaper_hour_count(
@@ -282,14 +281,14 @@ def _scan_wood_night(
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
+    pump_costs = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
     for i in range(n):
         when = timestamps[i]
         if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
             continue
-        cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
-        if cop <= 0.0:
+        pump = pump_costs[i]
+        if pump is None:
             continue
-        pump = finite_float(prices[i], 0.0) / cop
         margin = pump - float(wood_sek)
         hour = when.hour + when.minute / 60.0
         if (hour >= 18.0 or hour < 6.0) and margin > best_margin:
@@ -413,18 +412,11 @@ def _wood_override_fuel(
     overrides: dict[str, Any], config: Mapping[str, Any]
 ) -> tuple[str, str, float, float] | None:
     """Type, packing, price, efficiency — or None when not computable."""
+    cfg = EntryConfig.from_mapping(config)
     wtype = overrides.get(CONF_WOOD_TYPE, config.get(CONF_WOOD_TYPE))
     packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))
-    price = finite_float(
-        overrides[CONF_WOOD_PRICE_SEK_M3]
-        if CONF_WOOD_PRICE_SEK_M3 in overrides
-        else config.get(CONF_WOOD_PRICE_SEK_M3)
-    )
-    eff = finite_float(
-        overrides[CONF_WOOD_FURNACE_EFFICIENCY]
-        if CONF_WOOD_FURNACE_EFFICIENCY in overrides
-        else config.get(CONF_WOOD_FURNACE_EFFICIENCY)
-    )
+    price = finite_float(overrides.get(CONF_WOOD_PRICE_SEK_M3, cfg.wood_price_sek_m3))
+    eff = finite_float(overrides.get(CONF_WOOD_FURNACE_EFFICIENCY, cfg.wood_furnace_efficiency))
     if (
         wtype not in WOOD_KWH_M3
         or packing not in WOOD_KWH_M3["birch"]
@@ -529,17 +521,17 @@ def build_wood_fuel_view(
     ``cheaper_windows`` and the lighting window are present only while
     today has a cheaper window, so a view without one is unchanged.
     """
+    cfg = EntryConfig.from_mapping(config)
     wtype = config.get(CONF_WOOD_TYPE)
     packing = config.get(CONF_WOOD_PACKING)
-    price = finite_float(config.get(CONF_WOOD_PRICE_SEK_M3))
-    eff = finite_float(config.get(CONF_WOOD_FURNACE_EFFICIENCY))
+    price = cfg.wood_price_sek_m3
+    eff = cfg.wood_furnace_efficiency
     sek = None
     if (
         wtype in WOOD_KWH_M3
         and packing in WOOD_KWH_M3["birch"]
         and price is not None
         and price > 0.0
-        and eff is not None
         and 10.0 <= eff <= 95.0
     ):
         try:
@@ -562,7 +554,8 @@ def build_wood_fuel_view(
         "sek_per_kwh": sek,
         "type": wtype if wtype in WOOD_KWH_M3 else None,
         "packing": packing if packing in WOOD_KWH_M3["birch"] else None,
-        "efficiency": eff,
+        # The furnace a wood type prices; an install with none publishes none, not a default.
+        "efficiency": eff if wtype in WOOD_KWH_M3 else None,
         "price_sek_m3": price,
         "cheaper_hour_count": count,
         "slots": slots,

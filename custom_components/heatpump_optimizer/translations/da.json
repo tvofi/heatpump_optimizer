@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurer valgfri scenariebesparelse"
         },
         "data_description": {
-          "name": "Titlen på denne post under Enheder og tjenester. Entitetsnavne bruger det faste enhedsnavn Heat Pump Optimizer.",
+          "name": "Titlen på denne post under Enheder og tjenester. Entitetsvisningsnavne bruger denne posts titel (standard Heat Pump Optimizer); brug forskellige titler ved flere poster (Home Assistant tilføjer _2 til en anden posts entitets-id'er).",
           "price_source": "Tibber bruger dit API-token. Entitet læser en prissensor i Home Assistant, f.eks. Nord Pool.",
           "tibber_token": "Bruges til at læse dine timepriser på el. Opret et på developer.tibber.com. Lad det stå, som det er, medmindre det er ændret. Ikke nødvendigt, når priskilden er en entitet.",
           "price_entity": "Nødvendig, når priskilden er en entitet. Typiske attributter er raw_today og raw_tomorrow.",
@@ -850,19 +850,13 @@
             "name": "Konto og vejr",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller lignende)",
-              "price_source": "Priskilde for el",
               "price_surcharge": "Tillæg pr. kWh",
-              "price_vat": "Momsfaktor",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Vejrprognose"
+              "price_vat": "Momsfaktor"
             },
             "data_description": {
               "price_entity": "Nødvendig, når priskilden er en entitet. Typiske attributter er raw_today og raw_tomorrow.",
-              "price_source": "Tibber bruger dit API-token. Entitet læser en prissensor i Home Assistant, f.eks. Nord Pool.",
               "price_surcharge": "Lægges til efter moms, i samme valuta som priserne.",
-              "price_vat": "Anvendes som værdi × moms + tillæg. 1,0 lader sensorens værdier være uændrede.",
-              "tibber_token": "Bruges til at læse dine timepriser på el. Opret et på developer.tibber.com. Lad det stå, som det er, medmindre det er ændret. Ikke nødvendigt, når priskilden er en entitet.",
-              "weather_entity": "Her kommer prognosen for udetemperatur, vind og regn fra. Optimeringen planlægger 24 timer frem, så en prognose er nødvendig."
+              "price_vat": "Anvendes som værdi × moms + tillæg. 1,0 lader sensorens værdier være uændrede."
             }
           },
           "indoor": {
@@ -2776,7 +2770,7 @@
           "device-fault": "Enhedsfejl",
           "frost-hold": "Frostbeskyttelse",
           "incomplete": "Ufuldstændig",
-          "unknown": "Ukendt",
+          "unmeasured": "Umålt",
           "baseline": "Reference"
         }
       },
@@ -2800,8 +2794,7 @@
           "normal": "Normal ydelse",
           "off": "Fra",
           "pre_heat": "Høj ydelse",
-          "system_identification": "Systemidentifikation",
-          "unknown": "Ukendt"
+          "system_identification": "Systemidentifikation"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2840,7 @@
           "boost": "Forstærkning",
           "comfort": "Komfort",
           "economy": "Økonomi",
-          "off": "Fra",
-          "unknown": "Ukendt"
+          "off": "Fra"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2898,13 @@
         "name": "Forudsigelsesnøjagtighed"
       },
       "predictive_optimization_insight": {
-        "name": "Indsigt i prædiktiv optimering"
+        "name": "Indsigt i prædiktiv optimering",
+        "state": {
+          "no_forecast": "Ingen prognose",
+          "normal": "Normal drift",
+          "pre_heating": "Forvarmning",
+          "solar_anticipation": "Solforventning"
+        }
       },
       "recommended_power": {
         "name": "Anbefalet effekt"
@@ -3004,7 +3002,7 @@
         "name": "Indetemperatur (forudsagt)"
       },
       "hybrid_source": {
-        "name": "Ekstra varmekilde",
+        "name": "Ekstra varmekilde: status",
         "state": {
           "active": "Aktiv",
           "standby": "I beredskab",
@@ -3013,7 +3011,7 @@
           "manual": "Manuel styring",
           "cooling": "Køletilstand",
           "off": "Fra for sæsonen",
-          "unknown": "Tilgængelighed ukendt",
+          "availability_unknown": "Tilgængelighed ukendt",
           "stale": "Tilgængelighed forældet",
           "refused": "Ikke kompatibel med opsætningen"
         },
@@ -3507,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Anvend manuel plan",
-      "description": "Fastlæg præcis, hvornår rumopvarmning og varmt vand kører i de næste 20 timer. I modsætning til apply_schedule, som kun flytter den ramme, optimeringen bliver ved med at beslutte inden for, fastlægger dette de faktiske kørselsslots, indtil tilsidesættelsen udløber. Sikkerhed vinder stadig: hvis tanken falder under sit minimum, en legionella-cyklus forfalder, eller huset falder under sin komfortbund, frigives det fastlåste slukkede slot, og systemet kører alligevel.",
+      "description": "Fastlæg præcis, hvornår rumopvarmning og varmt vand kører i de næste 20 timer. I modsætning til apply_schedule, som kun flytter den ramme, optimeringen bliver ved med at beslutte inden for, fastlægger dette de faktiske kørselsslots, indtil tilsidesættelsen udløber. Sikkerhed vinder stadig: hvis tanken falder under sit minimum, en legionella-cyklus forfalder, eller huset falder under sin komfortbund, frigives det fastlåste slukkede slot, og systemet kører alligevel. I komfort- og boosttilstand holder fastlåsningerne stadig pumpen slukket, medmindre en sikkerhedsbund frigiver trinnet; i slukket tilstand er optimeringen deaktiveret og rapporterer ingen aktiv tilsidesættelse.",
       "fields": {
         "space_slots": {
           "name": "Slots til rumopvarmning",
