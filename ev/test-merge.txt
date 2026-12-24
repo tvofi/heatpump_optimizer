@@ -1,0 +1,28 @@
+== tests/entities.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features_actuation.py {'ours added lost': 1, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+   ours added lost : _MF_HOUSES = {'space only': {'dhw_enabled': False, 'mixing_valve_mode': 'none'}, 'with hot water': {'dhw_enabled': True, 'mixing_valve_mode': 'none'}, 'two-zone': {'dhw_enabled': False, 'mixing_valve_
+== tests/features_model.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features_plan.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features_surface.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/guard_pins.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/manual_plan.py {'ours added lost': 1, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+   ours added lost : def test_pins_not_run(R: Results) -> None: |     """A step pinned on that the plan could not run is named on the override (D6-s4-01).""" |     R.section('A pinned-on step that could not run is reported (D
+== tests/plan_view.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/block_duty.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/debug_collect.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/doc_claims.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/entities.py {'ours added lost': 0, 'theirs added lost': 1, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+   theirs added lost : def _p2_registry(sources): |     """owners: ``file.py::Qual.name`` where the shape may live. dispositions: |     sites the shape returns that are not the fact's decision, with why.""" |     px = _p2_proxies
+== tests/features.py {'ours added lost': 0, 'theirs added lost': 1, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+   theirs added lost : _s3_unsolved_fn(_unsolved_s3, {})
+== tests/features_actuation.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features_plan.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/features_surface.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/finite_boundary.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/guard_pins.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/manual_plan.py {'ours added lost': 0, 'theirs added lost': 1, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+   theirs added lost : def _run() -> int: |     R = Results('Manual plan override') |     test_parsing(R) |     test_channel_semantics(R) |     test_boundaries(R) |     test_serialization(R) |     test_pins_change_schedule(R) |     test_
+== tests/plants.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+== tests/validate.py {'ours added lost': 0, 'theirs added lost': 0, 'new in merge': 0, 'ours removed back': 0, 'theirs removed back': 0}
+

@@ -1,0 +1,48 @@
+  ok    R12-S4 pill: auto with no plan reads fallback
+  ok    R12-S4 pill: auto with a plan reads the plan
+  ok    R12-S4 pill: auto before the first solve reads planning
+  ok    R12-S4 pill: auto, dhw_boost on, no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: auto, boost_space on, no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: comfort with no plan reads 'Comfort: running without a plan'
+  ok    R12-S4 pill: comfort with a plan reads the plan
+  ok    R12-S4 pill: comfort before the first solve reads planning
+  ok    R12-S4 pill: comfort, dhw_boost on, no plan reads 'Comfort: running without a plan'
+  ok    R12-S4 pill: comfort, boost_space on, no plan reads 'Comfort: running without a plan'
+  ok    R12-S4 pill: economy with no plan reads fallback
+  ok    R12-S4 pill: economy with a plan reads the plan
+  ok    R12-S4 pill: economy before the first solve reads planning
+  ok    R12-S4 pill: economy, dhw_boost on, no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: economy, boost_space on, no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: off with no plan reads fallback
+  ok    R12-S4 pill: off with a plan reads the plan
+  ok    R12-S4 pill: off before the first solve reads planning
+  ok    R12-S4 pill: off, dhw_boost on, no plan reads fallback
+  ok    R12-S4 pill: off, boost_space on, no plan reads fallback
+  ok    R12-S4 pill: boost with no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: boost with a plan reads the plan
+  ok    R12-S4 pill: boost before the first solve reads planning
+  ok    R12-S4 pill: boost, dhw_boost on, no plan reads 'Boost: running without a plan'
+  ok    R12-S4 pill: boost, boost_space on, no plan reads 'Boost: running without a plan'
+  FAIL  R12-S4 pill: comfort, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: boost, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: auto, dhw_boost on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: auto, boost_space on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: economy, dhw_boost on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: economy, boost_space on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: comfort, dhw_boost on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: comfort, boost_space on, no plan, no control and no supply switch reads fallback
+  FAIL  R12-S4 pill: comfort, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: boost, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: auto, dhw_boost on, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: auto, boost_space on, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: economy, dhw_boost on, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: economy, boost_space on, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: comfort, dhw_boost on, no plan, space_setpoint_entity and no supply switch reads fallback
+  FAIL  R12-S4 pill: comfort, boost_space on, no plan, space_setpoint_entity and no supply switch reads fallback
+  ok    R12-S4 pill: a hidden boost strip does not turn a running boost into fallback
+  ok    R12-S4 pill: a boost switch turning on redraws the pill
+  ok    R12-S4 pill: sv carries its own text for each new pill string
+  ok    R12-S4 pill: de carries its own text for each new pill string
+  ok    R12-S4 pill: fi carries its own text for each new pill string
+  ok    R12-S4 pill: nb carries its own text for each new pill string
+  ok    R12-S4 pill: da carries its own text for each new pill string
