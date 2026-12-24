@@ -27,3 +27,4 @@
 1798134350 INBOX acked through 5
 1798134457 CKPT NOTE 4/5 confirmed at 1, 3, 6 groups with hot water, failing test first, repaired; final suites next snapshot b6e9a9a89bb5
 1798134774 HB alive
+1798134911 CKPT D5 s2 over 4500 already on join 02aa84cf (4644, 4648 here): 69b4891c's lines are already in it under fed480df/e7e0fafd, taking the old file would undo those. Left alone, named in the body for the join's seat. snapshot 17ddaa983c2e
