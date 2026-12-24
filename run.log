@@ -1,0 +1,4 @@
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features_cycle.py rc 0 ok 47 fail 0 26 s
+tests/features_model.py rc 0 ok 692 fail 0 174 s
+tests/manual_plan.py rc 0 ok 187 fail 0 24 s
