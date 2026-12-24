@@ -44,7 +44,7 @@ class _Lane:
     def __init__(self, work: Callable[[], Any]) -> None:
         self.go: queue.SimpleQueue[None] = queue.SimpleQueue()
         self.back: queue.SimpleQueue[None] = queue.SimpleQueue()
-        self.asked: tuple[Batch, np.ndarray, tuple[Any, ...]] | None = None
+        self.asked: tuple[Batch, np.ndarray, tuple[Any, ...]]  # set by ``ask``; read once the lane waits
         self.answer: Any = None
         self.outcome: Any = None
         self.ended = False
@@ -86,10 +86,21 @@ class _Lane:
         return values
 
 
+class _Shared:
+    """A batch objective as lane ``index`` calls it: evaluated with what the other lanes ask."""
+
+    def __init__(self, lanes: list[_Lane], index: int, batch: Batch) -> None:
+        self.lanes, self.index = lanes, index
+        self.asks = batch  # whose descents ``fd_gradient.run_once`` keeps
+
+    def __call__(self, rows: np.ndarray, *args: Any) -> np.ndarray:
+        return self.lanes[self.index].ask(self.asks, rows, args)
+
+
 def _evaluate(lanes: Sequence[_Lane]) -> None:
     """Answer lanes that ask the same batch of the same arguments: together, or each alone where together raises."""
-    batch, _, args = lanes[0].asked  # type: ignore[misc]
-    rows = [lane.asked[1] for lane in lanes]  # type: ignore[index]
+    batch, _, args = lanes[0].asked
+    rows = [lane.asked[1] for lane in lanes]
     try:
         values = np.split(batch(np.concatenate(rows), *args), np.cumsum([len(r) for r in rows])[:-1])
     except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
@@ -116,7 +127,7 @@ def _drive(lanes: list[_Lane]) -> None:
         running = [lane for lane in running if not lane.ended]
         groups: dict[tuple[int, ...], list[_Lane]] = {}
         for lane in running:
-            batch, _, args = lane.asked  # type: ignore[misc]
+            batch, _, args = lane.asked
             groups.setdefault((id(batch), *map(id, args)), []).append(lane)
         for group in groups.values():
             _evaluate(group)
@@ -137,15 +148,7 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     lanes: list[_Lane] = []
 
     def shares(index: int) -> Callable[[Batch | None], Batch | None]:
-        def shared(batch: Batch | None) -> Batch | None:
-            if batch is None:
-                return None
-
-            def ask(rows: np.ndarray, *args: Any) -> np.ndarray:
-                return lanes[index].ask(batch, rows, args)
-            ask.asks = batch  # type: ignore[attr-defined]  # whose descents ``fd_gradient.run_once`` keeps
-            return ask
-        return shared
+        return lambda batch: None if batch is None else _Shared(lanes, index, batch)
 
     try:
         for index, work in enumerate(works):
