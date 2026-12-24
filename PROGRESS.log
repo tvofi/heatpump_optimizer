@@ -80,3 +80,4 @@
 1798123150 HB alive
 1798123683 CKPT HANDOFF HEAD PUSHED 5870eac3 (batch B f452357c merged, note 6 warning in, note 8 points as asked). Body follows in minutes: prepr counts batch B's own unpinned sites and reds snapshot 135105e63f83
 1798123754 HB alive
+1798124112 HB handoff head is now 99b7ade1415a3198dc5af7c8bc16a83647316a89 (three closures recorded over 5870eac3, nothing else); body being pushed
