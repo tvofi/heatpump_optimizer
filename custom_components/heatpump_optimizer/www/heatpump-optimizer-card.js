@@ -290,7 +290,7 @@ const STRINGS = {
     "health.learner_eta": "About {d} days until learned.",
     "health.learner_settling": "Settling on its value: {pct} %.",
     "health.learner_settling_any": "Settling on its value.",
-    "health.model_unobservable": "Not observable without a power meter.",
+    "health.model_unobservable": "Not observable without a power or heat meter.",
     "health.cop_measured": "Measured {age} ago.",
     "health.cop_reason_heat_metered": "Measured by the heat meter.",
     "health.cop_reason_not_measurable": "COP cannot be measured on this install: it has no heat reading, and without one the efficiency shown is the model's own. A heat energy meter or a thermal power meter covering the heating circuit, hot water included, would measure it.",
@@ -487,6 +487,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, cumulative",
     "replay.summary_temp": "Indoor was {dev} \u00b0C from the promise on average.",
     "replay.summary_cost": "It cost {measured} {unit} against {promised} {unit} promised.",
+    "replay.summary_cost_alone": "It cost {measured} {unit}.",
+    "replay.coverage": "Measured over {h} of 24 hours.",
     "replay.no_meter": "No power meter, so the cost was not measured.",
     "header.close": "Close",
 
@@ -1429,7 +1431,7 @@ const STRINGS = {
     "health.learner_eta": "Ungefär {d} dagar tills den är inlärd.",
     "health.learner_settling": "Stabiliserar sitt värde: {pct} %.",
     "health.learner_settling_any": "Stabiliserar sitt värde.",
-    "health.model_unobservable": "Går inte att observera utan effektmätare.",
+    "health.model_unobservable": "Går inte att observera utan effektmätare eller värmemängdsmätare.",
     "health.cop_measured": "Mätt för {age} sedan.",
     "health.cop_reason_heat_metered": "Mätt med värmemängdsmätaren.",
     "health.cop_reason_not_measurable": "COP går inte att mäta i den här installationen: den saknar värmeavläsning, och utan en sådan är verkningsgraden modellens egen. En värmemängdsmätare eller värmeeffektmätare som omfattar värmekretsen, varmvattnet inräknat, skulle mäta den.",
@@ -1620,6 +1622,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, ackumulerat",
     "replay.summary_temp": "Inomhus låg i snitt {dev} \u00b0C från löftet.",
     "replay.summary_cost": "Det kostade {measured} {unit} mot utlovade {promised} {unit}.",
+    "replay.summary_cost_alone": "Det kostade {measured} {unit}.",
+    "replay.coverage": "Uppmätt under {h} av 24 timmar.",
     "replay.no_meter": "Ingen effektmätare, så kostnaden mättes inte.",
     "header.close": "Stäng",
 
@@ -2513,7 +2517,7 @@ const STRINGS = {
     "health.learner_eta": "Noch etwa {d} Tage bis zum Abschluss des Lernens.",
     "health.learner_settling": "Pendelt sich auf seinen Wert ein: {pct} %.",
     "health.learner_settling_any": "Pendelt sich auf seinen Wert ein.",
-    "health.model_unobservable": "Ohne Leistungsmesser nicht beobachtbar.",
+    "health.model_unobservable": "Ohne Leistungsmesser oder Wärmemengenzähler nicht beobachtbar.",
     "health.cop_measured": "Gemessen vor {age}.",
     "health.cop_reason_heat_metered": "Vom Wärmemengenzähler gemessen.",
     "health.cop_reason_not_measurable": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Es gibt keinen Wärmewert, und ohne ihn ist die angezeigte Effizienz die des Modells. Ein Wärmemengenzähler oder ein Wärmeleistungszähler am Heizkreis, Warmwasser eingeschlossen, würde sie messen.",
@@ -2694,6 +2698,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, kumuliert",
     "replay.summary_temp": "Die Raumtemperatur wich im Mittel um {dev} °C von der Zusage ab.",
     "replay.summary_cost": "Es kostete {measured} {unit} statt der zugesagten {promised} {unit}.",
+    "replay.summary_cost_alone": "Es kostete {measured} {unit}.",
+    "replay.coverage": "Gemessen über {h} von 24 Stunden.",
     "replay.no_meter": "Kein Leistungsmesser, daher wurden die Kosten nicht gemessen.",
     "header.close": "Schließen",
     "series.price": "Strompreis",
@@ -3415,7 +3421,7 @@ const STRINGS = {
     "health.learner_eta": "Noin {d} päivää, kunnes se on oppinut.",
     "health.learner_settling": "Arvo asettuu: {pct} %.",
     "health.learner_settling_any": "Arvo asettuu.",
-    "health.model_unobservable": "Ei havaittavissa ilman tehomittaria.",
+    "health.model_unobservable": "Ei havaittavissa ilman teho- tai lämpömittaria.",
     "health.cop_measured": "Mitattu {age} sitten.",
     "health.cop_reason_heat_metered": "Mitattu lämpömittarilla.",
     "health.cop_reason_not_measurable": "COP:ia ei voi mitata tässä asennuksessa: lämpölukemaa ei ole, ja ilman sitä näytetty hyötysuhde on mallin oma. Lämpöenergiamittari tai lämpötehomittari, joka kattaa lämmityspiirin käyttövesi mukaan lukien, mittaisi sen.",
@@ -3594,6 +3600,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, kumulatiivinen",
     "replay.summary_temp": "Sisälämpötila poikkesi lupauksesta keskimäärin {dev} °C.",
     "replay.summary_cost": "Se maksoi {measured} {unit}, kun luvattu oli {promised} {unit}.",
+    "replay.summary_cost_alone": "Se maksoi {measured} {unit}.",
+    "replay.coverage": "Mitattu {h} tunnin ajalta 24 tunnista.",
     "replay.no_meter": "Tehomittaria ei ole, joten kustannusta ei mitattu.",
     "header.close": "Sulje",
     "series.price": "Sähkön hinta",
@@ -4308,7 +4316,7 @@ const STRINGS = {
     "health.learner_eta": "Omtrent {d} dager til den er ferdig lært.",
     "health.learner_settling": "Stabiliserer verdien: {pct} %.",
     "health.learner_settling_any": "Stabiliserer verdien.",
-    "health.model_unobservable": "Kan ikke observeres uten effektmåler.",
+    "health.model_unobservable": "Kan ikke observeres uten effektmåler eller varmemengdemåler.",
     "health.cop_measured": "Målt for {age} siden.",
     "health.cop_reason_heat_metered": "Målt med varmemengdemåleren.",
     "health.cop_reason_not_measurable": "COP kan ikke måles i denne installasjonen: den har ingen varmeavlesning, og uten en slik er virkningsgraden modellens egen. En varmemengdemåler eller varmeeffektmåler som dekker varmekretsen, varmtvann inkludert, ville målt den.",
@@ -4487,6 +4495,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, akkumulert",
     "replay.summary_temp": "Innetemperaturen lå i snitt {dev} °C fra løftet.",
     "replay.summary_cost": "Det kostet {measured} {unit} mot lovede {promised} {unit}.",
+    "replay.summary_cost_alone": "Det kostet {measured} {unit}.",
+    "replay.coverage": "Målt over {h} av 24 timer.",
     "replay.no_meter": "Ingen effektmåler, så kostnaden ble ikke målt.",
     "header.close": "Lukk",
     "series.price": "Strømpris",
@@ -5201,7 +5211,7 @@ const STRINGS = {
     "health.learner_eta": "Omkring {d} dage, til den er lært.",
     "health.learner_settling": "Lander på sin værdi: {pct} %.",
     "health.learner_settling_any": "Lander på sin værdi.",
-    "health.model_unobservable": "Kan ikke observeres uden effektmåler.",
+    "health.model_unobservable": "Kan ikke observeres uden effektmåler eller varmemåler.",
     "health.cop_measured": "Målt for {age} siden.",
     "health.cop_reason_heat_metered": "Målt med varmemåleren.",
     "health.cop_reason_not_measurable": "COP kan ikke måles på denne installation: den har ingen varmeaflæsning, og uden en er den viste effektivitet modellens egen. En varmeenergimåler eller en varmeeffektmåler, der dækker varmekredsen inklusive varmt brugsvand, ville kunne måle den.",
@@ -5380,6 +5390,8 @@ const STRINGS = {
     "replay.cost_unit": "{unit}, akkumuleret",
     "replay.summary_temp": "Indendørs afveg i gennemsnit {dev} °C fra det lovede.",
     "replay.summary_cost": "Det kostede {measured} {unit} mod {promised} {unit} lovet.",
+    "replay.summary_cost_alone": "Det kostede {measured} {unit}.",
+    "replay.coverage": "Målt over {h} ud af 24 timer.",
     "replay.no_meter": "Ingen effektmåler, så omkostningen blev ikke målt.",
     "header.close": "Luk",
     "series.price": "Elpris",
@@ -15146,10 +15158,11 @@ function healthModelHtml(plan) {
   const hl = a.heat_loss || {};
   const house = learnerPhase(lp.house);
   if (Number.isFinite(num(a.heat_loss_w_per_k)) && house !== null) {
-    // Without a power meter the house's scale cannot be told from what the
-    // pump delivers (R10-DEMAND-OVERBOOK, #2499), so it is neither called
-    // learned nor drawn with a learned bar.
-    const observable = inputAssigned(plan, "heat_pump_power_entity");
+    // Without a meter the house's scale cannot be told from what the pump
+    // delivers (R10-DEMAND-OVERBOOK, #2499), so it is neither called learned
+    // nor drawn with a learned bar. The backend says which meters count; an
+    // older one is read by its power meter.
+    const observable = hl.observable ?? inputAssigned(plan, "heat_pump_power_entity");
     const detail = !observable ? L("health.model_unobservable")
       : hl.learned ? `${L("health.model_from", { n: hl.samples })} ${healthVersusSettings(L("health.model_house"), hl.scale)}`
         : house ? house.text : L("health.model_estimate");
@@ -15169,7 +15182,7 @@ function healthModelHtml(plan) {
   const lower = learnerPhase(lp.lower);
   if ((lf.learned || lower) && Number.isFinite(num(lf.ratio))) {
     rows.push(healthModelRow("lower", L("health.model_lower"),
-      lf.learned ? `${L("health.model_from", { n: lf.samples })} ${healthVersusSettings(L("health.model_lower_floor"), lf.ratio)}`
+      lf.learned ? `${L("health.model_from", { n: lf.samples })} ${healthVersusSettings(L("health.model_lower_floor"), num(lf.ratio) * (Number.isFinite(num(hl.scale)) ? num(hl.scale) : 1))}`
         : lower.text,
       L("health.model_share", { v: Math.round(num(lf.ratio) * 100) }), lf.learned ? 1 : lower.share));
   }
@@ -15200,7 +15213,7 @@ function healthChecklistHtml(plan, admin) {
     ["price", Number(status.prices_available) > 0, ""],
     ["weather", Number(status.weather_forecast_available) > 0, ""],
     ["indoor", inputAssigned(plan, "indoor_temp_entity"), ""],
-    ["control", inputAssigned(plan, "heat_pump_switch_entity"), ""],
+    ["control", status.control_connected ?? inputAssigned(plan, "heat_pump_switch_entity"), ""],
     ["power", inputAssigned(plan, "heat_pump_power_entity"), "assign"],
     ["insight", false, "show_entities"],
   ];
@@ -15423,8 +15436,11 @@ function replayPanel(y0, series, colour, title, unit) {
   const y = (v) => y0 + H - ((v - lo) / (hi - lo)) * H;
   const grid = [lo, (lo + hi) / 2, hi].map((v) =>
     `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="var(--hpo-text-2, #727272)">${Number(v.toFixed(1))}</text>`).join("");
+  // A point's third figure is its interval's length: one that starts after the
+  // previous point ended left time unmeasured. The slack absorbs rounding.
+  const breaks = (prev, p) => finiteNum(p[2]) && p[0] - p[2] > prev[0] + 0.01;
   const paths = series.map((pts, k) => pts.length < 2 ? "" :
-    `<path d="${pts.map((p, j) => `${j ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${colour}" stroke-width="2" stroke-linejoin="round"${k === 0 ? ' stroke-dasharray="6 4"' : ""}/>`).join("");
+    `<path d="${pts.map((p, j) => `${j && !breaks(pts[j - 1], p) ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${colour}" stroke-width="2" stroke-linejoin="round"${k === 0 ? ' stroke-dasharray="6 4"' : ""}/>`).join("");
   return `<text x="${LEFT}" y="${y0 - 8}" font-size="12" font-weight="600" fill="var(--hpo-text, #212121)">${esc(title)}</text><text x="${W - RIGHT}" y="${y0 - 8}" font-size="11" text-anchor="end" fill="var(--hpo-text-2, #727272)">${esc(unit)}</text>${grid}${paths}`;
 }
 
@@ -15435,8 +15451,9 @@ function replayHtml(st, cur) {
   const stepH = rp.step_minutes / 60;
   const m = rp.measured || {};
   const t = Array.isArray(m.t) ? m.t : [];
-  const room = t.map((h, i) => [h, m.room && m.room[i]]).filter((p) => finiteNum(p[1]));
-  const cost = Array.isArray(m.cost) ? t.map((h, i) => [h, m.cost[i]]).filter((p) => finiteNum(p[1])) : null;
+  const points = (vals) => t.map((h, i) => [h, vals && vals[i], m.h && m.h[i]]).filter((p) => finiteNum(p[1]));
+  const room = points(m.room);
+  const cost = Array.isArray(m.cost) ? points(m.cost) : null;
   const promised = (vals) => vals.map((v, i) => [i * stepH, v]);
   const dev = room.length
     ? room.reduce((n, p) => n + Math.abs(p[1] - promiseAt(rp.room, stepH, p[0])), 0) / room.length
@@ -15445,9 +15462,13 @@ function replayHtml(st, cur) {
   if (dev !== null) words.push(L("replay.summary_temp", { dev: dev.toFixed(1) }));
   if (cost && cost.length) {
     const last = cost[cost.length - 1];
-    words.push(L("replay.summary_cost", {
-      measured: last[1].toFixed(2), promised: promiseAt(rp.cost, stepH, last[0]).toFixed(2), unit: cur,
+    // Null: a measured interval of unknown length, so no promise covers the
+    // same time. Absent: an older backend, compared up to the last sample.
+    const promised = m.promised === undefined ? promiseAt(rp.cost, stepH, last[0]) : m.promised;
+    words.push(L(finiteNum(promised) ? "replay.summary_cost" : "replay.summary_cost_alone", {
+      measured: last[1].toFixed(2), promised: finiteNum(promised) ? promised.toFixed(2) : "", unit: cur,
     }));
+    if (finiteNum(m.hours) && m.hours < 23.5) words.push(L("replay.coverage", { h: Number(m.hours.toFixed(1)) }));
   } else {
     words.push(L("replay.no_meter"));
   }

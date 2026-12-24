@@ -716,9 +716,12 @@ first plan it solves after midnight as that day's promise. The next day the
 page draws that promise dashed and the measurement solid on a shared time
 axis: indoor temperature in the house colour, and cumulative cost in the
 price colour. One sentence gives the average gap and the cost against what
-was promised. Without a power meter the cost is not measured, and the page
+was promised for the same intervals, and says how many of the 24 hours were
+measured when some are missing. On the first day after an update, when some
+intervals have no recorded length, it states the measured cost alone.
+Without a power meter the cost is not measured, and the page
 says so. An interval the accuracy record skipped, such as an open window,
-is missing from the measured lines. A restart that misses the midnight hour
+leaves a gap in the measured lines. A restart that misses the midnight hour
 leaves that day without a promise, so the next day shows no replay.
 
 Under both, the table settles the months so far: for each
@@ -911,11 +914,12 @@ figure of its own.* The page shows, top to bottom:
   words and a bar:
   - **House heat loss** in W/K and how much faster or slower the house loses
     heat than the settings estimated. Without a power meter on the heat pump
-    the row says *Not observable without a power meter.* and its bar stays
-    empty.
+    or a heat meter the row says *Not observable without a power or heat
+    meter.* and its bar stays empty.
   - **Solar gain** as a window scale, with where its learning stands until
     the learner has the evidence it needs.
-  - **Lower floor**, once learned.
+  - **Lower floor**, once learned: its share of the house-wide estimate, and
+    how its own loss compares with the settings.
   - **Hot-water tank cooling** in °C per hour, on a plant with a tank.
   - **Heat pump efficiency**: *Normal* with its COP scale and *No sign of
     degradation.* while the COP health watch is quiet, with *Measured by the
@@ -953,7 +957,8 @@ figure of its own.* The page shows, top to bottom:
   download the diagnostics first, then press it again.
 - **First-plan checklist.** Price source connected, weather forecast
   available (from the Optimization Status sensor's counts), an indoor
-  temperature sensor, and heat pump control connected are ticked from what the
+  temperature sensor, and heat pump control connected (a switch, a set-point
+  entity or frequency control) are ticked from what the
   card can read; **Assign** on the power meter opens the Setup page's picker
   for that slot. The insight sensors that are off by default are mentioned
   without a count, because the card cannot see which are disabled; **Show**
