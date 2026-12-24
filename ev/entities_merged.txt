@@ -1,0 +1,5 @@
+  FAIL the window reader asks the reviews endpoint and joins what it answers into its map (#1471)  [ledger has a reviews request=False; fetchWindow returned {'error': 'no github remote on origin', 'reviews': [], 'comments': 0} -- the endpoint the reviewer contract allows a verdict to arrive on is the one a reader that never asks for it cannot see, and the map is what the walk counts]
+  FAIL and it asks whether or not the window posted a review, with the body and comment reads as the ledger's null control (#1471)  [empty window: {'error': 'no github remote on origin', 'reviews': [], 'comments': 0}; ledger body=False comments=False reviews=False -- a zero on the reviews row must be a read that answered nothing, not a read that was never made, which is what the other two rows are here to say]
+  ok   the structure ratchet's unsettled-row rules hold in real repositories
+2 of 3294 ENTITY CHECKS FAILED
+rc=1 secs=1603

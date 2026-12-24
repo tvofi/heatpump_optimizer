@@ -1,0 +1,7 @@
+  read     census structure.py dead_methods: 0 -> 1 with one planted member, refused on dead_methods
+  read     census structure.py dead_top_level_symbols: 0 -> 1 with one planted member, refused on dead_top_level_symbols
+  read     census structure.py name_kept_members: 35 -> 36 with one planted member, refused on name_kept_members
+  read     census structure.py unloaded_package_imports: 0 -> 1 with one planted member, refused on unloaded_package_imports
+RESULT read=62 ignored=29 declared_none=40 blind=0 dead=0 refused=0 runs=168 seconds=544.4
+FIELD COVERAGE ok
+rc=0 secs=545
