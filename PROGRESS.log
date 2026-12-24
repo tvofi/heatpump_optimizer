@@ -15,3 +15,4 @@
 1798101729 DONE finished: result is final
 1798101741 CKPT CORRECTION: the earlier 'DONE finished: result is final' was premature. The record on ciproxy/nzone-schema-2d9479b7 was a stale FAIL from a run cut off by the background time limit; no verdict is final. The whole test is resuming from features.py and is still running; the record will be rewritten. snapshot 7e036deb7c10
 1798108668 CKPT resumed: features.py finished rc=1 (1 of 6487 feature checks failed: _bootstrap drops the package directory so datetime is stdlib); remaining suite, closures, mutation and stress steps running detached; record on ciproxy/nzone-schema-2d9479b7 is INCOMPLETE snapshot bc8420c11e28
+1798108675 HB alive
