@@ -1,3 +1,4 @@
 1798139340 INIT r12-ciproxy-job-nzone-cycle-surface-p1-step3-null
 1798139393 CKPT launched detached probe run (venv deps, run.sh null on 37b1d71 and 081d8b5)
 1798139403 HB alive
+1798139475 CKPT probe run.sh null rc=0; RESULT.md + run.log pushed to ciproxy/job-nzone-cycle-surface-p1-step3-null
