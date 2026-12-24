@@ -4,9 +4,29 @@
     "old": "        if energy > 0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if energy >= 0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:_part_of RETURN_DEL dbd33b13": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return SettledPart(found[0][0], sum(hours), spot, fee, scenario, pieces)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_paid_price RETURN_DEL 30e7aa45": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _mean_of(prices, [part.hours for part in parts])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps BOOLOP 49416791": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if harsher[i] and not prices[i] <= cheap_cut < dearest:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if harsher[i] or not prices[i] <= cheap_cut < dearest:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:_draw_and_surplus RETURN_DEL 3b0294d7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return draw, _aligned(getattr(result, \"pv_surplus\", None), n)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:spend RETURN_DEL 9414fc9b": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return float(sum(p * price for p, price in zip(powers, prices))) * dt_hours",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
