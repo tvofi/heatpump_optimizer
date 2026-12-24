@@ -1,0 +1,3 @@
+118:ok D5 mode=cells seats=10 universe=1145 [s1:17f/0loc/0u, s2:626f/0loc/4388u, s3:65f/47081loc/3773u, s4:66f/71355loc/4376u, s5:103f/0loc/3926u, s6:116f/0loc/4062u, s7:1f/0loc/4467u, s8:34f/0loc/4028u, s9:69f/0loc/3884u, s10:65f/0loc/4019u]
+119:ok D6 mode=files seats=11 universe=433 [s1:13f/0loc/4032u, s2:70f/0loc/3865u, s3:1f/0loc/3316u, s4:1f/23582loc/3908u, s5:168f/0loc/3921u, s6:97f/67426loc/4159u, s7:43f/0loc/3935u, s8:2f/0loc/4020u, s9:2f/0loc/3511u, s10:1f/0loc/3307u, s11:35f/27428loc/4410u]
+134:rc=0
