@@ -1,5 +1,0 @@
-RESULT ask1_delta 0.0 None
-RESULT cycle_solving True same_plan True hub_state_equal True
-state diff {}
-RESULT held_solves 1 ask2_delta 124.94 rate_limited False None
-rc=0
