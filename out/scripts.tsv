@@ -1,2 +1,4 @@
 head:layout rc=1 secs=14
 base:layout rc=0 secs=16
+head:dst_checks rc=1 secs=63
+base:dst_checks rc=1 secs=59
