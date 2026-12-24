@@ -24,3 +24,4 @@
 1798110244 HB alive
 1798110832 INBOX acked through 2
 1798110849 HB alive
+1798111016 CKPT merged 324ee832 (batch-a); gate on the merged head snapshot efcfb82e189f
