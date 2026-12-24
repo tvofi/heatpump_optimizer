@@ -7,3 +7,4 @@
 1798147992 HB alive
 1798147999 INBOX acked through 1
 1798148088 CKPT driver still running at 21:35; waiting snapshot 7d7440401f95
+1798148346 CKPT STOP obeyed: driver stopped by PID, partial result published snapshot 30a6e2b64a8e
