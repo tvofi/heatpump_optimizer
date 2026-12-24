@@ -627,6 +627,13 @@ R.check(
     and _ms_jan.get("kwh") == round(16 / 60, 3),
     repr((_ms_jan, _ms_c._ledger.months)),
 )
+for _ms_spot, _ms_paid, _ms_what in (
+        (1.0, 1.0, "a price known at capture is what the interval pays, whatever is quoted at settlement"),
+        (None, 4.0, "null control: the same interval without a price at capture pays that quote")):
+    _ms_c = _ms_coord()
+    _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, hour).isoformat()} for hour in (10, 11)]
+    _ms_settle(_ms_pending(_ms_t, [(_ms_t, _ms_spot, 0.0, None)]), 0.5, coord=_ms_c)
+    R.check(_ms_what, _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_paid), repr(_ms_line(_ms_c, "spot")))
 _ms_c = _ms_coord()
 _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
 _ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)

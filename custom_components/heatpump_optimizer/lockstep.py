@@ -6,10 +6,14 @@ between evaluations (its stepping interface is private and changes between
 releases), so each runs in a thread of its own; the threads are
 coroutines, not parallelism: one runs at a time, in a fixed order, and the
 batches are evaluated in the caller's thread. No result depends on timing.
+
+It also ranks a multi-start's candidates, and counts what the starts would
+evaluate one after the other.
 """
 from __future__ import annotations
 
 import contextvars
+import logging
 import queue
 import threading
 import time
@@ -18,6 +22,8 @@ from functools import partial
 from typing import Any
 
 import numpy as np
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Slept each time a run ends beside others, seconds. A run is Python-heavy and
 #: holds the GIL even from an executor thread, so on the weak hardware Home
@@ -155,6 +161,22 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     return [lane.outcome for lane in lanes]
 
 
+def ranked_starts(score_of: Callable[[np.ndarray], float], candidates: Sequence[np.ndarray]) -> list[np.ndarray]:
+    """The candidates that score finite, best first."""
+    scored = []
+    for guess in candidates:
+        try:
+            score = score_of(guess)
+        except Exception:
+            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
+            continue
+        if np.isfinite(score):
+            scored.append((score, guess))
+    if not scored:
+        raise ValueError("no usable starting point")
+    return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+
+
 def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
     """What ``count`` works give one after the other, most of them run side by side.
 
@@ -172,6 +194,15 @@ def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int)
     for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
         ran[i] = again
     return ran
+
+
+def evaluations_in_order(starts: Sequence[Any]) -> int:
+    """What the starts evaluate one after the other: behind the first that met the ceiling's law, all run under it alone."""
+    total, law = 0, False
+    for start in starts:
+        total += start.lawful + (0 if law else start.lifted)
+        law = law or start.batch is start.law
+    return total
 
 
 def _turned(ran: list[Any]) -> bool:

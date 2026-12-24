@@ -22106,6 +22106,13 @@ R.check(
 )
 
 
+R.check(
+    "the nightly driver loads no unittest, which would leave out Home Assistant's blocking-call checks",
+    not re.search(r"^\s*(import|from) unittest", _inspect.getsource(_nightly), re.M),
+    "tests/nightly_ha.py must not import unittest: log:blocking_positive_control goes blind",
+)
+
+
 def _nightly_a4_outage(endless: bool = False) -> dict:
     """``_async_check_a4``'s verdicts over the real price fetch of a real coordinator.
 
