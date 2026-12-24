@@ -22,4 +22,4 @@ closure-check rc=1 (0 s, logs/001.log)
     note: tests/validate.py lists 6 file(s) this run did not touch (safe: over-scoped)
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: closure-check rc=1: UNDER-SCOPED: tests/finite_boundary.py really reads 4 file(s) the committed closure does not list:
-VERDICT: INCOMPLETE
+VERDICT: FAIL
