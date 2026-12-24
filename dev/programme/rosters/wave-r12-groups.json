@@ -10583,9 +10583,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-entry-config-f-r2",
-    "commit": "12d93629de2db8c5a1e348295ec056c450e83476",
+    "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": 4915,
@@ -11283,9 +11283,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-harn-d15-replay-r2",
-    "commit": "5bb746c105f3d1a7770afbec8c7f47bd3dc07b58",
+    "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
     "pr": 4915,
