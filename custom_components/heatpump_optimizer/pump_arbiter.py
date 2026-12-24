@@ -1510,21 +1510,19 @@ def hold(coord: Any, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
     The first differing reading is rewritten at once; one that still differs
-    after that rewrite is warned about and retried every few minutes. Until
-    the pump :func:`_settled` nothing is a miss (:func:`_send_again`).
+    after that rewrite is warned about and retried every few minutes. Until the pump :func:`_settled` none is a miss.
     """
     held = state_for(coord)
     inp = coord.arbiter_inputs()
-    if not _settled(inp, now):
-        return _send_again(held, inp, now)
+    settled = _settled(inp, now)
+    _send_again(held, inp, settled, now)
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
-        if observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
+        if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
-            if slot == "space_setpoint" and held.space_waking:  # taken: a later other reading is a person's edit
-                held.space_before, held.space_waking = value, False
+            _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED)
             continue
@@ -1535,9 +1533,15 @@ def hold(coord: Any, now: datetime) -> None:
             _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
-def _send_again(held: ArbiterState, inp: ArbiterInputs, now: datetime) -> None:
+def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
+    """A space write sent as the pump woke is held: a later other reading is a person's edit (:func:`_edited`)."""
+    if slot == "space_setpoint" and held.space_waking:
+        held.space_before, held.space_waking = value, False
+
+
+def _send_again(held: ArbiterState, inp: ArbiterInputs, settled: bool, now: datetime) -> None:
     """On a pump that wakes: drop, once and uncounted, each record from before the switch-on that reads otherwise."""
-    age = switch_age(supply_switch(inp), now) if supply_on(inp) else None
+    age = switch_age(supply_switch(inp), now) if supply_on(inp) and not settled else None
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
         if age is not None and observed is not None and _differs(slot, observed, value) \
@@ -2021,13 +2025,9 @@ def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
 
 
 def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
-    """The supply the plan commands for the step covering ``now``, or ``None``.
-
-    ``None`` wherever the cycle's own write does not come from the plan's
-    step: a non-plan mode, an experiment's override, a stale or missing plan,
-    or an instant outside it. A full block (``boosts``, the coordinator's
-    ``boost.BoostState``) is off, and a live boost on either channel is on,
-    as ``boost.overlay`` makes the action the cycle writes.
+    """The supply the plan commands for the step covering ``now``; ``None`` where the cycle's write is not the plan's:
+    a non-plan mode, an experiment's override, a stale or missing plan, or an instant outside it. A full block
+    (``boosts``, the coordinator's ``boost.BoostState``) is off, and a live boost on either channel is on.
     """
     if not _plan_speaks(inp):
         return None

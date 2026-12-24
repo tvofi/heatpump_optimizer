@@ -5011,12 +5011,29 @@ def _as_first_pass(written_before_s, after_s=30):
 
 
 _as_ages = [_as_age(v) for v in (0, 44, 45, None, -5)] + [_as_age(600, on) for on in (False, None)]
-_as_first = _as_first_pass(60), _as_first_pass(0), _as_first_pass(10, 5)
+_as_first = _as_first_pass(60), _as_first_pass(0), _as_first_pass(10, 5), _as_first_pass(60, 60)
 R.check(
     "a switch on for 45 s is settled, for 44 s it is not; an unknowable age is, a switch not reading on is not. A record "
-    "from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept",
-    _as_ages == [False, False, True, True, True, False, False] and _as_first == ((False, 38.0, None), (True, None, None), (True, None, None)),
+    "from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept, and on a settled pump the difference is a miss",
+    _as_ages == [False, False, True, True, True, False, False] and _as_first == ((False, 38.0, None), (True, None, None), (True, None, None), (False, None, 1)),
     f"{_as_ages} {_as_first}",
+)
+
+
+def _as_grace(age_s):
+    """The space record and its misses after a hold ``age_s`` past the write, the entity reading otherwise."""
+    coord = _PaCoord(_PA_TUYA)
+    coord.device("number.water_set", "25")
+    held = _pa.state_for(coord)
+    held.written["space_setpoint"] = (38.0, _PA_T0)
+    _pa.hold(coord, _PA_T0 + timedelta(seconds=age_s))
+    return "space_setpoint" in held.written, held.misses.get("space_setpoint")
+
+
+_as_graces = _as_grace(20), _as_grace(19)
+R.check(
+    "a differing reading 20 s after a write is a miss and drops the record; null: at 19 s it proves nothing",
+    _as_graces == ((False, 1), (True, None)), f"{_as_graces}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
