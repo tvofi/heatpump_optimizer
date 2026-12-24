@@ -54,10 +54,30 @@
     "old": "    new = entity_id != current.get(key) or (reads(merged) and not reads(current))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`new = entity_id != current.get(key) or (reads(merged) or not reads(current))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF 7e487004": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        elif mine is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/issues.py:release GUARD_OFF 173846d8": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if not held.get(entry_id, {\"is_persistent\": True}).get(\"is_persistent\"):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate GUARD_OFF ff1efa44": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week GUARD_OFF 26427e9a": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not dhw_enabled_from_config(config):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry BOOLOP 316f8d8f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cur is not None or _BACKFILL_TASKS.get(entry) is cur:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input RETURN_DEL bb60a14d": {
     "killed_by": "tests/typing_ruler.py",
