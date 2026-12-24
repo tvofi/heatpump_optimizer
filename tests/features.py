@@ -16442,7 +16442,7 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.thermal_model import (  # noqa: E402
+from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )

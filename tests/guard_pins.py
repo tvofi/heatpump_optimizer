@@ -1217,6 +1217,7 @@ def _plant_pins() -> dict[str, bool]:
 def _valve_batch_params_pins() -> dict[str, bool]:
     """Two-zone valve delivery, batch two-tank trajectory and parameter pins."""
     import heatpump_optimizer.thermal_model as tmod
+    import heatpump_optimizer.valve_store as vsmod
     from heatpump_optimizer import const, dhw_schedule, mixing_valve
     from heatpump_optimizer.thermal_model import ThermalState
 
@@ -1229,8 +1230,8 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
-            return tmod._valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, tmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+            return vsmod._valve_two_zone_delivery(
+                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
@@ -6203,10 +6204,11 @@ def _pin_msv_4fdd8846():
 def _msv_valve_delivery(q_buf_loss, ext):
     """_valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
     import heatpump_optimizer.thermal_model as tm
+    import heatpump_optimizer.valve_store as vs
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
-    out = tm._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, tm.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
+    out = vs._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
                                       0.25, True)
     return out[0], out[1]
 

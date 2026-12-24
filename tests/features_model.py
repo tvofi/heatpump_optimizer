@@ -1692,7 +1692,7 @@ _TR_DRIVERS = {
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
-    ("thermal_model", "_valve_two_zone_delivery"): (
+    ("valve_store", "_valve_two_zone_delivery"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
     ("thermal_model", "ThermalModel.dhw_coast_hours"): (
         lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),
@@ -2500,6 +2500,7 @@ R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitte
 # (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
 from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
 from heatpump_optimizer import valve_store as _hm_vs  # noqa: E402
+from heatpump_optimizer import zone_physics as _hm_zp  # noqa: E402
 from heatpump_optimizer import flow_meter as _hm_fm  # noqa: E402
 from heatpump_optimizer import sysid as _hm_sysid  # noqa: E402
 from heatpump_optimizer import const as _hm_c  # noqa: E402
@@ -2853,18 +2854,18 @@ for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True}))
     # converges on. A ledger dropping the source's kW would converge the
     # store alone onto the metered kW, over-delivering by the source's.
     _hm_lifts = []
-    _hm_lift0 = _hm_tm.lift_delivery
+    _hm_lift0 = _hm_zp.lift_delivery
 
     def _hm_lift(*a, **k):
         out = _hm_lift0(*a, **k)
         _hm_lifts.append(out[0] + out[1])
         return out
 
-    _hm_tm.lift_delivery = _hm_lift
+    _hm_zp.lift_delivery = _hm_lift
     try:
         _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
     finally:
-        _hm_tm.lift_delivery = _hm_lift0
+        _hm_zp.lift_delivery = _hm_lift0
     _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
     _hm_n = _hm_m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
     _hm_store1 = sum(_hm_lifts[-_hm_n:]) / _hm_n
