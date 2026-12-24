@@ -7762,7 +7762,7 @@ with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _l
                    _combi_dhw_fraction=None),
             _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
                    heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
-            _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
+            _NS_P6(charge_runs=None, builds={}), _lx_sp, _lx_dw, np.ones(4), 5.0)
     except ZeroDivisionError:
         pass
 R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))

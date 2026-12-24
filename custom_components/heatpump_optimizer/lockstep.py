@@ -193,6 +193,15 @@ def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int)
     return ran
 
 
+def evaluations_in_order(starts: Sequence[Any]) -> int:
+    """What the starts evaluate one after the other: behind the first that met the ceiling's law, all run under it alone."""
+    total, law = 0, False
+    for start in starts:
+        total += start.lawful + (0 if law else start.lifted)
+        law = law or start.batch is start.law
+    return total
+
+
 def _turned(ran: list[Any]) -> bool:
     """Whether any of these runs turned; one that raised did not."""
     return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)

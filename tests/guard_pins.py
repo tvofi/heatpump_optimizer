@@ -5267,6 +5267,7 @@ def _pin_lockstep_law():
     for starts, route, held, shared in (
         ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
         ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
+        ([clear[0], np.array([1.95, 0.8]), refused], [False] * 3, [False, True, True], "free"),
         ([clear[0], clear[1]], [False, False], [False, False], None),
     ):
         rows.update(law=[], free=[])
@@ -5274,11 +5275,14 @@ def _pin_lockstep_law():
         ran = []
         with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
                 om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
-            om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
+            best = om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
         if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
             return False
         one = om._Descents(cost, law, free, bounds, (), 300)
         if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
+            return False
+        # The work limit counts these: nothing thrown away, and one run of a start that turned behind another.
+        if best.evaluations - one.lifted - one.lawful:
             return False
     return True
 
@@ -5330,7 +5334,7 @@ def _pin_ends_reach_commit():
     """Both solve paths hand the stage every end where a start costs, and the winner alone where none does."""
     from profiles import solve_inputs
     x, ends = np.array([9.0, 1.0]), np.array([[9.0, 1.0], [1.0, 9.0]])
-    res, room = SimpleNamespace(x=x, ends=ends), np.array([4.0, 4.0])
+    res, room = SimpleNamespace(x=x, ends=ends, evaluations=1), np.array([4.0, 4.0])
     for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
         om, opt = _ends_optimizer(cost, clamp=bool(cost))
         scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
