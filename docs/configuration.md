@@ -884,13 +884,23 @@ writes, at every 15-minute plan step:
   default) closes the value on the draw of a space-only step below full power.
   It needs the temperature the controller holds: *Supply (flow) water
   temperature* on a *Flow* unit, *Return water temperature* on a *Return* unit.
-  Without it, the value is the one written with the option off. The duty
-  control diagnostics say why in `feedback_off`.
-  - It also needs a power sensor that reports often enough: usually within
-    2 minutes on a *Return* unit and within 5 on a *Flow* unit. A sensor that
-    reports only when its value changes counts as read.
-  - On a slower sensor the value starts at the one written with the option
-    off, for 5 minutes. It then moves by 0.2 K a minute against the difference
+  Without the supply sensor, a *Flow* unit gets the value written with the
+  option off, and the duty control diagnostics say why in `feedback_off`.
+  - It also needs that temperature sensor and a power sensor to report often
+    enough: more often than every 2 minutes on a *Return* unit and every 3 on
+    a *Flow* unit. The slower of the two decides.
+  - After a restart, two short gaps in a row between a sensor's reports have
+    to show it. After two slow reports in a row, two hours of fast ones have
+    to.
+  - A sensor that reports only when its value changes may be silent for longer
+    once it has shown that. It counts as slow when the value then jumps.
+  - The way of setting the value changes only while the compressor stands,
+    never during a run. There are two exceptions, and both last until the
+    compressor stops: a last reading more than 3 minutes old, and on a
+    *Return* unit a return sensor that is not read.
+  - On a slower sensor, in those two cases, and until the sensor has shown
+    its pace, the value starts at the one written with the option off, for
+    5 minutes. It then moves by 0.2 K a minute against the difference
     between the measured draw and the planned level, and stands still while
     the two are within 10 % of each other.
   - With a sensor that is regularly unavailable between its reports, it is the
@@ -910,9 +920,15 @@ writes, at every 15-minute plan step:
   - The trim corrects a sensor offset. It learns 0.1 K per kW-minute and stays
     within 1.5 K either way. It learns nothing in the first 5 minutes of a run
     and starts at zero after a restart.
-  - The value goes no lower than 0.3 K below the controlled temperature. A
-    negative trim lowers this bound with it. After a stop that a lowered value
-    caused, the bound is held closer.
+  - The value goes no lower than 0.3 K below the controlled temperature, or
+    0.4 K where the set-point moves in steps of 0.5 K or more. At a draw up to
+    1.25 times the pump's lowest it does not go below that temperature.
+  - A negative trim lowers this bound further, the more the further the draw is
+    above the planned level: by up to 0.06 K at 1.6 times that level, 0.18 K at
+    twice and 0.55 K from 2.8 times. In all it is never more than 0.85 K. On a
+    controller with a hysteresis below 1 K that can stop the compressor, once in
+    a planned run. After a stop that a lowered value caused, the
+    bound is held closer until the planned run ends.
   - The value is never above the one written with the option off, never above
     the upper limit, and never at the gate.
 

@@ -498,7 +498,7 @@ class _FbCoord:
     flag the simulation sets each pass."""
 
     def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
-                 ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):
+                 ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None), paced=True):
         self.hass = FakeHass({
             _FB_SET: FakeState("26.0", attributes={"min": 15, "max": 45, "step": step}),
             _FB_RETURN: FakeState("25.9", unit="°C"),
@@ -538,6 +538,8 @@ class _FbCoord:
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
         self.power = None
         self.defrosting = False
+        for rate in (_fb_pa.state_for(self).meter, _fb_pa.state_for(self).water):
+            rate.late = not paced  # ``paced``: both sensors were already seen to report often enough
 
     def arbiter_inputs(self):
         return _fb_pa.ArbiterInputs(
@@ -565,14 +567,15 @@ def _fb_meter(coord, minute, meter, drawn, held):
 
 
 def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert_at=None,
-            defrost=(), seed=7, meter=None, **coord_kw):
+            defrost=(), seed=7, meter=None, min_off=0.0, **coord_kw):
     """Run the controller and the arbiter for ``minutes``; a dict of traces.
 
     One pass at each minute, plus a listener pass at a random second in about
     a third of the minutes; the physics steps every 10 s. ``revert_at`` (min)
     drops the register to 35.0 degC with the compressor still running (the
     SHI's 600 s volatility); ``defrost`` is a set of minutes the flag reads on;
-    ``meter`` a slow power meter (:func:`_fb_meter`), by default read at every pass.
+    ``meter`` a slow power meter (:func:`_fb_meter`), by default read at every pass;
+    ``min_off`` the minutes the pump stays off after a stop, whatever the target.
     """
     rng = _fb_random.Random(seed)
     coord = _FbCoord(**coord_kw)
@@ -582,6 +585,7 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
     ret, reg, hz, prog = 25.9, 26.0, 0.0, 0.0
     starts, writes, trace, issues_seen = 0, [], [], []
     seen, reported = 0, [None, _FB_T0]
+    idle = min_off  # free to start at once
     for minute in range(minutes):
         passes = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else [])
         for second in range(0, 60, 10):
@@ -609,7 +613,8 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
                 reg = 35.0
                 coord.hass.states.get(_FB_SET).state = "35.0"
             dt = 10.0 / 60.0
-            if hz <= 0 and ret <= reg - hyst + 1e-9:
+            idle = idle + dt if hz <= 0 else 0.0
+            if hz <= 0 and idle > min_off and ret <= reg - hyst + 1e-9:
                 hz, prog, starts = 52.0, 3.0, starts + 1
             elif hz > 0 and ret >= reg + stop_hyst - 1e-9:
                 hz = 0.0
@@ -620,7 +625,7 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
             ret += (25.0 + 3.0 * _fb_draw_kw(hz) - ret) * dt / 60.0
         run = held.feedback
         trace.append((minute, hz, _fb_draw_kw(hz), reg, ret,
-                      None if run is None else run.start))
+                      None if run is None else run.start, held.trim_k))
     return {"coord": coord, "held": held, "starts": starts, "writes": writes,
             "trace": trace, "issues": issues_seen}
 

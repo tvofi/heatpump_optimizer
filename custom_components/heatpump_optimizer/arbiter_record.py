@@ -20,10 +20,10 @@ from weakref import WeakKeyDictionary
 from homeassistant.util import dt as dt_util
 
 from . import draw_range, duty_ledger, flow_anchor, issues, pump_mode
-from .const import DOMAIN
+from .const import CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
-from .inputs import source_polls, state_stamp
+from .inputs import source_polls, state_stamp, temperature_c
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -54,9 +54,15 @@ FEEDBACK_WINDOW = timedelta(minutes=3)
 #: install) teaches the trim nothing.
 FEEDBACK_START_HOLD = timedelta(minutes=5)
 #: After a stop the loop caused, how much closer to the inlet than the gap
-#: that stopped the compressor the target is held for the rest of this
-#: arbiter state's life, K: two 0.1 K entity steps.
+#: that stopped the compressor the target is held for the rest of the planned
+#: run, K: two 0.1 K entity steps.
 FEEDBACK_STOP_MARGIN_K = 0.2
+#: A pump far above its plan does not come down in a run on ``pump_arbiter.FEEDBACK_DOWN_K``. So until a stop a negative trim
+#: may take the target lower: by the square of the draw's excess over the plan, as a share of it, times this, K. All that is
+#: added to ``FEEDBACK_DOWN_K`` ends at the second value: together they stay under a controller's hysteresis of 1 K.
+FEEDBACK_DIP_K, FEEDBACK_ROOM_K = 0.175, 0.55
+#: Up to this share of the pump's lowest draw its controller stops it on any target below the water, so none is sent.
+FEEDBACK_LOWEST_SHARE = 1.25
 
 
 @dataclass
@@ -71,8 +77,11 @@ class FeedbackRun:
     start: datetime
     w_c: float
     seen: datetime
-    #: The controlled temperature at the last running pass.
+    #: The controlled temperature at the last running pass, and its rise since the one before, K.
     cv_c: float = 0.0
+    rise_k: float = 0.0
+    #: How much further than ``pump_arbiter.FEEDBACK_DOWN_K`` below it this pass's target may go, K (:func:`loop_room`).
+    room_k: float = 0.0
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -85,7 +94,7 @@ class FeedbackRun:
 
 @dataclass
 class SampledRun(FeedbackRun):
-    """A run whose meter reports too seldom for the loop (:func:`sampled_run`); ``cv_c`` is its inlet at the last pass."""
+    """A run the loop cannot serve (:func:`sampled_run`); ``cv_c`` is its inlet at the last pass."""
 
     #: (when, measured kW) over :data:`FEEDBACK_WINDOW`.
     samples: deque[tuple[datetime, float]] = field(default_factory=deque)
@@ -145,6 +154,8 @@ class ArbiterState:
     trim_k: float = 0.0
     #: How often the power meter reports, and whether that is too seldom for the loop; memory only.
     meter: MeterRate = field(default_factory=lambda: MeterRate())
+    #: The same for the water temperature the loop reads (:func:`note_meter`).
+    water: MeterRate = field(default_factory=lambda: MeterRate())
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
@@ -191,43 +202,71 @@ SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
 #: either where the meter goes unread between its reports. The loop corrects on the last draw read, and
 #: ``dev/audit/harnesses/m4_rate.py`` counts what an old one costs in compressor starts. On a return target a
 #: three-minute meter costs up to five in one planned run, against two at most for a one-minute one. On a flow target
-#: a five-minute meter costs no more than a one-minute one or the plain target step; a six-minute one costs one more
-#: on the small pump of ``tests/plants.py``. Past either limit :func:`sampled_run` serves the pump. A meter unread
-#: between its reports as a rule, past one pass a minute, gets the open-loop target; one missed report and one outage
-#: change nothing.
-METER_GAP_RETURN_S, METER_GAP_FLOW_S, METER_GAP_UNREAD_S = 120.0, 300.0, 60.0
-#: Too slow above this much of the limit, and fast enough again only at the second, so a poll that runs a few
-#: seconds late or sits at the limit does not turn the loop on and off.
-METER_TOO_SLOW, METER_FAST_AGAIN = 1.15, 1.05
+#: up to three minutes every replay starts the pump less often than :func:`sampled_run`, or on the small pump of
+#: ``tests/plants.py`` as often as on a one-minute meter; a four-minute meter costs a third start there. Past either
+#: limit :func:`sampled_run` serves the pump. A meter unread between its reports as a rule, past one pass a minute,
+#: gets the open-loop target; one missed report and one outage change nothing.
+METER_GAP_RETURN_S, METER_GAP_FLOW_S, METER_GAP_UNREAD_S = 120.0, 180.0, 60.0
+#: A gap up to this much of the limit is fast, and one past the limit slow; a meter in between stays where it is.
+METER_FAST_SHARE = 0.9
+#: After two slow gaps in a row, how long every gap has to be fast before the loop runs again.
+METER_PROOF = timedelta(hours=2)
+#: A source that sends a report only when its value moves is silent while nothing does. Until a source is seen to poll,
+#: a gap past the limit is slow only where the value then moved by more than this many of the smallest steps its fast
+#: gaps showed, and by more than this much, kW and °C: news that came late. Any other such gap tells nothing.
+METER_JUMP_STEPS, METER_JUMP_KW, METER_JUMP_C = 1.5, 0.1, 0.2
 
 
 @dataclass
 class MeterRate:
-    """The power meter's last eight gaps between reports, each with whether it went unread in between."""
+    """How often a source reports: whether that is too seldom for the loop, and whether it goes unread in between."""
 
     at: datetime | None = None
+    value: float = 0.0
+    #: The last pass that read it, and whether one since did not.
+    seen: datetime | None = None
     unread: bool = False
-    #: Unread between its reports as a rule; the reports too far apart for the loop, the value kept in between.
+    #: The last eight gaps, s, each 0 unless the source was unread in it; more than one too long: it goes unread as a rule.
+    lost: deque[float] = field(default_factory=lambda: deque(maxlen=8))
     gone: bool = False
-    late: bool = False
-    gaps: deque[tuple[float, bool]] = field(default_factory=lambda: deque(maxlen=8))
+    #: The reports come too seldom. So until two gaps were fast: a restart must not put a slow source on the loop.
+    late: bool = True
+    #: The last gap that tells, s; how many in a row were fast; the smallest step in them; the last gap that was not
+    #: fast, since two in a row were slow.
+    gap: float = 0.0
+    fast: int = 0
+    step: float = math.inf
+    slow_at: datetime | None = None
 
-    def past(self, unread: bool, limit: float, was: bool) -> bool:
-        """Whether the usual gap of the kind is past ``limit``, ``was`` the last answer. The usual one is the second
-        longest: one outage, however long, moves nothing, and before there are two there is none."""
-        gaps = sorted(gap for gap, lost in self.gaps if lost is unread)
-        return len(gaps) > 1 and gaps[-2] > limit * (METER_FAST_AGAIN if was else METER_TOO_SLOW)
+    def take_report(self, now: datetime, report: tuple[datetime, float, bool] | None, limit: float, jump: float, held: bool = False) -> None:
+        """Fold a pass at ``now`` on the source's last ``report`` (:func:`last_report`), ``None`` unread. ``held``: ``late`` stands."""
+        if report is None:
+            self.unread = True
+            return
+        (at, value, polls), before, unread = report, self.seen, self.unread
+        self.seen, self.unread = now, False
+        if self.at is None or before is None:
+            self.at, self.value = at, value
+        elif at > self.at:
+            self.lost.append(utc_elapsed_seconds(now, before) if unread else 0.0)
+            self.gone = sum(gap > METER_GAP_UNREAD_S for gap in self.lost) > 1
+            gap, moved = utc_elapsed_seconds(at, self.at), abs(value - self.value)
+            self.at, self.value = at, value
+            if polls or gap <= limit or moved > max(METER_JUMP_STEPS * self.step, jump):
+                self._prove(gap, moved, limit)
+        if not held:
+            self.late = self.slow_at is not None or self.late and self.fast < 2
 
-    def note(self, at: datetime | None, flow: bool) -> None:
-        """Fold a pass, the meter's last report ``at`` (``None`` unread)."""
-        if at is None or at == self.at:
-            self.unread = self.unread or at is None
-        else:
-            if self.at is not None and (gap := utc_elapsed_seconds(at, self.at)) > 0.0:
-                self.gaps.append((gap, self.unread))
-            self.at, self.unread = at, False
-            self.gone = self.past(True, METER_GAP_UNREAD_S, self.gone)
-            self.late = self.past(False, METER_GAP_FLOW_S if flow else METER_GAP_RETURN_S, self.late)
+    def _prove(self, gap: float, moved: float, limit: float) -> None:
+        """Count the fast gaps, and date the last that was not once two in a row, the last and this one, were slow."""
+        last, self.gap = self.gap, gap
+        self.fast = self.fast + 1 if gap <= METER_FAST_SHARE * limit else 0
+        if self.fast and moved:
+            self.step = min(self.step, moved)
+        if min(last, gap) > limit or self.slow_at is not None and not self.fast:
+            self.slow_at = self.at
+        elif self.slow_at is not None and self.at is not None and utc_elapsed_seconds(self.at, self.slow_at) >= METER_PROOF.total_seconds():
+            self.slow_at = None
 
 
 #: The rule for a :class:`SampledRun`: how far its target moves per minute outside the deadband, K, and the deadband on
@@ -237,10 +276,10 @@ SAMPLED_DEADBAND_SHARE = 0.1
 
 
 def sampled_pace(held: ArbiterState) -> bool:
-    """Whether the meter's pace gives a pass to :func:`sampled_run`: it keeps its value past the limit. A run does
-    not outlive a change of rule."""
-    sampled = held.meter.late and not held.meter.gone
-    if isinstance(held.feedback, SampledRun) is not sampled:
+    """Whether a pass is :func:`sampled_run`'s, by :func:`note_meter`: the slower of the draw and the water decides.
+    A run does not outlive a change of rule."""
+    sampled = (held.meter.late or held.water.late) and not held.meter.gone
+    if held.meter.gone or isinstance(held.feedback, SampledRun) is not sampled:
         held.feedback = None
     return sampled
 
@@ -248,14 +287,14 @@ def sampled_pace(held: ArbiterState) -> bool:
 def sampled_run(
     held: ArbiterState, now: datetime, base: float, inlet: float | None, power: float | None, stopped: bool,
 ) -> tuple[SampledRun, float] | None:
-    """A pass of the rule for a meter that reports too seldom for the loop, the one the loop replaced: the run and the
-    minutes since its last pass, or ``None`` where today's target ``base`` is written.
+    """A pass of the rule for an install the loop cannot serve (:func:`sampled_pace`), the one the loop replaced: the
+    run and the minutes since its last pass, or ``None`` where today's target ``base`` is written.
 
     The target is not re-anchored to the inlet at each pass, so an old reading cannot jump it: it moves by
     :data:`SAMPLED_RATE_K_PER_MIN` against the error between the draw averaged over :data:`FEEDBACK_WINDOW` and the
     planned level (:func:`sampled_nudge`). A run's first :data:`FEEDBACK_START_HOLD` writes ``base``. A stop keeps the
     run for one window; a longer one, a gap in the passes, an unread meter or inlet ends it. The inlet is the return's
-    first fresh rung on a flow target too, not the supply its controller holds (#4402, open for such a meter).
+    first fresh rung on a flow target too, not the supply its controller holds (#4402, open there).
     """
     if inlet is None:
         held.feedback = None
@@ -310,7 +349,7 @@ def _sampled_stop(held: ArbiterState, rec: SampledRun, inlet: float, base: float
     """A run stopped under a loop target below today's: the gap it stopped at bounds the target from then on.
 
     ``inlet`` is the one read after the stop, so the gap can come out too small, and the target then stays too high
-    (#4403, open for a meter that reports this seldom)."""
+    (#4403, open for :func:`sampled_run`)."""
     if rec.sent_c is None or rec.sent_c >= base:
         return
     gap = inlet - rec.sent_c
@@ -319,22 +358,68 @@ def _sampled_stop(held: ArbiterState, rec: SampledRun, inlet: float, base: float
 
 def bound_terms(held: ArbiterState, rec: FeedbackRun, cv: float) -> tuple[float, float | None]:
     """What each rule adds to its lower bound at ``cv``, K, and the stop gap it learned. The loop's: the rise since the
-    last pass (a falling draw raises a return) and a negative trim; a :class:`SampledRun`'s: nothing."""
+    last pass (a falling draw raises a return), on both, and its room; a :class:`SampledRun`'s: nothing."""
     if isinstance(rec, SampledRun):
         return 0.0, held.sampled_gap_k
-    return max(0.0, cv - rec.cv_c) + min(held.trim_k, 0.0), held.stop_gap_k
+    rise = max(0.0, cv - rec.cv_c)
+    return rise - rec.room_k, None if held.stop_gap_k is None else held.stop_gap_k - rise
 
 
-def meter_report(hass: Any, config: Any, now: datetime) -> datetime | None:
-    """When the readable power meter last reported: its own stamp for a source that polls, this pass for
-    one that reports on change, whose unchanged value is a reading (``inputs.source_polls``)."""
-    entity = str(EntryConfig.from_mapping(config).heat_pump_power_entity)
-    state = hass.states.get(entity)
-    return state_stamp(state) if source_polls(hass, entity, state) else now
+def loop_room(held: ArbiterState, rec: FeedbackRun, power: float | None, plan: float, lowest: float, down: float, grid: Any, young: bool) -> float:
+    """How much further than ``down`` below the water a pass's target may go, K; negative where not even that far.
+
+    Not below it at all near the pump's ``lowest`` draw. Else just under one step of the entity's ``grid`` where that is
+    more, and never past 0.4: a target rounded up onto a coarse step is often not below the water. The further the draw is
+    above the ``plan``, the more a negative trim adds (:data:`FEEDBACK_DIP_K`), outside a ``young`` run and until a stop: so a
+    controller with a small hysteresis is stopped once in a planned run at most. With no ``power`` read, the last pass's.
+    """
+    if power is None:
+        return rec.room_k
+    if power <= FEEDBACK_LOWEST_SHARE * lowest:
+        return -down
+    step = 0.0 if grid is None else temperature_c(grid.step, grid.unit) - temperature_c(0.0, grid.unit)
+    room = max(min(step, 0.5) - 0.1 - down, 0.0)
+    if young or held.stop_gap_k is not None or power <= plan:
+        return room
+    over = FEEDBACK_DIP_K * (power / plan - 1.0) ** 2 if plan > 0.0 else math.inf
+    return min(room + min(max(-held.trim_k, 0.0), over), FEEDBACK_ROOM_K)
+
+
+def last_report(hass: Any, entity: Any, now: datetime, value: float | None) -> tuple[datetime, float, bool] | None:
+    """When ``entity`` last reported, the ``value`` read from it, and whether it is seen to poll (``inputs.source_polls``);
+    ``None`` unread. Home Assistant's own report time, so ``now`` only for a state without one."""
+    if value is None:
+        return None
+    state = hass.states.get(str(entity))
+    return state_stamp(state) or now, value, source_polls(hass, str(entity), state)
+
+
+def note_meter(
+    held: ArbiterState, hass: Any, config: Any, now: datetime, power: float | None, floor: float, flow: bool, cv: float | None,
+) -> bool | None:
+    """Fold the last reports of the two readings the loop corrects on, the draw and the controlled temperature ``cv``, into
+    their pace; whether the compressor runs, ``None`` where the meter is unread.
+
+    A change of rule under a running compressor can stop it, so the pace moves only on a pass that reads the compressor
+    standing: a run a restart fell into keeps :func:`sampled_run` to its end. Two things end the loop at once, and it
+    comes back the same way: a last report older than :data:`FEEDBACK_WINDOW`, gone or kept by a source that polls, which
+    is nothing to correct on, and a return target whose ``cv`` is not read."""
+    running, conf = None if power is None else power >= floor, EntryConfig.from_mapping(config)
+    water = conf.get(CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY if flow else CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+    limit = METER_GAP_FLOW_S if flow else METER_GAP_RETURN_S
+    for rate, entity, value, jump in ((held.meter, conf.heat_pump_power_entity, power, METER_JUMP_KW), (held.water, water, cv, METER_JUMP_C)):
+        report = last_report(hass, entity, now, value)
+        rate.take_report(now, report, limit, jump, running is not False)
+        last = rate.seen if report is None or not report[2] else report[0]
+        if last is not None and utc_elapsed_seconds(now, last) > FEEDBACK_WINDOW.total_seconds():
+            rate.late = True
+    if cv is None and not flow:
+        held.water.late = True
+    return running
 
 
 def loop_run(held: ArbiterState, now: datetime, base: float, read: bool) -> FeedbackRun | None:
-    """The loop's run on a pass whose power meter was ``read`` or not; ``None`` where none is known.
+    """The loop's run on a pass whose power meter was ``read`` or not; ``None`` where none is known, or on a meter unread as a rule.
 
     A run stands while its last reading is at most :data:`FEEDBACK_WINDOW` old. An unread meter proves
     neither a draw nor a stop, so it keeps that run and starts none: past the window,
@@ -342,7 +427,8 @@ def loop_run(held: ArbiterState, now: datetime, base: float, read: bool) -> Feed
     """
     rec = held.feedback
     if rec is None or not 0.0 <= utc_elapsed_seconds(now, rec.seen) <= FEEDBACK_WINDOW.total_seconds():
-        rec = held.feedback = FeedbackRun(now, base, now) if read else None
+        rec = held.feedback = FeedbackRun(now, base, now) if read and not held.meter.gone else None
+        held.stop_gap_k = None
     return rec
 
 
@@ -386,13 +472,14 @@ def note_stop(held: ArbiterState, rec: FeedbackRun, base: float) -> None:
     """A run stopped under a loop target below today's: the loop caused it.
 
     The gap from the last running pass's controlled temperature to the target
-    bounds the target from then on, :data:`FEEDBACK_STOP_MARGIN_K`
-    closer to it, so a controller whose
-    stop hysteresis is smaller than assumed restarts at most once.
+    bounds the target for the rest of the planned run (:func:`loop_run`),
+    :data:`FEEDBACK_STOP_MARGIN_K` closer to it. The water went on rising
+    between that pass and the stop, so the gap has the last rise added: without
+    it the gap came out too small, and a pump at full power was never slowed again.
     """
     if rec.sent_c is None or rec.sent_c >= base:
         return
-    gap = rec.cv_c - rec.sent_c
+    gap = rec.cv_c - rec.sent_c + rec.rise_k
     held.stop_gap_k = gap if held.stop_gap_k is None else min(held.stop_gap_k, gap)
 
 

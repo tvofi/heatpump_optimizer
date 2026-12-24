@@ -1208,6 +1208,7 @@ INERT_EXCEPT = (
     "dev/audit/harnesses/m4_arms.py",
     "dev/audit/harnesses/m4_effect.py",
     "dev/audit/harnesses/m4_rate.py",
+    "dev/audit/harnesses/m4_runs.py",
 )
 
 
