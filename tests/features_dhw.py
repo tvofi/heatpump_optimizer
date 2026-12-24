@@ -853,7 +853,7 @@ R.check(
 )
 
 
-def _bl_replans(derate, space_kw):
+def _bl_replans(derate, space_kw, dhw=None):
     """How often ``_co_optimize`` builds hot water again beside a space plan well under the headroom."""
     opt = _bl_om.HeatPumpOptimizer(_bl_tm.ThermalModel(_bl_params(derate)), _bl_om.OptimizationConfig())
     opt._space_avail = None
@@ -863,7 +863,7 @@ def _bl_replans(derate, space_kw):
         _build_dhw_requirements=lambda h, **k: calls.append(k) or (SimpleNamespace(schedule=_bl_plan), None))
     opt._co_optimize(
         SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None),
-        space_power=np.full(_BL_N, space_kw), dhw_power=_bl_plan, status="optimal", best_score=0.0,
+        space_power=np.full(_BL_N, space_kw), dhw_power=_bl_plan if dhw is None else np.full(_BL_N, dhw), status="optimal", best_score=0.0,
         solve_space=None, p_max=5.0, planner=planner)
     return len(calls)
 
@@ -873,6 +873,13 @@ R.check(
     "at a derate a shared step re-plans hot water with no step pinned; not at derate 0 or with no shared step",
     _bl_counts == (1, 0, 0),
     f"builds {_bl_counts}",
+)
+
+_bl_edge = tuple(_bl_replans(0.2, 1.0, kw) for kw in (5e-7, 1e-6, 2e-6))
+R.check(
+    "a step is shared only with more than 1e-6 kW of hot water in it",
+    _bl_edge == (0, 0, 1),
+    f"builds {_bl_edge}",
 )
 
 # End to end: one modulating 2-3 kW pump at -8 C.
@@ -914,6 +921,196 @@ R.check(
     "at a 3.5 kW minimum every planned charging step runs at 3.5 kW or more",
     _rl_on.size > 0 and float(_rl_on.min()) >= 3.5 - 1e-9,
     f"{_rl_on.size} charging steps, lowest {float(_rl_on.min()) if _rl_on.size else 0.0:.3f} kW",
+)
+
+R.section("hot water's planner edges: the refill premium, the program's rows, the taper beside and its yields")
+
+from heatpump_optimizer import dhw_planner as _ed_dp  # noqa: E402
+
+_ed_hubs = None
+try:
+    _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
+except NameError as err:
+    _ed_hubs = repr(err)
+R.check(
+    "an unbanded solve copy is built, with no away values to lay over it",
+    isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
+)
+
+
+def _ed_premium(prices, demand, dt=1.0):
+    return _bl_dc.refill_premium(np.asarray(prices, dtype=float), np.asarray(demand, dtype=float), 4.0, dt)[1]
+
+
+def _ed_window(spare, dt, reach):
+    """The premium on a full horizon whose one spare step costs 3 against 1: 2 on every full step in reach."""
+    prices, demand = np.ones(15), np.full(15, 4.0)
+    prices[spare], demand[spare] = 3.0, 0.0
+    want = np.array([2.0 if 0 < abs(j - spare) <= reach else 0.0 for j in range(15)])
+    got = _ed_premium(prices, demand, dt)
+    return got is not None and np.array_equal(got, want)
+
+
+R.check(
+    "displaced space heat is re-bought within 6 h either side, both ends included, else at the dearest step near",
+    _ed_window(7, 1.0, 6) and _ed_window(0, 1.0, 6) and _ed_window(0, 6.0, 1),
+)
+_ed_full = [_ed_premium([1.5, 1.0, 3.0], [x, 4.0, 0.0]) for x in (4.0 - 5e-7, 4.0 - 1e-6, 4.0 - 2e-6)]
+R.check(
+    "a step within 1e-6 kW of the compressor's ceiling has no spare capacity; one 2e-6 under it has",
+    [float(v[1]) for v in _ed_full] == [2.0, 2.0, 0.5], f"{[float(v[1]) for v in _ed_full]}",
+)
+_ed_tiny = [_ed_premium([0.0, x], [4.0, 0.0]) is None for x in (5e-10, 1e-9, 2e-9)]
+R.check("a premium of 1e-9 or less is none", _ed_tiny == [True, True, False], f"{_ed_tiny}")
+
+R.check(
+    "a pump under an eighth of a kilowatt still runs hot water at 0.1 kW",
+    _bl_dc.run_levels(0.1, 0.0, False, None, None)[0] == 0.1,
+)
+
+# The contention row and the objective, at a derate, against the draws they stand for.
+_ed_demand = np.zeros(_PL_N)
+_ed_demand[:4] = 2.0, 4.0, 1.5, 0.0
+_ed_params = _PlParams(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.3)
+_ed_planner = _pl_dp.DhwPlanner(_PlModel(_ed_params), SimpleNamespace(pv_export_price=0.0))
+_ed_ctx = _pl_replace(_pl_ctx(prices=_PL_PRICES, outdoor=np.full(_PL_N, -5.0), n=_PL_N, dt=1.0, params=_ed_params,
+                              c_dhw=_ed_params.dhw_store.capacity_kwh_per_c, p_dhw_max=2.5), beside_kw=_ed_demand)
+_ed_real, _ed_seen = _pl_dp.linprog, []
+_pl_dp.linprog = lambda c, **kw: _ed_seen.append((np.array(c), kw["A_ub"].copy(), kw["b_ub"].copy())) or _ed_real(c, **kw)
+try:
+    _ed_planner._plan_dhw_min_cost(_ed_ctx, 41.0, _PL_REQ, np.zeros(_PL_N), np.full(_PL_N, 60.0),
+                                   space_demand=_ed_demand, p_total_max=4.0)
+finally:
+    _pl_dp.linprog = _ed_real
+_ed_c, _ed_a, _ed_b = _ed_seen[0]
+_ed_rows = np.arange(_PL_N)
+_ed_per = _ed_a[2 * _PL_N + _ed_rows, _ed_rows]  # 1 / (cop dt)
+_ed_slope = -_ed_a[2 * _PL_N + _ed_rows, 2 * _PL_N + _ed_rows]
+_ed_g = lambda kw: _bl_tm.heat_per_cop_kw(_ed_params, kw, 1.0 / _ed_per, _ed_demand)  # noqa: E731
+_ed_head = np.clip(4.0 - _ed_demand, 0.0, None)
+_ed_run = np.full(_PL_N, 2.5)
+_ed_over = _ed_head <= 2.5
+R.check(
+    "at a derate the contention row is tight at the headroom with nothing displaced, and at the run power with "
+    "the draw over the headroom displaced",
+    {0.0, 2.0, 2.5, 4.0} <= set(_ed_head.tolist()) and bool(np.all(np.isfinite(_ed_slope)))
+    and np.allclose(_ed_g(_ed_head), _ed_b[2 * _PL_N:], atol=1e-9)
+    and np.allclose((_ed_g(_ed_run) - _ed_slope * (2.5 - _ed_head))[_ed_over], _ed_b[2 * _PL_N:][_ed_over], atol=1e-9),
+    f"heads {sorted(set(_ed_head.tolist()))}, slopes {np.round(_ed_slope, 4).tolist()}",
+)
+R.check(
+    "at a derate the objective charges a run-power step the electricity it draws",
+    np.allclose(_ed_c[:_PL_N] * _ed_g(_ed_run) / _ed_per, _PL_PRICES * 2.5 * 1.0, atol=1e-9),
+)
+
+# The conversions themselves, beside space heat: there and back, and at the taper.
+_ed_hpc = _bl_tm.dhw_heat_per_cop_kw(_bl_p, 40.0, 3.0, 3.0, 2.0)
+_ed_back = float(_bl_tm.dhw_power_kw(_bl_p, 40.0, _ed_hpc, 3.0, 2.0))
+R.check(
+    "a hot-water draw's heat beside space heat is the both-legs law's, and converts back to the same draw",
+    _ed_hpc == _bl_tm.heat_per_cop_kw(_bl_p, 3.0, 3.0, 2.0) and abs(_ed_back - 3.0) <= 1e-9,
+    f"heat/COP {_ed_hpc:.6f}, draw {_ed_back:.6f}",
+)
+_ed_taper = _bl_params(pump_max_outlet_c=55.0, charge_offset_dhw_k=5.0)
+_ed_cap = float(_bl_tm.dhw_cap_per_cop_kw(_ed_taper, 52.25, 3.0))
+_ed_now = float(_bl_tm.heat_per_cop_kw(_ed_taper, 2.0, 3.0, 2.0))
+_ed_top = float(_bl_tm.dhw_added_power_kw(_ed_taper, 52.25, 2.0, 100.0, 3.0, 2.0))
+_ed_after = float(_bl_tm.heat_per_cop_kw(_ed_taper, 2.0 + _ed_top, 3.0, 2.0))
+R.check(
+    "a top-up beside space heat under the taper stops at the taper",
+    0.0 < _ed_cap - _ed_now < 1.0 and abs(_ed_after - _ed_cap) <= 1e-9,
+    f"taper {_ed_cap:.4f}, before {_ed_now:.4f}, after {_ed_after:.4f}",
+)
+
+# A derate install with no space plan yet: every charge is sized at its own draw.
+_bl_seen.clear()
+for _bl_mod, _bl_name, _bl_fn in _bl_real:
+    setattr(_bl_mod, _bl_name, _bl_watch(_bl_name, _bl_fn, _bl_name == "dhw_heat_kw"))
+_ed_time, _ed_plan_fn = _bl_dc.time, _bl_dc._StoreProgram.plan
+_ed_yields, _ed_programs = [], []
+_bl_dc.time = SimpleNamespace(sleep=_ed_yields.append)
+_bl_dc._StoreProgram.plan = lambda self, *a: _ed_programs.append(1) or _ed_plan_fn(self, *a)
+try:
+    _ed_alone = _bl_build(_bl_planner(_bl_p, charge_runs=_bl_dc.ChargeRuns(0.5, False, False)), None,
+                          legionella_hours=24.0 * 30)[1]
+finally:
+    _bl_dc.time, _bl_dc._StoreProgram.plan = _ed_time, _ed_plan_fn
+    for _bl_mod, _bl_name, _bl_fn in _bl_real:
+        setattr(_bl_mod, _bl_name, _bl_fn)
+R.check(
+    "at a derate with no space plan, the charges are sized with nothing beside them",
+    _ed_alone.beside_kw is None and {"_plan_dhw_min_cost", "_rise", "_to_ceiling"} <= set(_bl_seen)
+    and all(v == {0.0} for v in _bl_seen.values()),
+    str({k: sorted(v) for k, v in _bl_seen.items()}),
+)
+R.check(
+    "the store program lets other threads in every 8th of its 96 steps, without sleeping",
+    bool(_ed_programs) and _ed_yields == [0] * (12 * len(_ed_programs)),
+    f"{len(_ed_programs)} runs, {len(_ed_yields)} yields {sorted(set(_ed_yields))}",
+)
+
+_ed_need = np.where(np.arange(_BL_N) == 40, 55.0, 40.0)
+_ed_greedy = _bl_planner(_bl_p)
+_ed_ctx2 = _bl_build(_ed_greedy, _bl_space)[1]
+_ed_filled = _ed_greedy._plan_dhw_cheapest_first(_ed_ctx2, 42.0, _ed_need, _bl_draws, np.full(_BL_N, 60.0))
+_ed_walk = _ed_greedy._ctx_temps(_ed_ctx2, 42.0, _bl_draws, _ed_filled)
+R.check(
+    "the greedy pass re-simulates the tank after each charge, so it stops buying once the requirement is met",
+    55.0 - 0.1 <= float(_ed_walk[41]) <= 55.5,
+    f"tank at the required step {float(_ed_walk[41]):.3f} C",
+)
+
+
+def _ed_external(active):
+    """The first two hours' charging steps of one build, cheapest at its start, with external heat ``active``."""
+    global _bl_prices, _BL_STATE
+    prices, state = _bl_prices, _BL_STATE
+    _bl_prices = lambda *a: np.r_[np.full(8, 0.05), np.full(_BL_N - 8, 2.0)]  # noqa: E731
+    _BL_STATE = _pl_replace(state, dhw_temperature=46.0, external_heat_active=active)
+    try:
+        return np.nonzero(_bl_build(_bl_planner(_bl_p), _bl_space)[0][:8])[0].size
+    finally:
+        _bl_prices, _BL_STATE = prices, state
+
+
+_ed_ext = (_ed_external(False), _ed_external(True))
+R.check(
+    "external heat beside a tank that coasts over its floor drops the first two hours' charging",
+    _ed_ext[0] > 0 and _ed_ext[1] == 0, f"charging steps without and with: {_ed_ext}",
+)
+
+_ed_weak = _sc_planner()
+_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
+_ed_weak_plan[4::8] = 0.05
+_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+
+def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
+    held = plan.copy()
+    held[slot] = _ed_asked[slot]
+    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
+    _ed_stale.append(float(np.max(np.abs(walk - base))))
+    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+
+
+_ed_weak._dhw_raise_fits = _ed_fits_spy
+_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+                            np.full(_SC_N, 55.0))
+R.check(
+    "a refused raise is walked back out of the reference track before the next slot is judged",
+    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
+    f"worst {max(_ed_stale, default=0.0):.6f} K",
+)
+
+_ed_chain = _bl_planner(_bl_p)
+_ed_marked, _ed_handed = np.where(np.arange(_BL_N) == 3, 2.0, 0.0), []
+_ed_greed = _ed_chain._plan_dhw_cheapest_first
+_ed_chain._apply_dhw_min_run = lambda **kwargs: _ed_marked.copy()
+_ed_chain._plan_dhw_cheapest_first = lambda *a, **k: _ed_handed.append(k["initial_plan"].copy()) or _ed_greed(*a, **k)
+_bl_build(_ed_chain, _bl_space)
+R.check(
+    "the greedy top-up starts from the minimum-run repair's schedule",
+    bool(_ed_handed) and np.array_equal(_ed_handed[-1], _ed_marked),
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
