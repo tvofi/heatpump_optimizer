@@ -75,3 +75,4 @@
 1798114383 CKPT solve cost: three stress rows sit 3 to 33 % over their budget because every start descends twice. Only the three lowest rounded starts now descend on the true objective; quality being checked on 18 houses. No budget raised
 1798114868 HB alive
 1798115474 HB alive
+1798115913 CKPT solve-cost budgets green again (base run: green too; the four coverage reds of stress stand on the base alike); storage check 1.234 / 1.033 / 1.170 / 1.059; last full round on the final commit started
