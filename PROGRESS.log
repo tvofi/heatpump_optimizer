@@ -5,3 +5,4 @@
 1798127925 CKPT pinfast still running; waiting snapshot b9bd8c95801d
 1798128222 HB alive
 1798128829 HB alive
+1798128840 CKPT pinfast restarted after background time limit; resumes from its record snapshot ba3bb764d3dd
