@@ -1,34 +1,52 @@
-Design review: approve e4e25b86b43a6edea1cdcd58b5c66b9c18b70898 (part P1)
-Design review: revise e4e25b86b43a6edea1cdcd58b5c66b9c18b70898 harness (part P5)
+Design review: approve 83ab55c2c9cffb36f5ff2b6ac275beafe09a1c76 (parts P1, P2, P3, P5)
+Design review: revise 83ab55c2c9cffb36f5ff2b6ac275beafe09a1c76 class-open (part P4)
 
-Group R12-MOVE-M2-SOLVE-PIPELINE. The note is read at its base fb6a588c058e with both prototype patches applied. P2, P3 and P4 are not in the note yet and are not ruled on. P5 cannot start before P1 is handed off, so its corrections can arrive with the next commit.
+Group R12-MOVE-M2-SOLVE-PIPELINE, read as the difference from e4e25b86b43a with the prototype patches applied at fb6a588c058e. P1's approval and its four conditions stand as in this branch's previous commit (be3e7c325b86). P4 cannot start before part 1 of cycle-lifecycle, so its correction delays nothing.
 
-## P1: approved
+Rulings applied (orchestrator): P4 also fixes the "off" that is lost when a quarter begins during the supply switch's own call; the plan's sentence on the write buffer is corrected to P3's scope; the score shortfall against the plan is a deviation for the architect and no revise point.
 
-- Seam: published_plan holds no state and imports neither the coordinator nor Home Assistant; the coordinator loses the five functions and keeps the assembly. No new write path.
-- The zone flag now read from the thermal parameters is the same value `_thermal_view` copies into the payload.
-- Read here on the two patches together: in the six recorded coordinator setups every published sensor, and the rest of the payload, is equal to the base. With the combi store active (valve mode `smart_write`, 500 L) the projected payload is equal too: hash b8d0ce3aa45b690c on both sides, 82,209 against 34,232 bytes, 395 against 11 row dicts. This fills the note's open row; with the probe's `thermostatic` the store was not active.
+## P2: approved
 
-Conditions for the builder, before the handoff:
+The probe reads here as in the note: lowest ceiling 0.0, 3.06 and none. The builder can start now. When P3 later moves the ceiling into solve_record, the two pins move with it. Carry: dismissed: a condition on P3 below (item 7)
 
-1. Read structure.py and the architecture score at the base and on P1 first. A budget that would rise goes back to the designer. Carry: dismissed: a condition on P1 itself (item 1)
-2. `tools/audit/archscore/planted/redteam/20b_hub_event_pkg_wrap.py` line 14 asserts that `def _plain_types(` stands in `coordinator.py` and stops when it does not. It needs another anchor in the same pull request. Carry: dismissed: a condition on P1 itself (item 2)
-3. `tools/audit/classes/p2_fact_twice.py` line 625 names `coordinator.py` with `_build_plan_views` as a judged site; it follows the function. `tests/entities.py` line 48260 looks two of the moved functions up in the module `coordinator`: the lookup changes, not only the names. `debugger.py` line 526 names a moved function in a docstring. Carry: dismissed: a condition on P1 itself (item 3)
-4. R12-SEAM-money-settlement changes `_build_plan_views` (slots and totals priced with `paid_prices` and `spend`; read at its snapshot 84872743a370, which is not handed off). Whichever lands second carries that change into `plan_views`, and the payload comparison is read again on the merged base. The note's list of heads in flight gains this group. Carry: dismissed: a condition on P1 itself (item 4)
+## P5: approved
 
-## P5: revise
+The three points are answered: the six fixtures and three keys are named and claimed, the failing test counts over the horizon and the two plans, and the plan file keeps its shape because plan_view puts the rows back.
 
-The shape is right: one horizon in the payload, projections in the entities, no published attribute changed. Three statements in the evidence plan do not hold.
+## P3: approved
 
-1. **Goldens.** "No golden moves" is wrong. `tests/golden.py` (`_capture_coordinator`) records the published dict as `data`. In all six fixtures `tests/golden/coord_*.json` the keys `data/schedule` and `data/dhw_schedule` leave and `data/horizon` (empty) enters; nothing else differs between the base and P5. Wanted: the note names the six fixtures and the three keys, and says how the change is declared under the claim rules.
-2. **Failing test.** "No planned step's time stands in it more than once outside the slots" fails on P5 itself: a planned step's time also stands in `current_action` and in `why_now`. Wanted: count over the horizon and the two plans, or name those two keys as exceptions. The size half (under 50,000 bytes) holds.
-3. **Files.** Missing from the list: `tests/plan_view.py`, which writes the two views, rows included, to the plan file that `docs/img/model/make_model_figures.py` line 231 reads as `["dhw_plan"]["forecast"]`; and `tests/guard_pins.py`, which calls the plan views. Wanted: both files, every reader of that plan file, and where its rows come from after P5.
+Read against `async_run_optimization` at the base: the order of gate, horizon, record, solve, the three ways out, commit, cut and tail is the same. The life probe prints the same nine result rows on both trees; only the logged tracebacks differ.
 
-Ruled on, no change wanted: P5 builds more short-lived rows (2,304 against 1,536 per cycle by the note's count). All four projections together took 1.5 ms per write on a loaded desktop, so they do not outweigh the retained rows that go. The recorder half of D9-s2-01 does not hold at this base: `schedule`, `dhw_schedule` and `forecast` are unrecorded attributes already.
+Conditions for the builder:
+
+- Structure and architecture score at the base and on the part come first; a budget that would rise comes back to the designer. Carry: dismissed: a condition on P3 itself (item 8)
+- `tools/audit/enumerate.py`, `tests/features_inputs.py`, `tests/features_surface.py`, `tests/features_model.py`, `tests/features_plan.py`, `tests/worker_deadlines.py`, `tests/manual_plan.py`, `tests/optimality.py` and `tests/doc_claims.py` also name something P3 moves. Carry: dismissed: a condition on P3 itself (item 9)
+- The base records the released pins before it takes the plan, P3 after. If that record raises, the base keeps the old plan and P3 has taken the new one with the old action. Keep the base's order. Carry: dismissed: a condition on P3 itself (item 10)
+- The check that an assignment to a read-only name raises runs where `tests/solve_state.py` is not imported, since that file puts the setters back. Carry: dismissed: a condition on P3 itself (item 11)
+
+## P4: revise, one rule
+
+The rule is right and has the right owner. Read here with an own probe: calls that take time, the minute tick running beside them, the device slow for the whole hour. The unit is output-minutes: minutes 16 to 44 in which the two topics, the frequency or the valve stand on another step's value. The curve offset is left out, because it moves by at most 3 K a write.
+
+| case | base | P4 |
+|---|---|---|
+| every call 50 / 90 / 180 s | 34 / 36 / 36 | 10 / 16 / 27 |
+| the same, step 1 stops the pump | 32 / 64 / 63 | 10 / 16 / 48 |
+| "off" sent at minute, same three | 33.4 / 40 / 51 | 21 / 26 / 48 |
+| only the switch slow, 60 / 300 / 600 s: "off" at minute | 30 / 30 / 30 | 16 / 20 / 25 |
+| two steps begin inside one write half, 32 cells: sum, worst | 1516, 64 | 1373, **86** |
+| only the valve entity slow, 600 s | 65 | **92** |
+
+A write under way when its step ends is let through and corrected in the second pass. That holds for one step boundary.
+
+1. **"Two passes at most: a third step is the tick's" does not hold.** When a step begins during the second pass, the re-cut before the next writer stamps that step. The tick compares the stamp, finds the step served and passes over it, so the writers that ran earlier in that pass keep the old value until the next cycle. This is the loss the note's own second pass exists to prevent, and it makes 9 of the 32 two-boundary cells worse than the base (up to 86 against 64). Wanted: run_writers answers True, "still owes", when its last pass did not end in the step it was cut for. The tick then runs the tail again, where only changes are sent. Tried here as a change of a few lines: the sum falls from 1373 to 883 and no two-boundary cell is worse than the base; the slow valve reads 62 against 65. The one-boundary readings do not change. Its price: with one 600 s device the "off" of the next step can wait for the running tail (minute 45 to 55 instead of 35). Wanted as well: a failing test with a boundary in the first pass and one in the second.
+2. **Release.** On this base a release during a call at the boundary is followed by the whole second pass: up to four more sends after the release (both topics, offset, valve). In the cycle-lifecycle snapshot `may_write` and the in-flight block refuse them, so P4 must not stand on less. Wanted: the loop also ends when `entry_released` is set, and a pinned check with the release in each call at the boundary: no send beyond the base's.
+
+Ruled on, no change wanted: the repeated topics when a second pass runs (same broker, same value, only at a boundary); the pump mode and the set-points, which have their own one-minute pass and are at most a minute late.
 
 Notes for the builder:
 
-- `schedule_steps` leaves out the zone and solar series, which the base also cut by; a test holds a plan with a shorter solar series, or the body says why it cannot occur. Carry: dismissed: a check inside P5 (item 5)
-- `heat_pump_on` now asks `plan_step_runs` for every step, also past the shortest series; a short plan must not raise. Carry: dismissed: a check inside P5 (item 6)
+- The docstring "each one's own record drops the repeats" is not true of the two topics in a cycle. Carry: dismissed: wording inside P4 (item 12)
+- The writers' answers are now all counted as owed, where the base counted two of five. The other three answer nothing today; a check pins that. Carry: dismissed: a check inside P4 (item 13)
 
-Not run: the converted tests, structure.py to its end, the architecture score.
+Not run: the converted tests, structure.py, the architecture score, P4 on top of cycle-lifecycle.
