@@ -41,3 +41,4 @@
 16:03:20 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 16:03:20 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 16:03:36 unchanged tests/finite_boundary.py: rc=0 failed=0 220s traced
+16:03:48 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
