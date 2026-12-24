@@ -372,13 +372,21 @@ _r9p3_spellings = {
     "max(E, 0.5)": ("", "max(params.cop_nominal, 0.5)"),
     "max(0.5, E)": ("", "max(0.5, params.cop_nominal)"),
     "np.maximum(E, 0.5)": ("", "float(np.maximum(params.cop_nominal, 0.5))"),
+    "numpy.maximum(E, 0.5)": ("", "numpy.maximum(params.cop_nominal, 0.5)"),
+    "max(E, 2)": ("", "max(params.cop_nominal, 2)"),
+    "max(E, COP_MIN)": ("", "max(params.cop_nominal, COP_MIN)"),
     "max(E, 0.5, 0.0)": ("", "max(params.cop_nominal, 0.5, 0.0)"),
-    "IfExp_gt": ("", "(params.cop_nominal if params.cop_nominal > 0.5 else 0.5)"),
-    "IfExp_le": ("", "(0.5 if params.cop_nominal <= 0.5 else params.cop_nominal)"),
+    # a conditional expression: each comparison, the constant on either side
+    **{f"IfExp {left} {op} {right}": ("", f"({left} if {left} {op} {right} else {right})" if op[0] == ">"
+                                      else f"({right} if {left} {op} {right} else {left})")
+       for left, right in (("params.cop_nominal", "0.5"), ("0.5", "params.cop_nominal"))
+       for op in (">", ">=", "<", "<=")},
     "local_floor": ("    _cop_floor = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
     "np.clip_pos": ("", "float(np.clip(params.cop_nominal, 0.5, None))"),
     "np.clip_kw": ("", "float(np.clip(params.cop_nominal, a_min=0.5, a_max=None))"),
+    "local_annotated": ("    _cop_floor: float = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
     "mod_const_lc": ("cop_min = 0.5\n", "max(params.cop_nominal, cop_min)"),
+    "mod_const_annotated": ("cop_min: float = 0.5\n", "max(params.cop_nominal, cop_min)"),
 }
 _r9p3_missed = []
 for _sp_name, (_sp_pre, _sp_expr) in _r9p3_spellings.items():
@@ -386,9 +394,9 @@ for _sp_name, (_sp_pre, _sp_expr) in _r9p3_spellings.items():
         "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
                          "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
         "plant": (
-            (_sp_pre if _sp_name == "mod_const_lc" else "")
+            (_sp_pre if _sp_name.startswith("mod_const") else "")
             + "def f(params):\n"
-            + (_sp_pre if _sp_name != "mod_const_lc" else "")
+            + ("" if _sp_name.startswith("mod_const") else _sp_pre)
             + f"    return {_sp_expr}\n"
         ),
     }
@@ -398,11 +406,20 @@ _r9p3_null_src = {
     "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
                      "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
     "ok": "def f(params, target):\n    return (max(params.cop_nominal, 0.0), "
-          "np.clip(params.cop_nominal, None, 5.0), max(params.cop_nominal, target))\n",
+          "np.clip(params.cop_nominal, None, 5.0), max(params.cop_nominal, target), "
+          "np.minimum(params.cop_nominal, 0.5), other.maximum(params.cop_nominal, 0.5), "
+          "params.np.clip(params.cop_nominal, 0.5), max(params.cop_nominal, target, 0.5), "
+          "max(params.cop_nominal, 0.5, key=abs), np.maximum(params.cop_nominal, 0.5, where=target), "
+          "params.cop_nominal if params.cop_nominal > 0.5 > target else 0.5)\n",
+    # a name bound twice, in a function or at module level, is no constant
+    "rebound": "lo = 0.5\nlo = pick()\nhi = 0.5\nhi += pick()\n"
+               "def f(params):\n    return max(params.cop_nominal, lo), max(params.cop_nominal, hi)\n"
+               "def g(params, target):\n    c = 0.5\n    c = target\n    return max(params.cop_nominal, c)\n"
+               "def h(params, target):\n    c = 0.5\n    c += target\n    return max(params.cop_nominal, c)\n",
 }
 R.check(
     "R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) "
-    "is keyed while non-positive, upper-only clip, and dynamic targets pass",
+    "is keyed while non-positive, upper-only clip, dynamic targets, and calls that floor nothing pass",
     not _r9p3_missed and not _r9p3_groups(_r9p3_null_src),
     f"missed={_r9p3_missed} null={_r9p3_groups(_r9p3_null_src)}",
 )
