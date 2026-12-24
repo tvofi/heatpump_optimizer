@@ -50,3 +50,37 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [12:25:05] done   tests/features_model.py (exit 0)
   [12:25:05] record tests/config_flow_steps.py 
   [12:25:14] done   tests/validate.py (exit 0)
+  [12:25:33] done   tests/config_flow_steps.py (exit 0)
+  [12:25:33] record tests/structure.py 
+  [12:26:00] done   tests/structure.py (exit 0)
+  [12:26:00] record tests/layout.py 
+  [12:26:07] done   tests/backtest.py (exit 0)
+  [12:26:07] record tests/features_surface.py 
+  [12:26:23] done   tests/layout.py (exit 0)
+  [12:26:23] record tests/features_actuation.py 
+  [12:26:30] done   tests/features_actuation.py (exit 0)
+  [12:26:30] record tests/deployment_shape.py 
+  [12:26:34] done   tests/deployment_shape.py (exit 0)
+  [12:26:34] record tests/features_cycle.py 
+  [12:26:35] done   tests/features_cycle.py (exit 0)
+  [12:26:35] record tests/wood_advisor.py 
+  [12:26:36] done   tests/wood_advisor.py (exit 0)
+  [12:26:36] record tests/open_meteo.py 
+  [12:26:37] done   tests/open_meteo.py (exit 0)
+  [12:26:37] record tests/frontend.py 
+  [12:26:37] done   tests/frontend.py (exit 0)
+  [12:27:15] done   tests/features_surface.py (exit 0)
+  [12:27:15] record tests/guard_pins.py 
+  [12:27:39] done   tests/guard_pins.py (exit 0)
+  [12:27:39] record tests/manual_plan.py 
+  [12:27:46] done   tests/manual_plan.py (exit 0)
+  [12:27:46] record tests/features_dhw.py 
+  [12:27:47] done   tests/features_dhw.py (exit 0)
+  [12:27:47] record tests/debug_collect.py 
+  [12:27:50] done   tests/debug_collect.py (exit 0)
+  [12:27:50] record tests/boost_duration.py 
+  [12:27:52] done   tests/boost_duration.py (exit 0)
+  [12:27:52] record tests/solar_alignment.py 
+  [12:27:53] done   tests/solar_alignment.py (exit 0)
+  [12:27:53] record tests/ha_contract.py 
+  [12:27:54] done   tests/ha_contract.py (exit 0)
