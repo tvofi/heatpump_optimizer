@@ -1,0 +1,72 @@
+#### main
+## no hot water at all, nothing stored; only the area changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> True; two-zone False -> False
+   dhw_enabled: - -> True; two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.16
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': False}
+## same, only wood furnace changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> True; two-zone False -> False
+   dhw_enabled: - -> True; two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.112
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': True, 'wood_furnace': True, 'wood_buffer_tank': False}
+## CONTROL no hot water, stored off; area changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.16
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+## typed heat loss 0.31, hot water stored off; only wood furnace changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: 0.31 -> 0.112
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': True, 'wood_buffer_tank': False}
+-- probe_reconfigure.py
+tibber -> sensor, keep token                 reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+sensor -> tibber, keep sensor                reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+stays on sensor, both held, keep token       reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+tibber -> sensor, clear token                reconfigure_successful token=- sensor=sensor.p same id as fresh setup=True
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+sensor -> tibber, clear sensor               reconfigure_successful token=tok sensor=- same id as fresh setup=True
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+stays on sensor, both held, clear token      reconfigure_successful token=- sensor=sensor.p same id as fresh setup=True
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+NULL tibber only, unchanged                  reconfigure_successful token=tok sensor=- same id as fresh setup=True
+    pages [('user', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+#### spike
+## no hot water at all, nothing stored; only the area changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.16
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+## same, only wood furnace changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.112
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': True, 'wood_buffer_tank': False}
+## CONTROL no hot water, stored off; area changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: - -> 0.16
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+## typed heat loss 0.31, hot water stored off; only wood furnace changes
+   suggested {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': False, 'wood_buffer_tank': False}
+   hot water False -> False; two-zone False -> False
+   two_zone_mode: - -> off; house_heat_loss_coefficient: 0.31 -> 0.112
+   next page: {'two_zone': False, 'buffer_tank': False, 'dhw_tank': False, 'wood_furnace': True, 'wood_buffer_tank': False}
+-- probe_reconfigure.py
+tibber -> sensor, keep token                 reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', []), ('price_sensor', ['price_entity', 'tibber_token']), ('user_sensors', [])]
+sensor -> tibber, keep sensor                reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', []), ('price_tibber', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+stays on sensor, both held, keep token       reconfigure_successful token=tok sensor=sensor.p same id as fresh setup=False
+    pages [('user', []), ('price_sensor', ['price_entity', 'tibber_token']), ('user_sensors', [])]
+tibber -> sensor, clear token                reconfigure_successful token=- sensor=sensor.p same id as fresh setup=True
+    pages [('user', []), ('price_sensor', ['price_entity', 'tibber_token']), ('user_sensors', [])]
+sensor -> tibber, clear sensor               reconfigure_successful token=tok sensor=- same id as fresh setup=True
+    pages [('user', []), ('price_tibber', ['tibber_token', 'price_entity']), ('user_sensors', [])]
+stays on sensor, both held, clear token      reconfigure_successful token=- sensor=sensor.p same id as fresh setup=True
+    pages [('user', []), ('price_sensor', ['price_entity', 'tibber_token']), ('user_sensors', [])]
+NULL tibber only, unchanged                  reconfigure_successful token=tok sensor=- same id as fresh setup=True
+    pages [('user', []), ('price_tibber', ['tibber_token']), ('user_sensors', [])]
