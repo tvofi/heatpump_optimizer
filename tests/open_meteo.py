@@ -901,7 +901,7 @@ check(
 om.async_get_clientsession = _orig_get_session
 
 
-def _kept(*samples):
+def _om_samples_kept(*samples):
     """The values the parser keeps of an hourly block."""
     times = [f"2026-08-21T{10 + i}:00" for i in range(len(samples))]
     return om._parse_block({"time": times, "x": list(samples)}, "x").values
@@ -909,11 +909,11 @@ def _kept(*samples):
 
 check(
     "a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not, and the plausible maximum is the last value kept",
-    len(_kept(True, False)) == 0
-    and [float(v) for v in _kept("1.5", "2")] == [1.5, 2.0]
-    and [float(v) for v in _kept(1.0, 0, None, float("nan"))] == [1.0, 0.0]
-    and [float(v) for v in _kept(1.0, om._MAX_PLAUSIBLE_GHI, om._MAX_PLAUSIBLE_GHI + 0.1)] == [1.0, om._MAX_PLAUSIBLE_GHI],
-    f"{_kept(True, False)}",
+    len(_om_samples_kept(True, False)) == 0
+    and [float(v) for v in _om_samples_kept("1.5", "2")] == [1.5, 2.0]
+    and [float(v) for v in _om_samples_kept(1.0, 0, None, float("nan"))] == [1.0, 0.0]
+    and [float(v) for v in _om_samples_kept(1.0, om._MAX_PLAUSIBLE_GHI, om._MAX_PLAUSIBLE_GHI + 0.1)] == [1.0, om._MAX_PLAUSIBLE_GHI],
+    f"{_om_samples_kept(True, False)}",
 )
 
 _due = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
