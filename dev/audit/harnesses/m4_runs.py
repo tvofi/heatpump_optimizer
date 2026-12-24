@@ -6,13 +6,16 @@
 #   kWh drawn against the plan's, and how much warmer a house on that heat is than one on the plan's:
 #   the least at any minute, and at the end (HOUSE; the pump's own model keeps its rooms at 21 C).
 # Command (from the repository root):
-#   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_runs.py [--arm NAME] [--cells 0,1,9] [--pump 6] [--level KW] [--off | --ideal] [--json FILE] [--against FILE]
+#   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_runs.py [--arm NAME] [--cells 0,1,9] [--pump 6] [--level KW] [--off | --ideal] [--set 3x3|4x1] [--json FILE] [--against FILE]
 # Pumps: 4 is 1.0 to 4.0 kW with 2.5 booked, 6 is 1.2 to 6.0 kW with 1.2 booked; --level books another. --off: the loop's option off.
 # --ideal: no loop; the pump draws exactly the booked kW in every planned step, and its own rule runs the pauses.
 # --json: write the rows. --against: a FILE from another tree; exit 1 where a run draws over 0.05 kW more, a row
 #   starts more often over all five runs, or one run more than one start more in a row that is not under it in total.
 # Null control: --off gives the same rows on any two trees that differ in the loop alone.
+# --set: the second row set, cold water, other pumps and cells (SETS): three runs of 3 hours an hour apart, or four of
+#   1 hour 4 hours apart; --pump then names one of 5 (1.0 to 5.0 kW, 1.6 booked), 8 (1.5 to 8.0, 3.0) and 6b (1.2 to 6.0, 2.0).
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -23,6 +26,9 @@ import m4_rate as rate  # noqa: E402
 arms, m4 = rate.arms, rate.m4
 RUNS = ((2, 8), (18, 8), (34, 8), (50, 8), (66, 24))
 PUMPS = {"4": (1.0, 4.0, 2.5), "6": (1.2, 6.0, 1.2)}
+SETS = {"3x3": ((2, 12), (18, 12), (34, 12)), "4x1": ((2, 4), (22, 4), (42, 4), (62, 4))}
+SET_PUMPS = {"5": (1.0, 5.0, 1.6), "8": (1.5, 8.0, 3.0), "6b": (1.2, 6.0, 2.0)}
+SET_CELLS = list(itertools.product((0.06, 0.15), (0.5, 1.0, 2.0), (0.1, 0.5)))
 KW_SPREAD = 0.05
 #: kWh/K and kW/K of the house the heat goes into: a time constant of 67 hours.
 HOUSE = 10.0, 0.15
@@ -85,9 +91,11 @@ def worse(row, base):
 
 
 def main():
+    global RUNS, PUMPS
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", action="append", choices=rate.UNITS)
-    ap.add_argument("--pump", action="append", choices=tuple(PUMPS))
+    ap.add_argument("--pump", action="append", choices=(*PUMPS, *SET_PUMPS))
+    ap.add_argument("--set", choices=tuple(SETS))
     ap.add_argument("--level", type=float)
     ap.add_argument("--cells", default=",".join(map(str, range(len(arms.CELLS)))))
     ap.add_argument("--off", action="store_true")
@@ -95,10 +103,12 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--against")
     a = ap.parse_args()
+    if a.set:
+        RUNS, PUMPS, arms.CELLS = SETS[a.set], SET_PUMPS, SET_CELLS
     base = json.load(open(a.against)) if a.against else {}
     rows, over = {}, 0
     for pump in a.pump or PUMPS:
-        for unit in a.arm or rate.UNITS:
+        for unit in a.arm or (("ret_cold",) if a.set else rate.UNITS):
             for cell in map(int, a.cells.split(",")):
                 key = f"{pump}|{unit}|{cell}"
                 row = rows[key] = series(pump, unit, cell, a.off, a.ideal, a.level)
