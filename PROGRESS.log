@@ -1,3 +1,4 @@
 1798072623 INIT r12-ciproxy-4897-517410fc-a1y
 1798072873 CKPT checked out 517410fc, merged origin/main 0bd38e01 (merge c2bbcb4, tree b129f823) snapshot 4ff63be530a7
 1798072878 HB alive
+1798073015 CKPT driver start: second half features_inputs/model/plan/surface snapshot 0bf1029b8619
