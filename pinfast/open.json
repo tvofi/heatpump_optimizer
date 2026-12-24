@@ -20,7 +20,8 @@
     "tests/assistant.py": "KeyError: 'errors'",
     "tests/features_surface.py": "KeyError: 'errors'",
     "tests/features.py": "KeyError: 'errors'",
-    "tests/doc_claims.py": "KeyError: 'errors'"
+    "tests/doc_claims.py": "KeyError: 'errors'",
+    "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-7ibuq681/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-7ibuq681/w3', '$TMP/env_drift_gvd167ui/branch.json', "
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -31,7 +32,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/entities.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
