@@ -1,1 +1,2 @@
 ran tests/features_surface.py exit=0 wall=152s
+ran tests/features_inputs.py exit=0 wall=66s
