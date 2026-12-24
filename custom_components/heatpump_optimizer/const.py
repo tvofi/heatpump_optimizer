@@ -1614,6 +1614,11 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
     return result if math.isfinite(result) else default
 
 
+def typed_number(value: Any) -> int | float | None:
+    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
 def buffer_tank_surface_area(volume_litres: float) -> float:
     """Outer area of a tank of this volume, m2.
 

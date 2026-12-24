@@ -193,7 +193,7 @@ from .const import (
     TEMPERATURE_UNIT_TO_C,
     OUTDOOR_AIR_RANGE_C,
 )
-from .const import finite_float
+from .const import finite_float, typed_number
 from .inputs import (
     UNBOUNDED,
     InputHealth,
@@ -2558,17 +2558,17 @@ def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFo
     view = cast(AwayFold, state.as_dict())
     if not view.get("away_active") or view.get("away_recovery_active"):
         return view
-    configured = data.get("min_temperature")
-    target = view.get("away_target_temperature")
-    if not isinstance(configured, (int, float)) or not isinstance(target, (int, float)):
+    configured = finite_float(typed_number(data.get("min_temperature")))
+    target = finite_float(typed_number(view.get("away_target_temperature")))
+    if configured is None or target is None:
         return view
-    floor = min(float(configured), float(target))
-    if floor == float(configured):
+    floor = min(configured, target)
+    if floor == configured:
         return view
     return {
         **state.as_dict(),
         "min_temperature": floor,
-        "configured_min_temperature": float(configured),
+        "configured_min_temperature": configured,
     }
 
 

@@ -38,6 +38,7 @@ class _ShowFormParent(Protocol):
         preview: str | None = None,
     ) -> ConfigFlowResult: ...
 
+from .const import finite_float, typed_number
 from .const import (
     FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
@@ -753,9 +754,9 @@ def _on_grid(
     ``declared`` value, a step of ``"any"`` and a field with no ``min`` keep
     ``value``: only what the widening moved is snapped.
     """
-    if value == declared or base is None or not isinstance(step, (int, float)) or step <= 0:
+    low, grain = finite_float(base), finite_float(typed_number(step))
+    if value == declared or low is None or grain is None or grain <= 0:
         return value
-    low, grain = float(base), float(step)
     return round(low + rounding(round((value - low) / grain, 9)) * grain, 9)
 
 
@@ -2561,6 +2562,8 @@ def _omit_unstored_defaults(
 
 def _same_setting(stored: Any, posted: Any) -> bool:
     """True when a form rewrite did not change the setting, only its type."""
+    if isinstance(stored, bool) != isinstance(posted, bool):
+        return False
     if stored == posted:
         return True
     if isinstance(stored, str) and isinstance(posted, (int, float)):

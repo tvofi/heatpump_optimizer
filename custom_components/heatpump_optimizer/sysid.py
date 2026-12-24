@@ -1397,7 +1397,8 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> 
     """
     wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now_s) is not None else PROBE_DAYS_UNLEARNED
     since = max(
-        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t),
+        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp())
+         if t and t <= now_s),  # a stamp ahead of the clock is no run, as in ``learned_max_kw``
         default=None,
     )
     if since is None or (now_s - since) / 86400.0 >= wait:
@@ -1457,7 +1458,7 @@ def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learn
     if learner_samples >= cfg.converged_samples:
         return ArmCause("converged")
     days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
-    if days is None or days >= cfg.min_days_between_runs:
+    if days is None or not 0.0 <= days < cfg.min_days_between_runs:
         return None
     return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
 

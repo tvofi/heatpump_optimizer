@@ -37,7 +37,6 @@ around sunrise and sunset is the difference between full sun and darkness.
 from __future__ import annotations
 
 import logging
-import math
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -54,6 +53,7 @@ from .const import (
     OPEN_METEO_SATELLITE_MODEL,
     OPEN_METEO_SATELLITE_URL,
     OPEN_METEO_TIMEOUT_SECONDS,
+    finite_float,
 )
 from .drift import stored_instant, utc_instant
 from .replay_doc import MAX_COORDINATE_DECIMALS
@@ -197,16 +197,9 @@ def _parse_block(
     times: list[datetime] = []
     values: list[float] = []
     for raw_t, raw_v in zip(times_raw, values_raw):
-        if raw_v is None:
-            continue
-        try:
-            value = float(raw_v)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        # R5-D1-06 (#1297): NaN fails both range comparisons (`nan < 0` and
-        # `nan > max` are False), so it slipped past the plausibility
-        # ceiling into the solar seam. Dropped like a null.
-        if not math.isfinite(value) or value < 0.0 or value > max_value:
+        # Null, NaN, a boolean and text that is no number are all no data.
+        value = finite_float(raw_v)
+        if value is None or value < 0.0 or value > max_value:
             continue
         parsed = stored_instant(raw_t)
         if parsed is None:
@@ -329,7 +322,8 @@ class OpenMeteoSolar:
         if force or self._last_attempt is None:
             return True
         age = now - self._last_attempt
-        return age >= timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
+        # A negative age is a clock set back: refresh rather than wait for it.
+        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
 
     async def async_refresh(self, now: datetime, force: bool = False) -> bool:
         """Refresh both series. Returns True when usable data is held.

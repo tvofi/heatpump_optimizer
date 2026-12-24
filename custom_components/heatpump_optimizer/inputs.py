@@ -69,6 +69,7 @@ from .const import (
     TEMPERATURE_UNIT_TO_C,
 )
 from .const import finite_float
+from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
@@ -275,7 +276,7 @@ def state_age(state: Any, now: datetime) -> timedelta | None:
     stamp = state_stamp(state)
     if stamp is None or stamp.tzinfo is None or now.tzinfo is None:
         return None
-    return now - stamp
+    return utc_instant(now) - utc_instant(stamp)
 
 
 def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:

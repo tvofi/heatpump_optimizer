@@ -119,7 +119,7 @@ from .const import (
 )
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import EntryConfig
-from .const import finite_float
+from .const import finite_float, typed_number
 from .wood_fuel import wood_furnace_on
 from .dhw_schedule import (
     DHWWindowError,
@@ -834,15 +834,12 @@ class ThermalParameters:
         when present; otherwise the configured annual mean, whose default is
         the 10.0 the model always assumed.
         """
-        key = (self.dhw_inlet_current, self.dhw_inlet_temp)
+        raw = self.dhw_inlet_current
+        key = (raw, raw.__class__, self.dhw_inlet_temp)
         cached = self._dhw_inlet_cache
         if cached is not None and cached[0] == key:
             return cached[1]
-        current = self.dhw_inlet_current
-        if isinstance(current, (int, float)) and np.isfinite(current):
-            value = float(current)
-        else:
-            value = float(self.dhw_inlet_temp)
+        value = finite_float(typed_number(raw), float(self.dhw_inlet_temp))
         self._dhw_inlet_cache = (key, value)
         return value
 
