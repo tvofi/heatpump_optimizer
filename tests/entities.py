@@ -4121,7 +4121,7 @@ def _p2_registry(sources):
                  and getattr(n.args[1], "value", None) in _P2_STAMPS),
              owners=["inputs.py::state_stamp"], dispositions={
                  # The supply gate's and the early cut-off's one clock.
-                 "supply_hold.py::switch_age":
+                 "runs.py::switch_age":
                      "the pump's run length is the age of the switch's VALUE "
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
@@ -4610,6 +4610,9 @@ def _p2_registry(sources):
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
                      "pump_arbiter.py::_supply_restorer")},
+                 "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
+                 "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "pump_arbiter.py::_send_again": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
@@ -7285,12 +7288,12 @@ for _i in range(4):
 _cap_coord._peak_tracker.observe(
     _closing + timedelta(hours=1, minutes=5), 5.0, _cap_coord._capacity_tariff()
 )
-_settled = _cap_coord._power_headroom()
+_cap_settled = _cap_coord._power_headroom()
 R.check(
     "and the measured threshold takes over once a window has closed",
-    _settled.get("limit_kw") == 5.0
-    and _settled.get("limit_source") == "capacity threshold",
-    str(_settled),
+    _cap_settled.get("limit_kw") == 5.0
+    and _cap_settled.get("limit_source") == "capacity threshold",
+    str(_cap_settled),
 )
 # Nothing configured at all is still nothing to say.
 _bare_hass = FakeHass()
@@ -35276,7 +35279,9 @@ def _raf_job_ok(job: str) -> bool:
         and "--automerge-check --hold" in job
         and _raf_batch_gated(job)
         and _raf_review_gated(job)
-        and _raf_merge_pinned(job))
+        and _raf_merge_pinned(job)
+        and 0 < job.find('if [ "$code" = 200 ]; then') < job.find('record_beat.py "$NUM"')
+        and 'GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_beat.py "$NUM"' in job)
 
 
 R.check(
@@ -35313,7 +35318,9 @@ R.check(
         "if guard --require-green", "guard --require-green", 1))
     and not _raf_job_ok(_RAF_JOB.replace('{"sha": sys.argv[1], ', '{', 1))
     and not _raf_job_ok(_RAF_JOB.replace(' --event "$EVENT"', '', 1))
-    and not _raf_job_ok(_RAF_JOB.replace(_RAF_BATCH, "--row-numbers", 1)),
+    and not _raf_job_ok(_RAF_JOB.replace(_RAF_BATCH, "--row-numbers", 1))
+    and not _raf_job_ok(_RAF_JOB.replace(
+        'GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_beat.py "$NUM"', "", 1)),
     "stripping the ref guard, the ci: subject, the guarded add, or the "
     "lease's anchor -- or replacing the lease with an unanchored "
     "--force-with-lease or a bare --force, or dropping the self-row write "
@@ -35321,7 +35328,8 @@ R.check(
     "ahead of the review, or posting it with the author's token, or the "
     "merge's green gate or its sha pin, or unwrapping the `--require-green` "
     "call so `bash -e` aborts the step before its `case`, or dropping the "
-    "batch gate or the event it reads -- must "
+    "batch gate or the event it reads, or dropping the post-merge record_beat "
+    "call -- must "
     "each turn the pin red -- "
     "or the pin matched a comment, not the wiring",
 )
