@@ -1150,7 +1150,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "coordinator.py slot at once when #4809 has merged (coordinator, 2026-12-24)",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "gates_finders": false
