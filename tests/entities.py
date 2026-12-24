@@ -42306,6 +42306,72 @@ R.check(
     f"(line, kind, mutant) -> {_WI_GOT}; every mutant parses: {_WI_PARSE}",
 )
 
+# D3-s3-01: AST column offsets count UTF-8 bytes, so every operator that cuts
+# a line by one must, or a non-ASCII character before the cut shifts it.
+_U8_SRC = (
+    "def f(x, y):\n"
+    "    if x == '°C':  # why\n        return 1\n"
+    "    while x != 'é':\n        x = max('°', y) if x > 'å' else y\n"
+    "    try:\n        y = 1\n"
+    "    except Ärr as err:\n        y = 2\n"
+    "    return y\n\n\n"
+    "Ö_HEX = 0x10\n_EXP = 2e-5  # ö\n")
+_U8_DIR = Path(_tempfile.mkdtemp(prefix="mutation-utf8-"))
+_U8_GOT = sorted(
+    (m["line"], m["kind"], m["new"].strip()) for m in _mut.candidates(
+        _mut_write(_U8_DIR / "u.py", _U8_SRC), kinds=_mut.LISTED)
+    if m["kind"] not in ("RAISE_DEL", "RETURN_DEL"))
+_mut_shutil.rmtree(_U8_DIR, ignore_errors=True)
+R.check(
+    "every operator cuts a non-ASCII line at the AST's byte offsets, and CONST "
+    "doubles a hex or exponent literal whole (D3-s3-01)",
+    _U8_GOT == [
+        (2, "GUARD_OFF", "if False:  # why"), (4, "WHILE_OFF", "while False:"),
+        (5, "CLAMP_DROP", "x = ('°') if x > 'å' else y"),
+        (5, "CMP_BOUND", "x = max('°', y) if x >= 'å' else y"),
+        (8, "EXCEPT_OFF", "except () as err:"), (13, "CONST", "Ö_HEX = 32"),
+        (14, "CONST", "_EXP = 4e-05  # ö")],
+    f"(line, kind, mutant) -> {_U8_GOT}",
+)
+
+
+def _u8_unparsed(sites: list[dict]) -> list[str]:
+    """The mutants that do not parse, each read inside its own def or
+    top-level statement: a whole-file parse per mutant takes minutes."""
+    files: dict[str, tuple] = {}
+    bad = []
+    for m in sites:
+        if m["file"] not in files:
+            src = (_mut.ROOT / m["file"]).read_text()
+            tree = ast.parse(src)
+            spans = [(min(x.lineno for x in (n, *getattr(n, "decorator_list", ()))),
+                      n.end_lineno)
+                     for n in (*tree.body, *(n for n in ast.walk(tree) if isinstance(
+                         n, (ast.FunctionDef, ast.AsyncFunctionDef))))]
+            files[m["file"]] = (src.splitlines(), spans)
+        lines, spans = files[m["file"]]
+        a, b = min((s for s in spans if s[0] <= m["line"] <= s[1]),
+                   key=lambda s: s[1] - s[0])
+        chunk = lines[a - 1:b]
+        chunk[m["line"] - a] = m["new"]
+        wrap = ["if 1:"] if chunk[0][:1].isspace() else []
+        try:
+            ast.parse("\n".join(wrap + chunk))
+        except SyntaxError:
+            bad.append(f"{m['file']}:{m['line']} {m['kind']}: {m['new'].strip()}")
+    return bad
+
+
+_U8_SITES = _mut.inventory(kinds=_mut.LISTED)
+_U8_BAD = _u8_unparsed(_U8_SITES)
+_U8_PLANT = _u8_unparsed([dict(_U8_SITES[0], new=_U8_SITES[0]["old"] + " (")])
+R.check(
+    "no mutant the operators generate over the package fails to parse (D3-s3-01)",
+    len(_U8_SITES) > 1000 and not _U8_BAD and len(_U8_PLANT) == 1,
+    f"{len(_U8_BAD)} of {len(_U8_SITES)} unparseable: {_U8_BAD[:5]}; a planted "
+    f"one is seen: {len(_U8_PLANT)}",
+)
+
 # The completeness check, both directions, plus the empty-inventory null
 # control. A stale mark (a disposition whose key+old no longer names a site)
 # and an empty inventory are each REFUSED; a consistent ledger passes.
@@ -43725,7 +43791,7 @@ R.check(
 # calls (the shard's slice and the whole night's, whose null control it is). The
 # push job rewrites it from the merged `survived.json` against the inventory
 # it pushes on, with its run id, and stages it beside the rows.
-_sv_main_src = _inspect.getsource(_mut.main)
+_sv_main_src = __inspect.getsource(_mut.main)
 R.check(
     "the nightly drain reads the survivor record and the ledger push writes it",
     _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
@@ -43801,8 +43867,8 @@ try:
     # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
     _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
     _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
-    _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
-                   and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
+    _RT_GOT.append("+ routing_problems(triage,\n" in __inspect.getsource(_mut.main)
+                   and "load_survivors())\n    if problems:" in __inspect.getsource(_mut.main))
 except Exception as _rt_exc:  # noqa: BLE001 -- one red check, never a partial run
     _RT_GOT = [f"{type(_rt_exc).__name__}: {_rt_exc}"]
 R.check(
