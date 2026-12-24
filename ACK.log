@@ -1,1 +1,2 @@
 ack 1 1798123090 NOTE Also merge handoff/r12-owner-process-flow-card (d6aa05d9) before you hand off: both change the card, and it lands first.
+ack 2 1798124420 NOTE One sentence from the merged process flow card is yours to correct, since both land together: docs/dashboard-card.md says a valve without sensors is never filled on a guess; in fact a mixing valve is then filled and marked (assumed). Say what the card does. Name it in the body.
