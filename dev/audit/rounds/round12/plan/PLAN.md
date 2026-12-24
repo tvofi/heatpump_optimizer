@@ -2406,7 +2406,7 @@ The first two rows compare like with like. The published roster is the last row,
 
 The five verification groups cover all eleven groups that R12-TEXT-verify-final covered. Each waits for every open user-facing group, has its own review, and the last stamp waits for all five. The one that merges last checks that the five lists hold every row of `TEXT-PLACEMENT.md`.
 
-**Delivery states.** 28 groups marked open have merged and are `done`, each with its pull request in `resume`. 14 more groups have an open draft and are now `in-review`. The roster holds 134 groups, 94 open. #4853 and #4860 left ten findings unbuilt; they were already in R12-SEAM-entry-config-F and R12-SEAM-services-repairs-F.
+**Delivery states.** 28 groups marked open have merged and are `done`, each with its pull request in `resume`. 14 more groups have an open draft and are now `in-review`. The roster holds 134 groups, 94 open. Three of the merges left work unbuilt: #4853 and #4860 ten findings, which were already in R12-SEAM-entry-config-F and R12-SEAM-services-repairs-F, and #4842 the 73 sites of #4700, which the next entry places.
 
 **What the dates rest on**
 
@@ -2418,3 +2418,71 @@ The five verification groups cover all eleven groups that R12-TEXT-verify-final 
 **Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 0bd38e01a5: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. No suite, `prepr`, mutation or finder harness was run. This move has no plan review yet.
 
 **For the orchestrator.** On the live roster, R12-TEXT-verify-final is replaced by R12-TEXT-verify-docs, -strings, -card, -comments and -dev. R12-CLASS-R11-RESIDUE is under review and has one more item: its fixer confirms it or leaves it open by name.
+
+### Plan move, 2026-12-24, second: the review bcac7a17 and the judged catch-up findings
+
+Start: `handoff/audit-r12-plan-d5d6-cut` cfa436c3, main 9e8d9ab5, the live roster `handoff/audit-r12-roster` at 0f81f370, and the judge's refs `handoff/audit-r12-judge-catchup-d2-m5` c2fb3ba7 and `-d6-m2` e0e04b40. Where this entry differs from the text above, this entry is right. The decision is ADR-R12-051.
+
+**The ten points of the review**
+
+| point | change |
+|---|---|
+| 1 | #4700 and D7-k3-1 go from the done R12-SEAM-money-scenario-hybrid to R12-LEDGERED-SURVIVORS. Counted again at main 9e8d9ab5 with the finder's `M5_pin.py --list-unpinned`: 73 sites (scenario_savings 31, scenario_offer 13, room_source 29, process_plant 0). The sentence on unbuilt work is corrected above |
+| 2 | absorb-verify, carry-audit, fixer-step-2 and features-freeze are in the brief of R12-GOV-metrics and out of R12-GOV-record-contracts. #4606 can close with #4888 |
+| 3 | D14-s2-04 is closed with its number. Its harness reads 1 phantom seam of 11 at the baseline 3b7bae2f and 0 of 10 at main 9e8d9ab5, where its own repair arm changes nothing. a9bcae40 (#4839) cured it. Its register row is `baseline-only` |
+| 4, 5, 6 | New group R12-HARN-D15-REPLAY (M). All three D15 catch-up passes wait for its merge |
+| 7 | D2-s3-81, D2-s3-82 and D2-s3-83 are judged and placed, see below. R12-CATCHUP-D2-M5 is done |
+| 8 | The six edges are added |
+| 9 | `TEXT-PLACEMENT.md` says for the six rows why the text may go first, and which verification group reads each again |
+| 10 | R12-GOV-ledger-tools waits for #4887, #4888 and #4870. R12-GOV-selftest-seat and R12-GOV-scan-coverage wait for it |
+
+**The catch-up findings.** 36 were judged: 17 stand, 19 are duplicates.
+
+| group | findings |
+|---|---|
+| R12-SEAM-learners-sysid-F (M to L) | D2-s3-81 (m), D2-s3-82 (m), D2-s3-83 (m), D6-s1-88 (m) |
+| R12-SEAM-actuation-step | D6-s1-82 (m) |
+| R12-SEAM-learners-admission-F | D6-s1-83 (m) |
+| R12-SEAM-actuation-release-F | D6-s1-84 (m) |
+| R12-SEAM-card-visual-F | D6-s1-94, D6-s1-95 |
+| R12-TEXT-act-wrong-first | D6-s1-86 (m) |
+| R12-TEXT-docs-mechanics | D6-s1-85, D6-s1-87, D6-s1-96 |
+| R12-TEXT-docs-setup, -dev-docs, -tests-readme, -product-strings | D6-s1-91, D6-s5-82, D6-s5-81, D6-s6-83 |
+
+Each duplicate is triaged as `merge` into the group that owns the original. What the judge adds to one is a carry there. Five of the six unjudged leads are carries, and one is #4447. The D14 M3/M4 pass is not judged yet: it is one small later addition, and R12-P3-REPLAN waits for it.
+
+**Six findings that a merge left without an open group.** The review could not see them, because R12-SEAM-store merged after it. #4897 names none of D1-s2-71 (h), D1-s2-72 (m), D1-s2-73 (h), D1-s2-74 (m), D7-s3-04 (m) and D5-s3-09 (l). The first five go to R12-SEAM-entry-config-F (M to L), which now also owns store.py, and D5-s3-09 to R12-SEAM-learners-sysid-F, which changes the same restore in flow_lift.py for D2-s3-83. The merge may have cured some: the fixer measures first. No other done group with a round-12 finding has one that its pull request does not name.
+
+**Deviations, each with its reason**
+
+1. **One group is added.** Points 4 to 6 ask for an open group ahead of the D15 passes. R12-HARN-D15-INPUTS is done, and every open group is either behind those passes or on another seam.
+2. **The judge's group is changed for two findings.** D6-s1-86 goes first: it says that the main fuse is protected when the guard is off, which is point 4 of the owner's order. D6-s5-81 goes to R12-TEXT-tests-readme, which owns the file.
+3. **Three edges beyond the review.** R12-TEXT-docs-mechanics waits for R12-TEXT-act-wrong-first, which now edits two of its pages, and for R12-MOVE-M1-INPUT-BOUNDARY, which changes a rule that D6-s1-87 describes. R12-TEXT-verify-docs waits for R12-TEXT-dev-docs, which lists README.md.
+
+**Delivery states.** R12-SEAM-store is done (#4897). R12-CATCHUP-D2-M5, R12-CATCHUP-D6-M2 and R12-FINDERS-LATE are done: their findings are judged and placed. R12-INSTR-D5-SEAT-CONTINGENT is refused, as on the live roster. R12-NZONE-SCHEMA and R12-CATCHUP-D14-M3M4 are in progress. The commits of the groups under review are the pull requests' heads of 2026-12-24T01:30Z. The roster holds 135 groups, 90 open.
+
+**Time.** `replan.py --roster-file <roster> --coordinator-cap 3 --start <start>`, before (cfa436c3) and after (this commit), same options:
+
+| `--start` | roster | closure | critical path | batches | stamps |
+|---|---|---|---|---|---|
+| 12-23T23:30Z | before | 01-03T23:18Z | 254.89 h | 73 | 23 |
+| 12-23T23:30Z | after | 01-04T01:00Z | 242.82 h | 69 | 22 |
+| 12-24T01:30Z | before | 01-04T01:18Z | 254.89 h | 73 | 23 |
+| 12-24T01:30Z | before, with today's states | 01-04T01:18Z | 239.63 h | 67 | 21 |
+| 12-24T01:30Z | after | **01-04T03:00Z** | 242.82 h | 69 | 22 |
+
+The published projection is the last row. The changes cost 1.7 h, and the closure is still before the target of 2027-01-04T05:19Z. 0.85 h of it is the size L of the two follow-on groups. R12-HARN-D15-REPLAY and the file order of point 10 cost nothing at the closure, but the D15 passes end on 12-26 at 04:13Z and not on 12-25 at 06:39Z, and R12-P3-REPLAN and R12-LEDGERED-SURVIVORS move 11 h with them.
+The last chain is still R12-SEAM-inputs-freshness, R12-SEAM-inputs-freshness-F, R12-TEXT-comments-production, R12-TEXT-verify-comments. At coordinator cap 2, which the objective check uses, the closure is 2027-01-07T08:08Z (before: 01-06T23:40Z).
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 9e8d9ab5: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. 1032 finding ids became 1048: D14-s2-04 left with its number and 17 came. The 444 issues are the same. No id is in two groups, and there is no cycle. `REGISTER-r12.json` holds 1056 rows.
+Points 5 and 6 were read in the code and not run. Two harnesses were run, those of D14-s2-04 and #4700. No suite, `prepr` or mutation run was made. This move has no plan review yet.
+
+**For tvofi**
+
+- D6-s1-84: when Home Assistant stops, should the integration write the moved values back, or should the three passages that promise it be corrected? R12-SEAM-actuation-release-F builds neither half before the answer.
+- D6-s5-82 and D15.md are policy text and need the owner's approving review.
+
+**For the orchestrator, not changed here**
+
+- To add to the live roster: R12-HARN-D15-REPLAY, before any D15 catch-up seat is dispatched. The model starts it at 12-24T16:45Z because it waits for a coordinator slot. Dispatch it now.
+- R12-SEAM-store is done on the live roster with six findings that no pull request answers.

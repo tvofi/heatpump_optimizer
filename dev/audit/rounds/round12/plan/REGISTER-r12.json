@@ -1,5 +1,5 @@
 {
- "_rule": "intake register (REGISTER-r12pre.json verdicts) followed by the 161 round-12 register survivors and the 23 unique D5 delta-judge survivors (21 live, 2 baseline-only); ids only, no finding text",
+ "_rule": "intake register (REGISTER-r12pre.json verdicts) followed by the 161 round-12 register survivors and the 23 unique D5 delta-judge survivors (21 live, 2 baseline-only); ids only, no finding text; then the late and catch-up rows of the plan moves of 2026-12-23 and 2026-12-24",
  "verdicts": [
   {
    "id": "D3-k3-7",
@@ -6707,7 +6707,7 @@
   },
   {
    "id": "D14-s2-04",
-   "verdict": "weakened",
+   "verdict": "baseline-only",
    "stop_rule_class": "hygiene",
    "severity": "low",
    "dimension": "D14",
@@ -8306,6 +8306,142 @@
   },
   {
    "id": "D6-s11-14",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D2-s3-81",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "N-confounded-learner"
+  },
+  {
+   "id": "D2-s3-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "N-confounded-learner"
+  },
+  {
+   "id": "D2-s3-83",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s1-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-fixed-cycle-length"
+  },
+  {
+   "id": "D6-s1-83",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s1-84",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-unreleased-hold"
+  },
+  {
+   "id": "D6-s1-85",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-86",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-87",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-88",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-fixed-cycle-length"
+  },
+  {
+   "id": "D6-s1-91",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-94",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s1-95",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "N-dead-selector"
+  },
+  {
+   "id": "D6-s1-96",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-81",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-82",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-83",
    "verdict": "weakened",
    "stop_rule_class": "hygiene",
    "severity": "low",

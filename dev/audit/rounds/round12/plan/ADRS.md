@@ -949,3 +949,11 @@ withdrawn at the re-cut.
 - Alternatives: R12-TEXT-comments-production in three groups (not taken: no gain on the earlier states, 2.5 h on the real ones, for two more pull requests and reviews); README apart from docs/ (refused: both docs groups edit README.md and docs/configuration.md, so the two parts would wait for the same merges); R12-NZONE-CARD-DOCS beside the docs groups (refused: they edit the same pages).
 - Consequences: four more pull requests, each with its own review. A later merge that touches a verified surface sends that part back, also after it has merged. A false sentence that spans two surfaces is caught by the part that reads the later one: docs waits for strings and card, card waits for strings.
 - Scenarios: documentation (text is verified after the behaviour it describes), delivery time (0018).
+
+## ADR-R12-051: the D15 instruments are corrected before the D15 catch-up passes (approved shape: R12-HARN-D15-REPLAY)
+
+- Context: three facts that D15's seats rely on are wrong. D15.md dates a cycle by the newest tag, and origin holds archive tags between releases. The synthetic bundle has no version per row and no lifecycle log. The replay seeds every window from the stores of the bundle's end. The group that owned these files, R12-HARN-D15-INPUTS, has merged.
+- Decision: one M group corrects all three, and R12-CATCHUP-D15-M1, -M8 and -M9 wait for its merge. The D15.md part merges on the owner's approving review.
+- Alternatives: a carry on the catch-up groups (refused: they are finder seats and open no pull request); a text group (refused: they run after the passes that need the correction); running the passes first and discounting their readings (refused: a finding that rests on a wrong version or a future seed would be judged twice).
+- Consequences: the D15 passes end about 22 h later in the model, and R12-P3-REPLAN with them. The closure does not move. Rank-1 text and closure groups wait on this rank-2 group through R12-P3-REPLAN, and R12-TEXT-verify-docs waits on R12-RATCHET-LOCAL-ROWS through R12-TEXT-dev-docs; this ADR backs those edges.
+- Scenarios: test-suite and governance (a finder's reading rests on an instrument that was shown to read right).
