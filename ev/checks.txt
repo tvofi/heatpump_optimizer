@@ -1,0 +1,23 @@
+P1 rc=0 43s RESULT classes=1 controls_run=1 void=1 failed=0
+review_packet rc=0 review_packet self-test: 166 checks, 0 failed
+I2 rc=0 57s RESULT classes=1 controls_run=1 void=1 failed=0
+N-finally-return rc=0 165s RESULT classes=1 controls_run=0 void=1 failed=0
+N-instrument-locator rc=0 14s RESULT classes=1 controls_run=1 void=1 failed=0
+N-objective-as-money rc=0 5s RESULT classes=1 controls_run=1 void=1 failed=0
+N-orphan-doc rc=0 2s RESULT classes=1 controls_run=1 void=1 failed=0
+N-registry-leak rc=0 84s RESULT classes=1 controls_run=1 void=1 failed=0
+N-uncleared-issue rc=0 11s RESULT classes=1 controls_run=1 void=1 failed=0
+N-unreleased-hold rc=0 12s RESULT classes=1 controls_run=1 void=1 failed=0
+N-untracked-task rc=0 21s RESULT classes=1 controls_run=1 void=1 failed=0
+N-vocabulary-drift rc=0 2s RESULT classes=1 controls_run=1 void=1 failed=0
+P7 rc=0 21s RESULT classes=1 controls_run=1 void=1 failed=0
+UNSELECTED 0
+control, reads=[VERSION] on I2 -> 432 unselected
+seams old       80 new       75
+gone:
+SEAM P1 opt-float custom_components/heatpump_optimizer/hybrid_source.py::_available_step
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::GridFeeSchedule.from_config
+SEAM P1 overflow-float custom_components/heatpump_optimizer/price_model.py::pull_prices
+SEAM P1 overflow-float custom_components/heatpump_optimizer/quiet_windows.py::silent_cap_kw
+SEAM P1 overflow-float custom_components/heatpump_optimizer/wood_fuel.py::wood_fuel_ready
+added:
