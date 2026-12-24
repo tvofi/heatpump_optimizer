@@ -8617,6 +8617,8 @@ R.check("three groups are drawn as three zones on the feeder's one supply and on
         and [(q["id"], q["emitter"]) for q in _nz_none["plant"]["parts"] if q["kind"] == "zone"]
         == [("zone_g0", "radiators"), ("zone_g1", "floor"), ("zone_g2", "radiators")]
         and [j["id"] for j in _nz_none["plant"]["junctions"]] == ["j_supply_buffer_tank", "j_return_buffer_tank"]
+        and {(q["from_port"], q["to_port"]) for q in _nz_none["plant"]["pipes"] if "zone_g1" in q["edge"]}
+        >= {("j_supply_buffer_tank", "zone_g1.in"), ("zone_g1.out", "j_return_buffer_tank")}
         and _nz_none["zone_emitters"] == dict(zip(_nz_zones3, ("radiators", "floor", "radiators"))))
 R.check("the layout three groups run is one the editor offers them; a single group is offered no second tank",
         {e["key"]: e["valid"] for e in _nz_tank4["catalog"]}[_nz_tank4["layout"]] and not {
