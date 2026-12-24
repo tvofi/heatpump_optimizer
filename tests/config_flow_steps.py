@@ -11595,6 +11595,9 @@ async def wizard_pages_keep_held_answers():
         check(step, "happy", f"{step}: fields come in the options pages' order (#4422)",
               keys == sorted(keys, key=order.index), f"{keys}")
         seen[step] = set(widgets)
+    asked = await fresh_flow().async_step_dhw(None)
+    check("dhw", "happy", "never answered, the hot water question suggests no",
+          schema_default(asked, const.CONF_DHW_ENABLED) is False, str(schema_default(asked, const.CONF_DHW_ENABLED)))
     check("thermal", "happy", "the buffer tank is asked beside the heating system, not on the zones page (#4422)",
           const.CONF_BUFFER_TANK_VOLUME in seen["thermal"] - seen["zones"], str(sorted(seen["zones"])))
     for step, bad, code in (
