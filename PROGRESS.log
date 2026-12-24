@@ -21,3 +21,4 @@
 1798080837 CKPT structure rc=0 snapshot 822d9f31c042
 1798080916 CKPT class_ratchet rc=0 snapshot 389130c97c2b
 1798080995 CKPT policy_lint rc=0 snapshot 9b7a72780975
+1798081141 CKPT brief_lint rc=0 snapshot c016c754ba99
