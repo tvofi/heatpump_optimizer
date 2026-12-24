@@ -1,0 +1,648 @@
+base 16 work 0 nudge 0.0 cpu 2.24 obj 139.9213 cost 19.448 miss 0.0 late 0.0 evals 548 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.541
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge -1e-06 cpu 2.11 obj 139.8092 cost 19.446 miss 0.0 late 0.0 evals 571 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.532
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge -1e-07 cpu 2.37 obj 139.9108 cost 19.448 miss 0.0 late 0.0 evals 615 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.54
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge -1e-09 cpu 2.19 obj 139.9218 cost 19.448 miss 0.0 late 0.0 evals 574 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.541
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge 1e-10 cpu 2.46 obj 139.9203 cost 19.448 miss 0.0 late 0.0 evals 599 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.541
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge 1e-12 cpu 2.35 obj 139.9239 cost 19.448 miss 0.0 late 0.0 evals 580 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.541
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge 1e-06 cpu 1.93 obj 140.032 cost 19.449 miss 0.0 late 0.0 evals 501 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.19 store min C 24.55
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge 1e-07 cpu 2.11 obj 139.9299 cost 19.448 miss 0.0 late 0.0 evals 537 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.542
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 16 work 1.5 nudge 1e-09 cpu 2.29 obj 139.9228 cost 19.448 miss 0.0 late 0.0 evals 571 last charge 33 of 48 bought kWh 16.36 last 3 h kWh 0.0 store end C 25.189 store min C 24.541
+     space [0.1, 2.9, 0.0, 0.0] hot water [0.0, 7.1, 6.2, 0.0]
+base 17 work 0 nudge -1e-07 cpu 2.79 obj 69.0659 cost 41.918 miss 49023.9 late 8.73 evals 693 last charge 33 of 48 bought kWh 43.35 last 3 h kWh 8.73 store end C 55.0 store min C 34.369
+     space [6.7, 3.1, 0.0, 8.7] hot water [7.4, 8.1, 9.4, 0.0]
+base 17 work 0 nudge -1e-09 cpu 3.18 obj 68.7191 cost 41.572 miss 63876.1 late 9.55 evals 752 last charge 33 of 48 bought kWh 43.22 last 3 h kWh 9.14 store end C 55.0 store min C 33.54
+     space [6.4, 2.5, 0.8, 9.1] hot water [7.9, 8.5, 8.0, 0.0]
+base 17 work 0 nudge 0.0 cpu 3.6 obj 68.9892 cost 41.842 miss 49926.5 late 8.82 evals 793 last charge 33 of 48 bought kWh 43.34 last 3 h kWh 8.82 store end C 55.0 store min C 33.896
+     space [6.6, 3.0, 0.0, 8.8] hot water [7.5, 8.0, 9.3, 0.0]
+base 17 work 0 nudge 1e-07 cpu 3.34 obj 69.2691 cost 42.122 miss 49579.7 late 8.87 evals 780 last charge 33 of 48 bought kWh 43.58 last 3 h kWh 8.87 store end C 55.0 store min C 34.095
+     space [6.7, 3.0, 0.0, 8.9] hot water [7.4, 8.2, 9.3, 0.0]
+base 17 work 0 nudge 1e-09 cpu 3.33 obj 69.0513 cost 41.904 miss 49181.9 late 8.81 evals 756 last charge 33 of 48 bought kWh 43.38 last 3 h kWh 8.81 store end C 55.0 store min C 34.231
+     space [6.7, 3.0, 0.0, 8.8] hot water [7.4, 8.1, 9.4, 0.0]
+base 22 work 0 nudge -1e-07 cpu 3.7 obj 360.6039 cost 31.817 miss 8645.0 late 0.0 evals 669 last charge 33 of 48 bought kWh 29.25 last 3 h kWh 0.0 store end C 25.299 store min C 25.299
+     space [0.0, 0.0, 0.0, 0.0] hot water [11.4, 9.5, 8.3, 0.0]
+base 22 work 0 nudge -1e-09 cpu 3.28 obj 360.6039 cost 31.817 miss 8645.0 late 0.0 evals 612 last charge 33 of 48 bought kWh 29.25 last 3 h kWh 0.0 store end C 25.299 store min C 25.299
+     space [0.0, 0.0, 0.0, 0.0] hot water [11.4, 9.5, 8.3, 0.0]
+base 22 work 0 nudge 0.0 cpu 3.88 obj 360.6039 cost 31.817 miss 8645.0 late 0.0 evals 682 last charge 33 of 48 bought kWh 29.25 last 3 h kWh 0.0 store end C 25.299 store min C 25.299
+     space [0.0, 0.0, 0.0, 0.0] hot water [11.4, 9.5, 8.3, 0.0]
+base 22 work 0 nudge 1e-07 cpu 3.95 obj 360.6039 cost 31.817 miss 8645.0 late 0.0 evals 643 last charge 33 of 48 bought kWh 29.25 last 3 h kWh 0.0 store end C 25.299 store min C 25.299
+     space [0.0, 0.0, 0.0, 0.0] hot water [11.4, 9.5, 8.3, 0.0]
+base 22 work 0 nudge 1e-09 cpu 3.47 obj 360.6039 cost 31.817 miss 8645.0 late 0.0 evals 631 last charge 33 of 48 bought kWh 29.25 last 3 h kWh 0.0 store end C 25.299 store min C 25.299
+     space [0.0, 0.0, 0.0, 0.0] hot water [11.4, 9.5, 8.3, 0.0]
+base 24 work 0 nudge 0.0 cpu 4.15 obj 286.7962 cost 55.184 miss 0.0 late 6.05 evals 645 last charge 87 of 96 bought kWh 56.45 last 3 h kWh 8.91 store end C 60.471 store min C 24.726
+     space [3.6, 8.9, 1.4, 0.9, 2.6, 8.7, 0.0, 6.1] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge -1e-06 cpu 6.31 obj 291.813 cost 55.408 miss 0.0 late 6.17 evals 833 last charge 87 of 96 bought kWh 56.67 last 3 h kWh 9.02 store end C 60.963 store min C 24.726
+     space [3.6, 8.9, 1.3, 1.0, 2.7, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.8]
+base 24 work 1.5 nudge -1e-07 cpu 4.78 obj 277.9007 cost 55.222 miss 0.0 late 6.19 evals 683 last charge 87 of 96 bought kWh 56.44 last 3 h kWh 9.06 store end C 61.011 store min C 24.726
+     space [3.7, 8.9, 1.4, 0.9, 2.6, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.3, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge -1e-09 cpu 4.68 obj 288.6497 cost 55.395 miss 0.0 late 6.18 evals 596 last charge 87 of 96 bought kWh 56.63 last 3 h kWh 9.04 store end C 61.008 store min C 24.726
+     space [3.6, 8.9, 1.4, 1.0, 2.7, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge 1e-10 cpu 5.02 obj 288.7003 cost 55.398 miss 0.0 late 6.18 evals 604 last charge 87 of 96 bought kWh 56.64 last 3 h kWh 9.04 store end C 61.016 store min C 24.726
+     space [3.6, 8.9, 1.4, 1.0, 2.7, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge 1e-12 cpu 5.68 obj 287.5956 cost 55.365 miss 0.0 late 6.17 evals 712 last charge 87 of 96 bought kWh 56.6 last 3 h kWh 9.03 store end C 60.962 store min C 24.726
+     space [3.6, 8.9, 1.4, 1.0, 2.7, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge 1e-06 cpu 5.44 obj 283.9844 cost 54.992 miss 0.0 late 5.97 evals 668 last charge 87 of 96 bought kWh 56.29 last 3 h kWh 8.83 store end C 60.128 store min C 24.726
+     space [3.7, 8.9, 1.4, 0.9, 2.6, 8.7, 0.0, 6.0] hot water [0.0, 2.8, 6.3, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge 1e-07 cpu 5.37 obj 288.6749 cost 55.379 miss 0.0 late 6.17 evals 641 last charge 87 of 96 bought kWh 56.62 last 3 h kWh 9.03 store end C 60.959 store min C 24.726
+     space [3.6, 8.9, 1.4, 1.0, 2.7, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.4, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 24 work 1.5 nudge 1e-09 cpu 5.36 obj 279.2818 cost 55.214 miss 0.0 late 6.17 evals 656 last charge 87 of 96 bought kWh 56.43 last 3 h kWh 9.04 store end C 60.95 store min C 24.726
+     space [3.7, 8.9, 1.4, 0.9, 2.6, 8.7, 0.0, 6.2] hot water [0.0, 2.8, 6.3, 0.0, 0.0, 2.5, 9.7, 2.9]
+base 27 work 0 nudge -1e-07 cpu 4.42 obj 2516.12 cost 81.162 miss 6728.9 late 11.36 evals 462 last charge 85 of 96 bought kWh 62.61 last 3 h kWh 12.47 store end C 55.0 store min C 50.0
+     space [0.0, 0.0, 0.0, 2.3, 3.2, 1.9, 0.0, 11.7] hot water [10.2, 7.3, 7.8, 4.6, 2.9, 2.6, 7.3, 0.8]
+base 27 work 0 nudge -1e-09 cpu 5.21 obj 2516.12 cost 81.162 miss 6728.9 late 11.36 evals 489 last charge 85 of 96 bought kWh 62.61 last 3 h kWh 12.47 store end C 55.0 store min C 50.0
+     space [0.0, 0.0, 0.0, 2.3, 3.2, 1.9, 0.0, 11.7] hot water [10.2, 7.3, 7.8, 4.6, 2.9, 2.6, 7.3, 0.8]
+base 27 work 0 nudge 0.0 cpu 5.38 obj 2516.12 cost 81.162 miss 6728.9 late 11.36 evals 464 last charge 85 of 96 bought kWh 62.61 last 3 h kWh 12.47 store end C 55.0 store min C 50.0
+     space [0.0, 0.0, 0.0, 2.3, 3.2, 1.9, 0.0, 11.7] hot water [10.2, 7.3, 7.8, 4.6, 2.9, 2.6, 7.3, 0.8]
+base 27 work 0 nudge 1e-07 cpu 4.87 obj 2516.1682 cost 81.211 miss 4528.5 late 10.8 evals 523 last charge 86 of 96 bought kWh 62.65 last 3 h kWh 12.48 store end C 55.0 store min C 50.0
+     space [0.0, 0.0, 0.0, 1.3, 3.4, 3.2, 0.0, 11.3] hot water [10.2, 7.3, 7.8, 5.6, 2.8, 1.7, 6.9, 1.1]
+base 27 work 0 nudge 1e-09 cpu 5.61 obj 2516.12 cost 81.162 miss 6728.9 late 11.36 evals 464 last charge 85 of 96 bought kWh 62.61 last 3 h kWh 12.47 store end C 55.0 store min C 50.0
+     space [0.0, 0.0, 0.0, 2.3, 3.2, 1.9, 0.0, 11.7] hot water [10.2, 7.3, 7.8, 4.6, 2.9, 2.6, 7.3, 0.8]
+base 3 work 0 nudge -1e-07 cpu 7.9 obj 102.9061 cost 78.671 miss 49778.8 late 9.49 evals 576 last charge 87 of 96 bought kWh 65.56 last 3 h kWh 11.62 store end C 55.0 store min C 49.64
+     space [0.0, 0.1, 2.1, 3.6, 4.1, 2.6, 0.5, 10.1] hot water [10.8, 8.0, 6.6, 3.4, 2.3, 2.6, 7.3, 1.5]
+base 3 work 0 nudge -1e-09 cpu 7.83 obj 102.9061 cost 78.671 miss 49778.8 late 9.49 evals 570 last charge 87 of 96 bought kWh 65.56 last 3 h kWh 11.62 store end C 55.0 store min C 49.64
+     space [0.0, 0.1, 2.1, 3.6, 4.1, 2.6, 0.5, 10.1] hot water [10.8, 8.0, 6.6, 3.4, 2.3, 2.6, 7.3, 1.5]
+base 3 work 0 nudge 0.0 cpu 7.39 obj 102.9061 cost 78.671 miss 49778.8 late 9.49 evals 593 last charge 87 of 96 bought kWh 65.56 last 3 h kWh 11.62 store end C 55.0 store min C 49.64
+     space [0.0, 0.1, 2.1, 3.6, 4.1, 2.6, 0.5, 10.1] hot water [10.8, 8.0, 6.6, 3.4, 2.3, 2.6, 7.3, 1.5]
+base 3 work 0 nudge 1e-07 cpu 8.41 obj 102.9061 cost 78.671 miss 49778.8 late 9.49 evals 623 last charge 87 of 96 bought kWh 65.56 last 3 h kWh 11.62 store end C 55.0 store min C 49.64
+     space [0.0, 0.1, 2.1, 3.6, 4.1, 2.6, 0.5, 10.1] hot water [10.8, 8.0, 6.6, 3.4, 2.3, 2.6, 7.3, 1.5]
+base 3 work 0 nudge 1e-09 cpu 8.04 obj 102.9061 cost 78.671 miss 49778.8 late 9.49 evals 598 last charge 87 of 96 bought kWh 65.56 last 3 h kWh 11.62 store end C 55.0 store min C 49.64
+     space [0.0, 0.1, 2.1, 3.6, 4.1, 2.6, 0.5, 10.1] hot water [10.8, 8.0, 6.6, 3.4, 2.3, 2.6, 7.3, 1.5]
+before 16 work 1.5 nudge -1e-06 cpu 2.69 obj 187.5963 cost 19.348 miss 0.0 late 0.0 evals 644 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge -1e-07 cpu 2.29 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 585 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge -1e-09 cpu 2.46 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 577 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 0.0 cpu 2.26 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 575 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 1e-10 cpu 2.1 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 510 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 1e-12 cpu 2.44 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 598 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 1e-06 cpu 2.1 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 576 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 1e-07 cpu 2.73 obj 187.5966 cost 19.348 miss 0.0 late 0.0 evals 646 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 16 work 1.5 nudge 1e-09 cpu 2.21 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 530 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+before 24 work 1.5 nudge -1e-06 cpu 6.02 obj 188.3315 cost 45.565 miss 0.0 late 0.0 evals 746 last charge 87 of 96 bought kWh 49.7 last 3 h kWh 2.9 store end C 27.652 store min C 24.687
+     space [3.5, 8.9, 2.3, 0.0, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.8, 5.1, 0.0, 0.0, 2.7, 9.9, 2.9]
+before 24 work 1.5 nudge -1e-07 cpu 6.06 obj 196.5625 cost 45.821 miss 0.0 late 0.0 evals 771 last charge 87 of 96 bought kWh 49.88 last 3 h kWh 2.89 store end C 27.698 store min C 24.719
+     space [3.3, 8.9, 2.3, 0.1, 3.0, 8.8, 0.0, 0.0] hot water [0.0, 2.9, 5.1, 0.0, 0.0, 2.7, 9.8, 2.9]
+before 24 work 1.5 nudge -1e-09 cpu 6.07 obj 199.086 cost 45.654 miss 0.0 late 0.0 evals 769 last charge 87 of 96 bought kWh 49.3 last 3 h kWh 2.89 store end C 27.647 store min C 24.726
+     space [3.3, 8.9, 2.3, 0.0, 2.5, 8.7, 0.0, 0.0] hot water [0.0, 2.9, 5.2, 0.0, 0.0, 2.7, 9.8, 2.9]
+before 24 work 1.5 nudge 0.0 cpu 6.05 obj 297.1782 cost 47.042 miss 0.0 late 0.0 evals 780 last charge 87 of 96 bought kWh 50.45 last 3 h kWh 2.86 store end C 27.785 store min C 24.726
+     space [3.4, 8.8, 1.6, 0.8, 2.8, 8.6, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+before 24 work 1.5 nudge 1e-10 cpu 5.91 obj 293.8692 cost 46.962 miss 0.0 late 0.0 evals 733 last charge 87 of 96 bought kWh 50.26 last 3 h kWh 2.86 store end C 27.758 store min C 24.726
+     space [3.4, 8.8, 1.7, 0.8, 2.7, 8.5, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+before 24 work 1.5 nudge 1e-12 cpu 5.68 obj 307.2529 cost 47.263 miss 0.0 late 0.0 evals 656 last charge 87 of 96 bought kWh 50.71 last 3 h kWh 2.85 store end C 27.825 store min C 24.726
+     space [3.4, 8.8, 1.6, 0.8, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.9, 6.4, 0.0, 0.0, 2.6, 9.7, 2.9]
+before 24 work 1.5 nudge 1e-06 cpu 6.38 obj 189.1805 cost 45.599 miss 0.0 late 0.0 evals 817 last charge 87 of 96 bought kWh 49.77 last 3 h kWh 2.9 store end C 27.656 store min C 24.691
+     space [3.6, 8.9, 2.3, 0.0, 2.9, 8.8, 0.0, 0.0] hot water [0.0, 2.8, 5.2, 0.0, 0.0, 2.7, 9.9, 2.9]
+before 24 work 1.5 nudge 1e-07 cpu 6.25 obj 188.5751 cost 45.556 miss 0.0 late 0.0 evals 755 last charge 87 of 96 bought kWh 49.64 last 3 h kWh 2.9 store end C 27.649 store min C 24.69
+     space [3.5, 8.9, 2.3, 0.0, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.8, 5.1, 0.0, 0.0, 2.7, 9.9, 2.9]
+before 24 work 1.5 nudge 1e-09 cpu 6.4 obj 297.1599 cost 47.041 miss 0.0 late 0.0 evals 774 last charge 87 of 96 bought kWh 50.45 last 3 h kWh 2.86 store end C 27.785 store min C 24.726
+     space [3.4, 8.8, 1.6, 0.8, 2.8, 8.6, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+head 16 work 1.5 nudge -1e-06 cpu 2.56 obj 187.5963 cost 19.348 miss 0.0 late 0.0 evals 644 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.596 0.0 0.0 644 2.56 False
+      ships 187.596 0.0 0.0 644 2.56 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge -1e-07 cpu 2.34 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 585 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 585 2.33 False
+      ships 187.597 0.0 0.0 585 2.34 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge -1e-09 cpu 2.33 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 577 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 577 2.33 False
+      ships 187.597 0.0 0.0 577 2.33 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 0.0 cpu 2.35 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 575 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 575 2.35 False
+      ships 187.597 0.0 0.0 575 2.35 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 1e-10 cpu 2.08 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 510 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 510 2.08 False
+      ships 187.597 0.0 0.0 510 2.08 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 1e-12 cpu 2.24 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 598 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 598 2.24 False
+      ships 187.597 0.0 0.0 598 2.24 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 1e-06 cpu 2.33 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 576 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 576 2.33 False
+      ships 187.597 0.0 0.0 576 2.33 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 1e-07 cpu 2.67 obj 187.5966 cost 19.348 miss 0.0 late 0.0 evals 646 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 646 2.67 False
+      ships 187.597 0.0 0.0 646 2.67 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 16 work 1.5 nudge 1e-09 cpu 2.05 obj 187.5967 cost 19.348 miss 0.0 late 0.0 evals 530 last charge 33 of 48 bought kWh 16.92 last 3 h kWh 0.0 store end C 25.272 store min C 24.392
+      solve 187.597 0.0 0.0 530 2.05 False
+      ships 187.597 0.0 0.0 530 2.05 False
+     space [0.0, 3.0, 0.0, 0.0] hot water [1.7, 6.2, 6.1, 0.0]
+head 17 work 0.5 nudge 0.0 cpu 4.79 obj 68.6336 cost 41.486 miss 0.0 late 14.27 evals 1316 last charge 33 of 48 bought kWh 44.3 last 3 h kWh 12.5 store end C 55.0 store min C 49.533
+      solve 68.634 0.0 14.27 790 4.0 True
+      round 53.359 562.8 0.0 1316 4.79 True
+      ships 68.634 0.0 14.27 1316 4.79 True
+     space [11.9, 9.6, 8.4, 12.5] hot water [0.8, 0.0, 1.2, 0.0]
+head 17 work 1 nudge 0.0 cpu 7.36 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 1964 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 3.5 True
+      round 66.494 0.0 38.62 1964 7.36 True
+      ships 66.494 0.0 38.62 1964 7.36 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 17 work 1.5 nudge -1e-07 cpu 5.39 obj 50.5594 cost 30.771 miss 0.0 late 0.0 evals 1285 last charge 33 of 48 bought kWh 29.14 last 3 h kWh 0.0 store end C 26.16 store min C 26.16
+      solve 68.33 0.0 14.05 758 3.8 True
+      round 50.559 0.0 0.0 1285 5.38 True
+      ships 50.559 0.0 0.0 1285 5.39 True
+     space [11.4, 9.4, 6.7, 0.0] hot water [0.8, 0.0, 0.9, 0.0]
+head 17 work 1.5 nudge -1e-09 cpu 5.23 obj 50.2744 cost 30.612 miss 0.0 late 0.0 evals 1052 last charge 33 of 48 bought kWh 29.28 last 3 h kWh 0.0 store end C 26.142 store min C 26.142
+      solve 68.606 0.0 14.27 690 3.3 True
+      round 51.437 0.0 26.65 885 4.31 True
+      round 50.274 0.0 0.0 1052 5.23 True
+      ships 50.274 0.0 0.0 1052 5.23 True
+     space [11.1, 9.1, 6.9, 0.0] hot water [1.6, 0.0, 0.6, 0.0]
+head 17 work 1.5 nudge 0.0 cpu 8.05 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 1964 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 3.98 True
+      round 66.494 0.0 38.62 1964 8.05 True
+      ships 66.494 0.0 38.62 1964 8.05 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 17 work 1.5 nudge 1e-07 cpu 5.41 obj 50.8246 cost 30.898 miss 0.0 late 0.0 evals 1089 last charge 33 of 48 bought kWh 29.19 last 3 h kWh 0.0 store end C 26.16 store min C 26.16
+      solve 64.008 0.0 7.72 852 4.22 True
+      round 50.825 0.0 0.0 1089 5.41 True
+      ships 50.825 0.0 0.0 1089 5.41 True
+     space [10.6, 9.4, 6.8, 0.0] hot water [1.6, 0.0, 0.9, 0.0]
+head 17 work 1.5 nudge 1e-09 cpu 6.23 obj 50.5588 cost 30.766 miss 0.0 late 0.0 evals 1538 last charge 33 of 48 bought kWh 29.14 last 3 h kWh 0.0 store end C 26.159 store min C 26.159
+      solve 68.302 0.0 14.04 955 4.46 True
+      round 50.559 0.0 0.0 1538 6.23 True
+      ships 50.559 0.0 0.0 1538 6.23 True
+     space [11.4, 9.4, 6.7, 0.0] hot water [0.8, 0.0, 0.9, 0.0]
+head 17 work 1e9 nudge -1e-07 cpu 5.57 obj 50.5594 cost 30.771 miss 0.0 late 0.0 evals 1285 last charge 33 of 48 bought kWh 29.14 last 3 h kWh 0.0 store end C 26.16 store min C 26.16
+      solve 68.33 0.0 14.05 758 3.78 True
+      round 50.559 0.0 0.0 1285 5.57 True
+      ships 50.559 0.0 0.0 1285 5.57 True
+     space [11.4, 9.4, 6.7, 0.0] hot water [0.8, 0.0, 0.9, 0.0]
+head 17 work 1e9 nudge -1e-09 cpu 4.81 obj 50.2744 cost 30.612 miss 0.0 late 0.0 evals 1052 last charge 33 of 48 bought kWh 29.28 last 3 h kWh 0.0 store end C 26.142 store min C 26.142
+      solve 68.606 0.0 14.27 690 3.09 True
+      round 51.437 0.0 26.65 885 4.01 True
+      round 50.274 0.0 0.0 1052 4.81 True
+      ships 50.274 0.0 0.0 1052 4.81 True
+     space [11.1, 9.1, 6.9, 0.0] hot water [1.6, 0.0, 0.6, 0.0]
+head 17 work 1e9 nudge 0.0 cpu 10.8 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 3056 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 3.54 True
+      round 66.494 0.0 38.62 1964 7.38 True
+      round 52.067 192.7 0.0 3056 10.8 True
+      ships 66.494 0.0 38.62 3056 10.8 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 17 work 1e9 nudge 1e-07 cpu 4.83 obj 50.8246 cost 30.898 miss 0.0 late 0.0 evals 1089 last charge 33 of 48 bought kWh 29.19 last 3 h kWh 0.0 store end C 26.16 store min C 26.16
+      solve 64.008 0.0 7.72 852 3.68 True
+      round 50.825 0.0 0.0 1089 4.82 True
+      ships 50.825 0.0 0.0 1089 4.83 True
+     space [10.6, 9.4, 6.8, 0.0] hot water [1.6, 0.0, 0.9, 0.0]
+head 17 work 1e9 nudge 1e-09 cpu 6.16 obj 50.5588 cost 30.766 miss 0.0 late 0.0 evals 1538 last charge 33 of 48 bought kWh 29.14 last 3 h kWh 0.0 store end C 26.159 store min C 26.159
+      solve 68.302 0.0 14.04 955 4.28 True
+      round 50.559 0.0 0.0 1538 6.16 True
+      ships 50.559 0.0 0.0 1538 6.16 True
+     space [11.4, 9.4, 6.7, 0.0] hot water [0.8, 0.0, 0.9, 0.0]
+head 17 work 2 nudge 0.0 cpu 11.76 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 3056 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 4.01 True
+      round 66.494 0.0 38.62 1964 8.04 True
+      round 52.067 192.7 0.0 3056 11.76 True
+      ships 66.494 0.0 38.62 3056 11.76 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 17 work 2.5 nudge 0.0 cpu 10.97 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 3056 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 3.32 True
+      round 66.494 0.0 38.62 1964 7.52 True
+      round 52.067 192.7 0.0 3056 10.97 True
+      ships 66.494 0.0 38.62 3056 10.97 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 17 work 3 nudge 0.0 cpu 11.67 obj 66.4942 cost 38.555 miss 0.0 late 38.62 evals 3056 last charge 0 of 48 bought kWh 39.86 last 3 h kWh 6.24 store end C 45.989 store min C 37.203
+      solve 68.634 0.0 14.27 790 4.09 True
+      round 66.494 0.0 38.62 1964 7.83 True
+      round 52.067 192.7 0.0 3056 11.67 True
+      ships 66.494 0.0 38.62 3056 11.67 True
+     space [13.7, 10.0, 9.1, 6.2] hot water [0.8, 0.0, 0.0, 0.0]
+head 18 work 0.5 nudge 0.0 cpu 17.92 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 12.03 True
+      round 3241.89 0.0 10.74 1171 14.16 True
+      round 3242.538 0.0 0.0 1370 16.55 True
+      round 3242.592 0.0 0.0 1460 17.92 True
+      ships 3241.89 0.0 10.74 1460 17.92 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 1 nudge 0.0 cpu 17.94 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 12.46 True
+      round 3241.89 0.0 10.74 1171 14.55 True
+      round 3242.538 0.0 0.0 1370 16.62 True
+      round 3242.592 0.0 0.0 1460 17.94 True
+      ships 3241.89 0.0 10.74 1460 17.94 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 1.5 nudge 0.0 cpu 17.69 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 12.29 True
+      round 3241.89 0.0 10.74 1171 14.21 True
+      round 3242.538 0.0 0.0 1370 16.29 True
+      round 3242.592 0.0 0.0 1460 17.69 True
+      ships 3241.89 0.0 10.74 1460 17.69 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 1e9 nudge 0.0 cpu 15.84 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 10.31 True
+      round 3241.89 0.0 10.74 1171 12.37 True
+      round 3242.538 0.0 0.0 1370 14.53 True
+      round 3242.592 0.0 0.0 1460 15.84 True
+      ships 3241.89 0.0 10.74 1460 15.84 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 2 nudge 0.0 cpu 17.75 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 12.21 True
+      round 3241.89 0.0 10.74 1171 14.28 True
+      round 3242.538 0.0 0.0 1370 16.4 True
+      round 3242.592 0.0 0.0 1460 17.75 True
+      ships 3241.89 0.0 10.74 1460 17.75 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 2.5 nudge 0.0 cpu 16.65 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 11.72 True
+      round 3241.89 0.0 10.74 1171 13.71 True
+      round 3242.538 0.0 0.0 1370 15.59 True
+      round 3242.592 0.0 0.0 1460 16.65 True
+      ships 3241.89 0.0 10.74 1460 16.65 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 18 work 3 nudge 0.0 cpu 17.8 obj 3241.8897 cost 51.077 miss 0.0 late 10.74 evals 1460 last charge 67 of 96 bought kWh 48.11 last 3 h kWh 2.24 store end C 41.697 store min C 40.075
+      solve 3247.196 0.0 0.0 1024 12.06 True
+      round 3241.89 0.0 10.74 1171 14.07 True
+      round 3242.538 0.0 0.0 1370 16.46 True
+      round 3242.592 0.0 0.0 1460 17.8 True
+      ships 3241.89 0.0 10.74 1460 17.8 True
+     space [4.8, 9.3, 5.8, 5.4, 5.5, 5.5, 6.7, 2.2] hot water [1.4, 0.0, 0.4, 0.0, 0.0, 1.2, 0.0, 0.0]
+head 22 work 0.5 nudge 0.0 cpu 4.97 obj 347.8387 cost 17.726 miss 1590.1 late 0.0 evals 1333 last charge 33 of 48 bought kWh 17.08 last 3 h kWh 0.0 store end C 25.482 store min C 25.482
+      solve 362.955 1590.1 8.41 867 3.89 True
+      round 347.839 1590.1 0.0 1333 4.97 True
+      ships 347.839 1590.1 0.0 1333 4.97 True
+     space [4.9, 6.1, 4.2, 0.0] hot water [0.8, 0.2, 0.9, 0.0]
+head 22 work 1 nudge 0.0 cpu 8.4 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 1968 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 4.39 True
+      round 355.649 0.0 3.75 1968 8.4 True
+      ships 355.649 0.0 3.75 1968 8.4 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1.5 nudge -1e-07 cpu 8.28 obj 353.6633 cost 23.402 miss 0.0 late 3.54 evals 2202 last charge 33 of 48 bought kWh 21.39 last 3 h kWh 2.93 store end C 41.165 store min C 41.165
+      solve 361.401 1481.3 8.0 748 3.64 True
+      round 353.663 0.0 3.54 1781 7.44 True
+      round 348.029 478.2 0.0 2202 8.28 True
+      ships 353.663 0.0 3.54 2202 8.28 True
+     space [6.3, 6.9, 4.3, 2.9] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1.5 nudge -1e-09 cpu 9.67 obj 355.8414 cost 25.837 miss 0.0 late 3.79 evals 2324 last charge 33 of 48 bought kWh 23.55 last 3 h kWh 3.16 store end C 42.893 store min C 42.893
+      solve 363.192 1529.6 8.47 770 3.55 True
+      round 355.841 0.0 3.79 1826 7.31 True
+      round 347.472 386.2 0.0 2324 9.67 True
+      ships 355.841 0.0 3.79 2324 9.67 True
+     space [7.4, 7.6, 4.4, 3.2] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1.5 nudge 0.0 cpu 10.38 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 2398 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 4.39 True
+      round 355.649 0.0 3.75 1968 8.21 True
+      round 347.419 387.2 0.0 2398 10.39 True
+      ships 355.649 0.0 3.75 2398 10.39 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1.5 nudge 1e-07 cpu 9.25 obj 355.8414 cost 25.837 miss 0.0 late 3.79 evals 2212 last charge 33 of 48 bought kWh 23.55 last 3 h kWh 3.16 store end C 42.893 store min C 42.893
+      solve 363.192 1529.6 8.47 693 3.53 True
+      round 355.841 0.0 3.79 1753 6.89 True
+      round 347.472 386.0 0.0 2212 9.25 True
+      ships 355.841 0.0 3.79 2212 9.25 True
+     space [7.4, 7.6, 4.4, 3.2] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1.5 nudge 1e-09 cpu 7.32 obj 355.6521 cost 25.606 miss 0.0 late 3.75 evals 1908 last charge 33 of 48 bought kWh 23.34 last 3 h kWh 3.12 store end C 42.616 store min C 42.616
+      solve 363.033 1580.5 8.43 759 3.3 True
+      round 355.652 0.0 3.75 1908 7.32 True
+      ships 355.652 0.0 3.75 1908 7.32 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1e9 nudge -1e-07 cpu 19.02 obj 353.6633 cost 23.402 miss 0.0 late 3.54 evals 3896 last charge 33 of 48 bought kWh 21.39 last 3 h kWh 2.93 store end C 41.165 store min C 41.165
+      solve 361.401 1481.3 8.0 748 3.78 True
+      round 353.663 0.0 3.54 1781 7.45 True
+      round 363.315 240.0 5.32 2803 12.55 True
+      round 347.808 127.7 0.0 3896 19.02 True
+      ships 353.663 0.0 3.54 3896 19.02 True
+     space [6.3, 6.9, 4.3, 2.9] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1e9 nudge -1e-09 cpu 12.97 obj 355.8414 cost 25.837 miss 0.0 late 3.79 evals 2970 last charge 33 of 48 bought kWh 23.55 last 3 h kWh 3.16 store end C 42.893 store min C 42.893
+      solve 363.192 1529.6 8.47 770 3.81 True
+      round 355.841 0.0 3.79 1826 7.74 True
+      round 347.472 386.2 0.0 2970 12.97 True
+      ships 355.841 0.0 3.79 2970 12.97 True
+     space [7.4, 7.6, 4.4, 3.2] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1e9 nudge 0.0 cpu 13.36 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 3081 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 4.02 True
+      round 355.649 0.0 3.75 1968 7.7 True
+      round 347.419 387.2 0.0 3081 13.36 True
+      ships 355.649 0.0 3.75 3081 13.36 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1e9 nudge 1e-07 cpu 12.95 obj 355.8414 cost 25.837 miss 0.0 late 3.79 evals 2816 last charge 33 of 48 bought kWh 23.55 last 3 h kWh 3.16 store end C 42.893 store min C 42.893
+      solve 363.192 1529.6 8.47 693 3.73 True
+      round 355.841 0.0 3.79 1753 7.42 True
+      round 347.472 386.0 0.0 2816 12.95 True
+      ships 355.841 0.0 3.79 2816 12.95 True
+     space [7.4, 7.6, 4.4, 3.2] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 1e9 nudge 1e-09 cpu 12.99 obj 355.6521 cost 25.606 miss 0.0 late 3.75 evals 3007 last charge 33 of 48 bought kWh 23.34 last 3 h kWh 3.12 store end C 42.616 store min C 42.616
+      solve 363.033 1580.5 8.43 759 3.84 True
+      round 355.652 0.0 3.75 1908 7.48 True
+      round 347.406 386.9 0.0 3007 12.98 True
+      ships 355.652 0.0 3.75 3007 12.99 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 2 nudge 0.0 cpu 13.72 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 3081 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 4.0 True
+      round 355.649 0.0 3.75 1968 7.97 True
+      round 347.419 387.2 0.0 3081 13.72 True
+      ships 355.649 0.0 3.75 3081 13.72 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 2.5 nudge 0.0 cpu 13.33 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 3081 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 3.84 True
+      round 355.649 0.0 3.75 1968 7.46 True
+      round 347.419 387.2 0.0 3081 13.33 True
+      ships 355.649 0.0 3.75 3081 13.33 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 22 work 3 nudge 0.0 cpu 12.88 obj 355.6488 cost 25.603 miss 0.0 late 3.75 evals 3081 last charge 33 of 48 bought kWh 23.33 last 3 h kWh 3.12 store end C 42.617 store min C 42.617
+      solve 362.955 1590.1 8.41 867 4.22 True
+      round 355.649 0.0 3.75 1968 7.28 True
+      round 347.419 387.2 0.0 3081 12.88 True
+      ships 355.649 0.0 3.75 3081 12.89 True
+     space [7.4, 7.5, 4.4, 3.1] hot water [0.0, 0.0, 0.9, 0.0]
+head 24 work 1.5 nudge -1e-06 cpu 5.91 obj 188.3315 cost 45.565 miss 0.0 late 0.0 evals 746 last charge 87 of 96 bought kWh 49.7 last 3 h kWh 2.9 store end C 27.652 store min C 24.687
+      solve 188.331 0.0 0.0 746 5.91 False
+      ships 188.331 0.0 0.0 746 5.91 False
+     space [3.5, 8.9, 2.3, 0.0, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.8, 5.1, 0.0, 0.0, 2.7, 9.9, 2.9]
+head 24 work 1.5 nudge -1e-07 cpu 6.28 obj 196.5625 cost 45.821 miss 0.0 late 0.0 evals 771 last charge 87 of 96 bought kWh 49.88 last 3 h kWh 2.89 store end C 27.698 store min C 24.719
+      solve 196.562 0.0 0.0 771 6.28 False
+      ships 196.562 0.0 0.0 771 6.29 False
+     space [3.3, 8.9, 2.3, 0.1, 3.0, 8.8, 0.0, 0.0] hot water [0.0, 2.9, 5.1, 0.0, 0.0, 2.7, 9.8, 2.9]
+head 24 work 1.5 nudge -1e-09 cpu 5.62 obj 199.086 cost 45.654 miss 0.0 late 0.0 evals 769 last charge 87 of 96 bought kWh 49.3 last 3 h kWh 2.89 store end C 27.647 store min C 24.726
+      solve 199.086 0.0 0.0 769 5.62 False
+      ships 199.086 0.0 0.0 769 5.62 False
+     space [3.3, 8.9, 2.3, 0.0, 2.5, 8.7, 0.0, 0.0] hot water [0.0, 2.9, 5.2, 0.0, 0.0, 2.7, 9.8, 2.9]
+head 24 work 1.5 nudge 0.0 cpu 6.01 obj 297.1782 cost 47.042 miss 0.0 late 0.0 evals 780 last charge 87 of 96 bought kWh 50.45 last 3 h kWh 2.86 store end C 27.785 store min C 24.726
+      solve 297.178 0.0 0.0 780 6.0 False
+      ships 297.178 0.0 0.0 780 6.01 False
+     space [3.4, 8.8, 1.6, 0.8, 2.8, 8.6, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+head 24 work 1.5 nudge 1e-10 cpu 6.08 obj 293.8692 cost 46.962 miss 0.0 late 0.0 evals 733 last charge 87 of 96 bought kWh 50.26 last 3 h kWh 2.86 store end C 27.758 store min C 24.726
+      solve 293.869 0.0 0.0 733 6.08 False
+      ships 293.869 0.0 0.0 733 6.08 False
+     space [3.4, 8.8, 1.7, 0.8, 2.7, 8.5, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+head 24 work 1.5 nudge 1e-12 cpu 5.26 obj 307.2529 cost 47.263 miss 0.0 late 0.0 evals 656 last charge 87 of 96 bought kWh 50.71 last 3 h kWh 2.85 store end C 27.825 store min C 24.726
+      solve 307.253 0.0 0.0 656 5.26 False
+      ships 307.253 0.0 0.0 656 5.26 False
+     space [3.4, 8.8, 1.6, 0.8, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.9, 6.4, 0.0, 0.0, 2.6, 9.7, 2.9]
+head 24 work 1.5 nudge 1e-06 cpu 6.77 obj 189.1805 cost 45.599 miss 0.0 late 0.0 evals 817 last charge 87 of 96 bought kWh 49.77 last 3 h kWh 2.9 store end C 27.656 store min C 24.691
+      solve 189.181 0.0 0.0 817 6.77 False
+      ships 189.181 0.0 0.0 817 6.77 False
+     space [3.6, 8.9, 2.3, 0.0, 2.9, 8.8, 0.0, 0.0] hot water [0.0, 2.8, 5.2, 0.0, 0.0, 2.7, 9.9, 2.9]
+head 24 work 1.5 nudge 1e-07 cpu 5.68 obj 188.5751 cost 45.556 miss 0.0 late 0.0 evals 755 last charge 87 of 96 bought kWh 49.64 last 3 h kWh 2.9 store end C 27.649 store min C 24.69
+      solve 188.575 0.0 0.0 755 5.67 False
+      ships 188.575 0.0 0.0 755 5.68 False
+     space [3.5, 8.9, 2.3, 0.0, 2.9, 8.7, 0.0, 0.0] hot water [0.0, 2.8, 5.1, 0.0, 0.0, 2.7, 9.9, 2.9]
+head 24 work 1.5 nudge 1e-09 cpu 6.38 obj 297.1599 cost 47.041 miss 0.0 late 0.0 evals 774 last charge 87 of 96 bought kWh 50.45 last 3 h kWh 2.86 store end C 27.785 store min C 24.726
+      solve 297.16 0.0 0.0 774 6.37 False
+      ships 297.16 0.0 0.0 774 6.38 False
+     space [3.4, 8.8, 1.6, 0.8, 2.8, 8.6, 0.0, 0.0] hot water [0.0, 2.9, 6.3, 0.0, 0.0, 2.6, 9.7, 2.9]
+head 27 work 0.5 nudge 0.0 cpu 8.83 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 826 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.19 True
+      round 2507.487 388.7 0.0 826 8.83 True
+      ships 2523.398 0.0 61.41 826 8.83 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1 nudge 0.0 cpu 15.39 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 1362 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.63 True
+      round 2540.93 0.0 75.84 1362 15.39 True
+      ships 2523.398 0.0 61.41 1362 15.39 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1.5 nudge -1e-07 cpu 10.15 obj 2506.3335 cost 63.627 miss 0.0 late 43.0 evals 626 last charge 8 of 96 bought kWh 51.35 last 3 h kWh 1.88 store end C 44.9 store min C 44.9
+      solve 2518.953 0.0 56.6 418 8.52 True
+      round 2506.333 0.0 43.0 626 10.15 True
+      ships 2506.333 0.0 43.0 626 10.15 True
+     space [7.0, 7.7, 6.6, 6.4, 6.6, 5.9, 5.7, 1.9] hot water [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1.5 nudge -1e-09 cpu 8.93 obj 2506.3168 cost 63.591 miss 0.0 late 42.97 evals 633 last charge 8 of 96 bought kWh 51.34 last 3 h kWh 1.88 store end C 44.872 store min C 44.872
+      solve 2519.004 0.0 52.3 425 6.72 True
+      round 2506.317 0.0 42.97 633 8.92 True
+      ships 2506.317 0.0 42.97 633 8.93 True
+     space [7.0, 7.7, 6.6, 6.4, 6.6, 5.9, 5.7, 1.9] hot water [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1.5 nudge 0.0 cpu 13.96 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 1362 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 5.86 True
+      round 2540.93 0.0 75.84 1362 13.96 True
+      ships 2523.398 0.0 61.41 1362 13.96 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1.5 nudge 1e-07 cpu 19.16 obj 2507.5864 cost 68.223 miss 0.0 late 2.53 evals 1616 last charge 87 of 96 bought kWh 54.3 last 3 h kWh 4.42 store end C 49.488 store min C 47.023
+      solve 2522.835 0.0 61.03 448 8.75 True
+      round 2507.586 0.0 2.53 1616 19.16 True
+      ships 2507.586 0.0 2.53 1616 19.16 True
+     space [7.0, 7.9, 7.0, 7.0, 6.3, 5.9, 5.6, 4.1] hot water [3.2, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3]
+head 27 work 1.5 nudge 1e-09 cpu 8.98 obj 2507.2603 cost 65.59 miss 0.0 late 0.0 evals 629 last charge 87 of 96 bought kWh 52.2 last 3 h kWh 2.48 store end C 46.367 store min C 46.367
+      solve 2519.401 0.0 51.86 427 6.52 True
+      round 2507.26 0.0 0.0 629 8.98 True
+      ships 2507.26 0.0 0.0 629 8.98 True
+     space [7.0, 7.8, 6.7, 6.4, 6.6, 5.8, 5.7, 1.9] hot water [2.8, 0.0, 0.7, 0.0, 0.0, 0.0, 0.3, 0.6]
+head 27 work 1e9 nudge -1e-07 cpu 9.22 obj 2506.3335 cost 63.627 miss 0.0 late 43.0 evals 626 last charge 8 of 96 bought kWh 51.35 last 3 h kWh 1.88 store end C 44.9 store min C 44.9
+      solve 2518.953 0.0 56.6 418 7.57 True
+      round 2506.333 0.0 43.0 626 9.22 True
+      ships 2506.333 0.0 43.0 626 9.22 True
+     space [7.0, 7.7, 6.6, 6.4, 6.6, 5.9, 5.7, 1.9] hot water [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1e9 nudge -1e-09 cpu 8.22 obj 2506.3168 cost 63.591 miss 0.0 late 42.97 evals 633 last charge 8 of 96 bought kWh 51.34 last 3 h kWh 1.88 store end C 44.872 store min C 44.872
+      solve 2519.004 0.0 52.3 425 5.82 True
+      round 2506.317 0.0 42.97 633 8.21 True
+      ships 2506.317 0.0 42.97 633 8.22 True
+     space [7.0, 7.7, 6.6, 6.4, 6.6, 5.9, 5.7, 1.9] hot water [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1e9 nudge 0.0 cpu 23.25 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 2413 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.43 True
+      round 2540.93 0.0 75.84 1362 15.2 True
+      round 2507.38 1665.7 0.0 2413 23.25 True
+      ships 2523.398 0.0 61.41 2413 23.25 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 1e9 nudge 1e-07 cpu 20.21 obj 2507.5864 cost 68.223 miss 0.0 late 2.53 evals 1616 last charge 87 of 96 bought kWh 54.3 last 3 h kWh 4.42 store end C 49.488 store min C 47.023
+      solve 2522.835 0.0 61.03 448 9.54 True
+      round 2507.586 0.0 2.53 1616 20.21 True
+      ships 2507.586 0.0 2.53 1616 20.21 True
+     space [7.0, 7.9, 7.0, 7.0, 6.3, 5.9, 5.6, 4.1] hot water [3.2, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3]
+head 27 work 1e9 nudge 1e-09 cpu 9.03 obj 2507.2603 cost 65.59 miss 0.0 late 0.0 evals 629 last charge 87 of 96 bought kWh 52.2 last 3 h kWh 2.48 store end C 46.367 store min C 46.367
+      solve 2519.401 0.0 51.86 427 6.38 True
+      round 2507.26 0.0 0.0 629 9.03 True
+      ships 2507.26 0.0 0.0 629 9.03 True
+     space [7.0, 7.8, 6.7, 6.4, 6.6, 5.8, 5.7, 1.9] hot water [2.8, 0.0, 0.7, 0.0, 0.0, 0.0, 0.3, 0.6]
+head 27 work 2 nudge 0.0 cpu 14.26 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 1362 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.07 True
+      round 2540.93 0.0 75.84 1362 14.26 True
+      ships 2523.398 0.0 61.41 1362 14.26 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 2.5 nudge 0.0 cpu 17.19 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 1825 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.04 True
+      round 2540.93 0.0 75.84 1362 14.87 True
+      round 2507.38 1665.7 0.0 1825 17.19 True
+      ships 2523.398 0.0 61.41 1825 17.19 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 27 work 3 nudge 0.0 cpu 17.13 obj 2523.398 cost 88.44 miss 0.0 late 61.41 evals 1825 last charge 6 of 96 bought kWh 67.96 last 3 h kWh 7.6 store end C 55.0 store min C 47.31
+      solve 2523.398 0.0 61.41 409 6.4 True
+      round 2540.93 0.0 75.84 1362 15.09 True
+      round 2507.38 1665.7 0.0 1825 17.13 True
+      ships 2523.398 0.0 61.41 1825 17.13 True
+     space [7.5, 8.3, 7.1, 6.7, 7.0, 8.7, 12.2, 7.6] hot water [2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+head 3 work 0.5 nudge 0.0 cpu 19.56 obj 108.1112 cost 83.876 miss 0.0 late 5.43 evals 1865 last charge 87 of 96 bought kWh 69.9 last 3 h kWh 7.74 store end C 55.0 store min C 47.296
+      solve 114.647 0.0 56.31 764 7.67 True
+      round 108.111 0.0 5.43 1865 19.56 True
+      ships 108.111 0.0 5.43 1865 19.56 True
+     space [11.4, 12.4, 9.4, 6.8, 6.6, 6.3, 5.9, 7.1] hot water [1.6, 0.0, 0.2, 0.0, 0.5, 0.5, 0.8, 0.6]
+head 3 work 1 nudge 0.0 cpu 21.3 obj 108.1112 cost 83.876 miss 0.0 late 5.43 evals 1865 last charge 87 of 96 bought kWh 69.9 last 3 h kWh 7.74 store end C 55.0 store min C 47.296
+      solve 114.647 0.0 56.31 764 9.23 True
+      round 108.111 0.0 5.43 1865 21.3 True
+      ships 108.111 0.0 5.43 1865 21.3 True
+     space [11.4, 12.4, 9.4, 6.8, 6.6, 6.3, 5.9, 7.1] hot water [1.6, 0.0, 0.2, 0.0, 0.5, 0.5, 0.8, 0.6]
+head 3 work 1.5 nudge -1e-07 cpu 21.52 obj 101.2678 cost 71.545 miss 0.0 late 0.0 evals 1984 last charge 87 of 96 bought kWh 59.62 last 3 h kWh 2.62 store end C 43.108 store min C 43.108
+      solve 114.647 0.0 56.31 705 7.39 True
+      round 108.289 0.0 5.41 1798 19.45 True
+      round 101.268 0.0 0.0 1984 21.52 True
+      ships 101.268 0.0 0.0 1984 21.52 True
+     space [12.8, 7.7, 7.0, 6.8, 6.6, 6.4, 6.1, 2.0] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 3 work 1.5 nudge -1e-09 cpu 22.29 obj 98.7564 cost 68.645 miss 0.0 late 0.0 evals 1894 last charge 87 of 96 bought kWh 57.2 last 3 h kWh 2.3 store end C 42.15 store min C 42.15
+      solve 114.647 0.0 56.31 633 7.76 True
+      round 108.155 0.0 5.43 1670 19.26 True
+      round 98.756 0.0 0.0 1894 22.29 True
+      ships 98.756 0.0 0.0 1894 22.29 True
+     space [10.9, 7.6, 7.0, 6.8, 6.6, 6.3, 5.8, 1.7] hot water [1.6, 0.3, 0.0, 0.0, 0.8, 0.6, 0.8, 0.6]
+head 3 work 1.5 nudge 0.0 cpu 26.24 obj 108.1112 cost 83.876 miss 0.0 late 5.43 evals 2481 last charge 87 of 96 bought kWh 69.9 last 3 h kWh 7.74 store end C 55.0 store min C 47.296
+      solve 114.647 0.0 56.31 764 9.11 True
+      round 108.111 0.0 5.43 1865 21.4 True
+      round 97.213 196.2 0.0 2481 26.24 True
+      ships 108.111 0.0 5.43 2481 26.24 True
+     space [11.4, 12.4, 9.4, 6.8, 6.6, 6.3, 5.9, 7.1] hot water [1.6, 0.0, 0.2, 0.0, 0.5, 0.5, 0.8, 0.6]
+head 3 work 1.5 nudge 1e-07 cpu 23.46 obj 98.7564 cost 68.645 miss 0.0 late 0.0 evals 1954 last charge 87 of 96 bought kWh 57.2 last 3 h kWh 2.3 store end C 42.15 store min C 42.15
+      solve 114.648 0.0 56.31 692 8.79 True
+      round 108.155 0.0 5.43 1760 20.63 True
+      round 98.756 0.0 0.0 1954 23.46 True
+      ships 98.756 0.0 0.0 1954 23.46 True
+     space [10.9, 7.6, 7.0, 6.8, 6.6, 6.3, 5.8, 1.7] hot water [1.6, 0.3, 0.0, 0.0, 0.8, 0.6, 0.8, 0.6]
+head 3 work 1.5 nudge 1e-09 cpu 24.25 obj 108.1114 cost 83.876 miss 0.0 late 5.43 evals 2325 last charge 87 of 96 bought kWh 69.9 last 3 h kWh 7.74 store end C 55.0 store min C 47.296
+      solve 114.647 0.0 56.31 696 8.03 True
+      round 108.111 0.0 5.43 1780 19.9 True
+      round 97.223 196.6 0.0 2325 24.26 True
+      ships 108.111 0.0 5.43 2325 24.26 True
+     space [11.4, 12.4, 9.4, 6.8, 6.6, 6.3, 5.9, 7.1] hot water [1.6, 0.0, 0.2, 0.0, 0.5, 0.5, 0.8, 0.6]
+head 3 work 1e9 nudge -1e-07 cpu 23.66 obj 99.5957 cost 69.873 miss 0.0 late 0.0 evals 2096 last charge 87 of 96 bought kWh 58.23 last 3 h kWh 2.62 store end C 43.108 store min C 43.108
+      solve 114.647 0.0 56.31 705 7.57 True
+      round 108.289 0.0 5.41 1798 18.84 True
+      round 101.268 0.0 0.0 1984 21.61 True
+      round 99.596 0.0 0.0 2096 23.66 True
+      ships 99.596 0.0 0.0 2096 23.66 True
+     space [11.4, 7.7, 7.0, 6.8, 6.6, 6.4, 6.1, 2.0] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 3 work 1e9 nudge -1e-09 cpu 21.71 obj 98.7564 cost 68.645 miss 0.0 late 0.0 evals 1894 last charge 87 of 96 bought kWh 57.2 last 3 h kWh 2.3 store end C 42.15 store min C 42.15
+      solve 114.647 0.0 56.31 633 7.5 True
+      round 108.155 0.0 5.43 1670 18.32 True
+      round 98.756 0.0 0.0 1894 21.71 True
+      ships 98.756 0.0 0.0 1894 21.71 True
+     space [10.9, 7.6, 7.0, 6.8, 6.6, 6.3, 5.8, 1.7] hot water [1.6, 0.3, 0.0, 0.0, 0.8, 0.6, 0.8, 0.6]
+head 3 work 1e9 nudge 0.0 cpu 36.98 obj 99.5915 cost 69.959 miss 0.0 late 0.0 evals 3194 last charge 87 of 96 bought kWh 58.3 last 3 h kWh 2.63 store end C 43.327 store min C 43.327
+      solve 114.647 0.0 56.31 764 9.87 True
+      round 108.111 0.0 5.43 1865 22.45 True
+      round 101.489 0.0 2.11 3034 35.12 True
+      round 99.591 0.0 0.0 3194 36.98 True
+      ships 99.591 0.0 0.0 3194 36.98 True
+     space [11.4, 7.7, 7.0, 6.8, 6.6, 6.4, 6.2, 2.0] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 3 work 1e9 nudge 1e-07 cpu 21.34 obj 98.7564 cost 68.645 miss 0.0 late 0.0 evals 1954 last charge 87 of 96 bought kWh 57.2 last 3 h kWh 2.3 store end C 42.15 store min C 42.15
+      solve 114.648 0.0 56.31 692 7.91 True
+      round 108.155 0.0 5.43 1760 18.74 True
+      round 98.756 0.0 0.0 1954 21.34 True
+      ships 98.756 0.0 0.0 1954 21.35 True
+     space [10.9, 7.6, 7.0, 6.8, 6.6, 6.3, 5.8, 1.7] hot water [1.6, 0.3, 0.0, 0.0, 0.8, 0.6, 0.8, 0.6]
+head 3 work 1e9 nudge 1e-09 cpu 33.35 obj 99.5915 cost 69.959 miss 0.0 late 0.0 evals 3055 last charge 87 of 96 bought kWh 58.3 last 3 h kWh 2.63 store end C 43.327 store min C 43.327
+      solve 114.647 0.0 56.31 696 8.18 True
+      round 108.111 0.0 5.43 1780 19.55 True
+      round 101.489 0.0 2.11 2896 31.19 True
+      round 99.591 0.0 0.0 3055 33.35 True
+      ships 99.591 0.0 0.0 3055 33.35 True
+     space [11.4, 7.7, 7.0, 6.8, 6.6, 6.4, 6.2, 2.0] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 3 work 2 nudge 0.0 cpu 25.87 obj 108.1112 cost 83.876 miss 0.0 late 5.43 evals 2481 last charge 87 of 96 bought kWh 69.9 last 3 h kWh 7.74 store end C 55.0 store min C 47.296
+      solve 114.647 0.0 56.31 764 8.91 True
+      round 108.111 0.0 5.43 1865 21.59 True
+      round 97.213 196.2 0.0 2481 25.88 True
+      ships 108.111 0.0 5.43 2481 25.88 True
+     space [11.4, 12.4, 9.4, 6.8, 6.6, 6.3, 5.9, 7.1] hot water [1.6, 0.0, 0.2, 0.0, 0.5, 0.5, 0.8, 0.6]
+head 3 work 2.5 nudge 0.0 cpu 33.2 obj 101.4893 cost 74.098 miss 0.0 late 2.11 evals 3034 last charge 87 of 96 bought kWh 61.75 last 3 h kWh 4.75 store end C 48.488 store min C 47.628
+      solve 114.647 0.0 56.31 764 8.83 True
+      round 108.111 0.0 5.43 1865 21.16 True
+      round 101.489 0.0 2.11 3034 33.2 True
+      ships 101.489 0.0 2.11 3034 33.2 True
+     space [12.7, 7.7, 7.0, 6.8, 6.6, 6.4, 6.2, 4.1] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 3 work 3 nudge 0.0 cpu 34.68 obj 99.5915 cost 69.959 miss 0.0 late 0.0 evals 3194 last charge 87 of 96 bought kWh 58.3 last 3 h kWh 2.63 store end C 43.327 store min C 43.327
+      solve 114.647 0.0 56.31 764 9.37 True
+      round 108.111 0.0 5.43 1865 20.66 True
+      round 101.489 0.0 2.11 3034 32.32 True
+      round 99.591 0.0 0.0 3194 34.68 True
+      ships 99.591 0.0 0.0 3194 34.68 True
+     space [11.4, 7.7, 7.0, 6.8, 6.6, 6.4, 6.2, 2.0] hot water [1.0, 0.7, 0.0, 0.0, 0.9, 0.6, 0.4, 0.6]
+head 6 work 0.5 nudge 0.0 cpu 12.6 obj 3841.1318 cost 47.988 miss 198.7 late 0.0 evals 1187 last charge 87 of 96 bought kWh 37.17 last 3 h kWh 1.43 store end C 38.072 store min C 38.072
+      solve 3841.132 198.7 0.0 763 8.76 True
+      round 3851.268 222.7 0.0 1187 12.6 True
+      ships 3841.132 198.7 0.0 1187 12.6 True
+     space [5.0, 5.2, 6.2, 3.2, 4.0, 5.5, 5.4, 0.8] hot water [1.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.1, 0.6]
+head 6 work 1 nudge 0.0 cpu 21.25 obj 3857.01 cost 67.365 miss 0.0 late 8.36 evals 1776 last charge 79 of 96 bought kWh 50.9 last 3 h kWh 6.24 store end C 55.0 store min C 50.0
+      solve 3841.132 198.7 0.0 763 9.81 True
+      round 3857.01 0.0 8.36 1776 21.25 True
+      ships 3857.01 0.0 8.36 1776 21.25 True
+     space [6.6, 6.8, 4.4, 7.5, 7.7, 5.9, 4.3, 6.2] hot water [0.0, 0.0, 0.8, 0.0, 0.0, 0.0, 0.7, 0.0]
+head 6 work 1.5 nudge 0.0 cpu 23.97 obj 3837.5041 cost 44.856 miss 0.0 late 0.0 evals 1953 last charge 87 of 96 bought kWh 34.77 last 3 h kWh 1.76 store end C 40.922 store min C 40.922
+      solve 3841.132 198.7 0.0 763 10.35 True
+      round 3857.01 0.0 8.36 1776 21.73 True
+      round 3837.504 0.0 0.0 1953 23.97 True
+      ships 3837.504 0.0 0.0 1953 23.97 True
+     space [5.8, 4.4, 4.0, 3.9, 3.8, 3.6, 3.5, 1.2] hot water [0.0, 0.5, 1.2, 0.0, 0.0, 0.6, 1.6, 0.6]
+head 6 work 1e9 nudge 0.0 cpu 24.12 obj 3837.5041 cost 44.856 miss 0.0 late 0.0 evals 1953 last charge 87 of 96 bought kWh 34.77 last 3 h kWh 1.76 store end C 40.922 store min C 40.922
+      solve 3841.132 198.7 0.0 763 10.99 True
+      round 3857.01 0.0 8.36 1776 21.92 True
+      round 3837.504 0.0 0.0 1953 24.12 True
+      ships 3837.504 0.0 0.0 1953 24.13 True
+     space [5.8, 4.4, 4.0, 3.9, 3.8, 3.6, 3.5, 1.2] hot water [0.0, 0.5, 1.2, 0.0, 0.0, 0.6, 1.6, 0.6]
+head 6 work 2 nudge 0.0 cpu 22.29 obj 3837.5041 cost 44.856 miss 0.0 late 0.0 evals 1953 last charge 87 of 96 bought kWh 34.77 last 3 h kWh 1.76 store end C 40.922 store min C 40.922
+      solve 3841.132 198.7 0.0 763 10.51 True
+      round 3857.01 0.0 8.36 1776 20.22 True
+      round 3837.504 0.0 0.0 1953 22.28 True
+      ships 3837.504 0.0 0.0 1953 22.29 True
+     space [5.8, 4.4, 4.0, 3.9, 3.8, 3.6, 3.5, 1.2] hot water [0.0, 0.5, 1.2, 0.0, 0.0, 0.6, 1.6, 0.6]
+head 6 work 2.5 nudge 0.0 cpu 21.91 obj 3837.5041 cost 44.856 miss 0.0 late 0.0 evals 1953 last charge 87 of 96 bought kWh 34.77 last 3 h kWh 1.76 store end C 40.922 store min C 40.922
+      solve 3841.132 198.7 0.0 763 9.48 True
+      round 3857.01 0.0 8.36 1776 19.63 True
+      round 3837.504 0.0 0.0 1953 21.91 True
+      ships 3837.504 0.0 0.0 1953 21.91 True
+     space [5.8, 4.4, 4.0, 3.9, 3.8, 3.6, 3.5, 1.2] hot water [0.0, 0.5, 1.2, 0.0, 0.0, 0.6, 1.6, 0.6]
+head 6 work 3 nudge 0.0 cpu 21.64 obj 3837.5041 cost 44.856 miss 0.0 late 0.0 evals 1953 last charge 87 of 96 bought kWh 34.77 last 3 h kWh 1.76 store end C 40.922 store min C 40.922
+      solve 3841.132 198.7 0.0 763 10.17 True
+      round 3857.01 0.0 8.36 1776 19.57 True
+      round 3837.504 0.0 0.0 1953 21.64 True
+      ships 3837.504 0.0 0.0 1953 21.64 True
+     space [5.8, 4.4, 4.0, 3.9, 3.8, 3.6, 3.5, 1.2] hot water [0.0, 0.5, 1.2, 0.0, 0.0, 0.6, 1.6, 0.6]
+head 7 work 0.5 nudge 0.0 cpu 6.89 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.96 True
+      round 107.731 0.0 11.2 1682 6.89 True
+      ships 107.731 0.0 11.2 1682 6.89 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 1 nudge 0.0 cpu 6.64 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.85 True
+      round 107.731 0.0 11.2 1682 6.63 True
+      ships 107.731 0.0 11.2 1682 6.64 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 1.5 nudge 0.0 cpu 6.85 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.67 True
+      round 107.731 0.0 11.2 1682 6.85 True
+      ships 107.731 0.0 11.2 1682 6.85 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 1e9 nudge 0.0 cpu 6.41 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.56 True
+      round 107.731 0.0 11.2 1682 6.41 True
+      ships 107.731 0.0 11.2 1682 6.41 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 2 nudge 0.0 cpu 6.76 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.75 True
+      round 107.731 0.0 11.2 1682 6.76 True
+      ships 107.731 0.0 11.2 1682 6.76 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 2.5 nudge 0.0 cpu 6.6 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.84 True
+      round 107.731 0.0 11.2 1682 6.6 True
+      ships 107.731 0.0 11.2 1682 6.6 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+head 7 work 3 nudge 0.0 cpu 6.93 obj 107.731 cost 49.103 miss 0.0 late 11.2 evals 1682 last charge 23 of 48 bought kWh 40.92 last 3 h kWh 0.0 store end C 35.277 store min C 35.277
+      solve 108.718 0.0 13.84 858 3.8 True
+      round 107.731 0.0 11.2 1682 6.93 True
+      ships 107.731 0.0 11.2 1682 6.93 True
+     space [12.2, 13.8, 11.2, 0.0] hot water [2.6, 1.1, 0.0, 0.0]
+RUN-RC 0
