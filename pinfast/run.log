@@ -47,3 +47,4 @@
 17:20:08 harmless comment under tests/config_flow_steps.py: LIVES 31s
 17:20:08 crash only custom_components/heatpump_optimizer/assistant.py:472 BOOLOP under tests/config_flow_steps.py: AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'
 17:20:24 KILLED custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF by tests/config_flow_steps.py (33s): an entity source without a price sensor is price_entity_required; an entity price source with no price sensor is price_entity_required; clearing the stored pric
+17:20:39 KILLED custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP by tests/config_flow_steps.py (32s): no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); and a typed prefix that found nothing is not written either; #1107: a
