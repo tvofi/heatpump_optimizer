@@ -1,0 +1,60 @@
+same custom_components/heatpump_optimizer/battery.py
+same custom_components/heatpump_optimizer/optimizer.py
+same custom_components/heatpump_optimizer/services.py
+same custom_components/heatpump_optimizer/thermal_model.py
+same custom_components/heatpump_optimizer/valve_store.py
+same dev/audit/config/supported_installs.json
+same dev/programme/delivery/4908.md
+same docs/configuration.md
+same docs/how-it-works.md
+same tests/closures.json
+DIFF tests/features_model.py
+     230a231
+     > +
+same tests/features_plan.py
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel._simulate_step_two_zone.CLAMP_DROP.bd87497f.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel._simulate_step_two_zone.GUARD_OFF.30a9fd3e.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.simulate_dhw_step.BOOLOP.46a7e2b6.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.simulate_dhw_step.CLAMP_DROP.7d89b2c7.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.simulate_dhw_step.CLAMP_DROP.e330612f.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.simulate_dhw_step.GUARD_OFF.46a7e2b6.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.simulate_trajectory_batch.CLAMP_DROP.841b8a53.json
+same tests/mutation_ledger/killed_by/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.74c33d00.json
+same tests/mutation_ledger/killed_by/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.74c33d00~2.json
+same tests/mutation_ledger/killed_by/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.f4f6706f.json
+same tests/mutation_ledger/killed_by/thermal_model.py/combi_dhw_net_kw.RETURN_DEL.38fbf867.json
+same tests/mutation_ledger/killed_by/valve_store.py/_tank_bounded_draw.CLAMP_DROP.1305bbb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/_tank_bounded_draw.CLAMP_DROP.2de26f4c.json
+same tests/mutation_ledger/killed_by/valve_store.py/_tank_bounded_draw.RETURN_DEL.1305bbb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/single_valve_rates.CLAMP_DROP.1469b0e4.json
+same tests/mutation_ledger/killed_by/valve_store.py/single_valve_rates.CLAMP_DROP.6d1d7cb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/single_valve_rates.CLAMP_DROP.b88f46e9.json
+same tests/mutation_ledger/killed_by/valve_store.py/single_valve_rates.RETURN_DEL.6d1d7cb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/tank_bounded_draw.CLAMP_DROP.1305bbb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/tank_bounded_draw.CLAMP_DROP.2de26f4c.json
+same tests/mutation_ledger/killed_by/valve_store.py/tank_bounded_draw.RETURN_DEL.1305bbb0.json
+same tests/mutation_ledger/killed_by/valve_store.py/valve_hold_temperature.CLAMP_DROP.4f2d48ae.json
+same tests/mutation_ledger/killed_by/valve_store.py/valve_top_draw.RETURN_DEL.21d92eb4.json
+same tests/mutation_ledger/killed_by/valve_store.py/valve_top_equilibrium.CLAMP_DROP.530a5658.json
+same tests/mutation_ledger/survivor_triage/thermal_model.py/ThermalModel.simulate_dhw_step.CMP_BOUND.46a7e2b6.json
+same tests/mutation_ledger/survivor_triage/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.673651e9.json
+same tests/mutation_ledger/survivor_triage/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.673651e9~2.json
+same tests/mutation_ledger/survivor_triage/thermal_model.py/_valve_two_zone_batch.CLAMP_DROP.e11a9a3f.json
+same tests/mutation_ledger/survivor_triage/thermal_model.py/outlet_bounded_kw.CMP_BOUND.92602e3a.json
+same tests/mutation_ledger/survivor_triage/valve_store.py/_tank_bounded_draw.CLAMP_DROP.ebabcabd.json
+same tests/mutation_ledger/survivor_triage/valve_store.py/single_valve_rates.CLAMP_DROP.31345538.json
+same tests/mutation_ledger/survivor_triage/valve_store.py/tank_bounded_draw.CLAMP_DROP.ebabcabd.json
+same tests/plant_cells.py
+DIFF tests/structure_budgets.json
+     1,5c1,5
+     < - "class_excess_loc": 16227,
+     < + "class_excess_loc": 16215,
+     < - "module_excess_loc": 21371,
+     < + "module_excess_loc": 21358,
+     < - "recorded_at": "47d1ccda4ec6353cfe235dab2b845db5c85165de",
+     ---
+     > - "class_excess_loc": 16181,
+     > + "class_excess_loc": 16169,
+     > - "module_excess_loc": 21328,
+     > + "module_excess_loc": 21315,
+     > - "recorded_at": "9f4fa043ef2479bdf117be9265ed451635d18163",

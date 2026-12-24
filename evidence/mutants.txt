@@ -1,0 +1,7 @@
+scalar twin without the crossing:
+  FAIL D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less crosses than it makes, nor hotter than it started  [15 rows; {(56.0, 54.0, 3.0): -0.2694, (56.0, 54.0, 6.0): -0.5388, (56.0, 54.0, 12.0): -0.9304, (60.0, 54.0, 3.0): -0.2694, (60.0, 54.0, 6.0): -0.5388, (60.0, 54.0, 12.0): -1.0776, (65.0, 54.0, 3.0): -0.2694, (65.0, 54.0, 6.0): -0.5388, (65.0, 54.0, 12.0): -1.0776, (69.0, 54.0, 3.0): -0.2694, (69.0, 54.0, 6.0): -0.5388, (69.0, 54.0, 12.0): -1.0776}]
+  FAIL D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused  [5.773159728050814e-15]
+2 of 19 FEATURE CHECKS (MODEL SEAM) FAILED
+batch twin without the crossing:
+  FAIL D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused  [3.4139358007223564e-15]
+1 of 19 FEATURE CHECKS (MODEL SEAM) FAILED
