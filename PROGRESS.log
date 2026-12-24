@@ -4,3 +4,4 @@
 1798148856 CKPT heartbeat: batch D entities run still in progress (history fetch / tests/entities.py) snapshot d483112767f2
 1798149125 HB alive
 1798149730 HB alive
+1798149871 CKPT heartbeat: tests/entities.py still running (about 25 min in) snapshot 12d9484324d7
