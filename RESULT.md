@@ -4,13 +4,13 @@ head=ae0c5f19093cd65c19e4887262a3099140c87f99
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=1/6
 state=partial
-written=0
+written=2
 survivors=0
 
-31 site(s): 0 killed, 31 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
+31 site(s): 2 killed, 29 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+pinned   custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL -- killed by tests/assistant.py: a refused integer is shown up to 64 bits signed, by its type past that
+pinned   custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError
 OPEN custom_components/heatpump_optimizer/config_flow.py:454 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:2442 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3661 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -41,5 +41,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: base tests/finite_boundary.py for 4 min; base tests/features_surface.py for 2 min; base tests/validate.py for 1 min; base tests/guard_pins.py for 0 min
+still running: base tests/features.py for 2 min; null tests/features.py for 2 min; custom_components/heatpump_optimizer/config_flow.py:454 RETURN_DEL tests/typing_ruler.py for 1 min; custom_components/heatpump_optimizer/config_flow.py:2442 RETURN_DEL tests/typing_ruler.py for 0 min
 VERDICT: INCOMPLETE

@@ -23,3 +23,23 @@
 15:29:02 unchanged tests/edge.py: rc=0 failed=0 80s traced
 15:29:43 unchanged tests/features_model.py: rc=0 failed=0 178s traced
 15:30:04 unchanged tests/features_inputs.py: rc=0 failed=0 61s traced
+15:30:26 unchanged tests/guard_pins.py: rc=0 failed=0 22s traced
+15:30:37 unchanged tests/features_surface.py: rc=0 failed=0 110s traced
+15:30:39 unchanged tests/validate.py: rc=0 failed=0 56s traced
+15:30:47 unchanged tests/features_actuation.py: rc=0 failed=0 10s traced
+15:30:48 unchanged tests/block_duty.py: rc=0 failed=0 22s traced
+15:30:50 unchanged tests/manual_plan.py: rc=0 failed=0 11s traced
+15:30:52 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+15:30:52 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+15:30:53 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
+15:30:54 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+15:30:54 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+15:30:55 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+15:30:55 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+15:30:55 unchanged tests/solar_alignment.py: rc=0 failed=0 2s traced
+15:30:56 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+15:30:57 unchanged tests/finite_boundary.py: rc=0 failed=0 252s traced
+15:31:38 unchanged tests/typing_ruler.py: rc=0 failed=0 43s traced
+15:32:29 harmless comment under tests/assistant.py: LIVES 6s
+15:32:29 KILLED custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL by tests/assistant.py (6s): a refused integer is shown up to 64 bits signed, by its type past that
+15:32:29 KILLED custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF by tests/assistant.py (6s): brief scalar/enum/source/size-cap guards raise ValueError

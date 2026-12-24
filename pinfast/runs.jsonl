@@ -1,0 +1,4 @@
+{"site": "custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 38.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 41.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL", "driver": "tests/assistant.py", "seconds": 5.8, "verdict": "killed", "detail": "a refused integer is shown up to 64 bits signed, by its type past that", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF", "driver": "tests/assistant.py", "seconds": 5.8, "verdict": "killed", "detail": "brief scalar/enum/source/size-cap guards raise ValueError", "rc": 1, "failed": 1, "ended_early": false}
