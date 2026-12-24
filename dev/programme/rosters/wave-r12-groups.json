@@ -3007,9 +3007,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "6c85489f0f6a29b28f30d09db3a8a6150b16d582",
+    "commit": "5f6fa713d3875b3e9de4ae213029a59ab9f59f85",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -5282,9 +5282,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "ed38a597b5ef52e09d081ccb682a052ace4159f8",
+    "commit": "6f2a57ea021bb4e11cbdec687351f96efcf7078d",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
