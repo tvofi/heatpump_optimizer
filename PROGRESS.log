@@ -62,3 +62,4 @@
 1798117647 HB alive
 1798118358 CKPT gate green but two inherited reds; last prepr before the push snapshot a4a651d03f7c
 1798119518 CKPT DONE: handoff/r12-fix-card-visual-f b9de86c4b7adcbace3794efeb82d11026fced1a9, body handoff-body/r12-fix-card-visual-f 7649123600. Design row 24 (lead 13) not built: it does not reproduce, 16.10:1 today and 1.31:1 with the change. Two entities reds come from batch-b: price_model.py:999 calls prices_from_entity_state with no owner (11c3a7a8e3, #4463), unpinned sites 780 against cap 779. handoff/r12-fix-modes-f-r2 conflicts in tests/features_actuation.py and tests/features_plan.py. snapshot 7a171157055d
+1798119521 DONE finished
