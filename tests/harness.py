@@ -52,6 +52,21 @@ SHIPPED_CATALOGUES: tuple[str, ...] = tuple(
 assert "en" in SHIPPED_LANGS and TRANSLATED_LANGS, SHIPPED_LANGS
 
 
+# #924: the fixed first refresh really fetches, and a Tibber token has no
+# HTTP under the stub -- the token config only ever worked because the
+# counter stub ran nothing at setup. Every hass an entry is set up against
+# gets the matching sensor seeded via _seed_prices.
+_LC_DATA = {
+    "price_source": "entity",
+    "price_entity": "sensor.prices",
+    "weather_entity": "weather.home",
+    # No outdoor sensor and no forecast: the frost hold would keep every OFF
+    # back, so the switch tests built on this entry opt out; the frost hold's
+    # own tests opt in (R11-OWNER-FROST-HOLD).
+    "frost_hold": False,
+}
+
+
 class Results:
     """A tiny pass/fail recorder shared by the test scripts."""
 

@@ -30,10 +30,9 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import FakeEntry, FakeHass, Results
+from harness import _LC_DATA, FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
-    _LC_DATA,
     _R9F13_NOW,
     _R11AR_FOUR,
     _R11AR_IDS,
