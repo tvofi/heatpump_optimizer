@@ -6417,8 +6417,16 @@ def _r11_scen_coverage_and_mutants() -> None:
                 await t
             except _aio.CancelledError:
                 pass
+        _done_clean = _e_sb not in _so._BACKFILL_TASKS
+        # A superseded backfill's end leaves the row of the one that replaced it.
+        _newer = _aio.get_running_loop().create_future()
+        _so._BACKFILL_TASKS[_e_sb] = _newer
+        await _so.async_backfill_entry(
+            hass=_h_sb, entry=_e_sb, ledger=_led_sb, utc_now=_ts_now, on_save=lambda: None, on_refresh=lambda: None,
+            ctx=_ss.BackfillContext(cfg=_ECfg.from_mapping({}), schedule=_sched_bf, opt_config=_oc_bf, thermal_model=_tm_bf))
+        R.check("a superseded backfill leaves the newer one's row (#4469)", _so._BACKFILL_TASKS.pop(_e_sb, None) is _newer)
         # #4469: the running task is the entry's own, and nothing of it is in hass.data.
-        return _e_sb not in _so._BACKFILL_TASKS and _unload_sb == [] and not _keyed_by(_h_sb, "e_sb") and _refs == [1], len(_saves)
+        return _done_clean and _unload_sb == [] and not _keyed_by(_h_sb, "e_sb") and _refs == [1], len(_saves)
 
     _task_cleaned, _save_count = _aio.run(_run_schedule())
     # A backfill cancelled before it ran never clears itself; its row leaves with its entry.
