@@ -1,0 +1,112 @@
+{
+ "note": "cut: plan tool, cap 3; main: same roster, tool of main; early/e4: earlier delivery states after/before the cut; cap2: coordinator cap 2; v1: NZONE-CARD-DOCS edges restored; v3: the six verification edges added",
+ "runs": {
+  "cut": {
+   "closure": "2027-01-03T23:18:00Z",
+   "critical_path": [
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-verify-docs"
+   ],
+   "batches": 73,
+   "stamps": 23
+  },
+  "early": {
+   "closure": "2027-01-04T03:56:00Z",
+   "critical_path": [
+    "R12-SEAM-kernel-time",
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-verify-docs"
+   ],
+   "batches": 84,
+   "stamps": 26
+  },
+  "e4": {
+   "closure": "2027-01-04T09:39:00Z",
+   "critical_path": [
+    "R12-SEAM-kernel-time",
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-comments-production",
+    "R12-TEXT-verify-final"
+   ],
+   "batches": 78,
+   "stamps": 25
+  },
+  "cap2": {
+   "closure": "2027-01-06T21:40:00Z",
+   "critical_path": [
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-verify-docs"
+   ],
+   "batches": 72,
+   "stamps": 23
+  },
+  "main": {
+   "closure": "2027-01-03T23:18:00Z",
+   "critical_path": [
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-verify-docs"
+   ],
+   "batches": 73,
+   "stamps": 23
+  },
+  "v1": {
+   "closure": "2027-01-03T23:52:00Z",
+   "critical_path": [
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-comments-production",
+    "R12-TEXT-verify-comments"
+   ],
+   "batches": 72,
+   "stamps": 23
+  },
+  "v3": {
+   "closure": "2027-01-03T23:18:00Z",
+   "critical_path": [
+    "R12-SEAM-store",
+    "R12-NZONE-SCHEMA",
+    "R12-NZONE-PHYSICS",
+    "R12-NZONE-SOLVER",
+    "R12-NZONE-CYCLE-SURFACE",
+    "R12-NZONE-CARD-DOCS",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-verify-strings"
+   ],
+   "batches": 73,
+   "stamps": 23
+  }
+ }
+}
