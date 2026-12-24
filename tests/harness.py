@@ -751,15 +751,17 @@ class LowerSplit(NamedTuple):
 
 def lower_split(coord: Any) -> LowerSplit:
     """What ``coord`` has learned of the lower floor's share of the heat loss."""
-    return LowerSplit(*coord._splits["lower"])
+    from heatpump_optimizer.zone_learning import LOWER
+
+    return LowerSplit(*coord._splits[LOWER])
 
 
 def set_lower_split(coord: Any, ratio: float | None = None, samples: int | None = None) -> None:
     """Put ``coord`` at a learned ratio, through its own setter, or a sample count, or both."""
-    from heatpump_optimizer.coordinator import _apply_split
+    from heatpump_optimizer.coordinator import LOWER, _apply_split
 
-    held = coord._splits["lower"]
-    _apply_split(coord, "lower", held._replace(
+    held = coord._splits[LOWER]
+    _apply_split(coord, LOWER, held._replace(
         ratio=held.ratio if ratio is None else ratio, samples=held.samples if samples is None else samples))
 
 

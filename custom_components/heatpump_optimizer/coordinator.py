@@ -4059,7 +4059,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
         #: Each zone's learned share of the loss, by zone id (``zone_learning``).
-        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, thermal_params.zone_groups)}
+        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, self._thermal_params.zone_groups)}
 
         self._thermal_learning_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,
@@ -5663,7 +5663,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         re-expressed at the voided ratio so the law cannot write it back. Returns
         whether the stored state changed, so callers can gate the one write."""
         heat_energy.meter_of(self).restore_basis(stored.get("house_heat_loss_basis"))
-        ratio_was, lower_then = self._splits[LOWER].ratio, finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
+        # A total saved with zone groups holds none of the lower floor's: its ratio is kept, and the level alone re-expressed.
+        lower_then = 0.0 if "zone_loss_anchors" in stored else finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
+        ratio_was = self._splits[LOWER].ratio
         fitted = swapped_learners(stored.get("heat_loss_zone_entities"), self._heat_loss_anchors()["heat_loss_zone_entities"])
         swapped = self._void_heat_loss_learners([k for k in HEAT_LOSS_LEARNERS if k in fitted], "its temperature sensor changed")
         anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - self._splits[LOWER].ratio)

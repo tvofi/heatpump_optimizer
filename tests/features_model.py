@@ -9638,7 +9638,7 @@ _zl_zones = _zl.split_zones(_zl_house, _zl_has)
 R.check("the lower floor is a measurable zone with two floors and its own thermometer, on its configured loss and mass; "
         "null controls, one zone or no thermometer has none",
         [(z.zone_id, z.base_u, z.capacity) for z in _zl_zones]
-        == [("lower", _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
+        == [(_zl.LOWER, _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
         and _zl.split_zones(_tr_tm.ThermalParameters(), _zl_has) == ()
         and _zl.split_zones(_zl_house, SimpleNamespace(lower_floor_temp_entity=None)) == (), f"{_zl_zones}")
 
@@ -9655,7 +9655,7 @@ R.check("an interval teaches a zone in the dark, from 6 K above the outdoor temp
 
 
 def _zl_fold(residual, held=_zl.Split(1.2, 5)):
-    return list(_zl.fold_splits(_zl_zones, {"lower": held}, 1.0, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
+    return list(_zl.fold_splits(_zl_zones, {_zl.LOWER: held}, 1.0, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
 
 
 _zl_folds = {r: _zl_fold(r) for r in (-0.1, 0.0, 0.1, 1.0, 1.01, -1.01, float("nan"), float("inf"))}
@@ -9670,9 +9670,9 @@ R.check("a fold never leaves the ratio's bounds, from either one",
 
 _zl_set = _zl_coord(**_ZL_FLOORS, **_ZL_SENSOR)
 set_lower_split(_zl_set, 1.4, 9)
-_zl_cm._apply_split(_zl_set, "lower", _zl.Split(float("nan"), 50))
+_zl_cm._apply_split(_zl_set, _zl.LOWER, _zl.Split(float("nan"), 50))
 _zl_kept = (tuple(lower_split(_zl_set)), _zl_set._thermal_params.lower_floor_loss_ratio)
-_zl_cm._apply_split(_zl_set, "lower", _zl.Split(99.0, 10))
+_zl_cm._apply_split(_zl_set, _zl.LOWER, _zl.Split(99.0, 10))
 R.check("a ratio that is not a number leaves the split and the model as they were; one past the bounds is held at the bound in both",
         _zl_kept == ((1.4, 9), 1.4) and lower_split(_zl_set).ratio == _zl_set._thermal_params.lower_floor_loss_ratio == _zl.clipped(99.0),
         f"{_zl_kept} {lower_split(_zl_set)}")
@@ -9715,6 +9715,320 @@ from dataclasses import replace as _sf_replace  # noqa: E402
 
 from harness import FakeState as _sf_state  # noqa: E402
 from heatpump_optimizer import fabric_learning as _sf_fl, sysid as _sf_sid  # noqa: E402
+
+R.section("R12-NZONE-LEARNER: what the zone groups' learner reads, keeps and re-anchors")
+import json as _json  # noqa: E402
+from heatpump_optimizer import fabric_learning as _zk_fl  # noqa: E402
+from heatpump_optimizer import room_history as _zk_rh  # noqa: E402
+from heatpump_optimizer import zone_groups as _zk_zg  # noqa: E402
+from heatpump_optimizer import zone_learning as _zk_zl  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _ZkRoom  # noqa: E402
+
+
+def _zk_groups(k, **each):
+    """``k`` groups in a row, each with a thermostat and a thermometer; ``each`` holds a field's value per group."""
+    return tuple(replace(_zk_zg.ZoneGroupSpec(
+        f"g{i}", f"Label {i}", rooms=(f"climate.r{i}",), sensor_entity=f"sensor.g{i}",
+        adjacency=((f"g{i + 1}", 0.05),) if i + 1 < k else ()), **{key: values[i] for key, values in each.items()}) for i in range(k))
+
+
+# The re-anchor law, any number of ratios.
+_zk_rng = _zl_random.Random(11)
+_ZK_WIDE = {"scale_bounds": (0.0, 1e9), "ratio_bounds": (0.0, 1e9)}
+_zk_law = {"none": 0.0, "full": 0.0}
+for _zk_k in (2, 3, 8, 32) * 25:
+    _zk_then = (_zk_rng.uniform(0.01, 0.1), [_zk_rng.uniform(0.01, 0.1) for _ in range(_zk_k - 1)])
+    _zk_now = (_zk_rng.uniform(0.01, 0.1), [_zk_rng.uniform(0.01, 0.1) for _ in range(_zk_k - 1)])
+    _zk_s, _zk_r = _zk_rng.uniform(0.6, 1.6), [_zk_rng.uniform(0.6, 1.6) for _ in range(_zk_k - 1)]
+    _zk_s0, _zk_r0, *_ = _zk_zg.reanchor_zone_losses(_zk_then, _zk_now, _zk_s, _zk_r, (0.0, [0.0] * (_zk_k - 1)), **_ZK_WIDE)
+    _zk_law["none"] = max(_zk_law["none"], *(abs(v - 1.0) for v in (_zk_s0, *_zk_r0)))
+    _zk_s1, _zk_r1, *_ = _zk_zg.reanchor_zone_losses(_zk_then, _zk_now, _zk_s, _zk_r, (1.0, [1.0] * (_zk_k - 1)), **_ZK_WIDE)
+    _zk_law["full"] = max(_zk_law["full"], abs(_zk_s1 * _zk_now[0] / (_zk_s * _zk_then[0]) - 1.0), *(
+        abs(_zk_s1 * a * b / (_zk_s * c * d) - 1.0) for a, b, c, d in zip(_zk_now[1], _zk_r1, _zk_then[1], _zk_r)))
+R.check("2 to 32 zones re-anchored: no evidence lands on the configuration, full evidence keeps every zone's measured loss",
+        _zk_law["none"] == 0.0 and _zk_law["full"] < 1e-9, f"{_zk_law}")
+_zk_reset = _zk_zg.reanchor_zone_losses((0.1, (0.1, 0.1)), (0.1, (0.1, 0.01)), 1.0, (1.2, 1.2), (1.0, (1.0, 1.0)),
+                                        scale_bounds=(0.3, 3.0), ratio_bounds=(0.3, 3.0))
+R.check("... a ratio the new losses cannot express is reset alone, and its neighbour keeps its measured loss",
+        _zk_reset[1][1] == 1.0 and _zk_reset[2:] == (False, frozenset({1})) and abs(_zk_reset[0] * 0.1 * _zk_reset[1][0] - 0.12) < 1e-12,
+        f"{_zk_reset}")
+
+# What the cycles saw.
+_zk_t0 = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def _zk_watch(*cycles):
+    """A record of ``(minute, calls, read)`` cycles, the last one the cycle now open."""
+    watch = _zk_zl.GroupWatch()
+    for minute, calls, read in cycles:
+        watch.calls, watch.read = calls, read
+        watch.close(_zk_t0 + timedelta(minutes=minute))
+    return watch
+
+
+def _zk_over(watch, start, end):
+    return watch.over(_zk_t0 + timedelta(minutes=start), _zk_t0 + timedelta(minutes=end))
+
+
+_ZK_BOTH = (True, True)
+_zk_seen = _zk_watch((0, (0.0, 1.0), _ZK_BOTH), (10, (1.0, 1.0), (True, False)), (40, (0.0, None), _ZK_BOTH), (60, (1.0, 1.0), _ZK_BOTH))
+_zk_reads = {name: _zk_over(_zk_seen, *span) for name, span in {
+    "0-10": (0, 10), "0-40": (0, 40), "5-40": (5, 40), "0-60": (0, 60), "10-60": (10, 60), "60-60": (60, 60), "before the first": (-5, 10)}.items()}
+R.check("a cycle's calling holds until the next one, by time; unknown in any part of the interval is unknown; an interval from before "
+        "the record is unknown; a thermometer counts where it read at the opening and now",
+        _zk_reads["0-10"] == ((0.0, 1.0), _ZK_BOTH) and abs(_zk_reads["0-40"][0][0] - 0.75) < 1e-12 and _zk_reads["0-40"][0][1] == 1.0
+        and abs(_zk_reads["5-40"][0][0] - 30 / 35) < 1e-12 and abs(_zk_reads["0-60"][0][0] - 0.5) < 1e-12 and _zk_reads["0-60"][0][1] is None
+        and _zk_reads["10-60"][1] == (True, False) and _zk_reads["60-60"] == ((1.0, 1.0), _ZK_BOTH)
+        and _zk_reads["before the first"] == ((None, None), (False, False)), f"{_zk_reads}")
+
+
+def _zk_room(name, calling, problem=None):
+    return _ZkRoom(name, 21.0, calling=calling, problem=problem)
+
+
+_zk_two = _zk_groups(2, rooms=[("climate.a", "climate.b", "sensor.c"), ("climate.d",)])
+_zk_said = {name: _zk_zl.group_calls(groups, readings) for name, (groups, readings) in {
+    "half": (_zk_two, [_zk_room("climate.a", True), _zk_room("climate.b", False), _zk_room("sensor.c", None), _zk_room("climate.d", False)]),
+    "one silent": (_zk_two, [_zk_room("climate.a", True), _zk_room("climate.b", None), _zk_room("climate.d", True)]),
+    "one stale": (_zk_two, [_zk_room("climate.a", True), _zk_room("climate.b", True, "stale"), _zk_room("climate.d", True)]),
+    "one not in the list": (_zk_two, [_zk_room("climate.a", True), _zk_room("climate.b", True)]),
+    "no emitter": (_zk_groups(2, rooms=[(), ()], emitter_share=[1.0, 0.0]), [])}.items()}
+R.check("a group calls by the part of its thermostats that do, a plain sensor aside; one silent, stale or missing makes it unknown; "
+        "a group without an emitter is known",
+        _zk_said == {"half": (0.5, 0.0), "one silent": (None, 1.0), "one stale": (None, 1.0), "one not in the list": (1.0, None),
+                     "no emitter": (None, 1.0)}, f"{_zk_said}")
+
+_zk_params = _tr_tm.ThermalParameters(heat_loss_coefficient=0.2, zone_groups=_zk_groups(2, emitter_share=[3.0, 1.0]))
+_zk_valve = replace(_zk_params, mixing_valve_mode="manual")
+
+
+def _zk_split(params, calls):
+    got = _zk_zl.replay_params(params, calls)
+    return [g.emitter_share for g in got.zone_groups], got.emitter_design_delta_t / params.emitter_design_delta_t
+
+
+_zk_weighed = {name: _zk_split(*ask) for name, ask in {
+    "half and all": (_zk_params, (0.5, 1.0)), "behind a valve": (_zk_valve, (0.5, 1.0)), "one unknown": (_zk_valve, (None, 1.0)),
+    "none calls": (_zk_valve, (0.0, 0.0)), "all call": (_zk_valve, (1.0, 1.0))}.items()}
+R.check("a replay weighs each group's heat by its calling, and behind a valve takes the closed part of the circuits out; "
+        "null controls, one unknown, none calling and all calling keep the configuration",
+        _zk_weighed == {"half and all": ([1.5, 1.0], 1.0), "behind a valve": ([1.5, 1.0], 1.0 / 0.625), "one unknown": ([3.0, 1.0], 1.0),
+                        "none calls": ([3.0, 1.0], 1.0), "all call": ([3.0, 1.0], 1.0)}, f"{_zk_weighed}")
+
+_zk_open = _tr_tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 27.0))
+_zk_end = replace(_zk_open, zone_temperatures=(21.5, 19.5), zone_slab_temperatures=(26.5, 27.5))
+_zk_carried = _zk_zl.carried(_zk_params, _zk_open, _zk_end, (True, False))
+_zk_dropped = _zk_zl.carried(_zk_params, _zk_open, None, (True, False))
+_zk_floor = replace(_zk_params, zone_groups=_zk_groups(
+    2, emitter_kind=["slab"] * 2, slab_mass_kwh_per_k=[3.0, 1.0], slab_transfer_kw_per_k=[1.0, 1.0]))
+R.check("the replay gives every slab and the air nothing reads; without a replay the slabs are the house's one again; "
+        "the house's slab is theirs by mass",
+        (_zk_carried.zone_temperatures, _zk_carried.zone_slab_temperatures) == ((21.0, 19.5), (26.5, 27.5))
+        and (_zk_dropped.zone_temperatures, _zk_dropped.zone_slab_temperatures) == ((21.0, 19.0), None)
+        and _zk_zl.house_slab_c(_zk_floor, _zk_carried) == 26.75 and _zk_zl.house_slab_c(_zk_floor, _zk_dropped) is None
+        and _zk_zl.house_slab_c(_zk_params, _zk_carried) is None, f"{_zk_carried} {_zk_dropped}")
+
+# The level's one figure.
+_zk_uneven = _tr_tm.ThermalParameters(
+    heat_loss_coefficient=0.2, zone_groups=_zk_groups(2, thermal_mass_kwh_per_k=[6.0, 2.0], ua_share=[1.0, 3.0]), zone_loss_ratios=(1.0, 1.2))
+_zk_means = [_zk_fl.learned_zone_temperature(_zk_open, _zk_uneven, *ask[0], **ask[1]) for ask in (((), {}), ((), {"by_loss": True}), (((False, True),), {}))]
+_zk_none = _zk_fl.learned_zone_temperature(_zk_open, _zk_uneven, (False, False))
+R.check("the house's temperature is its groups' by mass for a residual and by loss for what drives it, over those that read; "
+        "its loss and mass are every group's, the learned ratios included",
+        all(abs(a - b) < 1e-12 for a, b in zip(_zk_means, (20.5, 19.5, 19.0))) and _zk_none != _zk_none
+        and all(abs(a - b) < 1e-12 for a, b in zip(_zk_fl.house_loss_terms(_zk_uneven), (0.05 + 0.15 * 1.2, 8.0))), f"{_zk_means} {_zk_none}")
+
+# What holds a group back, and the evidence on its rooms.
+_zk_four = replace(_zk_params, zone_groups=_zk_groups(4))
+_zk_good = {"groups": {f"g{i}": {"verdict": "separable"} for i in range(4)}}
+_ZK_ALL = ((1.0,) * 4, (True,) * 4)
+
+
+def _zk_held(params=_zk_four, calls=_ZK_ALL[0], read=_ZK_ALL[1], report=_zk_good):
+    return _zk_zl.held_back(params, calls, read, report)
+
+
+_zk_twin = {"groups": {**_zk_good["groups"], "g2": {"verdict": "collinear", "collinear_with": "g1"}}}
+_zk_loose = replace(_zk_params, zone_groups=_zk_groups(4, adjacency=[(), (), (), ()], emitter_share=[1.0, 1.0, 1.0, 0.0]))
+_zk_reasons = {
+    "nothing": _zk_held(), "collinear": _zk_held(report=_zk_twin), "no report": _zk_held(report=None),
+    "first unread": _zk_held(read=(False, True, True, True)), "unknown calling": _zk_held(calls=(1.0, 1.0, 1.0, None)),
+    "no emitter, no verdict": _zk_held(_zk_loose, report={"groups": {}}), "apart, one unread": _zk_held(_zk_loose, read=(True, False, True, True))}
+R.check("each group held back names why and which group: its own verdict, the twin it cannot be told from, an unread neighbour, the group "
+        "that reports no calling; a group without an emitter needs no verdict; null control, separable and read holds none",
+        _zk_reasons == {
+            "nothing": {}, "collinear": {"g2": "collinear:g1"}, "no report": {f"g{i}": f"short_history:g{i}" for i in (1, 2, 3)},
+            "first unread": {"g1": "neighbour_unread:g0"}, "unknown calling": {f"g{i}": "calling_unknown:g3" for i in (1, 2, 3)},
+            "no emitter, no verdict": {"g1": "short_history:g1", "g2": "short_history:g2"}, "apart, one unread": {"g1": "unread:g1"}},
+        f"{_zk_reasons}")
+
+_zk_fit = _zk_zl.split_zones(_zk_four, None)
+_zk_cold = _tr_tm.ThermalState(outdoor_temperature=0.0, zone_temperatures=(21.0, 6.0, 5.99, 20.0))
+R.check("groups after the first with a thermometer are fitted on their own loss and mass, from 6 K above the outdoor temperature on, in the dark, unless held",
+        [(z.zone_id, z.base_u, z.capacity, z.sensor_keys) for z in _zk_fit] == [(f"g{i}", 0.05, 2.0, ()) for i in (1, 2, 3)]
+        and [z.zone_id for z in _zk_zl.measurable(_zk_fit, _zk_cold, {"g3": "unread:g3"})] == ["g1"]
+        and _zk_zl.measurable(_zk_fit, replace(_zk_cold, solar_radiation=200.0)) == ()
+        and [z.zone_id for z in _zk_zl.split_zones(replace(_zk_four, zone_groups=_zk_groups(3, sensor_entity=["sensor.a", None, "sensor.c"])), None)]
+        == ["g2"], f"{_zk_fit}")
+
+
+def _zk_history(rooms, days=5, hole=()):
+    """A ring of half hours; ``rooms``: per room its loss rate, its gain and a function of the row to its calling share."""
+    n, rng = days * 48, np.random.default_rng(4)
+    out = 2.0 + 4.0 * np.sin(np.arange(n) * 2 * np.pi / 48)
+    history = _zk_rh.History(times=[i * 30 for i in range(n)])
+    for name, (loss, gain, calls) in rooms.items():
+        t, column = 21.0, {"t": [], "target": [None] * n, "call": []}
+        for i in range(n):
+            share = calls(i, rng)
+            column["t"].append(None if i in hole else round(100 * (t + rng.normal(0, 0.02))))
+            column["call"].append(None if share is None else round(10000 * share))
+            t += 0.5 * (loss * (out[i] - t) + gain * (share or 0.0))
+        history.rooms[name] = column
+    history.house = {f: [round(100 * v) for v in out] if f == "outdoor" else [None] * n for f in _zk_rh.HOUSE_FIELDS}
+    return history
+
+
+def _zk_coin(i, rng):
+    return float(rng.random() < 0.5)
+
+
+_zk_same = {}
+
+
+def _zk_shared(i, rng):
+    return _zk_same.setdefault(i, float(rng.random() < 0.5))
+
+
+_zk_ring = _zk_history({
+    "climate.r0": (0.03, 1.2, _zk_coin), "climate.x": (0.03, 1.2, _zk_shared), "climate.y": (0.03, 1.2, _zk_shared),
+    "climate.on": (0.03, 0.5, lambda i, rng: 1.0), "climate.mute": (0.03, 0.5, lambda i, rng: None)}, hole=range(10, 14))
+_zk_mapped = _zk_groups(7, rooms=[("climate.r0",), ("climate.x",), ("climate.y",), ("climate.on",), ("climate.mute",), ("climate.gone",), ()])
+_zk_report = _zk_zl.report(_zk_ring, _zk_mapped)
+_zk_rows = _zk_report["groups"]
+R.check("the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, "
+        "no action, no history, no rooms; the rooms' own three keys are the room report's",
+        {g: row["verdict"] for g, row in _zk_rows.items()} == dict(zip(
+            (f"g{i}" for i in range(7)), ("separable", "collinear", "collinear", "always_calling", "no_action", "no_history", "no_rooms")))
+        and (_zk_rows["g1"]["collinear_with"], _zk_rows["g2"]["collinear_with"], _zk_rows["g0"]["collinear_with"]) == ("g2", "g1", None)
+        and _zk_report["collinear_pairs"] == [{"a": "g1", "b": "g2", "r": 1.0}] and _zk_rows["g3"]["call_share"] == 1.0
+        and _zk_rows["g6"]["source"] == "sensor_only" and _zk_rows["g0"]["t"] >= _zk_rh.MIN_T and _zk_rows["g4"]["call_share"] is None
+        and {k: _zk_report[k] for k in ("rows", "rooms", "house")} == _zk_rh.identifiability_report(_zk_ring)
+        and _zk_zl.report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
+_zk_mean = _zk_zl.report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
+                         _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]
+R.check("... a group's figures are the mean of its rooms that report, half hour by half hour",
+        _zk_mean["verdict"] == "separable" and 0.3 < _zk_mean["call_share"] < 0.45 and _zk_mean["pairs"] == 239, f"{_zk_mean}")
+
+# The store: what a group learned follows its id, its thermometer and its configured loss.
+from heatpump_optimizer import coordinator as _zk_cm  # noqa: E402
+
+
+def _zk_home(groups, **more):
+    floors = {} if not more else more
+    return Coord(FakeHass({}), FakeEntry(data={
+        **_ZL_ROOM, "heat_loss_coefficient": 0.2, **floors, **({"zone_groups": _zk_zg.serialize_zone_groups(groups)} if groups else {})}))
+
+
+def _zk_reload(payload, groups, **more):
+    """The splits, the level and whether anything moved, of a house with ``groups`` that loads ``payload``."""
+    coord = _zk_home(groups, **more)
+    coord._load_scalar_learners(payload)
+    moved = coord._reanchor_house_heat_loss_scale(payload)
+    return {name: (round(s.ratio, 4), s.samples) for name, s in coord._splits.items()}, round(coord._house_heat_loss_scale, 4), moved, coord
+
+
+_zk_learned = _zk_home(_zk_groups(3))
+for _zk_name, _zk_ratio in (("g1", 0.7), ("g2", 1.4)):
+    _zk_cm._apply_split(_zk_learned, _zk_name, _zk_zl.Split(_zk_ratio, 400))
+_zk_cm._apply_split(_zk_learned, "g2", _zk_zl.Split(float("nan"), 900))
+_zk_learned._house_heat_loss_samples = 400
+_zk_learned._apply_house_heat_loss_scale(1.2)
+_zk_saved = _json.loads(_json.dumps(_zk_learned._thermal_learning_payload()))
+_ZK_KEPT = {_zk_cm.LOWER: (1.0, 0), "g1": (0.7, 400), "g2": (1.4, 400)}
+_zk_same_house = _zk_reload(_zk_saved, _zk_groups(3))
+_zk_relabelled = _zk_reload(_zk_saved, tuple(replace(g, label="Attic") for g in _zk_groups(3)))
+_zk_swapped = _zk_reload(_zk_saved, _zk_groups(3, sensor_entity=["sensor.g0", "sensor.other", "sensor.g2"]))
+_zk_grown = _zk_reload(_zk_saved, (*_zk_groups(3), replace(_zk_groups(1)[0], group_id="g9", ua_share=0.01, rooms=("climate.r9",))))
+_zk_shrunk = _zk_reload(_zk_saved, (*_zk_groups(1), replace(_zk_groups(3)[2], adjacency=())))
+R.check("a restart keeps every group's ratio, count and level, a new label too, and the model runs on them",
+        _zk_same_house[:3] == _zk_relabelled[:3] == (_ZK_KEPT, 1.2, False)
+        and _zk_same_house[3]._thermal_params.zone_loss_ratios == (1.0, 0.7, 1.4), f"{_zk_same_house[:3]} {_zk_relabelled[:3]}")
+R.check("another thermometer in one group empties that group's ratio alone, at its loss before: the level re-anchors to the house's "
+        "configured split without it",
+        _zk_swapped[0]["g1"] == (1.0, 0) and _zk_swapped[0]["g2"][1] == 400 and abs(_zk_swapped[0]["g2"][0] * _zk_swapped[1] - 1.4 * 1.2) < 0.01
+        and _zk_swapped[2] is True, f"{_zk_swapped[:3]}")
+R.check("a group added starts at 1.0 and the others keep theirs; a group removed is gone from the next save",
+        _zk_grown[0] == {**_ZK_KEPT, "g9": (1.0, 0)} and set(_zk_shrunk[0]) == {_zk_cm.LOWER, "g2"}
+        and all(set(v) == {"g2"} for k, v in _zk_shrunk[3]._thermal_learning_payload().items() if k.startswith("zone_loss_")),
+        f"{_zk_grown[:3]} {_zk_shrunk[:3]}")
+_zk_heavier = _zk_reload(_zk_saved, _zk_groups(3, ua_share=[1.0, 2.0, 1.0]))
+_zk_total = lambda scale, shares, ratios: scale * 0.2 * sum(u * r for u, r in zip(shares, ratios)) / sum(shares)  # noqa: E731
+R.check("one group's configured loss doubled: at full evidence every group keeps the loss it measured",
+        abs(_zk_total(_zk_heavier[1], (1, 2, 1), (1.0, _zk_heavier[0]["g1"][0], _zk_heavier[0]["g2"][0])) - _zk_total(1.2, (1, 1, 1), (1.0, 0.7, 1.4))) < 1e-4
+        and abs(_zk_heavier[1] * 0.1 * _zk_heavier[0]["g1"][0] - 1.2 * 0.2 / 3 * 0.7) < 1e-4, f"{_zk_heavier[:3]}")
+_ZK_TWO = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "lower_floor_temp_entity": "sensor.low"}
+_zk_floors = _zk_home((), **_ZK_TWO)
+set_lower_split(_zk_floors, 1.3, 77)
+_zk_before = _zk_floors._thermal_learning_payload()
+_zk_into = _zk_reload(_zk_before, _zk_groups(3), **_ZK_TWO)
+_zk_back = _zk_reload(_zk_into[3]._thermal_learning_payload(), (), **_ZK_TWO)
+R.check("a house of two floors that turns to groups starts them at 1.0 and keeps the lower floor's ratio, which comes back with the floors; "
+        "null control, no groups save no group keys",
+        _zk_into[0][_zk_cm.LOWER] == _zk_back[0][_zk_cm.LOWER] == (1.3, 77) and _zk_into[0]["g1"] == (1.0, 0)
+        and not [k for k in _zk_before if k.startswith("zone_loss_")], f"{_zk_into[:3]} {_zk_back[:3]}")
+_zk_outdoor = _zk_reload({**_zk_saved, "heat_loss_zone_entities": {**_zk_saved["heat_loss_zone_entities"], "outdoor_temp_entity": "sensor.moved"}}, _zk_groups(3))
+asyncio.run(_zk_same_house[3].async_reset_heat_loss_learners(["lower_floor_loss_ratio"]))
+R.check("another outdoor sensor, and the reset of the learned split, empty every group's ratio",
+        all(_zk_outdoor[0][g] == (1.0, 0) for g in ("g1", "g2")) and _zk_outdoor[1] == 1.0
+        and all(tuple(_zk_same_house[3]._splits[g]) == (1.0, 0) for g in ("g1", "g2")) and _zk_same_house[3]._house_heat_loss_scale == 1.2,
+        f"{_zk_outdoor[:3]} {_zk_same_house[3]._splits}")
+
+# The card's rows.
+_zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
+_zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))
+_zk_rowset = _zk_cm.learner_progress_view(
+    replace(_zk_cold, zone_temperatures=(21.0, 20.0, 20.0, 3.0)), _zk_four, {"lower_floor_temp_entity": "sensor.low"} and SimpleNamespace(
+        lower_floor_temp_entity="sensor.low", solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
+    _zk_snap, (400, 0, 0), {}, {"g1": (150, None), "g2": (0, "collinear:g1"), "g3": (0, None)})
+_zl_dt.freeze(None)
+R.check("each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off",
+        (_zk_rowset["zone_g1"]["phase"], _zk_rowset["zone_g1"]["samples"]) == ("settling", 150)
+        and (_zk_rowset["zone_g2"]["phase"], _zk_rowset["zone_g2"]["waiting_for"]) == ("frozen", "collinear:g1")
+        and (_zk_rowset["zone_g3"]["phase"], _zk_rowset["zone_g3"]["waiting_for"]) == ("waiting", "colder") and _zk_rowset["lower"]["phase"] == "off",
+        f"{_zk_rowset}")
+
+# Experiments on a house with groups.
+_zk_rng = np.random.default_rng(5)
+_zk_drift = {}
+for _zk_mode in ("none", "manual"):
+    for _zk_k in (1, 2, 5, 8):
+        _zk_w = lambda: (2.5 ** _zk_rng.uniform(-1, 1, _zk_k)).tolist()  # noqa: E731
+        _zk_kinds = ["slab" if i % 2 else "direct" for i in range(_zk_k)]
+        _zk_plant = _tr_tm.ThermalModel(_tr_tm.ThermalParameters(
+            heat_loss_coefficient=0.2, internal_gains=0.3, mixing_valve_mode=_zk_mode, mixing_valve_target=60.0, zone_loss_ratios=tuple(_zk_w()),
+            zone_groups=_zk_groups(_zk_k, ua_share=_zk_w(), emitter_share=_zk_w(), emitter_kind=_zk_kinds,
+                                   slab_mass_kwh_per_k=[2.0 * (e == "slab") for e in _zk_kinds], slab_transfer_kw_per_k=[0.5 * (e == "slab") for e in _zk_kinds])))
+        _zk_at, _zk_q = _tr_sysid._held_equilibrium(_zk_plant, 21.0, -2.0)
+        _zk_then = _zk_at
+        for _ in range(8):
+            _zk_then = _tr_sysid._valve_drive(_zk_plant, _zk_then, _zk_q, -2.0, 0.25, measured=True)
+        _zk_drift[_zk_mode, _zk_k] = max(abs(a - b) for a, b in zip(_zk_then.zone_temperatures, _zk_at.zone_temperatures)) + abs(_zk_at.zone_temperatures[0] - 21.0)
+R.check("the state an experiment starts from stands still under its own hold heat, for 1 to 8 uneven groups, with and without a valve",
+        max(_zk_drift.values()) < 1e-9, f"{_zk_drift}")
+_zk_sided = _tr_tm.ThermalParameters(heat_loss_coefficient=0.2, internal_gains=0.0, zone_groups=_zk_groups(2, thermal_mass_kwh_per_k=[7.0, 1.0]))
+_zk_even = replace(_zk_sided, zone_groups=_zk_groups(2, thermal_mass_kwh_per_k=[4.0, 4.0]))
+_zk_peaks = [_tr_sysid._predict_step_excursion_plant(
+    _tr_sysid.HousePlant.of_params(p), 21.0, 0.0, _tr_sysid._held_equilibrium(_tr_tm.ThermalModel(p), 21.0, 0.0)[1] + 1.0, 2.0, 0.0,
+    model=_tr_tm.ThermalModel(p))[0] for p in (_zk_sided, _zk_even)]
+R.check("a step is bounded by the hottest group: a light second group moves the peak though the first is heavy; null control, even groups",
+        _zk_peaks[0] > 0.75 > 0.3 > _zk_peaks[1] and _tr_sysid.HousePlant.of_params(_zk_sided).capacity == 8.0, f"{_zk_peaks}")
+_zk_exp = _tr_sysid.SystemIdentification(_tr_sysid.SysIdConfig())
+_zk_arms = [_zk_exp.seed_from_plant(kind, replace(_zk_sided, zone_groups=_zk_groups(k))) for kind, k in (
+    (_tr_sysid.KIND_FIT, 2), (_tr_sysid.KIND_PROBE, 2), (_tr_sysid.KIND_FIT, 1))]
+R.check("the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone",
+        getattr(_zk_arms[0], "key", None) == "zone_groups" and _zk_arms[1:] == [None, None] and _zk_exp._two_zone_plant is None, f"{_zk_arms}")
+
 
 R.section("R12-SEAM-learners-sysid-F: the joint fit, the flow bias's evidence, the longest sample, the prior pins")
 _SF_T0 = _la_datetime(2026, 1, 5, tzinfo=_la_tz.utc)
