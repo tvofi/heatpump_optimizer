@@ -10282,9 +10282,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r12-fix-plant-shape-f-p2",
-    "commit": "da253ec1f38a6422eb29eceaa6590088eb7403ce",
+    "commit": "2b1b3b2912b093d75a15c836cec819531dc6226d",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4908,
