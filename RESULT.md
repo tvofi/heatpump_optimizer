@@ -5,7 +5,7 @@ target=324ee832aae81a54ce0133ea46cbb16ec9301b94
 main=2b1b3b2912b093d75a15c836cec819531dc6226d
 tree=c4e67187b78921bc8ada2efbc69474b332966f8f
 
-derive_closures: NOT RUN to its end yet: running for 24 min, last line: [12:21:21] record tests/finite_boundary.py
+derive_closures: NOT RUN to its end yet: running for 27 min, last line: [12:25:14] done   tests/validate.py (exit 0)
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
