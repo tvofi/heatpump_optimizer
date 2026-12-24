@@ -35,3 +35,19 @@ On this Linux box batch B's plan is cheaper than main's plan at batch B's price 
 | shoulder/tariff+pv+cycle | 3170 | 3000 | 3170 |
 
 So the difference is #4659's blend alone. #4663 is inert here: the stress cases set no billed peak for today.
+
+# Step 2 and 3, repair on the solver join 679dbf4851ba: code at a547533d0d2809997f00379a97053f2107911e53 (this commit's second parent)
+
+All figures: Linux x86_64. `arms.py` through `sweep.sh`: five OpenBLAS kernels (Haswell, SkylakeX, Sandybridge, Nehalem, Prescott) times two start jitters (none, 1e-7 kW), n = 10 a cell. "Against main" prices main 4230235a's plan, solved on the same kernel, with the tree's own final objective.
+
+Cause: where a start costs, the descents run without that cost and only the lowest is committed. The tie blend only changes which one is lowest. Main has the fault too: on the Nehalem and Sandybridge kernels main itself ships 20.005 at shoulder/tariff+cycle.
+
+Repair: (1) optimizer.py commits every descent's end, scored in one batch, with the same two re-solves; (2) tariff.py prices a descent's peak on the smooth top-k at every spread. Scoring and re-solve are unchanged.
+
+| scenario | main evals | join evals | repair evals | main price range | join against main, worst | repair against main, worst |
+|---|---|---|---|---|---|---|
+| shoulder/tariff+cycle | 2320 | 1832 | 1608 | 18.787 to 20.005 | +0.25 % | -0.23 % |
+| winter/tariff+cycle | 1851 | 2170 | 2044 | 155.206 to 157.487 | +0.67 % | -1.43 % |
+| shoulder/tariff+pv+cycle | 3141 | 2993 | 3027 | 16.403 | +0.00 % | +0.00 % |
+
+Open: winter/tariff+cycle stays about 10 percent above main's evaluations in the mean. Dropping the per-start polish where a start costs brings it to about 1640 with plans still better than main's, but the code records an owner ruling (#1208) that every start is polished, so that is not built.
