@@ -2069,9 +2069,10 @@ def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored
     return cleaned
 
 
-def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
-    applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))
-    if applied:
+def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
+    """Write a newly chosen product's fields; the product already in force keeps the user's edits."""
+    product = cleaned.get(CONF_DSO_PRODUCT)
+    if product != stored.get(CONF_DSO_PRODUCT) and (applied := grid_fee.apply_catalog(product)):
         cleaned.update(applied)
     return cleaned
 
