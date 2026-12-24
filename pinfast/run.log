@@ -1,60 +1,20 @@
-15:25:22 PASS a failed check by name is a kill, by the cheap driver 
-15:25:22 PASS its record is the table's own sentence 
-15:25:22 PASS a run that only crashes is no kill 
-15:25:22 PASS a site no driver notices survives, after every driver ran 
-15:25:22 PASS a driver whose unchanged run is red kills nothing 
-15:25:22 PASS a driver that notices the harmless comment kills nothing 
-15:25:22 PASS only a driver outside the traced ones notices: still found 
-15:25:22 PASS the dear driver is ended at its first failed check, and the record says so 
-15:25:22 PASS a harmless edit driven as a site is not killed 
-15:25:22 PASS with sites open the verdict is no PASS 
-15:25:22 PASS the published commit holds one ledger row a pin, on the tested head 
-15:25:22 PASS a row is its entry plus its anchor 
-15:25:22 PASS a survivor is named and the verdict is FAIL 
-15:25:22 PASS a site that only crashes is listed so, with the table's own verdict beside it 
-15:25:22 PASS all killed: PASS 
-15:25:22 PASS a second start on the same ref keeps the first one's pin and adds the rest 
-15:25:22 PASS a run that hits its limit is no kill and no survivor 
-15:25:22 PASS no working copy is left behind 
-15:25:22 SELF-TEST PASS
-15:25:57 12 site(s), 30 drivers, 19 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/coordinator.py:419
-15:26:58 unchanged tests/config_flow_steps.py: rc=0 failed=0 60s traced
-15:27:30 unchanged tests/features_surface.py: rc=0 failed=0 92s traced
-15:27:47 unchanged tests/guard_pins.py: rc=0 failed=0 17s traced
-15:27:51 unchanged tests/features_inputs.py: rc=0 failed=0 53s traced
-15:28:02 unchanged tests/manual_plan.py: rc=0 failed=0 11s traced
-15:28:06 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
-15:28:10 unchanged tests/assistant.py: rc=0 failed=0 5s traced
-15:28:12 unchanged tests/features_actuation.py: rc=0 failed=0 10s traced
-15:28:13 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
-15:28:14 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
-15:28:15 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
-15:28:16 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
-15:28:17 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
-15:28:17 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
-15:28:18 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
-15:28:18 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
-15:28:38 unchanged tests/features_model.py: rc=0 failed=0 160s traced
-15:28:50 unchanged tests/typing_ruler.py: rc=0 failed=0 32s traced
-15:29:20 unchanged tests/finite_boundary.py: rc=0 failed=0 202s traced
-15:30:23 harmless comment under tests/typing_ruler.py: LIVES 30s
-15:30:23 KILLED custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:31:15 KILLED custom_components/heatpump_optimizer/coordinator.py:8946 BOOLOP by tests/typing_ruler.py (23s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:32:07 harmless comment under tests/guard_pins.py: LIVES 16s
-15:32:07 KILLED custom_components/heatpump_optimizer/coordinator.py:9053 CMP_BOUND by tests/guard_pins.py (12s): R11-D3-PINS-fabric 2e4d4a89 aperture folds at the irradiance minimum
-15:32:11 KILLED custom_components/heatpump_optimizer/coordinator.py:9298 GUARD_OFF by tests/typing_ruler.py (26s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:34:34 harmless comment under tests/features_inputs.py: LIVES 47s
-15:34:34 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_inputs.py: ZeroDivisionError: division by zero
-15:34:35 KILLED custom_components/heatpump_optimizer/coordinator.py:6718 GUARD_OFF by tests/features_inputs.py (47s): R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room list with no indoor sensor (17.25 less the 19.0 floor), from the indoor 
-15:35:20 KILLED custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF by tests/features_inputs.py (45s): Home Assistant's stop saves the closed rows the last save missed; no room list hooks nothing, an unread record saves nothing
-15:39:07 harmless comment under tests/features_model.py: LIVES 125s
-15:39:07 KILLED custom_components/heatpump_optimizer/coordinator.py:993 CMP_BOUND by tests/features_model.py (125s): ... an interval at exactly the space share limit is judged on the buffer, not on the tank
-15:39:07 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_model.py: ZeroDivisionError: division by zero
-15:39:30 KILLED custom_components/heatpump_optimizer/coordinator.py:9183 CMP_BOUND by tests/features_model.py (125s): D14-s3-11: the COP notice states no monthly cost under a day of settled hours or with no draw booked; null control, from a day on the month is scaled by its own
-15:40:57 harmless comment under tests/features_surface.py: LIVES 72s
-15:40:57 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_surface.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero
-15:41:32 KILLED custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF by tests/features_model.py (122s): D17-s1-02: the house learner keeps running beside the backup heater, whose draw over the plan replays at a COP of 1, and beside the booster, whose draw is no sp
-15:45:50 harmless comment under tests/finite_boundary.py: LIVES 152s
-15:45:50 KILLED custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF by tests/finite_boundary.py (142s): the healthy rich seed round-trips unchanged through every loader and saver (null control)
-15:45:50 KILLED custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF by tests/finite_boundary.py (133s): a save from another task waits for the store's read in flight, and lands after it
-15:51:23 unchanged tests/features.py: rc=0 failed=0 1385s
+15:52:03 PASS a failed check by name is a kill, by the cheap driver 
+15:52:03 PASS its record is the table's own sentence 
+15:52:03 PASS a run that only crashes is no kill 
+15:52:03 PASS a site no driver notices survives, after every driver ran 
+15:52:03 PASS a driver whose unchanged run is red kills nothing 
+15:52:03 PASS a driver that notices the harmless comment kills nothing 
+15:52:03 PASS only a driver outside the traced ones notices: still found 
+15:52:03 PASS the dear driver is ended at its first failed check, and the record says so 
+15:52:03 PASS a harmless edit driven as a site is not killed 
+15:52:03 PASS with sites open the verdict is no PASS 
+15:52:03 PASS the published commit holds one ledger row a pin, on the tested head 
+15:52:03 PASS a row is its entry plus its anchor 
+15:52:03 PASS a survivor is named and the verdict is FAIL 
+15:52:03 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+15:52:03 PASS all killed: PASS 
+15:52:03 PASS a second start on the same ref keeps the first one's pin and adds the rest 
+15:52:03 PASS a run that hits its limit is no kill and no survivor 
+15:52:03 PASS no working copy is left behind 
+15:52:03 SELF-TEST PASS
+15:52:07 resumed: 11 pinned before, 1 site(s) left
