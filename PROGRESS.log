@@ -9,3 +9,4 @@
 1798073919 HB Correction to the question: moving handoff/r12-fix-4809 would not be enough. #4878 and #4809 are both ancestors of the head, so review_packet refuses it (hot-file: own-pr ambiguous) under either topic. Body needs your ruling or a hand push of 5e212dcc0a:BODY.md
 1798073993 HB alive
 1798074114 HB DONE head 2d2ca932db863a4ad218389e55808f2145f02cb9 at handoff/r12-fix-4809-w2c, no cap raise, tests/entities.py exit 0. Body NOT on handoff-body/r12-fix-4809 (still bd5b3364): body_push refused it twice; kept at handoff-wip/r12-fix-4809-body 5e212dcc0a3a5fe23b91002f656252019a4738bb
+1798074118 DONE finished
