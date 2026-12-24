@@ -794,7 +794,7 @@ class ThermalParameters:
     _dhw_ua_cache: tuple[tuple[Any, Any], float] | None = field(
         default=None, init=False, repr=False, compare=False
     )
-    _dhw_inlet_cache: tuple[tuple[Any, Any], float] | None = field(
+    _dhw_inlet_cache: tuple[tuple[Any, ...], float] | None = field(
         default=None, init=False, repr=False, compare=False
     )
     _dhw_pattern_cache: tuple[tuple[Any, ...], list[float]] | None = field(
