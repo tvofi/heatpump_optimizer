@@ -46,7 +46,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs   (log: logs/035.log)
 - rc=0  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.  (log: logs/036.log)
 - rc=0  instrument self-test 29: if test -f tools/audit/round6/D11/fix/codeowners_gap.py; then python3 -I tools/audit/round  (log: logs/037.log)
-- NOT RUN  fold_ledger check (merged tree as it is, before wave-script restore)
+- rc=0  fold_ledger check (merged tree as it is, before wave-script restore)  (log: logs/038.log)
 - NOT RUN  wave-script step 1: set -euo pipefail
 - NOT RUN  wave-script step 2: if test -f .claude/workflows/check-wave-script.mjs; then node .claude/workflows/
 - NOT RUN  wave-script step 3: set -euo pipefail
