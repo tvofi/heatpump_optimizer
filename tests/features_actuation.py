@@ -6666,6 +6666,40 @@ R.check("the cut listens to the first group's target; any other heated group und
                      "the first on its own target": None}
         and _zr_cut(_zr_coord((_zr_replace(_ZR_THREE[1], group_id="a"),), (19.5,)), 19.6, plan=19.0) == "cut"
         and _zr_ec._planned_room(None, _ZR_NOW, True) == [], str(_zr_cuts))
+_ZR_CELLAR = (_zr_replace(_ZR_THREE[1], group_id="a", label="Cellar", comfort_day_c=16.0, comfort_night_c=16.0, comfort_min_c=12.0, sensor_entity="sensor.cellar"),
+              _zr_replace(_ZR_THREE[0], group_id="b", label="Living room"))
+
+
+def _zr_heard(coord, *readings, then=()):
+    """The thermometers a cycle's cut-off listens to, and what each of ``readings``, ``(entity, room)``, does on a record of
+    its own; with ``then``, what it listens to once these are the groups."""
+    out = []
+    for entity, room in readings or (("none", 0.0),):
+        held, coord.hass.state_listeners = _zr_ec.CutoffState(), []
+        _zr_planned(coord, 15.0)
+        for groups in ((), then) if then else ((),):
+            if groups:
+                coord._ctx._thermal_params.zone_groups = groups
+            _asyncio.run(_zr_ec.arm(held, coord.arbiter_inputs, _ca_boost.held_for(coord), lambda _f: None, _ZR_NOW, entry=coord.entry, spawn=lambda coro, **_k: coro.close()))
+        with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+            for ids, action in list(coord.hass.state_listeners):
+                if entity in ids:
+                    action(SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C")}))
+        out.append("cut" if held.cut_this_cycle else held.last_held)
+    return [ids for ids, _action in coord.hass.state_listeners], out
+
+
+_zr_bare, _zr_lone = (_zr_replace(_ZR_CELLAR[0], sensor_entity=None), _ZR_CELLAR[1]), {"indoor_temp_entity": None}
+_zr_ears = [
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), ("sensor.cellar", 13.0), ("sensor.indoor", 21.2)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5)), ("sensor.indoor", 16.6)),
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5), **_zr_lone), ("sensor.cellar", 16.6)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5), **_zr_lone)), _zr_heard(_zr_coord(()), ("sensor.indoor", 21.6))]
+R.check("the cut-off listens to the first group's own thermometer, with or without an indoor one, and to the indoor one where that group has none or there are no groups",
+        _zr_ears == [([["sensor.cellar"]], ["cut", None, None]), ([["sensor.indoor"]], ["cut"]), ([["sensor.cellar"]], ["cut"]), ([], [None]),
+                     ([["sensor.indoor"]], ["cut"])], str(_zr_ears))
+_zr_moved = _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), then=(_zr_replace(_ZR_CELLAR[0], sensor_entity="sensor.cellar2"), _ZR_CELLAR[1]))
+R.check("a first group on another thermometer drops the old one at the next cycle", _zr_moved == ([["sensor.cellar2"]], [None]), str(_zr_moved))
 _zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [20.5], "lower_temp_trajectory": [19.5]}  # with groups, the first two
 _zr_low = []
 for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), (_ZR_THREE[::2], {"a": [20.5], "c": [19.5]}), ((), {})):

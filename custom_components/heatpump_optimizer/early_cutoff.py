@@ -48,8 +48,8 @@ non-plan mode (comfort, boost, off), a stale plan and a pump mode reading
 cooling (the user's season, which no writer touches) are exempt too, as are
 an install with no switch, a two-zone house whose lower floor is below
 its target, and a house of zone groups where one an emitter heats, other than
-the first, is below its own target. The first group is the one the thermometer
-and the threshold are read for. It writes only the power switch, through ``pump_arbiter.switch_supply``,
+the first, is below its own target. The first group is the one the threshold
+is read for, and the thermometer (:func:`_thermometer`). It writes only the power switch, through ``pump_arbiter.switch_supply``,
 the switch's one writer. The ECL110 displacement, the arbiter's slots and
 the peak guard keep their own writers. The arbiter
 writes nothing while the switch reads off, so it cannot switch the pump
@@ -108,6 +108,8 @@ class CutoffState:
     """Per-coordinator record: the listener, this cycle, the last cut."""
 
     unsub: Callable[[], None] | None = None
+    #: The room thermometer ``unsub`` listens to.
+    room: str | None = None
     cycle_end: datetime | None = None
     cut_this_cycle: bool = False
     #: Whether the cycle before this one was cut; see :attr:`interval_cut`.
@@ -186,7 +188,9 @@ async def arm(
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
     held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
     held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
-    room = cfg.indoor_temp_entity
+    room = _thermometer(inp, cfg)
+    if room != held.room:
+        release(held)
     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:
         release(held)
         return
@@ -197,8 +201,14 @@ async def arm(
             if held.wiring is not None:
                 on_room_event(held, held.wiring, event)
 
-        held.unsub = async_track_state_change_event(inp.hass, [room], _changed)
+        held.unsub, held.room = async_track_state_change_event(inp.hass, [room], _changed), room
         _LOGGER.debug("Early cut-off listening on %s", room)
+
+
+def _thermometer(inp: ArbiterInputs, cfg: EntryConfig) -> str | None:
+    """The first zone group's own room thermometer; the indoor one where it has none, or without groups."""
+    groups = getattr(inp.params, "zone_groups", ())
+    return (groups[0].sensor_entity if groups else None) or cfg.indoor_temp_entity
 
 
 def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
