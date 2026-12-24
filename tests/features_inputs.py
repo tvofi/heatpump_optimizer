@@ -4313,7 +4313,7 @@ try:
     def _gf_coord(state, mode="entity"):
         cfg = {**_GF_CFG, "grid_fee_mode": mode}
         c = _SlCoord(FakeHass({"sensor.fee": state}), _SlEntry(data=cfg))
-        c._prices = [{"starts_at": _FR_NOW.isoformat(), "value": 1.0}]
+        c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
         _sl_asyncio.run(c._update_current_state())
         return c
 
@@ -4574,7 +4574,7 @@ def _sm_cell(setup, mode):
     }
     c = _SlCoord(FakeHass(states), _SlEntry(data={
         "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
-    c._prices = [{"starts_at": _FR_NOW.isoformat(), "value": 1.0}]
+    c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
     _sl_asyncio.run(c._update_current_state())
     data = c._build_data_dict()
     booked = data["current_grid_fee"]

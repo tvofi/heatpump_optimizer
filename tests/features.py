@@ -40104,11 +40104,11 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve)
+_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
 R.check(
-    "the shadow solve inherits the block, like every other input it inherits",
-    "space_blocked=self._pump_signals.space_blocked" in _wf_src
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _wf_src,
+    "the shadow solve inherits the block from the call snapshot, like every other live input",
+    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+        for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
     "two different questions",
@@ -46535,8 +46535,8 @@ R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
     and "lambda:" not in _g3_sim
-    and "space_blocked=self._pump_signals.space_blocked" in _g3_sim
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _g3_sim,
+    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
+            for b in ("space_blocked", "dhw_blocked")),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -100539,7 +100539,7 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),

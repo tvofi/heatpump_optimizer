@@ -635,6 +635,18 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
         config[CONF_SILENT_MODE_FRACTION] = params[CONF_SILENT_MODE_FRACTION]
 
 
+def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, Any]:
+    """Capture every entity state read by ``compose_with_silent`` (#4479)."""
+    ids: set[str] = {
+        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR)
+        if (eid := config.get(key))
+    }
+    prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
+    if prefix:
+        ids.update(night_mode_write_ids(prefix).values())
+    return {eid: get_state(eid) for eid in sorted(ids)}
+
+
 def _parse_spec_pair(
     silent_spec: str | None, off_spec: str | None
 ) -> tuple[
