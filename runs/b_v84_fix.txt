@@ -1,0 +1,7 @@
+RESULT leak=0 merges
+RESULT flagged=1 runs
+RESULT kept=1 runs
+RESULT path_recorded=2 runs
+RESULT thread_factor=1.000
+RESULT load1=0.84
+RESULT swapins=0

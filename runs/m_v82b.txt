@@ -1,0 +1,8 @@
+delivers audit-r12-find-d14-s3 ['REPORT.json', 'REPORT.md', 'd14_ledger_census.py', 'findings/D14-s3-01.json']
+lacks []
+RESULT audit_evidence_only=26 of 27 tips
+RESULT prepr_evidence_only=23 of 23 tips
+RESULT other_evidence_only=0 of 19 tips
+RESULT thread_factor=1.000
+RESULT load1=1.39
+RESULT swapins=0

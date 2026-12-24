@@ -1,0 +1,152 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D14"
+ ],
+ "job": "judge-catchup-d14-m3m4",
+ "baseline": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+ "main": "d46b45d398089621ed95b75472d37d67034498f9",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "find": "a953fade526e11e347fc9dd7cad3dcae5db4c68e",
+  "verify": "dff12b9bf77ac85771a03d42a674b0be5443f1bd"
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 4,
+  "weakened": 1,
+  "duplicate": 1,
+  "refuted": 0,
+  "void": 0,
+  "unreproduced": 0
+ },
+ "method": {
+  "trees": "one tree at the baseline and one at main, with only the finder's and verifier's harnesses laid over each",
+  "box": "4 CPUs, up to four harnesses at once, load1 0.30 to 5.76; every number judged is a count or a recorded figure, none is a timing",
+  "thread_factor": "1.000 to 1.008 for the finder's and verifier's Python harnesses",
+  "duplicates": "GitHub issue search, the 888 rows of REGISTER-r12.json, the round's D14 finder reports and re-verifications, and the other round-12 judge refs"
+ },
+ "not_done": [
+  "The finder's non-findings, leads and coverage gaps were not judged.",
+  "No run in a real Home Assistant.",
+  "D14-s1-83 and D14-s1-84 rest on the finder's recordings of the GitHub API; the API was not read again."
+ ],
+ "findings": {
+  "D14-s1-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4462; judge: 5 of 5 torn-down coordinators alive; votes: D14 catch-up verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-registry-leak",
+   "reproduced": true,
+   "my_number": "5 of 5 torn-down coordinators alive, 18 registries holding one; the verifier's own census: 4 of 4 alive, 4 of 4 pinned by ArbiterState.wiring",
+   "perturbation": "--drop-wiring: 5 -> 0. The exact edit #4462 names (release_supply also clears held.wiring), applied in a tree of its own: 5 -> 0 here and 4 -> 0 in the verifier's census",
+   "null_control": "note_supply never run: 0 alive",
+   "votes": "D14 catch-up verifier: verify (medium), and says merge into #4462",
+   "reason": "Same mechanism, same missing clear, and the issue's own perturbation moves this harness, so it merges into #4462. New for the issue: once the wiring is cleared none of the 18 weak-keyed registries holds a torn-down coordinator, which answers the issue's open question whether the other registries need their own fix.",
+   "duplicate_of": [
+    4462
+   ],
+   "carry": "Carry: #4462",
+   "at_main": "yes: 5 of 5",
+   "not_remeasured": "KiB per reload (finder 304, verifier 320), the fully featured arm, and the readings at 92d38ecb and 20d2f3a9"
+  },
+  "D14-s1-82": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 57 of 69 ORPHAN lines name a ref that owes no pull request; votes: D14 catch-up verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "R10-TOPIC-FAMILY",
+   "reproduced": true,
+   "my_number": "57 of 69 on the recording (27 audit-*, 23 prepr-*, 7 earlier attempts); live on 2026-12-24 57 of 78; on a synthetic origin 3 false lines of 4 with 1 owed",
+   "perturbation": "live --perturb: 57 -> 0 with the 21 undecided lines kept. That arm excludes the very topics it flagged, so the weight is on the verifier's rule change in a copy of bus.sh: 3 -> 0 with the owed line kept",
+   "null_control": "no body ref for the two families: 3 -> 1",
+   "votes": "D14 catch-up verifier: verify (low)",
+   "reason": "Without the largest family 30 of 42 lines are still false. The tips carry evidence only in 49 of the 50 audit and probe refs by the verifier's rule; the 50th is a finder's report with its census script. The 7 attempt lines are the weaker part: they rest on the topic's base having merged later, not on content. Class changed from N-orphaned-handoff, which is an obligation nobody lists; here the listing names refs with no obligation because it matches the exact topic string and knows no topic family, which is R10-TOPIC-FAMILY. The orphans command of bus.sh does not read topic_grammar.py, the barrier of that class; only its landing arm does.",
+   "duplicate_of": [],
+   "carry": "Carry: R12-INSTR-OWED-LINES",
+   "at_main": "yes: same numbers",
+   "leave_one_out": "without audit-*: 30 of 42",
+   "class_changed_from": "N-orphaned-handoff",
+   "fix_note": "topic_grammar.py owns the families and attempt suffixes, bus.sh orphans reads it; r12_d14_gh_inputs.py collect_orphaned_handoff carries the same rule. No line for a real undelivered handoff may go: keep the synthetic origin's owed arm as a control."
+  },
+  "D14-s1-83": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 3729.25 runner-min reported lost for 7 runs whose slice reached main; votes: D14 catch-up verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "reproduced": true,
+   "my_number": "3729.25 runner-min over 7 of 9 runs; all 9 have their commit on main",
+   "perturbation": "--perturb: 3729.25 -> 0",
+   "null_control": "the 2 runs with a green push job: 0 lost",
+   "votes": "D14 catch-up verifier: verify (low); the proposed fix is wrong",
+   "reason": "Two definitions of `landed` disagree: nightly.yml grades it in the step `Report whether the slice reached main`, the harness reads the job's conclusion, which a later routing step can redden. Class: the finder left it new; I4 is the same mechanism, so none is minted. r10_rca_flush_dispatch.py, which the finder only read, was driven here over the same recording and has the same defect: 3729.25 -> 0.",
+   "duplicate_of": [],
+   "carry": "Carry: R12-GOV-metrics",
+   "at_main": "yes: same numbers",
+   "leave_one_out": "without the largest run 3044.82; without the largest day 1679.70",
+   "fix_note": "The finder's fix scope is refused: the step `Record the killed sites on main` stays green on a refused push, so keying on it reads 0 lost where 10 were. Key on `Report whether the slice reached main` (0 / 10 / 0 for routing red, refused, green) in both r12_d14_gh_inputs.py and r10_rca_flush_dispatch.py."
+  },
+  "D14-s1-84": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 4 of 234 recarry merges counted non-main for `tests / nightly-status` alone, 1 red and 3 unproven; the 183 run names are no defect; votes: D14 catch-up verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "reproduced": true,
+   "my_number": "4 of 234 recarry merges (1 red, 3 unproven); the 183 of 183 reproduces and is dropped",
+   "perturbation": "--perturb: 4 -> 0; the verifier's --fix: leak 1 -> 0",
+   "null_control": "--null (check published bare): 0; the 183 stays 183",
+   "votes": "D14 catch-up verifier: weaken (low)",
+   "reason": "The surviving half: MAIN_GRADED_CHECKS holds `nightly-status` while the check is published as `tests / nightly-status`. The run-name half falls: that row exists to count how often the run name is not the workflow name, it records the path beside each, and calls no run wrong; its perturbation rewrites the input, not production. Class changed from N-p2b-assembly-reader: the umbrella landed on 2026-10-22 and this harness on 2026-12-22, so no units were assembled past each other. I4, as #4514 and #4516 are. Not a duplicate of either: they own cfr_exclusions.json and dora_keys.py, and nothing in this harness reads those.",
+   "duplicate_of": [],
+   "carry": "Carry: R12-GOV-metrics",
+   "at_main": "yes: 4 of 234",
+   "class_changed_from": "N-p2b-assembly-reader",
+   "fix_note": "Match a main-graded check on its published name, with a self-test row that uses that name. Leave PUSH_WORKFLOWS as it is."
+  },
+  "D14-s2-81": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 1 of 15 recorded detector commands exits on an import error; votes: D14 catch-up verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "my_number": "1 of 15 (N-staleness); the recorded string given whole to a shell exits 1 with ModuleNotFoundError",
+   "perturbation": "--perturb (custom_components on the path): 1 -> 0",
+   "null_control": "--null: 0; the gate's own run of the script exits 0",
+   "votes": "D14 catch-up verifier: verify (low)",
+   "reason": "The ledger's text is stale against the script's own docstring, which names tests/hastub:custom_components. The gate is not blind. Class: the finder left it new; it is I5. #4560 is another defect of the same file, the status field.",
+   "duplicate_of": [],
+   "carry": "Carry: R12-GOV-scan-coverage",
+   "at_main": "yes: 1 of 15",
+   "fix_note": "Correct the recorded PYTHONPATH in bugclasses.json. No barrier: one instance."
+  },
+  "D14-s2-82": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: -0.2 K of learned bias after a restart on the third day; 9 of 20 grid cells wrong; votes: D14 catch-up verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-restart",
+   "reproduced": true,
+   "my_number": "-0.2 K against the unrestarted arm; 9 of 20 cells differ from CurveLearner.record_day over the day's true minimum, 6 of them mornings below the comfort floor",
+   "perturbation": "--perturb: -0.2 -> 0; the verifier's --fix (the open day travels with the payload): 9 -> 0",
+   "null_control": "--null (a comfortable morning): 0; no restart: 0 of 20",
+   "votes": "D14 catch-up verifier: verify (low)",
+   "reason": "Every restart after the 06:00 reading is wrong at margins -0.5, -0.1 and 0.1, so the claim is wider than filed: a morning below the floor is forgotten too when the bias is 0. Without any one of the three margins 6 of 16 cells stay wrong. Class N-restart is the nearest: its text says user-set state and this is learned state, as #4456 already is in the same class. Low: one 0.2 K step, with curve learning on.",
+   "duplicate_of": [],
+   "carry": "Carry: R12-SEAM-learners-admission",
+   "at_main": "yes: same numbers",
+   "leave_one_out": "without any one failing margin: 6 of 16",
+   "open_pulls": "run at the heads of #4843 (3a00e18d) and #4845 (24a62a5f): #4843 still reads -0.2 K and 9 of 20, #4845 still 9 of 20. Neither fixes it.",
+   "fix_note": "Persist _curve_day and _curve_day_worst with the learner's payload, or book no verdict for a day cut by a restart."
+  }
+ }
+}

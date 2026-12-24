@@ -1,0 +1,28 @@
+SEAM arbiter_record.STATES 0 -> 5
+SEAM boost._PLAN_BASES 0 -> 5
+SEAM boost._RESTORES 0 -> 5
+SEAM boost._STATES 0 -> 5
+SEAM driving_grade._DRIVERS_BY_OWNER 0 -> 5
+SEAM duty_switch._RECORDS 0 -> 5
+SEAM early_cutoff._STATES 0 -> 5
+SEAM heat_energy._METERS 0 -> 5
+SEAM hybrid_source._OBSERVED 0 -> 5
+SEAM log_latch._HELD_CONDITIONS 0 -> 23
+SEAM price_tiles._BOOKS 0 -> 5
+SEAM pump_arbiter._STATES 0 -> 5
+SEAM room_source._STATES 0 -> 5
+SEAM rooms._LIFTS 0 -> 5
+SEAM rooms._READINGS 0 -> 5
+SEAM rooms._WHOLE 0 -> 5
+SEAM running_signal._SIGNALS 0 -> 5
+SEAM solve_gate._GATES 0 -> 5
+RESULT rounds=5 count
+RESULT arm=reload
+RESULT containers=179 count
+RESULT torn_alive=5 count
+RESULT registries_holding_torn=18 count arbiter_record.STATES boost._STATES boost._RESTORES boost._PLAN_BASES driving_grade._DRIVERS_BY_OWNER duty_switch._RECORDS early_cutoff._STATES heat_energy._METERS hybrid_source._OBSERVED log_latch._HELD_CONDITIONS price_tiles._BOOKS pump_arbiter._STATES room_source._STATES rooms._READINGS rooms._WHOLE rooms._LIFTS running_signal._SIGNALS solve_gate._GATES
+RESULT registry_seams=18 count
+RESULT deliberate_thread_cpu=2.205 s
+RESULT thread_factor=1.006
+RESULT load1=1.09
+RESULT swapins=0

@@ -1,0 +1,10 @@
+ORPHAN audit-r12-find-d1-s1 1f53f2717b492ab6c4945fd446da6599c05113a3 25.0h uncovered=1 repair=opener
+ORPHAN prepr-r12-real-work b72d7f2b8fe29ebdefc99370c9b3ff66aa9ed26f 25.0h uncovered=1 repair=opener
+ORPHAN r12-real-work dee8770b44a164a52de4ffd70cbbf44291028ebd 25.0h uncovered=1 repair=opener
+ORPHAN r12-x-r2 c9e6eca2a7370f2387bc3d0da026de7fc83027db 25.0h uncovered=1 repair=opener
+orphans: 4 stranded, 0 superseded; skipped no-body=0 named=0 ancestor=0 young=0 merged-pr=0; origin main 2592562
+RESULT owed_lines=1 lines
+RESULT false_lines=3 lines
+RESULT thread_factor=1.000
+RESULT load1=1.16
+RESULT swapins=0

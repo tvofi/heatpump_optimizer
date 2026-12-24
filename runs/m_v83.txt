@@ -1,0 +1,6 @@
+RESULT production=routing_red:10.0 refused:10.0 green:0.0 min
+RESULT finder_rule=routing_red:0.0 refused:0.0 green:0.0 min
+RESULT report_step_rule=routing_red:0.0 refused:10.0 green:0.0 min
+RESULT thread_factor=1.000
+RESULT load1=2.24
+RESULT swapins=0

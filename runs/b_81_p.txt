@@ -1,0 +1,10 @@
+RESULT rounds=5 count
+RESULT arm=reload
+RESULT containers=178 count
+RESULT torn_alive=0 count
+RESULT registries_holding_torn=0 count 
+RESULT registry_seams=0 count
+RESULT deliberate_thread_cpu=2.098 s
+RESULT thread_factor=1.005
+RESULT load1=0.56
+RESULT swapins=0

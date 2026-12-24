@@ -1,0 +1,8 @@
+ORPHAN r12-real-work 836cfcf1878e412a80081df515f7c5a967733521 25.0h uncovered=1 repair=opener
+ORPHAN r12-x-r2 52035b8619e17b03247b964070f150b5bd66582b 25.0h uncovered=1 repair=opener
+orphans: 2 stranded, 0 superseded; skipped no-body=2 named=0 ancestor=0 young=0 merged-pr=0; origin main 936ae41
+RESULT owed_lines=1 lines
+RESULT false_lines=1 lines
+RESULT thread_factor=1.000
+RESULT load1=0.84
+RESULT swapins=0

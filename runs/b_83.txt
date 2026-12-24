@@ -1,0 +1,17 @@
+50412205667 push=failure lost=657.4833333333333 commit_on_main=['78d56ed81990'] red_step=['Grade the survivor routing on main']
+50393416337 push=failure lost=399.1666666666667 commit_on_main=['b284abb1ea4d'] red_step=['Grade the survivor routing on main']
+50365628459 push=failure lost=623.05 commit_on_main=['bd62f0945b9f'] red_step=['Grade the survivor routing on main']
+50438599146 push=failure lost=528.5666666666666 commit_on_main=['53aa12f88f57'] red_step=['Grade the survivor routing on main']
+50417214843 push=failure lost=684.4333333333334 commit_on_main=['3b50a93ddc92'] red_step=['Grade the survivor routing on main']
+50470003755 push=failure lost=510.5 commit_on_main=['99eb4ec1c37e'] red_step=['Grade the survivor routing on main']
+50458946796 push=failure lost=326.05 commit_on_main=['82fd691f5474'] red_step=['Grade the survivor routing on main']
+50715060230 push=success lost=0.0 commit_on_main=['b80f289d41bf'] red_step=[]
+51010073040 push=success lost=0.0 commit_on_main=['d53632f03faf'] red_step=[]
+RESULT runs=9 runs
+RESULT landed_on_main=9 runs
+RESULT lost_ledger_min=3729.25 runner-min
+RESULT false_lost_min=3729.25 runner-min
+RESULT null_green_lost=0 runner-min
+RESULT thread_factor=1.000
+RESULT load1=0.84
+RESULT swapins=0

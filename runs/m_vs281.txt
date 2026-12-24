@@ -1,0 +1,4 @@
+ledger: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py
+RESULT recorded=1 rc (ModuleNotFoundError: No module named 'heatpump_optimizer')
+RESULT header=0 rc
+RESULT gate=0 rc

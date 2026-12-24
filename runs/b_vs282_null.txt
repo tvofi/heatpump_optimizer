@@ -1,0 +1,7 @@
+RESULT cells=20 cells
+RESULT wrong=0 cells
+RESULT breach_wrong=0 cells
+RESULT bias_steps=[] K
+RESULT thread_factor=1.000
+RESULT load1=0.84
+RESULT swapins=0

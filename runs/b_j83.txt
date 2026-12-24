@@ -1,0 +1,13 @@
+per run {50412205667: 657.4833333333333, 50393416337: 399.1666666666667, 50365628459: 623.05, 50438599146: 528.5666666666666, 50417214843: 684.4333333333334, 50470003755: 510.5, 50458946796: 326.05, 50715060230: 0, 51010073040: 0} 
+per day {'2026-12-18': 1679.7, '2026-12-19': 2049.55, '2026-12-21': 0, '2026-12-22': 0}
+RESULT lost=3729.25 runner-min
+RESULT lost_without_largest_run=3044.82 runner-min
+RESULT lost_without_largest_day=1679.70 runner-min
+RESULT lost_report_step_rule=0.0 runner-min
+RESULT sibling_lost=3729.25 runner-min
+RESULT sibling_lost_report_step_rule=0.00 runner-min
+RESULT orphan_families={'audit': 27, 'attempt': 7, 'prepr': 23, 'undecided': 12} lines
+RESULT false_without_audit=30 of 42 lines
+RESULT thread_factor=1.000
+RESULT load1=0.30
+RESULT swapins=0

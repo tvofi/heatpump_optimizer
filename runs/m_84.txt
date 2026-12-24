@@ -1,0 +1,9 @@
+RESULT reddened_non_main_count=8 merges
+RESULT unproven_non_main_count=39 merges
+RESULT false_non_main=4 merges (1 reddened, 3 unproven)
+RESULT push_runs=183 runs
+RESULT name_mismatch_count=183 runs
+RESULT mismatch_on_the_right_path=183 runs
+RESULT thread_factor=1.000
+RESULT load1=1.39
+RESULT swapins=0

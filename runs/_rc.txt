@@ -1,0 +1,67 @@
+b_81 rc=0 secs=5 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py
+b_81_p rc=0 secs=5 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --drop-wiring
+b_82 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json --lines dev/audit/rounds/round12/D14/catchup/evidence/orphans.out
+b_82_live rc=0 secs=90 :: python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json
+b_82_live_p rc=0 secs=168 :: python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json --perturb
+b_83 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py
+b_83_p rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py --perturb
+b_84 rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py
+b_84_null rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py --null
+b_84_p rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py --perturb
+b_j83 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/judge-catchup/j83_loo_sibling.py runs/b_82.txt
+b_s281 rc=0 secs=73 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py
+b_s281_null rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py --null
+b_s281_p rc=0 secs=73 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py --perturb
+b_s282 rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py
+b_s282_null rc=0 secs=0 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py --null
+b_s282_p rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py --perturb
+b_v81 rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py
+b_v81_fix rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py --fix
+b_v81_null rc=0 secs=3 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py --null
+b_v82 rc=0 secs=3 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py
+b_v82_fix rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py --fix
+b_v82_null rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py --null
+b_v82b rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82b_tip_files.py
+b_v83 rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v83_step_effect.py
+b_v84 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py
+b_v84_fix rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py --fix
+b_v84_null rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py --null
+b_vs281 rc=0 secs=1 :: bash dev/audit/rounds/round12/D14/verify-catchup/v_s281_shell.sh
+b_vs282 rc=0 secs=0 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py
+b_vs282_fix rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py --fix
+b_vs282_null rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py --null
+d_81_i4462 rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py
+d_v81_i4462 rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py
+m_81 rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py
+m_81_p rc=0 secs=4 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --drop-wiring
+m_82 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json --lines dev/audit/rounds/round12/D14/catchup/evidence/orphans.out
+m_83 rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py
+m_83_p rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py --perturb
+m_84 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py
+m_84_null rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py --null
+m_84_p rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py --perturb
+m_j83 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/judge-catchup/j83_loo_sibling.py runs/m_82.txt
+m_s281 rc=0 secs=69 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py
+m_s281_null rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py --null
+m_s281_p rc=0 secs=69 :: python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py --perturb
+m_s282 rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py
+m_s282_null rc=0 secs=0 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py --null
+m_s282_p rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py --perturb
+m_v81 rc=0 secs=3 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py
+m_v81_fix rc=0 secs=3 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py --fix
+m_v81_null rc=0 secs=3 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v81_live_coordinators.py --null
+m_v82 rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py
+m_v82_fix rc=0 secs=3 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py --fix
+m_v82_null rc=0 secs=3 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82_orphans_synthetic.py --null
+m_v82b rc=0 secs=1 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v82b_tip_files.py
+m_v83 rc=0 secs=2 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v83_step_effect.py
+m_v84 rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py
+m_v84_fix rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py --fix
+m_v84_null rc=0 secs=0 :: python3 -I dev/audit/rounds/round12/D14/verify-catchup/v84_names.py --null
+m_vs281 rc=0 secs=1 :: bash dev/audit/rounds/round12/D14/verify-catchup/v_s281_shell.sh
+m_vs282 rc=0 secs=0 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py
+m_vs282_fix rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py --fix
+m_vs282_null rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py --null
+p_s282_pr4843 rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py
+p_vs282_pr4843 rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py
+p_vs282_pr4845 rc=0 secs=1 :: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/verify-catchup/v_s282_grid.py

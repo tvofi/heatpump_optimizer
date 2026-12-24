@@ -1,0 +1,48 @@
+runs   N-finally-return [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py
+runs   N-step-grid [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py --no-card
+BROKEN N-staleness [barriered] rc=1 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py :: ModuleNotFoundError: No module named 'heatpump_optimizer'
+runs   N-leaf-imports-solver [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py
+runs   N-order-coupling [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py
+runs   N-restore-race [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py
+runs   N-unmetered-reference [detector] rc=0 :: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r10_rca_sav_estimate.py
+runs   N-dispatch-overreach [open] rc=2 :: python3 -I dev/audit/harnesses/r10_rca_flush_dispatch.py :: 
+runs   N-uncleared-issue [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_uncleared_issue.py
+runs   N-dropped-refresh [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_dropped_refresh.py
+runs   N-swallowed-failure [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_swallowed_failure.py
+runs   N-mode-coupled-write [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_mode_coupled_write.py
+runs   N-stale-step-actuation [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_stale_step_actuation.py
+runs   N-unbudgeted-background [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py
+runs   N-record-before-send [barriered] rc=0 :: PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py
+gate   P1 [barriered] :: PYTHONPATH=tests/hastub python3 tests/finite_boundary.py
+gate   P2 [barriered] :: PYTHONPATH=tests/hastub python3 tests/entities.py
+gate   P3 [barriered] :: PYTHONPATH=tests/hastub python3 tests/features.py
+gate   P4 [detector] :: PYTHONPATH=tests/hastub python3 tests/optimality.py
+gate   P5 [barriered] :: PYTHONPATH=tests/hastub python3 tests/features.py
+gate   P6 [barriered] :: PYTHONPATH=tests/hastub python3 tests/entities.py
+gate   P7 [barriered] :: HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py
+gate   P9 [barriered] :: node tests/card_browser.mjs
+gate   I1 [barriered] :: python3 tests/mutation_table.py --scope changed --base origin/main
+gate   I2 [barriered] :: python3 tests/closure.py
+gate   I3 [barriered] :: node tools/policy/field_coverage.mjs
+gate   I4 [barriered] :: node tools/policy/agreement.mjs
+gate   I5 [barriered] :: PYTHONPATH=tests/hastub python3 tests/doc_claims.py
+gate   N-future-instant [barriered] :: PYTHONPATH=tests/hastub python3 tests/finite_boundary.py
+gate   P11 [barriered] :: PYTHONPATH=tests/hastub python3 tests/ha_contract.py
+gate   N-restart [barriered] :: PYTHONPATH=tests/hastub python3 tests/features.py
+gate   N-solve-recompute [barriered] :: PYTHONPATH=tests/hastub python3 tests/stress.py
+gate   N-structure-blind [barriered] :: PYTHONPATH=tests/hastub python3 tests/structure.py
+gate   N-shared-config [barriered] :: PYTHONPATH=tests/hastub python3 tests/arch_score_head.py
+gate   N-silent-zero [barriered] :: node tools/policy/field_coverage.mjs --only census
+gate   N-body-lint-bounce [barriered] :: node tools/policy/policy_lint.mjs --pr-body over
+gate   N-livehead-operator-cancel [detector] :: python3 dev/audit/harnesses/livehead_cancels.py --cache DIR --fetch --since ISO --list
+gate   N-relay-handoff-starvation [detector] :: python3 -I dev/audit/rca/relay_handoff_lag.py --repo . --since <unix>
+gate   R10-SELFTEST-RED-INTRODUCED [barriered] :: python3 tools/audit/seat/merge_train.py
+gate   R10-SELFTEST-TABLE-SHRINK [barriered] :: python3 -I tools/ci/selftest_scope.py
+gate   R11-SELFTEST-TABLE-ADDITIONS [barriered] :: python3 -I tools/ci/selftest_scope.py
+gate   R11-SELFTEST-LIVE-CAP-RACE [barriered] :: python3 -I tools/audit/check_scopes.py --repo <checkout> --ref <baseline>
+gate   N-host-platform-unrun [barriered] :: python3 tools/audit/seat/shell_hazard.py --check
+RESULT commands_run=15 commands
+RESULT broken_commands=1 classes
+RESULT thread_factor=1.000
+RESULT load1=5.61
+RESULT swapins=0
