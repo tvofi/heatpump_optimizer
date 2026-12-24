@@ -41,7 +41,9 @@
    "site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features.py"
+   ],
    "crash": {
     "tests/config_flow_steps.py": "NameError: name 'error' is not defined"
    },
@@ -60,7 +62,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -79,6 +80,7 @@
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
    "passed": [
     "tests/config_flow_steps.py",
+    "tests/features.py",
     "tests/features_surface.py"
    ],
    "crash": {},
@@ -99,7 +101,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
@@ -123,6 +124,7 @@
    "new": "if low is not None or high is not None:",
    "passed": [
     "tests/assistant.py",
+    "tests/features.py",
     "tests/features_surface.py"
    ],
    "crash": {
@@ -142,7 +144,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
