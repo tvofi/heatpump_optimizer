@@ -163,6 +163,12 @@ instrument-self-tests[139] Show the self-test scope (tools/ci/selftest_scope.py)
 instrument-self-tests[140] Show the self-test scope refusing each mutant of its trace rules rc=0
 instrument-self-tests[141] Refuse a self-test read set the committed table misses rc=1
 instrument-self-tests[144] Refuse a detached self-test whose status no step read rc=0
+wave-script[2] Restore the check source from the base commit rc=0
+wave-script[3] Drive the wave script's branching rc=0
+wave-script[5] Refuse two readers of one concept that disagree rc=0
+wave-script[6] Show the agreement lane refusing each shape it exists to refuse rc=0
+wave-script[7] Check the bug-class register against the rounds in the tree rc=0
+python3 -I tools/audit/fold_ledger.py check (in wave-script) rc=0
 
 FAIL python3 tests/features.py rc=1
 --- last 40 lines of python3 tests/features.py log ---
@@ -375,4 +381,4 @@ FAIL instrument-self-tests[141] Refuse a self-test read set the committed table 
   UNMEASURED step selftest-scope-mutants: this run left no trace of it
 selftest_scope check: 135 gated step(s), 135 refusal(s)
 
-stage=D-selftests
+stage=E-wave-script
