@@ -4,3 +4,4 @@
 1798130699 CKPT prototype reads 4->0, 17->0; suites running snapshot 7d01b3bde72c
 1798130861 HB alive
 1798130900 HB config-flow-input already reads 0 on D4-s2-01; suites at both ends running
+1798131119 CKPT spike corrected from the suites; re-running
