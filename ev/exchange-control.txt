@@ -1,0 +1,3 @@
+The two combi flux exchange checks of tests/features.py at 39aa1f39, run alone (their section only).
+production 72bbd506: with exchange -0.788, without 28.128, with it and no serving arm -0.788 K short; plan 1919b23085; both checks ok
+production 39aa1f39: with exchange -0.788, without 28.128, with it and no serving arm -0.788 K short; plan 1919b23085; both checks ok

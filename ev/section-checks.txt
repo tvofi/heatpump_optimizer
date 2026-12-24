@@ -1,0 +1,16 @@
+the ten checks of the group's section, at this head:
+  ok   a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, none once the work is spent, and the lowest ships
+  ok   a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own
+  ok   a lowered space ceiling, which a build does not read, keeps the build
+  ok   a space search is made once for the same inputs, and again when the bounds, the availability, the starts, the hot-water plan or the descent changes; only a search made counts its evaluations
+  ok   the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 80 hot-water builds and 220 000 tank steps; it took 106 and 647 000
+  ok   the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses
+  ok   reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit
+  ok   a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; an ordinary plan's lowered ceiling ships its last round
+  ok   of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together
+  ok   no round of a serving arm's plan starts once the repair has spent 3.8 times the solve's evaluations; an ordinary plan's rounds go on
+## as written 29 s, 10 checks {'builds': 67, 'steps': 166650, 'searches': 78, 'evals': 3023}
+
+with the limit taken away:
+  FAIL no round of a serving arm's plan starts once the repair has spent 3.8 times the solve's evaluations; an ordinary plan's rounds go on
+## no limit 27 s, 10 checks {'builds': 67, 'steps': 166650, 'searches': 78, 'evals': 3023}
