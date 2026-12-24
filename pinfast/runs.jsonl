@@ -73,3 +73,7 @@
 {"site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 119.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP", "driver": "tests/cycle_lane.py", "seconds": 176.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 155.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 154.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 152.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 146.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 155.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
