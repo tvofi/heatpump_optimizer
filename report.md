@@ -28,7 +28,7 @@ Carry: R12-MOVE-M1-INPUT-BOUNDARY
 - Number: 21 samples held, 0 restored; offset 15 K -> the 10 K prior. Same for the space and the hot-water window
 - Perturbation: bound the sample at observe: 0 lost
 - Null control: 60 over 45 degC: 0 lost
-- Judgement: Weakened from medium. Only 10 of 187 supply/store pairs on a 5 K grid exceed 75 K, and all need a supply of 85 degC or more or a store of 20 degC or less, so it takes a sensor fault or a very hot outlet. The learner falls back to its prior and needs 5 samples. The negative half of the brief's claim does not hold in production: `fold_charge`, the only caller, drops a supply not above the store (0 of 21 lost). Only a direct call of `observe` stores a negative.
+- Judgement: Weakened from medium. Only 10 of 187 supply/store pairs on a 5 K grid exceed 75 K, and all need both a supply of 85 degC or more and a store of 20 degC or less, so it takes a sensor fault or a very hot outlet. The learner falls back to its prior and needs 5 samples. The negative half of the brief's claim does not hold in production: `fold_charge`, the only caller, drops a supply not above the store (0 of 21 lost). Only a direct call of `observe` stores a negative.
 - For the fix: Apply the restore bound [0, FLOW_SUPPLY_MAX_C] in `observe`, which closes the negative too. One domain, both ends.
 Carry: R12-SEAM-learners-sysid-F
 
