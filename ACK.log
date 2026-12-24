@@ -1,1 +1,3 @@
 ack 1 1798108991 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
+ack 2 1798111049 NOTE Finish and hand off on your present base first; then one merge of refs/heads/handoff/r12-batch-a 324ee832 as a delta. The doc_claims red on 'What the live half never reads' is #4909's old comment, gone in 324ee832.
+ack 3 1798111049 NOTE D5 scope s4 is near its cap of 4500 (4414 on the stack, 4516 with nzone-physics and tank-credit together): text you add must be paid by text you cut.
