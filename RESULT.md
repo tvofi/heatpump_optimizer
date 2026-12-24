@@ -140,7 +140,7 @@ instrument: Show the head-readiness table answering its own fixtures rc=0
 instrument: Show the carry check and the queue pre-flight refusing their own fixtures rc=0
 instrument: Show the train launcher refusing its own fixtures rc=0
 instrument: Show the figure check refusing its own fixtures rc=0
-instrument: Show the figure census pinning its counting rule <nr>
+instrument: Show the figure census pinning its counting rule rc=0
 instrument: Show the pin rule refusing every probe and admitting its controls <nr>
 instrument: Show the GitHub REST client (tools/ci/ghapi.py) refusing its own fixtures <nr>
 instrument: Show the CI prelude (tools/ci/prelude.py) refusing its own fixtures <nr>
