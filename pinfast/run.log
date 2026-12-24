@@ -55,3 +55,10 @@
 23:50:12 unchanged tests/features_actuation.py: rc=0 failed=0 124s traced
 23:52:41 harmless comment under tests/typing_ruler.py: LIVES 39s
 23:52:41 KILLED custom_components/heatpump_optimizer/inputs.py:1510 RETURN_DEL by tests/typing_ruler.py (35s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+23:55:24 harmless comment under tests/features_actuation.py: LIVES 155s
+23:55:24 KILLED custom_components/heatpump_optimizer/away.py:407 RETURN_DEL by tests/features_actuation.py (158s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
+23:55:24 KILLED custom_components/heatpump_optimizer/coordinator.py:979 BOOLOP by tests/features_actuation.py (165s): a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group
+23:55:24 KILLED custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND by tests/features_actuation.py (160s): a what-if's coldest figure is the coldest of the heated groups, never the unheated store, and without groups of both floors and the room
+23:55:24 KILLED custom_components/heatpump_optimizer/coordinator.py:4737 CLAMP_DROP by tests/features_actuation.py (156s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; the standing loss is the whole house
+23:55:31 KILLED custom_components/heatpump_optimizer/coordinator.py:7884 CMP_BOUND by tests/features_actuation.py (159s): with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; a cold store no emitter heats asks for nothing; null
+23:55:37 KILLED custom_components/heatpump_optimizer/early_cutoff.py:211 RETURN_DEL by tests/features_actuation.py (161s): the cut-off listens to the first group's own thermometer, with or without an indoor one, and to the indoor one where that group has none or there are no groups;
