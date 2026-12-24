@@ -15,3 +15,4 @@
 1798129492 HB alive
 1798129819 CKPT shards 1 and 4 green, drift green snapshot 4678c875c2cc
 1798130098 HB alive
+1798130662 HB waiting on shard 3, proof, arch; shard 2 next
