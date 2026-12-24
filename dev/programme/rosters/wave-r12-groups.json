@@ -8979,7 +8979,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "839de51dda98db4e11e1cb7cbe9beda43af40586",
+    "commit": "458342e47fa164190c27d58ad031ec7cfacb61f9",
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867
