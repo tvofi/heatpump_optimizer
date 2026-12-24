@@ -9,7 +9,7 @@ Closes #4469
 
 This head answers the review of part 1 at 9c9b00685e9b1f83ad085cdbfec05ef31bd56132, its published head (`probe/pre-config-validation-p2-9c9b0068`, class-open), holds part 2 on top of it, and merges the stack that lands first. It replaces 9c9b0068 and 81c6c8d967de83b43a0621abf3d408024d26b23d; there is one head to land.
 
-**The merge.** c93e03691396e0f000bc952dcc8e27bdf169931a (`handoff/r12-merge2-regret-installs`: #4845, #4907, #4855, #4880, #4879) is merged into 81c6c8d9, and so is the repair of its one red check, `handoff/r12-fix-4909-whatif` (ab8f1d389fc66671e114f8e900fef658d35c85c5), which touches tests and ledger pins only. Three files conflicted, each resolved by union and read back line by line against both sides:
+**The merge.** c93e03691396e0f000bc952dcc8e27bdf169931a (`handoff/r12-merge2-regret-installs`: #4845, #4907, #4855, #4880, #4879) is merged into 81c6c8d9, and so is the repair of its one red check, `handoff/r12-fix-4909-whatif` (ab8f1d389fc66671e114f8e900fef658d35c85c5), which touches tests and ledger pins only. Then `handoff-wip/r12-stack-next` (740a5e5f5e578543ec35194c3b8c7b0c1f1e7742: main b3809bfe1ab7, #4908, the actuation step and #4909) is merged on top; only the import list of `coordinator.py` conflicted, and both sides' names are kept. In the first merge, three files conflicted, each resolved by union and read back line by line against both sides:
 
 - `custom_components/heatpump_optimizer/coordinator.py`: the stack reads the grid fee and the PV export price through `InputReader`, and that stays. Its `_entity_price` moves to `inputs.reading_price`, so the form's check judges a chosen price with the cycle's own reader, not with a second one. The on/off hand-back joins the stack's `_async_hand_back`, so it also runs on a cycle that raised.
 - `custom_components/heatpump_optimizer/freq_control.py`: imports only; both sides' names are kept.
@@ -48,9 +48,9 @@ Behaviour changes a reader should know: an options save, a reauth or an `assign_
 
 ## Head
 
-c7e4273578eea6838948ff14775f713ed9ceda6a
+7c95038979423020cb3c81a1c84deb7e11d97102
 
-Measured 2026-12-24 10:36 UTC, merge base with main 29be5a78490e575a46c17cc2798f3d868a6f12c8. "Part 1" below is its code, bd7517c84be16568fb63a1e9afcdf949fe93f579, "the stack" is c93e03691396. Figures of the finders' harnesses are the ones taken before this merge, at the heads each line or paragraph names.
+Measured 2026-12-24 11:22 UTC, merge base with main b3809bfe1ab79c8c7047722d811c40d2c723494a. "Part 1" below is its code, bd7517c84be16568fb63a1e9afcdf949fe93f579, "the stack" is 740a5e5f5e57. Figures of the finders' harnesses are the ones taken before this merge, at the heads each line or paragraph names.
 
 ## Mutation proof
 
@@ -95,12 +95,12 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - D17-s1-04 class: `git grep -n "quick_setup.derive(" -- custom_components` gives 2 callers, both passing what is stored.
 - D4-s2-02 class: `git grep -n "_prefill_schema(suggested\|_prefill_fields(suggested" -- custom_components` gives 2 preview pages, both refusing an empty one.
 - D12-s3-05 class: `git grep -n "_freq_mode() \|mode_in_force(" -- custom_components` gives the one rule and its readers; `_command_frequency` is the only writer.
-- Architecture score, beside the stack: dS +0.0017 IMPROVES, coord_footprint 2515 -> 2512: `python3 tools/audit/archscore/score.py --diff c93e03691396`
-- Structure, beside the stack: class_excess_loc 16159 -> 16098, max_class_loc 7297 -> 7280, module_excess_loc 21310 -> 21252, seam_cut_total 409 -> 408, recorded; none raised: `python3 tests/structure.py`
+- Architecture score, beside the stack: dS +0.0017 IMPROVES, coord_footprint 2515 -> 2512: `python3 tools/audit/archscore/score.py --diff 740a5e5f5e57`
+- Structure, beside the stack: class_excess_loc 16146 -> 16085, max_class_loc 7296 -> 7279, module_excess_loc 21296 -> 21238, seam_cut_total 409 -> 408, recorded; none raised: `python3 tests/structure.py`
 - Class ratchet: no class above its record; N-restore-race, N-silent-zero and N-solve-recompute each read one below: `python3 tests/class_ratchet.py`
-- Scope beside the stack: MODE: SCOPED, 40 scripts run, 4 out: `python3 tests/closure.py select --diff c93e03691396`. 38 are green, each run by its own command, four at a time, `harness_headers.py` alone. They were run at 76770a5ebd9a, and what the later merge of ab8f1d389fc6 can reach was run again at ce469962643a: `entities.py`, `features_plan.py`, `guard_pins.py`, `structure.py` and `class_ratchet.py`, all green. The last commit splits one comment sentence that merge brought over the 40-word limit, and `doc_claims.py` is green at the head. `golden.py` is `env_drift.py --all` in drift mode.
+- Scope beside the stack: MODE: SCOPED, 40 scripts run, 4 out: `python3 tests/closure.py select --diff 740a5e5f5e57`. 38 are green at this head, the other two are the next bullet's `stress.py` and `golden.py`, each run by its own command, four at a time, `harness_headers.py` alone; `golden.py` is `env_drift.py --all` in drift mode.
 - `stress.py` was not run on the merged head. At 328eb0f7d3fd, before the merge, 1 of its 136 checks was red: `light_new/winter` cost 57.7x this host's reference solve, against 55.0x, three times the cost recorded on another machine. The same run judged all 54 scenarios beside main on this host: none re-planned, no solver work grown, whole-solve CPU 0.973x at the median. This diff holds no solver module, and CI skips the script on it.
-- Goldens beside the stack: no drift, no claim: `python3 tests/env_drift.py --all c93e03691396` and `node tests/card_drift.mjs c93e03691396`.
+- Goldens beside the stack: no drift, no claim: `python3 tests/env_drift.py --all 740a5e5f5e57` and `node tests/card_drift.mjs 740a5e5f5e57`.
 - `tests/ha_floor_names.json` gains `AbortFlow` and `async_get_cached_translations` at 2025.6.0, from `python3 tests/ha_floor.py record` with its cache filled from the released source.
 - Audit scopes: D5 s2 held 4513 units against 4500, so `dev/audit/config/scopes.json` moves `tools/release/**` to the scope beside it, the two lines of `handoff/r12-fix-4843-scope` (69b4891c) byte for byte: `python3 tools/audit/check_scopes.py --repo .`
 - 51 ledger pins of rewritten lines are deleted, as `python3 tools/pr/ci_predict.py` asks.
@@ -136,9 +136,9 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - custom_components/heatpump_optimizer/config_flow.py:3909 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/config_flow.py:3911 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/config_flow.py:3964 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:2903 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:9424 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:10357 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:2905 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:9426 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:10359 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
@@ -152,10 +152,10 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/freq_control.py:125 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/grid_fee.py:108 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/inputs.py:938 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/inputs.py:954 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/inputs.py:955 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/inputs.py:958 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:944 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:960 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:964 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/price_model.py:901 RETURN_DEL: killed by this diff's tests, pinned by mutation-autofix
@@ -170,8 +170,8 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - custom_components/heatpump_optimizer/scenario_offer.py:370 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/scenario_offer.py:638 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/scenario_offer.py:638 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/services.py:1107 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
-- custom_components/heatpump_optimizer/services.py:1116 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/services.py:1108 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
+- custom_components/heatpump_optimizer/services.py:1117 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
 - custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF: killed by this diff's tests, pinned by mutation-autofix
@@ -186,7 +186,7 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 ## Red checks
 
 - `tests / mutation`: red by construction on the sites under `## Unpinned sites`. The cheaper detector is `tools/pr/ci_predict.py`, which named them before the push at no standing cost; mutation-autofix pins a killed site after it.
-- `arch-score / arch-score`: red at b1ba6677b180, a commit of the merged stack (coord_footprint 2512 -> 2522 with no section to explain it), and green at the stack's tip c93e03691396. The cheaper detector is `python3 tools/audit/archscore/score.py --diff`, run here before the push at no standing cost.
+- `arch-score / arch-score`: red at b1ba6677b180, a commit of the merged stack (coord_footprint 2512 -> 2522 with no section to explain it), and green at c93e03691396, the stack's earlier tip. The cheaper detector is `python3 tools/audit/archscore/score.py --diff`, run here before the push at no standing cost.
 - `tests / fast`: red at c93e03691396, the stack's earlier tip, and at 76770a5ebd9a, this branch's merge of it: the #4479 census in `tests/features_plan.py` did not know three new forecast fields. `handoff/r12-fix-4909-whatif` (ab8f1d389fc6) repairs the census and is merged here, where the script is green. No cheaper detector than that script exists.
 - `governance / wave-script`: red at c70ca3d1 and 81a35b0c, commits of the stack: `fold_ledger.py check` found N-instrument-locator with an analysis and no recorded barrier. It reads clean here. The cheaper detector is `python3 -I tools/audit/fold_ledger.py check`, a second or two before a push.
 - `tests / closures`: red at three commits of the stack: `tests/validate.py` defined a name production holds (03d67b19), found at no cost by `python3 tests/closure.py no-copies`, which is clean here; and a closure read `UNDER-SCOPED` (f57c2603), which `closures-autofix` repairs after the push and no cheaper detector finds.
@@ -195,11 +195,11 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - `pr-contract / pr-contract`: red at 03d67b19 and e3bcf5b8, commits of the stack whose body did not name the red `tests / closures`. The cheaper detector is `tools/pr/prepr.sh`, run here on this body.
 ## Approval
 
-Pending the approving review of `@tvofi` (`owner_gate`), and asked by the merged stack, not by this group: #4909 updates step 9 of `dev/governance/dimensions/D15.md`, and its own body records the open decision. This group's diff touches no policy file. No approval is claimed here.
+Pending the approving review of `@tvofi` (`owner_gate`), and asked by the merged stack, not by this group: #4909 updates step 9 of `dev/governance/dimensions/D15.md`, and its own body records the open decision. This group's own commits touch no policy file. No approval is claimed here.
 
 ## Architecture score
 
-- coord_footprint: 2509 -> 2512 beside main. The merged stack raises it to 2515, for its own reasons in its own pull requests; this diff takes 3 off.
+- coord_footprint: 2516 -> 2512 beside main, and literal_clone_copies 92 -> 88. No metric rises.
 
 ## Forward-carry
 
