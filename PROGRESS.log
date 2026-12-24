@@ -26,3 +26,4 @@
 1798111836 CKPT code head 5513bd87 pushed to handoff snapshot cfb008eef6c7
 1798111857 HB alive
 1798111861 INBOX acked through 5
+1798112034 CKPT merged batch-b f563ce82 as 347ff350 (not pushed): batch B ALONE is red in tests/structure.py - seam_map.json lacks coordinator._store_admitted - and carries a stale pin (_capacity_caps CLAMP_DROP a364296d, survivor_triage). Not this group's. handoff/ holds 5513bd87 (on 740a5e5f), suites run snapshot b4b7afab50a0
