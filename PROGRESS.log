@@ -22,3 +22,4 @@
 1798078658 HB alive
 1798079053 CKPT prepr green at 972eba5a; last two scripts running snapshot ed90f632087d
 1798079261 HB alive
+1798079910 CKPT DONE handoff/r12-seam-test-barriers-r2 972eba5a22fa80207394d4651b3cfa4338d7166b body 71aa66a8; advisory only: P1 ratchet reads 38 against a recorded 39 snapshot a65f8c441116
