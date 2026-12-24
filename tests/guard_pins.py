@@ -1219,6 +1219,7 @@ def _plant_pins() -> dict[str, bool]:
 def _valve_batch_params_pins() -> dict[str, bool]:
     """Two-zone valve delivery, batch two-tank trajectory and parameter pins."""
     import heatpump_optimizer.thermal_model as tmod
+    import heatpump_optimizer.valve_store as vsmod
     from heatpump_optimizer import const, dhw_schedule, mixing_valve
     from heatpump_optimizer.thermal_model import ThermalState
 
@@ -1231,13 +1232,13 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
-            return tmod._valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, tmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+            return vsmod.valve_two_zone_delivery(
+                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
     out: dict[str, bool] = {}
-    # _valve_two_zone_delivery
+    # valve_two_zone_delivery
     r = valve(False, 0.0, 0.25)
     out["a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"] = (
         near(r[:2], [0.5167272727272727, 1.1072727272727272]))
@@ -4046,7 +4047,7 @@ def _pin_a4f4c88e():
 def _pin_0a40fc8d():
     """_better_objective: the right plan wins when it is finite and lower, or the left is not finite (0a40fc8d)."""
     from heatpump_optimizer.optimizer import _better_objective
-    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 2.0, float("inf")))
+    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0, status="optimal") for v in (1.0, 2.0, float("inf")))
     return (_better_objective(hi, lo) is lo and _better_objective(bad, hi) is hi
             and _better_objective(lo, hi) is lo and _better_objective(lo, bad) is lo)
 
@@ -6400,18 +6401,19 @@ def _pin_msv_4fdd8846():
 
 
 def _msv_valve_delivery(q_buf_loss, ext):
-    """_valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    """valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
     import heatpump_optimizer.thermal_model as tm
+    import heatpump_optimizer.valve_store as vs
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
-    out = tm._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, tm.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
+    out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
                                       0.25, True)
     return out[0], out[1]
 
 
 def _pin_msv_4f3bbbac():
-    """_valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    """valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
     starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
     return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
 
@@ -7406,8 +7408,8 @@ def _mpo_5b2af4e0():
 def _mpo_26cd5e23():
     """_better_objective: a right plan exactly 1e-9 lower than the left does not displace it (26cd5e23)."""
     from heatpump_optimizer.optimizer import _better_objective
-    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 1.0 - 1e-9))
-    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0)
+    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0, status="optimal") for v in (1.0, 1.0 - 1e-9))
+    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0, status="optimal")
     return _better_objective(left, right) is left and _better_objective(left, clear) is clear
 
 

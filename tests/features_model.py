@@ -29,6 +29,7 @@ import ast
 import asyncio
 import io
 import itertools
+import math
 import sys
 import tokenize
 from dataclasses import astuple, replace
@@ -52,6 +53,8 @@ from heatpump_optimizer import optimizer as _tr_opt
 from heatpump_optimizer import sysid as _tr_sysid
 from heatpump_optimizer import thermal_model as _tr_tm
 from heatpump_optimizer import valve_store as _tr_vs
+from heatpump_optimizer import zone_groups as _tr_zg  # noqa: E402
+from heatpump_optimizer import zone_physics as _tr_zp  # noqa: E402
 from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -1176,7 +1179,7 @@ R.check(
     f"{_hy_d12} {_hy_wd}",
 )
 
-# The batch twin's store law at its floor: `_valve_two_zone_batch`, lifted
+# The batch twin's store law at its floor: `valve_two_zone_batch`, lifted
 # out of `simulate_trajectory_batch` by this part. A store a tenth of a
 # millikelvin above the coldest zone, the pump off, has less to give than its
 # own loss, so the scalar step zeroes the emitters. The batch twin must too,
@@ -1678,6 +1681,17 @@ def _tr_buffer_learn(room):
     return rates[0] if rates else float("nan")
 
 
+_TR_GROUPS = (_tr_zg.ZoneGroupSpec("house", "house", thermal_mass_kwh_per_k=5.0),)
+
+
+def _tr_groups(room, mode):
+    """One zone group's day under a pump at rest, its tank opening at 50 °C."""
+    model = _tr_tm.ThermalModel(_tr_params(room, zone_groups=_TR_GROUPS, mixing_valve_mode=mode, buffer_tank_volume=750.0))
+    return _tr_zp.simulate_nzone(
+        model, _tr_tm.ThermalState(buffer_tank_temperature=50.0), lambda _i, tank: 0.0 * tank,
+        _tr_tm.WeatherSeries(outdoor_temps=np.full(8, 0.0)), (1, 8), 0.25)
+
+
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
@@ -1696,17 +1710,24 @@ _TR_DRIVERS = {
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
-    ("thermal_model", "_valve_two_zone_delivery"): (
+    ("valve_store", "valve_two_zone_delivery"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
     ("thermal_model", "ThermalModel.dhw_coast_hours"): (
         lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),
     ("thermal_model", "ThermalModel.simulate_dhw_step"): (
         lambda r: _tr_tm_model(r).simulate_dhw_step(55.0, 0.0, 0.0, draw_power=0.0), "less"),
-    ("thermal_model", "ThermalModel._simulate_step_two_zone"): (
+    ("zone_physics", "step_legacy_two_zone"): (
         lambda r: _tr_walks[(r, "two zones, no valve")][0][4][-1], "less"),
+    ("zone_physics", "_unvalved_flows"): (lambda r: _tr_groups(r, "none").buffer[0, -1], "less"),
+    ("zone_physics", "_valved_flows"): (lambda r: _tr_groups(r, "manual").buffer[0, -1], "less"),
+    # A long step on the small default tank: what it holds less its loss is all the circuit gets.
+    ("valve_store", "nzone_valve_delivery"): (
+        lambda r: _tr_vs.nzone_valve_delivery(
+            _tr_params(r, zone_groups=_TR_GROUPS), np.array([[20.0]]), (np.array([45.0]), None), 40.0,
+            np.array([0.5]), 0.0, 6.0, None).stores[0, 0], "less"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["buffer"][0][-1], "less"),
-    ("thermal_model", "_valve_two_zone_batch"): (
+    ("valve_store", "_stores_backing"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
     ("optimizer", "_thermostat_demand"): (
         lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
@@ -1872,7 +1893,10 @@ _TR_FOLLOWS = {
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
-    ("thermal_model", "ThermalModel._simulate_step_two_zone"),
+    ("zone_physics", "step_legacy_two_zone"),
+    ("zone_physics", "_unvalved_flows"),
+    ("zone_physics", "_valved_flows"),
+    ("valve_store", "nzone_valve_delivery"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
     ("optimizer", "_thermostat_demand"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
@@ -2178,7 +2202,7 @@ class _DgEchoModel:
     simulate_step calls: a swap's room shift equals the outdoor difference
     exactly, so both thresholds in ``attribute`` are driven at their bounds."""
 
-    params = SimpleNamespace(two_zone_enabled=False)
+    params = SimpleNamespace(two_zone_enabled=False, nzone_active=False)
 
     def __init__(self) -> None:
         self.calls = 0
@@ -2506,6 +2530,7 @@ R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitte
 # (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
 from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
 from heatpump_optimizer import valve_store as _hm_vs  # noqa: E402
+from heatpump_optimizer import zone_physics as _hm_zp  # noqa: E402
 from heatpump_optimizer import flow_meter as _hm_fm  # noqa: E402
 from heatpump_optimizer import sysid as _hm_sysid  # noqa: E402
 from heatpump_optimizer import const as _hm_c  # noqa: E402
@@ -2859,18 +2884,18 @@ for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True}))
     # converges on. A ledger dropping the source's kW would converge the
     # store alone onto the metered kW, over-delivering by the source's.
     _hm_lifts = []
-    _hm_lift0 = _hm_tm.lift_delivery
+    _hm_lift0 = _hm_zp.lift_delivery
 
     def _hm_lift(*a, **k):
         out = _hm_lift0(*a, **k)
         _hm_lifts.append(out[0] + out[1])
         return out
 
-    _hm_tm.lift_delivery = _hm_lift
+    _hm_zp.lift_delivery = _hm_lift
     try:
         _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
     finally:
-        _hm_tm.lift_delivery = _hm_lift0
+        _hm_zp.lift_delivery = _hm_lift0
     _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
     _hm_n = _hm_m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
     _hm_store1 = sum(_hm_lifts[-_hm_n:]) / _hm_n
@@ -7233,7 +7258,7 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         return [np.array([r[k] for r in rows]) for k in range(6)] + [
             bat[k] for k in ("room", "slab", "upper", "lower", "buffer", "refused")]
 
-    with mock.patch.object(_hm_tm, "direct_excess_kw", _ct_law):
+    with mock.patch.object(_hm_tm, "direct_excess_kw", _ct_law), mock.patch.object(_hm_vs, "direct_excess_kw", _ct_law):
         _ct_gated = _ct_walk()
         _ct_n = len(_ct_calls)
         with mock.patch.object(_hm_tm, "direct_limits", _ct_uncertified):
@@ -7780,14 +7805,14 @@ def _st_no_free(_real=_pl_opt._multi_start_minimize) -> object:
     return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))
 
 
-_st_none = mock.patch.object(_hm_tm, "direct_excess_kw", lambda heat, *a: heat * 0.0)
-_st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_none),
+_st_none = [mock.patch.object(_mod, "direct_excess_kw", lambda heat, *a: heat * 0.0) for _mod in (_hm_tm, _hm_vs)]
+_st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, *_st_none),
            _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_no_free())]
 R.check("a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, "
         "and more under the law throughout",
         _st_hot[0] == _st_hot[1] and _st_hot[0][0] < _st_hot[2][0], repr([(s[0], s[2]) for s in _st_hot]))
 for _tz_on in (False, True):
-    _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), (_st_no_free(),), (_st_none,))]
+    _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), (_st_no_free(),), _st_none)]
     R.check(f"a winter plant the ceiling binds on ships the plan of the solve under the law throughout (two_zone={_tz_on})",
             _st_cold[0][1:] == _st_cold[1][1:] != _st_cold[2][1:], repr([(s[0], s[2]) for s in _st_cold]))
 _st_valve = [_st_solve({"mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}, False, 0.0, 23.0, *p) for p in ((), (_st_no_free(),))]
@@ -8451,6 +8476,47 @@ R.check("D17-s1-03: every value of the two-zone page turns Automatic on, Off sti
         and not any(_pf_tm.two_zone_from_config({k: 0.5, _pf_c.CONF_TWO_ZONE_MODE: _pf_c.TWO_ZONE_MODE_OFF}) for k in _pf_page)
         and not _pf_tm.two_zone_from_config({}), f"{sorted(_pf_page ^ set(_pf_tm.TWO_ZONE_FIELDS))}")
 
+
+
+from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+
+R.section("R12-SEAM-modes-F — a failed candidate never replaces a plan that solved (D5-s4-04 leads 2, 3)")
+
+
+def _mf_plan(value, status):
+    return _MdNs(objective_value=value, dhw_breach_cost=0.0, status=status)
+
+
+_mf_good, _mf_failed, _mf_worse = _mf_plan(5.0, "optimal"), _mf_plan(1.0, "failed (boom)"), _mf_plan(9.0, "suboptimal")
+R.check(
+    "_better_objective keeps the solved plan on either side, and a lower solved one still wins",
+    _mf_opt._better_objective(_mf_good, _mf_failed) is _mf_good
+    and _mf_opt._better_objective(_mf_failed, _mf_worse) is _mf_worse
+    and _mf_opt._better_objective(_mf_worse, _mf_good) is _mf_good,
+    "a failed plan's finite score outranked a solved one",
+)
+
+
+def _mf_co(candidate_status):
+    """``_co_optimize``'s status after a cheaper re-plan whose solve ended ``candidate_status``."""
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig())
+    flat = np.full(4, 2.0)
+    horizon, planner = _MdNs(step_hours=np.arange(4.0)), _MdNs(_dhw_coil_wood_forecast=lambda *_a: None)
+    space_avail = opt._space_avail = None
+    with mock.patch.object(_mf_opt.duty_legs, "space_headroom", lambda *_a: flat), \
+            mock.patch.object(_mf_opt, "_dhw_build", lambda *_a, **_k: (_MdNs(schedule=np.ones(4)), None)), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        out = opt._co_optimize(
+            horizon, space_power=flat, dhw_power=flat, status="optimal", best_score=5.0,
+            solve_space=lambda *_a: (np.zeros(4), candidate_status, 1.0), p_max=5.0, planner=planner)
+    return out[2], float(out[0].sum()), opt._space_avail is space_avail
+
+
+R.check(
+    "_co_optimize refuses a cheaper re-plan whose solve failed and adopts one that solved",
+    _mf_co("failed (boom)") == ("optimal", 8.0, True) and _mf_co("suboptimal")[:2] == ("suboptimal", 0.0),
+    f"failed -> {_mf_co('failed (boom)')}, solved -> {_mf_co('suboptimal')}",
+)
 
 
 R.section("#4457: an override's relative price, built by OverrideEvent.from_setpoint")

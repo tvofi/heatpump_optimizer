@@ -46,7 +46,8 @@ def away_floor_drops(
 ) -> np.ndarray | None:
     """Per step, the floor the away setback and the holiday profile took off.
 
-    The setback arrives as one figure (``SolveLimits.away_floor_drop_c``).
+    The setback arrives as one figure (``SolveLimits.away_floor_drop_c``),
+    owed by every step before ``away_until`` where the plan reaches a return.
     The holiday calendar reaches the solve through ``get_temp_bounds``. It
     keys the day/night split on the holiday profile's hours and lowers the
     floor to a holiday target below it. Its drop is that floor against the
@@ -58,9 +59,10 @@ def away_floor_drops(
         return None
     regular = replace(config, holiday_dates=frozenset())
     return np.array([
-        max(0.0, float(away_floor_drop_c or 0.0)) + (
-            max(0.0, regular.get_temp_bounds(hour, when=t)[0]
-                - config.get_temp_bounds(hour, when=t)[0])
+        (max(0.0, float(away_floor_drop_c or 0.0))
+         if config.away_until is None or config.in_force_at(t) is not config else 0.0) + (
+            max(0.0, regular.in_force_at(t).get_temp_bounds(hour, when=t)[0]
+                - config.in_force_at(t).get_temp_bounds(hour, when=t)[0])
             if held else 0.0
         )
         for hour, t, held in zip(step_hours, times, on_holiday)

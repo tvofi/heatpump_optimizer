@@ -120,6 +120,22 @@ def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any, st
     return value is not None and refusal(value, room_c, signals, stopped) is None
 
 
+def _slab_circuit(state: Any, params: Any) -> tuple[float, float, float]:
+    """The house's slab as one store: its mass, its transfer and the temperature
+    of the zone it heats. With zone groups, all their slabs and the mean of
+    those groups' air; without a slab among them, the house's own."""
+    slabs = [k for k, group in enumerate(params.zone_groups) if group.emitter_kind == "slab"]
+    if slabs and state.zone_temperatures is not None:
+        return (
+            sum(params.zone_groups[k].slab_mass_kwh_per_k for k in slabs),
+            sum(params.zone_groups[k].slab_transfer_kw_per_k for k in slabs),
+            sum(state.zone_temperatures[k] for k in slabs) / len(slabs),
+        )
+    floors = params.two_zone_enabled and not params.nzone_active
+    return (params.slab_thermal_mass, params.slab_heat_transfer_floored,
+            state.lower_floor_temperature if floors else state.room_temperature)
+
+
 def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> float | None:
     """The slab estimate ``saved`` (``slab_keep``) advanced to ``now``, or None where it may not seed.
 
@@ -135,9 +151,9 @@ def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> flo
     raw_at = saved.get("at")
     if not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None:
         return None
-    tau_h = params.slab_thermal_mass / params.slab_heat_transfer_floored
+    slab_mass, slab_transfer, zone_c = _slab_circuit(state, params)
+    tau_h = slab_mass / slab_transfer
     age_h = utc_elapsed_seconds(now, at) / 3600.0
     if not (math.isfinite(tau_h) and tau_h > 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):
         return None
-    zone_c: float = state.lower_floor_temperature if params.two_zone_enabled else state.room_temperature
     return zone_c + (slab_c - zone_c) * math.exp(-age_h / tau_h)

@@ -10337,7 +10337,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
+    "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10365,7 +10365,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups"}  # cop_map, zone_groups: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -16441,7 +16441,7 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.thermal_model import (  # noqa: E402
+from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )
@@ -26771,7 +26771,7 @@ class _DiagFakeState:
 
 
 class _DiagFakeParams:
-    two_zone_enabled = False
+    two_zone_enabled = nzone_active = False
 
 
 class _DiagFakeModel:
@@ -72109,7 +72109,7 @@ R.check(
 )
 _f21_cfg = _f21_onoff.config
 _f21_sp = _f21_onoff._power_to_setpoints(
-    np.array([6.0, 0.0]), np.array([21.0, 21.0])
+    np.array([6.0, 0.0]), [None, None]
 )
 _f21_disp = _f21_onoff._power_to_displace_schedule(
     np.array([6.0] * 40), np.array([5.0] * 40)
@@ -72121,7 +72121,7 @@ _f21_onoff_two = _f21_Opt(
     )),
     _f21_Cfg(),
 )
-_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]))
+_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]), [None, None])
 _f21_pp = _f21_onoff.model.params
 R.check(
     "R9-F2.1 P3: every site that normalises planned power puts an on/off "
@@ -76903,20 +76903,20 @@ _ok, _got = _ux5_call(
     _ux5_idle_reason, 0, np.zeros(1), None, None, None, None, None, np.array([_ux5_thr]), _ux5_thr)
 R.check("UX-5 a fuse cap exactly at the threshold is the fuse",
         _ok and _got == _UX5_FUSE, str(_got))
-_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), {"min_temperature": 19.0})
+_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), _PtCfg())
 R.check("UX-5 home publishes no second floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
     _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0),
-    {"min_temperature": 19.0})
+    _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None), {"min_temperature": 19.0})
-R.check("UX-5 away with no target keeps the configured floor",
-        _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
+    _ux5_fold, _Ux5Away(active=True, target_temperature=None), _PtCfg())
+R.check("UX-5 away with no target publishes the solve's default floor",
+        _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), {"min_temperature": 19.0})
+    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
@@ -87040,7 +87040,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0]
+    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 

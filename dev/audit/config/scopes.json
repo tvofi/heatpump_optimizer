@@ -701,7 +701,8 @@
    "s10": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/fi.json"
+      "custom_components/heatpump_optimizer/translations/fi.json",
+      "custom_components/heatpump_optimizer/t*.py"
      ],
      "steps": [
       "M1",
@@ -714,7 +715,7 @@
     {
      "files": [
       "custom_components/heatpump_optimizer/translations/nb.json",
-      "custom_components/heatpump_optimizer/{q,r,s,t,u,v,w,x,y,z}*.py"
+      "custom_components/heatpump_optimizer/{q,r,s,u,v,w,x,y,z}*.py"
      ],
      "steps": [
       "M1",
