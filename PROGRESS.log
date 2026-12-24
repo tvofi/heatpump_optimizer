@@ -2,3 +2,4 @@
 1798156032 HB alive
 1798156034 CKPT INIT: batch B tests/entities.py whole, head ba761dca
 1798156172 CKPT setup: fetching history (unshallow) and refs; checkout ba761dca then merge main pending snapshot 68f56ae5e566
+1798156194 CKPT started: python3 tests/entities.py whole (PYTHONPATH=tests/hastub), detached, head 34c5eb6a88 snapshot f8e7f2210b1d
