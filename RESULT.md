@@ -19,11 +19,11 @@ PLANNED COMMANDS (rc or status):
   8 PASS rc=0 Show the lane-skip decision refusing every unsafe skip
   9 PASS rc=0 Show the probe bridge deriving the reference and refusing without a probed run
  10 PASS rc=0 Show the plan page stager refusing a page it may not publish
- 11 NOT RUN
- 12 NOT RUN
- 13 NOT RUN
- 14 NOT RUN
- 15 NOT RUN
+ 11 PASS rc=0 Show the outside intake owing, answering once and refusing its fixtures
+ 12 PASS rc=0 Show the bottleneck alert tripping each rule once and silent on its null control
+ 13 PASS rc=0 Show the scorecard holding each of its lines to its null control
+ 14 PASS rc=0 Show the stable tools ref promoting only a machinery-green commit of main, fast-forward
+ 15 PASS rc=0 Show replay_draws passing gh's escape flag only where this gh has it
  16 NOT RUN
  17 NOT RUN
  18 NOT RUN
@@ -143,4 +143,4 @@ PLANNED COMMANDS (rc or status):
 132 NOT RUN
 
 FAIL lines: 0
-STEPS RUN: 10 of 132 (through step 10)
+STEPS RUN: 15 of 132 (through step 15)
