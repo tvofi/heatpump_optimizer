@@ -1,0 +1,6 @@
+review_packet: ADVISORY class-ratchet: P1: seams_flagged=38 below recorded 39: re-record count=38 in dev/audit/config/class_ratchet.json
+review_packet: REFUSE class-ratchet: N-stale-step-actuation: seams=27 above recorded 26 (#3764) -- close the new seam, or name why it is not one
+review-packet handoff: no group at 885689e75a98, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
