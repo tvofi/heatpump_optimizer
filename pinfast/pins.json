@@ -59,6 +59,11 @@
     "old": "        if kwh > 0 or name != SCENARIO_COMFORT_LINE:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=6."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP 7a374964": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        ahead[i] = need.max() - now > 0.1 * max(now, mean)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ahead[i] = need.max() - now > 0.1 * (now)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps GUARD_OFF 024db56f": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if surplus is not None:",
