@@ -89,10 +89,20 @@
     "old": "            if unique_id in taken:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/setpoint_check.py:_dhw_maximum CMP_BOUND 5f36d234": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`bool(params.dhw_enabled) and top_c is not None and top_c <= floor - MIXING_VALVE_WRITE_EPSILON,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:named_range GUARD_OFF 1c47b7d3": {
     "killed_by": "tests/config_flow_steps.py",
     "old": "    if low is not None and high is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/solve_gate.py:_fetch_failure GUARD_OFF b187be33": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if key == \"tibber_auth_failed\":",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/topology.py:layout_words RETURN_DEL 59515373": {
     "killed_by": "tests/typing_ruler.py",
