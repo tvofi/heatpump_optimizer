@@ -53,3 +53,4 @@
 1798104017 HB full run going; body ready
 1798104022 INBOX acked through 5
 1798104055 CKPT full run on fb6a588c05 finished: 23 scripts, not green: ['typing_ruler rc 1 secs 20']; pushing within about 5 minutes if the body lint passes snapshot 4210356c8cce
+1798104152 CKPT one red of 23 (typing: an import path), fixed at ee94e77f0a; features.py and entities.py rerun on it, then push, about 20 min snapshot 85aa2d62e7df
