@@ -82,7 +82,7 @@ def widened_floor(floor: float, widen_by: tuple[float, ...]) -> float:
     return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
 
 
-def _bounds(config: OptimizationConfig, zone: ZoneComfort) -> tuple[float, float]:
+def _band_edges(config: OptimizationConfig, zone: ZoneComfort) -> tuple[float, float]:
     """The lowest and highest temperature ``zone``'s figures stay inside: its
     own, and the house's for one it does not store, ``BAND_GAP_C`` from its own."""
     low, high = zone.min_c, zone.max_c
@@ -109,7 +109,7 @@ def own_figures(
     stored maximum: the guard's series arrives cut at the house's target.
     """
     low, high = zone.min_c, zone.max_c
-    bottom, top = _bounds(config, zone)
+    bottom, top = _band_edges(config, zone)
 
     def inside(value: float) -> float:
         return min(max(value, bottom), top)
