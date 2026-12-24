@@ -16,7 +16,7 @@ closure no-copies rc=0 (10 s, logs/007.log)
 structure rc=0 (41 s, logs/008.log)
 class_ratchet rc=0 (74 s, logs/009.log)
 run.sh rc=1 (5471 s, logs/010.log)
-features: NOT RUN to its end yet: running for 12 min, last line: ok   #1752 persistence: through a price outage a cancelled boost never actuates -- every cycle publishes the plan's own mode and writes the pump command that mo
+features: NOT RUN to its end yet: running for 15 min, last line: ok   null control: with a zero pair the pass returns the incumbent without a build or a solve
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
