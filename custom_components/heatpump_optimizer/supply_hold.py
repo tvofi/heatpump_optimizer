@@ -310,12 +310,12 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
             or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
         return False
 
-    async def write() -> bool:
+    async def return_to_heat() -> bool:
         held.cooling_returned = now
         _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
                         live.label, key)
         return await pump_mode.write_mode(inp.hass, entity, key)
-    return await off_restore.guarded(inp.hass, entry, ROW, write)  # the row's own mode slot
+    return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:

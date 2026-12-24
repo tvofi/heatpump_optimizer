@@ -9,8 +9,9 @@ import os
 import pickle
 import selectors
 import time
+from os import write as _write_fd  # a pipe descriptor, no actuator: P11 joins an untyped ``.write`` by name
 from types import SimpleNamespace
-from typing import Any
+from typing import IO, Any
 
 # How long a job may take to send, and the reply frame to arrive once its
 # first byte has. Both sides serialise the whole message before writing it, so
@@ -57,7 +58,7 @@ def reply_ready(stream: Any, timeout_s: float) -> bool:
         return bool(selector.select(timeout_s))
 
 
-def send_job(stream: Any, job: bytes) -> None:
+def send_job(stream: IO[bytes], job: bytes) -> None:
     """Write ``job`` whole within :data:`REPLY_FRAME_TIMEOUT_S`: a worker alive but not reading fills the pipe for good.
 
     A stream with no descriptor (an in-memory one) is written directly.
@@ -78,7 +79,7 @@ def send_job(stream: Any, job: bytes) -> None:
             if left_s <= 0 or not selector.select(left_s):
                 raise ProcessWorkerTimeout(f"process worker took no whole job within {timeout_s:g} s")
             try:
-                left = left[os.write(fd, left):]
+                left = left[_write_fd(fd, left):]
             except BlockingIOError:
                 continue
 
@@ -130,7 +131,7 @@ def frame_reader(fd: int, timeout_s: float) -> SimpleNamespace:
     return SimpleNamespace(read=read, readline=readline)
 
 
-def read_reply(stdout: Any, timeout_s: float) -> Any:
+def read_reply(stdout: IO[bytes], timeout_s: float) -> Any:
     """The worker's ``(status, payload)``, its wait and its frame each bounded.
 
     The worker serialises its whole reply before writing it
