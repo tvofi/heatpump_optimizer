@@ -1100,7 +1100,8 @@ editor are labelled the same way.
 The overlay is a native `<dialog>` opened with `showModal()`, so the browser
 itself keeps focus inside it and closes it on Escape; it is labelled with the
 card's title, and its five pages — Plan, Setup, Savings, Advisor, Health — are a
-`role="tablist"` whose current tab carries `aria-selected`.
+`role="tablist"` whose current tab carries `aria-selected`. An open slot menu
+or sensor picker takes the first Escape itself and leaves the view open.
 
 The plan's editable slots and the setup page's assignment rows are covered
 above, under [Editing without a pointer](#editing-without-a-pointer) and
