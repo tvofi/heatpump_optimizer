@@ -1,0 +1,6 @@
+base: 12360 drawings, 11581 answered with a closest layout, 7934 of them not storable, 0 with rejected pipes that disagree with it
+head: 12360 drawings, 11581 answered with a closest layout, 0 of them not storable, 0 with rejected pipes that disagree with it
+mutant A (selectable only): 12360 drawings, 11581 answered with a closest layout, 6930 of them not storable, 0 with rejected pipes that disagree with it
+mutant B (still ranked): 12360 drawings, 11581 answered with a closest layout, 7934 of them not storable, 0 with rejected pipes that disagree with it
+no-valid catalogs: 0 of 60
+answers other than closest that differ, base to head: 0 of 779
