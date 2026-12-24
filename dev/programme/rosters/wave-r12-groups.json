@@ -12198,7 +12198,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Parts of this group (design/r12-move-m2-solve-pipeline): P1 solved payload (fix-m2-p1), P5 one horizon (D9-s2-01, after P1 handoff), P2 solve record (D3-s1-02), P3 hub writer, P4 pipeline and step tail (D16-s2-01). One coordinator.py part at a time; above the coordinator cap."
+    "note": "All five parts approved at 9d73ab90 (design-verdict 4a7de999): P1 in progress (fix-m2-p1), P2 queued (fix-m2-p2, tests only), P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last (after P1, P4 and the groups the note names). One coordinator.py part at a time; above the coordinator cap."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -12478,6 +12478,30 @@
    },
    "gates_finders": false,
    "prework": {}
+  },
+  {
+   "group": "R12-OWNER-PROCESS-FLOW-CARD",
+   "lane": "CORE",
+   "size": "M",
+   "model": "opus",
+   "source": "user",
+   "after": [],
+   "class": "production",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/card.mjs",
+    "tests/card_browser.mjs",
+    "docs/dashboard-card.md",
+    "README.md"
+   ],
+   "brief": "Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the setup tab; documented with screenshots. Plan deviation: added on the owner's order.",
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files."
+   }
   }
  ]
 }
