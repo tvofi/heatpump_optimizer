@@ -6,8 +6,10 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=ad05c1d9e6395a1ff173a6980417b41210d36017
 
 coverage (the coverage job's measuring step) rc=0 (1729 s, logs/000.log)
-coverage-ratchet: NOT RUN
+coverage-ratchet rc=1 (0 s, logs/001.log)
 stress: NOT RUN
+coverage rc=1 (2 of 2 steps)
 
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
+REASON: coverage-ratchet rc=1: FileNotFoundError: [Errno 2] No such file or directory: '$TMP/rt/coverage/coverage.json'
 VERDICT: INCOMPLETE

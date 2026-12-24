@@ -1,0 +1,23 @@
+  ok   pragmas 10 <= 10
+       custom_components/heatpump_optimizer/config_flow.py: 1
+       custom_components/heatpump_optimizer/coordinator.py: 1
+       custom_components/heatpump_optimizer/dhw_planner.py: 2
+       custom_components/heatpump_optimizer/inputs.py: 1
+       custom_components/heatpump_optimizer/optimizer.py: 5
+Traceback (most recent call last):
+  File "./tests/coverage_ratchet.py", line 498, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "./tests/coverage_ratchet.py", line 313, in main
+    raw, statements, missed = read_coverage(Path(args.coverage))
+                              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/coverage_ratchet.py", line 120, in read_coverage
+    data = json.loads(path.read_text())
+                      ~~~~~~~~~~~~~~^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '$TMP/rt/coverage/coverage.json'
