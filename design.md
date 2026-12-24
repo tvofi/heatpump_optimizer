@@ -5,8 +5,8 @@ Read at fb6a588c058e (actuation-step on #4908's 1a9285d3d9af, on main 744e9a7735
 | part | finding | edits `coordinator.py` | lines leaving it, net | may start |
 |---|---|---|---|---|
 | P1 solved payload | none | yes | 321 | approved |
-| P5 one horizon | D9-s2-01 | **no** | 0 | at P1's handoff |
-| P2 fuse-guard pins | D3-s1-02 | **no**, tests only | 0 | on the design reviewer's word, before P1 |
+| P5 one horizon | D9-s2-01 | **no** | 0 | approved; at P1's handoff |
+| P2 fuse-guard pins | D3-s1-02 | **no**, tests only | 0 | approved |
 | P4 a write belongs to its step | D16-s2-01, and a lost supply "off" found in design | yes | adds 7 | after cycle-lifecycle part 1 |
 | P3 pipeline, write buffer, solve record | none | yes | 181 | after P1, and the groups named there |
 
@@ -132,13 +132,38 @@ def in_step(held, inputs, now) -> bool             # the running action is still
 async def run_writers(held, inputs, recut, writers) -> bool   # True: one still owes its write
 ```
 
-- run_writers re-cuts before each writer when a step has begun. If the cut changed after the first writer, all run once more, since the re-cut has stamped the step and the tick would pass over it. Two passes at most: a third step is the tick's.
+- run_writers re-cuts before each writer when a step has begun. If the cut changed after the first writer, all run once more, since the re-cut has stamped the step and the tick would pass over it.
+- Two passes at most. If the second did not end in the step it was cut for, run_writers answers **True, still owes**, and the next minute tick runs the tail again, where only changes are sent. Without that answer the tick would find the step stamped and pass over it.
+- A released entry ends it: run_writers asks `entry_released` before each writer, and in_step answers False once it is set, so neither a second topic nor a write whose restore was being saved goes out.
 - A writer whose restore must be saved first asks in_step once more between the save and the send: frequency and valve through one small coordinator method, the displace through a `still` argument of `heat_curve.publish`, asked before each of its sends. A refused send is not recorded.
 - `_apply_action` hands `note_supply` the instant the command was read, not the instant the call returned.
 
-**Failing tests first**, `tests/features_actuation.py`, three checks: call 1 (5 to 0); the frequency at call 1 (20 to 15); and, on its own, the lost "off": call 4 with a step that stops the pump (never to minute 16). **Null controls:** the quarter begins never, and before the write half: calls and values equal to the base. During an experiment `step_gate` refuses the re-cut, and all 20 cases read the same on P4 as on the base, call for call; the same gate refuses in a mode without a plan and on a stale plan, which the builder reads too. **Mutation targets:** the re-cut inside the loop, the second pass, the in_step answer after each save, the supply's instant.
+**When two steps begin inside one write half.** The design reviewer's probe (`proto/two_boundary_probe.py`, theirs), re-run here on the final patch: the first long call ends at 15:01, the second at 30:01, with the minute tick running beside them. Output-minutes in which a topic, the frequency or the valve stands on another step's value, over the 32 cells where the cycle spans both boundaries:
 
-**Relies on cycle-lifecycle** (approved 3dfeec06887d, snapshot 07eac4e932ee), which rewrites the same writers: `async_arm` answers False once the unload has begun, and each write runs inside one in-flight block whose first act is that question. in_step is asked inside the same block, directly after it, so an unload still wins over a step. P4 therefore starts from that group's part 1 and not before. The tail runs inside the task the cycle or the tick owns; it spawns nothing.
+| | sum | worst cell | cells worse than the base |
+|---|---|---|---|
+| base | 1516 | 64 | |
+| P4 without "still owes" | 1373 | 86 | 9 |
+| P4 | **883** | 58 | **0** |
+
+The 32 cells are in `proto/two_boundary_cells.json`. The builder's test drives them and holds the rule, not the totals: no cell above its base count.
+
+**Release during the write half**, the release begun in each of the 10 calls, with and without the boundary (20 cases). Sends by the write half afterwards:
+
+| | entry's flag set, at the call | real unload, at the call |
+|---|---|---|
+| base | 9 down to 0 | 9 down to 0 |
+| P4 | 3, 2, 1 for calls 1 to 3, then 0 | the same |
+| cycle-lifecycle snapshot 46a894f8040a alone | 9 down to 0 | 0, but 1 (the second topic) at call 5 |
+| P4 on that snapshot | 3, 2, 1, then 0 | **0 in all 20** |
+
+The three left on P4 alone are the set-points and the supply switch, which are not run_writers' and which cycle-lifecycle's unload refuses. On the snapshot the 32 cells read the same as above, 1516 and 883. The snapshot conflicts with P4 in `coordinator.py` (3 places) and `heat_curve.py` (3): in_step goes inside its in-flight block, beside `async_arm`.
+
+**Known limit, accepted by the orchestrator.** The supply is written after the tail. When one device takes 10 minutes per call, the tail that still owes runs again first, and the next step's "off" goes out 10 to 20 minutes later than it could (minute 45 to 55 instead of 35, the reviewer's reading). Today that "off" can be lost for the whole step.
+
+**Failing tests first**, `tests/features_actuation.py`, five checks: one boundary in each pass, over the 32 cells (9 fail without "still owes", and the sum fails on the base); a release in each call at the boundary, no send by the tail afterwards; call 1 (5 to 0); the frequency at call 1 (20 to 15); and, on its own, the lost "off": call 4 with a step that stops the pump (never to minute 16). **Null controls:** the quarter begins never, and before the write half: calls and values equal to the base. During an experiment `step_gate` refuses the re-cut, and all 20 cases read the same on P4 as on the base, call for call; the same gate refuses in a mode without a plan and on a stale plan, which the builder reads too. **Mutation targets:** the re-cut inside the loop, the second pass, the "still owes" answer, the release question before a writer and in in_step, the in_step answer after each save, the supply's instant. **Also pinned** (the reviewer's notes): the follower, the topics and the pumps answer nothing, so counting every writer's answer as owed changes nothing; and the docstring claims no more than that a repeated topic carries the same value.
+
+**Relies on cycle-lifecycle** (approved 3dfeec06887d, snapshots 07eac4e932ee and 46a894f8040a), which rewrites the same writers: `async_arm` answers False once the unload has begun, and each write runs inside one in-flight block whose first act is that question. in_step is asked inside the same block, directly after it, so an unload still wins over a step. P4 therefore starts from that group's part 1 and not before. The tail runs inside the task the cycle or the tick owns; it spawns nothing.
 
 **Does not need P3:** the readings above are of P1, P5 and P4 alone, and the values equal those with P3 on top.
 
@@ -196,6 +221,8 @@ The eighth row is odd (a good plan counted as a failure) and kept: no finding na
 **Tests:** `tests/solve_state.py` (new, from the independent prototype) gives the suites a setter for the read-only names, so their some 440 lines that set or read those names stay. Suites that patch `_warm_seeded` (`tests/dst_checks.py`, `tests/features.py`) or name `SolveRecord` on the coordinator module change the name. Killed-by records follow the functions. The debug line with the forecast ranges, which the prototype dropped, stays.
 
 **Taken from the other prototype of this group** (41699d513eb0): the pipeline module, the read-only names and the test setters, whole. Its later step, the fuse advisor's verdict in a module of its own (05baa2294c5e), is better than the two fields the patch here still keeps in the buffer, and the builder takes it. Its cut had the write buffer and the pipeline apart; here they are one part, since the buffer has no caller without the pipeline.
+
+**Conditions from the design review**, for the builder: structure and score are read first, at the base and on the part; the released pins are recorded **before** the plan is taken, as on the base (the patch here does it after); the check that an assignment to a read-only name raises runs where `tests/solve_state.py` is not imported; and nine more files name something P3 moves: `tools/audit/enumerate.py`, `tests/features_inputs.py`, `tests/features_surface.py`, `tests/features_model.py`, `tests/features_plan.py`, `tests/worker_deadlines.py`, `tests/manual_plan.py`, `tests/optimality.py`, `tests/doc_claims.py`. P2's pins move with the fuse ceiling.
 
 **Starts after** P1, P4, and the three groups that change the same function: money-settlement, services-repairs-F and config-validation.
 
