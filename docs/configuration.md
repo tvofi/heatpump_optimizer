@@ -49,7 +49,7 @@ reported as a connection problem rather than as a bad token.
 
 | Setting | Default | What it means |
 |---|---|---|
-| Name for this integration | Heat Pump Optimizer | The title of this entry under Devices & services. Entity names use the fixed device name, Heat Pump Optimizer. |
+| Name for this integration | Heat Pump Optimizer | The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs). |
 | Electricity price source | Tibber | Where hourly electricity prices come from: Tibber (needs the token below) or a price sensor entity you already have. |
 | Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
 | Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the current electricity price, read instead of Tibber. |
@@ -400,7 +400,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 
 | Sensors & heat pump | What lives there |
 |---|---|
-| Sensors and entities | Price source, weather, room and tank sensors, the on/off switch |
+| Sensors and entities | Room and tank sensors, the on/off switch |
 | Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
 | Heat pump telemetry | Mode, defrost, online, fault |
 
@@ -678,19 +678,18 @@ empty to skip it.
 
 ### Sensors and entities
 
-Price, weather, room and tank sensors, and the on/off switch. Clearing a
-field genuinely clears it. Meters, solar irradiance and compressor frequency
-are on **Power and solar sensors**; mode / defrost / online / fault are on
-**Heat pump telemetry**.
+Price sensor, room and tank sensors, and the on/off switch. Clearing a
+field genuinely clears it. The electricity price source, Tibber API token and
+weather forecast are stored in the entry's connection data and changed via
+**Reconfigure** (or **Reauthenticate** for an expired token). Meters, solar
+irradiance and compressor frequency are on **Power and solar sensors**; mode /
+defrost / online / fault are on **Heat pump telemetry**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Electricity price source | Tibber | Tibber / Price entity | Tibber uses the API token. Entity reads a Home Assistant price sensor (Nord Pool, ENTSO-E, similar) with `raw_today` / `raw_tomorrow`. |
-| Tibber API token | — (the setup value) | required when source is Tibber | Re-validated against Tibber whenever you change it. Not required for an entity source. |
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. |
 | VAT multiplier | 1.0 | 0–2, 0.01 steps | Applied to entity-sourced prices as value × VAT + surcharge. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
 | Surcharge per kWh | 0 | 0–2, 0.01 steps | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
-| Weather forecast | — (the setup value) | required | The forecast source. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
@@ -1687,9 +1686,10 @@ changes, and closing the dialog cancels.
 - **Settings**: every setting on these pages returns to its default. Kept, so
   the optimizer stays connected to the house: every assigned entity, the zone
   and emitter topology (the two-zone switch is written as the settings in force
-  imply it), the hot-water tank, valve and wood-furnace layout, the price and
-  solar-forecast sources and the Tibber token, the plant diagram, the
-  heat-curve MQTT wiring, the pre-fill device and the main fuse.
+  imply it), the hot-water tank (including combi tank layout and buffer
+  volume), room-source kinds and zones, valve and wood-furnace layout, the
+  price and solar-forecast sources and the Tibber token, the plant diagram,
+  the heat-curve MQTT wiring, the pre-fill device and the main fuse.
 - **Learned values**: every learner starts again from the settings: the heat
   loss scale and lower-floor ratio, the comfort weight, COP, buffer and hot
   water cooling, the hot water profile and draws, defrost, the heat curve, the
@@ -1979,7 +1979,11 @@ channel, and omitting one leaves it automatic. `expires_at` defaults to 20 hours
 from now and must be in the future. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would
-breach a hard floor, and the legionella clock is never skipped.
+breach a hard floor, and the legionella clock is never skipped. In `comfort`
+and `boost` modes the pins still hold the pump off unless a safety floor
+releases the step; `off` leaves the optimizer disabled and reports no active
+override. In those two modes a pin is read at each optimization cycle,
+so a slot that starts or ends between two cycles takes effect at the next one.
 
 **`clear_manual_plan`** drops the pins immediately.
 **`restore_learned_snapshot`** rolls every learner back to the last healthy

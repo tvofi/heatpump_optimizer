@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/heat_price.py:derated_cops RETURN_DEL a181b41c",
-  "killed_by": "tests/plan_view.py",
+  "killed_by": "tests/wood_advisor.py",
   "old": "    return [float(derated_cop(c, f)) for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=1."
 }

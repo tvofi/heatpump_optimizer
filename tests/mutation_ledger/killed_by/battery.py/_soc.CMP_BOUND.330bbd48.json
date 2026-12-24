@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/battery.py:_soc CMP_BOUND 330bbd48",
-  "killed_by": "tests/features_plan.py",
+  "killed_by": "tests/features_model.py",
   "old": "    if usable_capacity_kwh <= 1e-9:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if usable_capacity_kwh < 1e-9:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if usable_capacity_kwh < 1e-9:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
 }

@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_buffer_exo RETURN_DEL 2d1f3062",
-  "killed_by": "tests/plan_view.py",
+  "killed_by": "tests/guard_pins.py",
   "old": "    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
 }

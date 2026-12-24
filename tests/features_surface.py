@@ -6750,6 +6750,483 @@ _r11_scen_coverage_and_mutants()
 _r11_scen_ext_placeholder_cov()
 
 
+def _r12_scen_seam_and_pins():
+    import asyncio as _aio
+    import math as _math
+    from dataclasses import replace as _replace
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    from types import SimpleNamespace as _NS
+
+    from homeassistant.components import recorder as _rec
+    from homeassistant.helpers import entity_registry as _er, storage as _ha_storage
+    from heatpump_optimizer import (
+        config_flow as _cf,
+        const as _c,
+        grid_fee as _gf,
+        inputs as _inp,
+        ledger as _led,
+        optimizer as _opt,
+        scenario_offer as _so,
+        scenario_savings as _ss,
+        thermal_model as _tm,
+    )
+    from heatpump_optimizer.currency import declared_currency as _dc
+    from heatpump_optimizer.entry_config import EntryConfig as _EC
+
+    # -- #4702 (D7-k3-7): _scale_stat_value delegates to inputs.normalize_* --
+    _val = 1500.0
+    _unit_bad = []
+    for _dst, _fn, _units in (
+        ("kW", _inp.normalize_power_kw, ("W", "kW", "MW", "mW", None, "", "kVA")),
+        ("kWh", _inp.normalize_energy_kwh, ("Wh", "kWh", "MWh", None, "", "kJ")),
+        ("°C", _inp.normalize_temperature_c, ("°C", "C", "degC", "°F", "F", "degF", "K", None, "")),
+    ):
+        for _u in _units:
+            _want = _fn(_val, _u)
+            _got = _so._scale_stat_value(_val, _u, _dst)
+            _same = (_want is None and _got is None) or (
+                _want is not None and _got is not None and _math.isclose(_got, _want, rel_tol=1e-12, abs_tol=1e-12)
+            )
+            if not _same:
+                _unit_bad.append((_dst, _u, _got, _want))
+    _ts_s = 1764547200
+    _stats_u = {
+        "s.mw": [{"start": _ts_s, "mean": 1500.0}],
+        "s.ovf": [{"start": _ts_s, "mean": 1e308}],
+        "s.kj": [{"start": _ts_s, "change": 1500.0}],
+        "s.k": [{"start": _ts_s, "mean": 300.15}],
+        "s.none": [{"start": _ts_s, "mean": 10.0}],
+    }
+    _meta_u = {
+        "s.mw": (1, {"unit_of_measurement": "MW"}),
+        "s.ovf": (2, {"unit_of_measurement": "MW"}),
+        "s.kj": (3, {"unit_of_measurement": "kJ"}),
+        "s.k": (4, {"unit_of_measurement": "K"}),
+        "s.none": (5, {}),
+    }
+    R.check(
+        "R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes and drops invalid/overflow rows",
+        not _unit_bad
+        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
+        and _so._scale_stat_value(2.0, "psi", "bar") is None
+        and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 1500000.0}
+        and _so._extract_series(_stats_u, _meta_u, "s.ovf", "mean", "kW") == {}
+        and _so._extract_series(_stats_u, _meta_u, "s.kj", "change", "kWh") == {}
+        and _so._extract_series(_stats_u, _meta_u, "s.none", "mean", "°C") == {}
+        and _math.isclose(_so._extract_series(_stats_u, _meta_u, "s.k", "mean", "°C")[_ts_s], 27.0, abs_tol=1e-9),
+        f"bad={_unit_bad!r}",
+    )
+
+    # -- #4701 (D7-k3-2): one shared currency_mismatch helper ---------------
+    _mm_fn = getattr(_ss, "currency_mismatch", None)
+    _rows24 = [{"start": f"2026-12-19T{h:02d}:00:00+00:00", "value": 1.0} for h in range(24)]
+    _grid_bad = []
+    if callable(_mm_fn):
+        for _u in ("SEK/kWh", "EUR/kWh", "öre/kWh", "NOK/kWh", "€/kWh"):
+            for _f in (1.0, 1.0 + 1e-13, 1.0 + 1e-9, 0.09, 11.5):
+                _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
+                _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
+                _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
+                _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
+                _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
+                if not (_v1 == _v2 == _v3 == _vw):
+                    _grid_bad.append((_u, _f, _v1, _v2, _v3, _vw))
+    _bad_factors_ok = True
+    _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
+    for _bf in (0.0, -1.0, float("nan"), float("inf")):
+        _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
+        _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
+        if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
+            _bad_factors_ok = False
+    R.check(
+        "R12-SCEN-CUR-1 (#4701): scenario_savings.currency_mismatch is shared across all 3 seams and agrees on 25 probes + invalid factors",
+        callable(_mm_fn)
+        and _mm_fn("EUR", "SEK", 1.0) is True
+        and _mm_fn("EUR", "SEK", 1.0 + 1e-13) is True
+        and _mm_fn("EUR", "SEK", 1.0 + 1e-9) is False
+        and _mm_fn("SEK", "SEK", 1.0) is False
+        and _mm_fn(None, "SEK", 1.0) is False
+        and _mm_fn("EUR", "SEK", None) is False
+        and _mm_fn("EUR", "SEK", 10 ** 400) is False
+        and not _grid_bad
+        and _bad_factors_ok,
+        f"mm={_mm_fn!r} grid_bad={_grid_bad!r} bad_factors_ok={_bad_factors_ok}",
+    )
+
+    # -- #4700 (D7-k3-1): behavioural pins for scenario_savings -------------
+    _utc = _tz.utc
+    _m_oct = _dt(2026, 10, 1, 0, 0, tzinfo=_utc)
+    _m_dec = _dt(2026, 12, 1, 0, 0, tzinfo=_utc)
+    _now = _dt(2026, 12, 14, 10, 15, tzinfo=_utc)
+    _cfg_off = _EC.from_mapping({})
+    _cfg_flat = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: 1.25})
+    _cfg_scl = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25})
+    _cfg_scl2 = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0 + 1e-9, _c.CONF_SCENARIO_OFFSET: 0.25})
+    _cfg_scl_t = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0 + 1e-13, _c.CONF_SCENARIO_OFFSET: 0.25})
+    _cfg_ext = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw"})
+    _cfg_ent = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_ENTITY, _c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+
+    # label + clear_scenario_month preserves primary lines/meta while dropping scenario meta
+    _led_clr = _led.MonthlyLedger()
+    _led_clr.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
+    _led_clr.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=4.0, sek=4.0)
+    _ss._set_meta(_led_clr, _m_oct, _ss.SCENARIO_BASIS_META, 9.0)
+    _ss._set_meta(_led_clr, _m_oct, _ss.SETTLED_HOURS_META, 12.0)
+    _ss.clear_scenario_month(_led_clr, "2026-10")
+
+    # _entity_price_check, _resolve_template_price, _resolve_entity_price
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
+    _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
+    _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
+    _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
+    _st_unk_attrs = FakeState("unknown", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": _now.isoformat(), "value": 2.0}]})
+    _st_unk_empty = FakeState("unknown", attributes={})
+    _st_bad_ts = FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": "nope", "value": 2.0}]})
+    _re_none = _ss._resolve_entity_price(_cfg_ent, "SEK", None, 1.0, 0.0, _now)
+    _re_unk_e = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_empty, 1.0, 0.0, _now)
+    _re_unk_a = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_unk_attrs, 1.0, 0.0, _now)
+    _re_badts = _ss._resolve_entity_price(_cfg_ent, "SEK", _st_bad_ts, 1.0, 0.0, _now)
+
+    # prepare_open_month + _prepare_booking_month + book_interval gates
+    _led_po = _led.MonthlyLedger()
+    _b_miss, _c_miss = _ss.prepare_open_month(_led_po, _cfg_flat, _now)
+    _miss_empty = "2026-12" not in _led_po.months
+    _led_po.add(_m_dec, _ss.SCENARIO_BASELINE_LINE, kwh=3.0, sek=3.0)
+    _ss._set_meta(_led_po, _m_dec, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_scl)))
+    _old_ls = float(_ss.utc_hour_floor(_now - _td(hours=4)).timestamp())
+    _ss._set_meta(_led_po, _m_dec, _ss.SCENARIO_LIVE_START_META, _old_ls)
+    _, _c_same = _ss.prepare_open_month(_led_po, _cfg_scl, _now)
+    _, _c_diff = _ss.prepare_open_month(_led_po, _cfg_flat, _now)
+    _po_cleared = _ss.SCENARIO_BASELINE_LINE not in _led_po.months["2026-12"]["lines"]
+
+    _led_pb_m = _led.MonthlyLedger()
+    _ok_first = _ss._prepare_booking_month(_led_pb_m, _m_dec, _m_dec, 11, _now)
+    _ls_first = _led_pb_m.meta_mean("2026-12", _ss.SCENARIO_LIVE_START_META)
+    _ok_before = _ss._prepare_booking_month(_led_pb_m, _m_dec, _dt.fromtimestamp(_ls_first - 1.0, tz=_utc), 11, _now)
+    _ok_at = _ss._prepare_booking_month(_led_pb_m, _m_dec, _dt.fromtimestamp(_ls_first, tz=_utc), 11, _now)
+    _led_pb_m.add(_m_dec, _ss.SCENARIO_BASELINE_LINE, kwh=1.0, sek=1.0)
+    _ok_chg = _ss._prepare_booking_month(_led_pb_m, _m_dec, _m_dec, 22, _now)
+    _chg_cleared = _ss.SCENARIO_BASELINE_LINE not in _led_pb_m.months["2026-12"]["lines"]
+
+    _led_bi = _led.MonthlyLedger()
+    _pend_ok = {"baseline_kw": 2.0, "scenario_price": 1.0, "grid_fee": 0.5}
+    _ss.book_interval(_led_bi, _now, _cfg_off, _pend_ok, 1.0, 0.25, True, utc_now=_now)
+    _ss.book_interval(_led_bi, _now, _cfg_flat, _pend_ok, 1.0, 0.25, False, utc_now=_now)
+    _ss.book_interval(_led_bi, _now, _cfg_flat, {"scenario_price": 1.0}, 1.0, 0.25, True, utc_now=_now)
+    _ss.book_interval(_led_bi, _now, _cfg_flat, _pend_ok, 1.0, 0.0, True, utc_now=_now)
+    _ss.book_interval(_led_bi, _now, _cfg_flat, _pend_ok, 1.0, -0.25, True, utc_now=_now)
+    _ss.book_interval(_led_bi, _now, _cfg_flat, _pend_ok, float("nan"), 0.25, True, utc_now=_now)
+    _bi_none_booked = not _led_bi.months
+    _ss.book_interval(_led_bi, _now, _cfg_flat, {**_pend_ok, "comfort_kw": 0.0}, 1.0, 0.25, True, utc_now=_now)
+    _bi_no_comf = _ss.SCENARIO_COMFORT_LINE not in _led_bi.months["2026-12"]["lines"]
+    _ss.book_interval(_led_bi, _now, _cfg_flat, {**_pend_ok, "comfort_kw": 0.8}, 1.0, 0.25, True, utc_now=_now)
+    _bi_comf_kwh = _led_bi.line("2026-12", _ss.SCENARIO_COMFORT_LINE)["kwh"]
+
+    R.check(
+        "R12-SCEN-PIN-1 (#4700): scenario_savings label, clear, price resolvers, month prep, and book_interval gates",
+        _ss.scenario_label(_cfg_flat, "SEK") == "1.25 SEK/kWh"
+        and _ss.scenario_label(_cfg_flat_z, "EUR") == "0 EUR/kWh"
+        and "savings_baseline" in _led_clr.months["2026-10"]["lines"]
+        and _ss.SCENARIO_BASELINE_LINE not in _led_clr.months["2026-10"]["lines"]
+        and _ss.SCENARIO_BASIS_META not in _led_clr.months["2026-10"]["meta"]
+        and _ss.SETTLED_HOURS_META in _led_clr.months["2026-10"]["meta"]
+        and _ep_none == (None, "entity_unavailable")
+        and _ep_empty == (None, "entity_unavailable")
+        and _tp_zero == (0.0, "ok") and _tp_neg == (None, "ok") and _tp_nan == (None, "ok")
+        and _re_none == (None, "entity_unavailable")
+        and _re_unk_e == (None, "entity_unavailable")
+        and _re_unk_a == (2.0, "ok")
+        and _re_badts == (None, "entity_unavailable")
+        and _miss_empty and _b_miss == _ss.scenario_basis(_cfg_flat)
+        and _c_same == _old_ls and _c_diff == _ss.utc_hour_floor(_now).timestamp() and _po_cleared
+        and _ok_first is True and _ok_before is False and _ok_at is True and _ok_chg is True and _chg_cleared
+        and _bi_none_booked and _bi_no_comf and _math.isclose(_bi_comf_kwh, 0.2, abs_tol=1e-9),
+        f"bi={(_bi_none_booked, _bi_no_comf, _bi_comf_kwh)!r} po={(_miss_empty, _c_same, _c_diff, _po_cleared)!r}",
+    )
+
+    # analytical, thermostat weight, backfill, coverage, and merge pins
+    _tm_p = _tm.ThermalModel(_tm.ThermalParameters(max_electrical_power=3.0, internal_gains=0.2, heat_loss_coefficient=0.2))
+    _oc_p = _opt.OptimizationConfig()
+    _u_calm = float(_tm_p.effective_heat_loss_coefficient(_tm_p.params.house_heat_loss_base))
+    _w_cold = _ss._thermostat_weight(_oc_p, _tm_p, -40.0, _m_oct, _u_calm)
+    _w_hot = _ss._thermostat_weight(_oc_p, _tm_p, 40.0, _m_oct, _u_calm)
+    _tm_zcop = _NS(params=_tm_p.params, compute_cop=lambda _t: 0.0)
+    _w_zcop = _ss._thermostat_weight(_oc_p, _tm_zcop, 0.0, _m_oct, _u_calm)
+
+    _led_am = _led.MonthlyLedger()
+    _led_am.add(_m_oct, "savings_baseline", kwh=0.0, sek=0.0)
+    _led_am.add(_m_oct, "savings_actual", kwh=0.0, sek=0.0)
+    _led_am.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 0.0)
+    _am_zero_h = _ss._apply_analytical_month(_led_am, "2026-10", _cfg_flat, _gf.GridFeeSchedule(), 1, _now)
+    _led_am.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 2.0)
+    _am_ok = _ss._apply_analytical_month(_led_am, "2026-10", _cfg_flat, _gf.GridFeeSchedule(), 1, _now)
+    _am_no_comf = _ss.SCENARIO_COMFORT_LINE not in _led_am.months["2026-10"]["lines"]
+    _am_has_base = _ss.SCENARIO_BASELINE_LINE in _led_am.months["2026-10"]["lines"]
+    _am_no_m = _ss._apply_analytical_month(_led_am, "2099-01", _cfg_flat, _gf.GridFeeSchedule(), 1, _now)
+
+    _led_st = _led.MonthlyLedger()
+    _ss._stamp_month_basis(_led_st, _m_oct, "2026-10", 7, None, clear=False)
+    _st_no_ls = _ss.SCENARIO_LIVE_START_META not in _led_st.months["2026-10"]["meta"]
+    _ss._stamp_month_basis(_led_st, _m_oct, "2026-10", 7, 1234.0, clear=False)
+    _st_has_ls = _led_st.meta_mean("2026-10", _ss.SCENARIO_LIVE_START_META) == 1234.0
+
+    # _apply_backfilled_totals negative energy clamp, zero pre-totals, comfort omission
+    _led_bf = _led.MonthlyLedger()
+    _led_bf.add(_m_oct, "space", kwh=-2.0, sek=0.0)
+    _led_bf.add(_m_oct, "dhw", kwh=-1.0, sek=0.0)
+    _cov_rows = [(2.0, -5.0, 1.0), (2.0, 5.0, 1.0)]
+    _w_dhw = _ss._thermostat_dhw_weights(_led_bf, "2026-10", _cov_rows)
+    _ss._apply_backfilled_totals(_led_bf, _m_oct, "2026-10", _cov_rows, 2.0, (0.0, 4.0, 0.0))
+    _bf_akwh = _led_bf.line("2026-10", _ss.SCENARIO_ACTUAL_LINE)["kwh"]
+    _bf_bkwh = _led_bf.line("2026-10", _ss.SCENARIO_BASELINE_LINE)["kwh"]
+    _bf_nocomf = _ss.SCENARIO_COMFORT_LINE not in _led_bf.months["2026-10"]["lines"]
+
+    # _pre_cutoff_context, _backfill_single_month, _month_coverage, _merge_one_row
+    _led_pc = _led.MonthlyLedger()
+    _led_pc.add(_m_oct, "savings_baseline", kwh=2.0, sek=2.0)
+    _led_pc.add(_m_oct, "savings_actual", kwh=1.0, sek=1.0)
+    _led_pc.add(_m_oct, _ss.SCENARIO_ACTUAL_LINE, kwh=3.0, sek=3.0)
+    _led_pc.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 2.0)
+    _led_pc.observe_meta_mean(_m_oct, _ss.SCENARIO_HOURS_META, 4.0)
+    _ss._set_meta(_led_pc, _m_oct, _ss.SCENARIO_BASIS_META, 5.0)
+    _pc_closed = _ss._pre_cutoff_context(_led_pc, "2026-10", _led_pc.months["2026-10"], 5, "2026-12")
+    _pc_open = _ss._pre_cutoff_context(_led_pc, "2026-10", _led_pc.months["2026-10"], 5, "2026-10")
+
+    _led_bsm = _led.MonthlyLedger()
+    _led_bsm.add(_m_oct, "savings_baseline", kwh=10.0, sek=10.0)
+    _led_bsm.add(_m_oct, "savings_actual", kwh=8.0, sek=8.0)
+    _led_bsm.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=5.0, sek=5.0)
+    _led_bsm.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 4.0)
+    _ss._set_meta(_led_bsm, _m_oct, _ss.SCENARIO_BASIS_META, 999.0)
+    _ctx_bsm = _ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(), opt_config=_oc_p, thermal_model=_tm_p)
+    _ss._backfill_single_month(_led_bsm, "2026-10", 111, "2026-12", _m_oct + _td(days=40), _ctx_bsm, {}, _utc, _u_calm)
+    _bsm_kept_old = _led_bsm.line("2026-10", _ss.SCENARIO_BASELINE_LINE)["kwh"] == 5.0
+    _h0, _h1 = int(_m_oct.timestamp()), int((_m_oct + _td(hours=1)).timestamp())
+    _led_bsm2 = _led.MonthlyLedger()
+    _led_bsm2.add(_m_oct, "savings_baseline", kwh=10.0, sek=10.0)
+    _led_bsm2.add(_m_oct, "savings_actual", kwh=8.0, sek=8.0)
+    _led_bsm2.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=5.0, sek=5.0)
+    _led_bsm2.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 4.0)
+    _ss._set_meta(_led_bsm2, _m_oct, _ss.SCENARIO_BASIS_META, 999.0)
+    _ss._backfill_single_month(
+        _led_bsm2, "2026-10", 111, "2026-12", _m_oct + _td(hours=2), _ctx_bsm,
+        {"actual_kwh": {_h0: 2.0, _h1: 2.0}, "outdoor_temp": {_h0: 0.0, _h1: float("nan")}}, _utc, _u_calm,
+    )
+    _bsm_skipped_nan = _ss.SCENARIO_HOURS_META not in _led_bsm2.months["2026-10"]["meta"]
+    _ss._set_meta(_led_bsm2, _m_oct, _ss.SCENARIO_BASIS_META, 999.0)
+    _ss._backfill_single_month(
+        _led_bsm2, "2026-10", 111, "2026-12", _m_oct + _td(hours=2), _ctx_bsm,
+        {"actual_kwh": {_h0: 2.0, _h1: 2.0}, "outdoor_temp": {_h0: 0.0, _h1: 0.0}}, _utc, _u_calm,
+    )
+    _bsm_replaced = _led_bsm2.meta_mean("2026-10", _ss.SCENARIO_HOURS_META) == 2.0
+
+    # _month_coverage + _merge_one_row cov==1.0 vs cov<1.0
+    _led_mc = _led.MonthlyLedger()
+    _led_mc.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=20.0, sek=40.0)
+    _led_mc.add(_m_oct, _ss.SCENARIO_ACTUAL_LINE, kwh=10.0, sek=20.0)
+    _led_mc.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 10.0)
+    _led_mc.observe_meta_mean(_m_oct, _ss.SCENARIO_ELIGIBLE_HOURS_META, 5.0)
+    _led_mc.observe_meta_mean(_m_oct, _ss.SCENARIO_HOURS_META, 20.0)
+    _ss._set_meta(_led_mc, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
+    _cov_closed, _ob_c = _ss._month_coverage(_led_mc, _led_mc.months["2026-10"], "2026-10", _ss.scenario_basis(_cfg_flat), "2026-12")
+    _ss._set_meta(_led_mc, _m_oct, _ss.SCENARIO_HOURS_META, 2.5)
+    _cov_open, _ = _ss._month_coverage(_led_mc, _led_mc.months["2026-10"], "2026-10", _ss.scenario_basis(_cfg_flat), "2026-10")
+    _led_mc2 = _led.MonthlyLedger()
+    _led_mc2.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=20.0, sek=40.0)
+    _led_mc2.add(_m_oct, _ss.SCENARIO_ACTUAL_LINE, kwh=10.0, sek=20.0)
+    _led_mc2.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 10.0)
+    _led_mc2.observe_meta_mean(_m_oct, _ss.SCENARIO_HOURS_META, 10.0)
+    _ss._set_meta(_led_mc2, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
+    _mr_full = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc2, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
+    _led_mc3 = _led.MonthlyLedger()
+    _led_mc3.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=20.0, sek=40.0)
+    _led_mc3.add(_m_oct, _ss.SCENARIO_ACTUAL_LINE, kwh=10.0, sek=20.0)
+    _led_mc3.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 10.0)
+    _led_mc3.observe_meta_mean(_m_oct, _ss.SCENARIO_HOURS_META, 5.0)
+    _ss._set_meta(_led_mc3, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
+    _mr_half = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc3, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
+
+    # _pre_cutoff_hours excludes exact cutoff, _hourly_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
+    _pch = _ss._pre_cutoff_hours(_m_oct, _m_oct + _td(hours=2))
+    _hf_ent = _ss._hourly_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), {_h0: 0.75}, _h0, _m_oct)
+    _htr_nofee = _ss._hourly_total_rate(_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), opt_config=_oc_p, thermal_model=_tm_p), {"grid_fee": {}}, _h0, _m_oct)
+    _led_ba_off = _led.MonthlyLedger()
+    _led_ba_off.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
+    _led_ba_off.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 5.0)
+
+    R.check(
+        "R12-SCEN-PIN-2 (#4700): scenario_savings analytical, weights, backfill clamps, coverage, and merge pins",
+        _ss.uniform_month_fee(_gf.GridFeeSchedule(mode=_gf.MODE_NONE), "2026-10") == 0.0
+        and _ss.uniform_month_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY), "2026-10") is None
+        and _ss._analytical_formula(_cfg_scl_t, None) == (1.0, 0.25)
+        and _ss._analytical_formula(_cfg_scl2, None) is None
+        and _ss.backfill_analytical(_led_ba_off, _cfg_off, _gf.GridFeeSchedule(), _now) == []
+        and _w_cold == 3.0 and _w_hot == 0.0 and _w_zcop == 3.0
+        and _am_zero_h is False and _am_ok is True and _am_no_comf and _am_has_base and _am_no_m is False
+        and _st_no_ls and _st_has_ls
+        and _w_dhw == [1.0, 1.0]
+        and _math.isclose(_bf_akwh, 4.0, abs_tol=1e-9) and _bf_bkwh == 0.0 and _bf_nocomf
+        and _pc_closed == (2.0, 0.0, 2.0, (2.0, 1.0, 0.0))
+        and _pc_open == (2.0, 4.0, 0.0, (2.0, 0.0, 0.0))
+        and _bsm_kept_old and _bsm_skipped_nan and _bsm_replaced
+        and _cov_closed == 1.0 and _ob_c is False and _math.isclose(_cov_open, 0.5, abs_tol=1e-9)
+        and _mr_full["scenario_baseline_sek"] == 40.0 and _mr_full["scenario_estimated"] is False
+        and _mr_half["scenario_baseline_sek"] == 80.0 and _mr_half["scenario_estimated"] is True
+        and _pch == [_h0, _h1] and _hf_ent == 1.0 and _htr_nofee is None
+        and _ss._hourly_entity_status(_cfg_flat, {}, "SEK") == "ok"
+        and _ss.backfill_from_hourly(_led_ba_off, _ss.BackfillContext(cfg=_cfg_off, schedule=_gf.GridFeeSchedule(), opt_config=_oc_p, thermal_model=_tm_p), {}, {"2026-10": _m_oct + _td(hours=2)}, _now) == "ok"
+        and _ss.SCENARIO_BACKFILL_BASIS_META not in _led_ba_off.months["2026-10"]["meta"],
+        f"bf=({_bf_akwh},{_bf_bkwh}) bsm=({_bsm_kept_old},{_bsm_skipped_nan},{_bsm_replaced}) mr=({_mr_full},{_mr_half})",
+    )
+
+    # _month_coverage's denominator: a closed month's settled hours, the open
+    # month's eligible hours where it has any. Scenario hours sit below the
+    # eligible hours, so no arm reaches the clamp at 1.0 and hides the choice.
+    def _cov(open_m, *, settled, eligible, basis=1, scen=2.0):
+        _l = _led.MonthlyLedger()
+        _l.add(_m_oct, _ss.SCENARIO_BASELINE_LINE, kwh=1.0, sek=1.0)
+        for _k, _v in ((_ss.SETTLED_HOURS_META, settled), (_ss.SCENARIO_ELIGIBLE_HOURS_META, eligible), (_ss.SCENARIO_HOURS_META, scen)):
+            _l.observe_meta_mean(_m_oct, _k, _v)
+        _ss._set_meta(_l, _m_oct, _ss.SCENARIO_BASIS_META, 1.0)
+        return _ss._month_coverage(_l, _l.months["2026-10"], "2026-10", basis, open_m)
+
+    _cov_got = {
+        "closed": _cov("2026-12", settled=10.0, eligible=5.0),
+        "open": _cov("2026-10", settled=10.0, eligible=5.0),
+        "open, nothing eligible": _cov("2026-10", settled=10.0, eligible=0.0),
+        "nothing settled": _cov("2026-12", settled=0.0, eligible=0.0),
+        "other basis": _cov("2026-12", settled=10.0, eligible=5.0, basis=2),
+    }
+    R.check(
+        "R12-SCEN-PIN-2 (#4700): month coverage divides by settled hours when closed and eligible hours when open",
+        _cov_got == {
+            "closed": (0.2, False), "open": (0.4, False), "open, nothing eligible": (0.2, False),
+            "nothing settled": (0.0, False), "other basis": (0.0, True),
+        },
+        repr(_cov_got),
+    )
+
+    # The offer's caller guard: the same install, with and without nuclear_whatif.
+    def _offers(installed):
+        _ha_storage._DISK.clear()
+        _h = FakeHass()
+        _h.config_entries.entries.append(FakeEntry(entry_id="hpo_offer", options={}))
+        if installed:
+            _h.config.components.add(_so.EXTERNAL_INTEGRATION_DOMAIN)
+        _aio.run(_so.async_maybe_offer_external_integration(_h))
+        return [i[:2] for i in getattr(_h, "issues", None) or []]
+
+    _offer_got = (_offers(False), _offers(True))
+    R.check(
+        "R12-SCEN-PIN-3 (#4700): the nuclear_whatif offer is raised only on an install that has it",
+        _offer_got == ([], [(_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER)]),
+        repr(_offer_got),
+    )
+
+    # -- #4700 (D7-k3-1): behavioural pins for scenario_offer ---------------
+    _ha_storage._DISK.clear()
+    _h_so = FakeHass()
+    _er_so = _er.async_get(_h_so)
+    _er_so.add("sensor.nw_a", unique_id="nw_a_suffix", config_entry_id="nw1", platform="nuclear_whatif")
+    _er_so.add("sensor.nw_raw", unique_id="other_raw", config_entry_id="nw1", platform="nuclear_whatif")
+    _h_so.states.set("sensor.nw_raw", FakeState("10", attributes={"hypothetical": False}))
+    _h_so.states.set("sensor.nw_a", FakeState("10", attributes={"hypothetical": True}))
+    _ext_none = _aio.run(_so._external_installed(FakeHass()))
+    _e_nw_a = _er_so.entities["sensor.nw_a"]
+    _e_nw_raw = _er_so.entities["sensor.nw_raw"]
+
+    _cut_map, _earliest = _so._backfill_cutoffs(["2026-12", "2026-10", "2026-11"], _now.timestamp(), _now)
+    _targs_tpl = _so._collect_stat_targets(_h_so, FakeEntry(entry_id="e1"), _cfg_ent)
+    _mu_bad = _so._meta_unit({"a": (1, "not-a-map")}, "a")
+    _mu_ok = _so._meta_unit({"a": (1, {"unit_of_measurement": "MWh"})}, "a")
+    _ewf = _so._extract_with_fallbacks(
+        {"s1": [{"start": _h0, "mean": 2.0}]}, {"s1": (1, {"unit_of_measurement": "kWh"})},
+        ((None, "mean", "kWh"), ("s1", "mean", "kWh")),
+    )
+    _sc_ser, _sc_cur = _so._extract_scenario_series(
+        {"s1": [{"start": _h0, "mean": 1.0}], "s2": [{"start": _h1, "mean": 2.0}]},
+        {"s1": (1, {"unit_of_measurement": "EUR/kWh"}), "s2": (2, {"unit_of_measurement": "NOK/kWh"})},
+        "s1", "s2",
+    )
+    _hm_ent = _so._build_hourly_maps(
+        {"sensor.hpo_current_price": [{"start": _h0, "mean": 2.0}, {"start": _h1, "mean": 2.0}], "sensor.fee": [{"start": _h0, "mean": 0.4}]},
+        {"sensor.hpo_current_price": (1, {"unit_of_measurement": "SEK/kWh"}), "sensor.fee": (2, {"unit_of_measurement": "SEK/kWh"})},
+        {"tot_id": "sensor.t", "tout_id": "sensor.o", "cur_price_id": "sensor.hpo_current_price", "raw_price_id": None, "scen_ent_id": None, "ext_stat_id": None},
+        _ss.BackfillContext(cfg=_replace(_cfg_flat, grid_fee_entity="sensor.fee"), schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1), opt_config=_oc_p, thermal_model=_tm_p),
+        _utc,
+    )
+    _hm_raw = _so._build_hourly_maps(
+        {"sensor.raw": [{"start": _h0, "mean": 10.0}]},
+        {"sensor.raw": (1, {"unit_of_measurement": "SEK/kWh"})},
+        {"tot_id": "sensor.t", "tout_id": "sensor.o", "cur_price_id": "sensor.cp", "raw_price_id": "sensor.raw", "scen_ent_id": None, "ext_stat_id": None},
+        _ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(), opt_config=_oc_p, thermal_model=_tm_p, vat=1.25, surcharge=0.1),
+        _utc,
+    )
+    _saves_np: list[int] = []
+    _refs_np: list[int] = []
+    _led_np = _led.MonthlyLedger()
+    _res_np = _aio.run(_so.async_backfill_entry(
+        hass=_h_so, entry=FakeEntry(entry_id="e1"), ledger=_led_np,
+        ctx=_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(), opt_config=_oc_p, thermal_model=_tm_p),
+        utc_now=_now, on_save=lambda: _saves_np.append(1), on_refresh=lambda: _refs_np.append(1),
+    ))
+    _h_bf2 = FakeHass()
+    _rec.install(_h_bf2)
+    _led_b2 = _led.MonthlyLedger()
+    _led_b2.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
+    _led_b2.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 5.0)
+    _res_b2 = _aio.run(_so.async_backfill_entry(
+        hass=_h_bf2, entry=FakeEntry(entry_id="e2"), ledger=_led_b2,
+        ctx=_ss.BackfillContext(cfg=_cfg_ext, schedule=_gf.GridFeeSchedule(), opt_config=_oc_p, thermal_model=_tm_p, feed_currency="SEK"),
+        utc_now=_now, on_save=lambda: None, on_refresh=lambda: None,
+    ))
+    _err_sc_val = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: -1.0, _c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, {})
+    _err_gt0 = {}
+    _ff_zero = _so._finite_field(_err_gt0, {"k": 0.0}, "k", gt_zero=True)
+    _err_min0 = {}
+    _ff_min0 = _so._finite_field(_err_min0, {"k": 0.0}, "k", min_val=0.0)
+    _of_bad = _cf.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="e_ofb", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False}))
+    _of_bad.hass = _h_so
+    _res_of_bad = _aio.run(_of_bad.async_step_scenario_savings({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: -5.0}))
+    _of_offer_kept = _ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer")
+    _live_tpl_s = _so.entry_live_scenario_state(
+        FakeHass({"sensor.alt": FakeState("3.0", attributes={"unit_of_measurement": "SEK/kWh", "today": [{"start": _now.isoformat(), "value": 3.0}]})}),
+        _cfg_ent, "SEK", 1.0, _now,
+    )
+
+    R.check(
+        "R12-SCEN-PIN-3 (#4700): scenario_offer discovery, validation, cutoffs, hourly maps, and backfill return pins",
+        _ext_none is False
+        and _so._is_excluded_er(_e_nw_a, _h_so) is False
+        and _so._is_excluded_er(_e_nw_raw, _h_so) is True
+        and _so._er_entity_by_suffix(_h_so, "nw1", "_suffix") == "sensor.nw_a"
+        and _so._er_entity_by_suffix(_h_so, "nw1", "_missing") is None
+        and _so._external_stat_id(_h_so, "sensor.nw_raw") == "nuclear_whatif:other_raw"
+        and _earliest == _m_oct and set(_cut_map) == {"2026-10", "2026-11", "2026-12"}
+        and _targs_tpl["ext_stat_id"] is None
+        and _mu_bad is None and _mu_ok == "MWh"
+        and _ewf == {_h0: 2.0}
+        and _sc_cur == "EUR" and set(_sc_ser) == {_h0, _h1}
+        and _math.isclose(_hm_ent["spot_price"][_h0], 1.5, abs_tol=1e-9)
+        and _math.isclose(_hm_ent["spot_price"][_h1], 1.9, abs_tol=1e-9)
+        and _math.isclose(_hm_raw["spot_price"][_h0], 12.6, abs_tol=1e-9)
+        and _res_np == "ok" and _saves_np == [1] and _refs_np == [1]
+        and _res_b2 == "ok"
+        and _err_sc_val == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}
+        and _ff_zero is None and _err_gt0 == {"k": "scenario_invalid_number"}
+        and _ff_min0 == 0.0 and _err_min0 == {}
+        and _res_of_bad.get("type") == "form" and _of_offer_kept is None
+        and _live_tpl_s[0] == 3.0 and _live_tpl_s[1] == "ok",
+        f"hm_ent={_hm_ent!r} hm_raw={_hm_raw!r} sc_cur={_sc_cur!r} res=({_res_np},{_res_b2})",
+    )
+
+
+_r12_scen_seam_and_pins()
+
+
 R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary")
 
 # The cells: the product of the plant axes' levels below, plus one toggle per
@@ -7319,11 +7796,11 @@ R.check(
 )
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
-    for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", "sensor.r1"), ("none", None))
+    for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", ["sensor.r1"]), ("no list", "sensor.r1"), ("none", None))
 }
 R.check(
-    "R11-OWNER-SETUP-PROCESS-VIEW P1: rooms are the configured room probes, one or many, blanks dropped",
-    _pv_rooms == {"list": ["sensor.r1", "sensor.r2"], "one": ["sensor.r1"], "none": []},
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: rooms are the room probes the solve reads, one or many, blanks dropped, a non-list none (#4710)",
+    _pv_rooms == {"list": ["sensor.r1", "sensor.r2"], "one": ["sensor.r1"], "no list": [], "none": []},
     str(_pv_rooms),
 )
 _pv_params = _pv_topo.ThermalParameters.from_config({})
@@ -7516,5 +7993,128 @@ R.check(
     f"en={_rss_en} sv={_rss_sv}",
 )
 
+R.section("notifier.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)")
+from heatpump_optimizer import notifier as _kt_not_mod  # noqa: E402
+_kt_n_t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc)
+_kt_n_probs = [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}]
+_, _kt_n_at = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES),
+)
+_, _kt_n_in = _kt_not_mod.floor_return_silence(
+    _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES, seconds=-1),
+)
+R.check(
+    "R12-SEAM-kernel-time notifier floor_return_silence boundary",
+    _kt_n_at is not None and _kt_n_in is None,
+    f"at={_kt_n_at!r} in={_kt_n_in!r}",
+)
+
+# ---------------------------------------------------------------------------
+# #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
+# ---------------------------------------------------------------------------
+R.section("A stored record lacking a key its consumer indexes is not admitted (#4480)")
+from datetime import date as _ak_date  # noqa: E402
+from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
+
+# Three tile days, each one fold: the first loses one key per copy.
+_ak_days: list = []
+for _ak_day in (_ak_date(2026, 2, 7), _ak_date(2026, 2, 8), _ak_date(2026, 2, 9)):
+    _ak_days = _ak_tiles.fold(_ak_days, _ak_day, 1.0)
+_ak_book: dict = {}
+_ak_tiles.restore(_ak_book, {"target_plus_1": {"days": [
+    *_ak_days[1:], *({k: v for k, v in _ak_days[0].items() if k != _ak_k} for _ak_k in ("day", "sum", "count"))]}},
+    lambda name, part: _ak_store.admitted("ledger", {"price_tiles": {name: part}}))
+try:
+    _ak_view = _ak_tiles.published(_ak_book, _ak_date(2026, 2, 9))
+except (KeyError, TypeError) as _ak_err:
+    _ak_view = repr(_ak_err)
+R.check(
+    "#4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes",
+    _ak_book.get("target_plus_1", {}).get("days") == _ak_days[1:]
+    and isinstance(_ak_view, dict) and _ak_view["target_plus_1"]["horizon_days"] == 2,
+    f"{_ak_book!r} -> {_ak_view!r}",
+)
+_ak_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
+try:
+    _ak_reports = _ak_stored_reports(
+        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", []),
+         "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
+        lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
+except (KeyError, TypeError) as _ak_err:
+    _ak_reports = repr(_ak_err)
+R.check(
+    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
+    isinstance(_ak_reports, dict) and sorted(_ak_reports) == ["2026-05"]
+    and _ak_reports["2026-05"]["total_sek"] == 2.0,
+    repr(_ak_reports),
+)
+
+
+R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)")
+
+
+def _option_readers_disagree():
+    """Every reader that hands on a parsed option, driven against ``EntryConfig`` on one stored value.
+
+    The thermal table reads stored numbers raw (``entry_config.number_repairs`` stores no other kind), so its rows,
+    taken from its own source, are driven on numbers only.
+    """
+    import inspect  # noqa: PLC0415
+    import re  # noqa: PLC0415
+    from dataclasses import fields  # noqa: PLC0415
+    from heatpump_optimizer import away, modbus_prefill, quiet_windows, topology  # noqa: PLC0415
+    from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: PLC0415
+    c, ec, tp = _FL_C, _FlConfig, ThermalParameters
+    declared = {f.name for f in fields(ec) if f.metadata}
+    rows = re.findall(r'^ +"(\w+)": "([A-Z0-9_]+)",$', inspect.getsource(tp._tabled_values), re.M)
+    readers = [(getattr(c, f"CONF_{k}"), lambda cfg, f=name: tp._tabled_values(cfg)[f]) for name, k in rows]
+    tabled = len(readers)
+    wood = {c.CONF_WOOD_FURNACE_ENABLED: True}
+    readers += [
+        (c.CONF_TARGET_TEMP, lambda cfg: tp.from_config(cfg).flow_curve_indoor_target),
+        (c.CONF_MIXING_VALVE_TARGET, lambda cfg: tp.from_config(cfg).mixing_valve_target),
+        (c.CONF_MIXING_VALVE_TARGET, lambda cfg: topology._slot_extras(c.CONF_MIXING_VALVE_TARGET_ENTITY, cfg)["manual_setpoint"]),
+        (c.CONF_BUFFER_MAX_TEMP, lambda cfg: tp.from_config(cfg).buffer_max_temp),
+        (c.CONF_MAX_TEMP, lambda cfg: tp.from_config(cfg).comfort_ceiling),
+        (c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP, lambda cfg: tp.from_config(cfg).pump_max_outlet_c),
+        (c.CONF_WOOD_TANK_VOLUME, lambda cfg: tp.from_config({**cfg, **wood}).wood_tank_volume),
+        (c.CONF_WOOD_TANK_VOLUME, lambda cfg: topology.describe_setup({**cfg, **wood})["wood"]["volume_l"]),
+        (c.CONF_AWAY_TEMPERATURE, lambda cfg: away.config_from_mapping(cfg).away_temperature),
+        (c.CONF_AWAY_DHW_MIN_TEMP, lambda cfg: away.config_from_mapping(cfg).away_dhw_min_temperature),
+        (c.CONF_HEAT_PUMP_COP_NOMINAL, lambda cfg: round(
+            7.0 / modbus_prefill._plant({"unit_capacity": ("", "7.0", 1.0)}, cfg)[c.CONF_HEAT_PUMP_MAX_POWER], 1)),
+    ]
+    out = []
+    for i, (key, read) in enumerate(readers):
+        for value in (3.5, 50) if i < tabled else (None, 0, 0.0, "", "abc", [1], {}, "3.5", 3.5, 50):
+            want = getattr(ec.from_mapping({key: value}), key)
+            if key == c.CONF_HEAT_PUMP_COP_NOMINAL and read is readers[-1][1]:
+                want = round(7.0 / round(7.0 / want, 1), 1)  # through the prefill's own rounding
+            try:
+                got = read({key: value})
+            except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
+                got = repr(err)
+            if got != want:
+                out.append((key, value, got, want))
+    for key, spec in ((c.CONF_QUIET_SILENT_WINDOWS, "quiet_silent_windows_spec"), (c.CONF_QUIET_OFF_WINDOWS, "quiet_off_windows_spec")):
+        for value in (None, "", 0, "22:00-06:00"):
+            view = quiet_windows.configured_specs({key: value}, lambda _e: None)
+            if view[spec] != getattr(ec.from_mapping({key: value}), key):
+                out.append((key, value, view))
+    undeclared = sorted({key for key, _read in readers} - declared)
+    return out, undeclared, len(rows)
+
+
+_or_wrong, _or_undeclared, _or_rows = _option_readers_disagree()
+R.check("every reader of a parsed number reads what EntryConfig reads, a stored zero, None, text and list included (#4710)",
+        not _or_wrong and not _or_undeclared and _or_rows >= 40, f"{_or_wrong[:6]} {_or_undeclared} rows={_or_rows}")
+R.check("a stored hot water volume of 0 is no tank to the model, never the default tank",
+        _pv_topo.ThermalParameters.from_config({_FL_C.CONF_DHW_TANK_VOLUME: 0.0}).dhw_tank_volume == 0.0)
+R.check("a stored wood tank volume or nominal COP of 0 is its default, and a volume of 50 l itself (#4710)",
+        (_FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 0}).wood_tank_volume,
+         _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_COP_NOMINAL: 0}).heat_pump_cop_nominal,
+         _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
+        == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

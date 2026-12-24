@@ -37,7 +37,7 @@ from typing import Any
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant
+from .drift import stored_instant, utc_elapsed_seconds
 from .store import admitted
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,7 +94,7 @@ class SnapshotRing:
         last = stored_instant(self.snapshots[-1].get("taken_at"))
         if last is None:
             return True
-        return (now - last).total_seconds() >= SNAPSHOT_INTERVAL_DAYS * 86400.0
+        return utc_elapsed_seconds(now, last) >= SNAPSHOT_INTERVAL_DAYS * 86400.0
 
     def take(
         self,

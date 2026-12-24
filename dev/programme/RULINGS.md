@@ -33,9 +33,8 @@ divergence"). Re-read on change after every compaction
   you may act as me in any way necessary without asking?" The orchestrator posts
   that review itself and never sends it back to him (what such a review must
   carry is decision 0013's).
-- 2026-10-23: "The raise is ok, but you can rule such cases under your mandate".
-  A seat's denial is never laundered through the mandate (the raise itself is
-  `CLAUDE.md` rule 2 and decision 0013's).
+- A seat's denial is never laundered through the mandate (the raise-under-mandate
+  rule moved to `CLAUDE.md` rule 2 and decision 0013; see Superseded).
 - 2026-11-15: "The owners own words can also be you under the mandate." Wording
   the owner owns (dimension briefs) may be written under the mandate, declared
   with its id.
@@ -44,10 +43,6 @@ divergence"). Re-read on change after every compaction
 - 2026-11-13: "Remember you have GitHub admin rights under the mandate."
   2026-11-09: "Yes delete it, you are free to make that call under the mandate"
   (removing a stuck CI run that holds the programme).
-- 2026-09-17: "I have given you a standing approval, but importantly, it applies
-  to this session ONLY", and "Such exceptional session approvals can never be
-  overstated or uncontrollably extended again." Record a grant in his words with
-  its scope; a session grant dies with the session.
 - 2026-11-13, card X1: "No, mandate stays as is" (actuator-write pull requests
   stay approvable under it).
 
@@ -99,8 +94,6 @@ divergence"). Re-read on change after every compaction
   the addition of the objective function and the improved audit dimension. It
   should also make the round orchestrator pick up the carries and pre-finder
   carries from the previous round."
-- 2026-11-13: "outside and owner filed findings and requests should always fold
-  into the ongoing round if not explicitly deferred by the owner or outsider".
 - 2026-11-18, on round-11 plan revision 4 (`plan/r11` at 50a932de3b, approved
   by plan review at `plan-verdict/r11` 4494289c0e): "go with all three points".
   The three points, as recorded: (1) revision 4 is applied to the round-11
@@ -160,12 +153,11 @@ orchestrator's.
 
 ## The instrument freeze, proposals and root cause
 
-- Card P11 (verbatim in the card list below) sets the freeze's exceptions.
-  2026-11-13: "This should be the shape for instrument fixes, prototype
+- 2026-11-13: "This should be the shape for instrument fixes, prototype
   local fixes in-round, file proposal permanent fixes for consolidation and
-  cost/benefit that is carried to the start of next round". (The local in-round
-  fix and the round-end triage are `orchestrator.md` section 5's and
-  `proposal-triage.md`'s.)
+  cost/benefit that is carried to the start of next round". (The freeze's
+  exceptions, local in-round fix and round-end triage are `orchestrator.md`
+  section 5's and `proposal-triage.md`'s.)
 - 2026-11-01: "On any deadlock, you fix it by hand while waiting on the
   permanent fix." 2026-11-13: "For the relay, this repos shape is fix it
   locally, file permanent fix as a proposal".
@@ -173,10 +165,9 @@ orchestrator's.
   the other pre-finder instrument groups).
 - 2026-11-14, loop-study cards: "L1 loop ledger: Yes · L2 countermeasure order:
   Yes · L3 unread not red: Yes · L4 price induced work: Yes · L5 triage by
-  instrument: Yes · L6 probation revert first: All three parts · L7 kill
-  criterion: Yes, at 0.8 spawn ratio or 15% hotfix share · L8 machinery rca
-  timing: Once per family at round end · L9 generate after merge: Yes · Build
-  timing: At round 11 start, per the freeze".
+  instrument: Yes · L6 probation revert first: All three parts · L9 generate
+  after merge: Yes · Build timing: At round 11 start, per the freeze" (L7 and
+  L8 are `defect-root-cause.md`'s; see Superseded).
 - 2026-09-16: "deploy the rca, it should be done immediately and not deferred as
   owed" (product and release defects and outages; tooling friction is counted by
   family and analysed at round end, L8). The trigger and the separate seat are
@@ -194,16 +185,12 @@ orchestrator's.
 - Cards, verbatim: "P1: Yes · P2: Declining cap, one in one out, severity route
   narrowed · P3: Yes · P4: Yes, local and cloud · P5: Keep and do the rest · P6:
   Yes · P7: Yes, fold in · P8: Yes · P9: Yes, design first in round 11 · P10:
-  Yes · P11: Freeze, except production defects, owner orders and red main · P12:
-  Yes, during round 11 · P13: Yes · P14: Yes · R1: Yes, keep one exception seat
-  · R2: Yes, render on change · R3: "Full for CLAUDE.md, orchestrator contract
-  and rulings; changes only for instrument pages" · X1: No, mandate stays as is
-  · X2: Yes, trial". On P9, P10, P12, P14, R1, R2: "They should be fixed in the
-  beginning of round 11 before the finders run".
-- 2026-11-15, relayed by the orchestrator: "This file should be excluded by the
-  corpus but still needs to be re-read on changes, just like instruments.md". It
-  is listed in `corpus_excluded.json`, outside the policy caps; the reading rule
-  is `orchestrator.md` section 0's.
+  Yes · P12: Yes, during round 11 · P13: Yes · P14: Yes · R1: Yes, keep one
+  exception seat · R2: Yes, render on change · R3: "Full for CLAUDE.md,
+  orchestrator contract and rulings; changes only for instrument pages" · X1:
+  No, mandate stays as is · X2: Yes, trial" (P11 is `orchestrator.md` section
+  5's; see Superseded). On P9, P10, P12, P14, R1, R2: "They should be fixed in
+  the beginning of round 11 before the finders run".
 - 2026-11-14: "Day 1 plus shadow" (the shadow runs beside round 11 as a
   measurement; the switch to an integration branch is his decision after it);
   "Yes." to "small shadow first; driver only if the replay passes"; "If cloud
@@ -377,13 +364,6 @@ orchestrator's.
 - 2026-11-09: "Yes, keep the local one, but propose an update to the live one to
   cover the gaps". The local liveness hook is retired once the tracked hook is
   installed and shown to cover it (same card).
-- 2026-12-02: "A, A", to two conflicts pending owner confirmation. The first A:
-  a security-and-privacy finding the owner decides to fix may go to a draft
-  GitHub security advisory and its temporary private fork, both private until
-  he publishes the advisory after the fixing release ships (`CLAUDE.md`, "What
-  the repository may carry"). The second A: a pull request inside that fork is
-  exempt from decision 0011's authorship rule and `pr-contract`'s author check
-  (decision 0011, its 2026-12-02 paragraph).
 
 ## Releases
 
@@ -506,3 +486,20 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   2026-11-08 top set and zero-slip directive (2026-10-24); the 2026-11-12
   catalog, learner and Pages answers; the 2026-11-11 above-cap starts (items 2,
   3, 8); the 2026-11-13 handoff archive (item 4).
+- Moved to policy (R12-GOV-policy-dedup, #4603):
+  - 2026-12-02 security advisory private fork ("A, A"): `CLAUDE.md` ("What the
+    repository may carry") and `dev/governance/decisions/0011-app-authored-identity.md`
+    (2026-12-02 exemption).
+  - Card P11 instrument-freeze exceptions (2026-11-13/14):
+    `dev/governance/roles/orchestrator.md` section 5 ("The instrument freeze").
+  - 2026-11-13 fold outside/owner items into the ongoing round:
+    `dev/governance/roles/orchestrator.md` section 5.
+  - 2026-11-15 rulings corpus exclusion and re-read rule:
+    `dev/governance/config/corpus_excluded.json` and
+    `dev/governance/roles/orchestrator.md` section 0.
+  - 2026-10-23 budget raises under mandate: `CLAUDE.md` rule 2 and
+    `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`.
+  - 2026-11-14 loop-study cards L7 and L8:
+    `dev/governance/rules/defect-root-cause.md`.
+  - 2026-09-17 session grant duration:
+    `dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md`.

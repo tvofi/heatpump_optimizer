@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._substeps_and_loss RETURN_DEL d5bb9161",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+}

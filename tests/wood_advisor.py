@@ -155,6 +155,26 @@ R.check(
     "a guard that skipped every hour would hide the real comparison",
 )
 
+# A tie is not cheaper: 0.75 / 3.0 is exactly 0.25, both representable, so the
+# strict bound decides it. The step a hair above the tie is the control.
+from heatpump_optimizer.wood_fuel import cheaper_steps
+
+_tie = cheaper_steps(0.25, [0.75, 0.7500001], [3.0, 3.0], [True, True])
+R.check(
+    "wood at exactly the pump's heat cost is not cheaper, just below it is",
+    _tie == [False, True],
+    repr(_tie),
+)
+_short = [
+    cheaper_steps(0.25, [3.0] * p, [3.0] * k, [True] * r)
+    for p, k, r in ((1, 2, 2), (2, 1, 2), (2, 2, 1))
+]
+R.check(
+    "the steps end with the shortest of prices, COPs and schedule",
+    _short == [[True]] * 3,
+    repr(_short),
+)
+
 R.section("Today's cheaper windows and the lighting window")
 
 # Driven through the production view builder. A ready config at 1275 SEK/m3
@@ -739,6 +759,103 @@ R.check(
     _na_a == _na_b and _na_a is not _na_b and all(r == _na_a for r in _na_exits)
     and len({id(r) for r in _na_exits}) == 3,
     repr((_na_a, _na_exits)),
+)
+
+# Boundary checks for R12-SEAM-kernel-time predicates in wood_fuel.py.
+from zoneinfo import ZoneInfo as _ZoneInfo  # noqa: E402
+from heatpump_optimizer.wood_fuel import (  # noqa: E402
+    INVALID_WOOD_SLOTS as _INVALID_WOOD_SLOTS,
+    _scan_wood_night,
+    _wood_slots_error,
+    wood_slots_to_kw as _wood_slots_to_kw,
+)
+
+_wf_tz = _ZoneInfo("Europe/Stockholm")
+_wf_t0 = _dt(2026, 10, 25, 2, 0, tzinfo=_wf_tz, fold=0)  # 00:00Z
+_wf_t48 = (_wf_t0.astimezone(_tz.utc) + _td(hours=48)).astimezone(_wf_tz)
+# when == now is included (step 0 beats nothing); when == horizon_end (step 1) is excluded.
+_wf_best_now, _ = _scan_wood_night(_wf_t0, [10.0, 100.0], [_wf_t0, _wf_t48], [2.0, 2.0], 1.0, 2)
+_wf_best_end, _ = _scan_wood_night(_wf_t0, [0.0, 100.0], [_wf_t0, _wf_t48], [2.0, 2.0], 1.0, 2)
+R.check(
+    "_scan_wood_night includes when == now and excludes when == horizon_end",
+    _wf_best_now == 0 and _wf_best_end is None,
+    f"best_now={_wf_best_now} best_end={_wf_best_end}",
+)
+_wf_stamps = [_wf_t0, (_wf_t0.astimezone(_tz.utc) + _td(minutes=15)).astimezone(_wf_tz)]
+_wf_zero = _wood_slots_to_kw(
+    [{"liters": 0.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}],
+    _wf_stamps, 0.25, "unknown", "packed", 75.0,
+)
+_wf_neg = _wood_slots_to_kw(
+    [{"liters": -10.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}],
+    _wf_stamps, 0.25, "birch", "packed", 75.0,
+)
+R.check(
+    "wood_slots_to_kw skips zero and negative liters before computing rate",
+    _wf_zero == [0.0, 0.0] and _wf_neg == [0.0, 0.0],
+    f"zero={_wf_zero} neg={_wf_neg}",
+)
+_wf_eq_a = "2026-10-25T02:00:00+02:00"
+_wf_eq_b = "2026-10-25T01:00:00+01:00"
+R.check(
+    "_wood_slots_error refuses zero liters and equal UTC instants across offset spellings",
+    _wood_slots_error([{"liters": 0.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}], _wf_stamps)
+    == _INVALID_WOOD_SLOTS
+    and _wood_slots_error([{"liters": 10.0, "start": _wf_eq_a, "end": _wf_eq_b}], _wf_stamps)
+    == _INVALID_WOOD_SLOTS
+    and _wood_slots_error([{"liters": 10.0, "start": _wf_stamps[0].isoformat(), "end": _wf_stamps[1].isoformat()}], _wf_stamps)
+    is None,
+    "boundary refusal mismatch",
+)
+_wf_grid3 = [(_wf_t0.astimezone(_tz.utc) + _td(minutes=15 * i)).astimezone(_wf_tz) for i in range(3)]
+_wf_end3 = (_wf_t0.astimezone(_tz.utc) + _td(minutes=30)).astimezone(_wf_tz)
+_wf_mid = _wood_slots_to_kw(
+    [{"liters": 10.0, "start": _wf_grid3[1].isoformat(), "end": _wf_end3.isoformat()}],
+    _wf_grid3, 0.25, "birch", "packed", 75.0,
+)
+R.check(
+    "wood_slots_to_kw uses half-open step overlap [ts, ts + step) vs [start, end)",
+    _wf_mid[0] == 0.0 and _wf_mid[1] > 0.0 and _wf_mid[2] == 0.0,
+    f"mid={_wf_mid}",
+)
+
+# R12-WOOD-NIGHT-1 (#4708): the night scan prices pump heat through the owner,
+# heat_price.raw_heat_prices, so a step without a usable price or COP is no
+# evidence either way. Read as free heat it advised skipping the stove.
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from heatpump_optimizer.wood_fuel import _scan_wood_night, night_advice  # noqa: E402
+
+_NOW = datetime(2026, 12, 1, 18, tzinfo=timezone.utc)
+_STAMPS = [_NOW + timedelta(hours=i) for i in range(24)]
+
+
+def _night(late, cop=3.0, wood=0.5):
+    """(scan, advice on a full tank) with hours 0-5 at 3.0 and tomorrow at ``late``."""
+    prices, cops = [3.0] * 6 + [late] * 18, [3.0] * 6 + [cop] * 18
+    return (
+        _scan_wood_night(_NOW, prices, _STAMPS, cops, wood, 24),
+        night_advice(now=_NOW, prices=prices, timestamps=_STAMPS, cops=cops, wood_sek=wood, tank_soc=0.9)["action"],
+    )
+
+
+_unusable = {repr(v): _night(v) for v in (None, float("nan"), float("inf"), float("-inf"), "n/a", True)}
+R.check(
+    "R12-WOOD-NIGHT-1 (#4708) a missing or non-finite price tomorrow is not free pump heat",
+    set(_unusable.values()) == {((0, False), "none")},
+    repr(_unusable),
+)
+_no_cop = {repr(c): _night(0.9, cop=c) for c in (None, float("nan"), float("inf"), 0.0, -1.0)}
+R.check(
+    "R12-WOOD-NIGHT-1 (#4708) nor is a missing, non-finite or non-positive COP",
+    set(_no_cop.values()) == {((0, False), "none")},
+    repr(_no_cop),
+)
+_known = [_night(v) for v in (0.9, 0.0, -0.3, 3.0, "0.9")]
+R.check(
+    "R12-WOOD-NIGHT-1 null control: a known cheap, free or negative price still advises skipping, a dear one does not",
+    _known == [((0, True), "skip")] * 3 + [((0, False), "none"), ((0, True), "skip")],
+    repr(_known),
 )
 
 sys.exit(R.close("wood-advisor checks"))

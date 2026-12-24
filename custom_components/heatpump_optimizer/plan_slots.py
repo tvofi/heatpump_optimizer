@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from .drift import utc_shift
 from .payload import PlanSlot
 from .thermal_model import channel_heating_steps
 
@@ -57,7 +58,7 @@ def plan_slots(
         end_ts = (
             timestamps[end_idx]
             if end_idx < len(timestamps)
-            else timestamps[-1] + timedelta(hours=dt_hours)
+            else utc_shift(timestamps[-1], timedelta(hours=dt_hours))
         )
         duration = len(span) * dt_hours
         slot: PlanSlot = {
