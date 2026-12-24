@@ -1,4 +1,24 @@
 {
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors RETURN_DEL 0a267711": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {CONF_PRICE_ENTITY: error} if error else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors RETURN_DEL 95caef9c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return errors or _off_window_errors(submit, current)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused RETURN_DEL 983a308c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {\"base\": error})",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
