@@ -72,3 +72,4 @@
 1798111890 CKPT handoff/r12-fix-nzone-solver pushed at 89a40b4e; body kept at handoff-wip/r12-fix-nzone-solver-body (lint reads the r11 roster, so the three round-12 carries read BAD-DEST); merging batch-a 324ee832 as the delta, six conflicts snapshot 6fe1e4cf1ecc
 1798112151 CKPT batch-a merged and resolved; suite and goldens running on it snapshot 63c4c81dcaa3
 1798112565 INBOX acked through 7
+1798112589 CKPT ack CMD 7: one merge of r12-batch-b f563ce82d0 instead of batch-a, in progress snapshot 3e6d838c94f0
