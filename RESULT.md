@@ -26,7 +26,7 @@ wave-script: Restore the check source from the base commit rc=0
 wave-script: Drive the wave script's branching rc=0
 wave-script: Refuse two readers of one concept that disagree rc=0
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0
-wave-script: Check the bug-class register against the rounds in the tree <nr>
+wave-script: Check the bug-class register against the rounds in the tree rc=0
 instrument: scope rc=0
 instrument: Install strace for the read-set measurement <nr>
 instrument: Start the five slowest self-tests beside the rest of the job <nr>
