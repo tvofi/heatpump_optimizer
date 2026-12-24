@@ -12,7 +12,7 @@ wave-script: Refuse two readers of one concept that disagree rc=0 (29 s, logs/00
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 node tools/policy/policy_lint.mjs rc=0 (77 s, logs/006.log)
-node tools/policy/brief_lint.mjs: NOT RUN
+node tools/policy/brief_lint.mjs rc=0 (147 s, logs/007.log)
 python3 tests/closure.py no-copies: NOT RUN
 python3 tests/env_drift.py --claims-only HEAD^1: NOT RUN
 python3 tests/structure.py: NOT RUN
