@@ -1291,7 +1291,9 @@
    ],
    "brief": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4770 (R12-N12-objective-shape), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4766, #3785 (R12-P4), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. items dr3-5 and dr1-5 of the #4859 body."
+   ],
    "wave": 12,
    "resume": {
     "stage": "in-progress",
@@ -1446,7 +1448,10 @@
    "carry": [
     "From #4857's review verdict (probe/rev-4857-bd646d54 at 40511b89b1, verdict.md, Findings), re-routed because the round-11 group it named is closed. Follow-up: the local-time conversion of the return instant in `away.comfort_lookup` (`local = dt_util.as_local(when) ...`) is unpinned. My mutant `local = when` survives `features_model`, `features_inputs`, `guard_pins` and `features` at this head (`features` reddens only its `recorded_at` check, which fails in any archive copy), because the stub home runs in UTC. The production code is correct. With the home in Europe/Stockholm and a return at 06:30Z it gives 21.0 C, and without the conversion 19.5 C; null: with the home in UTC both give 19.5 C (`ev/tz_probe.py`). A check with a non-UTC home would pin it. Harness: ev/tz_probe.py on that ref. Re-measure at your own base.",
     "tests/stress.py whole-sweep ratio read 70.89x to 72.77x against budget 68.54x on the cloud at #4853 27de281a; work-count-w1b found the same work, 54/54; re-measure at your merge base and bring it back under the budget without a raise.",
-    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  away.py:interpret_presence GUARD_OFF f7c55656 -- a person or device_tracker with no state reads None (unknown), never away; the mutant answers away (driven). The existing None probe uses an input_boolean, which reads None either way. away.py:resolve GUARD_OFF d01e8e0a -- the first parseable of end_time, end, next_event_end is the return time; an unparseable one falls through to the next, and a later key does not override an earlier one."
+    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  away.py:interpret_presence GUARD_OFF f7c55656 -- a person or device_tracker with no state reads None (unknown), never away; the mutant answers away (driven). The existing None probe uses an input_boolean, which reads None either way. away.py:resolve GUARD_OFF d01e8e0a -- the first parseable of end_time, end, next_event_end is the return time; an unparseable one falls through to the next, and a later key does not override an earlier one.",
+    "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. ranking-sibling: optimizer._hot_water_better still prices the shortfall on the walk at both legs' level while _better_objective prices it as planned; its docstring says it ranks on _better_objective's sum, which no longer holds at a derate (reached in 100 of 144 solves, decides otherwise in 22).",
+    "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. published-shortfall: with a modulating pump and a derate the published tank falls further under its requirement than the base's did (for example 3.4 against 0.8 K at 2 to 3 kW and -8 C); the base ignored the shared level.",
+    "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. the planner's hot-water draw at both legs' level."
    ],
    "wave": 12,
    "resume": {
@@ -8666,7 +8671,8 @@
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [
-    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  presets.py:BuildingPreset.validate GUARD_OFF ff65b899 -- an unknown foundation is clamped to none, like the unknown structure and era beside it."
+    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  presets.py:BuildingPreset.validate GUARD_OFF ff65b899 -- an unknown foundation is clamped to none, like the unknown structure and era beside it.",
+    "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. direct_excess_kw per circuit."
    ],
    "wave": 12,
    "resume": {
