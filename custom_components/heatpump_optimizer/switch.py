@@ -87,14 +87,14 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
     @property
     def is_on(self) -> bool:
         """Return true if the optimizer is active."""
-        return self._live_mode != MODE_OFF
+        return bool(self.coordinator.mode != MODE_OFF)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes."""
         if self.coordinator.data:
             return {
-                "mode": self._live_mode,
+                "mode": self.coordinator.mode,
                 "optimization_status": self.coordinator.data.get("optimization_status"),
             }
         return {}
