@@ -1,0 +1,8 @@
+as written: caught by none
+all starts together: caught by ['_pin_lockstep_law']
+an overtaken start is not run again: caught by ['_pin_lockstep_law']
+every start runs under the law: caught by ['_pin_lockstep_law']
+no clean-up: caught by ['_pin_lockstep_leaves_no_thread']
+grouped by objective alone: caught by ['_pin_lockstep']
+no outer BLAS limit: caught by ['_pin_lockstep_blas']
+one start takes a thread: caught by ['_pin_lockstep_leaves_no_thread']

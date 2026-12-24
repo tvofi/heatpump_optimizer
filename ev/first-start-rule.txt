@@ -1,0 +1,34 @@
+30 houses, 2206bc36 (one start after the other) then c5dff1e8:
+## base {'evaluations': 23597, 'runs': 554}
+## new3 {'evaluations': 24641, 'runs': 570, 'none turned': 33, 'starts run twice': 6, 'starts': 261, 'first turned': 7, 'a later one turned': 2}
+house, plan hash, how the first start told:
+0 27457524 27457524 {'evaluations': 70, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+1 a3387251 a3387251 {'evaluations': 363, 'runs': 12, 'first turned': 1, 'starts run twice': 0, 'starts': 5}
+2 d5aaec7b d5aaec7b {'evaluations': 63, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+3 fc37b60b fc37b60b {'evaluations': 673, 'runs': 14, 'first turned': 1, 'starts run twice': 0, 'starts': 6}
+4 4f09e5d4 4f09e5d4 {'evaluations': 1224, 'runs': 20, 'a later one turned': 1, 'starts run twice': 3, 'starts': 6}
+5 6b7af17d 6b7af17d {'evaluations': 1189, 'runs': 15, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+6 ef7ee3b5 ef7ee3b5 {'evaluations': 30, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+7 00a9a874 00a9a874 {'evaluations': 983, 'runs': 15, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+8 884948d2 884948d2 {'evaluations': 37, 'runs': 14, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+9 ef7ee3b5 ef7ee3b5 {'evaluations': 26, 'runs': 8, 'none turned': 1, 'starts run twice': 0, 'starts': 4}
+10 ad931b11 ad931b11 {'evaluations': 1416, 'runs': 17, 'first turned': 1, 'starts run twice': 0, 'starts': 7}
+11 4d54dd99 4d54dd99 {'evaluations': 1083, 'runs': 15, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+12 2b867087 2b867087 {'evaluations': 83, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+13 884948d2 884948d2 {'evaluations': 37, 'runs': 14, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+14 cade5549 cade5549 {'evaluations': 782, 'runs': 17, 'first turned': 1, 'starts run twice': 0, 'starts': 7}
+15 44b51384 44b51384 {'evaluations': 377, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+16 d0dbbc7f d0dbbc7f {'evaluations': 1937, 'runs': 40, 'none turned': 3, 'starts run twice': 0, 'starts': 20}
+17 2b867087 2b867087 {'evaluations': 49, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+18 fb08fe77 fb08fe77 {'evaluations': 1195, 'runs': 17, 'first turned': 1, 'starts run twice': 0, 'starts': 7}
+19 b78c5291 b78c5291 {'evaluations': 2371, 'runs': 82, 'none turned': 7, 'starts run twice': 0, 'starts': 41}
+20 a36e632a a36e632a {'evaluations': 840, 'runs': 15, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+21 4b663b64 4b663b64 {'evaluations': 5356, 'runs': 83, 'none turned': 5, 'starts run twice': 0, 'starts': 39}
+22 d38ac383 d38ac383 {'evaluations': 942, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+23 04eff19d 04eff19d {'evaluations': 159, 'runs': 10, 'none turned': 1, 'starts run twice': 0, 'starts': 5}
+24 be9ea28d be9ea28d {'evaluations': 165, 'runs': 14, 'first turned': 1, 'starts run twice': 0, 'starts': 6}
+25 ef7ee3b5 ef7ee3b5 {'evaluations': 23, 'runs': 8, 'none turned': 1, 'starts run twice': 0, 'starts': 4}
+26 2b867087 2b867087 {'evaluations': 36, 'runs': 14, 'none turned': 1, 'starts run twice': 0, 'starts': 7}
+27 c0df6e71 c0df6e71 {'evaluations': 1270, 'runs': 17, 'first turned': 1, 'starts run twice': 0, 'starts': 7}
+28 07c53ca5 07c53ca5 {'evaluations': 1671, 'runs': 27, 'a later one turned': 1, 'starts run twice': 3, 'starts': 7}
+29 12505ed4 12505ed4 {'evaluations': 191, 'runs': 12, 'none turned': 1, 'starts run twice': 0, 'starts': 6}
