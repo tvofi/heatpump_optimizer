@@ -53,5 +53,10 @@
     "killed_by": "tests/features_surface.py",
     "old": "        if kwh > 0 or name != SCENARIO_COMFORT_LINE:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh >= 0 or name != SCENARIO_COMFORT_LINE:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead GUARD_OFF 96ab39ca": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if outdoor is None or targets is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
