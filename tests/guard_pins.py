@@ -1864,6 +1864,34 @@ def _mts_pin_descent_topk():
     return True
 
 
+def _mts_pin_bisection_reads():
+    """The batched bisection reads a gradient's equal rows once and no midpoint outside its checked bracket; its
+    answer is the scalar's to the bit, where the first row brackets no other row and where a row is not a number too."""
+    weights, tau = tariff_mod._logistic_weights, tariff_mod._PEAK_SMOOTH_TAU
+    probed = np.tile(np.random.default_rng(5).uniform(1.0, 5.0, 12), (25, 1))
+    probed[np.arange(1, 13), np.arange(12)] += 2.5e-5
+    alone, odd = np.random.default_rng(3).uniform(0.0, 5.0, (12, 9)), probed.copy()
+    odd[2, 4] = np.nan
+    read = {}
+    # A second row whose root lies under the first row's bracket, and one whose root lies over it.
+    under, over = probed[:2] - [[0.0], [1.0]], probed[:2] + [[0.0], [1.0]]
+    for name, x, k in (("probed", probed, 1), ("alone", alone, 2), ("odd", odd, 1), ("all", probed[:, :2], 2),
+                       ("under", under, 1), ("over", over, 1)):
+        rows, single = [], []
+        with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: rows.append(np.shape(v)) or weights(v, *a)):
+            got = tariff_mod._smooth_topk_sum_batch(x, k, tau)
+        with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: single.append(1) or weights(v, *a)):
+            want = np.array([tariff_mod._smooth_topk_sum(row, k, tau) for row in x])
+        if got.tobytes() != want.tobytes():
+            return False
+        read[name] = (len(rows), len(single) / len(x), max(shape[0] for shape in rows))
+    # Equal at the clip and between: the formula, on an input left as it was.
+    v = np.array([-9.0, 0.3, 0.0, 9.0])
+    same = weights(v, 0.1, 0.1).tobytes() == (1.0 / (1.0 + np.exp(-np.clip((v - 0.1) / 0.1, -60.0, 60.0)))).tobytes()
+    return (same and v.tolist() == [-9.0, 0.3, 0.0, 9.0] and read["probed"][2] == 13
+            and read["probed"][0] < 0.7 * read["probed"][1] and read["all"][0] <= read["all"][1] + 1)
+
+
 def _mts_pin_envelope_flag():
     """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
     def env(enabled, power):
@@ -1889,6 +1917,7 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "window thresholds on today": _money_safe(_mts_pin_window_thresholds),
         "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
         "a descent's peak slopes under the highest window": _money_safe(_mts_pin_descent_topk),
+        "the batched bisection reads no more than it must": _money_safe(_mts_pin_bisection_reads),
         "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
     }
 

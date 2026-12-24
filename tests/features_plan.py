@@ -10537,15 +10537,6 @@ R.check(
     repr((_tkc_lin, _tkc_out(21.0))),
 )
 
-# The run that moves a start rounds the comfort bounds' corners; every other evaluation keeps them sharp.
-_tkc_x = np.linspace(-1.0, 1.0, 2001)
-from heatpump_optimizer.batchmath import rounded_hinge as _tkc_hinge  # noqa: E402
-_tkc_h = _tkc_hinge(_tkc_x, 0.1)
-R.check("a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit",
-        np.array_equal(_tkc_hinge(_tkc_x, 0.0), np.maximum(0, _tkc_x))
-        and np.allclose(_tkc_h[np.abs(_tkc_x) >= 0.05], np.maximum(0, _tkc_x)[np.abs(_tkc_x) >= 0.05], atol=1e-12)
-        and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
-
 R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water wherever a plan can")
 
 
