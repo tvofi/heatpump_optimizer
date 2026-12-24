@@ -96,6 +96,8 @@ class ArbiterState:
     #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
     supply: tuple[datetime, bool] | None = None
     #: The step tick's listener and wiring; dropped only at unload, never by duty mode.
+    #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed
+    #: by it: until ``pump_arbiter.release`` drops it the record pins its key (#4462).
     supply_unsub: Callable[[], None] | None = None
     wiring: "SupplyWiring | None" = None
     #: The space set-point's reading when the arbiter last armed a write to

@@ -901,6 +901,34 @@ check(
 om.async_get_clientsession = _orig_get_session
 
 
+def _om_samples_kept(*samples):
+    """The values the parser keeps of an hourly block."""
+    times = [f"2026-08-21T{10 + i}:00" for i in range(len(samples))]
+    return om._parse_block({"time": times, "x": list(samples)}, "x").values
+
+
+check(
+    "a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not, and the plausible maximum is the last value kept",
+    len(_om_samples_kept(True, False)) == 0
+    and [float(v) for v in _om_samples_kept("1.5", "2")] == [1.5, 2.0]
+    and [float(v) for v in _om_samples_kept(1.0, 0, None, float("nan"))] == [1.0, 0.0]
+    and [float(v) for v in _om_samples_kept(1.0, om._MAX_PLAUSIBLE_GHI, om._MAX_PLAUSIBLE_GHI + 0.1)] == [1.0, om._MAX_PLAUSIBLE_GHI],
+    f"{_om_samples_kept(True, False)}",
+)
+
+_due = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
+_due._last_attempt = datetime(2026, 8, 21, 10, 0, tzinfo=UTC)
+_dues = [
+    _due._should_refresh(_due._last_attempt + timedelta(minutes=m), False)
+    for m in (-60, 0, om.OPEN_METEO_MIN_REFRESH_MINUTES - 1, om.OPEN_METEO_MIN_REFRESH_MINUTES)
+]
+check(
+    "an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval",
+    _dues == [True, False, False, True],
+    f"{_dues}",
+)
+
+
 if os.environ.get("HEATPUMP_LIVE"):
     print("\n== live API ==")
     import json

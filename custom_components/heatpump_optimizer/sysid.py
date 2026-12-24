@@ -119,11 +119,24 @@ SWEEP_MIN_LEVELS = 2
 #: The ceiling less the floor set-point a sweep needs, K: on a narrower band
 #: the levels' set-points round onto each other.
 SWEEP_MIN_BAND_K = 8.0
-SWEEP_WARM_REASON = "the water is too warm for a sweep"
+SWEEP_WARM_REASON = "the band between the water and the heating ceiling is too narrow for a sweep"
+#: Why a probe or a sweep waits, or ends, at the close of the cheap night hours.
+TOO_FEW_HOURS_REASONS = {
+    KIND_PROBE: "too few cheap night hours are left for a probe",
+    KIND_SWEEP: "too few cheap night hours are left for a sweep",
+}
 #: How an armed kind is named in the published result.
 KIND_LABELS = {KIND_FIT: "fit", KIND_PROBE: "ceiling probe", KIND_SWEEP: "power-response sweep"}
 #: One cycle, the length of a sweep level, hours.
 CYCLE_HOURS = DEFAULT_OPTIMIZATION_INTERVAL / 60.0
+
+
+def experiment_interval(configured_min: float, phase: str) -> float:
+    """Minutes between updates in ``phase``: the configured ones, or while an experiment runs the longest divisor
+    of its 30-minute cycle that is no longer than them, so it never exceeds the configured interval."""
+    if phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX):
+        return configured_min
+    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
 
 
 def _predict_step_excursion(
@@ -518,16 +531,10 @@ class SysIdResult:
     sensor_drift_c_per_h: float | None = None
     #: 0-1; how much the result should be trusted as a prior.
     confidence: float = 0.0
-    #: The slab-room fast mode's time constant as RE-DERIVED by the
-    #: two-state fitted arm, hours; ``None`` on every one-state result.
-    #: The ratified hybrid (#942, 2026-09-14) fits UA and tau_fast only —
-    #: the C_s/k_s split rides a tau-preserving ridge no window length
-    #: removes — so this is computed from the FITTED room capacity against
-    #: the CONFIG slab pair, and the pair itself is never adopted. An
-    #: adopted change to a slab-mode parameter is a config-class change
-    #: (#996): the claim-grammar treatment is the owner's decision,
-    #: recorded on #996 (comment 5663831849), and until it lands the
-    #: published tau is diagnostic, not an adopted value.
+    #: The slab-room fast mode's time constant, hours, from the FITTED room
+    #: capacity against the CONFIG slab pair; ``None`` on every one-state
+    #: result. Diagnostic: no window separates C_s from k_s (#942), so the
+    #: pair is never adopted (#996).
     slab_mode_tau_hours: float | None = None
     #: 95 % profile-likelihood half-width of log UA, the interval the
     #: adoption gate bounds (#1410, supersedes the #942 residual-scatter
@@ -552,6 +559,9 @@ class SysIdResult:
     ua_told_halfwidth: float | None = None
     #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
     ua_noise_halfwidth: float | None = None
+    #: Every heating sample the fit read was the pump's measured heat, not a
+    #: draw times the model's COP. Not serialized.
+    heat_metered: bool = False
     reason: str = ""
 
     def as_dict(self) -> SysIdResultView:
@@ -1178,7 +1188,7 @@ def _slab_drift_bias_halfwidth(
         return 0.0
     err4 = shifted_error(x4)
     cost4 = float(err4 @ err4)
-    if not np.isfinite(cost4) or cost3 <= cost4:
+    if not np.isfinite(cost4):
         return 0.0
     # Smooth discretization residuals (ac1 ~ 0.8-0.87) overstate naive F by (1+rho)/(1-rho); iid noise has rho ~ 0.
     e4c = err4 - float(np.mean(err4))
@@ -1286,6 +1296,10 @@ class AdoptionDecision:
     reason: str
 
 
+#: The largest blend weight of a night whose heat came from the model's COP.
+UNMETERED_WEIGHT_CAP = 0.5
+
+
 def adoption_decision(
     result: SysIdResult, params: ThermalParameters
 ) -> AdoptionDecision:
@@ -1327,10 +1341,13 @@ def adoption_decision(
     if not base_u > 1e-6:
         return refuse("no configured heat-loss coefficient to scale")
     # The blend weight comes from the same interval as the gate: a fit at
-    # the bar adopts mildly, a pinned one at full weight.
+    # the bar adopts mildly, a pinned one at full weight. A COP told wrong
+    # enters UA one to one and no term of one night's interval shows it, so a
+    # night whose heat was not metered moves the scale at most half way (D7-s2-01).
+    weight = 1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR
     return AdoptionDecision(
         True,
-        1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR,
+        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),
         result.heat_loss_kw_per_c / base_u,
         "adopted",
     )
@@ -1398,7 +1415,7 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> 
     """
     wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now_s) is not None else PROBE_DAYS_UNLEARNED
     since = max(
-        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t),
+        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t and t <= now_s),  # one ahead of the clock is no run
         default=None,
     )
     if since is None or (now_s - since) / 86400.0 >= wait:
@@ -1466,7 +1483,7 @@ def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learn
     if learner_samples >= cfg.converged_samples:
         return ArmCause("converged")
     days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
-    if days is None or days >= cfg.min_days_between_runs:
+    if days is None or not 0.0 <= days < cfg.min_days_between_runs:
         return None
     return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
 
@@ -1612,17 +1629,17 @@ def sweep_hold_reason(
     return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None
 
 
-def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any) -> str | None:
-    """Why an armed sweep whose hour and price pass still waits, or ``None``.
+def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any, kind: str = KIND_SWEEP) -> str | None:
+    """Why an armed probe or sweep whose hour and price pass still waits, or ``None``.
 
-    The fewest levels must fit the cheap night hours left once the settle is
-    over; the settle itself runs on the plan, and the first level is
+    The fewest levels, or probe cycles, must fit the cheap night hours left once the settle is
+    over; the settle itself runs on the plan, and the first step is
     commanded a cycle after it ends (``step``). The chosen count is checked
     again there (``_begin_bounded``).
     """
     settle = math.ceil(cfg.settle_hours / CYCLE_HOURS) + 1
-    few = cheap_night_cycles(cfg, now, price_horizon, settle) < SWEEP_MIN_LEVELS
-    return "too few cheap night hours are left for a sweep" if few else None
+    few = cheap_night_cycles(cfg, now, price_horizon, settle) < (PROBE_MIN_CYCLES if kind == KIND_PROBE else SWEEP_MIN_LEVELS)
+    return TOO_FEW_HOURS_REASONS[kind] if few else None
 
 
 def _may_start(
@@ -1644,8 +1661,8 @@ def _may_start(
         # [CE] 2's precondition: a probe that cannot learn the top yields to the fit.
         experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
         experiment.probe_missed = True
-    sweep_gated = ok and experiment.kind == KIND_SWEEP
-    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if sweep_gated else None
+    gated = ok and experiment.kind != KIND_FIT
+    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon, experiment.kind) if gated else None
     return ok and experiment.held is None, experiment.held or reason
 
 
@@ -1656,7 +1673,8 @@ def _begin_bounded(
     """Start a probe's or a sweep's step, or abort where none fits.
 
     Neither sizes a power. A probe steps the configured maximum for the
-    longest whole-cycle duration that fits (:func:`probe_step_hours`). A
+    longest whole-cycle duration that fits (:func:`probe_step_hours`) and
+    ends inside the cheap night hours. A
     sweep runs the most levels the comfort bound and the cheap night hours
     left from the next cycle, its first level's, admit
     (:func:`sweep_level_count`): those with the fewest map rows at the arm,
@@ -1664,8 +1682,13 @@ def _begin_bounded(
     """
     baseline, top_heat_kw = experiment._baseline_temp, house.delivered_heat(cop, max_power_kw)
     if experiment.kind == KIND_PROBE:
+        left = cheap_night_cycles(experiment.config, now, price_horizon, 1)
+        if left < PROBE_MIN_CYCLES:
+            experiment.abort(TOO_FEW_HOURS_REASONS[KIND_PROBE])
+            return
         hours = None if baseline is None else probe_step_hours(
-            house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw, experiment.config,
+            house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw,
+            replace(experiment.config, step_hours=min(experiment.config.step_hours, left * CYCLE_HOURS)),
         )
         if hours is None:
             experiment.abort("no probe step of two cycles fits within the comfort bound")
@@ -1681,7 +1704,7 @@ def _begin_bounded(
     if count is None:
         experiment.abort(
             "no sweep fits within the comfort bound" if most >= SWEEP_MIN_LEVELS
-            else "too few cheap night hours are left for a sweep"
+            else TOO_FEW_HOURS_REASONS[KIND_SWEEP]
         )
         return
     keep = sorted(sorted(range(len(levels)), key=lambda i: levels[i][0])[:count])
@@ -1703,21 +1726,26 @@ def _sweep_level(
     levels = experiment._sweep
     if experiment.kind != KIND_SWEEP:
         return True
-    index = min(max(round(elapsed / CYCLE_HOURS) - 1, 0), len(levels) - 1)
+    # A level stands CYCLE_HOURS from the first command, however many updates that is.
+    if experiment._first_command is None:
+        experiment._first_command = elapsed
+    index = min(int((elapsed - experiment._first_command) / CYCLE_HOURS + 0.25), len(levels) - 1)
     if index and (price is None or _hour_price_refusal(experiment.config, now, price, price_horizon, False)):
         experiment._sweep = levels[:index]
         experiment._finish(now)
         return False
     experiment._step_power = levels[index][1]
+    experiment._levels_held |= {index}
     return True
 
 
-def _run_reason(experiment: "SystemIdentification") -> str:
+def _run_reason(experiment: "SystemIdentification", now: datetime) -> str:
     """What a finished probe or sweep publishes: neither fits anything."""
     if experiment.kind == KIND_PROBE:
-        return f"ceiling probe ran {experiment._step_hours:.1f} h at {experiment._step_power:.2f} kW"
+        ran_h = utc_elapsed_seconds(now, experiment.phase_started or now) / 3600.0  # the last command stands one more interval
+        return f"ceiling probe ran {ran_h:.1f} h at {experiment._step_power:.2f} kW"
     return (
-        f"power-response sweep held {len(experiment._sweep)} of "
+        f"power-response sweep held {len(experiment._levels_held)} of "
         f"{round(experiment._step_hours / CYCLE_HOURS)} levels; per-level yield in the draw diagnostics"
     )
 
@@ -1824,6 +1852,11 @@ class SystemIdentification:
         #: A sweep's levels as (map rows held at the arm, kW) in run order:
         #: the candidates until the step begins, then the levels it runs.
         self._sweep: tuple[tuple[int, float], ...] = ()
+        #: Hours into the step at a sweep's first command, and the levels commanded since.
+        self._first_command: float | None = None
+        #: When :meth:`step` last returned a command. Not persisted.
+        self._commanded_at: datetime | None = None
+        self._levels_held: frozenset[int] = frozenset()
         self.probe_run: datetime | None = None
         self.probe_missed: bool = False
         self.last_attempt: datetime | None = None
@@ -2041,7 +2074,7 @@ class SystemIdentification:
         The fit sizes its power; a probe and a sweep are :func:`_begin_bounded`'s.
         """
         self.phase = PHASE_STEP
-        self.phase_started = now
+        self.phase_started, self._first_command, self._levels_held = now, None, frozenset()
         if self.kind != KIND_FIT:
             _begin_bounded(self, now, outdoor_temp, max_power_kw, max(cop, 0.1), house, price_horizon)
             return
@@ -2181,11 +2214,13 @@ class SystemIdentification:
             self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)
             if elapsed >= self._step_hours:
                 self._end_step(now)
+            self._commanded_at = now
             return self._step_power
 
         if self.phase == PHASE_RELAX:
             if elapsed >= cfg.relax_hours:
                 self._finish(now)
+            self._commanded_at = now
             return 0.0
 
         return None
@@ -2211,23 +2246,14 @@ class SystemIdentification:
         self.phase = PHASE_DONE
         if self.kind != KIND_FIT:
             # Nothing is fitted: the meter's draws went to the draw store.
-            self.result = SysIdResult(completed=False, reason=_run_reason(self))
+            self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
             return
         self.last_run = now
-        # #942's wave: an experiment the arm-time gate admitted on a declared
-        # plant is fitted in the two-state form (with the ported intercept
-        # ridge); everything else — a harness that declared no plant — keeps
-        # the one-state regression. The gate's refusals never reach here.
-        #
-        # The one-state branch is HARNESS-ONLY (#1395): production always arms
-        # with a declared plant (``HeatPumpOptimizerCoordinator.
-        # arm_system_identification`` passes ``_thermal_params``), and a
-        # plant that fails the arm-time gate never finishes an experiment — so
-        # ``_slab_pair`` is set on every ``_finish`` production reaches, and
-        # ``identify()`` is entered zero times by the production call sequence.
-        # It stays for a harness that drives the state machine with no declared
-        # plant, which is why it is retained rather than deleted; the pin is
-        # behavioural (``tests/features.py``).
+        # An experiment armed on a declared plant is fitted in the two-state
+        # form (#942). The one-state branch is HARNESS-ONLY (#1395): production
+        # always declares its plant, and one that fails the arm-time gate never
+        # finishes, so ``identify()`` is reached only by a harness that drives
+        # the state machine without one (pinned in ``tests/features.py``).
         try:
             if self._slab_pair is not None:
                 self.result = self.identify_slab()
@@ -2544,53 +2570,29 @@ class SystemIdentification:
         # much data there was.
         confidence, _ = _r2_confidence(b - a @ solution, b, len(rows))
         # The intercept's identifiability scales with how far ΔT actually
-        # moved; R² cannot see that (a flat fit explains flat data well), so
-        # the blend weight is tempered by the achieved excursion directly.
-        # D7-02: normalised by the default comfort allowance, which caps the
-        # excursion, so a protocol-maximal excursion earns 1.0 and an install
-        # that widens its allowance cannot score lower for the same room
-        # movement (see DEFAULT_MAX_EXCURSION_C). A literal 2 °C held the
-        # default protocol under the 0.3 adoption gate on every install.
-        #
-        # D2-07: measured on the room's REAL movement. A drifting sensor
-        # inflates the ΔT range with its own ramp, and crediting that as
-        # identifiability is how a 0.10 °C/h drift came to be adopted at
-        # confidence 1.000.
+        # moved, which R² cannot see (a flat fit explains flat data well):
+        # the excursion, with the fitted drift's own ramp taken out, over the
+        # default comfort allowance that caps it (DEFAULT_MAX_EXCURSION_C).
         deltas = -a[:, 0]
         if drift_c_per_h is not None and a.shape[1] >= 4:
             deltas = deltas - drift_c_per_h * a[:, 3]
         excursion = float(np.max(deltas) - np.min(deltas)) if len(deltas) else 0.0
         confidence *= _excursion_weight(excursion)
-        # D2-03: the correction above is a SHRINKAGE estimate, and its ridge
-        # (sensor_drift_prior_c_per_h) pulls the fitted drift short of a real
-        # ramp once 0.02 °C of sensor noise is present -- measured: the
-        # fitted drift is exact under the noiseless identity, and the design
-        # is near-singular (cond ~ 2e5) precisely because the drift column
-        # is carried in the ΔT column. So `excursion` is part plant and part
-        # uncorrected drift, and the audit adopted that drifted minority at
-        # median UA bias 0.281 (max 0.316) against a 0.026 no-drift cell
-        # (round-5 D2 harness: drift010_30min vs white002_30min, 30 seeds).
-        # A window cannot separate the two when the fitted drift's own span
-        # is a large share of the movement it is credited with, so the blend
-        # weight is tempered by that share: a window the drift could have
-        # produced is not adopted on the confidence its R² and row count
-        # alone suggest. The settle cross-check below (R3-D2-03) tests the
-        # same class, but its precondition -- a fitted drift below the prior
-        # -- selects the honest fits and skips the biased ones, so it cannot
-        # discharge this on its own (D2-14).
+        # D2-03: the drift ridge (sensor_drift_prior_c_per_h) pulls the fitted
+        # drift short of a real ramp once 0.02 °C of sensor noise is present,
+        # so `excursion` is part plant, part uncorrected drift. A window cannot
+        # separate them where the drift's own span is a large share of that
+        # movement, so the weight is tempered by the share. The settle
+        # cross-check below skips exactly these fits (D2-14).
         if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:
             t_span = float(np.max(a[:, 3]) - np.min(a[:, 3]))
             drift_span = abs(float(drift_c_per_h)) * t_span
             confidence *= float(np.clip(
                 (excursion - drift_span) / excursion, 0.0, 1.0
             ))
-        # D2-01's gate half: a fit is only as trustworthy as its residual
-        # noise is small against the signal it claims to explain. The rate
-        # signal here is the spread of the target column; the audit showed
-        # biased fits sailing through a pure-R² gate because a noisy window
-        # can still look self-consistent. SNR ≥ 4 earns full weight; SNR ≤ 1
-        # earns none (the EIV-corrected estimator keeps such windows honest,
-        # but they still carry little information).
+        # D2-01's gate half: the residual noise against the rate signal, the
+        # spread of the target column, since a noisy window can still look
+        # self-consistent to R². SNR ≥ 4 earns full weight; SNR ≤ 1 none.
         confidence *= _snr_weight(b, s_noise)
 
         if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
@@ -2598,13 +2600,9 @@ class SystemIdentification:
                 completed=False, reason="fitted parameters outside plausible bounds"
             )
 
-        # R3-D2-03: the drift ridge shrinks d to ~0 at 0.02 °C of noise,
-        # below a typical sensor's quantisation, and the ΔT column then
-        # carries the ramp into UA. Rate residuals of that biased house
-        # look clean. The tell is a settle long enough to have a
-        # (Q+G)/ΔT instantaneous UA, disagreeing with the fit. A
-        # two-row settle (the existing noise-free unbiasedness plant)
-        # is skipped — that window never had the comparison.
+        # R3-D2-03: a drift the ridge shrank to ~0 leaves its ramp in UA
+        # under clean rate residuals. The tell is a settle of three rows or
+        # more whose own (Q+G)/ΔT disagrees with the fit.
         if (
             drift_c_per_h is not None
             and abs(drift_c_per_h) < self.config.sensor_drift_prior_c_per_h
@@ -2619,7 +2617,7 @@ class SystemIdentification:
                     if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
                         return SysIdResult(
                             completed=False,
-                            reason="sensor drift collapsed into heat-loss",
+                            reason="the settle's own heat loss disagrees with the fit",
                         )
 
         return SysIdResult(
@@ -2713,8 +2711,9 @@ class SystemIdentification:
                 best_x, best_cost = x, cost
         if best_x is None or not bool(np.all(np.isfinite(best_x))):
             return SysIdResult(completed=False, reason="fit failed")
-        return self._slab_outcome(
-            best_x, rooms, dts, error, slab_mass, slab_transfer, told_error
+        return replace(
+            self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error),
+            heat_metered=all(s.measured or not s.power_kw > 0.0 for s in usable),
         )
 
     def _slab_outcome(
@@ -2776,6 +2775,14 @@ class SystemIdentification:
             "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None,
             "result": self.result.as_dict(),
         }
+
+    def interval_in_force(self, configured_min: float, now: datetime) -> float:
+        """Minutes until the next scheduled update, never longer than the configured ones.
+
+        The experiment's interval while it runs, and for the command it ended on, which is due one like the others."""
+        due = experiment_interval(configured_min, PHASE_STEP)
+        stands = self._commanded_at is not None and 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due
+        return due if stands else experiment_interval(configured_min, self.phase)
 
     def state_dict(self) -> dict[str, Any]:
         """Arm-gating fields persisted across restarts (active runs restore armed)."""

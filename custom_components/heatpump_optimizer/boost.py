@@ -110,7 +110,7 @@ _BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
 _SETTLE_CAP = timedelta(hours=BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
 
-def settle_tail(boosted: timedelta | None) -> timedelta:
+def settle_tail(boosted: timedelta | None, floor: timedelta = _SETTLE_FLOOR) -> timedelta:
     """The settling tail a space boost that ran for ``boosted`` in all owes.
 
     The divergence an overlay leaves is the heat it added, at most the
@@ -118,7 +118,7 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
     two-hour window's tail leaves ``e**-2`` of that window's divergence; any
     other boosted sum is held until it has decayed to the same residual, so its
     tail is ``tail + tau * ln(boosted / window)``, never longer than the tail
-    of ``BOOST_MAX`` and never shorter than ``_SETTLE_FLOOR``. ``None``, a
+    of ``BOOST_MAX`` and never shorter than ``floor``. ``None``, a
     length nobody saw begin, owes the longest tail. Owner rulings 2026-11-12
     (round 10): the contributor's scaling, priced on the boosted sum; and
     2026-11-30 (R11-OWNER-BOOST-DURATION, remedy A): continued past the
@@ -128,8 +128,8 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
     if boosted is None or boosted >= BOOST_MAX:
         return _SETTLE_CAP
     if boosted <= timedelta(0):
-        return _SETTLE_FLOOR
-    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
+        return floor
+    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
 #: The freeze reason ``_learning_frozen`` reports while the space overlay
 #: (channel or global mode) is live or settling (#1935).
 FREEZE_REASON = "boost_space"
@@ -210,6 +210,8 @@ class BoostState:
     #: An end lay past its own length from the clock and was shortened: what
     #: is held is no longer what the store holds (#4481). Never persisted.
     held_to_length: bool = False
+    #: The interval learners' longest sample at the configured interval; the coordinator sets it. Never persisted.
+    sample_floor: timedelta = _SETTLE_FLOOR
 
     def settle(self, end: datetime, since: datetime | None) -> None:
         """Start the tail a space boost live from ``since`` until ``end`` owes.
@@ -219,7 +221,7 @@ class BoostState:
         inside a long one's tail leaves the longer.
         """
         self.space_boosted = self._boosted_with(end, since)
-        until = utc_shift(end, settle_tail(self.space_boosted))
+        until = utc_shift(end, settle_tail(self.space_boosted, self.sample_floor))
         held = self.space_settle_until
         if held is None or utc_elapsed_seconds(until, held) > 0:
             self.space_settle_until = until
@@ -245,7 +247,7 @@ class BoostState:
             # A space block diverges the slab the other way, and is priced alike.
             end, since = self.blocked[CHANNEL_SPACE], self.started(CHANNEL_SPACE, block=True)
         projected = None if end is None else utc_shift(
-            end, settle_tail(self._boosted_with(end, since)))
+            end, settle_tail(self._boosted_with(end, since), self.sample_floor))
         held = self.space_settle_until
         if projected is None or (held is not None and utc_elapsed_seconds(held, projected) > 0):
             return held
@@ -1071,7 +1073,7 @@ def _floor_snap(coord: Any) -> Any:
 
 
 def _schedule_persist(coord: Any) -> None:
-    coord.hass.async_create_task(persist(coord))
+    coord.tasks.spawn(persist(coord))
 
 
 def _due_inside_horizon(coord: Any) -> bool:
