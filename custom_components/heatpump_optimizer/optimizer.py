@@ -48,7 +48,7 @@ import time as _time_mod
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable
 
@@ -4053,14 +4053,9 @@ class HeatPumpOptimizer:
             return [], []
 
         span = self.config.max_temp - self.config.min_temp
-
-        upper: list[float] = []
-        lower: list[float] = []
-        for value in power:
-            p_norm = _power_fraction(value, self.model.params)
-            upper.append(round(float(self.config.min_temp + p_norm * span), 1))
-            lower.append(upper[-1])
-        return upper, lower
+        setpoints = [
+            round(float(self.config.min_temp + _power_fraction(value, self.model.params) * span), 1) for value in power]
+        return setpoints, list(setpoints)
 
     def _build_result(
         self,
@@ -6467,6 +6462,9 @@ class HeatPumpOptimizer:
         wind_speeds, precipitation, solar_radiation = weather_or_calm(
             len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
         state = initial_state
+        # Per step a figure per floor, or with zone groups one per group.
+        room_rows: Any = [None] * len(power_schedule) if room_heat_kw is None else [
+            tuple(row) for row in np.asarray(room_heat_kw, dtype=float).tolist()]
         for i in range(len(power_schedule)):
             state = self.model.simulate_step(
                 state, float(power_schedule[i]), outdoor_temps[i],
@@ -6475,7 +6473,7 @@ class HeatPumpOptimizer:
                 valve_target=float(valve_targets[i]) if valve_targets is not None else None,
                 humidity=_step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
-                room_heat_kw=None if room_heat_kw is None else tuple(float(kw) for kw in room_heat_kw[i]),
+                room_heat_kw=room_rows[i],
             )
         return state
 
