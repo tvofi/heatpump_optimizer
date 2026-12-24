@@ -4,3 +4,4 @@
 1798132782 HB alive
 1798132790 INBOX acked through 1
 1798132799 CKPT STOP received; pinfast run left detached, no result published snapshot f391c8390b78
+1798132804 DONE STOPPED by orchestrator; pinfast run detached, no RESULT published
