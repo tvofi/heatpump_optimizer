@@ -4,3 +4,4 @@
 1798101809 CKPT whole test: features.py still running (~30 min); runner alive snapshot 06d194d80171
 1798102712 CKPT whole test: still running at 08:58; features.py long snapshot b51d5000015f
 1798103726 CKPT whole test: entities.py running ~30 min; runner alive snapshot 2aefbd6f4e6d
+1798104966 CKPT whole test: stress/selftests phase; runner alive snapshot 3e80a4d5b465
