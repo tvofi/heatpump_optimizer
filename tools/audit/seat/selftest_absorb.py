@@ -77,7 +77,9 @@ a monitor: a second pusher would re-cut the held head on every main merge.
 """
 from __future__ import annotations
 
+import base64
 import json
+import os
 import re
 import shutil
 import signal
@@ -112,9 +114,9 @@ def stop_on_signal() -> None:
         signal.signal(sig, unwind)
 
 
-def sh(argv: list[str], cwd: Path | None = None) -> tuple[int, str, str]:
+def sh(argv: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     try:
-        p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     except OSError as e:
         return 127, "", f"{e.__class__.__name__}: {e}"
     try:
@@ -136,11 +138,42 @@ def last(err: str) -> str:
     return (err.strip().splitlines() or [""])[-1][:200]
 
 
-class Pass:
-    """One beat's inputs; `run` is the edge the self-test replaces."""
+def record_merged(repo: str, repo_dir: Path, work: Path, author: Path, num: int) -> tuple[int, str]:
+    """Post the #3394 disposition line for a merged table PR via record_beat.py.
 
-    def __init__(self, repo: str, repo_dir: Path, work: Path, run=sh):
+    Reads the bearer token from `author` and passes it only through the child
+    environment (GH_TOKEN and GIT_CONFIG_* basic auth for the main fetch),
+    never in argv. Returns (rc, detail); non-zero is owed, never undoes the merge.
+    """
+    try:
+        raw = author.read_text().strip()
+    except OSError as e:
+        return 1, f"author header unreadable: {e.__class__.__name__}"
+    m = re.match(r"(?i)^authorization:\s*bearer\s+(\S+)$", raw)
+    if not m:
+        return 1, "author header carries no bearer token"
+    tok = m.group(1)
+    basic = base64.b64encode(f"x-access-token:{tok}".encode()).decode()
+    env = {
+        **os.environ,
+        "GH_TOKEN": tok,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
+    }
+    sh(["git", "-C", str(repo_dir), "fetch", "-q", "origin", "main"], env=env)
+    beat_py = Path(__file__).with_name("record_beat.py")
+    rc, out, err = sh([sys.executable, "-I", str(beat_py), str(num), "--repo", repo,
+                       "--state-dir", str(work / "record-beat")], cwd=repo_dir, env=env)
+    return rc, last(out + "\n" + err)
+
+
+class Pass:
+    """One beat's inputs; `run` and `record` are the edges the self-test replaces."""
+
+    def __init__(self, repo: str, repo_dir: Path, work: Path, run=sh, record=None):
         self.repo, self.repo_dir, self.work, self.run = repo, repo_dir, work, run
+        self.record = record_merged if record is None else record
 
     def gh(self, path: str) -> dict:
         rc, out, err = self.run(["gh", "api", f"repos/{self.repo}/{path}"])
@@ -460,6 +493,10 @@ def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tu
                     why = [vlines[0]]
             if not why:
                 rc, word = merge_open(p, author, approver, num, head)
+                if word.startswith("merged "):
+                    rrc, rmsg = p.record(p.repo, p.repo_dir, p.work, author, num)
+                    if rrc != 0:
+                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")
                 return rc, lines + [f"SELFTEST-ABSORB LAND {word}"]
             lines.append(f"SELFTEST-ABSORB REFUSED #{num} at {head[:12]}: {'; '.join(why)}")
             for r in approvals(p, num):
@@ -680,8 +717,10 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         base.update(kw)
         return base
 
-    def go(f, approver=True):
-        return mod.land(mod.Pass("o/r", tmp / "repo", tmp / "work", f), author_h, approver_h if approver else None)
+    def go(f, approver=True, record=None):
+        rec = record if record is not None else (lambda *_a: (0, "recorded"))
+        return mod.land(mod.Pass("o/r", tmp / "repo", tmp / "work", f, record=rec),
+                        author_h, approver_h if approver else None)
 
     one = [{"filename": TABLE, "status": "modified"}]
     good = pr()
@@ -704,7 +743,8 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         res[f"the guard refuses {name}"] = bool(mod.automerge_refusals(p_, files, "o/r"))
 
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
-    rc, out = go(f)
+    recs = []
+    rc, out = go(f, record=lambda repo, rdir, work, auth, num: (recs.append((repo, auth, num)) or (0, "ok")))
     review = [w for w in f.writes if w[1] == "pulls/5/reviews"]
     merge = [w for w in f.writes if w[1] == "pulls/5/merge"]
     curls = [c for c in f.calls if c[0] == "curl"]
@@ -716,13 +756,20 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         and all(f"@{approver_h}" in c for c in curls if c[-1].endswith("/reviews"))
         and all(f"@{author_h}" in c for c in curls if c[-1].endswith("/merge"))
         and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0)
-    payloads = [Path(c[c.index("--data-binary") + 1][1:]) for c in curls]
+    res["land: a merged table pull request posts its #3394 record line once through the author header"] = (
+        recs == [("o/r", author_h, 5)])
     res["land: each write's payload directory is removed once the write returns"] = (
-        len(payloads) == 2 and not any(d.parent.exists() for d in payloads))
+        len([Path(c[c.index("--data-binary") + 1][1:]) for c in curls]) == 2
+        and not any(Path(c[c.index("--data-binary") + 1][1:]).parent.exists() for c in curls))
     fetch = ["git", "-C", str(tmp / "repo"), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}"]
     grows = [i for i, c in enumerate(f.calls) if " grows " in f" {' '.join(c)} "]
     res["land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"] = (
         fetch in f.calls and bool(grows) and f.calls.index(fetch) < grows[0])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
+    rc, out = go(f, record=lambda *_a: (1, "boom"))
+    res["land: a failing record post is printed OWED without undoing the merge"] = (
+        rc == 0 and any("SELFTEST-ABSORB OWED record #5: boom" in ln for ln in out)
+        and out[-1] == f"SELFTEST-ABSORB LAND merged #5 at {head[:12]}")
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
         {"id": 8, "state": "APPROVED", "commit_id": "0" * 40, "user": {"login": "hpo-approver[bot]"}}])
     rc, out = go(f)
@@ -739,23 +786,30 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         rc == 0 and not [w for w in f.writes if w[1] == "pulls/5/reviews"]
         and out[-1].startswith("SELFTEST-ABSORB LAND merged"))
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 405})
-    rc, out = go(f)
+    norec = []
+    rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
     res["land: a merge the ruleset refuses (required checks still running) is PENDING, green, and the head held"] = (
         rc == 0 and out[-1] == f"SELFTEST-ABSORB LAND pending #5 at {head[:12]}: merge HTTP 405"
-        and f.ran("app_push") == 0)
+        and f.ran("app_push") == 0 and not norec)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 500})
-    rc, out = go(f)
-    res["land: any other merge refusal is red"] = rc == 1 and out[-1].startswith("SELFTEST-ABSORB LAND merge-refused #5")
+    rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
+    res["land: any other merge refusal is red"] = (
+        rc == 1 and out[-1].startswith("SELFTEST-ABSORB LAND merge-refused #5") and not norec)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("POST", "/reviews"): 422})
     rc, out = go(f)
     res["land: a refused review is red and nothing is merged"] = (
         rc == 1 and not [w for w in f.writes if w[1].endswith("/merge")]
         and out[-1].startswith("SELFTEST-ABSORB LAND review-refused #5"))
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
-    rc, out = go(f, approver=False)
+    rc, out = go(f, approver=False, record=lambda *_a: (norec.append(1) or (0, "ok")))
     res["land: no approver identity: no review, no merge attempt, the pull request keeps the manual review"] = (
-        rc == 0 and not f.writes
+        rc == 0 and not f.writes and not norec
         and out[-1] == f"SELFTEST-ABSORB LAND review-manual #5 at {head[:12]}: no approver token")
+    bad_h = tmp / "bad.h"
+    bad_h.write_text("not a bearer header\n")
+    res["record_merged refuses missing or malformed author header before spawning anything"] = (
+        mod.record_merged("o/r", tmp / "repo", tmp / "work", tmp / "absent.h", 5)[0] == 1
+        and mod.record_merged("o/r", tmp / "repo", tmp / "work", bad_h, 5)[0] == 1)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, head_table='{"steps": {"x": {}, "y": {}}}',
                  reviews=[{"id": 8, "state": "APPROVED", "commit_id": "0" * 40,
                            "user": {"login": "hpo-approver[bot]"}}])
@@ -1142,10 +1196,16 @@ MUTANTS = {
     "land_unverified": ("                if vrc:\n                    why = [vlines[0]]", "                if False:\n                    why = [vlines[0]]",
                         "land: a head verify refuses is never approved or merged: the approver App's approvals are "
                         "dismissed, the table re-absorbed and pushed, the pull request re-bodied at the new head"),
-    "land_no_hold": ("                rc, word = merge_open(p, author, approver, num, head)\n                return rc,",
-                     "                rc, word = merge_open(p, author, approver, num, head)\n                if False: return rc,",
+    "land_no_hold": ("                return rc, lines + [f\"SELFTEST-ABSORB LAND {word}\"]",
+                     "                if False: return rc, lines + [f\"SELFTEST-ABSORB LAND {word}\"]",
                      "land: an open table pull request the guard and verify pass is approved by the approver App at "
                      "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),
+    "merge_unrecorded": ('                if word.startswith("merged "):',
+                         '                if False:',
+                         "land: a merged table pull request posts its #3394 record line once through the author header"),
+    "record_owed_silent": ('                    if rrc != 0:\n                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")',
+                           '                    if False:\n                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")',
+                           "land: a failing record post is printed OWED without undoing the merge"),
     "review_every_pass": ('    if not any(r.get("commit_id") == head for r in approvals(p, num)):', "    if True:",
                           "land: one approving review per head: a head the approver App already approved is not "
                           "reviewed again"),

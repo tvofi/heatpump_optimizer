@@ -11,3 +11,7 @@ tvofi's v6.6.12 bug 5: "Away, boost DHW, optimizer active and boost space heatin
 
 ## Owed
 root-cause.md §1–5 for the mode-persistence cause, and a verdict on whether the unexplained remainder has a cause you can establish (test the PARALLEL_UPDATES/service-queue hypothesis if you can drive it). Process state with evidence: which process let "state persisted only at end of cycle" ship and survive #1621's own startup-writer check? Class reach: every user-set state (switch/select/number/time entities) and where it is persisted relative to its setter — this is likely a round-9 class candidate; list every seam with its disposition. Cost test and countermeasure (or the recorded decision, with numbers). If the class has ≥3 instances, say so: round 9 then owes a class-eliminating barrier (defect-root-cause.md).
+
+## Landed record (#1641)
+
+This file is the seat brief; the analysis landed with PR #1641 (`4f25b5e3`) and R6 (`8cca77bc`, PR #1638). Process state recorded in `dev/audit/config/bugclasses.json` `_rca[R9-RC2-bug5-reboot]`: (d) queue; (a) mode; (c) #1621's check. Countermeasure: RC2 durability block in `tests/features.py` (extended by F1.4 in `N-restart`).
