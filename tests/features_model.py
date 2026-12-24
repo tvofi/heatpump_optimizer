@@ -6386,6 +6386,71 @@ R.check(
     (_pm_proc.stdout + _pm_proc.stderr)[-400:],
 )
 
+R.section("#4486: a defrost grid stored but unreadable as a whole is said to be lost")
+import json as _dg_json  # noqa: E402
+import logging as _dg_logging  # noqa: E402
+from heatpump_optimizer import defrost as _dg_mod  # noqa: E402
+
+_dg_nt, _dg_nh = len(_dg_mod.TEMP_EDGES) - 1, len(_dg_mod.HUMIDITY_EDGES) - 1
+
+
+def _dg_grid(cell):
+    return [[cell] * _dg_nh for _ in range(_dg_nt)]
+
+
+_dg_v1 = {"factors": _dg_grid(0.8), "counts": _dg_grid(3)}
+_dg_v2 = {**_dg_v1, "duty": _dg_grid(0.1), "duty_counts": _dg_grid(5), "duty_events": _dg_grid(2)}
+
+
+def _dg_load(data):
+    """(factors kept, migrated, WARNING lines, INFO lines, values lost if any) of one load."""
+    lines, counted = [], []
+
+    def _emit(record):
+        lines.append(record.levelno)
+        counted.extend(record.args or ())
+
+    tap = _dg_logging.Handler()
+    tap.emit = _emit
+    level, floor = _dg_mod._LOGGER.level, _dg_logging.root.manager.disable
+    _dg_logging.disable(_dg_logging.NOTSET)
+    _dg_mod._LOGGER.addHandler(tap)
+    _dg_mod._LOGGER.setLevel(_dg_logging.INFO)
+    try:
+        got = _dg_mod.DefrostDerate.from_dict(_dg_json.loads(_dg_json.dumps(data)))
+    finally:
+        _dg_mod._LOGGER.removeHandler(tap)
+        _dg_mod._LOGGER.setLevel(level)
+        _dg_logging.disable(floor)
+    return (got.factors[0][0] == 0.8, got.migrated,
+            lines.count(_dg_logging.WARNING), lines.count(_dg_logging.INFO), *counted)
+
+
+_dg_bad = {"short": _dg_grid(0.8)[1:], "row": [*_dg_grid(0.8)[1:], "x"], "width": [r + [1.0] for r in _dg_grid(0.8)], "text": "x"}
+_dg_v1_bad = {k: _dg_load({**_dg_v1, "factors": g}) for k, g in _dg_bad.items()}
+R.check(
+    "#4486: a v1 record whose factors grid is unreadable logs one WARNING and claims no factor kept",
+    all(v == (False, False, 1, 0, _dg_nt * _dg_nh) for v in _dg_v1_bad.values()), repr(_dg_v1_bad),
+)
+_dg_v2_bad = {k: _dg_load({**_dg_v2, k: _dg_grid(1)[1:]}) for k in _dg_v2}
+R.check(
+    "#4486: any one unreadable grid of a v2 record logs one WARNING",
+    all(v[1:] == (False, 1, 0, _dg_nt * _dg_nh) for v in _dg_v2_bad.values()), repr(_dg_v2_bad),
+)
+_dg_mix = (_dg_load({**_dg_v2, "duty": "x", "factors": "x"}), _dg_load({k: v for k, v in _dg_v2.items() if k != "duty_counts"}))
+R.check(
+    "#4486: two unreadable grids count both, and a duty grid without its counts is lost, not an upgrade",
+    [v[1:] for v in _dg_mix] == [(False, 1, 0, 2 * _dg_nt * _dg_nh), (False, 1, 0, _dg_nt * _dg_nh)], repr(_dg_mix),
+)
+_dg_events = [_dg_mod.DefrostDerate.from_dict({**_dg_v2, "duty_events": g}).duty_events for g in (_dg_grid(2), "x", _dg_grid("x"))]
+R.check("#4486: witnessed defrost starts load as stored, and read 0 where unreadable, whole or by cell",
+        _dg_events == [_dg_grid(2), _dg_grid(0), _dg_grid(0)], repr(_dg_events))
+_dg_sound = (_dg_load(_dg_v1), _dg_load({"factors": _dg_v1["factors"]}), _dg_load(_dg_v2), _dg_load({}))
+R.check(
+    "#4486 (control): a readable v1 record is upgraded with its INFO, a v2 one and an empty one are silent",
+    _dg_sound == ((True, True, 0, 1), (True, True, 0, 1), (True, False, 0, 0), (False, False, 0, 0)), repr(_dg_sound),
+)
+
 
 
 R.section("R12-SEAM-plant-shape: the zone losses, the one-zone curve, the metered basis and the lift's bill")

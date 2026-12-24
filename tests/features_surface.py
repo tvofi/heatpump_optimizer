@@ -8085,6 +8085,48 @@ R.check(
     f"clean={_spl_clean} main={_spl_main}",
 )
 
+# ---------------------------------------------------------------------------
+# #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
+# ---------------------------------------------------------------------------
+R.section("A stored record lacking a key its consumer indexes is not admitted (#4480)")
+from datetime import date as _ak_date  # noqa: E402
+from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
+
+# Three tile days, each one fold: the first loses one key per copy.
+_ak_days: list = []
+for _ak_day in (_ak_date(2026, 2, 7), _ak_date(2026, 2, 8), _ak_date(2026, 2, 9)):
+    _ak_days = _ak_tiles.fold(_ak_days, _ak_day, 1.0)
+_ak_book: dict = {}
+_ak_tiles.restore(_ak_book, {"target_plus_1": {"days": [
+    *_ak_days[1:], *({k: v for k, v in _ak_days[0].items() if k != _ak_k} for _ak_k in ("day", "sum", "count"))]}},
+    lambda name, part: _ak_store.admitted("ledger", {"price_tiles": {name: part}}))
+try:
+    _ak_view = _ak_tiles.published(_ak_book, _ak_date(2026, 2, 9))
+except (KeyError, TypeError) as _ak_err:
+    _ak_view = repr(_ak_err)
+R.check(
+    "#4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes",
+    _ak_book.get("target_plus_1", {}).get("days") == _ak_days[1:]
+    and isinstance(_ak_view, dict) and _ak_view["target_plus_1"]["horizon_days"] == 2,
+    f"{_ak_book!r} -> {_ak_view!r}",
+)
+_ak_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
+try:
+    _ak_reports = _ak_stored_reports(
+        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", []),
+         "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
+        lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
+except (KeyError, TypeError) as _ak_err:
+    _ak_reports = repr(_ak_err)
+R.check(
+    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
+    isinstance(_ak_reports, dict) and sorted(_ak_reports) == ["2026-05"]
+    and _ak_reports["2026-05"]["total_sek"] == 2.0,
+    repr(_ak_reports),
+)
+
+
 R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)")
 
 

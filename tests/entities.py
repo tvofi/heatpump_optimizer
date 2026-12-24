@@ -4560,8 +4560,6 @@ def _p2_registry(sources):
                      "validates ISO syntax and returns the original text unchanged",
                  "replay_doc.py::_pv_time":
                      "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
-                 "store.py::_bound_instants":
-                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
              }),
         # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
         # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
@@ -12760,7 +12758,7 @@ R.check("every raise that passes a translation key falls back to English its cat
         f"{_ut_matched} matched, {_ut_computed} computed; " + "; ".join(_ut_bad[:4]))
 _ut_planted = dict(_UT_PY)
 _ut_planted["services.py"] = _UT_PY["services.py"].replace(
-    "settings and learned state are \"\n                \"unchanged, and only the undo snapshot the reset takes first was saved",
+    "settings and learned state are unchanged",
     "nothing was changed")
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
@@ -49197,6 +49195,11 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
+        # #4483: one line per load, named by what it scrubbed or refused; #4482: the
+        # rows a landed first read dropped, which no later cycle reads again.
+        ("store.py", "_scrubbed"): 2, ("room_record.py", "_load"): 1,
+        # #4496: one line per factory reset asked for over an unread store.
+        ("store.py", "async_read_landed"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,
@@ -51397,7 +51400,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_async_learn_heat_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
-    ('coordinator.py', '_async_rewrite_entry'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
@@ -51580,6 +51582,8 @@ _R11_CL_REGISTRY = {
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('snapshots.py', 'SnapshotRing.take'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('solve_gate.py', 'async_optimize_now'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('store.py', 'QuarantiningStore.async_load'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('store.py', 'QuarantiningStore.async_replace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save_if_changed'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sysid.py', 'SystemIdentification.book_measured'): ('non_parameter', _R11_CL_WHY["sysid"]),
