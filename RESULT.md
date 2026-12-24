@@ -3,11 +3,11 @@
 head=c243a2f8096bed6d5d0edb853791cd8f34dd6a7e
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=1/1
-state=partial
-written=8
+state=complete
+written=10
 survivors=0
 
-10 site(s): 8 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 5 min on 4 workers.
+10 site(s): 10 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 6 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF -- killed by tests/assistant.py: an infinite value is on no step grid
 pinned   custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- killed by tests/assistant.py: a refused float is shown as it was given
@@ -17,8 +17,6 @@ pinned   custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL -- kil
 pinned   custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; 
 pinned   custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError
 pinned   custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP -- killed by tests/assistant.py: survivor: two-page review save equals hand saves in page order
-OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-
-still running: base tests/features.py for 2 min; null tests/features.py for 2 min; custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF tests/config_flow_steps.py for 0 min; null tests/config_flow_steps.py for 0 min
-VERDICT: INCOMPLETE
+pinned   custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- killed by tests/assistant.py: a range with a lower end only reads from it
+pinned   custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF -- killed by tests/assistant.py: null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone 
+VERDICT: PASS

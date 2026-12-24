@@ -38,5 +38,15 @@
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:_fields GUARD_OFF ff4c937a": {
+    "killed_by": "tests/assistant.py",
+    "old": "        elif str(marker) != CONF_AFTER_SAVE:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=7."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if low is not None and high is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if low is not None or high is not None:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

@@ -58,3 +58,5 @@
 18:22:17 KILLED custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF by tests/assistant.py (4s): brief scalar/enum/source/size-cap guards raise ValueError
 18:22:20 KILLED custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP by tests/assistant.py (4s): survivor: two-page review save equals hand saves in page order
 18:22:48 KILLED custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL by tests/assistant.py (5s): a refused float is shown as it was given; a refused integer is shown up to 64 bits signed, by its type past that
+18:23:39 KILLED custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP by tests/assistant.py (4s): a range with a lower end only reads from it
+18:23:40 KILLED custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF by tests/assistant.py (1s): null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone key refused by gate 
