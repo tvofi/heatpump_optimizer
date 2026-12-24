@@ -370,8 +370,7 @@
      "files": [
       "dev/audit/harnesses/**",
       "tests/features_*",
-      "tools/audit/{archscore,round4}/**",
-      "tools/release/**"
+      "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
       "M1",
@@ -428,7 +427,7 @@
      "files": [
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
-      "tools/{ci,coverage,devices,merge,replay,site}/**"
+      "tools/{ci,coverage,devices,merge,release,replay,site}/**"
      ],
      "steps": [
       "M1",
