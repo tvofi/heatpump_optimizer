@@ -5,3 +5,4 @@
 1798111545 CKPT restore owner, circulation, pump schedule edited snapshot b1e7d6dac7d6
 1798111795 CKPT silent switch release built snapshot 1e81adc0e4cd
 1798111867 HB alive
+1798111885 CKPT fix and tests committed; scoped gate next snapshot 43a607b3c391
