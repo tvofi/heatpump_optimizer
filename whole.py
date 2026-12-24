@@ -9,7 +9,8 @@ plan.txt: one command a line, in any order; `<name> :: <command>` gives the line
 @wave (every run step of governance.yml's wave-script job, in a second checkout, because its first step puts files of main over the tree, and
 the fold_ledger check of the tested tree before it), @coverage (the measuring step of tests.yml's coverage job) and @selftests (the steps of the
 instrument-self-tests job that tools/ci/selftest_scope.py selects for this diff). A line whose name starts with @ and is none of these is refused. Every line runs in the
-checkout under `bash -eo pipefail` (a wave step under `bash -e`, as CI's), with PYTHONPATH=tests/hastub:custom_components:tests, RUNNER_TEMP (an empty folder) and PINNED (main's commit).
+checkout under `bash -eo pipefail` (a wave step under `bash -e`, as CI's), with PYTHONPATH=tests/hastub as CI's (custom_components beside it puts that folder on
+the path twice and features.py's `_bootstrap` check then fails, on the box alone), RUNNER_TEMP (an empty folder) and PINNED (main's commit).
 
 THE BOX comes first. Every distribution of tests/requirements-ci.txt must be there at its pinned version, for a coverage line those of
 tests/requirements-coverage.txt too, for a closures line strace, for a node line node. What lacks is installed as CI installs it (pip with the
@@ -74,6 +75,33 @@ def pins(f: Path) -> dict:
     return {m[1].lower(): m[2] for m in re.finditer(r"(?m)^([A-Za-z0-9._-]+)==([^\s\\;]+)", f.read_text())} if f.exists() else {}
 
 
+def failing(log: str) -> tuple[list[str], list[list[str]]]:
+    """The lines that name a red script, and each FAIL line with the 3 lines after it. Where tests/run.sh names its red scripts (`>>> FAILED: <label>`,
+    `>>> ENDED BEFORE ITS SUMMARY: <label> (exit ...`), the FAIL lines are those between the script's own header and that line, so what a passing
+    script plants stays out. Any other log gives every FAIL line; those after the last `ALL n ... PASSED` come first."""
+    lines = [l.rstrip() for l in log.splitlines()]
+    fails = [i for i, l in enumerate(lines) if re.match(r"\s*(FAIL|UNDER-SCOPED|::error::)", l)]
+    reds, mine = [], set()
+    for i, l in enumerate(lines):
+        m = re.match(r">>> (?:FAILED|ENDED BEFORE ITS SUMMARY): (.*?)(?: \(exit \d+; .*)?$", l)
+        if m or l.startswith("TEST NEVER RAN"):
+            reds.append(l)
+        if m:
+            start = next((j for j in range(i, -1, -1) if lines[j] == f"########## {m[1]} ##########"), 0)
+            mine |= {j for j in fails if start <= j < i}
+    if not reds:
+        passed = max((i for i, l in enumerate(lines) if re.match(r"\s*ALL \d+ .*PASSED", l)), default=-1)
+        mine = sorted(fails, key=lambda j: j < passed)
+    return reds, [[l.strip() for l in lines[j:j + 4]] for j in (mine if not reds else sorted(mine))]
+
+
+def shown(log: str, name: str, most: int = 40) -> list[str]:
+    """For the record: every red script's line, then the FAIL lines; with more than 10 of them without the lines after, and what is cut is counted."""
+    reds, blocks = failing(log)
+    out = reds + [l for b in blocks[:most] for l in (b if len(blocks) <= 10 else b[:1])]
+    return [l[:300] for l in out] + ([f"and {len(blocks) - most} more FAIL lines, all in {name}"] if len(blocks) > most else [])
+
+
 class Test:
     def __init__(self, repo: Path, ref: str, head: str, plan: str, pip: list | None = None, remote: str = "origin", every: float = 60):
         self.repo, self.ref, self.head, self.remote, self.every = repo, ref, head, remote, every
@@ -86,7 +114,7 @@ class Test:
         self.main = self.tree = self.stop = ""
         self.pushed, self.wait = 0.0, 2.0
         self.child = None
-        self.env = {**os.environ, "PYTHONPATH": "tests/hastub:custom_components:tests", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
+        self.env = {**os.environ, "PYTHONPATH": "tests/hastub", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
         for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
             self.env.pop(k, None)
         (self.tmp / "rt").mkdir()
@@ -240,7 +268,8 @@ class Test:
                 self.box.setdefault(f"line {i}", []).append(lacks)
             else:
                 lines = [l.strip() for l in log.splitlines() if l.strip()] or ["no output"]
-                hit = [l for l in lines if re.match(r"(FAIL|UNDER-SCOPED|::error::)", l)] or [l for l in lines if re.match(r"[A-Za-z.]*(Error|Exception)\b", l)][-1:]
+                reds, blocks = failing(log)
+                hit = [b[0] for b in blocks] or [l for l in lines if re.match(r"[A-Za-z.]*(Error|Exception)\b", l)][-1:] or reds
                 self.why.append(f"{name} rc={rc}: {(hit or lines[-1:])[0]}"[:300])
 
     # ---- the record -------------------------------------------------------------------------------
@@ -272,7 +301,7 @@ class Test:
         L.append("")
         for i in self.rc:
             if self.rc[i][0]:
-                L += [f"    {l.strip()[:300]}" for l in self.logs[f"{i:03d}"].splitlines() if re.match(r"\s*(FAIL|UNDER-SCOPED|::error::)", l)][:40]
+                L += [f"    {l}" for l in shown(self.logs[f"{i:03d}"], f"logs/{i:03d}.log")]
         absent = [k for k in ("closures", "coverage", "stress", "mutation") if not any(x[2] == k for x in self.plan)]
         if absent and not re.search(r"-cl\d*$", self.ref):
             L.append(f"NOTE the plan names no {', no '.join(absent)}: ask another record or GitHub for these")
@@ -399,7 +428,7 @@ def self_test() -> int:
             nonlocal n
             n += 1
             t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["bash", str(d / pip)])
-            t.env["PYTHONPATH"] = f"{site}:tests"
+            t.env.update(ENVPP=t.env["PYTHONPATH"], PYTHONPATH=f"{site}:tests")
             rc = t.run("refs/heads/handoff/x")
             g("worktree", "prune")
             return rc, g("show", f"ciproxy/t{n}:RESULT.md", c=d / "origin.git")
@@ -483,6 +512,31 @@ def self_test() -> int:
         check("a network fault between two lines, and at the end: every line ran and the last record landed",
               rc == 0 and len(calls) == 7 and all(f"{x} rc=0" in r for x in "abc") and "SCRIPT" not in r and r.splitlines()[-1].startswith("VERDICT: PART-PASS"), f"{len(calls)} {r}")
         plain = ("someone" + "@example.org", "gh" + "s_0123456789abcdefABCD", "https://user:" + "hunter2secret@example.org/x", "Authorization: Basic " + "dXNlcjpodW50ZXIyc2VjcmV0")
+        def suite(*parts):
+            (d / "suite.log").write_text("\n".join(parts) + "\n")
+            return go(f"suite :: cat {d / 'suite.log'}; exit 1", "pip.sh")
+        head_ = "########## python3 tests/{}.py ##########".format
+        red = ">>> FAILED: python3 tests/{}.py".format
+        passing = [head_("p"), "  FAIL (planted by a passing script)", "ALL 3 OTHER CHECKS PASSED"]
+        real = [head_("x"), "  FAIL the real one  [got 1]", "  ok   a", "  ok   b", "  ok   c", "  ok   d", "1 of 9 FEATURE CHECKS FAILED", red("x")]
+        rc, r = suite(*passing, *real)
+        check("the failing check of a suite is printed with the 3 lines after it, a passing script's planted FAIL is not",
+              rc == 1 and red("x") in r and re.search(r"    FAIL the real one  \[got 1\]\n    ok   a\n    ok   b\n    ok   c\n", r) and "ok   d" not in r
+              and "planted by a passing" not in r and "REASON: suite rc=1: FAIL the real one" in r, r)
+        ended = ">>> ENDED BEFORE ITS SUMMARY: python3 tests/e.py (exit 3; last line reached:   ok   early)"
+        rc, r = suite(*passing, *real, head_("e"), "  FAIL the early one", "  ok   early", ended)
+        check("a script that ended before its summary stands beside another red one", "FAIL the early one" in r and ended in r and "FAIL the real one" in r, r)
+        rc, r = suite(*real, head_("v"), "Traceback (most recent call last):", red("v"), "TEST NEVER RAN: tests/n.py is wired")
+        check("a red script without a FAIL line, and one that never ran, are named", red("v") in r and "TEST NEVER RAN: tests/n.py" in r and "FAIL the real one" in r, r)
+        rc, r = suite(*passing, head_("i"), "  FAIL before the inner summary", "ALL 3 pins PASSED", head_("inner"), "  ok   later", red("i"))
+        check("a FAIL line before a red script's own inner summary or header stays", "FAIL before the inner summary" in r and "planted by a passing" not in r, r)
+        rc, r = suite("  FAIL first", "ALL 3 pins PASSED", "  FAIL last", "2 of 9 CHECKS FAILED")
+        check("without run.sh's lines every FAIL line stays, the last script's first", "FAIL first" in r and "REASON: suite rc=1: FAIL last" in r, r)
+        rc, r = suite(head_("m"), *(x for k in range(52) for x in (f"  FAIL no {k}.", "  ok   between")), red("m"))
+        check("many failures: the lines after them go first, and what is cut is counted",
+              all(f"FAIL no {k}." in r for k in range(40)) and "ok   between" not in r and "and 12 more FAIL lines, all in logs/000.log" in r and red("m") in r, r)
+        rc, r = go("env :: test \"$ENVPP\" = tests/hastub", "pip.sh")
+        check("PYTHONPATH is CI's tests/hastub alone", re.search(r"(?m)^env rc=0 ", r), r)
         rc, r = go("mail :: echo 'FAIL " + " ".join(plain) + "'; exit 1", "pip.sh")
         log = g("show", f"ciproxy/t{n}:logs/000.log", c=d / "origin.git")
         check("a mail address, a token and a password reach neither the record nor the log",
