@@ -1,3 +1,4 @@
 1798097910 INIT r12-pre-test-gates-f-41b7402c
 1798097914 HB alive
 1798098001 CKPT diff read; main merges cleanly; running harnesses snapshot c87ef61b5281
+1798098163 CKPT D3 metrics done, entity runs going
