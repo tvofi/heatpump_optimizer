@@ -3,3 +3,4 @@
 1798074653 CKPT merge committed, scoped checks running snapshot 046e5b3c36b2
 1798074661 INBOX acked through 1
 1798074991 HB alive
+1798075577 CKPT finite_boundary red: room_source undeclared in main's undo point; repairing snapshot e1aae2229890
