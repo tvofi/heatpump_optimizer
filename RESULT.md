@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 
 head=dc840245bf838748d902e18f18e64ca5f3b29892
 target=dc840245bf838748d902e18f18e64ca5f3b29892
@@ -139,9 +139,9 @@ PLANNED COMMANDS (rc or status):
 128 PASS rc=0 Show the survivor-list check (tools/audit/seat/survivor_list.py) refusing its own fixtures
 129 PASS rc=0 Show the mutant router (tools/audit/seat/mutant_router.py) refusing its own fixtures
 130 PASS rc=0 Show the CI probe instrument (tools/audit/seat/ci_probe.py) refusing its own fixtures
-131 NOT RUN
-132 NOT RUN
+131 PASS rc=0 Show the code-scanning wait (tools/ci/codescan_wait.py) driving alert_list over fakes
+132 PASS rc=0 Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 130 of 132 (through step 130)
+STEPS RUN: 132 of 132 (through step 132)
