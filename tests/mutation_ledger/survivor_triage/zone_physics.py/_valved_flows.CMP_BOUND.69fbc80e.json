@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_valved_flows CMP_BOUND 69fbc80e",
   "old": "    exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)",
-  "reason": "Equivalent (`> 0.0`). The two differ at a net flux of exactly 0, where `combi_net_floored_kw` is the larger of 0 and a bound that is never above 0, so it returns 0 too. Measured: the zone-group section of tests/features_model.py, whose combi rows hold steps at 0, is green under the mutant.",
+  "reason": "Equivalent (`> 0.0`). The two differ at a net flux of exactly 0, where `combi_net_floored_kw` is the larger of 0 and a bound that is never above 0, so it returns 0 too. Measured: the zone-group section of tests/features_surface.py, whose combi rows hold steps at 0, is green under the mutant.",
   "verdict": "equivalent"
 }

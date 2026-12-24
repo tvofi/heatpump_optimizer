@@ -22,7 +22,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .zone_groups import (
-    ZoneArrays, fold_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -1219,7 +1219,7 @@ def nzone_flow_set(
     zones = zone_arrays(p.zone_groups)
     matrix, series = _zone_balance(zones, zone_loss_kw_k, valve_ua(p) * zones.emitter_share)
     weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
-    weights = weights / fold_groups(weights)[:, None]
+    weights = weights / sum_groups(weights)[:, None]
     free_kw = zones.area_share * p.internal_gains
     if room_heat_kw is not None:
         free_kw = free_kw + room_heat_kw
@@ -1229,8 +1229,8 @@ def nzone_flow_set(
             target_temp=default if target is None else float(target), outdoor_temp=out,
             heat_loss_coefficient=loss, emitter_ua=ua, free_heat_kw=free)
         for target, out, loss, ua, free in zip(
-            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, fold_groups(weights * zone_loss_kw_k).tolist(),
-            fold_groups(weights * series).tolist(), fold_groups(weights * free_kw).tolist())
+            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, sum_groups(weights * zone_loss_kw_k).tolist(),
+            sum_groups(weights * series).tolist(), sum_groups(weights * free_kw).tolist())
     ]
 
 
@@ -1293,7 +1293,7 @@ def nzone_valve_delivery(
     inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])
     q = np.maximum(0.0, ua * (inlet - node)) * emitter_factor
     scale, zero, wood_draw, wood_loss = _stores_backing(
-        p, (T_buf, T_wood, floor_temp), flow_set, fold_groups(q), thermal_power, q_buf_loss, ext, dt_hours,
+        p, (T_buf, T_wood, floor_temp), flow_set, sum_groups(q), thermal_power, q_buf_loss, ext, dt_hours,
         (buffer_capacity(p), p.wood_tank_thermal_mass))
     q = q * scale[:, None] * zero[:, None]
     return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)

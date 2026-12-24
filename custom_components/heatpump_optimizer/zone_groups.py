@@ -406,7 +406,7 @@ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
     )
 
 
-def fold_groups(values: np.ndarray) -> Any:
+def sum_groups(values: np.ndarray) -> Any:
     """``values`` summed over its last axis, the groups, strictly left to right.
 
     ``np.sum`` pairs its terms by the array's memory layout, so one row would
@@ -458,8 +458,8 @@ def house_temperatures(
     """
     slab_mass = zones.c_slab.sum()
     return (
-        fold_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
-        fold_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+        sum_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
+        sum_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
     )
 
 

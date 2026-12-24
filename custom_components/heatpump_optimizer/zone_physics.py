@@ -34,7 +34,7 @@ from .valve_store import (
     two_tank_coupling_kw, two_zone_flow_set, valve_ua,
 )
 from .zone_groups import (
-    ZoneArrays, fold_groups, house_temperatures, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, sum_groups, house_temperatures, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -221,7 +221,7 @@ def _unvalved_flows(
             direct_excess_kw(share * pump_kw, node[:, k], share * ua, ceiling, mass, dt)
             for k, (share, mass) in enumerate(zip(zones.emitter_share.tolist(), zones.c_node.tolist()))
         ], axis=1)
-        q, refused = q - over, fold_groups(over)
+        q, refused = q - over, sum_groups(over)
     return _Flows(q, stood, wood, refused)
 
 
@@ -238,7 +238,7 @@ def _valved_flows(
     charge = pump_kw + (0.0 if two_tank else step.ext) + exo
     got = nzone_valve_delivery(
         p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
-    drawn, loss = fold_groups(got.stores), buffer_loss_kw(p, buffer)
+    drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
     wood_refused: Any = 0.0
     if modelled is None:
         rate = (charge - drawn - loss) / c_buf
@@ -248,7 +248,7 @@ def _valved_flows(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         wood, wood_refused = _capped(wood_rate, modelled, WOOD_TANK_MAX_TEMP, c_w, dt)
     buffer, refused = _capped(rate, buffer, p.buffer_max_temp, c_buf, dt)
-    source: Any = 0.0 if step.source is None else fold_groups(got.source)
+    source: Any = 0.0 if step.source is None else sum_groups(got.source)
     return _Flows(got.stores + got.source, buffer, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
 
@@ -270,7 +270,7 @@ def _free_heat(
         return free, None
     room = np.asarray(room_heat_kw, dtype=np.float64)[:len(sun)]
     if room.shape[1] != len(zones.area_share):
-        room = fold_groups(room)[:, None] * zones.area_share
+        room = sum_groups(room)[:, None] * zones.area_share
     return free + room, room
 
 
