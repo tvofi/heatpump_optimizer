@@ -13,39 +13,44 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R12-SEAM-inputs-freshness (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-plant-laws (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-learners-admission (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-learners-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-money-tariff (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-inputs-freshness (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-plant-laws (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-learners-admission (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-learners-dhw (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-money-tariff (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-solver-objective (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-release (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback (stage design): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-structure-counters (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-GOV-merge-integrity (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-GOV-ci-hazards (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-structure-counters (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-GOV-merge-integrity (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-GOV-metrics (stage design): no branch pushed yet, so nothing to fetch
-- R12-GOV-record-contracts (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-ARCHSCORE-COUNTERS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-RATCHET-LOCAL-ROWS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-EVAL-CLOUD-TRANSCRIPTS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-GOV-record-contracts (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-ARCHSCORE-COUNTERS (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-RATCHET-LOCAL-ROWS (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-EVAL-COVERAGE (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-EVAL-CLOUD-TRANSCRIPTS (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-EVAL-REGRET-INSTALLS (stage design): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CLASS-R11-RESIDUE (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-NZONE-PHYSICS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-plan-breach-surface (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-climate-state (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M1-INPUT-BOUNDARY (stage design): no branch pushed yet, so nothing to fetch
+- R12-SEAM-card-visual-F (stage design): no branch pushed yet, so nothing to fetch
+- R12-SEAM-test-gates-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-scenario-hybrid-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-plant-shape-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-TEXT-act-wrong-first (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-modes-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-HARN-D15-REPLAY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M2-SOLVE-PIPELINE (stage design): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CLASS-R11-RESIDUE, R12-EVAL-CLOUD-TRANSCRIPTS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-ci-hazards, R12-GOV-inherited-red, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-release, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-laws, R12-SEAM-plant-shape-F, R12-SEAM-services-repairs-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CLASS-R11-RESIDUE, R12-EVAL-CLOUD-TRANSCRIPTS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-release, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-laws, R12-SEAM-plant-shape-F, R12-SEAM-services-repairs-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
 
 ## Resume steps
 
