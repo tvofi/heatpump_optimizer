@@ -17,3 +17,4 @@
 1798095320 HB alive
 1798095327 INBOX acked through 2
 1798095424 CKPT stage 4: derive and check closures snapshot 14b449aa8326
+1798095494 DONE ciproxy-4855-b1ba6677 exited before the whole record: VERDICT NOT RUN
