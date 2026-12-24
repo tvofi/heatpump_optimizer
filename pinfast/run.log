@@ -47,3 +47,5 @@
 17:32:17 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL
 17:32:17 KILLED custom_components/heatpump_optimizer/scenario_offer.py:643 GUARD_OFF by tests/features_surface.py (90s): R11-SCEN-COV-3: backfill hourly maps, basis abort guard, task scheduling, and flow acceptance
 17:32:17 KILLED custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF by tests/features_surface.py (89s): D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is
+17:32:57 KILLED custom_components/heatpump_optimizer/solve_gate.py:248 GUARD_OFF by tests/features_surface.py (87s): D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve; D6-s8-01: a solve that failed inside a refresh that also fail
+17:32:57 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL by tests/features_surface.py (91s): D10-s2-02: an arbiter pass raises its notices for the entry it runs for
