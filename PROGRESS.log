@@ -16,3 +16,4 @@
 1798086409 HB alive
 1798087013 HB alive
 1798087769 HB alive
+1798088367 HB DONE 7830b821b851b1fdc1d0f02a52ff161388e2511c handoff/r12-fix-4858-m1, body 0e26ed99f43455c6e22a070b60cadb78cc5b0cda. Scoped gate green. NOTE 1: neither red is this branch's: golden.py is run.sh's strict default (main reads the same 56 of 57 changed on this box); features.py _bootstrap check passes here on main and this head, and fails on main too when custom_components is in PYTHONPATH (tests/harness.py's unguarded insert); that shell's PYTHONPATH is unverified. NOTE 2: check scopes did not refuse, no scope edit. main is now 9f4fa043, merges clean.
