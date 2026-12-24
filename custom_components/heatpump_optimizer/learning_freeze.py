@@ -45,6 +45,8 @@ class Sample(enum.Enum):
 
     #: a plant reading with no room air in it (tank standby, buffer, COP)
     PLANT = "plant"
+    #: a space store's reading, or the supply's lift over a store the pump charges (D7-s2-02, D7-s2-03)
+    STORE = "store"
     #: a room-air reading (the fabric learners)
     ROOM_AIR = "room_air"
     #: a property of the occupied house (internal gains, the quiet-comfort evidence)
@@ -137,15 +139,16 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     # A second heat source (#4001): heat the pump did not supply, so every
     # kind with the house's response in it idles (design 558aa60aa6 4a, D8).
     (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
-                                      Sample.METERED_SPACE_HEAT}), lambda f, e: f.hybrid_source),
-    (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT}), lambda f, e: f.hybrid_store_charge),
+                                      Sample.METERED_SPACE_HEAT, Sample.STORE}), lambda f, e: f.hybrid_source),
+    (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT, Sample.STORE}), lambda f, e: f.hybrid_store_charge),
     (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW, Sample.PLANT}), lambda f, e: f.hybrid_owns_dhw),
     (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_SOURCE_KINDS,
      lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
     (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.DELIVERED_RATIO}),
+    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
+                                         Sample.DELIVERED_RATIO}),
      lambda f, e: e.unplanned_charge),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
