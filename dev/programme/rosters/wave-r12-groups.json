@@ -8885,7 +8885,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-fix-nzone-schema",
-    "commit": "dba91e161cc472ff6facc03a0b9c72c77ed44413",
+    "commit": "e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)",
