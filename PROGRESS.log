@@ -13,3 +13,4 @@
 1798136927 HB alive
 1798137271 CKPT heartbeat: test run still going snapshot 3e5d0be8e3ec
 1798137288 CKPT tests done (wait DONE); extracting rc and FAIL blocks via extractor snapshot 5915af5d185c
+1798137511 DONE finished
