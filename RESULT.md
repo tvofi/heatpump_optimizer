@@ -29,11 +29,11 @@ PLANNED COMMANDS (rc or status):
  18 PASS rc=0 Show the session reads counting rule loads, refusals with their outcome and workflow runs
  19 PASS rc=0 Show planted-defect recall refusing an unsound plant and reading unread on no input
  20 PASS rc=0 Show the two-finder overlap estimate counting after the judge and reading unread on no input
- 21 NOT RUN
- 22 NOT RUN
- 23 NOT RUN
- 24 NOT RUN
- 25 NOT RUN
+ 21 PASS rc=0 Show the owner-only launcher's probe refusing an account that can publish
+ 22 PASS rc=0 Show the corpus mirror pausing at its cursor under a rate limit and resuming exactly
+ 23 PASS rc=0 Show the leak detectors firing on a planted twin and quiet once it is masked
+ 24 PASS rc=0 Show a planted owner-only canary reaching no public path of the audit pipeline
+ 25 PASS rc=0 Show the loop ledger reading unread on an empty or partial ledger and each read on a recorded one
  26 NOT RUN
  27 NOT RUN
  28 NOT RUN
@@ -143,4 +143,4 @@ PLANNED COMMANDS (rc or status):
 132 NOT RUN
 
 FAIL lines: 0
-STEPS RUN: 20 of 132 (through step 20)
+STEPS RUN: 25 of 132 (through step 25)
