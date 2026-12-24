@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import KeyedHeatPumpOptimizerEntity, PayloadFlagMixin
+from . import plan_rows
 from .payload import Payload
 from .const import finite_float
 
@@ -198,18 +199,17 @@ class MoldFloorBreachBinarySensor(_OptimizerBinarySensorBase):
         """
         if data.get("plan_stale"):
             return None
-        forecast = (data.get("space_plan") or {}).get("forecast")
-        if not isinstance(forecast, list):
-            forecast = []
+        horizon = plan_rows.horizon_of(data)
+        stamps = horizon.get("t") or []
         now = dt_util.utcnow()
-        for step, following in zip(forecast, forecast[1:]):
-            start = dt_util.parse_datetime(str(step.get("t")))
-            end = dt_util.parse_datetime(str(following.get("t")))
+        for i, (first, following) in enumerate(zip(stamps, stamps[1:])):
+            start = dt_util.parse_datetime(str(first))
+            end = dt_util.parse_datetime(str(following))
             # A naive label is local wall time, as HA reads one (as_utc).
             if start is None or end is None:
                 continue
             if dt_util.as_utc(start) <= now < dt_util.as_utc(end):
-                return finite_float(step.get("outdoor"))
+                return finite_float(horizon["outdoor"][i])
         return None
 
     @property
