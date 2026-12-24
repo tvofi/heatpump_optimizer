@@ -1,1 +1,2 @@
 1 1798106340 STOP GitHub has passed the stress tests at this head after you started. Kill your script by its process id, publish nothing more, end the session: the critical test waits for this slot.
+2 1798109755 STOP This head is replaced or merged. Kill the running scripts, publish nothing, post DONE and end.
