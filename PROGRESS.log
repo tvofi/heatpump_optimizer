@@ -10,3 +10,4 @@
 1798084173 CKPT scope lines taken from 69b4891c, prepr rc 0, entities re-running snapshot 24b2a12417a2
 1798084184 HB alive
 1798084787 HB alive
+1798085344 HB DONE a1a4c839f4973e08d2d76f3a9fd27e2b52d7080f handoff/r12-fix-4871-m1, body ad88570dde45; product patch id unchanged; scopes.json from 69b4891c; still open: SkylakeX drift of 2 fixtures (owner), 11 sites need pins
