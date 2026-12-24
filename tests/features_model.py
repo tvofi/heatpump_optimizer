@@ -5782,9 +5782,9 @@ _cv_neg = _tt_fl.ChargeOffset(max_k=25.0)
 for _cv_i in range(5):
     _cv_neg.observe(47.0, 50.0)
 R.check("ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K (a 20 K and a "
-        "35 K median), and a supply under its store learns 0, never a negative offset",
+        "35 K median), and a supply under its store is no sample, so the prior stands (D14-s2-07)",
         _cv_fb.charge_fields((5.0, 10.0))["charge_offset_space_k"] == 15.0
-        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.offset_k(5.0) == 0.0,
+        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.samples == [] and _cv_neg.offset_k(5.0) == 5.0,
         f"{_cv_fb.charge_fields((5.0, 10.0))} {_cv_neg.offset_k(5.0)}")
 _cv_band = _tt_fl.ChargeOffset(max_k=25.0)
 _cv_band.observe(58.0, 50.0, ceiling_c=60.0)
@@ -6289,10 +6289,12 @@ _r12_rng = np.random.default_rng(7)
 _r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
 _r12_scn, _r12_prn = 1.0, None
 for _r12_k in range(1200):
-    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))  # the true one; the fold is handed the reading's
     _r12_h = _r12_k % 24
     _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
     _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+    _r12_resid += _r12_p.heat_loss_coefficient * _r12_scn * float(_r12_eps[_r12_k]) * _r12_dt / _r12_p.room_thermal_mass
+    _r12_dT += float(_r12_eps[_r12_k])
     _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
         _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
     )
@@ -8294,6 +8296,7 @@ def _la_teach(c):
     c._cop_baseline[(2, False)] = [3.0, 30]
     c._flow_bias.bias_k, c._flow_bias.samples = 4.0, 60
     c._flow_bias.charge_space.samples, c._flow_bias.charge_dhw.samples = [6.0] * 40, [9.0] * 40
+    c._flow_bias.coupling.samples = [0.4] * 40
     c._defrost.factors[0][0] = 0.8
     d = c._dhw_learner
     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
@@ -8305,7 +8308,7 @@ def _la_known(c):
     return {"house loss": c._house_heat_loss_scale, "aperture": c._solar_aperture["scale"], "gains": c._internal_gains_profile,
             "curve": c._curve_learner.bias, "cop": c._cop_scale, "envelope": c._capacity_envelope, "baseline": c._cop_baseline,
             "defrost": c._defrost.factors[0][0], "flow bias": b.bias_k, "space offset": b.charge_space.samples,
-            "tank offset": b.charge_dhw.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
+            "tank offset": b.charge_dhw.samples, "coupling": b.coupling.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
             "standby": round(d.standby.rate, 9), "draws": d.draw_stats.reservoirs}
 
 
@@ -8339,17 +8342,19 @@ _la_all = set(_la_known(_la_coord()))
 _LA_VOIDS = {
     _la_c.CONF_INDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "curve"},
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "cop", "envelope", "baseline", "defrost", "flow bias",
-                                     "space offset", "tank offset"},
-    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"cop", "envelope", "baseline", "flow bias", "space offset", "tank offset"},
-    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer", "space offset"},
+                                     "space offset", "tank offset", "coupling"},
+    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"cop", "envelope", "baseline", "flow bias", "space offset", "tank offset", "coupling"},
+    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer", "space offset", "coupling"},
+    _la_c.CONF_WOOD_TANK_TOP_ENTITY: {"coupling"},
+    _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY: {"coupling"},
     _la_c.CONF_DHW_TEMP_ENTITY: {"profile", "standby", "draws", "tank offset"},
 }
 _la_kept = {k: _la_swap(k) for k in _LA_VOIDS}
 _la_snap = {k: _la_swap(k, True) for k in _LA_VOIDS}
-R.check("D2-s3-04: a changed indoor, outdoor, supply, buffer or tank sensor voids every learner fitted on it, over a reload and "
-        "out of a snapshot, and no other; null control, an unchanged install keeps all fifteen",
+R.check("D2-s3-04, D2-s3-83: a changed indoor, outdoor, supply, buffer, hot-water or wood tank sensor voids every learner fitted on it, over a reload and "
+        "out of a snapshot, and no other; null control, an unchanged install keeps all sixteen",
         all(_la_kept[k] == _la_snap[k] == _la_all - void for k, void in _LA_VOIDS.items())
-        and _la_swap(None) == _la_swap(None, True) == _la_all and len(_la_all) == 15,
+        and _la_swap(None) == _la_swap(None, True) == _la_all and len(_la_all) == 16,
         f"kept wrongly {({k[:12]: sorted((_la_kept[k] | _la_snap[k]) & v) for k, v in _LA_VOIDS.items()})}")
 
 
@@ -8663,5 +8668,68 @@ _la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.
 R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
 
+
+# --- R12-SEAM-learners-sysid-F ----------------------------------------------
+import inspect as _sf_inspect  # noqa: E402
+import math as _sf_math  # noqa: E402
+from dataclasses import replace as _sf_replace  # noqa: E402
+
+from heatpump_optimizer import external_heat as _sf_eh, fabric_learning as _sf_fl, sysid as _sf_sid  # noqa: E402
+
+R.section("R12-SEAM-learners-sysid-F: the joint fit, the flow bias's evidence, the longest sample, the prior pins")
+_SF_T0 = _la_datetime(2026, 1, 5, tzinfo=_la_tz.utc)
+_SF_DARK = [h for h in range(24) if not 9 <= h < 15]
+
+
+def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor=0.0, synoptic=5.0, seed=1):
+    """(learned hourly gains, learned scale / true - 1) after ``days`` of dark 15 min intervals of a plant that is the
+    learner's own model with other gains and another loss, the room read through noise or a quantum and the outdoor through noise.
+    The weather, the control and the readings are the judged cells' (m5_joint_gains.py at 79c95552), so the cells are too."""
+    p = _sf_replace(_la_coord(entry_id="sf", dhw_enabled=False, mixing_valve_mode="none", heat_pump_max_power=5.0)._ctx._thermal_params)
+    base, _capacity = _sf_fl.house_loss_terms(p)
+    plant = _la_tm.ThermalModel(_sf_replace(p, internal_gains_profile=list(gains), house_heat_loss_scale=true_scale))
+    rng, out_rng = np.random.default_rng(seed), np.random.default_rng(seed + 1000)
+    n, w, out, a = days * 96, 0.0, [], _sf_math.exp(-0.25 / 48.0)
+    for i in range(n + 1):
+        w = a * w + _sf_math.sqrt(1 - a * a) * synoptic * rng.normal()
+        out.append(1.0 + w + 2.0 * _sf_math.sin(2 * _sf_math.pi * (i * 0.25 - 9) / 24))
+
+    def read(x):
+        x += sigma * rng.normal()
+        return round(x / quantum) * quantum if quantum else x
+
+    s = _la_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0,
+                            lower_floor_temperature=21.0, outdoor_temperature=out[0])
+    moments, scale, profile, before = _sf_fl.JointGainsMoments(), 1.0, None, read(21.0)
+    for i in range(n):
+        at, hour = _SF_T0 + _la_td(minutes=15 * i), i % 96 / 4.0
+        dark = not 9 <= int(hour) < 15
+        s = _sf_replace(s, outdoor_temperature=out[i], solar_radiation=0.0 if dark else 200.0)
+        need = (base * true_scale * (21.0 - out[i]) - 0.3) / float(plant.compute_cop(out[i])) + 1.2 * (21.0 - s.room_temperature)
+        power = float(np.clip(need, 0.0, 5.0))
+        nxt = _la_cm._replay_step(plant, s, power, out[i], (0.0, 0.0), 0.25, hour, None)
+        after = read(nxt.room_temperature)
+        seen = out[i] + outdoor * out_rng.normal()
+        if dark and before - seen >= _la_cm.HOUSE_LOSS_MIN_DELTA:
+            learner = _la_tm.ThermalModel(_sf_replace(p, internal_gains_profile=profile, house_heat_loss_scale=scale))
+            told = _la_cm._replay_step(learner, _sf_replace(s, room_temperature=before, outdoor_temperature=seen),
+                                       power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
+            residual, folded = after - told.room_temperature, [profile]
+            step = _sf_fl.fold_house_heat_loss_step(
+                moments, scale, profile, learner.params, at, residual, before - seen, 0.25, joint_enabled=True,
+                fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
+                    folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
+            if step is not None:
+                scale, profile = step[1], step[2]
+        s, before = nxt, after
+    return np.array(profile if profile is not None else [p.internal_gains] * 24), scale / true_scale - 1.0
+
+
+print(_sf_inspect.signature(_sf_fl.fold_internal_gains), _sf_inspect.getsource(_sf_fl.fold_internal_gains))
+import time as _t
+for kw in (dict(quantum=.1, synoptic=2.0), dict(sigma=.1, synoptic=2.0), dict(sigma=.1, seed=13), dict(outdoor=1.0), dict(outdoor=2.0)):
+    t0 = _t.time(); print(kw, _sf_joint([.3] * 24, **kw)[1], _t.time() - t0)
+for kw in ({}, dict(true_scale=1.2, seed=4)):
+    g, e = _sf_joint([.8 if 17 <= h < 23 else .2 for h in range(24)], **kw); print(kw, e, [round(x, 2) for x in g])
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
