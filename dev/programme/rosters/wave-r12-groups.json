@@ -1964,9 +1964,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-actuation-step",
+    "commit": "ab8602d745a87e5673f805c0da252bae2592e9b6",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json'] -> ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json', 'docs/heat-curve.md']"
@@ -2279,8 +2279,8 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
+    "stage": "in-progress",
+    "branch": "handoff/r12-fix-config-validation",
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -5962,9 +5962,9 @@
     "E12-N-REGRET-INSTALLS"
    ],
    "resume": {
-    "stage": "design",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-merge2-regret-installs",
+    "commit": "c93e03691396e0f000bc952dcc8e27bdf169931a",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
@@ -10542,8 +10542,8 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
+    "stage": "in-progress",
+    "branch": "handoff/r12-fix-entry-config-f",
     "commit": null,
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
@@ -10766,8 +10766,8 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
+    "stage": "in-progress",
+    "branch": "handoff/r12-fix-services-repairs-f",
     "commit": null,
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
@@ -11235,9 +11235,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-harn-d15-replay",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-harn-d15-replay-r2",
+    "commit": "5bb746c105f3d1a7770afbec8c7f47bd3dc07b58",
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
     "pr": null,
