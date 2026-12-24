@@ -1903,7 +1903,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "combi_dhw_net_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
               ({}, _TR_PLANTS["two zones, valve, combi"])]
@@ -6900,6 +6900,33 @@ _pf_pk = {k: float(np.max(r.buffer_temp_trajectory)) for k, r in _pf_sv.items()}
 R.check("the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it",
         all(v <= _PF_OUTLET + 1e-6 if c else v > _PF_OUTLET + 0.5 for (_, c), v in _pf_pk.items()), f"{_pf_pk}")
 
+# The coil's re-plan against the solved wood walk runs: its pass logs and drops any error it meets.
+import logging as _pf_log  # noqa: E402
+_pf_skips = []
+_pf_h = _pf_log.Handler()
+_pf_h.emit = lambda rec: _pf_skips.append(rec.getMessage())
+_pf_lg = _pf_log.getLogger("heatpump_optimizer.optimizer")
+_pf_lv = _pf_lg.level
+_pf_lg.addHandler(_pf_h)
+_pf_lg.setLevel(_pf_log.DEBUG)
+_pf_due = []
+_pf_pd_real = _WfPlanner._dhw_planner_draws
+_WfPlanner._dhw_planner_draws = lambda self, *a: (_pf_due.append(sys._getframe(1).f_code.co_name), _pf_pd_real(self, *a))[1]
+try:
+    _pf_solve(_pf_wp, 70.0)
+finally:
+    _WfPlanner._dhw_planner_draws = _pf_pd_real
+    _pf_lg.removeHandler(_pf_h)
+    _pf_lg.setLevel(_pf_lv)
+R.check("D2-s1-04: the coil cell's solve re-plans hot water at the bounded credit, no pass skipped",
+        "_co_optimize" in _pf_due and not [m for m in _pf_skips if "skipped" in m], f"{set(_pf_due)} {_pf_skips[-2:]}")
+# An unvalved one-zone house adds no valve conductance to the batch's sub-step count: a radiator-light slab shows it.
+_pf_um = _pf_tm.ThermalModel(replace(_pf_tm.ThermalParameters.from_config({}), slab_thermal_mass=0.2))
+_pf_uw = _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0))
+_pf_ua = _pf_um.simulate_trajectory(_pf_state(35.0), np.full(_PF_N, 2.0), _pf_uw)
+_pf_ub = _pf_um.simulate_trajectory_batch(_pf_state(35.0), np.full((1, _PF_N), 2.0), _pf_uw)
+R.check("one zone, no valve, a light slab: the batch twin sub-steps as the scalar step does",
+        np.array_equal(np.asarray(_pf_ua[0]), _pf_ub["room"][0]) and np.array_equal(np.asarray(_pf_ua[1]), _pf_ub["slab"][0]))
 # The repair cuts a refusing step to what still fills the tank to the outlet, at the COP of a tank there, not at the rating.
 _pf_rp = _pf_plant("pump outlet 55 C", buffer_tank_volume=300.0, buffer_max_temp=70.0)
 _pf_ro, _pf_rr = _pf_solve(_pf_rp)
