@@ -20795,15 +20795,18 @@ _D308_COMPARABLE = _D308_TOTAL - sum(
     for _b in sorted(_D308)[_i + 1:]
     if not ((set(_D308[_a]) & _D308_PROD) and (set(_D308[_b]) & _D308_PROD)))
 _D308_FULLCOV = sorted(s for s, fs in _D308.items() if _D308_PROD <= set(fs))
-# The lane is the only full-coverage closure but for two measured
+# The lane is the only full-coverage closure but for three measured
 # exceptions, admitted by name: the architecture score's head check
 # (R9-EG-A1) measures today's tree, so its closure is the package by
-# purpose; and tests/entities.py (round 9) drives the CI ratchet's
+# purpose; tests/entities.py (round 9) drives the CI ratchet's
 # archscore measurement, which walks the package the same way -- its
 # closure grew to the package when that import landed, re-recorded with the
-# #1218 note. A fourth script reaching every file is still refused here.
+# #1218 note; and tests/class_ratchet.py (R12-CLASS-R11-RESIDUE) runs
+# N-instrument-locator across tracked JS/MJS/SH files, including
+# www/heatpump-optimizer-card.js, alongside the existing package-wide
+# enumerators. A fifth script reaching every file is still refused here.
 _D308_ADMITTED = sorted([_D308_DS, "tests/arch_score_head.py",
-                         "tests/entities.py"])
+                         "tests/class_ratchet.py", "tests/entities.py"])
 _D308_SELECTED = _D308_DS in _closure.select(
     ["custom_components/heatpump_optimizer/optimizer.py"])["run"]
 R.check(
