@@ -7311,9 +7311,11 @@ def _mpo_ddd90b1f_guard():
 
 def _mpo_row_cost(cop_end, cop_buffer, refill=None):
     """One plan's terminal cost: a 1 kWh slab and a 1 kWh buffer deficit at 2 SEK/kWh."""
+    from heatpump_optimizer import heat_price
     from heatpump_optimizer.optimizer import _terminal_row_cost
     row_cost, _ = _terminal_row_cost(
-        2.0, cop_end, cop_buffer, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)), refill)
+        2.0, cop_end, None if cop_buffer == cop_end else heat_price.tank_refill_per_cop(lambda _t: cop_buffer, 50.0, 1.0),
+        ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)), refill)
     return row_cost([1.0, 1.0])
 
 

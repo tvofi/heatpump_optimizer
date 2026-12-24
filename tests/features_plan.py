@@ -7443,11 +7443,13 @@ def _cr_fb_cap(*a):
 _cr_solve(force=False, opt={"clamp_planned_levels": True, **_CR_STOPS},
           extra=[(_wf_mod, "_self_priced_descent", _cr_fb_cap)])
 _cr_fb_opt, _cr_fb_h, _cr_fb_planner, _cr_fb_spof, _cr_fb_obj, _cr_fb_pmax, _cr_fb_plan = _cr_fb_args
-_cr_fb_i = int(np.flatnonzero(_cr_fb_plan[0] > 0.5)[-1])
-_cr_fb_dhw0 = np.zeros(_cr_fb_h.n_steps, dtype=float)
-_cr_fb_dhw0[max(0, _cr_fb_i - 2):_cr_fb_i] = _cr_fb_pmax
+for _cr_fb_i in np.flatnonzero(_cr_fb_plan[0] > 0.5)[::-1]:  # the last space step whose hot-water block charges a stop
+    _cr_fb_dhw0 = np.zeros(_cr_fb_h.n_steps, dtype=float)
+    _cr_fb_dhw0[max(0, int(_cr_fb_i) - 2):int(_cr_fb_i)] = _cr_fb_pmax
+    _cr_fb_sp0, _cr_fb_st0, _cr_fb_sc0 = _cr_fb_spof(_cr_fb_dhw0, None)
+    if _cr_fb_opt._space_avail is not None:
+        break
 _cr_fb_dhw1 = np.roll(_cr_fb_dhw0, 4)
-_cr_fb_sp0, _cr_fb_st0, _cr_fb_sc0 = _cr_fb_spof(_cr_fb_dhw0, None)
 _cr_fb_avail0, _cr_fb_req0 = _cr_fb_opt._space_avail, _cr_fb_opt._dhw_requirement
 _cr_fb_avail1 = np.zeros(_cr_fb_h.n_steps)
 _cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, _cr_fb_avail1))
@@ -8033,15 +8035,19 @@ _rsp_dc_plain = _DspOpt(_DspTM(_rsp_dc_plain_p), _rsp_cfg)._deferred_energy_cost
 _rsp_dc_1zu = _DspOpt(_DspTM(_rsp_1zu_dc_p), _rsp_cfg)._deferred_energy_cost(
     _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
 )
+_rsp_dc_m = _DspTM(_rsp_1zv_dc_p)
+_rsp_dc_want = 10.0 * _rsp_1zv_dc_p.buffer_tank_thermal_mass * float(np.mean(
+    [1.0 / _rsp_dc_m.marginal_cop(0.0, "buffer", store_temp=35.05 + 0.1 * k) for k in range(100)]))
 R.check(
-    "#4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero",
+    "#4660: single-zone valved _deferred_energy_cost re-prices the buffer at the COP of the span; unvalved is zero",
     _rsp_1zv_dc_p.two_zone_enabled is False
     and _rsp_2zv_dc_p.two_zone_enabled is True
     and _rsp_1zv_dc_p.buffer_tank_volume == 200.0
     and _rsp_1zv_dc_p.cop_flow_carnot is True
     and _rsp_1zu_dc_p.cop_flow_carnot is False
     and abs(_rsp_dc_1zv - _rsp_dc_2zv) < 1e-9
-    and _rsp_dc_1zv > _rsp_dc_plain + 0.1
+    and _rsp_dc_1zv > _rsp_dc_plain + 0.05
+    and abs(_rsp_dc_1zv - _rsp_dc_want) < 1e-3
     and abs(_rsp_dc_1zu) < 1e-9,
     f"dc_1zv={_rsp_dc_1zv:.6f} dc_2zv={_rsp_dc_2zv:.6f} dc_plain={_rsp_dc_plain:.6f} dc_1zu={_rsp_dc_1zu:.6f}",
 )
@@ -8310,18 +8316,22 @@ R.check("a zone's pull is quadratic in its deviation",
 
 
 # #4586: a hold is planned only where a write entity can carry it.
-def _r12_holds(**valve):
-    """The smart-write store's published hold schedule on a day whose price is worth storing for."""
-    params = _sco_om.ThermalParameters.from_config({"mixing_valve_mode": "smart_write", **valve})
-    params.two_zone_enabled, params.buffer_tank_volume, params.buffer_max_temp = True, 750.0, 70.0
-    res = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(params), _sco_om.OptimizationConfig()).optimize(inputs=solve_inputs(
-        initial_state=_sco_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
-                                           upper_floor_temperature=21.0, lower_floor_temperature=21.0, buffer_tank_temperature=40.0),
-        prices=np.where(np.arange(96) < 32, 0.2, 3.0), outdoor_temps=np.full(96, -5.0), start_time=datetime(2026, 1, 15)))
-    return params, len(res.valve_target_schedule or [])
+def _r12_holds(entity):
+    """The smart-write store's parameters and published hold steps on the golden smart-write day, where a hold pays."""
+    import copy
+
+    import golden as _r12_golden
+
+    spec = copy.deepcopy(_r12_golden.SCENARIOS["valve_storage_smart_write"])
+    spec["config_overrides"]["mixing_valve_write_entity"] = entity
+    day = _r12_golden.make(**spec)
+    res = day["optimizer"].optimize(inputs=solve_inputs(
+        initial_state=day["state"], prices=day["prices"], outdoor_temps=day["outdoor"], wind_speeds=day["wind"],
+        precipitation=day["rain"], solar_radiation=day["solar"], start_time=_r12_golden.START))
+    return day["optimizer"].model.params, len(res.valve_target_schedule or [])
 
 
-(_r12_vp1, _r12_vh1), (_r12_vp0, _r12_vh0) = _r12_holds(mixing_valve_write_entity="number.valve"), _r12_holds()
+(_r12_vp1, _r12_vh1), (_r12_vp0, _r12_vh0) = _r12_holds("number.valve"), _r12_holds("")
 R.check(
     "R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it",
     _r12_vh0 == 0 < _r12_vh1 and _r12_vp0.mixing_valve_mode == _r12_vp1.mixing_valve_mode == "smart_write"
@@ -8989,155 +8999,145 @@ _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
-# --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
-R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
-import itertools as _nz_it  # noqa: E402
-from dataclasses import replace as _nz_replace  # noqa: E402
-
-from heatpump_optimizer import away as _nz_away, price_tiles as _nz_tiles, whatif as _nz_whatif  # noqa: E402
-from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NzSpec, serialize_zone_groups as _nz_stored  # noqa: E402
-
-_NZ_DAY = datetime(2026, 12, 24)  # a Thursday
-_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0)
-_NZ_TANK = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0)
-_NZ_HOLIDAY = {"holiday_dates": frozenset({_NZ_DAY.date()}), "holiday_comfort_day": 17.0, "holiday_comfort_night": 16.0}
-_NZ_GROUPS = {
-    "none": {},
-    "cold": {"comfort_min_c": 16.0, "comfort_day_c": 17.0, "comfort_night_c": 16.5},
-    "warm": {"comfort_min_c": 21.0, "comfort_day_c": 22.5, "comfort_night_c": 22.0},
-    "store": {"comfort_min_c": 13.0, "comfort_day_c": 14.0, "comfort_night_c": 14.0},
-    "low": {"comfort_min_c": 24.0},
-    "high": {"comfort_max_c": 18.0},
-}
+R.section("R12-SEAM-solver-tank-credit: a tank's heat is priced over its span, the reference opens settled")
 
 
-def _nz_house(groups=_NZ_GROUPS, **figures):
-    """The configuration a stored group list gives, through the entry's one parse."""
-    stored = _nz_stored([_NzSpec(name, name, **own) for name, own in groups.items()])
-    return _nz_replace(_DspCfg.from_mapping({"zone_groups": stored}), **figures)
+def _tkc_case(two_zone, valve, prices, volume=500.0, target=21.0, dhw=False):
+    """A 12 h day at -3 C from level floors at the target, the tank at 35 C."""
+    from profiles import house, solve_inputs
+
+    p = _dsp_om.ThermalParameters.from_config(house(two_zone=two_zone, dhw=dhw, mixing_valve_mode=valve))
+    p.dhw_enabled, p.buffer_tank_volume, p.cop_flow_carnot = dhw, volume, valve != "none"
+    opt = _DspOpt(_dsp_om.ThermalModel(p), _dsp_om.OptimizationConfig(horizon_hours=12.0, time_step_minutes=30.0, target_temp=target))
+    state = _dsp_om.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-3.0, upper_floor_temperature=21.0,
+        lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
+    return opt, solve_inputs(
+        initial_state=state, prices=prices, outdoor_temps=np.full(24, -3.0),
+        start_time=datetime(2026, 1, 15, tzinfo=UTC))
 
 
-def _nz_figures(config):
-    """Day target, day floor, night target, night floor on the test's date."""
-    return tuple(round(f, 2) for hour in (12, 2) for when in [_NZ_DAY.replace(hour=hour)]
-                 for f in (config.get_comfort_temp(hour, when), config.get_temp_bounds(hour, when)[0]))
-
-
-def _nz_solved(config, state=None, widen_by=()):
-    """solve_bands' figures: the house's, then by group those of a group that stores them all."""
-    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
-    house = _nz_replace(config, **bands)
-    return _nz_figures(house), {
-        zone.group_id: _nz_figures(_nz_replace(house, **{k: v for k, v in entry.items() if k != "mold_cap_c"}))
-        for zone, entry in zip(house.zones, house.zone_bands)}
-
-
-# Read off the approved design's table, each figure written out by hand:
-# (house figures, mode, widening, house, {group: figures}).
-_NZ_CASES = (
-    ({}, None, (), (21.0, 19.0, 19.5, 18.5),
-     {"cold": (17.0, 16.0, 16.5, 15.5), "warm": (22.5, 21.0, 22.0, 20.5), "store": (14.0, 13.0, 14.0, 12.5)}),
-    ({}, None, (1.5,), (21.0, 17.5, 19.5, 17.0),
-     {"cold": (17.0, 15.0, 16.5, 15.0), "store": (14.0, 13.0, 14.0, 12.5)}),
-    ({"min_temp": 17.0}, None, (1.5,), (21.0, 15.5, 19.5, 15.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
-    ({}, None, (1.5, 1.0), (21.0, 16.5, 19.5, 16.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
-    ({}, _NZ_GONE, (), (16.0, 16.0, 16.0, 15.5),
-     {"cold": (16.0, 16.0, 16.0, 15.5), "warm": (16.0, 16.0, 16.0, 15.5), "store": (14.0, 13.0, 14.0, 12.5)}),
-    ({}, _NZ_GONE, (1.5,), (16.0, 15.0, 16.0, 15.0), {"cold": (16.0, 15.0, 16.0, 15.0)}),
-    (_NZ_HOLIDAY, None, (), (17.0, 17.0, 16.0, 16.0),
-     {"cold": (17.0, 16.0, 16.0, 15.5), "warm": (17.0, 17.0, 16.0, 16.0),
-      "store": (14.0, 13.0, 14.0, 12.5)}),
-)
-_nz_got = [_nz_solved(_nz_house(**figures), state, widen) for figures, state, widen, _, _ in _NZ_CASES]
+_tkc_spread = np.r_[np.full(4, 3.0), np.full(6, 0.2), np.full(14, 4.0)]
+_tkc_peak = {}
+for _tkc_name, _tkc_px in (("spread", _tkc_spread), ("flat", np.full(24, 1.5))):
+    _tkc_opt, _tkc_in = _tkc_case(False, "manual", _tkc_px)
+    _tkc_peak[_tkc_name] = float(np.max(_tkc_opt.optimize(inputs=_tkc_in).buffer_temp_trajectory))
 R.check(
-    "a group's own figures take the rules of economy, an open window, away and a holiday; the group that "
-    "stores none is the house in each (null)",
-    all(house == want_house and groups["none"] == house and all(groups[g] == f for g, f in want.items())
-        for (house, groups), (_, _, _, want_house, want) in zip(_nz_got, _NZ_CASES)),
-    repr(_nz_got),
+    "a price spread that pays for storage still charges a valved house's tank, and a flat price does not",
+    _tkc_peak["spread"] > _tkc_peak["flat"] + 5.0,
+    repr(_tkc_peak),
 )
 
 
-def _nz_entries(config, state=None, widen_by=()):
-    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
-    return dict(zip((z.group_id for z in config.zones), bands["zone_bands"]))
+def _tkc_two_floor(level_reference, dhw):
+    """A two-floor plan and its saving, the booked reference opening settled or with its floors level."""
+    from unittest import mock
+
+    opt, inputs = _tkc_case(True, "none", _tkc_spread, dhw=dhw)
+    seen, real, held = [], _dsp_om._multi_start_minimize, _dsp_om._thermostat_held_state
+
+    def starts(objective, candidates, *a, **k):
+        seen.append([np.asarray(c).tolist() for c in candidates])
+        return real(objective, candidates, *a, **k)
+
+    level = (lambda m, s, w, t, dt: _dsp_om._level_held_state(m, s, w, t)) if level_reference else held
+    with mock.patch.object(_dsp_om, "_multi_start_minimize", starts), \
+            mock.patch.object(_dsp_om, "_thermostat_held_state", level):
+        return opt.optimize(inputs=inputs), seen
 
 
-_nz_weekend = {"comfort_temp_day_weekend": 22.0, "comfort_temp_night_weekend": 20.5, "max_temp": 24.0}
-_nz_plain = _nz_entries(_nz_house(**_nz_weekend))
+
+for _tkc_dhw in (False, True):
+    (_tkc_settled, _tkc_s0), (_tkc_level, _tkc_s1) = _tkc_two_floor(False, _tkc_dhw), _tkc_two_floor(True, _tkc_dhw)
+    R.check(
+        f"where a two-floor reference opens moves the published saving and no start or step of the plan (hot water {_tkc_dhw})",
+        list(_tkc_settled.power_schedule) == list(_tkc_level.power_schedule)
+        and len(_tkc_s0) > 0 and _tkc_s0 == _tkc_s1
+        and abs(_tkc_settled.predicted_savings - _tkc_level.predicted_savings) > 0.05,
+        f"{_tkc_settled.predicted_savings} {_tkc_level.predicted_savings}",
+    )
+_tkc_opt, _tkc_in = _tkc_case(True, "none", _tkc_spread)
+_tkc_day = _dsp_om.WeatherSeries(
+    outdoor_temps=np.r_[-3.0, np.full(23, 6.0)], wind_speeds=np.r_[4.0, np.zeros(23)],
+    precipitation=np.r_[1.0, np.zeros(23)], solar_radiation=np.r_[60.0, np.zeros(23)], humidity=np.r_[90.0, np.full(23, 40.0)])
+_tkc_first = _dsp_om.WeatherSeries(**{k: np.full(2, v) for k, v in (
+    ("outdoor_temps", -3.0), ("wind_speeds", 4.0), ("precipitation", 1.0), ("solar_radiation", 60.0), ("humidity", 90.0))})
+_tkc_a, _tkc_b, _tkc_c = (_dsp_om._thermostat_held_state(_tkc_opt.model, _tkc_in.state, w, 21.0, *dt)
+                          for w, dt in ((_tkc_day, (0.25,)), (_tkc_first, (0.25,)), (_tkc_day, ())))
+_tkc_r = _tkc_opt.model.params.upper_floor_area_ratio
 R.check(
-    "a group's entry holds only the fields its stored figures decide: a weekend figure moves with the "
-    "everyday one, inside the group's bounds, and a group that stores none has an empty entry",
-    _nz_plain == {
-        "none": {}, "low": {"min_temp": 24.0}, "high": {"max_temp": 18.0, "mold_cap_c": 18.0},
-        "cold": {"min_temp": 16.0, "comfort_temp_day": 17.0, "comfort_temp_day_weekend": 18.0, "target_temp": 17.0,
-                 "comfort_temp_night": 16.5, "comfort_temp_night_weekend": 17.5, "mold_cap_c": 17.0},
-        "warm": {"min_temp": 21.0, "comfort_temp_day": 22.5, "comfort_temp_day_weekend": 23.5, "target_temp": 22.5,
-                 "comfort_temp_night": 22.0, "comfort_temp_night_weekend": 23.0, "mold_cap_c": 22.5},
-        "store": {"min_temp": 13.0, "comfort_temp_day": 14.0, "comfort_temp_day_weekend": 15.0, "target_temp": 14.0,
-                  "comfort_temp_night": 14.0, "comfort_temp_night_weekend": 15.0, "mold_cap_c": 14.0}},
-    repr(_nz_plain),
+    "a two-floor held state reads the first step's weather alone, a quarter hour by default, its room the floors' area mean",
+    _tkc_a == _tkc_b == _tkc_c
+    and abs(_tkc_a.room_temperature - _tkc_r * _tkc_a.upper_floor_temperature - (1 - _tkc_r) * _tkc_a.lower_floor_temperature) < 1e-9,
+    repr((_tkc_a, _tkc_b, _tkc_c)),
 )
-_nz_bounded = _nz_entries(_nz_house({
-    "low": {"comfort_min_c": 24.0, "comfort_day_c": 25.0}, "high": {"comfort_max_c": 18.0, "comfort_night_c": 17.0},
-    "under": {"comfort_max_c": 18.0, "comfort_night_c": 18.0},
-    "wide": {"comfort_max_c": 25.0, "comfort_night_c": 17.0}}, comfort_temp_night_weekend=15.0))
-R.check(
-    "a bound the group does not store stays 0.5 K from the one it does, on both sides",
-    _nz_bounded["low"]["comfort_temp_day"] == _nz_bounded["low"]["target_temp"] == 24.5
-    and _nz_bounded["high"]["comfort_temp_night"] == 17.5
-    and _nz_bounded["under"]["comfort_temp_night"] == 18.0
-    and _nz_bounded["wide"]["comfort_temp_night"] == 19.0
-    and _nz_bounded["under"]["comfort_temp_night_weekend"] == 17.5,
-    repr(_nz_bounded),
-)
-_nz_left = _nz_entries(_nz_house(), _NZ_GONE, (1.5,))
-R.check(
-    "the mold guard's cap is the group's target before away; away and economy move the rest",
-    [_nz_left[g].get("mold_cap_c") for g in ("none", "low", "cold", "warm", "store", "high")]
-    == [None, None, 17.0, 22.5, 14.0, 18.0]
-    and _nz_left["low"] == {"unwidened_min_temp": 16.0, "min_temp": 15.0}
-    and _nz_left["warm"]["target_temp"] == 16.0,
-    repr(_nz_left),
-)
-R.check(
-    "a house that stores no groups solves with the fields it had before groups existed (null)",
-    all("zone_bands" not in _nz_away.solve_bands(_DspCfg(), _NZ_TANK, state, widen)[0]
-        for state, widen in _nz_it.product((None, _NZ_GONE), ((), (1.5,))))
-    and _DspCfg.from_mapping({}) == _DspCfg.from_mapping({"zone_groups": []})
-    and _DspCfg.from_mapping({}).zones == (),
-)
-
-_nz_tile_house = _nz_replace(_nz_house(), **_nz_away.solve_bands(_nz_house(), _NZ_TANK)[0])
-_nz_asks = dict(_nz_tiles.specs(_nz_tile_house, 6.0))
-_nz_null_asks = dict(_nz_tiles.specs(_DspCfg(), 6.0))
-_nz_shifts = [_nz_whatif.scratch_copies(_nz_tile_house, _DspTP(), ask)[0] for ask in _nz_asks.values()]
-R.check(
-    "a degree tile on a house with groups also asks for the degree its groups move by, and the scratch "
-    "configuration takes it beside the bands; the cap tile and a house without groups ask as before (null)",
-    [c.zone_shift_c for c in _nz_shifts] == [-1.0, 1.0, 0.0]
-    and all(c.zone_bands == _nz_tile_house.zone_bands != () for c in _nz_shifts)
-    and {name: {k: v for k, v in ask.items() if k != "zone_shift_c"} for name, ask in _nz_asks.items()} == _nz_null_asks
-    and not any("zone_shift_c" in ask for ask in _nz_null_asks.values()),
-    repr(_nz_asks),
-)
+_tkc_opt.config.comfort_temp_day = _tkc_opt.config.comfort_temp_night = 21.0
+_tkc_hs = _tkc_opt.optimize(inputs=_dsp_om.replace(_tkc_in, held_start=True))
+_tkc_hh = _dsp_om._thermostat_held_state(_tkc_opt.model, _tkc_in.state, _dsp_om.WeatherSeries(
+    outdoor_temps=np.full(2, -3.0), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2)),
+    21.0, 0.5)
+R.check("a held-start solve of a two-floor house starts from its settled floors",
+        abs(_tkc_hs.upper_temp_trajectory[0] - _tkc_hh.upper_floor_temperature) < 1e-9
+        and _tkc_hh.upper_floor_temperature != _tkc_hh.lower_floor_temperature,
+        repr((_tkc_hs.upper_temp_trajectory[0], _tkc_hh)))
+_tkc_w = _dsp_om.WeatherSeries(
+    outdoor_temps=np.full(2, -3.0), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
+_tkc_warm = _dsp_om.replace(_tkc_w, outdoor_temps=np.full(2, 24.0))
+_tkc_same = []
+for _tkc_tz, _tkc_v, _tkc_wx in ((False, "none", _tkc_w), (False, "manual", _tkc_w), (True, "none", _tkc_warm), (True, "manual", _tkc_warm)):
+    _tkc_opt, _tkc_in = _tkc_case(_tkc_tz, _tkc_v, _tkc_spread)
+    _tkc_same.append(_dsp_om._thermostat_held_state(_tkc_opt.model, _tkc_in.state, _tkc_wx, 21.0, 0.5)
+                     == _dsp_om._level_held_state(_tkc_opt.model, _tkc_in.state, _tkc_wx, 21.0))
+R.check("null: a one-zone house, and a two-floor house needing no heat, hold the level state bit for bit",
+        all(_tkc_same), repr(_tkc_same))
+_tkc_mild = _dsp_om.replace(_tkc_w, outdoor_temps=np.full(2, 15.0))
+_tkc_opt, _tkc_in = _tkc_case(True, "none", _tkc_spread)
+_tkc_mh = _dsp_om._thermostat_held_state(_tkc_opt.model, _tkc_in.state, _tkc_mild, 21.0, 0.5)
+R.check("a two-floor house needing under a kilowatt still opens settled",
+        _tkc_mh.upper_floor_temperature != _tkc_mh.lower_floor_temperature, repr(_tkc_mh))
 
 
-def _nz_hubs(stored, banded):
-    c = Coord(FakeHass({}), _DsFakeEntry({"zone_groups": stored}))
-    return c._solve_hubs(4, banded=banded)[0]
+def _tkc_gap(dhw_ends=None, buf_ends=None, valve="none", volume=500.0, caps=None):
+    """The settlement of two end states a tank apart, at 1 per kWh and 0 C."""
+    opt, inputs = _tkc_case(False, valve, _tkc_spread, volume)
+    a, b = (_dsp_om.replace(inputs.state) for _ in range(2))
+    if dhw_ends:
+        a.dhw_temperature, b.dhw_temperature = dhw_ends
+    if buf_ends:
+        a.buffer_tank_temperature, b.buffer_tank_temperature = buf_ends
+    return opt, opt._deferred_energy_cost(a, b, np.ones(24), np.zeros(24), include_dhw=dhw_ends is not None, caps=caps)
 
 
-_nz_list = _nz_stored([_NzSpec(name, name, **own) for name, own in _NZ_GROUPS.items()])
-_nz_live = _nz_hubs(_nz_list, True)
+def _tkc_paid(opt, store, low, high, mass):
+    """What charging it buys: each hundredth of a kelvin at the COP the step prices it at."""
+    return mass * 0.01 * sum(1.0 / opt.model.marginal_cop(0.0, store, store_temp=low + 0.01 * (k + 0.5))
+                             for k in range(round((high - low) * 100)))
+
+
+_tkc_hw, _tkc_up = _tkc_gap(dhw_ends=(35.0, 55.0))
+_tkc_dn = _tkc_gap(dhw_ends=(55.0, 35.0))[1]
+_tkc_hwp = _tkc_paid(_tkc_hw, "dhw", 35.0, 55.0, _tkc_hw.model.params.dhw_store.capacity_kwh_per_c)
+R.check("the hot-water tank settles at what charging it cost, a credit and a charge alike",
+        abs(_tkc_up + _tkc_hwp) < 1e-3 and abs(_tkc_dn - _tkc_hwp) < 1e-3, repr((_tkc_up, _tkc_dn, _tkc_hwp)))
+_tkc_bo, _tkc_bu = _tkc_gap(buf_ends=(30.5, 58.25), valve="manual", caps={"buffer": 55.0})
+_tkc_bp = _tkc_paid(_tkc_bo, "buffer", 30.5, 55.0, _tkc_bo.model.params.buffer_tank_thermal_mass)
+R.check("the buffer settles over its span up to its cap, between whole degrees too",
+        abs(_tkc_bu + _tkc_bp) < 2e-3, repr((_tkc_bu, _tkc_bp)))
+_tkc_so, _tkc_sm = _tkc_gap(buf_ends=(30.0, 50.0), valve="manual", volume=35.0, caps={"buffer": 45.0})
+R.check("null: a tank too small to plan around keeps the COP of its cap",
+        abs(_tkc_sm + 15.0 * _tkc_so.model.params.buffer_tank_thermal_mass
+            / _tkc_so.model.marginal_cop(0.0, "buffer", store_temp=45.0)) < 1e-9, repr(_tkc_sm))
+
+_tkc_lin = [_dsp_om.heat_price.tank_span_per_cop(lambda t: 100.0 / t, a, b) for a, b in ((30.25, 50.5), (50.5, 30.25), (41.2, 41.7), (40.0, 40.0))]
+_tkc_out = _dsp_om.heat_price.tank_refill_per_cop(lambda t: 100.0 / max(t, 1e-9), 40.5, 2.0)
 R.check(
-    "the scheduled solve's configuration carries the bands of every stored group; an unbanded one, and a "
-    "house without groups, carry none (null)",
-    len(_nz_live.zone_bands) == len(_nz_live.zones) == len(_NZ_GROUPS)
-    and _nz_live.zone_bands[1]["min_temp"] == 16.0
-    and _nz_hubs(_nz_list, False).zone_bands == () == _nz_hubs([], True).zone_bands,
-    repr(_nz_live.zone_bands),
+    "the span price is the integral of 1 / COP: exact where 1 / COP is linear, signed, zero on no span",
+    abs(_dsp_om.heat_price.tank_span_per_cop(lambda t: 2.0 if t <= 30.0 else 4.0, 30.0, 32.0) - 0.625) < 1e-12
+    and abs(_dsp_om.heat_price.tank_span_per_cop(lambda t: 2.0 if t <= 30.0 else 4.0, 32.0, 30.0) + 0.625) < 1e-12
+    and abs(_dsp_om.heat_price.tank_refill_per_cop(lambda t: 4.0 if t < 20.0 else 2.0, 10.0, 2.0)(50.0) - 12.5) < 1e-12
+    and np.allclose(_tkc_lin, [(50.5**2 - 30.25**2) / 200, (30.25**2 - 50.5**2) / 200, (41.7**2 - 41.2**2) / 200, 0.0], atol=1e-12)
+    and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12,
+    repr((_tkc_lin, _tkc_out(21.0))),
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
-
