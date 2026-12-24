@@ -1179,6 +1179,71 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
   check("#2257: an answer without the steady figure shows no money at all, never the plan's own spend",
     !/per month|97|same cost/.test(whatIf.whatIf.summary(none)));
 }
+// The money line, sign by sign: both ends are rounded, then ordered signed.
+{
+  const say = (answer) => whatIf.whatIf.summary({ ...simResult, ...answer });
+  const money = (lo, hi) => say({ monthly_steady_cost_delta: lo, monthly_steady_cost_delta_shifted: hi });
+  const line = (text) => (/^<div>(.*?)<\/div>/.exec(text) || ["", ""])[1].replace(/<[^>]*>/g, "");
+  const tail = " than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.";
+  const table = [
+    [0, 0, "About the same cost as the current plan"],
+    [0, 48, "0–48 more per month" + tail],
+    [48, 0, "0–48 more per month" + tail],
+    [12, 30, "12–30 more per month" + tail],
+    [-48, 0, "0–48 less per month" + tail],
+    [-30, -12, "12–30 less per month" + tail],
+    [-18, 3, "between 18 less and 3 more per month" + tail],
+    [3, -18, "between 18 less and 3 more per month" + tail],
+    [-0.4, 0.4, "About the same cost as the current plan"],
+    [0.4, -0.4, "About the same cost as the current plan"],
+    [-0.4, 12, "0–12 more per month" + tail],
+    [-12, 0.4, "0–12 less per month" + tail],
+    [20, 20.2, "20 more per month" + tail],
+    [-20, -20.2, "20 less per month" + tail],
+  ];
+  const bad = table.filter(([a, b, want]) => !line(money(a, b)).startsWith(want) || /-0(?![\d.])/.test(money(a, b)))
+    .map(([a, b]) => `${a},${b}: ${line(money(a, b))}`);
+  check("what-if money: every sign pairing of the two pricings reads its own side", bad.length === 0, bad.join(" | "));
+
+  const nulls = say({ min_dhw_temperature: null, baseline_min_dhw_temperature: 45.8,
+    min_room_temperature: null, baseline_min_room_temperature: 20.1, compressor_starts: null });
+  check("what-if: a null tank minimum, room minimum and start count print nothing",
+    !/Lowest tank|Coldest the house|compressor start/.test(nulls), nulls);
+  const noBase = say({ baseline_min_dhw_temperature: null, baseline_min_room_temperature: null, compressor_starts: 0 });
+  check("what-if: a null baseline prints the minimum with no change against 0",
+    /Lowest tank temperature: 46\.0 °C(?! \()/.test(noBase) && /Coldest the house gets: 19\.4 °C(?! \()/.test(noBase)
+    && /0 compressor starts/.test(noBase), noBase);
+
+  const held = whatIf.whatIf.summary({ rate_limited: true });
+  check("what-if: a rate-limited answer with no figure claims no previous estimate",
+    /too soon after the last simulation, try again in a few seconds/.test(held) && !/previous estimate/.test(held), held);
+  check("what-if: a rate-limited answer with a figure still calls it the previous estimate",
+    /previous estimate/.test(say({ rate_limited: true })));
+  check("what-if: an empty answer that was not rate-limited is still no answer",
+    whatIf.whatIf.summary({}) === fn("L")("errors.no_answer"));
+}
+// The clamp note speaks of the saved value only when the saved value is what
+// lies above the ceiling.
+{
+  const note = (saved, ceiling, dragged) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) {
+      st[id].attributes.dhw_setpoint = 55;
+      st[id].attributes.dhw_min_temperature_max = ceiling;
+      st[id].attributes.dhw_min_temperature = saved;
+    }
+    const c = build(st, { what_if: true });
+    if (dragged !== undefined) c.whatIf.draft().dhwMin = dragged;
+    return (/<div class="wi-hint wi-warn">([\s\S]*?)<\/div>/.exec(c.whatIf.html()) || ["", ""])[1];
+  };
+  const lowered = note(42, 45, 48);
+  check("what-if clamp: a lowered draft is the minimum you chose, not your saved one",
+    /The minimum you chose, 48&nbsp;°C/.test(lowered) && /45&nbsp;°C/.test(lowered) && !/saved/.test(lowered), lowered);
+  const saved = note(50, 47);
+  check("what-if clamp: a saved minimum above the ceiling is said, not lowered silently",
+    /Your saved minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+  check("what-if clamp: a minimum under the ceiling has no note", note(42, 45) === "" && note(null, 45) === "");
+}
 // Reporting only the saving would invite the obvious mistake: a plan is always
 // cheaper if it is allowed to be colder.
 check("the comfort consequence is reported alongside the money",
@@ -4571,8 +4636,15 @@ check("the hand-scheduled reason has a label",
   // advisor attribute, so the absence below is the page's own answer.
   // The markup form is what counts: the stylesheet text names .fact-row
   // in every render, rows or not.
+  const emptyStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  emptyStates[DEFAULT_SPACE].attributes.sensor_advisor = { candidates: [] };
+  const empty = build(emptyStates);
+  empty._onCardClick({});
+  empty.dialog.page = "advisor";
+  empty._render();
+  const NO_RANKING = /No sensor ranking to show\. It is left out when every optional temperature sensor is configured\./;
   check("with no candidates the advisor page says so in as many words",
-    /already configured/.test(donePage)
+    NO_RANKING.test(donePage) && NO_RANKING.test(collect(empty.shadowRoot).join("\n"))
     && !/class="fact-row/.test(donePage),
     "an absent attribute must read as 'nothing to suggest', not as silence");
 
@@ -4757,7 +4829,7 @@ const restartStates = (patch = {}) => {
   check("a degree cooler that costs more is not shown as a saving",
     /Not shown yet/.test(cooler.row) && !/≈ 12/.test(cooler.row), cooler.row);
   check("today's sensor ranking still follows on the page",
-    /Sensors that would tighten the model/.test(page) || /already configured/.test(page));
+    /Sensors that would tighten the model/.test(page) || /No sensor ranking to show/.test(page));
 
   const tr = mkInbox(inboxStates());
   tr.c.hass.states = inboxStates();
@@ -4872,12 +4944,75 @@ const restartStates = (patch = {}) => {
       pushed.length === 1 && pushed[0] === fn("haLink")("options", "01JADVISORENTRY"), JSON.stringify(pushed));
   }
   const readIds = Object.keys(inboxStates());
-  check("the card never reads a disabled-by-default advisor",
+  check("the inbox rows never read a disabled-by-default advisor",
     !readIds.some((id) => /wood_burn|compressor_frequency/.test(id))
     && !/_wood_burn_advisor|_compressor_frequency_advisor/.test(
       cardSrc.slice(cardSrc.indexOf("const ADVISOR_SUFFIXES"),
         cardSrc.indexOf("const ADVISOR_SUFFIXES") + 400)),
     "tests/entities.py refuses a card read of one");
+
+  // The set-point advisor says when no candidate covers the heaviest draw.
+  {
+    const dhwRow = (covers) => {
+      const s = inboxStates();
+      const a = s[`${PFX}_dhw_setpoint_advisor`].attributes;
+      if (covers === undefined) delete a.covers_heaviest_window;
+      else a.covers_heaviest_window = covers;
+      return mkInbox(s).html().split('class="fact-inbox-row').find((r) => /data-act="apply_dhw"/.test(r)) || "";
+    };
+    const none = dhwRow(false);
+    check("a set-point that covers nothing is called the closest, and Apply stays",
+      /No setpoint in the range covers your heaviest draw; this is the closest\./.test(none)
+      && !/still covers/.test(none), none);
+    check("a covering set-point, or an older sensor without the flag, reads as before",
+      [true, undefined].every((v) => /Cheapest setpoint that still covers your heaviest draw\./.test(dhwRow(v))));
+  }
+
+  // An opt-in row follows what this install has already done about it.
+  {
+    const SENSOR_OFF = "then turn on its sensor in the entity settings: it is off by default";
+    const optRow = (states, name) => mkInbox(states).html().split('class="fact-inbox-row')
+      .find((r) => r.includes(`<span class="fact-text">${name}<span`)) || "";
+    const withTopo = (patch) => {
+      const s = inboxStates();
+      Object.assign(s[DEFAULT_SPACE].attributes.setup_topology, patch);
+      return s;
+    };
+    const on = (id, attributes = {}) => {
+      const s = inboxStates();
+      s[id] = { state: "1", last_updated: "t1", attributes };
+      return s;
+    };
+    const names = ["Wood-stove timing", "Fuse size", "Compressor frequency"];
+    const base = mkInbox(inboxStates()).html();
+    check("an unconfigured opt-in row keeps both steps",
+      names.every((n) => optRow(inboxStates(), n).includes("Configure → "))
+      && ["Wood-stove timing", "Compressor frequency"].every((n) => optRow(inboxStates(), n).includes(`; ${SENSOR_OFF}`))
+      && names.every((n) => base.includes(n)));
+    const wood = optRow(withTopo({ wood: { present: true, volume_l: 500 } }), "Wood-stove timing");
+    const freq = optRow(withTopo({ slots: [{ key: "compressor_freq_sensor", label: "Compressor frequency",
+      place: "heat_pump", entity: "sensor.hz", domains: ["sensor"] }] }), "Compressor frequency");
+    check("a configured feature with its sensor off is told only to turn the sensor on",
+      [wood, freq].every((r) => r.includes(`<span class="fact-sub">${SENSOR_OFF}</span>`)
+        && r.includes('data-act="open_options"')), `${wood} | ${freq}`);
+    const gone = [
+      ["Wood-stove timing", on(`${PFX}_wood_burn_advisor`)],
+      ["Compressor frequency", on(`${PFX}_compressor_frequency_advisor`)],
+      ["Fuse size", on(`${PFX}_cost_monthly_peak_power`, { fuse_advisor: { month: "2026-01" } })],
+      ["Fuse size", on(`${PFX}_monthly_peak_power`, { fuse_advisor: { month: "2026-01" } })],
+    ];
+    check("an opt-in whose advisor exists is not offered, and the others stay",
+      gone.every(([name, s]) => optRow(s, name) === "" && names.filter((n) => n !== name).every((n) => optRow(s, n) !== "")),
+      gone.map(([name, s]) => `${name}: ${optRow(s, name) === "" ? "gone" : "still offered"}`).join("; "));
+    check("a monthly peak sensor with no fuse advice leaves the fuse row",
+      optRow(on(`${PFX}_cost_monthly_peak_power`), "Fuse size") !== "");
+    const all = on(`${PFX}_wood_burn_advisor`);
+    all[`${PFX}_compressor_frequency_advisor`] = { state: "1", attributes: {} };
+    all[`${PFX}_cost_monthly_peak_power`] = { state: "1", attributes: { fuse_advisor: { month: "2026-01" } } };
+    check("with nothing left to turn on, the heading goes too",
+      !/More advice, once turned on/.test(mkInbox(all).html())
+      && /More advice, once turned on/.test(base));
+  }
 
   // States. Home Assistant hides extra attributes while an entity is
   // unavailable, so only "unknown" can say what it waits for.
@@ -6963,7 +7098,7 @@ function ctxL(card, key) {
     reasons: { machine: "cop_watch_learning" },
     envelope_drivers: [{ code: "learned_heat_loss", points: -14.8 }] }));
   check("R10-GRADE-DRIVERS null control: all-zero Driving drivers show the metric and no reason rows, House unchanged",
-    /Driving: 0\/100 \(bought at the day's flat mean price\)/.test(flat.title || "")
+    /Driving: 0\/100 \(bought at the day's mean price or above\)/.test(flat.title || "")
     && !/energy bought/.test(flat.title || "")
     && flat.title.includes(EN["score.part_operation"])
     && rowTitle(flat, "envelope") === rowTitle(flatNoOp, "envelope")
@@ -16412,7 +16547,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && !ph.row.includes("This advice is unavailable right now"));
   check("startup phase 3 dialog: advisor inbox-empty and the page's empty text read waiting",
     count(ph.inbox, `<div class="empty">${START.waiting}`) === 1 && count(ph.inbox, START.waiting) >= 2
-    && !ph.inbox.includes("Every optional temperature sensor"), String(count(ph.inbox, START.waiting)));
+    && !ph.inbox.includes("No sensor ranking to show"), String(count(ph.inbox, START.waiting)));
   check("startup phase 3 dialog: Health Plan block and Still-learning rows read waiting",
     count(ph.health, START.waiting) >= 2 && ph.health.includes("Still learning") && ph.health.includes("Savings this month")
     && !ph.health.includes("Needs a few settled days"), String(count(ph.health, START.waiting)));
@@ -16425,7 +16560,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("startup unconfigured null control: no marker, RUNNING renders today's body and pill",
     nmBody.includes(today(SPACE_NF, DHW_NF)) && noStartup(nmBody) && pillOf(nmBody).key === "fallback" && pillOf(nmBody).tone === "crit");
   check("startup unconfigured null control: every dialog page is today's",
-    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("Every optional temperature sensor")
+    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("No sensor ranking to show")
     && nm.savings.includes("No settled savings months yet.") && nm.health.includes("Still learning")
     && [nm.row, nm.inbox, nm.health, nm.savings].every(noStartup));
 

@@ -255,7 +255,7 @@ Clicking the score opens its breakdown: one row per part of the score, each
 followed by the drivers that moved it, in points — for the heat pump, a COP
 below its own history, or *matches its own COP history*; for the driving,
 energy bought below or above that day's mean price, or *bought at the day's
-flat mean price*; for the house, its configured heat loss against what is
+mean price or above*; for the house, its configured heat loss against what is
 typical for its type and era, and the learned heat loss against the
 configured one. A heat pump part that has no grade yet shows its evidence
 instead: the COP samples per outdoor temperature band against the number
@@ -570,7 +570,9 @@ seven, whichever day you ask on), less what one holding the current schedule
 would, at the average of the day's prices. It **leaves out the optimiser's load shifting**: the optimiser buys
 that energy in cheaper hours than the average, so the line shows a range
 whenever the two differ, from the same energy priced at the simulated plan's
-own average purchase price to the average-price figure. On a day of sharp
+own average purchase price to the average-price figure. When one of the two is
+a saving and the other a cost, the line reads *between so much less and so much
+more per month*. On a day of sharp
 price peaks the two ends can be a factor of two to three apart. Where the
 lowest allowed temperature stops the plan following a cooler schedule, the
 saving is smaller than either end. Solar surplus is not in the average price:
@@ -620,8 +622,8 @@ temperature the tank may fall to inside a demand window. They are grouped becaus
 a lone temperature slider inside a section about scheduling reads as a stray
 control with no context. The hot water minimum is capped a few degrees below your
 setpoint so the tank keeps a band to work in — the cap moves on its own when you
-change the setpoint, and a saved value above it is lowered with a visible note
-rather than silently.
+change the setpoint, and a saved value above it, or one you chose that the cap
+has since dropped below, is lowered with a visible note rather than silently.
 
 Each hot water window carries a day selector — *Every day*, *Weekdays* or
 *Weekend* — so a household whose mornings differ can say so from the card, in
@@ -782,7 +784,8 @@ own advisor sensors, not from the card.*
   not move it. **Assign sensor** opens the Setup page's assign picker for that
   exact slot.
 - **The hot-water setpoint.** The cheapest setpoint that still covers your
-  heaviest draw, priced against the setpoint you run, at the same recent kWh
+  heaviest draw (when none in the range does, the closest one, and the row says
+  so), priced against the setpoint you run, at the same recent kWh
   price as the missing-sensor row (a fresh install, with none yet, uses the
   price list it has). The advisor sweeps
   setpoints two degrees apart, so a setpoint between two of them (the default
@@ -830,7 +833,10 @@ to do: the plan is already as cheap as your settings allow."
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
 fuse size and compressor frequency. These advisors are off by default, so the card never
-reads them. Home Assistant has no link into one step of an options flow, so each
+reads their advice. A row goes once its advisor is there (for the fuse size,
+once the monthly peak sensor publishes its advice), and a wood furnace or
+compressor frequency sensor that is already configured is asked only to turn
+the sensor on. Home Assistant has no link into one step of an options flow, so each
 row names the step that turns it on (for example Configure → Savings vs comfort
 for the price of a degree), and **Open settings** opens this integration's entry,
 whose **Configure** starts the flow.
@@ -853,9 +859,9 @@ configured, the way it did before:
   that exact slot, pre-opened — the one editing lane the card already owns.
   Adding the sensor is still your choice; the picker can be closed empty.
 
-When every optional temperature sensor is already configured, that part of the
-page says exactly that; the integration publishes no ranking at all, and no
-empty table is drawn.
+With no ranking to show, that part of the page says so, and that the ranking is
+left out when every optional temperature sensor is configured; no empty table
+is drawn.
 
 ## The health page
 

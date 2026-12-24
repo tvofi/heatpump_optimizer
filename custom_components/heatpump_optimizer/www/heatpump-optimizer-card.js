@@ -337,8 +337,7 @@ const STRINGS = {
     // UNCONFIGURED optional temperature sensors would tighten the thermal
     // model most. Every quantified row is an estimate and says so.
     "advisor.heading": "Sensors that would tighten the model",
-    "advisor.empty":
-      "Every optional temperature sensor on this system is already configured.",
+    "advisor.empty": "No sensor ranking to show. It is left out when every optional temperature sensor is configured.",
     "advisor.estimated": "estimated",
     "advisor.basis_history": "Estimate from a replay driven by this install's measured power draw.",
     "advisor.basis_config": "Estimate from a replay driven by configured defaults — no measured power draw yet.",
@@ -368,6 +367,7 @@ const STRINGS = {
     "advisor.act_assign": "Assign sensor",
     "advisor.dhw_title": "Hot-water setpoint {from} → {to} °C",
     "advisor.dhw_detail": "Cheapest setpoint that still covers your heaviest draw.",
+    "advisor.dhw_detail_uncovered": "No setpoint in the range covers your heaviest draw; this is the closest.",
     "advisor.valve_title": "Valve target {to} °C",
     "advisor.valve_detail": "Now {from} °C. {reason}",
     "advisor.act_apply": "Apply",
@@ -768,6 +768,7 @@ const STRINGS = {
     "whatif.clamped_warning":
       "Your saved minimum of {a}&nbsp;°C is above that limit, so the " +
       "slider shows {b}&nbsp;°C. Saving will store the lower value.",
+    "whatif.clamped_draft": "The minimum you chose, {a}&nbsp;°C, is above that limit, so the slider shows {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Confirm: overwrite my schedule",
     "whatif.confirm_hint":
       "This replaces your configured heating hours, hot water windows and " +
@@ -785,6 +786,7 @@ const STRINGS = {
     "whatif.dearer_per_month":
       '<b class="dearer">{amount} more per month</b> than the current plan, ' +
       "{basis}.",
+    "whatif.mixed_per_month": "<b>between {less} less and {more} more per month</b> than the current plan, {basis}.",
     "whatif.basis_plans": "in steady state",
     "whatif.basis_schedule":
       "an estimate at the day's average weather and price that leaves out " +
@@ -796,6 +798,7 @@ const STRINGS = {
     "whatif.rate_limited":
       "<i>(previous estimate; simulations are rate-limited)</i>",
 
+    "whatif.rate_limited_empty": "<i>(too soon after the last simulation, try again in a few seconds)</i>",
     // cost delta row
     "stats.no_plan_to_compare": "No plan data to compare against yet.",
     "stats.cheaper": "cheaper",
@@ -1074,7 +1077,7 @@ const STRINGS = {
     "score.driver_dear_hours": "energy bought above the day's mean price",
     "score.driver_earlier_days": "days scored before these drivers were kept",
     "score.driver_typical_machine": "matches its own COP history",
-    "score.driver_typical_operation": "bought at the day's flat mean price",
+    "score.driver_typical_operation": "bought at the day's mean price or above",
     // What an ungraded heat pump waits on (`machine_evidence`).
     "score.evidence_bands": "samples per outdoor band, {required} needed: {bands}",
     "score.evidence_band": "{lo} to {hi} °C: {n} samples",
@@ -1465,8 +1468,7 @@ const STRINGS = {
     "health.debug_confirm": "En ny start kastar den avslutade insamlingen. Ladda ner diagnostik först för att behålla den och tryck sedan Starta igen.",
     "health.act_debug_start": "Starta",
     "advisor.heading": "Givare som skulle skärpa modellen",
-    "advisor.empty":
-      "Alla valfria temperaturgivare på denna anläggning är redan konfigurerade.",
+    "advisor.empty": "Ingen givarrankning att visa. Den utelämnas när alla valfria temperaturgivare är konfigurerade.",
     "advisor.estimated": "uppskattat",
     "advisor.basis_history": "Uppskattning från en återuppspelning driven av anläggningens uppmätta effektuttag.",
     "advisor.basis_config": "Uppskattning från en återuppspelning driven av konfigurerade standardvärden — inget uppmätt effektuttag ännu.",
@@ -1496,6 +1498,7 @@ const STRINGS = {
     "advisor.act_assign": "Tilldela givare",
     "advisor.dhw_title": "Varmvattenbörvärde {from} → {to} °C",
     "advisor.dhw_detail": "Billigaste börvärdet som ändå täcker ditt tyngsta uttag.",
+    "advisor.dhw_detail_uncovered": "Inget börvärde i intervallet täcker ditt tyngsta uttag; detta är närmast.",
     "advisor.valve_title": "Ventilmål {to} °C",
     "advisor.valve_detail": "Nu {from} °C. {reason}",
     "advisor.act_apply": "Verkställ",
@@ -1867,6 +1870,7 @@ const STRINGS = {
     "whatif.clamped_warning":
       "Ditt sparade minimum på {a}&nbsp;°C ligger över den gränsen, så " +
       "reglaget visar {b}&nbsp;°C. Vid sparning lagras det lägre värdet.",
+    "whatif.clamped_draft": "Minimumet du valde, {a}&nbsp;°C, ligger över den gränsen, så reglaget visar {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekräfta: skriv över mitt schema",
     "whatif.confirm_hint":
       "Detta ersätter dina konfigurerade värmetider, varmvattenfönster " +
@@ -1885,6 +1889,7 @@ const STRINGS = {
     "whatif.dearer_per_month":
       '<b class="dearer">{amount} mer per månad</b> än den nuvarande ' +
       "planen, {basis}.",
+    "whatif.mixed_per_month": "<b>mellan {less} mindre och {more} mer per månad</b> än den nuvarande planen, {basis}.",
     "whatif.basis_plans": "i fortvarighetstillstånd",
     "whatif.basis_schedule":
       "en uppskattning vid dygnets medelväder och medelpris som inte " +
@@ -1896,6 +1901,7 @@ const STRINGS = {
     "whatif.rate_limited":
       "<i>(föregående uppskattning; antalet simuleringar är begränsat)</i>",
 
+    "whatif.rate_limited_empty": "<i>(för tätt efter förra simuleringen, försök igen om några sekunder)</i>",
     "stats.no_plan_to_compare": "Ingen plandata att jämföra med ännu.",
     "stats.cheaper": "billigare",
     "stats.dearer": "dyrare",
@@ -2159,7 +2165,7 @@ const STRINGS = {
     "score.driver_dear_hours": "energi köpt över dagens medelpris",
     "score.driver_earlier_days": "dagar bedömda innan dessa drivare sparades",
     "score.driver_typical_machine": "som sin egen COP-historik",
-    "score.driver_typical_operation": "köpt till dagens platta medelpris",
+    "score.driver_typical_operation": "köpt till dagens medelpris eller dyrare",
     "score.evidence_bands": "prov per utomhusband, {required} krävs: {bands}",
     "score.evidence_band": "{lo} till {hi} °C: {n} prov",
     "score.evidence_band_dhw": "{lo} till {hi} °C varmvatten: {n} prov",
@@ -2541,7 +2547,7 @@ const STRINGS = {
     "health.debug_confirm": "Ein erneuter Start verwirft die abgeschlossene Aufzeichnung. Lade zuerst die Diagnose herunter, um sie zu behalten, und drücke dann erneut „Start“.",
     "health.act_debug_start": "Start",
     "advisor.heading": "Sensoren, die das Modell genauer machen würden",
-    "advisor.empty": "Jeder optionale Temperatursensor dieser Anlage ist bereits eingerichtet.",
+    "advisor.empty": "Keine Sensor-Rangliste vorhanden. Sie entfällt, wenn jeder optionale Temperatursensor eingerichtet ist.",
     "advisor.estimated": "geschätzt",
     "advisor.basis_history": "Schätzung aus einer Wiedergabe, die auf der gemessenen Leistungsaufnahme dieser Installation beruht.",
     "advisor.basis_config": "Schätzung aus einer Wiedergabe mit den konfigurierten Standardwerten – noch keine gemessene Leistungsaufnahme.",
@@ -2563,6 +2569,7 @@ const STRINGS = {
     "advisor.act_assign": "Sensor zuweisen",
     "advisor.dhw_title": "Warmwasser-Sollwert {from} → {to} °C",
     "advisor.dhw_detail": "Günstigster Sollwert, der deinen höchsten Verbrauch noch deckt.",
+    "advisor.dhw_detail_uncovered": "Kein Sollwert im Bereich deckt deinen höchsten Verbrauch; dieser kommt am nächsten.",
     "advisor.valve_title": "Ventil-Sollwert {to} °C",
     "advisor.valve_detail": "Jetzt {from} °C. {reason}",
     "advisor.act_apply": "Anwenden",
@@ -2874,6 +2881,7 @@ const STRINGS = {
     "whatif.cap_no_setpoint": "Begrenzt auf {t}&nbsp;°C, weit genug unter dem Warmwasser-Sollwert, damit der Speicher Spielraum hat.",
     "whatif.cap_with_setpoint": "Begrenzt auf {t}&nbsp;°C: ein Band von {band}&nbsp;°C unter dem Sollwert von {setpoint}&nbsp;°C, damit der Speicher Spielraum hat, statt seinem Ziel hinterherzujagen.",
     "whatif.clamped_warning": "Dein gespeichertes Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C. Beim Speichern wird der niedrigere Wert übernommen.",
+    "whatif.clamped_draft": "Das von dir gewählte Minimum von {a}&nbsp;°C liegt über dieser Grenze, daher zeigt der Regler {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bestätigen: Zeitplan überschreiben",
     "whatif.confirm_hint": "Dies ersetzt deine konfigurierten Heizzeiten, Warmwasser-Zeitfenster und Temperaturen und lädt die Integration neu. Zum Bestätigen erneut drücken.",
     "whatif.saving": "Wird gespeichert …",
@@ -2882,6 +2890,7 @@ const STRINGS = {
     "whatif.same_cost": "<b>Etwa gleiche Kosten</b> wie der aktuelle Plan, {basis}.",
     "whatif.cheaper_per_month": "<b class=\"cheaper\">{amount} weniger pro Monat</b> als der aktuelle Plan, {basis}.",
     "whatif.dearer_per_month": "<b class=\"dearer\">{amount} mehr pro Monat</b> als der aktuelle Plan, {basis}.",
+    "whatif.mixed_per_month": "<b>zwischen {less} weniger und {more} mehr pro Monat</b> als der aktuelle Plan, {basis}.",
     "whatif.basis_plans": "im eingeschwungenen Zustand",
     "whatif.basis_schedule": "eine Schätzung bei Durchschnittswetter und Durchschnittspreis des Tages, ohne die Lastverschiebung des Optimierers",
     "whatif.min_room_temp": "Kältester Wert im Haus: {t} °C",
@@ -2889,6 +2898,7 @@ const STRINGS = {
     "whatif.compressor_starts_one": "{n} Verdichterstart",
     "whatif.compressor_starts_other": "{n} Verdichterstarts",
     "whatif.rate_limited": "<i>(vorherige Schätzung; Simulationen sind begrenzt)</i>",
+    "whatif.rate_limited_empty": "<i>(zu kurz nach der letzten Simulation, versuche es in ein paar Sekunden erneut)</i>",
     "stats.no_plan_to_compare": "Noch keine Plandaten zum Vergleichen.",
     "stats.cheaper": "günstiger",
     "stats.dearer": "teurer",
@@ -3065,7 +3075,7 @@ const STRINGS = {
     "score.driver_dear_hours": "Energie über dem Tagesmittelpreis eingekauft",
     "score.driver_earlier_days": "Tage, die bewertet wurden, bevor diese Einflussgrößen erfasst wurden",
     "score.driver_typical_machine": "entspricht der eigenen COP-Historie",
-    "score.driver_typical_operation": "zum flachen Tagesmittelpreis eingekauft",
+    "score.driver_typical_operation": "zum Tagesmittelpreis oder teurer eingekauft",
     "score.evidence_bands": "Messwerte pro Außentemperaturband, {required} nötig: {bands}",
     "score.evidence_band": "{lo} bis {hi} °C: {n} Messwerte",
     "score.evidence_band_dhw": "{lo} bis {hi} °C Warmwasser: {n} Messwerte",
@@ -3434,7 +3444,7 @@ const STRINGS = {
     "health.debug_confirm": "Uusi käynnistys hylkää valmistuneen keräyksen. Lataa ensin diagnostiikka säilyttääksesi sen ja paina sitten Käynnistä uudelleen.",
     "health.act_debug_start": "Käynnistä",
     "advisor.heading": "Anturit, jotka tarkentaisivat mallia",
-    "advisor.empty": "Kaikki tämän järjestelmän valinnaiset lämpötila-anturit on jo määritetty.",
+    "advisor.empty": "Anturien paremmuusjärjestystä ei ole näytettäväksi. Se jätetään pois, kun kaikki valinnaiset lämpötila-anturit on määritetty.",
     "advisor.estimated": "arvioitu",
     "advisor.basis_history": "Arvio toistosta, jota ohjaa tämän asennuksen mitattu tehonotto.",
     "advisor.basis_config": "Arvio toistosta, jota ohjaavat määritetyt oletusarvot — mitattua tehonottoa ei ole vielä.",
@@ -3456,6 +3466,7 @@ const STRINGS = {
     "advisor.act_assign": "Liitä anturi",
     "advisor.dhw_title": "Käyttöveden asetusarvo {from} → {to} °C",
     "advisor.dhw_detail": "Edullisin asetusarvo, joka silti kattaa suurimman kulutuksesi.",
+    "advisor.dhw_detail_uncovered": "Mikään alueen asetusarvo ei kata suurinta kulutustasi; tämä on lähimpänä.",
     "advisor.valve_title": "Venttiilin tavoite {to} °C",
     "advisor.valve_detail": "Nyt {from} °C. {reason}",
     "advisor.act_apply": "Ota käyttöön",
@@ -3765,6 +3776,7 @@ const STRINGS = {
     "whatif.cap_no_setpoint": "Rajattu arvoon {t}&nbsp;°C, riittävän kauas käyttöveden asetusarvon alapuolelle, jotta varaajalle jää toimintakaista.",
     "whatif.cap_with_setpoint": "Rajattu arvoon {t}&nbsp;°C: {band}&nbsp;°C:n kaista asetusarvon {setpoint}&nbsp;°C alapuolella, jotta varaajalla on liikkumavaraa sen sijaan, että se jahtaisi tavoitettaan.",
     "whatif.clamped_warning": "Tallennettu vähimmäisarvosi {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C. Tallennus tallentaa pienemmän arvon.",
+    "whatif.clamped_draft": "Valitsemasi vähimmäisarvo {a}&nbsp;°C on tuon rajan yläpuolella, joten liukusäädin näyttää {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Vahvista: korvaa aikatauluni",
     "whatif.confirm_hint": "Tämä korvaa määrittämäsi lämmitystunnit, käyttövesijaksot ja lämpötilat ja lataa integraation uudelleen. Vahvista painamalla uudelleen.",
     "whatif.saving": "Tallennetaan…",
@@ -3773,6 +3785,7 @@ const STRINGS = {
     "whatif.same_cost": "<b>Suunnilleen sama kustannus</b> kuin nykyisessä suunnitelmassa, {basis}.",
     "whatif.cheaper_per_month": "<b class=\"cheaper\">{amount} vähemmän kuukaudessa</b> kuin nykyinen suunnitelma, {basis}.",
     "whatif.dearer_per_month": "<b class=\"dearer\">{amount} enemmän kuukaudessa</b> kuin nykyinen suunnitelma, {basis}.",
+    "whatif.mixed_per_month": "<b>{less} vähemmän – {more} enemmän kuukaudessa</b> kuin nykyinen suunnitelma, {basis}.",
     "whatif.basis_plans": "vakaassa tilassa",
     "whatif.basis_schedule": "arvio vuorokauden keskimääräisellä säällä ja hinnalla, joka ei sisällä optimoijan kuormansiirtoa",
     "whatif.min_room_temp": "Talon kylmin lämpötila: {t} °C",
@@ -3780,6 +3793,7 @@ const STRINGS = {
     "whatif.compressor_starts_one": "{n} kompressorin käynnistys",
     "whatif.compressor_starts_other": "{n} kompressorin käynnistystä",
     "whatif.rate_limited": "<i>(edellinen arvio; simulointien määrä on rajoitettu)</i>",
+    "whatif.rate_limited_empty": "<i>(liian pian edellisen simuloinnin jälkeen, yritä uudelleen muutaman sekunnin kuluttua)</i>",
     "stats.no_plan_to_compare": "Vertailtavaa suunnitelmatietoa ei ole vielä.",
     "stats.cheaper": "edullisempi",
     "stats.dearer": "kalliimpi",
@@ -3956,7 +3970,7 @@ const STRINGS = {
     "score.driver_dear_hours": "päivän keskihintaa kalliimmalla ostettu energia",
     "score.driver_earlier_days": "päivät, jotka pisteytettiin ennen kuin nämä tekijät tallennettiin",
     "score.driver_typical_machine": "vastaa oman COP-historiansa tasoa",
-    "score.driver_typical_operation": "ostettu päivän tasaiseen keskihintaan",
+    "score.driver_typical_operation": "ostettu päivän keskihintaan tai kalliimmalla",
     "score.evidence_bands": "näytteitä ulkolämpötilakaistaa kohti, {required} tarvitaan: {bands}",
     "score.evidence_band": "{lo}–{hi} °C: {n} näytettä",
     "score.evidence_band_dhw": "{lo}–{hi} °C käyttövesi: {n} näytettä",
@@ -4318,7 +4332,7 @@ const STRINGS = {
     "health.debug_confirm": "Ny start forkaster den ferdige innsamlingen. Last ned diagnostikk først for å beholde den, og trykk deretter Start igjen.",
     "health.act_debug_start": "Start",
     "advisor.heading": "Sensorer som ville gjort modellen skarpere",
-    "advisor.empty": "Alle valgfrie temperatursensorer i dette anlegget er allerede konfigurert.",
+    "advisor.empty": "Ingen sensorrangering å vise. Den utelates når alle valgfrie temperatursensorer er konfigurert.",
     "advisor.estimated": "anslått",
     "advisor.basis_history": "Estimat fra en avspilling drevet av installasjonens målte effektuttak.",
     "advisor.basis_config": "Estimat fra en avspilling drevet av konfigurerte standardverdier — ingen målt effektuttak ennå.",
@@ -4340,6 +4354,7 @@ const STRINGS = {
     "advisor.act_assign": "Tildel sensor",
     "advisor.dhw_title": "Settpunkt for varmtvann {from} → {to} °C",
     "advisor.dhw_detail": "Billigste settpunkt som fortsatt dekker ditt tyngste uttak.",
+    "advisor.dhw_detail_uncovered": "Ingen settpunkt i området dekker ditt tyngste uttak; dette er nærmest.",
     "advisor.valve_title": "Ventilmål {to} °C",
     "advisor.valve_detail": "Nå {from} °C. {reason}",
     "advisor.act_apply": "Bruk",
@@ -4649,6 +4664,7 @@ const STRINGS = {
     "whatif.cap_no_setpoint": "Begrenset til {t}&nbsp;°C, langt nok under settpunktet for varmtvann til at beholderen får et bånd å arbeide i.",
     "whatif.cap_with_setpoint": "Begrenset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under settpunktet på {setpoint}&nbsp;°C, slik at beholderen har rom å arbeide i i stedet for å jage målet sitt.",
     "whatif.clamped_warning": "Det lagrede minimumet ditt på {a}&nbsp;°C ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C. Ved lagring lagres den lavere verdien.",
+    "whatif.clamped_draft": "Minimumet du valgte, {a}&nbsp;°C, ligger over denne grensen, så glidebryteren viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekreft: overskriv timeplanen min",
     "whatif.confirm_hint": "Dette erstatter de konfigurerte oppvarmingstidene, varmtvannsvinduene og temperaturene dine, og laster integrasjonen på nytt. Trykk igjen for å bekrefte.",
     "whatif.saving": "Lagrer…",
@@ -4657,6 +4673,7 @@ const STRINGS = {
     "whatif.same_cost": "<b>Omtrent samme kostnad</b> som gjeldende plan, {basis}.",
     "whatif.cheaper_per_month": "<b class=\"cheaper\">{amount} mindre per måned</b> enn gjeldende plan, {basis}.",
     "whatif.dearer_per_month": "<b class=\"dearer\">{amount} mer per måned</b> enn gjeldende plan, {basis}.",
+    "whatif.mixed_per_month": "<b>mellom {less} mindre og {more} mer per måned</b> enn gjeldende plan, {basis}.",
     "whatif.basis_plans": "i stabil drift",
     "whatif.basis_schedule": "et estimat ved dagens gjennomsnittlige vær og pris som ikke tar med optimalisatorens lastforskyvning",
     "whatif.min_room_temp": "Kaldest huset blir: {t} °C",
@@ -4664,6 +4681,7 @@ const STRINGS = {
     "whatif.compressor_starts_one": "{n} kompressorstart",
     "whatif.compressor_starts_other": "{n} kompressorstarter",
     "whatif.rate_limited": "<i>(forrige estimat; antall simuleringer er begrenset)</i>",
+    "whatif.rate_limited_empty": "<i>(for kort tid etter forrige simulering, prøv igjen om noen sekunder)</i>",
     "stats.no_plan_to_compare": "Ingen plandata å sammenligne med ennå.",
     "stats.cheaper": "billigere",
     "stats.dearer": "dyrere",
@@ -4840,7 +4858,7 @@ const STRINGS = {
     "score.driver_dear_hours": "energi kjøpt over dagens gjennomsnittspris",
     "score.driver_earlier_days": "dager vurdert før disse driverne ble lagret",
     "score.driver_typical_machine": "som sin egen COP-historikk",
-    "score.driver_typical_operation": "kjøpt til dagens flate gjennomsnittspris",
+    "score.driver_typical_operation": "kjøpt til dagens gjennomsnittspris eller dyrere",
     "score.evidence_bands": "prøver per utebånd, {required} kreves: {bands}",
     "score.evidence_band": "{lo} til {hi} °C: {n} prøver",
     "score.evidence_band_dhw": "{lo} til {hi} °C varmtvann: {n} prøver",
@@ -5202,7 +5220,7 @@ const STRINGS = {
     "health.debug_confirm": "Starter du igen, kasseres den afsluttede indsamling. Download diagnostik først for at beholde den, og tryk derefter på Start igen.",
     "health.act_debug_start": "Start",
     "advisor.heading": "Sensorer, der ville gøre modellen mere præcis",
-    "advisor.empty": "Alle valgfrie temperatursensorer på dette anlæg er allerede konfigureret.",
+    "advisor.empty": "Ingen sensorrangering at vise. Den udelades, når alle valgfrie temperatursensorer er konfigureret.",
     "advisor.estimated": "estimeret",
     "advisor.basis_history": "Estimat fra en genafspilning drevet af denne installations målte effektforbrug.",
     "advisor.basis_config": "Estimat fra en genafspilning drevet af konfigurerede standardværdier — endnu intet målt effektforbrug.",
@@ -5224,6 +5242,7 @@ const STRINGS = {
     "advisor.act_assign": "Tildel sensor",
     "advisor.dhw_title": "Setpunkt for varmt brugsvand {from} → {to} °C",
     "advisor.dhw_detail": "Det billigste setpunkt, der stadig dækker dit største forbrug.",
+    "advisor.dhw_detail_uncovered": "Intet setpunkt i området dækker dit største forbrug; dette er tættest på.",
     "advisor.valve_title": "Ventilmål {to} °C",
     "advisor.valve_detail": "Nu {from} °C. {reason}",
     "advisor.act_apply": "Anvend",
@@ -5533,6 +5552,7 @@ const STRINGS = {
     "whatif.cap_no_setpoint": "Begrænset til {t}&nbsp;°C, langt nok under setpunktet for varmt brugsvand til, at beholderen har et bånd at arbejde i.",
     "whatif.cap_with_setpoint": "Begrænset til {t}&nbsp;°C: et bånd på {band}&nbsp;°C under setpunktet på {setpoint}&nbsp;°C, så beholderen har plads at arbejde i i stedet for at jage sit mål.",
     "whatif.clamped_warning": "Dit gemte minimum på {a}&nbsp;°C ligger over denne grænse, så skyderen viser {b}&nbsp;°C. Gemning lagrer den lavere værdi.",
+    "whatif.clamped_draft": "Det minimum, du valgte, {a}&nbsp;°C, ligger over denne grænse, så skyderen viser {b}&nbsp;°C.",
     "whatif.confirm_overwrite": "Bekræft: overskriv min tidsplan",
     "whatif.confirm_hint": "Dette erstatter dine konfigurerede opvarmningstimer, vinduer for varmt brugsvand og temperaturer og genindlæser integrationen. Tryk igen for at bekræfte.",
     "whatif.saving": "Gemmer…",
@@ -5541,6 +5561,7 @@ const STRINGS = {
     "whatif.same_cost": "<b>Omtrent samme omkostning</b> som den nuværende plan, {basis}.",
     "whatif.cheaper_per_month": "<b class=\"cheaper\">{amount} mindre pr. måned</b> end den nuværende plan, {basis}.",
     "whatif.dearer_per_month": "<b class=\"dearer\">{amount} mere pr. måned</b> end den nuværende plan, {basis}.",
+    "whatif.mixed_per_month": "<b>mellem {less} mindre og {more} mere pr. måned</b> end den nuværende plan, {basis}.",
     "whatif.basis_plans": "i stabil tilstand",
     "whatif.basis_schedule": "et estimat ved dagens gennemsnitlige vejr og pris, som udelader optimeringens forskydning af forbrug",
     "whatif.min_room_temp": "Koldeste i huset: {t} °C",
@@ -5548,6 +5569,7 @@ const STRINGS = {
     "whatif.compressor_starts_one": "{n} kompressorstart",
     "whatif.compressor_starts_other": "{n} kompressorstarter",
     "whatif.rate_limited": "<i>(tidligere estimat; simuleringer er hastighedsbegrænsede)</i>",
+    "whatif.rate_limited_empty": "<i>(for kort tid efter den seneste simulering, prøv igen om få sekunder)</i>",
     "stats.no_plan_to_compare": "Ingen plandata at sammenligne med endnu.",
     "stats.cheaper": "billigere",
     "stats.dearer": "dyrere",
@@ -5724,7 +5746,7 @@ const STRINGS = {
     "score.driver_dear_hours": "energi købt over dagens gennemsnitspris",
     "score.driver_earlier_days": "dage bedømt, før disse drivere blev gemt",
     "score.driver_typical_machine": "matcher sin egen COP-historik",
-    "score.driver_typical_operation": "købt til dagens flade gennemsnitspris",
+    "score.driver_typical_operation": "købt til dagens gennemsnitspris eller dyrere",
     "score.evidence_bands": "målinger pr. udebånd, {required} kræves: {bands}",
     "score.evidence_band": "{lo} til {hi} °C: {n} målinger",
     "score.evidence_band_dhw": "{lo} til {hi} °C varmt brugsvand: {n} målinger",
@@ -6482,6 +6504,7 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_optimization_score": "_optimization_score",
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
+  "_cost_monthly_peak_power": "_monthly_peak_power",
 };
 // The `statEntity` suffixes whose sensor this install creates only with an
 // optional part: the tank probe (entity.py's DHWEntityMixin, #1542) and the
@@ -14370,7 +14393,8 @@ const ADVISOR_OPT_IN = ["wood", "fuse", "frequency"];
 // while the score sensor publishes no price_tiles: their switch is off), and
 // is the settings page of the three ADVISOR_OPT_IN advisors, whose sensors
 // no step turns on: they stay disabled until the user enables them, and the
-// row says so (`advisor.optin_sensor_off`). Home
+// row says so (`advisor.optin_sensor_off`); `optInProgress` drops a step or
+// the row once the install has taken it. Home
 // Assistant has no URL into a step, so the button opens the entry, whose
 // Configure starts the flow, and the row names the step (R10-DEEPLINK).
 const ADVISOR_OPT_IN_STEP = { degree: "tuning", wood: "building", fuse: "grid", frequency: "metering" };
@@ -14517,7 +14541,8 @@ function advisorRows(host) {
       return {
         value: perDay > 0 ? perDay * DAYS_PER_MONTH : null,
         act: "apply_dhw", target: write,
-        title: L("advisor.dhw_title", { from, to: write }), detail: L("advisor.dhw_detail"),
+        title: L("advisor.dhw_title", { from, to: write }),
+        detail: L(attrs.covers_heaviest_window === false ? "advisor.dhw_detail_uncovered" : "advisor.dhw_detail"),
       };
     }),
     advisorRow(plan, "valve", (to, attrs) => {
@@ -14599,19 +14624,48 @@ function feedbackRowHtml(gaps) {
     </div>`;
 }
 
+/** How far this install already is with an opt-in advisor: "on" (its advice is
+ * there, so nothing to offer), "configured" (only its sensor is still off) or
+ * "" (both steps to go). Asks whether it exists, never what it says. */
+function optInProgress(plan, id) {
+  const topo = plan.attrRaw("setup_topology", null);
+  if (id === "wood") {
+    if (plan.statEntity("_wood_burn_advisor")) return "on";
+    return topo && topo.wood && topo.wood.present ? "configured" : "";
+  }
+  if (id === "frequency") {
+    if (plan.statEntity("_compressor_frequency_advisor")) return "on";
+    const slot = topoSlot(topo, "compressor_freq_sensor");
+    return slot && slot.entity ? "configured" : "";
+  }
+  if (id === "fuse") {
+    const st = plan.statEntity("_cost_monthly_peak_power");
+    return st && st.attributes && st.attributes.fuse_advisor ? "on" : "";
+  }
+  return "";
+}
+
 function advisorInboxHtml(host) {
   const rows = advisorRows(host);
   const feedback = feedbackGaps(host.plan);
-  const optIn = (priceTiles(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => `<div class="fact-inbox-row">
-      <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(L(`advisor.step_${ADVISOR_OPT_IN_STEP[id]}`))}${ADVISOR_OPT_IN.includes(id) ? esc(`; ${L("advisor.optin_sensor_off")}`) : ""}</span></span>
+  const optIn = (priceTiles(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => {
+    const progress = optInProgress(host.plan, id);
+    if (progress === "on") return "";
+    const steps = [
+      progress === "configured" ? "" : L(`advisor.step_${ADVISOR_OPT_IN_STEP[id]}`),
+      ADVISOR_OPT_IN.includes(id) ? L("advisor.optin_sensor_off") : "",
+    ].filter(Boolean).join("; ");
+    return `<div class="fact-inbox-row">
+      <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(steps)}</span></span>
       <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
-    </div>`).join("");
+    </div>`;
+  }).join("");
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
     ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
       : feedback.length ? ""
         : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`)
       + (feedback.length ? feedbackRowHtml(feedback) : "")}
-    <div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>
+    ${optIn && `<div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>`}
     ${optIn}`;
 }
 
@@ -15338,8 +15392,9 @@ function advisorPageHtml(host) {
   const rows = adv && Array.isArray(adv.candidates) ? adv.candidates : [];
   const inbox = advisorInboxHtml(host);
   if (!rows.length) {
-    // Absent means the backend ranked nothing: every optional temperature
-    // sensor is configured. Same shape as the savings page's empty copy
+    // The backend publishes no ranking when every optional temperature sensor
+    // is configured, so the copy names that as the case that leaves it out
+    // rather than claiming it. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
       ${esc(startupText(host.plan, "advisor.empty"))}</div>
@@ -17380,9 +17435,10 @@ class WhatIfPanel {
     // Re-clamp on every render rather than only when the draft is seeded: the
     // setpoint is configurable and may have moved since, and a slider whose
     // maximum was computed against a stale setpoint is precisely the bug this
-    // item warns about. `clamped` is the value the user had *before* the clamp,
-    // and is non-null only when it genuinely had to be lowered -- silently
-    // reducing someone's hot water minimum deserves saying so out loud.
+    // item warns about. Silently reducing someone's hot water minimum deserves
+    // saying so out loud. `clamped` is a draft lowered here; `saved` is judged
+    // on its own, because `currentDhwMin` seeds the draft already clamped.
+    const saved = this.host.plan.attr("dhw_min_temperature", null);
     let clamped = null;
     if (draft.dhwMin > ceiling) {
       clamped = draft.dhwMin;
@@ -17510,9 +17566,9 @@ class WhatIfPanel {
             }
           </div>
           ${
-            clamped
-              ? `<div class="wi-hint wi-warn">${L("whatif.clamped_warning", {
-                  a: fmtTemp(clamped),
+            saved > ceiling || clamped
+              ? `<div class="wi-hint wi-warn">${L(saved > ceiling ? "whatif.clamped_warning" : "whatif.clamped_draft", {
+                  a: fmtTemp(saved > ceiling ? saved : clamped),
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
@@ -18200,16 +18256,19 @@ class WhatIfPanel {
       const basis = L(
         "monthly_steady_cost_delta_shifted" in result ? "whatif.basis_schedule" : "whatif.basis_plans"
       );
-      const ends = [delta, Number.isFinite(shifted) ? shifted : delta]
-        .map((v) => Math.abs(v).toFixed(0))
+      // Rounded first, then ordered with their signs; + 0 drops toFixed's "-0".
+      const [low, high] = [delta, Number.isFinite(shifted) ? shifted : delta]
+        .map((v) => Number(v.toFixed(0)) + 0)
         .sort((a, b) => a - b);
+      const span = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
       money =
-        Math.abs(delta) < 0.5
+        low === 0 && high === 0
           ? L("whatif.same_cost", { basis })
-          : L(delta < 0 ? "whatif.cheaper_per_month" : "whatif.dearer_per_month", {
-              amount: ends[0] === ends[1] ? ends[0] : `${ends[0]}–${ends[1]}`,
-              basis,
-            });
+          : low >= 0
+            ? L("whatif.dearer_per_month", { amount: span(low, high), basis })
+            : high <= 0
+              ? L("whatif.cheaper_per_month", { amount: span(Math.abs(high), Math.abs(low)), basis })
+              : L("whatif.mixed_per_month", { less: -low, more: high, basis });
     }
 
     // A minimum's change against the baseline, shown from 0.1 °C.
@@ -18217,8 +18276,8 @@ class WhatIfPanel {
       drop !== null && Math.abs(drop) >= 0.1
         ? ` (${drop > 0 ? "+" : ""}${drop.toFixed(1)})`
         : "";
-    const room = Number(result.min_room_temperature);
-    const roomBase = Number(result.baseline_min_room_temperature);
+    const room = num(result.min_room_temperature);
+    const roomBase = num(result.baseline_min_room_temperature);
     if (Number.isFinite(room)) {
       const drop = Number.isFinite(roomBase) ? room - roomBase : null;
       parts.push(
@@ -18226,8 +18285,8 @@ class WhatIfPanel {
       );
     }
 
-    const dhw = Number(result.min_dhw_temperature);
-    const dhwBase = Number(result.baseline_min_dhw_temperature);
+    const dhw = num(result.min_dhw_temperature);
+    const dhwBase = num(result.baseline_min_dhw_temperature);
     if (Number.isFinite(dhw)) {
       const drop = Number.isFinite(dhwBase) ? dhw - dhwBase : null;
       parts.push(
@@ -18235,17 +18294,20 @@ class WhatIfPanel {
       );
     }
 
-    if (Number.isFinite(Number(result.compressor_starts))) {
+    const starts = num(result.compressor_starts);
+    if (Number.isFinite(starts)) {
       parts.push(
         L(
-          Number(result.compressor_starts) === 1
+          starts === 1
             ? "whatif.compressor_starts_one"
             : "whatif.compressor_starts_other",
-          { n: result.compressor_starts }
+          { n: starts }
         )
       );
     }
+    // With no figure there is no earlier estimate to call the answer.
     if (result.rate_limited) {
+      if (!money && !parts.length) return L("whatif.rate_limited_empty");
       parts.push(L("whatif.rate_limited"));
     }
 
