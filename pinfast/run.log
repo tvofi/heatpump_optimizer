@@ -38,3 +38,5 @@
 15:54:44 unchanged tests/features_model.py: rc=0 failed=0 139s traced
 15:54:49 unchanged tests/typing_ruler.py: rc=0 failed=0 22s traced
 15:55:05 unchanged tests/finite_boundary.py: rc=0 failed=0 160s traced
+15:57:25 harmless comment under tests/features_model.py: LIVES 122s
+15:57:25 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_model.py: ZeroDivisionError: division by zero
