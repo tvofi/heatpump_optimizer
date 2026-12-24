@@ -25,18 +25,46 @@ share a pull request, a roster group or a site are one cluster. The held-out ids
 - `cost`: `open_h`, `work_h` (wall clock, waiting included), `lines`, `fix_prs`, `shared`.
 - `escape`: true, false, or null where no ledger covers the row.
 
+## Reading `defects_arms.jsonl` and `panel-*.jsonl`
+
+Same rows and order keys (`round`, `id`) as `defects.jsonl`, read in the tree at `before`.
+
+- `arms`: for each touched function, the arms with a value there; an arm that is absent is 0. `size`: `[lines, statements, branches]`,
+  the size control. `modules`: the arms summed per touched file, for the arms that only exist there. `missing`: touched places with
+  no function entry, all of them changes to the card, which the diff charges to the file.
+- `panel-9`, `panel-10`, `panel-11`, `panel-12` (each round's opening tree) and `panel-pin`: **every** function with its size and
+  arms, touched or not. This is the population a defect rate needs; the defect table alone holds only functions that were fixed.
+
+Every value comes from the scorer's own code: `scripts/arms.py` wraps its functions and keeps what passes through. Checked: the vector
+equals the scorer's on three trees (the PIN, v10.0.0, v7.0.0), each local sum equals the vector where it should, and
+`scripts/plant_check.py` plants one function with known faults and sees seven arms move there and nowhere else.
+
+**Arms whose place is weak.** Do not test these by function:
+
+- file only: `import_cycle_modules`, `layer_violations`, `unused_boundary_imports`, `unread_private_globals`;
+- whole tree only: `family_splits`, `family_orphan_overrides`;
+- no sum check, they count something else locally: `coordinator_multiassigned_attrs` (attributes with several writers that the function
+  writes), `duplication_copies` (clone members, not members less one);
+- by name match: `private_cross_module`; card arms merge functions of one name, and a card fix is charged to the whole file, so
+  **the card arms cannot be tied to a defect by function**;
+- `literal_clone_copies` sits mostly outside functions; `untyped_payload_keys` falls back to the producer.
+
 ## Reading `merges.jsonl`
 
 One row per merge on main's first-parent line in rounds 10 to 12 that changed production code: 354, of which 42 are held out.
-The other 1,523 merges changed no production code, so no arm can move in them, and they are not listed.
+The other 1,537 of the 1,891 pull requests merged there changed no production code, so no arm can move in them, and they are not listed.
 
 - `vector_before`, `vector_after`: all 24 arms, by the scorer of the PIN on both sides. `today`: dS and rises with today's weights.
 - `change`: `structure` or `revert` by title, else the roster's own kind, else `defect` when a register row links to it, else
   `unlabelled`. About half of the merges are `unlabelled`: the roster names no class for them and none was guessed.
-- `review_ci`: `reviewed_heads` is the number of distinct commits a review names, the best proxy for review rounds;
-  `red_runs` counts failed pull request runs of every workflow. **Nearly every merge has one, so use the count or
-  `red_workflows`, not whether there was a red.**
-- `conflicts`: each merge of main into the branch is replayed; `conflicted_merges` counts those that do not merge cleanly.
+- `review_ci`: `verdict_comments` counts review verdicts posted as comments (re-posts and carried verdicts included, so it is
+  above the number of rounds); `reviewed_heads` counts distinct commits a review names; `stated_round_max` is the largest review
+  round a verdict states, null in about half. The formal "changes requested" count is always 0 because the project posts
+  verdicts as comments. **No verdict found means the record is missing, not that there was no review.**
+  `red_runs` is a lower bound: a rerun that passed hides the failure, and cancelled runs are left out. **Nearly every merge has
+  one, so use the count or `red_workflows`, not whether there was a red.**
+- `conflicts`: each merge commit inside the branch is replayed with the repository's own merge drivers; `conflicted_merges`
+  counts those that do not merge cleanly. A conflict solved by a rebase leaves no trace.
 - `caused_escapes`: reports whose ledger names this merge as the cause (four merges in all).
 
 ## The sample size to use
