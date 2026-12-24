@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 structure rc=1 (75 s, logs/000.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 harness_headers: NOT RUN
 typing_ruler: NOT RUN
 check_scopes: NOT RUN
