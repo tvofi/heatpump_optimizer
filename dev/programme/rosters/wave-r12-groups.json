@@ -5855,9 +5855,9 @@
     "E12-N-CLOUD-TRANSCRIPTS"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "a1cc022c825fbf509ddfb42d6d30196a20a37f2e",
+    "commit": "78ae7f5d9af4ce753dfe5a2618377ce34695a81c",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
