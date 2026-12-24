@@ -4645,8 +4645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 plan_heat_now=heat_now,
                 plan_heat_next=heat_next,
                 curve_driven=curve_driven,
-                zone_temps=pump_schedule.zone_temps(
-                    state, params.two_zone_enabled, map(rooms.usable_c, rooms.readings_of(self))),
+                zone_temps=pump_schedule.zone_temps(state, params.two_zone_enabled, rooms.usable_of(self)),
                 floor_temp=self._delivered_floor(now),
                 outdoor_temp=state.outdoor_temperature,
             )

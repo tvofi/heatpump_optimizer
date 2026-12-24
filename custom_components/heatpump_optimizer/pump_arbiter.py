@@ -187,7 +187,6 @@ from .const import (
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
-    OWN_VALUE_SLOTS,
     OWN_MODES as _OWN_MODES,
     SLOTS as _SLOTS,
     STATES as _STATES,
@@ -1373,7 +1372,7 @@ def dhw_gated(coord: Any, reading: float | None) -> bool:
     Its gate and its everyday set-point alike: the arbiter writes a cycle's
     temperature itself on a cycle step (``_dhw_write``), so its own write is
     a step decision, never the pump's set-point below the disinfection floor.
-    A record exists only while the arbiter controls the pump (``_forget``).
+    A record exists only while the arbiter controls the pump (``ArbiterState.forget``).
     """
     written = state_for(coord).written.get("dhw_setpoint")
     return not (reading is None or written is None or _differs("dhw_setpoint", reading, written[0]))
@@ -1589,27 +1588,6 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], n
     )
 
 
-def _forget(held: ArbiterState) -> None:
-    """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
-
-    That value stays on ``held.dropped`` until a restore replaces it on the
-    entity (:func:`_space_restored`): with no baseline armed, Off writes
-    nothing there, so the entity still reads the optimizer's number, and the
-    arm after On must not capture it as the person's (:func:`_arm_space`).
-    """
-    own = _own_space_write(held)
-    held.written, held.misses, held.retry, held.space_before, held.dhw_since = {}, {}, {}, None, None
-    held.dropped = {} if own is None else {"space_setpoint": own}
-
-
-def _own_space_write(held: ArbiterState) -> Any:
-    """The arbiter's own last space write, or ``None``: its record, else the
-    one a loop move dropped to be sent (:func:`_note_sent`), which
-    ``held.dropped`` keeps across the run's end and an Off (:func:`_forget`)."""
-    record = held.written.get("space_setpoint")
-    return record[0] if record is not None else held.dropped.get("space_setpoint")
-
-
 def _service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | None:
     """The service and its data that write ``value`` to ``slot``; ``None`` for a set-point (``inputs.write_setpoint_c``)."""
     if slot == "mode":
@@ -1638,12 +1616,7 @@ async def _write(
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
-    if slot in OWN_VALUE_SLOTS and not (release or recorded or slot in held.night_before):
-        before = _observed(inp, slot)
-        if before is None and slot == "silent":
-            before = False  # an unread switch is handed back not silent
-        if before is not None:
-            held.night_before[slot] = before  # the entity's own value (D16-s3-01, D16-s3-05)
+    held.keep_own(slot, _observed(inp, slot))
     domain = entity.split(".", 1)[0]
     service = _service(slot, state, value)
     key = f"arbiter_write:{slot}"
@@ -1772,7 +1745,7 @@ async def _arm_space(inp: ArbiterInputs, entry: Any, held: ArbiterState, entity:
     awake = settled or (supply_on(inp) and held.space_off is not None and _differs("space_setpoint", reading, held.space_off))
     if first and not awake:
         return False
-    last = _own_space_write(held)
+    last = held.own_space_write()
     own = first and last is not None and reading is not None and not _differs("space_setpoint", reading, last)
     baseline = None
     if own:
@@ -1895,7 +1868,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         # of the record is dropped here.
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
-            _forget(held)
+            held.forget()
             issues.clear_issue(coord.hass, ISSUE_IGNORED)
             await _persist(coord)
         if inp.mode == MODE_OFF:

@@ -143,6 +143,32 @@ class ArbiterState:
     #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
     night_before: dict[str, Any] = field(default_factory=dict)
 
+    def keep_own(self, slot: str, reading: Any) -> None:
+        """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
+        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
+        if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
+            reading = False if reading is None and slot == "silent" else reading
+            if reading is not None:
+                self.night_before[slot] = reading
+
+    def own_space_write(self) -> Any:
+        """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
+        (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
+        record = self.written.get("space_setpoint")
+        return record[0] if record is not None else self.dropped.get("space_setpoint")
+
+    def forget(self) -> None:
+        """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
+
+        That value stays on ``dropped`` until a restore replaces it on the
+        entity (``pump_arbiter._space_restored``): with no baseline armed, Off
+        writes nothing there, so the entity still reads the optimizer's number,
+        and the arm after On must not capture it as the person's (``pump_arbiter._arm_space``).
+        """
+        own = self.own_space_write()
+        self.written, self.misses, self.retry, self.space_before, self.dhw_since = {}, {}, {}, None, None
+        self.dropped = {} if own is None else {"space_setpoint": own}
+
     async def run_tail(self, tail: Callable[..., Awaitable[bool]] | None, **kwargs: Any) -> None:
         """Under ``tail_lock``: run the step tail (``None``: refused, nothing owed) and
         keep its own answer, whether a frequency or valve write is still owed (#4409)."""

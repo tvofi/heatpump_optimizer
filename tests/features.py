@@ -67047,7 +67047,7 @@ async def _r11ar_interleave_scn(interleave):
     async def racing(domain, service, data=None, **kw):
         if interleave and service == "select_option" and not fired:
             fired.append(True)
-            _r11ar_pa._forget(_r11ar_pa.state_for(c))
+            _r11ar_pa.state_for(c).forget()
             await _r11ar_pa._persist(c)
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
