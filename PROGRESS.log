@@ -38,3 +38,4 @@
 1798089475 CKPT ran selftest:push-names-the-host rc=0 snapshot 0f7a2a50b751
 1798089478 CKPT ran selftest:sweep-template rc=1 snapshot 79b6cc2bcdae
 1798089486 CKPT ran selftest:orchestrator-tick rc=1 snapshot cb9c23e5588d
+1798089489 CKPT ran selftest:selftest-wiring rc=1 snapshot d78cb2735878
