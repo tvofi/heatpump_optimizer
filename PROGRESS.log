@@ -34,3 +34,4 @@
 1798154681 HB NOTE 2 and 3 read: merging d04e95af
 1798155167 CKPT merged d04e95af at b264afde; one unloaded entities run, then the handoff. For batch D, red on bare d04e95af too: features_plan.py (two combi exchange checks), typing_ruler.py (optimizer.py no-any-return) snapshot 5d71e3aa692d
 1798155203 HB alive
+1798156062 HB alive
