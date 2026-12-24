@@ -51,3 +51,6 @@
 17:24:26 KILLED custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF by tests/config_flow_steps.py (51s): control without a frequency number entity is refused on the mode field (#1067); {'freq_control_mode': 'control'} over {'compressor_modulation': 'on_off'}: refus
 17:25:22 KILLED custom_components/heatpump_optimizer/services.py:1060 GUARD_OFF by tests/config_flow_steps.py (55s): assign_entity switch.c on every entry: assign_entity_duplicate
 17:33:20 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
+17:42:44 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
+17:45:08 unchanged tests/features_plan.py: rc=0 failed=0 1167s
+17:45:44 unchanged tests/features.py: rc=0 failed=0 1691s
