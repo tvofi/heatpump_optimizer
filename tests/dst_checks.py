@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results
+from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -2127,7 +2127,7 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        c._async_learn_lower_floor_loss(c._close_fabric_interval()) if lower
+        learn_lower(c, c._close_fabric_interval()) if lower
         else c._async_learn_house_heat_loss(c._close_fabric_interval())
     )
     dt_util.freeze(None)

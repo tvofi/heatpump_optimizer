@@ -58,6 +58,8 @@ from harness import (
     ha_setup_component,
     ha_setup_entry,
     ha_unload_entry,
+    learn_lower,
+    lower_split,
 )
 
 # #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
@@ -5355,8 +5357,8 @@ if _EntryConfig is not None:
         c._current_state = _ec_replace(prev, room_temperature=20.9, upper_floor_temperature=20.9,
                                        lower_floor_temperature=19.9)
         c._current_action = {"power": 2.0}
-        asyncio.run(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
-        return c._lower_floor_loss_samples
+        asyncio.run(learn_lower(c, c._close_fabric_interval()))
+        return lower_split(c).samples
 
     def _ec_widening(tripped):
         _, c = _ec_build({const.CONF_OPEN_WINDOW_RELAX_ENABLED: True})

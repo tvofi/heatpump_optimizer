@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from operator import attrgetter
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, NamedTuple
 
 # Anchored to this file's own tree, not the cwd: a harness that imports this
 # module from a root other than the cwd (an export, a worktree) measures that
@@ -740,6 +740,31 @@ def ha_stop(hass) -> None:
     """
     for entry in hass.config_entries.entries:
         entry.async_shutdown()
+
+
+class LowerSplit(NamedTuple):
+    """The lower floor's learned loss ratio and the samples behind it."""
+
+    ratio: float
+    samples: int
+
+
+def lower_split(coord: Any) -> LowerSplit:
+    """What ``coord`` has learned of the lower floor's share of the heat loss."""
+    return LowerSplit(coord._lower_floor_loss_ratio, coord._lower_floor_loss_samples)
+
+
+def set_lower_split(coord: Any, ratio: float | None = None, samples: int | None = None) -> None:
+    """Put ``coord`` at a learned ratio, through its own setter, or a sample count, or both."""
+    if ratio is not None:
+        coord._apply_lower_floor_loss_ratio(ratio)
+    if samples is not None:
+        coord._lower_floor_loss_samples = samples
+
+
+async def learn_lower(coord: Any, interval: Any, span_heat_kw: float | None = None) -> bool:
+    """One run of the lower floor's learner over ``interval``."""
+    return await coord._async_learn_lower_floor_loss(interval, span_heat_kw)
 
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:

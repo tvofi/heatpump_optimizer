@@ -29,7 +29,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -6837,7 +6837,7 @@ def _mpc_lower_logged(lower1):
     c._current_action = {"power": 2.0}
     interval = c._close_fabric_interval()
     return _lrn_logged("too large to be a heat loss error",
-                       lambda: asyncio.run(c._async_learn_lower_floor_loss(interval)))
+                       lambda: asyncio.run(learn_lower(c, interval)))
 
 
 def _pin_mpc_16fff8db_lower():

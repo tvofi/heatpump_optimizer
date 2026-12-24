@@ -39,7 +39,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -609,8 +609,8 @@ R.check(
 def _nl_lower(**row):
     c = _nl_coord(**row)
     interval = _nl_at(c, c._close_fabric_interval)
-    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(interval)))
-    return c._lower_floor_loss_samples, c._learner_freezes.last, clean
+    clean = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, interval)))
+    return lower_split(c).samples, c._learner_freezes.last, clean
 
 
 _NL_LOWER_ROWS = {  # indoor x lower-floor sensor x list x zones
@@ -4369,9 +4369,9 @@ def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mix
     iv = _nl_cm.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
     imh = _nl_cm._interval_measured_heat_kw(c)
     freeze = _nl_cm._replay_gate(c, iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
-    clean_low = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(iv)))
+    clean_low = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, iv)))
     clean_house = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(iv)))
-    return imh, c._house_heat_loss_samples, c._lower_floor_loss_samples, freeze, clean_house and clean_low
+    return imh, c._house_heat_loss_samples, lower_split(c).samples, freeze, clean_house and clean_low
 
 
 _NC_RISE = _nc_he.UNPLANNED_CHARGE_RISE_K + 0.5

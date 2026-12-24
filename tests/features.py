@@ -14,7 +14,10 @@ from __future__ import annotations
 import sys
 from datetime import datetime, timedelta, timezone
 
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import (
+    FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
+    set_lower_split, with_config,
+)
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -9935,7 +9938,7 @@ _tz = _LearnPersist(_tz_store)
 _tz._thermal_params.two_zone_enabled = True
 _tz._thermal_params.upper_floor_heat_loss = 0.10
 _tz._thermal_params.lower_floor_heat_loss = 0.10
-_tz._apply_lower_floor_loss_ratio(1.0)
+set_lower_split(_tz, ratio=1.0)
 _tz._apply_house_heat_loss_scale(2.0)
 _tz._house_heat_loss_samples = 300
 _aio.run(_tz._async_save_thermal_learning())
@@ -9943,11 +9946,11 @@ _tz_new = _LearnPersist(_tz_store)
 _tz_new._thermal_params.two_zone_enabled = True
 _tz_new._thermal_params.upper_floor_heat_loss = 0.20
 _tz_new._thermal_params.lower_floor_heat_loss = 0.10
-_tz_new._apply_lower_floor_loss_ratio(1.0)
+set_lower_split(_tz_new, ratio=1.0)
 _aio.run(_tz_new._async_load_thermal_learning())
 _phi_tz = _hl_phi(300)
 # The total at the ratio the load now holds: it is re-anchored too (#2239).
-_tz_base = 0.20 + 0.10 * _tz_new._lower_floor_loss_ratio
+_tz_base = 0.20 + 0.10 * lower_split(_tz_new).ratio
 _tz_eff = _tz_new._house_heat_loss_scale * _tz_base
 R.check(
     "a two-zone edit re-anchors on the zone total, not the upper zone",
@@ -10012,8 +10015,8 @@ def _ra_learned(cfg, scale=_RA_S, ratio=_RA_R, samples=(_RA_NS, _RA_NR)):
     """A store the coordinator itself wrote, with the learners at this state."""
     src = _ra_coord(cfg, _CountingLearnStore())
     src._apply_house_heat_loss_scale(scale)
-    src._apply_lower_floor_loss_ratio(ratio)
-    src._house_heat_loss_samples, src._lower_floor_loss_samples = samples
+    src._house_heat_loss_samples, lower_samples = samples
+    set_lower_split(src, ratio, lower_samples)
     _aio.run(src._async_save_thermal_learning())
     return src._thermal_learning_store
 
@@ -10022,7 +10025,7 @@ def _ra_zones(c):
     """(upper, lower) effective heat loss, kW/°C, as the model applies it."""
     p = c._thermal_params
     s = c._house_heat_loss_scale
-    return p.upper_floor_heat_loss * s, p.lower_floor_heat_loss * c._lower_floor_loss_ratio * s
+    return p.upper_floor_heat_loss * s, p.lower_floor_heat_loss * lower_split(c).ratio * s
 
 
 def _ra_reload(cfg, store):
@@ -10039,7 +10042,7 @@ R.check(
     all(abs(g / w - 1.0) < 1e-4 for g, w in zip(_ra_got, _ra_want)),
     f"upper {_ra_got[0]:.4f} lower {_ra_got[1]:.4f} vs learned "
     f"{_ra_want[0]:.4f} {_ra_want[1]:.4f} kW/°C (scale "
-    f"{_ra_seed._house_heat_loss_scale:.3f}, ratio {_ra_seed._lower_floor_loss_ratio:.3f})",
+    f"{_ra_seed._house_heat_loss_scale:.3f}, ratio {lower_split(_ra_seed).ratio:.3f})",
 )
 _ra_store2 = _ra_seed._thermal_learning_store
 _ra_saves = _ra_store2.saves
@@ -10061,9 +10064,9 @@ _ra_keep = _ra_reload(
 _ra_got_keep = _ra_zones(_ra_keep)
 R.check(
     "an edit that keeps the nameplate split keeps the ratio and each zone",
-    _ra_keep._lower_floor_loss_ratio == _RA_R
+    lower_split(_ra_keep).ratio == _RA_R
     and all(abs(g / w - 1.0) < 1e-4 for g, w in zip(_ra_got_keep, _ra_want)),
-    f"ratio {_ra_keep._lower_floor_loss_ratio}, upper {_ra_got_keep[0]:.4f} lower "
+    f"ratio {lower_split(_ra_keep).ratio}, upper {_ra_got_keep[0]:.4f} lower "
     f"{_ra_got_keep[1]:.4f} vs learned {_ra_want[0]:.4f} {_ra_want[1]:.4f} kW/°C",
 )
 
@@ -10088,8 +10091,8 @@ _ra_zero = _ra_reload(
 )
 R.check(
     "an unlearned install keeps a lower-nameplate edit",
-    _ra_zero._house_heat_loss_scale == 1.0 and _ra_zero._lower_floor_loss_ratio == 1.0,
-    f"scale {_ra_zero._house_heat_loss_scale}, ratio {_ra_zero._lower_floor_loss_ratio}",
+    _ra_zero._house_heat_loss_scale == 1.0 and lower_split(_ra_zero).ratio == 1.0,
+    f"scale {_ra_zero._house_heat_loss_scale}, ratio {lower_split(_ra_zero).ratio}",
 )
 
 # On the clamp: a ratio that cannot be expressed against the new lower
@@ -10099,8 +10102,8 @@ _ra_far = _ra_reload(
 )
 R.check(
     "an inexpressible ratio resets, not clips onto a bound",
-    _ra_far._lower_floor_loss_ratio == 1.0 and _ra_far._lower_floor_loss_samples == 0,
-    f"ratio {_ra_far._lower_floor_loss_ratio}, {_ra_far._lower_floor_loss_samples} samples",
+    lower_split(_ra_far).ratio == 1.0 and lower_split(_ra_far).samples == 0,
+    f"ratio {lower_split(_ra_far).ratio}, {lower_split(_ra_far).samples} samples",
 )
 # A reset ratio carries no evidence, so the scale beside it lands where the
 # same edit lands over a store whose ratio never learned: a scale solved
@@ -10112,9 +10115,9 @@ _ra_none = _ra_reload(
 R.check(
     "the scale beside a reset ratio is the scale with no ratio evidence",
     abs(_ra_far._house_heat_loss_scale / _ra_none._house_heat_loss_scale - 1.0) < 1e-12
-    and _ra_none._lower_floor_loss_ratio == 1.0,
+    and lower_split(_ra_none).ratio == 1.0,
     f"scale {_ra_far._house_heat_loss_scale:.6f} after the reset vs "
-    f"{_ra_none._house_heat_loss_scale:.6f} unlearned (ratio {_ra_none._lower_floor_loss_ratio})",
+    f"{_ra_none._house_heat_loss_scale:.6f} unlearned (ratio {lower_split(_ra_none).ratio})",
 )
 
 # The mirror: a scale that cannot be expressed against the new nameplates
@@ -10130,12 +10133,12 @@ _ra_sr_twin = _ra_reload(
 R.check(
     "the ratio beside a reset scale is the ratio with no scale evidence",
     abs(_ra_sr._house_heat_loss_scale - 1.0) < 1e-12
-    and (_ra_sr._house_heat_loss_samples, _ra_sr._lower_floor_loss_samples) == (0, _RA_NR)
-    and abs(_ra_sr._lower_floor_loss_ratio / _ra_sr_twin._lower_floor_loss_ratio - 1.0) < 1e-12
-    and _ra_sr._lower_floor_loss_ratio != 1.0,
-    f"scale {_ra_sr._house_heat_loss_scale:.6f}, ratio {_ra_sr._lower_floor_loss_ratio:.6f} "
-    f"after the reset vs {_ra_sr_twin._lower_floor_loss_ratio:.6f} with no scale evidence, "
-    f"samples {_ra_sr._house_heat_loss_samples}/{_ra_sr._lower_floor_loss_samples}",
+    and (_ra_sr._house_heat_loss_samples, lower_split(_ra_sr).samples) == (0, _RA_NR)
+    and abs(lower_split(_ra_sr).ratio / lower_split(_ra_sr_twin).ratio - 1.0) < 1e-12
+    and lower_split(_ra_sr).ratio != 1.0,
+    f"scale {_ra_sr._house_heat_loss_scale:.6f}, ratio {lower_split(_ra_sr).ratio:.6f} "
+    f"after the reset vs {lower_split(_ra_sr_twin).ratio:.6f} with no scale evidence, "
+    f"samples {_ra_sr._house_heat_loss_samples}/{lower_split(_ra_sr).samples}",
 )
 
 # And where the ratio solved again beside the reset scale is inexpressible
@@ -10147,10 +10150,10 @@ _ra_sr2 = _ra_reload(
 R.check(
     "a reset scale whose ratio is inexpressible beside it resets both",
     abs(_ra_sr2._house_heat_loss_scale - 1.0) < 1e-12
-    and (_ra_sr2._lower_floor_loss_ratio, _ra_sr2._house_heat_loss_samples,
-         _ra_sr2._lower_floor_loss_samples) == (1.0, 0, 0),
-    f"scale {_ra_sr2._house_heat_loss_scale:.6f}, ratio {_ra_sr2._lower_floor_loss_ratio}, "
-    f"samples {_ra_sr2._house_heat_loss_samples}/{_ra_sr2._lower_floor_loss_samples}",
+    and (lower_split(_ra_sr2).ratio, _ra_sr2._house_heat_loss_samples,
+         lower_split(_ra_sr2).samples) == (1.0, 0, 0),
+    f"scale {_ra_sr2._house_heat_loss_scale:.6f}, ratio {lower_split(_ra_sr2).ratio}, "
+    f"samples {_ra_sr2._house_heat_loss_samples}/{lower_split(_ra_sr2).samples}",
 )
 
 # G-ID-3: a power meter added under a learned state. The learners replayed
@@ -10161,26 +10164,26 @@ _ra_meter_saves = _ra_meter_store.saves
 _ra_meter = _ra_reload(_RA_METERED, _ra_meter_store)
 R.check(
     "adding a power meter re-anchors both learners at zero confidence",
-    (_ra_meter._house_heat_loss_scale, _ra_meter._lower_floor_loss_ratio,
-     _ra_meter._house_heat_loss_samples, _ra_meter._lower_floor_loss_samples)
+    (_ra_meter._house_heat_loss_scale, lower_split(_ra_meter).ratio,
+     _ra_meter._house_heat_loss_samples, lower_split(_ra_meter).samples)
     == (1.0, 1.0, 0, 0)
     and _ra_meter_store.saves - _ra_meter_saves == 1,
     f"scale {_ra_meter._house_heat_loss_scale}, ratio "
-    f"{_ra_meter._lower_floor_loss_ratio}, samples {_ra_meter._house_heat_loss_samples}/"
-    f"{_ra_meter._lower_floor_loss_samples}, {_ra_meter_store.saves - _ra_meter_saves} save(s)",
+    f"{lower_split(_ra_meter).ratio}, samples {_ra_meter._house_heat_loss_samples}/"
+    f"{lower_split(_ra_meter).samples}, {_ra_meter_store.saves - _ra_meter_saves} save(s)",
 )
 _ra_meter2 = _ra_reload(_RA_METERED, _ra_learned(_RA_METERED))
 R.check(
     "a metered store reloaded metered keeps both learners verbatim",
-    (_ra_meter2._house_heat_loss_scale, _ra_meter2._lower_floor_loss_ratio) == (_RA_S, _RA_R),
-    f"scale {_ra_meter2._house_heat_loss_scale}, ratio {_ra_meter2._lower_floor_loss_ratio}",
+    (_ra_meter2._house_heat_loss_scale, lower_split(_ra_meter2).ratio) == (_RA_S, _RA_R),
+    f"scale {_ra_meter2._house_heat_loss_scale}, ratio {lower_split(_ra_meter2).ratio}",
 )
 # Removing the meter voids nothing: metered evidence is the better basis.
 _ra_unmeter = _ra_reload(_RA_CFG, _ra_learned(_RA_METERED))
 R.check(
     "removing the power meter keeps both learners verbatim",
-    (_ra_unmeter._house_heat_loss_scale, _ra_unmeter._lower_floor_loss_ratio) == (_RA_S, _RA_R),
-    f"scale {_ra_unmeter._house_heat_loss_scale}, ratio {_ra_unmeter._lower_floor_loss_ratio}",
+    (_ra_unmeter._house_heat_loss_scale, lower_split(_ra_unmeter).ratio) == (_RA_S, _RA_R),
+    f"scale {_ra_unmeter._house_heat_loss_scale}, ratio {lower_split(_ra_unmeter).ratio}",
 )
 # A store written before the basis was recorded proves nothing about it:
 # the load adopts the configuration in force, it does not void the learners.
@@ -10189,9 +10192,9 @@ _ra_old.saved = {k: v for k, v in _ra_old.saved.items() if k != "house_heat_loss
 _ra_pre = _ra_reload(_RA_METERED, _ra_old)
 R.check(
     "a store without a recorded basis keeps both learners on a meter add",
-    (_ra_pre._house_heat_loss_scale, _ra_pre._lower_floor_loss_ratio) == (_RA_S, _RA_R)
+    (_ra_pre._house_heat_loss_scale, lower_split(_ra_pre).ratio) == (_RA_S, _RA_R)
     and _ra_old.saved.get("house_heat_loss_basis") == "metered",
-    f"scale {_ra_pre._house_heat_loss_scale}, ratio {_ra_pre._lower_floor_loss_ratio}, "
+    f"scale {_ra_pre._house_heat_loss_scale}, ratio {lower_split(_ra_pre).ratio}, "
     f"basis adopted {_ra_old.saved.get('house_heat_loss_basis')!r}",
 )
 
@@ -14681,7 +14684,7 @@ def _two_zone_learner(*, lower_entity=None, ratio=1.0, **extra):
         cfg["lower_floor_temp_entity"] = lower_entity
     cfg.update(extra)
     c = _Coord(_FakeHass({}), _FakeEntry(data=cfg))
-    c._apply_lower_floor_loss_ratio(ratio)
+    set_lower_split(c, ratio=ratio)
     return c
 
 
@@ -14701,8 +14704,8 @@ def _drive_lower(coord, *, observed_lower, hours=0.5, power=2.0, sun=0.0):
     coord._last_house_sample_time = now - _timedelta(hours=hours)
     coord._current_state = replace(base, lower_floor_temperature=observed_lower)
     coord._current_action = {"power": power}
-    _asyncio.run(coord._async_learn_lower_floor_loss(coord._close_fabric_interval()))
-    return coord._lower_floor_loss_ratio, coord._lower_floor_loss_samples
+    _asyncio.run(learn_lower(coord, coord._close_fabric_interval()))
+    return lower_split(coord)
 
 
 # Backward compatibility: untouched, the ratio is 1.0 and the model is exactly
@@ -14798,8 +14801,8 @@ R.check(
 _tz_ratio_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
 R.check(
     "the split is clamped to a physical range",
-    _tz_ratio_clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
-    f"got {_tz_ratio_clamp._lower_floor_loss_ratio}",
+    lower_split(_tz_ratio_clamp).ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
+    f"got {lower_split(_tz_ratio_clamp).ratio}",
 )
 
 # External heat means the house is being warmed by something the model cannot
@@ -14844,8 +14847,8 @@ def _fabric_lower_samples(observed_lower, *, house_first):
     interval = coord._close_fabric_interval()
     if house_first:
         _asyncio.run(coord._async_learn_house_heat_loss(interval))
-    _asyncio.run(coord._async_learn_lower_floor_loss(interval))
-    return coord._lower_floor_loss_samples
+    _asyncio.run(learn_lower(coord, interval))
+    return lower_split(coord).samples
 
 
 R.check(
@@ -14876,8 +14879,8 @@ _LI_LEARNED = (_RA_S, _RA_R, _RA_NS, _RA_NR)
 
 
 def _li_state_of(c):
-    return (c._house_heat_loss_scale, c._lower_floor_loss_ratio,
-            c._house_heat_loss_samples, c._lower_floor_loss_samples)
+    return (c._house_heat_loss_scale, lower_split(c).ratio,
+            c._house_heat_loss_samples, lower_split(c).samples)
 
 
 def _li_swap(cfg_now, store=None):
@@ -14978,7 +14981,7 @@ _li_snap_c = _ra_coord(dict(_LI_CFG, lower_floor_temp_entity="sensor.t6", **_LI_
 _li_snap_c._apply_learner_payloads({"thermal_learning": dict(_ra_learned(_LI_CFG).saved)})
 R.check(
     "a pre-swap snapshot restored onto a swapped, edited configuration keeps the ratio voided",
-    _li_snap_c._lower_floor_loss_ratio == 1.0 and _li_snap_c._lower_floor_loss_samples == 0,
+    lower_split(_li_snap_c).ratio == 1.0 and lower_split(_li_snap_c).samples == 0,
     f"(scale, ratio, samples) {_li_state_of(_li_snap_c)}",
 )
 
@@ -15076,7 +15079,7 @@ R.check("the service refuses a learner it does not reset", _li_refused)
 # coordinator and one that never learned take the same interval to the same
 # ratio, one sample each.
 _li_fold = _two_zone_learner(lower_entity="sensor.lower", ratio=2.4)
-_li_fold._lower_floor_loss_samples = 90
+set_lower_split(_li_fold, samples=90)
 _aio.run(_li_fold.async_reset_heat_loss_learners())
 _li_fresh = _two_zone_learner(lower_entity="sensor.lower")
 _li_fold_got = _drive_lower(_li_fold, observed_lower=19.6)
@@ -15155,8 +15158,8 @@ async def _fr_boot(hass, entry):
 def _fr_learn(c):
     """Every learner the owner names moved off its initial state, saved by its own saver."""
     c._apply_house_heat_loss_scale(1.4)
-    c._apply_lower_floor_loss_ratio(1.3)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = 60, 40
+    c._house_heat_loss_samples = 60
+    set_lower_split(c, ratio=1.3, samples=40)
     c._apply_cop_scale(1.13)
     c._cop_samples = 20
     c._apply_buffer_cooling_rate(c._buffer_cooling_rate * 1.5)
@@ -15516,8 +15519,8 @@ async def _fr_failed_unload(scope="both"):
     hass.config_entries.entries.append(entry)
     c = await _fr_boot(hass, entry)
     c._apply_house_heat_loss_scale(1.4)
-    c._apply_lower_floor_loss_ratio(1.3)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = 60, 40
+    c._house_heat_loss_samples = 60
+    set_lower_split(c, ratio=1.3, samples=40)
     await c._async_save_thermal_learning()
     c._snapshot_ring.take(_fr_dt.now(), {}, {"temperature_bias": 0.1}, True, {"scope": "learners", "stores": {}})
     await c._async_save_snapshots()
@@ -26206,7 +26209,7 @@ def _le_coord(house=0, solar=0, lower=0, cold=True, sunny=True, **cfg):
     c = _t2_coord(**cfg)
     c._house_heat_loss_samples = house
     c._solar_aperture["n"] = float(solar)
-    c._lower_floor_loss_samples = lower
+    set_lower_split(c, samples=lower)
     zone = 20.0
     c._current_state = _le_replace(
         c._current_state, room_temperature=zone, upper_floor_temperature=zone,
@@ -26219,12 +26222,13 @@ def _le_coord(house=0, solar=0, lower=0, cold=True, sunny=True, **cfg):
 
 def _le_snap(c, days_ago, **counts):
     """A real snapshot `days_ago` before _LE_NOW, the learners at `counts` then."""
-    now_counts = (c._house_heat_loss_samples, c._solar_aperture["n"], c._lower_floor_loss_samples)
+    now_counts = (c._house_heat_loss_samples, c._solar_aperture["n"], lower_split(c).samples)
     c._house_heat_loss_samples = counts.get("house", now_counts[0])
     c._solar_aperture["n"] = float(counts.get("solar", now_counts[1]))
-    c._lower_floor_loss_samples = counts.get("lower", now_counts[2])
+    set_lower_split(c, samples=counts.get("lower", now_counts[2]))
     c._snapshot_ring.take(_LE_NOW - timedelta(days=days_ago), c._learner_snapshot_payloads(), {}, True)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = now_counts[0], now_counts[2]
+    c._house_heat_loss_samples = now_counts[0]
+    set_lower_split(c, samples=now_counts[2])
     c._solar_aperture["n"] = float(now_counts[1])
 
 
@@ -53026,8 +53030,8 @@ _T2_GOOD_STORE = {
 _t2_store_good = _t2_load(dict(_T2_GOOD_STORE))
 R.check(
     "a well-formed thermal-learning payload loads every key (null control)",
-    _t2_store_good._lower_floor_loss_ratio == 1.1
-    and _t2_store_good._lower_floor_loss_samples == 6
+    lower_split(_t2_store_good).ratio == 1.1
+    and lower_split(_t2_store_good).samples == 6
     and _t2_store_good._cop_scale == 1.05
     and _t2_store_good._cop_samples == 9
     and _t2_store_good._house_heat_loss_samples == 11
@@ -53037,7 +53041,7 @@ R.check(
     and _t2_store_good._snow_accum_last == datetime(2026, 1, 3, 4, 5, 6)
     and dict(_t2_store_good._cop_baseline)
     == {(4, False): [3.0, 7], (5, True): [2.0, 3]},
-    f"ratio {_t2_store_good._lower_floor_loss_ratio!r} "
+    f"ratio {lower_split(_t2_store_good).ratio!r} "
     f"cop {_t2_store_good._cop_scale!r}/{_t2_store_good._cop_samples!r} "
     f"hhl_samples {_t2_store_good._house_heat_loss_samples!r} "
     f"snow {_t2_store_good._snow_accum_cm!r} "
@@ -53049,10 +53053,10 @@ _t2_store_hhl = _t2_load(dict(_T2_GOOD_STORE, house_heat_loss_scale="nope"))
 R.check(
     "a non-numeric house heat loss scale drops that key and keeps the rest",
     _t2_store_hhl._house_heat_loss_samples == 0
-    and _t2_store_hhl._lower_floor_loss_ratio == 1.1
+    and lower_split(_t2_store_hhl).ratio == 1.1
     and _t2_store_hhl._cop_scale == 1.05,
     f"hhl_samples {_t2_store_hhl._house_heat_loss_samples} "
-    f"ratio {_t2_store_hhl._lower_floor_loss_ratio!r} "
+    f"ratio {lower_split(_t2_store_hhl).ratio!r} "
     f"cop {_t2_store_hhl._cop_scale!r} -- the sample count is the observable "
     "because the scale itself is re-anchored against the live UA on load",
 )
@@ -53060,11 +53064,11 @@ R.check(
 _t2_store_lfl = _t2_load(dict(_T2_GOOD_STORE, lower_floor_loss_ratio="nope"))
 R.check(
     "a non-numeric lower floor split leaves the configured one standing",
-    _t2_store_lfl._lower_floor_loss_ratio == 1.0
-    and _t2_store_lfl._lower_floor_loss_samples == 0
+    lower_split(_t2_store_lfl).ratio == 1.0
+    and lower_split(_t2_store_lfl).samples == 0
     and _t2_store_lfl._cop_scale == 1.05,
-    f"ratio {_t2_store_lfl._lower_floor_loss_ratio!r} "
-    f"samples {_t2_store_lfl._lower_floor_loss_samples} "
+    f"ratio {lower_split(_t2_store_lfl).ratio!r} "
+    f"samples {lower_split(_t2_store_lfl).samples} "
     f"cop {_t2_store_lfl._cop_scale!r}",
 )
 
@@ -53073,9 +53077,9 @@ R.check(
     "a non-numeric COP scale leaves the nameplate figure uncorrected",
     _t2_store_cop._cop_scale == 1.0
     and _t2_store_cop._cop_samples == 0
-    and _t2_store_cop._lower_floor_loss_ratio == 1.1,
+    and lower_split(_t2_store_cop).ratio == 1.1,
     f"cop {_t2_store_cop._cop_scale!r}/{_t2_store_cop._cop_samples} "
-    f"ratio {_t2_store_cop._lower_floor_loss_ratio!r}",
+    f"ratio {lower_split(_t2_store_cop).ratio!r}",
 )
 
 # Insertion order matters and is the point: the good bucket sits BETWEEN the
@@ -53665,7 +53669,8 @@ def _t2_drive(coord, method):
     """Run one learner and capture anything that escapes it."""
     coord._t2_escaped = None
     try:
-        _asyncio.run(getattr(coord, method)(coord._close_fabric_interval()))
+        interval = coord._close_fabric_interval()
+        _asyncio.run(method(coord, interval) if callable(method) else getattr(coord, method)(interval))
     except Exception as err:  # noqa: BLE001
         coord._t2_escaped = err
     return coord
@@ -53972,23 +53977,23 @@ R.check(
 # The lower-floor learner owns the split and is fitted from the lower zone,
 # which is what keeps it identifiable against the scale above.
 _t2_lf_ok = _t2_house(two_zone=True, lower=19.9)
-_t2_drive(_t2_lf_ok, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_ok, learn_lower)
 R.check(
     "a replayable interval corrects the lower floor split (null control)",
-    _t2_lf_ok._lower_floor_loss_samples == 1
-    and _t2_lf_ok._lower_floor_loss_ratio > 1.0,
-    f"samples {_t2_lf_ok._lower_floor_loss_samples} ratio "
-    f"{_t2_lf_ok._lower_floor_loss_ratio!r}",
+    lower_split(_t2_lf_ok).samples == 1
+    and lower_split(_t2_lf_ok).ratio > 1.0,
+    f"samples {lower_split(_t2_lf_ok).samples} ratio "
+    f"{lower_split(_t2_lf_ok).ratio!r}",
 )
 
 _t2_lf_nopower = _t2_house(two_zone=True, lower=19.9)
 _t2_lf_nopower._interval_space_power = lambda: None
-_t2_drive(_t2_lf_nopower, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nopower, learn_lower)
 R.check(
     "the lower floor learner skips an interval with no trustworthy power too",
-    _t2_lf_nopower._lower_floor_loss_samples == 0
-    and _t2_lf_nopower._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nopower._lower_floor_loss_samples} escaped "
+    lower_split(_t2_lf_nopower).samples == 0
+    and lower_split(_t2_lf_nopower).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nopower).samples} escaped "
     f"{_t2_lf_nopower._t2_escaped!r} -- SUBSUMED for the outcome by the "
     "`except Exception` arm, as in the house learner, and kept for the "
     "cause it reports",
@@ -54013,58 +54018,58 @@ _t2_lf_long._current_state = replace(
         hour_of_day=float(_t2_lf_long._last_house_sample_time.hour),
     ).lower_floor_temperature,
 )
-_t2_drive(_t2_lf_long, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_long, learn_lower)
 R.check(
     "an interval outside 0.15-1.5 h is rejected on one combined bound",
-    _t2_lf_long._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_long).samples == 0
     and _t2_lf_long._t2_escaped is None,
-    f"samples {_t2_lf_long._lower_floor_loss_samples} at 2.00 h over a zero "
+    f"samples {lower_split(_t2_lf_long).samples} at 2.00 h over a zero "
     "residual, so the length bound is the only arm that can reject it -- the "
     "house learner splits the same test into two branches",
 )
 
 _t2_lf_mild = _t2_house(two_zone=True, lower=19.9, outdoor=16.0)
-_t2_drive(_t2_lf_mild, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_mild, learn_lower)
 R.check(
     "the lower floor's own minimum difference is measured from the lower zone",
-    _t2_lf_mild._lower_floor_loss_samples == 0
-    and _t2_lf_mild._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_mild._lower_floor_loss_samples} at a 4 K lower-zone "
+    lower_split(_t2_lf_mild).samples == 0
+    and lower_split(_t2_lf_mild).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_mild).samples} at a 4 K lower-zone "
     "difference -- the house learner reads the driving zone for the same test, "
     "so its check cannot reach this one",
 )
 
 _t2_lf_blown = _t2_raise_model(_t2_house(two_zone=True, lower=19.9))
-_t2_drive(_t2_lf_blown, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_blown, learn_lower)
 R.check(
     "a lower floor simulation that raises costs the sample and nothing else",
-    _t2_lf_blown._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_blown).samples == 0
     and _t2_lf_blown._t2_escaped is None
-    and _t2_lf_blown._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_blown._lower_floor_loss_samples} escaped {_t2_lf_blown._t2_escaped!r}",
+    and lower_split(_t2_lf_blown).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_blown).samples} escaped {_t2_lf_blown._t2_escaped!r}",
 )
 
 _t2_lf_nan = _t2_house(two_zone=True, lower=float("nan"))
-_t2_drive(_t2_lf_nan, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nan, learn_lower)
 R.check(
     "a non-finite lower floor residual is rejected before the Newton step",
-    _t2_lf_nan._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_nan).samples == 0
     and _t2_lf_nan._t2_escaped is None
-    and _t2_lf_nan._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nan._lower_floor_loss_samples} escaped "
+    and lower_split(_t2_lf_nan).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nan).samples} escaped "
     f"{_t2_lf_nan._t2_escaped!r} -- SUBSUMED by the Newton step's own "
     "non-finite return, exactly as in the house learner",
 )
 
 _t2_lf_nostep = _t2_house(two_zone=True, lower=19.9)
 _t2_lf_nostep._thermal_params.lower_floor_heat_loss = 0.0
-_t2_drive(_t2_lf_nostep, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nostep, learn_lower)
 R.check(
     "a zero lower floor UA yields no step rather than a division",
-    _t2_lf_nostep._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_nostep).samples == 0
     and _t2_lf_nostep._t2_escaped is None
-    and _t2_lf_nostep._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nostep._lower_floor_loss_samples} escaped {_t2_lf_nostep._t2_escaped!r}",
+    and lower_split(_t2_lf_nostep).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nostep).samples} escaped {_t2_lf_nostep._t2_escaped!r}",
 )
 
 # Both replay learners persist on every tenth accepted sample, not on each
@@ -54073,12 +54078,12 @@ _t2_lf_ten = _t2_house(two_zone=True, lower=19.9)
 for _t2_lf_i in range(10):
     _t2_lf_ten._last_house_sample = replace(_T2_HOUSE_STATE)
     _t2_lf_ten._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
-    _asyncio.run(_t2_lf_ten._async_learn_lower_floor_loss(_t2_lf_ten._close_fabric_interval()))
+    _asyncio.run(learn_lower(_t2_lf_ten, _t2_lf_ten._close_fabric_interval()))
 R.check(
     "ten accepted lower floor samples reach the store exactly once",
-    _t2_lf_ten._lower_floor_loss_samples == 10
+    lower_split(_t2_lf_ten).samples == 10
     and len(_t2_lf_ten._t2_saves) == 1,
-    f"samples {_t2_lf_ten._lower_floor_loss_samples} saves "
+    f"samples {lower_split(_t2_lf_ten).samples} saves "
     f"{len(_t2_lf_ten._t2_saves)} -- persisting each one is a disk write per "
     "update cycle, and losing at most nine samples to a restart is the "
     "trade this pins",
@@ -56755,12 +56760,12 @@ R.check(
     "a corrupt value in a snapshot skips that setter and runs the three after it",
     _t4_pl._buffer_cooling_rate == _t4_pl_rate_before
     and _t4_pl._house_heat_loss_scale == 1.2
-    and _t4_pl._lower_floor_loss_ratio == 1.1
+    and lower_split(_t4_pl).ratio == 1.1
     and _t4_pl._cop_scale == 1.05
     and not isinstance(_t4_pl._t4_escaped, Exception),
     f"rate {_t4_pl._buffer_cooling_rate!r} (unchanged), scale "
     f"{_t4_pl._house_heat_loss_scale!r}, ratio "
-    f"{_t4_pl._lower_floor_loss_ratio!r}, cop {_t4_pl._cop_scale!r} -- the "
+    f"{lower_split(_t4_pl).ratio!r}, cop {_t4_pl._cop_scale!r} -- the "
     "corrupt key is FIRST in the setter list, so an abort would leave all "
     "three later learners on the drifted state the rollback is meant to "
     "replace",
@@ -84074,7 +84079,7 @@ def _fm_replay(
 
 
 _HOUSE_LEARNER = "_async_learn_house_heat_loss"
-_LOWER_LEARNER = "_async_learn_lower_floor_loss"
+_LOWER_LEARNER = learn_lower
 _fm_seen, _fm_coord = _fm_replay(_HOUSE_LEARNER)
 R.check(
     "a planted 15 L/min over a 5 K drop reaches the house heat-loss replay as "
@@ -84196,11 +84201,11 @@ R.check(
     _fm_blown_hl._t2_escaped is None
     and _fm_blown_hl._house_heat_loss_samples == 0
     and _fm_blown_lf._t2_escaped is None
-    and _fm_blown_lf._lower_floor_loss_samples == 0,
+    and lower_split(_fm_blown_lf).samples == 0,
     f"house escaped {_fm_blown_hl._t2_escaped!r} samples "
     f"{_fm_blown_hl._house_heat_loss_samples}; lower escaped "
     f"{_fm_blown_lf._t2_escaped!r} samples "
-    f"{_fm_blown_lf._lower_floor_loss_samples}",
+    f"{lower_split(_fm_blown_lf).samples}",
 )
 # What the substitution moves where the residual is taken from. The two-zone
 # step's UPPER floor rate carries the radiator share of the pump's heat
@@ -89948,7 +89953,8 @@ R.check(
 # learner folding and refusing a residual past the bar, the lower floor folding,
 # and the lower floor at exactly its minimum difference (6 K), which folds.
 def _he_learn(coord, method):
-    return _asyncio.run(getattr(coord, method)(coord._close_fabric_interval()))
+    interval = coord._close_fabric_interval()
+    return _asyncio.run(method(coord, interval) if callable(method) else getattr(coord, method)(interval))
 
 
 _he_h_ok = _t2_house()
@@ -89957,17 +89963,17 @@ _he_l_ok = _t2_house(two_zone=True, lower=19.9)
 _he_l_edge = _t2_house(two_zone=True, lower=19.9, outdoor=20.0 - _he_cm.HOUSE_LOSS_MIN_DELTA)
 _he_learned = (_he_learn(_he_h_ok, "_async_learn_house_heat_loss"),
                _he_learn(_he_h_far, "_async_learn_house_heat_loss"),
-               _he_learn(_he_l_ok, "_async_learn_lower_floor_loss"),
-               _he_learn(_he_l_edge, "_async_learn_lower_floor_loss"))
+               _he_learn(_he_l_ok, learn_lower),
+               _he_learn(_he_l_edge, learn_lower))
 R.check(
     "each fabric learner returns its span gate (True) when it folds and when it "
     "refuses a residual past the bar; the lower floor folds at exactly 6 K",
     _he_learned == (True, True, True, True)
     and (_he_h_ok._house_heat_loss_samples, _he_h_far._house_heat_loss_samples) == (1, 0)
-    and (_he_l_ok._lower_floor_loss_samples, _he_l_edge._lower_floor_loss_samples) == (1, 1),
+    and (lower_split(_he_l_ok).samples, lower_split(_he_l_edge).samples) == (1, 1),
     f"returns {_he_learned}; samples house {_he_h_ok._house_heat_loss_samples}/"
-    f"{_he_h_far._house_heat_loss_samples} lower {_he_l_ok._lower_floor_loss_samples}/"
-    f"{_he_l_edge._lower_floor_loss_samples}",
+    f"{_he_h_far._house_heat_loss_samples} lower {lower_split(_he_l_ok).samples}/"
+    f"{lower_split(_he_l_edge).samples}",
 )
 
 # The resolution bound was re-measured at the real span (design carry
@@ -97536,7 +97542,7 @@ def _p3_card(problem_key):
         c._input_health = _NS(readings={problem_key: _p3_IR(
             key=problem_key, entity_id="sensor.p3", value=1.0, problem="stale")})
     interval = c._close_fabric_interval()
-    _asyncio.run(c._async_learn_lower_floor_loss(interval))
+    _asyncio.run(learn_lower(c, interval))
     _asyncio.run(c._async_learn_house_heat_loss(interval))
     _asyncio.run(c._async_learn_buffer_cooling(40.0))
     _p3_records[problem_key] = dict(c._learner_freezes)
@@ -105630,7 +105636,7 @@ def _uc_card(rise):
     c = _two_zone_learner(lower_entity="sensor.lower")
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
     interval = _uc_tank(c, rise)._close_fabric_interval()
-    _lf_aio.run(c._async_learn_lower_floor_loss(interval))
+    _lf_aio.run(learn_lower(c, interval))
     _lf_aio.run(c._async_learn_house_heat_loss(interval))
     return interval, dict(c._learner_freezes)
 
