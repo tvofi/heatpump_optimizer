@@ -85,4 +85,4 @@ tests/finite_boundary.py rc=0 (117 s, logs/008.log)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: tests/features.py rc=1: TypeError: only 0-dimensional arrays can be converted to Python scalars
 REASON: typing_ruler rc=1: FAIL mypy is pinned at 2.4.1  [found nothing]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
