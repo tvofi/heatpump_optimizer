@@ -155,8 +155,11 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
     next-session prompt takes no --resume: ready-next derives from the
     roster, the same hand run that wrote the live state docs (a --resume
     path would embed a scratch path in the committed doc and break the
-    already-current check).
+    already-current check). A --roster-file is named in the docs by its file
+    name, never by where this host keeps it.
     """
+    local = {str(a): Path(a).name for flag, a in zip(roster_args, roster_args[1:])
+             if flag == "--roster-file"}
     resume_flags = (["--offline", "--pr-state", pr_state]
                     if pr_state else [])
     # (script, doc name, subcommand, extra args, takes --repo). The flow board
@@ -185,6 +188,8 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
         if not target.exists() or not target.read_text(encoding="utf-8").strip():
             raise Refuse(f"{script.name} produced no {name}")
         text = target.read_text(encoding="utf-8")
+        for path, base in local.items():
+            text = text.replace(path, base)
         out[f"{state_dir}/{name}"] = text
     return out
 
@@ -272,10 +277,11 @@ def fetched_tip(checkout: str, state_ref: str) -> str | None:
 
 def push_state(checkout: str, commit: str, state_ref: str,
                prev: str | None) -> None:
-    """Push `commit` fast-forward only. Raises Raced when the push is refused
+    """Push `commit` only onto `prev`, its parent (none: only where there is no ref), so a ref deleted since is
+    not made again with all it held. Raises Raced when the push is refused
     and the tip is no longer `prev`; Refuse when it is refused at an unmoved
     tip (not a race: a hook, a permission, a network fault)."""
-    r = subprocess.run(["git", "push", "-q", "origin",
+    r = subprocess.run(["git", "push", "-q", f"--force-with-lease=refs/heads/{state_ref}:{prev or ''}", "origin",
                         f"{commit}:refs/heads/{state_ref}"], cwd=checkout,
                        capture_output=True, text=True)
     if r.returncode == 0:
@@ -654,6 +660,10 @@ def publish_once(a, roster_args: list, st8: State, state_ref: str) -> int:
         cargs += ["-p", prev]
     commit = run(cargs + ["-m", message], cwd=a.checkout).strip()
     if a.push:
+        import content_guard  # here, so only a push reads it
+        held = content_guard.pushed(a.checkout, [commit], [prev] if prev else [], strict=True)  # the ref's own tip is published already
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         push_state(a.checkout, commit, state_ref, prev)
         print(f"pushed {state_ref} at {commit}")
     else:
@@ -850,6 +860,9 @@ def self_test() -> int:
            sorted(names) == sorted([*WRITE_SET, "docs/keep.md"]), names)
         show = lambda path: git("-C", str(bare), "show", f"{tip}:{path}")
         ok("plan table generated", "Swimlanes" in show(WRITE_SET[0]))
+        ok("the docs name the roster file, never where this host keeps it",
+           not any(str(roster_path) in show(f) for f in WRITE_SET)
+           and roster_path.name in show(WRITE_SET[0]))
         ok("flow board generated", "# Flow board" in show(WRITE_SET[1])
            and "Takt 1.0" in show(WRITE_SET[1]))
         ok("resume generated", "## Roster" in show(WRITE_SET[2]))
@@ -896,6 +909,38 @@ def self_test() -> int:
         ok("plan table reflects the roster",
            "done" in git("-C", str(bare), "show",
                          f"{tip_at_origin()}:{WRITE_SET[0]}"))
+        # What the ref publishes already is origin_scan.py's to report: it refuses no later state.
+        blob = git("hash-object", "-w", "--stdin", cwd=str(bare), input_text="to alice@" + "mail.se\n").strip()
+        tree = git("mktree", cwd=str(bare), input_text=git("ls-tree", tip_at_origin(), cwd=str(bare)).strip() + f"\n100644 blob {blob}\told.md\n").strip()
+        old = git("commit-tree", tree, "-p", tip_at_origin(), "-m", "an earlier state", cwd=str(bare)).strip()
+        git("update-ref", f"refs/heads/{STATE_REF}", old, cwd=str(bare))
+        for brief, sent in (("mail alice@" + "mail.se", False), ("fixture group A, reworded", True)):
+            was = roster["groups"][0]["brief"]
+            roster["groups"][0]["brief"] = brief
+            roster["groups"][0]["resume"]["next_step"] = brief
+            roster["groups"][0]["resume"]["stage"] = "review"
+            roster_path.write_text(json.dumps(roster, indent=1) + "\n", encoding="utf-8")
+            rc = main(common + ["--push"])
+            ok(f"over a state that holds an address, {'a clean one is sent' if sent else 'one that adds an address is refused'}",
+               (rc == 0, tip_at_origin() != old) == (sent, sent), (rc, was))
+        # The ref deleted between the read of its tip and the push: what it held does not go out again.
+        import content_guard
+        real_pushed = content_guard.pushed
+
+        def deleting(*a, **k):
+            content_guard.pushed = real_pushed
+            git("update-ref", "-d", f"refs/heads/{STATE_REF}", cwd=str(bare))
+            return real_pushed(*a, **k)
+        ok("null: the state before holds the old file", git("log", "--format=%h", STATE_REF, "--", "old.md", cwd=str(bare)).strip() != "")
+        content_guard.pushed = deleting
+        roster["groups"][0]["brief"] = "fixture group A, once more"
+        roster_path.write_text(json.dumps(roster, indent=1) + "\n", encoding="utf-8")
+        try:
+            rc = main(common + ["--push"])
+        finally:
+            content_guard.pushed = real_pushed
+        ok("over a state ref deleted before the push, a fresh state is sent and nothing the ref held",
+           rc == 0 and git("log", "--format=%h", STATE_REF, "--", "old.md", cwd=str(bare)).strip() == "", rc)
 
         # --- the push race (R10-STATE-DOCS-PUSH-RACE) ---------------------------
         # A rival lands on the state ref INSIDE this run's generation window (the
