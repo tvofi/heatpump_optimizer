@@ -5965,7 +5965,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-merge2-regret-installs",
-    "commit": "c93e03691396e0f000bc952dcc8e27bdf169931a",
+    "commit": "b0c9bc5c120705e30da2b7791df51d3b7ed85055",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
