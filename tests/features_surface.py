@@ -1971,7 +1971,8 @@ R.check(
 _fh_root = _fh_Path(_fh_cf.__file__).parent
 _fh_missing = []
 for _fh_file in ("strings.json", "translations/en.json", "translations/sv.json", "translations/de.json"):
-    _fh_sec = _fh_json.loads((_fh_root / _fh_file).read_text())["options"]["step"]["entities"]["sections"]["indoor"]
+    _fh_sec = _fh_json.loads((_fh_root / _fh_file).read_text())["options"]["step"]["entities"]["sections"][
+        _fh_rows[_fh_const.CONF_FROST_HOLD].group]
     _fh_missing += [f"{_fh_file}:{part}.{key}" for part in ("data", "data_description")
                     for key in _fh_rows if not _fh_sec[part].get(key)]
 R.check(
