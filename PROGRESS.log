@@ -1,2 +1,4 @@
 1798128977 INIT r12-ciproxy-pins-5bcef59e-store2
 1798128987 CKPT init and first heartbeat posted; starting checkout for store.py:1367 GUARD_OFF pin snapshot d868f0f9b786
+1798129271 HB alive
+1798129271 CKPT pinned checkout at 5bcef59e, origin/main 4230235a; starting shards 8,1,2,3,4,5 for store.py:1367 GUARD_OFF snapshot c14fd30fba3c
