@@ -59,3 +59,4 @@
 17:48:11 unchanged tests/features_surface.py: rc=0 failed=0 96s
 17:48:11 KILLED custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF by tests/features_surface.py (126s): D6-s11-06: set_thermal_parameters, apply_schedule and simulate_plan refuse hot-water windows over a stored off window, as they refuse the off window over stored
 17:51:37 unchanged tests/boost_drift_replay.py: rc=0 failed=0 352s
+17:57:13 harmless comment under tests/boost_drift_replay.py: LIVES 336s
