@@ -9234,17 +9234,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cost_month,
             self.currency,
         )
-        _create_issue(
+        issues.set_issue(
             self.hass,
-            DOMAIN,
             "cop_degradation",
-            is_fixable=False,
-            # Persistent: the tripped watch survives a restart in the
-            # store, so the notice must too.
-            is_persistent=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="cop_degradation",
-            translation_placeholders={
+            True,
+            # The tripped watch survives a restart in the store, so the notice must too.
+            persistent=True,
+            placeholders={
                 "shortfall_percent": f"{shortfall * 100.0:.0f}",
                 "cost_month": f"{cost_month:.0f}",
                 "currency": self.currency,
@@ -9414,17 +9410,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                         snap.get("taken_at"),
                     )
                     await _async_save_restored(self)
-            _create_issue(
+            issues.set_issue(
                 self.hass,
-                DOMAIN,
                 "accuracy_drift",
-                is_fixable=False,
-                # Persistent: the alarm state survives a restart in the
-                # store, so its notice must too — a repair issue that
-                # silently vanishes on reboot while the fault stays is worse
-                # than none.
-                is_persistent=True,
-                severity=ir.IssueSeverity.WARNING,
+                True,
+                # The alarm state survives a restart in the store, so its
+                # notice must too: one that silently vanishes on reboot
+                # while the fault stays is worse than none.
+                persistent=True,
                 translation_key=(
                     "accuracy_drift_rolled_back" if rolled_back else "accuracy_drift"
                 ),
@@ -10505,16 +10498,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     self._freq_watchdog.commanded or 0.0,
                     self._freq_watchdog.strikes,
                 )
-                _create_issue(
-                    self.hass,
-                    DOMAIN,
-                    "freq_watchdog",
-                    is_fixable=False,
-                    is_persistent=True,
-                    severity=ir.IssueSeverity.WARNING,
-                    translation_key="freq_watchdog",
-                    translation_placeholders={"entity": entity_id},
-                )
+                issues.set_issue(
+                    self.hass, "freq_watchdog", True, persistent=True, placeholders={"entity": entity_id})
         if self._measured_power is None or _freq_fold_blocked(self):
             return
         self._freq_map.observe(
