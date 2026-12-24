@@ -9137,6 +9137,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     outdoor_temp=pending.get("outdoor"),
                     humidity=pending.get("humidity"),
                     solar_radiation=pending.get("solar"),  # #2223, refit's gate
+                    interval_h=elapsed,
                 )
                 # T4a: observed-minus-modelled COP rides on the sample, so
                 # the snapshots' accuracy tags and #12's history both see
@@ -9148,7 +9149,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     )
                 except Exception:  # noqa: BLE001 - tag is best-effort
                     _LOGGER.debug("COP residual tag skipped", exc_info=True)
-                    sample.cop_residual = None
                 # D7-03/D7-05: skip the accuracy sample when ``indoor_frozen``
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still
