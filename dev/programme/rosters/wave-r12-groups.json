@@ -1306,7 +1306,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "bf91b888b9cf0fd508528229fe339a2011979c9f",
+    "commit": "da424242e6c0f398eb4fe7ede48437b7be27a809",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -2042,9 +2042,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "f0120c095dea2917121b03e7d61af60ac6f88adf",
+    "commit": "7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -3012,7 +3012,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "e933983124f4febcc2f5a67a60101f04b80000ac",
+    "commit": "7958a613ee026c453b87ea9338866057736d02b9",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -11374,9 +11374,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": "fix/r12-instr-untracked-task",
-    "commit": "794b5d7880",
+    "commit": "dc840245bf838748d902e18f18e64ca5f3b29892",
     "last_step": null,
     "next_step": "review, then merge",
     "pr": 4876,
