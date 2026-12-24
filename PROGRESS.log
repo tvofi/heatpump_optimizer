@@ -27,3 +27,4 @@
 1798140516 CKPT stress on the prototype: 134 of 136, no time or work check failed; base control running snapshot 00d764ae9ad8
 1798140626 HB alive
 1798141230 HB alive
+1798141235 HB STRESS on the prototype against 02aa84cf: 134 of 136 pass; 54 of 54 scenarios judged, 0 re-planned, no solver or simulate work grew; sweep CPU 1.0087x, median whole-solve CPU 1.035x, factor 1.414x. The 2 that fail (memory peaks 2.8 MiB against 1.8 recorded; shoulder cheaper than holding, 4.76 vs 3.96) fail alike on the base run
