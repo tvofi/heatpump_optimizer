@@ -1,5 +1,5 @@
 """Spike for design/nzone-solver: does one K-zone form reproduce the legacy arithmetic bit for bit, and does the
-state boundary carry an analytic gradient? Run: python3 spike.py <repo checkout> [carry|comfort]. Never merges."""
+state boundary carry an analytic gradient? Run: python3 spike.py <repo checkout> [carry|comfort|override]. Never merges."""
 import os, sys, time
 root = sys.argv[1]
 for p in ("custom_components", "tests", "tests/hastub"):
@@ -218,6 +218,8 @@ def part_f():
         new = replace(cfg, **zone_band(cfg, own, state, widen))
         print(f"F {name:24s} [day target, floor, night target, floor] house {fig(house_cfg)} offset-last {fig(old)} own-first {fig(new)}")
         if not own: assert fig(new) == fig(house_cfg)
+        object.__setattr__(house_cfg, "zone_shift_c", 0.0)
+        assert fig(zone_config(house_cfg, own, own_figures(cfg, own, away._setback_target(state), widen))) == fig(new), name  # revision 3
 
 
 def part_g():
@@ -253,6 +255,143 @@ def part_g():
 
 
 
+# --- Revision 3: an override made after solve_bands reaches every group ---
+_FAMILY = {"comfort_day_c": ("comfort_temp_day", "comfort_temp_day_weekend", "holiday_comfort_day", "target_temp"),
+           "comfort_night_c": ("comfort_temp_night", "comfort_temp_night_weekend", "holiday_comfort_night")}
+_GAP = 0.5  # raised_floor's own gap under the ceiling
+
+
+def _mid(v, lo, hi):
+    return min(max(v, lo), hi)
+
+
+def own_figures(cfg, own, away=None, widen_by=()):
+    """zone_bands' entry: ONLY the fields the group's stored figures decide; {} for a group that stores none."""
+    if not own:
+        return {}
+    lo, hi = own.get("comfort_min_c"), own.get("comfort_max_c"); out = {}
+    top = hi if hi is not None else cfg.max_temp if lo is None else max(cfg.max_temp, lo + _GAP)
+    bot = lo if lo is not None else cfg.min_temp if hi is None else min(cfg.min_temp, hi - _GAP)
+    if lo is not None: out["min_temp"] = lo
+    for key, names in _FAMILY.items():
+        if (g := own.get(key)) is None: continue
+        every, week, hol = names[:3]; fig = out[every] = _mid(g, bot, top); move = g - getattr(cfg, every)
+        if (v := getattr(cfg, week)) is not None: out[week] = _mid(v + move, bot, top)
+        if (v := getattr(cfg, hol)) is not None: out[hol] = min(v, fig)
+        if "target_temp" in names: out["target_temp"] = _mid(cfg.target_temp + move, bot, top)
+    cap = out.get("target_temp", _mid(cfg.target_temp, bot, top))  # before away
+    if away is not None: out = {n: min(v, away) for n, v in out.items()}
+    if widen_by and lo is not None:
+        f = out["unwidened_min_temp"] = out["min_temp"]; out["min_temp"] = min(f, max(15.0, f - sum(widen_by)))
+    if hi is not None: out["max_temp"] = hi
+    return {**out, "mold_cap_c": cap}
+
+
+def zone_config(cfg, own, entry):
+    """What the solve reads for one group. entry None: no bands were applied, so own_figures(cfg) stands in."""
+    from dataclasses import replace
+    if not own: return cfg
+    e = own_figures(cfg, own) if entry is None else entry
+    s, out = cfg.zone_shift_c, {}
+    lo, hi = e.get("unwidened_min_temp", e.get("min_temp")), e.get("max_temp")
+    for key, names in _FAMILY.items():
+        for n in names:
+            v = getattr(cfg, n)
+            if own.get(key) is not None: v = None if n not in e else e[n] + s
+            elif v is not None:  # the house's, override included, inside the bounds the group stores
+                w = v - s
+                if lo is not None and not n.startswith("holiday"): w = max(w, lo)
+                if hi is not None: w = min(w, hi)
+                if w != v - s: v = w + s
+            out[n] = v
+    if lo is None:
+        for n in ("min_temp", "unwidened_min_temp"):
+            v = getattr(cfg, n); out[n] = v if v is None or hi is None else min(v, hi - _GAP)
+        out["max_temp"] = cfg.max_temp if hi is None else hi
+    else:
+        out["min_temp"], out["unwidened_min_temp"] = e["min_temp"], e.get("unwidened_min_temp")
+        out["max_temp"] = max(cfg.max_temp, lo + _GAP) if hi is None else hi
+    return replace(cfg, **out)
+
+
+def part_h():
+    import dataclasses, itertools
+    from datetime import datetime
+    from types import SimpleNamespace
+    from heatpump_optimizer import away, price_tiles, whatif
+    @dataclasses.dataclass
+    class Cfg(o.OptimizationConfig):
+        zones: tuple = ()
+        zone_bands: tuple = ()
+        zone_shift_c: float = 0.0
+    real_casts = whatif.OVERRIDE_CONFIG_CASTS
+    whatif.OVERRIDE_CONFIG_CASTS = (*real_casts, ("zone_shift_c", float))
+    thermal = SimpleNamespace(dhw_min_temp=45., dhw_idle_min_temp=40.)
+    day = datetime(2026, 12, 24)  # a Thursday
+    def fig(c, when=day):
+        return tuple(round(f, 2) for h in (12, 2) for w in [when.replace(hour=h)] for f in (c.get_comfort_temp(h, w), c.get_temp_bounds(h, w)[0]))
+    groups = {"none": {}, "cold": dict(comfort_min_c=16., comfort_day_c=17., comfort_night_c=16.5), "minimum 22 only": dict(comfort_min_c=22.),
+              "maximum 18 only": dict(comfort_max_c=18.), "day 23 only": dict(comfort_day_c=23.)}
+    names, zones = list(groups), tuple(groups.values())
+    def banded(cfg, state=None, widen=()):
+        t = away._setback_target(state)
+        return dataclasses.replace(cfg, **away.solve_bands(cfg, thermal, state, widen)[0], zone_bands=tuple(own_figures(cfg, z, t, widen) for z in cfg.zones))
+    def solved(cfg, ask):  # what the solve reads after the REAL scratch_copies
+        c, _ = whatif.scratch_copies(cfg, thermal, ask)
+        return [zone_config(c, z, c.zone_bands[k] if c.zone_bands else None) for k, z in enumerate(c.zones)], c
+    def tiles(cfg, shifted=True):
+        low, high, _ = (dict(v) for _, v in price_tiles.specs(cfg, 6.0))
+        return [{**v, **({"zone_shift_c": d} if shifted and cfg.zones else {})} for v, d in ((low, -1.), (high, 1.))]
+    base = Cfg(zones=zones); gone = away.AwayState(active=True, target_temperature=16.)
+    def show(title, cfg, ask):
+        got, c = solved(cfg, ask); print("H", title, "| house", fig(c), "|", "; ".join(f"{n} {fig(g)}" for n, g in zip(names, got)))
+    print("H figures: day target, day floor, night target, night floor")
+    rec = banded(base); low, high = tiles(rec)
+    show("plan", rec, {}); show("tile -1", rec, low); show("tile +1", rec, high)
+    show("economy plan", banded(base, None, (1.5,)), {})
+    ask = dict(min_temp=18., comfort_temp_day=19.)
+    show("not away, min 18 day 19", base, ask); show("away 16", banded(base, gone), {}); show("away 16, min 18 day 19", banded(base, gone), ask)
+    # every target of every group moves by the tile's degree, no floor moves, over modes x schedules x groups
+    TARGETS = [n for f in _FAMILY.values() for n in f]
+    def moved(cfg, **kw):
+        a = solved(cfg, {})[0]; bad = 0
+        for t, d in zip(tiles(cfg, **kw), (-1., 1.)):
+            for x, y in zip(a, solved(cfg, t)[0]):
+                bad += any(getattr(x, n) is not None and abs(getattr(y, n) - getattr(x, n) - d) > 1e-9 for n in TARGETS)
+                bad += (x.min_temp, x.max_temp, x.unwidened_min_temp) != (y.min_temp, y.max_temp, y.unwidened_min_temp)
+        return bad
+    rich = dict(comfort_temp_day_weekend=22., comfort_temp_night_weekend=20.5, holiday_comfort_day=17., holiday_comfort_night=16., holiday_dates=frozenset({day.date()}))
+    modes = list(itertools.product((None, gone), ((), (1.5,), (1.5, 1.)))); n = bad = mut = null = 0
+    keys = ("comfort_min_c", "comfort_night_c", "comfort_day_c", "comfort_max_c")
+    many = [{k: v for k, v, on in zip(keys, vals, mask) if on} for vals in ((13., 14., 14., 15.), (16., 16.5, 17., 18.), (20., 21., 22., 24.), (24., 24., 24.5, 26.)) for mask in itertools.product((0, 1), repeat=4)]
+    inverted = 0
+    for sched, (state, widen) in itertools.product(({}, rich), modes):
+        cfg = banded(dataclasses.replace(base, zones=tuple(many), **sched), state, widen); n += 2 * len(many)
+        bad += moved(cfg); mut += moved(cfg, shifted=False)
+        inverted += sum(z.min_temp > z.max_temp for z in solved(cfg, {})[0])
+        for a in ({}, *tiles(cfg), ask, dict(comfort_temp_day_weekend=18.), dict(max_temp=22.)):
+            got, c = solved(cfg, a); null += sum(fig(g) != fig(c) or any(getattr(g, t) != getattr(c, t) for t in TARGETS) for g, z in zip(got, many) if not z)
+    print(f"H tile pairs that do not move every target by its degree with the floor still: {bad} of {n}; without zone_shift_c: {mut}")
+    print(f"H groups without figures that differ from the house, 6 asks x 12 modes: {null}; floor over ceiling: {inverted}")
+    # an ask on a house that is not away equals saving the same settings and solving again
+    save = diff = 0
+    for a in (dict(comfort_temp_day=19.), dict(min_temp=17.), dict(max_temp=22.), dict(comfort_temp_day_weekend=18.), dict(target_temp=20.), dict(holiday_comfort_day=15.), ask):
+        for sched in ({}, rich):
+            cfg = dataclasses.replace(base, zones=tuple(many), **sched); after = banded(dataclasses.replace(cfg, **a))
+            for x, y in zip(solved(cfg, a)[0], solved(after, {})[0]):
+                save += 1; diff += any(getattr(x, t) != getattr(y, t) for t in (*TARGETS, "min_temp", "max_temp"))
+    print(f"H not away: an ask that differs from saving it and solving: {diff} of {save}")
+    # inversions, review item ns-9
+    for z, house_kw in ((dict(comfort_min_c=24.), dict(max_temp=23.)), (dict(comfort_max_c=18.), dict(min_temp=19.))):
+        c = solved(dataclasses.replace(base, zones=(z,), **house_kw), {})[0][0]; print("H", z, house_kw, "-> floor", c.min_temp, "ceiling", c.max_temp, "day target", c.comfort_temp_day)
+    # null: a house without groups gets today's asks and configuration
+    plain = banded(Cfg()); assert tiles(plain) == [dict(v) for _, v in price_tiles.specs(plain, 6.0)[:2]]
+    whatif.OVERRIDE_CONFIG_CASTS = real_casts
+    print("H null, no groups: tile asks identical:", True)
+
+
+if "override" in sys.argv:
+    part_h(); sys.exit()
 if "comfort" in sys.argv:
     part_f(); part_g(); sys.exit()
 if "carry" not in sys.argv:
