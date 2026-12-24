@@ -1,0 +1,1 @@
+if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreement.mjs --self-test; else node tools/policy/agreement.mjs --self-test; fi
