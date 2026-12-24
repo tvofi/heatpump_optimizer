@@ -1740,7 +1740,10 @@
    ],
    "brief": "Unload is the lifecycle's last write: the supply restore waits for every armed write in flight, an unloaded entry's coordinator is released by the arbiter, the dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. Prework: prework/r12/4478 and 4462 READY are the start; prework/r12/4464 (no STATUS line) is re-verified before use. 4 issues (0 merged in), 4 finding ids, size M; class tags N-log-flood, N-registry-leak, N-restore-race, N-uncleared-issue. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4478 (READY), prework/r12/4462 (READY), prework/r12/4464 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3796 N-uncleared-issue: _audit_grid_fee and dhw_disinfection_switch_lost_{} are raised and never cleared; fix, then close #3796.",
+    "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3794 N-solve-recompute: both round-11 instances are fixed at base; the enumerator still counts 29 AST trigger call sites (#4870 body). Classify them at your base and close #3794 with the count and controls."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -1924,7 +1927,9 @@
    "source": "audit",
    "carry": [
     "From #4857's review verdict (probe/rev-4857-bd646d54 at 40511b89b1, verdict.md, Findings), re-routed because the round-11 group it named is closed. Follow-up: two raw tank-minimum comparisons remain beside the two this PR corrects: `supply_hold.tank_reason` and `boost._dhw_floor`. On a combi store at 47 C, with a 45 C tap minimum, 10 C inlet and effectiveness 0.8, the store needs 53.75 C, yet both answer that the tank is not cold. Null: at 40 C both answer cold, and a separate tank is judged correctly at 40, 47 and 60 C (`ev/combi_probe.py`, the reviewer's own, on a stubbed coordinator, so the effect on a running pump is not measured). They predate this PR and its body claims only the fixed-mode action and the power guard. `coordinator._outage_dhw_hold` compares the same way by reading; I did not run it. Precondition for the later fix: convert with `dhw_store.store_temp_for_tap` and keep the separate tank unchanged. Must be fixed in round 12. Harness: ev/combi_probe.py on that ref; the seam includes supply_hold.py and dhw_store.py beside this group's boost.py and coordinator.py. Re-measure at your own base.",
-    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. EQUIVALENT, to be recorded under survivor_triage with this reason:  boost.py:restore CMP_BOUND 27302fcc -- at an end equal to now, restore_boost sets the boost and _expire_one removes it in the same call (elapsed <= 0), so the boost is off either way; only a spent length entry stays, and its readers look at it for a live boost only. By reading, not driven."
+    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. EQUIVALENT, to be recorded under survivor_triage with this reason:  boost.py:restore CMP_BOUND 27302fcc -- at an end equal to now, restore_boost sets the boost and _expire_one removes it in the same call (elapsed <= 0), so the boost is off either way; only a spent length entry stays, and its readers look at it for a live boost only. By reading, not driven.",
+    "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3783 N-step-grid: the pump_arbiter._write step grid. Run its enumerator (tools/audit/classes) at your base and fix every instance in your files; the card inputs are carried to R12-NZONE-CARD-DOCS. Close #3783 when both are at 0.",
+    "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3800 P11: 20 sites flagged by tools/audit/classes/p11_write_record.py. Fix or classify each at your base, then close #3800."
    ],
    "wave": 12,
    "resume": {
@@ -8928,7 +8933,9 @@
    "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). Render dynamic K-zone temperature chart series, setup-tab process-topology zone boxes and pipes, and per-group learner health and identifiability rows in www/heatpump-optimizer-card.js across every card locale with zero card_clone_copies or card_rule_copies growth. Update ROADMAP.md (recording Stage A Zone groups in Round 12 and Stage B One zone per room in Round 13), README.md, docs/architecture.md, docs/configuration.md, docs/dashboard-card.md, docs/how-it-works.md, and docs/setup.md, and re-render affected card screenshots under docs/img/card/. Do not touch coordinator.py.",
    "source": "owner-ruling",
    "gates_finders": false,
-   "carry": [],
+   "carry": [
+    "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3783 N-step-grid: the card's number inputs (step grid minimum and default). Run its enumerator at your base; the pump_arbiter part is carried to R12-SEAM-actuation-step."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
