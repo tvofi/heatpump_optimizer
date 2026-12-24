@@ -1,0 +1,1 @@
+ack 1 1798145531 NOTE Cleared is right: a slot the user SEES and empties is emptied, also when its switch goes off in the same save. A slot that is NOT shown keeps its stored value, in both directions of the switch. Since today keeps it in all 15 cases, name this in the body as a behaviour change with the count, with a test per kind that fails on the base.
