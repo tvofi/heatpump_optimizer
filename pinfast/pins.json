@@ -1,7 +1,32 @@
 {
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors RETURN_DEL 95caef9c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return errors or _off_window_errors(submit, current)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_suggestions RETURN_DEL 632c22f0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/entry_config.py:_zone_groups RETURN_DEL 7821bbfb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _read_zone_groups(value)[0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:stands_down_on_off BOOLOP 42e1c5d0": {
     "killed_by": "tests/features_actuation.py",
     "old": "    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week RETURN_DEL 5a5f9bef": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:_simulate_refused RETURN_DEL 719e6976": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _refused(f\"simulate_plan_{error if error in known else 'failed'}\", entry_ids)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
