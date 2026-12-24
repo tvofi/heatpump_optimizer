@@ -4,3 +4,4 @@
 1798071761 HB alive
 1798072366 HB alive
 1798072993 CKPT gate job rerun on 62b0a4256b after fixing closure call; earlier killed run left partial RESULT on ref snapshot 23a1de508b9f
+1798075956 DONE ciproxy-4896-880f9721 VERDICT: PASS pushed to ciproxy/4896-880f9721 (9a7bca8b)
