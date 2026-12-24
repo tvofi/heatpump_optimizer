@@ -49,11 +49,11 @@ PLANNED COMMANDS (rc or status):
  38 PASS rc=0 Show the App verdict poster refusing its own fixtures
  39 PASS rc=0 Show the verdict bus refusing its own fixtures
  40 PASS rc=0 Show the budget-raise gate refusing its own fixtures
- 41 NOT RUN
- 42 NOT RUN
- 43 NOT RUN
- 44 NOT RUN
- 45 NOT RUN
+ 41 PASS rc=0 Show the machinery ratchet refusing its own fixtures
+ 42 PASS rc=0 Show the CodeQL leg scope refusing every unsafe skip
+ 43 PASS rc=0 Show the merge fast path refusing its own fixtures
+ 44 PASS rc=0 Show the P3 move ledger and holdout check refusing their own fixtures
+ 45 PASS rc=0 Refuse a temp or machine path in a tracked script or decision
  46 NOT RUN
  47 NOT RUN
  48 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 40 of 132 (through step 40)
+STEPS RUN: 45 of 132 (through step 45)
