@@ -1,0 +1,49 @@
+# RESULT ciproxy-4862-3d323ccd
+head=3d323ccdb4a20ae4abc1d2578d050f942f3eb1f1
+target=e35aa333e367ac79450fe5ab71e74dc646244926
+main=9e8d9ab5f87b0ee0675a2e0323313b6158453bba
+tree=f3c233cc1fbec2186841eecacca5ca680a81f617
+state=done
+rc=0 env_drift install-merge-driver
+rc=0 git merge origin/main
+rc=1 GATE_SCOPE=auto tests/run.sh
+rc=0 tests/stress.py
+rc=0 tests/structure.py
+rc=0 tests/class_ratchet.py
+rc=0 policy_lint
+rc=0 brief_lint
+rc=1 closure.py no-copies
+rc=0 mutation_table.py --base main --max 0
+FAIL GATE_SCOPE=auto tests/run.sh rc=1
+FAIL GATE_SCOPE=auto tests/run.sh:   [01:41:44] FAILED python3 tests/arch_score.py (1578s)
+FAIL GATE_SCOPE=auto tests/run.sh:   [01:41:44] FAILED python3 tests/entities.py (1572s)
+FAIL GATE_SCOPE=auto tests/run.sh:   ok   and an unknown language falls back to English rather than a KeyError
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL GATE_SCOPE=auto tests/run.sh: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+FAIL GATE_SCOPE=auto tests/run.sh: Traceback (most recent call last):
+FAIL closure.py no-copies rc=1
+VERDICT: FAIL
