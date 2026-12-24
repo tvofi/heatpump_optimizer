@@ -214,7 +214,7 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 ## Head
 
-663c82dd84f4ed1196b5969c27a4129339192082
+f2d49502b023c69959fd5caaf7d62c11105953c4
 
 It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` `probe/pre-batch-b-37ae88a3-local` and `probe/pre-batch-b-663c82dd-local`: merge.
 
@@ -223,6 +223,7 @@ After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes three times
 - `8c52bad3eb04c243874f45825c0fbb2d6983294a`, the solver hands every descent's end to the stage that counts the starts (`optimizer.py`, `tariff.py`). Its figures are under Figures, "Which plan ships".
 - `37ae88a3abb304c3f3e25c144e370250000911cf`, the size payment (`entity.py`, `climate.py`, `switch.py`, `config_flow.py`). `tests/structure.py` measures a new row on main too, and by that rule `inherited_excess_loc` read 891 here against main's 825. A property on the base of every entity had two users, which now read `coordinator.mode` themselves, and a mixin of the forms builds its arguments in 3 lines instead of 12. The row reads 811. What the entities show is the same.
 - `139858e66b6d99e83b0952e17694190f6b140898`, one reader of the operating mode: `entity.live_mode`, a function, in place of five reads of `coordinator.mode` in `climate.py` and `switch.py`. The size payment had spread that read, and `tests/ci_ratchet.py` refused it (`coordinator_private_reach` 6 against 2). A function on the module adds no line to a class.
+- `f2d49502b023c69959fd5caaf7d62c11105953c4`, tests only: the nightly a4 walk lets the published prices run out in a lasting outage (see `tests / nightly-ha` under `## Red checks`).
 
 Tests and configuration since then: named checks for the assistant's three guards (`c243a2f8096bed6d5d0edb853791cd8f34dd6a7e`), a check in `tests/guard_pins.py` for the second descent's starts (`bb543f4907f4f175539b522f4ecced180d929b35`), and the tests and harnesses that stand in for the solver, which return every end as it now does (`ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34`, `2731b30fa2cfa257534b17c7ff5612a196b32486`).
 
@@ -256,7 +257,7 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - At `139858e66b6d99e83b0952e17694190f6b140898` that table passes: `tests/ci_ratchet.py`'s `main()` over `tests/ci_budgets.json`, 76 script runs as recorded, "every metric at or under its budget". `tests/structure.py` whole and with history, `tests/class_ratchet.py` and `tests/comment_ratchet.py` pass there on macOS; `inherited_excess_loc` reads 810.
 - At `139858e66b6d99e83b0952e17694190f6b140898` on Linux: the typing ruler with mypy, `tests/features_surface.py` (963 checks), `tests/features_inputs.py` (244) and `tests/cycle_lane.py` over `tests/cycle_budgets.json` passed (`ciproxy/batchb-139858e6-typing`, `-lanes`).
 - `tests/entities.py` whole at `139858e66b6d99e83b0952e17694190f6b140898` on Linux: all 3332 checks passed (`ciproxy/batchb-139858e6-entities`).
-- Running in the cloud at `139858e66b6d99e83b0952e17694190f6b140898`, whose code this head equals, result recorded before the merge: the coverage step.
+- Running in the cloud, results recorded before the merge: the coverage step at `139858e66b6d99e83b0952e17694190f6b140898`, whose product code this head equals; `tests/entities.py` whole and `tests/nightly_ha.py` on the floor and the stable Home Assistant at `f2d49502b023c69959fd5caaf7d62c11105953c4`.
 
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
@@ -337,11 +338,7 @@ The two winter rows with a cost of starts are over their time budgets; the reaso
 
 ## Unpinned sites
 
-193 sites of this batch are pinned here and none rests on a crash: 191 measured at `c40a9ce5799baf6e26dbd117a20d75baee85b29c` and `bb543f4907f4f175539b522f4ecced180d929b35`, and the returns of `entity.live_mode` and `switch.is_on` at `139858e66b6d99e83b0952e17694190f6b140898`, which wrote them. Ten rows go, because the solver repair and the size payment replaced their lines.
-
-One site is open. `139858e6` wrote its line, and it is being measured now:
-
-- custom_components/heatpump_optimizer/climate.py:175 GUARD_OFF: in `hvac_action`, the guard on the off mode switched off. Its killer is known from the line before: run up to its climate block at `37ae88a3abb304c3f3e25c144e370250000911cf`, `tests/entities.py` fails "hvac_action reports OFF for the off mode with a zeroed action" with the change in and passes without it.
+194 sites of this batch are pinned here, none is open and none rests on a crash: 191 measured at `c40a9ce5799baf6e26dbd117a20d75baee85b29c` and `bb543f4907f4f175539b522f4ecced180d929b35`, and the returns of `entity.live_mode` and `switch.is_on` at `139858e66b6d99e83b0952e17694190f6b140898`, which wrote them, and `climate.py:175`, the guard on the off mode in `hvac_action`, at `663c82dd84f4ed1196b5969c27a4129339192082`. That one was measured on a Mac: `tests/entities.py`, unedited, passed 1149 checks and then failed "hvac_action reports OFF for the off mode with a zeroed action", where the run was ended. The unchanged run passed all 3332 on Linux at `139858e6`. Ten rows go, because the solver repair and the size payment replaced their lines.
 
 Seven older rows, on main before this batch, stand in functions that commit changed, on lines it left alone: five in `climate.py` (`hvac_action`, `preset_mode`) and two in `switch.py` (`extra_state_attributes`). They are being measured again.
 
@@ -351,7 +348,7 @@ The 191 are carried to `37ae88a3`, although their killing scripts run lines it c
 
 The method was proved first: 12 of 12 known kills came back, two known survivors and a harmless edit survived. A reviewer then repeated 12 pins by hand, 8 drawn from the 58 held at that time and 4 drawn later; none differs from its record. They come from eight of the measuring jobs. No pin was drawn from three others, nor from the last two jobs.
 
-Per killing script: `features_inputs` 60, `typing_ruler` 56, `config_flow_steps` 27, `features_surface` 16, `assistant` 10, `features_actuation` 9, `guard_pins` 9, `plan_view` 3, `debug_collect` 2, `manual_plan` 1.
+Per killing script: `features_inputs` 60, `typing_ruler` 56, `config_flow_steps` 27, `features_surface` 16, `assistant` 10, `features_actuation` 9, `guard_pins` 9, `plan_view` 3, `debug_collect` 2, `manual_plan` 1, `entities` 1.
 
 Open points of the method: the runner was compared with the mutation table's recorded answers, not run beside it; it may name another killing script than the table would; two boxes of the first runs ended after about 15 minutes for an unknown cause, and their sites were measured again elsewhere.
 
@@ -377,9 +374,13 @@ Every check that failed on a commit between main and this head, answered by name
 - `tests / fast (3.14, 2/4)`: at `c93e0369` the #4479 census in `tests/features_plan.py`, repaired by #4909 and green here, 13 of 13; at `8f4b36f271` a learner missing from a census in `tests/entities.py`, registered since; at `0b5224e682` a line count in `tests/features_frozen_budgets.json`, re-recorded since. The two scripts are the cheaper detectors; they exist.
 - `tests / fast (3.14, 3/4)`: the class ratchet, N-stale-step-actuation 31 over 30, whose enumerator #4873 repaired, and N-silent-zero 53 over 52, repaired by a log line; `tests/doc_claims.py` on an untyped parameter, typed since; `tests/features.py` at `8b2ac2127f`, two clock checks fixed at `eb0e37a0bf`. The cheaper detectors exist: `tests/class_ratchet.py`, about a minute, and `tests/doc_claims.py`.
 - `tests / fast (3.14, 4/4)`, at `ad1ea5dc9a`: the class ratchet, N-swallowed-failure 56 over 54, inherited from main and repaired there in `0c3dbf01`, which this head holds. `tests/class_ratchet.py` is the cheaper detector; it exists.
-- `tests / mutation`: added sites without a ledger row at the heads named in the items' bodies, and one added site has no row at this head, see `## Unpinned sites`. The cheaper detector exists: `tools/pr/ci_predict.py --only mutation`, about a minute.
+- `tests / mutation`: added sites without a ledger row at the heads named in the items' bodies, and at `663c82dd84f4ed1196b5969c27a4129339192082` one, `climate.py:175`. It has its row at this head. The cheaper detector exists: `tools/pr/ci_predict.py --only mutation`, about a minute.
 - `tests / mutation-autofix`, at `9a8f8189` and `ad1ea5dc`: added sites a seat had still to answer; each has a row now. No cheaper detector exists than the measurement itself.
-- `tests / nightly-status`, at `0437a8e4`, `8fefed0c`, `f57c2603`, `b1ba6677` and `08e01e51`: it reports a failed nightly lane of main, not these changes, and is not a required check. No cheaper detector exists in a pull request.
+- `tests / nightly-ha`, floor and stable, at `663c82dd84f4ed1196b5969c27a4129339192082`. `a4:failed`, `a4:unavailable`, `a4:buttons` and `a4:no_stale`: after the price source failed, 52 entities stayed available.
+  - Cause: the check, not the product. It got past the last good prices by serving a curve that had ended. Since `24dbb3def6` (#4489) such an answer is refused and the good prices stay, so the failure after it was rightly bridged. #4809's own runs did not start this job.
+  - Repair, in `tests/nightly_ha.py`: the source stays broken until the published prices have run out on Home Assistant's clock, and the ended curve is a check of its own, `a4:ended_refused`. A cheaper detector did not exist and does now: `tests/entities.py` walks a4 over the real price fetch, with a bridge that never ends as its control. It is red on the old walk.
+  - The other two of the six: `run:exit_status` repeats that the container ended with 1 because of a4. `log:no_integration_traceback`, on stable alone, is the test's own stack sampler that crashed (`RuntimeError: Unhandled frame owner -85`, from `RemoteUnwinder`). The scan counts a traceback when the package's name stands in the 40 lines after it. It can come again, and its log decides each time.
+- `tests / nightly-status`, at `663c82dd`, `0437a8e4`, `8fefed0c`, `f57c2603`, `b1ba6677` and `08e01e51`: it reports a failed nightly lane of main, not these changes, and is not a required check. No cheaper detector exists in a pull request.
 - `tests / replay`: at `a12036a4` `install-away.json: cycle_cost`, 0.2724 over 0.2503, where the loop was not slower but the ruler on that runner faster, 0.23 % more Python calls by count; at #4809's round 3 `synthetic-dhw-only.json: cycle_cost`, 2.3292 over 2.2742, on a runner that measures 2.2607 without that change. The cheaper detector exists for the first: the call count in `dev/audit/harnesses/r11_replay_loop_span.py`. None exists for the runner's own spread.
 - `tests / typing`: at `24dbb3def6` one `no-any-return`, fixed at `8b2ac2127f`; at `d78ba59519` one mypy error of #4842, gone since. The cheaper detector exists: `tests/typing_ruler.py --mypy`, about 14 s.
 - `tests / stress`: red on main's push that lands this batch, and named here before it is. A pull request does not run `tests/stress.py` unless it changes that script or its budgets. At `2731b30fa2cfa257534b17c7ff5612a196b32486` on a cloud box 4 of 136 checks fail:
