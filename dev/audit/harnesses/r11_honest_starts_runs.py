@@ -683,13 +683,14 @@ def _stage_calls(solve) -> list[dict]:
             alone, alone_scope = kept(opt, h, scope, relaxed[:1], dhw, maxiter, rescope)
             row["alone"] = float(alone_scope[1](alone, *args))
         lo, hi, other, _ = om._stage_box(opt, shipped[0], dhw)
-        if runs.realizable(relaxed[0] + other, runs.floor_kw(opt.model.params.min_electrical_power)):
-            clipped = np.clip(relaxed[0], lo, hi)
+        first = np.atleast_2d(relaxed[0])[0]  # a row per end where a start costs, best first
+        if runs.realizable(first + other, runs.floor_kw(opt.model.params.min_electrical_power)):
+            clipped = np.clip(first, lo, hi)
             row["realizable"] = {
-                "changed": not np.array_equal(plan, relaxed[0]), "priced": opt.config.cycling_cost > 0,
+                "changed": not np.array_equal(plan, first), "priced": opt.config.cycling_cost > 0,
                 "gain": float(shipped[1](clipped, *args)) - row["score"],
-                "clip_kw": float(np.max(np.abs(clipped - relaxed[0]))),
-                "edges": (edges(relaxed[0] + other), edges(plan + other)),
+                "clip_kw": float(np.max(np.abs(clipped - first))),
+                "edges": (edges(first + other), edges(plan + other)),
             }
         opt._space_avail = after
         calls.append(row)
