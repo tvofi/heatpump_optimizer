@@ -268,6 +268,7 @@
   "coordinator._tail_freeze": "learning",
   "coordinator._freeze_facts": "learning",
   "coordinator._space_evidence": "learning",
+  "coordinator._store_admitted": "learning",
   "coordinator._ceiling_frozen": "core",
   "coordinator._warm_seeded": "core",
   "coordinator._watch_lift": "learning",

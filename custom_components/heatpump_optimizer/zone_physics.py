@@ -426,7 +426,6 @@ def step_legacy_two_zone(
                 flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
         model._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
     else:
-        # No valve: the tank passes the pump's heat on, up to its heating-flow ceiling, less a standing loss.
         q_rad_from_buf = rad_fraction * thermal_power
         q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
         over_rad, over_floor = step_two_zone_excess(
@@ -436,8 +435,7 @@ def step_legacy_two_zone(
         refused = over_rad + over_floor
         thermal_power -= refused
 
-    new_wood, q_x = state.wood_tank_temperature, None  # q_x: what crosses between joined tanks
-    # Reset here, so a step without a wood reading clears a stale figure too.
+    new_wood, q_x = state.wood_tank_temperature, None
     model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
     if two_tank and wood_temp is not None:
         model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss  # read by the coupling estimator

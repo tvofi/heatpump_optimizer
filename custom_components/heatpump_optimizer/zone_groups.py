@@ -203,7 +203,6 @@ def _check_group(group: ZoneGroupSpec) -> None:
 
 
 def _stored(value: Any) -> Any:
-    """``value`` as JSON holds it: a list for a tuple, a mapping without its Nones."""
     if isinstance(value, (list, tuple)):
         return [_stored(entry) for entry in value]
     if isinstance(value, dict):

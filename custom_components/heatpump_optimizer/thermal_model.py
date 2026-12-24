@@ -211,9 +211,9 @@ class ThermalParameters:
     lower_floor_loss_ratio: float = DEFAULT_LOWER_FLOOR_LOSS_RATIO
 
     # The configured zone groups (CONF_ZONE_GROUPS), in the order every zone
-    # array has. None: one zone or two floors, as the fields above say.
+    # array has. None: one zone or two floors, as the fields above say. The ratios
+    # are each group's learned share of the house's loss.
     zone_groups: tuple[ZoneGroupSpec, ...] = ()
-    # Each group's learned share of the house's loss, as the ratio above is the lower floor's.
     zone_loss_ratios: tuple[float, ...] = ()
 
     # --- Mixing valve and the buffer tank as a store (items 27/29) ---------

@@ -972,9 +972,6 @@ def valve_two_zone_delivery(
     wood_temp = state.wood_tank_temperature
     if c_buf is None:
         c_buf = buffer_capacity(p)
-    # The emitter UA is backed out of the nameplate output at a design
-    # flow-to-zone difference. So with the valve wide open (tank at or below
-    # the curve) this is the unthrottled branch's delivery at the design point.
     ua_rad, ua_floor = two_zone_uas(p)
     # The valve mixes return water into the flow, so the emitters see
     # the curve temperature, never raw tank water -- that is what makes
