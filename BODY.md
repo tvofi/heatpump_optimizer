@@ -117,6 +117,7 @@ My D2-s2-03 and D2-s2-04 set-ups are not the finder's (its volume and climates a
 
 - `mutation`: the unpinned sites above, each killed by a check of this diff and pinned by `mutation-autofix`. No cheaper detector: `prepr.sh` step 6d already names them before the push.
 - `tests / nightly-status`: main's own nightly (run 51476353030, `f9d635d981`), not this branch: `tests/finite_boundary.py`, 1 of 153 (#4481's bounded instant). That script exits 0 at this head, so the next nightly on main is the check of it. No cheaper detector for this diff: it does not touch the stores.
+- `governance / wave-script` and `governance / instrument-self-tests`: inherited, not this diff's. The failed runs are on #4892's own commits (`a1cc022c82`; `e463a13b97` and `65bbd929da`), which came in with the merge of main and are on main. On this pull request's head `a12036a496` wave-script passes, and instrument-self-tests had not finished when this was written. No cheaper detector: the reds are another pull request's history.
 - `tests / mutation` at 5d8cfe4d2524: red by construction on the 17 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
