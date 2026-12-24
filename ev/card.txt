@@ -1,0 +1,9 @@
+head: 2277 ok, 0 failed
+fault a:
+  FAIL  process view (a) golden: the owner cell's view in both themes
+  FAIL  process view valves: every open way has its own pipe's colour, the pipe's neutral grey where no temperature reads, and a closed way none
+  FAIL  process view valves: a mixing valve shows each open way in its own pipe's colour
+fault b:
+  FAIL  process view (a) golden: the owner cell's view in both themes
+  FAIL  process view valves: every open way has its own pipe's colour, the pipe's neutral grey where no temperature reads, and a closed way none
+  FAIL  process view valves: a diverter's open ways turn from the 30 °C pipe's colour to the 50 °C pipe's, and its closed way stays unfilled
