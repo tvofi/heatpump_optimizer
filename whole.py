@@ -9,12 +9,13 @@ plan.txt: one command a line, in any order; `<name> :: <command>` gives the line
 @wave (every run step of governance.yml's wave-script job, in a second checkout, because its first step puts files of main over the tree, and
 the fold_ledger check of the tested tree before it), @coverage (the measuring step of tests.yml's coverage job) and @selftests (the steps of the
 instrument-self-tests job that tools/ci/selftest_scope.py selects for this diff). A line whose name starts with @ and is none of these is refused. Every line runs in the
-checkout with PYTHONPATH=tests/hastub:custom_components:tests, RUNNER_TEMP (an empty folder) and PINNED (main's commit).
+checkout under `bash -eo pipefail` (a wave step under `bash -e`, as CI's), with PYTHONPATH=tests/hastub:custom_components:tests, RUNNER_TEMP (an empty folder) and PINNED (main's commit).
 
 THE BOX comes first. Every distribution of tests/requirements-ci.txt must be there at its pinned version, for a coverage line those of
 tests/requirements-coverage.txt too, for a closures line strace, for a node line node. What lacks is installed as CI installs it (pip with the
 hashes; strace by apt-get). What still lacks is written as `BOX: missing <name>`; its lines do not run, and the record ends INCOMPLETE.
-A command that dies of a pinned module or a program the box lacks is a BOX line too, never a FAIL of the pull request.
+A command that dies of a pinned module or a program the box lacks, of a full disk or of signal 9 is a BOX line too, never a FAIL of the pull
+request, unless its log holds a FAIL line: then it judged something. `No module named 'homeassistant.x'` is the pull request's (the stub lacks x).
 THE ORDER: the short required steps (fold_ledger, wave, lints, no-copies, claims, structure, class_ratchet), then the suite, closures, coverage,
 stress, mutation, self-tests, finite_boundary.
 THE VERDICT is one line, the last: INCOMPLETE until every line has run; FAIL as soon as all have run or the script is ended and one failed, with the
@@ -83,7 +84,7 @@ class Test:
         self.lacking = [n for n, rx in owes.items() if not any(re.search(rx, c) and "self-test" not in c for _, c, _ in self.plan)]
         self.none_selected = False
         self.main = self.tree = self.stop = ""
-        self.pushed = 0.0
+        self.pushed, self.wait = 0.0, 2.0
         self.child = None
         self.env = {**os.environ, "PYTHONPATH": "tests/hastub:custom_components:tests", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
         for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
@@ -152,8 +153,12 @@ class Test:
         if re.search(r"(?m)^\s*(FAIL|::error::)", log):
             return ""  # it judged something: that is the pull request's
         tail = "\n".join(log.splitlines()[-40:])
+        if "No space left on device" in tail:
+            return "disk space"
+        if rc in (-9, 137):
+            return "memory (a command was killed with signal 9)"
         known = {**pins(self.repo / "tests/requirements-ci.txt"), **pins(self.repo / "tests/requirements-coverage.txt")}
-        for m in re.finditer(r"No module named '([A-Za-z0-9_]+)", tail):
+        for m in re.finditer(r"No module named '([A-Za-z0-9_]+)'", tail):
             if ALIAS.get(m[1], m[1]).lower().replace("_", "-") in known or m[1] == "homeassistant":
                 return m[1]
         if "coverage not importable" in tail:
@@ -192,7 +197,7 @@ class Test:
         for i in (["launch", *ids, "unread"] if ids else []):
             if i not in steps:
                 continue
-            if "${{" in steps[i]["run"]:
+            if "${{" in steps[i]["run"] or set(steps[i].get("env") or {}) - {"PY"}:  # PY: its step falls back to python3 by itself
                 raise RuntimeError(f"self-test step {i} needs a value whole.py does not know")
             (rt / f"step-{i}.sh").write_text(steps[i]["run"])
             out.append((f"self-test {i}", f'bash --noprofile --norc tools/ci/selftest_step.sh "$RUNNER_TEMP/step-{i}.sh"', "selftest"))
@@ -221,7 +226,7 @@ class Test:
                 self.git("worktree", "add", "-q", "--detach", str(cwd), "HEAD")
         t = time.time()
         with open(self.tmp / "log", "w+", errors="replace") as f:
-            self.child = subprocess.Popen(["bash", "-c", cmd], cwd=cwd, env=self.env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+            self.child = subprocess.Popen(["bash", *(["-e"] if k == "wave" else ["-eo", "pipefail"]), "-c", cmd], cwd=cwd, env=self.env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
             rc = self.child.wait()
             self.child = None
             f.seek(0)
@@ -249,6 +254,9 @@ class Test:
     def clean(self, s: str) -> str:
         for a, b in ((str(self.tmp), "$TMP"), (str(self.repo), "."), (str(Path.home()), "~")):
             s = s.replace(a, b)
+        s = re.sub(r"(\b[a-z][a-z0-9+.-]*://)[^/\s@]+@", r"\1", s)
+        s = re.sub(r"\b(?:gh[a-z]_[A-Za-z0-9]{8,}|github_pat_\w{8,}|sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+)|(?i:(?<=basic )|(?<=bearer )|(?<=x-access-token:))[\w+/=.-]{12,}", "<secret>", s)
+        s = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", "<mail>", s)
         return re.sub(r"/(?:home|Users)/[A-Za-z0-9._-]+|/root(?=/)", "~", s)
 
     def record(self, ended: bool) -> str:
@@ -265,6 +273,9 @@ class Test:
         for i in self.rc:
             if self.rc[i][0]:
                 L += [f"    {l.strip()[:300]}" for l in self.logs[f"{i:03d}"].splitlines() if re.match(r"\s*(FAIL|UNDER-SCOPED|::error::)", l)][:40]
+        absent = [k for k in ("closures", "coverage", "stress", "mutation") if not any(x[2] == k for x in self.plan)]
+        if absent and not re.search(r"-cl\d*$", self.ref):
+            L.append(f"NOTE the plan names no {', no '.join(absent)}: ask another record or GitHub for these")
         if self.stop:
             L.append(self.stop)
         L += [f"BOX: missing {n}" for n in sorted({n for v in self.box.values() for n in v})]
@@ -272,9 +283,21 @@ class Test:
         L += [f"REASON: {w}" for w in self.why]
         return self.clean("\n".join(L)) + f"\nVERDICT: {v}\n"
 
-    def publish(self, ended: bool = False, force: bool = True) -> None:
+    def publish(self, ended: bool = False, force: bool = True, tries: int = 1) -> None:
+        """Never raises: a publication that fails is made up for after the next line; the last one (tries=6) goes on for about two minutes."""
         if not force and time.time() - self.pushed < self.every:
             return
+        for n in range(tries):
+            if n:
+                time.sleep(min(self.wait * 2 ** n, 60))
+            try:
+                self.push(ended)
+                self.pushed = time.time()
+                return
+            except Exception as e:  # noqa: BLE001
+                print(f"whole.py: publication {n + 1} of {tries} failed: {self.clean(str(e))[:200]}", file=sys.stderr, flush=True)
+
+    def push(self, ended: bool) -> None:
         d = Path(tempfile.mkdtemp(dir=self.tmp))
         (d / "logs").mkdir()
         (d / "RESULT.md").write_text(self.record(ended))
@@ -282,20 +305,22 @@ class Test:
             (d / "logs" / (re.sub(r"[^A-Za-z0-9.]+", "-", n) + ".log")).write_text(self.clean("\n".join(l.splitlines()[-400:])) + "\n")
         env = {**self.env, "GIT_INDEX_FILE": str(d / ".idx"), "GIT_WORK_TREE": str(d), "GIT_DIR": self.git("rev-parse", "--absolute-git-dir"),
                **{f"GIT_{w}_{x}": v for w in ("AUTHOR", "COMMITTER") for x, v in (("NAME", "hpo-fixer"), ("EMAIL", "70032254+tvofi@users.noreply.github.com"))}}
-        for n in range(4):
+        try:
             tip = self.git("ls-remote", self.remote, f"refs/heads/{self.ref}").split("\t")[0]
             if tip:
                 self.git("fetch", "-q", self.remote, tip)
-            self.sh("git", "add", "-f", "RESULT.md", "logs", cwd=d, env=env)
-            tree = self.sh("git", "write-tree", cwd=d, env=env).stdout.strip()
-            c = self.sh("git", "commit-tree", tree, *(["-p", tip] if tip else []), "-m", f"cloud test {self.head[:8]}: {self.verdict(ended)}", cwd=d, env=env).stdout.strip()
-            if c and self.sh("git", "push", "-q", self.remote, f"{c}:refs/heads/{self.ref}").returncode == 0:
-                self.pushed = time.time()
-                break
-            time.sleep(2 ** n)
-        else:
-            print("whole.py: the record could not be pushed", file=sys.stderr)
-        shutil.rmtree(d, ignore_errors=True)
+            out = ""
+            for a in (["add", "-f", "RESULT.md", "logs"], ["write-tree"]):
+                q = self.sh("git", *a, cwd=d, env=env)
+                if q.returncode:
+                    raise RuntimeError(f"git {a[0]}: {q.stderr.strip()[-200:]}")
+                out = q.stdout.strip()
+            q = self.sh("git", "commit-tree", out, *(["-p", tip] if tip else []), "-m", f"cloud test {self.head[:8]}: {self.verdict(ended)}", cwd=d, env=env)
+            if q.returncode:
+                raise RuntimeError(f"git commit-tree: {q.stderr.strip()[-200:]}")
+            self.git("push", "-q", self.remote, f"{q.stdout.strip()}:refs/heads/{self.ref}")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
     def killed(self, *_) -> None:
         if self.child:
@@ -304,7 +329,7 @@ class Test:
             except ProcessLookupError:
                 pass
         self.stop = self.stop or "The script was ended from outside; what is marked NOT RUN did not run."
-        self.publish(ended=bool(self.why))
+        self.publish(ended=bool(self.why), tries=3)
         os._exit(3)
 
     def run(self, source: str, merge: bool = True) -> int:
@@ -323,7 +348,7 @@ class Test:
                     self.publish(force=bool(self.why), ended=False)
         except Exception as e:  # noqa: BLE001  a fault of this script is not the pull request's
             self.stop = f"SCRIPT: {type(e).__name__}: {str(e)[:300]}"
-        self.publish(ended=True)
+        self.publish(ended=True, tries=6)
         v = self.verdict(True)
         print(f"VERDICT: {v}")
         return {"PASS": 0, "FAIL": 1}.get(v, 0 if v.startswith("PART-PASS") else 3)
@@ -373,7 +398,7 @@ def self_test() -> int:
         def go(plan, pip="none.sh"):
             nonlocal n
             n += 1
-            t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["bash", str(d / pip)], every=0)
+            t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["bash", str(d / pip)])
             t.env["PYTHONPATH"] = f"{site}:tests"
             rc = t.run("refs/heads/handoff/x")
             g("worktree", "prune")
@@ -424,6 +449,46 @@ def self_test() -> int:
             check(f"the plan without {k}: never a bare PASS, and it is named", r.splitlines()[-1].startswith("VERDICT: PART-PASS ") and k in r.splitlines()[-1], r)
         rc, r = go("suite :: echo $PWD $HOME; false", "pip.sh")
         check("no path of the box in the record", str(d) not in r and str(Path.home()) not in r and "VERDICT: FAIL" in r, r)
+        rc, r = go("\n".join(v if n != "structure" else "python3 tests/structure.py; python3 -c 'raise SystemExit(4)' | tail -1" for n, v in whole.items()), "pip.sh")
+        check("a failing command before a pipe fails its line", rc == 1 and "| tail -1 rc=4" in r and r.splitlines()[-1] == "VERDICT: FAIL", r)
+        w.write_text(w.read_text().replace("run: grep -q main kept", "run: |\n          false\n          echo went on"))
+        g("commit", "-qam", "a wave step whose first line fails")
+        keep, head = head, g("rev-parse", "HEAD")
+        g("push", "-q", "origin", "HEAD:refs/heads/handoff/x")
+        rc, r = go("@wave", "pip.sh")
+        check("a wave step whose first line fails is red", rc == 1 and "wave-script: Drive rc=1" in r, r)
+        head = keep
+        rc, r = go("stub :: echo \"ModuleNotFoundError: No module named 'homeassistant.helpers.newthing'\"; exit 1", "pip.sh")
+        check("a part of homeassistant the stub lacks is the pull request's FAIL", rc == 1 and "BOX" not in r and "newthing" in r, r)
+        rc, r = go("big :: kill -9 $$", "pip.sh")
+        check("killed with signal 9: BOX, not FAIL", rc == 3 and "BOX: missing memory" in r and r.endswith("VERDICT: INCOMPLETE"), r)
+        rc, r = go("big :: bash -c 'kill -9 $$'; true", "pip.sh")
+        check("the same one shell further down (137)", rc == 3 and "BOX: missing memory" in r, r)
+        rc, r = go("big :: echo 'FAIL a check'; exit 137", "pip.sh")
+        check("signal 9 after a FAIL line stays FAIL", rc == 1 and r.endswith("VERDICT: FAIL"), r)
+        rc, r = go("full :: echo 'OSError: [Errno 28] No space left on device'; exit 1", "pip.sh")
+        check("a full disk: BOX, not FAIL", rc == 3 and "BOX: missing disk space" in r, r)
+        t = Test(d / "work", "ciproxy/net", head, "a :: true\nb :: true\nc :: true", ["true"], every=0)
+        t.wait, real_git, calls = 0.01, t.git, []
+
+        def flaky(*a):
+            if a[0] == "ls-remote":
+                calls.append(1)
+                if len(calls) in (2, 5, 6):  # once between two lines, twice at the last publication
+                    raise RuntimeError("could not resolve host")
+            return real_git(*a)
+        t.git = flaky
+        rc = t.run("refs/heads/handoff/x")
+        r = g("show", "ciproxy/net:RESULT.md", c=d / "origin.git")
+        check("a network fault between two lines, and at the end: every line ran and the last record landed",
+              rc == 0 and len(calls) == 7 and all(f"{x} rc=0" in r for x in "abc") and "SCRIPT" not in r and r.splitlines()[-1].startswith("VERDICT: PART-PASS"), f"{len(calls)} {r}")
+        plain = ("someone" + "@example.org", "gh" + "s_0123456789abcdefABCD", "https://user:" + "hunter2secret@example.org/x", "Authorization: Basic " + "dXNlcjpodW50ZXIyc2VjcmV0")
+        rc, r = go("mail :: echo 'FAIL " + " ".join(plain) + "'; exit 1", "pip.sh")
+        log = g("show", f"ciproxy/t{n}:logs/000.log", c=d / "origin.git")
+        check("a mail address, a token and a password reach neither the record nor the log",
+              all(x not in r + log for x in ("someone@", "0123456789abcdef", "hunter2", "dXNlcjpod")) and "https://example.org/x" in log, r + log)
+        rc, r = go("suite :: true", "pip.sh")
+        check("the record names what the plan leaves to others", "NOTE the plan names no closures, no coverage, no stress, no mutation" in r, r)
         # killed half way
         t = d / "k.py"
         t.write_text(f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); import whole; from pathlib import Path\n"
