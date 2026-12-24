@@ -1,2 +1,3 @@
 1798098958 INIT r12-ciproxy-act-wrong-first-3e7dd8f4
 1798100116 CKPT whole test: features_inputs rc=0; running features_plan snapshot bbcc4a98ffd9
+1798101019 CKPT whole test: features_plan rc=0; features.py running ~15 min snapshot 0ca27af9e28a
