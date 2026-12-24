@@ -20,3 +20,4 @@
 1798102759 HB alive
 1798102991 CKPT storage check GREEN on 4 kernels, NOT re-based: Haswell 1.234, SkylakeX 1.033, Nehalem 1.170, Sandybridge 1.013 against 1.0. The margin is thin because the check's true value lies there; my QUESTION on its limit stands as advice, not as a blocker
 1798103105 CKPT both repairs built; solve CPU on the capped cell 2.5 to 23.8 s, because the served plan fills the tank to its cap and the existing cap repair re-solves; uncapped cells unchanged. Tests next snapshot efb067f064e0
+1798103363 HB alive
