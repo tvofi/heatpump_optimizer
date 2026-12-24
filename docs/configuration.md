@@ -1880,7 +1880,7 @@ an entry running two zones. The three quiet-window fields (`quiet_silent_windows
 than physics: they are stored and take effect on the next solve. Naming them
 or `dhw_windows` is refused where an off window, given or stored, would overlap
 a hot-water window, the same rule `apply_schedule`, `simulate_plan` and the
-**Hot water** options page apply. The ranges below are the
+**Hot water** options page apply. An entry without hot water has no such window. The ranges below are the
 physics bounds rather than the UI's convenience sliders, so several are wider
 than the options pages allow — an automation calling with a zero thermal mass
 would otherwise divide by zero inside the model:

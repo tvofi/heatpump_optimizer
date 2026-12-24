@@ -431,23 +431,6 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _refuse_quiet_conflicts(
-    updates: dict[str, Any], targets: list[Any]
-) -> None:
-    """Refuse quiet/hot-water overlaps against every entry's stored specs.
-
-    The call's quiet rows and hot-water windows over each entry's stored ones,
-    checked on every target before any write, like the deadband rule, so a
-    refused call leaves every entry untouched. A call naming no quiet row is
-    judged on what the entry stores of it: an entry without hot water keeps no
-    windows (``_hot_water_kept``), so none can clash there.
-    """
-    quiet = CONF_QUIET_SILENT_WINDOWS in updates or CONF_QUIET_OFF_WINDOWS in updates
-    for entry in targets:
-        stored = {**entry.data, **entry.options}
-        _refuse_quiet(updates if quiet else _hot_water_kept(updates, stored, _HOT_WATER_SCHEDULE_KEYS), stored)
-
-
 #: The English exception catalogue Home Assistant itself translates from,
 #: read once at import (outside the event loop): the untranslated fallback of
 #: a refusal whose key is chosen at run time is its catalogue message.
@@ -529,13 +512,16 @@ def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, 
 
     The overlap is judged on the EFFECTIVE specs, the call over the stored
     ones (``quiet_windows.save_overlap``): a call may update either half of a
-    conflicting pair. The comfort band check has the same rule.
+    conflicting pair. The comfort band check has the same rule. An entry
+    without hot water keeps no windows of the call's (``_hot_water_kept``),
+    so none can clash there.
     """
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
         raise _windows_refused(err.reason, err.token) from err
-    overlap = quiet_windows.save_overlap(stored, {**data, **updates})
+    overlap = quiet_windows.save_overlap(
+        stored, {**_hot_water_kept(data, stored, _HOT_WATER_SCHEDULE_KEYS), **updates})
     if overlap is not None:
         raise ServiceValidationError(
             f"Overlapping quiet windows: {overlap}",
@@ -1287,7 +1273,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                     },
                 )
 
-    _refuse_quiet_conflicts(updates, targets)  # #1910: overlaps, per entry
+    # #1910: every target before any write, so a refused call leaves every entry untouched.
+    for entry in targets:
+        _refuse_quiet(updates, {**entry.data, **entry.options})
 
     updated: dict[str, Any] = {}
     for entry in targets:
