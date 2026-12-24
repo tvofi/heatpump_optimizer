@@ -57,7 +57,7 @@ self-test topic-grammar rc=0 (0 s, logs/048.log)
 self-test mutant-driver rc=0 (35 s, logs/049.log)
 self-test handover-prompt rc=0 (0 s, logs/050.log)
 self-test pr-merger rc=0 (21 s, logs/051.log)
-self-test moved-path-reader: NOT RUN
+self-test moved-path-reader rc=0 (0 s, logs/052.log)
 self-test plan-page: NOT RUN
 self-test open-driver: NOT RUN
 self-test ref-pruner: NOT RUN
