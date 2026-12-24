@@ -1725,7 +1725,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
-    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod.room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -13022,7 +13022,7 @@ R.check(
 _reject = FakeCoordinator()
 
 
-async def _refuse(temp):
+async def _refuse(temp, override=False):
     raise ServiceValidationError("out of band")
 
 
@@ -31112,9 +31112,17 @@ R.check(
 for _pf in ("sensor.py", "binary_sensor.py", "button.py", "climate.py", "switch.py", "datetime.py"):
     R.check(
         f"the {_pf[:-3]} platform imports the shared base from .entity",
-        "from .entity import HeatPumpOptimizerEntity" in (ROOT / _pf).read_text(),
+        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedHeatPumpOptimizerEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedHeatPumpOptimizerEntity is that base, keyed
         f"{_pf} does not import HeatPumpOptimizerEntity from .entity",
     )
+
+from heatpump_optimizer import binary_sensor as _ke_bs, button as _ke_btn  # noqa: E402
+
+R.check(
+    "the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)",
+    all(issubclass(b, _entity_mod.KeyedHeatPumpOptimizerEntity) and "__init__" not in vars(b)
+        for b in (_ke_bs._OptimizerBinarySensorBase, _ke_btn._OptimizerButtonBase)),
+)
 
 # The audit's own metric (entity_base_classes_outside_entity_py): platform
 # files must no longer declare CoordinatorEntity base classes of their own.
@@ -32086,7 +32094,7 @@ R.check(
 # copy and passes. The key is the attribute NAME: a same-named attribute of
 # another object is refused too, which is the design choice (no such name
 # exists outside the coordinator's hubs).
-_HUB_NAMES = frozenset({"_opt_config", "_thermal_params", "_current_state"})
+_HUB_NAMES = frozenset({"_opt_config", "_thermal_params", "_current_state", "_thermal_model", "_sysid"})
 _HUB_THREAD_ARGS = {**_P12_THREAD_ARG, "_await_optimize": 1, "_await_off_loop": 1}
 
 
@@ -32107,7 +32115,7 @@ def _hub_handoffs(trees):
 
 _hub_sites = _hub_handoffs(_PKG_TREES)
 R.check(
-    "no live hub is handed to a thread or the process worker (#1736)",
+    "no live hub, thermal model or sysid experiment is handed to a thread or the process worker (#1736, #4565)",
     _hub_sites == [],
     f"{_hub_sites}: hand over the solve's record or a copy built on the loop",
 )
@@ -32118,23 +32126,98 @@ _hub_ctl = {
         "    await hass.async_add_executor_job(fn, coord._thermal_params)\n"
         "    await _await_process(hass, fn, self._ctx._opt_config)\n"
         "    await _await_off_loop(hass, fn, state=ctx._current_state)\n"
+        "    await _await_off_loop(hass, fn, coord._thermal_model)\n"
+        "    await _await_off_loop(hass, fn, self._sysid)\n"
     ),
     "null.py": ast.parse(
-        "async def ok(self, hass, ctx, opt, fn, record):\n"
+        "async def ok(self, hass, ctx, opt, fn, record, coord):\n"
         "    await _await_optimize(hass, opt, record.inputs)\n"
         "    await _await_process(hass, fn, copy.deepcopy(ctx._thermal_params))\n"
         "    await hass.async_add_executor_job(fn, replace(ctx._current_state))\n"
+        "    await _await_off_loop(hass, fn, copy.deepcopy(coord._thermal_model))\n"
+        "    await _await_off_loop(hass, fn, copy.deepcopy(self._sysid))\n"
         "    ctx._opt_config.target_temp = 21.0\n"
     ),
 }
 _hub_ctl_found = _hub_handoffs(_hub_ctl)
 R.check(
-    "the hub barrier refuses a live hub in every hand-off and passes its copies",
+    "the hub barrier refuses a live hub, model or sysid in every hand-off and passes its copies",
     sorted(_s[0] for _s in _hub_ctl_found)
-    == ["probe.py:2", "probe.py:3", "probe.py:4", "probe.py:5"],
+    == ["probe.py:2", "probe.py:3", "probe.py:4", "probe.py:5", "probe.py:6", "probe.py:7"],
     f"found {_hub_ctl_found}; a barrier that misses its own positive control, "
     "or refuses a copy, pins nothing",
 )
+
+
+def _refresh_finally_windows(trees):
+    """Every await in _async_update_data's finally between clearing _refresh_task and take_trailing (#4548)."""
+    hits = []
+    for _fname, _tree in trees.items():
+        for _cls in ast.walk(_tree):
+            if not isinstance(_cls, ast.ClassDef):
+                continue
+            _upd = next(
+                (f for f in _cls.body if isinstance(f, ast.AsyncFunctionDef) and f.name == "_async_update_data"),
+                None,
+            )
+            if _upd is None:
+                continue
+            for _node in ast.walk(_upd):
+                if not (isinstance(_node, ast.Try) and _node.finalbody):
+                    continue
+                _cleared = False
+                for _stmt in _node.finalbody:
+                    _txt = ast.unparse(_stmt)
+                    if not _cleared and isinstance(_stmt, ast.Assign) and any(
+                        ast.unparse(t) == "self._refresh_task" for t in _stmt.targets
+                    ):
+                        _cleared = True
+                        continue
+                    if not _cleared:
+                        continue
+                    if "take_trailing" in _txt:
+                        break
+                    if any(isinstance(x, ast.Await) for x in ast.walk(_stmt)):
+                        hits.append(f"{_fname}:{_stmt.lineno}")
+    return hits
+
+
+_rfw_hits = _refresh_finally_windows(_PKG_TREES)
+R.check(
+    "_async_update_data does not await between clearing _refresh_task and take_trailing (#4548)",
+    _rfw_hits == [],
+    f"await window(s) after clearing _refresh_task: {_rfw_hits}",
+)
+_rfw_ctl = {
+    "probe.py": ast.parse(
+        "class C:\n"
+        "    async def _async_update_data(self):\n"
+        "        try:\n"
+        "            return None\n"
+        "        finally:\n"
+        "            self._refresh_task = None\n"
+        "            await self._follow()\n"
+        "            if take_trailing():\n"
+        "                pass\n"
+    ),
+    "null.py": ast.parse(
+        "class C:\n"
+        "    async def _async_update_data(self):\n"
+        "        try:\n"
+        "            return None\n"
+        "        finally:\n"
+        "            await self._follow()\n"
+        "            self._refresh_task = None\n"
+        "            if take_trailing():\n"
+        "                pass\n"
+    ),
+}
+R.check(
+    "the refresh-window check catches an await after clearing _refresh_task and passes clearing after it",
+    _refresh_finally_windows(_rfw_ctl) == ["probe.py:7"],
+    f"got {_refresh_finally_windows(_rfw_ctl)}",
+)
+
 
 
 _action_producers, _pending = set(), []
@@ -51199,6 +51282,7 @@ _R11_CL_REGISTRY = {
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
+    ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
     ('comfort_learning.py', 'ComfortLearner.record_override'): ('guarded', ('contribution == 0.0',), 'features.py', 'record_override'),
     ('comfort_learning.py', 'ComfortLearner.record_quiet_period'): ('guarded', ('FLAT_PROFILE_BAND_FRACTION',), 'features.py', 'record_quiet_period'),
     ('comfort_learning.py', 'ComfortLearner.reset'): ('no_fold', _R11_CL_WHY["restore"]),
