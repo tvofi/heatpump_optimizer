@@ -1,3 +1,4 @@
 1798106199 INIT r12-ciproxy-4845-0437a8e4-r-stress
 1798106280 CKPT run.sh started: checkout 0437a8e4, merge main 744e9a77, stress running (background) snapshot e03294f107bd
 1798106293 HB alive
+1798106741 CKPT stress still running (waiting on done file) snapshot 108acbec62e7
