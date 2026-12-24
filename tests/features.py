@@ -91733,7 +91733,7 @@ def _fz_cut(fault_since, frost=False):
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
-    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, frost_off=lambda: frost))
+    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
     _sa_ec.on_room_event(held, held.wiring, SimpleNamespace(data={"new_state": FakeState("22.5", unit="°C")}))
     _sa_dt.freeze(None)
