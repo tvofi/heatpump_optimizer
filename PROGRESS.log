@@ -28,3 +28,4 @@
 1798113179 HB alive
 1798113184 INBOX acked through 8
 1798113937 HB alive
+1798114097 CKPT gate: shard 4 green, entities' seam finding repaired and re-running; batch-b taken after snapshot 54f99a1ba701
