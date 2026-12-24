@@ -4,3 +4,4 @@
 1798140326 INBOX acked through 1
 1798140392 CKPT pinfast run still going, waiting snapshot 2b5bdbf94022
 1798140404 CKPT STOP received: replaced by job on bb543f49, publishing nothing more snapshot e1aa0d76fcfb
+1798140409 DONE stopped by orchestrator STOP, replaced by job bb543f49; pinfast run left to its own STOP handling
