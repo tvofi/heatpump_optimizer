@@ -2534,14 +2534,14 @@ The start and finish of every open group are the same in both. The batch that go
 
 ## Revision 15 (2026-12-24): the owner's plan revision 4
 
-Asked for by tvofi on 2026-12-24 (R12-OWNER-PLAN-REV4). It starts from plan revision 3 (`db1021c4`) joined with the two later commits of `plan/r12` (`7970d0d1`). Where it differs from the text above, this section is right. It has no plan review yet, and execution goes on by the earlier revision until it is approved.
+Asked for by tvofi on 2026-12-24 (R12-OWNER-PLAN-REV4). It starts from plan revision 3 (`db1021c4`) joined with the two later commits of `plan/r12` (`7970d0d1`). Where it differs from the text above, this section is right. The plan review `plan-verdict/r12-rev4` 9389e6ec asked for three text edits, which are made here: the half-speed dates, the stop dates of M6 and the share of the copies. Execution goes on by the earlier revision until this one is approved.
 
 ### For tvofi
 
 - **Recommended: version A.** One structure move is added, off the coordinator and off the critical chain. The projected closure does not move: 2027-01-02T11:30Z, with the target at 2027-01-04T05:19Z.
 - **The score target of +22.7 is reached only with that move:** +27.0 predicted with it, +21.8 without. The judge's rough 17.6 did not count copies that work in the batches has already removed.
-- **The 40 % limit for one arm will not be met.** Copies supply two thirds of the gain. To meet it, all other arms together would need to give 31; they give 6.3. No sound move is that large, because the other high-priced arms already read 0. Your ruling of 22 December (option c) covers this.
-- **The date is not safe at half speed.** Then the round closes on 7 January, with or without this proposal, and the added move goes to round 13 by its own stop date.
+- **The 40 % limit for one arm will not be met.** Copies supply 77 % of the gain: they go from 9 to 1, which is 20.73 of 27.04 (71 % without the added move). To meet the limit, all other arms together would need to give 31; they give 6.3. No sound move is that large, because the other high-priced arms already read 0. Your ruling of 22 December (option c) accepted the miss when the share was 66 %. Approving this plan confirms it at 77 %.
+- **The date is not safe at half speed.** Then the round closes on 11 January, a week after the target, with or without this proposal, and the added move goes to round 13 by its own stop dates.
 - **Two high findings had no live group.** #4867 merged the Process Flow work with D4-s1-01, D4-s1-02 and D4-s3-03 still open. They are now in R12-OWNER-PROCESS-FLOW-CARD.
 
 Open for you, neither blocks the plan:
@@ -2579,7 +2579,7 @@ The last three rows are the formula applied to the counters; it gives the two ba
 
 - **Not admissible today.** Main reads WORSENS: `coord_footprint` is 2516 against 2515 at the fork. Batch B already brings it under.
 - **If M6 falls out, the round misses the target by 0.9.** M4 and M5 aim at 0.89 together, without a prototype, so they are not counted on to close it. The miss is then recorded; no other move is pulled in for the number.
-- **A gain that must not be claimed.** The corrected counters show two shared writes, both at the last line of `draw_range.update_floor`, worth +8.63 if they went. That function is only called by `DrawRange.observe` on its own object, so the owner already does the writing. Making it a method would earn +8.63 and change nothing. It is recorded for R12-OWNER-ARCHSCORE-RECALIBRATION as a false count, and a reviewer reads such a change as `metric-gamed`.
+- **A gain that must not be claimed.** The corrected counters show two shared writes, both at the last line of `draw_range.update_floor`, worth +8.63 if they went. That function is only called by `DrawRange.observe` on its own object, so the owner already does the writing. Making it a method would earn +8.63 and change nothing. It is recorded for R12-ARCHSCORE-COUNTERS (#4862) as a false count, and a reviewer reads such a change as `metric-gamed`.
 - **Private names across modules** (6 left, up to +2.81) are three helpers of one to three lines. Renaming them public is one of the judge's known games. No move is planned.
 - **#4915** reads 7 more footprint statements under the corrected counters, 4 in the study's first reading. Its seat explains the number.
 
@@ -2613,7 +2613,7 @@ A class gets the move that removes its cause. Where a group in flight already do
 
 | move | removes or prevents | score | size | after | coordinator slots | delays | what stops it |
 |---|---|---|---|---|---|---|---|
-| **R12-MOVE-M6-SOLVE-FRAME** (ADR-R12-053) | the next fault made on one of the two solve paths only; no open id | +5.22, counted bound | L, design first | SEAM-solver-tank-credit, NZONE-SOLVER, MOVE-M3 | 0 | nothing on the chain; it takes a design seat and one long review | R12-NZONE-SOLVER not merged by 2026-12-29T00:00Z, a flag per path, one differing plan bit, or a slower solve: it then goes to round 13 |
+| **R12-MOVE-M6-SOLVE-FRAME** (ADR-R12-053) | the next fault made on one of the two solve paths only; no open id | +5.22, counted bound | L, design first | SEAM-solver-tank-credit, NZONE-SOLVER, MOVE-M3 | 0 | nothing on the chain; it takes a design seat and one long review | R12-NZONE-SOLVER not merged by 2026-12-29T00:00Z; any of its own dates missed (design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z); a flag per path, one differing plan bit, or a slower solve. It then goes to round 13 and the five groups that wait for it are released, without a new plan |
 
 M6 is planned on its own merit, as the owner's words of 24 December allow: this round's solver groups change both paths for one rule. That fewer copies mean fewer faults was tested and not shown, so no fault count is promised.
 
@@ -2626,36 +2626,37 @@ M6 is planned on its own merit, as the owner's words of 24 December allow: this 
 - **Ids the live roster does not list.** The plan places findings that 17 open groups' lists on the live roster lack. For R12-SEAM-solver-objective (5) and R12-SEAM-test-barriers (6, one of them high) no text of the roster names them at all. The live roster also holds 78 ids or issues in two groups. The roster of this revision has each once.
 - **Unbuilt, by name:** D10-s1-02 and D12-s2-02 have no published section and stay open carries of R12-SEAM-entry-config-F. D10-s1-01 has one and waits for tvofi.
 - **Looked at and refused: the two layer faults** (`snapshots.py` and `setpoint_check.py`, which round 11 kept by decision). The prototype moves about 850 lines of the store's schema for +0.59. The second half also changes the coordinator and raises its footprint by 4, which the gate refuses. The first half is a proposal for round 13.
+- **Looked at and refused: the last counted pair**, `simulate_trajectory` and `simulate_trajectory_with_dhw` in `thermal_model.py`. The two share four set-up statements and the return; their loops differ. Moving the set-up would read +8.93 and remove no rule, so no seat takes it for the number.
 - **Looked at and refused:** splitting the text groups into a part before and a part after the zone work. It closes the round 11 h later (2027-01-02T22:22Z), because each split adds a review.
 
 ### Order and time
 
-`replan.py --coordinator-cap 3 --start 2026-12-24T15:00:00Z`. "Half speed" doubles every duration in hours of `durations.json`.
+`replan.py --coordinator-cap 3 --start 2026-12-24T15:00:00Z`. "Half speed" doubles every duration in hours of `durations.json`, the tables by size and class included. The first row is the live roster at 039a4811; at 24f6fe7892 the same command reads 2027-01-04T10:42Z.
 
 | roster | closure | critical path | at half speed |
 |---|---|---|---|
-| live roster as written | 2027-01-03T22:59Z | 246.0 h | 2027-01-08T16:37Z |
-| today: the same, with the delivery states read on origin | 2027-01-02T11:30Z | 210.5 h | 2027-01-07T14:28Z |
-| **version A**: today + M6 | **2027-01-02T11:30Z** | 210.5 h | 2027-01-07T14:28Z |
-| version B: A + the learners' step + the store schema | 2027-01-02T15:22Z | 214.4 h | 2027-01-08T16:50Z |
+| live roster as written | 2027-01-03T22:59Z | 246.0 h | 2027-01-14T05:02Z |
+| today: the same, with the delivery states read on origin | 2027-01-02T11:30Z | 210.5 h | 2027-01-11T06:05Z |
+| **version A**: today + M6 | **2027-01-02T11:30Z** | 210.5 h | 2027-01-11T06:05Z |
+| version B: A + the learners' step + the store schema | 2027-01-02T15:22Z | 214.4 h | 2027-01-11T13:45Z |
 
 - **Critical chain:** SEAM-store > NZONE-SCHEMA > NZONE-PHYSICS > NZONE-SOLVER > NZONE-CYCLE-SURFACE > NZONE-CARD-DOCS > TEXT-docs-mechanics > TEXT-verify-strings.
 - **The states matter more than any move here.** 20 groups have their head in a batch and 9 more are handed off or in an open pull request; the live roster calls most of them in progress. The model still prices their review rounds.
-- **M6's design is not priced.** The model has no hours for a designer. The seat can start now, since M6 itself starts on 12-27, and M6 has about 31 h before it would move the closure.
+- **M6's design is not priced.** The model has no hours for a designer. The seat can start now, since M6 itself starts on 12-27, and M6 has about 31 h before it would move the closure. Its own dates keep it inside the target: design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. A merge at the last of them closes the round at 2027-01-03T20:12Z, 9 h before the target. When one is missed, M6 goes to round 13 and TEXT-comments-production, TEXT-docs-mechanics, TEXT-comments-tests, TEXT-dev-docs and CLASS-CLOSE-GOV no longer wait for it.
 - **Coordinator cap:** at cap 2 version A closes at the same time, because the cap counts new starts only and most holders have been built.
-- **At half speed nothing in this plan holds 4 January.** The chain is the zone work and its texts, and no planned move shortens it. If the first two links slip past 2026-12-26T12:00Z, the choice is tvofi's: move the date, or close the zone work's card and documentation part in round 13.
+- **At half speed nothing in this plan holds 4 January.** The chain is the zone work and its texts, and no planned move shortens it. The first two links are due at 2026-12-25T21:30Z. If they end after 2026-12-26T03:30Z and the rest runs as slowly (1.2 times the assumed hours), the target is missed; if only they slip and the rest runs at the assumed speed, they have until 2026-12-27T15:00Z. Past the first of these times the choice is tvofi's: move the date, or close the zone work's card and documentation part in round 13.
 
 **The two versions.** At the assumed speed neither passes the date.
 
 - **Version A** holds the date and reaches the score target.
-- **Version B** adds the store schema above and the one further move the solve pipeline's design names: the learners' state and order to an owner outside the coordinator (35 methods, 1,388 lines, 418 statements, counted and not prototyped). The two cost 4 h at the assumed speed and a day at half speed, one coordinator slot, and an XL design. They buy at most +1.65 and about a sixth of the coordinator's counted statements. **Not recommended for round 12:** it edits the methods R12-NZONE-LEARNER and R12-SEAM-learners-admission-F are changing now. It is a proposal for round 13.
+- **Version B** adds the store schema above and the one further move the solve pipeline's design names: the learners' state and order to an owner outside the coordinator (35 methods, 1,388 lines, 418 statements, counted and not prototyped). The two cost 4 h at the assumed speed and 8 h at half speed, one coordinator slot, and an XL design. They buy at most +1.65 and about a sixth of the coordinator's counted statements. **Not recommended for round 12:** it edits the methods R12-NZONE-LEARNER and R12-SEAM-learners-admission-F are changing now. It is a proposal for round 13.
 
 ### Waves
 
 1. **Now:** batches A to D as they stand, and #4862. Dispatch at once: the design seat of M6, R12-GOV-ledger-tools and R12-OWNER-PROCESS-FLOW-CARD, which now carries two high findings.
 2. **After batch B:** solver-dhw-legs, then #4871 and R12-SEAM-solver-tank-credit with no stamp between them; M3.
 3. **After batch C:** cycle-lifecycle, then M2 P4 and P3; NZONE-SOLVER, then NZONE-CYCLE-SURFACE; M6 when its design is approved.
-4. **Texts and closures**, as before. TEXT-comments-production, TEXT-docs-mechanics, TEXT-comments-tests, TEXT-dev-docs and CLASS-CLOSE-GOV also wait for M6.
+4. **Texts and closures**, as before. TEXT-comments-production, TEXT-docs-mechanics, TEXT-comments-tests, TEXT-dev-docs and CLASS-CLOSE-GOV also wait for M6, until it merges or one of its dates is missed.
 
 `coordinator.py` keeps the order of the entries above; this revision adds no holder.
 
@@ -2671,12 +2672,12 @@ M6 is planned on its own merit, as the owner's words of 24 December allow: this 
 | R12-OWNER-PROCESS-FLOW-CARD (queued) | You also hold D4-s1-01 (high), D4-s1-02 (high) and D4-s3-03. Reproduce each first. |
 | R12-SEAM-inputs-freshness-F | You also hold the ungated meter read that #4855 left of #4490. |
 | R12-CLASS-CLOSE-PRODUCT (queued) | #3768, #3789 and #3790 are fixed on main. Run the three harnesses named in your carry at your base and close each with its number. |
-| R12-OWNER-ARCHSCORE-RECALIBRATION | `draw_range.update_floor` counts as two shared writes, but only its own object calls it. Record it as known-open, or close it: turning it into a method would read +8.63 for nothing. |
-| orchestrator | Set the 29 delivery states of this roster on the live one. Add the missing ids and drop the duplicates. Add M6 only after the plan is approved. Compare each group's ids with its merged body before it is set to done. |
+| R12-ARCHSCORE-COUNTERS (#4862) | `draw_range.update_floor` counts as two shared writes, but only its own object calls it. Record it as known-open, or close it: turning it into a method would read +8.63 for nothing. |
+| orchestrator | Set the 29 delivery states of this roster on the live one. Add the missing ids and drop the duplicates. Add M6 only after the plan is approved. Compare each group's ids with its merged body before it is set to done. Write the line for option (c) in RULINGS.md. When M6 misses one of its dates, move it to round 13 and drop its five `after` edges the same day. |
 
 ### Checks
 
-`plan_audit.py objective-check` over a local commit of this directory on main 4230235a: OBJECTIVE PASS, 80 open groups ranked, output in `OBJECTIVE-CHECK.txt`. No register id lacks a group or a reason, and no finding or issue is in two groups. `PROJECTION-r11.json` is version A.
+`plan_audit.py objective-check` over a local commit of this directory on main 4230235a: OBJECTIVE PASS, 80 open groups ranked, output in `OBJECTIVE-CHECK.txt`. No register id lacks a group or a reason, and no finding or issue is in two groups. `PROJECTION-r11.json` is version A. After the edits the plan review asked for, the check was repeated the same way: OBJECTIVE PASS, and every date of the projection is unchanged.
 
 ### Not run
 
