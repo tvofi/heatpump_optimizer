@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_step.py:planned_value RETURN_DEL 747e63dd",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return points[i] if i is not None and i < len(points) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=12."
+}
