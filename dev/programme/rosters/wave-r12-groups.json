@@ -6547,7 +6547,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch at the merge of R12-EVAL-REGRET-INSTALLS",
+    "next_step": "waits for tvofi diagnostics export; unblocks when it arrives",
     "note": "revision 4: catch-up finder pass"
    }
   },
