@@ -11,3 +11,4 @@
 1798147714 CKPT ran tests/features_actuation.py rc=0 snapshot cb3f2f7d20c9
 1798147721 CKPT ran tests/features_cycle.py rc=0 snapshot ee405908bea0
 1798147735 CKPT ran tests/features_dhw.py rc=0 snapshot 69a5a33a486d
+1798147796 CKPT ran tests/features_inputs.py rc=0 snapshot 613d927050c1
