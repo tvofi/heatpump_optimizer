@@ -3,3 +3,4 @@
 1798147494 CKPT relaunch: voluptuous missing in py3.13; installing requirements-ci into a 3.13 venv, then the 150-solve run snapshot dd55fde14b34
 1798147840 CKPT solver run in progress on 3.13 venv (about 150 solves, 4 at a time); waiting for done-tank snapshot 60629b312291
 1798148015 CKPT DONE: solver run rc 0, 0 FAILED, 0 tracebacks; published to ciproxy/job-solver-tank-credit-why snapshot 26db2ae176a2
+1798148018 DONE finished
