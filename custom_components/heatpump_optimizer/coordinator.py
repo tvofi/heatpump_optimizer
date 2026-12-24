@@ -212,6 +212,7 @@ from .inputs import (
     read_rooms,
     read_start_hysteresis,
     price_per_kwh,
+    setpoint_grid,
     stale_summary,
     state_power_kw,
     state_unit,
@@ -5923,13 +5924,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if expired == self._pump_mode_expired_notice:
             return
-        self._pump_mode_expired_notice = expired
         if not expired:
             try:
                 ir.async_delete_issue(self.hass, DOMAIN, "pump_mode_unreadable")
-            except Exception as err:  # noqa: BLE001 - clearing is best-effort
+                self._pump_mode_expired_notice = False
+            except Exception as err:  # noqa: BLE001 - clearing is best-effort: still open, so the next cycle retries
                 _LOGGER.debug("Could not clear the mode notice: %s", err)
             return
+        self._pump_mode_expired_notice = True
         _LOGGER.warning(
             "The heat pump's operating mode entity has been unreadable for "
             "over %.0f min; the mode it last reported (%s) has stopped "
@@ -6047,10 +6049,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> None:
-        """Overlay on the plan base, apply the action, then run the step tail."""
+        """Overlay on the plan base, cut again past a step boundary, apply the action, then run the step tail."""
+        held = pump_arbiter.state_for(self)
+        pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
         await self._apply_action()
-        held = pump_arbiter.state_for(self)
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
 
@@ -6222,7 +6225,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(
             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
+            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader,
+            floor_kw=params.min_electrical_power if config.clamp_planned_levels else None)
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
@@ -6715,10 +6719,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
         state = replace(_ctx_of(self)._current_state)
-        # Update ECL110 effective displace state (PID/PI lag approximation)
+        # Update ECL110 effective displace state (PID/PI lag approximation), by the time since the last cycle
+        lag_hours = heat_curve.lag_hours(self.entry, dt_util.now(), ctx._config.optimization_interval)
         if (displace_cmd := self._current_action.get("displace_value")) is not None and heat_curve.commanded(ctx._config):
-            self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
-            self._ecl110_current_displace = state.ecl110_displace_command
+            self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), lag_hours)
 
         if not slab_sensed and seed is not None:
             state.slab_temperature = seed
@@ -7492,13 +7496,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             reason, heat_pump_on, displace_int, self._current_action
         )
 
-        self._ecl110_current_displace = float(displace_int)
-
         if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released,
         ):
-            self._ecl110_last_payload = legacy_payload  # one held back or failed by an arm stays owed
+            # One held back or failed by an arm stays owed, and is not the displace in force.
+            self._ecl110_last_payload, self._ecl110_current_displace = legacy_payload, float(displace_int)
 
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
@@ -7559,12 +7562,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         valve = self._valve_target
         if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
             target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
-            lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
+            lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
         ):
             return False
         if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
             return True
-        _LOGGER.info("Commanded mixing valve target %.1f °C via %s", target, entity_id)
+        _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
         return False
     def _plan_age_minutes(self) -> float | None:
         """Minutes since the last successful solve; None before the first."""
@@ -8753,11 +8756,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._outage_dhw_until is None or utc_elapsed_seconds(self._outage_dhw_until, now) <= 0:
             return False
         params = ctx._thermal_params
-        if floor is None:
-            floor = params.dhw_min_temp
-        if params.dhw_enabled and ctx._current_state.dhw_temperature < floor:
-            return False
-        return True
+        return not (params.dhw_enabled and ctx._current_state.dhw_temperature < params.dhw_store.store_temp_for_tap(
+            params.dhw_min_temp if floor is None else floor))
+
     def _detect_outage(self, last_tick_iso: str | None, ahead: bool = False) -> None:
         """Open the staggered-recovery window after a real gap (#22)."""
         if not getattr(self, "_ctx", self)._config.outage_recovery_enabled:
@@ -10499,13 +10500,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-        target = self._freq_map.recommend(
-            self._commanded_power() or 0.0, hz_min, hz_max
-        )
+        target = self._freq_map.recommend(self._commanded_power() or 0.0, hz_min, hz_max)
         if target is None:
             return False
-        # On the entity's step and range before the dedup: the record is the value sent (D16-s1-01).
-        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))
+        # On the entity's step and either range before the dedup: the record is the value sent (D16-s1-01, D16-s1-03).
+        target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)), (hz_min, hz_max))
+        if not hz_min <= target <= hz_max:
+            return False  # no step of the entity's lies inside the range
         now = dt_util.now()
         if (
             self._freq_last_write is not None
@@ -10931,7 +10932,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         _quiet = quiet_windows.compose_with_silent(
             cap_extra, quiet_windows.overridden_config(snap.config_raw, overrides), snap.quiet_states.get,
             solve_at, n_steps, scratch_config.dt_hours, scratch_params.max_electrical_power,
-            optimizer_active=snap.optimizer_active,
+            optimizer_active=snap.optimizer_active, floor_kw=scratch_params.min_electrical_power if scratch_config.clamp_planned_levels else None,
             reader=entry_reader(StateLookupHass(snap.quiet_states.get), EntryConfig.from_mapping(snap.config_raw), now=dt_util.utcnow),
         )
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)

@@ -5070,7 +5070,7 @@ _block_noon = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 _block_warm = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=50.0,
 )
-_block_params = SimpleNamespace(dhw_min_temp=40.0, dhw_demand_windows=[])
+_block_params = SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, dhw_demand_windows=[])
 _block_none = _block_floor_snap(state=_block_warm, params=_block_params)
 R.check(
     "no safety floor is a reason to release a block",
@@ -5109,7 +5109,7 @@ R.check(
 )
 from heatpump_optimizer.dhw_schedule import parse_windows as _block_windows
 _block_tank_params = SimpleNamespace(
-    dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
+    dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
 )
 _block_tank_state = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0,
