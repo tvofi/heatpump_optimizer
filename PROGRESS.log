@@ -57,3 +57,4 @@
 1798117044 HB alive
 1798117108 HB alive
 1798117131 CKPT DONE 8a9f83efdd1415897ed42241f66e2bb544e3edbd at handoff/r12-fix-nzone-physics-r2, on batch B 4623d0ed. OPEN: handoff-body NOT pushed, refused by review_packet own-pr ambiguous (nine open PR heads in batch B); body whole at handoff-wip/r12-fix-nzone-physics-r2-body 79d65a1470d47238aed0b3d4cf199dccf21ab62c. RED, both named in the body: tests/entities.py 2 of 3331 (price_model.series_error passes no owner, batch B's; unpinned sites 871 over 779, batch B alone 780, 91 this group's, for mutation-autofix). NOT RUN on the merged tree: stress, features, features_plan, arch_score, optimality snapshot 3805d65f373f
+1798117134 DONE finished
