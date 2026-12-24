@@ -1,3 +1,0 @@
-# `agy_sync_from_claude.py`
-
-- `agy_sync_from_claude.py` — syncs `CLAUDE.md`, `.claude/skills/steward/SKILL.md`, `dev/governance/roles/orchestrator.md`, and canonical `dev/governance/rules/*.md` at `origin/main` into an Antigravity plugin directory (`rules/AGENTS.md` kept < 24 KB, `skills/hpo-steward/`, `skills/hpo-orchestrator/`, `skills/hpo-policy-rules/`), without embedding volatile SHAs or host paths. Requires `--plugin` / `HPO_PLUGIN_ROOT` (`PLUGIN_ROOT`), `--repo` / `HPO_REPO_DIR` (`HPO_REPO`), and `--state` / `HPO_STATE_DIR` (fails closed when unset); supports `--sync`, `--if-changed`, `--check`, and offline `--self-test` driving drift, caching across unrelated commits, rule updates, orphan cleanup, and fail-closed env checks.

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.as_dict GUARD_OFF 157a6cce",
-  "killed_by": "tests/features_model.py",
-  "old": "        if self.charge_space.samples:  # written only once sampled: an unsampled store keeps its document",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # written only once sampled: an unsampled store keeps its document`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

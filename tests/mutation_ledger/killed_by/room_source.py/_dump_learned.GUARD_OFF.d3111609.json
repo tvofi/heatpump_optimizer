@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_dump_learned GUARD_OFF d3111609",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if st.coeff_kw_per_k is not None:",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
-}

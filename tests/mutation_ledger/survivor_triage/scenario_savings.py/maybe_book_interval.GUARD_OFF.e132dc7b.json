@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:maybe_book_interval GUARD_OFF e132dc7b",
-  "old": "    if not primary_settled or not cfg.scenario_savings_enabled:",
-  "reason": "Equivalent (GUARD_OFF). With the guard off, maybe_book_interval calls book_interval, whose own first guard (`if not cfg.scenario_savings_enabled or not primary_settled or baseline_kw is None: return`) refuses on the same two conditions before any ledger write, so no value changes; the only difference is one extra call of the clock. R11-SCEN-OFF-2 in tests/features_surface.py (a disabled install books no scenario line or meta on a settled interval) passes under the mutant: mutant_run.py --probe printed SURVIVED.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_map_periods CMP_BOUND 3df3e98f",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if max(p1 for _, p1, _ in intervals) <= step_starts_s[0]:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if max(p1 for _, p1, _ in intervals) < step_starts_s[0]:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

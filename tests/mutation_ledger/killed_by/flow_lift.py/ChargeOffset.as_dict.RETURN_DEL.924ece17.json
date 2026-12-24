@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.as_dict RETURN_DEL 924ece17",
-  "killed_by": "tests/features_model.py",
-  "old": "        return [round(x, 3) for x in self.samples]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

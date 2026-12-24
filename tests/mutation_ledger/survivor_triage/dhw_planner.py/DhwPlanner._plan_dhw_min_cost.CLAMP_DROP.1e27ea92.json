@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 1e27ea92",
-  "old": "            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, heat_per_cop_kw(params, p_dhw_max)) * dt, 1e-9)",
-  "reason": "Equivalent in output: `dhw_heat_kw(...) * dt` is `cop * min(heat_per_cop, cap) * dt` with `cop >= 1` and `dt > 0`, so the 1e-9 floor differs from no floor only where that product is 0: `p_dhw_max == 0` (the case triaged at main as 957b7a47), or a step whose `cop_temps` reach `pump_max_outlet_c`, where `dhw_cap_per_cop_kw` is 0. At such a step the LP's upper bound is 1e-9 kWh against 0, and the back-conversion `dhw_power_kw(params, cop_temps, energy / (cop * dt))` caps the heat at that same zero cap, so the step's power is 0 either way and is clipped to [0, p_dhw_max]; what the LP may shift to other steps is at most 1e-9 kWh, under HiGHS's default primal feasibility tolerance (1e-7), so the solver reads the two bounds as one feasible set. Re-keyed from 957b7a47: R11-OWNER-TWO-TANK-COUPLING-COP replaced the product's first factors with `dhw_heat_kw`; the floor is the base's.",
-  "verdict": "equivalent"
-}

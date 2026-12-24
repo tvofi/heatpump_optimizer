@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CLAMP_DROP 9b367903",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cov_ratio = min(1.0, (cov_hours + live_hours) / settled_total) if settled_total > 0 else 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cov_ratio = (1.0) if settled_total > 0 else 0.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

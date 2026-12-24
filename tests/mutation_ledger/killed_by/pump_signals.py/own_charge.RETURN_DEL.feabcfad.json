@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:own_charge RETURN_DEL feabcfad",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return dhw_enabled is False and read_duty(reader)[0] == \"dhw\"",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
-}
