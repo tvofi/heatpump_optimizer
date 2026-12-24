@@ -13,7 +13,7 @@ wave-script: Show the agreement lane refusing each shape it exists to refuse rc=
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (2 s, logs/005.log)
 closure no-copies rc=0 (16 s, logs/006.log)
 policy_lint rc=0 (96 s, logs/007.log)
-structure: NOT RUN
+structure rc=1 (80 s, logs/008.log)
 class_ratchet: NOT RUN
 run.sh: NOT RUN
 features: NOT RUN
@@ -28,5 +28,22 @@ entities: NOT RUN
 guard_pins: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
+    FAIL class_excess_loc 15642 > 15640 (+2)
+    ok   const_modules_over_50 4 <= 4
+    ok   coordinator_attrs 129 <= 129
+    ok   coordinator_multiassigned_attrs 96 <= 96
+    FAIL functions_cc_over_15 24 > 23 (+1)
+    ok   functions_cc_over_25 6 <= 6
+    ok   import_cycle_modules 0 <= 0
+    ok   in_function_copies 4 <= 4
+    FAIL max_class_loc 6880 > 6879 (+1)
+    ok   max_method_loc 340 <= 340
+    ok   methods_over_150 12 <= 12
+    ok   methods_over_200 6 <= 6
+    FAIL module_excess_loc 20372 > 20370 (+2)
+    ok   name_kept_members 35 <= 35
+    ok   seam_cut_total 404 <= 404
+    ok   unloaded_package_imports 0 <= 0
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: structure rc=1: FAIL class_excess_loc 15642 > 15640 (+2)
 VERDICT: INCOMPLETE
