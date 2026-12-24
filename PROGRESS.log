@@ -10,3 +10,4 @@
 1798078074 HB alive
 1798078319 HB waiting: entities closure under strace
 1798078678 HB alive
+1798078684 CKPT inert exception added; entities and class_ratchet recording snapshot 2e025099fda1
