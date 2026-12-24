@@ -6,3 +6,4 @@
 1798151979 CKPT both nightly arms reported done; reading results snapshot 5b8e423a9ed7
 1798151989 CKPT awaiting arm readout from scout; no push yet snapshot 18a1e7e50746
 1798152068 CKPT stable arm: a4 all ok, log:no_integration_traceback FAIL (6 tracebacks, reading). floor arm: scipy/threadpoolctl were missing in venv (env); installed manifest reqs, rerunning floor snapshot 66e00c14434b
+1798152854 INBOX acked through 1

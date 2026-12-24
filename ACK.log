@@ -1,0 +1,1 @@
+ack 1 1798152854 NOTE In RESULT.md also give the exact commands that built your stable venv on Python 3.14, step by step: later nightly_ha boxes use them as their recipe
