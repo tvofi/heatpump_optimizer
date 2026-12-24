@@ -16,6 +16,8 @@ Planned commands (rc, or NOT RUN):
 - (4) | python3 tests/class_ratchet.py | rc=0
 - (4) | python3 tests/doc_claims.py | rc=0
 - (4) | python3 tests/typing_ruler.py | rc=0
+- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py | rc=0
+- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py --drop | rc=0
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
