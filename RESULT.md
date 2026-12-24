@@ -16,7 +16,7 @@ closure no-copies rc=0 (10 s, logs/007.log)
 structure rc=0 (41 s, logs/008.log)
 class_ratchet rc=0 (74 s, logs/009.log)
 run.sh rc=1 (5471 s, logs/010.log)
-features: NOT RUN to its end yet: running for 15 min, last line: ok   null control: with a zero pair the pass returns the incumbent without a build or a solve
+features rc=0 (1093 s, logs/011.log)
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
