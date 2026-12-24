@@ -29,3 +29,4 @@
 1798095361 HB alive
 1798095560 CKPT plan-side checks moved to manual_plan; re-pinning snapshot 4cd3b70283c8
 1798095964 HB alive
+1798096367 CKPT last three stale checks updated; final feature suite run snapshot 4a67a1e35bcf
