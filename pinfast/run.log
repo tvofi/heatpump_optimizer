@@ -56,3 +56,5 @@
 19:23:49 KILLED custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP by tests/assistant.py (4s): a range with a lower end only reads from it
 19:23:57 harmless comment under tests/features_actuation.py: LIVES 8s
 19:23:57 KILLED custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF by tests/features_actuation.py (7s): cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON la
+19:24:15 harmless comment under tests/guard_pins.py: LIVES 15s
+19:24:15 KILLED custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP by tests/guard_pins.py (14s): R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
