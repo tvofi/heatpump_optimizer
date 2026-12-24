@@ -3107,7 +3107,10 @@
     "dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py",
     "dev/audit/config/bugclasses.json",
     "tools/audit/fold_ledger.py",
-    "dev/audit/harnesses/r10_rca_flush_dispatch.py"
+    "dev/audit/harnesses/r10_rca_flush_dispatch.py",
+    "tools/audit/classes/i2_scope_divergence.py",
+    "tools/audit/classes/n_silent_zero.py",
+    "tools/audit/classes/p2_fact_twice.py"
    ],
    "brief": "Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, harness_headers runs dev/audit/harnesses, scopes.json passes its own live check in a CI step, mutation harnesses run under mutant_guard and fail on no match, and bugclasses detectors carry positive controls. Prework: prework/r12/4598 READY is the start; hot-file order after R12-INSTR-REF-PRIVACY-ATTRIB (ref_privacy.py). 8 issues (0 merged in), 9 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4598 (READY); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Judged catch-up finding (judge handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af, finder handoff/audit-r12-catchup-d14-m3m4 a953fade, harnesses under dev/audit/rounds/round12/D14/catchup/ there): D14-s2-81 (low, I5; ledger_commands.py): 1 of the 15 recorded detector commands, that of N-staleness, exits 1 with ModuleNotFoundError. Correct the recorded PYTHONPATH in dev/audit/config/bugclasses.json to the one the script's own docstring names (tests/hastub:custom_components). The gate itself is not blind, and one instance owes no new barrier. Control: the gate's own run of the script exits 0. R12-GOV-metrics edits r10_rca_flush_dispatch.py for D14-s1-83: the one that merges second re-measures.",
    "source": "audit",
@@ -3126,7 +3129,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['tools/audit/seat/tmp_paths.py', '.github/workflows', 'dev/governance/roles/fixer.md', 'dev/audit/harnesses/closing_keyword_ownership.py', 'tools/audit/seat/ref_privacy.py', '.github/workflows/governance.yml', 'tests/harness_headers.py', 'tools/audit/check_scopes.py', 'dev/audit/config/scopes.json', 'dev/audit/harnesses/r11_comments_ratchet_mutants.py', 'tests/comment_ratchet.py', 'dev/audit/harnesses/mutant_guard.py', 'dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py', 'dev/audit/config/bugclasses.json', 'tools/audit/fold_ledger.py', 'dev/audit/harnesses/r10_rca_flush_dispatch.py'] -> ['tools/audit/seat/tmp_paths.py', '.github/workflows', 'dev/governance/roles/fixer.md', 'dev/audit/harnesses/closing_keyword_ownership.py', 'tools/audit/seat/ref_privacy.py', '.github/workflows/governance.yml', 'tests/harness_headers.py', 'tools/audit/check_scopes.py', 'dev/audit/config/scopes.json', 'dev/audit/harnesses/r11_comments_ratchet_mutants.py', 'tests/comment_ratchet.py', 'dev/audit/harnesses/mutant_guard.py', 'dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py', 'dev/audit/config/bugclasses.json', 'tools/audit/fold_ledger.py', 'dev/audit/harnesses/r10_rca_flush_dispatch.py', 'tools/audit/classes/i2_scope_divergence.py', 'tools/audit/classes/n_silent_zero.py', 'tools/audit/classes/p2_fact_twice.py']"
    },
    "prework": {
     "4598": "READY"
