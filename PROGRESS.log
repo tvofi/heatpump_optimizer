@@ -5,3 +5,4 @@
 1798071355 CKPT arch_score_head rc=0 snapshot 390e7f5b2cac
 1798071820 CKPT boost_drift_replay rc=0 snapshot da9d117911ab
 1798071828 CKPT plan_view rc=0 snapshot 00ce30c95efb
+1798072077 CKPT card.mjs rc=0 snapshot 2087c2af03d5
