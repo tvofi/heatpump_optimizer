@@ -8,3 +8,4 @@
 1798150341 CKPT ran tests/features.py rc=1 snapshot 33fbed1dda53
 1798150349 CKPT published: after features snapshot 35f0f88cda9c
 1798150559 CKPT ran tests/features_model.py rc=1 snapshot d9f391891733
+1798150567 CKPT published: after features_model snapshot 137034ca7c36
