@@ -1,15 +1,10 @@
 # D9 acceptance criteria: the Pi-class budget per cost centre
 
-> CPU and memory resource efficiency — target hardware is
-> Raspberry-Pi-class running all of Home Assistant. Measure, don't assert
-> [...] and whether the stress budget should become a real gate
-
-— the owner, `D9.md`. Each cost centre is a metric `D9.md` defines, measured
-by its harness there.
+The owner's brief is quoted in `D9.md`. Each cost centre is a metric `D9.md`
+defines, measured by its harness there.
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);
 binding as the owner's words until the owner rewrites them.
-A finding names the statement it fails.
 
 `tests/stress_budgets.json` records the code's own peaks per scenario so
 that `tests/stress.py` can see a regression against them; it is no budget.

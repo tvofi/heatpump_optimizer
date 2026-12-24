@@ -83,7 +83,9 @@
     "rca": [
       "R9-RCA-ROW-STALE"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/delivery-status-tracking.md"
+    ],
     "rca_planned": [],
     "trigger": {
       "per_round": true,
@@ -95,6 +97,23 @@
   "_source": "v2, 2026-09-28: one-time enumeration and classification of every surviving finding of rounds 1-9 (alt/register/rows_v2.tsv: 486 rows from the A1 enumeration plus 88 survivors the round-8 findings.tsv omitted, missing_rows.tsv / RECON.md; A1 flags and three RCA-seat moves applied, each recorded in its row), folded with the inventory of every RCA conducted (alt/register/rca_inventory.json) and the bulk RCAs owed by the rebuild (alt/rca/RCA-BULK-{1,2,3}.md). v1 was seeded from the round-8 classification of rounds 1-7 and never received a round-8 member. Counts derive from rows_v2.tsv by build_v2.py.",
   "_status": "open: no detector; detector: a command enumerates every seam; barriered: that command is a CI check.",
   "_counting": "An instance is a judged survivor or an instance counted beyond it (a sweep, RCA or fixer seat found the seam and it is not the judged site); non_round_instances are incidents and screens, listed, not counted. trigger.per_round is the rule in force (defect-root-cause.md:87-91); trigger.cross_round is the proposed clause (>=3 over any 3 consecutive rounds, or >=5 total while open), owner-gated in R9-EG-R1.",
+  "_round_baselines": {
+    "_note": "The commit each round before the ledger was judged at; fold_ledger.py yield dates the round's instances by it. R1 and R2: docs/audit-2026-09.md at 998d354fd1 (R1 is v6.2.0). R3 to R8: dev/audit/rounds/round<N>. A later round is folded at its own merge, whose date the ledger's history gives.",
+    "R1": "4bf3d7d17240e04db71a0adbe42358b601217309",
+    "R2": "c398fc84eec25fc44b60d74aae05b9a2da205884",
+    "R3": "ae36eff19d8e542bc351b1ab31ad4167ec8e4ea1",
+    "R4": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697",
+    "R5": "1cc89e020fff9040a9d0090a27bf22bc1dd497f0",
+    "R6": "e336cc2c530882a142ef298de6420706d96a6300",
+    "R7": "f9d6f78243fa65f6fa128d2357752a2ae7f60648",
+    "R8": "cdf82daabcfe3777d98b31489f36df5555ec9d82"
+  },
+  "_unlinked_rules": {
+    "AGENTS.md": "Points a harness at CLAUDE.md and states no obligation of its own.",
+    "CLAUDE.md": "The index: each obligation it names is held by a rule or a gate, and that rule carries the class.",
+    "dev/governance/rules/comment-readback.md": "Bars a post that exits 0 with a body other than the file sent; no class holds an instance of that.",
+    "dev/governance/rules/writing-for-agents.md": "Bars development-record sentences that carry no measurement, and a second handover; no class holds an instance of either (I5 is text that is false of the code)."
+  },
   "P1": {
     "kind": "production",
     "mechanism": "A non-finite, malformed or out-of-domain value crosses an input boundary (persisted store, live entity, external feed, service call) with no guard",
@@ -1287,7 +1306,8 @@
       "R10-RCA-INERT-CLOSURE-RECORDING"
     ],
     "rules": [
-      "dev/governance/rules/ci-autofix.md"
+      "dev/governance/rules/ci-autofix.md",
+      "dev/governance/rules/gate-scoping.md"
     ],
     "rca_planned": [],
     "trigger": {
@@ -1686,7 +1706,9 @@
       "RCA-1546",
       "RCA-R8-I5b"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/brief-citations.md"
+    ],
     "rca_planned": [
       "R9-F10.4"
     ],
@@ -1996,7 +2018,9 @@
       "R10-N-structure-blind",
       "r11-rca-metric-gamed"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/ratchet-budgets.md"
+    ],
     "rca_planned": [
       "R9-F10.4"
     ],
@@ -6951,7 +6975,9 @@
     "rca": [
       "R10-RCA-STAMP-CLAIM-CONFLICT"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/claim-files.md"
+    ],
     "rca_planned": [],
     "trigger": {
       "per_round": false,
@@ -7153,7 +7179,8 @@
       "#3455: a raw wc -l string compare (003f89cf9c)",
       "R10-HOTFIX-PREPR-WC-PAD: a stub padding an already padded host wc (1386441425)"
     ],
-    "non_round_note": "Process incidents on the operator's macOS seat counted by the root-cause seat (3 in round 10); not audit findings, not counted in total."
+    "non_round_note": "Process incidents on the operator's macOS seat counted by the root-cause seat (3 in round 10); not audit findings, not counted in total.",
+    "rules": []
   },
   "N-uncleared-issue": {
     "kind": "production",
@@ -7485,7 +7512,7 @@
     "total": 4,
     "max_per_round": 4,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_stale_step_actuation.py",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (30 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (26 since R12-INSTR-STALE-STEP-PRECISION resolves calls; 30 by bare name at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and each of its four planted seams moves the count by exactly one, and --shapes lists every stale write planted behind a binding the resolver must leave undecided, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
     "status": "barriered",
     "nearest_existing": "N-no-expiry",
     "mechanism_difference": "the value is fresh but applied to the wrong step: a timing offset between plan and write, not an age bound",
@@ -7502,7 +7529,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "30 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
+    "residual": "26 seam(s) at c2f41ca8ac, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
   },
   "N-partial-window-extrapolation": {
     "kind": "production",
