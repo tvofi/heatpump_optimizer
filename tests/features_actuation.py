@@ -3489,4 +3489,94 @@ R.check(
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
+R.section("R12-SEAM-config-validation: a compressor declared on/off has no frequency to command (D12-s3-05)")
+# A stored control mode only observes there, and what an earlier release wrote
+# is handed back in the next cycle with nobody asked. The null controls are
+# the compressor undeclared and declared modulating.
+from heatpump_optimizer import fault_hold as _oo_fh, freq_control as _oo_fc  # noqa: E402
+from heatpump_optimizer import number_restore as _oo_nr, off_restore as _oo_or  # noqa: E402
+
+_OO_NUMBER, _OO_CONTROL = {"compressor_freq_entity": "number.freq"}, {"freq_control_mode": "control"}
+_OO_OFF, _OO_MOD = {"compressor_modulation": "on_off"}, {"compressor_modulation": "modulating"}
+
+
+def _oo_coord(declared):
+    """A control-stage coordinator whose map has evidence for 45 Hz at 2 kW."""
+    hass = FakeHass({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})})
+    c = Coord(hass, FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                                    **_OO_NUMBER, **_OO_CONTROL, **declared}))
+    c._measured_power, c._freq_last_write = 2.0, None
+    c._current_action = {"power": 1.5, "dhw_power": 0.5}
+    for _ in range(_oo_fc.FREQ_MIN_SAMPLES + 1):
+        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    return c
+
+
+def _oo_sent(c):
+    return [d["value"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("number", "set_value")]
+
+
+def _oo_commanded(declared):
+    c = _oo_coord(declared)
+    _asyncio.run(c._command_frequency())
+    return _oo_sent(c), c._freq_view()["mode"]
+
+
+def _oo_cycle(declared, fault=False):
+    """A record an earlier release armed, then one cycle: what was written first, why it was restored."""
+    c = _oo_coord(declared)
+    _asyncio.run(_oo_or.async_arm(c.hass, c.entry, c._config, _oo_nr.FREQUENCY_RESTORE))
+    real, _oo_fh.held = _oo_fh.held, lambda _entry: fault
+    try:
+        _asyncio.run(c._apply_action())
+    finally:
+        _oo_fh.held = real
+    return _oo_sent(c)[:1], _oo_or.diagnostics(c.entry)["last_restore"]
+
+
+def _oo_released(declared):
+    """The restores one release asks for."""
+    c, asked = _oo_coord(declared), []
+
+    async def restore(_hass, _entry, _config, reason, *, only=None, let_go=None):
+        asked.append((reason, only))
+        return 0
+
+    real, _oo_or.async_restore = _oo_or.async_restore, restore
+    try:
+        _asyncio.run(_oo_nr.async_release_on_off(c.hass, c.entry, c._config))
+    finally:
+        _oo_or.async_restore = real
+    return asked
+
+
+_oo_got = [_oo_commanded(d) for d in ({}, _OO_MOD, _OO_OFF, {"clamp_planned_levels": True})]
+R.check(
+    "frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, "
+    "undeclared and modulating are written",
+    _oo_got == [([45.0], "control"), ([45.0], "control"), ([], "observe"), ([], "observe")], repr(_oo_got),
+)
+_oo_back = [_oo_cycle(_OO_OFF), _oo_cycle(_OO_MOD), _oo_cycle(_OO_OFF, fault=True)]
+R.check(
+    "the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, "
+    "a modulating one's cycle restores nothing; a latched fault holds it as it holds every write",
+    _oo_back[0] == ([45.0], "on_off") and _oo_back[1][1] is None and _oo_back[2] == ([], None), repr(_oo_back),
+)
+_oo_asked = [_oo_released(_OO_OFF), _oo_released(_OO_MOD)]
+R.check(
+    "the release restores the frequency alone, and nothing on a modulating compressor",
+    _oo_asked == [[("on_off", {_oo_nr.FREQUENCY_RESTORE: True})], []], repr(_oo_asked),
+)
+_oo_modes = [_oo_fc.mode_in_force(cfg, down) for cfg, down in (
+    ({}, False), (_OO_CONTROL, False), ({"compressor_freq_sensor": "sensor.hz", **_OO_CONTROL}, False),
+    ({**_OO_NUMBER, **_OO_CONTROL}, True), ({**_OO_NUMBER, **_OO_CONTROL}, False),
+    ({**_OO_NUMBER, **_OO_CONTROL, **_OO_OFF}, False))]
+R.check(
+    "the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone "
+    "observes under control, a stood-down controller observes, and an allowed save refuses nothing",
+    _oo_modes == ["unconfigured", "unconfigured", "observe", "observe", "control", "observe"]
+    and _oo_fc.mode_errors({**_OO_NUMBER, **_OO_CONTROL}, {}) == {} == _oo_fc.modulation_errors(_OO_OFF, _OO_NUMBER),
+    repr(_oo_modes),
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

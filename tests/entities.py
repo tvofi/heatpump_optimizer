@@ -5520,6 +5520,7 @@ _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
+    "freq_control.py",
 }
 
 

@@ -34,12 +34,11 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
-from .const import (
-    CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR, CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE,
-)
+from .const import CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE
 from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
 from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
 from .const import finite_float
+from .entry_config import EntryConfig
 from .payload import FreqMapBucket
 from .thermal_model import declared_modulation, planned_draw_runs
 
@@ -75,7 +74,8 @@ def stands_down_on_off(config: Any) -> bool:
     pair and a stored one only observes. ``config`` answers ``get``, a flow's
     mapping or the coordinator's ``EntryConfig``.
     """
-    return bool(config.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and declared_modulation(config) is False)
+    chosen = EntryConfig.from_mapping(config).freq_control_mode
+    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False
 
 
 def mode_in_force(config: Any, stood_down: bool) -> str:
@@ -87,10 +87,10 @@ def mode_in_force(config: Any, stood_down: bool) -> str:
     is enough to observe (#1067) -- and with neither there is nothing to
     observe.
     """
-    number = config.get(CONF_COMPRESSOR_FREQ_ENTITY)
-    if not number and not config.get(CONF_COMPRESSOR_FREQ_SENSOR):
+    cfg = EntryConfig.from_mapping(config)
+    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:
         return "unconfigured"
-    if (number and config.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL
+    if (cfg.compressor_freq_entity and cfg.freq_control_mode == FREQ_MODE_CONTROL
             and not stood_down and not stands_down_on_off(config)):
         return FREQ_MODE_CONTROL
     return FREQ_MODE_OBSERVE
@@ -100,11 +100,13 @@ def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[s
     """The refusals of a page that saves the frequency mode: only a number
     entity can be written, and only on a compressor that modulates; a sensor
     alone observes."""
-    if submit.get(CONF_FREQ_CONTROL_MODE) != FREQ_MODE_CONTROL:
+    merged = {**current, **submit}
+    cfg = EntryConfig.from_mapping(merged)
+    if cfg.freq_control_mode != FREQ_MODE_CONTROL:
         return {}
-    if not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
+    if not cfg.compressor_freq_entity:
         return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}
-    if stands_down_on_off({**current, **submit}):
+    if stands_down_on_off(merged):
         return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_modulating"}
     return {}
 
