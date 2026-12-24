@@ -49,3 +49,11 @@
 21:53:34 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
 21:53:35 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 21:53:37 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+21:54:04 unchanged tests/typing_ruler.py: rc=0 failed=0 30s traced
+21:54:46 unchanged tests/features_actuation.py: rc=0 failed=0 102s traced
+21:55:15 harmless comment under tests/guard_pins.py: LIVES 12s
+21:55:15 KILLED custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+21:55:15 KILLED custom_components/heatpump_optimizer/optimizer.py:2487 CMP_BOUND by tests/guard_pins.py (15s): R11-D3-PINS-solver 000221f3 preheat_weather tie
+21:55:20 KILLED custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-solver 000221f3 preheat_weather tie
+21:55:22 harmless comment under tests/features_cycle.py: LIVES 1s
+21:55:22 KILLED custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP by tests/features_cycle.py (1s): one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book

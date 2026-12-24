@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._accumulate_energy GUARD_OFF 2499a53c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if energy > 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pv.py:covered_share CLAMP_DROP d7cc12b5": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    covered = np.minimum(draw, np.asarray(surplus_kw, dtype=float))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`covered = (draw)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CMP_BOUND 7a374964": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        ahead[i] = need.max() - now > 0.1 * max(now, mean)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`ahead[i] = need.max() - now >= 0.1 * max(now, mean)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
