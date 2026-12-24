@@ -40,7 +40,7 @@ instrument: Show the bottleneck alert tripping each rule once and silent on its 
 instrument: Show the scorecard holding each of its lines to its null control rc=0
 instrument: Show the stable tools ref promoting only a machinery-green commit of main, fast-forward rc=0
 instrument: Show replay_draws passing gh's escape flag only where this gh has it rc=0
-instrument: Show the round metrics reading unread on an empty input and each read on a planted one <nr>
+instrument: Show the round metrics reading unread on an empty input and each read on a planted one rc=0
 instrument: Show the token ledger keying usage per seat and leaving an unledgered class unread <nr>
 instrument: Show the session reads counting rule loads, refusals with their outcome and workflow runs <nr>
 instrument: Show planted-defect recall refusing an unsound plant and reading unread on no input <nr>
