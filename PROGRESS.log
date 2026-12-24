@@ -6,3 +6,4 @@
 1798125055 HB alive
 1798125399 CKPT cases 56-58 closed, 59-66 known-open; corpus and calibration re-measure running snapshot 819738fafc73
 1798125407 INBOX acked through 1
+1798125568 CKPT NOTE 1 done: C29 closes the draw_range.update_floor false count (2 -> 0 today, pin unchanged); corpus re-measure restarted with it snapshot 2a99ccc323ca
