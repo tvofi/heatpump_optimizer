@@ -881,6 +881,10 @@ The first 19 are this change's. The others are lines of the join against main. T
 - `custom_components/heatpump_optimizer/zone_solver.py:539 RETURN_DEL`: a line of the join, disposed of there.
 - `custom_components/heatpump_optimizer/zone_solver.py:548 RETURN_DEL`: a line of the join, disposed of there.
 
+## Raise justification
+
+none asked, breaches inherited from the join, paid in batch D
+
 ## Forward-carry
 
 none
