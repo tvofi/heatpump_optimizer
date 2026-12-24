@@ -41,6 +41,7 @@ itself.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib
 import logging
 import math
@@ -144,6 +145,7 @@ from .tariff import (
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
+from .lockstep import run_in_order
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1441,6 +1443,11 @@ except (ImportError, AttributeError):  # bare test imports without the requireme
     _blas_threads = None
 
 
+def _one_blas_thread() -> Any:
+    """BLAS held to one thread, and given back; nested, the outermost gives it back."""
+    return contextlib.nullcontext() if _blas_threads is None else _blas_threads.limit(limits=1)
+
+
 def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
     """``minimize`` with BLAS threads pinned to one for the call's duration.
 
@@ -1456,9 +1463,7 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
     Identical results by construction: no operation at these sizes is
     threaded, which is precisely why the threads were pure overhead.
     """
-    if _blas_threads is None:
-        return minimize(*args, **kwargs)
-    with _blas_threads.limit(limits=1):
+    with _one_blas_thread():
         return minimize(*args, **kwargs)
 
 
@@ -1793,6 +1798,22 @@ def _gil_yield() -> None:
     _time_mod.sleep(0)
 
 
+def _ranked_starts(score_of: Callable[[np.ndarray], float], candidates: list[np.ndarray]) -> list[np.ndarray]:
+    """The candidates that score finite, best first."""
+    scored = []
+    for guess in candidates:
+        try:
+            score = score_of(guess)
+        except Exception:
+            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
+            continue
+        if np.isfinite(score):
+            scored.append((score, guess))
+    if not scored:
+        raise ValueError("no usable starting point")
+    return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+
+
 def _multi_start_minimize(
     objective: Callable[..., float],
     candidates: list[np.ndarray],
@@ -1811,13 +1832,12 @@ def _multi_start_minimize(
     several distinct "charge here, coast there" patterns, each locally
     optimal, so one guess can stop at a schedule random perturbation beats.
     The candidates are scored on the objective, which only ranks them, and
-    every one is then refined; the lowest ships.
+    every one is then refined, side by side (``lockstep``); the lowest ships.
 
     The one-entry memo (#288) holds the last scalar value at an ``x``, the
     key alone, ``args`` being fixed for this call.
     """
     candidates = move_starts(list(candidates), maxiter)
-    _raw_objective = objective
     _memo_key = None
     _memo_val = None
 
@@ -1827,36 +1847,25 @@ def _multi_start_minimize(
         key = np.asarray(x, dtype=float).tobytes()
         if key != _memo_key:
             _memo_key = key
-            _memo_val = float(_raw_objective(x, *a))
+            _memo_val = float(objective(x, *a))
         return _memo_val
 
-    scored = []
-    for guess in candidates:
-        try:
-            score = float(memoized(guess, *args))
-        except Exception:
-            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
-            continue
-        if np.isfinite(score):
-            scored.append((score, guess))
-    if not scored:
-        raise ValueError("no usable starting point")
-    scored.sort(key=lambda item: item[0])
+    starts = _ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
 
-    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
+    def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
+        own = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
+        batch = own.batch
+        return own.run(starts[index]), law or own.batch is not batch
+
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
-    for solve_index, (_, guess) in enumerate(scored):
-        if solve_index:
-            # Timing only: each L-BFGS-B run holds the GIL even from an
-            # executor thread, and on weak hardware a long solve starves the
-            # event loop. No effect on any numerical result.
-            _time_mod.sleep(0.002)
-        try:
-            res = descents.run(guess)
-        except Exception as err:  # pragma: no cover - solver blow-up
-            last_error = err
+    with _one_blas_thread():  # runs that overlap would give back each other's count
+        outcomes = run_in_order(descend, len(starts))
+    for outcome in outcomes:
+        if isinstance(outcome, Exception):
+            last_error = outcome
             continue
+        res, _ = outcome
         # Every solved candidate is polished (``_Descents.run``), not only the
         # raw best: that shipped up to 1.40% above the best the same starts
         # reach (#1208). The polish is about a third of the solve; every
