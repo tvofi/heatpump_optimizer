@@ -1,0 +1,173 @@
+VERDICT: PART-PASS multirun
+head=cec965c537d72da62e00bca29a798b4ada07674e
+base=ae0c5f19093cd65c19e4887262a3099140c87f99
+rc=0
+--- compare.txt
+== cec965c5 against ae0c5f19
+four|ret_cold|4 kW|2.5 run 1: main 13 starts 3.69 kW, head 18 starts 2.64 kW; cells worse 5 of 12
+    STARTS             ki 0.04 margin 0.5 step 0.1: main 1 starts 3.67 kW (3.65), head 2 starts 2.35 kW (2.36)
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.85 kW (3.90), head 2 starts 2.46 kW (2.33)
+    STARTS             ki 0.08 margin 0.5 step 0.1: main 1 starts 3.46 kW (3.35), head 2 starts 2.66 kW (2.68)
+    STARTS             ki 0.08 margin 0.5 step 0.5: main 1 starts 3.79 kW (3.78), head 2 starts 2.59 kW (2.46)
+    STARTS             ki 0.2 margin 0.5 step 0.5: main 1 starts 3.81 kW (3.79), head 2 starts 3.45 kW (3.60)
+four|ret_cold|4 kW|2.5 run 2: main 15 starts 3.71 kW, head 12 starts 3.25 kW; cells worse 5 of 12
+    OVER+FAR           ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 1 starts 3.74 kW (3.73)
+    OVER+FAR           ki 0.04 margin 0.5 step 0.5: main 1 starts 3.86 kW (3.89), head 1 starts 3.93 kW (3.99)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 2 starts 3.72 kW (3.68), head 1 starts 3.96 kW (4.00)
+    OVER               ki 0.08 margin 0.5 step 0.5: main 1 starts 3.83 kW (3.83), head 1 starts 3.88 kW (3.86)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 2 starts 3.76 kW (3.73), head 1 starts 3.95 kW (4.00)
+four|ret_cold|4 kW|2.5 run 3: main 15 starts 3.70 kW, head 13 starts 3.11 kW; cells worse 5 of 12
+    FAR                ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 1 starts 3.64 kW (3.76)
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.86 kW (3.89), head 2 starts 2.50 kW (2.32)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 2 starts 3.72 kW (3.69), head 1 starts 3.91 kW (4.00)
+    FAR                ki 0.08 margin 0.5 step 0.5: main 1 starts 3.79 kW (3.79), head 1 starts 3.79 kW (3.84)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 2 starts 3.76 kW (3.73), head 1 starts 3.95 kW (4.00)
+four|ret_cold|4 kW|2.5 run 4: main 15 starts 3.72 kW, head 12 starts 3.23 kW; cells worse 4 of 12
+    FAR                ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 1 starts 3.64 kW (3.76)
+    OVER+FAR           ki 0.04 margin 0.5 step 0.5: main 1 starts 3.86 kW (3.89), head 1 starts 3.92 kW (4.00)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 2 starts 3.72 kW (3.69), head 1 starts 3.91 kW (3.99)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 2 starts 3.76 kW (3.73), head 1 starts 3.95 kW (4.00)
+four|ret_cold|6 kW|1.2 run 1: main 36 starts 4.45 kW, head 43 starts 2.53 kW; cells worse 7 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.11 kW (5.21), head 5 starts 1.62 kW (1.31)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.42 kW (5.62), head 5 starts 1.98 kW (1.69)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 4.64 kW (4.42), head 6 starts 2.43 kW (1.69)
+    STARTS             ki 0.08 margin 2.0 step 0.5: main 1 starts 5.26 kW (5.23), head 4 starts 2.59 kW (1.86)
+    OVER               ki 0.2 margin 0.5 step 0.5: main 6 starts 4.18 kW (4.09), head 2 starts 4.58 kW (4.92)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.69 kW (3.09), head 7 starts 2.28 kW (1.39)
+    STARTS             ki 0.2 margin 2.0 step 0.5: main 1 starts 4.77 kW (4.51), head 4 starts 2.91 kW (2.21)
+four|ret_cold|6 kW|1.2 run 2: main 35 starts 4.53 kW, head 20 starts 3.49 kW; cells worse 10 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.16 kW (5.22), head 2 starts 1.20 kW (1.20)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.40 kW (5.55), head 2 starts 1.72 kW (1.90)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 5 starts 4.27 kW (4.30), head 1 starts 5.98 kW (5.98)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 3 starts 4.91 kW (5.11), head 1 starts 5.80 kW (6.00)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 4.69 kW (4.45), head 2 starts 1.81 kW (1.90)
+    STARTS             ki 0.08 margin 2.0 step 0.5: main 1 starts 5.33 kW (5.30), head 2 starts 2.90 kW (3.27)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.1: main 7 starts 4.12 kW (4.00), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 1 starts 5.91 kW (6.00)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.64 kW (2.99), head 3 starts 1.46 kW (1.54)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.79 kW (4.51), head 1 starts 5.89 kW (5.99)
+four|ret_cold|6 kW|1.2 run 3: main 35 starts 4.54 kW, head 14 starts 5.05 kW; cells worse 11 of 12
+    OVER+FAR           ki 0.04 margin 0.5 step 0.5: main 4 starts 3.88 kW (3.77), head 1 starts 5.78 kW (6.00)
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.15 kW (5.22), head 2 starts 1.21 kW (1.22)
+    OVER+FAR           ki 0.04 margin 2.0 step 0.5: main 1 starts 5.41 kW (5.56), head 1 starts 5.75 kW (5.88)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 5 starts 4.27 kW (4.30), head 1 starts 5.75 kW (5.98)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 3 starts 4.91 kW (5.12), head 1 starts 5.78 kW (6.00)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.1: main 1 starts 4.67 kW (4.42), head 1 starts 5.67 kW (5.61)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.5: main 1 starts 5.31 kW (5.28), head 1 starts 5.80 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.1: main 7 starts 4.12 kW (4.00), head 1 starts 5.90 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.1: main 1 starts 3.70 kW (3.07), head 1 starts 5.93 kW (5.98)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.87 kW (4.62), head 1 starts 5.90 kW (5.99)
+four|ret_cold|6 kW|1.2 run 4: main 35 starts 4.54 kW, head 14 starts 4.90 kW; cells worse 10 of 12
+    OVER+FAR           ki 0.04 margin 0.5 step 0.5: main 4 starts 3.88 kW (3.77), head 1 starts 5.14 kW (5.63)
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.16 kW (5.22), head 2 starts 1.21 kW (1.21)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 5 starts 4.27 kW (4.30), head 1 starts 5.75 kW (5.98)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 3 starts 4.91 kW (5.12), head 1 starts 5.78 kW (6.00)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.1: main 1 starts 4.69 kW (4.45), head 1 starts 5.46 kW (5.59)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.5: main 1 starts 5.34 kW (5.32), head 1 starts 5.78 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.1: main 7 starts 4.12 kW (4.00), head 1 starts 5.90 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.1: main 1 starts 3.75 kW (3.14), head 1 starts 5.84 kW (5.93)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.79 kW (4.51), head 1 starts 5.90 kW (5.99)
+four|ret_warm|4 kW|2.5 run 1: main 14 starts 3.65 kW, head 14 starts 2.48 kW; cells worse 1 of 12
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.82 kW (3.87), head 2 starts 2.27 kW (2.35)
+four|ret_warm|4 kW|2.5 run 2: main 15 starts 3.71 kW, head 16 starts 2.86 kW; cells worse 3 of 12
+    STARTS             ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 2 starts 2.59 kW (2.54)
+    STARTS             ki 0.08 margin 0.5 step 0.5: main 1 starts 3.81 kW (3.81), head 2 starts 2.61 kW (2.46)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 2 starts 3.77 kW (3.74), head 1 starts 3.93 kW (3.98)
+four|ret_warm|4 kW|2.5 run 3: main 15 starts 3.72 kW, head 15 starts 3.02 kW; cells worse 4 of 12
+    OVER+FAR           ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 1 starts 3.87 kW (3.93)
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.86 kW (3.89), head 2 starts 2.46 kW (2.30)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 2 starts 3.72 kW (3.69), head 1 starts 3.94 kW (3.93)
+    STARTS             ki 0.08 margin 0.5 step 0.5: main 1 starts 3.81 kW (3.80), head 2 starts 2.80 kW (2.71)
+four|ret_warm|4 kW|2.5 run 4: main 15 starts 3.71 kW, head 12 starts 3.26 kW; cells worse 5 of 12
+    OVER+FAR           ki 0.04 margin 0.5 step 0.1: main 1 starts 3.69 kW (3.67), head 1 starts 3.77 kW (3.94)
+    OVER+FAR           ki 0.04 margin 0.5 step 0.5: main 1 starts 3.86 kW (3.89), head 1 starts 3.94 kW (4.00)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.1: main 2 starts 3.72 kW (3.69), head 1 starts 3.84 kW (3.91)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 1 starts 3.82 kW (3.82), head 1 starts 3.92 kW (4.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 2 starts 3.79 kW (3.76), head 1 starts 3.96 kW (4.00)
+four|ret_warm|6 kW|1.2 run 1: main 35 starts 4.35 kW, head 21 starts 1.48 kW; cells worse 3 of 12
+    STARTS             ki 0.08 margin 2.0 step 0.5: main 1 starts 5.24 kW (5.31), head 2 starts 1.97 kW (2.18)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.64 kW (3.10), head 3 starts 1.51 kW (1.48)
+    STARTS             ki 0.2 margin 2.0 step 0.5: main 1 starts 4.67 kW (4.43), head 4 starts 2.20 kW (2.45)
+four|ret_warm|6 kW|1.2 run 2: main 36 starts 4.49 kW, head 23 starts 2.50 kW; cells worse 7 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.15 kW (5.21), head 2 starts 1.17 kW (1.17)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.41 kW (5.56), head 2 starts 1.16 kW (1.16)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 4.68 kW (4.44), head 2 starts 1.18 kW (1.17)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.5: main 1 starts 5.32 kW (5.29), head 1 starts 5.96 kW (5.99)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 2 starts 4.81 kW (5.09)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.67 kW (3.03), head 2 starts 2.54 kW (2.74)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.71 kW (4.41), head 1 starts 5.83 kW (5.85)
+four|ret_warm|6 kW|1.2 run 3: main 35 starts 4.55 kW, head 19 starts 3.31 kW; cells worse 8 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.15 kW (5.22), head 2 starts 1.17 kW (1.17)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.41 kW (5.56), head 2 starts 1.17 kW (1.17)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 3 starts 4.90 kW (5.11), head 1 starts 6.00 kW (6.00)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 4.69 kW (4.46), head 2 starts 1.18 kW (1.17)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.5: main 1 starts 5.31 kW (5.28), head 1 starts 5.78 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.1: main 1 starts 3.73 kW (3.12), head 1 starts 5.40 kW (5.33)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.87 kW (4.61), head 1 starts 5.80 kW (5.87)
+four|ret_warm|6 kW|1.2 run 4: main 35 starts 4.54 kW, head 18 starts 3.46 kW; cells worse 9 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 5.16 kW (5.22), head 2 starts 1.17 kW (1.17)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.41 kW (5.56), head 2 starts 1.17 kW (1.16)
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 3 starts 4.91 kW (5.12), head 1 starts 5.78 kW (6.00)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 4.67 kW (4.43), head 2 starts 1.18 kW (1.17)
+    OVER+FAR           ki 0.08 margin 2.0 step 0.5: main 1 starts 5.33 kW (5.30), head 1 starts 5.78 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.1: main 7 starts 4.12 kW (4.00), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 0.5 step 0.5: main 6 starts 4.34 kW (4.30), head 1 starts 5.91 kW (6.00)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.1: main 1 starts 3.65 kW (3.01), head 1 starts 5.37 kW (5.32)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 1 starts 4.87 kW (4.62), head 1 starts 5.76 kW (5.82)
+four|flow|4 kW|2.5 run 1: main 66 starts 2.52 kW, head 12 starts 2.43 kW; cells worse 0 of 12
+four|flow|4 kW|2.5 run 2: main 67 starts 2.55 kW, head 12 starts 2.44 kW; cells worse 0 of 12
+four|flow|4 kW|2.5 run 3: main 67 starts 2.55 kW, head 12 starts 2.44 kW; cells worse 0 of 12
+four|flow|4 kW|2.5 run 4: main 67 starts 2.55 kW, head 13 starts 2.43 kW; cells worse 0 of 12
+four|flow|6 kW|1.2 run 1: main 105 starts 1.25 kW, head 12 starts 1.18 kW; cells worse 3 of 12
+    OVER               ki 0.04 margin 2.0 step 0.1: main 6 starts 1.10 kW (1.02), head 1 starts 1.17 kW (1.19)
+    OVER               ki 0.04 margin 2.0 step 0.5: main 6 starts 1.09 kW (1.01), head 1 starts 1.17 kW (1.19)
+    OVER               ki 0.08 margin 2.0 step 0.5: main 7 starts 1.12 kW (1.01), head 1 starts 1.18 kW (1.18)
+four|flow|6 kW|1.2 run 2: main 115 starts 1.38 kW, head 30 starts 1.23 kW; cells worse 1 of 12
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 9 starts 1.24 kW (1.03), head 4 starts 1.52 kW (1.58)
+four|flow|6 kW|1.2 run 3: main 116 starts 1.37 kW, head 25 starts 1.29 kW; cells worse 2 of 12
+    OVER               ki 0.2 margin 0.5 step 0.5: main 15 starts 1.66 kW (1.65), head 2 starts 1.73 kW (1.67)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 9 starts 1.24 kW (1.03), head 2 starts 1.74 kW (1.67)
+four|flow|6 kW|1.2 run 4: main 116 starts 1.38 kW, head 24 starts 1.31 kW; cells worse 3 of 12
+    OVER+FAR           ki 0.08 margin 0.5 step 0.5: main 11 starts 1.53 kW (1.53), head 2 starts 1.64 kW (1.69)
+    OVER               ki 0.2 margin 0.5 step 0.5: main 15 starts 1.66 kW (1.65), head 2 starts 1.73 kW (1.67)
+    OVER+FAR           ki 0.2 margin 2.0 step 0.5: main 9 starts 1.24 kW (1.03), head 2 starts 1.74 kW (1.67)
+long|ret_cold|4 kW|2.5 run 1: main 14 starts 3.43 kW, head 18 starts 2.81 kW; cells worse 5 of 12
+    STARTS             ki 0.04 margin 0.5 step 0.1: main 1 starts 3.03 kW (2.97), head 2 starts 2.44 kW (2.44)
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.84 kW (3.85), head 2 starts 3.03 kW (3.05)
+    OVER+STARTS        ki 0.08 margin 0.5 step 0.1: main 1 starts 2.97 kW (2.90), head 2 starts 3.43 kW (3.51)
+    STARTS             ki 0.08 margin 0.5 step 0.5: main 1 starts 3.74 kW (3.73), head 2 starts 3.24 kW (3.27)
+    OVER+STARTS        ki 0.2 margin 0.5 step 0.5: main 1 starts 3.64 kW (3.62), head 2 starts 3.82 kW (3.89)
+long|ret_cold|6 kW|1.2 run 1: main 62 starts 4.36 kW, head 45 starts 3.30 kW; cells worse 8 of 12
+    STARTS             ki 0.04 margin 2.0 step 0.1: main 1 starts 4.06 kW (3.99), head 6 starts 1.59 kW (1.51)
+    STARTS             ki 0.04 margin 2.0 step 0.5: main 1 starts 5.40 kW (5.46), head 5 starts 2.29 kW (2.23)
+    STARTS             ki 0.08 margin 2.0 step 0.1: main 1 starts 2.81 kW (2.58), head 6 starts 2.09 kW (1.86)
+    STARTS             ki 0.08 margin 2.0 step 0.5: main 1 starts 5.36 kW (5.37), head 4 starts 3.19 kW (3.05)
+    OVER               ki 0.2 margin 0.5 step 0.1: main 18 starts 4.23 kW (4.21), head 2 starts 5.20 kW (5.36)
+    OVER               ki 0.2 margin 0.5 step 0.5: main 17 starts 4.32 kW (4.31), head 2 starts 5.53 kW (5.71)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.56 kW (3.38), head 8 starts 2.92 kW (2.74)
+    OVER+STARTS        ki 0.2 margin 2.0 step 0.5: main 1 starts 3.47 kW (3.27), head 4 starts 4.84 kW (4.83)
+long|ret_warm|4 kW|2.5 run 1: main 15 starts 3.40 kW, head 14 starts 2.58 kW; cells worse 2 of 12
+    STARTS             ki 0.04 margin 0.5 step 0.5: main 1 starts 3.83 kW (3.85), head 2 starts 2.65 kW (2.71)
+    OVER               ki 0.2 margin 0.5 step 0.5: main 2 starts 3.64 kW (3.62), head 2 starts 3.71 kW (3.86)
+long|ret_warm|6 kW|1.2 run 1: main 60 starts 4.37 kW, head 21 starts 2.13 kW; cells worse 4 of 12
+    STARTS             ki 0.08 margin 2.0 step 0.5: main 1 starts 5.45 kW (5.49), head 2 starts 3.99 kW (4.23)
+    OVER               ki 0.2 margin 0.5 step 0.5: main 16 starts 4.40 kW (4.40), head 2 starts 4.69 kW (4.98)
+    STARTS             ki 0.2 margin 2.0 step 0.1: main 1 starts 3.54 kW (3.39), head 3 starts 2.54 kW (2.62)
+    OVER+STARTS        ki 0.2 margin 2.0 step 0.5: main 1 starts 4.03 kW (3.90), head 4 starts 4.40 kW (4.67)
+long|flow|4 kW|2.5 run 1: main 175 starts 2.47 kW, head 12 starts 2.46 kW; cells worse 4 of 12
+    OVER               ki 0.08 margin 2.0 step 0.1: main 2 starts 2.37 kW (2.31), head 1 starts 2.46 kW (2.49)
+    OVER               ki 0.08 margin 2.0 step 0.5: main 2 starts 2.38 kW (2.31), head 1 starts 2.46 kW (2.49)
+    OVER               ki 0.2 margin 2.0 step 0.1: main 1 starts 2.36 kW (2.26), head 1 starts 2.47 kW (2.48)
+    OVER               ki 0.2 margin 2.0 step 0.5: main 1 starts 2.38 kW (2.29), head 1 starts 2.47 kW (2.47)
+long|flow|6 kW|1.2 run 1: main 296 starts 1.23 kW, head 14 starts 1.18 kW; cells worse 6 of 12
+    OVER               ki 0.04 margin 2.0 step 0.1: main 15 starts 1.07 kW (1.05), head 1 starts 1.18 kW (1.18)
+    OVER               ki 0.04 margin 2.0 step 0.5: main 15 starts 1.06 kW (1.03), head 1 starts 1.17 kW (1.18)
+    OVER               ki 0.08 margin 2.0 step 0.1: main 18 starts 1.07 kW (1.04), head 1 starts 1.18 kW (1.18)
+    OVER               ki 0.08 margin 2.0 step 0.5: main 19 starts 1.08 kW (1.05), head 1 starts 1.18 kW (1.18)
+    OVER               ki 0.2 margin 2.0 step 0.1: main 23 starts 1.08 kW (1.03), head 1 starts 1.18 kW (1.18)
+    OVER               ki 0.2 margin 2.0 step 0.5: main 23 starts 1.09 kW (1.05), head 1 starts 1.18 kW (1.18)
+CELL RUNS WORSE 135
+DONE
