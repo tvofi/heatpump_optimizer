@@ -53,3 +53,4 @@
 1798146116 HB alive
 1798146311 CKPT LOCKSTEP at 3820b3da plus a ledger commit, wip ref. Your conditions: (1) one BLAS limit around the whole multi-start, tested; (2) exit in a batch, exit set from outside, third thread cannot start: caller gets it, no thread left; (3) one start, no thread; (4) grouped by objective and arguments; (6) 54 of 54 stress scenarios identical in plan, price and evaluations, archscore NULL, 6 threads and 1780 hand-overs per winter solve. The first version doubled the evaluations in light_new/winter, cured by running the first start alone. Suites running; handoff ref after they end snapshot fe5d7b7c4e88
 1798146316 CKPT CORRECTION: I had put all entities.py reds on this box's shallow clone. One was mine: the stale mark _relaxed_plans CLAMP_DROP b076955e from the first repair. Your tip b216e48c already drops it snapshot ef44f89c4934
+1798146721 HB alive
