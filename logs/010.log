@@ -1,0 +1,21 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.80GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: tests/closure.py changes the gate itself, so every closure is suspect
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [14:57:15] start  python3 tests/env_drift.py --claims-only origin/main
+  [14:57:15] start  python3 tests/validate.py
+  [14:57:15] start  python3 tests/env_drift.py --all origin/main
+  [14:57:16] ok     python3 tests/env_drift.py --claims-only origin/main (1s)
+  [14:57:16] start  python3 tests/closure.py selftest
+  [14:57:22] ok     python3 tests/closure.py selftest (6s)
+  [14:57:22] start  python3 tests/features.py
+  [14:58:59] ok     python3 tests/validate.py (104s)
+  [14:58:59] start  python3 tests/edge.py
