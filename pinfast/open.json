@@ -8,6 +8,7 @@
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
@@ -24,14 +25,14 @@
     "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-go_f_cwb/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-go_f_cwb/w3', '$TMP/env_drift_15w2l_6d/branch.json', "
    },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -73,14 +74,15 @@
     "tests/features_plan.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2"
    },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "killed by tests/features_plan.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/stress.py",
     "tests/structure.py",
