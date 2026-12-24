@@ -9120,7 +9120,7 @@ from heatpump_optimizer.const import MODE_BOOST as _MODE_BOOST
 
 
 class _PredGate:
-    _predicted_next_room_temp = Coord._predicted_next_room_temp
+    _predicted_next_room_temp, _sysid = Coord._predicted_next_room_temp, _r9f41_sysid.SystemIdentification()
 
     def __init__(self, mode: str) -> None:
         self._mode = mode

@@ -888,6 +888,7 @@ R.check(
     and _sw_sid.cheap_night_cycles(_sw_cfg(start_hour=0, end_hour=24), _SW_T0, _SW_FLAT) == 48,
     f"{_sw_sid.cheap_night_cycles(_sw_cfg(), _SW_T0, _SW_SPIKE)}",
 )
+_SW_NARROW = "the band between the water and the heating ceiling is too narrow for a sweep"
 _sw_gate = lambda at, horizon: _sw_sid._sweep_start_refusal(_sw_cfg(), at, horizon)  # noqa: E731
 R.check(
     "the sweep's start gate: two levels must fit the cheap night hours left once the "
@@ -919,12 +920,12 @@ def _sw_at(kind, phase, band, calls=None):
 _sw_band_reads = []
 R.check(
     "the sweep's hold on the water: armed or settling, a band of 8 K passes and one "
-    "under it reads 'the water is too warm for a sweep'; with no band read it says "
+    "under it names the band, not the water (D6-s11-10); with no band read it says "
     "so; once the levels run, and for any other kind, nothing is held and the band is "
     "not even read",
     _sw_at("power_sweep", _sw_sid.PHASE_ARMED, 8.0) is None
     and _sw_at("power_sweep", _sw_sid.PHASE_ARMED, 7.9) == _sw_sid.SWEEP_WARM_REASON
-    == "the water is too warm for a sweep"
+    == _SW_NARROW
     and _sw_at("power_sweep", _sw_sid.PHASE_SETTLING, 7.9) == _sw_sid.SWEEP_WARM_REASON
     and _sw_at("power_sweep", _sw_sid.PHASE_SETTLING, 8.0) is None
     and _sw_at("power_sweep", _sw_sid.PHASE_ARMED, None) == "no flow set-point band is read"
@@ -1040,9 +1041,9 @@ R.check(
 _sw_warm, _sw_warm_out = _sw_run(band=6.0, cycles=3)
 _sw_cooled, _sw_cooled_out = _sw_run(band=lambda k: 6.0 if k < 2 else 20.0, cycles=4)
 R.check(
-    "an armed sweep on water too warm stays armed and publishes the reason as its "
+    "an armed sweep on too narrow a band stays armed and publishes the reason as its "
     "hold; once the band opens it starts and the hold clears",
-    _sw_warm.phase == _sw_sid.PHASE_ARMED and _sw_warm.held == "the water is too warm for a sweep"
+    _sw_warm.phase == _sw_sid.PHASE_ARMED and _sw_warm.held == _SW_NARROW
     and _sw_warm_out == [None] * 3 and _sw_warm.as_dict()["held"] == _sw_warm.held
     and _sw_cooled.phase == _sw_sid.PHASE_SETTLING and _sw_cooled.held is None,
     f"{_sw_warm.phase} {_sw_warm.held!r} / {_sw_cooled.phase} {_sw_cooled.held!r}",
@@ -1072,8 +1073,8 @@ R.check(
     "an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an "
     "earlier hold while the hour is wrong, and at 03:00 names the short night; so does "
     "an armed probe's and fit's (R11-RECUT-sysid); null, a cycle that stands the probe "
-    "down again holds it with that cycle's reason; the sweep's start gate is its own: "
-    "a probe starts at 03:00 on a night too short for a sweep",
+    "down again holds it with that cycle's reason; a probe waits at 03:00 too, since "
+    "one cheap cycle is left after its settle and it needs two (D6-s1-88's probe window)",
     _sw_stale_noon == (_sw_sid.PHASE_ARMED, None)
     and (_sw_stale.phase, _sw_stale.held) == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a sweep")
     and _sw_stale_probe.kind == _sw_sid.KIND_PROBE and _sw_stale_probe_noon == (_sw_sid.PHASE_ARMED, None)
@@ -1082,7 +1083,7 @@ R.check(
     and (_sw_stale_fit.phase, _sw_stale_fit.held) == (_sw_sid.PHASE_ARMED, None)
     and _sw_sid._sweep_start_refusal(_sw_cfg(), _sw_short_at, _SW_SPREAD) is not None
     and (_sw_short_probe.kind, _sw_short_probe.phase, _sw_short_probe.held)
-    == (_sw_sid.KIND_PROBE, _sw_sid.PHASE_SETTLING, None),
+    == (_sw_sid.KIND_PROBE, _sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe"),
     f"{_sw_stale_noon} {_sw_stale.held!r} {_sw_stale_probe_noon} {_sw_stale_probe.held!r} "
     f"{_sw_stale_fit.kind} {_sw_stale_fit.phase} {_sw_stale_fit.held!r} "
     f"{_sw_short_probe.phase} {_sw_short_probe.held!r}",
@@ -1093,7 +1094,7 @@ R.check(
     "r15: the band is read through the settle, to the cycle that maps the levels; "
     "collapsed there, the sweep ends with the reason and commands nothing; collapsed "
     "only once the levels run (the water has warmed under a held floor), it runs on",
-    _sw_r15.phase == _sw_sid.PHASE_ABORTED and _sw_r15.result.reason == "the water is too warm for a sweep"
+    _sw_r15.phase == _sw_sid.PHASE_ABORTED and _sw_r15.result.reason == _SW_NARROW
     and _sw_r15_out == [None] * 10 and _sw_running_out == _sw_full_out,
     f"{_sw_r15.phase} {_sw_r15.result.reason!r}",
 )
@@ -1144,6 +1145,7 @@ R.check(
 def _sw_level_at(elapsed_h):
     s = _sw_sid.SystemIdentification(_sw_cfg())
     s.kind, s._sweep = _sw_sid.KIND_SWEEP, ((0, 1.0), (0, 2.5))
+    s._first_command = _sw_sid.CYCLE_HOURS
     try:
         return _sw_sid._sweep_level(s, _SW_T0, elapsed_h, 0.5, _SW_FLAT), s._step_power, s.phase
     except IndexError as err:
@@ -2162,7 +2164,7 @@ R.check(
     "the reason, and once the band opens that hold is gone; the band is read from the "
     "arbiter's inputs for a sweep's cycle only -- an armed probe's cycle reads no "
     "entity for it",
-    _sw_c_held == (_sw_sid.PHASE_ARMED, "the water is too warm for a sweep")
+    _sw_c_held == (_sw_sid.PHASE_ARMED, _SW_NARROW)
     and _sw_c_sweep._sysid.held is None
     and _sw_band_calls == 2 and len(_sw_seen_band) == 2
     and all(isinstance(i, _mr_pa.ArbiterInputs) for i in _sw_seen_band),
@@ -3686,5 +3688,155 @@ R.check(
     "#4481 (control): an honest stamp is restored without a write; an ahead one is written back",
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
+
+
+# D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one.
+from unittest import mock as _xi_mock  # noqa: E402
+
+import plants as _xi_pl  # noqa: E402
+from heatpump_optimizer import early_cutoff as _xi_ec  # noqa: E402
+
+_XI_ALL = (10, 15, 20, 25, 30, 35, 45, 60, 90, 95, 120)
+
+
+def _xi_run(minutes, sweep, at=_SW_T0, house=_SW_HEAVY, late=5):
+    """(commands as (time, kW), the experiment) with each update ``late`` s after the interval the experiment asks for."""
+    s = _sw_sid.SystemIdentification(_sw_cfg())
+    s.arm(at, learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS if sweep else None)
+    now, out = at, []
+    for _ in range(60):
+        night = now.hour >= 23 or now.hour < 5
+        if not night and s.phase == _sw_sid.PHASE_ARMED:
+            break
+        steps = [now + timedelta(minutes=15 * k) for k in range(96)]
+        horizon = np.array([0.1 if t.hour >= 23 or t.hour < 5 else 0.3 for t in steps])
+        kw = s.step(now, 21.0, 2.0, 0.1 if night else 0.3, horizon, 482, 4.0, cop=3.0, plan_power_kw=2.0, house=house)
+        ahead = s.interval_in_force(float(minutes)) if hasattr(s, "interval_in_force") else minutes
+        if kw is not None:
+            out.append((now, kw, ahead))
+        now += timedelta(minutes=ahead, seconds=late)
+        if not s.active:
+            break
+    # The last command stands until the update after it, which the ended experiment leaves to the configured interval;
+    # the coordinator's scheduler reads it the same way.
+    return out, s
+
+
+def _xi_level_minutes(minutes):
+    """Minutes from each sweep level's first command to the next level's, the levels commanded, and the text."""
+    out, s = _xi_run(minutes, True)
+    firsts = [t for i, (t, kw, _a) in enumerate(out) if i == 0 or kw != out[i - 1][1]]
+    return [round((b - a).total_seconds() / 60.0) for a, b in zip(firsts, firsts[1:])], len(firsts), s.result.reason
+
+
+_xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
+R.check("D6-s1-88: at every interval from 10 to 120 min a sweep commands its five levels half an hour apart, and says five of five",
+        all(gaps == [30] * 4 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
+        f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
+_xi_force = [getattr(_sw_sid, "experiment_interval", lambda m, _p: m)(float(m), _sw_sid.PHASE_STEP) for m in _XI_ALL]
+R.check("... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the "
+        "relax alone; null control, armed, done, aborted and idle keep the configured one",
+        _xi_force == [10, 15, 15, 15, 30, 30, 30, 30, 30, 30, 30]
+        and all(_sw_sid.experiment_interval(120.0, p) == 30.0 for p in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_RELAX))
+        and all(_sw_sid.experiment_interval(120.0, p) == 120.0 for p in (
+            _sw_sid.PHASE_ARMED, _sw_sid.PHASE_DONE, _sw_sid.PHASE_ABORTED, _sw_sid.PHASE_IDLE)), f"{_xi_force}")
+
+
+def _xi_probe(minutes, hour):
+    """(hours commanded, hours sized, the last command's end, text) of a probe armed at ``hour``; None where it never commands."""
+    day = 1 if hour < 12 else 0
+    out, s = _xi_run(minutes, False, at=_SW_T0.replace(hour=hour) + timedelta(days=day), late=0)
+    if not out:
+        return s.phase, s.held
+    step = (out[1][0] - out[0][0]) if len(out) > 1 else timedelta(minutes=minutes)
+    end = out[-1][0] + step
+    return (end - out[0][0]).total_seconds() / 3600.0, s._step_hours, (end.hour * 60 + end.minute) <= 300, s.result.reason
+
+
+_xi_probes = {(m, h): _xi_probe(m, h) for m in (10, 15, 30, 60, 90, 120) for h in (0, 1, 2, 4)}
+_xi_ran = {k: v for k, v in _xi_probes.items() if len(v) == 4}
+R.check("D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every "
+        "interval; armed at 04:00 it waits and names the short night",
+        len(_xi_ran) == 18 and all(abs(ran - sized) < 1e-6 and inside and why.startswith(f"ceiling probe ran {ran:.1f} h")
+                                   for ran, sized, inside, why in _xi_ran.values())
+        and all(_xi_probes[m, 4] == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe") for m in (10, 15, 30, 60, 90, 120)),
+        f"{_xi_probes}")
+_xi_short = _sw_sid.SystemIdentification(_sw_cfg())
+_xi_short.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
+_xi_short._baseline_temp = 21.0
+_xi_short._begin_step_phase(_SW_T0.replace(hour=4) + timedelta(days=1), 2.0, 4.0, 3.0, _SW_HEAVY, _SW_SPREAD)
+R.check("... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed",
+        (_xi_short.phase, _xi_short.result.reason, _xi_short.probe_missed)
+        == (_sw_sid.PHASE_ABORTED, "too few cheap night hours are left for a probe", False), f"{_xi_short.phase} {_xi_short.result.reason!r}")
+
+
+def _xi_live(minutes, how):
+    """A real coordinator through settle, step and ``how`` (finish, abort, freeze), each cycle 5 s after the one it asks for:
+    (the intervals it asked for while the experiment ran, reader values that differ from it, quiet days credited over days
+    elapsed, cycles of a shortened interval that filed a next-room temperature, the last interval)."""
+    start = datetime(2026, 1, 15, 21, 0, tzinfo=UTC)
+    _xi_pl._R9F13_NOW = start
+    _ca_dt.freeze(start)
+    zone = _ca_dt.DEFAULT_TIME_ZONE
+    hass, _entry, c = _xi_pl._r9f13_make(f"xi_{minutes}_{how}", {
+        "optimization_interval": float(minutes), "comfort_learning_enabled": True, "dhw_enabled": False,
+        "heat_pump_power_entity": "sensor.p", "heat_pump_max_power": 5.0})
+    c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
+                 for t in (start + timedelta(hours=h - 2) for h in range(72))]
+    credit, asked, wrong, filed, days, now = [], set(), 0, 0, 0.0, start
+    c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
+
+    async def go():
+        nonlocal wrong, filed, days, now
+        ended = 0
+        for i in range(36):
+            _ca_dt.freeze(now)
+            hass._now = now
+            for e, v, unit in (("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "0.0", "°C"), ("sensor.p", "1.5", "kW")):
+                st = FakeState(v, attributes={"unit_of_measurement": unit})
+                st.last_updated = st.last_changed = st.last_reported = now
+                hass.states.set(e, st)
+            sid = c._sysid
+            if i == 0:
+                sid.arm(now, c._thermal_params, 0)
+            if how == "abort" and sid.phase == _sw_sid.PHASE_STEP:
+                sid.abort("test")
+            credit.clear()
+            frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
+            with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
+                data = await c._async_update_data()
+            ahead = c.update_interval.total_seconds() / 60.0
+            running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
+            if running:
+                asked.add(ahead)
+            cut = _xi_ec.state_for(c).cycle_end
+            said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
+                    None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
+            wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
+            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is not None
+            days += sum(credit)
+            now += timedelta(minutes=ahead, seconds=5)
+            ended += i > 4 and not sid.active
+            if ended == 2:
+                break
+        return ahead
+
+    with _xi_mock.patch.object(_sw_sid.SystemIdentification, "_unadoptable", lambda *a, **k: None):
+        try:
+            _ca_dt.DEFAULT_TIME_ZONE = UTC
+            last = _asyncio.run(go())
+        finally:
+            _ca_dt.freeze(None)
+            _ca_dt.DEFAULT_TIME_ZONE = zone
+    return asked, wrong, round(days / ((now - start).total_seconds() / 60.0), 2), filed, last
+
+
+_xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
+R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
+        "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
+        "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
+        all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:] == (0, 120.0) for v in _xi_120.values()), f"{_xi_120}")
+_xi_30 = _xi_live(30, "finish")
+R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
