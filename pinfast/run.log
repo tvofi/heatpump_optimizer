@@ -91,3 +91,4 @@
 23:02:29 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/env_drift.py: subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-go_f_cwb/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-go_f_cwb/w3', '$TMP/env_drift_15w2l_6d/branch.json', 
 23:32:36 unchanged tests/entities.py: rc=1 failed=2 1895s -- a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.h
 23:32:49 harmless comment under tests/entities.py: LIVES 1820s
+23:33:19 KILLED custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP by tests/typing_ruler.py (29s): errors did not grow; by_code[arg-type] did not grow; by_code[misc] did not grow
