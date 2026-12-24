@@ -55,7 +55,7 @@ from .const import (
     OPEN_METEO_SATELLITE_URL,
     OPEN_METEO_TIMEOUT_SECONDS,
 )
-from .drift import stored_instant, utc_instant
+from .drift import stored_instant, utc_instant, utc_step_starts
 from .replay_doc import MAX_COORDINATE_DECIMALS
 
 _LOGGER = logging.getLogger(__name__)
@@ -532,13 +532,17 @@ def overlay_humidity_snow(
     client: Any,
     humidity: list[float],
     snowfall: list[float],
-    step_starts: list[datetime],
+    midnight: datetime,
     step: timedelta,
+    step_offset: int,
 ) -> None:
-    """Overlay Open-Meteo hourly humidity (%) and snowfall (cm/h) onto step lists."""
+    """Overlay Open-Meteo hourly humidity (%) and snowfall (cm/h) onto step lists.
+
+    The steps' start times are worked out only for a client that has data.
+    """
     if client is None or not client.available:
         return
-    for i, step_start in enumerate(step_starts):
+    for i, step_start in enumerate(utc_step_starts(midnight, len(snowfall), step, step_offset)):
         rh = client.humidity_for(step_start, step)
         if rh is not None:
             rh_val = float(rh)
