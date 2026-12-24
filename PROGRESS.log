@@ -6,3 +6,4 @@
 1798138217 HB alive
 1798138812 HB alive
 1798139377 CKPT whole trial still running (entities.py); structure rc=1 noted snapshot 0cb92b656ecf
+1798139389 CKPT DONE ciproxy-batchb-ded00d1e-trial: VERDICT FAIL; entities rc=0 (2131 s); structure rc=1 (3 budgets breached, dead_class_constants/dead_nested_functions/inherited_excess_loc unmeasurable at merge base 451b4804ef09; record ref ciproxy/batchb-ded00d1e-trial) snapshot 46097043d8ef
