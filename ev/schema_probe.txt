@@ -1,0 +1,20 @@
+envelope mismatches 0
+us/call 4.282793599998058
+warnings for 50 parses 50
+escapes 0
+{'upper_floor_area_ratio': 1.0} two zone group 2: area_share is not above 0
+{'upper_floor_area_ratio': 1.0} one ok
+{'upper_floor_area_ratio': 0.0} two zone group 1: area_share is not above 0
+{'upper_floor_area_ratio': 0.0} one ok
+{'slab_thermal_mass': 0.0} two ok
+{'slab_thermal_mass': 0.0} one ok
+{'slab_heat_transfer': 0.0} two zone group 2: slab_transfer_kw_per_k is above 0 for a slab emitter and 0 for a direct one
+{'slab_heat_transfer': 0.0} one zone group 1: slab_transfer_kw_per_k is above 0 for a slab emitter and 0 for a direct one
+{'radiator_power_fraction': 1.0} two ok
+{'radiator_power_fraction': 1.0} one ok
+{'radiator_power_fraction': 0.0} two ok
+{'radiator_power_fraction': 0.0} one ok
+{'inter_zone_transfer': 0.0} two ok
+{'inter_zone_transfer': 0.0} one ok
+{'solar_upper_fraction': 1.0} two ok
+{'solar_upper_fraction': 1.0} one ok

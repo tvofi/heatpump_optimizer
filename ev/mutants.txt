@@ -1,0 +1,18 @@
+HEAD rc 0 ALL 21 FEATURE CHECKS (inputs) PASSED
+112 mutants 25 s; survivors:
+  SURVIVED store.py 508 LINE_REVERT 0 ALL 21 FEATURE CHECKS (inputs) PASSED
+  SURVIVED zone_groups.py 24 GUARD_OFF 0 ALL 21 FEATURE CHECKS (inputs) PASSED
+killed by a raise, not an assertion:
+   zone_groups.py 89 GUARD_OFF 1 TypeError: '<' not supported between instances of 'NoneType' and 'float'
+   zone_groups.py 91 RETURN_DEL 1 TypeError: '<=' not supported between instances of 'NoneType' and 'float'
+   zone_groups.py 132 GUARD_OFF 1 IndexError: list index out of range
+   zone_groups.py 148 RETURN_DEL 1 TypeError: 'NoneType' object is not a mapping
+   zone_groups.py 153 GUARD_OFF 1 KeyError: 'group_id'
+   zone_groups.py 155 GUARD_OFF 1 KeyError: 'label'
+   zone_groups.py 172 RETURN_DEL 1 AttributeError: 'NoneType' object has no attribute 'emitter_kind'
+   zone_groups.py 200 RETURN_DEL 1 TypeError: 'NoneType' object is not iterable
+   zone_groups.py 212 RETURN_DEL 1 TypeError: 'NoneType' object is not iterable
+   zone_groups.py 227 GUARD_OFF 1 KeyError: 'cellar'
+   zone_groups.py 241 RETURN_DEL 1 AttributeError: 'NoneType' object has no attribute 'dtype'
+   zone_groups.py 275 GUARD_OFF 1 AttributeError: 'str' object has no attribute 'get'
+   zone_groups.py 287 RETURN_DEL 1 TypeError: 'NoneType' object is not iterable

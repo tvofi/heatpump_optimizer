@@ -1,0 +1,3 @@
+  FAIL the deployment-shape lane's closure is the whole tracked package, so any production diff selects it (#1218)  [closure reaches 152/152 production files and covers the tree's 130 package modules (True), full-coverage closures=['tests/arch_score_head.py', 'tests/deployment_shape.py'], a production diff selects it=True -- this is the cost the note beside the lane records]
+  FAIL R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held  [mismatch {('entry_config.py', '_zone_groups'): (1, 0)}; read 82 sites]
+2 of 3291 ENTITY CHECKS FAILED

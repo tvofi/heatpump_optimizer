@@ -1,0 +1,2 @@
+RESULT logflood_barrier base unlatched=81 refused={} passes
+RESULT logflood_barrier head unlatched=82 refused={('entry_config.py', '_zone_groups'): (1, 0)} FAILS
