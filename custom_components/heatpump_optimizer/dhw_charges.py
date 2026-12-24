@@ -179,7 +179,7 @@ class ChargeRuns(NamedTuple):
     clamped: bool
 
 
-#: Each planner's COP columns. One planner serves one solve, and a column dies with it.
+#: Each planner's COP columns. A planner serves one solve at most, and a column dies with it.
 _COP_COLUMNS: WeakKeyDictionary[Any, dict[bytes, np.ndarray]] = WeakKeyDictionary()
 
 
