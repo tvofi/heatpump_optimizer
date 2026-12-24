@@ -21,3 +21,4 @@
 1798086369 HB NOTE to orchestrator: handoff/r12-fix-nzone-schema ca6960e5 is the first seat's parallel repair, not this seat's, and its body is on origin. tests/entities.py is red on it: the config-read census reports UNCLASSIFIED entry_config.py (warn_refused_zone_groups does stored.get(CONF_ZONE_GROUPS)). This seat's return is handoff/r12-fix-nzone-schema-r2, same repair latched by log_held and census-clean; coming when tests/entities.py finishes. Choose one.
 1798086769 HB alive
 1798087380 HB final runs going
+1798087387 HB alive
