@@ -1,33 +1,27 @@
-Fix review: merge e9454efe08a7dd5f559b1d32ce46a829dd8a244a
+Fix review: merge 3333c94416fe86355faf3857b1c0f17bd2a96e34
 
-bus-nonce: d8ae4d44b438c70653fb9c885cf73255
-
+bus-nonce: ae5accad4319d917da483cd2210fd142
 pending-ci: gate
 
-A delta from 638142e321df, which the verdict on `probe/pre-4855-638142e3` gave merge. Nothing blocks on code, tests or harness.
+Carried from b1ba6677, where the verdict was signed on `probe/rev-4855-72208329`. This head adds one merge: #4907 at f57c2603, which holds #4843 at 197f4dc9 and main b669484a. #4907 has its own signed merge verdict on `probe/rev-4907-88cf46b7`.
 
-## The delta is two merges and nothing else
+- The merge has no hand-resolved line: only the ledger driver's output against git's automatic merge.
+- 65 of 66 files carry exactly the changed lines read at b1ba6677, each compared against #4907's head it stands on (`ev/own_diff.txt`). The other is `tests/structure_budgets.json`, where all entries this change moves go down, and none is above main or #4907.
+- What the verdict at b1ba6677 found stands, with its four mutants that bite on both sides' checks. They were not run again.
 
-- fe71fe6d84a9 merges the reviewed 638142e321df into the earlier live head 2479d9c28964. Its tree equals the reviewed head's.
-- e9454efe08a7 merges main 9e8d9ab5f87b. `git merge-tree` gives the committed tree, with no conflict, so there is no hand resolution.
-- The pull request's own diff is the reviewed one except for three lines or files that main explains: the `sensor.py` pin that main now holds itself has left the diff, `class_excess_loc` reads 16314 for 16315, and `recorded_at` is main's.
-- It merges into main d46b45d39808 without a conflict.
+## Measured on this head
 
-## What main brought in
+- `tests/features_cycle.py` 14 of 14 (`ev/features_cycle.txt`).
+- Class counts at their records: `P7` 31, `N-stale-step-actuation` 26, `N-staleness` 14. `P7` came to main after b1ba6677 was read, so it was counted here for the first time.
+- D5 comment units: every seat under 4500, `s7` highest at 4466.
+- It merges cleanly with main 0ad00ad3 and with #4843's new head 08e01e51.
 
-Main changed 16 production files since the reviewed head. Four files are touched by both sides: `coordinator.py`, `features.py`, `features_inputs.py` and `structure_budgets.json`. In `coordinator.py` main's hunks are the stores' read and factory-reset path (`async_peek`, `async_replace`, `async_read_landed`) and the fuse advisor's stored state. This pull request's hunks are the live entity reads. They share no function.
+## Not run
 
-## Measured at this head
+- `tests/structure.py`, the other class counts, `tests/features_actuation.py`, `tests/features.py`, `tests/features_inputs.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py` and the mutation proofs, at this head. pending-ci: gate
 
-- `tests/structure.py`: rc 0. Against main: `class_excess_loc` 16314 (16325), `max_class_loc` 7399 (7410), `module_excess_loc` 21454 (21469), `seam_cut_total` 410 (412). Nothing rises. Both comparisons here are with main 9e8d9ab5f87b, the main this head contains.
-- `n_staleness.py`: 14 flagged, equal to its recorded count; main records 18. No other count in `class_ratchet.json` differs from main.
+## Findings
 
-## CI
-
-The one red is `gate`. Its log says run 51485601746 at this head is still being judged and that run's gate decides, so it is a deferral. `typing`, `wave-script`, `arch-instrument`, `budget-raise-gate` and one `fast` shard are green; the other `fast` shards, `closures`, `coverage`, `mutation` and `replay` had not finished.
-
-Not run by me on this head: `tests/features.py`, `tests/features_inputs.py`, `tests/features_cycle.py`, `tests/entities.py`, `tests/stress.py`, `tests/class_ratchet.py` as a whole, the mutants and the gate. The earlier verdict ran the first four and the mutants at 638142e321df.
-
-## Notes
-
-- Note: the earlier verdict's two carries to the `-F` part (the five unbuilt findings; the inlet and running-signal watchdog checks) stand unchanged. Carry: dismissed: already carried by the verdict on 638142e321df
+- Note: merge-order: this head contains #4907 and merges after it. Carry: #4907
+- Note: merge-order: it conflicts with #4871 at 1d8f7cf7 in `optimizer.py`; whichever lands second merges main in. Carry: #4871
+- Note: merge-order: it conflicts with plant-shape-f-p2 at 5d8cfe4d in `tests/features_model.py`; whichever lands second merges main in. Carry: R12-SEAM-plant-shape-F
