@@ -8,7 +8,7 @@ tree=c4e67187b78921bc8ada2efbc69474b332966f8f
 doc_claims rc=0 (333 s, logs/000.log)
 features_plan rc=0 (876 s, logs/001.log)
 mutation_table rc=1 (6 s, logs/002.log)
-self-test launch: NOT RUN
+self-test launch rc=0 (0 s, logs/003.log)
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
