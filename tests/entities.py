@@ -3924,22 +3924,33 @@ def _p2_match_defrost_decides(n, parents):
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
 #: The cycle path: where a fenced step's direct call is an unfenced sibling.
-_P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
-#: Every step the cycle fences at this tree (#1644, F1.3's carry): a step
+_P2_CYCLE = {
+    "_async_update_data", "async_run_optimization", "_apply_action",
+    "_actuate_plan", "_async_step_tail",
+}
+#: Every step the cycle fences at this tree (#1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "pump_arbiter.apply", "self._async_drive_pumps", "self._async_save_accuracy",
+    "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
-    "self._command_frequency", "self._maybe_refresh_price_tile",
-    "self._maybe_run_fuse_advisor", "self._record_accuracy",
-    "self._record_quiet_comfort_period", "self._track_realised_peak",
+    "self._command_frequency", "self._command_valve_target",
+    "self._legionella.follower.async_follow",
+    "self._legionella.follower.async_follow_missed",
+    "self._maybe_refresh_price_tile", "self._maybe_run_fuse_advisor",
+    "self._record_accuracy", "self._record_quiet_comfort_period",
+    "self._track_realised_peak", "self.async_publish_current_action",
 }
+#: (function, step) whose bare call is the design, where the function keeps the
+#: answer: ``_apply_action`` stops on a stale plan by it, and a raise there
+#: reaches the fenced hand-back in ``_async_update_data``'s finally (#4398).
+_P2_ANSWERED = {("_apply_action", "_async_hand_back")}
 
 
 def _p2_fence_args(source):
     """The callee each ``_best_effort_cycle_step`` call fences, as written:
-    a bound method, the method a ``partial`` binds (#1736 hands the solve's
-    record to two steps that way), or the call inside a lambda."""
+    a bound method or a module function, the one a ``partial`` binds (#1736 hands the solve's
+    record to two steps that way), or the call returned by a lambda."""
     out = set()
     for n in ast.walk(ast.parse(source)):
         if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_best_effort_cycle_step" \
@@ -3948,27 +3959,35 @@ def _p2_fence_args(source):
             if isinstance(arg, ast.Call) and arg.args and ast.unparse(arg.func) in (
                     "partial", "functools.partial"):
                 arg = arg.args[0]
-            heads = [arg] if isinstance(arg, ast.Attribute) else [
-                c.func for c in ast.walk(arg) if isinstance(c, ast.Call)]
+            if isinstance(arg, (ast.Attribute, ast.Name)):
+                heads = [arg]
+            elif isinstance(arg, ast.Lambda) and isinstance(arg.body, ast.Call):
+                heads = [arg.body.func]
+            else:
+                heads = [c.func for c in ast.walk(arg) if isinstance(c, ast.Call)]
             out |= {ast.unparse(h) for h in heads}
     return out
 
 
-def _p2_match_unfenced(universe, live):
+def _p2_match_unfenced(universe, live, cycle_fns=None):
     """A direct call of a fenced step inside a cycle-path function, outside
     any ``_best_effort_cycle_step`` (F1.3: the fence is one helper's
     argument list, so an unfenced sibling is a bare call, not a missing try)."""
+    scope = _P2_CYCLE if cycle_fns is None else cycle_fns
+
     def m(n, parents):
-        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+        if not (isinstance(n, ast.Call) and isinstance(n.func, (ast.Attribute, ast.Name))
                 and ast.unparse(n.func) in universe):
             return False
+        kept = isinstance(parents.get(parents.get(n)), ast.Assign)
         cur = n
         while cur in parents:
             cur = parents[cur]
             if isinstance(cur, ast.Call) and getattr(cur.func, "id", None) == "_best_effort_cycle_step":
                 return False
             if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                return cur.name in _P2_CYCLE
+                return cur.name in scope and not (
+                    kept and (cur.name, ast.unparse(n.func)) in _P2_ANSWERED)
         return False
     m.live = live
     return m
@@ -4044,9 +4063,20 @@ def _p2_registry(sources):
     sites the shape returns that are not the fact's decision, with why."""
     px = _p2_proxies(sources)
     answer = "not a decision: answer read-back"
+    coord_tree = ast.parse(sources["coordinator.py"])
+    coord_parents = {c: p for p in ast.walk(coord_tree) for c in ast.iter_child_nodes(p)}
     fenced_now = _p2_fence_args(sources["coordinator.py"])
+    fenced_cycle_fns = set(_P2_CYCLE)
+    for _n in ast.walk(coord_tree):
+        if isinstance(_n, ast.Call) and getattr(_n.func, "id", None) == "_best_effort_cycle_step":
+            _cur = _n
+            while _cur in coord_parents:
+                _cur = coord_parents[_cur]
+                if isinstance(_cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    fenced_cycle_fns.add(_cur.name)
+                    break
     cycle_defined = {
-        n.name for n in ast.walk(ast.parse(sources["coordinator.py"]))
+        n.name for n in ast.walk(coord_tree)
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
     } >= _P2_CYCLE
     return [
@@ -4179,7 +4209,9 @@ def _p2_registry(sources):
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.
         dict(fact="fenced_cycle_step", finding="D1-s2-51",
-             match=_p2_match_unfenced(_P2_FENCED, bool(fenced_now) and cycle_defined),
+             match=_p2_match_unfenced(
+                 _P2_FENCED | fenced_now, bool(fenced_now) and cycle_defined,
+                 cycle_fns=fenced_cycle_fns),
              owners=["coordinator.py::_best_effort_cycle_step"], dispositions={},
              requires=sorted(_P2_FENCED - fenced_now)),
         # D12-s2-01's other half: whether the PLAN runs the pump at a step is
@@ -4946,6 +4978,75 @@ _P2_FENCE_RECORD = 'await _best_effort_cycle_step(self._record_accuracy, "Accura
 _p2_unfenced = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
         _P2_FENCE_RECORD, "await self._record_accuracy()")}, _P2_REGISTRY))
+_P2_TAIL_DEF = "    async def _async_step_tail("
+_P2_TAIL_RETURN = "        return bool(pending or valve_pending)\n"
+_P2_TAIL_UNFENCES = {
+    "valve": (
+        'await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")',
+        "await self._command_valve_target()",
+    ),
+    "follow": (
+        'await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")',
+        "await self._legionella.follower.async_follow()",
+    ),
+    "publish": (
+        'await _best_effort_cycle_step(\n            functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")',
+        "await self.async_publish_current_action(reason, boundary=boundary)",
+    ),
+    # A cycle function holding no fence at all: only _P2_CYCLE names it.
+    "actuate": (
+        "        await self._apply_action()\n        held = pump_arbiter.state_for(self)\n",
+        "        await self._command_valve_target()\n        held = pump_arbiter.state_for(self)\n",
+    ),
+    "hand_back": (
+        'await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")',
+        "await _async_hand_back(self)",
+    ),
+    # The one bare call _P2_ANSWERED passes, with its answer dropped.
+    "answer_dropped": (
+        "        stale = await _async_hand_back(self)\n",
+        "        await _async_hand_back(self)\n",
+    ),
+    "tail_bare": (
+        _P2_TAIL_DEF + _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition(_P2_TAIL_RETURN)[0],
+        f"{_P2_TAIL_DEF}self):\n        pending = valve_pending = await self._command_valve_target()\n",
+    ),
+}
+
+
+def _p2_fence_fails(source):
+    """The fence rule on a coordinator of ``source``, read off that source as the live registry is."""
+    planted = {**_P2_SOURCES, "coordinator.py": source}
+    return _p2_fails(_p2_scan({"coordinator.py": source}, [
+        e for e in _p2_registry(planted) if e["fact"] == "fenced_cycle_step"]))
+
+
+_p2_tail_planted = {k: _P2_SOURCES["coordinator.py"].replace(old, new, 1)
+                    for k, (old, new) in _P2_TAIL_UNFENCES.items()}
+# Under this tree's registry the bare call strays; under the planted source's
+# own, a step whose last fence went is known only by its _P2_FENCED entry.
+_p2_tail_unfenced = {
+    k: (_p2_fails(_p2_scan({**_P2_SOURCES, "coordinator.py": src}, _P2_REGISTRY)), _p2_fence_fails(src))
+    for k, src in _p2_tail_planted.items()
+}
+# The step gone, fence and call: nothing strays, so only ``requires`` answers.
+_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_TAIL_UNFENCES["hand_back"][0], "pass"))
+_p2_new_fence_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_RETURN,
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n{_P2_TAIL_RETURN}",
+    1,
+))
+# A fence in a function _P2_CYCLE does not name: only the function list derived
+# from the fences puts the bare call beside it on the cycle path.
+_P2_NEW_CYCLE_FN = "_r12_new_cycle_fn"
+_p2_new_cycle_fn_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_DEF,
+    f"    async def {_P2_NEW_CYCLE_FN}(self):\n"
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n\n{_P2_TAIL_DEF}",
+    1,
+))
 _p2_renamed = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "thermal_model.py": _P2_SOURCES["thermal_model.py"].replace(
         "def on_threshold_kw(", "def _p2_owner_renamed(")}, _P2_REGISTRY))
@@ -4965,13 +5066,22 @@ R.check(
     all(_p2_planted[fact] == {fact} for fact in _P2_PLANTS)
     and _P2_SOURCES["coordinator.py"].count(_P2_FENCE_RECORD) == 1
     and _p2_unfenced == {"fenced_cycle_step"}
+    and all(_P2_SOURCES["coordinator.py"].count(old) == 1 for old in (
+        _P2_TAIL_DEF, _P2_TAIL_RETURN, *(old for old, _ in _P2_TAIL_UNFENCES.values())))
+    and all(v == ({"fenced_cycle_step"},) * 2 for v in _p2_tail_unfenced.values())
+    and _p2_fence_fails(_P2_SOURCES["coordinator.py"]) == set()
+    and _p2_step_gone == {"fenced_cycle_step"}
+    and _p2_new_fence_fails == {"fenced_cycle_step"}
+    and _P2_NEW_CYCLE_FN not in _P2_CYCLE
+    and _p2_new_cycle_fn_fails == {"fenced_cycle_step"}
     and "on_threshold_kw" in _p2_renamed
     and _p2_fails(_p2_scan(_P2_SOURCES, _p2_with_stale))
     == {"entity_write_domain", "fenced_cycle_step"}
     and _p2_fails(_p2_scan(_P2_SOURCES, [_p2_dead_entry, _p2_dead_proxy]))
     == {"p2_dead", "p2_dead_proxy"}
     and "def on_threshold_kw(" in _P2_SOURCES["thermal_model.py"],
-    f"planted={_p2_planted} unfenced={_p2_unfenced} renamed={_p2_renamed}",
+    f"planted={_p2_planted} unfenced={_p2_unfenced} tail={_p2_tail_unfenced} "
+    f"step_gone={_p2_step_gone} new_fence={_p2_new_fence_fails} new_cycle_fn={_p2_new_cycle_fn_fails} renamed={_p2_renamed}",
 )
 
 # D17-s3-51's consumers census (R11-SEAM-entity-service). dhw_window_in_force's
@@ -39748,6 +39858,50 @@ def _sp_literals(src, opened=True):
     return out
 
 
+_SP_CHECK_IMPORTS = (
+    "import contextlib, importlib.util as u, io, json, os, sys\n"
+    "f = sys.argv[1]; sys.path.insert(0, os.path.dirname(os.path.abspath(f)))\n"
+    "with contextlib.redirect_stdout(io.StringIO()):\n"
+    "    try:\n"
+    "        s = u.spec_from_file_location('hpo_cited_instrument', f)\n"
+    "        s.loader.exec_module(u.module_from_spec(s))\n"
+    "    except Exception:\n"
+    "        pass\n"
+    "missing = []\n"
+    "for m in sys.argv[2:]:\n"
+    "    try:\n"
+    "        ok = u.find_spec(m) is not None\n"
+    "    except Exception:\n"
+    "        ok = False\n"
+    "    if not ok:\n"
+    "        missing.append(m)\n"
+    "print('HPO_MISSING_IMPORTS:' + json.dumps(missing))\n"
+)
+
+
+def _sp_deferred_imports(src):
+    """(line, top_module) per function-scope absolute Import/ImportFrom."""
+    tree = ast.parse(src)
+    seen = set()
+    first_line = {}
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for node in ast.walk(fn):
+            if id(node) in seen:
+                continue
+            seen.add(id(node))
+            if isinstance(node, ast.Import):
+                mods = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                mods = [node.module.split(".")[0]]
+            else:
+                continue
+            for m in mods:
+                first_line.setdefault(m, node.lineno)
+    return first_line
+
+
 def _sp_faults(path, src=None):
     """Why the cited program `path` does not run here; [] when it does."""
     if not Path(path).is_file():
@@ -39759,7 +39913,20 @@ def _sp_faults(path, src=None):
                           env={**os.environ, "PYTHONPATH": "tests/hastub"})
     if proc.returncode:
         faults.append(f"{path}: does not load -- {(proc.stderr.strip().splitlines() or ['?'])[-1]}")
-    for line, lit, got in _sp_literals(Path(path).read_text() if src is None else src):
+    text = Path(path).read_text() if src is None else src
+    deferred = _sp_deferred_imports(text)
+    if deferred:
+        chk = subprocess.run(
+            [sys.executable, "-c", _SP_CHECK_IMPORTS, path, *sorted(deferred)],
+            capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": "tests/hastub"},
+        )
+        tag = next((ln for ln in reversed(chk.stdout.splitlines())
+                    if ln.startswith("HPO_MISSING_IMPORTS:")), None)
+        missing = json.loads(tag.split(":", 1)[1]) if chk.returncode == 0 and tag else sorted(deferred)
+        for mod in missing:
+            faults.append(f"{path}:{deferred[mod]} deferred import {mod!r} does not resolve")
+    for line, lit, got in _sp_literals(text):
         if not Path(got.rstrip("/")).exists():
             faults.append(f"{path}:{line} opens {lit!r}, which resolves to nothing")
     return faults
@@ -39830,6 +39997,9 @@ R.check(
     _sp_unit in _SP_CITED and not _sp_faults(_sp_unit)
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open({_sp_old!r})\n")
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_P = {_sp_old!r}\n_X = os.path.join('.', _P)\n")
+    and _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_main():\n    import _hpo_moved_module\n")
+    and _sp_faults(_sp_unit, _sp_unit_src + "\n\nasync def _planted_async():\n    from _hpo_moved_module.sub import x\n")
+    and not _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_ok():\n    import json\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open(locate({_sp_old!r}))\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = ({_sp_old!r},)\n")
     # codeowners_gap's leg: no live carry or policy file cites it any more, so its
@@ -48889,16 +49059,95 @@ def _r10_functions(source):
 
 
 def _r10_covering_lookups(sources):
-    """N-no-expiry seams: each ``bisect_right(...) - 1`` -- "the entry covering
-    now" with no end of its own -- counted per (module, function)."""
+    """N-no-expiry seams: each unbounded "entry covering now" lookup
+    (``bisect_right``/``bisect`` minus 1 including aliases and ``__import__``,
+    ``max`` over a ``<=``/``>=`` generator/comp, ``sum(<cmp>) - 1``, or
+    ``next`` over ``reversed(...)``/``[::-1]`` with a single-sided bound)
+    counted per (module, function)."""
+    def _uses_index_iter(comp):
+        for gen in comp.generators:
+            it = gen.iter
+            if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id in ("enumerate", "range"):
+                return True
+        return False
+
+    def _is_reversed_iter(it):
+        if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "reversed":
+            return True
+        return (isinstance(it, ast.Subscript) and isinstance(it.slice, ast.Slice)
+                and it.slice.step is not None and ast.unparse(it.slice.step) == "-1")
+
+    def _is_bisect_call(call, bisect_mods, bisect_fns):
+        f = call.func
+        if isinstance(f, ast.Name):
+            return f.id in bisect_fns
+        if not isinstance(f, ast.Attribute):
+            return False
+        if f.attr == "bisect_right":
+            return True
+        return f.attr == "bisect" and (
+            isinstance(f.value, ast.Name) and f.value.id in bisect_mods
+            or ast.unparse(f.value) == "__import__('bisect')")
+
+    def _is_one_sided(conds, allow_strict):
+        """One order comparison in all the conditions and-ed here: a start and no end."""
+        ops = [op for cond in conds
+               for c in (cond.values if isinstance(cond, ast.BoolOp) and isinstance(cond.op, ast.And) else (cond,))
+               if isinstance(c, ast.Compare)
+               for op in c.ops if isinstance(op, (ast.LtE, ast.GtE, ast.Lt, ast.Gt))]
+        return len(ops) == 1 and (allow_strict or isinstance(ops[0], (ast.LtE, ast.GtE)))
+
     found = Counter()
     for name, source in sources.items():
+        tree = ast.parse(source)
+        bisect_mods = {"bisect"}
+        bisect_fns = {"bisect_right"}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    if a.name == "bisect":
+                        bisect_mods.add(a.asname or a.name)
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "bisect":
+                for a in node.names:
+                    if a.name in ("bisect_right", "bisect"):
+                        bisect_fns.add(a.asname or a.name)
         for fn, nodes in _r10_functions(source):
             for n in nodes:
+                hit = False
                 if (isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub)
                         and isinstance(n.left, ast.Call)
-                        and "bisect_right" in ast.unparse(n.left.func)
                         and isinstance(n.right, ast.Constant) and n.right.value == 1):
+                    if _is_bisect_call(n.left, bisect_mods, bisect_fns):
+                        hit = True
+                    elif (isinstance(n.left.func, ast.Name) and n.left.func.id == "sum"
+                          and len(n.left.args) == 1
+                          and isinstance(n.left.args[0], (ast.GeneratorExp, ast.ListComp))):
+                        comp = n.left.args[0]
+                        elt = comp.elt
+                        if isinstance(elt, ast.Call) and isinstance(elt.func, ast.Name) \
+                                and elt.func.id in ("int", "bool") and len(elt.args) == 1:
+                            elt = elt.args[0]
+                        if _is_one_sided([elt], allow_strict=True):
+                            hit = True
+                        elif isinstance(elt, ast.Constant) and elt.value == 1 and any(
+                            _is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators
+                        ):
+                            hit = True
+                elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                      and n.func.id == "max" and n.args
+                      and isinstance(n.args[0], (ast.GeneratorExp, ast.ListComp))):
+                    comp = n.args[0]
+                    allow_strict = _uses_index_iter(comp)
+                    if any(_is_one_sided(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):
+                        hit = True
+                elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                      and n.func.id == "next" and n.args
+                      and isinstance(n.args[0], ast.GeneratorExp)):
+                    comp = n.args[0]
+                    if (any(_is_reversed_iter(gen.iter) for gen in comp.generators)
+                            and any(_is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators)):
+                        hit = True
+                if hit:
                     found[(name, fn.name)] += 1
     return found
 
@@ -48922,12 +49171,67 @@ def _r10_covering_verdict(found):
 
 
 _r10_cov_found = _r10_covering_lookups(_r10_sources)
+# One planted function per spelling the rule reads, and one per near miss it must pass.
+_R10_COV_SPELLINGS = {
+    "current": "s[bisect_right(s, now) - 1]",
+    "from_alias": "_br(s, now) - 1",
+    "from_bisect": "_bs(s, now) - 1",
+    "mod_alias": "_b.bisect(s, now) - 1",
+    "mod_plain": "bisect.bisect(s, now) - 1",
+    "imp_alias": "__import__('bisect').bisect(s, now) - 1",
+    "right_of_any_object": "s.keys.bisect_right(now) - 1",
+    "max_gen": "max((i for i, x in enumerate(s) if x <= now), default=None)",
+    "max_list": "max([x for x in s if x <= now])",
+    "max_reversed_cmp": "max((x for x in s if now >= x), default=None)",
+    "max_strict_enumerate": "max((i for i, x in enumerate(s) if x < now), default=None)",
+    "max_strict_range": "max((i for i in range(len(s)) if now > s[i]), default=None)",
+    "max_and_other": "max((x for x in s if x is not None and x <= now), default=None)",
+    "count_sub": "sum(x <= now for x in s) - 1",
+    "count_int": "sum(int(x <= now) for x in s) - 1",
+    "count_bool": "sum([bool(x < now) for x in s]) - 1",
+    "count_if": "sum(1 for x in s if x <= now) - 1",
+    "rev_next": "next((i for i in reversed(range(len(s))) if s[i] <= now), None)",
+    "slice_next": "next((i for i in range(len(s))[::-1] if s[i] < now), None)",
+}
+_R10_COV_NEAR_MISSES = {
+    "ok_ladder": "max((a for a in (10, 16) if a < now), default=None)",
+    "ok_ladder_call": "max((a for a in sorted(s) if a < now), default=None)",
+    "ok_sum": "sum(s) - 1",
+    "ok_sum_if_two": "sum(2 for x in s if x <= now) - 1",
+    "ok_sum_all": "sum(1 for x in s) - 1",
+    "ok_sum_equal": "sum(x == now for x in s) - 1",
+    "ok_sum_other_call": "sum(abs(x <= now) for x in s) - 1",
+    "ok_bounded": "max((i for i, x in enumerate(s) if x <= now < x + 1), default=None)",
+    "ok_bounded_and": "max((i for i, x in enumerate(s) if x <= now and now < x + 1), default=None)",
+    "ok_bounded_ifs": "max((i for i, x in enumerate(s) if x <= now if now < x + 1), default=None)",
+    "ok_equal": "max((i for i, x in enumerate(s) if x == now), default=None)",
+    "ok_or": "max((i for i, x in enumerate(s) if x <= now or x is None), default=None)",
+    "ok_left": "_b.bisect_left(s, now) - 1",
+    "ok_other_bisect": "s.bisect(now) - 1",
+    "ok_other_import": "__import__('numpy').bisect(s, now) - 1",
+    "ok_called": "s()(now) - 1",
+    "ok_other_module": "_np(s, now) - 1",
+    "ok_sibling_module": "_rel(s, now) - 1",
+    "ok_plus_one": "bisect_right(s, now) + 1",
+    "ok_minus_two": "bisect_right(s, now) - 2",
+    "ok_forward": "next((x for x in s if x <= now), None)",
+    "ok_forward_slice": "next((x for x in s[1:] if x <= now), None)",
+    "ok_step": "next((x for x in s[::2] if x <= now), None)",
+    "ok_item": "next((x for x in s[0] if x <= now), None)",
+    "ok_list_reversed": "list(x for x in reversed(s) if x <= now)",
+    "ok_not_a_count": "max(x <= now for x in s) - 1",
+    "ok_reversed_unfiltered": "next((x for x in reversed(s)), None)",
+}
 _r10_cov_planted = _r10_covering_lookups({
-    "planted.py": "from bisect import bisect_right\n"
-                  "def current(s, now):\n    return s[bisect_right(s, now) - 1]\n",
+    "planted.py": "import bisect\nimport bisect as _b\n"
+                  "from bisect import bisect_left, bisect_right, bisect as _bs, bisect_right as _br\n"
+                  "from numpy import bisect as _np\nfrom .bisect import bisect as _rel\n"
+                  + "".join(f"def {k}(s, now):\n    return {v}\n"
+                            for k, v in {**_R10_COV_SPELLINGS, **_R10_COV_NEAR_MISSES}.items()),
     "coordinator.py": _r10_sources["coordinator.py"]
     + "\ndef _weather_series(s, now):\n    return bisect_right(s, now) - 1, bisect_right(s, now) - 1\n",
 })
+_r10_cov_planted_v = _r10_covering_verdict(_r10_cov_planted)
 R.check(
     "R10 N-no-expiry barrier: every 'entry covering now' lookup goes through "
     "plan_step.covering_index or is on the reasoned list with its exact count",
@@ -48936,15 +49240,15 @@ R.check(
     # moved the plan's four readers onto plan_step.plan_step_index: the owner's
     # own and _weather_series's padding; six before.
     and sum(_r10_cov_found.values()) >= 2 and len(_r10_sources) >= 70
-    # null control and perturbation: a planted unbounded lookup, and a second
-    # lookup inside an allow-listed function, are each refused
-    and ("planted.py", "current") in _r10_covering_verdict(_r10_cov_planted)
-    and ("coordinator.py", "_weather_series") in _r10_covering_verdict(_r10_cov_planted),
+    # null controls and perturbations: every lookup spelling, and a second
+    # lookup inside an allow-listed function, are refused; every near miss passes
+    and {f for m, f in _r10_cov_planted_v if m == "planted.py"} == set(_R10_COV_SPELLINGS)
+    and ("coordinator.py", "_weather_series") in _r10_cov_planted_v,
     f"mismatch {_r10_covering_verdict(_r10_cov_found)}; read {sum(_r10_cov_found.values())} "
-    f"lookups in {len(_r10_sources)} modules",
+    f"lookups in {len(_r10_sources)} modules; planted={sorted(_r10_cov_planted_v)}",
 )
 
-_R10_LATCH_WORD = re.compile(r"(warn|logged|report|latch|announc|_failed|notified|seen)", re.I)
+_R10_LATCH_WORD = re.compile(r"(warn|logged|latch|announc|notified|seen)", re.I)
 
 
 def _r10_unlatched_logs(sources):
@@ -48952,9 +49256,10 @@ def _r10_unlatched_logs(sources):
     latch in an enclosing ``if``, per (module, function). WARNING or above is
     ``.warning`` and its ``.warn`` alias, ``.error``, ``.exception``,
     ``.critical`` and its ``.fatal`` alias, and ``.log`` at such a level (R11
-    D14-s2-03: the barrier read two of the seven). A latch is a latch-named
-    test, or a ``not in`` against a set the function ``.add``s to (the R10
-    sweep's static rule). A logger under another name is refused by
+    D14-s2-03: the barrier read two of the seven). A latch requires the call
+    in the ``if``'s body (never ``orelse``) and either a latch-named flag in
+    the test assigned inside that body, or a ``not in`` against a set the
+    function ``.add``s to. A logger under another name is refused by
     ``_r11_logger_aliases``."""
     found = Counter()
 
@@ -48976,6 +49281,24 @@ def _r10_unlatched_logs(sources):
             return level.value >= 30
         return ast.unparse(level) not in ("logging.DEBUG", "logging.INFO", "logging.NOTSET")
 
+    def assigned_targets(stmts):
+        out = set()
+        for st in stmts:
+            for n in ast.walk(st):
+                if isinstance(n, ast.Assign):
+                    for t in n.targets:
+                        out.add(ast.unparse(t))
+                elif isinstance(n, (ast.AnnAssign, ast.AugAssign)):
+                    out.add(ast.unparse(n.target))
+        return out
+
+    def body_latches_word(if_node):
+        flags = {
+            ast.unparse(n) for n in ast.walk(if_node.test)
+            if isinstance(n, (ast.Name, ast.Attribute)) and _R10_LATCH_WORD.search(ast.unparse(n))
+        }
+        return bool(flags & assigned_targets(if_node.body))
+
     for name, source in sources.items():
         tree = ast.parse(source)
 
@@ -48986,16 +49309,23 @@ def _r10_unlatched_logs(sources):
                         and ast.unparse(child.func.value) == "_LOGGER"
                         and flood_level(child)):
                     latched = False
-                    for test in chain:
-                        text = ast.unparse(test.test)
-                        if _R10_LATCH_WORD.search(text) or (
-                                isinstance(test.test, ast.Compare)
+                    for test, branch in chain:
+                        if branch != "body":
+                            continue
+                        if body_latches_word(test) or (
+                                fn is not None
+                                and isinstance(test.test, ast.Compare)
                                 and any(isinstance(o, ast.NotIn) for o in test.test.ops)
                                 and f"{ast.unparse(test.test.comparators[0])}.add(" in ast.unparse(fn)):
                             latched = True
                     if not latched:
                         found[(name, fn.name if fn else "<module>")] += 1
-                walk(child, chain + [child] if isinstance(child, ast.If) else chain, inner)
+                if isinstance(child, ast.If):
+                    walk(ast.Module(body=[ast.Expr(child.test)], type_ignores=[]), chain, inner)
+                    walk(ast.Module(body=child.body, type_ignores=[]), chain + [(child, "body")], inner)
+                    walk(ast.Module(body=child.orelse, type_ignores=[]), chain + [(child, "orelse")], inner)
+                else:
+                    walk(child, chain, inner)
 
         walk(tree, [], None)
     return found
@@ -49231,6 +49561,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
+        # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
+        ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
+        ("room_source.py", "observe_cycle"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
     "rollback per alarm, a malformed month closed so it is not retried)": {
@@ -49277,6 +49610,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
+        # #4572: config-flow submit warning (not a latch, not reached per cycle)
+        ("config_flow.py", "_warn_legionella_ceiling"): 1,
         ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
@@ -49308,8 +49643,24 @@ def _r10_log_verdict(found):
 
 _r10_log_found = _r10_unlatched_logs(_r10_sources)
 _r10_log_planted = _r10_unlatched_logs({
-    "planted.py": "def poll(self):\n    if not self._x:\n        _LOGGER.warning('none')\n"
-                  "def latched(self):\n    if not self._warned:\n        _LOGGER.warning('once')\n",
+    "planted.py": (
+        "def poll(self):\n    if not self._x:\n        _LOGGER.warning('none')\n"
+        "def latched(self):\n    if not self._warned:\n        self._warned = True\n"
+        "        _LOGGER.warning('once')\n"
+        "def unassigned_word(self):\n    if not self._warned:\n        _LOGGER.warning('no-assign')\n"
+        "def cond_failed(self):\n    if self._price_fetch_failed:\n"
+        "        self._price_fetch_failed = False\n        _LOGGER.warning('cond')\n"
+        "def cond_reported(self, reported):\n    if reported is None:\n"
+        "        reported = 1\n        _LOGGER.warning('rep')\n"
+        "def orelse_word(self):\n    if not self._warned:\n        self._warned = True\n"
+        "    else:\n        _LOGGER.warning('else')\n"
+        "def ok_name(warned):\n    if not warned:\n        warned: bool = True\n        _LOGGER.warning('n')\n"
+        "def ok_counted(self):\n    if self._seen < 3:\n        self._seen += 1\n        _LOGGER.warning('c')\n"
+        "def ok_set(self, k):\n    if k not in self._told:\n        self._told.add(k)\n        _LOGGER.warning('s')\n"
+        "def in_set(self, k):\n    if k in self._told:\n        self._told.add(k)\n        _LOGGER.warning('i')\n"
+        "def set_kept(self, k):\n    if k not in self._told:\n        _LOGGER.warning('k')\n"
+        "if __name__ not in told:\n    _LOGGER.warning('module level')\n"
+    ),
     "inputs.py": _r10_sources["inputs.py"]
     + "\ndef _age_gate(x):\n    _LOGGER.warning('a')\n    _LOGGER.warning('b')\n",
     # R11 D14-s2-03: each level a flood can log at is a site, a quiet one is not
@@ -49485,6 +49836,10 @@ R.check(
     # null control: a latched warning is not a site; perturbation: an unlatched
     # one, and a second site inside a listed function, are each refused
     and ("planted.py", "poll") in _r10_log_verdict(_r10_log_planted)
+    and all(("planted.py", f) in _r10_log_verdict(_r10_log_planted)
+            for f in ("unassigned_word", "cond_failed", "cond_reported", "orelse_word", "in_set", "set_kept",
+                      "<module>"))
+    and not {("planted.py", f) for f in ("ok_name", "ok_counted", "ok_set")} & set(_r10_log_planted)
     and ("planted.py", "latched") not in _r10_log_verdict(_r10_log_planted)
     and ("inputs.py", "_age_gate") in _r10_log_verdict(_r10_log_planted)
     and all(("levels.py", f) in _r10_log_verdict(_r10_log_planted)
@@ -51151,7 +51506,7 @@ def _r11_cl_census(sources):
 _R11_CL_KINDS = ("guarded", "routed", "learner", "no_fold", "non_parameter")
 
 
-def _r11_cl_tests_text(fn):
+def _r11_cl_tests_list(fn):
     """Source of every expression a branch decides on: the guard positions."""
     out = []
     for n in ast.walk(fn):
@@ -51161,7 +51516,12 @@ def _r11_cl_tests_text(fn):
             out.extend(ast.unparse(i) for i in n.ifs)
         elif isinstance(n, ast.Return) and isinstance(n.value, (ast.BoolOp, ast.Compare, ast.UnaryOp)):
             out.append(ast.unparse(n.value))
-    return "\n".join(out)
+    return out
+
+
+def _r11_cl_tests_text(fn):
+    """Source of every expression a branch decides on, newline-joined."""
+    return "\n".join(_r11_cl_tests_list(fn))
 
 
 def _r11_cl_refusals(census, registry, tests_map):
@@ -51188,8 +51548,13 @@ def _r11_cl_refusals(census, registry, tests_map):
             continue
         if kind == "guarded":
             _, toks, tfile, anchor = entry
-            guards = _r11_cl_tests_text(defs[k])
-            errs += [f"guard-missing: {k[0]}::{k[1]} decides on no {t!r}" for t in toks if t not in guards]
+            tests_list = _r11_cl_tests_list(defs[k])
+            for t in toks:
+                hits = sum(1 for expr in tests_list if t in expr)
+                if hits == 0:
+                    errs.append(f"guard-missing: {k[0]}::{k[1]} decides on no {t!r}")
+                elif hits > 1:
+                    errs.append(f"guard-ambiguous: {k[0]}::{k[1]} {t!r} matches {hits} branch tests")
             if anchor not in tests_map.get(tfile, ""):
                 errs.append(f"probe-missing: {k[0]}::{k[1]} lacks {anchor!r} in {tfile}")
             continue
@@ -51253,10 +51618,10 @@ _R11_CL_REGISTRY = {
     ('accuracy.py', 'ScaleProbe.owed_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('accuracy.py', 'ScaleProbe.reset'): ('no_fold', _R11_CL_WHY["restore"]),
     ('accuracy.py', 'delivered_ratio'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('accuracy.py', 'heat_loss_refit'): ('guarded', ('settled', 'pair is not None'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('accuracy.py', 'heat_loss_refit'): ('guarded', ('start is None or utc_elapsed_seconds(s.when, start) > 0', 'pair is not None'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('approach.py', 'ApproachProfile._clock'): ('learner', _R11_CL_WHY["learn"]),
     ('approach.py', 'ApproachProfile.expect'): ('learner', _R11_CL_WHY["learn"]),
-    ('approach.py', 'ApproachProfile.observe'): ('guarded', ('sample', 'floor_kw'), 'features_plan.py', 'ApproachProfile'),
+    ('approach.py', 'ApproachProfile.observe'): ('guarded', ('sample', 'split[0] <= (1.0 + tolerance) * floor_kw'), 'features_plan.py', 'ApproachProfile'),
     ('arbiter_record.py', 'persist_record'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('away.py', 'persist_override'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('battery.py', 'VirtualBattery.as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
@@ -51310,7 +51675,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._close_fabric_interval'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._cop_reference_curve'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._detect_immersion'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('nameplate', 'heat_kw'), 'features.py', '_fold_capacity_envelope'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'cop_curve_dhw'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
@@ -51332,13 +51697,13 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5', 'count < COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._reanchor_house_heat_loss_scale'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', 'pairs_interval', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None and pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0)", 'pairs_interval(elapsed)', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -51387,7 +51752,7 @@ _R11_CL_REGISTRY = {
     ('debugger.py', '_solver_smoke'): ('non_parameter', _R11_CL_WHY["view"]),
     ('debugger.py', 'cycle_row'): ('non_parameter', _R11_CL_WHY["view"]),
     ('defrost.py', 'DefrostDerate.observe'): ('guarded', ('delivered_ratio <= 0',), 'features.py', 'DefrostDerate'),
-    ('defrost.py', 'DefrostDerate.observe_duty'): ('guarded', ('duty',), 'features.py', 'DefrostDerate'),
+    ('defrost.py', 'DefrostDerate.observe_duty'): ('guarded', ('not 0.0 <= duty <= 1.0',), 'features.py', 'DefrostDerate'),
     ('defrost.py', 'DefrostWindow.observe'): ('non_parameter', 'per-interval defrost flag window; feeds _fold_measured_cop / _observe_frequency'),
     ('dhw_draws.py', 'DrawStats._close'): ('learner', _R11_CL_WHY["learn"]),
     ('dhw_draws.py', 'DrawStats.fold'): ('non_parameter', 'per-day DHW volume percentile accumulator; gated upstream by DhwProfileLearner'),
@@ -51642,6 +52007,24 @@ R.check(
     and any(e.startswith("seed: heat_energy.py::HeatEnergyMeter.attribution") for e in _r11_cl_seedless),
     f"gutted={_r11_cl_gutted_out} sneak={_r11_cl_sneak_out} reroute={_r11_cl_reroute_out} "
     f"seedless={_r11_cl_seedless[:3]}",
+)
+_r11_cl_settle_filter = "        if start is None or utc_elapsed_seconds(s.when, start) > 0\n"
+_r11_cl_settle_gutted = _r11_cl_try(**{"accuracy.py": _r10_sources["accuracy.py"].replace(
+    _r11_cl_settle_filter, "        if True\n", 1)})
+_r11_cl_ambig_out = _r11_cl_refusals(
+    _r11_cl_now,
+    {**_R11_CL_REGISTRY, ("approach.py", "ApproachProfile.observe"): (
+        "guarded", ("sample", "floor_kw"), "features_plan.py", "ApproachProfile")},
+    _r11_cl_tests,
+)
+R.check(
+    "R11 N-confounded-learner guard binding (#4568): gutting heat_loss_refit's settle filter "
+    "alone refuses it, and a token matching two branch tests refuses guard-ambiguous",
+    _r10_sources["accuracy.py"].count(_r11_cl_settle_filter) == 1
+    and any(e.startswith("guard-missing: accuracy.py::heat_loss_refit") for e in _r11_cl_settle_gutted)
+    and any(e.startswith("guard-ambiguous: approach.py::ApproachProfile.observe 'floor_kw'")
+            for e in _r11_cl_ambig_out),
+    f"settle_gutted={_r11_cl_settle_gutted} ambig={_r11_cl_ambig_out}",
 )
 
 

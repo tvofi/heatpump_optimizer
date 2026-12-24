@@ -10,12 +10,17 @@ seam as its home, and runs here, in its own process.
 The first span is D1-s1-02 (R11-REINTAKE-test-barriers): the harness's entry
 lifecycle (``harness.ha_setup_entry``, ``harness.ha_unload_entry``) runs the
 ``async_on_unload`` callbacks in Home Assistant's order.
+
+The second is R9-P3's source census: one floor per thermal parameter, in every
+spelling a floor takes (#4567). It parses the package's files and imports none.
 """
 from __future__ import annotations
 
+import ast as _r9p3_ast
 import asyncio as _asyncio
 import sys
 from datetime import timedelta
+from pathlib import Path as _R9P3Path
 from types import SimpleNamespace
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
@@ -313,6 +318,352 @@ R.check(
     "still set, and clears it before take_trailing",
     _fh_order == [("hand-back", True), ("follower", True), ("take_trailing", False), ("raised", False)],
     f"{_fh_order!r}",
+)
+
+R.section("R9-P3: one floor per thermal parameter, read off the package source")
+
+# Class P3 (a capacity floor or divisor applied inconsistently across sibling
+# formulas) recurred in seven of nine audit rounds. Each fix enumerated its
+# siblings with a rule keyed on its own instance's text, such as a grep for
+# max(...thermal_mass...) or a humidity keyword. That rule lived in the pull
+# request's body, so a sibling of another spelling was in none: round 9's on/off
+# power_normalized (four inline copies of one floored range, one unclipped)
+# and the halved two-zone floor price. This is arm (a), over the source; arm (b),
+# over the behaviour, is in tests/features.py.
+#
+# (a) Every positive floor max(E, c) on a ThermalParameters quantity lives in
+# ONE function, with one constant, and nothing divides by E raw. E is resolved
+# through single-assignment locals and cut to attribute leaves, so `p_range`
+# in one method and `p_max - p_min` in another are the same key. This encodes
+# a design choice (fixer.md step 11): a floor two sites need is a helper, not
+# two copies, because two copies are how one of them loses its clip.
+
+
+def _r9p3_const(n, consts=None):
+    if isinstance(n, _r9p3_ast.Constant) and isinstance(n.value, (int, float)) \
+            and not isinstance(n.value, bool):
+        return float(n.value)
+    if isinstance(n, _r9p3_ast.UnaryOp) and isinstance(n.op, _r9p3_ast.USub):
+        v = _r9p3_const(n.operand, consts)
+        return -v if isinstance(v, float) else None
+    if isinstance(n, _r9p3_ast.Name):
+        if consts and n.id in consts:
+            return consts[n.id]
+        if n.id.isupper():
+            return n.id
+    return None
+
+
+def _r9p3_np_call(func, attr):
+    return (isinstance(func, _r9p3_ast.Attribute) and func.attr == attr
+            and isinstance(func.value, _r9p3_ast.Name) and func.value.id in ("np", "numpy"))
+
+
+def _r9p3_max_args(n):
+    """What ``n`` is the largest of: ``max``, ``np.maximum``, or the conditional
+    expression that yields the larger side of its own comparison; else None."""
+    if isinstance(n, _r9p3_ast.Call) and not n.keywords and (
+            isinstance(n.func, _r9p3_ast.Name) and n.func.id == "max"
+            or _r9p3_np_call(n.func, "maximum")):
+        return n.args
+    if (isinstance(n, _r9p3_ast.IfExp) and isinstance(n.test, _r9p3_ast.Compare)
+            and len(n.test.ops) == 1):
+        sides = [n.test.left, n.test.comparators[0]]
+        larger_first = {_r9p3_ast.Gt: sides, _r9p3_ast.GtE: sides,
+                        _r9p3_ast.Lt: sides[::-1], _r9p3_ast.LtE: sides[::-1]}.get(type(n.test.ops[0]), [])
+        if [_r9p3_ast.unparse(x) for x in larger_first] == [
+                _r9p3_ast.unparse(n.body), _r9p3_ast.unparse(n.orelse)]:
+            return sides
+    return None
+
+
+def _r9p3_floor(n, consts=None):
+    """(E, c) for a positive floor on E (max, np.maximum, np.clip lower, IfExp), else None."""
+    def is_pos(v):
+        return v is not None and (isinstance(v, str) or v > 0)
+
+    args = _r9p3_max_args(n)
+    if args is not None:
+        vals = [_r9p3_const(a, consts) for a in args]
+        pos = [v for v in vals if is_pos(v)]
+        non_c = [a for a, v in zip(args, vals) if v is None]
+        if pos and len(non_c) == 1:
+            strs = [v for v in pos if isinstance(v, str)]
+            return non_c[0], strs[0] if strs else max(pos)
+    elif isinstance(n, _r9p3_ast.Call) and _r9p3_np_call(n.func, "clip") and n.args:
+        lo = (n.args[1] if len(n.args) >= 2
+              else next((k.value for k in n.keywords if k.arg == "a_min"), None))
+        cv = _r9p3_const(lo, consts)
+        if is_pos(cv) and _r9p3_const(n.args[0], consts) is None:
+            return n.args[0], cv
+    return None
+
+
+class _R9P3Resolve(_r9p3_ast.NodeTransformer):
+    def __init__(self, alias, depth=0):
+        self.alias, self.depth = alias, depth
+
+    def visit_Attribute(self, n):
+        return _r9p3_ast.Name(id=n.attr, ctx=_r9p3_ast.Load())
+
+    def visit_Name(self, n):
+        if n.id in self.alias and self.depth < 4:
+            return _R9P3Resolve(self.alias, self.depth + 1).visit(
+                _r9p3_ast.parse(_r9p3_ast.unparse(self.alias[n.id]), mode="eval").body
+            )
+        return n
+
+    def visit_Call(self, n):
+        if isinstance(n.func, _r9p3_ast.Name) and n.func.id in ("float", "int") \
+                and len(n.args) == 1 and not n.keywords:
+            return self.visit(n.args[0])
+        return self.generic_visit(n)
+
+    def visit_BinOp(self, n):
+        # A commutative product or sum keys alike in either operand order:
+        # coordinator._observe_compressor_start floored `0.5 * min_power`
+        # beside the owner's `min_power * 0.5`, and the unsorted key read
+        # them as two quantities (the fourth on-threshold copy, P2 RCA).
+        n = self.generic_visit(n)
+        if isinstance(n.op, (_r9p3_ast.Mult, _r9p3_ast.Add)):
+            a, b = sorted((n.left, n.right), key=_r9p3_ast.unparse)
+            n.left, n.right = a, b
+        return n
+
+
+def _r9p3_groups(sources: dict[str, str]) -> dict:
+    """{key: (kinds, floors, raw divisors)} for every inconsistently floored key."""
+    fields: set = set()
+    for node in _r9p3_ast.walk(_r9p3_ast.parse(sources["thermal_model"])):
+        if isinstance(node, _r9p3_ast.ClassDef) and node.name == "ThermalParameters":
+            for b in node.body:
+                if isinstance(b, _r9p3_ast.AnnAssign) and isinstance(b.target, _r9p3_ast.Name):
+                    fields.add(b.target.id)
+                elif isinstance(b, _r9p3_ast.FunctionDef) and any(
+                    isinstance(d, _r9p3_ast.Name) and d.id == "property"
+                    for d in b.decorator_list
+                ):
+                    fields.add(b.name)
+    floored: dict = {}
+    raw: dict = {}
+    for mod, src in sources.items():
+        tree = _r9p3_ast.parse(src)
+        mod_assigns: dict = {}
+        for st in tree.body:
+            if isinstance(st, _r9p3_ast.Assign) and len(st.targets) == 1 \
+                    and isinstance(st.targets[0], _r9p3_ast.Name):
+                mod_assigns.setdefault(st.targets[0].id, []).append(st.value)
+            elif isinstance(getattr(st, "target", None), _r9p3_ast.Name) and isinstance(
+                st, (_r9p3_ast.AugAssign, _r9p3_ast.AnnAssign)
+            ):
+                val = st.value if isinstance(st, _r9p3_ast.AnnAssign) else None
+                mod_assigns.setdefault(st.target.id, []).append(val)
+        mod_consts = {}
+        for k, vals in mod_assigns.items():
+            if len(vals) == 1 and vals[0] is not None:
+                cv = _r9p3_const(vals[0])
+                if isinstance(cv, float):
+                    mod_consts[k] = cv
+        for fn in _r9p3_ast.walk(tree):
+            if not isinstance(fn, (_r9p3_ast.FunctionDef, _r9p3_ast.AsyncFunctionDef)):
+                continue
+            assigns: dict = {}
+            const_assigns: dict = {}
+            for n in _r9p3_ast.walk(fn):
+                if isinstance(n, _r9p3_ast.Assign) and len(n.targets) == 1 \
+                        and isinstance(n.targets[0], _r9p3_ast.Name):
+                    # a constant fallback (`if C < eps: C = 0.04`) leaves C
+                    # the quantity it was read as
+                    name_id = n.targets[0].id
+                    cv = _r9p3_const(n.value, mod_consts)
+                    if cv is None:
+                        assigns.setdefault(name_id, []).append(n.value)
+                        const_assigns.setdefault(name_id, []).append(None)
+                    else:
+                        const_assigns.setdefault(name_id, []).append(cv)
+                elif isinstance(getattr(n, "target", None), _r9p3_ast.Name) and isinstance(
+                    n, (_r9p3_ast.AugAssign, _r9p3_ast.AnnAssign, _r9p3_ast.For, _r9p3_ast.NamedExpr)
+                ):
+                    name_id = n.target.id
+                    assigns.setdefault(name_id, []).append(None)
+                    cv = (_r9p3_const(n.value, mod_consts)
+                          if isinstance(n, _r9p3_ast.AnnAssign) and n.value is not None else None)
+                    const_assigns.setdefault(name_id, []).append(cv)
+            consts = dict(mod_consts)
+            for k, vals in const_assigns.items():
+                if len(vals) == 1 and isinstance(vals[0], float):
+                    consts[k] = vals[0]
+                else:
+                    consts.pop(k, None)
+            alias = {
+                k: v[0] for k, v in assigns.items()
+                if len(v) == 1 and v[0] is not None
+                and k not in {x.id for x in _r9p3_ast.walk(v[0]) if isinstance(x, _r9p3_ast.Name)}
+            }
+
+            def key(e, alias=alias):
+                r = _R9P3Resolve(alias).visit(
+                    _r9p3_ast.parse(_r9p3_ast.unparse(e), mode="eval").body
+                )
+                names = {x.id for x in _r9p3_ast.walk(r) if isinstance(x, _r9p3_ast.Name)}
+                if names & fields and all(x in fields or x.isupper() for x in names):
+                    return _r9p3_ast.unparse(r)
+                return None  # a local or a non-parameter quantity: out of class
+
+            where = f"{mod}.{fn.name}"
+            for n in _r9p3_ast.walk(fn):
+                f = _r9p3_floor(n, consts)
+                if f and key(f[0]):
+                    floored.setdefault(key(f[0]), []).append((str(f[1]), where))
+                if isinstance(n, _r9p3_ast.BinOp) and isinstance(
+                    n.op, (_r9p3_ast.Div, _r9p3_ast.FloorDiv)
+                ):
+                    d = n.right
+                    if _r9p3_floor(d, consts) or _r9p3_const(d, consts) is not None or _r9p3_floor(
+                        _R9P3Resolve(alias).visit(
+                            _r9p3_ast.parse(_r9p3_ast.unparse(d), mode="eval").body
+                        ),
+                        consts,
+                    ):
+                        continue
+                    if key(d):
+                        raw.setdefault(key(d), []).append(where)
+    out = {}
+    for k, fl in floored.items():
+        kinds = [
+            kind for kind, hit in (
+                ("two constants", len({c for c, _ in fl}) > 1),
+                ("floored in two functions", len({w for _, w in fl}) > 1),
+                ("divided raw beside its floor", bool(raw.get(k))),
+            ) if hit
+        ]
+        if kinds:
+            out[k] = (kinds, sorted({w for _, w in fl}), sorted(set(raw.get(k, []))))
+    return out
+
+
+_r9p3_dir = _R9P3Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer"
+_r9p3_src = {p.stem: p.read_text(encoding="utf-8") for p in sorted(_r9p3_dir.glob("*.py"))}
+_r9p3_open = _r9p3_groups(_r9p3_src)
+R.check(
+    "R9-P3: every floor on a thermal parameter lives in one function with one "
+    "constant, and nothing divides by that parameter raw",
+    not _r9p3_open and len(_r9p3_src) > 30,
+    f"{len(_r9p3_src)} modules; " + "; ".join(
+        f"{k}: {', '.join(v[0])} (floored {v[1]}, raw {v[2]})"
+        for k, v in sorted(_r9p3_open.items())
+    ),
+)
+_r9p3_probe = {
+    "thermal_model": "class ThermalParameters:\n    cap_a: float = 1.0\n    cap_b: float = 1.0\n",
+    "one": "def f(p, q):\n    c = max(p.cap_a, 0.01)\n    return q / c\n",
+    "two": (
+        "def g(p, q):\n    r = p.cap_a - p.cap_b\n    return q / max(r, 0.1)\n"
+        "def h(p, q):\n    return q / max(p.cap_a - p.cap_b, 0.1)\n"
+        "def k(p, q):\n    return q / p.cap_a + q / max(p.cap_a, 0.02) + q / max(q, 0.5)\n"
+    ),
+    "three": (
+        "def m(p):\n    return max(0.1, 0.5 * p.cap_b)\n"
+        "def n(p):\n    return max(0.1, float(p.cap_b) * 0.5)\n"
+    ),
+}
+R.check(
+    "R9-P3: and the rule keys a range spelt two ways alike, a product in "
+    "either operand order alike, a floor through a local, a second constant "
+    "and a raw divisor, and passes a local's floor",
+    {k: v[0] for k, v in _r9p3_groups(_r9p3_probe).items()} == {
+        "cap_a": ["two constants", "floored in two functions", "divided raw beside its floor"],
+        "cap_a - cap_b": ["floored in two functions"],
+        "0.5 * cap_b": ["floored in two functions"],
+    },
+    f"{_r9p3_groups(_r9p3_probe)}",
+)
+_r9p3_spellings = {
+    "max(E, 0.5)": ("", "max(params.cop_nominal, 0.5)"),
+    "max(0.5, E)": ("", "max(0.5, params.cop_nominal)"),
+    "np.maximum(E, 0.5)": ("", "float(np.maximum(params.cop_nominal, 0.5))"),
+    "numpy.maximum(E, 0.5)": ("", "numpy.maximum(params.cop_nominal, 0.5)"),
+    "max(E, 2)": ("", "max(params.cop_nominal, 2)"),
+    "max(E, COP_MIN)": ("", "max(params.cop_nominal, COP_MIN)"),
+    "max(E, COP_MIN, 0.5)": ("", "max(params.cop_nominal, COP_MIN, 0.5)"),
+    "max(E, 0.5, 0.0)": ("", "max(params.cop_nominal, 0.5, 0.0)"),
+    # a conditional expression: each comparison, the constant on either side
+    **{f"IfExp {left} {op} {right}": ("", f"({left} if {left} {op} {right} else {right})" if op[0] == ">"
+                                      else f"({right} if {left} {op} {right} else {left})")
+       for left, right in (("params.cop_nominal", "0.5"), ("0.5", "params.cop_nominal"))
+       for op in (">", ">=", "<", "<=")},
+    "local_floor": ("    _cop_floor = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
+    "np.clip_pos": ("", "float(np.clip(params.cop_nominal, 0.5, None))"),
+    "np.clip_kw": ("", "float(np.clip(params.cop_nominal, a_min=0.5, a_max=None))"),
+    "local_annotated": ("    _cop_floor: float = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
+    "mod_const_lc": ("cop_min = 0.5\n", "max(params.cop_nominal, cop_min)"),
+    "mod_const_annotated": ("cop_min: float = 0.5\n", "max(params.cop_nominal, cop_min)"),
+}
+_r9p3_missed = []
+for _sp_name, (_sp_pre, _sp_expr) in _r9p3_spellings.items():
+    _sp_src = {
+        "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
+                         "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
+        "plant": (
+            (_sp_pre if _sp_name.startswith("mod_const") else "")
+            + "def f(params):\n"
+            + ("" if _sp_name.startswith("mod_const") else _sp_pre)
+            + f"    return {_sp_expr}\n"
+        ),
+    }
+    if "cop_nominal" not in _r9p3_groups(_sp_src):
+        _r9p3_missed.append(_sp_name)
+_r9p3_null_src = {
+    "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
+                     "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
+    "ok": "def f(params, target):\n    return (max(params.cop_nominal, 0.0), "
+          "np.clip(params.cop_nominal, None, 5.0), max(params.cop_nominal, target), "
+          "np.clip(), np.minimum(params.cop_nominal, 0.5), other.maximum(params.cop_nominal, 0.5), "
+          "params.np.clip(params.cop_nominal, 0.5), max(params.cop_nominal, target, 0.5), "
+          "max(params.cop_nominal, 0.5, key=abs), np.maximum(params.cop_nominal, 0.5, where=target), "
+          "params.cop_nominal if params.cop_nominal > 0.5 > target else 0.5, "
+          "0.5 if params.cop_nominal > 0.5 else params.cop_nominal, "
+          "params.cop_nominal if params.cop_nominal < 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.5 else target, "
+          "target if params.cop_nominal > 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.0 else 0.0, "
+          "params.cop_nominal if params.cop_nominal != 0.5 else 0.5)\n",
+    # a name bound twice, in a function or at module level, is no constant
+    "rebound": "lo = 0.5\nlo = pick()\nhi = 0.5\nhi += pick()\n"
+               "def f(params):\n    return max(params.cop_nominal, lo), max(params.cop_nominal, hi)\n"
+               "def g(params, target):\n    c = 0.5\n    c = target\n    return max(params.cop_nominal, c)\n"
+               "def h(params, target):\n    c = 0.5\n    c += target\n    return max(params.cop_nominal, c)\n",
+}
+R.check(
+    "R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) "
+    "is keyed while non-positive, upper-only clip, dynamic targets, and calls that floor nothing pass",
+    not _r9p3_missed and not _r9p3_groups(_r9p3_null_src),
+    f"missed={_r9p3_missed} null={_r9p3_groups(_r9p3_null_src)}",
+)
+
+# The named exception: optimizer._power_fraction normalises by the modulation
+# band and BRANCHES on a band under _MIN_MODULATION_BAND_KW instead of flooring
+# it, because a floored band is D12-s2-03 itself (a fixed-speed pump read a
+# full-power step as 0). Arm (a) keys neither a branch nor a tuple-assigned
+# local, so it cannot see this helper; this check pins the shape instead, and
+# a plain max(band, 0.1) put back in the helper is its control.
+_r9p3_pf = next(
+    n for n in _r9p3_ast.walk(_r9p3_ast.parse(_r9p3_src["optimizer"]))
+    if isinstance(n, _r9p3_ast.FunctionDef) and n.name == "_power_fraction"
+)
+_r9p3_pf_floors = [
+    _r9p3_ast.unparse(f[0]) for f in map(_r9p3_floor, _r9p3_ast.walk(_r9p3_pf)) if f
+]
+_r9p3_pf_branch = any(
+    isinstance(n, _r9p3_ast.Compare)
+    and "_MIN_MODULATION_BAND_KW" in _r9p3_ast.unparse(n)
+    for n in _r9p3_ast.walk(_r9p3_pf)
+)
+R.check(
+    "R9-P3: the power-fraction helper is the named exception -- it branches "
+    "on a sub-floor band and floors nothing",
+    _r9p3_pf_branch and not _r9p3_pf_floors,
+    f"branch={_r9p3_pf_branch}, floors={_r9p3_pf_floors}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
