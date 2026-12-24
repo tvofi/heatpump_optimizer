@@ -1,2 +1,3 @@
 1798118378 INIT r12-fix-m3-duplication-4623
 1798118398 HB alive
+1798118594 CKPT base mapped: P1,P3-P7 already at base; P2 and s3-02/s3-03 remain snapshot 01222233a8e9
