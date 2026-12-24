@@ -243,6 +243,41 @@
       "start-gap"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "frame-hands-on"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "frame-books"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "path-economics"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "path-inline-predicted"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "path-inline-baseline"
+     ],
+     "base": "null"
     }
    ],
    "gate_self_test": true,
