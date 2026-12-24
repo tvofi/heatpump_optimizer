@@ -18,3 +18,17 @@
 16:14:14 PASS no working copy is left behind 
 16:14:14 SELF-TEST PASS
 16:14:19 resumed: 0 pinned before, 1 site(s) left
+16:14:39 1 site(s), 21 drivers, 13 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/repairs.py:61
+16:15:29 unchanged tests/config_flow_steps.py: rc=0 failed=0 50s traced
+16:15:46 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+16:16:06 unchanged tests/features_surface.py: rc=0 failed=0 87s traced
+16:16:07 unchanged tests/block_duty.py: rc=0 failed=0 20s traced
+16:16:11 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+16:16:15 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+16:16:16 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+16:16:17 unchanged tests/manual_plan.py: rc=0 failed=0 11s traced
+16:16:17 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+16:16:19 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+16:16:50 unchanged tests/typing_ruler.py: rc=0 failed=0 33s traced
+16:17:11 unchanged tests/features_model.py: rc=0 failed=0 152s traced
+16:17:57 unchanged tests/finite_boundary.py: rc=0 failed=0 198s traced

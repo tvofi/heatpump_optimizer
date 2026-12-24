@@ -1,1 +1,80 @@
-{}
+{
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 20.5,
+  "harmless": "not needed"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 50.1,
+  "harmless": "not needed"
+ },
+ "tests/debug_collect.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 3.0,
+  "harmless": "not needed"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 4.6,
+  "harmless": "not needed"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 151.9,
+  "harmless": "not needed"
+ },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 87.2,
+  "harmless": "not needed"
+ },
+ "tests/finite_boundary.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 198.3,
+  "harmless": "not needed"
+ },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 17.7,
+  "harmless": "not needed"
+ },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 11.2,
+  "harmless": "not needed"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.5,
+  "harmless": "not needed"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.4,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 33.1,
+  "harmless": "not needed"
+ },
+ "tests/wood_advisor.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.2,
+  "harmless": "not needed"
+ }
+}
