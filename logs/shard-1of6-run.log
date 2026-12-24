@@ -1,0 +1,481 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.10GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: SCOPED -- 43 script(s) run, 1 scoped out.
+  changed files (448), measured against the recorded closures in tests/closures.json:
+      README.md
+      custom_components/heatpump_optimizer/__init__.py
+      custom_components/heatpump_optimizer/assistant.py
+      custom_components/heatpump_optimizer/assistant_flow.py
+      custom_components/heatpump_optimizer/button.py
+      custom_components/heatpump_optimizer/climate.py
+      custom_components/heatpump_optimizer/config_flow.py
+      custom_components/heatpump_optimizer/const.py
+      custom_components/heatpump_optimizer/coordinator.py
+      custom_components/heatpump_optimizer/debugger.py
+      custom_components/heatpump_optimizer/entity.py
+      custom_components/heatpump_optimizer/entry_config.py
+      custom_components/heatpump_optimizer/freq_control.py
+      custom_components/heatpump_optimizer/grid_fee.py
+      custom_components/heatpump_optimizer/inputs.py
+      custom_components/heatpump_optimizer/issues.py
+      custom_components/heatpump_optimizer/legionella.py
+      custom_components/heatpump_optimizer/notifier.py
+      custom_components/heatpump_optimizer/number_restore.py
+      custom_components/heatpump_optimizer/optimizer.py
+      custom_components/heatpump_optimizer/price_model.py
+      custom_components/heatpump_optimizer/pump_arbiter.py
+      custom_components/heatpump_optimizer/quick_setup.py
+      custom_components/heatpump_optimizer/quiet_windows.py
+      custom_components/heatpump_optimizer/repairs.py
+      custom_components/heatpump_optimizer/scenario_offer.py
+      custom_components/heatpump_optimizer/scenario_savings.py
+      custom_components/heatpump_optimizer/services.py
+      custom_components/heatpump_optimizer/setpoint_check.py
+      custom_components/heatpump_optimizer/settings_index.py
+      custom_components/heatpump_optimizer/solve_gate.py
+      custom_components/heatpump_optimizer/store.py
+      custom_components/heatpump_optimizer/strings.json
+      custom_components/heatpump_optimizer/supply_hold.py
+      custom_components/heatpump_optimizer/switch.py
+      custom_components/heatpump_optimizer/tariff.py
+      custom_components/heatpump_optimizer/thermal_model.py
+      custom_components/heatpump_optimizer/topology.py
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/de.json
+      custom_components/heatpump_optimizer/translations/en.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/translations/sv.json
+      custom_components/heatpump_optimizer/zone_groups.py
+      dev/audit/config/scopes.json
+      dev/audit/harnesses/r10_advisor_degree.py
+      dev/audit/harnesses/r10_setpoint_boost.py
+      dev/audit/harnesses/r10_setpoint_power.py
+      dev/audit/harnesses/r11_honest_starts_runs.py
+      dev/audit/harnesses/r12_capacity_envelope_roundtrip.py
+      dev/audit/harnesses/r12_capacity_envelope_solve.py
+      dev/programme/delivery/4809.md
+      dev/programme/delivery/4858.md
+      docs/architecture.md
+      docs/configuration.md
+      docs/how-it-works.md
+      tests/assistant.py
+      tests/block_duty.py
+      tests/closures.json
+      ... and 388 more
+
+      RUN   tests/arch_score.py
+      RUN   tests/arch_score_head.py (its tests/closures.json entry changed)
+      RUN   tests/assistant.py (its tests/closures.json entry changed)
+      RUN   tests/backtest.py (its tests/closures.json entry changed)
+      RUN   tests/block_duty.py (its tests/closures.json entry changed)
+      RUN   tests/boost_drift_replay.py (its tests/closures.json entry changed)
+      RUN   tests/boost_duration.py (its tests/closures.json entry changed)
+      RUN   tests/class_ratchet.py (its tests/closures.json entry changed)
+      RUN   tests/config_flow_steps.py (its tests/closures.json entry changed)
+      RUN   tests/cycle_lane.py (its tests/closures.json entry changed)
+      RUN   tests/debug_collect.py (its tests/closures.json entry changed)
+      RUN   tests/deployment_shape.py (its tests/closures.json entry changed)
+      RUN   tests/doc_claims.py (its tests/closures.json entry changed)
+      RUN   tests/edge.py (its tests/closures.json entry changed)
+      RUN   tests/entities.py (its tests/closures.json entry changed)
+      RUN   tests/env_drift.py (its tests/closures.json entry changed)
+      RUN   tests/features.py (its tests/closures.json entry changed)
+      RUN   tests/features_actuation.py (its tests/closures.json entry changed)
+      RUN   tests/features_cycle.py (its tests/closures.json entry changed)
+      RUN   tests/features_dhw.py (its tests/closures.json entry changed)
+      RUN   tests/features_inputs.py (its tests/closures.json entry changed)
+      RUN   tests/features_model.py (its tests/closures.json entry changed)
+      RUN   tests/features_plan.py (its tests/closures.json entry changed)
+      RUN   tests/features_surface.py (its tests/closures.json entry changed)
+      RUN   tests/finite_boundary.py (its tests/closures.json entry changed)
+      RUN   tests/frontend.py
+      RUN   tests/golden.py (its tests/closures.json entry changed)
+      RUN   tests/guard_pins.py (its tests/closures.json entry changed)
+      RUN   tests/ha_contract.py
+      RUN   tests/harness_headers.py (its tests/closures.json entry changed)
+      RUN   tests/manual_plan.py (its tests/closures.json entry changed)
+      RUN   tests/md_tables.mjs
+      RUN   tests/open_meteo.py
+      RUN   tests/optimality.py (its tests/closures.json entry changed)
+      RUN   tests/plan_view.py (its tests/closures.json entry changed)
+      RUN   tests/card.mjs (its tests/closures.json entry changed)
+      RUN   tests/card_drift.mjs (its tests/closures.json entry changed)
+      RUN   tests/solar_alignment.py (its tests/closures.json entry changed)
+      RUN   tests/stress.py (its tests/closures.json entry changed)
+      RUN   tests/structure.py (its tests/closures.json entry changed)
+      RUN   tests/typing_ruler.py (its tests/closures.json entry changed)
+      RUN   tests/validate.py (its tests/closures.json entry changed)
+      RUN   tests/wood_advisor.py (its tests/closures.json entry changed)
+
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+  SHARD: 1/6 -- the scripts tools/ci/shards.py assigned this job; the other shards run the rest
+
+########## 3 lanes in parallel: units golden e2e ##########
+
+########## alone on the box: stress, then harness_headers ##########
+  [22:45:15] start  python3 tests/stress.py
+  [22:58:26] FAILED python3 tests/stress.py (791s)
+
+SKIP: tests/env_drift.py (fast shard 5/6 runs it)
+
+SKIP: tests/closure.py (fast shard 6/6 runs it)
+
+SKIP: tests/features.py (fast shard 3/6 runs it)
+
+SKIP: tests/features_plan.py (fast shard 4/6 runs it)
+
+SKIP: tests/features_surface.py (fast shard 6/6 runs it)
+
+SKIP: tests/features_inputs.py (fast shard 6/6 runs it)
+
+SKIP: tests/features_model.py (fast shard 6/6 runs it)
+
+SKIP: tests/features_actuation.py (fast shard 6/6 runs it)
+
+SKIP: tests/features_cycle.py (fast shard 4/6 runs it)
+
+SKIP: tests/features_dhw.py (fast shard 4/6 runs it)
+
+SKIP: tests/entities.py (fast shard 2/6 runs it)
+
+SKIP: tests/block_duty.py (fast shard 4/6 runs it)
+
+SKIP: tests/boost_duration.py (fast shard 5/6 runs it)
+
+SKIP: tests/doc_claims.py (fast shard 5/6 runs it)
+
+SKIP: tests/md_tables.mjs (fast shard 6/6 runs it)
+
+SKIP: tests/wood_advisor.py (fast shard 6/6 runs it)
+
+SKIP: tests/config_flow_steps.py (fast shard 5/6 runs it)
+
+SKIP: tests/assistant.py (fast shard 6/6 runs it)
+
+SKIP: tests/cycle_lane.py (fast shard 6/6 runs it)
+
+SKIP: tests/structure.py (fast shard 4/6 runs it)
+
+SKIP: tests/typing_ruler.py (fast shard 4/6 runs it)
+
+SKIP: tests/ha_contract.py (fast shard 6/6 runs it)
+
+SKIP: tests/manual_plan.py (fast shard 4/6 runs it)
+
+SKIP: tests/open_meteo.py (fast shard 4/6 runs it)
+
+SKIP: tests/solar_alignment.py (fast shard 5/6 runs it)
+
+SKIP: tests/guard_pins.py (fast shard 5/6 runs it)
+
+SKIP: tests/debug_collect.py (fast shard 5/6 runs it)
+
+SKIP: tests/finite_boundary.py (fast shard 5/6 runs it)
+
+SKIP: tests/class_ratchet.py (fast shard 6/6 runs it)
+
+SKIP: tests/layout.py (fast shard 5/6 runs it)
+
+SKIP: tests/deployment_shape.py (fast shard 5/6 runs it)
+
+SKIP: tests/golden.py (GOLDEN_MODE=drift checks fixtures via env_drift.py instead)
+
+SKIP: tests/env_drift.py (fast shard 5/6 runs it)
+
+SKIP: tests/arch_score.py (fast shard 5/6 runs it)
+
+SKIP: tests/arch_score_head.py (fast shard 5/6 runs it)
+
+SKIP: tests/validate.py (fast shard 6/6 runs it)
+
+SKIP: tests/edge.py (fast shard 4/6 runs it)
+
+SKIP: tests/backtest.py (fast shard 5/6 runs it)
+
+SKIP: tests/boost_drift_replay.py (fast shard 6/6 runs it)
+
+SKIP: tests/optimality.py (fast shard 6/6 runs it)
+
+SKIP: tests/rolling.py (set SLOW=1 to include the closed-loop simulation)
+
+SKIP: tests/plan_view.py (fast shard 6/6 runs it)
+
+SKIP: tests/frontend.py (fast shard 4/6 runs it)
+
+SKIP: tests/card.mjs (fast shard 6/6 runs it)
+
+SKIP: tests/setup_qa_render.mjs (scoped out: not in the scoped run set)
+
+SKIP: tests/card_drift.mjs (fast shard 6/6 runs it)
+
+########## python3 tests/stress.py ##########
+  LEASE: tests/stress.py runs under the gate lease as run.sh-14655
+
+=== Stress and economics ===
+
+-- Plant-axis coverage (round 9, D9-s2-71)
+  54 built plants read in 0.1 s
+  ok   every production plant axis value is sampled by the sweep
+  ok   plant-axis coverage: an axis nobody samples is named
+  ok   a timing miss fails a graded run and only prints under the closure recorder, where a pass still counts (#1987)
+  ok   with HPO_CLOSURE_RECORDING unset a timing miss fails, and only "1" exempts it -- the environment, not a default, decides (#2018)
+
+-- Single-scenario detection (#346, #387)
+  ok   production calls: an identical count is not over
+  ok   production calls: #985's per-row twin against its vectorised fix is over
+  ok   production calls: growth the evaluation count vouches for is not over
+  ok   production calls: a spec the baseline cannot build is new, and a capture that counted nothing is unmetered
+  ok   warm production calls: unbuildable routes to only_here and work_drift_compare catches 2x warm evals
+  ok   production calls: the population is one member of every sweep family
+  ok   coverage floors: an override lowers the production-call floor with the solver-work floor, and a malformed one is the literal for both
+  ok   coverage floors: an override naming both floors is held to both, and a malformed production-call floor is the share rule
+  ok   coverage floors: both coverage checks take their floor from coverage_floors, so an override cannot reach one and not the other
+  ok   the live ceiling covers the measured CI ruler-vs-real expansion
+  ok   and the wobble still leaves a 2x detection floor on the recorded worst
+  ok   an unchanged sweep fires the work check on no scenario, on any channel, and covers all of them
+  ok   a 2x regression confined to one scenario is seen
+  ok   ...and it is still under the per-scenario CPU factor, so this is the gap #346 records and not a different one
+  ok   a cost-only regression confined to one scenario is seen on the simulate channel, with the evaluation count flat (#1229)
+  ok   a per-call kernel slowdown confined to one scenario is seen on the kernel-cost channel, with both count channels flat (round-5 D9-07)
+  ok   ...and kernel seconds that grow only with the counts do not fire it: the vouching is what makes this a per-CALL channel
+  ok   a 2x whole-solve slowdown with every count flat fires the solve-CPU channel, and an unchanged sweep does not (R10 D9-s3-01)
+  ok   ...solve CPU that grows only with the counts does not fire it, and one scenario's reading does not move the median
+  ok   a kernel reading between the doubt floor and the factor is sent to the re-solve and fails nothing on its own (round-5 D9-07)
+  ok   a single kernel reading over the factor whose re-measured medians read clean on both trees fails nothing (round-9 #1947: the nightly's 2.13x null)
+  ok   ...and a reading over the factor whose re-measured medians sit over it still fails, so a genuinely slower kernel is caught through the same path (round-5 D9-07's intent)
+  ok   an over-budget budget-channel reading whose re-solves read within the budget on their median is reported, not failed (round-9 #1947: the nightly's 8.0x against a 7.9x budget)
+  ok   ...and a scenario that re-measures over its own budget still fails it, its over line naming the confirming median
+  ok   the budget re-measure takes a fresh reference sample before each re-solve and divides by the unit as it then stands, not one frozen at call time (round-9 #1954)
+  ok   the per-call-cost arm solves one batch outside the kernel doubt band and up to KERNEL_ARM_BATCHES inside it, on the medians of every round (round-5 D9-07, stubbed readings)
+  ok   a runner whose basins are in no table changes no verdict at all
+  ok   ...and it still sees the one-scenario 2x from there, which is what makes it a check rather than a machine that always says yes
+  ok   ...and every scenario moving at once is still not a coverage collapse, however far the objectives move
+  ok   a scenario this branch re-planned is exempted and named, not judged
+  ok   ...and 2.28x is still inside the loose per-scenario CPU factor, so the gate stays green on it rather than exempting it twice
+  ok   the basin tolerance sits between float drift and the smallest measured flip
+  ok   a missing or non-finite fingerprint is 'cannot tell', never 'agrees'
+  ok   a comparison with no baseline covers nothing, and says so
+  ok   a scenario on only one side is named, not judged against nothing
+  ok   a simulate allowance excuses its scenario while the baseline predates the change
+  ok   ...and is inert once the baseline carries the change
+  ok   ...and never widens the gate on a scenario without one
+  ok   a malformed simulate allowance is refused by the budget table check
+  ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807)
+  ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slowdown over the factor, and falls back to SWEEP_BUDGET_RATIO without a baseline (P845)
+  ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned or not, which the median does not see (P845)
+  ok   a figure more than the stale factor cheaper is still caught
+  ok   ...and one less than the stale factor cheaper is still allowed
+  ok   a memory peak more than the stale factor cheaper is caught, on both axes (round-5 D9-08)
+  ok   ...and one less than the stale factor cheaper is still allowed on the memory axes
+  ok   ...and an attributable RSS at the instrument's floor reads nothing: a probe clamped to 0.00 MiB against the empty probe is the RSS arm's blindness, not a >3.5x cheaper tree, so it fires nothing against a positive record (round-5 D9-08)
+  ok   ...and a tick above that floor is the same blindness, not a third thing: the CI reading of 0.50 MiB against a 12.90 MiB record is the platform's import floor, because the probe did not fall below its own record's 82.3 MiB (round-5 D9-08, round-1 follow-up)
+  ok   ...and the same attributable with a fallen watermark DOES fire, which is what keeps this a check: a scenario whose own RSS fell lowers the probe watermark with it
+  ok   ...and a regression back to a stale record passes the over side, which is why the stale rule has to fire while the tree is cheap
+  ok   the solver-work counter sees a real solve, and doubles with it
+  ok   the simulate-work meter sees a real solve, and doubles on the cost-only arm the evaluation count is blind to (#1229)
+  ok   the descent's softplus threshold costs shoulder/tariff+pv+cycle's committed solve at most 0.9x the evaluations of the same solve on the hard hinge (R11-HOTFIX-SOLVE-COST)
+  ok   ...and the hook is restored, so nothing downstream is left wrapped
+  ok   the simulation surface is non-empty -- the source scan found the model's state-advancing methods to cut over
+  ok   every call-graph leaf of the simulation surface is metered, or reached only through metered seams (round-6 D9-02)
+  ok   ...and dropping a metered seam from the hook set moves its leaves to uncovered (green is not unconditional)
+  ok   ...and a leaf primitive added to the model is reported even with the DHW seam metered (it is a closure, not one seam)
+  ok   a real 2x on one scenario reaches the rule the sweep applies, and an unchanged one does not
+  ok   the cost-only arm reaches the rule the sweep applies, and an unchanged solve does not (#1229)
+  ok   the per-call-cost arm reaches the rule the sweep applies, with both count channels flat, and an unchanged solve does not (round-5 D9-07)
+  ok   a real per-call regression read once inside the kernel doubt band is re-solved on both trees and confirmed by the rule the sweep applies (round-5 D9-07)
+  ok   ...and one whose single reading is over the factor -- the nightly null's 2.13x (#1947) -- takes the same real re-solve and is confirmed on the medians, not waved through
+
+-- Combination sweep
+  solver-work baseline: solving 54 scenarios from dc1c212439389e7d4ab7e29e49026b847fb2b64c in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
+  solver-work baseline: 54 scenarios from dc1c212439389e7d4ab7e29e49026b847fb2b64c (dc1c21243938), captured in 109 s on this machine
+  solve-time guard: reference solve 27.4 ms of CPU on this machine, budget 387x that per scenario (= 10.6 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 20.8 / 27.8 / 46.2 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 20.8 / 27.8 / 46.5 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.8 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 8504 ms of CPU = 309.5x its 27.5 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 241.3x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 236.0x over 3 re-solves (min 211.6x, max 236.4x); winter/tariff+pv+cycle at 242.6x its reference vs its own budget 212.0x (recorded 70.7x x 3); confirmed at median 224.3x over 3 re-solves (min 219.6x, max 268.5x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 44 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 10 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: shoulder/cycle (objective 14.53655258 here vs 14.69552916 at the baseline; 1452 evaluations vs 1320)
+    re-planned by this branch: shoulder/pv+cycle (objective 12.49141491 here vs 12.76732065 at the baseline; 2604 evaluations vs 2754)
+    re-planned by this branch: shoulder/tariff (objective 15.35716371 here vs 15.33618478 at the baseline; 1870 evaluations vs 2212)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.76448948 here vs 18.79747288 at the baseline; 1714 evaluations vs 2070)
+    re-planned by this branch: winter/cycle (objective 91.06301486 here vs 91.20365716 at the baseline; 2370 evaluations vs 2432)
+    re-planned by this branch: winter/pv+cycle (objective 91.06301486 here vs 91.20365716 at the baseline; 2370 evaluations vs 2432)
+    re-planned by this branch: winter/tariff (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+cycle (objective 153.1224391 here vs 155.2058754 at the baseline; 2618 evaluations vs 1800)
+    re-planned by this branch: winter/tariff+pv (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 153.1224391 here vs 155.2058754 at the baseline; 2618 evaluations vs 1800)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 1.010x of the baseline beside this run over 44 of 44 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 14 of 20 family members judged against dc1c212439389e7d4ab7e29e49026b847fb2b64c (dc1c21243938) in 97 s; re-planned: ['shoulder/cycle', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  ok   no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)
+  FAIL the production-call check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  warm production calls: 14 of 20 family members judged; re-planned: ['shoulder/cycle', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  ok   no warm scenario's production calls grew past what its work counts vouch for
+  FAIL the warm production-call check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  FAIL the warm solver-work check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle (objective 14.53655258 here vs 14.69552916 at the baseline; 1584 evaluations vs 1528), winter/pv+cycle (objective 91.06301234 here vs 91.20365716 at the baseline; 2588 evaluations vs 2322), winter/tariff (objective 154.3028441 here vs 154.8503271 at the baseline; 2256 evaluations vs 1856), winter/tariff+cycle (objective 153.0545891 here vs 155.2058754 at the baseline; 2622 evaluations vs 1884), winter/tariff+pv (objective 154.3028441 here vs 154.8503271 at the baseline; 2256 evaluations vs 1856), winter/tariff+pv+cycle (objective 153.0545891 here vs 155.2058754 at the baseline; 2622 evaluations vs 1884)]
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 114.3 MiB of RSS, subtracted from every probe below
+  flat/1z/dhw                        RSS peak   114.5 MiB, attributable   0.2 MiB, traced   1.9 MiB (recorded 84 / 8 / 2.0)
+  flat/1z/space                      RSS peak   114.5 MiB, attributable   0.2 MiB, traced   1.8 MiB (recorded 79 / 3 / 1.7)
+  flat/2z/dhw                        RSS peak   114.5 MiB, attributable   0.2 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  flat/2z/space                      RSS peak   114.5 MiB, attributable   0.2 MiB, traced   2.4 MiB (recorded 79 / 3 / 2.2)
+  heavy_old/shoulder                 RSS peak   114.5 MiB, attributable   0.2 MiB, traced   3.4 MiB (recorded 82 / 13 / 3.5)
+  heavy_old/winter                   RSS peak   114.5 MiB, attributable   0.2 MiB, traced   3.4 MiB (recorded 83 / 7 / 3.5)
+  light_new/shoulder                 RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.8 MiB (recorded 82 / 6 / 1.8)
+  light_new/winter                   RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.2 MiB (recorded 83 / 8 / 2.0)
+  shoulder/1z/dhw                    RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.9 MiB (recorded 84 / 8 / 1.8)
+  shoulder/1z/space                  RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.6 MiB (recorded 79 / 3 / 1.5)
+  shoulder/2z/dhw                    RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  shoulder/2z/space                  RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.4 MiB (recorded 78 / 2 / 2.2)
+  shoulder/cycle                     RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 84 / 8 / 1.8)
+  shoulder/pv                        RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  shoulder/pv+cycle                  RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  shoulder/tariff                    RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  shoulder/tariff+cycle              RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 84 / 8 / 1.8)
+  shoulder/tariff+pv                 RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 84 / 9 / 1.8)
+  shoulder/tariff+pv+cycle           RSS peak   114.6 MiB, attributable   0.3 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  summer/1z/dhw                      RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.8 MiB (recorded 81 / 6 / 1.8)
+  summer/1z/dhw/fuse-cap             RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.8 MiB (recorded 81 / 5 / 1.8)
+  summer/1z/space                    RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.2 MiB (recorded 76 / 1 / 0.9)
+  summer/1z/space/valve              RSS peak   114.6 MiB, attributable   0.3 MiB, traced   1.2 MiB (recorded 76 / 1 / 0.8)
+  summer/2z/dhw                      RSS peak   114.7 MiB, attributable   0.4 MiB, traced   1.8 MiB (recorded 84 / 8 / 1.8)
+  summer/2z/dhw/pin-off              RSS peak   114.7 MiB, attributable   0.4 MiB, traced   1.8 MiB (recorded 82 / 6 / 1.8)
+  summer/2z/space                    RSS peak   114.7 MiB, attributable   0.4 MiB, traced   1.4 MiB (recorded 77 / 1 / 1.3)
+  summer/2z/space/valve-direct-slab  RSS peak   114.7 MiB, attributable   0.4 MiB, traced   1.5 MiB (recorded 80 / 3 / 1.3)
+  summer/2z/space/wood-two-tank      RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.5 MiB (recorded 78 / 2 / 1.4)
+  summer_negative/1z/dhw             RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.8 MiB (recorded 81 / 6 / 1.8)
+  summer_negative/1z/space           RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.2 MiB (recorded 76 / 1 / 0.9)
+  summer_negative/2z/dhw             RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.8 MiB (recorded 84 / 8 / 1.8)
+  summer_negative/2z/space           RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.4 MiB (recorded 79 / 3 / 1.3)
+  typical_slab/shoulder              RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.2 MiB (recorded 85 / 9 / 1.8)
+  typical_slab/winter                RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.3 MiB (recorded 92 / 14 / 3.4)
+  winter/1z/dhw                      RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.3 MiB (recorded 84 / 12 / 3.4)
+  winter/1z/space                    RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.2 MiB (recorded 78 / 2 / 0.9)
+  winter/1z/space/pin-off            RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.2 MiB (recorded 78 / 2 / 0.9)
+  winter/2z/dhw                      RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 83 / 7 / 3.5)
+  winter/2z/space                    RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.3 MiB (recorded 79 / 3 / 2.0)
+  winter/cycle                       RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 84 / 9 / 3.5)
+  winter/pv                          RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 83 / 8 / 3.5)
+  winter/pv+cycle                    RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 82 / 13 / 3.5)
+  winter/tariff                      RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.5 MiB (recorded 83 / 8 / 1.8)
+  winter/tariff+cycle                RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.5 MiB (recorded 84 / 8 / 1.8)
+  winter/tariff+pv                   RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.5 MiB (recorded 83 / 7 / 1.8)
+  winter/tariff+pv+cycle             RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.5 MiB (recorded 85 / 9 / 1.8)
+  winter_extreme/1z/dhw              RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.3 MiB (recorded 88 / 12 / 3.4)
+  winter_extreme/1z/space            RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.2 MiB (recorded 79 / 3 / 0.9)
+  winter_extreme/2z/dhw              RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 83 / 7 / 3.5)
+  winter_extreme/2z/space            RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.4 MiB (recorded 78 / 2 / 2.2)
+  winter_mild/1z/dhw                 RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 84 / 8 / 3.5)
+  winter_mild/1z/space               RSS peak   114.8 MiB, attributable   0.5 MiB, traced   1.9 MiB (recorded 78 / 3 / 1.8)
+  winter_mild/2z/dhw                 RSS peak   114.8 MiB, attributable   0.5 MiB, traced   3.4 MiB (recorded 85 / 9 / 3.3)
+  winter_mild/2z/space               RSS peak   114.8 MiB, attributable   0.5 MiB, traced   2.4 MiB (recorded 77 / 1 / 2.2)
+  ok   no probed solve imports a module inside the traced window (first-call setup is the import's cost, not the scenario's)
+  interned-table fill (summer/1z/space): 38433 interns to the rebuild; filled to 1 short: traced 1.17 MiB, 4.83 without the probe's headroom step, 1.17 clean
+  ok   the interned-table fill perturbation lands: without the probe's headroom step a nearly-full table charges the solve its rebuild
+  ok   a probe's traced peak does not depend on where the runner's import fill left the interned-string table
+  retained growth (summer/1z/space, one process, after 200 untraced + 180 traced solves): 29.2 B/solve over 60 solves; 2100.0 B/solve with 2048 B retained per optimize(); B4 199.5 B/solve; 470 optimize() calls
+  ok   the retention arm's perturbation lands: 2048 B retained per solve reads over B4
+  ok   the retention arm solved in one process: every warm-up, window and perturbed solve reached optimize()
+  ok   a long-lived process retains no more per solve than B4 (10 MiB over a year of 10-minute cycles)
+  parent RSS watermark growth over the memory pass: 0.6 MiB (ru_maxrss is a high-water mark; growth here means the pass itself retained memory)
+  ok   the memory pass probes every recorded row
+  attributable RSS: 54 of 54 probe(s) read at this platform's import floor, so the stale arm says nothing about them (probe watermark not below the record): flat/1z/dhw; flat/1z/space; flat/2z/dhw; flat/2z/space; heavy_old/shoulder; heavy_old/winter; light_new/shoulder; light_new/winter; shoulder/1z/dhw; shoulder/1z/space; shoulder/2z/dhw; shoulder/2z/space; shoulder/cycle; shoulder/pv; shoulder/pv+cycle; shoulder/tariff; shoulder/tariff+cycle; shoulder/tariff+pv; shoulder/tariff+pv+cycle; summer/1z/dhw; summer/1z/dhw/fuse-cap; summer/1z/space; summer/1z/space/valve; summer/2z/dhw; summer/2z/dhw/pin-off; summer/2z/space; summer/2z/space/valve-direct-slab; summer/2z/space/wood-two-tank; summer_negative/1z/dhw; summer_negative/1z/space; summer_negative/2z/dhw; summer_negative/2z/space; typical_slab/shoulder; typical_slab/winter; winter/1z/dhw; winter/1z/space; winter/1z/space/pin-off; winter/2z/dhw; winter/2z/space; winter/cycle; winter/pv; winter/pv+cycle; winter/tariff; winter/tariff+cycle; winter/tariff+pv; winter/tariff+pv+cycle; winter_extreme/1z/dhw; winter_extreme/1z/space; winter_extreme/2z/dhw; winter_extreme/2z/space; winter_mild/1z/dhw; winter_mild/1z/space; winter_mild/2z/dhw; winter_mild/2z/space
+  ok   the probed scenarios' memory peaks stay within their recorded budgets
+  ok   no probed scenario's memory got dramatically cheaper without a re-record
+  ok   every memory-pass scenario has recorded peaks
+  ok   the memory pass retains less than 512 MiB of RSS in the parent
+  whole sweep: 110.3 s of solver CPU against 1.5 s of reference CPU = 74.44x; same-host sweep CPU: 110.3 s vs baseline 102.2 s = 1.0789x over 54 scenario(s); factor is 1.414x (reference ratio 74.44x vs fallback 68.54x)
+  ok   the sweep as a whole costs what it has always cost, relative to this machine
+  detection against the RECORDED costs: per-scenario ceiling 1.38x, sweep budget 1.48x, per-scenario table 3.00x -- the smallest of those is the smallest UNIFORM regression this gate can see where it was recorded; a regression confined to one scenario is seen at 1.80x of that scenario's recorded solver work instead, or at 1.80x of the kernel CPU the baseline spent beside it (round-5 D9-07)
+  detection for MEMORY: attributable-RSS budget 1.50x, traced budget 1.50x of the recorded peak, over the 54 scenario(s) this pass probes -- a regression smaller than these multiples passes the memory section green
+  detection on THIS machine: per-scenario ceiling 1.25x (352x x 1.1 wobble), sweep budget 0.92x -- these move with the machine because the reference solve does not scale with the real ones (measured 1.7x of ratio compression between an M1 and a CI runner); re-record here to get the figures above
+  ok   the budgets are tight enough to see a 2x regression, uniform or confined to one scenario
+  thread factor (process CPU / this-thread CPU): reference 1.000, scenarios 1.000 -- these must match for the ratio above to be a pure work ratio that travels to another machine
+  ok   the reference and the scenarios are parallelised alike, so the thread factor cancels in the ratio
+  ok   no scenario hits the absolute pathological-solve ceiling
+
+-- Economics
+  ok   winter: cheaper than holding the setpoint
+  ok   winter_extreme: cheaper than holding the setpoint
+  ok   shoulder: cheaper than holding the setpoint
+  ok   a flat price curve produces no fictitious saving
+  ok   a flat price curve still respects comfort
+  ok   a wider price spread yields a larger saving
+  ok   a higher comfort weight is warmer, across the documented range
+  ok   a higher comfort weight saves less, across the documented range
+  ok   the README's comfort-weight table still holds
+  ok   solver noise under an economically nil perturbation stays small
+  ok   a capacity tariff lowers the projected peak
+  ok   and does not wreck comfort doing it
+  ok   a cycling cost reduces compressor starts
+  ok   PV surplus is self-consumed
+  ok   a more efficient heat pump is never worse, and is better somewhere
+  ok   a leakier, larger house costs more to heat
+
+-- Edge conditions
+  ok   all 17 edge conditions produce a sound plan
+  ok   an undersized pump runs flat out rather than giving up
+  ok   negative prices are exploited rather than ignored
+  ok   the baseline scenario plans electric hot water inside the 2 h horizon
+  ok   an external heat source suppresses electric hot water
+  ok   suppression lowers total electric DHW energy, not just moves it
+
+4 of 136 STRESS CHECKS FAILED
+>>> FAILED: python3 tests/stress.py
+
+SKIP: tests/harness_headers.py (fast shard 5/6 runs it)
+
+########## wall clock ##########
+     791s  python3 tests/stress.py
+     791s  TOTAL (3 lane(s))
+
+########## NOT RUN: scoped out of this gate ##########
+  tests/layout.py          did NOT run -- no changed file is in its measured closure (closure: 3 files)
+
+  Each line above is a claim that no file changed by this branch is in
+  that script's MEASURED closure (tests/closures.json, recorded by
+  tests/derive_closures.sh from real instrumented runs). The claim is
+  re-checked in full: every push to main touching production runs this
+  suite unscoped, so a closure that is wrong turns main red at that push.
+  Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+
+1 TEST SCRIPT(S) FAILED
