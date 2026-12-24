@@ -9,3 +9,4 @@
 1798153789 INBOX acked through 1
 1798154155 HB alive
 1798154162 INBOX acked through 3
+1798154293 CKPT head moved to 7fd308d0: delta read, re-running at the new head snapshot 77a5bb9155ff
