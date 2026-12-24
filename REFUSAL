@@ -17,9 +17,6 @@ PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_re
 PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans CLAMP_DROP 73747d11: disposition names no site the inventory generates (old pin '        plans.append(np.clip(free_res.x, 0.0, free_room))')
 PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans CLAMP_DROP b076955e: disposition names no site the inventory generates (old pin '            pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),')
 PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/switch.py:OptimizerEnableSwitch.is_on RETURN_DEL 63132a61: disposition names no site the inventory generates (old pin '        return self._live_mode != MODE_OFF')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/tariff.py:_logistic_weights CLAMP_DROP 7a6e15a0: disposition names no site the inventory generates (old pin '    z = np.clip((x - mid) / scale, -60.0, 60.0)')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/tariff.py:_logistic_weights RETURN_DEL aa3d442d: disposition names no site the inventory generates (old pin '    return 1.0 / (1.0 + np.exp(-z))')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch GUARD_OFF 9b555223: disposition names no site the inventory generates (old pin '        if done.all():')
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF: if not math.isfinite(steps):
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:472 BOOLOP: if isinstance(val, (dict, list)) or (type(val) is int and va
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND: if isinstance(val, (dict, list)) or (type(val) is int and va
@@ -234,7 +231,7 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
 CI PREDICT: 211 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
 CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
-CI PREDICT: 14 predicted red(s) on governance / wave-script, ledger against 4230235afbe0 -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: 11 predicted red(s) on governance / wave-script, ledger against 4230235afbe0 -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1

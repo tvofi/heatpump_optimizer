@@ -6,7 +6,7 @@ What changed. In a gradient batch a probe moves one window of one day, so on eve
 
 ## Head
 
-ff18f69f20afd4e04d86dd5a0dbf437a42403f97
+2206bc3650eb929d9d352888f3404fdcf182825e
 
 ## Mutation proof
 
@@ -27,13 +27,12 @@ All 24 cells of cells.txt on probe/r12-batchb-basin, head against ac9c9d8b: both
 
 Linux x86_64, one box, other work running, the arms interleaved.
 
-- winter/tariff+cycle, median of five: peak charge 1775 to 1345 ms CPU (21.9 to 16.9 percent of the solve), solve 8196 to 7943 ms CPU. The solve's own spread, 7409 to 8787 ms, is wider than the difference between the medians; the peak charge's ranges do not overlap.
-- One gradient batch, a day of 12 windows, half of it probed: 26 to 14 weight readings, 763 to 436 us minimum. A batch of unrelated plans, which a solve scores a few times: 27 to 32 readings, 654 to 787 us.
-- So this returns about a quarter of the peak charge, not the whole gap to main.
+- Whole solve, winter/tariff+cycle, CPU ms, five readings each, this box: before 8244, 8196, 8066, 8787, 7781; after 8160, 7943, 7547, 7409, 8597. The medians are 8196 and 7943 and the ranges overlap: the gain is small, and no more is claimed. The reviewer's box read 8.3 to 8.6 s before and 8.2 to 8.3 s after.
+- Weight readings of one gradient batch (a count, not a time): 26 to 14. A batch of unrelated plans, which a solve scores a few times: 27 to 32.
 
-module_excess_loc 21169, unchanged. No budget is edited.
+module_excess_loc unchanged. No budget is edited.
 
-Suites at the head: features.py 6488 checks, features_model.py 514, features_dhw.py 34, features_cycle.py 20, backtest.py 25 and structure.py pass. guard_pins.py 657, features_plan.py 396 and optimality.py 97 passed on 31ffeb27 and its children, whose tariff.py is the same. entities.py has two reds of this box, whose clone is shallow: the handover commit cannot be read as an ancestor. stress.py was not run; the red history was not read in this box.
+Suites at ff18f69f, since when only the pin gained a row and three ledger entries went: features.py 6488 checks, features_model.py 514, features_dhw.py 34, features_cycle.py 20, backtest.py 25 and structure.py pass. guard_pins.py 657, features_plan.py 396 and optimality.py 97 passed on 31ffeb27 and its children, whose tariff.py is the same. entities.py has two reds of this box, whose clone is shallow: the handover commit cannot be read as an ancestor. stress.py was not run; the red history was not read in this box.
 
 ## Red checks
 
