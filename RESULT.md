@@ -31,17 +31,22 @@ tests/layout.py was scoped out in the shard boxes (no file of its three-file clo
 
 ## Records that ran the branch head alone, not the merge with main
 
-3773ca5294 (features), dd662048e1 (config_flow_steps, env_drift --all, comment_ratchet) and 9a4dd977eb (harness_headers, layout, policy_lint) name tree 92f60494c8, which is 459a8346's own tree, not the merged 2c60a02876. main holds 17 files that head does not (the v11.0.8 stamp and delivery rows). By tests/closures.json, features (the card script), env_drift (VERSION, manifest.json, both claim files) and harness_headers (VERSION, manifest.json, the card script, round-4 claim files) read some of them; config_flow_steps and layout read none. These three results do not stand for the merge; GitHub's fast shards, which run on the merge commit, answer them.
+3773ca5294 (features), dd662048e1 (config_flow_steps, env_drift --all, comment_ratchet) and 9a4dd977eb (harness_headers, layout, policy_lint) name tree 92f60494c8, which is 459a8346's own tree, not the merged 2c60a02876. main holds 17 files that head does not (the v11.0.8 stamp and delivery rows). By tests/closures.json, features (the card script), env_drift (VERSION, manifest.json, both claim files) and harness_headers (VERSION, manifest.json, the card script, round-4 claim files) read some of them; config_flow_steps and layout read none. These three results do not stand for the merge; GitHub's fast shards, which run on the merge commit, answer them: harness_headers ran green in shard 2/4 (job 159769092803); features and env_drift are in shard 3/4 (job 159769092747), not concluded at this writing.
+
+GitHub fast shards on the merge commit of 459a8346, concluded green: 2/4 (job 159769092803; class_ratchet, harness_headers, layout among them) and 4/4 (job 159769092676; config_flow_steps, debug_collect, doc_claims among them).
+
+## Blocked
+
+459a8346 does not merge: tests/closures_recorded/tests/structure.py.json records 145.1 s (cf0348b4), over gate_lock's 69 s, which fails one entities.py check (box 8ab89466, 1 of 3335). The next head changes that line.
 
 ## Named reds
 
 - tests/stress.py (part a; both logs on ciproxy/4918-d7753c6b-p-a): winter/tariff+cycle and winter/tariff+pv+cycle over their time budgets; light_new/winter over only in one of two runs at the same head (the lone run), plan unmoved, a time budget on a shared machine; the three "covers at least 15 of 20 families" checks at 14, because the batch plans six families differently from its merge base (shoulder/cycle, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle). A fifth red in one shard run at 663c82dd, log not kept, not seen again in two runs.
 - governance / policy-docs, step 12: the job runs main's copy of the checker, which gets its census for the two rows from this same pull request; it passes from the push that lands it. Proof at 663c82dd (main's copy refuses exactly dead_class_constants and dead_nested_functions; the batch's copy passes whole), confirmed by a second seat; carries, no file under tools/policy, the budgets or tests/structure.py differs. At 459a8346 on GitHub (job 159768326991) step 12 is the only failed step, with those two REFUSED lines; the only step not run is the node post-step, so none is run by hand.
 
-## Still without a result (filled from the first source that answers)
+## Still without a result
 
-- part b, tests/entities.py at 459a8346.
+- part b, tests/entities.py, at the next head.
 - part e and part i, instrument self-tests.
-- part f, closures at 459a8346, with class_ratchet and doc_claims.
-- debug_collect on the merged tree (a second seat ran it on the branch head 459a8346 alone: rc 0, 234 checks); GitHub fast shards answer it too.
-- coverage (GitHub's job; the 139858e6 box record is not carried, it did not measure the merged tree).
+- part f, closures.
+- coverage.
