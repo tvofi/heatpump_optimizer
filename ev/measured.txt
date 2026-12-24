@@ -1,0 +1,2 @@
+Structure budgets at fd3556a477: 21 budgets, 21 measured equal
+D5 at fd3556a477: s1 0, s2 4409, s3 3791, s4 4381, s5 3841, s6 4032, s7 4463, s8 4009, s9 3883, s10 4019 (cap 4500)
