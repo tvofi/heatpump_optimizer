@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._comfort_terms_batch.breaches CLAMP_DROP 450e7dee",
+  "killed_by": "tests/plan_view.py",
+  "old": "            return np.maximum(0, temp_min_bounds - temps), np.maximum(0, temps - temp_max_bounds)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (0), np.maximum(0, temps - temp_max_bounds)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

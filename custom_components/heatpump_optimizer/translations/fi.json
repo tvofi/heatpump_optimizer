@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Kartan ulkolämpötilojen on oltava välillä -40–40 °C.",
       "cop_map_supply_range": "Kartan menoveden lämpötilojen on oltava välillä 20–80 °C.",
       "cop_map_cop_range": "Kartan COP-arvojen on oltava välillä 1,0–10,0.",
+      "cop_map_above_carnot": "Kartan COP-arvo ylittää Carnot-rajan sen menoveden ja ulkoilman lämpötiloilla.",
       "grid_fee_rules_negative": "Maksusäännöllä on negatiivinen hinta. Siirtomaksu on veloitus, joten jokaisen hinnan on oltava nolla tai enemmän — miinusmerkki tässä saisi suunnitelman käsittelemään noita tunteja tuettuina.",
       "grid_fee_rules_implausible": "Maksusäännön hinta on yli {fee_bound} {currency}/kWh. Siirtomaksut ovat muutamia kymmenyksiä kWh:a kohti, joten tämän kokoinen arvo on lähes aina öre tai senttejä kirjoitettuna kohtaan, jossa tarkoitettiin kokonaisia {currency} — 25 arvon 0,25 sijaan.",
       "invalid_peak_months": "Noita kuukausia ei voitu lukea. Käytä alueita kuten \"Nov-Mar\" tai yksittäisiä kuukausia kuten \"Jul\".",
@@ -2975,6 +2976,7 @@
               "plan_writes_power": "Määritetty: suunnitelma kirjoittaa tehon itse, joten mittari vain toistaa sen",
               "awaiting_probe": "Määritetty: kattokoettimella on vielä liian vähän näytteitä",
               "lapsed": "Määritetty: kattokoettimen mittaus on liian vanha",
+              "contradicted": "Määritetty: kattokoettimen näytteet ovat ristiriidassa, joten talon kuorma rajoitti osaa",
               "not_below_configured": "Määritetty: mitattu enimmäisteho on sen kanssa samaa mieltä",
               "measured_below_configured": "Mitattu: pumppu ottaa selvästi vähemmän kuin sen määritetty enimmäisteho"
             }

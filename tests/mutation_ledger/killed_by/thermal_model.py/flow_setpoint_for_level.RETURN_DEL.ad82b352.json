@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:flow_setpoint_for_level RETURN_DEL ad82b352",
+  "killed_by": "tests/features_model.py",
+  "old": "    return low + min(max((planned - lo) / (hi - lo), 0.0), 1.0) * (heat - low)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
